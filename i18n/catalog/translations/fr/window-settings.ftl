@@ -7587,3 +7587,167 @@ journal.window.sources.bluesky.disc.confirm = déconnecter { $account }
 journal.window.sources.bluesky.disc.cancel = garder connecté
 
 journal.window.sources.bluesky.disc.receipt = { $account } déconnecté. les éléments déjà dans ton journal y restent.
+
+journal.window.sources.email.provider.microsoft = Outlook
+
+journal.window.sources.email.provider.microsoft.kind = Outlook.com, Hotmail, Live, MSN
+
+journal.window.sources.email.connect.provider.note.microsoft = choisis Gmail, Outlook personnel ou IMAP pour tout fournisseur compatible avec IMAP par mot de passe ou mot de passe d’application.
+
+journal.window.sources.email.discover.microsoft.notice = { $provider } utilise la configuration de connexion Outlook.
+
+journal.window.sources.email.discover.microsoft.switch = utiliser la configuration Outlook
+
+journal.window.sources.email.discover.unsupported.microsoft.work = les boîtes professionnelles et scolaires Microsoft 365 ne sont pas encore prises en charge ici. Microsoft a supprimé les mots de passe IMAP pour ces boîtes, et la connexion Outlook fonctionne ici uniquement avec les comptes personnels Outlook.com, Hotmail, Live et MSN.
+
+journal.window.sources.email.microsoft.trust.surface = ton journal demande à Microsoft seulement de lire tes e-mails. il n’envoie, ne modifie ni ne supprime rien dans Outlook. il se connecte directement à Microsoft, avec sol pbc hors de la connexion et de la synchronisation.
+
+journal.window.sources.email.microsoft.fold.scan = ton journal lit d’abord les en-têtes via l’interface de messagerie de Microsoft, puis lit et conserve uniquement les messages que tu choisis. rien n’arrive dans ton journal avant ton choix.
+
+journal.window.sources.email.microsoft.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Outlook, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.fold.services = si tu actives des services facultatifs exploités par sol pbc, les e-mails que tu fais entrer suivent les règles de chaque service. la sauvegarde chiffrée conserve une copie chiffrée que personne d’autre que toi ne peut lire. le traitement confidentiel utilise du matériel de traitement confidentiel exploité par sol pbc ; le service ne conserve aucun contenu, personne ne l’examine et rien ne sert à l’entraînement. le réseau privé connecte tes appareils et ton journal via un relais qui ne peut pas lire le trafic. solstone.me est une adresse et un relais qui ne peut pas lire le trafic, pour les agents auxquels tu donnes accès dans l’app agents.
+
+journal.window.sources.email.microsoft.fold.provider = si tu as choisi un fournisseur de modèle externe pour ton journal, ses conditions s’appliquent à ce que ton journal lui envoie.
+
+journal.window.sources.email.microsoft.fold.storage.hardware = ta connexion Microsoft est scellée par une clé intégrée à l’ordinateur où tourne ton journal. elle ne s’ouvre que là et reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu te reconnecteras, sans perdre les e-mails déjà dans ton journal.
+
+journal.window.sources.email.microsoft.fold.storage.osstore = ta connexion Microsoft est enregistrée avec la protection de ton compte fournie par ton système d’exploitation. elle reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu devras peut-être te reconnecter. les e-mails déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.fold.storage.memory = ton journal garde ta connexion Microsoft sur son ordinateur seulement pendant qu’il fonctionne, sans jamais l’écrire sur le disque. tu te reconnecteras donc après chaque redémarrage, y compris après une mise à jour. les e-mails déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.fold.revoke = la déconnexion retire ta connexion Microsoft enregistrée et arrête la synchronisation. tu peux aussi retirer solstone à tout moment dans les autorisations d’apps de ton compte Microsoft (account.live.com/consent/Manage).
+
+journal.window.sources.email.microsoft.sign.in = se connecter avec Microsoft
+
+journal.window.sources.email.microsoft.signin.starting = ouverture de la connexion Microsoft...
+
+journal.window.sources.email.microsoft.reassure = pour les boîtes personnelles Outlook.com, Hotmail, Live et MSN. ouvre Microsoft dans ton navigateur ; rien n’est synchronisé avant que tu vérifies ce qui a été trouvé et choisisses ce qui entre.
+
+journal.window.sources.email.microsoft.reassure.memory = pour les boîtes personnelles Outlook.com, Hotmail, Live et MSN. ouvre Microsoft dans ton navigateur ; rien n’est synchronisé avant que tu vérifies ce qui a été trouvé et choisisses ce qui entre. tu devras te reconnecter après chaque redémarrage de ton journal.
+
+journal.window.sources.email.microsoft.code.entry = tu te connectes sur un autre appareil ? utilise un code court
+
+journal.window.sources.email.microsoft.waiting.code.switch = la redirection n’est pas revenue ici ? utilise plutôt un code court
+
+journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
+
+journal.window.sources.email.microsoft.code.starting = obtention d’un code de connexion auprès de Microsoft...
+
+journal.window.sources.email.microsoft.code.prompt = saisis ce code sur microsoft.com/link depuis n’importe quel appareil, puis connecte-toi à ton compte Microsoft personnel.
+
+journal.window.sources.email.microsoft.code.copy = copier le code
+
+journal.window.sources.email.microsoft.code.copied = copié
+
+journal.window.sources.email.microsoft.code.open = ouvrir microsoft.com/link
+
+journal.window.sources.email.microsoft.code.expires = { $quantity ->
+        [one] expire dans { $count } min
+        [many] expire dans { $count } min
+       *[other] expire dans { $count } min
+    }
+
+journal.window.sources.email.microsoft.code.expires.soon = expire dans moins de 1 min
+
+journal.window.sources.email.microsoft.code.waiting = en attente de la connexion Microsoft...
+
+journal.window.sources.email.microsoft.code.expired = ce code de connexion a expiré avant la fin de la connexion. demande un nouveau code pour réessayer.
+
+journal.window.sources.email.microsoft.code.new = demander un nouveau code
+
+journal.window.sources.email.microsoft.switch.disconnected.note = connecter Outlook remplace le choix enregistré et l’index des en-têtes pour { $account }. les messages déjà dans ton journal y restent ; si tu reconnectes { $account } plus tard, ton journal relancera une analyse et te laissera choisir à nouveau.
+
+journal.window.sources.email.microsoft.switch.modal.title = passer de la boîte { $current } à Outlook ?
+
+journal.window.sources.email.microsoft.switch.modal.keep = les messages de la boîte { $current } déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.switch.modal.change = ton journal suit une seule boîte mail à la fois. connecter Outlook arrête la synchronisation pour { $current } et retire sa connexion enregistrée, son index des en-têtes et son choix enregistré.
+
+journal.window.sources.email.microsoft.switch.modal.reverse = revenir à { $current } plus tard implique de connecter cette boîte, d’analyser les en-têtes et de choisir à nouveau ce qui entre. si tu annules la connexion Microsoft, la boîte { $current } reste telle quelle.
+
+journal.window.sources.email.microsoft.switch.modal.confirm = continuer vers la connexion Microsoft
+
+journal.window.sources.email.microsoft.stopped.row = Microsoft a mis fin à cette connexion. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. reconnecte-toi.
+
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft a mis fin à cette connexion. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.needed.row = ce journal a besoin d’une nouvelle connexion Microsoft. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. reconnecte-toi.
+
+journal.window.sources.email.microsoft.needed.row.nooffer = ce journal a besoin d’une nouvelle connexion Microsoft. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.needed.memory.row = ce journal a besoin d’une nouvelle connexion Microsoft après chaque redémarrage de ton journal. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. reconnecte-toi.
+
+journal.window.sources.email.microsoft.needed.memory.row.nooffer = ce journal a besoin d’une nouvelle connexion Microsoft après chaque redémarrage de ton journal. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.row.attention.unreachable = impossible de joindre Outlook pour l’instant. aucun nouveau message n’arrive.
+
+journal.window.sources.email.microsoft.row.attention.general = vérifie Outlook pour reprendre la synchronisation. aucun nouveau message n’arrive.
+
+journal.window.sources.email.microsoft.stopped.alert = Microsoft a mis fin à cette connexion, donc aucun nouveau message n’arrive. cela peut arriver si tu as retiré solstone dans ton compte Microsoft, changé ton mot de passe Microsoft ou si Microsoft a cessé d’autoriser la connexion pour solstone. les messages déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft a mis fin à cette connexion, donc aucun nouveau message n’arrive. les messages déjà dans ton journal y restent. la connexion Microsoft n’est pas disponible dans cette version de ton journal ; tu peux garder ce qui est dans ton journal ou te déconnecter pour connecter une autre boîte.
+
+journal.window.sources.email.microsoft.needed.alert = ce journal a besoin d’une nouvelle connexion Microsoft. cela peut arriver après un déplacement ou une restauration de ton journal, ou si l’ordinateur où tourne ton journal a réinitialisé la protection utilisée pour enregistrer ta connexion. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.needed.alert.nooffer = ce journal a besoin d’une nouvelle connexion Microsoft. cela peut arriver après un déplacement ou une restauration de ton journal, ou si l’ordinateur où tourne ton journal a réinitialisé la protection utilisée pour enregistrer ta connexion. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. la connexion Microsoft n’est pas disponible dans cette version de ton journal ; tu peux garder ce qui est dans ton journal ou te déconnecter pour connecter une autre boîte.
+
+journal.window.sources.email.microsoft.needed.memory.alert = ce journal a besoin d’une nouvelle connexion Microsoft. sur l’ordinateur où tourne ton journal, il garde ta connexion Microsoft seulement pendant qu’il fonctionne ; tu dois donc te reconnecter après chaque redémarrage, y compris après une mise à jour. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
+
+journal.window.sources.email.microsoft.needed.memory.alert.nooffer = ce journal gardait ta connexion Microsoft seulement pendant qu’il fonctionnait, et la connexion a pris fin au redémarrage de ton journal. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. la connexion Microsoft n’est pas disponible dans cette version de ton journal ; tu peux garder ce qui est dans ton journal ou te déconnecter pour connecter une autre boîte.
+
+journal.window.sources.email.microsoft.stopped.signin = se reconnecter avec Microsoft
+
+journal.window.sources.email.microsoft.stopped.hint = tes messages et ton choix restent tels quels dès ta reconnexion.
+
+journal.window.sources.email.microsoft.disconnect.modal.title = déconnecter Outlook ?
+
+journal.window.sources.email.microsoft.disconnect.modal.body = cela retire ta connexion Microsoft enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. pour retirer aussi l’autorisation de solstone chez Microsoft, ouvre tes autorisations d’apps Microsoft.
+
+journal.window.sources.email.microsoft.consent.manage.link = ouvrir les autorisations d’apps Microsoft
+
+journal.window.sources.email.microsoft.disconnected.note = { $quantity ->
+        [one] Outlook est déconnecté. { $count } message déjà dans ton journal y reste.
+        [many] Outlook est déconnecté. { $count } de messages déjà dans ton journal y restent.
+       *[other] Outlook est déconnecté. { $count } messages déjà dans ton journal y restent.
+    }
+
+journal.window.sources.email.microsoft.disconnected.note.none = Outlook est déconnecté.
+
+journal.window.sources.email.microsoft.disconnected.revoke.note = ta connexion Microsoft enregistrée a été retirée de ton journal. pour retirer aussi l’autorisation chez Microsoft, retire solstone dans tes autorisations d’apps Microsoft.
+
+journal.window.sources.email.microsoft.disconnected.reconnect = reconnecter Outlook
+
+journal.window.sources.email.microsoft.error.no.mailbox = ce compte Microsoft n’a pas de boîte Outlook.com. connecte-toi avec un compte personnel Outlook.com, Hotmail, Live ou MSN qui dispose d’une boîte mail.
+
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } n’a pas de boîte Outlook.com. connecte-toi avec un compte personnel Outlook.com, Hotmail, Live ou MSN qui dispose d’une boîte mail.
+
+journal.window.sources.email.microsoft.reconnect.error.account = la connexion s’est faite avec { $actual } et non avec { $expected }. connecte-toi avec { $expected } pour reprendre la synchronisation de cette boîte, ou change de boîte aux lettres pour en connecter une autre.
+
+journal.window.sources.email.microsoft.error.denied = la connexion a été annulée dans Microsoft. réessaie quand tu veux.
+
+journal.window.sources.email.microsoft.error.expired = cette tentative de connexion avec Microsoft a expiré. essaie de te reconnecter.
+
+journal.window.sources.email.microsoft.error.scope = Microsoft a renvoyé une autorisation différente de la lecture seule des e-mails. ton journal n’a donc pas gardé la connexion. réessaie et autorise la lecture de tes e-mails.
+
+journal.window.sources.email.microsoft.error.exchange = impossible de terminer la connexion avec Microsoft. réessaie.
+
+journal.window.sources.email.microsoft.error.network = impossible de joindre Microsoft pour l’instant. vérifie la connexion Internet de ton journal et réessaie.
+
+journal.window.sources.email.microsoft.error.unavailable = ce journal ne conserve pas de connexion Microsoft pour l’instant.
+
+journal.window.sources.email.microsoft.error.unreachable = impossible de joindre Outlook pour l’instant. vérifie la connexion Internet de ton journal et réessaie.
+
+journal.window.sources.email.steady.fact.connected.microsoft = se connecter avec Microsoft
+
+journal.window.sources.email.steady.fact.connected.microsoft.sub = autorisation de lecture seule des e-mails
+
+journal.window.sources.email.microsoft.steady.boundary1 = si tu supprimes dans Outlook un e-mail qui est déjà dans ton journal, la synchronisation le retire du journal sans passer par sa corbeille. récupère-le dans Outlook tant qu’il s’y trouve pour le faire revenir.
+
+journal.window.sources.email.microsoft.steady.check.started = recherche de nouveaux messages dans Outlook.
+
+journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
+        [one] cela met { $count } e-mail de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change dans Outlook. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
+        [many] cela met { $count } d’e-mails de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change dans Outlook. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
+       *[other] cela met { $count } e-mails de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change dans Outlook. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
+    }

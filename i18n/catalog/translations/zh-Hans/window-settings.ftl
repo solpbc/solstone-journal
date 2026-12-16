@@ -7054,3 +7054,161 @@ journal.window.sources.bluesky.disc.confirm = 断开 { $account }
 journal.window.sources.bluesky.disc.cancel = 保持连接
 
 journal.window.sources.bluesky.disc.receipt = 已断开 { $account }。已在你的 journal 中的内容会保留。
+
+journal.window.sources.email.provider.microsoft = Outlook
+
+journal.window.sources.email.provider.microsoft.kind = Outlook.com、Hotmail、Live、MSN
+
+journal.window.sources.email.connect.provider.note.microsoft = 选择 Gmail、个人 Outlook，或选择 IMAP 连接任何支持密码或应用专用密码的 IMAP 提供商。
+
+journal.window.sources.email.discover.microsoft.notice = { $provider } 使用 Outlook 登录设置。
+
+journal.window.sources.email.discover.microsoft.switch = 使用 Outlook 设置
+
+journal.window.sources.email.discover.unsupported.microsoft.work = 这里暂不支持 Microsoft 365 工作和学校邮箱。Microsoft 已停用这些邮箱的 IMAP 密码，且这里的 Outlook 登录仅适用于个人 Outlook.com、Hotmail、Live 和 MSN 账户。
+
+journal.window.sources.email.microsoft.trust.surface = 你的 journal 只向 Microsoft 申请读取邮件的权限，从不在 Outlook 中发送、更改或删除任何内容。你的 journal 直接连接 Microsoft，sol pbc 不参与登录和同步。
+
+journal.window.sources.email.microsoft.fold.scan = 你的 journal 先通过 Microsoft 的邮件接口读取邮件头，再只读取并保存你选择的邮件。在你选择之前，不会有任何内容进入你的 journal。
+
+journal.window.sources.email.microsoft.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Outlook 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.microsoft.fold.services = 如果你打开由 sol pbc 运营的可选服务，你导入的邮件会遵循各项服务的规则。加密备份会保存一份只有你能读取的加密副本。confidential processing 使用 sol pbc 运营的机密硬件；该服务不保留内容，没有人审阅，也不用于训练。专用网络通过无法读取流量内容的中继连接你的设备和你的 journal。solstone.me 是一个地址和无法读取流量内容的中继，供你在智能体应用中授予访问权限的智能体使用。
+
+journal.window.sources.email.microsoft.fold.provider = 如果你为 journal 选择了外部模型提供商，journal 发给该提供商的内容适用其条款。
+
+journal.window.sources.email.microsoft.fold.storage.hardware = 你的 Microsoft 登录由运行 journal 的电脑内置密钥封存，只能在这台电脑上解封，也不包含在备份中。如果移动或恢复 journal，你需要重新登录，已有邮件不会丢失。
+
+journal.window.sources.email.microsoft.fold.storage.osstore = 你的 Microsoft 登录由操作系统按你的账户提供保护，不包含在备份中。移动或恢复 journal 后，你可能需要重新登录；已有邮件会保留。
+
+journal.window.sources.email.microsoft.fold.storage.memory = 在运行 journal 的电脑上，journal 只在运行期间保留你的 Microsoft 登录，从不写入磁盘。因此每次重启后都需要重新登录，更新后的重启也一样。已有邮件会保留。
+
+journal.window.sources.email.microsoft.fold.revoke = 断开连接会移除你保存的 Microsoft 登录并停止同步。你也可以随时在 Microsoft 账户的应用权限中移除 solstone（account.live.com/consent/Manage）。
+
+journal.window.sources.email.microsoft.sign.in = 使用 Microsoft 登录
+
+journal.window.sources.email.microsoft.signin.starting = 正在打开 Microsoft 登录…
+
+journal.window.sources.email.microsoft.reassure = 适用于个人 Outlook.com、Hotmail、Live 和 MSN 邮箱。将在你的浏览器中打开 Microsoft；在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。
+
+journal.window.sources.email.microsoft.reassure.memory = 适用于个人 Outlook.com、Hotmail、Live 和 MSN 邮箱。将在你的浏览器中打开 Microsoft；在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。你的 journal 每次重启后，你都需要重新登录。
+
+journal.window.sources.email.microsoft.code.entry = 在另一台设备上登录？使用登录码
+
+journal.window.sources.email.microsoft.waiting.code.switch = 没有自动跳转回来？改用登录码
+
+journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
+
+journal.window.sources.email.microsoft.code.starting = 正在从 Microsoft 获取登录码…
+
+journal.window.sources.email.microsoft.code.prompt = 在任意设备上打开 microsoft.com/link 并输入此登录码，然后登录你的个人 Microsoft 账户。
+
+journal.window.sources.email.microsoft.code.copy = 复制登录码
+
+journal.window.sources.email.microsoft.code.copied = 已复制
+
+journal.window.sources.email.microsoft.code.open = 打开 microsoft.com/link
+
+journal.window.sources.email.microsoft.code.expires = { $quantity ->
+    *[other] { $count } 分钟后过期
+}
+
+journal.window.sources.email.microsoft.code.expires.soon = 不到 1 分钟后过期
+
+journal.window.sources.email.microsoft.code.waiting = 正在等待 Microsoft 登录…
+
+journal.window.sources.email.microsoft.code.expired = 该登录码在登录完成前已过期。获取新登录码以重试。
+
+journal.window.sources.email.microsoft.code.new = 获取新登录码
+
+journal.window.sources.email.microsoft.switch.disconnected.note = 连接 Outlook 会替换 { $account } 已保存的选择和邮件头索引。已在你的 journal 中的邮件会保留；如果你以后重新连接 { $account }，你的 journal 会重新扫描并让你再次选择。
+
+journal.window.sources.email.microsoft.switch.modal.title = 从 { $current } 切换到 Outlook？
+
+journal.window.sources.email.microsoft.switch.modal.keep = 来自 { $current } 且已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.microsoft.switch.modal.change = 你的 journal 一次只同步一个邮箱。连接 Outlook 会停止同步 { $current }，并移除其已保存的登录、邮件头索引和已保存的选择。
+
+journal.window.sources.email.microsoft.switch.modal.reverse = 以后若要切回 { $current }，需要重新连接该邮箱、扫描邮件头并再次选择要导入的内容。如果你取消 Microsoft 登录，{ $current } 会保持不变。
+
+journal.window.sources.email.microsoft.switch.modal.confirm = 继续前往 Microsoft 登录
+
+journal.window.sources.email.microsoft.stopped.row = Microsoft 已停止此登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录。
+
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft 已停止此登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.microsoft.needed.row = 此 journal 需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录。
+
+journal.window.sources.email.microsoft.needed.row.nooffer = 此 journal 需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.microsoft.needed.memory.row = 此 journal 每次重启后都需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录。
+
+journal.window.sources.email.microsoft.needed.memory.row.nooffer = 此 journal 每次重启后都需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.microsoft.row.attention.unreachable = 现在连不上 Outlook。目前没有新邮件进来。
+
+journal.window.sources.email.microsoft.row.attention.general = Outlook 需要处理才能恢复同步。目前没有新邮件进来。
+
+journal.window.sources.email.microsoft.stopped.alert = Microsoft 已停止此登录，因此目前没有新邮件进来。如果你在 Microsoft 账户中移除了 solstone、更改了 Microsoft 密码，或 Microsoft 停止允许 solstone 登录，都可能出现此情况。已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft 已停止此登录，因此目前没有新邮件进来。已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
+
+journal.window.sources.email.microsoft.needed.alert = 此 journal 需要重新进行 Microsoft 登录。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.microsoft.needed.alert.nooffer = 此 journal 需要重新进行 Microsoft 登录。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。目前没有新邮件进来；已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
+
+journal.window.sources.email.microsoft.needed.memory.alert = 此 journal 需要重新进行 Microsoft 登录。在运行 journal 的电脑上，journal 只在运行期间保留你的 Microsoft 登录，因此每次重启后都需要重新登录，更新后的重启也一样。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.microsoft.needed.memory.alert.nooffer = 此 journal 只在运行期间保留你的 Microsoft 登录，journal 重启时该登录已结束。目前没有新邮件进来；已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
+
+journal.window.sources.email.microsoft.stopped.signin = 再次使用 Microsoft 登录
+
+journal.window.sources.email.microsoft.stopped.hint = 再次登录后，你的邮件和选择保持不变。
+
+journal.window.sources.email.microsoft.disconnect.modal.title = 断开 Outlook？
+
+journal.window.sources.email.microsoft.disconnect.modal.body = 这会移除你保存的 Microsoft 登录并停止同步新邮件。已在你的 journal 中的邮件会保留。要一并在 Microsoft 处移除 solstone 的权限，打开你的 Microsoft 应用权限。
+
+journal.window.sources.email.microsoft.consent.manage.link = 打开 Microsoft 应用权限
+
+journal.window.sources.email.microsoft.disconnected.note = { $quantity ->
+    *[other] Outlook 已断开连接。已在你的 journal 中的 { $count } 封邮件会保留。
+}
+
+journal.window.sources.email.microsoft.disconnected.note.none = Outlook 已断开连接。
+
+journal.window.sources.email.microsoft.disconnected.revoke.note = 你保存的 Microsoft 登录已从你的 journal 中移除。要一并在 Microsoft 处撤销权限，在你的 Microsoft 应用权限中移除 solstone。
+
+journal.window.sources.email.microsoft.disconnected.reconnect = 重新连接 Outlook
+
+journal.window.sources.email.microsoft.error.no.mailbox = 此 Microsoft 账户没有 Outlook.com 邮箱。使用带有邮箱的个人 Outlook.com、Hotmail、Live 或 MSN 账户登录。
+
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } 没有 Outlook.com 邮箱。使用带有邮箱的个人 Outlook.com、Hotmail、Live 或 MSN 账户登录。
+
+journal.window.sources.email.microsoft.reconnect.error.account = 你登录的是 { $actual }，而不是 { $expected }。使用 { $expected } 登录以恢复此邮箱，或切换邮箱以连接另一个邮箱。
+
+journal.window.sources.email.microsoft.error.denied = 已在 Microsoft 中取消登录。准备好后重试。
+
+journal.window.sources.email.microsoft.error.expired = 此次 Microsoft 登录尝试已过期。重新尝试登录。
+
+journal.window.sources.email.microsoft.error.scope = Microsoft 返回的权限不是只读邮件，因此你的 journal 没有保留此次登录。重试并允许读取你的邮件。
+
+journal.window.sources.email.microsoft.error.exchange = 无法完成使用 Microsoft 登录。重试。
+
+journal.window.sources.email.microsoft.error.network = 现在连不上 Microsoft。检查你的 journal 的网络连接后重试。
+
+journal.window.sources.email.microsoft.error.unavailable = 此 journal 目前无法保存 Microsoft 登录。
+
+journal.window.sources.email.microsoft.error.unreachable = 现在连不上 Outlook。检查你的 journal 的网络连接后重试。
+
+journal.window.sources.email.steady.fact.connected.microsoft = 使用 Microsoft 登录
+
+journal.window.sources.email.steady.fact.connected.microsoft.sub = 只读邮件权限
+
+journal.window.sources.email.microsoft.steady.boundary1 = 如果在 Outlook 中删除了已导入的邮件，邮箱同步时，该邮件会直接从 journal 移除，不经过 journal 回收站。只要 Outlook 仍保留这封邮件，就可以在 Outlook 中恢复，再同步回 journal。
+
+journal.window.sources.email.microsoft.steady.check.started = 正在检查 Outlook 是否有新邮件。
+
+journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
+    *[other] 这会将 { $date } 同步中的 { $count } 封电子邮件移到你的 journal 回收站中。Outlook 中不会有任何更改。这些邮件会在回收站里保留至被抹掉，在此之前你可以恢复它们。已删除的邮件不会在后续同步中再次出现。
+}

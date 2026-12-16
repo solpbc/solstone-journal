@@ -24766,7 +24766,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f7465 = Google సెటప్ మార్గదర్శకానికి Gmail ఎంచుకోండి. పాస్‌వర్డ్ లేదా యాప్ పాస్‌వర్డ్‌తో IMAPకు మద్దతిచ్చే ప్రొవైడర్ కోసం IMAP ఎంచుకోండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f74652e6d6963726f736f6674 = choose Gmail, personal Outlook, or IMAP for any provider that supports IMAP with a password or app password.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f74652e6d6963726f736f6674 = Gmail లేదా వ్యక్తిగత Outlook ఎంచుకోండి. పాస్‌వర్డ్ లేదా యాప్ పాస్‌వర్డ్‌తో IMAPకు మద్దతిచ్చే ఏ ప్రొవైడర్ కోసమైనా IMAP ఎంచుకోండి.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e72656173737572616e6365 = స్కాన్ సమయంలో ఏదీ సింక్ కాదు. ఏ సందేశమైనా స్వీకరించే ముందు కనుగొన్నవి సమీక్షిస్తారు.
 
@@ -24871,9 +24871,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e686
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d616e75616c = { $domain } కోసం ఆటోమేటిక్ IMAP సెట్టింగ్‌లను కనుగొనలేకపోయింది. మీ మెయిల్ సర్వర్ వివరాలు కింద ఇవ్వండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e6e6f74696365 = { $provider } uses the Outlook sign-in setup.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e6e6f74696365 = { $provider } Outlook సైన్-ఇన్ సెటప్‌ను వాడుతుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e737769746368 = use Outlook setup
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e737769746368 = Outlook సెటప్ వాడండి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e7072696d6172792e757365726e616d652e6e6f7465 = కింద IMAP లాగిన్ పేరు ఫీల్డ్‌లో మీ ప్రధాన @icloud.com చిరునామా ఇవ్వండి. మీ కస్టమ్ డొమైన్ చిరునామా ఇవ్వవద్దు.
 
@@ -24881,7 +24881,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f6674 = Outlook, Hotmail, Live, Microsoft 365 మెయిల్‌బాక్స్‌లకు Microsoft IMAP పాస్‌వర్డ్‌లను నిలిపివేసింది. Microsoft సైన్-ఇన్ ఇక్కడ ఇంకా అందుబాటులో లేదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f66742e776f726b = Microsoft 365 work and school mailboxes aren't supported here yet. Microsoft retired IMAP passwords for them, and Outlook sign-in here works only with personal Outlook.com, Hotmail, Live, and MSN accounts.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f66742e776f726b = Microsoft 365 పని, పాఠశాల మెయిల్‌బాక్స్‌లకు ఇక్కడ ఇంకా మద్దతు లేదు. Microsoft వాటికి IMAP పాస్‌వర్డ్‌లను నిలిపివేసింది. ఇక్కడి Outlook సైన్-ఇన్ వ్యక్తిగత Outlook.com, Hotmail, Live, MSN ఖాతాలతో మాత్రమే పనిచేస్తుంది.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e7265646966666d61696c = ఉచిత Rediffmail మెయిల్‌బాక్స్‌లకు IMAP యాక్సెస్ లేదు. మీకు Rediffmail Pro ఉంటే, కింద మీ సర్వర్ సెట్టింగ్‌లను నమోదు చేయండి.
 
@@ -25200,150 +25200,150 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e73746561647
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = కొత్త సందేశాల కోసం మీ మెయిల్‌బాక్స్‌ను సరిచూస్తోంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = copied
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = కాపీ అయింది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f7079 = copy code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f7079 = కోడ్‌ను కాపీ చేయండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e656e747279 = signing in on another device? use a short code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e656e747279 = మరో పరికరంలో సైన్ ఇన్ చేస్తున్నారా? చిన్న కోడ్ వాడండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726564 = that sign-in code expired before sign-in finished. get a new code to try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726564 = సైన్-ఇన్ పూర్తి కాకముందే ఆ సైన్-ఇన్ కోడ్ గడువు అయింది. మళ్ళీ ప్రయత్నించడానికి కొత్త కోడ్ పొందండి.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726573 = { $i18nCategory ->
-    [one] expires in 1 min
-   *[other] expires in { $count } min
+    [one] 1 నిమిషంలో గడువు ముగుస్తుంది
+   *[other] { $count } నిమిషాల్లో గడువు ముగుస్తుంది
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e657870697265732e736f6f6e = expires in under 1 min
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e657870697265732e736f6f6e = 1 నిమిషం లోపే గడువు ముగుస్తుంది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6e6577 = get a new code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6e6577 = కొత్త కోడ్ పొందండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6f70656e = open microsoft.com/link
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6f70656e = microsoft.com/link తెరవండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e70726f6d7074 = enter this code at microsoft.com/link on any device, then sign in to your personal Microsoft account.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e70726f6d7074 = ఏ పరికరంలోనైనా microsoft.com/link వద్ద ఈ కోడ్‌ను నమోదు చేసి, ఆపై మీ వ్యక్తిగత Microsoft ఖాతాలో సైన్ ఇన్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e7374617274696e67 = getting a sign-in code from Microsoft...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e7374617274696e67 = Microsoft నుండి సైన్-ఇన్ కోడ్ పొందుతోంది...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e77616974696e67 = waiting for Microsoft sign-in...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e77616974696e67 = Microsoft సైన్-ఇన్ కోసం వేచి ఉంది...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = open Microsoft app permissions
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = Microsoft యాప్ అనుమతులను తెరవండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved Microsoft sign-in and stops syncing new email. messages already in your journal stay. to remove solstone's permission at Microsoft too, open your Microsoft app permissions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = ఇది మీ సేవ్ చేసిన Microsoft సైన్-ఇన్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్‌ను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. Microsoft వద్ద కూడా solstone అనుమతిని తీసివేయడానికి మీ Microsoft యాప్ అనుమతులను తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = disconnect Outlook?
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = Outlook డిస్‌కనెక్ట్ చేయాలా?
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f7465 = { $i18nCategory ->
-    [one] Outlook is disconnected. 1 message already in your journal stays.
-   *[other] Outlook is disconnected. { $count } messages already in your journal stay.
+    [one] Outlook డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని 1 సందేశం అలాగే ఉంటుంది.
+   *[other] Outlook డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని { $count } సందేశాలు అలాగే ఉంటాయి.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Outlook is disconnected.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Outlook డిస్‌కనెక్ట్ అయింది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265636f6e6e656374 = reconnect Outlook
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265636f6e6e656374 = Outlookను మళ్ళీ కనెక్ట్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265766f6b652e6e6f7465 = your saved Microsoft sign-in has been removed from your journal. to withdraw permission at Microsoft too, remove solstone in your Microsoft app permissions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265766f6b652e6e6f7465 = మీ సేవ్ చేసిన Microsoft సైన్-ఇన్ మీ జర్నల్ నుండి తీసివేయబడింది. Microsoft వద్ద కూడా అనుమతిని వెనక్కి తీసుకోవడానికి, మీ Microsoft యాప్ అనుమతులలో solstoneను తీసివేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e64656e696564 = sign-in was cancelled in Microsoft. try again when you're ready.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e64656e696564 = Microsoftలో సైన్-ఇన్ రద్దయింది. మీరు సిద్ధంగా ఉన్నప్పుడు మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65786368616e6765 = couldn't finish signing in with Microsoft. try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65786368616e6765 = Microsoftతో సైన్ ఇన్ పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65787069726564 = that Microsoft sign-in attempt expired. try signing in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65787069726564 = ఆ Microsoft సైన్-ఇన్ ప్రయత్నం గడువు అయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6574776f726b = couldn't reach Microsoft right now. check your journal's internet connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6574776f726b = ప్రస్తుతం Microsoftతో కనెక్ట్ కాలేదు. మీ జర్నల్ ఇంటర్నెట్ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f78 = this Microsoft account doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f78 = ఈ Microsoft ఖాతాకు Outlook.com మెయిల్‌బాక్స్ లేదు. మెయిల్ ఉన్న వ్యక్తిగత Outlook.com, Hotmail, Live, లేదా MSN ఖాతాతో సైన్ ఇన్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f782e6163636f756e74 = { $account } doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f782e6163636f756e74 = { $account }కు Outlook.com మెయిల్‌బాక్స్ లేదు. మెయిల్ ఉన్న వ్యక్తిగత Outlook.com, Hotmail, Live, లేదా MSN ఖాతాతో సైన్ ఇన్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e73636f7065 = Microsoft returned a different permission than read-only mail, so your journal didn't keep the sign-in. try again and allow reading your mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e73636f7065 = మెయిల్ చదవడానికి మాత్రమే ఇచ్చే అనుమతి కాకుండా Microsoft వేరే అనుమతి ఇచ్చింది. అందువల్ల మీ జర్నల్ సైన్-ఇన్‌ను ఉంచలేదు. మళ్ళీ ప్రయత్నించి మీ మెయిల్ చదవడానికి అనుమతించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e617661696c61626c65 = this journal isn't keeping a Microsoft sign-in right now.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e617661696c61626c65 = ఈ జర్నల్ ప్రస్తుతం Microsoft సైన్-ఇన్‌ను ఉంచడం లేదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = couldn't reach Outlook right now. check your journal's internet connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = ప్రస్తుతం Outlookతో కనెక్ట్ కాలేదు. మీ జర్నల్ ఇంటర్నెట్ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Outlook removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = స్కాన్‌లు వేగంగా ఉండటానికి మీ జర్నల్ లోకల్ హెడర్ ఇండెక్స్‌ను ఉంచుతుంది. Outlookలో ఈమెయిల్‌ను తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది మీ జర్నల్ నుండి తీసివేయబడుతుంది. మీరు డిస్‌కనెక్ట్ చేసినా లేదా సైన్-ఇన్ ఆగినా, ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = మీ జర్నల్‌కు బయటి మోడల్ ప్రొవైడర్‌ను ఎంచుకుంటే, మీ జర్నల్ దానికి పంపేదానికి ఆ ప్రొవైడర్ నిబంధనలు వర్తిస్తాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7265766f6b65 = disconnecting removes your saved Microsoft sign-in and stops syncing. you can also remove solstone any time in your Microsoft account's app permissions (account.live.com/consent/Manage).
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7265766f6b65 = డిస్‌కనెక్ట్ చేస్తే మీ సేవ్ చేసిన Microsoft సైన్-ఇన్ తీసివేయబడుతుంది, సింక్ ఆగుతుంది. మీ Microsoft ఖాతా యాప్ అనుమతులలో (account.live.com/consent/Manage) కూడా ఎప్పుడైనా solstoneను తీసివేయవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7363616e = your journal reads headers first through Microsoft's mail interface, then reads and saves only the messages you choose. nothing lands in your journal until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7363616e = మీ జర్నల్ ముందుగా Microsoft మెయిల్ ఇంటర్‌ఫేస్ ద్వారా హెడర్‌లను చదువుతుంది, ఆపై మీరు ఎంచుకున్న సందేశాలను మాత్రమే చదివి సేవ్ చేస్తుంది. మీరు ఎంచుకునే వరకు మీ జర్నల్‌కు ఏదీ చేరదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7365727669636573 = if you turn on optional services operated by sol pbc, mail you bring in follows each service's rules. encrypted backup keeps an encrypted copy only you can read. confidential processing uses confidential hardware sol pbc operates; the service retains no content, no human reviews it, and nothing is used to train. private network connects your devices and your journal over a blind relay. solstone.me is an address and blind relay for agents you give access to in the agents app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7365727669636573 = sol pbc నడిపే ఐచ్ఛిక సేవలను మీరు ఆన్ చేస్తే, మీరు తెచ్చే మెయిల్ ప్రతి సేవ నియమాలను అనుసరిస్తుంది. ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ మీరు మాత్రమే చదవగలిగే ఎన్‌క్రిప్ట్ చేసిన కాపీని ఉంచుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ sol pbc నడిపే కాన్ఫిడెన్షియల్ హార్డ్‌వేర్‌ను వాడుతుంది. ఈ సేవ ఏ కంటెంట్‌నూ నిల్వ ఉంచదు, మనుషులెవరూ దాన్ని సమీక్షించరు, శిక్షణకు ఏదీ వాడరు. ప్రైవేట్ నెట్‌వర్క్ బ్లైండ్ రిలే ద్వారా మీ పరికరాలను, మీ జర్నల్‌ను కనెక్ట్ చేస్తుంది. ఏజెంట్‌ల యాప్‌లో మీరు యాక్సెస్ ఇచ్చే ఏజెంట్‌లకు solstone.me ఒక చిరునామా మరియు బ్లైండ్ రిలే.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = your Microsoft sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = మీ జర్నల్ నడిచే కంప్యూటర్‌లోని అంతర్నిర్మిత కీతో మీ Microsoft సైన్-ఇన్ సీల్ అయి ఉంటుంది. అందువల్ల అది అక్కడే తెరుచుకుంటుంది. బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా, ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ పోకుండా మళ్ళీ సైన్ ఇన్ చేస్తారు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = on the computer running your journal, it keeps your Microsoft sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = మీ జర్నల్ నడిచే కంప్యూటర్‌లో, అది నడుస్తున్నంత వరకే మీ Microsoft సైన్-ఇన్ ఉంచబడుతుంది. డిస్క్‌కు ఎప్పుడూ రాయబడదు. అందువల్ల అప్‌డేట్‌లతో సహా, ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = your Microsoft sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = మీ ఖాతాకు మీ ఆపరేటింగ్ సిస్టమ్ ఇచ్చే రక్షణతో మీ Microsoft సైన్-ఇన్ సేవ్ అవుతుంది. అది బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా మళ్ళీ సైన్ ఇన్ చేయాల్సి రావచ్చు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = this journal needs a fresh Microsoft sign-in. on the computer running your journal, it keeps your Microsoft sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్ నడిచే కంప్యూటర్‌లో అది నడుస్తున్నంత వరకే మీ Microsoft సైన్-ఇన్ ఉంచబడుతుంది. అందువల్ల అప్‌డేట్‌లతో సహా ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = this journal kept your Microsoft sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = ఈ జర్నల్ నడుస్తున్నంత వరకే మీ Microsoft సైన్-ఇన్‌ను ఉంచుకుంది. మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు సైన్-ఇన్ ముగిసింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e70617374652e706c616365686f6c646572 = http://localhost:.../auth/callback?...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = వ్యక్తిగత Outlook.com, Hotmail, Live, MSN మెయిల్‌బాక్స్‌ల కోసం. మీ బ్రౌజర్‌లో Microsoft తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = వ్యక్తిగత Outlook.com, Hotmail, Live, MSN మెయిల్‌బాక్స్‌ల కోసం. మీ బ్రౌజర్‌లో Microsoft తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు. మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or switch mailboxes to connect a different one.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = మీరు { $expected }కు బదులుగా { $actual }లో సైన్ ఇన్ చేశారు. ఈ మెయిల్‌బాక్స్ కొనసాగించడానికి { $expected }తో సైన్ ఇన్ చేయండి, లేదా వేరే మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి మెయిల్‌బాక్స్ మార్చండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e67656e6572616c = Outlook needs attention before syncing can resume. nothing new is coming in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e67656e6572616c = సింక్ కొనసాగడానికి ముందుగా Outlookను సరిచూడాలి. కొత్తవి ఏవీ రావడం లేదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e756e726561636861626c65 = couldn't reach Outlook right now. nothing new is coming in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e756e726561636861626c65 = ప్రస్తుతం Outlookతో కనెక్ట్ కాలేదు. కొత్తవి ఏవీ రావడం లేదు.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72756e732e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] this moves 1 email message from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
-   *[other] this moves { $count } email messages from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+    [one] ఇది { $date } నాటి సింక్ నుండి 1 ఈమెయిల్ సందేశాన్ని మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Outlookలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
+   *[other] ఇది { $date } నాటి సింక్ నుండి { $count } ఈమెయిల్ సందేశాలను మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Outlookలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e2e696e = sign in with Microsoft
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e2e696e = Microsoftతో సైన్ ఇన్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e696e2e7374617274696e67 = opening Microsoft sign-in...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e696e2e7374617274696e67 = Microsoft సైన్-ఇన్ తెరుచుకుంటోంది...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e626f756e6461727931 = deleting an email in Outlook that's already in your journal removes it as your mailbox syncs without using journal trash. restore it in Outlook while Outlook still has it to bring it back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e626f756e6461727931 = ఇప్పటికే మీ జర్నల్‌లోని ఈమెయిల్‌ను Outlookలో తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది జర్నల్ ట్రాష్ వాడకుండా తీసివేయబడుతుంది. దాన్ని వెనక్కి తీసుకురావడానికి Outlookలో ఇంకా ఉన్నప్పుడే Outlookలో రీస్టోర్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e636865636b2e73746172746564 = checking Outlook for new messages.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e636865636b2e73746172746564 = కొత్త సందేశాల కోసం Outlookను సరిచూస్తోంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c657274 = Microsoft stopped this sign-in, so nothing new is coming in. this can happen if you removed solstone in your Microsoft account, changed your Microsoft password, or if Microsoft stopped allowing sign-in for solstone. messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c657274 = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది, అందువల్ల కొత్తవి ఏవీ రావడం లేదు. మీరు మీ Microsoft ఖాతాలో solstoneను తీసివేసినా, మీ Microsoft పాస్‌వర్డ్ మార్చినా, లేదా Microsoft solstoneకు సైన్-ఇన్ అనుమతించడం ఆపినా ఇది జరగవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c6572742e6e6f6f66666572 = Microsoft stopped this sign-in, so nothing new is coming in. messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c6572742e6e6f6f66666572 = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది, అందువల్ల కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e68696e74 = your messages and choice stay as they are once you sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e68696e74 = మీరు మళ్ళీ సైన్ ఇన్ చేసిన తర్వాత మీ సందేశాలు, ఎంపిక అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f77 = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f77 = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f772e6e6f6f66666572 = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f772e6e6f6f66666572 = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = sign in with Microsoft again
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = Microsoftతో మళ్ళీ సైన్ ఇన్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = connecting Outlook replaces the saved choice and header index for { $account }. messages already in your journal stay; if you reconnect { $account } later, your journal will scan and let you choose again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = Outlookను కనెక్ట్ చేస్తే { $account } కోసం సేవ్ చేసిన ఎంపిక, హెడర్ ఇండెక్స్ భర్తీ అవుతాయి. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీరు తర్వాత { $account }ను మళ్ళీ కనెక్ట్ చేస్తే, మీ జర్నల్ స్కాన్ చేసి మళ్ళీ ఎంచుకోనిస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = your journal follows one mailbox at a time. connecting Outlook stops syncing { $current } and drops its saved sign-in, header index, and saved choice.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = మీ జర్నల్ ఒకేసారి ఒక మెయిల్‌బాక్స్‌ను మాత్రమే అనుసరిస్తుంది. Outlookను కనెక్ట్ చేస్తే { $current } సింక్ ఆగిపోయి, దాని సేవ్ చేసిన సైన్-ఇన్, హెడర్ ఇండెక్స్, సేవ్ చేసిన ఎంపిక తీసివేయబడతాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e636f6e6669726d = continue to Microsoft sign-in
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e636f6e6669726d = Microsoft సైన్-ఇన్‌కు వెళ్ళండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6b656570 = messages already in your journal from { $current } stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6b656570 = { $current } నుండి ఇప్పటికే మీ జర్నల్‌లో ఉన్న సందేశాలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e72657665727365 = going back to { $current } later means connecting it, scanning headers, and choosing what comes in again. if you cancel Microsoft sign-in, { $current } stays as it is.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e72657665727365 = తర్వాత { $current }కు తిరిగి వెళ్లాలంటే దాన్ని కనెక్ట్ చేసి, హెడర్‌లను స్కాన్ చేసి, ఏవి స్వీకరించాలో మళ్ళీ ఎంచుకోవాలి. మీరు Microsoft సైన్-ఇన్‌ను రద్దు చేస్తే, { $current } అలాగే ఉంటుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = switch from { $current } to Outlook?
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = { $current } నుండి Outlookకు మారాలా?
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = మీ మెయిల్‌ను చదవడానికి మాత్రమే మీ జర్నల్ Microsoftను అడుగుతుంది. Outlookలో దేనినీ ఎప్పుడూ పంపదు, మార్చదు, తొలగించదు. మీ జర్నల్ నేరుగా Microsoftతో కనెక్ట్ అవుతుంది. సైన్-ఇన్, సింక్‌లో sol pbc ఉండదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = didn't redirect back? use a short code instead
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = మళ్ళీ ఇక్కడికి రాలేదా? బదులుగా చిన్న కోడ్ వాడండి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656e74696f6e2e616c657274 = మీ మెయిల్ సైన్-ఇన్‌ను పునరుద్ధరించాలి. సింక్ మళ్ళీ మొదలవడానికి సైన్ ఇన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సందేశాలు అలాగే ఉంటాయి.
 
@@ -25538,9 +25538,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e676f6f676c652e737562 = మెయిల్ చూడటానికి మాత్రమే అనుమతి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f6674 = sign in with Microsoft
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f6674 = Microsoftతో సైన్ ఇన్
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f66742e737562 = read-only mail permission
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f66742e737562 = మెయిల్ చదవడానికి మాత్రమే అనుమతి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f7264 = యాప్ పాస్‌వర్డ్
 

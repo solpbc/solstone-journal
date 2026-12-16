@@ -23542,7 +23542,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f7465 = လမ်းညွှန်ဖြင့် Google စီစဉ်သတ်မှတ်ရန် Gmail ကို ရွေးပါ။ စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်ဖြင့် IMAP သုံးနိုင်သည့် ဝန်ဆောင်မှုအတွက် IMAP ကို ရွေးပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f74652e6d6963726f736f6674 = choose Gmail, personal Outlook, or IMAP for any provider that supports IMAP with a password or app password.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f74652e6d6963726f736f6674 = Gmail သို့မဟုတ် ကိုယ်ပိုင် Outlook ကို ရွေးပါ။ စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်ဖြင့် IMAP သုံးနိုင်သည့် ဝန်ဆောင်မှုအတွက် IMAP ကို ရွေးပါ။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e72656173737572616e6365 = စကင်ဖတ်နေစဉ် မည်သည့်အရာမျှ ထပ်တူမညှိပါ။ မည်သည့်စာမျှ မဝင်မီ တွေ့ရှိသည်များကို ပြန်စစ်နိုင်မည်။
 
@@ -23646,9 +23646,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e686
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d616e75616c = { $domain } အတွက် IMAP ဆက်တင်များကို အလိုအလျောက် ရှာမတွေ့ပါ။ အီးမေးလ်ဆာဗာ၏ အသေးစိတ်အချက်အလက်ကို အောက်တွင် ထည့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e6e6f74696365 = { $provider } uses the Outlook sign-in setup.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e6e6f74696365 = { $provider } သည် Outlook ဖြင့် လက်မှတ်ထိုးဝင်သည့် စီစဉ်သတ်မှတ်မှုကို သုံးသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e737769746368 = use Outlook setup
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e737769746368 = Outlook စီစဉ်သတ်မှတ်မှု သုံး
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e7072696d6172792e757365726e616d652e6e6f7465 = အောက်ရှိ IMAP ဝင်ရောက်အသုံးပြုမည့် အမည်အကွက်တွင် ကိုယ်ပိုင်ဒိုမိန်း လိပ်စာအစား အဓိက @icloud.com လိပ်စာကို ထည့်ပါ။
 
@@ -23656,7 +23656,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f6674 = Microsoft က Outlook၊ Hotmail၊ Live နှင့် Microsoft 365 စာတိုက်ပုံးများအတွက် IMAP စကားဝှက်များကို ရပ်ဆိုင်းခဲ့သည်။ ဤနေရာတွင် Microsoft ဖြင့် လက်မှတ်ထိုးဝင်မှု မရသေးပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f66742e776f726b = Microsoft 365 work and school mailboxes aren't supported here yet. Microsoft retired IMAP passwords for them, and Outlook sign-in here works only with personal Outlook.com, Hotmail, Live, and MSN accounts.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f66742e776f726b = Microsoft 365 အလုပ်နှင့် ကျောင်း စာတိုက်ပုံးများကို ဤနေရာတွင် မပံ့ပိုးသေးပါ။ Microsoft က ၎င်းတို့အတွက် IMAP စကားဝှက်များကို ရပ်ဆိုင်းခဲ့ပြီး ဤနေရာရှိ Outlook လက်မှတ်ထိုးဝင်မှုသည် ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live နှင့် MSN အကောင့်များဖြင့်သာ အလုပ်လုပ်သည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e7265646966666d61696c = အခမဲ့ Rediffmail စာတိုက်ပုံးများတွင် IMAP သုံးခွင့် မပါဝင်ပါ။ Rediffmail Pro ရှိလျှင် ဆာဗာ ဆက်တင်များကို အောက်တွင် ထည့်ပါ။
 
@@ -23970,150 +23970,147 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e73746561647
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = စာအသစ်များ ရှိမရှိ အီးမေးလ်စာတိုက်ပုံးကို စစ်ဆေးနေသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = copied
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = ကူးယူပြီး
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f7079 = copy code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f7079 = ကုဒ် ကူးယူ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e656e747279 = signing in on another device? use a short code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e656e747279 = အခြားစက်တွင် လက်မှတ်ထိုးဝင်မည်လား။ ကုဒ်တို သုံးပါ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726564 = that sign-in code expired before sign-in finished. get a new code to try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726564 = လက်မှတ်ထိုးဝင်မှု မပြီးမီ ထိုလက်မှတ်ထိုးဝင်ရန် ကုဒ် သက်တမ်းကုန်သွားသည်။ ထပ်စမ်းရန် ကုဒ်အသစ် ရယူပါ။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726573 = { $i18nCategory ->
-    [one] expires in 1 min
-   *[other] expires in { $count } min
+   *[other] { $count } မိနစ်အကြာတွင် သက်တမ်းကုန်မည်
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e657870697265732e736f6f6e = expires in under 1 min
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e657870697265732e736f6f6e = 1 မိနစ်မပြည့်မီ သက်တမ်းကုန်မည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6e6577 = get a new code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6e6577 = ကုဒ်အသစ် ရယူ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6f70656e = open microsoft.com/link
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6f70656e = microsoft.com/link ဖွင့်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e70726f6d7074 = enter this code at microsoft.com/link on any device, then sign in to your personal Microsoft account.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e70726f6d7074 = မည်သည့်စက်တွင်မဆို microsoft.com/link ၌ ဤကုဒ်ကို ထည့်ပြီး ကိုယ်ပိုင် Microsoft အကောင့်ထဲ လက်မှတ်ထိုးဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e7374617274696e67 = getting a sign-in code from Microsoft...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e7374617274696e67 = Microsoft ထံမှ လက်မှတ်ထိုးဝင်ရန် ကုဒ် ရယူနေသည်...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e77616974696e67 = waiting for Microsoft sign-in...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e77616974696e67 = Microsoft လက်မှတ်ထိုးဝင်မှုကို စောင့်နေသည်...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = open Microsoft app permissions
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = Microsoft အက်ပ် ခွင့်ပြုချက်များ ဖွင့်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved Microsoft sign-in and stops syncing new email. messages already in your journal stay. to remove solstone's permission at Microsoft too, open your Microsoft app permissions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = ၎င်းက သိမ်းထားသည့် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ Microsoft တွင်လည်း solstone ၏ ခွင့်ပြုချက်ကို ဖယ်ရှားရန် Microsoft အက်ပ် ခွင့်ပြုချက်များကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = disconnect Outlook?
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = Outlook နှင့် ချိတ်ဆက်မှု ဖြတ်မည်လား။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f7465 = { $i18nCategory ->
-    [one] Outlook is disconnected. 1 message already in your journal stays.
-   *[other] Outlook is disconnected. { $count } messages already in your journal stay.
+   *[other] Outlook နှင့် ချိတ်ဆက်မှု ဖြတ်ထားသည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာ { $count } စောင် ဆက်ရှိမည်။
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Outlook is disconnected.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Outlook နှင့် ချိတ်ဆက်မှု ဖြတ်ထားသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265636f6e6e656374 = reconnect Outlook
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265636f6e6e656374 = Outlook နှင့် ပြန်ချိတ်ဆက်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265766f6b652e6e6f7465 = your saved Microsoft sign-in has been removed from your journal. to withdraw permission at Microsoft too, remove solstone in your Microsoft app permissions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265766f6b652e6e6f7465 = သိမ်းထားသည့် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ်မှ ဖယ်ရှားပြီး ဖြစ်သည်။ Microsoft တွင်လည်း ခွင့်ပြုချက် ရုပ်သိမ်းရန် Microsoft အက်ပ် ခွင့်ပြုချက်များတွင် solstone ကို ဖယ်ရှားပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e64656e696564 = sign-in was cancelled in Microsoft. try again when you're ready.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e64656e696564 = Microsoft တွင် လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။ အဆင်သင့်ဖြစ်သည့်အခါ ထပ်စမ်းပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65786368616e6765 = couldn't finish signing in with Microsoft. try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65786368616e6765 = Microsoft ဖြင့် လက်မှတ်ထိုးဝင်မှု အပြီးမလုပ်နိုင်ပါ။ ထပ်စမ်းပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65787069726564 = that Microsoft sign-in attempt expired. try signing in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65787069726564 = ထို Microsoft လက်မှတ်ထိုးဝင်မှု သက်တမ်းကုန်သွားပြီ။ ပြန်လည် လက်မှတ်ထိုးဝင်ကြည့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6574776f726b = couldn't reach Microsoft right now. check your journal's internet connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6574776f726b = လောလောဆယ် Microsoft ကို ချိတ်ဆက်မရပါ။ ဂျာနယ်၏ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f78 = this Microsoft account doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f78 = ဤ Microsoft အကောင့်တွင် Outlook.com စာတိုက်ပုံး မရှိပါ။ အီးမေးလ်ရှိသည့် ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live သို့မဟုတ် MSN အကောင့်ဖြင့် လက်မှတ်ထိုးဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f782e6163636f756e74 = { $account } doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f782e6163636f756e74 = { $account } တွင် Outlook.com စာတိုက်ပုံး မရှိပါ။ အီးမေးလ်ရှိသည့် ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live သို့မဟုတ် MSN အကောင့်ဖြင့် လက်မှတ်ထိုးဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e73636f7065 = Microsoft returned a different permission than read-only mail, so your journal didn't keep the sign-in. try again and allow reading your mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e73636f7065 = Microsoft က အီးမေးလ် ဖတ်ရုံသာ ခွင့်ပြုချက်နှင့် မတူသည့် ခွင့်ပြုချက် ပေးသဖြင့် ဂျာနယ်က ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းခဲ့ပါ။ ထပ်စမ်းပြီး အီးမေးလ် ဖတ်ရန် ခွင့်ပြုပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e617661696c61626c65 = this journal isn't keeping a Microsoft sign-in right now.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e617661696c61626c65 = လောလောဆယ် ဤဂျာနယ်က Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းထားပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = couldn't reach Outlook right now. check your journal's internet connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = လောလောဆယ် Outlook ကို ချိတ်ဆက်မရပါ။ ဂျာနယ်၏ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Outlook removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ Outlook တွင် စာတစ်စောင် ဖျက်လျှင် စာတိုက်ပုံးကို ထပ်တူညှိချိန်တွင် ဂျာနယ်မှလည်း ဖယ်ရှားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် သို့မဟုတ် လက်မှတ်ထိုးဝင်မှု ရပ်လျှင် ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = ဂျာနယ်အတွက် ပြင်ပ မော်ဒယ် ဝန်ဆောင်မှုပေးသူကို ရွေးထားလျှင် ဂျာနယ်က ထိုဝန်ဆောင်မှုပေးသူထံ ပို့သည့် အချက်အလက်အပေါ် ၎င်း၏ စည်းကမ်းချက်များ သက်ရောက်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7265766f6b65 = disconnecting removes your saved Microsoft sign-in and stops syncing. you can also remove solstone any time in your Microsoft account's app permissions (account.live.com/consent/Manage).
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7265766f6b65 = ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသည့် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ Microsoft အကောင့်၏ အက်ပ် ခွင့်ပြုချက်များ (account.live.com/consent/Manage) တွင်လည်း solstone ကို အချိန်မရွေး ဖယ်ရှားနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7363616e = your journal reads headers first through Microsoft's mail interface, then reads and saves only the messages you choose. nothing lands in your journal until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7363616e = ဂျာနယ်က Microsoft ၏ အီးမေးလ် အင်တာဖေ့စ်မှတစ်ဆင့် စာခေါင်းစီးများကို အရင် ဖတ်ပြီးနောက် ရွေးထားသည့် စာများကိုသာ ဖတ်၍ သိမ်းသည်။ မရွေးမချင်း ဂျာနယ်ထဲ မည်သည့်အရာမျှ မရောက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7365727669636573 = if you turn on optional services operated by sol pbc, mail you bring in follows each service's rules. encrypted backup keeps an encrypted copy only you can read. confidential processing uses confidential hardware sol pbc operates; the service retains no content, no human reviews it, and nothing is used to train. private network connects your devices and your journal over a blind relay. solstone.me is an address and blind relay for agents you give access to in the agents app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7365727669636573 = sol pbc လည်ပတ်ပေးသည့် ရွေးချယ်နိုင်သော ဝန်ဆောင်မှုများကို ဖွင့်လျှင် ထည့်သွင်းသည့် အီးမေးလ်များသည် ဝန်ဆောင်မှုတစ်ခုစီ၏ စည်းမျဉ်းများကို လိုက်နာသည်။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူက သင်တစ်ဦးတည်းသာ ဖတ်နိုင်သည့် ကုဒ်ဝှက်ထားသည့် မိတ္တူကို သိမ်းထားသည်။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက sol pbc လည်ပတ်ပေးသည့် လျှို့ဝှက်လုပ်ဆောင်နိုင်သော ဟာ့ဒ်ဝဲကို သုံးသည်။ ဝန်ဆောင်မှုက အကြောင်းအရာကို မသိမ်းထားပါ၊ လူက ပြန်မစစ်ပါ၊ လေ့ကျင့်ရန် မည်သည့်အရာကိုမျှ မသုံးပါ။ သီးသန့်ကွန်ရက်က ဖြတ်သန်းသည့် ဒေတာကို ဖတ်မရသော ရီလေးမှတစ်ဆင့် သင့်စက်များနှင့် ဂျာနယ်ကို ချိတ်ဆက်ပေးသည်။ solstone.me သည် အေးဂျင့်များ အက်ပ်တွင် သင် ဝင်ရောက်အသုံးပြုခွင့် ပေးထားသည့် အေးဂျင့်များအတွက် လိပ်စာနှင့် ဖြတ်သန်းသည့် ဒေတာကို ဖတ်မရသော ရီလေး ဖြစ်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = your Microsoft sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် ပါပြီးသား ကီးဖြင့် အလုံပိတ်ထားသဖြင့် ထိုနေရာတွင်သာ ဖွင့်နိုင်သည်။ အရန်မိတ္တူများတွင် မထည့်ပါ။ ဂျာနယ်ကို ရွှေ့လျှင် သို့မဟုတ် ပြန်ယူလျှင် ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ မဆုံးရှုံးပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = on the computer running your journal, it keeps your Microsoft sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားပြီး ဒစ်ခ်သို့ မည်သည့်အခါမျှ မရေးပါ။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = your Microsoft sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို အကောင့်အတွက် လည်ပတ်စနစ်၏ ကာကွယ်မှုဖြင့် သိမ်းထားပြီး အရန်မိတ္တူများတွင် မထည့်ပါ။ ဂျာနယ်ကို ရွှေ့လျှင် သို့မဟုတ် ပြန်ယူလျှင် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ဂျာနယ်၏ ဤဗားရှင်းတွင် Microsoft လက်မှတ်ထိုးဝင်မှု မရနိုင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသားကို ဆက်ထားနိုင်သည် သို့မဟုတ် အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် ချိတ်ဆက်မှု ဖြတ်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = this journal needs a fresh Microsoft sign-in. on the computer running your journal, it keeps your Microsoft sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားသည်။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = this journal kept your Microsoft sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = ဤဂျာနယ်က Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားခဲ့ပြီး ဂျာနယ် ပြန်စချိန်တွင် ဝင်ရောက်မှု ပြီးဆုံးခဲ့သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ဂျာနယ်၏ ဤဗားရှင်းတွင် Microsoft လက်မှတ်ထိုးဝင်မှု မရနိုင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသားကို ဆက်ထားနိုင်သည် သို့မဟုတ် အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် ချိတ်ဆက်မှု ဖြတ်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = ဂျာနယ် ပြန်စတိုင်း Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = ဂျာနယ် ပြန်စတိုင်း Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e70617374652e706c616365686f6c646572 = http://localhost:.../auth/callback?...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live နှင့် MSN စာတိုက်ပုံးများအတွက် ဖြစ်သည်။ ဘရောက်ဇာတွင် Microsoft ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ထည့်သွင်းမည့်အရာကို မရွေးမချင်း မည်သည့်အရာမျှ ထပ်တူမညှိပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live နှင့် MSN စာတိုက်ပုံးများအတွက် ဖြစ်သည်။ ဘရောက်ဇာတွင် Microsoft ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ထည့်သွင်းမည့်အရာကို မရွေးမချင်း မည်သည့်အရာမျှ ထပ်တူမညှိပါ။ ဂျာနယ် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or switch mailboxes to connect a different one.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = { $expected } အစား { $actual } သို့ လက်မှတ်ထိုးဝင်ခဲ့သည်။ ဤစာတိုက်ပုံးကို ဆက်သုံးရန် { $expected } ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် စာတိုက်ပုံး ပြောင်းပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e67656e6572616c = Outlook needs attention before syncing can resume. nothing new is coming in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e67656e6572616c = Outlook ထပ်တူညှိမှု မဆက်မီ စစ်ဆေးရန်လိုသည်။ စာအသစ် မဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e756e726561636861626c65 = couldn't reach Outlook right now. nothing new is coming in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e756e726561636861626c65 = လောလောဆယ် Outlook ကို ချိတ်ဆက်မရပါ။ စာအသစ် မဝင်ပါ။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72756e732e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] this moves 1 email message from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
-   *[other] this moves { $count } email messages from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+   *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ Outlook တွင် မည်သည့်အရာမျှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲတွင် ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e2e696e = sign in with Microsoft
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e2e696e = Microsoft ဖြင့် လက်မှတ်ထိုးဝင်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e696e2e7374617274696e67 = opening Microsoft sign-in...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e696e2e7374617274696e67 = Microsoft လက်မှတ်ထိုးဝင်မှု ဖွင့်နေသည်...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e626f756e6461727931 = deleting an email in Outlook that's already in your journal removes it as your mailbox syncs without using journal trash. restore it in Outlook while Outlook still has it to bring it back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e626f756e6461727931 = ဂျာနယ်ထဲ ရှိပြီးသား အီးမေးလ်တစ်စောင်ကို Outlook တွင် ဖျက်လျှင် စာတိုက်ပုံး ထပ်တူညှိချိန်တွင် ဂျာနယ်၏ အမှိုက်ပုံး မသုံးဘဲ ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ထည့်ရန် Outlook တွင် စာရှိနေစဉ် ထိုနေရာတွင် ပြန်ယူပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e636865636b2e73746172746564 = checking Outlook for new messages.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e636865636b2e73746172746564 = စာအသစ်များ ရှိမရှိ Outlook ကို စစ်ဆေးနေသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c657274 = Microsoft stopped this sign-in, so nothing new is coming in. this can happen if you removed solstone in your Microsoft account, changed your Microsoft password, or if Microsoft stopped allowing sign-in for solstone. messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c657274 = Microsoft က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ Microsoft အကောင့်တွင် solstone ကို ဖယ်ရှားလျှင်၊ Microsoft စကားဝှက် ပြောင်းလျှင် သို့မဟုတ် Microsoft က solstone အတွက် လက်မှတ်ထိုးဝင်မှုကို ခွင့်မပြုတော့လျှင် ဖြစ်နိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c6572742e6e6f6f66666572 = Microsoft stopped this sign-in, so nothing new is coming in. messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c6572742e6e6f6f66666572 = Microsoft က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ဂျာနယ်၏ ဤဗားရှင်းတွင် Microsoft လက်မှတ်ထိုးဝင်မှု မရနိုင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသားကို ဆက်ထားနိုင်သည် သို့မဟုတ် အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် ချိတ်ဆက်မှု ဖြတ်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e68696e74 = your messages and choice stay as they are once you sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e68696e74 = ပြန်လည် လက်မှတ်ထိုးဝင်ပြီးသည်နှင့် စာများနှင့် ရွေးချယ်မှု မူလအတိုင်း ရှိနေမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f77 = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f77 = Microsoft က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f772e6e6f6f66666572 = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f772e6e6f6f66666572 = Microsoft က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = sign in with Microsoft again
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = connecting Outlook replaces the saved choice and header index for { $account }. messages already in your journal stay; if you reconnect { $account } later, your journal will scan and let you choose again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = Outlook ကို ချိတ်ဆက်ခြင်းက { $account } အတွက် သိမ်းထားသည့် ရွေးချယ်မှုနှင့် စာခေါင်းစီး အညွှန်းကို အစားထိုးသည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ နောက်ပိုင်းတွင် { $account } ကို ပြန်ချိတ်ဆက်လျှင် ဂျာနယ်က စကင်ဖတ်ပြီး ထပ်မံ ရွေးချယ်ခွင့် ပေးမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = your journal follows one mailbox at a time. connecting Outlook stops syncing { $current } and drops its saved sign-in, header index, and saved choice.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = ဂျာနယ်က တစ်ကြိမ်လျှင် စာတိုက်ပုံး တစ်ခုကိုသာ ချိတ်ဆက်ထားသည်။ Outlook ကို ချိတ်ဆက်ခြင်းက { $current } ထပ်တူညှိမှုကို ရပ်ပြီး ၎င်း၏ သိမ်းထားသည့် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှု၊ စာခေါင်းစီး အညွှန်းနှင့် သိမ်းထားသည့် ရွေးချယ်မှုကို ဖယ်ရှားမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e636f6e6669726d = continue to Microsoft sign-in
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e636f6e6669726d = Microsoft လက်မှတ်ထိုးဝင်မှုသို့ ဆက်သွား
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6b656570 = messages already in your journal from { $current } stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6b656570 = { $current } မှ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e72657665727365 = going back to { $current } later means connecting it, scanning headers, and choosing what comes in again. if you cancel Microsoft sign-in, { $current } stays as it is.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e72657665727365 = နောက်ပိုင်းတွင် { $current } သို့ ပြန်ပြောင်းလိုလျှင် ပြန်ချိတ်ဆက်ခြင်း၊ စာခေါင်းစီးများ စကင်ဖတ်ခြင်းနှင့် ထည့်သွင်းမည့်အရာကို ထပ်မံ ရွေးချယ်ခြင်းတို့ ပြုလုပ်ရမည်။ Microsoft လက်မှတ်ထိုးဝင်မှုကို ပယ်ဖျက်လျှင် { $current } မူလအတိုင်း ရှိနေမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = switch from { $current } to Outlook?
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = { $current } မှ Outlook သို့ ပြောင်းမည်လား။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = ဂျာနယ်က အီးမေးလ်ကို ဖတ်ရုံသာ Microsoft ထံ ခွင့်တောင်းသည်။ Outlook တွင် မည်သည့်အရာကိုမျှ ပို့ခြင်း၊ ပြောင်းခြင်း သို့မဟုတ် ဖျက်ခြင်း မလုပ်ပါ။ ဂျာနယ်က Microsoft နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = didn't redirect back? use a short code instead
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = ဤနေရာသို့ ပြန်မရောက်ပါသလား။ ကုဒ်တို အစားထိုးသုံးပါ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656e74696f6e2e616c657274 = အီးမေးလ် ဝင်ရောက်မှုကို သက်တမ်းတိုးရန် လိုသည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
@@ -24303,9 +24300,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e676f6f676c652e737562 = အီးမေးလ် ကြည့်ရုံသာ ခွင့်ပြုချက်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f6674 = sign in with Microsoft
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f6674 = Microsoft ဖြင့် လက်မှတ်ထိုးဝင်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f66742e737562 = read-only mail permission
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f66742e737562 = အီးမေးလ် ဖတ်ရုံသာ ခွင့်ပြုချက်
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f7264 = အက်ပ်သုံး စကားဝှက်
 

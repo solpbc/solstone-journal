@@ -6849,3 +6849,161 @@ journal.window.sources.bluesky.disc.confirm = ยกเลิกการเช�
 journal.window.sources.bluesky.disc.cancel = เชื่อมต่อไว้ต่อ
 
 journal.window.sources.bluesky.disc.receipt = ยกเลิกการเชื่อมต่อ { $account } แล้ว รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
+journal.window.sources.email.provider.microsoft = Outlook
+
+journal.window.sources.email.provider.microsoft.kind = Outlook.com, Hotmail, Live, MSN
+
+journal.window.sources.email.connect.provider.note.microsoft = เลือก Gmail, Outlook ส่วนตัว หรือ IMAP สำหรับผู้ให้บริการใดก็ได้ที่รองรับ IMAP แบบใช้รหัสผ่านหรือรหัสผ่านแอป
+
+journal.window.sources.email.discover.microsoft.notice = { $provider } ใช้การตั้งค่าแบบลงชื่อเข้าใช้ Outlook
+
+journal.window.sources.email.discover.microsoft.switch = ใช้การตั้งค่า Outlook
+
+journal.window.sources.email.discover.unsupported.microsoft.work = ที่นี่ยังไม่รองรับกล่องจดหมาย Microsoft 365 สำหรับที่ทำงานและสถานศึกษา Microsoft เลิกใช้รหัสผ่าน IMAP สำหรับกล่องจดหมายเหล่านี้แล้ว และการลงชื่อเข้าใช้ Outlook ที่นี่ใช้ได้เฉพาะบัญชีส่วนตัวของ Outlook.com, Hotmail, Live และ MSN
+
+journal.window.sources.email.microsoft.trust.surface = journal ของคุณขอจาก Microsoft เฉพาะสิทธิ์อ่านอีเมลของคุณ และจะไม่ส่ง เปลี่ยนแปลง หรือลบอะไรใน Outlook journal เชื่อมต่อกับ Microsoft โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์
+
+journal.window.sources.email.microsoft.fold.scan = journal ของคุณอ่านส่วนหัวก่อนผ่านอินเทอร์เฟซอีเมลของ Microsoft จากนั้นจะอ่านและบันทึกเฉพาะข้อความที่คุณเลือก จะยังไม่มีข้อความเข้า journal ของคุณจนกว่าคุณจะเลือก
+
+journal.window.sources.email.microsoft.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Outlook จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือการลงชื่อเข้าใช้หยุดทำงาน ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.fold.services = หากคุณเปิดใช้บริการเสริมที่ดำเนินการโดย sol pbc อีเมลที่คุณนำเข้าจะเป็นไปตามกฎของแต่ละบริการ ข้อมูลสำรองที่เข้ารหัสเก็บสำเนาที่เข้ารหัสซึ่งมีเพียงคุณเท่านั้นที่อ่านได้ confidential processing ใช้ฮาร์ดแวร์ที่ประมวลผลแบบเป็นความลับที่ sol pbc ดำเนินการ บริการไม่เก็บเนื้อหาไว้ ไม่มีคนตรวจทาน และไม่นำข้อมูลใดไปใช้ฝึกโมเดล เครือข่ายส่วนตัวเชื่อมต่ออุปกรณ์และ journal ของคุณผ่านรีเลย์ที่อ่านข้อมูลไม่ได้ solstone.me คือที่อยู่และรีเลย์ที่อ่านข้อมูลไม่ได้สำหรับเอเจนต์ที่คุณให้สิทธิ์เข้าถึงในแอปเอเจนต์
+
+journal.window.sources.email.microsoft.fold.provider = หากคุณเลือกผู้ให้บริการโมเดลภายนอกให้ journal ข้อกำหนดของผู้ให้บริการนั้นจะใช้กับสิ่งที่ journal ส่งให้
+
+journal.window.sources.email.microsoft.fold.storage.hardware = ข้อมูลการลงชื่อเข้าใช้ Microsoft ของคุณถูกปิดผนึกด้วยคีย์ที่อยู่ในคอมพิวเตอร์ที่รัน journal จึงเปิดได้เฉพาะบนเครื่องนั้น และไม่รวมอยู่ในข้อมูลสำรอง หากย้ายหรือกู้คืน journal คุณจะต้องลงชื่อเข้าใช้อีกครั้ง โดยอีเมลที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.fold.storage.osstore = ข้อมูลการลงชื่อเข้าใช้ Microsoft ถูกบันทึกโดยใช้การปกป้องบัญชีของคุณจากระบบปฏิบัติการ และไม่รวมอยู่ในข้อมูลสำรอง หากย้ายหรือกู้คืน journal คุณอาจต้องลงชื่อเข้าใช้อีกครั้ง อีเมลที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.fold.storage.memory = บนคอมพิวเตอร์ที่รัน journal ระบบเก็บข้อมูลการลงชื่อเข้าใช้ Microsoft ไว้เฉพาะขณะ journal ทำงานและไม่เขียนลงดิสก์ คุณจึงต้องลงชื่อเข้าใช้อีกครั้งทุกครั้งที่เริ่มใหม่ รวมถึงหลังอัปเดต อีเมลที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.fold.revoke = การตัดการเชื่อมต่อจะนำข้อมูลการลงชื่อเข้าใช้ Microsoft ที่บันทึกไว้ออกและหยุดซิงก์ คุณยังนำ solstone ออกได้ทุกเมื่อในสิทธิ์ของแอปในบัญชี Microsoft ของคุณ (account.live.com/consent/Manage)
+
+journal.window.sources.email.microsoft.sign.in = ลงชื่อเข้าใช้ด้วย Microsoft
+
+journal.window.sources.email.microsoft.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้ Microsoft…
+
+journal.window.sources.email.microsoft.reassure = สำหรับกล่องจดหมายส่วนตัวของ Outlook.com, Hotmail, Live และ MSN เปิด Microsoft ในเบราว์เซอร์ของคุณ ระบบจะไม่ซิงก์จนกว่าคุณจะตรวจทานสิ่งที่พบและเลือกสิ่งที่จะนำเข้า
+
+journal.window.sources.email.microsoft.reassure.memory = สำหรับกล่องจดหมายส่วนตัวของ Outlook.com, Hotmail, Live และ MSN เปิด Microsoft ในเบราว์เซอร์ของคุณ ระบบจะไม่ซิงก์จนกว่าคุณจะตรวจทานสิ่งที่พบและเลือกสิ่งที่จะนำเข้า คุณต้องลงชื่อเข้าใช้อีกครั้งทุกครั้งที่ journal เริ่มใหม่
+
+journal.window.sources.email.microsoft.code.entry = ลงชื่อเข้าใช้บนอุปกรณ์อื่นหรือ? ใช้รหัสสั้น
+
+journal.window.sources.email.microsoft.waiting.code.switch = เบราว์เซอร์ไม่พากลับมาหรือ? ใช้รหัสสั้นแทน
+
+journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
+
+journal.window.sources.email.microsoft.code.starting = กำลังขอรหัสลงชื่อเข้าใช้จาก Microsoft…
+
+journal.window.sources.email.microsoft.code.prompt = ป้อนรหัสนี้ที่ microsoft.com/link บนอุปกรณ์ใดก็ได้ แล้วลงชื่อเข้าใช้บัญชี Microsoft ส่วนตัวของคุณ
+
+journal.window.sources.email.microsoft.code.copy = คัดลอกรหัส
+
+journal.window.sources.email.microsoft.code.copied = คัดลอกแล้ว
+
+journal.window.sources.email.microsoft.code.open = เปิด microsoft.com/link
+
+journal.window.sources.email.microsoft.code.expires = { $quantity ->
+       *[other] หมดอายุใน { $count } นาที
+    }
+
+journal.window.sources.email.microsoft.code.expires.soon = หมดอายุในไม่ถึง 1 นาที
+
+journal.window.sources.email.microsoft.code.waiting = กำลังรอการลงชื่อเข้าใช้ Microsoft…
+
+journal.window.sources.email.microsoft.code.expired = รหัสลงชื่อเข้าใช้นั้นหมดอายุก่อนลงชื่อเข้าใช้เสร็จ ขอรหัสใหม่เพื่อลองอีกครั้ง
+
+journal.window.sources.email.microsoft.code.new = ขอรหัสใหม่
+
+journal.window.sources.email.microsoft.switch.disconnected.note = การเชื่อมต่อ Outlook จะแทนที่ตัวเลือกที่บันทึกไว้และดัชนีส่วนหัวของ { $account } ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ หากคุณเชื่อมต่อ { $account } ใหม่ในภายหลัง journal ของคุณจะสแกนและให้คุณเลือกอีกครั้ง
+
+journal.window.sources.email.microsoft.switch.modal.title = สลับจาก { $current } เป็น Outlook หรือไม่?
+
+journal.window.sources.email.microsoft.switch.modal.keep = ข้อความจาก { $current } ที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.switch.modal.change = journal ของคุณเชื่อมต่อกล่องจดหมายได้ทีละ 1 กล่อง การเชื่อมต่อ Outlook จะหยุดซิงก์ { $current } และลบข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้ ดัชนีส่วนหัว และตัวเลือกที่บันทึกไว้
+
+journal.window.sources.email.microsoft.switch.modal.reverse = หากกลับไปใช้ { $current } ในภายหลัง คุณจะต้องเชื่อมต่อ สแกนส่วนหัว และเลือกสิ่งที่จะนำเข้าอีกครั้ง หากคุณยกเลิกการลงชื่อเข้าใช้ Microsoft กล่องจดหมาย { $current } จะยังคงเดิม
+
+journal.window.sources.email.microsoft.switch.modal.confirm = ดำเนินการต่อเพื่อลงชื่อเข้าใช้ Microsoft
+
+journal.window.sources.email.microsoft.stopped.row = Microsoft หยุดการลงชื่อเข้าใช้นี้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft หยุดการลงชื่อเข้าใช้นี้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.needed.row = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.email.microsoft.needed.row.nooffer = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.needed.memory.row = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ทุกครั้งที่ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.email.microsoft.needed.memory.row.nooffer = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ทุกครั้งที่ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.row.attention.unreachable = ตอนนี้เชื่อมต่อกับ Outlook ไม่ได้ จึงไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.microsoft.row.attention.general = ต้องตรวจสอบ Outlook ก่อนจึงจะซิงก์ต่อได้ ตอนนี้ไม่มีข้อความใหม่เข้ามา
+
+journal.window.sources.email.microsoft.stopped.alert = Microsoft หยุดการลงชื่อเข้าใช้นี้แล้ว จึงไม่มีข้อความใหม่เข้ามา อาจเกิดขึ้นหากคุณนำ solstone ออกในบัญชี Microsoft ของคุณ เปลี่ยนรหัสผ่าน Microsoft ของคุณ หรือหาก Microsoft หยุดอนุญาตให้ solstone ลงชื่อเข้าใช้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft หยุดการลงชื่อเข้าใช้นี้แล้ว จึงไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การลงชื่อเข้าใช้ Microsoft ใช้งานไม่ได้ใน journal เวอร์ชันนี้ คุณเก็บสิ่งที่มีอยู่ใน journal ไว้ต่อได้ หรือตัดการเชื่อมต่อเพื่อเชื่อมต่อกล่องจดหมายอื่น
+
+journal.window.sources.email.microsoft.needed.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.needed.alert.nooffer = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การลงชื่อเข้าใช้ Microsoft ใช้งานไม่ได้ใน journal เวอร์ชันนี้ คุณเก็บสิ่งที่มีอยู่ใน journal ไว้ต่อได้ หรือตัดการเชื่อมต่อเพื่อเชื่อมต่อกล่องจดหมายอื่น
+
+journal.window.sources.email.microsoft.needed.memory.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ เครื่องที่รัน journal เก็บข้อมูลการลงชื่อเข้าใช้ Microsoft ไว้เฉพาะขณะ journal ทำงาน คุณจึงต้องลงชื่อเข้าใช้อีกครั้งเมื่อเริ่มใหม่ทุกครั้ง รวมถึงหลังอัปเดต ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.email.microsoft.needed.memory.alert.nooffer = journal นี้เก็บข้อมูลการลงชื่อเข้าใช้ Microsoft ของคุณไว้เฉพาะตอนที่ journal ทำงาน และการลงชื่อเข้าใช้สิ้นสุดลงเมื่อ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การลงชื่อเข้าใช้ Microsoft ใช้งานไม่ได้ใน journal เวอร์ชันนี้ คุณเก็บสิ่งที่มีอยู่ใน journal ไว้ต่อได้ หรือตัดการเชื่อมต่อเพื่อเชื่อมต่อกล่องจดหมายอื่น
+
+journal.window.sources.email.microsoft.stopped.signin = ลงชื่อเข้าใช้ด้วย Microsoft อีกครั้ง
+
+journal.window.sources.email.microsoft.stopped.hint = ข้อความและตัวเลือกของคุณจะคงเดิมเมื่อคุณลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.email.microsoft.disconnect.modal.title = ตัดการเชื่อมต่อ Outlook หรือไม่?
+
+journal.window.sources.email.microsoft.disconnect.modal.body = ระบบจะนำข้อมูลการลงชื่อเข้าใช้ Microsoft ที่บันทึกไว้ออกและหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ หากต้องการนำสิทธิ์ของ solstone ที่ Microsoft ออกด้วย ให้เปิดหน้าสิทธิ์ของแอป Microsoft ของคุณ
+
+journal.window.sources.email.microsoft.consent.manage.link = เปิดหน้าสิทธิ์ของแอป Microsoft
+
+journal.window.sources.email.microsoft.disconnected.note = { $quantity ->
+       *[other] ตัดการเชื่อมต่อ Outlook แล้ว ข้อความ { $count } ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.sources.email.microsoft.disconnected.note.none = ตัดการเชื่อมต่อ Outlook แล้ว
+
+journal.window.sources.email.microsoft.disconnected.revoke.note = นำข้อมูลการลงชื่อเข้าใช้ Microsoft ที่บันทึกไว้ออกจาก journal ของคุณแล้ว หากต้องการเพิกถอนสิทธิ์ที่ Microsoft ด้วย ให้นำ solstone ออกในหน้าสิทธิ์ของแอป Microsoft ของคุณ
+
+journal.window.sources.email.microsoft.disconnected.reconnect = เชื่อมต่อ Outlook ใหม่
+
+journal.window.sources.email.microsoft.error.no.mailbox = บัญชี Microsoft นี้ไม่มีกล่องจดหมาย Outlook.com ลงชื่อเข้าใช้ด้วยบัญชีส่วนตัวของ Outlook.com, Hotmail, Live หรือ MSN ที่มีอีเมล
+
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } ไม่มีกล่องจดหมาย Outlook.com ลงชื่อเข้าใช้ด้วยบัญชีส่วนตัวของ Outlook.com, Hotmail, Live หรือ MSN ที่มีอีเมล
+
+journal.window.sources.email.microsoft.reconnect.error.account = คุณลงชื่อเข้าใช้ { $actual } แทน { $expected } ลงชื่อเข้าใช้ด้วย { $expected } เพื่อใช้กล่องจดหมายนี้ต่อ หรือสลับกล่องจดหมายเพื่อเชื่อมต่อกล่องจดหมายอื่น
+
+journal.window.sources.email.microsoft.error.denied = ยกเลิกการลงชื่อเข้าใช้ใน Microsoft แล้ว ลองอีกครั้งเมื่อพร้อม
+
+journal.window.sources.email.microsoft.error.expired = การลงชื่อเข้าใช้ Microsoft ครั้งนั้นหมดอายุ ลองลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.email.microsoft.error.scope = Microsoft ให้สิทธิ์ต่างจากสิทธิ์อ่านอีเมลอย่างเดียว journal ของคุณจึงไม่ได้เก็บข้อมูลการลงชื่อเข้าใช้ ลองอีกครั้งและอนุญาตให้อ่านอีเมลของคุณ
+
+journal.window.sources.email.microsoft.error.exchange = ลงชื่อเข้าใช้ด้วย Microsoft ไม่สำเร็จ ลองอีกครั้ง
+
+journal.window.sources.email.microsoft.error.network = ตอนนี้เชื่อมต่อกับ Microsoft ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของ journal ของคุณแล้วลองอีกครั้ง
+
+journal.window.sources.email.microsoft.error.unavailable = journal นี้ไม่ได้เก็บข้อมูลการลงชื่อเข้าใช้ Microsoft ในตอนนี้
+
+journal.window.sources.email.microsoft.error.unreachable = ตอนนี้เชื่อมต่อกับ Outlook ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของ journal ของคุณแล้วลองอีกครั้ง
+
+journal.window.sources.email.steady.fact.connected.microsoft = ลงชื่อเข้าใช้ด้วย Microsoft
+
+journal.window.sources.email.steady.fact.connected.microsoft.sub = สิทธิ์อ่านอีเมลอย่างเดียว
+
+journal.window.sources.email.microsoft.steady.boundary1 = หากลบอีเมลใน Outlook ซึ่งมีอยู่ใน journal ของคุณด้วย ระบบจะนำอีเมลนั้นออกเมื่อซิงก์กล่องจดหมายโดยไม่ผ่านถังขยะของ journal หากจะนำกลับมา ให้กู้คืนใน Outlook ขณะที่ยังมีอีเมลอยู่
+
+journal.window.sources.email.microsoft.steady.check.started = กำลังตรวจหาข้อความใหม่ใน Outlook
+
+journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
+       *[other] ระบบจะย้ายอีเมล { $count } ฉบับจากรอบซิงก์วันที่ { $date } ไปยังถังขยะใน journal ของคุณ ไม่มีอะไรเปลี่ยนแปลงใน Outlook ข้อความจะอยู่ในถังขยะจนถูกลบถาวร คุณกู้คืนได้ก่อนถึงตอนนั้น ข้อความที่ลบจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
+    }

@@ -23542,7 +23542,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f7465 = 选择 Gmail 进行引导式 Google 设置，或选择 IMAP 连接任何支持密码或应用专用密码的 IMAP 提供商。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f74652e6d6963726f736f6674 = choose Gmail, personal Outlook, or IMAP for any provider that supports IMAP with a password or app password.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f74652e6d6963726f736f6674 = 选择 Gmail、个人 Outlook，或选择 IMAP 连接任何支持密码或应用专用密码的 IMAP 提供商。
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e72656173737572616e6365 = 扫描期间不会同步任何内容。在任何邮件导入之前，你都可以先检查扫描结果。
 
@@ -23646,9 +23646,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e686
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d616e75616c = 未能找到 { $domain } 的自动 IMAP 设置。在下方输入你的邮件服务器详细信息。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e6e6f74696365 = { $provider } uses the Outlook sign-in setup.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e6e6f74696365 = { $provider } 使用 Outlook 登录设置。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e737769746368 = use Outlook setup
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e737769746368 = 使用 Outlook 设置
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e7072696d6172792e757365726e616d652e6e6f7465 = 在下方 IMAP 登录名字段中输入你的主 @icloud.com 地址，而不是自定义域名地址。
 
@@ -23656,7 +23656,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f6674 = Microsoft 已停用 Outlook、Hotmail、Live 和 Microsoft 365 邮箱的 IMAP 密码。这里暂不支持 Microsoft 登录。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f66742e776f726b = Microsoft 365 work and school mailboxes aren't supported here yet. Microsoft retired IMAP passwords for them, and Outlook sign-in here works only with personal Outlook.com, Hotmail, Live, and MSN accounts.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f66742e776f726b = 这里暂不支持 Microsoft 365 工作和学校邮箱。Microsoft 已停用这些邮箱的 IMAP 密码，且这里的 Outlook 登录仅适用于个人 Outlook.com、Hotmail、Live 和 MSN 账户。
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e7265646966666d61696c = 免费 Rediffmail 邮箱不包含 IMAP 访问。如果你使用 Rediffmail Pro，在下方输入服务器设置。
 
@@ -23970,150 +23970,147 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e73746561647
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = 正在检查你的邮箱是否有新邮件。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = copied
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = 已复制
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f7079 = copy code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f7079 = 复制登录码
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e656e747279 = signing in on another device? use a short code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e656e747279 = 在另一台设备上登录？使用登录码
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726564 = that sign-in code expired before sign-in finished. get a new code to try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726564 = 该登录码在登录完成前已过期。获取新登录码以重试。
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726573 = { $i18nCategory ->
-    [one] expires in 1 min
-   *[other] expires in { $count } min
+   *[other] { $count } 分钟后过期
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e657870697265732e736f6f6e = expires in under 1 min
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e657870697265732e736f6f6e = 不到 1 分钟后过期
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6e6577 = get a new code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6e6577 = 获取新登录码
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6f70656e = open microsoft.com/link
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6f70656e = 打开 microsoft.com/link
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e70726f6d7074 = enter this code at microsoft.com/link on any device, then sign in to your personal Microsoft account.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e70726f6d7074 = 在任意设备上打开 microsoft.com/link 并输入此登录码，然后登录你的个人 Microsoft 账户。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e7374617274696e67 = getting a sign-in code from Microsoft...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e7374617274696e67 = 正在从 Microsoft 获取登录码…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e77616974696e67 = waiting for Microsoft sign-in...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e77616974696e67 = 正在等待 Microsoft 登录…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = open Microsoft app permissions
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = 打开 Microsoft 应用权限
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved Microsoft sign-in and stops syncing new email. messages already in your journal stay. to remove solstone's permission at Microsoft too, open your Microsoft app permissions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = 这会移除你保存的 Microsoft 登录并停止同步新邮件。已在你的 journal 中的邮件会保留。要一并在 Microsoft 处移除 solstone 的权限，打开你的 Microsoft 应用权限。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = disconnect Outlook?
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = 断开 Outlook？
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f7465 = { $i18nCategory ->
-    [one] Outlook is disconnected. 1 message already in your journal stays.
-   *[other] Outlook is disconnected. { $count } messages already in your journal stay.
+   *[other] Outlook 已断开连接。已在你的 journal 中的 { $count } 封邮件会保留。
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Outlook is disconnected.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Outlook 已断开连接。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265636f6e6e656374 = reconnect Outlook
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265636f6e6e656374 = 重新连接 Outlook
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265766f6b652e6e6f7465 = your saved Microsoft sign-in has been removed from your journal. to withdraw permission at Microsoft too, remove solstone in your Microsoft app permissions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265766f6b652e6e6f7465 = 你保存的 Microsoft 登录已从你的 journal 中移除。要一并在 Microsoft 处撤销权限，在你的 Microsoft 应用权限中移除 solstone。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e64656e696564 = sign-in was cancelled in Microsoft. try again when you're ready.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e64656e696564 = 已在 Microsoft 中取消登录。准备好后重试。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65786368616e6765 = couldn't finish signing in with Microsoft. try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65786368616e6765 = 无法完成使用 Microsoft 登录。重试。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65787069726564 = that Microsoft sign-in attempt expired. try signing in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65787069726564 = 此次 Microsoft 登录尝试已过期。重新尝试登录。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6574776f726b = couldn't reach Microsoft right now. check your journal's internet connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6574776f726b = 现在连不上 Microsoft。检查你的 journal 的网络连接后重试。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f78 = this Microsoft account doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f78 = 此 Microsoft 账户没有 Outlook.com 邮箱。使用带有邮箱的个人 Outlook.com、Hotmail、Live 或 MSN 账户登录。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f782e6163636f756e74 = { $account } doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f782e6163636f756e74 = { $account } 没有 Outlook.com 邮箱。使用带有邮箱的个人 Outlook.com、Hotmail、Live 或 MSN 账户登录。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e73636f7065 = Microsoft returned a different permission than read-only mail, so your journal didn't keep the sign-in. try again and allow reading your mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e73636f7065 = Microsoft 返回的权限不是只读邮件，因此你的 journal 没有保留此次登录。重试并允许读取你的邮件。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e617661696c61626c65 = this journal isn't keeping a Microsoft sign-in right now.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e617661696c61626c65 = 此 journal 目前无法保存 Microsoft 登录。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = couldn't reach Outlook right now. check your journal's internet connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = 现在连不上 Outlook。检查你的 journal 的网络连接后重试。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Outlook removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Outlook 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = 如果你为 journal 选择了外部模型提供商，journal 发给该提供商的内容适用其条款。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7265766f6b65 = disconnecting removes your saved Microsoft sign-in and stops syncing. you can also remove solstone any time in your Microsoft account's app permissions (account.live.com/consent/Manage).
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7265766f6b65 = 断开连接会移除你保存的 Microsoft 登录并停止同步。你也可以随时在 Microsoft 账户的应用权限中移除 solstone（account.live.com/consent/Manage）。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7363616e = your journal reads headers first through Microsoft's mail interface, then reads and saves only the messages you choose. nothing lands in your journal until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7363616e = 你的 journal 先通过 Microsoft 的邮件接口读取邮件头，再只读取并保存你选择的邮件。在你选择之前，不会有任何内容进入你的 journal。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7365727669636573 = if you turn on optional services operated by sol pbc, mail you bring in follows each service's rules. encrypted backup keeps an encrypted copy only you can read. confidential processing uses confidential hardware sol pbc operates; the service retains no content, no human reviews it, and nothing is used to train. private network connects your devices and your journal over a blind relay. solstone.me is an address and blind relay for agents you give access to in the agents app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7365727669636573 = 如果你打开由 sol pbc 运营的可选服务，你导入的邮件会遵循各项服务的规则。加密备份会保存一份只有你能读取的加密副本。confidential processing 使用 sol pbc 运营的机密硬件；该服务不保留内容，没有人审阅，也不用于训练。专用网络通过无法读取流量内容的中继连接你的设备和你的 journal。solstone.me 是一个地址和无法读取流量内容的中继，供你在智能体应用中授予访问权限的智能体使用。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = your Microsoft sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = 你的 Microsoft 登录由运行 journal 的电脑内置密钥封存，只能在这台电脑上解封，也不包含在备份中。如果移动或恢复 journal，你需要重新登录，已有邮件不会丢失。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = on the computer running your journal, it keeps your Microsoft sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = 在运行 journal 的电脑上，journal 只在运行期间保留你的 Microsoft 登录，从不写入磁盘。因此每次重启后都需要重新登录，更新后的重启也一样。已有邮件会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = your Microsoft sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = 你的 Microsoft 登录由操作系统按你的账户提供保护，不包含在备份中。移动或恢复 journal 后，你可能需要重新登录；已有邮件会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = 此 journal 需要重新进行 Microsoft 登录。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = 此 journal 需要重新进行 Microsoft 登录。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。目前没有新邮件进来；已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = this journal needs a fresh Microsoft sign-in. on the computer running your journal, it keeps your Microsoft sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = 此 journal 需要重新进行 Microsoft 登录。在运行 journal 的电脑上，journal 只在运行期间保留你的 Microsoft 登录，因此每次重启后都需要重新登录，更新后的重启也一样。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = this journal kept your Microsoft sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = 此 journal 只在运行期间保留你的 Microsoft 登录，journal 重启时该登录已结束。目前没有新邮件进来；已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = 此 journal 每次重启后都需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = 此 journal 每次重启后都需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = 此 journal 需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = 此 journal 需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e70617374652e706c616365686f6c646572 = http://localhost:.../auth/callback?...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = 适用于个人 Outlook.com、Hotmail、Live 和 MSN 邮箱。将在你的浏览器中打开 Microsoft；在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = 适用于个人 Outlook.com、Hotmail、Live 和 MSN 邮箱。将在你的浏览器中打开 Microsoft；在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。你的 journal 每次重启后，你都需要重新登录。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or switch mailboxes to connect a different one.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = 你登录的是 { $actual }，而不是 { $expected }。使用 { $expected } 登录以恢复此邮箱，或切换邮箱以连接另一个邮箱。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e67656e6572616c = Outlook needs attention before syncing can resume. nothing new is coming in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e67656e6572616c = Outlook 需要处理才能恢复同步。目前没有新邮件进来。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e756e726561636861626c65 = couldn't reach Outlook right now. nothing new is coming in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e756e726561636861626c65 = 现在连不上 Outlook。目前没有新邮件进来。
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72756e732e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] this moves 1 email message from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
-   *[other] this moves { $count } email messages from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+   *[other] 这会将 { $date } 同步中的 { $count } 封电子邮件移到你的 journal 回收站中。Outlook 中不会有任何更改。这些邮件会在回收站里保留至被抹掉，在此之前你可以恢复它们。已删除的邮件不会在后续同步中再次出现。
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e2e696e = sign in with Microsoft
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e2e696e = 使用 Microsoft 登录
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e696e2e7374617274696e67 = opening Microsoft sign-in...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e696e2e7374617274696e67 = 正在打开 Microsoft 登录…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e626f756e6461727931 = deleting an email in Outlook that's already in your journal removes it as your mailbox syncs without using journal trash. restore it in Outlook while Outlook still has it to bring it back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e626f756e6461727931 = 如果在 Outlook 中删除了已导入的邮件，邮箱同步时，该邮件会直接从 journal 移除，不经过 journal 回收站。只要 Outlook 仍保留这封邮件，就可以在 Outlook 中恢复，再同步回 journal。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e636865636b2e73746172746564 = checking Outlook for new messages.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e636865636b2e73746172746564 = 正在检查 Outlook 是否有新邮件。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c657274 = Microsoft stopped this sign-in, so nothing new is coming in. this can happen if you removed solstone in your Microsoft account, changed your Microsoft password, or if Microsoft stopped allowing sign-in for solstone. messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c657274 = Microsoft 已停止此登录，因此目前没有新邮件进来。如果你在 Microsoft 账户中移除了 solstone、更改了 Microsoft 密码，或 Microsoft 停止允许 solstone 登录，都可能出现此情况。已在你的 journal 中的邮件会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c6572742e6e6f6f66666572 = Microsoft stopped this sign-in, so nothing new is coming in. messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c6572742e6e6f6f66666572 = Microsoft 已停止此登录，因此目前没有新邮件进来。已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e68696e74 = your messages and choice stay as they are once you sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e68696e74 = 再次登录后，你的邮件和选择保持不变。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f77 = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f77 = Microsoft 已停止此登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f772e6e6f6f66666572 = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f772e6e6f6f66666572 = Microsoft 已停止此登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = sign in with Microsoft again
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = 再次使用 Microsoft 登录
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = connecting Outlook replaces the saved choice and header index for { $account }. messages already in your journal stay; if you reconnect { $account } later, your journal will scan and let you choose again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = 连接 Outlook 会替换 { $account } 已保存的选择和邮件头索引。已在你的 journal 中的邮件会保留；如果你以后重新连接 { $account }，你的 journal 会重新扫描并让你再次选择。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = your journal follows one mailbox at a time. connecting Outlook stops syncing { $current } and drops its saved sign-in, header index, and saved choice.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = 你的 journal 一次只同步一个邮箱。连接 Outlook 会停止同步 { $current }，并移除其已保存的登录、邮件头索引和已保存的选择。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e636f6e6669726d = continue to Microsoft sign-in
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e636f6e6669726d = 继续前往 Microsoft 登录
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6b656570 = messages already in your journal from { $current } stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6b656570 = 来自 { $current } 且已在你的 journal 中的邮件会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e72657665727365 = going back to { $current } later means connecting it, scanning headers, and choosing what comes in again. if you cancel Microsoft sign-in, { $current } stays as it is.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e72657665727365 = 以后若要切回 { $current }，需要重新连接该邮箱、扫描邮件头并再次选择要导入的内容。如果你取消 Microsoft 登录，{ $current } 会保持不变。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = switch from { $current } to Outlook?
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = 从 { $current } 切换到 Outlook？
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = 你的 journal 只向 Microsoft 申请读取邮件的权限，从不在 Outlook 中发送、更改或删除任何内容。你的 journal 直接连接 Microsoft，sol pbc 不参与登录和同步。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = didn't redirect back? use a short code instead
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = 没有自动跳转回来？改用登录码
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656e74696f6e2e616c657274 = 需要重新登录邮箱。重新登录即可恢复同步，已在 journal 中的邮件会保留。
 
@@ -24171,7 +24168,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e696
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e6d6963726f736f6674 = Outlook
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e6d6963726f736f66742e6b696e64 = Outlook.com, Hotmail, Live, MSN
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e70726f76696465722e6d6963726f736f66742e6b696e64 = Outlook.com、Hotmail、Live、MSN
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726561736f6e2e6175746f = 自动回复
 
@@ -24303,9 +24300,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e676f6f676c652e737562 = 仅查看邮件权限
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f6674 = sign in with Microsoft
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f6674 = 使用 Microsoft 登录
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f66742e737562 = read-only mail permission
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f66742e737562 = 只读邮件权限
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f7264 = 应用专用密码
 

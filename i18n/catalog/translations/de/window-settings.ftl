@@ -7945,3 +7945,164 @@ journal.window.sources.bluesky.disc.confirm = { $account } trennen
 journal.window.sources.bluesky.disc.cancel = verbunden bleiben
 
 journal.window.sources.bluesky.disc.receipt = { $account } getrennt. Einträge, die schon in deinem Journal sind, bleiben erhalten.
+
+journal.window.sources.email.provider.microsoft = Outlook
+
+journal.window.sources.email.provider.microsoft.kind = Outlook.com, Hotmail, Live, MSN
+
+journal.window.sources.email.connect.provider.note.microsoft = wähle Gmail, ein persönliches Outlook-Konto oder IMAP für jeden Anbieter, der IMAP mit einem Passwort oder App-Passwort unterstützt.
+
+journal.window.sources.email.discover.microsoft.notice = { $provider } verwendet die Einrichtung über die Outlook-Anmeldung.
+
+journal.window.sources.email.discover.microsoft.switch = Outlook-Einrichtung verwenden
+
+journal.window.sources.email.discover.unsupported.microsoft.work = Arbeits- und Schulpostfächer von Microsoft 365 werden hier noch nicht unterstützt. Microsoft hat IMAP-Passwörter dafür eingestellt, und die Outlook-Anmeldung hier funktioniert nur mit persönlichen Outlook.com-, Hotmail-, Live- und MSN-Konten.
+
+journal.window.sources.email.microsoft.trust.surface = dein Journal bittet Microsoft nur um Lesezugriff auf deine E-Mails und sendet, ändert oder löscht nie etwas in Outlook. dein Journal verbindet sich direkt mit Microsoft; sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
+
+journal.window.sources.email.microsoft.fold.scan = dein Journal liest über die Mail-Schnittstelle von Microsoft zuerst die Kopfzeilen und liest und speichert anschließend nur die Nachrichten, die du auswählst. vor deiner Auswahl gelangt nichts in dein Journal.
+
+journal.window.sources.email.microsoft.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. wenn du in Outlook eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt; wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind.
+
+journal.window.sources.email.microsoft.fold.services = wenn du optionale Dienste einschaltest, die von sol pbc betrieben werden, gelten für die E-Mails, die du übernimmst, die Regeln des jeweiligen Dienstes. die verschlüsselte Sicherung behält eine verschlüsselte Kopie, die nur du lesen kannst. die vertrauliche Verarbeitung nutzt vertrauliche Hardware, die sol pbc betreibt; der Dienst bewahrt keinen Inhalt auf, kein Mensch prüft ihn und nichts wird zum Trainieren verwendet. das private Netzwerk verbindet deine Geräte und dein Journal über ein blindes Relay. solstone.me ist eine Adresse und ein blindes Relay für Agenten, denen du in der Agenten-App Zugriff gibst.
+
+journal.window.sources.email.microsoft.fold.provider = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
+
+journal.window.sources.email.microsoft.fold.storage.hardware = deine Microsoft-Anmeldung ist mit einem Schlüssel versiegelt, der im Computer deines Journals eingebaut ist. sie lässt sich nur dort öffnen und wird nicht in Sicherungen aufgenommen. wenn du dein Journal umziehst oder wiederherstellst, meldest du dich erneut an. E-Mails, die schon in deinem Journal sind, gehen dabei nicht verloren.
+
+journal.window.sources.email.microsoft.fold.storage.osstore = deine Microsoft-Anmeldung wird mit dem Kontoschutz deines Betriebssystems gespeichert und nicht in Sicherungen aufgenommen. wenn du dein Journal umziehst oder wiederherstellst, musst du dich möglicherweise erneut anmelden; E-Mails, die schon in deinem Journal sind, bleiben dort.
+
+journal.window.sources.email.microsoft.fold.storage.memory = auf dem Computer, auf dem dein Journal läuft, behält es deine Microsoft-Anmeldung nur, solange es läuft, und schreibt sie nie auf das Laufwerk. deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. E-Mails, die schon in deinem Journal sind, bleiben dort.
+
+journal.window.sources.email.microsoft.fold.revoke = wenn du die Verbindung trennst, wird deine gespeicherte Microsoft-Anmeldung entfernt und der Abgleich gestoppt. du kannst solstone auch jederzeit in den App-Berechtigungen deines Microsoft-Kontos entfernen (account.live.com/consent/Manage).
+
+journal.window.sources.email.microsoft.sign.in = mit Microsoft anmelden
+
+journal.window.sources.email.microsoft.signin.starting = Microsoft-Anmeldung wird geöffnet...
+
+journal.window.sources.email.microsoft.reassure = für persönliche Outlook.com-, Hotmail-, Live- und MSN-Postfächer. öffnet Microsoft in deinem Browser; es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird.
+
+journal.window.sources.email.microsoft.reassure.memory = für persönliche Outlook.com-, Hotmail-, Live- und MSN-Postfächer. öffnet Microsoft in deinem Browser; es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird. nach jedem Neustart deines Journals meldest du dich erneut an.
+
+journal.window.sources.email.microsoft.code.entry = du meldest dich auf einem anderen Gerät an? verwende einen kurzen Code
+
+journal.window.sources.email.microsoft.waiting.code.switch = du wurdest nicht zurückgeleitet? verwende stattdessen einen kurzen Code
+
+journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
+
+journal.window.sources.email.microsoft.code.starting = Anmeldecode wird von Microsoft abgerufen...
+
+journal.window.sources.email.microsoft.code.prompt = gib diesen Code auf einem beliebigen Gerät unter microsoft.com/link ein und melde dich dann bei deinem persönlichen Microsoft-Konto an.
+
+journal.window.sources.email.microsoft.code.copy = Code kopieren
+
+journal.window.sources.email.microsoft.code.copied = kopiert
+
+journal.window.sources.email.microsoft.code.open = microsoft.com/link öffnen
+
+journal.window.sources.email.microsoft.code.expires = { $quantity ->
+        [one] läuft in 1 min ab
+       *[other] läuft in { $count } min ab
+    }
+
+journal.window.sources.email.microsoft.code.expires.soon = läuft in unter 1 min ab
+
+journal.window.sources.email.microsoft.code.waiting = wartet auf die Microsoft-Anmeldung...
+
+journal.window.sources.email.microsoft.code.expired = dieser Anmeldecode ist abgelaufen, bevor die Anmeldung abgeschlossen war. fordere einen neuen Code an, um es erneut zu versuchen.
+
+journal.window.sources.email.microsoft.code.new = neuen Code anfordern
+
+journal.window.sources.email.microsoft.switch.disconnected.note = wenn du Outlook verbindest, werden die gespeicherte Auswahl und der Index der Kopfzeilen für { $account } ersetzt. Nachrichten, die schon in deinem Journal sind, bleiben dort; wenn du { $account } später erneut verbindest, prüft dein Journal das Postfach neu und lässt dich wieder wählen.
+
+journal.window.sources.email.microsoft.switch.modal.title = von { $current } zu Outlook wechseln?
+
+journal.window.sources.email.microsoft.switch.modal.keep = Nachrichten aus dem Postfach { $current }, die schon in deinem Journal sind, bleiben dort.
+
+journal.window.sources.email.microsoft.switch.modal.change = dein Journal gleicht immer nur ein Postfach gleichzeitig ab. wenn du Outlook verbindest, stoppt der Abgleich von { $current }, und die gespeicherte Anmeldung, der Index der Kopfzeilen und die gespeicherte Auswahl werden entfernt.
+
+journal.window.sources.email.microsoft.switch.modal.reverse = wenn du später zu { $current } zurückkehrst, musst du das Postfach erneut verbinden, die Kopfzeilen prüfen und wieder auswählen, was übernommen wird. wenn du die Microsoft-Anmeldung abbrichst, bleibt { $current } unverändert.
+
+journal.window.sources.email.microsoft.switch.modal.confirm = weiter zur Microsoft-Anmeldung
+
+journal.window.sources.email.microsoft.stopped.row = Microsoft hat diese Anmeldung beendet. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
+
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft hat diese Anmeldung beendet. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+
+journal.window.sources.email.microsoft.needed.row = dieses Journal braucht eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
+
+journal.window.sources.email.microsoft.needed.row.nooffer = dieses Journal braucht eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+
+journal.window.sources.email.microsoft.needed.memory.row = dieses Journal braucht nach jedem Neustart deines Journals eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
+
+journal.window.sources.email.microsoft.needed.memory.row.nooffer = dieses Journal braucht nach jedem Neustart deines Journals eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+
+journal.window.sources.email.microsoft.row.attention.unreachable = Outlook war gerade nicht erreichbar. es kommt nichts Neues hinzu.
+
+journal.window.sources.email.microsoft.row.attention.general = Outlook braucht deine Aufmerksamkeit, bevor der Abgleich weitergehen kann. es kommt nichts Neues hinzu.
+
+journal.window.sources.email.microsoft.stopped.alert = Microsoft hat diese Anmeldung beendet; deshalb kommt nichts Neues hinzu. das kann passieren, wenn du solstone in deinem Microsoft-Konto entfernt oder dein Microsoft-Passwort geändert hast oder wenn Microsoft die Anmeldung für solstone nicht mehr zulässt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft hat diese Anmeldung beendet; deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
+
+journal.window.sources.email.microsoft.needed.alert = dieses Journal braucht eine neue Microsoft-Anmeldung. das kann nach einem Umzug oder einer Wiederherstellung deines Journals passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem deine Anmeldung gespeichert war. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+
+journal.window.sources.email.microsoft.needed.alert.nooffer = dieses Journal braucht eine neue Microsoft-Anmeldung. das kann nach einem Umzug oder einer Wiederherstellung deines Journals passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem deine Anmeldung gespeichert war. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
+
+journal.window.sources.email.microsoft.needed.memory.alert = dieses Journal braucht eine neue Microsoft-Anmeldung. auf dem Computer, auf dem dein Journal läuft, behält es deine Microsoft-Anmeldung nur, solange es läuft. deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+
+journal.window.sources.email.microsoft.needed.memory.alert.nooffer = dieses Journal hat deine Microsoft-Anmeldung nur behalten, solange es lief, und mit dem Neustart deines Journals endete die Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
+
+journal.window.sources.email.microsoft.stopped.signin = erneut mit Microsoft anmelden
+
+journal.window.sources.email.microsoft.stopped.hint = deine Nachrichten und deine Auswahl bleiben unverändert, sobald du dich erneut anmeldest.
+
+journal.window.sources.email.microsoft.disconnect.modal.title = Outlook trennen?
+
+journal.window.sources.email.microsoft.disconnect.modal.body = dadurch wird deine gespeicherte Microsoft-Anmeldung entfernt und es werden keine neuen E-Mails mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben dort. um die Berechtigung von solstone auch bei Microsoft zu entfernen, öffne deine Microsoft-App-Berechtigungen.
+
+journal.window.sources.email.microsoft.consent.manage.link = Microsoft-App-Berechtigungen öffnen
+
+journal.window.sources.email.microsoft.disconnected.note = { $quantity ->
+        [one] Outlook ist getrennt. 1 Nachricht bleibt in deinem Journal.
+       *[other] Outlook ist getrennt. { $count } Nachrichten bleiben in deinem Journal.
+    }
+
+journal.window.sources.email.microsoft.disconnected.note.none = Outlook ist getrennt.
+
+journal.window.sources.email.microsoft.disconnected.revoke.note = deine gespeicherte Microsoft-Anmeldung wurde aus deinem Journal entfernt. um die Berechtigung auch bei Microsoft zu widerrufen, entferne solstone in deinen Microsoft-App-Berechtigungen.
+
+journal.window.sources.email.microsoft.disconnected.reconnect = Outlook erneut verbinden
+
+journal.window.sources.email.microsoft.error.no.mailbox = dieses Microsoft-Konto hat kein Outlook.com-Postfach. melde dich mit einem persönlichen Outlook.com-, Hotmail-, Live- oder MSN-Konto an, das ein E-Mail-Postfach hat.
+
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } hat kein Outlook.com-Postfach. melde dich mit einem persönlichen Outlook.com-, Hotmail-, Live- oder MSN-Konto an, das ein E-Mail-Postfach hat.
+
+journal.window.sources.email.microsoft.reconnect.error.account = du hast dich bei { $actual } statt bei { $expected } angemeldet. melde dich mit { $expected } an, um dieses Postfach weiter abzugleichen, oder wechsle das Postfach, um ein anderes zu verbinden.
+
+journal.window.sources.email.microsoft.error.denied = die Anmeldung wurde bei Microsoft abgebrochen. versuch es erneut, wenn du bereit bist.
+
+journal.window.sources.email.microsoft.error.expired = dieser Anmeldeversuch bei Microsoft ist abgelaufen. versuch, dich erneut anzumelden.
+
+journal.window.sources.email.microsoft.error.scope = Microsoft hat eine andere Berechtigung als reinen Lesezugriff auf E-Mails erteilt. deshalb hat dein Journal die Anmeldung nicht behalten. versuch es erneut und erlaube das Lesen deiner E-Mails.
+
+journal.window.sources.email.microsoft.error.exchange = die Anmeldung mit Microsoft konnte nicht abgeschlossen werden. versuch es erneut.
+
+journal.window.sources.email.microsoft.error.network = Microsoft war gerade nicht erreichbar. prüfe die Internetverbindung deines Journals und versuch es erneut.
+
+journal.window.sources.email.microsoft.error.unavailable = dieses Journal behält gerade keine Microsoft-Anmeldung.
+
+journal.window.sources.email.microsoft.error.unreachable = Outlook war gerade nicht erreichbar. prüfe die Internetverbindung deines Journals und versuch es erneut.
+
+journal.window.sources.email.steady.fact.connected.microsoft = mit Microsoft anmelden
+
+journal.window.sources.email.steady.fact.connected.microsoft.sub = nur Lesezugriff auf E-Mails
+
+journal.window.sources.email.microsoft.steady.boundary1 = wenn du eine E-Mail in Outlook löschst, die schon in deinem Journal ist, verschwindet sie beim Abgleich aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie in Outlook noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
+
+journal.window.sources.email.microsoft.steady.check.started = Outlook wird auf neue Nachrichten geprüft.
+
+journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
+        [one] dadurch kommt 1 E-Mail aus dem Abgleich vom { $date } in den Papierkorb deines Journals. in Outlook ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
+       *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. in Outlook ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
+    }

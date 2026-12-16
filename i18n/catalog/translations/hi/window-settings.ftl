@@ -7329,3 +7329,167 @@ journal.window.sources.bluesky.disc.confirm = { $account } का कनेक�
 journal.window.sources.bluesky.disc.cancel = कनेक्ट ही रखें
 
 journal.window.sources.bluesky.disc.receipt = { $account } का कनेक्शन टूट गया। आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
+
+journal.window.sources.email.provider.microsoft = Outlook
+
+journal.window.sources.email.provider.microsoft.kind = Outlook.com, Hotmail, Live, MSN
+
+journal.window.sources.email.connect.provider.note.microsoft = Gmail या व्यक्तिगत Outlook चुनें। ऐसे किसी भी प्रदाता के लिए IMAP चुनें जो पासवर्ड या ऐप पासवर्ड से IMAP की अनुमति देता है।
+
+journal.window.sources.email.discover.microsoft.notice = { $provider } के लिए Outlook साइन-इन सेटअप इस्तेमाल होता है।
+
+journal.window.sources.email.discover.microsoft.switch = Outlook का सेटअप इस्तेमाल करें
+
+journal.window.sources.email.discover.unsupported.microsoft.work = Microsoft 365 के काम और स्कूल के मेलबॉक्स अभी यहाँ समर्थित नहीं हैं। Microsoft ने उनके लिए IMAP पासवर्ड बंद कर दिए हैं, और यहाँ Outlook साइन-इन सिर्फ़ व्यक्तिगत Outlook.com, Hotmail, Live और MSN खातों के साथ काम करता है।
+
+journal.window.sources.email.microsoft.trust.surface = आपका जर्नल Microsoft से आपके ईमेल सिर्फ़ पढ़ने की अनुमति माँगता है और Outlook में कभी कुछ भेजता, बदलता या मिटाता नहीं है। आपका जर्नल सीधे Microsoft से जुड़ता है। sol pbc साइन इन या सिंक में शामिल नहीं है।
+
+journal.window.sources.email.microsoft.fold.scan = आपका जर्नल Microsoft के मेल इंटरफ़ेस से पहले हेडर पढ़ता है, फिर सिर्फ़ आपके चुने संदेश पढ़ता और सहेजता है। आपके चुनाव से पहले आपके जर्नल में कुछ नहीं आता।
+
+journal.window.sources.email.microsoft.fold.index = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। Outlook में कोई ईमेल मिटाने पर, मेलबॉक्स सिंक होते ही वह जर्नल से हटता है। कनेक्शन हटाने या साइन-इन बंद होने पर जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+
+journal.window.sources.email.microsoft.fold.services = अगर आप sol pbc के संचालन वाली वैकल्पिक सेवाएँ चालू करते हैं, तो आपके लाए गए ईमेल पर हर सेवा के नियम लागू होते हैं। एन्क्रिप्टेड बैकअप एक एन्क्रिप्टेड कॉपी रखता है जिसे सिर्फ़ आप पढ़ सकते हैं। गोपनीय प्रोसेसिंग sol pbc के संचालन वाले गोपनीय हार्डवेयर का इस्तेमाल करती है। यह सेवा कोई सामग्री नहीं रखती, कोई व्यक्ति उसकी समीक्षा नहीं करता और प्रशिक्षण में कुछ भी इस्तेमाल नहीं होता। निजी नेटवर्क आपके डिवाइसों और आपके जर्नल को ऐसे रिले के ज़रिए जोड़ता है जो गुज़रने वाली सामग्री नहीं पढ़ सकता। एजेंट ऐप में आप जिन एजेंटों को पहुँच देते हैं, उनके लिए solstone.me एक पता और ऐसा रिले है जो गुज़रने वाली सामग्री नहीं पढ़ सकता।
+
+journal.window.sources.email.microsoft.fold.provider = अगर आपने जर्नल के लिए कोई बाहरी मॉडल प्रदाता चुना है, तो आपका जर्नल उसे जो भेजता है उस पर उसकी शर्तें लागू होती हैं।
+
+journal.window.sources.email.microsoft.fold.storage.hardware = आपका Microsoft साइन-इन उस कंप्यूटर में बनी कुंजी से सील होता है जिस पर आपका जर्नल चल रहा है। इसलिए यह सिर्फ़ वहीं खुलता है और बैकअप में शामिल नहीं होता। जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, जर्नल में पहले से मौजूद ईमेल खोए बिना फिर साइन इन करना होगा।
+
+journal.window.sources.email.microsoft.fold.storage.osstore = आपका Microsoft साइन-इन आपके खाते के लिए ऑपरेटिंग सिस्टम की सुरक्षा के साथ सहेजा जाता है और बैकअप में शामिल नहीं होता। जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर फिर साइन इन करना पड़ सकता है। जर्नल में पहले से मौजूद ईमेल बने रहते हैं।
+
+journal.window.sources.email.microsoft.fold.storage.memory = जर्नल जिस कंप्यूटर पर है, वहाँ वह आपका Microsoft साइन-इन सिर्फ़ चलते समय रखता है और कभी डिस्क पर नहीं लिखता। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करना होगा। जर्नल में पहले से मौजूद ईमेल बने रहते हैं।
+
+journal.window.sources.email.microsoft.fold.revoke = कनेक्शन हटाने पर आपका सहेजा गया Microsoft साइन-इन हटता है और सिंक रुकता है। आप अपने Microsoft खाते की ऐप अनुमतियों (account.live.com/consent/Manage) में जाकर भी solstone को कभी भी हटा सकते हैं।
+
+journal.window.sources.email.microsoft.sign.in = Microsoft से साइन इन करें
+
+journal.window.sources.email.microsoft.signin.starting = Microsoft साइन-इन खुल रहा है…
+
+journal.window.sources.email.microsoft.reassure = व्यक्तिगत Outlook.com, Hotmail, Live और MSN मेलबॉक्स के लिए। Microsoft आपके ब्राउज़र में खुलता है। जो मिला है उसकी समीक्षा करके क्या लाना है यह चुनने तक कुछ भी सिंक नहीं होता।
+
+journal.window.sources.email.microsoft.reassure.memory = व्यक्तिगत Outlook.com, Hotmail, Live और MSN मेलबॉक्स के लिए। Microsoft आपके ब्राउज़र में खुलता है। जो मिला है उसकी समीक्षा करके क्या लाना है यह चुनने तक कुछ भी सिंक नहीं होता। आपके जर्नल के हर रीस्टार्ट के बाद फिर साइन इन करना होगा।
+
+journal.window.sources.email.microsoft.code.entry = दूसरे डिवाइस पर साइन इन करना है? छोटा कोड इस्तेमाल करें
+
+journal.window.sources.email.microsoft.waiting.code.switch = अपने आप वापस नहीं आए? इसके बजाय छोटा कोड इस्तेमाल करें
+
+journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
+
+journal.window.sources.email.microsoft.code.starting = Microsoft से साइन-इन कोड लिया जा रहा है…
+
+journal.window.sources.email.microsoft.code.prompt = किसी भी डिवाइस से microsoft.com/link पर यह कोड दर्ज करें, फिर अपने व्यक्तिगत Microsoft खाते में साइन इन करें।
+
+journal.window.sources.email.microsoft.code.copy = कोड कॉपी करें
+
+journal.window.sources.email.microsoft.code.copied = कॉपी हो गया
+
+journal.window.sources.email.microsoft.code.open = microsoft.com/link खोलें
+
+journal.window.sources.email.microsoft.code.expires =
+    { $quantity ->
+        [one] { $count } मिनट में अवधि खत्म होगी
+       *[other] { $count } मिनट में अवधि खत्म होगी
+    }
+
+journal.window.sources.email.microsoft.code.expires.soon = 1 मिनट से कम में अवधि खत्म होगी
+
+journal.window.sources.email.microsoft.code.waiting = Microsoft साइन-इन की प्रतीक्षा…
+
+journal.window.sources.email.microsoft.code.expired = साइन इन पूरा होने से पहले उस साइन-इन कोड की अवधि खत्म हो गई। फिर कोशिश करने के लिए नया कोड लें।
+
+journal.window.sources.email.microsoft.code.new = नया कोड लें
+
+journal.window.sources.email.microsoft.switch.disconnected.note = Outlook कनेक्ट करने पर { $account } का सहेजा गया विकल्प और हेडर इंडेक्स हटकर उनकी जगह नए आ जाते हैं। आपके जर्नल में पहले से मौजूद संदेश बने रहते हैं। अगर आप बाद में { $account } फिर कनेक्ट करते हैं, तो आपका जर्नल स्कैन करेगा और आपको फिर से चुनने देगा।
+
+journal.window.sources.email.microsoft.switch.modal.title = क्या { $current } से Outlook पर जाएँ?
+
+journal.window.sources.email.microsoft.switch.modal.keep = { $current } से आए जो संदेश आपके जर्नल में पहले से मौजूद हैं, वे बने रहते हैं।
+
+journal.window.sources.email.microsoft.switch.modal.change = आपका जर्नल एक समय में एक ही मेलबॉक्स सिंक करता है। Outlook कनेक्ट करने पर { $current } का सिंक रुक जाता है और उसका सहेजा गया साइन-इन, हेडर इंडेक्स और सहेजा गया विकल्प हट जाते हैं।
+
+journal.window.sources.email.microsoft.switch.modal.reverse = बाद में { $current } पर वापस जाने के लिए उसे फिर कनेक्ट करना, हेडर स्कैन करना और क्या लाना है यह फिर से चुनना होगा। अगर आप Microsoft साइन-इन रद्द करते हैं, तो { $current } जस का तस बना रहता है।
+
+journal.window.sources.email.microsoft.switch.modal.confirm = Microsoft साइन-इन पर आगे बढ़ें
+
+journal.window.sources.email.microsoft.stopped.row = Microsoft ने यह साइन-इन बंद कर दिया। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें।
+
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft ने यह साइन-इन बंद कर दिया। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+
+journal.window.sources.email.microsoft.needed.row = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें।
+
+journal.window.sources.email.microsoft.needed.row.nooffer = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+
+journal.window.sources.email.microsoft.needed.memory.row = इस जर्नल के हर रीस्टार्ट के बाद Microsoft से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें।
+
+journal.window.sources.email.microsoft.needed.memory.row.nooffer = इस जर्नल के हर रीस्टार्ट के बाद Microsoft से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+
+journal.window.sources.email.microsoft.row.attention.unreachable = Outlook से अभी संपर्क नहीं हो सका। नया कुछ नहीं आ रहा है।
+
+journal.window.sources.email.microsoft.row.attention.general = सिंक फिर शुरू करने से पहले Outlook पर ध्यान दें। नया कुछ नहीं आ रहा है।
+
+journal.window.sources.email.microsoft.stopped.alert = Microsoft ने यह साइन-इन बंद कर दिया, इसलिए अब कुछ नया नहीं आ रहा है। ऐसा तब हो सकता है जब आपने अपने Microsoft खाते में solstone को हटाया हो, अपना Microsoft पासवर्ड बदला हो या Microsoft ने solstone के लिए साइन-इन बंद कर दिया हो। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft ने यह साइन-इन बंद कर दिया, इसलिए अब कुछ नया नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपके जर्नल के इस वर्शन में Microsoft साइन-इन उपलब्ध नहीं है। आपके जर्नल में जो है उसे रख सकते हैं, या दूसरा मेलबॉक्स कनेक्ट करने के लिए कनेक्शन हटा सकते हैं।
+
+journal.window.sources.email.microsoft.needed.alert = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+
+journal.window.sources.email.microsoft.needed.alert.nooffer = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपके जर्नल के इस वर्शन में Microsoft साइन-इन उपलब्ध नहीं है। आपके जर्नल में जो है उसे रख सकते हैं, या दूसरा मेलबॉक्स कनेक्ट करने के लिए कनेक्शन हटा सकते हैं।
+
+journal.window.sources.email.microsoft.needed.memory.alert = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। जर्नल जिस कंप्यूटर पर है, वहाँ वह आपका Microsoft साइन-इन सिर्फ़ चलते समय रखता है। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करना होता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+
+journal.window.sources.email.microsoft.needed.memory.alert.nooffer = इस जर्नल ने आपका Microsoft साइन-इन सिर्फ़ चलते समय रखा था, और जर्नल रीस्टार्ट होने पर साइन-इन खत्म हो गया। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपके जर्नल के इस वर्शन में Microsoft साइन-इन उपलब्ध नहीं है। आपके जर्नल में जो है उसे रख सकते हैं, या दूसरा मेलबॉक्स कनेक्ट करने के लिए कनेक्शन हटा सकते हैं।
+
+journal.window.sources.email.microsoft.stopped.signin = Microsoft से फिर साइन इन करें
+
+journal.window.sources.email.microsoft.stopped.hint = फिर साइन इन करने के बाद आपके संदेश और विकल्प जस के तस रहते हैं।
+
+journal.window.sources.email.microsoft.disconnect.modal.title = क्या Outlook का कनेक्शन हटाएँ?
+
+journal.window.sources.email.microsoft.disconnect.modal.body = इससे आपका सहेजा गया Microsoft साइन-इन हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। Microsoft से भी solstone की अनुमति हटाने के लिए, अपनी Microsoft ऐप अनुमतियाँ खोलें।
+
+journal.window.sources.email.microsoft.consent.manage.link = Microsoft ऐप अनुमतियाँ खोलें
+
+journal.window.sources.email.microsoft.disconnected.note =
+    { $quantity ->
+        [one] Outlook का कनेक्शन हट गया। आपके जर्नल में पहले से मौजूद 1 संदेश बना रहता है।
+       *[other] Outlook का कनेक्शन हट गया। आपके जर्नल में पहले से मौजूद { $count } संदेश बने रहते हैं।
+    }
+
+journal.window.sources.email.microsoft.disconnected.note.none = Outlook का कनेक्शन हट गया।
+
+journal.window.sources.email.microsoft.disconnected.revoke.note = आपका सहेजा गया Microsoft साइन-इन आपके जर्नल से हटा दिया गया है। Microsoft से भी अनुमति वापस लेने के लिए, अपनी Microsoft ऐप अनुमतियों में solstone को हटाएँ।
+
+journal.window.sources.email.microsoft.disconnected.reconnect = Outlook फिर कनेक्ट करें
+
+journal.window.sources.email.microsoft.error.no.mailbox = इस Microsoft खाते में Outlook.com मेलबॉक्स नहीं है। ऐसे व्यक्तिगत Outlook.com, Hotmail, Live या MSN खाते से साइन इन करें जिसमें मेल हो।
+
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } में Outlook.com मेलबॉक्स नहीं है। ऐसे व्यक्तिगत Outlook.com, Hotmail, Live या MSN खाते से साइन इन करें जिसमें मेल हो।
+
+journal.window.sources.email.microsoft.reconnect.error.account = आपने { $expected } की जगह { $actual } से साइन इन किया। इस मेलबॉक्स का सिंक फिर शुरू करने के लिए { $expected } से साइन इन करें, या कोई दूसरा मेलबॉक्स कनेक्ट करने के लिए मेलबॉक्स बदलें।
+
+journal.window.sources.email.microsoft.error.denied = Microsoft में साइन इन रद्द हो गया। तैयार होने पर फिर कोशिश करें।
+
+journal.window.sources.email.microsoft.error.expired = Microsoft से साइन इन करने की उस कोशिश की अवधि खत्म हो गई। फिर साइन इन करने की कोशिश करें।
+
+journal.window.sources.email.microsoft.error.scope = Microsoft ने सिर्फ़ ईमेल पढ़ने की जगह अलग अनुमति दी, इसलिए आपके जर्नल ने साइन-इन नहीं रखा। फिर कोशिश करें और अपना ईमेल पढ़ने की अनुमति दें।
+
+journal.window.sources.email.microsoft.error.exchange = Microsoft से साइन इन पूरा नहीं हो सका। फिर कोशिश करें।
+
+journal.window.sources.email.microsoft.error.network = Microsoft से अभी संपर्क नहीं हो सका। अपने जर्नल का इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।
+
+journal.window.sources.email.microsoft.error.unavailable = यह जर्नल अभी Microsoft साइन-इन नहीं रख रहा है।
+
+journal.window.sources.email.microsoft.error.unreachable = Outlook से अभी संपर्क नहीं हो सका। अपने जर्नल का इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।
+
+journal.window.sources.email.steady.fact.connected.microsoft = Microsoft से साइन इन
+
+journal.window.sources.email.steady.fact.connected.microsoft.sub = सिर्फ़ ईमेल पढ़ने की अनुमति
+
+journal.window.sources.email.microsoft.steady.boundary1 = जर्नल में पहले से मौजूद कोई ईमेल Outlook में मिटाते हैं, तो मेलबॉक्स सिंक होने पर वह जर्नल के ट्रैश में जाए बिना हट जाता है। उसे वापस लाने के लिए Outlook में रहते हुए वहीं से वापस पाएँ।
+
+journal.window.sources.email.microsoft.steady.check.started = Outlook में नए संदेशों की जाँच जारी है।
+
+journal.window.sources.email.microsoft.runs.modal.body =
+    { $quantity ->
+        [one] इससे { $date } के सिंक का { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाता है। Outlook में कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
+       *[other] इससे { $date } के सिंक के { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाते हैं। Outlook में कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
+    }

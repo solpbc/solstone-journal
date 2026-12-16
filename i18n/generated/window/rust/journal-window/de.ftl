@@ -24766,7 +24766,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f7465 = wähle Gmail für die geführte Einrichtung bei Google oder IMAP für Anbieter, die IMAP mit einem Passwort oder App-Passwort unterstützen.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f74652e6d6963726f736f6674 = choose Gmail, personal Outlook, or IMAP for any provider that supports IMAP with a password or app password.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e70726f76696465722e6e6f74652e6d6963726f736f6674 = wähle Gmail, ein persönliches Outlook-Konto oder IMAP für jeden Anbieter, der IMAP mit einem Passwort oder App-Passwort unterstützt.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e72656173737572616e6365 = während der Prüfung wird nichts abgeglichen. du siehst zuerst, was gefunden wurde, bevor eine Nachricht ins Journal kommt.
 
@@ -24871,9 +24871,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e686
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d616e75616c = für { $domain } wurden keine IMAP-Einstellungen gefunden. gib die Daten deines E-Mail-Servers unten ein.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e6e6f74696365 = { $provider } uses the Outlook sign-in setup.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e6e6f74696365 = { $provider } verwendet die Einrichtung über die Outlook-Anmeldung.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e737769746368 = use Outlook setup
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e6d6963726f736f66742e737769746368 = Outlook-Einrichtung verwenden
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e7072696d6172792e757365726e616d652e6e6f7465 = gib unten als IMAP-Anmeldenamen deine primäre @icloud.com-Adresse ein. verwende hier keine Adresse deiner eigenen Domain.
 
@@ -24881,7 +24881,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f6674 = Microsoft hat IMAP-Passwörter für Outlook, Hotmail, Live und Microsoft 365 eingestellt. die Anmeldung mit Microsoft ist hier noch nicht verfügbar.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f66742e776f726b = Microsoft 365 work and school mailboxes aren't supported here yet. Microsoft retired IMAP passwords for them, and Outlook sign-in here works only with personal Outlook.com, Hotmail, Live, and MSN accounts.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e6d6963726f736f66742e776f726b = Arbeits- und Schulpostfächer von Microsoft 365 werden hier noch nicht unterstützt. Microsoft hat IMAP-Passwörter dafür eingestellt, und die Outlook-Anmeldung hier funktioniert nur mit persönlichen Outlook.com-, Hotmail-, Live- und MSN-Konten.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e756e737570706f727465642e7265646966666d61696c = kostenlose Rediffmail-Postfächer bieten keinen IMAP-Zugriff. wenn du Rediffmail Pro hast, gib unten deine Servereinstellungen ein.
 
@@ -25200,150 +25200,150 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e73746561647
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = dein Postfach wird auf neue Nachrichten geprüft.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = copied
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = kopiert
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f7079 = copy code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f7079 = Code kopieren
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e656e747279 = signing in on another device? use a short code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e656e747279 = du meldest dich auf einem anderen Gerät an? verwende einen kurzen Code
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726564 = that sign-in code expired before sign-in finished. get a new code to try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726564 = dieser Anmeldecode ist abgelaufen, bevor die Anmeldung abgeschlossen war. fordere einen neuen Code an, um es erneut zu versuchen.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e65787069726573 = { $i18nCategory ->
-    [one] expires in 1 min
-   *[other] expires in { $count } min
+    [one] läuft in 1 min ab
+   *[other] läuft in { $count } min ab
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e657870697265732e736f6f6e = expires in under 1 min
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e657870697265732e736f6f6e = läuft in unter 1 min ab
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6e6577 = get a new code
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6e6577 = neuen Code anfordern
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6f70656e = open microsoft.com/link
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e6f70656e = microsoft.com/link öffnen
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e70726f6d7074 = enter this code at microsoft.com/link on any device, then sign in to your personal Microsoft account.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e70726f6d7074 = gib diesen Code auf einem beliebigen Gerät unter microsoft.com/link ein und melde dich dann bei deinem persönlichen Microsoft-Konto an.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e7374617274696e67 = getting a sign-in code from Microsoft...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e7374617274696e67 = Anmeldecode wird von Microsoft abgerufen...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e77616974696e67 = waiting for Microsoft sign-in...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e77616974696e67 = wartet auf die Microsoft-Anmeldung...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = open Microsoft app permissions
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = Microsoft-App-Berechtigungen öffnen
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved Microsoft sign-in and stops syncing new email. messages already in your journal stay. to remove solstone's permission at Microsoft too, open your Microsoft app permissions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = dadurch wird deine gespeicherte Microsoft-Anmeldung entfernt und es werden keine neuen E-Mails mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben dort. um die Berechtigung von solstone auch bei Microsoft zu entfernen, öffne deine Microsoft-App-Berechtigungen.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = disconnect Outlook?
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = Outlook trennen?
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f7465 = { $i18nCategory ->
-    [one] Outlook is disconnected. 1 message already in your journal stays.
-   *[other] Outlook is disconnected. { $count } messages already in your journal stay.
+    [one] Outlook ist getrennt. 1 Nachricht bleibt in deinem Journal.
+   *[other] Outlook ist getrennt. { $count } Nachrichten bleiben in deinem Journal.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Outlook is disconnected.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Outlook ist getrennt.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265636f6e6e656374 = reconnect Outlook
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265636f6e6e656374 = Outlook erneut verbinden
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265766f6b652e6e6f7465 = your saved Microsoft sign-in has been removed from your journal. to withdraw permission at Microsoft too, remove solstone in your Microsoft app permissions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e65637465642e7265766f6b652e6e6f7465 = deine gespeicherte Microsoft-Anmeldung wurde aus deinem Journal entfernt. um die Berechtigung auch bei Microsoft zu widerrufen, entferne solstone in deinen Microsoft-App-Berechtigungen.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e64656e696564 = sign-in was cancelled in Microsoft. try again when you're ready.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e64656e696564 = die Anmeldung wurde bei Microsoft abgebrochen. versuch es erneut, wenn du bereit bist.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65786368616e6765 = couldn't finish signing in with Microsoft. try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65786368616e6765 = die Anmeldung mit Microsoft konnte nicht abgeschlossen werden. versuch es erneut.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65787069726564 = that Microsoft sign-in attempt expired. try signing in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e65787069726564 = dieser Anmeldeversuch bei Microsoft ist abgelaufen. versuch, dich erneut anzumelden.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6574776f726b = couldn't reach Microsoft right now. check your journal's internet connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6574776f726b = Microsoft war gerade nicht erreichbar. prüfe die Internetverbindung deines Journals und versuch es erneut.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f78 = this Microsoft account doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f78 = dieses Microsoft-Konto hat kein Outlook.com-Postfach. melde dich mit einem persönlichen Outlook.com-, Hotmail-, Live- oder MSN-Konto an, das ein E-Mail-Postfach hat.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f782e6163636f756e74 = { $account } doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e6e6f2e6d61696c626f782e6163636f756e74 = { $account } hat kein Outlook.com-Postfach. melde dich mit einem persönlichen Outlook.com-, Hotmail-, Live- oder MSN-Konto an, das ein E-Mail-Postfach hat.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e73636f7065 = Microsoft returned a different permission than read-only mail, so your journal didn't keep the sign-in. try again and allow reading your mail.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e73636f7065 = Microsoft hat eine andere Berechtigung als reinen Lesezugriff auf E-Mails erteilt. deshalb hat dein Journal die Anmeldung nicht behalten. versuch es erneut und erlaube das Lesen deiner E-Mails.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e617661696c61626c65 = this journal isn't keeping a Microsoft sign-in right now.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e617661696c61626c65 = dieses Journal behält gerade keine Microsoft-Anmeldung.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = couldn't reach Outlook right now. check your journal's internet connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = Outlook war gerade nicht erreichbar. prüfe die Internetverbindung deines Journals und versuch es erneut.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Outlook removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. wenn du in Outlook eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt; wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7265766f6b65 = disconnecting removes your saved Microsoft sign-in and stops syncing. you can also remove solstone any time in your Microsoft account's app permissions (account.live.com/consent/Manage).
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7265766f6b65 = wenn du die Verbindung trennst, wird deine gespeicherte Microsoft-Anmeldung entfernt und der Abgleich gestoppt. du kannst solstone auch jederzeit in den App-Berechtigungen deines Microsoft-Kontos entfernen (account.live.com/consent/Manage).
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7363616e = your journal reads headers first through Microsoft's mail interface, then reads and saves only the messages you choose. nothing lands in your journal until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7363616e = dein Journal liest über die Mail-Schnittstelle von Microsoft zuerst die Kopfzeilen und liest und speichert anschließend nur die Nachrichten, die du auswählst. vor deiner Auswahl gelangt nichts in dein Journal.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7365727669636573 = if you turn on optional services operated by sol pbc, mail you bring in follows each service's rules. encrypted backup keeps an encrypted copy only you can read. confidential processing uses confidential hardware sol pbc operates; the service retains no content, no human reviews it, and nothing is used to train. private network connects your devices and your journal over a blind relay. solstone.me is an address and blind relay for agents you give access to in the agents app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e7365727669636573 = wenn du optionale Dienste einschaltest, die von sol pbc betrieben werden, gelten für die E-Mails, die du übernimmst, die Regeln des jeweiligen Dienstes. die verschlüsselte Sicherung behält eine verschlüsselte Kopie, die nur du lesen kannst. die vertrauliche Verarbeitung nutzt vertrauliche Hardware, die sol pbc betreibt; der Dienst bewahrt keinen Inhalt auf, kein Mensch prüft ihn und nichts wird zum Trainieren verwendet. das private Netzwerk verbindet deine Geräte und dein Journal über ein blindes Relay. solstone.me ist eine Adresse und ein blindes Relay für Agenten, denen du in der Agenten-App Zugriff gibst.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = your Microsoft sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = deine Microsoft-Anmeldung ist mit einem Schlüssel versiegelt, der im Computer deines Journals eingebaut ist. sie lässt sich nur dort öffnen und wird nicht in Sicherungen aufgenommen. wenn du dein Journal umziehst oder wiederherstellst, meldest du dich erneut an. E-Mails, die schon in deinem Journal sind, gehen dabei nicht verloren.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = on the computer running your journal, it keeps your Microsoft sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = auf dem Computer, auf dem dein Journal läuft, behält es deine Microsoft-Anmeldung nur, solange es läuft, und schreibt sie nie auf das Laufwerk. deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = your Microsoft sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = deine Microsoft-Anmeldung wird mit dem Kontoschutz deines Betriebssystems gespeichert und nicht in Sicherungen aufgenommen. wenn du dein Journal umziehst oder wiederherstellst, musst du dich möglicherweise erneut anmelden; E-Mails, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = dieses Journal braucht eine neue Microsoft-Anmeldung. das kann nach einem Umzug oder einer Wiederherstellung deines Journals passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem deine Anmeldung gespeichert war. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = dieses Journal braucht eine neue Microsoft-Anmeldung. das kann nach einem Umzug oder einer Wiederherstellung deines Journals passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem deine Anmeldung gespeichert war. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = this journal needs a fresh Microsoft sign-in. on the computer running your journal, it keeps your Microsoft sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = dieses Journal braucht eine neue Microsoft-Anmeldung. auf dem Computer, auf dem dein Journal läuft, behält es deine Microsoft-Anmeldung nur, solange es läuft. deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = this journal kept your Microsoft sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = dieses Journal hat deine Microsoft-Anmeldung nur behalten, solange es lief, und mit dem Neustart deines Journals endete die Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = dieses Journal braucht nach jedem Neustart deines Journals eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = dieses Journal braucht nach jedem Neustart deines Journals eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = dieses Journal braucht eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = dieses Journal braucht eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e70617374652e706c616365686f6c646572 = http://localhost:.../auth/callback?...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = für persönliche Outlook.com-, Hotmail-, Live- und MSN-Postfächer. öffnet Microsoft in deinem Browser; es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = für persönliche Outlook.com-, Hotmail-, Live- und MSN-Postfächer. öffnet Microsoft in deinem Browser; es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird. nach jedem Neustart deines Journals meldest du dich erneut an.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or switch mailboxes to connect a different one.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = du hast dich bei { $actual } statt bei { $expected } angemeldet. melde dich mit { $expected } an, um dieses Postfach weiter abzugleichen, oder wechsle das Postfach, um ein anderes zu verbinden.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e67656e6572616c = Outlook needs attention before syncing can resume. nothing new is coming in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e67656e6572616c = Outlook braucht deine Aufmerksamkeit, bevor der Abgleich weitergehen kann. es kommt nichts Neues hinzu.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e756e726561636861626c65 = couldn't reach Outlook right now. nothing new is coming in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e726f772e617474656e74696f6e2e756e726561636861626c65 = Outlook war gerade nicht erreichbar. es kommt nichts Neues hinzu.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72756e732e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] this moves 1 email message from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
-   *[other] this moves { $count } email messages from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+    [one] dadurch kommt 1 E-Mail aus dem Abgleich vom { $date } in den Papierkorb deines Journals. in Outlook ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
+   *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. in Outlook ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e2e696e = sign in with Microsoft
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e2e696e = mit Microsoft anmelden
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e696e2e7374617274696e67 = opening Microsoft sign-in...
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7369676e696e2e7374617274696e67 = Microsoft-Anmeldung wird geöffnet...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e626f756e6461727931 = deleting an email in Outlook that's already in your journal removes it as your mailbox syncs without using journal trash. restore it in Outlook while Outlook still has it to bring it back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e626f756e6461727931 = wenn du eine E-Mail in Outlook löschst, die schon in deinem Journal ist, verschwindet sie beim Abgleich aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie in Outlook noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e636865636b2e73746172746564 = checking Outlook for new messages.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7374656164792e636865636b2e73746172746564 = Outlook wird auf neue Nachrichten geprüft.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c657274 = Microsoft stopped this sign-in, so nothing new is coming in. this can happen if you removed solstone in your Microsoft account, changed your Microsoft password, or if Microsoft stopped allowing sign-in for solstone. messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c657274 = Microsoft hat diese Anmeldung beendet; deshalb kommt nichts Neues hinzu. das kann passieren, wenn du solstone in deinem Microsoft-Konto entfernt oder dein Microsoft-Passwort geändert hast oder wenn Microsoft die Anmeldung für solstone nicht mehr zulässt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c6572742e6e6f6f66666572 = Microsoft stopped this sign-in, so nothing new is coming in. messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e616c6572742e6e6f6f66666572 = Microsoft hat diese Anmeldung beendet; deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e68696e74 = your messages and choice stay as they are once you sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e68696e74 = deine Nachrichten und deine Auswahl bleiben unverändert, sobald du dich erneut anmeldest.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f77 = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f77 = Microsoft hat diese Anmeldung beendet. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f772e6e6f6f66666572 = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e726f772e6e6f6f66666572 = Microsoft hat diese Anmeldung beendet. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = sign in with Microsoft again
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = erneut mit Microsoft anmelden
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = connecting Outlook replaces the saved choice and header index for { $account }. messages already in your journal stay; if you reconnect { $account } later, your journal will scan and let you choose again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = wenn du Outlook verbindest, werden die gespeicherte Auswahl und der Index der Kopfzeilen für { $account } ersetzt. Nachrichten, die schon in deinem Journal sind, bleiben dort; wenn du { $account } später erneut verbindest, prüft dein Journal das Postfach neu und lässt dich wieder wählen.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = your journal follows one mailbox at a time. connecting Outlook stops syncing { $current } and drops its saved sign-in, header index, and saved choice.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = dein Journal gleicht immer nur ein Postfach gleichzeitig ab. wenn du Outlook verbindest, stoppt der Abgleich von { $current }, und die gespeicherte Anmeldung, der Index der Kopfzeilen und die gespeicherte Auswahl werden entfernt.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e636f6e6669726d = continue to Microsoft sign-in
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e636f6e6669726d = weiter zur Microsoft-Anmeldung
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6b656570 = messages already in your journal from { $current } stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6b656570 = Nachrichten aus dem Postfach { $current }, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e72657665727365 = going back to { $current } later means connecting it, scanning headers, and choosing what comes in again. if you cancel Microsoft sign-in, { $current } stays as it is.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e72657665727365 = wenn du später zu { $current } zurückkehrst, musst du das Postfach erneut verbinden, die Kopfzeilen prüfen und wieder auswählen, was übernommen wird. wenn du die Microsoft-Anmeldung abbrichst, bleibt { $current } unverändert.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = switch from { $current } to Outlook?
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = von { $current } zu Outlook wechseln?
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = dein Journal bittet Microsoft nur um Lesezugriff auf deine E-Mails und sendet, ändert oder löscht nie etwas in Outlook. dein Journal verbindet sich direkt mit Microsoft; sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = didn't redirect back? use a short code instead
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = du wurdest nicht zurückgeleitet? verwende stattdessen einen kurzen Code
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656e74696f6e2e616c657274 = deine E-Mail-Anmeldung muss erneuert werden. melde dich erneut an, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
@@ -25538,9 +25538,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e676f6f676c652e737562 = nur Lesezugriff auf E-Mails
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f6674 = sign in with Microsoft
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f6674 = mit Microsoft anmelden
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f66742e737562 = read-only mail permission
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e6d6963726f736f66742e737562 = nur Lesezugriff auf E-Mails
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f7264 = App-Passwort
 

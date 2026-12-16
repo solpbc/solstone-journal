@@ -7958,3 +7958,164 @@ journal.window.sources.bluesky.disc.confirm = { $account } డిస్‌కన
 journal.window.sources.bluesky.disc.cancel = కనెక్ట్ చేసి ఉంచండి
 
 journal.window.sources.bluesky.disc.receipt = { $account } డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.provider.microsoft = Outlook
+
+journal.window.sources.email.provider.microsoft.kind = Outlook.com, Hotmail, Live, MSN
+
+journal.window.sources.email.connect.provider.note.microsoft = Gmail లేదా వ్యక్తిగత Outlook ఎంచుకోండి. పాస్‌వర్డ్ లేదా యాప్ పాస్‌వర్డ్‌తో IMAPకు మద్దతిచ్చే ఏ ప్రొవైడర్ కోసమైనా IMAP ఎంచుకోండి.
+
+journal.window.sources.email.discover.microsoft.notice = { $provider } Outlook సైన్-ఇన్ సెటప్‌ను వాడుతుంది.
+
+journal.window.sources.email.discover.microsoft.switch = Outlook సెటప్ వాడండి
+
+journal.window.sources.email.discover.unsupported.microsoft.work = Microsoft 365 పని, పాఠశాల మెయిల్‌బాక్స్‌లకు ఇక్కడ ఇంకా మద్దతు లేదు. Microsoft వాటికి IMAP పాస్‌వర్డ్‌లను నిలిపివేసింది. ఇక్కడి Outlook సైన్-ఇన్ వ్యక్తిగత Outlook.com, Hotmail, Live, MSN ఖాతాలతో మాత్రమే పనిచేస్తుంది.
+
+journal.window.sources.email.microsoft.trust.surface = మీ మెయిల్‌ను చదవడానికి మాత్రమే మీ జర్నల్ Microsoftను అడుగుతుంది. Outlookలో దేనినీ ఎప్పుడూ పంపదు, మార్చదు, తొలగించదు. మీ జర్నల్ నేరుగా Microsoftతో కనెక్ట్ అవుతుంది. సైన్-ఇన్, సింక్‌లో sol pbc ఉండదు.
+
+journal.window.sources.email.microsoft.fold.scan = మీ జర్నల్ ముందుగా Microsoft మెయిల్ ఇంటర్‌ఫేస్ ద్వారా హెడర్‌లను చదువుతుంది, ఆపై మీరు ఎంచుకున్న సందేశాలను మాత్రమే చదివి సేవ్ చేస్తుంది. మీరు ఎంచుకునే వరకు మీ జర్నల్‌కు ఏదీ చేరదు.
+
+journal.window.sources.email.microsoft.fold.index = స్కాన్‌లు వేగంగా ఉండటానికి మీ జర్నల్ లోకల్ హెడర్ ఇండెక్స్‌ను ఉంచుతుంది. Outlookలో ఈమెయిల్‌ను తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది మీ జర్నల్ నుండి తీసివేయబడుతుంది. మీరు డిస్‌కనెక్ట్ చేసినా లేదా సైన్-ఇన్ ఆగినా, ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.microsoft.fold.services = sol pbc నడిపే ఐచ్ఛిక సేవలను మీరు ఆన్ చేస్తే, మీరు తెచ్చే మెయిల్ ప్రతి సేవ నియమాలను అనుసరిస్తుంది. ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ మీరు మాత్రమే చదవగలిగే ఎన్‌క్రిప్ట్ చేసిన కాపీని ఉంచుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ sol pbc నడిపే కాన్ఫిడెన్షియల్ హార్డ్‌వేర్‌ను వాడుతుంది. ఈ సేవ ఏ కంటెంట్‌నూ నిల్వ ఉంచదు, మనుషులెవరూ దాన్ని సమీక్షించరు, శిక్షణకు ఏదీ వాడరు. ప్రైవేట్ నెట్‌వర్క్ బ్లైండ్ రిలే ద్వారా మీ పరికరాలను, మీ జర్నల్‌ను కనెక్ట్ చేస్తుంది. ఏజెంట్‌ల యాప్‌లో మీరు యాక్సెస్ ఇచ్చే ఏజెంట్‌లకు solstone.me ఒక చిరునామా మరియు బ్లైండ్ రిలే.
+
+journal.window.sources.email.microsoft.fold.provider = మీ జర్నల్‌కు బయటి మోడల్ ప్రొవైడర్‌ను ఎంచుకుంటే, మీ జర్నల్ దానికి పంపేదానికి ఆ ప్రొవైడర్ నిబంధనలు వర్తిస్తాయి.
+
+journal.window.sources.email.microsoft.fold.storage.hardware = మీ జర్నల్ నడిచే కంప్యూటర్‌లోని అంతర్నిర్మిత కీతో మీ Microsoft సైన్-ఇన్ సీల్ అయి ఉంటుంది. అందువల్ల అది అక్కడే తెరుచుకుంటుంది. బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా, ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ పోకుండా మళ్ళీ సైన్ ఇన్ చేస్తారు.
+
+journal.window.sources.email.microsoft.fold.storage.osstore = మీ ఖాతాకు మీ ఆపరేటింగ్ సిస్టమ్ ఇచ్చే రక్షణతో మీ Microsoft సైన్-ఇన్ సేవ్ అవుతుంది. అది బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా మళ్ళీ సైన్ ఇన్ చేయాల్సి రావచ్చు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
+
+journal.window.sources.email.microsoft.fold.storage.memory = మీ జర్నల్ నడిచే కంప్యూటర్‌లో, అది నడుస్తున్నంత వరకే మీ Microsoft సైన్-ఇన్ ఉంచబడుతుంది. డిస్క్‌కు ఎప్పుడూ రాయబడదు. అందువల్ల అప్‌డేట్‌లతో సహా, ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
+
+journal.window.sources.email.microsoft.fold.revoke = డిస్‌కనెక్ట్ చేస్తే మీ సేవ్ చేసిన Microsoft సైన్-ఇన్ తీసివేయబడుతుంది, సింక్ ఆగుతుంది. మీ Microsoft ఖాతా యాప్ అనుమతులలో (account.live.com/consent/Manage) కూడా ఎప్పుడైనా solstoneను తీసివేయవచ్చు.
+
+journal.window.sources.email.microsoft.sign.in = Microsoftతో సైన్ ఇన్ చేయండి
+
+journal.window.sources.email.microsoft.signin.starting = Microsoft సైన్-ఇన్ తెరుచుకుంటోంది...
+
+journal.window.sources.email.microsoft.reassure = వ్యక్తిగత Outlook.com, Hotmail, Live, MSN మెయిల్‌బాక్స్‌ల కోసం. మీ బ్రౌజర్‌లో Microsoft తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు.
+
+journal.window.sources.email.microsoft.reassure.memory = వ్యక్తిగత Outlook.com, Hotmail, Live, MSN మెయిల్‌బాక్స్‌ల కోసం. మీ బ్రౌజర్‌లో Microsoft తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు. మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు.
+
+journal.window.sources.email.microsoft.code.entry = మరో పరికరంలో సైన్ ఇన్ చేస్తున్నారా? చిన్న కోడ్ వాడండి
+
+journal.window.sources.email.microsoft.waiting.code.switch = మళ్ళీ ఇక్కడికి రాలేదా? బదులుగా చిన్న కోడ్ వాడండి
+
+journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
+
+journal.window.sources.email.microsoft.code.starting = Microsoft నుండి సైన్-ఇన్ కోడ్ పొందుతోంది...
+
+journal.window.sources.email.microsoft.code.prompt = ఏ పరికరంలోనైనా microsoft.com/link వద్ద ఈ కోడ్‌ను నమోదు చేసి, ఆపై మీ వ్యక్తిగత Microsoft ఖాతాలో సైన్ ఇన్ చేయండి.
+
+journal.window.sources.email.microsoft.code.copy = కోడ్‌ను కాపీ చేయండి
+
+journal.window.sources.email.microsoft.code.copied = కాపీ అయింది
+
+journal.window.sources.email.microsoft.code.open = microsoft.com/link తెరవండి
+
+journal.window.sources.email.microsoft.code.expires = { $quantity ->
+        [one] 1 నిమిషంలో గడువు ముగుస్తుంది
+       *[other] { $count } నిమిషాల్లో గడువు ముగుస్తుంది
+    }
+
+journal.window.sources.email.microsoft.code.expires.soon = 1 నిమిషం లోపే గడువు ముగుస్తుంది
+
+journal.window.sources.email.microsoft.code.waiting = Microsoft సైన్-ఇన్ కోసం వేచి ఉంది...
+
+journal.window.sources.email.microsoft.code.expired = సైన్-ఇన్ పూర్తి కాకముందే ఆ సైన్-ఇన్ కోడ్ గడువు అయింది. మళ్ళీ ప్రయత్నించడానికి కొత్త కోడ్ పొందండి.
+
+journal.window.sources.email.microsoft.code.new = కొత్త కోడ్ పొందండి
+
+journal.window.sources.email.microsoft.switch.disconnected.note = Outlookను కనెక్ట్ చేస్తే { $account } కోసం సేవ్ చేసిన ఎంపిక, హెడర్ ఇండెక్స్ భర్తీ అవుతాయి. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీరు తర్వాత { $account }ను మళ్ళీ కనెక్ట్ చేస్తే, మీ జర్నల్ స్కాన్ చేసి మళ్ళీ ఎంచుకోనిస్తుంది.
+
+journal.window.sources.email.microsoft.switch.modal.title = { $current } నుండి Outlookకు మారాలా?
+
+journal.window.sources.email.microsoft.switch.modal.keep = { $current } నుండి ఇప్పటికే మీ జర్నల్‌లో ఉన్న సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.microsoft.switch.modal.change = మీ జర్నల్ ఒకేసారి ఒక మెయిల్‌బాక్స్‌ను మాత్రమే అనుసరిస్తుంది. Outlookను కనెక్ట్ చేస్తే { $current } సింక్ ఆగిపోయి, దాని సేవ్ చేసిన సైన్-ఇన్, హెడర్ ఇండెక్స్, సేవ్ చేసిన ఎంపిక తీసివేయబడతాయి.
+
+journal.window.sources.email.microsoft.switch.modal.reverse = తర్వాత { $current }కు తిరిగి వెళ్లాలంటే దాన్ని కనెక్ట్ చేసి, హెడర్‌లను స్కాన్ చేసి, ఏవి స్వీకరించాలో మళ్ళీ ఎంచుకోవాలి. మీరు Microsoft సైన్-ఇన్‌ను రద్దు చేస్తే, { $current } అలాగే ఉంటుంది.
+
+journal.window.sources.email.microsoft.switch.modal.confirm = Microsoft సైన్-ఇన్‌కు వెళ్ళండి
+
+journal.window.sources.email.microsoft.stopped.row = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి.
+
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.microsoft.needed.row = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి.
+
+journal.window.sources.email.microsoft.needed.row.nooffer = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.microsoft.needed.memory.row = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి.
+
+journal.window.sources.email.microsoft.needed.memory.row.nooffer = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.microsoft.row.attention.unreachable = ప్రస్తుతం Outlookతో కనెక్ట్ కాలేదు. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.microsoft.row.attention.general = సింక్ కొనసాగడానికి ముందుగా Outlookను సరిచూడాలి. కొత్తవి ఏవీ రావడం లేదు.
+
+journal.window.sources.email.microsoft.stopped.alert = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది, అందువల్ల కొత్తవి ఏవీ రావడం లేదు. మీరు మీ Microsoft ఖాతాలో solstoneను తీసివేసినా, మీ Microsoft పాస్‌వర్డ్ మార్చినా, లేదా Microsoft solstoneకు సైన్-ఇన్ అనుమతించడం ఆపినా ఇది జరగవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది, అందువల్ల కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
+
+journal.window.sources.email.microsoft.needed.alert = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.microsoft.needed.alert.nooffer = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
+
+journal.window.sources.email.microsoft.needed.memory.alert = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్ నడిచే కంప్యూటర్‌లో అది నడుస్తున్నంత వరకే మీ Microsoft సైన్-ఇన్ ఉంచబడుతుంది. అందువల్ల అప్‌డేట్‌లతో సహా ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.email.microsoft.needed.memory.alert.nooffer = ఈ జర్నల్ నడుస్తున్నంత వరకే మీ Microsoft సైన్-ఇన్‌ను ఉంచుకుంది. మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు సైన్-ఇన్ ముగిసింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
+
+journal.window.sources.email.microsoft.stopped.signin = Microsoftతో మళ్ళీ సైన్ ఇన్ చేయండి
+
+journal.window.sources.email.microsoft.stopped.hint = మీరు మళ్ళీ సైన్ ఇన్ చేసిన తర్వాత మీ సందేశాలు, ఎంపిక అలాగే ఉంటాయి.
+
+journal.window.sources.email.microsoft.disconnect.modal.title = Outlook డిస్‌కనెక్ట్ చేయాలా?
+
+journal.window.sources.email.microsoft.disconnect.modal.body = ఇది మీ సేవ్ చేసిన Microsoft సైన్-ఇన్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్‌ను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. Microsoft వద్ద కూడా solstone అనుమతిని తీసివేయడానికి మీ Microsoft యాప్ అనుమతులను తెరవండి.
+
+journal.window.sources.email.microsoft.consent.manage.link = Microsoft యాప్ అనుమతులను తెరవండి
+
+journal.window.sources.email.microsoft.disconnected.note = { $quantity ->
+        [one] Outlook డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని 1 సందేశం అలాగే ఉంటుంది.
+       *[other] Outlook డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లోని { $count } సందేశాలు అలాగే ఉంటాయి.
+    }
+
+journal.window.sources.email.microsoft.disconnected.note.none = Outlook డిస్‌కనెక్ట్ అయింది.
+
+journal.window.sources.email.microsoft.disconnected.revoke.note = మీ సేవ్ చేసిన Microsoft సైన్-ఇన్ మీ జర్నల్ నుండి తీసివేయబడింది. Microsoft వద్ద కూడా అనుమతిని వెనక్కి తీసుకోవడానికి, మీ Microsoft యాప్ అనుమతులలో solstoneను తీసివేయండి.
+
+journal.window.sources.email.microsoft.disconnected.reconnect = Outlookను మళ్ళీ కనెక్ట్ చేయండి
+
+journal.window.sources.email.microsoft.error.no.mailbox = ఈ Microsoft ఖాతాకు Outlook.com మెయిల్‌బాక్స్ లేదు. మెయిల్ ఉన్న వ్యక్తిగత Outlook.com, Hotmail, Live, లేదా MSN ఖాతాతో సైన్ ఇన్ చేయండి.
+
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account }కు Outlook.com మెయిల్‌బాక్స్ లేదు. మెయిల్ ఉన్న వ్యక్తిగత Outlook.com, Hotmail, Live, లేదా MSN ఖాతాతో సైన్ ఇన్ చేయండి.
+
+journal.window.sources.email.microsoft.reconnect.error.account = మీరు { $expected }కు బదులుగా { $actual }లో సైన్ ఇన్ చేశారు. ఈ మెయిల్‌బాక్స్ కొనసాగించడానికి { $expected }తో సైన్ ఇన్ చేయండి, లేదా వేరే మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి మెయిల్‌బాక్స్ మార్చండి.
+
+journal.window.sources.email.microsoft.error.denied = Microsoftలో సైన్-ఇన్ రద్దయింది. మీరు సిద్ధంగా ఉన్నప్పుడు మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.microsoft.error.expired = ఆ Microsoft సైన్-ఇన్ ప్రయత్నం గడువు అయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ప్రయత్నించండి.
+
+journal.window.sources.email.microsoft.error.scope = మెయిల్ చదవడానికి మాత్రమే ఇచ్చే అనుమతి కాకుండా Microsoft వేరే అనుమతి ఇచ్చింది. అందువల్ల మీ జర్నల్ సైన్-ఇన్‌ను ఉంచలేదు. మళ్ళీ ప్రయత్నించి మీ మెయిల్ చదవడానికి అనుమతించండి.
+
+journal.window.sources.email.microsoft.error.exchange = Microsoftతో సైన్ ఇన్ పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.microsoft.error.network = ప్రస్తుతం Microsoftతో కనెక్ట్ కాలేదు. మీ జర్నల్ ఇంటర్నెట్ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.microsoft.error.unavailable = ఈ జర్నల్ ప్రస్తుతం Microsoft సైన్-ఇన్‌ను ఉంచడం లేదు.
+
+journal.window.sources.email.microsoft.error.unreachable = ప్రస్తుతం Outlookతో కనెక్ట్ కాలేదు. మీ జర్నల్ ఇంటర్నెట్ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.email.steady.fact.connected.microsoft = Microsoftతో సైన్ ఇన్
+
+journal.window.sources.email.steady.fact.connected.microsoft.sub = మెయిల్ చదవడానికి మాత్రమే అనుమతి
+
+journal.window.sources.email.microsoft.steady.boundary1 = ఇప్పటికే మీ జర్నల్‌లోని ఈమెయిల్‌ను Outlookలో తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది జర్నల్ ట్రాష్ వాడకుండా తీసివేయబడుతుంది. దాన్ని వెనక్కి తీసుకురావడానికి Outlookలో ఇంకా ఉన్నప్పుడే Outlookలో రీస్టోర్ చేయండి.
+
+journal.window.sources.email.microsoft.steady.check.started = కొత్త సందేశాల కోసం Outlookను సరిచూస్తోంది.
+
+journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
+        [one] ఇది { $date } నాటి సింక్ నుండి 1 ఈమెయిల్ సందేశాన్ని మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Outlookలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
+       *[other] ఇది { $date } నాటి సింక్ నుండి { $count } ఈమెయిల్ సందేశాలను మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Outlookలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
+    }

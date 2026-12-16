@@ -8152,3 +8152,167 @@ journal.window.sources.bluesky.disc.confirm = scollega { $account }
 journal.window.sources.bluesky.disc.cancel = mantieni collegato
 
 journal.window.sources.bluesky.disc.receipt = { $account } scollegato. gli elementi già nel tuo diario restano.
+
+journal.window.sources.email.provider.microsoft = Outlook
+
+journal.window.sources.email.provider.microsoft.kind = Outlook.com, Hotmail, Live, MSN
+
+journal.window.sources.email.connect.provider.note.microsoft = scegli Gmail, Outlook personale o IMAP per qualsiasi fornitore che supporta IMAP con una password o una password per le app.
+
+journal.window.sources.email.discover.microsoft.notice = { $provider } usa la configurazione di accesso con Outlook.
+
+journal.window.sources.email.discover.microsoft.switch = usa la configurazione Outlook
+
+journal.window.sources.email.discover.unsupported.microsoft.work = le caselle Microsoft 365 di lavoro e di scuola non sono ancora supportate qui. Microsoft ha ritirato le password IMAP per queste caselle e qui l'accesso con Outlook funziona solo con account personali Outlook.com, Hotmail, Live e MSN.
+
+journal.window.sources.email.microsoft.trust.surface = il diario chiede a Microsoft solo di leggere la tua posta. non invia, modifica né elimina mai nulla in Outlook. il diario si connette direttamente a Microsoft, senza sol pbc nell'accesso o nella sincronizzazione.
+
+journal.window.sources.email.microsoft.fold.scan = il diario legge prima le intestazioni tramite l'interfaccia di posta di Microsoft, poi legge e salva solo i messaggi che scegli. non arriva nulla nel diario finché non scegli.
+
+journal.window.sources.email.microsoft.fold.index = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini un'email in Outlook, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano.
+
+journal.window.sources.email.microsoft.fold.services = se attivi servizi facoltativi gestiti da sol pbc, la posta che importi segue le regole di ciascun servizio. il backup cifrato conserva una copia cifrata che solo tu puoi leggere. l'elaborazione confidenziale usa hardware confidenziale gestito da sol pbc; il servizio non conserva alcun contenuto, nessuna persona lo esamina e nulla viene usato per l'addestramento. la rete privata connette i tuoi dispositivi e il tuo diario tramite un relay cieco. solstone.me è un indirizzo e un relay cieco per gli agenti a cui dai accesso nell'app degli agenti.
+
+journal.window.sources.email.microsoft.fold.provider = se hai scelto un fornitore esterno per il modello del diario, i suoi termini si applicano a ciò che il diario gli invia.
+
+journal.window.sources.email.microsoft.fold.storage.hardware = l'accesso Microsoft viene protetto con una chiave integrata nel computer del diario. si apre solo lì ed è escluso dai backup. se sposti o ripristini il diario, accedi di nuovo senza perdere le email già nel diario.
+
+journal.window.sources.email.microsoft.fold.storage.osstore = l'accesso Microsoft viene salvato con la protezione che il sistema operativo applica al tuo account ed è escluso dai backup. se sposti o ripristini il diario, potresti dover accedere di nuovo. le email già nel diario restano.
+
+journal.window.sources.email.microsoft.fold.storage.memory = sul computer del diario, l'accesso Microsoft resta in memoria solo mentre il diario è in esecuzione e non viene mai scritto su disco. accedi di nuovo a ogni riavvio, anche dopo gli aggiornamenti. le email già nel diario restano.
+
+journal.window.sources.email.microsoft.fold.revoke = disconnettere rimuove l'accesso Microsoft salvato e ferma la sincronizzazione. puoi anche rimuovere solstone in qualsiasi momento nei permessi delle app del tuo account Microsoft (account.live.com/consent/Manage).
+
+journal.window.sources.email.microsoft.sign.in = accedi con Microsoft
+
+journal.window.sources.email.microsoft.signin.starting = apertura dell'accesso con Microsoft...
+
+journal.window.sources.email.microsoft.reassure = per caselle personali Outlook.com, Hotmail, Live e MSN. apre Microsoft nel browser; non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare.
+
+journal.window.sources.email.microsoft.reassure.memory = per caselle personali Outlook.com, Hotmail, Live e MSN. apre Microsoft nel browser; non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare. accedi di nuovo dopo ogni riavvio del diario.
+
+journal.window.sources.email.microsoft.code.entry = vuoi accedere da un altro dispositivo? usa un codice breve
+
+journal.window.sources.email.microsoft.waiting.code.switch = la pagina non è tornata qui? usa invece un codice breve
+
+journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
+
+journal.window.sources.email.microsoft.code.starting = richiesta di un codice di accesso a Microsoft in corso...
+
+journal.window.sources.email.microsoft.code.prompt = inserisci questo codice su microsoft.com/link da qualsiasi dispositivo, poi accedi al tuo account Microsoft personale.
+
+journal.window.sources.email.microsoft.code.copy = copia il codice
+
+journal.window.sources.email.microsoft.code.copied = copiato
+
+journal.window.sources.email.microsoft.code.open = apri microsoft.com/link
+
+journal.window.sources.email.microsoft.code.expires = { $quantity ->
+    [one] scade tra 1 min
+    [many] scade tra { $count } min
+   *[other] scade tra { $count } min
+    }
+
+journal.window.sources.email.microsoft.code.expires.soon = scade tra meno di 1 min
+
+journal.window.sources.email.microsoft.code.waiting = in attesa dell'accesso con Microsoft...
+
+journal.window.sources.email.microsoft.code.expired = quel codice di accesso è scaduto prima che l'accesso fosse completato. ottieni un nuovo codice per riprovare.
+
+journal.window.sources.email.microsoft.code.new = ottieni un nuovo codice
+
+journal.window.sources.email.microsoft.switch.disconnected.note = connettere Outlook sostituisce la scelta salvata e l'indice delle intestazioni per { $account }. i messaggi già nel diario restano; se riconnetti { $account } in seguito, il diario controllerà la casella e ti farà scegliere di nuovo.
+
+journal.window.sources.email.microsoft.switch.modal.title = vuoi passare da { $current } a Outlook?
+
+journal.window.sources.email.microsoft.switch.modal.keep = i messaggi di { $current } già nel diario restano.
+
+journal.window.sources.email.microsoft.switch.modal.change = il diario segue una casella di posta alla volta. connettere Outlook ferma la sincronizzazione di { $current } e ne rimuove l'accesso salvato, l'indice delle intestazioni e la scelta salvata.
+
+journal.window.sources.email.microsoft.switch.modal.reverse = tornare a { $current } in seguito significa connettere la casella, esaminare le intestazioni e scegliere di nuovo cosa importare. se annulli l'accesso con Microsoft, { $current } resta com'è.
+
+journal.window.sources.email.microsoft.switch.modal.confirm = continua per accedere con Microsoft
+
+journal.window.sources.email.microsoft.stopped.row = Microsoft ha interrotto questo accesso. non arriva nulla di nuovo; i messaggi già nel diario restano. accedi di nuovo.
+
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft ha interrotto questo accesso. non arriva nulla di nuovo; i messaggi già nel diario restano.
+
+journal.window.sources.email.microsoft.needed.row = questo diario richiede un nuovo accesso Microsoft. non arriva nulla di nuovo; i messaggi già nel diario restano. accedi di nuovo.
+
+journal.window.sources.email.microsoft.needed.row.nooffer = questo diario richiede un nuovo accesso Microsoft. non arriva nulla di nuovo; i messaggi già nel diario restano.
+
+journal.window.sources.email.microsoft.needed.memory.row = questo diario richiede un nuovo accesso Microsoft dopo ogni riavvio. non arriva nulla di nuovo; i messaggi già nel diario restano. accedi di nuovo.
+
+journal.window.sources.email.microsoft.needed.memory.row.nooffer = questo diario richiede un nuovo accesso Microsoft dopo ogni riavvio. non arriva nulla di nuovo; i messaggi già nel diario restano.
+
+journal.window.sources.email.microsoft.row.attention.unreachable = al momento non è stato possibile connettersi a Outlook. non arriva nulla di nuovo.
+
+journal.window.sources.email.microsoft.row.attention.general = c'è un problema con Outlook da risolvere prima di riprendere la sincronizzazione. non arriva nulla di nuovo.
+
+journal.window.sources.email.microsoft.stopped.alert = Microsoft ha interrotto questo accesso, quindi non arriva nulla di nuovo. può succedere se hai rimosso solstone dal tuo account Microsoft, cambiato la password Microsoft o se Microsoft non consente più l'accesso a solstone. i messaggi già nel diario restano.
+
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft ha interrotto questo accesso, quindi non arriva nulla di nuovo. i messaggi già nel diario restano. l'accesso con Microsoft non è disponibile in questa versione del diario; puoi conservare ciò che è nel diario o disconnettere per connettere un'altra casella di posta.
+
+journal.window.sources.email.microsoft.needed.alert = questo diario richiede un nuovo accesso Microsoft. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo; i messaggi già nel diario restano.
+
+journal.window.sources.email.microsoft.needed.alert.nooffer = questo diario richiede un nuovo accesso Microsoft. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo; i messaggi già nel diario restano. l'accesso con Microsoft non è disponibile in questa versione del diario; puoi conservare ciò che è nel diario o disconnettere per connettere un'altra casella di posta.
+
+journal.window.sources.email.microsoft.needed.memory.alert = questo diario richiede un nuovo accesso Microsoft. sul computer del diario conserva l'accesso solo mentre è in esecuzione, quindi accedi di nuovo dopo ogni riavvio, anche dopo gli aggiornamenti. non arriva nulla di nuovo; i messaggi già nel diario restano.
+
+journal.window.sources.email.microsoft.needed.memory.alert.nooffer = questo diario conservava l'accesso Microsoft solo mentre era in esecuzione, e l'accesso è terminato al riavvio del diario. non arriva nulla di nuovo; i messaggi già nel diario restano. l'accesso con Microsoft non è disponibile in questa versione del diario; puoi conservare ciò che è nel diario o disconnettere per connettere un'altra casella di posta.
+
+journal.window.sources.email.microsoft.stopped.signin = accedi di nuovo con Microsoft
+
+journal.window.sources.email.microsoft.stopped.hint = i messaggi e la tua scelta restano come sono quando accedi di nuovo.
+
+journal.window.sources.email.microsoft.disconnect.modal.title = vuoi disconnettere Outlook?
+
+journal.window.sources.email.microsoft.disconnect.modal.body = rimuove l'accesso Microsoft salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. per rimuovere il permesso di solstone anche presso Microsoft, apri i permessi delle app di Microsoft.
+
+journal.window.sources.email.microsoft.consent.manage.link = apri i permessi delle app di Microsoft
+
+journal.window.sources.email.microsoft.disconnected.note = { $quantity ->
+    [one] Outlook è disconnesso. resta 1 messaggio già nel diario.
+    [many] Outlook è disconnesso. restano { $count } di messaggi già nel diario.
+   *[other] Outlook è disconnesso. restano { $count } messaggi già nel diario.
+    }
+
+journal.window.sources.email.microsoft.disconnected.note.none = Outlook è disconnesso.
+
+journal.window.sources.email.microsoft.disconnected.revoke.note = l'accesso Microsoft salvato è stato rimosso dal diario. per revocare il permesso anche presso Microsoft, rimuovi solstone nei permessi delle app di Microsoft.
+
+journal.window.sources.email.microsoft.disconnected.reconnect = riconnetti Outlook
+
+journal.window.sources.email.microsoft.error.no.mailbox = questo account Microsoft non ha una casella Outlook.com. accedi con un account personale Outlook.com, Hotmail, Live o MSN che abbia una casella di posta.
+
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } non ha una casella Outlook.com. accedi con un account personale Outlook.com, Hotmail, Live o MSN che abbia una casella di posta.
+
+journal.window.sources.email.microsoft.reconnect.error.account = hai effettuato l'accesso con { $actual } invece di { $expected }. accedi con { $expected } per riprendere questa casella o cambia casella di posta per connetterne un'altra.
+
+journal.window.sources.email.microsoft.error.denied = l'accesso è stato annullato in Microsoft. riprova quando vuoi.
+
+journal.window.sources.email.microsoft.error.expired = il tentativo di accesso con Microsoft è scaduto. riprova ad accedere.
+
+journal.window.sources.email.microsoft.error.scope = Microsoft ha restituito un permesso diverso dalla sola lettura della posta, quindi il diario non ha conservato l'accesso. riprova consentendo la lettura della tua posta.
+
+journal.window.sources.email.microsoft.error.exchange = non è stato possibile completare l'accesso con Microsoft. riprova.
+
+journal.window.sources.email.microsoft.error.network = al momento non è stato possibile connettersi a Microsoft. controlla la connessione internet del diario e riprova.
+
+journal.window.sources.email.microsoft.error.unavailable = al momento questo diario non conserva un accesso Microsoft.
+
+journal.window.sources.email.microsoft.error.unreachable = al momento non è stato possibile connettersi a Outlook. controlla la connessione internet del diario e riprova.
+
+journal.window.sources.email.steady.fact.connected.microsoft = accedi con Microsoft
+
+journal.window.sources.email.steady.fact.connected.microsoft.sub = autorizzazione di sola lettura della posta
+
+journal.window.sources.email.microsoft.steady.boundary1 = se elimini da Outlook un'email già nel diario, la sincronizzazione la rimuove senza passare dal cestino del diario. per recuperarla, ripristinala in Outlook finché è ancora disponibile lì.
+
+journal.window.sources.email.microsoft.steady.check.started = controllo dei nuovi messaggi in Outlook in corso.
+
+journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
+    [one] sposta 1 messaggio della sincronizzazione del { $date } nel cestino del diario. in Outlook non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
+    [many] sposta { $count } di messaggi della sincronizzazione del { $date } nel cestino del diario. in Outlook non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
+   *[other] sposta { $count } messaggi della sincronizzazione del { $date } nel cestino del diario. in Outlook non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
+    }

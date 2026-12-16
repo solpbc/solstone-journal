@@ -6876,3 +6876,161 @@ journal.window.sources.bluesky.disc.confirm = { $account } နှင့် ခ�
 journal.window.sources.bluesky.disc.cancel = ဆက်ချိတ်ဆက်ထား
 
 journal.window.sources.bluesky.disc.receipt = { $account } နှင့် ချိတ်ဆက်မှု ဖြတ်လိုက်ပြီ။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.provider.microsoft = Outlook
+
+journal.window.sources.email.provider.microsoft.kind = Outlook.com, Hotmail, Live, MSN
+
+journal.window.sources.email.connect.provider.note.microsoft = Gmail သို့မဟုတ် ကိုယ်ပိုင် Outlook ကို ရွေးပါ။ စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်ဖြင့် IMAP သုံးနိုင်သည့် ဝန်ဆောင်မှုအတွက် IMAP ကို ရွေးပါ။
+
+journal.window.sources.email.discover.microsoft.notice = { $provider } သည် Outlook ဖြင့် လက်မှတ်ထိုးဝင်သည့် စီစဉ်သတ်မှတ်မှုကို သုံးသည်။
+
+journal.window.sources.email.discover.microsoft.switch = Outlook စီစဉ်သတ်မှတ်မှု သုံး
+
+journal.window.sources.email.discover.unsupported.microsoft.work = Microsoft 365 အလုပ်နှင့် ကျောင်း စာတိုက်ပုံးများကို ဤနေရာတွင် မပံ့ပိုးသေးပါ။ Microsoft က ၎င်းတို့အတွက် IMAP စကားဝှက်များကို ရပ်ဆိုင်းခဲ့ပြီး ဤနေရာရှိ Outlook လက်မှတ်ထိုးဝင်မှုသည် ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live နှင့် MSN အကောင့်များဖြင့်သာ အလုပ်လုပ်သည်။
+
+journal.window.sources.email.microsoft.trust.surface = ဂျာနယ်က အီးမေးလ်ကို ဖတ်ရုံသာ Microsoft ထံ ခွင့်တောင်းသည်။ Outlook တွင် မည်သည့်အရာကိုမျှ ပို့ခြင်း၊ ပြောင်းခြင်း သို့မဟုတ် ဖျက်ခြင်း မလုပ်ပါ။ ဂျာနယ်က Microsoft နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
+
+journal.window.sources.email.microsoft.fold.scan = ဂျာနယ်က Microsoft ၏ အီးမေးလ် အင်တာဖေ့စ်မှတစ်ဆင့် စာခေါင်းစီးများကို အရင် ဖတ်ပြီးနောက် ရွေးထားသည့် စာများကိုသာ ဖတ်၍ သိမ်းသည်။ မရွေးမချင်း ဂျာနယ်ထဲ မည်သည့်အရာမျှ မရောက်ပါ။
+
+journal.window.sources.email.microsoft.fold.index = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ Outlook တွင် စာတစ်စောင် ဖျက်လျှင် စာတိုက်ပုံးကို ထပ်တူညှိချိန်တွင် ဂျာနယ်မှလည်း ဖယ်ရှားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် သို့မဟုတ် လက်မှတ်ထိုးဝင်မှု ရပ်လျှင် ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.fold.services = sol pbc လည်ပတ်ပေးသည့် ရွေးချယ်နိုင်သော ဝန်ဆောင်မှုများကို ဖွင့်လျှင် ထည့်သွင်းသည့် အီးမေးလ်များသည် ဝန်ဆောင်မှုတစ်ခုစီ၏ စည်းမျဉ်းများကို လိုက်နာသည်။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူက သင်တစ်ဦးတည်းသာ ဖတ်နိုင်သည့် ကုဒ်ဝှက်ထားသည့် မိတ္တူကို သိမ်းထားသည်။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက sol pbc လည်ပတ်ပေးသည့် လျှို့ဝှက်လုပ်ဆောင်နိုင်သော ဟာ့ဒ်ဝဲကို သုံးသည်။ ဝန်ဆောင်မှုက အကြောင်းအရာကို မသိမ်းထားပါ၊ လူက ပြန်မစစ်ပါ၊ လေ့ကျင့်ရန် မည်သည့်အရာကိုမျှ မသုံးပါ။ သီးသန့်ကွန်ရက်က ဖြတ်သန်းသည့် ဒေတာကို ဖတ်မရသော ရီလေးမှတစ်ဆင့် သင့်စက်များနှင့် ဂျာနယ်ကို ချိတ်ဆက်ပေးသည်။ solstone.me သည် အေးဂျင့်များ အက်ပ်တွင် သင် ဝင်ရောက်အသုံးပြုခွင့် ပေးထားသည့် အေးဂျင့်များအတွက် လိပ်စာနှင့် ဖြတ်သန်းသည့် ဒေတာကို ဖတ်မရသော ရီလေး ဖြစ်သည်။
+
+journal.window.sources.email.microsoft.fold.provider = ဂျာနယ်အတွက် ပြင်ပ မော်ဒယ် ဝန်ဆောင်မှုပေးသူကို ရွေးထားလျှင် ဂျာနယ်က ထိုဝန်ဆောင်မှုပေးသူထံ ပို့သည့် အချက်အလက်အပေါ် ၎င်း၏ စည်းကမ်းချက်များ သက်ရောက်သည်။
+
+journal.window.sources.email.microsoft.fold.storage.hardware = Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် ပါပြီးသား ကီးဖြင့် အလုံပိတ်ထားသဖြင့် ထိုနေရာတွင်သာ ဖွင့်နိုင်သည်။ အရန်မိတ္တူများတွင် မထည့်ပါ။ ဂျာနယ်ကို ရွှေ့လျှင် သို့မဟုတ် ပြန်ယူလျှင် ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ မဆုံးရှုံးပါ။
+
+journal.window.sources.email.microsoft.fold.storage.osstore = Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို အကောင့်အတွက် လည်ပတ်စနစ်၏ ကာကွယ်မှုဖြင့် သိမ်းထားပြီး အရန်မိတ္တူများတွင် မထည့်ပါ။ ဂျာနယ်ကို ရွှေ့လျှင် သို့မဟုတ် ပြန်ယူလျှင် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.fold.storage.memory = ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားပြီး ဒစ်ခ်သို့ မည်သည့်အခါမျှ မရေးပါ။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.fold.revoke = ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသည့် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ Microsoft အကောင့်၏ အက်ပ် ခွင့်ပြုချက်များ (account.live.com/consent/Manage) တွင်လည်း solstone ကို အချိန်မရွေး ဖယ်ရှားနိုင်သည်။
+
+journal.window.sources.email.microsoft.sign.in = Microsoft ဖြင့် လက်မှတ်ထိုးဝင်
+
+journal.window.sources.email.microsoft.signin.starting = Microsoft လက်မှတ်ထိုးဝင်မှု ဖွင့်နေသည်...
+
+journal.window.sources.email.microsoft.reassure = ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live နှင့် MSN စာတိုက်ပုံးများအတွက် ဖြစ်သည်။ ဘရောက်ဇာတွင် Microsoft ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ထည့်သွင်းမည့်အရာကို မရွေးမချင်း မည်သည့်အရာမျှ ထပ်တူမညှိပါ။
+
+journal.window.sources.email.microsoft.reassure.memory = ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live နှင့် MSN စာတိုက်ပုံးများအတွက် ဖြစ်သည်။ ဘရောက်ဇာတွင် Microsoft ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ထည့်သွင်းမည့်အရာကို မရွေးမချင်း မည်သည့်အရာမျှ ထပ်တူမညှိပါ။ ဂျာနယ် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။
+
+journal.window.sources.email.microsoft.code.entry = အခြားစက်တွင် လက်မှတ်ထိုးဝင်မည်လား။ ကုဒ်တို သုံးပါ
+
+journal.window.sources.email.microsoft.waiting.code.switch = ဤနေရာသို့ ပြန်မရောက်ပါသလား။ ကုဒ်တို အစားထိုးသုံးပါ
+
+journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
+
+journal.window.sources.email.microsoft.code.starting = Microsoft ထံမှ လက်မှတ်ထိုးဝင်ရန် ကုဒ် ရယူနေသည်...
+
+journal.window.sources.email.microsoft.code.prompt = မည်သည့်စက်တွင်မဆို microsoft.com/link ၌ ဤကုဒ်ကို ထည့်ပြီး ကိုယ်ပိုင် Microsoft အကောင့်ထဲ လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.email.microsoft.code.copy = ကုဒ် ကူးယူ
+
+journal.window.sources.email.microsoft.code.copied = ကူးယူပြီး
+
+journal.window.sources.email.microsoft.code.open = microsoft.com/link ဖွင့်
+
+journal.window.sources.email.microsoft.code.expires = { $quantity ->
+       *[other] { $count } မိနစ်အကြာတွင် သက်တမ်းကုန်မည်
+    }
+
+journal.window.sources.email.microsoft.code.expires.soon = 1 မိနစ်မပြည့်မီ သက်တမ်းကုန်မည်
+
+journal.window.sources.email.microsoft.code.waiting = Microsoft လက်မှတ်ထိုးဝင်မှုကို စောင့်နေသည်...
+
+journal.window.sources.email.microsoft.code.expired = လက်မှတ်ထိုးဝင်မှု မပြီးမီ ထိုလက်မှတ်ထိုးဝင်ရန် ကုဒ် သက်တမ်းကုန်သွားသည်။ ထပ်စမ်းရန် ကုဒ်အသစ် ရယူပါ။
+
+journal.window.sources.email.microsoft.code.new = ကုဒ်အသစ် ရယူ
+
+journal.window.sources.email.microsoft.switch.disconnected.note = Outlook ကို ချိတ်ဆက်ခြင်းက { $account } အတွက် သိမ်းထားသည့် ရွေးချယ်မှုနှင့် စာခေါင်းစီး အညွှန်းကို အစားထိုးသည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ နောက်ပိုင်းတွင် { $account } ကို ပြန်ချိတ်ဆက်လျှင် ဂျာနယ်က စကင်ဖတ်ပြီး ထပ်မံ ရွေးချယ်ခွင့် ပေးမည်။
+
+journal.window.sources.email.microsoft.switch.modal.title = { $current } မှ Outlook သို့ ပြောင်းမည်လား။
+
+journal.window.sources.email.microsoft.switch.modal.keep = { $current } မှ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.switch.modal.change = ဂျာနယ်က တစ်ကြိမ်လျှင် စာတိုက်ပုံး တစ်ခုကိုသာ ချိတ်ဆက်ထားသည်။ Outlook ကို ချိတ်ဆက်ခြင်းက { $current } ထပ်တူညှိမှုကို ရပ်ပြီး ၎င်း၏ သိမ်းထားသည့် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှု၊ စာခေါင်းစီး အညွှန်းနှင့် သိမ်းထားသည့် ရွေးချယ်မှုကို ဖယ်ရှားမည်။
+
+journal.window.sources.email.microsoft.switch.modal.reverse = နောက်ပိုင်းတွင် { $current } သို့ ပြန်ပြောင်းလိုလျှင် ပြန်ချိတ်ဆက်ခြင်း၊ စာခေါင်းစီးများ စကင်ဖတ်ခြင်းနှင့် ထည့်သွင်းမည့်အရာကို ထပ်မံ ရွေးချယ်ခြင်းတို့ ပြုလုပ်ရမည်။ Microsoft လက်မှတ်ထိုးဝင်မှုကို ပယ်ဖျက်လျှင် { $current } မူလအတိုင်း ရှိနေမည်။
+
+journal.window.sources.email.microsoft.switch.modal.confirm = Microsoft လက်မှတ်ထိုးဝင်မှုသို့ ဆက်သွား
+
+journal.window.sources.email.microsoft.stopped.row = Microsoft က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.needed.row = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.email.microsoft.needed.row.nooffer = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.needed.memory.row = ဂျာနယ် ပြန်စတိုင်း Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.email.microsoft.needed.memory.row.nooffer = ဂျာနယ် ပြန်စတိုင်း Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.row.attention.unreachable = လောလောဆယ် Outlook ကို ချိတ်ဆက်မရပါ။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.microsoft.row.attention.general = Outlook ထပ်တူညှိမှု မဆက်မီ စစ်ဆေးရန်လိုသည်။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.microsoft.stopped.alert = Microsoft က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ Microsoft အကောင့်တွင် solstone ကို ဖယ်ရှားလျှင်၊ Microsoft စကားဝှက် ပြောင်းလျှင် သို့မဟုတ် Microsoft က solstone အတွက် လက်မှတ်ထိုးဝင်မှုကို ခွင့်မပြုတော့လျှင် ဖြစ်နိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ဂျာနယ်၏ ဤဗားရှင်းတွင် Microsoft လက်မှတ်ထိုးဝင်မှု မရနိုင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသားကို ဆက်ထားနိုင်သည် သို့မဟုတ် အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် ချိတ်ဆက်မှု ဖြတ်နိုင်သည်။
+
+journal.window.sources.email.microsoft.needed.alert = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.needed.alert.nooffer = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ဂျာနယ်၏ ဤဗားရှင်းတွင် Microsoft လက်မှတ်ထိုးဝင်မှု မရနိုင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသားကို ဆက်ထားနိုင်သည် သို့မဟုတ် အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် ချိတ်ဆက်မှု ဖြတ်နိုင်သည်။
+
+journal.window.sources.email.microsoft.needed.memory.alert = ဤဂျာနယ်အတွက် Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားသည်။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.microsoft.needed.memory.alert.nooffer = ဤဂျာနယ်က Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားခဲ့ပြီး ဂျာနယ် ပြန်စချိန်တွင် ဝင်ရောက်မှု ပြီးဆုံးခဲ့သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ဂျာနယ်၏ ဤဗားရှင်းတွင် Microsoft လက်မှတ်ထိုးဝင်မှု မရနိုင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသားကို ဆက်ထားနိုင်သည် သို့မဟုတ် အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် ချိတ်ဆက်မှု ဖြတ်နိုင်သည်။
+
+journal.window.sources.email.microsoft.stopped.signin = Microsoft ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်
+
+journal.window.sources.email.microsoft.stopped.hint = ပြန်လည် လက်မှတ်ထိုးဝင်ပြီးသည်နှင့် စာများနှင့် ရွေးချယ်မှု မူလအတိုင်း ရှိနေမည်။
+
+journal.window.sources.email.microsoft.disconnect.modal.title = Outlook နှင့် ချိတ်ဆက်မှု ဖြတ်မည်လား။
+
+journal.window.sources.email.microsoft.disconnect.modal.body = ၎င်းက သိမ်းထားသည့် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ Microsoft တွင်လည်း solstone ၏ ခွင့်ပြုချက်ကို ဖယ်ရှားရန် Microsoft အက်ပ် ခွင့်ပြုချက်များကို ဖွင့်ပါ။
+
+journal.window.sources.email.microsoft.consent.manage.link = Microsoft အက်ပ် ခွင့်ပြုချက်များ ဖွင့်
+
+journal.window.sources.email.microsoft.disconnected.note = { $quantity ->
+       *[other] Outlook နှင့် ချိတ်ဆက်မှု ဖြတ်ထားသည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာ { $count } စောင် ဆက်ရှိမည်။
+    }
+
+journal.window.sources.email.microsoft.disconnected.note.none = Outlook နှင့် ချိတ်ဆက်မှု ဖြတ်ထားသည်။
+
+journal.window.sources.email.microsoft.disconnected.revoke.note = သိမ်းထားသည့် Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ်မှ ဖယ်ရှားပြီး ဖြစ်သည်။ Microsoft တွင်လည်း ခွင့်ပြုချက် ရုပ်သိမ်းရန် Microsoft အက်ပ် ခွင့်ပြုချက်များတွင် solstone ကို ဖယ်ရှားပါ။
+
+journal.window.sources.email.microsoft.disconnected.reconnect = Outlook နှင့် ပြန်ချိတ်ဆက်
+
+journal.window.sources.email.microsoft.error.no.mailbox = ဤ Microsoft အကောင့်တွင် Outlook.com စာတိုက်ပုံး မရှိပါ။ အီးမေးလ်ရှိသည့် ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live သို့မဟုတ် MSN အကောင့်ဖြင့် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } တွင် Outlook.com စာတိုက်ပုံး မရှိပါ။ အီးမေးလ်ရှိသည့် ကိုယ်ပိုင် Outlook.com၊ Hotmail၊ Live သို့မဟုတ် MSN အကောင့်ဖြင့် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.email.microsoft.reconnect.error.account = { $expected } အစား { $actual } သို့ လက်မှတ်ထိုးဝင်ခဲ့သည်။ ဤစာတိုက်ပုံးကို ဆက်သုံးရန် { $expected } ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် စာတိုက်ပုံး ပြောင်းပါ။
+
+journal.window.sources.email.microsoft.error.denied = Microsoft တွင် လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။ အဆင်သင့်ဖြစ်သည့်အခါ ထပ်စမ်းပါ။
+
+journal.window.sources.email.microsoft.error.expired = ထို Microsoft လက်မှတ်ထိုးဝင်မှု သက်တမ်းကုန်သွားပြီ။ ပြန်လည် လက်မှတ်ထိုးဝင်ကြည့်ပါ။
+
+journal.window.sources.email.microsoft.error.scope = Microsoft က အီးမေးလ် ဖတ်ရုံသာ ခွင့်ပြုချက်နှင့် မတူသည့် ခွင့်ပြုချက် ပေးသဖြင့် ဂျာနယ်က ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းခဲ့ပါ။ ထပ်စမ်းပြီး အီးမေးလ် ဖတ်ရန် ခွင့်ပြုပါ။
+
+journal.window.sources.email.microsoft.error.exchange = Microsoft ဖြင့် လက်မှတ်ထိုးဝင်မှု အပြီးမလုပ်နိုင်ပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.email.microsoft.error.network = လောလောဆယ် Microsoft ကို ချိတ်ဆက်မရပါ။ ဂျာနယ်၏ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.microsoft.error.unavailable = လောလောဆယ် ဤဂျာနယ်က Microsoft ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းထားပါ။
+
+journal.window.sources.email.microsoft.error.unreachable = လောလောဆယ် Outlook ကို ချိတ်ဆက်မရပါ။ ဂျာနယ်၏ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.steady.fact.connected.microsoft = Microsoft ဖြင့် လက်မှတ်ထိုးဝင်
+
+journal.window.sources.email.steady.fact.connected.microsoft.sub = အီးမေးလ် ဖတ်ရုံသာ ခွင့်ပြုချက်
+
+journal.window.sources.email.microsoft.steady.boundary1 = ဂျာနယ်ထဲ ရှိပြီးသား အီးမေးလ်တစ်စောင်ကို Outlook တွင် ဖျက်လျှင် စာတိုက်ပုံး ထပ်တူညှိချိန်တွင် ဂျာနယ်၏ အမှိုက်ပုံး မသုံးဘဲ ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ထည့်ရန် Outlook တွင် စာရှိနေစဉ် ထိုနေရာတွင် ပြန်ယူပါ။
+
+journal.window.sources.email.microsoft.steady.check.started = စာအသစ်များ ရှိမရှိ Outlook ကို စစ်ဆေးနေသည်။
+
+journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
+       *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ Outlook တွင် မည်သည့်အရာမျှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲတွင် ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+    }
