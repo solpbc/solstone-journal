@@ -4875,7 +4875,7 @@ journal.window.sources.catalog.scope.mac.linux = mac, linux లోని solston
 
 journal.window.sources.catalog.scope.mobile = iphone, ipad, android లోని solstone యాప్
 
-journal.window.sources.catalog.sync.email.desc = Gmail లేదా IMAP ఈమెయిల్
+journal.window.sources.catalog.sync.email.desc = మీ మెయిల్‌బాక్స్ నుండి మీరు ఎంచుకునే పంపిన సందేశాలు
 
 journal.window.sources.catalog.sync.garmin.desc = Garmin నుండి వ్యాయామాలు, నిద్ర, శరీర కొలతలు
 

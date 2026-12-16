@@ -4859,7 +4859,7 @@ journal.window.sources.catalog.scope.mac.linux = die solstone-App auf Mac und Li
 
 journal.window.sources.catalog.scope.mobile = die solstone-App auf iPhone, iPad und Android
 
-journal.window.sources.catalog.sync.email.desc = Gmail- oder IMAP-E-Mail
+journal.window.sources.catalog.sync.email.desc = gesendete Nachrichten, die du aus deinem Postfach auswählst
 
 journal.window.sources.catalog.sync.garmin.desc = Trainings, Schlaf und Körpermesswerte von Garmin
 

@@ -37,6 +37,7 @@ mod config;
 mod convey;
 mod email;
 pub use email::catalog_status as email_catalog_status;
+pub use email::microsoft_sign_in_offered as email_microsoft_sign_in_offered;
 pub use email::needs_attention as email_needs_attention;
 pub use email::start_sign_in_holder;
 mod facets;

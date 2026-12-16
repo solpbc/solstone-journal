@@ -588827,61 +588827,61 @@
     },
     {
       "id": "journal.window.sources.catalog.sync.email.desc",
-      "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+      "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
         {
           "locale": "de",
-          "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+          "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
           "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         },
         {
           "locale": "es-419",
-          "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+          "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
           "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         },
         {
           "locale": "fr",
-          "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+          "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
           "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         },
         {
           "locale": "hi",
-          "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+          "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
           "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         },
         {
           "locale": "it",
-          "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+          "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
           "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         },
         {
           "locale": "my",
-          "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+          "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
           "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         },
         {
           "locale": "te",
-          "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+          "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
           "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         },
         {
           "locale": "th",
-          "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+          "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
           "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         },
         {
           "locale": "zh-Hans",
-          "source": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+          "source": "f700681db05aaea706c816048e7603dae1d52bcbaa23568354f682c3c169165b",
           "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }

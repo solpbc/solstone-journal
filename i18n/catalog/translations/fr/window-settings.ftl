@@ -4513,7 +4513,7 @@ journal.window.sources.catalog.scope.mac.linux = l’app solstone sur mac et lin
 
 journal.window.sources.catalog.scope.mobile = l’app solstone sur iphone, ipad et android
 
-journal.window.sources.catalog.sync.email.desc = messagerie Gmail ou IMAP
+journal.window.sources.catalog.sync.email.desc = messages envoyés que tu choisis depuis ta boîte mail
 
 journal.window.sources.catalog.sync.garmin.desc = entraînements, sommeil et mesures corporelles Garmin
 

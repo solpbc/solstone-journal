@@ -4293,7 +4293,7 @@ journal.window.sources.catalog.scope.mac.linux = Mac और Linux पर solston
 
 journal.window.sources.catalog.scope.mobile = iPhone, iPad और Android पर solstone ऐप
 
-journal.window.sources.catalog.sync.email.desc = Gmail या IMAP ईमेल
+journal.window.sources.catalog.sync.email.desc = आपके मेलबॉक्स से वे भेजे संदेश जिन्हें आप चुनते हैं
 
 journal.window.sources.catalog.sync.garmin.desc = Garmin से कसरत, नींद और शरीर की रीडिंग
 

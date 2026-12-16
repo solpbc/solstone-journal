@@ -293,6 +293,12 @@ pub fn needs_attention(root: &Path) -> bool {
     sync::needs_attention(root)
 }
 
+/// Whether Sign in with Microsoft is offered in this build.
+#[must_use]
+pub fn microsoft_sign_in_offered() -> bool {
+    solstone_core_email::microsoft::compiled_sign_in_offered()
+}
+
 /// Fast O(1) read-only catalog summary used by `/app/sources/api/catalog`.
 #[must_use]
 pub fn catalog_status(root: &Path) -> crate::CatalogSyncStatus {
@@ -8105,5 +8111,13 @@ mod tests {
         );
 
         microsoft_sign_in::cancel_active_attempt();
+    }
+
+    #[test]
+    fn microsoft_sign_in_offered_matches_core_email_compile_flag() {
+        assert_eq!(
+            microsoft_sign_in_offered(),
+            solstone_core_email::microsoft::compiled_sign_in_offered()
+        );
     }
 }

@@ -26,7 +26,8 @@ use solstone_core_photos_library::{
 };
 use solstone_core_settings_web::{
     CatalogSyncState, CatalogSyncStatus, GARMIN_AVAILABLE, bluesky_catalog_summary,
-    email_catalog_status, garmin_catalog_status_for, granola_catalog_status, plaud_catalog_status,
+    email_catalog_status, email_microsoft_sign_in_offered, garmin_catalog_status_for,
+    granola_catalog_status, plaud_catalog_status,
 };
 use solstone_core_sol_link::client_description::{StoredClientDescription, current_display_label};
 use solstone_core_sol_link::client_description_store::read_descriptions;
@@ -264,6 +265,7 @@ async fn api_catalog(
             locale,
             now,
             GARMIN_AVAILABLE,
+            email_microsoft_sign_in_offered(),
         )
     })
     .await
@@ -313,9 +315,10 @@ pub(crate) fn build_catalog_payload(
     locale: &str,
     now: jiff::Timestamp,
     garmin_available: bool,
+    microsoft_email_offered: bool,
 ) -> Value {
     let on_phone = import_route.is_some();
-    let syncs = build_syncs(root, locale, now, garmin_available);
+    let syncs = build_syncs(root, locale, now, garmin_available, microsoft_email_offered);
     let repairs_count = syncs
         .iter()
         .filter(|sync| sync["status"].as_str() == Some("attention"))
@@ -451,17 +454,34 @@ fn build_syncs(
     locale: &str,
     now: jiff::Timestamp,
     garmin_available: bool,
+    microsoft_email_offered: bool,
 ) -> Vec<Value> {
     let mut syncs = Vec::with_capacity(6);
 
     let email = email_catalog_status(root);
+    let email_synonyms: &[&str] = if microsoft_email_offered {
+        &[
+            "gmail",
+            "outlook",
+            "hotmail",
+            "live",
+            "msn",
+            "microsoft",
+            "imap",
+            "mail",
+            "inbox",
+            "messages",
+        ]
+    } else {
+        &["gmail", "imap", "mail", "inbox", "messages"]
+    };
     syncs.push(sync_entry(
         locale,
         "email",
         "journal.window.sources.email.title",
         "journal.window.sources.catalog.sync.email.desc",
         "mail",
-        &["gmail", "imap", "mail", "inbox", "messages"],
+        email_synonyms,
         &email,
     ));
 
@@ -990,7 +1010,7 @@ mod tests {
     async fn catalog_schema_importers_and_mobile_capability_gates() {
         let journal = fresh_journal();
         let now = jiff::Timestamp::from_second(1_796_400_000).expect("timestamp");
-        let desktop = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        let desktop = build_catalog_payload(journal.path(), None, ENGLISH, now, false, false);
 
         assert_eq!(desktop["version"], 1);
         assert_eq!(desktop["waiting"]["repairs_count"], 0);
@@ -1087,7 +1107,8 @@ mod tests {
 
         // Embedded mobile (import_route present) omits apple_health.
         let route = Arc::new(ImportRouteSlot::new());
-        let mobile = build_catalog_payload(journal.path(), Some(&route), ENGLISH, now, false);
+        let mobile =
+            build_catalog_payload(journal.path(), Some(&route), ENGLISH, now, false, false);
         let mobile_slugs: Vec<&str> = mobile["importers"]
             .as_array()
             .expect("mobile importers")
@@ -1201,7 +1222,7 @@ mod tests {
             serde_json::to_vec(&json!({ "error": "stale error from before disconnect" })).unwrap(),
         )
         .unwrap();
-        let p1 = build_catalog_payload(j1.path(), None, ENGLISH, now, false);
+        let p1 = build_catalog_payload(j1.path(), None, ENGLISH, now, false, false);
         let granola1 = p1["syncs"]
             .as_array()
             .unwrap()
@@ -1227,7 +1248,7 @@ mod tests {
         .unwrap();
         fs::create_dir_all(j2.path().join("imports")).unwrap();
         fs::write(j2.path().join("imports/granola-source.json"), b"{corrupt").unwrap();
-        let p2 = build_catalog_payload(j2.path(), None, ENGLISH, now, false);
+        let p2 = build_catalog_payload(j2.path(), None, ENGLISH, now, false, false);
         let granola2 = p2["syncs"]
             .as_array()
             .unwrap()
@@ -1251,7 +1272,7 @@ mod tests {
         )
         .unwrap();
         fs::write(photos_sel.join("decisions.json"), b"{not valid json").unwrap();
-        let p3 = build_catalog_payload(j3.path(), None, ENGLISH, now, false);
+        let p3 = build_catalog_payload(j3.path(), None, ENGLISH, now, false, false);
         let photos3 = p3["syncs"]
             .as_array()
             .unwrap()
@@ -1282,7 +1303,7 @@ mod tests {
             .unwrap(),
         )
         .unwrap();
-        let p4 = build_catalog_payload(j4.path(), None, ENGLISH, now, true);
+        let p4 = build_catalog_payload(j4.path(), None, ENGLISH, now, true, false);
         let garmin4 = p4["syncs"]
             .as_array()
             .unwrap()
@@ -1311,7 +1332,7 @@ mod tests {
             .unwrap(),
         )
         .unwrap();
-        let p5 = build_catalog_payload(j5.path(), None, ENGLISH, now, false);
+        let p5 = build_catalog_payload(j5.path(), None, ENGLISH, now, false, false);
         let p5_photos: Vec<_> = p5["syncs"]
             .as_array()
             .unwrap()
@@ -1336,7 +1357,7 @@ mod tests {
             br#"{"turned_off_at":"2026-12-01T00:00:00Z"}"#,
         )
         .unwrap();
-        let p6 = build_catalog_payload(j6.path(), None, ENGLISH, now, false);
+        let p6 = build_catalog_payload(j6.path(), None, ENGLISH, now, false, false);
         let p6_photos = p6["syncs"]
             .as_array()
             .unwrap()
@@ -1394,7 +1415,7 @@ mod tests {
         )
         .unwrap();
 
-        let payload = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        let payload = build_catalog_payload(journal.path(), None, ENGLISH, now, false, false);
         assert_eq!(payload["waiting"]["active_uploads_count"], 1);
         let reviews = payload["waiting"]["staged_reviews"]
             .as_array()
@@ -1531,7 +1552,7 @@ mod tests {
         )
         .unwrap();
 
-        let payload = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        let payload = build_catalog_payload(journal.path(), None, ENGLISH, now, false, false);
         assert_eq!(payload["devices_unavailable"], false);
         let devices = payload["devices"].as_array().unwrap();
         let mac = devices
@@ -1572,7 +1593,7 @@ mod tests {
 
         // Unreadable authorization ledger sets devices_unavailable = true while syncs/importers succeed.
         fs::write(link.join("authorized_clients.json"), b"{corrupt").unwrap();
-        let degraded = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        let degraded = build_catalog_payload(journal.path(), None, ENGLISH, now, false, false);
         assert_eq!(degraded["devices_unavailable"], true);
         assert_eq!(degraded["devices"], json!([]));
         assert!(!degraded["importers"].as_array().unwrap().is_empty());
@@ -1624,7 +1645,7 @@ mod tests {
             store.as_ref(),
         )
         .unwrap();
-        let offline = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        let offline = build_catalog_payload(journal.path(), None, ENGLISH, now, false, false);
         assert_eq!(offline["waiting"]["repairs_count"], 0);
 
         // Genuine permission loss (`grant_lost`) increments repairs_count when enabled.
@@ -1641,7 +1662,7 @@ mod tests {
         )
         .unwrap();
 
-        let on = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        let on = build_catalog_payload(journal.path(), None, ENGLISH, now, false, false);
         assert_eq!(on["waiting"]["repairs_count"], 1);
 
         fs::write(
@@ -1649,7 +1670,7 @@ mod tests {
             br#"{"folder_photos":{"enabled":false}}"#,
         )
         .unwrap();
-        let off = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        let off = build_catalog_payload(journal.path(), None, ENGLISH, now, false, false);
         assert_eq!(off["waiting"]["repairs_count"], 0);
     }
 
@@ -1707,7 +1728,7 @@ mod tests {
         )
         .unwrap();
 
-        let one = build_catalog_payload(root, None, ENGLISH, now, false);
+        let one = build_catalog_payload(root, None, ENGLISH, now, false, false);
         assert_eq!(one["waiting"]["repairs_count"], 1);
 
         // Adding photo-collection attention on the same folder still yields 1, not 2.
@@ -1727,7 +1748,7 @@ mod tests {
             store.as_ref(),
         )
         .unwrap();
-        let deduped = build_catalog_payload(root, None, ENGLISH, now, false);
+        let deduped = build_catalog_payload(root, None, ENGLISH, now, false, false);
         assert_eq!(deduped["waiting"]["repairs_count"], 1);
     }
 
@@ -1767,7 +1788,7 @@ mod tests {
         )
         .unwrap();
 
-        let payload = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        let payload = build_catalog_payload(journal.path(), None, ENGLISH, now, false, false);
         let device_sources = payload["device_sources"].as_array().unwrap();
         let glow_card = device_sources.iter().find(|s| s["slug"] == "glow");
         let device = payload["devices"]
@@ -1820,5 +1841,112 @@ mod tests {
             );
             assert_eq!(active_sources, vec!["aaa_custom"]);
         }
+    }
+
+    #[tokio::test]
+    async fn email_catalog_description_and_outlook_synonyms_follow_offer_flag() {
+        let journal = fresh_journal();
+        let now = jiff::Timestamp::from_second(1_767_225_600).unwrap();
+
+        let dark = build_catalog_payload(journal.path(), None, ENGLISH, now, false, false);
+        let dark_email = dark["syncs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["slug"] == "email")
+            .expect("email sync row");
+        assert_eq!(
+            dark_email["description"].as_str(),
+            Some(super::text(ENGLISH, "journal.window.sources.catalog.sync.email.desc").as_str())
+        );
+        let dark_synonyms: Vec<&str> = dark_email["synonyms"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        for base in ["gmail", "imap", "mail", "inbox", "messages"] {
+            assert!(dark_synonyms.contains(&base), "missing base synonym {base}");
+        }
+        for ms in ["outlook", "hotmail", "live", "msn", "microsoft"] {
+            assert!(
+                !dark_synonyms.contains(&ms),
+                "unexpected Microsoft synonym {ms} while dark"
+            );
+        }
+
+        let offered = build_catalog_payload(journal.path(), None, ENGLISH, now, false, true);
+        let offered_email = offered["syncs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["slug"] == "email")
+            .expect("email sync row");
+        assert_eq!(offered_email["description"], dark_email["description"]);
+        let offered_synonyms: Vec<&str> = offered_email["synonyms"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        for expected in [
+            "gmail",
+            "outlook",
+            "hotmail",
+            "live",
+            "msn",
+            "microsoft",
+            "imap",
+            "mail",
+            "inbox",
+            "messages",
+        ] {
+            assert!(
+                offered_synonyms.contains(&expected),
+                "missing synonym {expected} when Outlook is offered"
+            );
+        }
+
+        for tag in ["de", "es-419"] {
+            let loc = crate::window_catalog::packaged_locale(Some(tag));
+            let localized = build_catalog_payload(journal.path(), None, loc, now, false, true);
+            let email_row = localized["syncs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|s| s["slug"] == "email")
+                .expect("localized email sync row");
+            assert_eq!(
+                email_row["description"].as_str(),
+                Some(super::text(loc, "journal.window.sources.catalog.sync.email.desc").as_str())
+            );
+            assert_ne!(email_row["description"], dark_email["description"]);
+        }
+
+        let app = catalog_app(journal.path(), None);
+        let (status, route_body) = get_catalog(app, AccessBasis::Localhost, Some(ENGLISH)).await;
+        assert_eq!(status, StatusCode::OK);
+        let route_email = route_body["syncs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["slug"] == "email")
+            .expect("route email sync row");
+        let expected_from_flag = build_catalog_payload(
+            journal.path(),
+            None,
+            ENGLISH,
+            now,
+            super::GARMIN_AVAILABLE,
+            super::email_microsoft_sign_in_offered(),
+        );
+        let expected_email = expected_from_flag["syncs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["slug"] == "email")
+            .expect("expected email sync row");
+        assert_eq!(route_email["synonyms"], expected_email["synonyms"]);
+        assert_eq!(route_email["description"], expected_email["description"]);
     }
 }

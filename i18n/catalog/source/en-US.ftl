@@ -29294,7 +29294,7 @@ journal.window.sources.catalog.category.calendar.audio = calendar & audio
 
 journal.window.sources.catalog.category.all = all
 
-journal.window.sources.catalog.sync.email.desc = Gmail or IMAP email
+journal.window.sources.catalog.sync.email.desc = sent messages you choose from your mailbox
 
 journal.window.sources.catalog.sync.photos.desc = photos your journal picks from your Photos library
 

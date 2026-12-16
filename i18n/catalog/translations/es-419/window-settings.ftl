@@ -6892,7 +6892,7 @@ journal.window.sources.catalog.category.calendar.audio = calendario y audio
 
 journal.window.sources.catalog.category.all = todo
 
-journal.window.sources.catalog.sync.email.desc = correo de Gmail o IMAP
+journal.window.sources.catalog.sync.email.desc = mensajes enviados que eliges de tu buzón
 
 journal.window.sources.catalog.sync.photos.desc = fotos que tu diario elige de tu fototeca
 

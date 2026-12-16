@@ -3998,7 +3998,7 @@ journal.window.sources.catalog.scope.mac.linux = mac နှင့် linux ပ�
 
 journal.window.sources.catalog.scope.mobile = iphone၊ ipad နှင့် android ရှိ solstone အက်ပ်
 
-journal.window.sources.catalog.sync.email.desc = Gmail သို့မဟုတ် IMAP အီးမေးလ်
+journal.window.sources.catalog.sync.email.desc = သင့် အီးမေးလ်စာတိုက်ပုံးမှ ရွေးချယ်သည့် ပို့ခဲ့သည့် စာများ
 
 journal.window.sources.catalog.sync.garmin.desc = Garmin မှ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် ခန္ဓာကိုယ် တိုင်းတာချက်များ
 

@@ -4121,7 +4121,7 @@ journal.window.sources.catalog.scope.mac.linux = mac 和 linux 上的 solstone �
 
 journal.window.sources.catalog.scope.mobile = iphone、ipad 和 android 上的 solstone 应用
 
-journal.window.sources.catalog.sync.email.desc = Gmail 或 IMAP 电子邮件
+journal.window.sources.catalog.sync.email.desc = 你从邮箱中选择的已发送邮件
 
 journal.window.sources.catalog.sync.garmin.desc = 来自 Garmin 的体能训练、睡眠和身体测量
 
