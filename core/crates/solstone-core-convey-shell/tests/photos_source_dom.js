@@ -1032,5 +1032,309 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     hUtc.dispose();
   });
 
+  await test('scanning and scan_paused render turn-off action in ss-act-row and confirm turns Photos off', async () => {
+    for (const substate of ['scanning', 'scan_paused']) {
+      let turnedOff = false;
+      const h = makeHarness(manifestDir, {
+        'GET /app/sources/photos/api/state': () => ({
+          status: 200,
+          body: baseState({
+            state: turnedOff ? 'off' : 'setting_up',
+            substate: turnedOff ? 'off' : substate,
+            scan: {
+              items_checked: 600,
+              items_total: 4500,
+              earliest_item_at: '2021-03-10T00:00:00Z',
+              photos_brought_in_so_far: 0,
+              paused: substate === 'scan_paused',
+            },
+          }),
+        }),
+        'POST /app/sources/photos/api/turn-off': () => {
+          turnedOff = true;
+          return {
+            status: 200,
+            body: baseState({
+              state: 'off',
+              substate: 'off',
+              progress: { chosen_total: 0, arrived: 0, in_journal: 0, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+            }),
+          };
+        },
+      });
+      await settle();
+
+      const btn = h.root.querySelector('.ss-act-row [data-action="turn-off"]');
+      assert.notStrictEqual(btn, null, `${substate}: renders turn-off inside ss-act-row`);
+      btn.click();
+      await flush();
+      const modal = h.root.querySelector('[data-modal="turn-off-photos"]');
+      assert.notStrictEqual(modal, null, `${substate}: opens turn-off confirm modal`);
+      modal.querySelector('[data-modal-confirm]').click();
+      await settle();
+
+      assert.strictEqual(turnedOff, true, `${substate}: posts /api/turn-off`);
+      assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+      assert.strictEqual(h.timers.size, 0, `${substate}: clears polling after turning off`);
+      h.dispose();
+    }
+  });
+
+  await test('scanning 2s poll keeps open turn-off modal mounted and ignores stale poll after confirm', async () => {
+    let checked = 500;
+    let resolveStalePoll = null;
+    let pollCalls = 0;
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': () => {
+        pollCalls += 1;
+        if (pollCalls === 1) {
+          return {
+            status: 200,
+            body: baseState({
+              state: 'setting_up',
+              substate: 'scanning',
+              scan: { items_checked: checked, items_total: 4500, earliest_item_at: null, photos_brought_in_so_far: 0, paused: false },
+            }),
+          };
+        }
+        if (pollCalls === 2) {
+          checked = 1200;
+          return {
+            status: 200,
+            body: baseState({
+              state: 'setting_up',
+              substate: 'scanning',
+              scan: { items_checked: checked, items_total: 4500, earliest_item_at: null, photos_brought_in_so_far: 0, paused: false },
+            }),
+          };
+        }
+        return new Promise((resolve) => {
+          resolveStalePoll = () => resolve({
+            status: 200,
+            body: baseState({
+              state: 'setting_up',
+              substate: 'scanning',
+              scan: { items_checked: 1800, items_total: 4500, earliest_item_at: null, photos_brought_in_so_far: 0, paused: false },
+            }),
+          });
+        });
+      },
+      'POST /app/sources/photos/api/turn-off': {
+        status: 200,
+        body: baseState({
+          state: 'off',
+          substate: 'off',
+          progress: { chosen_total: 0, arrived: 0, in_journal: 0, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+        }),
+      },
+    });
+    await settle();
+
+    // Open confirm modal, then fire the 2s scan poll with updated progress.
+    h.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    const modalBefore = h.root.querySelector('[data-modal="turn-off-photos"]');
+    assert.notStrictEqual(modalBefore, null);
+
+    assert.strictEqual(h.timers.size, 1);
+    const [firstId, firstTimer] = [...h.timers.entries()][0];
+    h.timers.delete(firstId);
+    firstTimer.fn();
+    await settle();
+
+    // Modal must still be mounted (not wiped by poll repaint).
+    assert.strictEqual(h.root.querySelector('[data-modal="turn-off-photos"]'), modalBefore);
+
+    // Cancelling flushes the deferred repaint with the updated checked count (1,200).
+    modalBefore.querySelector('[data-modal-cancel]').click();
+    await flush();
+    assert.strictEqual(h.root.querySelector('[data-modal="turn-off-photos"]'), null);
+    assert.ok(h.root.textContent.includes('1,200'));
+
+    // Re-open modal, start a 3rd poll (in-flight), confirm turn-off, then resolve the stale poll.
+    h.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    const [secondId, secondTimer] = [...h.timers.entries()][0];
+    h.timers.delete(secondId);
+    secondTimer.fn();
+    await flush();
+    assert.notStrictEqual(resolveStalePoll, null, 'stale poll is in flight');
+
+    h.root.querySelector('[data-modal="turn-off-photos"] [data-modal-confirm]').click();
+    await settle();
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+    assert.strictEqual(h.timers.size, 0);
+
+    // Resolving the stale scanning poll afterward must not overwrite `off` or restart polling.
+    resolveStalePoll();
+    await settle();
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+    assert.strictEqual(h.timers.size, 0);
+    h.dispose();
+  });
+
+  await test('failed POST during bringing_in keeps 2s poll scheduled and fetchPhotosPage does not close modal', async () => {
+    let pollStep = 0;
+    let resolvePhotosFetch = null;
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': () => {
+        pollStep += 1;
+        if (pollStep === 1) {
+          return {
+            status: 200,
+            body: baseState({
+              state: 'on',
+              substate: 'bringing_in',
+              choice: { range: '1y', range_start_at: '2025-11-26T00:00:00Z', can_widen: true },
+              progress: { chosen_total: 20, arrived: 5, in_journal: 5, waiting_on_phone: 15, moved_to_trash_by_owner: 0 },
+            }),
+          };
+        }
+        return {
+          status: 200,
+          body: baseState({
+            state: 'on',
+            substate: 'steady',
+            choice: { range: '1y', range_start_at: '2025-11-26T00:00:00Z', can_widen: true },
+            progress: { chosen_total: 20, arrived: 20, in_journal: 20, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+          }),
+        };
+      },
+      'POST /app/sources/photos/api/pause': { status: 500, body: { code: 'err' } },
+      'GET /app/sources/photos/api/photos': () => new Promise((resolve) => {
+        resolvePhotosFetch = () => resolve({
+          status: 200,
+          body: {
+            items: [{ day: '20261125', stream: 'photos', segment: 's1', thumb_url: '/t.jpg', captured_at: null }],
+            months: ['2026-11'],
+            next_cursor: null,
+          },
+        });
+      }),
+    });
+    await settle();
+
+    // Failed pause POST during bringing_in must keep polling alive.
+    h.root.querySelector('[data-action="pause"]').click();
+    await settle();
+    assert.notStrictEqual(h.root.querySelector('.ss-notice.err'), null);
+    assert.strictEqual(h.timers.size, 1, 'poll timer restored after POST failure');
+
+    // Open turn-off modal, then fire poll transitioning bringing_in -> steady (triggers fetchPhotosPage).
+    h.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    const modal = h.root.querySelector('[data-modal="turn-off-photos"]');
+    assert.notStrictEqual(modal, null);
+
+    const [tid, timer] = [...h.timers.entries()][0];
+    h.timers.delete(tid);
+    timer.fn();
+    await settle();
+    assert.notStrictEqual(resolvePhotosFetch, null, 'steady poll triggered fetchPhotosPage');
+
+    // Resolving fetchPhotosPage while modal is open must keep modal mounted.
+    resolvePhotosFetch();
+    await settle();
+    assert.strictEqual(h.root.querySelector('[data-modal="turn-off-photos"]'), modal);
+
+    // Dismissing flushes deferred paint and shows the loaded picker card.
+    modal.querySelector('[data-modal-cancel]').click();
+    await flush();
+    assert.strictEqual(h.root.querySelector('[data-modal="turn-off-photos"]'), null);
+    assert.notStrictEqual(h.root.querySelector('.ph-pick-card'), null);
+    h.dispose();
+  });
+
+  await test('turn-off modal reconciles HTTP 400 cross-device turn-off cleanly and surfaces HTTP 500 errors', async () => {
+    let stateCall = 0;
+    const h400 = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': () => {
+        stateCall += 1;
+        if (stateCall === 1) {
+          return {
+            status: 200,
+            body: baseState({
+              state: 'on',
+              substate: 'steady',
+              choice: { range: '1y', range_start_at: '2025-11-26T00:00:00Z', can_widen: true },
+              progress: { chosen_total: 10, arrived: 10, in_journal: 10, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+            }),
+          };
+        }
+        return {
+          status: 200,
+          body: baseState({
+            state: 'off',
+            substate: 'off',
+            progress: { chosen_total: 0, arrived: 0, in_journal: 10, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+          }),
+        };
+      },
+      'GET /app/sources/photos/api/photos': { status: 200, body: { items: [], months: [], next_cursor: null } },
+      'POST /app/sources/photos/api/turn-off': { status: 400, body: { reason_code: 'invalid_request' } },
+    });
+    await settle();
+
+    h400.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    h400.root.querySelector('[data-modal="turn-off-photos"] [data-modal-confirm]').click();
+    await settle();
+    assert.strictEqual(h400.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+    assert.strictEqual(h400.root.querySelector('.ss-notice.err'), null, 'no error banner when already turned off');
+    h400.dispose();
+
+    // Negative twin: HTTP 500 during scanning after a deferred poll renders updated state + error,
+    // restores the 2s poll timer, and clears paintDeferred so a later open+cancel does not repaint.
+    let scanPoll = 0;
+    const h500 = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': () => {
+        scanPoll += 1;
+        return {
+          status: 200,
+          body: baseState({
+            state: 'setting_up',
+            substate: 'scanning',
+            scan: {
+              items_checked: scanPoll === 1 ? 300 : 900,
+              items_total: 4500,
+              earliest_item_at: null,
+              photos_brought_in_so_far: 0,
+              paused: false,
+            },
+          }),
+        };
+      },
+      'POST /app/sources/photos/api/turn-off': { status: 500, body: { code: 'err' } },
+    });
+    await settle();
+
+    h500.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    const [pollId500, pollTimer500] = [...h500.timers.entries()][0];
+    h500.timers.delete(pollId500);
+    pollTimer500.fn();
+    await settle();
+    assert.notStrictEqual(h500.root.querySelector('[data-modal="turn-off-photos"]'), null);
+
+    h500.root.querySelector('[data-modal="turn-off-photos"] [data-modal-confirm]').click();
+    await settle();
+    assert.strictEqual(h500.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
+    assert.ok(h500.root.textContent.includes('900'), 'renders deferred scanning count on error paint');
+    assert.notStrictEqual(h500.root.querySelector('.ss-notice.err'), null);
+    assert.strictEqual(h500.timers.size, 1, 'restores 2s poll timer after turn-off HTTP 500');
+
+    const cardBefore = h500.root.querySelector('[data-photos-substate]');
+    h500.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    h500.root.querySelector('[data-modal="turn-off-photos"] [data-modal-cancel]').click();
+    await flush();
+    assert.strictEqual(
+      h500.root.querySelector('[data-photos-substate]'),
+      cardBefore,
+      'paintDeferred was cleared by paint() so cancel does not spuriously repaint'
+    );
+    h500.dispose();
+  });
+
   return cases;
 };

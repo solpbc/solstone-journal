@@ -436,7 +436,10 @@ async fn device_scan_finish(
         };
         match res {
             Ok(summary) => Json(json!({ "ok": true, "summary": summary })).into_response(),
-            Err(e) => scan_failure(e, true),
+            Err(e) => {
+                let is_contract = is_smart_album_contract_error(&e);
+                scan_failure(e, is_contract)
+            }
         }
     })
     .await
@@ -514,7 +517,10 @@ async fn device_scan_changes(
         };
         match res {
             Ok(summary) => Json(json!({ "ok": true, "summary": summary })).into_response(),
-            Err(e) => scan_failure(e, true),
+            Err(e) => {
+                let is_contract = is_smart_album_contract_error(&e);
+                scan_failure(e, is_contract)
+            }
         }
     })
     .await
@@ -3112,5 +3118,186 @@ mod tests {
         )
         .unwrap();
         assert_row(neg_joined.path(), false).await;
+    }
+
+    #[tokio::test]
+    async fn scan_finish_and_changes_after_turn_off_return_400_not_smart_album_422() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        let cid = "sha256:4444444444444444444444444444444444444444444444444444444444444444";
+        let device_app = test_app(
+            root.clone(),
+            AccessBasis::LinkedDevice {
+                carrier: Carrier::Direct,
+                cid: LinkedDeviceCid::try_from(cid).unwrap(),
+                leaf_spki: Vec::new(),
+            },
+        );
+
+        let valid_albums = json!([
+            {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 1},
+            {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0}
+        ]);
+
+        // Start a scan, upload a batch, then turn off Photos via linked-device turn-off API.
+        let (start_status, _) = send_json(
+            &device_app,
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "device_name": "Phone",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 1,
+                "smart_albums": valid_albums
+            })),
+        )
+        .await;
+        assert_eq!(start_status, StatusCode::OK);
+
+        let (batch_status, _) = send_json(
+            &device_app,
+            "POST",
+            "/app/devices/photos-library/scan/batch",
+            Some(json!({
+                "batch_index": 0,
+                "items_checked": 1,
+                "rows": [{
+                    "id": "asset-1",
+                    "captured_at": "2026-12-01T12:00:00Z",
+                    "media_type": "photo",
+                    "albums": [
+                        {"id": "sa-cbm", "kind": "smart", "subtype": 1000000220, "title": "Captured by Me"}
+                    ]
+                }]
+            })),
+        )
+        .await;
+        assert_eq!(batch_status, StatusCode::OK);
+
+        let (off_status, off_json) = send_json(
+            &device_app,
+            "POST",
+            "/app/sources/photos/api/turn-off",
+            Some(json!({})),
+        )
+        .await;
+        assert_eq!(off_status, StatusCode::OK);
+        assert_eq!(off_json["state"], "off");
+
+        // Late scan/finish after turn-off must return HTTP 400 invalid_request, not 422 album-check.
+        let (finish_status, finish_json) = send_json(
+            &device_app,
+            "POST",
+            "/app/devices/photos-library/scan/finish",
+            Some(json!({
+                "items_checked": 1,
+                "earliest_item_at": "2026-12-01T12:00:00Z",
+                "access_state": "authorized",
+                "icloud_waiting_count": 0
+            })),
+        )
+        .await;
+        assert_eq!(finish_status, StatusCode::BAD_REQUEST);
+        assert_eq!(finish_json["reason_code"], "invalid_request");
+
+        // Late scan/changes after turn-off must also return HTTP 400 invalid_request.
+        let (changes_status, changes_json) = send_json(
+            &device_app,
+            "POST",
+            "/app/devices/photos-library/scan/changes",
+            Some(json!({
+                "added_or_updated": [{
+                    "id": "asset-2",
+                    "captured_at": "2026-12-02T12:00:00Z",
+                    "media_type": "photo",
+                    "albums": [
+                        {"id": "sa-cbm", "kind": "smart", "subtype": 1000000220, "title": "Captured by Me"}
+                    ]
+                }],
+                "removed_ids": [],
+                "smart_albums": valid_albums,
+                "access_state": "authorized",
+                "icloud_waiting_count": 0
+            })),
+        )
+        .await;
+        assert_eq!(changes_status, StatusCode::BAD_REQUEST);
+        assert_eq!(changes_json["reason_code"], "invalid_request");
+
+        // Re-enable cleanly, complete a scan, and confirm genuine smart-album contract failure
+        // on scan/changes still returns HTTP 422 smart_album_contract_failed.
+        let (start2, _) = send_json(
+            &device_app,
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "device_name": "Phone",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 1,
+                "smart_albums": valid_albums
+            })),
+        )
+        .await;
+        assert_eq!(start2, StatusCode::OK);
+        let (batch2, _) = send_json(
+            &device_app,
+            "POST",
+            "/app/devices/photos-library/scan/batch",
+            Some(json!({
+                "batch_index": 0,
+                "items_checked": 1,
+                "rows": [{
+                    "id": "asset-1",
+                    "captured_at": "2026-12-01T12:00:00Z",
+                    "media_type": "photo",
+                    "albums": [
+                        {"id": "sa-cbm", "kind": "smart", "subtype": 1000000220, "title": "Captured by Me"}
+                    ]
+                }]
+            })),
+        )
+        .await;
+        assert_eq!(batch2, StatusCode::OK);
+        let (finish2, _) = send_json(
+            &device_app,
+            "POST",
+            "/app/devices/photos-library/scan/finish",
+            Some(json!({
+                "items_checked": 1,
+                "earliest_item_at": "2026-12-01T12:00:00Z",
+                "access_state": "authorized",
+                "icloud_waiting_count": 0
+            })),
+        )
+        .await;
+        assert_eq!(finish2, StatusCode::OK);
+
+        let (bad_changes_status, bad_changes_json) = send_json(
+            &device_app,
+            "POST",
+            "/app/devices/photos-library/scan/changes",
+            Some(json!({
+                "added_or_updated": [{
+                    "id": "asset-3",
+                    "captured_at": "2026-12-03T12:00:00Z",
+                    "media_type": "photo",
+                    "albums": []
+                }],
+                "removed_ids": [],
+                "smart_albums": [
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 1}
+                ],
+                "access_state": "authorized",
+                "icloud_waiting_count": 0
+            })),
+        )
+        .await;
+        assert_eq!(bad_changes_status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(
+            bad_changes_json["reason_code"],
+            "smart_album_contract_failed"
+        );
     }
 }

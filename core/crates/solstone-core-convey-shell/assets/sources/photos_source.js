@@ -193,6 +193,8 @@
       trashReceiptCount: 0,
       // Polling & modal handles
       pollTimer: 0,
+      stateSeq: 0,
+      paintDeferred: false,
       activeModal: null,
     };
 
@@ -213,6 +215,13 @@
       if (state.activeModal) {
         state.activeModal.close(false);
         state.activeModal = null;
+      }
+    }
+
+    function flushDeferredPaint() {
+      if (state.paintDeferred && !state.activeModal) {
+        state.paintDeferred = false;
+        paint();
       }
     }
 
@@ -279,10 +288,14 @@
           ? res.body.next_cursor
           : null;
       }
-      paint();
+      if (state.activeModal) {
+        state.paintDeferred = true;
+      } else {
+        paint();
+      }
     }
 
-    function applyState(snap) {
+    function applyState(snap, fromPoll) {
       const prevSub = state.snap ? state.snap.substate : null;
       state.snap = snap;
       state.disabled = false;
@@ -294,7 +307,11 @@
       if (snap && (snap.state === 'off' || snap.substate === 'bringing_in' || snap.substate === 'scanning')) {
         state.widenOpen = false;
       }
-      paint();
+      if (fromPoll && state.activeModal) {
+        state.paintDeferred = true;
+      } else {
+        paint();
+      }
       schedulePollIfNeeded();
       if (shouldShowPicker(snap) && !state.photosLoaded && !state.photosLoading) {
         fetchPhotosPage(false);
@@ -320,8 +337,9 @@
     }
 
     async function fetchState(fromPoll) {
+      const seq = ++state.stateSeq;
       const res = await apiRequest(STATE_API, 'GET');
-      if (ended() || !res) return;
+      if (ended() || !res || seq !== state.stateSeq) return;
       if (isDisabledResponse(res)) {
         enterDisabledState();
         return;
@@ -336,14 +354,17 @@
         }
         return;
       }
-      applyState(res.body);
+      applyState(res.body, fromPoll);
       reportReady('content');
     }
 
     // ---- Actions ----
 
     async function runPostAction(url, bodyObj, afterOk) {
+      if (state.busy) return;
       state.busy = true;
+      state.stateSeq += 1;
+      clearPoll();
       state.errorMsg = '';
       paint();
       const res = await apiRequest(url, 'POST', bodyObj);
@@ -355,10 +376,11 @@
       }
       if (res.ok && res.body && typeof res.body === 'object') {
         if (typeof afterOk === 'function') afterOk(res.body);
-        else applyState(res.body);
+        else applyState(res.body, false);
       } else {
         state.errorMsg = t('journal.window.sources.photos.error.action');
         paint();
+        schedulePollIfNeeded();
       }
     }
 
@@ -386,6 +408,7 @@
     }
 
     function askTurnOff() {
+      if (state.busy) return;
       closeModal();
       const dev = singleDeviceName(state.snap && state.snap.devices);
       const bodyText = dev
@@ -398,25 +421,62 @@
         cancelLabel: t('journal.window.sources.selective.action.cancel'),
         confirmLabel: t('journal.window.sources.photos.action.turn.off'),
         danger: true,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => {
+          state.activeModal = null;
+          if (state.busy) paint();
+          else flushDeferredPaint();
+        },
         onConfirm: async (close) => {
+          if (state.busy) return;
+          state.busy = true;
+          state.stateSeq += 1;
+          clearPoll();
           const res = await apiRequest(TURN_OFF_API, 'POST', {});
           if (ended() || !res) return;
           close(false);
           state.activeModal = null;
+          if (isDisabledResponse(res)) {
+            state.busy = false;
+            enterDisabledState();
+            return;
+          }
           if (res.ok && res.body && typeof res.body === 'object') {
+            state.busy = false;
             state.widenOpen = false;
             state.errorMsg = '';
-            applyState(res.body);
+            applyState(res.body, false);
+          } else if (res.status === 400) {
+            state.errorMsg = '';
+            const seq = ++state.stateSeq;
+            const stateRes = await apiRequest(STATE_API, 'GET');
+            if (ended() || !stateRes || seq !== state.stateSeq) return;
+            state.busy = false;
+            if (isDisabledResponse(stateRes)) {
+              enterDisabledState();
+              return;
+            }
+            if (stateRes.ok && stateRes.body && typeof stateRes.body === 'object' && typeof stateRes.body.state === 'string') {
+              if (stateRes.body.state !== 'off' && stateRes.body.state !== 'ready_to_set_up') {
+                state.errorMsg = t('journal.window.sources.photos.error.action');
+              }
+              applyState(stateRes.body, false);
+            } else {
+              state.errorMsg = t('journal.window.sources.photos.error.action');
+              paint();
+              schedulePollIfNeeded();
+            }
           } else {
+            state.busy = false;
             state.errorMsg = t('journal.window.sources.photos.error.action');
             paint();
+            schedulePollIfNeeded();
           }
         },
       });
     }
 
     function askTrashSelected() {
+      if (state.busy) return;
       const segments = Array.from(state.picked.values());
       if (segments.length === 0) return;
       closeModal();
@@ -431,12 +491,25 @@
         cancelLabel: t('journal.window.sources.selective.action.cancel'),
         confirmLabel: t('journal.window.sources.photos.trash.modal.confirm'),
         danger: true,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => {
+          state.activeModal = null;
+          if (state.busy) paint();
+          else flushDeferredPaint();
+        },
         onConfirm: async (close) => {
+          if (state.busy) return;
+          state.busy = true;
+          state.stateSeq += 1;
+          clearPoll();
           const res = await apiRequest(TRASH_API, 'POST', { segments: segments });
           if (ended() || !res) return;
           close(false);
           state.activeModal = null;
+          if (isDisabledResponse(res)) {
+            state.busy = false;
+            enterDisabledState();
+            return;
+          }
           if (res.ok && res.body && typeof res.body === 'object') {
             const moved = Number(res.body.moved || 0);
             state.picked.clear();
@@ -445,10 +518,25 @@
             state.photosLoaded = false;
             state.photosItems = [];
             state.photosNextCursor = null;
-            await fetchState(false);
+            const seq = ++state.stateSeq;
+            const stateRes = await apiRequest(STATE_API, 'GET');
+            if (ended() || !stateRes || seq !== state.stateSeq) return;
+            state.busy = false;
+            if (isDisabledResponse(stateRes)) {
+              enterDisabledState();
+              return;
+            }
+            if (stateRes.ok && stateRes.body && typeof stateRes.body === 'object' && typeof stateRes.body.state === 'string') {
+              applyState(stateRes.body, false);
+            } else {
+              paint();
+              schedulePollIfNeeded();
+            }
           } else {
+            state.busy = false;
             state.errorMsg = t('journal.window.sources.photos.error.action');
             paint();
+            schedulePollIfNeeded();
           }
         },
       });
@@ -860,6 +948,19 @@
             : 'journal.window.sources.photos.scan.note'
         )));
       }
+
+      const actRow = frame.el(doc, 'div', 'ss-act-row');
+      const turnOffBtn = frame.text(doc, 'button', 'ss-btn danger-outline', t('journal.window.sources.photos.action.turn.off'), {
+        type: 'button',
+        'data-action': 'turn-off',
+      });
+      if (state.busy) {
+        turnOffBtn.disabled = true;
+        turnOffBtn.setAttribute('disabled', 'disabled');
+      }
+      turnOffBtn.addEventListener('click', askTurnOff);
+      actRow.appendChild(turnOffBtn);
+      body.appendChild(actRow);
     }
 
     function paintChoose(body, snap) {
@@ -1472,6 +1573,8 @@
 
     function paint() {
       if (ended()) return;
+      closeModal();
+      state.paintDeferred = false;
       root.textContent = '';
 
       if (state.disabled) {
