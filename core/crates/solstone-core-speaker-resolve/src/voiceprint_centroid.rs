@@ -8,7 +8,7 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_entity::{
-    normalize_embedding, read_identity_map, try_load_entity_voiceprints_file,
+    VoiceprintArchive, normalize_embedding, read_identity_map, try_load_entity_voiceprints_file,
     try_load_entity_voiceprints_in_dir,
 };
 
@@ -91,6 +91,65 @@ impl VoiceprintCentroidCache {
         }
     }
 
+    /// Count current rows and select the ones this cache can use for matching.
+    /// A caller that already loaded the archive need not resolve it again.
+    pub fn supported_rows(
+        &mut self,
+        journal: &Path,
+        entity: &str,
+        archive: &VoiceprintArchive,
+    ) -> (usize, Vec<(Vec<f32>, Value)>) {
+        let mut count = 0;
+        // The decoder validates the matrix width, not the optional encoder hint.
+        let rows = archive
+            .embeddings
+            .chunks_exact(256)
+            .zip(&archive.metadata)
+            .filter_map(|(embedding, raw)| {
+                let metadata = serde_json::from_str(raw).unwrap_or(Value::Null);
+                if crate::retired_model::row_from_retired_model(journal, &metadata) {
+                    return None;
+                }
+                count += 1;
+                if let Some(evidence) = self.evidence.as_mut()
+                    && (!evidence.supports(entity, &metadata)
+                        || evidence.named_for_someone_else(entity, &metadata)
+                        || self.owner.as_ref().is_some_and(|(owner, threshold)| {
+                            sounds_like(embedding, owner, *threshold)
+                                && !evidence.labelled_by_owner(entity, &metadata)
+                        }))
+                {
+                    return None;
+                }
+                Some((embedding.to_vec(), metadata))
+            })
+            .collect();
+        (count, rows)
+    }
+
+    /// Learning uses a plain mean over all streams. Only rows that actually
+    /// contribute to it count toward the minimum for rejecting outliers.
+    pub(crate) fn outlier_basis(
+        &mut self,
+        journal: &Path,
+        entity: &str,
+        archive: &VoiceprintArchive,
+    ) -> (usize, Option<Vec<f32>>) {
+        let (_, rows) = self.supported_rows(journal, entity, archive);
+        let mut sum = Vec::new();
+        let mut count = 0;
+        for (embedding, _) in rows {
+            if let Some(row) = normalize_embedding(&embedding) {
+                count += 1;
+                sum.resize(row.len(), 0.0);
+                for (total, value) in sum.iter_mut().zip(row) {
+                    *total += value;
+                }
+            }
+        }
+        (count, normalize_embedding(&sum))
+    }
+
     /// Load and cache the centroid for one entity.
     pub fn entry_for(
         &mut self,
@@ -120,46 +179,8 @@ impl VoiceprintCentroidCache {
             Ok(None) => empty_entry(),
             Ok(Some(archive)) if archive.rows == 0 => empty_entry(),
             Ok(Some(archive)) => {
-                let rows = archive
-                    .embeddings
-                    .chunks_exact(256)
-                    .zip(archive.metadata.iter())
-                    .map(|(embedding, metadata)| {
-                        let metadata = serde_json::from_str(metadata).unwrap_or(Value::Null);
-                        (embedding.to_vec(), metadata)
-                    })
-                    .collect::<Vec<_>>();
-                // Rows from the retired speaker model can't be compared with
-                // current recordings, so they don't shape the voice.
-                let rows = rows
-                    .into_iter()
-                    .filter(|(_, metadata)| {
-                        !crate::retired_model::row_from_retired_model(journal_root, metadata)
-                    })
-                    .collect::<Vec<_>>();
-                let embedding_count = rows.len();
-                // A row counts when its segment named the person, and not
-                // while its line is named for someone else.
-                let rows = match self.evidence.as_mut() {
-                    Some(evidence) => rows
-                        .into_iter()
-                        .filter(|(_, metadata)| {
-                            evidence.supports(entity_id, metadata)
-                                && !evidence.named_for_someone_else(entity_id, metadata)
-                        })
-                        .collect(),
-                    None => rows,
-                };
-                let rows = match (&self.owner, self.evidence.as_mut()) {
-                    (Some((owner, threshold)), Some(evidence)) => rows
-                        .into_iter()
-                        .filter(|(embedding, metadata)| {
-                            !sounds_like(embedding, owner, *threshold)
-                                || evidence.labelled_by_owner(entity_id, metadata)
-                        })
-                        .collect(),
-                    _ => rows,
-                };
+                let (embedding_count, rows) =
+                    self.supported_rows(journal_root, entity_id, &archive);
                 let centroid = decay_weighted_centroid(&rows, stream, now_ms);
                 VoiceprintCentroidEntry {
                     usable: centroid.is_some(),

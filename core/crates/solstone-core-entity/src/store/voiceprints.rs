@@ -75,6 +75,22 @@ pub struct VoiceprintArchive {
 }
 
 impl VoiceprintArchive {
+    /// Refuse formats we could not preserve when pruning removed recordings.
+    pub fn ensure_editable(&self) -> Result<(), VoiceprintOperationError> {
+        if let Some(member) = self.unrecognized_members.first() {
+            return Err(VoiceprintOperationError::UnrecognizedNpzMember {
+                member: member.clone(),
+            });
+        }
+        if self.envelope.version > CURRENT_ENVELOPE_VERSION {
+            return Err(VoiceprintOperationError::UnsupportedEnvelopeVersion {
+                found: self.envelope.version,
+                max_supported: CURRENT_ENVELOPE_VERSION,
+            });
+        }
+        Ok(())
+    }
+
     /// Whether this archive positively identifies the supplied running encoder.
     pub fn matches_running_encoder(&self, running_encoder: &EncoderIdentity) -> bool {
         self.envelope.encoder.as_ref() == Some(running_encoder)
@@ -1006,17 +1022,7 @@ fn ensure_mutation_allowed(
     archive: &VoiceprintArchive,
     running_encoder: &EncoderIdentity,
 ) -> Result<(), VoiceprintOperationError> {
-    if let Some(member) = archive.unrecognized_members.first() {
-        return Err(VoiceprintOperationError::UnrecognizedNpzMember {
-            member: member.clone(),
-        });
-    }
-    if archive.envelope.version > CURRENT_ENVELOPE_VERSION {
-        return Err(VoiceprintOperationError::UnsupportedEnvelopeVersion {
-            found: archive.envelope.version,
-            max_supported: CURRENT_ENVELOPE_VERSION,
-        });
-    }
+    archive.ensure_editable()?;
     if let Some(stored) = &archive.envelope.encoder
         && stored != running_encoder
     {
@@ -1131,7 +1137,8 @@ fn mark_all_missing(report: &mut VoiceprintRemovalReport, count: usize) {
     report.skipped_count = count;
 }
 
-pub(crate) fn read_voiceprints_npz(bytes: &[u8]) -> Result<VoiceprintArchive, VoiceprintNpzError> {
+/// Decode a saved archive, including one held in the trash.
+pub fn read_voiceprints_npz(bytes: &[u8]) -> Result<VoiceprintArchive, VoiceprintNpzError> {
     let archive = ZipArchive::new(Cursor::new(bytes)).map_err(|error| {
         VoiceprintNpzError::Archive(format!("invalid voiceprint archive: {error}"))
     })?;

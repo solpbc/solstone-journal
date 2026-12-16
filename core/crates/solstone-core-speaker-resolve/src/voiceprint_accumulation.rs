@@ -23,6 +23,7 @@ use solstone_core_speaker_id::calibration::{
 
 use crate::owner_admission::{OwnerAdmission, admitted_owner_among};
 use crate::owner_centroid::{OwnerCentroidError, load_centroid_of_admitted_owner_in};
+use crate::voiceprint_centroid::VoiceprintCentroidCache;
 use crate::voiceprint_metadata::{
     VoiceprintMetadata, owner_timezone, provenance_key, strict_metadata_key,
 };
@@ -237,6 +238,7 @@ pub fn accumulate_voiceprints_checked(
         .iter()
         .map(|(dir, entity)| (entity.id.as_str(), dir.as_str()))
         .collect::<HashMap<_, _>>();
+    let mut cache = None;
     let mut existing = HashMap::<String, ExistingVoiceprints>::new();
     let mut pending = BTreeMap::<String, Vec<VoiceprintItem>>::new();
     let mut pending_keys = HashSet::<(String, VoiceprintKey)>::new();
@@ -306,6 +308,8 @@ pub fn accumulate_voiceprints_checked(
                 &request.journal_root,
                 speaker,
                 directories.get(speaker).copied(),
+                &mut cache,
+                &owner,
             )
         });
         let key = provenance_key(
@@ -424,7 +428,13 @@ impl ExistingVoiceprints {
     /// The saved voice of `entity_id`, from `entity_dir` when the caller's
     /// read of the journal's entities gave its folder: finding the folder of
     /// one id reads every identity.
-    fn load(journal_root: &Path, entity_id: &str, entity_dir: Option<&str>) -> Self {
+    fn load(
+        journal_root: &Path,
+        entity_id: &str,
+        entity_dir: Option<&str>,
+        cache: &mut Option<VoiceprintCentroidCache>,
+        owner: &crate::owner_centroid::OwnerCentroid,
+    ) -> Self {
         let archive = match entity_dir {
             Some(entity_dir) => try_load_entity_voiceprints_in_dir(journal_root, entity_dir)
                 .unwrap_or_else(|error| {
@@ -446,39 +456,19 @@ impl ExistingVoiceprints {
             .filter_map(|metadata| serde_json::from_str::<Value>(metadata).ok())
             .filter_map(|value| strict_metadata_key(&value))
             .collect();
-        // Every row keeps its key, so a line is never stored twice; only rows
-        // from current recordings count toward the outlier gate.
-        let normalized = archive
-            .embeddings
-            .chunks_exact(256)
-            .zip(archive.metadata.iter())
-            .filter(|(_, metadata)| {
-                serde_json::from_str::<Value>(metadata).map_or(true, |metadata| {
-                    !crate::retired_model::row_from_retired_model(journal_root, &metadata)
-                })
+        // Ineligible rows still reserve their provenance keys.
+        let (count, centroid) = cache
+            .get_or_insert_with(|| {
+                VoiceprintCentroidCache::with_evidence(journal_root)
+                    .excluding_owner_voice(&owner.centroid, owner.threshold)
             })
-            .filter_map(|(embedding, _)| normalize_embedding(embedding))
-            .collect::<Vec<_>>();
+            .outlier_basis(journal_root, entity_id, &archive);
         Self {
-            count: normalized.len(),
+            count,
             keys,
-            centroid: plain_mean_normalized(&normalized),
+            centroid,
         }
     }
-}
-
-fn plain_mean_normalized(rows: &[Vec<f32>]) -> Option<Vec<f32>> {
-    let first = rows.first()?;
-    let mut mean = vec![0.0; first.len()];
-    for row in rows {
-        for (sum, value) in mean.iter_mut().zip(row) {
-            *sum += value;
-        }
-    }
-    for value in &mut mean {
-        *value /= rows.len() as f32;
-    }
-    normalize_embedding(&mean)
 }
 
 pub(crate) fn read_overlap_fraction(path: &Path) -> f32 {

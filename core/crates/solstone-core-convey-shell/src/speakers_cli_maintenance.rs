@@ -92,6 +92,73 @@ async fn bootstrap_call(
     .await
 }
 
+// Keep this separate from wipe. An older server would ignore a selector
+// added to a wipe request and take every voice.
+pub async fn reset_voice(
+    Extension(root): Extension<Arc<JournalRoot>>,
+    locale: Option<Extension<ResponseLocale>>,
+    request: Request,
+) -> Response {
+    use solstone_core_speaker_resolve::speakers_trash;
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Reset {
+        entity_id: String,
+        #[serde(default)]
+        commit: bool,
+    }
+    let locale = window_catalog::response_locale(locale);
+    let surface = solstone_core_removals::Surface::of_request(
+        solstone_core_removals::Page::Speakers,
+        request
+            .headers()
+            .get(axum::http::header::USER_AGENT)
+            .and_then(|value| value.to_str().ok()),
+    );
+    let Some(body) = to_bytes(request.into_body(), 16 * 1024)
+        .await
+        .ok()
+        .filter(|bytes| bytes.trim_ascii_start().starts_with(b"{"))
+        .and_then(|bytes| serde_json::from_slice::<Reset>(&bytes).ok())
+    else {
+        return err(
+            locale,
+            "invalid_json_request",
+            "journal.window.speakers.attribution.attribution.response.that.json.request.couldn.t.be",
+            "invalid_reset_request",
+            StatusCode::BAD_REQUEST,
+        );
+    };
+    crate::speakers::run_blocking(move || {
+        match speakers_trash::reset_voice(&root.0, surface, &body.entity_id, body.commit) {
+            Ok(wiped) => {
+                let mut value = wiped.to_json();
+                value["entity_id"] = Value::String(body.entity_id);
+                Json(value).into_response()
+            }
+            Err(speakers_trash::TrashError::Held(reason)) => {
+                let code =
+                    speakers_trash::refusal_code(&reason).unwrap_or_else(|| "busy".to_owned());
+                err(
+                    locale,
+                    &code,
+                    "journal.window.speakers.error.wipe.held",
+                    &reason,
+                    StatusCode::CONFLICT,
+                )
+            }
+            Err(error) => err(
+                locale,
+                "speaker_command_failed",
+                "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+                &error.to_string(),
+                StatusCode::INTERNAL_SERVER_ERROR,
+            ),
+        }
+    })
+    .await
+}
+
 pub async fn wipe(
     Extension(root): Extension<Arc<JournalRoot>>,
     locale: Option<Extension<ResponseLocale>>,

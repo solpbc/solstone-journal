@@ -1510,3 +1510,66 @@ async fn speakers_repair_report_only_and_commit_route() {
     assert_eq!(final_status["status"], "completed");
     assert_eq!(final_status["summary"]["complete"], true);
 }
+
+#[tokio::test]
+async fn reset_voice_requires_one_target_and_explicit_commit() {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.owner_centroid();
+    for id in ["alice", "bob"] {
+        journal.entity(id, false);
+        journal.voiceprint(id);
+    }
+    let app = router(journal.0.clone());
+    let route = "/app/speakers/api/reset-voice";
+    let voice = journal.0.join("entities/alice/voiceprints.npz");
+    let neighbor = journal.0.join("entities/bob/voiceprints.npz");
+    let owner = journal.0.join("entities/owner/owner_centroid.npz");
+    let saved = |path: &Path| fs::read(path).expect("saved voice");
+    let before = (saved(&neighbor), saved(&owner));
+    for body in [
+        json!({}),
+        json!(["alice", true]),
+        json!({"commit":true}),
+        json!({"entity_id":"alice","commit":1}),
+        json!({"entity_id":"alice","commit":true,"erase":true}),
+    ] {
+        assert_eq!(
+            call(app.clone(), route, body).await.0,
+            StatusCode::BAD_REQUEST
+        );
+    }
+    for id in ["owner", "", "../bob", "missing"] {
+        assert_eq!(
+            call(app.clone(), route, json!({"entity_id":id,"commit":true}))
+                .await
+                .0,
+            StatusCode::CONFLICT
+        );
+    }
+    let (status, preview) = call(app.clone(), route, json!({"entity_id":"alice"})).await;
+    assert_eq!(status, StatusCode::OK, "{preview}");
+    assert_eq!(preview["dry_run"], true);
+    assert_eq!(preview["total_files"], 1);
+    assert!(preview.get("trash").is_none());
+    assert!(voice.is_file());
+    let commit = json!({"entity_id":"alice","commit":true});
+    let (status, result) = call(app.clone(), route, commit.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{result}");
+    assert_eq!(result["dry_run"], false);
+    assert_eq!(result["entity_id"], "alice");
+    assert_eq!(result["entity_voiceprints"]["count"], 1);
+    assert!(result["trash"]["id"].is_string());
+    assert!(!voice.exists());
+    let (status, empty) = call(app.clone(), route, commit).await;
+    assert_eq!(status, StatusCode::OK, "{empty}");
+    assert_eq!(empty["total_files"], 0);
+    assert!(empty.get("trash").is_none());
+    let id = &result["trash"]["id"];
+    let (status, recovered) =
+        call(app, "/app/settings/api/trash/recover", json!({"ids":[id]})).await;
+    assert_eq!(status, StatusCode::OK, "{recovered}");
+    assert_eq!(recovered["done"], json!([id]), "{recovered}");
+    assert!(voice.is_file());
+    assert_eq!((saved(&neighbor), saved(&owner)), before);
+}

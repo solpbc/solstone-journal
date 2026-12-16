@@ -255,6 +255,10 @@ pub trait Hold {
     fn moving(&self, _path: &str) -> Result<(), String> {
         self.check()
     }
+
+    /// Let go of the last path lock before references may edit that file.
+    /// Keep the item's wider exclusion through the end of recovery.
+    fn finish_moving(&self) {}
 }
 
 /// One kind of thing the trash can hold: its exclusion and its references.
@@ -265,6 +269,14 @@ pub trait Kind {
 
     /// Hold the thing's places in the journal for the length of a move.
     fn hold<'a>(&'a self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'a>, String>;
+
+    /// Revalidate a selection immediately before moving its files, including
+    /// after a restart. Called under the trash lock and the path hold, never
+    /// for a file already moved. A refusal before a single file moves leaves
+    /// it on its original side.
+    fn check_move(&self, _journal: &Path, _item: &Item) -> Result<(), String> {
+        Ok(())
+    }
 
     /// Whether `path` holds the thing itself, rather than nothing or only the
     /// marker its detach left there. Asked under the hold.
@@ -658,6 +670,11 @@ fn attach_as(
     operation: Option<String>,
 ) -> Result<Item, TrashError> {
     let mut item = read_item(journal, id)?.ok_or(TrashError::NotInTrash)?;
+    // A detach hold cannot authorize a recovery even if a concurrent sweep
+    // finishes detaching before we get the lock.
+    if matches!(item.state, State::Detaching | State::Erasing) {
+        return Err(TrashError::InFlight);
+    }
     let kind = kind_for(kinds, &item.unit)?;
     let hold = kind.hold(journal, &item).map_err(TrashError::Held)?;
     hold.check().map_err(TrashError::Held)?;
@@ -2284,6 +2301,12 @@ fn finish_detach(
                 continue;
             }
             hold.moving(path).map_err(TrashError::Held)?;
+            if let Err(reason) = kind.check_move(journal, item) {
+                if item.paths.len() == 1 {
+                    abandon(journal, item);
+                }
+                return Err(TrashError::Held(reason));
+            }
             ensure_trash_parent(journal, &trashed)?;
             move_entry(&live, &held)?;
             sync_parent(journal, path);
@@ -2328,6 +2351,19 @@ fn finish_attach(
         let held = trash_entry(journal, &trashed)?;
         if path_lexists(&held)? {
             hold.moving(path).map_err(TrashError::Held)?;
+            if let Err(reason) = kind.check_move(journal, item) {
+                // No partial move or displacement to finish. Keep the
+                // original item, including its expiry, available in trash.
+                if item.paths.len() == 1
+                    && !path_lexists(&trash_entry(journal, &displaced_rel(&item.id, path))?)?
+                {
+                    let mut waiting = item.clone();
+                    waiting.state = State::Trashed;
+                    waiting.pending = None;
+                    publish(journal, &waiting)?;
+                }
+                return Err(TrashError::Held(reason));
+            }
             // Asked under the path's own hold, so its home can't go between
             // the answer and the move.
             if !kind.returns(journal, item, path) {
@@ -2366,6 +2402,7 @@ fn finish_attach(
         }
         files.extend(tree_files(&journal_entry(journal, path)?, path));
     }
+    hold.finish_moving();
     kind.references(journal, item, Change::Attached, &files)
         .map_err(TrashError::Io)?;
     record_pending(journal, item, Event::Recovered);
