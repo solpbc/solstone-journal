@@ -208,6 +208,7 @@ pub(crate) fn attach_processing_reason_codes(
         for modality in modalities {
             let code = if modality == "glow" {
                 solstone_core_segment::glow::load(&directory).and_then(|glow| {
+                    let glow = glow.analysis();
                     let item_states: Vec<solstone_core_system_health::DataState> = glow
                         .media
                         .iter()

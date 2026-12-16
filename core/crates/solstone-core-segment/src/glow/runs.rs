@@ -1,0 +1,409 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! A microphone callback is a transport boundary, not a speech boundary.
+use super::{Glow, Media, hash, publication, read};
+use serde_json::Value;
+use std::{
+    collections::{HashMap, HashSet},
+    path::{Path, PathBuf},
+};
+
+pub const RUN: &str = "glow_run_v1";
+const MAX_MS: u64 = 180_000;
+const MAX_PARTS: usize = 2048;
+
+fn end(m: &Media) -> u64 {
+    m.at_ms.saturating_add(m.samples.unwrap_or_default() / 16)
+}
+
+impl Glow {
+    pub fn analysis(&self) -> Self {
+        let followers = self.followers();
+        let mut view = self.clone();
+        view.media.retain(|item| !followers.contains(&item.file));
+        view
+    }
+
+    pub fn continuous(&self, a: &Media, b: &Media) -> bool {
+        a.samples.is_some()
+            && b.samples.is_some()
+            && b.at_ms.saturating_sub(end(a)) <= 1000
+            && !self
+                .typing_ms
+                .iter()
+                .any(|[s, e]| s < e && *s >= end(a) && *e <= b.at_ms)
+    }
+
+    pub fn voice_runs(&self) -> Vec<Vec<&Media>> {
+        let mut items: Vec<_> = self.media.iter().filter(|m| m.kind == "voice").collect();
+        items.sort_by_key(|m| m.at_ms);
+        let mut out = vec![];
+        for group in items.chunk_by(|a, b| self.continuous(a, b)) {
+            let mut rest = group;
+            while !rest.is_empty() {
+                let mut n = rest.len().min(MAX_PARTS);
+                n = rest[..n]
+                    .partition_point(|m| end(m) - rest[0].at_ms <= MAX_MS)
+                    .max(1);
+                // Keep a short final syllable with its preceding context.
+                if n < rest.len() && end(rest[rest.len() - 1]) - rest[n].at_ms < 5000 {
+                    n = n.div_ceil(2);
+                }
+                out.push(rest[..n].to_vec());
+                rest = &rest[n..];
+            }
+        }
+        out
+    }
+
+    pub fn followers(&self) -> HashSet<String> {
+        self.voice_runs()
+            .iter()
+            .flat_map(|run| run.iter().skip(1).map(|m| m.file.clone()))
+            .collect()
+    }
+}
+
+pub fn run_name(file: &str) -> Option<String> {
+    let i = file.strip_prefix("glow-")?.strip_suffix(".gwav")?;
+    (!i.is_empty() && i.bytes().all(|c| c.is_ascii_digit())).then(|| format!("glow-run-{i}.gtext"))
+}
+
+pub fn is_run_output(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|s| s.to_str())
+        .and_then(|s| s.strip_prefix("glow-run-"))
+        .and_then(|s| s.strip_suffix(".gtext"))
+        .is_some_and(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()))
+}
+
+pub fn run_output(path: &Path) -> Option<PathBuf> {
+    let file = path.file_name()?.to_str()?;
+    let name = run_name(file)?;
+    let g = super::load(path.parent()?)?;
+    g.voice_runs()
+        .iter()
+        .any(|r| r.len() > 1 && r[0].file == file)
+        .then(|| path.with_file_name(name))
+}
+
+// Bind even a post-expiry result to the ordered input identities, offsets
+// and original event digests. A size vector alone cannot distinguish recordings.
+fn proof(run: &[&Media], files: &HashMap<&str, &Value>) -> Option<Value> {
+    let mut sizes = Vec::with_capacity(run.len());
+    let mut members = Vec::with_capacity(run.len());
+    for item in run {
+        let file = files.get(item.file.as_str())?;
+        sizes.push(file["size"].as_u64()?);
+        members.push((item, file["sha256"].as_str()?));
+    }
+    Some(serde_json::json!({"members":hash(&serde_json::to_vec(&members).ok()?), "sizes":sizes}))
+}
+pub fn matches_run(dir: &Path, run: &[&Media], record: &Value) -> bool {
+    let Some((_, event)) = publication(dir) else {
+        return false;
+    };
+    let Some(files) = event_files(&event) else {
+        return false;
+    };
+    proof(run, &files).is_some_and(|v| {
+        record[RUN] == v
+            && record["input_size"] == v["sizes"][0]
+            && record["handler"] == "transcribe"
+    })
+}
+fn event_files(event: &Value) -> Option<HashMap<&str, &Value>> {
+    event["files"]
+        .as_array()?
+        .iter()
+        .map(|f| Some((f["written"].as_str()?, f)))
+        .collect()
+}
+
+pub struct VoiceRun {
+    pub pcm: Vec<u8>,
+    pub proof: Value,
+}
+
+impl VoiceRun {
+    pub fn samples(&self) -> impl Iterator<Item = f32> + '_ {
+        self.pcm
+            .chunks_exact(2)
+            .map(|s| f32::from(i16::from_le_bytes([s[0], s[1]])) / 32768.)
+    }
+    pub fn wav(self) -> Vec<u8> {
+        let len = self.pcm.len() as u32;
+        let mut out = Vec::with_capacity(self.pcm.len() + 44);
+        out.extend(b"RIFF");
+        out.extend((len + 36).to_le_bytes());
+        out.extend(b"WAVEfmt ");
+        out.extend(16u32.to_le_bytes());
+        out.extend([1, 0, 1, 0, 128, 62, 0, 0, 0, 125, 0, 0, 2, 0, 16, 0]);
+        out.extend(b"data");
+        out.extend(len.to_le_bytes());
+        out.extend(self.pcm);
+        out
+    }
+}
+
+pub fn voice_run(path: &Path) -> Option<VoiceRun> {
+    let dir = path.parent()?;
+    let file = path.file_name()?.to_str()?;
+    let (g, event) = publication(dir)?;
+    let runs = g.voice_runs();
+    let run = runs.iter().find(|r| r.len() > 1 && r[0].file == file)?;
+    let files = event_files(&event)?;
+    let mut result = VoiceRun {
+        pcm: vec![],
+        proof: proof(run, &files)?,
+    };
+    for item in run {
+        let bytes = read(&dir.join(&item.file))?;
+        let proof = files.get(item.file.as_str())?;
+        if proof["size"] != bytes.len() as u64 || proof["sha256"] != hash(&bytes) {
+            return None;
+        }
+        let samples = wav_pcm(&bytes)?;
+        if item.samples != Some(samples.len() as u64 / 2) {
+            return None;
+        }
+        let offset = (item.at_ms - run[0].at_ms) as usize * 32;
+        // The wire floors fractional milliseconds. Keep the actual samples
+        // at adjacent boundaries, padding only a measured positive gap.
+        if offset > result.pcm.len() {
+            result.pcm.resize(offset, 0);
+        }
+        result.pcm.extend(samples);
+    }
+    Some(result)
+}
+
+/// Only a terminal result for this exact ordered recording can supersede
+/// older jobs. An empty replacement never takes precedence over words.
+pub fn accepted(dir: &Path, run: &[&Media]) -> Option<bool> {
+    let leader = &run.first()?.file;
+    let path = dir.join(run_name(leader)?);
+    let bytes = read(&path)?;
+    let header: Value = serde_json::from_slice(bytes.split(|b| *b == b'\n').next()?).ok()?;
+    let record = &header["_solstone_processing"];
+    if header["raw"] != *leader || !matches_run(dir, run, record) {
+        return None;
+    }
+    match record["state"].as_str()? {
+        "analyzed" if has_words(&path) => Some(true),
+        "empty"
+            if !run
+                .iter()
+                .any(|item| has_words(&dir.join(&item.file).with_extension("gtext"))) =>
+        {
+            Some(false)
+        }
+        _ => None,
+    }
+}
+
+pub fn has_words(path: &Path) -> bool {
+    read(path).is_some_and(|b| {
+        b.split(|c| *c == b'\n')
+            .skip(1)
+            .filter_map(|l| serde_json::from_slice::<Value>(l).ok())
+            .any(|row| row["text"].as_str().is_some_and(|s| !s.trim().is_empty()))
+    })
+}
+
+pub fn wav_pcm(bytes: &[u8]) -> Option<&[u8]> {
+    if bytes.len() < 12
+        || &bytes[..4] != b"RIFF"
+        || &bytes[8..12] != b"WAVE"
+        || bytes[4..8] != ((bytes.len() - 8) as u32).to_le_bytes()
+    {
+        return None;
+    }
+    let mut rest = &bytes[12..];
+    let mut format = false;
+    let mut samples = None;
+    while !rest.is_empty() {
+        if rest.len() < 8 {
+            return None;
+        }
+        let size = u32::from_le_bytes(rest[4..8].try_into().ok()?) as usize;
+        let data = rest.get(8..8 + size)?;
+        match &rest[..4] {
+            b"fmt "
+                if !format
+                    && data
+                        .starts_with(&[1, 0, 1, 0, 128, 62, 0, 0, 0, 125, 0, 0, 2, 0, 16, 0])
+                    && (size == 16 || size == 18 && data[16..] == [0, 0]) =>
+            {
+                format = true
+            }
+            b"data"
+                if format
+                    && samples.is_none()
+                    && size.is_multiple_of(2)
+                    && (2..=1920000).contains(&size) =>
+            {
+                samples = Some(data)
+            }
+            b"JUNK" | b"LIST" | b"fact" => {}
+            _ => return None,
+        }
+        rest = rest.get(8 + size + size % 2..)?;
+    }
+    samples
+}
+
+#[cfg(any(
+    feature = "test-fixtures",
+    all(test, feature = "full-tests", feature = "glow-dev")
+))]
+#[allow(clippy::disallowed_methods)]
+pub fn fixture(root: &Path, parts: &[(u64, &[u8])], typing: &[[u64; 2]]) -> PathBuf {
+    use serde_json::json;
+    use std::fs;
+    let id = "00000000-0000-4000-8000-000000000002";
+    let dir = root.join("chronicle/20260101/lab_glow/120000_300");
+    let receipts = root.join("config/glow/received");
+    fs::create_dir_all(&dir).unwrap();
+    fs::create_dir_all(&receipts).unwrap();
+    let mut media = vec![];
+    let mut files = vec![];
+    let mut write = |file: &str, bytes: &[u8]| {
+        fs::write(dir.join(file), bytes).unwrap();
+        files.push(json!({"written":file,"size":bytes.len(),"sha256":hash(bytes)}));
+    };
+    for (i, (at, pcm)) in parts.iter().enumerate() {
+        let name = format!("glow-{i}.gwav");
+        write(
+            &name,
+            &VoiceRun {
+                pcm: pcm.to_vec(),
+                proof: Value::Null,
+            }
+            .wav(),
+        );
+        media.push(json!({"file":name,"at_ms":at,"kind":"voice","samples":pcm.len()/2}));
+    }
+    let manifest=json!({"id":id,"source":"glow","owner":true,"opened_at":"2026-01-01T12:00:00Z","duration_ms":300000,"typing_ms":typing,"text":"","media":media}).to_string();
+    write("glow.json", manifest.as_bytes());
+    fs::write(dir.join("events.jsonl"),json!({"record_type":"device_ingest","source":"glow","cid":"lab","segment":"120000_300","day":"20260101","stream":"lab_glow","files":files}).to_string()).unwrap();
+    fs::write(
+        receipts.join(id),
+        json!({"done":true,"day":"20260101","stream":"lab_glow","key":"120000_300","cid":"lab"})
+            .to_string(),
+    )
+    .unwrap();
+    dir
+}
+
+#[cfg(all(test, feature = "full-tests", feature = "glow-dev"))]
+#[allow(clippy::disallowed_methods)]
+mod tests {
+    use super::*;
+    use crate::{glow, test_support::TempDir};
+    use serde_json::json;
+    use std::fs;
+    #[test]
+    fn glow_runs_keep_pcm_and_timing() {
+        let root = TempDir::new();
+        let a = vec![7; 3200];
+        let b = vec![8; 3200];
+        let c = vec![9; 3200];
+        let dir = fixture(
+            root.path(),
+            &[(214, &b), (15, &a), (329, &c), (500, &a)],
+            &[[430, 499]],
+        );
+        let leader = dir.join("glow-1.gwav");
+        assert_eq!(glow::handler(&leader), Some("transcribe"));
+        assert_eq!(glow::handler(&dir.join("glow-0.gwav")), None);
+        assert_eq!(glow::handler(&dir.join("glow-3.gwav")), Some("transcribe"));
+        let result = voice_run(&leader).unwrap();
+        assert_eq!(result.proof["sizes"], json!([3244, 3244, 3244]));
+        let audio = result.wav();
+        assert_eq!(
+            wav_pcm(&audio).unwrap(),
+            [a, vec![0; 99 * 32], b, vec![0; 15 * 32], c].concat()
+        );
+        fs::write(dir.join("glow-2.gwav"), vec![4; 3244]).unwrap();
+        assert!(voice_run(&leader).is_none());
+        fs::remove_file(dir.join("glow-2.gwav")).unwrap();
+        assert!(voice_run(&leader).is_none());
+    }
+
+    #[test]
+    fn glow_runs_recover_once_and_survive_expiry() {
+        let root = TempDir::new();
+        let pcm = vec![2; 3200];
+        let parts: Vec<_> = (0..1147).map(|i| (i * 100, pcm.as_slice())).collect();
+        let dir = fixture(root.path(), &parts, &[]);
+        let leader = dir.join("glow-0.gwav");
+        let run = voice_run(&leader).unwrap();
+        assert_eq!(run.pcm, pcm.repeat(1147));
+        let output = glow::output(&leader);
+        let old = leader.with_extension("gtext");
+        let write = |p: &Path, state: &str, word: &str| {
+            let mut header = json!({"raw":"glow-0.gwav","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":state,"input_size":3244}});
+            if p == output {
+                header["_solstone_processing"][RUN] = run.proof.clone();
+            }
+            fs::write(
+                p,
+                format!(
+                    "{header}\n{}\n",
+                    json!({"text":word,"timing":{"start":37.25}})
+                ),
+            )
+            .unwrap();
+        };
+        let words = || {
+            glow::lines(&dir)
+                .unwrap()
+                .into_iter()
+                .map(|l| (l.at_ms, l.text))
+                .collect::<Vec<_>>()
+        };
+        write(&old, "analyzed", "partial");
+        assert_ne!(output, old);
+        assert!(!output.exists());
+        for state in ["failed", "empty"] {
+            write(&output, state, "");
+            assert_eq!(words(), [(37250, "partial".to_owned())]);
+        }
+        write(&output, "analyzed", "complete");
+        assert_eq!(words(), [(37250, "complete".to_owned())]);
+        fs::remove_file(&leader).unwrap();
+        assert_eq!(words(), [(37250, "complete".to_owned())]);
+        let moved = root.path().join("removed");
+        fs::rename(&dir, &moved).unwrap();
+        assert!(glow::lines(&dir).is_none());
+        fs::rename(&moved, &dir).unwrap();
+        assert_eq!(words(), [(37250, "complete".to_owned())]);
+    }
+
+    #[test]
+    fn glow_runs_rebuild_sample_and_balance_tail() {
+        let wav = include_bytes!("../../../../fixtures/parakeet_sample.wav");
+        // The sample has a non-wire FLLR chunk. Rewrap just its PCM.
+        assert_eq!(&wav[4088..4092], b"data");
+        let pcm = &wav[4096..];
+        for ms in [100usize, 500] {
+            let root = TempDir::new();
+            let parts: Vec<_> = pcm
+                .chunks(ms * 32)
+                .enumerate()
+                .map(|(i, b)| ((i * ms) as u64, b))
+                .collect();
+            let dir = fixture(root.path(), &parts, &[]);
+            assert_eq!(voice_run(&dir.join("glow-0.gwav")).unwrap().pcm, pcm);
+        }
+        let root = TempDir::new();
+        let data = vec![0; 3200];
+        let parts: Vec<_> = (0..1801).map(|i| (i * 100, data.as_slice())).collect();
+        let dir = fixture(root.path(), &parts, &[]);
+        let g = glow::load(&dir).unwrap();
+        let lengths: Vec<_> = g.voice_runs().iter().map(Vec::len).collect();
+        assert_eq!(lengths, [900, 901]);
+    }
+}

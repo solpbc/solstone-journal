@@ -167,6 +167,12 @@ pub(crate) async fn serve_file(
                 let Some((item,bytes))=solstone_core_segment::glow::original(&path) else{
                     return StatusCode::NOT_FOUND.into_response()
                 };
+                let bytes=if solstone_core_segment::glow::runs::run_output(&path).is_some(){
+                    let Some(run)=solstone_core_segment::glow::runs::voice_run(&path) else{
+                        return StatusCode::NOT_FOUND.into_response()
+                    };
+                    run.wav()
+                }else{bytes};
                 Some((if item.kind=="voice"{"audio/wav"}else{"image/jpeg"},bytes))
             }else{None};
             let Some(mime) = original.as_ref().map(|(mime,_)|*mime).or_else(||mime_type(&path)) else {

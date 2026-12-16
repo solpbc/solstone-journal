@@ -151,9 +151,106 @@ pub fn scan_segment(
             sidecar,
         });
     }
+    if apply_voice_runs(segment, &mut found, |name| {
+        checked_sidecar(&segment.join(name), Some("text"))
+    })
+    .is_err()
+    {
+        for f in &mut found {
+            f.sidecar = SidecarFacts::default();
+        }
+    }
     found
 }
 
+// Project the verified sizes recorded by the group writer. Never use the
+// current file size to manufacture an expected size for a member.
+fn apply_voice_runs(
+    dir: &Path,
+    found: &mut [FoundContent],
+    mut proof: impl FnMut(&str) -> io::Result<SidecarFacts>,
+) -> io::Result<()> {
+    use solstone_core_segment::glow::{self, runs};
+    if !found
+        .iter()
+        .any(|f| runs::run_name(f.name.as_str()).is_some())
+    {
+        return Ok(());
+    }
+    let Some(g) = glow::load(dir) else {
+        for f in found
+            .iter_mut()
+            .filter(|f| runs::run_name(f.name.as_str()).is_some())
+        {
+            f.sidecar = SidecarFacts::default();
+        }
+        return Ok(());
+    };
+    let mut projected = BTreeMap::new();
+    for run in g.voice_runs().into_iter().filter(|r| r.len() > 1) {
+        let leader = run.first().ok_or_else(invalid_observation)?;
+        let name = runs::run_name(&leader.file).ok_or_else(invalid_observation)?;
+        let facts = proof(&name)?;
+        let mut record = facts.record;
+        let matches = record
+            .as_ref()
+            .is_some_and(|p| runs::matches_run(dir, &run, p));
+        let mut conflict = false;
+        if record
+            .as_ref()
+            .is_some_and(|p| p.get("state").is_some_and(|state| state == "empty"))
+        {
+            for item in &run {
+                let old = Path::new(&item.file).with_extension("gtext");
+                let prior = proof(old.to_str().ok_or_else(invalid_observation)?)?;
+                if prior.has_analysis_row
+                    || prior
+                        .record
+                        .as_ref()
+                        .and_then(|p| p.get("state"))
+                        .is_some_and(|s| s == "analyzed")
+                {
+                    conflict = true;
+                    break;
+                }
+            }
+        }
+        let sizes = record
+            .as_mut()
+            .and_then(serde_json::Value::as_object_mut)
+            .and_then(|r| r.remove(runs::RUN))
+            .and_then(|s| serde_json::from_value::<Vec<u64>>(s.get("sizes")?.clone()).ok());
+        let valid = matches
+            && !conflict
+            && sizes.as_ref().is_some_and(|v| {
+                v.len() == run.len()
+                    && v.first().copied()
+                        == record
+                            .as_ref()
+                            .and_then(|r| r.get("input_size"))
+                            .and_then(serde_json::Value::as_u64)
+            });
+        for (idx, item) in run.iter().enumerate() {
+            let mut member = SidecarFacts::default();
+            if valid
+                && let Some(mut r) = record.clone()
+                && let Some(bytes) = sizes.as_ref().and_then(|v| v.get(idx))
+                && let Some(object) = r.as_object_mut()
+            {
+                object.insert("input_size".to_string(), serde_json::Value::from(*bytes));
+                member.record = Some(r);
+                member.has_analysis_row = facts.has_analysis_row;
+            }
+            projected.insert(item.file.as_str(), member);
+        }
+    }
+    for f in found {
+        if let Some(member) = projected.remove(f.name.as_str()) {
+            f.sidecar = member;
+        }
+    }
+    Ok(())
+}
 /// A complete read observation, without release or archive authority.
 /// Callers needing a stable decision must also hold writer and segment exclusion.
 pub struct CheckedSegment {
@@ -197,15 +294,36 @@ fn checked_sidecar(path: &Path, marker: Option<&str>) -> io::Result<SidecarFacts
     }
     let mut buffer = Vec::new();
     file.by_ref().take(READ_BOUND).read_to_end(&mut buffer)?;
-    checked_sidecar_facts(&buffer, marker)
+    checked_sidecar_facts(
+        &buffer,
+        marker,
+        solstone_core_segment::glow::runs::is_run_output(path),
+    )
 }
 
-fn checked_sidecar_facts(buffer: &[u8], marker: Option<&str>) -> io::Result<SidecarFacts> {
+fn checked_sidecar_facts(
+    buffer: &[u8],
+    marker: Option<&str>,
+    joined: bool,
+) -> io::Result<SidecarFacts> {
     let rows = read_leading_rows(buffer, marker)?;
     if rows.contains(&LeadingRow::NotUtf8) {
         return Err(invalid_observation());
     }
-    Ok(sidecar_facts(&rows, marker))
+    let mut facts = sidecar_facts(&rows, marker);
+    if joined && facts.has_analysis_row {
+        let row = buffer
+            .split(|b| *b == b'\n')
+            .nth(1)
+            .and_then(|b| serde_json::from_slice::<serde_json::Value>(b).ok());
+        facts.has_analysis_row = row.as_ref().is_some_and(|r| {
+            r.get("start").is_some()
+                && r.get("text")
+                    .and_then(serde_json::Value::as_str)
+                    .is_some_and(|t| !t.trim().is_empty())
+        });
+    }
+    Ok(facts)
 }
 
 /// Read all owner-media siblings, refusing missing directories and read errors.
@@ -244,6 +362,9 @@ pub fn scan_segment_checked(
             sidecar,
         });
     }
+    apply_voice_runs(segment, &mut found, |name| {
+        checked_sidecar(&segment.join(name), Some("text"))
+    })?;
     found.sort_by(|left, right| left.name.as_str().cmp(right.name.as_str()));
     Ok(CheckedSegment {
         found,
@@ -307,7 +428,7 @@ pub fn scan_segment_bound(
                     if prefix.entry != **listed {
                         return Err(invalid_observation());
                     }
-                    checked_sidecar_facts(&prefix.bytes, marker)?
+                    checked_sidecar_facts(&prefix.bytes, marker, false)?
                 }
                 None => SidecarFacts::default(),
             },
@@ -320,6 +441,29 @@ pub fn scan_segment_bound(
             sidecar,
         });
     }
+    apply_voice_runs(segment.diagnostic_path(), &mut found, |name| {
+        let name = OsStr::new(name);
+        let Some(entry) = by_name.get(name) else {
+            return Ok(SidecarFacts::default());
+        };
+        if entry.kind != JournalEntryKind::RegularFile {
+            return Err(invalid_observation());
+        }
+        let prefix = segment
+            .read_prefix(
+                name,
+                usize::try_from(READ_BOUND).map_err(|_| invalid_observation())?,
+            )?
+            .ok_or_else(invalid_observation)?;
+        if prefix.entry != **entry {
+            return Err(invalid_observation());
+        }
+        checked_sidecar_facts(
+            &prefix.bytes,
+            Some("text"),
+            solstone_core_segment::glow::runs::is_run_output(Path::new(name)),
+        )
+    })?;
     let final_entries = segment
         .entries(maximum_entries)?
         .ok_or_else(invalid_observation)?;

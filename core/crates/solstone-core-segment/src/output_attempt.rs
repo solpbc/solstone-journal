@@ -249,6 +249,13 @@ pub fn discover_output_claims(segment: &Path) -> Result<OutputDiscovery> {
         names: BTreeSet::new(),
         outputs: BTreeSet::new(),
     };
+    if let Some(g) = crate::glow::load(segment) {
+        for run in g.voice_runs().into_iter().filter(|r| r.len() > 1) {
+            if let Some(name) = crate::glow::runs::run_name(&run[0].file) {
+                discovery.outputs.insert(segment.join(name));
+            }
+        }
+    }
     for entry in fs::read_dir(segment)? {
         let entry = entry?;
         let path = entry.path();
@@ -269,7 +276,11 @@ pub fn discover_output_claims(segment: &Path) -> Result<OutputDiscovery> {
         discovery.outputs.insert(if extension == "gtext" {
             path
         } else {
-            crate::glow::output(path)
+            path.with_extension(if crate::glow::is_input(&path) {
+                "gtext"
+            } else {
+                "jsonl"
+            })
         });
     }
     Ok(discovery)
@@ -547,6 +558,7 @@ fn raw_facts_checked(path: &Path, cancelled: &dyn Fn() -> bool) -> Result<(RawFa
 pub struct InputObservation {
     path: PathBuf,
     facts: RawFacts,
+    run: Option<serde_json::Value>,
     // Keep the admitted inode alive through the attempt. Otherwise unlink and
     // recreate can reuse an inode number and make equal bytes look unchanged.
     _input: File,
@@ -564,7 +576,17 @@ impl InputObservation {
         path: &Path,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self> {
-        if !claims.outputs.contains(&crate::glow::output(path)) {
+        let output = crate::glow::output(path);
+        let run = if crate::glow::runs::is_run_output(&output) {
+            Some(
+                crate::glow::runs::voice_run(path)
+                    .ok_or_else(|| fixed_refusal("journal.cli.transcribe.claim.input.no.attempt"))?
+                    .proof,
+            )
+        } else {
+            None
+        };
+        if !claims.outputs.contains(&output) {
             return Err(fixed_refusal(
                 "journal.cli.transcribe.claim.input.no.attempt",
             ));
@@ -576,6 +598,7 @@ impl InputObservation {
         Ok(Self {
             path: path.to_path_buf(),
             facts,
+            run,
             _input: input,
         })
     }
@@ -607,7 +630,12 @@ impl InputObservation {
             ));
         }
         let commit = claims.commit(parent(&self.path)?)?;
-        if raw_facts_checked(&self.path, cancelled)?.0 != self.facts {
+        if raw_facts_checked(&self.path, cancelled)?.0 != self.facts
+            || self.run.as_ref().is_some_and(|admitted| {
+                crate::glow::runs::voice_run(&self.path)
+                    .is_none_or(|current| &current.proof != admitted)
+            })
+        {
             return Err(fixed_refusal(
                 "journal.cli.transcribe.claim.input.changed.commit",
             ));

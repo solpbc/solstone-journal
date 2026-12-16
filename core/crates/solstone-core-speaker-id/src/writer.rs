@@ -1213,7 +1213,10 @@ fn validate_output_paths(
             && jsonl_path
                 .file_stem()
                 .and_then(|s| s.to_str())
-                .and_then(|s| s.strip_prefix("glow-"))
+                .and_then(|s| {
+                    s.strip_prefix("glow-run-")
+                        .or_else(|| s.strip_prefix("glow-"))
+                })
                 .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))))
         && jsonl_path.parent() == npz_path.parent()
         && jsonl_path.file_stem() == npz_path.file_stem();

@@ -1100,6 +1100,31 @@ fn push_raw_input_entries(
     segment_dir: &Path,
     entries: &mut Vec<(String, String)>,
 ) -> Result<(), CatchupError> {
+    // Use the visible transcript, not attempts, lock files, or original
+    // expiry. A recovered utterance must invalidate the old day exactly once.
+    if let Some(g) = solstone_core_segment::glow::load(segment_dir)
+        && g.voice_runs().iter().any(|r| {
+            r.len() > 1 && solstone_core_segment::glow::runs::accepted(segment_dir, r) == Some(true)
+        })
+        && let Some(lines) = solstone_core_segment::glow::lines(segment_dir)
+    {
+        let mut digest = Sha256::new();
+        for line in lines {
+            digest.update(line.at_ms.to_le_bytes());
+            digest.update(line.channel.as_bytes());
+            digest.update((line.text.len() as u64).to_le_bytes());
+            digest.update(line.text.as_bytes());
+        }
+        let relative = segment_dir
+            .strip_prefix(day_dir)
+            .ok()
+            .and_then(Path::to_str)
+            .ok_or_else(|| CatchupError::State("invalid segment".into()))?;
+        entries.push((
+            format!("{}/glow.json", relative.replace('\\', "/")),
+            hex_digest(digest.finalize()),
+        ));
+    }
     for entry in read_dir(segment_dir)? {
         let entry = entry.map_err(|source| CatchupError::Io {
             path: segment_dir.to_path_buf(),

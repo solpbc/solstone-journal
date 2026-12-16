@@ -22,6 +22,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- your journal could miss words you spoke in a glow and break the audio into tiny clips.
+
 - if the power went out while your journal was processing a day, it could keep skipping that day after you restarted. your journal can now pick it up again.
 - in a large journal, the speakers view, its calendar grid, and the speakers summary on the more view now load faster instead of timing out.
 - in a large journal, loading the items count on the more view and opening the items view now finish faster instead of timing out, and the counts match.

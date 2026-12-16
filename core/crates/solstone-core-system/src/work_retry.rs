@@ -139,9 +139,12 @@ impl Unit {
                         || (solstone_core_segment::glow::ENABLED
                             && output.ends_with(".gtext")
                             && matches!(handler.as_str(), "transcribe" | "depict")
-                            && solstone_core_segment::glow::is_input(
+                            && (solstone_core_segment::glow::is_input(
                                 &std::path::Path::new(output).with_extension("gwav"),
-                            )))
+                            ) || (handler == "transcribe"
+                                && solstone_core_segment::glow::runs::is_run_output(
+                                    std::path::Path::new(output),
+                                )))))
                     && matches!(handler.as_str(), "describe" | "depict" | "transcribe")
             }
             Self::Segment {

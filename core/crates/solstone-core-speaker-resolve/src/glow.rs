@@ -47,13 +47,22 @@ fn single(header: &serde_json::Value, file: &str) -> bool {
 
 fn contribution(dir: &Path, g: &Glow) -> Option<Vec<f32>> {
     let mut clips = Vec::new();
-    for media in g.media.iter().filter(|m| m.kind == "voice") {
+    for run in g.voice_runs() {
+        let media = run[0];
         let raw = dir.join(&media.file);
         let sidecar = private_file(&raw, "gtext")?;
         let archive = private_file(&raw, "gnpz")?;
         let text = solstone_core_journal_io::read_optional_text(sidecar).ok()??;
         let mut lines = text.lines();
-        if !single(&serde_json::from_str(lines.next()?).ok()?, &media.file) {
+        let header = serde_json::from_str(lines.next()?).ok()?;
+        if !single(&header, &media.file)
+            || (run.len() > 1
+                && !solstone_core_segment::glow::runs::matches_run(
+                    dir,
+                    &run,
+                    &header["_solstone_processing"],
+                ))
+        {
             return None;
         }
         let mut speakers = std::collections::BTreeSet::new();
@@ -63,13 +72,15 @@ fn contribution(dir: &Path, g: &Glow) -> Option<Vec<f32>> {
             if !row["speaker"].is_null() {
                 speakers.insert(row["speaker"].to_string());
             }
-            ids.insert(row["sentence_id"].as_i64()?);
+            if !ids.insert(row["sentence_id"].as_i64()?) {
+                return None;
+            }
         }
         if speakers.len() > 1 {
             return None;
         }
         let embedded = load_embeddings_file(&archive).ok()??;
-        if embedded.statements.iter().any(|(id, _)| !ids.contains(id)) {
+        if embedded.statements.iter().any(|(id, _)| !ids.remove(id)) || !ids.is_empty() {
             return None;
         }
         clips.push(pool(embedded.statements.into_iter().map(|(_, v)| v))?);
@@ -133,4 +144,56 @@ fn glow_voice_rejects_a_change_across_parts() {
     assert!(single(&header, "a"));
     header["speaker_evidence"] = "multi".into();
     assert!(!single(&header, "a"));
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[test]
+#[allow(clippy::disallowed_methods)]
+fn glow_learning_requires_every_sentence_and_live_ownership() {
+    use crate::owner_candidate_hydrate::tests::write_test_npz;
+    use serde_json::json;
+    use solstone_core_segment::glow::{self, runs};
+    use std::fs;
+    if !glow::ENABLED {
+        return;
+    }
+    let root = tempfile::tempdir().unwrap();
+    let pcm = vec![1; 3200];
+    let dir = runs::fixture(root.path(), &[(0, &pcm), (100, &pcm)], &[]);
+    let first = dir.join("glow-0.gwav");
+    let proof = runs::voice_run(&first).unwrap().proof;
+    let text = glow::output(&first);
+    let archive = text.with_extension("gnpz");
+    let teach = || with_glows(root.path(), None).is_some();
+    let write = |state: &str, second: &str| {
+        let h = json!({"raw":"glow-0.gwav","speaker_evidence_version":"windowed-slots-v1","speaker_evidence":"single","speaker_evidence_multi_fraction":0.0,"_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":state,"input_size":3244,"glow_run_v1":proof}});
+        fs::write(
+            &text,
+            format!(
+                "{h}\n{}\n{}\n",
+                json!({"speaker":"a","text":"first","sentence_id":1}),
+                json!({"speaker":second,"text":"second","sentence_id":2})
+            ),
+        )
+        .unwrap();
+    };
+    let a = vec![1.; 256];
+    write("analyzed", "a");
+    assert!(!teach());
+    write_test_npz(&archive, &[1], std::slice::from_ref(&a));
+    assert!(!teach());
+    write_test_npz(&archive, &[1, 1], &[a.clone(), a.clone()]);
+    assert!(!teach());
+    write_test_npz(&archive, &[1, 2], &[a.clone(), a]);
+    assert!(teach());
+    write("analyzed", "b");
+    assert!(!teach());
+    write("empty", "a");
+    assert!(!teach());
+    write("analyzed", "a");
+    let trash = root.path().join("removed");
+    fs::rename(&dir, &trash).unwrap();
+    assert!(!teach());
+    fs::rename(&trash, &dir).unwrap();
+    assert!(teach());
 }

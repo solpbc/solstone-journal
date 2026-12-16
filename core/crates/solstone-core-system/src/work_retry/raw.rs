@@ -185,6 +185,13 @@ pub fn inspect_output_typed(
             "journal.cli.think.retry.raw.source.mismatch",
         ));
     }
+    if solstone_core_segment::glow::runs::is_run_output(output)
+        && solstone_core_segment::glow::runs::voice_run(&input_path).is_none_or(|run| {
+            record.get(solstone_core_segment::glow::runs::RUN) != Some(&run.proof)
+        })
+    {
+        return Ok(None);
+    }
     let input = super::file_fingerprint_typed(&input_path, checkpoint)?;
     let baseline = match record.get("input_sha256") {
         None => input.clone(),

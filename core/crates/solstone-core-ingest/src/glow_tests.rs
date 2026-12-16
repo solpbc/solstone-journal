@@ -228,6 +228,183 @@ mod enabled {
     }
 
     #[tokio::test]
+    async fn glow_joined_speech_replaces_old_index_and_ranges_only_verified_audio() {
+        use solstone_core_retention::{
+            content::{ClosedHandlerSet, JournalMedia},
+            scan::scan_segment,
+        };
+        use solstone_core_segment::glow::{self, runs};
+        use std::fs;
+        let root = root();
+        let base = root.path();
+        let app = app(base, SpyNotifier::succeeding());
+        let case = &cases()["cases"][1];
+        let mut part: Value =
+            serde_json::from_str(case["parts"][0]["body"].as_str().unwrap()).unwrap();
+        let voice = part["items"][0].clone();
+        let mut next = voice.clone();
+        next["at_ms"] = json!(101);
+        let frame = json!({"kind":"front","at_ms":20,"data":STANDARD.encode(include_bytes!("../../../fixtures/glow/face_alice_selfie1.jpg"))});
+        part["items"] = json!([voice, frame, next]);
+        let body = part.to_string();
+        let mut finish: Value =
+            serde_json::from_str(case["finish"]["body"].as_str().unwrap()).unwrap();
+        finish["parts"] = json!(1);
+        finish["parts_sha256"] = json!(format!(
+            "{:x}",
+            sha2::Sha256::digest(sha2::Sha256::digest(&body))
+        ));
+        assert_eq!(send(&app, basis(CID_A), "part", &body).await.0, 201);
+        assert_eq!(
+            send(&app, basis(CID_A), "finish", &finish.to_string())
+                .await
+                .0,
+            201
+        );
+        let stream = solstone_core_segment::lookup_stream(base, CID_A, "glow")
+            .unwrap()
+            .unwrap();
+        let key = format!("20261212/{stream}/235958_5");
+        let dir = base.join("chronicle").join(&key);
+        let leader = dir.join("glow-0.gwav");
+        let run = runs::voice_run(&leader).unwrap();
+        let name = glow::output(&leader);
+        let owner = solstone_core_transcripts_web::router(
+            base.into(),
+            solstone_core_transcripts_web::Clock::system(),
+            || axum::response::Response::new(Body::empty()),
+        );
+        let url = format!("/app/transcripts/api/serve_file/{key}/glow-0.gwav");
+        let range = || {
+            Request::builder()
+                .uri(&url)
+                .header("range", "bytes=44-107")
+                .body(Body::empty())
+                .unwrap()
+        };
+        let response = owner.clone().oneshot(range()).await.unwrap();
+        assert_eq!(response.status(), StatusCode::PARTIAL_CONTENT);
+        assert_eq!(
+            to_bytes(response.into_body(), 100).await.unwrap().as_ref(),
+            &run.pcm[..64]
+        );
+        let index = || {
+            solstone_core_indexer_todo::enqueue_path(base, &dir.join("glow.json")).unwrap();
+            assert_eq!(
+                solstone_core_indexer_store::todo::drain(base, Default::default())
+                    .unwrap()
+                    .failed,
+                0
+            );
+        };
+        let fingerprint =
+            || solstone_core_system::catchup::read_raw_input_fingerprint(base, "20261212").unwrap();
+        let proven = || {
+            use solstone_core_journal_io::{JournalRoot, media::MediaDirectory};
+            use solstone_core_retention::{
+                eligibility::{FileVerdict, FoundContent, resolve_file},
+                scan::{scan_segment_bound, scan_segment_checked},
+            };
+            let root = Arc::new(JournalRoot::open(&fs::canonicalize(base).unwrap()).unwrap());
+            let bound = MediaDirectory::open(root, dir.strip_prefix(base).unwrap()).unwrap();
+            let count = |files: &[FoundContent]| {
+                files
+                    .iter()
+                    .filter(|m| {
+                        m.name.as_str().ends_with(".gwav")
+                            && matches!(
+                                resolve_file(
+                                    &ClosedHandlerSet,
+                                    "20261212",
+                                    &stream,
+                                    "235958_5",
+                                    &m.name,
+                                    m.size,
+                                    &m.sidecar
+                                ),
+                                FileVerdict::Releasable(_)
+                            )
+                    })
+                    .count()
+            };
+            let expected = count(&scan_segment(&dir, &ClosedHandlerSet, &JournalMedia));
+            assert_eq!(
+                expected,
+                count(
+                    scan_segment_checked(&dir, &ClosedHandlerSet, &JournalMedia)
+                        .unwrap()
+                        .files()
+                )
+            );
+            assert_eq!(
+                expected,
+                count(
+                    scan_segment_bound(&bound, &ClosedHandlerSet, &JournalMedia, 100)
+                        .unwrap()
+                        .files()
+                )
+            );
+            expected
+        };
+        let header = json!({"raw":"glow-0.gwav","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","input_size":run.proof["sizes"][0],"state":"analyzed"}});
+        fs::write(
+            leader.with_extension("gtext"),
+            format!("{header}\n{}\n", json!({"text":"oldfragment"})),
+        )
+        .unwrap();
+        index();
+        probe(base, "oldfragment", true);
+        let old = fingerprint();
+        assert_eq!(proven(), 0);
+        let mut header = header;
+        header["_solstone_processing"][runs::RUN] = run.proof;
+        header["_solstone_processing"]["state"] = json!("empty");
+        fs::write(&name, format!("{header}\n")).unwrap();
+        assert_eq!(proven(), 0);
+        assert_eq!(old, fingerprint());
+        header["_solstone_processing"]["state"] = json!("analyzed");
+        for row in [
+            "",
+            r#"{"start":"00:00:00"}"#,
+            r#"{"start":"00:00:00","text":" "}"#,
+        ] {
+            fs::write(&name, format!("{header}\n{row}\n")).unwrap();
+            assert_eq!(proven(), 0);
+        }
+        fs::write(
+            &name,
+            format!(
+                "{header}\n{}\n",
+                json!({"start":"00:00:00","text":"recoveredlarkspur","timing":{"start":0.101}})
+            ),
+        )
+        .unwrap();
+        assert_eq!(proven(), 2);
+        let new = fingerprint();
+        assert_ne!(old, new);
+        for _ in 0..2 {
+            index();
+            probe(base, "oldfragment", false);
+            probe(base, "recoveredlarkspur", true);
+            let lines = glow::lines(&dir).unwrap();
+            assert_eq!(lines.len(), 1);
+            assert_eq!(lines[0].at_ms, 101);
+            assert_eq!(new, fingerprint());
+        }
+        let follower = dir.join("glow-2.gwav");
+        let mut data = fs::read(&follower).unwrap();
+        fs::write(&follower, &data[1..]).unwrap();
+        assert!(proven() < 2);
+        *data.last_mut().unwrap() ^= 1;
+        fs::write(&follower, &data).unwrap();
+        assert_eq!(
+            owner.oneshot(range()).await.unwrap().status(),
+            StatusCode::NOT_FOUND
+        );
+        assert_eq!(glow::handler(&leader), None);
+    }
+
+    #[tokio::test]
     async fn glow_wire_replays_after_repair_and_removal() {
         for case in cases()["cases"].as_array().unwrap() {
             let dir = root();
@@ -525,7 +702,10 @@ mod enabled {
         finish_val["parts_sha256"] = json!(part_hash);
         let finish_body = finish_val.to_string();
         assert_eq!(send(&app, basis(CID_A), "part", &part_body).await.0, 201);
-        assert_eq!(send(&app, basis(CID_A), "finish", &finish_body).await.0, 201);
+        assert_eq!(
+            send(&app, basis(CID_A), "finish", &finish_body).await.0,
+            201
+        );
         let stream = solstone_core_segment::lookup_stream(root, CID_A, "glow")
             .unwrap()
             .unwrap();
@@ -568,7 +748,11 @@ mod enabled {
             spy.metas.lock().unwrap()[0].get("utc_offset_seconds"),
             Some(&json!(-25200))
         );
-        let seg_dir = dir.path().join("chronicle/20261212").join(&stream).join(&key);
+        let seg_dir = dir
+            .path()
+            .join("chronicle/20261212")
+            .join(&stream)
+            .join(&key);
         assert_eq!(
             solstone_core_callosum::read_reported_zone(dir.path(), &seg_dir),
             Some(solstone_core_callosum::ReportedZone {
@@ -593,7 +777,10 @@ mod enabled {
             })
         );
         // Day/detail data_state parity on typing-only glow.
-        assert_eq!(day_same["segments"][0]["data_state"], json!({"glow": "analyzed"}));
+        assert_eq!(
+            day_same["segments"][0]["data_state"],
+            json!({"glow": "analyzed"})
+        );
         assert_eq!(detail_same["data_state"], json!({"glow": "analyzed"}));
 
         // Flip owner timezone to Asia/Tokyo -> day zones + detail capture_zone both show differs: true.
@@ -670,17 +857,19 @@ mod enabled {
                     .is_none(),
                 "{opened_at} must not populate utc_offset_seconds"
             );
-            let seg = dir_neg.path().join("chronicle/20261212").join(&s_neg).join(&k_neg);
+            let seg = dir_neg
+                .path()
+                .join("chronicle/20261212")
+                .join(&s_neg)
+                .join(&k_neg);
             assert_eq!(
                 solstone_core_callosum::read_reported_zone(dir_neg.path(), &seg),
                 None,
                 "{opened_at} must produce None reported zone"
             );
-            let detail_neg = get_transcripts_json(
-                dir_neg.path(),
-                &format!("segment/20261212/{s_neg}/{k_neg}"),
-            )
-            .await;
+            let detail_neg =
+                get_transcripts_json(dir_neg.path(), &format!("segment/20261212/{s_neg}/{k_neg}"))
+                    .await;
             assert!(
                 detail_neg["capture_zone"].is_null(),
                 "{opened_at} must emit null capture_zone: {detail_neg}"
@@ -694,9 +883,14 @@ mod enabled {
         let mix_case = &cases()["cases"][1];
         for part in mix_case["parts"].as_array().unwrap() {
             assert_eq!(
-                send(&app_mix, basis(CID_A), "part", part["body"].as_str().unwrap())
-                    .await
-                    .0,
+                send(
+                    &app_mix,
+                    basis(CID_A),
+                    "part",
+                    part["body"].as_str().unwrap()
+                )
+                .await
+                .0,
                 201
             );
         }

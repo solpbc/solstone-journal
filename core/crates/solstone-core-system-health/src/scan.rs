@@ -405,6 +405,60 @@ pub fn glow_item_data_state(
         vocab::HANDLER_DEPICT
     };
     let output_stat = classify_output_stat(fs::symlink_metadata(&output));
+    if solstone_core_segment::glow::runs::is_run_output(&output) {
+        use solstone_core_segment::glow::{load, runs};
+        let Some(manifest) = load(segment_path) else {
+            return DataState::FailedFinal;
+        };
+        let Some(run) = manifest
+            .voice_runs()
+            .into_iter()
+            .find(|r| r[0].file == item.file)
+        else {
+            return DataState::FailedFinal;
+        };
+        let proof = matches!(output_stat, OutputStat::Regular)
+            .then(|| read_processing_record_header(&output))
+            .flatten();
+        let sizes = proof
+            .as_ref()
+            .and_then(|p| p[runs::RUN]["sizes"].as_array());
+        let complete = proof
+            .as_ref()
+            .is_some_and(|p| runs::matches_run(segment_path, &run, p));
+        let empty = proof.as_ref().is_some_and(|p| p["state"] == "empty");
+        let mut missing = false;
+        for (i, m) in run.iter().enumerate() {
+            let part = segment_path.join(&m.file);
+            match fs::symlink_metadata(&part) {
+                Ok(meta) if meta.is_file() => {
+                    if complete
+                        && sizes.and_then(|s| s.get(i)).and_then(Value::as_u64) != Some(meta.len())
+                    {
+                        return DataState::FailedFinal;
+                    }
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => missing = true,
+                Err(_) => return DataState::Failed,
+                _ => return DataState::FailedFinal,
+            }
+            if empty && runs::has_words(&part.with_extension("gtext")) {
+                return DataState::FailedFinal;
+            }
+        }
+        if (!complete && runs::voice_run(&raw).is_none())
+            || (missing
+                && !proof
+                    .as_ref()
+                    .is_some_and(|p| p["state"] == "analyzed" || p["state"] == "empty"))
+            || (!complete
+                && proof
+                    .as_ref()
+                    .is_some_and(|p| p["state"] == "analyzed" || p["state"] == "empty"))
+        {
+            return DataState::FailedFinal;
+        }
+    }
     match fs::symlink_metadata(&raw) {
         Ok(metadata) if metadata.file_type().is_file() => resolve_glow_item_with_regular_raw(
             segment_path,
@@ -481,6 +535,7 @@ pub fn glow_data_state(
         return DataState::Analyzed;
     }
     let states: Vec<DataState> = glow
+        .analysis()
         .media
         .iter()
         .map(|item| glow_item_data_state(segment_path, item, now))

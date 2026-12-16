@@ -125,45 +125,9 @@ impl Part {
 }
 
 fn wav(bytes: &[u8]) -> Result<u64> {
-    if bytes.len() < 12
-        || &bytes[..4] != b"RIFF"
-        || &bytes[8..12] != b"WAVE"
-        || bytes[4..8] != ((bytes.len() - 8) as u32).to_le_bytes()
-    {
-        return Err(Invalid);
-    }
-    let mut rest = &bytes[12..];
-    let mut format = false;
-    let mut samples = None;
-    while !rest.is_empty() {
-        if rest.len() < 8 {
-            return Err(Invalid);
-        }
-        let size = u32::from_le_bytes(rest[4..8].try_into().map_err(|_| Invalid)?) as usize;
-        let data = rest.get(8..8 + size).ok_or(Invalid)?;
-        match &rest[..4] {
-            b"fmt "
-                if !format
-                    && data
-                        .starts_with(&[1, 0, 1, 0, 128, 62, 0, 0, 0, 125, 0, 0, 2, 0, 16, 0])
-                    && (size == 16 || size == 18 && data[16..] == [0, 0]) =>
-            {
-                format = true
-            }
-            b"data"
-                if format
-                    && samples.is_none()
-                    && size.is_multiple_of(2)
-                    && (2..=1920000).contains(&size) =>
-            {
-                samples = Some(size as u64 / 2)
-            }
-            b"JUNK" | b"LIST" | b"fact" => {}
-            _ => return Err(Invalid),
-        }
-        rest = rest.get(8 + size + size % 2..).ok_or(Invalid)?;
-    }
-    samples.ok_or(Invalid)
+    solstone_core_segment::glow::runs::wav_pcm(bytes)
+        .map(|pcm| pcm.len() as u64 / 2)
+        .ok_or(Invalid)
 }
 
 #[derive(Serialize)]

@@ -590,6 +590,9 @@ pub fn scan_unprocessed(
                 });
             }
         }
+        let followers = solstone_core_segment::glow::load(segment.path())
+            .map(|g| g.followers())
+            .unwrap_or_default();
         let entries = fs::read_dir(segment.path()).map_err(|source| BatchError::Scan {
             path: segment.path().to_path_buf(),
             source,
@@ -612,6 +615,13 @@ pub fn scan_unprocessed(
             }
             if crate::registry::is_library_photo_raw(&path)
                 || crate::registry::is_email_attachment_raw(&path)
+            {
+                continue;
+            }
+            if path
+                .file_name()
+                .and_then(|v| v.to_str())
+                .is_some_and(|n| followers.contains(n))
             {
                 continue;
             }

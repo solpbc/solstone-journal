@@ -96,6 +96,22 @@ pub(crate) enum ProcessOutcome {
     Failed,
 }
 
+pub(crate) fn joined_voice(
+    raw: &Path,
+    output: &Path,
+) -> Result<Option<solstone_core_segment::glow::runs::VoiceRun>, TranscribeError> {
+    use solstone_core_segment::glow::runs;
+    if !runs::is_run_output(output) {
+        return Ok(None);
+    }
+    runs::voice_run(raw)
+        .map(Some)
+        .ok_or_else(|| TranscribeError::ProcessingClaim {
+            path: raw.to_owned(),
+            detail: claim_detail(&std::io::Error::from(std::io::ErrorKind::InvalidData)),
+        })
+}
+
 pub(crate) fn commit_input<'a>(
     input: &InputObservation,
     claims: &'a OutputClaims,
@@ -779,6 +795,13 @@ pub(crate) fn process_one_with_speech_runtime(
     if owner_voice_print.is_some() {
         facts.record_extra = crate::owner_voice::flag_extra();
     }
+    let run = joined_voice(audio_path, &output)?;
+    if let Some(r) = &run {
+        facts.record_extra.insert(
+            solstone_core_segment::glow::runs::RUN.into(),
+            r.proof.clone(),
+        );
+    }
     keep_replaced_sidecar(&mut facts, &output, automatic_retry);
     let mut timings = Timings::default();
     if let Some(queue_wait_ms) = queue_wait_ms() {
@@ -836,7 +859,10 @@ pub(crate) fn process_one_with_speech_runtime(
         });
     }
     let decoded_at = Instant::now();
-    let decoded = decode_f32_mono(audio_path);
+    let decoded = match run {
+        Some(r) => Ok(r.samples().collect::<Vec<_>>()),
+        None => decode_f32_mono(audio_path),
+    };
     let full_audio = match decoded {
         Ok(audio) => audio,
         Err(error) => {
@@ -3215,11 +3241,13 @@ pub(crate) fn merge_record_extra(processing: &mut Value, extra: &Map<String, Val
 pub(crate) fn transcript_paths(audio_path: &Path) -> (PathBuf, PathBuf) {
     (
         solstone_core_segment::glow::output(audio_path),
-        audio_path.with_extension(if solstone_core_segment::glow::is_input(audio_path) {
-            "gnpz"
-        } else {
-            "npz"
-        }),
+        solstone_core_segment::glow::output(audio_path).with_extension(
+            if solstone_core_segment::glow::is_input(audio_path) {
+                "gnpz"
+            } else {
+                "npz"
+            },
+        ),
     )
 }
 

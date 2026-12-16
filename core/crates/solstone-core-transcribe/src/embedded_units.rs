@@ -860,8 +860,14 @@ fn each_prepared_unit(
     mut kind: WalkKind<'_>,
     min_speech: f64,
 ) -> Result<WalkBundle, WalkStop> {
-    let mut decoder =
-        UnitDecoder::open(job.audio_path).map_err(|error| stop_decode(job, held, error))?;
+    let output = solstone_core_segment::glow::output(job.audio_path);
+    let run = crate::stage::joined_voice(job.audio_path, &output).map_err(WalkStop::Bare)?;
+    let mut joined = run.as_ref().map(|r| r.samples());
+    let mut decoder = if joined.is_some() {
+        None
+    } else {
+        Some(UnitDecoder::open(job.audio_path).map_err(|error| stop_decode(job, held, error))?)
+    };
     let mut seam = Vec::new();
     let mut audio_cursor = 0usize;
     let mut pub_cursor = 0usize;
@@ -876,9 +882,15 @@ fn each_prepared_unit(
     let tagging = matches!(kind, WalkKind::Admit | WalkKind::Count(_));
     loop {
         job.embedded.checkpoint().map_err(WalkStop::Bare)?;
-        let pulled = decoder
-            .pull(EMBEDDED_STEP_SAMPLES)
-            .map_err(|error| stop_decode(job, held, error))?;
+        let pulled = if let Some(samples) = joined.as_mut() {
+            Some(samples.take(EMBEDDED_STEP_SAMPLES).collect::<Vec<_>>())
+        } else {
+            decoder
+                .as_mut()
+                .expect("file decoder")
+                .pull(EMBEDDED_STEP_SAMPLES)
+                .map_err(|error| stop_decode(job, held, error))?
+        };
         let Some(new_samples) = pulled.filter(|samples| !samples.is_empty()) else {
             if audio_cursor == 0 && pending.is_none() {
                 return Err(stop_decode(

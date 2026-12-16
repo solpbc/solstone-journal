@@ -622,7 +622,7 @@ fn time_to_seconds(time: &str) -> Option<i64> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::fs::{self, File};
     use tempfile::TempDir;
@@ -640,7 +640,7 @@ mod tests {
         }
     }
 
-    fn write_test_npz(path: &Path, statement_ids: &[i32], embeddings: &[Vec<f32>]) {
+    pub(crate) fn write_test_npz(path: &Path, statement_ids: &[i32], embeddings: &[Vec<f32>]) {
         let file = File::create(path).unwrap();
         let mut zip = ZipWriter::new(file);
 

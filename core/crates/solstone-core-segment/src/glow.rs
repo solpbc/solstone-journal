@@ -11,6 +11,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
+pub mod runs;
+
 pub const ENABLED: bool = solstone_core_format::GLOW_ENABLED;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -20,7 +22,7 @@ pub struct Media {
     pub at_ms: u64,
     pub samples: Option<u64>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Glow {
     pub id: String,
     pub source: String,
@@ -127,7 +129,14 @@ fn numbered_extension(name: &str) -> Option<&str> {
 
 pub(super) fn is_media_entry(name: &std::ffi::OsStr) -> bool {
     matches!(
-        name.to_str().and_then(numbered_extension),
+        name.to_str()
+            .and_then(|s| s.strip_prefix("glow-run-").map_or_else(
+                || numbered_extension(s),
+                |tail| {
+                    let (n, e) = tail.split_once('.')?;
+                    (!n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).then_some(e)
+                }
+            )),
         Some("gwav" | "gframe" | "gtext" | "gtext.lock" | "gfaces" | "gnpz")
     )
 }
@@ -167,6 +176,16 @@ pub fn original(path: &Path) -> Option<(Media, Vec<u8>)> {
     Some((item, bytes))
 }
 pub fn handler(path: &Path) -> Option<&'static str> {
+    if path.extension().is_some_and(|ext| ext == "gwav") {
+        let manifest = load(path.parent()?)?;
+        let name = path.file_name()?.to_str()?;
+        let runs = manifest.voice_runs();
+        let run = runs.iter().find(|r| r[0].file == name)?;
+        if run.len() > 1 {
+            runs::voice_run(path)?;
+            return Some("transcribe");
+        }
+    }
     match input(path)?.kind.as_str() {
         "voice" => Some("transcribe"),
         "front" | "rear" => Some("depict"),
@@ -177,6 +196,9 @@ pub fn handler(path: &Path) -> Option<&'static str> {
 /// header. Keep this output outside that vocabulary even after downgrade.
 pub fn output(path: impl AsRef<Path>) -> PathBuf {
     let path = path.as_ref();
+    if let Some(run) = runs::run_output(path) {
+        return run;
+    }
     path.with_extension(if is_input(path) { "gtext" } else { "jsonl" })
 }
 
@@ -220,7 +242,7 @@ pub fn private_file(raw: &Path, ext: &str) -> Option<PathBuf> {
     if !is_input(raw) || !matches!(ext, "gfaces" | "gnpz" | "gtext") {
         return None;
     }
-    let p = raw.with_extension(ext);
+    let p = output(raw).with_extension(ext);
     fs::symlink_metadata(&p).ok()?.is_file().then_some(p)
 }
 
@@ -289,8 +311,24 @@ pub fn lines(dir: &Path) -> Option<Vec<Line>> {
     if let Some(at) = g.text_at_ms {
         add(at, "owner typed", &g.text, None)
     }
+    let mut covered = std::collections::HashSet::new();
+    let mut replacements = std::collections::HashMap::new();
+    for run in g.voice_runs().into_iter().filter(|r| r.len() > 1) {
+        let leader = &run[0].file;
+        let path = dir.join(runs::run_name(leader)?);
+        if runs::accepted(dir, &run) == Some(true) {
+            covered.extend(run.iter().skip(1).map(|m| m.file.as_str()));
+            replacements.insert(leader.as_str(), path);
+        }
+    }
     for m in &g.media {
-        let Some(path) = private_file(&dir.join(&m.file), "gtext") else {
+        if covered.contains(m.file.as_str()) {
+            continue;
+        }
+        let path = replacements
+            .remove(m.file.as_str())
+            .unwrap_or_else(|| dir.join(&m.file).with_extension("gtext"));
+        if !fs::symlink_metadata(&path).is_ok_and(|s| s.is_file()) {
             continue;
         };
         let Some(data) = read(&path) else {

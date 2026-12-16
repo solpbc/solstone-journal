@@ -4845,7 +4845,7 @@
         const seekMs = Math.max(0, Math.round(Number(item.seek_ms) || 0));
         const clipStartMs = Math.max(0, atMs - seekMs);
         if (!seen.has(url)) {
-          seen.set(url, { url, firstAtMs: clipStartMs });
+          seen.set(url, { url, firstAtMs: clipStartMs, continues: item.continues === true });
         } else {
           const existing = seen.get(url);
           if (clipStartMs < existing.firstAtMs) existing.firstAtMs = clipStartMs;
@@ -4984,12 +4984,14 @@
       speakerChip.textContent = window.JournalI18n.render('journal.window.transcripts.glow.speaker.you');
       content.appendChild(speakerChip);
 
-      if (item.state === 'analyzed' && typeof item.text === 'string' && item.text.trim()) {
+      const hasText = typeof item.text === 'string' && item.text.trim();
+      if (hasText) {
         const textSpan = document.createElement('span');
         textSpan.className = 'tr-glow-voice-text';
         textSpan.textContent = item.text;
         content.appendChild(textSpan);
-      } else {
+      }
+      if (!hasText || item.state !== 'analyzed') {
         const note = document.createElement('span');
         note.className = 'tr-glow-state-note';
         note.textContent = glowVoiceStateNote(item.state);
@@ -5284,6 +5286,12 @@
           playersWrap.appendChild(player);
           audioHost.appendChild(playersWrap);
           controller = createGlowAudioController(audioEl, targetEl);
+          audioEl.addEventListener('ended', () => {
+            const index = liveClips.findIndex(c => c.url === audioEl.dataset.src);
+            const next = liveClips[index + 1];
+            if (!liveClips[index]?.continues || !next || !audioEl.isConnected) return;
+            controller.seekTo(next.url, 0, null);
+          });
           glowPaneControllers.set(targetEl, controller);
         } else {
           glowPaneControllers.delete(targetEl);
@@ -5381,7 +5389,7 @@
           const playersWrap = document.createElement('div');
           playersWrap.className = 'tr-audio-players';
           playersWrap.setAttribute('role', 'presentation');
-          liveClips.forEach(clip => {
+          liveClips.forEach((clip, index) => {
             const label = liveClips.length > 1
               ? window.JournalI18n.render('journal.window.transcripts.glow.audio.clip.at', [
                 ['time', glowItemClock(data, clip.firstAtMs)],
@@ -5390,6 +5398,11 @@
             const { player, audioEl } = createGlowAudioPlayer(clip.url, label);
             playersWrap.appendChild(player);
             controllers.set(clip.url, createGlowAudioController(audioEl, targetEl));
+            audioEl.addEventListener('ended', () => {
+              const next = liveClips[index + 1];
+              if (!clip.continues || !next || !audioEl.isConnected) return;
+              controllers.get(next.url)?.seekTo(next.url, 0, null);
+            });
           });
           playersHost.appendChild(playersWrap);
         } else {

@@ -43,22 +43,39 @@ pub(super) fn detail(
     glow: &Glow,
     now: Timestamp,
 ) -> Value {
+    let original = glow;
+    let glow = &original.analysis();
+    let runs = original.voice_runs();
+    let legacy = std::cell::OnceCell::new();
     let mut items = vec![];
     let mut item_states = Vec::with_capacity(glow.media.len());
     let mut audio = false;
     let mut camera = false;
     for item in &glow.media {
         let raw = dir.join(&item.file);
+        let voice = item.kind == "voice";
+        let group = runs.iter().position(|r| r[0].file == item.file);
+        let joined = group.filter(|&i| runs[i].len() > 1);
+        let continues = group.is_some_and(|i| {
+            runs.get(i + 1).is_some_and(|next| {
+                runs[i]
+                    .last()
+                    .is_some_and(|last| original.continuous(last, next[0]))
+            })
+        });
         let url = fs::symlink_metadata(&raw)
             .ok()
             .is_some_and(|meta| meta.file_type().is_file())
-            .then(|| {
+            .then_some(())
+            .filter(|_| {
+                joined.is_none() || solstone_core_segment::glow::runs::voice_run(&raw).is_some()
+            })
+            .map(|_| {
                 format!(
                     "/app/transcripts/api/serve_file/{day}/{stream}/{key}/{}",
                     item.file
                 )
             });
-        let voice = item.kind == "voice";
         audio |= voice;
         camera |= !voice;
         let item_state = solstone_core_system_health::glow_item_data_state(dir, item, now);
@@ -89,7 +106,7 @@ pub(super) fn detail(
                 };
                 if voice {
                     let seek = solstone_core_segment::glow::seek_ms(&row);
-                    items.push(json!({"modality":"voice","owner":true,"at_ms":at.saturating_add(seek),"text":text,"audio_url":url,"seek_ms":seek,"state":status}));
+                    items.push(json!({"modality":"voice","owner":true,"at_ms":at.saturating_add(seek),"text":text,"audio_url":url,"continues":continues,"seek_ms":seek,"state":status}));
                 } else {
                     items.push(json!({"modality":"frame","lens":item.kind,"at_ms":at,"description":text,"image_url":url,"state":status}));
                 }
@@ -102,6 +119,19 @@ pub(super) fn detail(
             item_state
         };
         item_states.push(effective_state);
+        if lines == 0
+            && let Some(i) = joined
+        {
+            let stop = runs.get(i + 1).map_or(u64::MAX, |next| next[0].at_ms);
+            for line in
+                legacy.get_or_init(|| solstone_core_segment::glow::lines(dir).unwrap_or_default())
+            {
+                if line.channel == "owner spoke" && (at..stop).contains(&line.at_ms) {
+                    items.push(json!({"modality":"voice","owner":true,"at_ms":line.at_ms,"text":line.text,"audio_url":url,"continues":continues,"seek_ms":line.at_ms-at,"state":status}));
+                    lines += 1;
+                }
+            }
+        }
         if lines == 0 {
             let status = if status == "analyzed" {
                 "failed"
@@ -109,7 +139,7 @@ pub(super) fn detail(
                 status
             };
             items.push(if voice {
-                json!({"modality":"voice","owner":true,"at_ms":at,"audio_url":url,"seek_ms":0,"state":status})
+                json!({"modality":"voice","owner":true,"at_ms":at,"audio_url":url,"continues":continues,"seek_ms":0,"state":status})
             } else {
                 json!({"modality":"frame","lens":item.kind,"at_ms":at,"image_url":url,"state":status})
             });
@@ -133,7 +163,7 @@ pub(super) fn detail(
      "capture_zone":capture_zone,
      "glow":{"id":glow.id,"opened_at":glow.opened_at,"duration_ms":glow.duration_ms,"items":items},
      "parts":{"audio":audio,"camera_frames":camera,"typed_words":!glow.text.is_empty()},
-     "taught_voice":solstone_core_speaker_resolve::glow::taught_voice(dir,glow),"taught_face":solstone_core_entity::faceprints::glow::taught_face(dir,glow),
+     "taught_voice":solstone_core_speaker_resolve::glow::taught_voice(dir,original),"taught_face":solstone_core_entity::faceprints::glow::taught_face(dir,glow),
      "chunks":[],"audio_file":null,"video_files":[],"image_files":[],"md_files":[],"data_state":{"glow":folded_state.as_str()}});
     if let Some(code) = processing_reason_code(dir, glow, folded_state, &item_states) {
         payload["processing_reason_code"] = json!({"glow": code});

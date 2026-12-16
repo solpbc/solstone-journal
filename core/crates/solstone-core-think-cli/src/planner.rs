@@ -740,6 +740,36 @@ fn is_body_data_hold(unit: &Unit) -> bool {
         if stream == solstone_core_format::content::strava_body::STRAVA_STREAM)
 }
 
+// A legacy callback job is superseded only after its joined result
+// has landed. No extra permission is spent and no other hold is reset.
+fn replaced_glow_hold(journal: &Path, unit: &Unit) -> bool {
+    use solstone_core_segment::glow::{self, runs};
+    let Unit::Raw {
+        handler, output, ..
+    } = unit
+    else {
+        return false;
+    };
+    if handler != "transcribe"
+        || !output.ends_with(".gtext")
+        || runs::is_run_output(Path::new(output))
+    {
+        return false;
+    }
+    let Ok(dir) = unit.segment_directory(journal) else {
+        return false;
+    };
+    let Some(g) = glow::load(&dir) else {
+        return false;
+    };
+    let raw = Path::new(output).with_extension("gwav");
+    g.voice_runs().into_iter().any(|run| {
+        run.len() > 1
+            && run.iter().any(|m| Path::new(&m.file) == raw)
+            && runs::accepted(&dir, &run).is_some()
+    })
+}
+
 /// End segment work held on a Strava tile as its retry would, accepted and
 /// released, under the unit's execution claim, so it is neither dispatched nor
 /// shown as held. A run holding the claim ends it itself.
@@ -752,6 +782,15 @@ fn settle_body_data_holds(
         .into_iter()
         .filter(|record| {
             if !is_body_data_hold(&record.unit) {
+                if replaced_glow_hold(journal, &record.unit)
+                    && let Ok(_claim) = work_retry::execution_claim(journal, &record.unit)
+                    && replaced_glow_hold(journal, &record.unit)
+                {
+                    match work_retry::reconcile_accepted(journal, &record.unit) {
+                        Ok(()) => return false,
+                        Err(error) => errors.push(format!("{}: {error}", record.unit.day())),
+                    }
+                }
                 return true;
             }
             if let Ok(_claim) = work_retry::execution_claim(journal, &record.unit)
@@ -895,8 +934,7 @@ fn raw_retries(
             }
         }
     }
-    // Only front frames have a new reading policy. Consult the manifest
-    // once rather than opening a voice transcript for every audio chunk.
+    // Inspect only front frames and joined speech outputs, never superseded callback attempts.
     let front_outputs = std::cell::OnceCell::new();
     for entry in std::fs::read_dir(&directory).map_err(|e| e.to_string())? {
         let path = entry.map_err(|e| e.to_string())?.path();
@@ -906,8 +944,15 @@ fn raw_retries(
                 let outputs = front_outputs.get_or_init(|| {
                     solstone_core_segment::glow::load(&directory)
                         .into_iter()
-                        .flat_map(|glow| glow.media)
-                        .filter(|item| item.kind == "front")
+                        .flat_map(|glow| glow.analysis().media)
+                        .filter(|item| {
+                            item.kind == "front"
+                                || item.kind == "voice"
+                                    && solstone_core_segment::glow::runs::run_output(
+                                        &directory.join(&item.file),
+                                    )
+                                    .is_some()
+                        })
                         .map(|item| solstone_core_segment::glow::output(directory.join(item.file)))
                         .collect::<BTreeSet<_>>()
                 });
@@ -920,10 +965,22 @@ fn raw_retries(
                     Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
                     Err(error) => Err(format!("{}: {error}", p.display())),
                 };
-                if !regular(&path)? || !regular(&path.with_extension("gframe"))? {
+                let voice = solstone_core_segment::glow::runs::is_run_output(&path);
+                let source = if voice {
+                    directory
+                        .join(path.file_name().unwrap().to_string_lossy().replacen(
+                            "glow-run-",
+                            "glow-",
+                            1,
+                        ))
+                        .with_extension("gwav")
+                } else {
+                    path.with_extension("gframe")
+                };
+                if !regular(&path)? || !regular(&source)? {
                     continue;
                 }
-                true
+                !voice
             }
             _ => continue,
         };
@@ -4853,6 +4910,92 @@ mod tests {
                 std::fs::read(directory.join("audio.wav")).unwrap(),
                 b"retained audio"
             );
+        }
+    }
+
+    #[cfg(feature = "glow-dev")]
+    #[test]
+    fn glow_speech_discovery_replaces_only_covered_holds() {
+        use serde_json::json;
+        use solstone_core_segment::glow::{self, runs};
+        use solstone_core_system::work_retry;
+        let root = fixture("local");
+        let journal = root.path();
+        let data = vec![1; 3200];
+        let dir = runs::fixture(journal, &[(0, &data), (100, &data), (5000, &data)], &[]);
+        let first = dir.join("glow-0.gwav");
+        let second = dir.join("glow-1.gwav");
+        let other = dir.join("glow-2.gwav");
+        let old = |raw: &Path, state: &str| {
+            let output = raw.with_extension("gtext");
+            let header = json!({"raw":raw.file_name().unwrap().to_str().unwrap(),"_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":state,"input_size":3244,"reason_code":"analysis_failed","attempts":3}});
+            std::fs::write(&output, format!("{header}\n")).unwrap();
+            work_retry::raw::unit_for_output(journal, &output, "transcribe").unwrap()
+        };
+        old(&first, "empty");
+        let covered = old(&second, "failed");
+        let unrelated = old(&other, "failed");
+        for unit in [&covered, &unrelated] {
+            work_retry::observe_held(journal, unit, "analysis_failed", "unchanged").unwrap();
+        }
+        let scan = || {
+            solstone_core_sense::batch::scan_unprocessed(
+                journal,
+                &journal.join("chronicle/20260101"),
+                None,
+                Some("lab_glow"),
+                None,
+            )
+            .unwrap()
+            .into_iter()
+            .map(|w| w.path)
+            .collect::<Vec<_>>()
+        };
+        let settle = || {
+            let (holds, mut errors) = work_retry::list(journal);
+            settle_body_data_holds(journal, holds, &mut errors);
+            assert!(errors.is_empty());
+        };
+        let held = |unit: &Unit| {
+            work_retry::read(journal, &unit.id().unwrap())
+                .unwrap()
+                .unwrap()
+                .held
+        };
+        for _ in 0..2 {
+            assert_eq!(scan(), std::slice::from_ref(&first));
+            settle();
+            assert!(held(&covered));
+        }
+        let run = runs::voice_run(&first).unwrap();
+        let output = glow::output(&first);
+        let mut header = json!({"raw":"glow-0.gwav","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"failed","reason_code":"analysis_failed","attempts":3,"input_size":3244,"glow_run_v1":run.proof}});
+        std::fs::write(&output, format!("{header}\n")).unwrap();
+        assert!(
+            work_retry::raw::inspect_output(journal, &output)
+                .unwrap()
+                .is_some()
+        );
+        let saved = std::fs::read(&second).unwrap();
+        std::fs::remove_file(&second).unwrap();
+        for _ in 0..2 {
+            assert!(
+                work_retry::raw::inspect_output(journal, &output)
+                    .unwrap()
+                    .is_none()
+            );
+            settle();
+            assert!(held(&covered));
+        }
+        std::fs::write(&second, saved).unwrap();
+        header["_solstone_processing"]["state"] = json!("empty");
+        header["_solstone_processing"]["reason_code"] = json!("no_speech");
+        std::fs::write(&output, format!("{header}\n")).unwrap();
+        for _ in 0..2 {
+            assert!(scan().is_empty());
+            settle();
+            assert!(!held(&covered));
+            assert!(held(&unrelated));
         }
     }
 
