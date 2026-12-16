@@ -1,0 +1,16 @@
+{
+  "description": "Keep the automatic text as the chosen facet description.",
+  "context": "Journal window, Settings, facet appearance.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "91686567e90f27bacd78f567274690998f1ea0c71a8319147ea17d2e81fa2e94",
+  "max_length": 72,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -4461,6 +4461,18 @@ journal.window.settings.visible.text.faces.photos.how.runs = das läuft am Speic
 
 journal.window.settings.visible.text.facet = Facette
 
+journal.window.settings.facet.description.automatic = dein Journal schlägt diese Beschreibung anhand der Aktivitäten in dieser Facette vor.
+
+journal.window.settings.facet.description.keep = diese Formulierung beibehalten
+
+journal.window.settings.facet.description.owner = dein Journal behält deine Formulierung bei. leere dieses Feld, damit es die Beschreibung aktualisieren kann.
+
+journal.window.settings.facet.description.suggestion = ein Vorschlag deines Journals
+
+journal.window.settings.facet.description.use = diese Formulierung verwenden
+
+journal.window.settings.facet.description.undo = Änderung rückgängig machen
+
 journal.window.settings.visible.text.facet.description.appearance.hint = zeigt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag nach Facetten einordnen kann. zum Bearbeiten auswählen oder die Eingabetaste drücken.
 
 journal.window.settings.visible.text.facet.description.hint = sagt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag nach Facetten einordnen kann.

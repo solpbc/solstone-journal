@@ -1,0 +1,16 @@
+{
+  "description": "Replace the chosen description with the displayed suggestion.",
+  "context": "Journal window, Settings, facet appearance.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6f4600b953b17d46f2d1fb3b868f0809dd22647679bf038358c934bb982d95d7",
+  "max_length": 72,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -6,6 +6,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- your journal can suggest a description from recent activities in a facet. in settings, you can keep that wording or write your own. your journal keeps the words you choose.
+
 - in the speakers view, unnamed voices you hear on more days come first. you can also see which saved voices your journal doesn't use for matching.
 - on a laptop, busy days in the activities view now show titles in rows beside the hour. follow a link to an activity and you'll see it highlighted in your day.
 - in the experiences view, the story you pick stays beside the list as you scroll. when you return from an activity, you can see which story you came from.

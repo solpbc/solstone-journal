@@ -8,6 +8,7 @@ mod awareness;
 mod body_moves;
 mod connections_horizon;
 mod declaration;
+pub mod description;
 mod detected_entities;
 mod detected_entity_activity;
 mod error;

@@ -467,7 +467,13 @@ function createHarness() {
       if (!config) return response({ error: 'facet not found' }, 404);
       if (method === 'GET') return response({ facet, config: { ...config } });
       if (method === 'PUT') {
-        Object.assign(config, body);
+        const { expected_id, ...fields } = body;
+        if (expected_id && expected_id !== config.id) return response({ error: 'facet not found' }, 404);
+        Object.assign(config, fields);
+        if ('description' in fields) {
+          config.description_automatic = !fields.description;
+          config.description = fields.description || config.description_suggestion || '';
+        }
         return response({ success: true, facet, config: { ...config } });
       }
     }
@@ -966,6 +972,125 @@ async function testCase(name, fn) {
     await run(harness, 'initSettingsWorkspace()');
     await settle();
     assert.strictEqual(harness.document.getElementById('facetDescMissingNote').hidden, true);
+  });
+
+  await testCase('keeping an automatic description is explicit and later suggestions stay separate', async () => {
+    const h = createHarness();
+    const desc = part => h.document.getElementById('facetDesc' + part);
+    const writes = () => h.requests.filter(r => r.method === 'PUT');
+    const config = h.facets.get('work-life');
+    const first = 'meetings & invoices';
+    const later = 'planning <books> & reviewing invoices';
+    Object.assign(config, { id: 'work-1', description: first, description_automatic: true, description_suggestion: first });
+    h.window.location.pathname = '/app/settings/facets/work-life';
+    await run(h, 'initSettingsWorkspace()');
+    assert.strictEqual(desc('Keep').hidden, false);
+    assert.strictEqual(desc('Suggestion').hidden, true);
+    desc('Display').dispatchEvent(event('keydown', { key: 'Enter' }));
+    assert.strictEqual(h.document.activeElement, desc('Input'));
+    desc('Input').dispatchEvent(event('blur'));
+    assert.strictEqual(writes().length, 0);
+    await run(h, "saveFacetField('color', '#001122', null)");
+    assert.deepStrictEqual(writes()[0].body, { color: '#001122' });
+    assert.strictEqual(desc('Keep').hidden, false);
+    config.description_suggestion = later;
+    await click(desc('Keep'));
+    assert.deepStrictEqual(writes()[1].body, { description: first, expected_id: 'work-1' });
+    assert.strictEqual(desc('Display').textContent, first);
+    assert.strictEqual(desc('Keep').hidden, true);
+    assert.strictEqual(desc('Suggestion').hidden, false);
+    assert.strictEqual(desc('Suggestion').open, false);
+    desc('Suggestion').open = true;
+    desc('Suggestion').dispatchEvent(event('toggle'));
+    assert.strictEqual(writes().length, 2);
+    assert.strictEqual(desc('SuggestionText').textContent, later);
+    await click(desc('Use'));
+    assert.deepStrictEqual(writes()[2].body, { description: later, expected_id: 'work-1' });
+    assert.strictEqual(desc('Suggestion').hidden, true);
+    assert.strictEqual(desc('Undo').hidden, false);
+    await click(desc('Undo'));
+    assert.strictEqual(desc('Display').textContent, first);
+    await click(desc('Display'));
+    desc('Input').value = '';
+    desc('Input').dispatchEvent(event('input'));
+    assert.strictEqual(desc('Suggestion').hidden, true);
+    desc('Input').dispatchEvent(event('blur'));
+    await settle();
+    assert.deepStrictEqual(writes().at(-1).body, { description: '', expected_id: 'work-1' });
+    await run(h, 'initSettingsWorkspace()');
+    assert.strictEqual(desc('Display').textContent, later);
+    assert.strictEqual(desc('Keep').hidden, false);
+    assert.strictEqual(desc('Undo').hidden, true);
+  });
+
+  await testCase('failed description edits keep the draft for another save and do not mark it saved', async () => {
+    const h = createHarness();
+    h.window.location.pathname = '/app/settings/facets/work-life';
+    await run(h, 'initSettingsWorkspace()');
+    const desc = part => h.document.getElementById('facetDesc' + part);
+    const original = desc('Display').textContent;
+    const fetch = h.window.fetch;
+    h.window.fetch = async () => response({ error: 'busy' }, 503);
+    await click(desc('Display'));
+    desc('Input').value = 'new wording';
+    desc('Input').dispatchEvent(event('input'));
+    desc('Input').dispatchEvent(event('blur'));
+    await settle();
+    assert.strictEqual(desc('Display').textContent, original);
+    assert.strictEqual(desc('Input').value, 'new wording');
+    assert.strictEqual(desc('Input').readOnly, false);
+    assert.ok(desc('Field-hint').classList.contains('status-error'));
+    h.window.fetch = fetch;
+    desc('Input').focus();
+    desc('Input').dispatchEvent(event('blur'));
+    await settle();
+    assert.deepStrictEqual(h.requests.find(r => r.method === 'PUT').body, { description: 'new wording' });
+    assert.strictEqual(desc('Display').textContent, 'new wording');
+    assert.strictEqual(desc('Field-hint').classList.contains('status-error'), false);
+  });
+
+  await testCase('a refused choice does not replace owner wording or close the suggestion', async () => {
+    const h = createHarness();
+    const config = h.facets.get('work-life');
+    Object.assign(config, { id: 'original', description_suggestion: 'a suggestion' });
+    h.window.location.pathname = '/app/settings/facets/work-life';
+    await run(h, 'initSettingsWorkspace()');
+    const desc = part => h.document.getElementById('facetDesc' + part);
+    config.id = 'replacement';
+    desc('Suggestion').open = true;
+    await click(desc('Use'));
+    assert.strictEqual(desc('Suggestion').open, true);
+    assert.strictEqual(desc('Display').textContent, 'work notes');
+    assert.strictEqual(h.window.SolFocus.isBusy(desc('Use')), false);
+    assert.strictEqual(desc('Undo').hidden, true);
+    assert.ok(desc('Field-hint').classList.contains('status-error'));
+  });
+
+  await testCase('a late save belongs only to the facet visit that sent it, even for a reused slug', async () => {
+    for (const next of ['work-life', 'zeta-project']) {
+      const h = createHarness();
+      const desc = part => h.document.getElementById('facetDesc' + part);
+      const config = { description: 'same', description_automatic: true, description_suggestion: 'same' };
+      Object.assign(h.facets.get('work-life'), config, { id: 'first' });
+      h.window.location.pathname = '/app/settings/facets/work-life';
+      await run(h, 'initSettingsWorkspace()');
+      const fetch = h.window.fetch;
+      let finish;
+      h.window.fetch = async (url, opts) => opts?.method === 'PUT'
+        ? new Promise(resolve => { finish = resolve; }) : fetch(url, opts);
+      await click(desc('Keep'));
+      h.window.fetch = fetch;
+      Object.assign(h.facets.get(next), config, { id: 'second' });
+      h.window.location.pathname = '/app/settings/facets/' + next;
+      await run(h, 'initSettingsWorkspace()');
+      assert.strictEqual(h.window.SolFocus.isBusy(desc('Keep')), false);
+      await click(desc('Keep'));
+      assert.deepStrictEqual(h.requests.find(r => r.method === 'PUT').body, { description: 'same', expected_id: 'second' });
+      finish(response({ success: true, config: { id: 'first', description: 'late' } }));
+      await settle();
+      assert.strictEqual(desc('Display').textContent, 'same');
+      assert.strictEqual(desc('Keep').hidden, true);
+    }
   });
 
   await testCase('facet color dialog saves swatches and custom hex values', async () => {

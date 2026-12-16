@@ -3581,6 +3581,18 @@ journal.window.settings.visible.text.faces.photos.how.runs = ระบบทำ�
 
 journal.window.settings.visible.text.facet = facet
 
+journal.window.settings.facet.description.automatic = journal ของคุณแนะนำคำอธิบายนี้จากกิจกรรมใน facet นี้
+
+journal.window.settings.facet.description.keep = เก็บข้อความนี้ไว้
+
+journal.window.settings.facet.description.owner = journal ของคุณจะเก็บข้อความของคุณไว้ตามเดิม ล้างช่องนี้เพื่อให้ journal อัปเดตคำอธิบายได้
+
+journal.window.settings.facet.description.suggestion = คำแนะนำจาก journal ของคุณ
+
+journal.window.settings.facet.description.use = ใช้ข้อความนี้
+
+journal.window.settings.facet.description.undo = เลิกทำการเปลี่ยนแปลง
+
 journal.window.settings.visible.text.facet.description.appearance.hint = บอก journal ของคุณว่าสิ่งใดควรหรือไม่ควรอยู่ที่นี่ เพื่อจัดสิ่งที่เกิดขึ้นในแต่ละวันลงใน facet ต่าง ๆ เลือกหรือกด Enter เพื่อแก้ไข
 
 journal.window.settings.visible.text.facet.description.hint = บอก journal ของคุณว่าสิ่งใดควรหรือไม่ควรอยู่ที่นี่ เพื่อจัดสิ่งที่เกิดขึ้นในแต่ละวันลงใน facet ต่าง ๆ

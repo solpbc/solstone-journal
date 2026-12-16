@@ -158539,6 +158539,78 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.facet.description.automatic",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6465736372697074696f6e2e6175746f6d61746963",
+      "namespace": "journal.window.settings.facet.description",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.facet.description.keep",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6465736372697074696f6e2e6b656570",
+      "namespace": "journal.window.settings.facet.description",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.facet.description.owner",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6465736372697074696f6e2e6f776e6572",
+      "namespace": "journal.window.settings.facet.description",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.facet.description.suggestion",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6465736372697074696f6e2e73756767657374696f6e",
+      "namespace": "journal.window.settings.facet.description",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.facet.description.undo",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6465736372697074696f6e2e756e646f",
+      "namespace": "journal.window.settings.facet.description",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.facet.description.use",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6465736372697074696f6e2e757365",
+      "namespace": "journal.window.settings.facet.description",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.facet.mute",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6d757465",
       "namespace": "journal.window.settings.facet",

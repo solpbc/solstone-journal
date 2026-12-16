@@ -18,6 +18,14 @@ const MAX_SAFE_FINISH_REASON_LENGTH: usize = 64;
 /// Generate context reserved for the private Glow words talent. Its token usage
 /// and unfinished answers are excluded from journal logs.
 pub const PRIVATE_GLOW_WORDS_CONTEXT: &str = "glow_words";
+pub const FACET_DESCRIPTION_CONTEXT: &str = "facet_description";
+
+pub(crate) fn private_answer(context: &str) -> bool {
+    matches!(
+        context,
+        PRIVATE_GLOW_WORDS_CONTEXT | FACET_DESCRIPTION_CONTEXT
+    )
+}
 
 /// A successfully parsed provider completion.
 ///
@@ -101,7 +109,10 @@ pub fn assess_provider_result(view: ProviderResultView<'_>) -> ProviderResultAss
         Some(ValidationFailure::IncompleteJson { finish_reason })
     } else if blank && finish_reason != SanitizedFinishReason::ToolCalls {
         Some(ValidationFailure::ProviderResponseInvalid {
-            raw_response_snippet: view.raw_response_snippet.map(str::to_owned),
+            raw_response_snippet: view
+                .raw_response_snippet
+                .filter(|_| !private_answer(view.context))
+                .map(str::to_owned),
         })
     } else {
         None
@@ -118,7 +129,7 @@ pub fn assess_provider_result(view: ProviderResultView<'_>) -> ProviderResultAss
         _ => None,
     };
     let capture_error = match unfinished {
-        Some(finish_reason) if !blank && !private_glow_words => {
+        Some(finish_reason) if !blank && !private_answer(view.context) => {
             crate::incomplete_answer::record_incomplete_answer(
                 &crate::incomplete_answer::IncompleteAnswer {
                     journal_path: view.journal_path,
@@ -562,6 +573,12 @@ mod tests {
         assert!(assessment.token_log_error.is_none());
         assert!(assessment.capture_error.is_none());
         assert!(!journal.join("tokens").exists());
+        assert!(incomplete_answer_lines(&journal).is_empty());
+
+        let json_null = json!(null);
+        let mut facet = json_view(&journal, "private-sentinel", "max_tokens", &json_null);
+        facet.context = FACET_DESCRIPTION_CONTEXT;
+        assert!(assess_provider_result(facet).failure.is_some());
         assert!(incomplete_answer_lines(&journal).is_empty());
 
         let mut normal_view = json_view(&journal, "{\"partial\": ", "max_tokens", &usage);

@@ -1,0 +1,16 @@
+{
+  "description": "How to let the journal update a chosen facet description again.",
+  "context": "Journal window, Settings, facet appearance.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f4e8d5dd7a7307590cacdf292391b9cf271d5b7ad856ddd8ff9a2fa907a2cf69",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

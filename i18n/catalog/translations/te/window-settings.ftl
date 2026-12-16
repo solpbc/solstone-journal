@@ -4477,6 +4477,18 @@ journal.window.settings.visible.text.faces.photos.how.runs = మీ జర్న
 
 journal.window.settings.visible.text.facet = ఫాసెట్
 
+journal.window.settings.facet.description.automatic = ఈ ఫాసెట్‌లోని కార్యకలాపాల ఆధారంగా మీ జర్నల్ ఈ వివరణను సూచిస్తోంది.
+
+journal.window.settings.facet.description.keep = ఈ పదాలనే ఉంచండి
+
+journal.window.settings.facet.description.owner = మీ జర్నల్ మీ పదాలను అలాగే ఉంచుతుంది. వివరణను మీ జర్నల్ అప్‌డేట్ చేయాలంటే ఈ ఫీల్డ్‌ను ఖాళీ చేయండి.
+
+journal.window.settings.facet.description.suggestion = మీ జర్నల్ నుంచి ఒక సూచన
+
+journal.window.settings.facet.description.use = ఈ పదాలను వాడండి
+
+journal.window.settings.facet.description.undo = మార్పును రద్దు చేయండి
+
 journal.window.settings.visible.text.facet.description.appearance.hint = ఈ ఫాసెట్‌కు ఏది చెందుతుందో, ఏది చెందదో మీ జర్నల్‌కు చెబుతుంది. దాంతో మీ రోజును ఫాసెట్‌ల వారీగా వర్గీకరిస్తుంది. సవరించడానికి ఎంచుకోండి లేదా enter నొక్కండి.
 
 journal.window.settings.visible.text.facet.description.hint = ఈ ఫాసెట్‌కు ఏది చెందుతుందో, ఏది చెందదో మీ జర్నల్‌కు చెబుతుంది. దాంతో మీ రోజు కార్యకలాపాలను ఫాసెట్‌ల వారీగా వర్గీకరించగలదు.

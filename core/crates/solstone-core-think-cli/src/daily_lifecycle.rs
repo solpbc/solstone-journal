@@ -600,7 +600,7 @@ fn run_with_phase_process(
         day_scoped.failed += 1;
         merge_mode_result(&mut total, failed_phase("daily_completion_input", error));
     }
-    let _day_completed = maybe_finalize_completion(
+    let day_completed = maybe_finalize_completion(
         context,
         log,
         CompletionScope {
@@ -616,8 +616,40 @@ fn run_with_phase_process(
         |journal, now_ms, fields| helpers::emit(journal, now_ms, "daily_complete", fields),
     );
     #[cfg(feature = "glow-dev")]
-    maybe_refresh_glow_words_after_daily(context, _day_completed);
+    maybe_refresh_glow_words_after_daily(context, day_completed);
+    maybe_tend_descriptions(context, args, day_completed);
     Ok(total)
+}
+
+fn maybe_tend_descriptions(context: &ThinkContext, args: &ThinkArgs, completed: bool) {
+    if !completed
+        || args.from_scratch
+        || args.work_intent.is_some()
+        || args.retry_unit.is_some()
+        || context.retry.is_some()
+        || context.rebuild.is_some()
+        || args.dry_run
+        || (context.phase_runner.is_some() && context.generator.is_none())
+    {
+        return;
+    }
+    solstone_core_talent_runtime::facet_description::after_daily(
+        &context.journal,
+        &context.day,
+        &|| context.event_now_ms(),
+        &|| context.checkpoint().is_err(),
+        context.generator.as_deref(),
+        |journal| {
+            solstone_core_callosum::local_inference_refresh(journal).map(|refresh| {
+                solstone_core_local::LocalInferenceAuthority::new(
+                    0,
+                    0,
+                    String::new(),
+                    Some(refresh),
+                )
+            })
+        },
+    );
 }
 
 #[cfg(feature = "glow-dev")]
@@ -4480,6 +4512,99 @@ mod tests {
         assert!(result.timed_out);
         assert_eq!(result.failed, 1);
         assert_eq!(result.failed_names, ["injected (wall_clock_exceeded)"]);
+    }
+
+    #[test]
+    fn facet_description_uses_host_executor_only_for_ordinary_completed_days() {
+        use solstone_core_generate::{GenerateRequest, GenerateResponse, GeneratedResponse};
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        for cancel in [false, true] {
+            let dir = tempdir().unwrap();
+            let root = dir.path();
+            let base = context(root);
+            let now = base.event_now_ms();
+            let today = Timestamp::from_millisecond(now)
+                .unwrap()
+                .to_zoned_datetime(solstone_core_journal_config::owner_zone(root))
+                .date();
+            let previous = |n| {
+                solstone_core_time::day_key(today.checked_sub(jiff::Span::new().days(n)).unwrap())
+            };
+            for facet in ["a", "b"] {
+                solstone_core_facets::create_facet(root, facet, facet, "", "blue", "", None)
+                    .unwrap();
+                let folder = root.join("facets").join(facet).join("activities");
+                fs::create_dir_all(&folder).unwrap();
+                for n in 1..=3 {
+                    fs::write(
+                        folder.join(format!("{}.jsonl", previous(n))),
+                        r#"{"id":"a","segments":["s"],"description":"pottery class"}"#,
+                    )
+                    .unwrap();
+                }
+            }
+            let stopped = Arc::new(AtomicBool::new(false));
+            let calls = Arc::new(AtomicUsize::new(0));
+            let check = stopped.clone();
+            let count = calls.clone();
+            let context = ThinkContext::hosted(
+                root,
+                previous(1),
+                root.join("chronicle").join(previous(1)),
+                now,
+                base.talent_root,
+                base.apps_root,
+                base.cortex,
+                base.index,
+                Arc::new(move || now),
+                None,
+                Arc::new(move || check.load(Ordering::SeqCst)),
+            )
+            .with_generate_executor(Arc::new(move |req: &GenerateRequest| {
+                assert_eq!(req.context, "facet_description");
+                count.fetch_add(1, Ordering::SeqCst);
+                stopped.store(cancel, Ordering::SeqCst);
+                Ok(GenerateResponse::Generated(Box::new(GeneratedResponse {
+                    id: None,
+                    text: r#"{"description":["pottery"]}"#.into(),
+                    model: "test".into(),
+                    finish_reason: "stop".into(),
+                    usage: serde_json::json!({}),
+                    thinking: None,
+                    schema_validation: None,
+                    input_budget: None,
+                    request_budget: None,
+                    inference: None,
+                    hints_applied: vec![],
+                })))
+            }));
+            let ordinary = ThinkArgs::default();
+            maybe_tend_descriptions(&context, &ordinary, false);
+            for args in [
+                ThinkArgs {
+                    from_scratch: true,
+                    ..Default::default()
+                },
+                ThinkArgs {
+                    work_intent: Some("resumed".into()),
+                    daily_only: true,
+                    ..Default::default()
+                },
+                ThinkArgs {
+                    retry_unit: Some("retry".into()),
+                    ..Default::default()
+                },
+            ] {
+                maybe_tend_descriptions(&context, &args, true);
+            }
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+            maybe_tend_descriptions(&context, &ordinary, true);
+            assert_eq!(calls.load(Ordering::SeqCst), if cancel { 1 } else { 2 });
+            let read = solstone_core_facets::observe_facet_declaration(root, "a")
+                .unwrap()
+                .unwrap();
+            assert_eq!(read.description, if cancel { "" } else { "pottery" });
+        }
     }
 
     #[test]

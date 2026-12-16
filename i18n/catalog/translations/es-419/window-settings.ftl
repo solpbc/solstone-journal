@@ -1754,6 +1754,18 @@ journal.window.settings.trash.selection.count = { $quantity ->
 
 journal.window.settings.visible.text.emoji = emoji
 
+journal.window.settings.facet.description.automatic = tu diario sugiere esta descripción según las actividades de esta faceta.
+
+journal.window.settings.facet.description.keep = conservar este texto
+
+journal.window.settings.facet.description.owner = tu diario conserva tu texto. borra el contenido de este campo para que pueda actualizar la descripción.
+
+journal.window.settings.facet.description.suggestion = una sugerencia de tu diario
+
+journal.window.settings.facet.description.use = usar este texto
+
+journal.window.settings.facet.description.undo = deshacer el cambio
+
 journal.window.settings.visible.text.facet.description.appearance.hint = le dice a tu diario qué pertenece aquí y qué no, para que pueda clasificar tu día entre facetas. selecciona o presiona enter para editar.
 
 journal.window.settings.visible.text.facet.description.hint = le dice a tu diario qué pertenece aquí y qué no, para que pueda clasificar tu día entre facetas.

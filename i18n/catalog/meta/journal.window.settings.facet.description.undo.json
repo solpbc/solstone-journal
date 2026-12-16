@@ -1,0 +1,16 @@
+{
+  "description": "Undo the most recent change to the facet description.",
+  "context": "Journal window, Settings, facet appearance.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f454793245f81594fa5c90e287e7b1a0cc484a0d649aeedfb0e310a3c3af78fc",
+  "max_length": 72,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

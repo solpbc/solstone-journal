@@ -3727,6 +3727,18 @@ journal.window.settings.visible.text.faces.photos.how.runs = 人脸匹配在 jou
 
 journal.window.settings.visible.text.facet = 分面
 
+journal.window.settings.facet.description.automatic = 你的 journal 根据这个分面中的活动建议了这段描述。
+
+journal.window.settings.facet.description.keep = 保留这段文字
+
+journal.window.settings.facet.description.owner = 你的 journal 会保留你的措辞。清空此字段即可让 journal 更新描述。
+
+journal.window.settings.facet.description.suggestion = 来自你的 journal 的建议
+
+journal.window.settings.facet.description.use = 使用这段文字
+
+journal.window.settings.facet.description.undo = 撤销更改
+
 journal.window.settings.visible.text.facet.description.appearance.hint = 这段描述帮助你的 journal 判断哪些内容属于这个分面，把一天中的内容归入对应的分面。选择或按 Enter 键编辑。
 
 journal.window.settings.visible.text.facet.description.hint = 这段描述帮助你的 journal 判断哪些内容属于这个分面，把一天中的内容归入对应的分面。

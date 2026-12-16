@@ -3829,6 +3829,18 @@ journal.window.settings.visible.text.errors = errori
 
 journal.window.settings.visible.text.facet = faccetta
 
+journal.window.settings.facet.description.automatic = il tuo diario suggerisce questa descrizione in base alle attività di questa faccetta.
+
+journal.window.settings.facet.description.keep = mantieni questo testo
+
+journal.window.settings.facet.description.owner = il tuo diario conserva il tuo testo. svuota questo campo per lasciare che aggiorni la descrizione.
+
+journal.window.settings.facet.description.suggestion = un suggerimento del tuo diario
+
+journal.window.settings.facet.description.use = usa questo testo
+
+journal.window.settings.facet.description.undo = annulla la modifica
+
 journal.window.settings.visible.text.facet.description.appearance.hint = dice al tuo diario che cosa appartiene qui e che cosa no, così può suddividere la tua giornata tra le faccette. seleziona o premi Invio per modificare.
 
 journal.window.settings.visible.text.facet.description.hint = dice al tuo diario che cosa appartiene qui e che cosa no, così può suddividere la tua giornata tra le faccette.

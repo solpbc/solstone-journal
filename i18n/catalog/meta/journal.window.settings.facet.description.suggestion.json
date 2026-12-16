@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure for an alternative to the chosen description.",
+  "context": "Journal window, Settings, facet appearance.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "78c39aeb76516ff794279fa08699fc66ef0b14a61bfa553dfba698ee2800f155",
+  "max_length": 96,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

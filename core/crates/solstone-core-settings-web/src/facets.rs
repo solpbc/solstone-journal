@@ -342,8 +342,15 @@ pub async fn update(
     if data.is_empty() {
         return missing_request_body(locale);
     }
-    let Some(current) =
-        facet(&journal_root, &facet_name).and_then(|value| value.as_object().cloned())
+    // Bind the displayed choice to this declaration through the write. The
+    // store's trust lock is reentrant for nested writes on this thread.
+    let Ok(_trust) = solstone_core_facets::hold_facet_trust_lock(&journal_root) else {
+        return settings_operation_failed(locale);
+    };
+    let Some(current) = solstone_core_facets::observe_facet_declaration(&journal_root, &facet_name)
+        .ok()
+        .flatten()
+        .and_then(|d| d.value().as_object().cloned())
     else {
         return facet_not_found(locale);
     };
@@ -352,11 +359,12 @@ pub async fn update(
         .and_then(Value::as_str)
         .or_else(|| current.get("title").and_then(Value::as_str))
         .unwrap_or(&facet_name);
-    let description = data
-        .get("description")
-        .and_then(Value::as_str)
-        .or_else(|| current.get("description").and_then(Value::as_str))
-        .unwrap_or("");
+    if let Some(expected) = data.get("expected_id")
+        && (!expected.is_string() || current.get("id") != Some(expected))
+    {
+        return facet_not_found(locale);
+    }
+    let description = data.get("description").and_then(Value::as_str);
     let color = data
         .get("color")
         .and_then(Value::as_str)
@@ -722,7 +730,17 @@ pub(crate) fn facet(journal_root: &std::path::Path, name: &str) -> Option<Value>
     solstone_core_facets::observe_facet_declaration(journal_root, name)
         .ok()
         .flatten()
-        .map(|declaration| declaration.value().clone())
+        .map(|declaration| {
+            let mut config = declaration.value().clone();
+            if config["description"]
+                .as_str()
+                .is_none_or(|text| text.trim().is_empty())
+            {
+                config["description_automatic"] = json!(true);
+                config["description"] = json!(declaration.description);
+            }
+            config
+        })
 }
 
 fn facet_entries(journal_root: &std::path::Path) -> Vec<(String, Value)> {
@@ -761,6 +779,62 @@ mod tests {
     use tower::ServiceExt;
 
     use crate::test_support::{populated_root, shell_router};
+
+    #[tokio::test]
+    async fn facet_description_is_only_pinned_by_an_explicit_choice_for_this_identity() {
+        let root = populated_root();
+        let file = root.path().join("facets/work-life/facet.json");
+        let raw = || serde_json::from_slice::<Value>(&fs::read(&file).unwrap()).unwrap();
+        let mut initial = raw();
+        initial["description"] = json!("");
+        initial["id"] = json!("11111111-1111-4111-8111-111111111111");
+        initial["description_suggestion"] = json!("design");
+        fs::write(&file, initial.to_string()).unwrap();
+        let router = shell_router(root.path());
+        let call = async |body: Option<Value>, status: u16| {
+            let path = "/app/settings/api/facet/work-life";
+            let req = if let Some(body) = body {
+                Request::put(path)
+                    .header("content-type", "application/json")
+                    .body(Body::from(body.to_string()))
+                    .unwrap()
+            } else {
+                Request::get(path).body(Body::empty()).unwrap()
+            };
+            let response = router.clone().oneshot(req).await.unwrap();
+            assert_eq!(response.status(), status);
+            let result: Value =
+                serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap())
+                    .unwrap();
+            result["config"].clone()
+        };
+        assert_eq!(call(None, 200).await["description"], "design");
+        assert_eq!(
+            call(Some(json!({"color":"blue"})), 200).await["description_automatic"],
+            true
+        );
+        call(
+            Some(json!({"description":"stale","expected_id":"old"})),
+            404,
+        )
+        .await;
+        assert_eq!(raw()["description"], "");
+        call(
+            Some(json!({"description":"design","expected_id": initial["id"]})),
+            200,
+        )
+        .await;
+        let mut refreshed = raw();
+        refreshed["description_suggestion"] = json!("illustration");
+        fs::write(&file, refreshed.to_string()).unwrap();
+        let detail = call(None, 200).await;
+        assert_eq!(detail["description"], "design");
+        assert_eq!(detail["description_suggestion"], "illustration");
+        assert_ne!(detail["description_automatic"], true);
+        let auto = call(Some(json!({"description":""})), 200).await;
+        assert_eq!(auto["description"], "illustration");
+        assert_eq!(auto["description_automatic"], true);
+    }
 
     #[tokio::test]
     async fn ac7_populated_facet_route_name_sets_are_distinct() {

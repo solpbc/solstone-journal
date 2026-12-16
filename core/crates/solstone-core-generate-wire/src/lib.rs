@@ -73,6 +73,6 @@ pub use session::{SessionConfig, SessionHost, SessionOutcome, run_session};
 pub use thinking::{BYO_THINKING_BUDGET_KEY, BYO_THINKING_BUDGETS, Thinking, byo_thinking};
 pub use token_log::{record_generate_usage, record_usage, usage_for_log};
 pub use validation::{
-    PRIVATE_GLOW_WORDS_CONTEXT, ProviderResultAssessment, ProviderResultView,
-    SanitizedFinishReason, ValidationFailure, assess_provider_result,
+    FACET_DESCRIPTION_CONTEXT, PRIVATE_GLOW_WORDS_CONTEXT, ProviderResultAssessment,
+    ProviderResultView, SanitizedFinishReason, ValidationFailure, assess_provider_result,
 };

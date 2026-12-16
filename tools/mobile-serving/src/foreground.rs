@@ -2586,6 +2586,7 @@ impl ForegroundProcessingHost {
             #[cfg(feature = "audio")]
             audio_state: Arc::clone(&hosted.audio_state),
         });
+        let generator = cortex.generator.clone();
         let context = ThinkContext::hosted(
             &hosted.journal,
             day.clone(),
@@ -2601,6 +2602,7 @@ impl ForegroundProcessingHost {
             None,
             cancelled,
         )
+        .with_generate_executor(generator)
         .with_sense_executor(executor)
         .with_rebuild_recovery(hosted.rebuild_recovery);
         let result = solstone_core_think_cli::run_hosted_command(

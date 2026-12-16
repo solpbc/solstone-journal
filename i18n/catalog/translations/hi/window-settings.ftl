@@ -3899,6 +3899,18 @@ journal.window.settings.visible.text.faces.photos.how.runs = यह वहीं
 
 journal.window.settings.visible.text.facet = पहलू
 
+journal.window.settings.facet.description.automatic = आपका जर्नल इस पहलू की गतिविधियों के आधार पर यह विवरण सुझाता है।
+
+journal.window.settings.facet.description.keep = यही शब्द रखें
+
+journal.window.settings.facet.description.owner = आपका जर्नल आपके शब्दों को जस का तस रखता है। उसे विवरण अपडेट करने देने के लिए यह फ़ील्ड खाली करें।
+
+journal.window.settings.facet.description.suggestion = आपके जर्नल का सुझाव
+
+journal.window.settings.facet.description.use = इन शब्दों का इस्तेमाल करें
+
+journal.window.settings.facet.description.undo = बदलाव वापस लें
+
 journal.window.settings.visible.text.facet.description.appearance.hint = इससे आपका जर्नल समझता है कि यहाँ क्या आए और क्या नहीं, ताकि वह आपके दिन को पहलुओं में बाँट सके। बदलने के लिए चुनें या Enter दबाएँ।
 
 journal.window.settings.visible.text.facet.description.hint = इससे आपका जर्नल समझता है कि यहाँ क्या आए और क्या नहीं, ताकि वह आपके दिन को पहलुओं में बाँट सके।

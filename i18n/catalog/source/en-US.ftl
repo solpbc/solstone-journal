@@ -6559,6 +6559,18 @@ journal.window.settings.trash.selection.count = { $quantity ->
 
 journal.window.settings.visible.text.emoji = emoji
 
+journal.window.settings.facet.description.automatic = your journal suggests this description based on activities in this facet.
+
+journal.window.settings.facet.description.keep = keep this wording
+
+journal.window.settings.facet.description.owner = your journal keeps your wording. clear this field to let it update the description.
+
+journal.window.settings.facet.description.suggestion = a suggestion from your journal
+
+journal.window.settings.facet.description.use = use this wording
+
+journal.window.settings.facet.description.undo = undo change
+
 journal.window.settings.visible.text.facet.description.appearance.hint = tells your journal what belongs here and what doesn't, so it can sort your day between facets. select or press enter to edit.
 
 journal.window.settings.visible.text.facet.description.hint = tells your journal what belongs here and what doesn't, so it can sort your day between facets.

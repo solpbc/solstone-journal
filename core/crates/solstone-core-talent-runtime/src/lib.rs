@@ -28,6 +28,7 @@ pub mod daily_prepare;
 pub mod documents;
 pub mod entities;
 pub mod experiences;
+pub mod facet_description;
 mod floor_reading;
 #[cfg(feature = "glow-dev")]
 pub mod glow_words;

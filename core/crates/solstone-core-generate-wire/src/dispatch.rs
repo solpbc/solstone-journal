@@ -1035,7 +1035,7 @@ fn apply_schema_validation_with_sink(
     schema.map(|schema| {
         let result = crate::validate_schema_with_annotations(text, schema);
         *text = result.text;
-        if context != crate::PRIVATE_GLOW_WORDS_CONTEXT {
+        if !crate::validation::private_answer(context) {
             log_schema_validation_to(&result.validation, emit_line);
         }
         result.validation
@@ -1432,8 +1432,8 @@ mod tests {
             drop(stream2);
         });
 
-        let temp_journal = std::path::PathBuf::from(format!(
-            "/var/tmp/solstone-generate-wire-dispatch-{}-{}",
+        let temp_journal = std::env::temp_dir().join(format!(
+            "solstone-generate-wire-dispatch-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2134,21 +2134,25 @@ mod tests {
         let bad_payload =
             r#"{"words":[{"word":"cedar-porch-sentinel","kind":"invalid-kind-sentinel"}]}"#;
 
-        let mut private_text = bad_payload.to_owned();
-        let mut private_lines = Vec::new();
-        let private_validation = apply_schema_validation_with_sink(
+        for context in [
             crate::PRIVATE_GLOW_WORDS_CONTEXT,
-            &mut private_text,
-            Some(&schema),
-            &mut |line| private_lines.push(line.to_owned()),
-        )
-        .expect("validation result returned");
-        assert_eq!(private_validation["valid"], json!(false));
-        assert!(
-            private_lines.is_empty(),
-            "private glow_words must emit zero schema_validation log lines, got: {private_lines:?}"
-        );
-
+            crate::FACET_DESCRIPTION_CONTEXT,
+        ] {
+            let mut private_text = bad_payload.to_owned();
+            let mut private_lines = Vec::new();
+            let private_validation = apply_schema_validation_with_sink(
+                context,
+                &mut private_text,
+                Some(&schema),
+                &mut |line| private_lines.push(line.to_owned()),
+            )
+            .expect("validation result returned");
+            assert_eq!(private_validation["valid"], json!(false));
+            assert!(
+                private_lines.is_empty(),
+                "private {context} must emit zero schema_validation log lines, got: {private_lines:?}"
+            );
+        }
         let mut normal_text = bad_payload.to_owned();
         let mut normal_lines = Vec::new();
         let normal_validation = apply_schema_validation_with_sink(

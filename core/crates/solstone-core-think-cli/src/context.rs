@@ -209,6 +209,8 @@ pub struct ThinkContext {
         solstone_core_system::work_retry::Attempt,
     )>,
     pub(crate) cancel_checkpoint: Arc<dyn Fn() -> bool + Send + Sync>,
+    pub(crate) generator:
+        Option<Arc<dyn solstone_core_talent_runtime::facet_description::GenerateExecutor>>,
     pub(crate) sense_executor: Option<Arc<dyn solstone_core_sense::SenseExecutor>>,
     pub(crate) phase_runner:
         Option<Arc<dyn crate::phase_process::PhaseProcessRunner + Send + Sync>>,
@@ -270,6 +272,7 @@ impl ThinkContext {
             status: ThinkStatus::default(),
             retry,
             cancel_checkpoint,
+            generator: None,
             sense_executor: None,
             phase_runner: Some(phase_runner),
             voices: Arc::default(),
@@ -379,10 +382,19 @@ impl ThinkContext {
             status: ThinkStatus::default(),
             retry: None,
             cancel_checkpoint: Arc::new(|| false),
+            generator: None,
             sense_executor: None,
             phase_runner: None,
             voices: Arc::default(),
         })
+    }
+
+    pub fn with_generate_executor(
+        mut self,
+        executor: Arc<dyn solstone_core_talent_runtime::facet_description::GenerateExecutor>,
+    ) -> Self {
+        self.generator = Some(executor);
+        self
     }
 
     pub fn with_sense_executor(

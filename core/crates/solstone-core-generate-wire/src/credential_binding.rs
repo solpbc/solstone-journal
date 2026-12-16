@@ -1523,7 +1523,7 @@ mod loopback {
     }
 
     fn journal_dir(name: &str) -> PathBuf {
-        let path = PathBuf::from("/var/tmp").join(format!(
+        let path = std::env::temp_dir().join(format!(
             "solstone-binding-{name}-{}-{}",
             std::process::id(),
             SystemTime::now()

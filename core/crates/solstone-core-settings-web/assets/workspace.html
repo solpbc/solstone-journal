@@ -856,6 +856,29 @@ input:checked + .slider:before {
   color: var(--ink-faint);
 }
 
+#facetDescDisplay, #facetDescSuggestionText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.facet-desc-options {
+  margin-top: 0.5rem;
+  font-size: 0.9em;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.facet-desc-options summary {
+  padding-block: 0.8rem;
+  cursor: pointer;
+}
+.facet-desc-options summary, .facet-desc-options button {
+  min-height: 46px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.facet-desc-options button { margin-inline-end: 0.75rem; }
+#facetDescSuggestionText { margin: 0; color: var(--ink); }
+
 .facet-desc-missing-note {
   margin-top: 0.65rem;
   padding: 0.65rem 0.85rem;
@@ -4253,9 +4276,19 @@ button:focus:not(:focus-visible) {
         <label for="facetDescInput">{{journal.window.settings.field.label.description}}</label>
         <div class="editable-field" id="facetDescField">
           <span class="field-display" id="facetDescDisplay">{{journal.window.settings.visible.text.no.description.set}}</span>
-          <textarea class="field-input" id="facetDescInput" rows="3" style="display:none"></textarea>
+          <textarea class="field-input" id="facetDescInput" aria-describedby="facetDescField-hint facetDescSource" rows="3" style="display:none"></textarea>
         </div>
-        <small id="facetDescField-hint">{{journal.window.settings.visible.text.facet.description.appearance.hint}}</small>
+        <small id="facetDescField-hint" role="status">{{journal.window.settings.visible.text.facet.description.appearance.hint}}</small>
+        <div class="facet-desc-options">
+          <div id="facetDescSource"></div>
+          <button hidden type="button" class="clues-link-btn" id="facetDescKeep">{{journal.window.settings.facet.description.keep}}</button>
+          <button hidden type="button" class="clues-link-btn" id="facetDescUndo">{{journal.window.settings.facet.description.undo}}</button>
+          <details hidden id="facetDescSuggestion">
+            <summary>{{journal.window.settings.facet.description.suggestion}}</summary>
+            <p id="facetDescSuggestionText"></p>
+            <button type="button" class="clues-link-btn" id="facetDescUse">{{journal.window.settings.facet.description.use}}</button>
+          </details>
+        </div>
         <div class="facet-desc-missing-note" id="facetDescMissingNote" hidden></div>
         <div class="facet-desc-clues-bridge" id="facetDescCluesBridge" hidden></div>
       </div>
@@ -6355,6 +6388,15 @@ function showFieldStatus(el, type, message) {
 function hydrateFacetDetail(facet) {
   facetDetailSlugState = facet.facet || facet.name || facetDetailSlugState;
   facetConfig = facet.config || {};
+  facetSending = new Map();
+  facetDescUndo = null;
+  setFacetDescriptionBusy(false);
+  document.getElementById('facetDescSuggestion').open = false;
+  const input = document.getElementById('facetDescInput');
+  input.style.display = 'none';
+  document.getElementById('facetDescDisplay').style.display = 'flex';
+  const hint = prepareFieldErrorHost(input);
+  hint.textContent = fieldHelperText.get(hint);
   facetDetailTabLoaded = new Set();
   resetFacetCluesDetailState();
   if (!ctx.disposed) window.SettingsRender.renderFacetDetailPage(settingsPage, {
@@ -6443,15 +6485,38 @@ function currentFacetMarkState() {
   return { kind: 'none', icon: '', emoji: '', label: '', svg: '' };
 }
 
+function setFacetDescriptionBusy(busy) {
+  document.getElementById('facetDescInput').readOnly = busy;
+  for (const name of ['Input', 'Display', 'Keep', 'Use', 'Undo']) {
+    window.SolFocus.setBusy(document.getElementById('facetDesc' + name), busy);
+  }
+}
+
+function renderFacetDescription() {
+  const text = facetConfig.description || '';
+  const automatic = facetConfig.description_automatic;
+  const suggestion = facetConfig.description_suggestion || '';
+  const display = document.getElementById('facetDescDisplay');
+  display.textContent = text || window.JournalI18n.render('journal.window.settings.settings.content.no.description.set');
+  document.getElementById('facetDescInput').value = text;
+  document.getElementById('facetDescSource').textContent = !text ? '' : window.JournalI18n.render(
+    automatic ? 'journal.window.settings.facet.description.automatic' : 'journal.window.settings.facet.description.owner'
+  );
+  document.getElementById('facetDescKeep').hidden = !automatic || !text;
+  document.getElementById('facetDescUndo').hidden = facetDescUndo === null;
+  const details = document.getElementById('facetDescSuggestion');
+  details.hidden = !!automatic || !suggestion.trim() || suggestion.trim() === text.trim();
+  if (details.hidden) details.open = false;
+  document.getElementById('facetDescSuggestionText').textContent = details.hidden ? '' : suggestion;
+  renderFacetDescMissingNote();
+}
+
 function populateFacetForm(facetName, config) {
   const title = config.title || facetName;
   document.getElementById('facetTitleDisplay').textContent = title;
   document.getElementById('facetTitleInput').value = title;
 
-  const desc = config.description || window.JournalI18n.render('journal.window.settings.settings.content.no.description.set');
-  document.getElementById('facetDescDisplay').textContent = desc;
-  document.getElementById('facetDescInput').value = config.description || '';
-  renderFacetDescMissingNote();
+  if (document.getElementById('facetDescInput').style.display !== 'block') renderFacetDescription();
 
   const color = config.color || 'var(--orange)';
   document.getElementById('colorPreview').style.backgroundColor = color;
@@ -6466,6 +6531,18 @@ function populateFacetForm(facetName, config) {
 function setupFacetEditing() {
   setupDoubleTapEdit('facetTitleField', 'facetTitleDisplay', 'facetTitleInput', 'title');
   setupDoubleTapEdit('facetDescField', 'facetDescDisplay', 'facetDescInput', 'description');
+  const display = document.getElementById('facetDescDisplay');
+  display.setAttribute('aria-describedby', 'facetDescField-hint facetDescSource');
+  const keep = document.getElementById('facetDescKeep');
+  const use = document.getElementById('facetDescUse');
+  const undo = document.getElementById('facetDescUndo');
+  // Once typing begins the previous choice is no longer what the field shows.
+  document.getElementById('facetDescInput').oninput = () => {
+    keep.hidden = undo.hidden = document.getElementById('facetDescSuggestion').hidden = true;
+  };
+  keep.onclick = () => saveFacetField('description', display.textContent, keep);
+  use.onclick = () => saveFacetField('description', document.getElementById('facetDescSuggestionText').textContent, use);
+  undo.onclick = () => saveFacetField('description', facetDescUndo, undo);
   const iconTrigger = document.getElementById('iconTrigger');
   if (iconTrigger) {
     iconTrigger.onclick = () => {
@@ -6495,8 +6572,11 @@ function setupFacetEditing() {
 function setupDoubleTapEdit(fieldId, displayId, inputId, configKey) {
   const display = document.getElementById(displayId);
   const input = document.getElementById(inputId);
+  let original;
 
   const openEditor = () => {
+    if (configKey === 'description' && facetSending.has(configKey)) return;
+    original = input.value;
     display.style.display = 'none';
     input.style.display = 'block';
     input.focus();
@@ -6517,9 +6597,23 @@ function setupDoubleTapEdit(fieldId, displayId, inputId, configKey) {
   };
 
   input.onblur = () => {
+    if (configKey === 'description') {
+      if (input.readOnly) return;
+      const value = input.value.trim() ? input.value : '';
+      if (input.value !== original && (value || !facetConfig.description_automatic)) {
+        saveFacetField(configKey, value, input);
+        return;
+      }
+      const hint = prepareFieldErrorHost(input);
+      hint.textContent = fieldHelperText.get(hint);
+      input.style.display = 'none';
+      display.style.display = 'flex';
+      renderFacetDescription();
+      return;
+    }
     const value = input.value.trim();
-    if (configKey === 'description' || value) {
-      display.textContent = value || (configKey === 'description' ? window.JournalI18n.render('journal.window.settings.visible.text.no.description.set.variant2') : facetConfig.title);
+    if (value) {
+      display.textContent = value;
       display.style.display = 'flex';
       input.style.display = 'none';
       saveFacetField(configKey, value, input);
@@ -7105,8 +7199,9 @@ function setupMutedAction() {
   };
 }
 
-// Each facet field's value while its save is out, as JSON.
-const facetSending = new Map();
+// A fresh map per detail visit also distinguishes a return to the same slug.
+let facetSending = new Map();
+let facetDescUndo = null;
 
 async function saveFacetFields(key, patch, triggerEl) {
   if (!facetDetailSlugState || !patch || typeof patch !== 'object') return;
@@ -7116,20 +7211,43 @@ async function saveFacetFields(key, patch, triggerEl) {
     const current = facetConfig?.[field] ?? '';
     return JSON.stringify(current) === JSON.stringify(value);
   });
-  if (unchanged) return;
-  const sending = JSON.stringify(patch);
-  if (facetSending.get(key) === sending) return;
-  facetSending.set(key, sending);
+  const description = key === 'description';
+  if (unchanged && !(description && facetConfig.description_automatic)) return;
+  const pending = facetSending;
+  const sending = JSON.stringify(description && facetConfig.id ? { ...patch, expected_id: facetConfig.id } : patch);
+  if (pending.get(key) === sending || (description && pending.has(key))) return;
+  pending.set(key, sending);
+  const input = document.getElementById('facetDescInput');
+  const previous = facetConfig.description_automatic ? '' : (facetConfig.description || '');
+  if (description) setFacetDescriptionBusy(true);
 
   try {
     const response = await settingsFetch(`/app/settings/api/facet/${encodeURIComponent(facetDetailSlugState)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch)
+      body: sending
     });
     const result = await response.json();
-    if (result.success) {
-      facetConfig = result.config;
+    if (pending !== facetSending || pending.get(key) !== sending || ctx.disposed) return;
+    if (result.success && result.config && (!facetConfig.id || result.config.id === facetConfig.id)) {
+      const held = description && settingsHeld(triggerEl);
+      if (description) {
+        facetDescUndo = triggerEl.id === 'facetDescUndo' ? null : previous;
+        input.style.display = 'none';
+        document.getElementById('facetDescDisplay').style.display = 'flex';
+        document.getElementById('facetDescSuggestion').open = false;
+        facetConfig.description = result.config.description || '';
+        facetConfig.description_suggestion = result.config.description_suggestion;
+        facetConfig.description_automatic = result.config.description_automatic;
+      } else {
+        // An older color or title response cannot undo a description choice.
+        facetConfig = {
+          ...result.config,
+          description: facetConfig.description,
+          description_suggestion: facetConfig.description_suggestion,
+          description_automatic: facetConfig.description_automatic,
+        };
+      }
       populateFacetForm(facetDetailSlugState, facetConfig);
       refreshFacetDetailHeader();
       if (Object.prototype.hasOwnProperty.call(patch, 'description') || Object.prototype.hasOwnProperty.call(patch, 'title')) {
@@ -7138,14 +7256,21 @@ async function saveFacetFields(key, patch, triggerEl) {
       if (triggerEl) {
         showFieldStatus(triggerEl, 'saved');
       }
+      if (held) settingsLand(held, [document.getElementById('facetDescDisplay')]);
     } else {
       throw new Error(result.error);
     }
   } catch (err) {
+    if (pending !== facetSending || pending.get(key) !== sending || ctx.disposed) return;
+    if (description) {
+      showFieldStatus(input, 'error', window.JournalI18n.render('journal.window.settings.save.not.saved'));
+      return;
+    }
     console.error('Save error:', err);
     notifyError(window.JournalI18n.render('journal.window.settings.settings.feedback.save.failed'), err.message);
   } finally {
-    if (facetSending.get(key) === sending) facetSending.delete(key);
+    if (pending.get(key) === sending) pending.delete(key);
+    if (description && pending === facetSending && !ctx.disposed) setFacetDescriptionBusy(false);
   }
 }
 
@@ -7696,9 +7821,7 @@ function renderFacetCluesDetail() {
   editDescBtn.type = 'button';
   editDescBtn.addEventListener('click', () => {
     switchFacetDetailTab('appearance');
-    const field = document.getElementById('facetDescField');
-    if (field) field.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-    document.getElementById('facetDescInput')?.focus();
+    document.getElementById('facetDescDisplay').click();
   });
   descHead.appendChild(editDescBtn);
   descBox.appendChild(descHead);

@@ -193,7 +193,7 @@ pub fn update_facet(
     journal_root: &Path,
     facet_dir: &str,
     title: &str,
-    description: &str,
+    description: Option<&str>,
     color: &str,
     emoji: &str,
     icon: Option<&str>,
@@ -207,10 +207,12 @@ pub fn update_facet(
         .as_object_mut()
         .expect("facet declaration reader returns an object");
     object.insert("title".to_owned(), Value::String(title.to_owned()));
-    object.insert(
-        "description".to_owned(),
-        Value::String(description.to_owned()),
-    );
+    if let Some(description) = description {
+        object.insert(
+            "description".to_owned(),
+            Value::String(description.to_owned()),
+        );
+    }
     object.insert("color".to_owned(), Value::String(color.to_owned()));
     object.insert("emoji".to_owned(), Value::String(emoji.to_owned()));
     match icon.filter(|icon| !icon.is_empty()) {

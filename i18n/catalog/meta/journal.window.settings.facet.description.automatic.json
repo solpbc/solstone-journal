@@ -1,0 +1,16 @@
+{
+  "description": "Attribution when the current facet description comes from the journal.",
+  "context": "Journal window, Settings, facet appearance.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4797661f560e19cea1bc42727796e5ec9d883768a9de16e06c2fe4769a8c78c9",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

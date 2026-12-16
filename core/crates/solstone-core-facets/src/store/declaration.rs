@@ -62,7 +62,14 @@ pub fn read_facet_declaration(
     };
     Ok(Some(FacetDeclarationSnapshot {
         title: string_field(object.get("title")),
-        description: string_field(object.get("description")),
+        description: object
+            .get("description")
+            .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty())
+            .map_or_else(
+                || string_field(object.get("description_suggestion")),
+                str::to_owned,
+            ),
         color: string_field(object.get("color")),
         emoji: string_field(object.get("emoji")),
         icon: non_empty_string(object.get("icon")).map(str::to_owned),
@@ -297,7 +304,14 @@ pub fn observe_facet_declaration(
     };
     Ok(Some(FacetDeclarationSnapshot {
         title: string_field(object.get("title")),
-        description: string_field(object.get("description")),
+        description: object
+            .get("description")
+            .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty())
+            .map_or_else(
+                || string_field(object.get("description_suggestion")),
+                str::to_owned,
+            ),
         color: string_field(object.get("color")),
         emoji: string_field(object.get("emoji")),
         icon: non_empty_string(object.get("icon")).map(str::to_owned),

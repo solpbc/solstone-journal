@@ -4113,6 +4113,18 @@ journal.window.settings.visible.text.faces.photos.how.runs = cette recherche s�
 
 journal.window.settings.visible.text.facet = facette
 
+journal.window.settings.facet.description.automatic = ton journal propose cette description à partir des activités de cette facette.
+
+journal.window.settings.facet.description.keep = garder cette formulation
+
+journal.window.settings.facet.description.owner = ton journal garde ta formulation. vide ce champ pour le laisser mettre à jour la description.
+
+journal.window.settings.facet.description.suggestion = une suggestion de ton journal
+
+journal.window.settings.facet.description.use = utiliser cette formulation
+
+journal.window.settings.facet.description.undo = annuler la modification
+
 journal.window.settings.visible.text.facet.description.appearance.hint = indique à ton journal ce qui a sa place ici et ce qui n’y a pas sa place, pour répartir ta journée entre tes facettes. sélectionne ou appuie sur Entrée pour modifier.
 
 journal.window.settings.visible.text.facet.description.hint = indique à ton journal ce qui a sa place ici et ce qui n’y a pas sa place, pour répartir ta journée entre tes facettes.

@@ -3604,6 +3604,18 @@ journal.window.settings.visible.text.faces.photos.how.runs = ဂျာနယ်�
 
 journal.window.settings.visible.text.facet = ကဏ္ဍ
 
+journal.window.settings.facet.description.automatic = ဤကဏ္ဍရှိ လှုပ်ရှားမှုများအပေါ် အခြေခံ၍ သင့်ဂျာနယ်က ဤဖော်ပြချက်ကို အကြံပြုထားသည်။
+
+journal.window.settings.facet.description.keep = ဤစာသားကို ဆက်ထားပါ
+
+journal.window.settings.facet.description.owner = သင့်ဂျာနယ်က သင့်စာသားကို မပြောင်းဘဲ သိမ်းထားသည်။ ဖော်ပြချက်ကို ဂျာနယ်က ပြင်ဆင်ပေးနိုင်ရန် ဤအကွက်ကို ရှင်းပါ။
+
+journal.window.settings.facet.description.suggestion = သင့်ဂျာနယ်မှ အကြံပြုချက်
+
+journal.window.settings.facet.description.use = ဤစာသားကို သုံးပါ
+
+journal.window.settings.facet.description.undo = ပြောင်းလဲမှုကို ပြန်ဖျက်ပါ
+
 journal.window.settings.visible.text.facet.description.appearance.hint = ဤနေရာနှင့် သက်ဆိုင်သည်၊ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသဖြင့် တစ်နေ့တာကို ကဏ္ဍများကြား ခွဲထည့်နိုင်သည်။ တည်းဖြတ်ရန် ရွေးပါ သို့မဟုတ် enter ကို နှိပ်ပါ။
 
 journal.window.settings.visible.text.facet.description.hint = ဤနေရာနှင့် သက်ဆိုင်သည်၊ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသဖြင့် တစ်နေ့တာကို ကဏ္ဍများကြား ခွဲထည့်နိုင်သည်။
