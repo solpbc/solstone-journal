@@ -1373,9 +1373,13 @@
     if (addedMs !== null) {
       parts.push(t('journal.window.sources.syncs.last.added', [['when', relative(addedMs, opts.now, opts.timeZone)]]));
     }
-    const checkedMs = parseTime(sync.last_checked_at);
-    if (checkedMs !== null) {
-      parts.push(t('journal.window.sources.syncs.last.checked', [['when', relative(checkedMs, opts.now, opts.timeZone)]]));
+    if (data.syncing === true) {
+      parts.push(COPY.syncSyncing);
+    } else {
+      const checkedMs = parseTime(sync.last_checked_at);
+      if (checkedMs !== null) {
+        parts.push(t('journal.window.sources.syncs.last.checked', [['when', relative(checkedMs, opts.now, opts.timeZone)]]));
+      }
     }
 
     const leftOut = lo.total > 0

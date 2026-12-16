@@ -2366,6 +2366,27 @@ test('sources email row renders Microsoft stopped, needed, and unreachable atten
   }
 });
 
+test('steady email row shows syncing instead of last checked when data.syncing is true', () => {
+  const i18n = journalContext({}).JournalI18n;
+  const t = (key, args) => i18n.render(key, args || []);
+  const baseBody = {
+    source: 'email', state: 'on', phase: 'steady',
+    provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+    connected: true,
+    accounting: { sent_total: 10, in_journal: 3, removed_by_owner: 0, outside_choice: 7, left_out: { total: 0 } },
+    sync: { last_added_at: '2026-04-12T10:00:00Z', last_checked_at: '2026-04-12T10:05:00Z' },
+  };
+  const checkedPrefix = t('journal.window.sources.syncs.last.checked', [['when', '']]).trim();
+  const idleRoot = render({ clients: ok([]), email: { status: 200, body: Object.assign({}, baseBody, { syncing: false }) } });
+  const idleRow = idleRoot.querySelector('[data-sync="email"]');
+  assert.ok(idleRow.textContent.includes(checkedPrefix), 'idle email row shows last checked');
+
+  const syncingRoot = render({ clients: ok([]), email: { status: 200, body: Object.assign({}, baseBody, { syncing: true }) } });
+  const syncingRow = syncingRoot.querySelector('[data-sync="email"]');
+  assert.ok(syncingRow.textContent.includes(t('journal.window.sources.syncs.state.syncing')), 'syncing label present');
+  assert.ok(!syncingRow.textContent.includes(checkedPrefix), 'last checked omitted while syncing');
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {

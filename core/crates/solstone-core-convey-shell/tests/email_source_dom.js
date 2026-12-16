@@ -163,10 +163,18 @@ function harness(manifestDir, handler, opts = {}) {
   const timers = new Map();
   let nextTimer = 1;
   const ready = [];
+  const dispatchedEvents = [];
   const win = {
     document: doc,
     location: opts.location || { pathname: '/app/sources/email', href: 'http://journal.test/app/sources/email', protocol: 'http:', hostname: 'journal.test' },
     logError: () => {},
+    CustomEvent: class CustomEvent {
+      constructor(type, init) { this.type = type; this.detail = init ? init.detail : null; }
+    },
+    dispatchEvent(ev) {
+      dispatchedEvents.push(ev && ev.type ? ev.type : String(ev));
+      return true;
+    },
   };
   win.top = win;
   if (opts.winExtras) Object.assign(win, opts.winExtras);
@@ -219,7 +227,15 @@ function harness(manifestDir, handler, opts = {}) {
   const detail = win.SolSelectiveSync.getDetail('email');
   assert.notStrictEqual(detail, null, 'email detail registered on SolSelectiveSync');
   const handle = detail.mount(viewCtx, root, win.SolSelectiveSync);
-  return { doc, root, requests, timers, ready, viewCtx, handle };
+  async function firePollTimer() {
+    const entries = [...timers.entries()];
+    assert.ok(entries.length > 0, 'expected an armed poll timer');
+    const [id, entry] = entries[0];
+    timers.delete(id);
+    entry.fn();
+    await settle();
+  }
+  return { doc, root, requests, timers, ready, dispatchedEvents, viewCtx, handle, firePollTimer };
 }
 
 function iso(ms) { return new Date(ms).toISOString().replace('.000Z', 'Z'); }
@@ -2714,6 +2730,1142 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       'short-code card renders after native_broker invalid_redirect_uri fallback'
     );
     hFallback.handle.dispose();
+  });
+
+  await test('initial steady load with syncing=true polls until settled, shows checking state, and refreshes shell badges', async () => {
+    const copy = journalContext({}).JournalI18n;
+    let gets = 0;
+    const h = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        gets += 1;
+        if (gets === 1) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: true,
+              accounting: { sent_total: 10, in_journal: 0, removed_by_owner: 0, outside_choice: 7, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies', 'new_messages'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: null, last_checked_at: null },
+              runs: [],
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false,
+            accounting: { sent_total: 10, in_journal: 3, removed_by_owner: 0, outside_choice: 7, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies', 'new_messages'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW - 5 * 1000), last_checked_at: iso(NOW - 2 * 1000) },
+            runs: [{ id: 'run-1', synced_at: iso(NOW - 5 * 1000), range_label: '30d', messages: 3, live_messages: 3 }],
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+
+    assert.strictEqual(h.timers.size, 1, 'initial syncing=true arms a poll timer');
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')));
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.settings.granola.checking.now')));
+    const checkBtn = h.root.querySelector('[data-email-action="check-now"]');
+    assert.strictEqual(checkBtn.textContent, copy.render('journal.window.settings.settings.feedback.checking'));
+    assert.strictEqual(checkBtn.disabled, true);
+    assert.strictEqual(checkBtn.getAttribute('aria-busy'), 'true');
+    assert.strictEqual(h.dispatchedEvents.filter((e) => e === 'sol:refresh-shell-badges').length, 0);
+
+    await h.firePollTimer();
+    assert.strictEqual(h.timers.size, 0, 'polling stops once syncing returns to false');
+    assert.ok(!h.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')), 'checking notice clears when sync finishes');
+    assert.ok(!h.root.textContent.includes(copy.render('journal.window.settings.granola.checking.now')), 'checking now clears when sync finishes');
+    assert.strictEqual(h.root.querySelector('[data-fact="in_journal"]').textContent.includes('3'), true, 'in_journal updates automatically');
+    assert.notStrictEqual(h.root.querySelector('[data-past-syncs="true"]'), null, 'past syncs fold renders after completion');
+    const checkBtnAfter = h.root.querySelector('[data-email-action="check-now"]');
+    assert.strictEqual(checkBtnAfter.textContent, copy.render('journal.window.sources.email.steady.action.check'));
+    assert.strictEqual(checkBtnAfter.disabled, false);
+    assert.strictEqual(checkBtnAfter.getAttribute('aria-busy'), null);
+    assert.strictEqual(h.dispatchedEvents.filter((e) => e === 'sol:refresh-shell-badges').length, 1, 'badge refresh fires on sync completion');
+    h.handle.dispose();
+  });
+
+  await test('POST /choice returning steady with syncing=true polls until counts, timestamps, and past syncs appear', async () => {
+    const copy = journalContext({}).JournalI18n;
+    let pollStep = 0;
+    const h = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        pollStep += 1;
+        if (pollStep === 1) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'setting_up', phase: 'awaiting_choice',
+              provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+              connected: true, syncing: false, microsoft_sign_in_offered: true,
+              scan: { complete: true, checked: 10, total: 10, sent_found: 5, eligible_sent: 5, earliest_month: 'november 2026' },
+              accounting: { sent_total: 5, in_journal: 0, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+              sync: { last_added_at: null, last_checked_at: null },
+              runs: [],
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+            connected: true, syncing: false, microsoft_sign_in_offered: true,
+            accounting: { sent_total: 5, in_journal: 3, removed_by_owner: 0, outside_choice: 2, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies', 'new_messages', 'forwards'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW - 3 * 1000), last_checked_at: iso(NOW - 2 * 1000) },
+            runs: [{ id: 'ms-run-1', synced_at: iso(NOW - 3 * 1000), range_label: '30d', messages: 3, live_messages: 3 }],
+          },
+        };
+      }
+      if (url.startsWith('/app/sources/api/email/choice/preview') && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            counts: { '30d': 3, '6m': 5, '1y': 5, all: 5, none: 0 },
+            earliest_month: 'november 2026',
+            left_out: { total: 0 },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/choice' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            success: true,
+            status: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+              connected: true, syncing: true, microsoft_sign_in_offered: true,
+              accounting: { sent_total: 5, in_journal: 0, removed_by_owner: 0, outside_choice: 2, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies', 'new_messages', 'forwards'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: null, last_checked_at: null },
+              runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+
+    h.root.querySelector('[data-email-action="confirm-choice"]').click();
+    await settle();
+    assert.strictEqual(h.timers.size, 1, 'choice sync arms poll timer');
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.steady.check.started')));
+    assert.strictEqual(h.root.querySelector('[data-fact="in_journal"]').textContent.includes('0'), true);
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.settings.granola.checking.now')));
+
+    await h.firePollTimer();
+    assert.strictEqual(h.timers.size, 0);
+    assert.strictEqual(h.root.querySelector('[data-fact="in_journal"]').textContent.includes('3'), true);
+    assert.ok(!h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.steady.check.started')));
+    assert.notStrictEqual(h.root.querySelector('[data-past-syncs="true"]'), null);
+    assert.strictEqual(h.dispatchedEvents.filter((e) => e === 'sol:refresh-shell-badges').length, 1);
+    h.handle.dispose();
+  });
+
+  await test('POST /sync covers Gmail/Outlook/IMAP check-now lifecycle, 0-new settle, already-settled response, attention fault, and duplicate-click guard', async () => {
+    const copy = journalContext({}).JournalI18n;
+    // 1. IMAP check-now with 0 new messages + in-flight duplicate-click guard.
+    let syncPosts = 0;
+    let resolveSyncPost = null;
+    let imapPolls = 0;
+    const hImap = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        imapPolls += 1;
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'imap', auth_mode: 'password', account: 'maya@fastmail.com', host: 'imap.fastmail.com',
+            connected: true, syncing: false,
+            accounting: { sent_total: 10, in_journal: 4, removed_by_owner: 0, outside_choice: 6, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW - 60 * MIN), last_checked_at: iso(NOW - (imapPolls === 1 ? 30 * MIN : 0)) },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/sync' && method === 'POST') {
+        syncPosts += 1;
+        return new Promise((resolve) => {
+          resolveSyncPost = () => resolve({
+            status: 200,
+            body: {
+              started: true,
+              status: {
+                source: 'email', state: 'on', phase: 'steady',
+                provider: 'imap', auth_mode: 'password', account: 'maya@fastmail.com', host: 'imap.fastmail.com',
+                connected: true, syncing: true,
+                accounting: { sent_total: 10, in_journal: 4, removed_by_owner: 0, outside_choice: 6, left_out: { total: 0 } },
+                choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+                sync: { last_added_at: iso(NOW - 60 * MIN), last_checked_at: iso(NOW - 30 * MIN) },
+                runs: [],
+              },
+            },
+          });
+        });
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+
+    const firstCheckBtn = hImap.root.querySelector('[data-email-action="check-now"]');
+    firstCheckBtn.fire({ type: 'click', preventDefault() {} });
+    await flush();
+    // Clicking again while POST /sync is in flight must not emit a duplicate POST.
+    const busyCheckBtn = hImap.root.querySelector('[data-email-action="check-now"]');
+    assert.strictEqual(busyCheckBtn.disabled, true);
+    assert.strictEqual(busyCheckBtn.getAttribute('aria-busy'), 'true');
+    assert.strictEqual(busyCheckBtn.textContent, copy.render('journal.window.settings.settings.feedback.checking'));
+    busyCheckBtn.fire({ type: 'click', preventDefault() {} });
+    await flush();
+    assert.strictEqual(syncPosts, 1, 'in-flight POST /sync ignores duplicate clicks');
+
+    resolveSyncPost();
+    await settle();
+    assert.ok(hImap.root.textContent.includes(copy.render('journal.window.sources.email.imap.steady.check.started')));
+    // Clicking again while syncing=true must not emit a duplicate POST.
+    hImap.root.querySelector('[data-email-action="check-now"]').fire({ type: 'click', preventDefault() {} });
+    await flush();
+    assert.strictEqual(syncPosts, 1, 'syncing=true ignores duplicate check-now clicks');
+
+    await hImap.firePollTimer();
+    assert.strictEqual(hImap.timers.size, 0);
+    assert.ok(!hImap.root.textContent.includes(copy.render('journal.window.sources.email.imap.steady.check.started')), 'IMAP checking notice clears on 0-new-messages completion');
+    assert.strictEqual(hImap.root.querySelector('[data-email-action="check-now"]').disabled, false);
+    hImap.handle.dispose();
+
+    // 2. Already-settled POST /sync (syncing: false) leaves no stuck checking notice.
+    const hFast = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false,
+            accounting: { sent_total: 10, in_journal: 4, removed_by_owner: 0, outside_choice: 6, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: null, last_checked_at: iso(NOW - 30 * MIN) },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/sync' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            started: true,
+            status: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: false,
+              accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+              runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    hFast.root.querySelector('[data-email-action="check-now"]').click();
+    await settle();
+    assert.strictEqual(hFast.timers.size, 0);
+    assert.ok(!hFast.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')), 'already-settled sync does not stick a checking notice');
+    assert.strictEqual(hFast.root.querySelector('[data-fact="in_journal"]').textContent.includes('5'), true);
+    hFast.handle.dispose();
+
+    // 3. Check-now polling into needs_attention surfaces fault and fires badge refresh.
+    let faultPolls = 0;
+    const hFault = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        faultPolls += 1;
+        if (faultPolls === 1) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: false,
+              accounting: { sent_total: 10, in_journal: 4, removed_by_owner: 0, outside_choice: 6, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: null, last_checked_at: iso(NOW - 30 * MIN) },
+              runs: [],
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'needs_attention', phase: 'needs_attention',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false, attention_reason: 'unreachable',
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/sync' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            started: true,
+            status: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: true,
+              accounting: { sent_total: 10, in_journal: 4, removed_by_owner: 0, outside_choice: 6, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: null, last_checked_at: iso(NOW - 30 * MIN) },
+              runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    hFault.root.querySelector('[data-email-action="check-now"]').click();
+    await settle();
+    await hFault.firePollTimer();
+    assert.strictEqual(hFault.timers.size, 0);
+    assert.notStrictEqual(hFault.root.querySelector('[data-email-action="retry-sync"]'), null, 'fault switches steady screen to needs_attention');
+    assert.ok(!hFault.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')));
+    assert.strictEqual(hFault.dispatchedEvents.filter((e) => e === 'sol:refresh-shell-badges').length, 1);
+    hFault.handle.dispose();
+  });
+
+  await test('needs_attention retry-sync polls across re-failure and recovery, and PUT /password polls while keeping saved receipt', async () => {
+    const copy = journalContext({}).JournalI18n;
+    // 1. Retryable needs_attention -> re-failure with same reason clears checking -> retry -> recovery to steady.
+    let retryPolls = 0;
+    let retryPosts = 0;
+    const hRetry = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        retryPolls += 1;
+        if (retryPolls <= 2) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'needs_attention', phase: 'needs_attention',
+              provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+              connected: true, syncing: false, attention_reason: 'unreachable',
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+            connected: true, syncing: false,
+            accounting: { sent_total: 5, in_journal: 5, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/sync' && method === 'POST') {
+        retryPosts += 1;
+        return {
+          status: 200,
+          body: {
+            started: true,
+            status: {
+              source: 'email', state: 'needs_attention', phase: 'needs_attention',
+              provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+              connected: true, syncing: true, attention_reason: 'unreachable',
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    hRetry.root.querySelector('[data-email-action="retry-sync"]').click();
+    await settle();
+    assert.strictEqual(hRetry.timers.size, 1);
+    assert.ok(hRetry.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.steady.check.started')));
+    const retryBusy = hRetry.root.querySelector('[data-email-action="retry-sync"]');
+    assert.strictEqual(retryBusy.disabled, true);
+    assert.strictEqual(retryBusy.getAttribute('aria-busy'), 'true');
+    assert.strictEqual(retryBusy.textContent, copy.render('journal.window.settings.settings.feedback.checking'));
+    // Duplicate click ignored while syncing=true.
+    retryBusy.fire({ type: 'click', preventDefault() {} });
+    await flush();
+    assert.strictEqual(retryPosts, 1);
+
+    // First poll settles back to needs_attention with the same reason.
+    await hRetry.firePollTimer();
+    assert.strictEqual(hRetry.timers.size, 0);
+    assert.ok(!hRetry.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.steady.check.started')));
+    const retryAfterFail = hRetry.root.querySelector('[data-email-action="retry-sync"]');
+    assert.strictEqual(retryAfterFail.disabled, false);
+    assert.strictEqual(retryAfterFail.textContent, copy.render('journal.window.sources.selective.action.try.again'));
+
+    // Second retry recovers to steady.
+    retryAfterFail.click();
+    await settle();
+    await hRetry.firePollTimer();
+    assert.strictEqual(hRetry.timers.size, 0);
+    assert.notStrictEqual(hRetry.root.querySelector('[data-email-action="check-now"]'), null, 'recovered to steady screen');
+    hRetry.handle.dispose();
+
+    // 2. PUT /password returning syncing=true polls while showing saved receipt + checking, then keeps saved receipt.
+    let pwPolls = 0;
+    const hPw = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        pwPolls += 1;
+        if (pwPolls === 1) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'needs_attention', phase: 'needs_attention',
+              provider: 'gmail', auth_mode: 'password', account: 'maya.chen@gmail.com',
+              connected: true, syncing: false, attention_reason: 'password_rejected',
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'password', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false,
+            accounting: { sent_total: 10, in_journal: 8, removed_by_owner: 0, outside_choice: 2, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/password' && method === 'PUT') {
+        return {
+          status: 200,
+          body: {
+            success: true,
+            status: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'password', account: 'maya.chen@gmail.com',
+              connected: true, syncing: true,
+              accounting: { sent_total: 10, in_journal: 6, removed_by_owner: 0, outside_choice: 4, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: iso(NOW - 60 * MIN), last_checked_at: null },
+              runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    hPw.root.querySelector('#email-new-password').input('abcd efgh ijkl mnop');
+    hPw.root.querySelector('[data-email-action="save-password"]').click();
+    await settle();
+    assert.strictEqual(hPw.timers.size, 1);
+    assert.ok(hPw.root.textContent.includes(copy.render('journal.window.sources.email.attention.password.saved')));
+    assert.ok(hPw.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')));
+
+    await hPw.firePollTimer();
+    assert.strictEqual(hPw.timers.size, 0);
+    assert.ok(hPw.root.textContent.includes(copy.render('journal.window.sources.email.attention.password.saved')), 'saved receipt persists after sync settles');
+    assert.ok(!hPw.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')), 'checking notice clears after sync settles');
+    assert.strictEqual(hPw.root.querySelector('[data-fact="in_journal"]').textContent.includes('8'), true);
+    hPw.handle.dispose();
+  });
+
+  await test('gmail_switch_receipt latches across syncing polls and clears on account switch or disconnect', async () => {
+    const copy = journalContext({}).JournalI18n;
+    let gets = 0;
+    const h = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        gets += 1;
+        if (gets === 1) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: true, gmail_switch_receipt: true,
+              accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: iso(NOW - 10 * MIN), last_checked_at: null },
+              runs: [],
+            },
+          };
+        }
+        if (gets === 2) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: false, gmail_switch_receipt: false,
+              accounting: { sent_total: 10, in_journal: 6, removed_by_owner: 0, outside_choice: 4, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+              runs: [],
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'other.account@gmail.com',
+            connected: true, syncing: false, gmail_switch_receipt: false,
+            accounting: { sent_total: 3, in_journal: 3, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email' && method === 'DELETE') {
+        return {
+          status: 200,
+          body: {
+            status: {
+              source: 'email', state: 'off', phase: 'disconnected',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: false, syncing: false, gmail_switch_receipt: false,
+              accounting: { sent_total: 10, in_journal: 6, removed_by_owner: 0, outside_choice: 4, left_out: { total: 0 } },
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.gmail.switch.receipt')));
+
+    await h.firePollTimer();
+    assert.ok(
+      h.root.textContent.includes(copy.render('journal.window.sources.email.gmail.switch.receipt')),
+      'one-time gmail_switch_receipt survives subsequent poll where backend already consumed it'
+    );
+    assert.strictEqual(h.root.querySelector('[data-fact="in_journal"]').textContent.includes('6'), true);
+
+    // Account change clears the latched receipt.
+    h.doc.visibilityState = 'visible';
+    h.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.ok(!h.root.textContent.includes(copy.render('journal.window.sources.email.gmail.switch.receipt')), 'receipt clears on account change');
+
+    // Separate disconnect case clears a latched receipt too.
+    let dGets = 0;
+    const hDisc = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        dGets += 1;
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false, gmail_switch_receipt: dGets === 1,
+            accounting: { sent_total: 10, in_journal: 6, removed_by_owner: 0, outside_choice: 4, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email' && method === 'DELETE') {
+        return {
+          status: 200,
+          body: {
+            status: {
+              source: 'email', state: 'off', phase: 'disconnected',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: false, syncing: false, gmail_switch_receipt: false,
+              accounting: { sent_total: 10, in_journal: 6, removed_by_owner: 0, outside_choice: 4, left_out: { total: 0 } },
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.ok(hDisc.root.textContent.includes(copy.render('journal.window.sources.email.gmail.switch.receipt')));
+    hDisc.root.querySelector('[data-email-action="disconnect"]').click();
+    await settle();
+    hDisc.root.querySelector('[data-modal-confirm="true"]').click();
+    await settle();
+    assert.ok(!hDisc.root.textContent.includes(copy.render('journal.window.sources.email.gmail.switch.receipt')), 'receipt clears on disconnect');
+    // Falsifiability check: returning to steady for the same account with gmail_switch_receipt:false must NOT resurrect the latched receipt.
+    hDisc.doc.visibilityState = 'visible';
+    hDisc.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.strictEqual(dGets, 2);
+    assert.notStrictEqual(hDisc.root.querySelector('[data-email-action="check-now"]'), null, 're-rendered steady screen for same account');
+    assert.ok(
+      !hDisc.root.textContent.includes(copy.render('journal.window.sources.email.gmail.switch.receipt')),
+      'disconnect cleared latched gmailSwitchReceiptAccount rather than merely hiding it on disconnected screen'
+    );
+    hDisc.handle.dispose();
+    h.handle.dispose();
+  });
+
+  await test('stale in-flight polls (200 and 500) are dropped across mutations, and failed mutations re-arm active polling', async () => {
+    const copy = journalContext({}).JournalI18n;
+    // 1. In-flight GET /email (200 syncing:false) resolving after POST /sync (syncing:true) does not clobber syncing.
+    let getCalls = 0;
+    let resolveStaleGet = null;
+    const hRace = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        getCalls += 1;
+        if (getCalls === 1) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: false,
+              accounting: { sent_total: 10, in_journal: 2, removed_by_owner: 0, outside_choice: 8, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: null, last_checked_at: iso(NOW - 10 * MIN) },
+              runs: [],
+            },
+          };
+        }
+        if (getCalls === 2) {
+          return new Promise((resolve) => {
+            resolveStaleGet = () => resolve({
+              status: 200,
+              body: {
+                source: 'email', state: 'on', phase: 'steady',
+                provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+                connected: true, syncing: false,
+                accounting: { sent_total: 10, in_journal: 2, removed_by_owner: 0, outside_choice: 8, left_out: { total: 0 } },
+                choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+                sync: { last_added_at: null, last_checked_at: iso(NOW - 10 * MIN) },
+                runs: [],
+              },
+            });
+          });
+        }
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false,
+            accounting: { sent_total: 10, in_journal: 9, removed_by_owner: 0, outside_choice: 1, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/sync' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            started: true,
+            status: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: true,
+              accounting: { sent_total: 10, in_journal: 2, removed_by_owner: 0, outside_choice: 8, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: null, last_checked_at: iso(NOW - 10 * MIN) },
+              runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    // Kick off a visibilitychange poll and hold it open while user clicks check-now.
+    hRace.doc.visibilityState = 'visible';
+    hRace.doc.fire({ type: 'visibilitychange' });
+    await flush();
+    assert.strictEqual(getCalls, 2);
+    hRace.root.querySelector('[data-email-action="check-now"]').click();
+    await settle();
+    assert.strictEqual(hRace.timers.size, 1);
+    assert.ok(hRace.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')));
+    // Stale 200 poll resolves after POST /sync -> must be dropped.
+    resolveStaleGet();
+    await settle();
+    assert.strictEqual(hRace.timers.size, 1, 'stale 200 poll does not stop active sync polling');
+    assert.ok(hRace.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')));
+    // Fresh poll settles.
+    await hRace.firePollTimer();
+    assert.strictEqual(hRace.root.querySelector('[data-fact="in_journal"]').textContent.includes('9'), true);
+    hRace.handle.dispose();
+
+    // 2. Stale 500 poll resolving mid-mutation must NOT re-arm a cleared timer while mutation is in flight.
+    let errGetCalls = 0;
+    let resolveStaleErr = null;
+    let resolveSyncMut = null;
+    const hStaleErr = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        errGetCalls += 1;
+        if (errGetCalls === 1) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'setting_up', phase: 'scanning',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: false,
+              scan: { complete: false, checked: 5, total: 20 },
+            },
+          };
+        }
+        return new Promise((resolve) => {
+          resolveStaleErr = () => resolve({ status: 500, body: { code: 'internal' } });
+        });
+      }
+      if (url === '/app/sources/api/email/scan/cancel' && method === 'POST') {
+        return new Promise((resolve) => {
+          resolveSyncMut = () => resolve({ status: 500, body: { code: 'storage' } });
+        });
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.strictEqual(hStaleErr.timers.size, 1);
+    // Fire poll timer so GET #2 is in flight.
+    const [[pollId, pollEntry]] = [...hStaleErr.timers.entries()];
+    hStaleErr.timers.delete(pollId);
+    pollEntry.fn();
+    await flush();
+    assert.strictEqual(errGetCalls, 2);
+    // Start cancel-scan mutation (clears timers and bumps statusSeq).
+    hStaleErr.root.querySelector('[data-email-action="cancel-scan"]').click();
+    await flush();
+    assert.strictEqual(hStaleErr.timers.size, 0);
+    // Stale 500 poll resolves while mutation is still in flight -> must NOT re-arm timer.
+    resolveStaleErr();
+    await settle();
+    assert.strictEqual(hStaleErr.timers.size, 0, 'stale 500 poll does not re-arm timer mid-mutation');
+    // Mutation itself fails -> error notice renders AND active scan polling is re-scheduled.
+    resolveSyncMut();
+    await settle();
+    assert.strictEqual(hStaleErr.timers.size, 1, 'failed mutation re-arms polling on scanning phase');
+    hStaleErr.handle.dispose();
+
+    // 3. Failed PUT /password (409 busy) while syncing=true re-arms polling.
+    const hBusyPw = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'password', account: 'maya.chen@gmail.com',
+            connected: true, syncing: true,
+            accounting: { sent_total: 10, in_journal: 2, removed_by_owner: 0, outside_choice: 8, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: null, last_checked_at: null },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/password' && method === 'PUT') {
+        return { status: 409, body: { code: 'busy' } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.strictEqual(hBusyPw.timers.size, 1);
+    hBusyPw.root.querySelector('[data-email-action="toggle-password"]').click();
+    await settle();
+    hBusyPw.root.querySelector('#email-new-password').input('abcd efgh ijkl mnop');
+    hBusyPw.root.querySelector('[data-email-action="save-password"]').click();
+    await settle();
+    assert.strictEqual(hBusyPw.timers.size, 1, '409 busy PUT /password re-arms active sync polling');
+    hBusyPw.handle.dispose();
+  });
+
+  await test('poll dedup preserves open details node, modal cancel flushes deferred repaint, phase fault interrupts inline form, and visibilitychange respects dispose', async () => {
+    const copy = journalContext({}).JournalI18n;
+    let gets = 0;
+    const h = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        gets += 1;
+        if (gets <= 2) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'password', account: 'maya.chen@gmail.com',
+              connected: true, syncing: true,
+              accounting: { sent_total: 10, in_journal: 2, removed_by_owner: 0, outside_choice: 8, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: iso(NOW - 5 * MIN), last_checked_at: null },
+              runs: [{ id: 'run-1', synced_at: iso(NOW - 5 * MIN), range_label: '30d', messages: 2, live_messages: 2 }],
+            },
+          };
+        }
+        if (gets === 3) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'password', account: 'maya.chen@gmail.com',
+              connected: true, syncing: false,
+              accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+              runs: [{ id: 'run-1', synced_at: iso(NOW - 5 * MIN), range_label: '30d', messages: 2, live_messages: 2 }],
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'needs_attention', phase: 'needs_attention',
+            provider: 'gmail', auth_mode: 'password', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false, attention_reason: 'unreachable',
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+
+    // 1. Unchanged poll preserves exact <details data-past-syncs="true"> DOM node identity.
+    const detailsBefore = h.root.querySelector('[data-past-syncs="true"]');
+    assert.notStrictEqual(detailsBefore, null);
+    detailsBefore.setAttribute('open', 'open');
+    await h.firePollTimer();
+    assert.strictEqual(h.root.querySelector('[data-past-syncs="true"]'), detailsBefore, 'unchanged poll does not rebuild DOM');
+    assert.strictEqual(detailsBefore.hasAttribute('open'), true);
+
+    // 2. Open disconnect modal while syncing=true -> poll settles syncing=false -> modal stays intact -> Cancel flushes deferred paint.
+    h.root.querySelector('[data-email-action="disconnect"]').click();
+    await settle();
+    const modal = h.root.querySelector('[data-modal="disconnect-gmail"]');
+    assert.notStrictEqual(modal, null);
+    await h.firePollTimer();
+    assert.strictEqual(h.root.querySelector('[data-modal="disconnect-gmail"]'), modal, 'modal stays open while poll finishes');
+    assert.strictEqual(h.timers.size, 0);
+    modal.querySelector('[data-modal-cancel="true"]').click();
+    await settle();
+    assert.strictEqual(h.root.querySelector('[data-modal="disconnect-gmail"]'), null);
+    assert.strictEqual(h.root.querySelector('[data-fact="in_journal"]').textContent.includes('5'), true, 'deferred repaint flushes on modal cancel');
+    assert.ok(!h.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')));
+
+    // 3. visibilitychange: hidden clears an armed poll timer and suppresses re-arming while hidden; visible resumes catch-up.
+    let visGets = 0;
+    const hVis = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        visGets += 1;
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: visGets <= 3,
+            accounting: { sent_total: 10, in_journal: visGets <= 3 ? 2 : 7, removed_by_owner: 0, outside_choice: 3, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+            runs: [],
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.strictEqual(hVis.timers.size, 1, 'poll timer armed while syncing and visible');
+    hVis.doc.visibilityState = 'hidden';
+    hVis.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.strictEqual(hVis.timers.size, 0, 'hidden clears the armed poll timer');
+    // Returning to visible fires catch-up fetch #2 (still syncing: true) -> re-arms timer.
+    hVis.doc.visibilityState = 'visible';
+    hVis.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.strictEqual(visGets, 2);
+    assert.strictEqual(hVis.timers.size, 1, 'visible return resumes polling while syncing');
+    // If hidden again before an in-flight syncing:true poll resolves, schedulePollIfNeeded does not re-arm.
+    const [[visTimerId, visTimerEntry]] = [...hVis.timers.entries()];
+    hVis.timers.delete(visTimerId);
+    hVis.doc.visibilityState = 'hidden';
+    visTimerEntry.fn();
+    await settle();
+    assert.strictEqual(visGets, 3);
+    assert.strictEqual(hVis.timers.size, 0, 'hidden prevents poll timer re-arm even when response has syncing: true');
+    // Returning visible fetches GET #4 (syncing: false) and updates in_journal.
+    hVis.doc.visibilityState = 'visible';
+    hVis.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.strictEqual(visGets, 4);
+    assert.strictEqual(hVis.timers.size, 0);
+    assert.strictEqual(hVis.root.querySelector('[data-fact="in_journal"]').textContent.includes('7'), true);
+    hVis.handle.dispose();
+
+    // 4. Phase fault interrupts open inline password form on visible return.
+    h.root.querySelector('[data-email-action="toggle-password"]').click();
+    await settle();
+    assert.notStrictEqual(h.root.querySelector('#email-new-password'), null);
+    h.doc.visibilityState = 'visible';
+    h.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.strictEqual(h.root.querySelector('#email-new-password'), null, 'needs_attention phase change repaints over inline password form');
+    assert.notStrictEqual(h.root.querySelector('[data-email-action="retry-sync"]'), null);
+
+    // 5. After dispose(), visibilitychange fires 0 additional fetches.
+    const getsBeforeDispose = gets;
+    h.handle.dispose();
+    h.doc.visibilityState = 'visible';
+    h.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.strictEqual(gets, getsBeforeDispose, 'visibilitychange listener is cleaned up on dispose()');
+  });
+
+  await test('disconnect/trash set busy against visibilitychange, stale non-poll fetchStatus is dropped, and background poll preserves switchMode', async () => {
+    const copy = journalContext({}).JournalI18n;
+    // 1. In-flight DELETE /email blocks visibilitychange poll.
+    let discGets = 0;
+    let resolveDelete = null;
+    const hDisc = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        discGets += 1;
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false,
+            accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email' && method === 'DELETE') {
+        return new Promise((resolve) => {
+          resolveDelete = () => resolve({
+            status: 200,
+            body: {
+              status: {
+                source: 'email', state: 'off', phase: 'disconnected',
+                provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+                connected: false, syncing: false,
+                accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+              },
+            },
+          });
+        });
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    hDisc.root.querySelector('[data-email-action="disconnect"]').click();
+    await settle();
+    hDisc.root.querySelector('[data-modal-confirm="true"]').click();
+    await flush();
+    hDisc.doc.visibilityState = 'visible';
+    hDisc.doc.fire({ type: 'visibilitychange' });
+    await flush();
+    assert.strictEqual(discGets, 1, 'visibilitychange does not fire GET while DELETE /email is in flight');
+    resolveDelete();
+    await settle();
+    assert.ok(hDisc.root.textContent.includes(copy.render('journal.window.sources.email.disconnected.reconnect')));
+    hDisc.handle.dispose();
+
+    // 2. Stale non-poll fetchStatus(false) after trash-run resolving after concurrent POST /sync does not clobber syncing: true.
+    let trashGets = 0;
+    let resolvePostTrashGet = null;
+    const hTrash = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        trashGets += 1;
+        if (trashGets === 1) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: false,
+              accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+              runs: [{ id: 'run-1', synced_at: iso(NOW), range_label: '30d', messages: 2, live_messages: 2 }],
+            },
+          };
+        }
+        return new Promise((resolve) => {
+          resolvePostTrashGet = () => resolve({
+            status: 200,
+            body: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: false,
+              accounting: { sent_total: 10, in_journal: 3, removed_by_owner: 2, outside_choice: 5, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+              runs: [],
+            },
+          });
+        });
+      }
+      if (url === '/app/sources/api/email/runs/run-1/delete' && method === 'GET') {
+        return { status: 200, body: { messages: 2, synced_at: iso(NOW) } };
+      }
+      if (url === '/app/sources/api/email/runs/run-1' && method === 'DELETE') {
+        return { status: 200, body: { moved_messages: 2, trash_ids: ['t1'] } };
+      }
+      if (url === '/app/sources/api/email/sync' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            started: true,
+            status: {
+              source: 'email', state: 'on', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: true,
+              accounting: { sent_total: 10, in_journal: 3, removed_by_owner: 2, outside_choice: 5, left_out: { total: 0 } },
+              choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+              sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+              runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    hTrash.root.querySelector('[data-trash-run="run-1"]').click();
+    await settle();
+    hTrash.root.querySelector('[data-modal-confirm="true"]').click();
+    await flush();
+    await flush();
+    await flush();
+    assert.strictEqual(trashGets, 2, 'post-trash fetchStatus(false) is in flight');
+    // Concurrent check-now starts syncing=true while post-trash GET is still in flight.
+    hTrash.root.querySelector('[data-email-action="check-now"]').click();
+    await settle();
+    assert.strictEqual(hTrash.timers.size, 1);
+    assert.ok(hTrash.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')));
+    // Stale fetchStatus(false) resolves -> must be dropped!
+    resolvePostTrashGet();
+    await settle();
+    assert.strictEqual(hTrash.timers.size, 1, 'stale non-poll fetchStatus(false) does not clobber syncing=true');
+    assert.ok(hTrash.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')));
+    hTrash.handle.dispose();
+
+    // 3. Background poll transitioning needs_attention -> steady while switchMode is open keeps switchMode intact.
+    let swGets = 0;
+    const hSw = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        swGets += 1;
+        if (swGets === 1) {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'needs_attention', phase: 'needs_attention',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: true, attention_reason: 'unreachable',
+              microsoft_sign_in_offered: true,
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false, microsoft_sign_in_offered: true,
+            accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: iso(NOW), last_checked_at: iso(NOW) },
+            runs: [],
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.strictEqual(hSw.timers.size, 1);
+    hSw.root.querySelector('[data-email-action="open-switch"]').click();
+    await settle();
+    assert.notStrictEqual(hSw.root.querySelector('[data-switch-banner]'), null);
+    await hSw.firePollTimer();
+    assert.notStrictEqual(hSw.root.querySelector('[data-switch-banner]'), null, 'background poll phase change does not yank user out of switchMode');
+    // Leaving switchMode paints the recovered steady screen immediately.
+    hSw.root.querySelector('[data-email-action="switch-cancel"]').click();
+    await settle();
+    assert.notStrictEqual(hSw.root.querySelector('[data-email-action="check-now"]'), null, 'cancel switchMode paints recovered steady screen');
+    hSw.handle.dispose();
+
+    // 4. Hidden -> visible while oauthWaiting -> cancel while syncing: true re-arms active polling.
+    let oauthPollGets = 0;
+    const hOAuth = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        oauthPollGets += 1;
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: oauthPollGets === 1, microsoft_sign_in_offered: true,
+            accounting: { sent_total: 10, in_journal: oauthPollGets === 1 ? 0 : 4, removed_by_owner: 0, outside_choice: 6, left_out: { total: 0 } },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: null, last_checked_at: null },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-wait-1',
+            mode: 'device_code',
+            user_code: 'W4X5Y6Z7',
+            verification_uri: 'https://www.microsoft.com/link',
+            verification_uri_complete: null,
+            expires_in: 900,
+            interval: 5,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-wait-1' && method === 'GET') {
+        return { status: 200, body: { state: 'pending' } };
+      }
+      if (url === '/app/sources/api/email/microsoft/cancel' && method === 'POST') {
+        return { status: 200, body: { cancelled: true } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.strictEqual(hOAuth.timers.size, 1, 'initial syncing arms poll timer');
+    hOAuth.root.querySelector('[data-email-action="open-switch"]').click();
+    await settle();
+    hOAuth.root.querySelector('[data-email-action="microsoft-code-connect"]').click();
+    await settle();
+    hOAuth.root.querySelector('[data-modal-confirm="true"]').click();
+    await settle();
+    // Tab hides while OAuth is waiting (clears sync poll timer) and returns visible while still waiting.
+    hOAuth.doc.visibilityState = 'hidden';
+    hOAuth.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    hOAuth.doc.visibilityState = 'visible';
+    hOAuth.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.strictEqual(oauthPollGets, 1, 'visible return skipped sync poll while oauthWaiting');
+    // Canceling switch/OAuth re-arms active sync polling so the syncing page catches up.
+    hOAuth.root.querySelector('[data-email-action="switch-cancel"]').click();
+    await settle();
+    assert.strictEqual(hOAuth.timers.size, 1, 'canceling OAuth/switch re-arms active sync poll timer');
+    await hOAuth.firePollTimer();
+    assert.strictEqual(hOAuth.root.querySelector('[data-fact="in_journal"]').textContent.includes('4'), true, 're-armed poll catches up counts');
+    hOAuth.handle.dispose();
   });
 
   return cases;

@@ -644,15 +644,20 @@
 
   function mount(ctx, root, frame) {
     const doc = global.document;
-    const ended = () => !!ctx.disposed;
+    let disposed = false;
+    const ended = () => disposed || !!ctx.disposed;
     const nowFn = typeof ctx.now === 'function' ? ctx.now : () => Date.now();
     const timeZone = ctx.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     const state = {
       status: null,
+      lastStatusKey: '',
+      statusSeq: 0,
+      paintDeferred: false,
+      gmailSwitchReceiptAccount: '',
       loadFailed: false,
       reported: false,
-      busy: false,
+      busy: '',
       errorMsg: '',
       errorFocusPw: false,
       noticeTone: '',
@@ -767,6 +772,20 @@
       if (!keepError) state.oauthError = '';
     }
 
+    function isSyncing(snap) {
+      return Boolean(snap && snap.syncing === true);
+    }
+
+    function syncingNoticeText(snap) {
+      const msMode = isMicrosoftMailbox(snap);
+      const imapMode = isImapProvider(snap && snap.provider);
+      return t(msMode
+        ? 'journal.window.sources.email.microsoft.steady.check.started'
+        : (imapMode
+          ? 'journal.window.sources.email.imap.steady.check.started'
+          : 'journal.window.sources.email.steady.check.started'));
+    }
+
     function closeModal() {
       if (state.activeModal) {
         state.activeModal.close(false);
@@ -774,11 +793,19 @@
       }
     }
 
+    function flushDeferredPaint() {
+      if (state.paintDeferred) {
+        state.paintDeferred = false;
+        paint();
+      }
+    }
+
     function schedulePollIfNeeded() {
       clearPoll();
       if (ended() || !state.status) return;
+      if (doc && doc.visibilityState === 'hidden') return;
       const phase = state.status.phase;
-      if (phase === 'scanning' || phase === 'fetching') {
+      if (phase === 'scanning' || phase === 'fetching' || isSyncing(state.status)) {
         state.pollTimer = ctx.setTimeout(() => {
           state.pollTimer = 0;
           fetchStatus(true);
@@ -820,13 +847,35 @@
       } else {
         state.previewError = t('journal.window.sources.email.error.preview');
       }
-      paint();
+      if (state.activeModal || state.switchMode || state.oauthWaiting) {
+        state.paintDeferred = true;
+      } else {
+        paint();
+      }
     }
 
     function applyStatus(snap, fromPoll) {
       const prevPhase = state.status ? state.status.phase : null;
+      const prevState = state.status ? state.status.state : null;
+      const prevSyncing = isSyncing(state.status);
+      const nextSyncing = isSyncing(snap);
+      const nextKey = JSON.stringify(snap);
+      const changed = nextKey !== state.lastStatusKey || state.loadFailed;
       state.status = snap;
+      state.lastStatusKey = nextKey;
       state.loadFailed = false;
+      if (snap && snap.gmail_switch_receipt === true && isGmailApiStatus(snap) && snap.account) {
+        state.gmailSwitchReceiptAccount = String(snap.account);
+      } else if (
+        !snap
+        || snap.phase === 'disconnected'
+        || snap.phase === 'not_connected'
+        || snap.state === 'off'
+        || !isGmailApiStatus(snap)
+        || (state.gmailSwitchReceiptAccount && String(snap.account || '') !== state.gmailSwitchReceiptAccount)
+      ) {
+        state.gmailSwitchReceiptAccount = '';
+      }
       if (snap && snap.account && !state.emailInput) {
         state.emailInput = snap.account;
       }
@@ -854,25 +903,49 @@
         state.keepOriginals = false;
         state.widenMode = false;
         state.reconnectMode = false;
-        state.switchMode = false;
+        if (!fromPoll) state.switchMode = false;
         fetchPreview();
       } else if (snap && (snap.phase === 'steady' || snap.phase === 'scanning') && prevPhase !== snap.phase) {
         state.widenMode = false;
         state.reconnectMode = false;
-        state.switchMode = false;
+        if (!fromPoll) state.switchMode = false;
       }
-      if (!fromPoll && snap && snap.state === 'needs_attention') {
+      if (snap && (snap.state === 'needs_attention' || snap.phase === 'needs_attention') && !state.switchMode) {
         state.widenMode = false;
-        state.reconnectMode = false;
-        state.switchMode = false;
+        state.replacePwOpen = false;
+        if (!fromPoll) {
+          state.reconnectMode = false;
+        }
       }
-      paint();
+      const nextAttention = Boolean(snap && (snap.state === 'needs_attention' || snap.phase === 'needs_attention'));
+      const prevAttention = prevState !== null && (prevState === 'needs_attention' || prevPhase === 'needs_attention');
+      if (
+        (prevSyncing && !nextSyncing)
+        || (prevPhase === 'fetching' && snap && snap.phase !== 'fetching')
+        || (prevPhase === 'scanning' && snap && snap.phase !== 'scanning')
+        || (prevState !== null && prevAttention !== nextAttention)
+      ) {
+        if (frame && typeof frame.notifyBadgesRefresh === 'function') {
+          frame.notifyBadgesRefresh();
+        }
+      }
+      const modalOrFlowOpen = Boolean(state.activeModal || state.switchMode || state.oauthWaiting);
+      const inlineFormOpen = Boolean(state.widenMode || state.replacePwOpen);
+      const sameScreenState = Boolean(snap && snap.phase === prevPhase && snap.state === prevState);
+      const deferPaint = fromPoll && (modalOrFlowOpen || (inlineFormOpen && sameScreenState));
+      if (!fromPoll || (changed && !deferPaint)) {
+        paint();
+      } else if (fromPoll && changed && deferPaint) {
+        state.paintDeferred = true;
+      }
       schedulePollIfNeeded();
     }
 
     async function fetchStatus(fromPoll) {
+      const seq = ++state.statusSeq;
       const res = await apiRequest(EMAIL_API, 'GET');
       if (ended() || !res) return;
+      if (seq !== state.statusSeq) return;
       if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.phase !== 'string') {
         if (!fromPoll) {
           state.loadFailed = true;
@@ -1025,7 +1098,10 @@
         apiRequest(signInEndpoints().cancel, 'POST', cancelPayload).catch(() => {});
       }
       resetOAuthUi(false);
-      if (!silent) paint();
+      if (!silent) {
+        paint();
+        schedulePollIfNeeded();
+      }
     }
 
     function deviceCodeRemainingSeconds(dc) {
@@ -1129,6 +1205,8 @@
         state.microsoftReplaceExisting = false;
         state.errorMsg = '';
       }
+      state.statusSeq += 1;
+      clearPoll();
       applyStatus(status, false);
     }
 
@@ -1167,6 +1245,7 @@
       }
       signInFailed(code, res.body, false);
       paint();
+      schedulePollIfNeeded();
     }
 
     function updateDeviceCodeCopiedUi() {
@@ -1446,6 +1525,7 @@
             signInFailed(fallbackCode, null, false);
           }
           paint();
+          schedulePollIfNeeded();
           return;
         }
         if (ended() || seq !== state.oauthSeq) return;
@@ -1454,6 +1534,7 @@
           resetOAuthUi(true);
           signInFailed(terminalStartError.code, terminalStartError.detail, terminalStartError.isDeviceCode);
           paint();
+          schedulePollIfNeeded();
           return;
         }
         const directBody = out && out.ok && out.result && out.result.ok && out.result.body;
@@ -1479,6 +1560,7 @@
               releaseServerAttempt(attemptId);
             }
             paint();
+            schedulePollIfNeeded();
           }
           return;
         }
@@ -1502,6 +1584,7 @@
           state.oauthError = prevErr;
         }
         paint();
+        schedulePollIfNeeded();
         return;
       }
 
@@ -1515,6 +1598,7 @@
           signInFailed(terminalStartError.code, terminalStartError.detail, terminalStartError.isDeviceCode);
         }
         paint();
+        schedulePollIfNeeded();
         return;
       }
       if (typeof global.open === 'function') {
@@ -1533,11 +1617,13 @@
       if (waited && waited.reason === 'cancelled') {
         resetOAuthUi(false);
         paint();
+        schedulePollIfNeeded();
         return;
       }
       resetOAuthUi(true);
       signInFailed((waited && waited.reason) || 'expired', waited && waited.detail, false);
       paint();
+      schedulePollIfNeeded();
     }
 
     // Direct RFC 8628 short-code sign-in for Microsoft (another device,
@@ -1568,6 +1654,7 @@
         resetOAuthUi(true);
         signInFailed(code, res.body, true);
         paint();
+        schedulePollIfNeeded();
         return;
       }
 
@@ -1599,6 +1686,7 @@
       if (waited && waited.reason === 'cancelled') {
         resetOAuthUi(false);
         paint();
+        schedulePollIfNeeded();
         return;
       }
       const reason = (waited && waited.reason) || 'expired';
@@ -1613,6 +1701,7 @@
       resetOAuthUi(true);
       signInFailed(reason, waited && waited.detail, true);
       paint();
+      schedulePollIfNeeded();
     }
 
     function startMicrosoftSignIn(purpose, opts) {
@@ -1679,7 +1768,7 @@
         cancelLabel: t('journal.window.sources.email.switch.banner.back', [['account', current]]),
         confirmLabel: t('journal.window.sources.email.microsoft.switch.modal.confirm'),
         danger: false,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: (close) => {
           close(false);
           state.activeModal = null;
@@ -1798,14 +1887,16 @@
         }
         if (pinnedFingerprint) payload.cert_sha256 = pinnedFingerprint;
       }
-      state.busy = true;
+      state.statusSeq += 1;
+      clearPoll();
+      state.busy = 'connect';
       state.errorMsg = '';
       state.errorFocusPw = false;
       if (!pinnedFingerprint) state.pendingCertFingerprint = '';
       paint();
       const res = await apiRequest(CONNECT_API, 'POST', payload);
       if (ended() || !res) return;
-      state.busy = false;
+      state.busy = '';
       if (res.ok && res.body && res.body.status) {
         state.passwordInput = '';
         state.showPassword = false;
@@ -1823,6 +1914,7 @@
         state.errorMsg = '';
         state.errorFocusPw = false;
         paint();
+        schedulePollIfNeeded();
         return;
       }
       state.pendingCertFingerprint = '';
@@ -1835,6 +1927,7 @@
         || code === 'password_expired'
         || (!imapMode && code === 'invalid_input');
       paint();
+      schedulePollIfNeeded();
       if (state.errorFocusPw) {
         const pwInput = root.querySelector('#email-app-password');
         if (pwInput && typeof pwInput.focus === 'function') pwInput.focus();
@@ -1845,17 +1938,20 @@
       const providerMode = isMicrosoftMailbox(state.status)
         ? 'microsoft'
         : isImapProvider(state.status && state.status.provider);
-      state.busy = true;
+      state.statusSeq += 1;
+      clearPoll();
+      state.busy = 'scan';
       state.errorMsg = '';
       paint();
       const res = await apiRequest(SCAN_CANCEL_API, 'POST', {});
       if (ended() || !res) return;
-      state.busy = false;
+      state.busy = '';
       if (res.ok && res.body && res.body.status) {
         applyStatus(res.body.status, false);
       } else {
         state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
         paint();
+        schedulePollIfNeeded();
       }
     }
 
@@ -1863,17 +1959,20 @@
       const providerMode = isMicrosoftMailbox(state.status)
         ? 'microsoft'
         : isImapProvider(state.status && state.status.provider);
-      state.busy = true;
+      state.statusSeq += 1;
+      clearPoll();
+      state.busy = 'scan';
       state.errorMsg = '';
       paint();
       const res = await apiRequest(SCAN_RESUME_API, 'POST', {});
       if (ended() || !res) return;
-      state.busy = false;
+      state.busy = '';
       if (res.ok && res.body && res.body.status) {
         applyStatus(res.body.status, false);
       } else {
         state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
         paint();
+        schedulePollIfNeeded();
       }
     }
 
@@ -1882,7 +1981,9 @@
       const providerMode = isMicrosoftMailbox(state.status)
         ? 'microsoft'
         : isImapProvider(state.status && state.status.provider);
-      state.busy = true;
+      state.statusSeq += 1;
+      clearPoll();
+      state.busy = 'choice';
       state.errorMsg = '';
       paint();
       const res = await apiRequest(CHOICE_API, 'POST', {
@@ -1892,7 +1993,7 @@
         keep_originals: state.keepOriginals,
       });
       if (ended() || !res) return;
-      state.busy = false;
+      state.busy = '';
       if (res.ok && res.body && res.body.status) {
         state.widenMode = false;
         state.noticeTone = '';
@@ -1901,31 +2002,30 @@
       } else {
         state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
         paint();
+        schedulePollIfNeeded();
       }
     }
 
     async function triggerSync() {
+      if (state.busy || isSyncing(state.status)) return;
       const snap = state.status || {};
       const imapMode = isImapProvider(snap.provider);
       const msMode = isMicrosoftMailbox(snap);
-      state.busy = true;
+      state.statusSeq += 1;
+      clearPoll();
+      state.busy = 'check';
       state.errorMsg = '';
       state.noticeText = '';
       paint();
       const res = await apiRequest(SYNC_API, 'POST', {});
       if (ended() || !res) return;
-      state.busy = false;
+      state.busy = '';
       if (res.ok && res.body && res.body.status) {
-        state.noticeTone = 'ok';
-        state.noticeText = t(msMode
-          ? 'journal.window.sources.email.microsoft.steady.check.started'
-          : (imapMode
-            ? 'journal.window.sources.email.imap.steady.check.started'
-            : 'journal.window.sources.email.steady.check.started'));
         applyStatus(res.body.status, false);
       } else {
         state.errorMsg = mapErrorCode(res.body && res.body.code, msMode ? 'microsoft' : imapMode);
         paint();
+        schedulePollIfNeeded();
       }
     }
 
@@ -1942,13 +2042,15 @@
         paint();
         return;
       }
-      state.busy = true;
+      state.statusSeq += 1;
+      clearPoll();
+      state.busy = 'password';
       state.errorMsg = '';
       paint();
       const payload = imapMode ? { password: pw } : { app_password: pw };
       const res = await apiRequest(PASSWORD_API, 'PUT', payload);
       if (ended() || !res) return;
-      state.busy = false;
+      state.busy = '';
       if (res.ok && res.body && res.body.status) {
         state.newPasswordInput = '';
         state.showNewPassword = false;
@@ -1966,6 +2068,7 @@
         const code = res.body && typeof res.body.code === 'string' ? res.body.code : '';
         state.errorMsg = mapErrorCode(code, imapMode);
         paint();
+        schedulePollIfNeeded();
         const input = root.querySelector('#email-new-password');
         if (input && typeof input.focus === 'function') input.focus();
       }
@@ -2008,10 +2111,18 @@
         cancelLabel: t('journal.window.sources.selective.action.cancel'),
         confirmLabel: t('journal.window.sources.selective.action.disconnect'),
         danger: true,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: async (close) => {
+          if (state.busy) return;
+          state.statusSeq += 1;
+          clearPoll();
+          state.busy = 'disconnect';
           const res = await apiRequest(EMAIL_API, 'DELETE');
-          if (ended() || !res) return;
+          if (ended() || !res) {
+            state.busy = '';
+            return;
+          }
+          state.busy = '';
           close(false);
           state.activeModal = null;
           if (res.ok && res.body && res.body.status) {
@@ -2027,6 +2138,7 @@
           } else {
             state.errorMsg = mapErrorCode(res.body && res.body.code, msMode ? 'microsoft' : imapMode);
             paint();
+            schedulePollIfNeeded();
           }
         },
       };
@@ -2085,14 +2197,22 @@
           ['count', countStr],
         ]),
         danger: true,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: async (close) => {
+          if (state.busy) return;
+          state.statusSeq += 1;
+          clearPoll();
+          state.busy = 'trash';
           const delRes = await apiRequest(
             EMAIL_API + '/runs/' + encodeURIComponent(run.id),
             'DELETE',
             { erase: false, backups: false }
           );
-          if (ended() || !delRes) return;
+          if (ended() || !delRes) {
+            state.busy = '';
+            return;
+          }
+          state.busy = '';
           close(false);
           state.activeModal = null;
           if (delRes.ok && delRes.body) {
@@ -2107,6 +2227,7 @@
           } else {
             state.errorMsg = t('journal.window.sources.email.error.action');
             paint();
+            schedulePollIfNeeded();
           }
         },
       });
@@ -2114,11 +2235,13 @@
 
     async function recoverRunReceipt() {
       if (!state.runReceipt || !state.runReceipt.trashIds.length) return;
-      state.busy = true;
+      state.statusSeq += 1;
+      clearPoll();
+      state.busy = 'recover';
       paint();
       const res = await apiRequest(TRASH_RECOVER_API, 'POST', { ids: state.runReceipt.trashIds });
       if (ended() || !res) return;
-      state.busy = false;
+      state.busy = '';
       const failedCount = res.body && Array.isArray(res.body.failed) ? res.body.failed.length : 0;
       if (res.ok && failedCount === 0) {
         state.runReceipt = Object.assign({}, state.runReceipt, { recovered: true, recoverError: false });
@@ -2126,6 +2249,7 @@
       } else {
         state.runReceipt = Object.assign({}, state.runReceipt, { recoverError: true });
         paint();
+        schedulePollIfNeeded();
       }
     }
 
@@ -2824,6 +2948,7 @@
             cancelEmailOAuth(true);
             state.switchMode = false;
             paint();
+            schedulePollIfNeeded();
           });
           act.appendChild(keepBtn);
         }
@@ -3262,6 +3387,7 @@
           cancelEmailOAuth(true);
           state.switchMode = false;
           paint();
+          schedulePollIfNeeded();
         });
         banner.appendChild(keepBtn);
         body.appendChild(banner);
@@ -3903,15 +4029,22 @@
         return;
       }
 
+      const syncingNow = isSyncing(snap);
       if (state.noticeText) {
         body.appendChild(frame.renderNotice(doc, { tone: state.noticeTone || 'ok', text: state.noticeText }));
+      }
+      if (syncingNow) {
+        body.appendChild(frame.renderNotice(doc, { tone: 'ok', text: syncingNoticeText(snap) }));
       }
       if (state.errorMsg) {
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
       }
 
       // One-time receipt after switching from an app password
-      if (snap.gmail_switch_receipt === true && isGmailApiStatus(snap)) {
+      const receiptLatched = Boolean(
+        state.gmailSwitchReceiptAccount && state.gmailSwitchReceiptAccount === String(snap.account || '')
+      );
+      if ((snap.gmail_switch_receipt === true || receiptLatched) && isGmailApiStatus(snap)) {
         const receiptActs = frame.el(doc, 'span', 'ss-receipt-actions');
         receiptActs.appendChild(frame.link(
           doc,
@@ -4078,7 +4211,13 @@
           ? frame.relativeTime(sync.last_added_at, nowMs, timeZone)
           : t('journal.window.sources.copy.nothing.nothing.added.yet'),
       });
-      if (sync.last_checked_at) {
+      if (syncingNow) {
+        facts.push({
+          key: 'last_checked',
+          label: t('journal.window.sources.email.steady.fact.last.checked'),
+          value: t('journal.window.settings.granola.checking.now'),
+        });
+      } else if (sync.last_checked_at) {
         facts.push({
           key: 'last_checked',
           label: t('journal.window.sources.email.steady.fact.last.checked'),
@@ -4125,11 +4264,26 @@
       });
       actions.appendChild(widenBtn);
 
-      const checkBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.email.steady.action.check'), {
-        type: 'button',
-        'data-email-action': 'check-now',
-      });
-      if (state.busy) { checkBtn.disabled = true; checkBtn.setAttribute('disabled', 'disabled'); }
+      const checkingActive = syncingNow || state.busy === 'check';
+      const checkBtn = frame.text(
+        doc,
+        'button',
+        'ss-btn',
+        checkingActive
+          ? t('journal.window.settings.settings.feedback.checking')
+          : t('journal.window.sources.email.steady.action.check'),
+        {
+          type: 'button',
+          'data-email-action': 'check-now',
+        }
+      );
+      if (state.busy || syncingNow) {
+        checkBtn.disabled = true;
+        checkBtn.setAttribute('disabled', 'disabled');
+      }
+      if (checkingActive) {
+        checkBtn.setAttribute('aria-busy', 'true');
+      }
       checkBtn.addEventListener('click', triggerSync);
       actions.appendChild(checkBtn);
 
@@ -4401,10 +4555,14 @@
 
       // Non-password attention (IMAP blocked, web login, OAuth, TLS, storage):
       // distinct recovery notice + honest primary action (no retry theater when retry cannot fix it).
+      const syncingNow = isSyncing(snap);
       body.appendChild(frame.renderNotice(doc, {
         tone: 'err',
         text: mapErrorCode(reason, msMode ? 'microsoft' : imapMode),
       }));
+      if (syncingNow) {
+        body.appendChild(frame.renderNotice(doc, { tone: 'ok', text: syncingNoticeText(snap) }));
+      }
       if (state.errorMsg) {
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
       }
@@ -4413,11 +4571,26 @@
         || reason === 'oauth_required';
       const actions = frame.el(doc, 'div', 'ss-act-row');
       if (!retryCannotFix) {
-        const retryBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.selective.action.try.again'), {
-          type: 'button',
-          'data-email-action': 'retry-sync',
-        });
-        if (state.busy) { retryBtn.disabled = true; retryBtn.setAttribute('disabled', 'disabled'); }
+        const checkingActive = syncingNow || state.busy === 'check';
+        const retryBtn = frame.text(
+          doc,
+          'button',
+          'ss-btn pri',
+          checkingActive
+            ? t('journal.window.settings.settings.feedback.checking')
+            : t('journal.window.sources.selective.action.try.again'),
+          {
+            type: 'button',
+            'data-email-action': 'retry-sync',
+          }
+        );
+        if (state.busy || syncingNow) {
+          retryBtn.disabled = true;
+          retryBtn.setAttribute('disabled', 'disabled');
+        }
+        if (checkingActive) {
+          retryBtn.setAttribute('aria-busy', 'true');
+        }
         retryBtn.addEventListener('click', triggerSync);
         actions.appendChild(retryBtn);
       }
@@ -4517,6 +4690,7 @@
 
     function paint() {
       if (ended()) return;
+      state.paintDeferred = false;
       closeModal();
       root.textContent = '';
 
@@ -4582,12 +4756,32 @@
       root.appendChild(shell.card);
     }
 
+    let unsubVisibility = null;
+    if (ctx && typeof ctx.on === 'function' && doc) {
+      unsubVisibility = ctx.on(doc, 'visibilitychange', () => {
+        if (ended()) return;
+        if (doc.visibilityState === 'visible') {
+          if (!state.busy && !state.oauthWaiting && state.status) {
+            clearPoll();
+            fetchStatus(true);
+          }
+        } else {
+          clearPoll();
+        }
+      });
+    }
+
     fetchStatus(false).catch((error) => {
       if (!ended()) global.logError?.(error, { context: 'sources-email' });
     });
 
     return {
       dispose() {
+        disposed = true;
+        if (typeof unsubVisibility === 'function') {
+          unsubVisibility();
+          unsubVisibility = null;
+        }
         clearPoll();
         cancelEmailOAuth(true);
         closeModal();
