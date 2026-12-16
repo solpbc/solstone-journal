@@ -1232,6 +1232,14 @@ fn dir_mtime(path: &Path) -> Option<SystemTime> {
     fs::symlink_metadata(path).ok()?.modified().ok()
 }
 
+/// Each child's modification time, read from the child itself.
+///
+/// Not `DirEntry::metadata`: on Windows that returns the copy of the child's
+/// metadata held in the directory listing, which NTFS refreshes only when
+/// something opens and closes the child. A subdirectory that just gained an
+/// entry keeps its old time there, so a stamp built from the listing can miss
+/// a real change and later differ with no change at all. `symlink_metadata`
+/// opens the child, as `dir_mtime` does, and is current.
 fn dir_child_mtimes(dir: &Path) -> Vec<(String, Option<SystemTime>)> {
     let mut out = Vec::new();
     let Ok(entries) = fs::read_dir(dir) else {
@@ -1239,7 +1247,7 @@ fn dir_child_mtimes(dir: &Path) -> Vec<(String, Option<SystemTime>)> {
     };
     for entry in entries.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        let mtime = entry.metadata().ok().and_then(|m| m.modified().ok());
+        let mtime = dir_mtime(&entry.path());
         out.push((name, mtime));
     }
     out.sort_by(|a, b| a.0.cmp(&b.0));
@@ -5798,6 +5806,50 @@ mod tests {
             Some(&cache),
         );
         assert_eq!(after_staged["counts"]["transcripts"], 0);
+    }
+
+    #[test]
+    fn scan_cache_sees_a_segment_added_to_a_cached_stream() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261211";
+        let day_dir = root.join("chronicle/20261201");
+        let stream_dir = day_dir.join("import.audio");
+        let seg_a = stream_dir.join("090000_300");
+        fs::create_dir_all(&seg_a).unwrap();
+        fs::write(seg_a.join("audio.jsonl"), "{\"text\":\"alpha\"}\n").unwrap();
+
+        // Start the day well before now, so a later arrival changes the stream
+        // directory's time whatever the filesystem's clock granularity.
+        let earlier = filetime::FileTime::from_unix_time(1_764_590_400, 0);
+        for p in [&seg_a, &stream_dir, &day_dir] {
+            filetime::set_file_mtime(p, earlier).unwrap();
+        }
+
+        let cache = Mutex::new(ItemsScanCache::default());
+        let transcripts = || {
+            build_list_response_cached(
+                root,
+                today,
+                &ScopeQuery::All,
+                Some("transcripts"),
+                None,
+                None,
+                200,
+                0,
+                "en",
+                Some(&cache),
+            )["counts"]["transcripts"]
+                .clone()
+        };
+        assert_eq!(transcripts(), 1);
+        assert!(cache.lock().unwrap().days.contains_key("20261201"));
+
+        // A later recording lands in the same stream of the already cached day.
+        let seg_b = stream_dir.join("100000_300");
+        fs::create_dir_all(&seg_b).unwrap();
+        fs::write(seg_b.join("audio.jsonl"), "{\"text\":\"beta\"}\n").unwrap();
+        assert_eq!(transcripts(), 2);
     }
 
     #[test]
