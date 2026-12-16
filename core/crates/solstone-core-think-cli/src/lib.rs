@@ -6737,6 +6737,15 @@ mod tests {
                 assert_eq!(result.failed_names.is_empty(), !blocking);
                 assert!(!result.success_names.iter().any(|label| label == name));
                 let records = oplog_records(journal.path(), &context.day, "segment");
+                let done = records
+                    .iter()
+                    .find(|row| row["event"] == "completed")
+                    .unwrap();
+                assert_eq!(done["failed"], usize::from(blocking));
+                if !blocking {
+                    assert_eq!(done["nonblocking_failed"], 1);
+                    assert_eq!(done["nonblocking_failed_names"], serde_json::json!([name]));
+                }
                 assert!(
                     records.iter().any(|row| row["name"] == name
                         && (row["event"] == "talent.fail"

@@ -42,10 +42,19 @@ impl Glow {
         for group in items.chunk_by(|a, b| self.continuous(a, b)) {
             let mut rest = group;
             while !rest.is_empty() {
-                let mut n = rest.len().min(MAX_PARTS);
-                n = rest[..n]
-                    .partition_point(|m| end(m) - rest[0].at_ms <= MAX_MS)
-                    .max(1);
+                let mut n = 0usize;
+                let mut cursor = 0;
+                for m in rest.iter().take(MAX_PARTS) {
+                    let offset = (m.at_ms - rest[0].at_ms).saturating_mul(16);
+                    cursor = offset
+                        .max(cursor)
+                        .saturating_add(m.samples.unwrap_or_default());
+                    if cursor > MAX_MS * 16 {
+                        break;
+                    }
+                    n += 1;
+                }
+                n = n.max(1);
                 // Keep a short final syllable with its preceding context.
                 if n < rest.len() && end(rest[rest.len() - 1]) - rest[n].at_ms < 5000 {
                     n = n.div_ceil(2);
@@ -108,7 +117,8 @@ pub fn matches_run(dir: &Path, run: &[&Media], record: &Value) -> bool {
         return false;
     };
     proof(run, &files).is_some_and(|v| {
-        record[RUN] == v
+        record["schema"] == solstone_core_processing_record::vocab::SCHEMA
+            && record[RUN] == v
             && record["input_size"] == v["sizes"][0]
             && record["handler"] == "transcribe"
     })
@@ -147,23 +157,43 @@ impl VoiceRun {
     }
 }
 
+pub(super) fn read_member(path: &Path, proof: &Value) -> Option<Vec<u8>> {
+    use std::io::Read;
+    let size = proof["size"].as_u64()?;
+    if size > 2_097_152 || !std::fs::symlink_metadata(path).ok()?.is_file() {
+        return None;
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .ok()?
+        .take(size + 1)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    (size == bytes.len() as u64 && proof["sha256"] == hash(&bytes)).then_some(bytes)
+}
+
 pub fn voice_run(path: &Path) -> Option<VoiceRun> {
+    assemble(path, false)
+}
+
+pub fn playback(path: &Path) -> Option<Vec<u8>> {
+    assemble(path, true).map(VoiceRun::wav)
+}
+
+fn assemble(path: &Path, playback: bool) -> Option<VoiceRun> {
     let dir = path.parent()?;
     let file = path.file_name()?.to_str()?;
     let (g, event) = publication(dir)?;
     let runs = g.voice_runs();
-    let run = runs.iter().find(|r| r.len() > 1 && r[0].file == file)?;
+    let idx = runs.iter().position(|r| r.len() > 1 && r[0].file == file)?;
+    let run = &runs[idx];
     let files = event_files(&event)?;
     let mut result = VoiceRun {
         pcm: vec![],
         proof: proof(run, &files)?,
     };
     for item in run {
-        let bytes = read(&dir.join(&item.file))?;
-        let proof = files.get(item.file.as_str())?;
-        if proof["size"] != bytes.len() as u64 || proof["sha256"] != hash(&bytes) {
-            return None;
-        }
+        let bytes = read_member(&dir.join(&item.file), files.get(item.file.as_str())?)?;
         let samples = wav_pcm(&bytes)?;
         if item.samples != Some(samples.len() as u64 / 2) {
             return None;
@@ -175,6 +205,15 @@ pub fn voice_run(path: &Path) -> Option<VoiceRun> {
             result.pcm.resize(offset, 0);
         }
         result.pcm.extend(samples);
+    }
+    // A duration/count split carries the measured pause on the preceding
+    // player. Never extend a clip through a typing or recording break.
+    if playback
+        && let Some(next) = runs.get(idx + 1)
+        && g.continuous(run.last()?, next[0])
+    {
+        let until = (next[0].at_ms - run[0].at_ms) as usize * 32;
+        result.pcm.resize(until.max(result.pcm.len()), 0);
     }
     Some(result)
 }
@@ -328,6 +367,8 @@ mod tests {
         );
         fs::write(dir.join("glow-2.gwav"), vec![4; 3244]).unwrap();
         assert!(voice_run(&leader).is_none());
+        fs::write(dir.join("glow-2.gwav"), vec![7; 2_097_153]).unwrap();
+        assert!(voice_run(&leader).is_none());
         fs::remove_file(dir.join("glow-2.gwav")).unwrap();
         assert!(voice_run(&leader).is_none());
     }
@@ -405,5 +446,35 @@ mod tests {
         let g = glow::load(&dir).unwrap();
         let lengths: Vec<_> = g.voice_runs().iter().map(Vec::len).collect();
         assert_eq!(lengths, [900, 901]);
+        let root = TempDir::new();
+        let data = vec![4; 3230];
+        let parts: Vec<_> = (0..1800).map(|i| (i * 100, data.as_slice())).collect();
+        let dir = fixture(root.path(), &parts, &[]);
+        let g = glow::load(&dir).unwrap();
+        assert_eq!(g.voice_runs().len(), 2);
+        for run in g.voice_runs() {
+            assert!(voice_run(&dir.join(&run[0].file)).unwrap().pcm.len() <= 180000 * 32);
+        }
+        let root = TempDir::new();
+        let long = vec![4; 60000 * 32];
+        let mark = vec![7; 5000 * 32];
+        let dir = fixture(
+            root.path(),
+            &[
+                (0, &long),
+                (60000, &long),
+                (120000, &long),
+                (180500, &mark),
+                (185500, &mark),
+            ],
+            &[],
+        );
+        let audio = playback(&dir.join("glow-0.gwav")).unwrap();
+        assert_eq!(audio.len(), 44 + 180500 * 32);
+        assert!(audio[44 + 180000 * 32..].iter().all(|&b| b == 0));
+        assert_eq!(
+            &playback(&dir.join("glow-3.gwav")).unwrap()[44..],
+            mark.repeat(2)
+        );
     }
 }

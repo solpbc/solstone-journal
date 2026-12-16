@@ -169,10 +169,11 @@ pub fn original(path: &Path) -> Option<(Media, Vec<u8>)> {
     let name = path.file_name()?.to_str()?;
     let (glow, event) = publication(path.parent()?)?;
     let item = glow.media.into_iter().find(|item| item.file == name)?;
-    let bytes = read(path)?;
-    if !matches_file(&event, name, &bytes) {
-        return None;
-    }
+    let proof = event["files"]
+        .as_array()?
+        .iter()
+        .find(|f| f["written"] == name)?;
+    let bytes = runs::read_member(path, proof)?;
     Some((item, bytes))
 }
 pub fn handler(path: &Path) -> Option<&'static str> {

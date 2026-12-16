@@ -399,6 +399,19 @@ mod enabled {
             assert_eq!(proven(), 0);
             assert_eq!(old, fingerprint());
         }
+        let mut unknown = header.clone();
+        unknown["_solstone_processing"]["schema"] = json!("unknown");
+        fs::write(
+            &name,
+            format!(
+                "{unknown}\n{}\n",
+                json!({"start":"00:00:00","text":"unknown"})
+            ),
+        )
+        .unwrap();
+        assert_eq!(proven(), 0);
+        assert_eq!(old, fingerprint());
+        assert_eq!(glow::lines(&dir).unwrap()[0].text, "oldfragment");
         fs::write(&name, valid).unwrap();
         let new = fingerprint();
         assert_ne!(old, new);

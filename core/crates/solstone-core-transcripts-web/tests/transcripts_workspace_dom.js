@@ -7565,6 +7565,43 @@ test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rej
   );
 });
 
+test('glow duration splits play the exact successor from its start on either tab', async () => {
+  const stream = 'phone_glow';
+  const key = '111500_200';
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false,
+    [{ key, stream, start: '11:15', end: '11:19', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } }],
+    { audioRanges: [], journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }) });
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    segment_key: key, kind: 'glow', stream, day: '20261210', data_state: { glow: 'analyzed' },
+    parts: { audio: true, camera_frames: false, typed_words: false },
+    glow: { id: 'continuous', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 200000, items: [
+      { modality: 'voice', owner: true, at_ms: 0, text: 'first', audio_url: '/first.gwav', seek_ms: 0, state: 'analyzed', continues: '/next.gwav' },
+      { modality: 'voice', owner: true, at_ms: 180500, text: 'marker', audio_url: '/next.gwav', seek_ms: 0, state: 'analyzed' },
+    ] },
+  });
+  const timeline = env.doc.getElementById('trPanel').querySelector('audio');
+  let plays = 0;
+  const record = player => {
+    player.readyState = 1;
+    player.currentTime = 15;
+    player.play = () => { plays += 1; return Promise.resolve(); };
+  };
+  record(timeline);
+  timeline.load = () => {};
+  timeline.dispatchEvent({ type: 'ended' });
+  timeline.dispatchEvent({ type: 'loadedmetadata' });
+  assert.strictEqual(timeline.src, '/next.gwav');
+  assert.strictEqual(timeline.currentTime, 0);
+  assert.strictEqual(plays, 1);
+  env.doc.getElementById('trTabs').querySelector('[data-tab="audio"]').dispatchEvent({ type: 'click' });
+  const players = env.doc.getElementById('trPanel').querySelector('#tr-tabpanel-audio').querySelectorAll('audio');
+  record(players[1]);
+  players[0].dispatchEvent({ type: 'ended' });
+  assert.strictEqual(players[1].currentTime, 0);
+  assert.strictEqual(plays, 2);
+});
+
 test('glow lightbox pre-populates on direct #key/frames deep-link and never crosses into adjacent screen segments', async () => {
   const segs = [
     { key: '110000_60', stream: 'desk', start: '11:00', end: '11:01', types: ['screen'], data_state: { screen: 'analyzed' } },

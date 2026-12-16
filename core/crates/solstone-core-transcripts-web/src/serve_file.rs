@@ -168,10 +168,10 @@ pub(crate) async fn serve_file(
                     return StatusCode::NOT_FOUND.into_response()
                 };
                 let bytes=if solstone_core_segment::glow::runs::run_output(&path).is_some(){
-                    let Some(run)=solstone_core_segment::glow::runs::voice_run(&path) else{
+                    let Some(run)=solstone_core_segment::glow::runs::playback(&path) else{
                         return StatusCode::NOT_FOUND.into_response()
                     };
-                    run.wav()
+                    run
                 }else{bytes};
                 Some((if item.kind=="voice"{"audio/wav"}else{"image/jpeg"},bytes))
             }else{None};

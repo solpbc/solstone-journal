@@ -836,6 +836,8 @@ fn think(
                     total
                         .failed_names
                         .push(format!("{} (send)", config.key).into());
+                } else {
+                    total.nonblocking_failed_names.push(config.key.clone());
                 }
             }
             Err(DispatchFailure::NotClaimed { use_id }) => {
@@ -855,6 +857,8 @@ fn think(
                     total
                         .failed_names
                         .push(format!("{} (request_lost)", config.key).into());
+                } else {
+                    total.nonblocking_failed_names.push(config.key.clone());
                 }
             }
         }
@@ -1645,6 +1649,12 @@ fn drain_selected(
                 effective_use_id = retry_use_id;
                 effective_outcome = r_outcome;
             }
+        }
+        if !retry_succeeded
+            && SEGMENT_NONGATING_TALENTS.contains(&name.as_str())
+            && matches!(effective_outcome, DrainOutcome::Fail { .. })
+        {
+            total.nonblocking_failed_names.push(name.clone());
         }
         if !retry_succeeded
             && SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&name.as_str())
@@ -6734,7 +6744,7 @@ fn complete(
         1,
         result.success + result.failed,
     ));
-    let fields = segment_event(
+    let mut fields = segment_event(
         context,
         segment,
         stream,
@@ -6753,6 +6763,16 @@ fn complete(
             ),
         ]),
     );
+    if !result.nonblocking_failed_names.is_empty() {
+        fields.insert(
+            "nonblocking_failed".into(),
+            Value::from(result.nonblocking_failed_names.len()),
+        );
+        fields.insert(
+            "nonblocking_failed_names".into(),
+            Value::from(result.nonblocking_failed_names),
+        );
+    }
     log.log("completed", context.now_ms, fields.clone());
     let _ = helpers::emit(&context.journal, context.now_ms, "completed", fields);
 }

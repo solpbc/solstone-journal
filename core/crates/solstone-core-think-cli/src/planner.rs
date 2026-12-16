@@ -4990,6 +4990,11 @@ mod tests {
         std::fs::write(&second, saved).unwrap();
         header["_solstone_processing"]["state"] = json!("empty");
         header["_solstone_processing"]["reason_code"] = json!("no_speech");
+        let mut unknown = header.clone();
+        unknown["_solstone_processing"]["schema"] = json!("unknown");
+        std::fs::write(&output, format!("{unknown}\n")).unwrap();
+        settle();
+        assert!(held(&covered));
         std::fs::write(&output, format!("{header}\n")).unwrap();
         for _ in 0..2 {
             assert!(scan().is_empty());

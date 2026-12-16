@@ -93,6 +93,8 @@ pub(crate) struct ModeResult {
     pub(crate) failed: usize,
     pub(crate) timed_out: bool,
     pub(crate) failed_names: Vec<RunFailure>,
+    /// Selected steps that failed without blocking the segment's completion.
+    pub(crate) nonblocking_failed_names: Vec<String>,
     pub(crate) success_names: Vec<String>,
     pub(crate) skipped: usize,
     pub(crate) skipped_names: Vec<String>,
@@ -130,6 +132,8 @@ pub(crate) fn merge_mode_result(into: &mut ModeResult, from: ModeResult) {
     into.failed += from.failed;
     into.timed_out |= from.timed_out;
     into.failed_names.extend(from.failed_names);
+    into.nonblocking_failed_names
+        .extend(from.nonblocking_failed_names);
     into.success_names.extend(from.success_names);
     into.skipped += from.skipped;
     into.skipped_names.extend(from.skipped_names);
