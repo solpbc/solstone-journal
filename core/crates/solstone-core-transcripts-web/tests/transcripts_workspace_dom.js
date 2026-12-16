@@ -7498,8 +7498,8 @@ test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rej
       opened_at: '2026-12-10T11:15:00.000-07:00',
       duration_ms: 90000,
       items: [
-        { modality: 'voice', owner: true, at_ms: 3000, text: 'clip one line', audio_url: '/clip-1.gwav', seek_ms: 3000, state: 'analyzed' },
-        { modality: 'voice', owner: true, at_ms: 72500, text: 'clip two line', audio_url: '/clip-2.gwav', seek_ms: 2500, state: 'analyzed' },
+        { modality: 'voice', owner: true, at_ms: 3000, text: 'clip one line', audio_url: '/clip-1.gwav', seek_ms: 3000, state: 'failed', continues: '/missing.gwav' },
+        { modality: 'voice', owner: true, at_ms: 72500, text: 'clip two line', audio_url: '/clip-2.gwav', seek_ms: 2500, state: 'pending' },
       ],
     },
   });
@@ -7513,6 +7513,16 @@ test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rej
   audioEl.load = () => { audioEl.readyState = 0; };
   audioEl.play = () => { playCalls += 1; return Promise.reject(new Error('autoplay blocked')); };
 
+  const checkLegacy = pane => {
+    const rows = pane.querySelectorAll('.tr-entry-glow-voice');
+    for (const [i, word] of ['clip one line', 'clip two line'].entries()) {
+      assert.strictEqual(rows[i].querySelector('.tr-glow-voice-text').textContent, word);
+      assert.ok(rows[i].querySelector('.tr-glow-state-note'));
+    }
+  };
+  checkLegacy(panel);
+  audioEl.dispatchEvent({ type: 'ended' });
+  assert.strictEqual(audioEl.src, '/clip-1.gwav', 'no automatic jump across missing audio');
   // Rapid click line A -> line B before loadedmetadata fires: stale seek A must be cancelled!
   const entries = panel.querySelectorAll('.tr-entry-glow-voice');
   entries[0].dispatchEvent({ type: 'click' });
@@ -7537,6 +7547,13 @@ test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rej
   // Audio tab renders one player per distinct clip with audio.clip.at labels.
   const audioPane = panel.querySelector('#tr-tabpanel-audio');
   const players = audioPane.querySelectorAll('.tr-audio-player');
+  checkLegacy(audioPane);
+  const second = players[1].querySelector('audio');
+  let jumps = 0;
+  second.readyState = 1;
+  second.play = () => { jumps += 1; return Promise.resolve(); };
+  players[0].querySelector('audio').dispatchEvent({ type: 'ended' });
+  assert.strictEqual(jumps, 0);
   assert.strictEqual(players.length, 2);
   assert.strictEqual(
     players[0].querySelector('.tr-audio-player-label').textContent,

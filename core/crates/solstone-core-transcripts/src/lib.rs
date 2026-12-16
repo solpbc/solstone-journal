@@ -1135,6 +1135,32 @@ fn load_day(
     entries
 }
 
+// A fixed camera can produce the same description every second. Keep
+// both endpoints in Sense, with their real evidence and times. Never fold
+// across a gap or changed description. Each lens is independent. Every owner line stays.
+fn compact_glow_frames(lines: &mut Vec<solstone_core_segment::glow::Line>) {
+    let mut interior = vec![false; lines.len()];
+    for lens in ["front", "rear"] {
+        let mut prior = None;
+        let mut repeated = false;
+        for (i, line) in lines.iter().enumerate() {
+            if line.channel != lens {
+                continue;
+            }
+            if let Some((j, previous, at)) = prior {
+                let same = line.text == previous && line.at_ms.saturating_sub(at) <= 1500;
+                if same && repeated {
+                    interior[j] = true;
+                }
+                repeated = same;
+            }
+            prior = Some((i, line.text.as_str(), line.at_ms));
+        }
+    }
+    let mut remove = interior.into_iter();
+    lines.retain(|_| !remove.next().unwrap_or(false));
+}
+
 fn process_segment(
     root: &Path,
     segment: &Segment,
@@ -1158,9 +1184,16 @@ fn process_segment(
     let glow = segment.path.join("glow.json").try_exists().unwrap_or(true);
     if glow {
         // Never fall through to a neighboring audio file or unverified sidecar.
-        let Some(lines) = solstone_core_segment::glow::lines(&segment.path) else {
+        let Some(mut lines) = solstone_core_segment::glow::lines(&segment.path) else {
             return entries;
         };
+        if projection == PerceptProjection::TerminalSense
+            && sources.transcripts
+            && sources.percepts
+            && lines.iter().any(|l| l.channel == "owner spoke")
+        {
+            compact_glow_frames(&mut lines);
+        }
         for line in lines {
             let camera = line.frame.is_some();
             if (camera && !sources.percepts) || (!camera && !sources.transcripts) {

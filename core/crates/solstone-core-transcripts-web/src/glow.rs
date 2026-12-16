@@ -56,11 +56,13 @@ pub(super) fn detail(
         let voice = item.kind == "voice";
         let group = runs.iter().position(|r| r[0].file == item.file);
         let joined = group.filter(|&i| runs[i].len() > 1);
-        let continues = group.is_some_and(|i| {
-            runs.get(i + 1).is_some_and(|next| {
-                runs[i]
-                    .last()
-                    .is_some_and(|last| original.continuous(last, next[0]))
+        let continues = group.and_then(|i| {
+            let next = runs.get(i + 1)?.first()?;
+            original.continuous(runs[i].last()?, next).then(|| {
+                format!(
+                    "/app/transcripts/api/serve_file/{day}/{stream}/{key}/{}",
+                    next.file
+                )
             })
         });
         let url = fs::symlink_metadata(&raw)

@@ -427,6 +427,13 @@ pub fn glow_item_data_state(
             .as_ref()
             .is_some_and(|p| runs::matches_run(segment_path, &run, p));
         let empty = proof.as_ref().is_some_and(|p| p["state"] == "empty");
+        if proof
+            .as_ref()
+            .is_some_and(|p| p["state"] == "analyzed" || p["state"] == "empty")
+            && runs::accepted(segment_path, &run).is_none()
+        {
+            return DataState::FailedFinal;
+        }
         let mut missing = false;
         for (i, m) in run.iter().enumerate() {
             let part = segment_path.join(&m.file);

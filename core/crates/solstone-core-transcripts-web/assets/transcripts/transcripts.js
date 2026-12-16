@@ -4845,7 +4845,7 @@
         const seekMs = Math.max(0, Math.round(Number(item.seek_ms) || 0));
         const clipStartMs = Math.max(0, atMs - seekMs);
         if (!seen.has(url)) {
-          seen.set(url, { url, firstAtMs: clipStartMs, continues: item.continues === true });
+          seen.set(url, { url, firstAtMs: clipStartMs, continues: item.continues });
         } else {
           const existing = seen.get(url);
           if (clipStartMs < existing.firstAtMs) existing.firstAtMs = clipStartMs;
@@ -5289,7 +5289,7 @@
           audioEl.addEventListener('ended', () => {
             const index = liveClips.findIndex(c => c.url === audioEl.dataset.src);
             const next = liveClips[index + 1];
-            if (!liveClips[index]?.continues || !next || !audioEl.isConnected) return;
+            if (!next || liveClips[index]?.continues !== next.url || !audioEl.isConnected) return;
             controller.seekTo(next.url, 0, null);
           });
           glowPaneControllers.set(targetEl, controller);
@@ -5400,7 +5400,7 @@
             controllers.set(clip.url, createGlowAudioController(audioEl, targetEl));
             audioEl.addEventListener('ended', () => {
               const next = liveClips[index + 1];
-              if (!clip.continues || !next || !audioEl.isConnected) return;
+              if (!next || clip.continues !== next.url || !audioEl.isConnected) return;
               controllers.get(next.url)?.seekTo(next.url, 0, null);
             });
           });

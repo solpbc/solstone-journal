@@ -744,6 +744,14 @@ fn discover_audio_files_in<'a>(
         ) {
             Ok(segments) => {
                 for segment in segments {
+                    if let Some(g) = solstone_core_segment::glow::load(segment.path()) {
+                        for run in g.voice_runs() {
+                            let leader = segment.path().join(&run[0].file);
+                            if solstone_core_segment::glow::handler(&leader) == Some("transcribe") {
+                                day_files.push(leader);
+                            }
+                        }
+                    }
                     let Ok(entries) = std::fs::read_dir(segment.path()) else {
                         continue;
                     };

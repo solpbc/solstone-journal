@@ -641,6 +641,33 @@ mod tests {
             let writing = text.find("owner typed] You: moonroad").unwrap();
             assert!(voice < frame && frame < writing);
         }
+
+        let mut repeated: Value = serde_json::from_str(&manifest).unwrap();
+        repeated["duration_ms"] = json!(130000);
+        for i in 2..=116 {
+            let name = format!("glow-{i}.gframe");
+            let text = if i == 60 { "tulip" } else { "rosewood" };
+            repeated["media"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"file":name,"kind":"rear","at_ms":i*1000+200}));
+            write(&name, "depict", "analyzed", text);
+        }
+        let bytes = serde_json::to_vec(&repeated).unwrap();
+        event["files"][0]["size"] = json!(bytes.len());
+        event["files"][0]["sha256"] = json!(format!("{:x}", Sha256::digest(&bytes)));
+        fs::write(dir.join("glow.json"), &bytes).unwrap();
+        fs::write(dir.join("events.jsonl"), event.to_string()).unwrap();
+        let sense=load_transcript(root,json!({"name":"sense","day":"20260903","segment":"090000_300","stream":"device_glow","sources":sources}).as_object().unwrap()).unwrap();
+        assert_eq!(load().matches("rear] rosewood").count(), 115);
+        assert_eq!(sense.text.matches("rear] rosewood").count(), 4);
+        for fact in [
+            "owner typed] You: moonroad",
+            "owner spoke] You: shadowfjord",
+            "rear] tulip",
+        ] {
+            assert_eq!(sense.text.matches(fact).count(), 1);
+        }
     }
 
     #[test]

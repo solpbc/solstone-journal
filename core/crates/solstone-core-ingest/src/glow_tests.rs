@@ -244,6 +244,9 @@ mod enabled {
         let voice = part["items"][0].clone();
         let mut next = voice.clone();
         next["at_ms"] = json!(101);
+        let mut bytes = STANDARD.decode(voice["data"].as_str().unwrap()).unwrap();
+        bytes[44..].fill(18);
+        next["data"] = json!(STANDARD.encode(&bytes));
         let frame = json!({"kind":"front","at_ms":20,"data":STANDARD.encode(include_bytes!("../../../fixtures/glow/face_alice_selfie1.jpg"))});
         part["items"] = json!([voice, frame, next]);
         let body = part.to_string();
@@ -278,15 +281,16 @@ mod enabled {
         let range = || {
             Request::builder()
                 .uri(&url)
-                .header("range", "bytes=44-107")
+                .header("range", "bytes=3274-3339")
                 .body(Body::empty())
                 .unwrap()
         };
         let response = owner.clone().oneshot(range()).await.unwrap();
         assert_eq!(response.status(), StatusCode::PARTIAL_CONTENT);
+        assert_eq!(response.headers()["content-range"], "bytes 3274-3339/3340");
         assert_eq!(
             to_bytes(response.into_body(), 100).await.unwrap().as_ref(),
-            &run.pcm[..64]
+            [vec![0; 2], vec![18; 64]].concat()
         );
         let index = || {
             solstone_core_indexer_todo::enqueue_path(base, &dir.join("glow.json")).unwrap();
@@ -380,6 +384,22 @@ mod enabled {
         )
         .unwrap();
         assert_eq!(proven(), 2);
+        let valid = fs::read(&name).unwrap();
+        for raw in [json!("glow-2.gwav"), Value::Null] {
+            let mut wrong = header.clone();
+            wrong["raw"] = raw;
+            fs::write(
+                &name,
+                format!(
+                    "{wrong}\n{}\n",
+                    json!({"start":"00:00:00","text":"mismatch"})
+                ),
+            )
+            .unwrap();
+            assert_eq!(proven(), 0);
+            assert_eq!(old, fingerprint());
+        }
+        fs::write(&name, valid).unwrap();
         let new = fingerprint();
         assert_ne!(old, new);
         for _ in 0..2 {

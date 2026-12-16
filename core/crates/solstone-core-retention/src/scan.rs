@@ -294,24 +294,31 @@ fn checked_sidecar(path: &Path, marker: Option<&str>) -> io::Result<SidecarFacts
     }
     let mut buffer = Vec::new();
     file.by_ref().take(READ_BOUND).read_to_end(&mut buffer)?;
-    checked_sidecar_facts(
-        &buffer,
-        marker,
-        solstone_core_segment::glow::runs::is_run_output(path),
-    )
+    checked_sidecar_facts(&buffer, marker, Some(path))
 }
 
 fn checked_sidecar_facts(
     buffer: &[u8],
     marker: Option<&str>,
-    joined: bool,
+    output: Option<&Path>,
 ) -> io::Result<SidecarFacts> {
     let rows = read_leading_rows(buffer, marker)?;
     if rows.contains(&LeadingRow::NotUtf8) {
         return Err(invalid_observation());
     }
     let mut facts = sidecar_facts(&rows, marker);
-    if joined && facts.has_analysis_row {
+    if let Some(path) = output.filter(|p| solstone_core_segment::glow::runs::is_run_output(p)) {
+        let leader = buffer
+            .split(|b| *b == b'\n')
+            .next()
+            .and_then(|line| serde_json::from_slice::<serde_json::Value>(line).ok())
+            .and_then(|h| solstone_core_segment::glow::runs::run_name(h.get("raw")?.as_str()?));
+        if leader
+            .as_deref()
+            .is_none_or(|name| path.file_name() != Some(OsStr::new(name)))
+        {
+            return Ok(SidecarFacts::default());
+        }
         let row = buffer
             .split(|b| *b == b'\n')
             .nth(1)
@@ -428,7 +435,7 @@ pub fn scan_segment_bound(
                     if prefix.entry != **listed {
                         return Err(invalid_observation());
                     }
-                    checked_sidecar_facts(&prefix.bytes, marker, false)?
+                    checked_sidecar_facts(&prefix.bytes, marker, None)?
                 }
                 None => SidecarFacts::default(),
             },
@@ -458,11 +465,7 @@ pub fn scan_segment_bound(
         if prefix.entry != **entry {
             return Err(invalid_observation());
         }
-        checked_sidecar_facts(
-            &prefix.bytes,
-            Some("text"),
-            solstone_core_segment::glow::runs::is_run_output(Path::new(name)),
-        )
+        checked_sidecar_facts(&prefix.bytes, Some("text"), Some(Path::new(name)))
     })?;
     let final_entries = segment
         .entries(maximum_entries)?
