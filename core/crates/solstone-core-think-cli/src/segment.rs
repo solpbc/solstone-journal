@@ -4666,6 +4666,14 @@ fn consolidate_span_days(
                     continue;
                 }
                 let name_key = solstone_core_facets::hidden_names::hidden_name_key(name);
+                // A later attachment in this pass cannot retroactively
+                // identify the subject of a surname-only observation.
+                if etype == "Person"
+                    && owner_forms.is_variant(&name_key)
+                    && !matches!(active_index.lookup(name), ActiveLookup::Unique(t) if owner_forms.known_as(&name_key, &t.entity_id))
+                {
+                    continue;
+                }
                 let entry = groups
                     .entry((etype.to_ascii_lowercase(), name_key))
                     .or_insert_with(|| SpanCandidate {
@@ -11414,4 +11422,42 @@ fn person_forms_reject_conflicting_addresses_and_collided_ids() {
             "{id}"
         );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn person_forms_require_an_active_holder_before_grouping_detections() {
+    use serde_json::json;
+    let root = span_journal();
+    let j = root.path();
+    std::fs::create_dir_all(j.join("facets/work/entities")).unwrap();
+    span_write_entity(
+        j,
+        "owner",
+        json!({"id":"owner","name":"Jordan Hale","is_principal":true,"type":"Person"}),
+    );
+    span_write_entity(
+        j,
+        "alex",
+        json!({"id":"alex","name":"Alex Grey","aka":["Hale"],"type":"Person"}),
+    );
+    for day in ["20210510", "20210512"] {
+        span_email(j, day, "100000_0", "a", "Jordan Hale", "owner@example.com");
+        let rows = ["Alex Grey", "Hale"].map(|name| {
+            json!({"name":name, "type":"Person", "centrality":"high",
+                "description":format!("{name} spoke {day}"),
+                "segments":["import.email/100000_0"]})
+            .to_string()
+        });
+        std::fs::write(
+            j.join(format!("facets/work/entities/{day}.jsonl")),
+            rows.join("\n") + "\n",
+        )
+        .unwrap();
+    }
+    consolidate_historical_backfill_span(j, SPAN_NOW).unwrap();
+    let notes =
+        std::fs::read_to_string(j.join("facets/work/entities/alex/observations.jsonl")).unwrap();
+    assert!(notes.contains("Alex Grey spoke"));
+    assert!(!notes.contains("Hale spoke"));
 }
