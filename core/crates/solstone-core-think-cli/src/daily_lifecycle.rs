@@ -636,8 +636,8 @@ fn maybe_tend_descriptions(context: &ThinkContext, args: &ThinkArgs, completed: 
     solstone_core_talent_runtime::facet_description::after_daily(
         &context.journal,
         &context.day,
-        &|| context.event_now_ms(),
-        &|| context.checkpoint().is_err(),
+        context.event_clock.clone(),
+        context.cancel_checkpoint.clone(),
         context.generator.as_deref(),
         |journal| {
             solstone_core_callosum::local_inference_refresh(journal).map(|refresh| {
@@ -4518,7 +4518,7 @@ mod tests {
     fn facet_description_uses_host_executor_only_for_ordinary_completed_days() {
         use solstone_core_generate::{GenerateRequest, GenerateResponse, GeneratedResponse};
         use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-        for cancel in [false, true] {
+        for (cancel, midnight) in [(false, false), (true, false), (false, true)] {
             let dir = tempdir().unwrap();
             let root = dir.path();
             let base = context(root);
@@ -4547,6 +4547,8 @@ mod tests {
             let calls = Arc::new(AtomicUsize::new(0));
             let check = stopped.clone();
             let count = calls.clone();
+            let clock = Arc::new(std::sync::atomic::AtomicI64::new(now));
+            let ticks = clock.clone();
             let context = ThinkContext::hosted(
                 root,
                 previous(1),
@@ -4556,13 +4558,20 @@ mod tests {
                 base.apps_root,
                 base.cortex,
                 base.index,
-                Arc::new(move || now),
+                Arc::new(move || ticks.load(Ordering::SeqCst)),
                 None,
                 Arc::new(move || check.load(Ordering::SeqCst)),
             )
-            .with_generate_executor(Arc::new(move |req: &GenerateRequest| {
+            .with_generate_executor(Arc::new(move |req: &GenerateRequest, stop| {
                 assert_eq!(req.context, "facet_description");
                 count.fetch_add(1, Ordering::SeqCst);
+                assert!(!stop());
+                if midnight {
+                    // A waiter must see the day roll before starting inference.
+                    clock.fetch_add(86_400_000, Ordering::SeqCst);
+                    assert!(stop());
+                    return Ok(GenerateResponse::Cancelled);
+                }
                 stopped.store(cancel, Ordering::SeqCst);
                 Ok(GenerateResponse::Generated(Box::new(GeneratedResponse {
                     id: None,
@@ -4599,11 +4608,17 @@ mod tests {
             }
             assert_eq!(calls.load(Ordering::SeqCst), 0);
             maybe_tend_descriptions(&context, &ordinary, true);
-            assert_eq!(calls.load(Ordering::SeqCst), if cancel { 1 } else { 2 });
+            assert_eq!(
+                calls.load(Ordering::SeqCst),
+                if cancel || midnight { 1 } else { 2 }
+            );
             let read = solstone_core_facets::observe_facet_declaration(root, "a")
                 .unwrap()
                 .unwrap();
-            assert_eq!(read.description, if cancel { "" } else { "pottery" });
+            assert_eq!(
+                read.description,
+                if cancel || midnight { "" } else { "pottery" }
+            );
         }
     }
 

@@ -307,8 +307,9 @@ mod tests {
             None
         });
         assert_eq!(seen.lock().unwrap()[2], "c");
-        fs::write(root.join(LEDGER), "").unwrap();
+        fs::write(root.join(LEDGER), "malformed-private-sentinel").unwrap();
         for _ in 0..2 {
+            assert_eq!(reserve(root, day(6)).err(), Some("decode"));
             tend(root, day(6), &|| false, |_| panic!("bad budget"));
         }
     }

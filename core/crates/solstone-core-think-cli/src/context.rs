@@ -198,7 +198,7 @@ pub struct ThinkContext {
     pub(crate) day: String,
     pub(crate) day_dir: PathBuf,
     pub(crate) now_ms: i64,
-    event_clock: Arc<dyn Fn() -> i64 + Send + Sync>,
+    pub(crate) event_clock: Arc<dyn Fn() -> i64 + Send + Sync>,
     pub(crate) talent_root: PathBuf,
     pub(crate) apps_root: PathBuf,
     pub(crate) cortex: Arc<dyn CortexBoundary>,
@@ -210,7 +210,7 @@ pub struct ThinkContext {
     )>,
     pub(crate) cancel_checkpoint: Arc<dyn Fn() -> bool + Send + Sync>,
     pub(crate) generator:
-        Option<Arc<dyn solstone_core_talent_runtime::facet_description::GenerateExecutor>>,
+        Option<Arc<solstone_core_talent_runtime::facet_description::HostedGenerate>>,
     pub(crate) sense_executor: Option<Arc<dyn solstone_core_sense::SenseExecutor>>,
     pub(crate) phase_runner:
         Option<Arc<dyn crate::phase_process::PhaseProcessRunner + Send + Sync>>,
@@ -391,7 +391,7 @@ impl ThinkContext {
 
     pub fn with_generate_executor(
         mut self,
-        executor: Arc<dyn solstone_core_talent_runtime::facet_description::GenerateExecutor>,
+        executor: Arc<solstone_core_talent_runtime::facet_description::HostedGenerate>,
     ) -> Self {
         self.generator = Some(executor);
         self
