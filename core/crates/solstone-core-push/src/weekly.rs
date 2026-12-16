@@ -2010,12 +2010,8 @@ mod tests {
             posts: AtomicUsize::new(0),
             entered: Mutex::new(Some(entered_tx)),
             release: release.clone(),
-            history_held: std::sync::atomic::AtomicBool::new(false),
-            weekly_held: std::sync::atomic::AtomicBool::new(false),
             file_ready: std::sync::atomic::AtomicBool::new(false),
             history_file: root.path().join("health/notifications.json"),
-            history_lock: root.path().join("health/notifications.lock"),
-            weekly_lock: lock_path(root.path()),
         });
         let finished = std::sync::Arc::new(AtomicUsize::new(0));
         let mut handles = Vec::new();
@@ -2039,8 +2035,14 @@ mod tests {
             );
             std::thread::sleep(Duration::from_millis(10));
         }
-        assert!(!transport.history_held.load(Ordering::SeqCst));
-        assert!(!transport.weekly_held.load(Ordering::SeqCst));
+        // Probe only after the losing poll has returned while the sender is still parked
+        // in the transport; probing inside block_first_post() races with the loser briefly
+        // locking health/notifications.lock or the weekly lock to observe the active claim.
+        assert!(
+            !solstone_core_journal_io::lock_is_held(root.path().join("health/notifications.lock"))
+                .unwrap()
+        );
+        assert!(!solstone_core_journal_io::lock_is_held(lock_path(root.path())).unwrap());
         *release.0.lock().unwrap() = true;
         release.1.notify_all();
         for handle in handles {
@@ -2260,12 +2262,8 @@ mod tests {
         posts: AtomicUsize,
         entered: std::sync::Mutex<Option<std::sync::mpsc::Sender<()>>>,
         release: std::sync::Arc<(std::sync::Mutex<bool>, std::sync::Condvar)>,
-        history_held: std::sync::atomic::AtomicBool,
-        weekly_held: std::sync::atomic::AtomicBool,
         file_ready: std::sync::atomic::AtomicBool,
         history_file: PathBuf,
-        history_lock: PathBuf,
-        weekly_lock: PathBuf,
     }
 
     impl RelayTransport for BlockingTransport {
@@ -2302,14 +2300,6 @@ mod tests {
                 fs::read(&self.history_file)
                     .map(|bytes| !bytes.is_empty())
                     .unwrap_or(false),
-                Ordering::SeqCst,
-            );
-            self.history_held.store(
-                solstone_core_journal_io::lock_is_held(&self.history_lock).unwrap(),
-                Ordering::SeqCst,
-            );
-            self.weekly_held.store(
-                solstone_core_journal_io::lock_is_held(&self.weekly_lock).unwrap(),
                 Ordering::SeqCst,
             );
             if let Some(sender) = self.entered.lock().unwrap().take() {

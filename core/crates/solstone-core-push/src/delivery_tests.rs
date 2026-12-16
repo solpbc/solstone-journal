@@ -1333,8 +1333,6 @@ fn overlapping_owner_polls_send_once_without_holding_locks() {
         dispatches: Mutex::new(Vec::new()),
         entered: Mutex::new(Some(entered_tx)),
         release: release.clone(),
-        history_held: std::sync::atomic::AtomicBool::new(false),
-        history_lock: root.path().join("health/notifications.lock"),
     });
     let finished = Arc::new(AtomicUsize::new(0));
     let mut handles = Vec::new();
@@ -1358,7 +1356,13 @@ fn overlapping_owner_polls_send_once_without_holding_locks() {
         );
         std::thread::sleep(Duration::from_millis(10));
     }
-    assert!(!transport.history_held.load(Ordering::SeqCst));
+    // Probe only after the losing poll has returned while the sender is still parked
+    // in the transport; probing inside block_first() races with the loser briefly
+    // locking health/notifications.lock to observe the claimed pending notice.
+    assert!(
+        !solstone_core_journal_io::lock_is_held(root.path().join("health/notifications.lock"))
+            .unwrap()
+    );
     *release.0.lock().unwrap() = true;
     release.1.notify_all();
     for handle in handles {
@@ -1388,8 +1392,6 @@ struct BlockingRelay {
     dispatches: Mutex<Vec<Vec<String>>>,
     entered: Mutex<Option<std::sync::mpsc::Sender<()>>>,
     release: Arc<(Mutex<bool>, Condvar)>,
-    history_held: std::sync::atomic::AtomicBool,
-    history_lock: PathBuf,
 }
 
 impl BlockingRelay {
@@ -1397,10 +1399,6 @@ impl BlockingRelay {
         if self.posts.fetch_add(1, Ordering::SeqCst) != 0 {
             return;
         }
-        self.history_held.store(
-            solstone_core_journal_io::lock_is_held(&self.history_lock).unwrap(),
-            Ordering::SeqCst,
-        );
         if let Some(sender) = self.entered.lock().unwrap().take() {
             sender.send(()).unwrap();
         }
