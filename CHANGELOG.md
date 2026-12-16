@@ -7,13 +7,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 - in the speakers view, unnamed voices you hear on more days come first. you can also see which saved voices your journal doesn't use for matching.
-
 - on a laptop, busy days in the activities view now show titles in rows beside the hour. follow a link to an activity and you'll see it highlighted in your day.
 - in the experiences view, the story you pick stays beside the list as you scroll. when you return from an activity, you can see which story you came from.
 - follow a link to a recording and the speakers view scrolls to it in the list.
 - the suggestions view now checks recordings as you load more pairs of possible duplicate voices. this cuts the wait when you have many pairs to review.
 - an empty inbox no longer asks you to select a notification.
-
 - your journal can now include the prompts you typed in Claude Code and Codex and the replies you were answering. the messages permission covers these chats and earlier imports from ChatGPT, Claude and Gemini.
 - your journal could miss people and projects in longer glows. it also spent extra time trying to describe the same front camera pictures over and over.
 
@@ -25,7 +23,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - your journal could miss words you spoke in a glow and break the audio into tiny clips.
-
 - if the power went out while your journal was processing a day, it could keep skipping that day after you restarted. your journal can now pick it up again.
 - in a large journal, the speakers view, its calendar grid, and the speakers summary on the more view now load faster instead of timing out.
 - in a large journal, loading the items count on the more view and opening the items view now finish faster instead of timing out, and the counts match.
