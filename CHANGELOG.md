@@ -11,6 +11,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you open a camera during a glow, your journal now picks pictures that show changes in the scene. it brings those views together with what you said or typed.
 - on updated iphone, ipad, and android apps, tapping a notification from your journal now opens that exact notification, and reading one closes its matching alert on those paired devices when the app is open and connected.
 
+### Fixed
+
+- on the status view, exporting service logs now puts each heading and log line on its own line instead of joining them into one unbroken line.
+
 ## [2.0.111] - 2026-12-16
 
 - your journal can now include the prompts you typed in Claude Code and Codex and the replies you were answering. an agent can read these chats only when you have turned on its messages permission, the same permission that covers your written chats imported from ChatGPT, Claude and Gemini.

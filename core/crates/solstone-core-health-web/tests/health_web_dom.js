@@ -238,6 +238,17 @@ class Element {
   }
 
   focus() { this.ownerDocument.activeElement = this; }
+  click() {
+    if (this.tagName === 'A' && this.download) {
+      this.ownerDocument.downloads.push({
+        url: this.href,
+        name: this.download,
+        connected: this.isConnected,
+        element: this,
+      });
+    }
+    this.dispatchEvent(domEvent('click', true));
+  }
   scrollIntoView() { this.scrolledIntoView = true; }
   // A box while it and every ancestor are shown and it is in the page.
   getClientRects() {
@@ -254,6 +265,7 @@ class Document {
     this.documentElement.appendChild(this.body);
     this.activeElement = this.body;
     this.listeners = {};
+    this.downloads = [];
   }
 
   createElement(tagName) { return new Element(tagName, this); }
@@ -3535,4 +3547,201 @@ test('all-five speech packs filters calm Mandarin/Thai/Indic siblings and render
   );
   const links = rows[0].querySelectorAll('a');
   assert.ok(links.some((a) => a.getAttribute('href') === '/app/thinking/'), 'Burmese hosted_unavailable links to /app/thinking/');
+});
+
+function logExportEnvironment() {
+  const source = loadHealthSource();
+  const doc = new Document();
+  const card = doc.createElement('div');
+  card.setAttribute('class', 'dashboard-card logs-card');
+  doc.body.appendChild(card);
+  const controls = doc.createElement('div');
+  controls.setAttribute('class', 'logs-controls');
+  card.appendChild(controls);
+  const select = (id, values) => {
+    const el = doc.createElement('select');
+    el.id = id;
+    for (const value of values) {
+      const option = doc.createElement('option');
+      option.value = value;
+      el.appendChild(option);
+    }
+    el.value = values[0];
+    controls.appendChild(el);
+    return el;
+  };
+  const part = (tag, id) => {
+    const el = doc.createElement(tag);
+    if (id) el.id = id;
+    card.appendChild(el);
+    return el;
+  };
+  const elements = {
+    logServiceFilter: select('logServiceFilter', ['all']),
+    logLevelFilter: select('logLevelFilter', ['all', 'error', 'warning', 'info']),
+    logStreamFilter: select('logStreamFilter', ['all', 'stdout', 'stderr']),
+    logsViewport: part('div', 'logsViewport'),
+    logsAnnouncer: part('p', 'logsAnnouncer'),
+    logErrorBadge: part('span', 'logErrorBadge'),
+    logsSummaryBadge: part('span', 'logsSummaryBadge'),
+    logsCollapseIndicator: part('span', 'logsCollapseIndicator'),
+    logClearBtn: part('button', 'logClearBtn'),
+    logExportBtn: part('button', 'logExportBtn'),
+  };
+  const blobs = new Map();
+  const revoked = [];
+  const clickSnapshots = [];
+  let urlSeq = 0;
+  class FakeBlob {
+    constructor(parts, options = {}) {
+      this.parts = parts;
+      this.type = options.type || '';
+      this.text = parts.map(String).join('');
+    }
+  }
+  const FakeURL = {
+    createObjectURL(blob) {
+      urlSeq += 1;
+      const url = `blob:http://127.0.0.1:5015/export-${urlSeq}`;
+      blobs.set(url, blob);
+      return url;
+    },
+    revokeObjectURL(url) {
+      revoked.push(url);
+    },
+  };
+  doc.body.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.tagName === 'A') {
+      clickSnapshots.push({
+        href: ev.target.href,
+        download: ev.target.download,
+        connected: ev.target.isConnected,
+        revokedAtClick: revoked.includes(ev.target.href),
+      });
+    }
+  });
+  const context = vm.createContext({
+    window: { location: { search: '' } },
+    document: doc,
+    elements,
+    console,
+    CSS: { escape: String },
+    Blob: FakeBlob,
+    URL: FakeURL,
+    state: {
+      logLevelFilter: 'all',
+      serviceLogs: new Map(),
+      logCollapsedServices: new Map(),
+      logTotalCount: 0,
+      logErrorCount: 0,
+      lastLogTs: null,
+      lastLogFilter: null,
+      logsCollapsed: false,
+      deepLinkMode: false,
+      logFollow: true,
+      pendingLogAnchor: null,
+    },
+    setTimeout() { return 0; },
+    clearTimeout() {},
+    updateLogsBadge() {},
+  });
+  loadHealthCatalog(context);
+  vm.runInContext(sourceBlock(source, 'const HEALTH_LOGS_COPY =', 'const HEALTH_GLANCE_COPY ='), context);
+  vm.runInContext(sourceBlock(source, 'const SERVICE_NAMES =', '// Readable names for talent ids'), context);
+  vm.runInContext('let programmaticScroll = false;', context);
+  vm.runInContext(sourceBlock(source, 'function isAtBottom(', 'function recentErrorGroupKey('), context);
+  vm.runInContext(sourceBlock(source, 'const LOG_BUFFER_SIZE =', '// Event handlers by tract'), context);
+  vm.runInContext(
+    sourceBlock(source, "elements.logClearBtn.addEventListener('click'", '// Deep-link: display log file content if ?log= param is present'),
+    context,
+  );
+  const logLine = (name, line, stream = 'stdout') =>
+    context.handleLogsEvent({ event: 'line', name, line, stream, ts: 1700000000000 });
+  const exportNow = () => {
+    const beforeClicks = clickSnapshots.length;
+    elements.logExportBtn.click();
+    assert.strictEqual(clickSnapshots.length, beforeClicks + 1, 'export clicked a download anchor');
+    const snap = clickSnapshots[clickSnapshots.length - 1];
+    const blob = blobs.get(snap.href);
+    assert.ok(blob, 'exported blob was registered with URL.createObjectURL');
+    return { snap, blob };
+  };
+  return { doc, elements, context, blobs, revoked, clickSnapshots, logLine, exportNow };
+}
+
+test('service log export joins headers and entries with newlines, keeps plain text MIME, and respects anchor click ordering', () => {
+  const env = logExportEnvironment();
+  env.logLine('convey', '2026-12-16T18:00:00Z INFO convey ready');
+  env.logLine('cortex', '2026-12-16T18:00:01Z INFO cortex started');
+  // Incremental append after initial render
+  env.logLine('convey', '2026-12-16T18:00:02Z WARN carrier closed', 'stderr');
+
+  const { snap, blob } = env.exportNow();
+  assert.strictEqual(blob.type, 'text/plain', 'Android OwnerDownloads allowlist requires bare text/plain MIME');
+  assert.strictEqual(snap.connected, true, 'anchor must be connected to document.body while click runs');
+  assert.strictEqual(snap.revokedAtClick, false, 'blob URL must remain live during click before revokeObjectURL');
+  assert.strictEqual(env.doc.body.querySelectorAll('a').length, 0, 'temporary anchor is removed after click');
+  assert.ok(env.revoked.includes(snap.href), 'blob URL is revoked after click');
+  assert.ok(/^solstone-logs-\d{4}-\d{2}-\d{2}T\d{6}\.txt$/.test(snap.download), `unexpected filename: ${snap.download}`);
+  assert.ok(blob.text.endsWith('\n'), 'non-empty export ends with a trailing newline');
+
+  const lines = blob.text.slice(0, -1).split('\n');
+  assert.strictEqual(lines.length, env.elements.logsViewport.children.length, 'one exported line per visible viewport row');
+  assert.ok(lines.includes('2026-12-16T18:00:00Z INFO convey ready'));
+  assert.ok(lines.includes('2026-12-16T18:00:01Z INFO cortex started'));
+  assert.ok(lines.includes('2026-12-16T18:00:02Z WARN carrier closed'));
+  assert.ok(lines.every((line) => !line.includes('INFO convey ready2026-')), 'lines are never concatenated');
+});
+
+test('service log export respects active filters and omits collapsed service lines until expanded again', () => {
+  const env = logExportEnvironment();
+  env.logLine('convey', '2026-12-16T18:00:00Z INFO convey line 1');
+  env.logLine('convey', '2026-12-16T18:00:01Z ERROR convey fail', 'stderr');
+  env.logLine('cortex', '2026-12-16T18:00:02Z INFO cortex line 1');
+
+  // Filter to errors only
+  env.elements.logLevelFilter.value = 'error';
+  env.context.state.logLevelFilter = 'error';
+  env.context.renderLogs();
+  const filtered = env.exportNow().blob.text;
+  assert.ok(filtered.includes('ERROR convey fail\n'));
+  assert.ok(!filtered.includes('INFO convey line 1'));
+  assert.ok(!filtered.includes('INFO cortex line 1'));
+
+  // Reset filter, collapse cortex, export, then expand cortex and re-export
+  env.elements.logLevelFilter.value = 'all';
+  env.context.state.logLevelFilter = 'all';
+  env.context.toggleLogServiceCollapse('cortex');
+  const collapsedHeader = env.elements.logsViewport.querySelector('[data-svc="cortex"]').textContent;
+  const whileCollapsed = env.exportNow().blob.text;
+  const collapsedLines = whileCollapsed.slice(0, -1).split('\n');
+  assert.ok(collapsedLines.includes(collapsedHeader), 'collapsed service summary header stays visible in export');
+  assert.ok(!collapsedLines.includes('2026-12-16T18:00:02Z INFO cortex line 1'), 'collapsed service hidden lines are omitted');
+  assert.ok(collapsedLines.includes('2026-12-16T18:00:00Z INFO convey line 1'), 'expanded service lines remain in export');
+
+  env.context.toggleLogServiceCollapse('cortex');
+  const afterExpand = env.exportNow().blob.text;
+  const expandedLines = afterExpand.slice(0, -1).split('\n');
+  assert.ok(expandedLines.includes('2026-12-16T18:00:02Z INFO cortex line 1'), 're-expanding restores service lines to export');
+});
+
+test('service log export returns empty string when empty and strips trailing LF, CRLF, and lone CR', () => {
+  const env = logExportEnvironment();
+  assert.strictEqual(env.exportNow().blob.text, '', 'empty viewport exports empty string with no stray newline');
+
+  env.logLine('convey', 'line-with-lf\n');
+  env.logLine('convey', 'line-with-crlf\r\n');
+  env.logLine('convey', 'line-with-lone-cr\r');
+  const exported = env.exportNow().blob.text;
+  assert.ok(!exported.includes('\r'), 'no CR bytes survive export');
+  assert.ok(!exported.includes('\n\n'), 'trailing terminators do not produce blank lines');
+  const lines = exported.slice(0, -1).split('\n');
+  assert.ok(lines.includes('line-with-lf'));
+  assert.ok(lines.includes('line-with-crlf'));
+  assert.ok(lines.includes('line-with-lone-cr'));
+
+  // Clearing buffered logs and re-rendering resets viewport back to empty export
+  env.context.state.serviceLogs.clear();
+  env.context.renderLogs();
+  assert.strictEqual(env.exportNow().blob.text, '', 'cleared viewport exports empty string');
 });

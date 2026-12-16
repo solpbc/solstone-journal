@@ -6039,8 +6039,14 @@
     updateLogsBadge();
     renderLogs();
   });
+  function exportLogsText(viewport = elements.logsViewport) {
+    const lines = Array.from(viewport.children)
+      .filter((child) => !child.classList.contains('logs-svc-collapsed'))
+      .map((child) => child.textContent.replace(/(?:\r\n|\r|\n)$/, ''));
+    return lines.length > 0 ? lines.join('\n') + '\n' : '';
+  }
   elements.logExportBtn.addEventListener('click', () => {
-    const content = elements.logsViewport.textContent;
+    const content = exportLogsText();
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
