@@ -954,7 +954,7 @@ fn bundled_identity(
                 // The bundled place names: GeoNames cities500 as downloaded
                 // 2026-10-11 and Natural Earth at commit ca96624; see
                 // core/models/assets/geo/README.md. Change both with the file.
-                let ver = "geonames-20261215-527d1b34d05f-natural-earth-ca96624".to_string();
+                let ver = "geonames-20261216-9fb9d66d9e38-natural-earth-ca96624".to_string();
                 let src = "core/models/assets/geo/area-tier.bin".to_string();
                 let sha = read_digest_const(
                     &checkout.join("core/crates/solstone-core-location/src/asset.rs"),
@@ -1121,7 +1121,7 @@ fn bundled_identity(
                 // The bundled place names: GeoNames cities500 as downloaded
                 // 2026-10-11 and Natural Earth at commit ca96624; see
                 // core/models/assets/geo/README.md. Change both with the file.
-                let ver = "geonames-20261215-527d1b34d05f-natural-earth-ca96624".to_string();
+                let ver = "geonames-20261216-9fb9d66d9e38-natural-earth-ca96624".to_string();
                 let src = "core/models/assets/geo/area-tier.bin".to_string();
                 let sha = read_digest_const(
                     &checkout.join("core/crates/solstone-core-location/src/asset.rs"),
