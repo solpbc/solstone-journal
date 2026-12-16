@@ -158,17 +158,20 @@ impl VoiceRun {
 }
 
 pub(super) fn read_member(path: &Path, proof: &Value) -> Option<Vec<u8>> {
+    if !std::fs::symlink_metadata(path).ok()?.is_file() {
+        return None;
+    }
+    read_verified(std::fs::File::open(path).ok()?, proof)
+}
+
+fn read_verified(reader: impl std::io::Read, proof: &Value) -> Option<Vec<u8>> {
     use std::io::Read;
     let size = proof["size"].as_u64()?;
-    if size > 2_097_152 || !std::fs::symlink_metadata(path).ok()?.is_file() {
+    if size > 2_097_152 {
         return None;
     }
     let mut bytes = Vec::new();
-    std::fs::File::open(path)
-        .ok()?
-        .take(size + 1)
-        .read_to_end(&mut bytes)
-        .ok()?;
+    reader.take(size + 1).read_to_end(&mut bytes).ok()?;
     (size == bytes.len() as u64 && proof["sha256"] == hash(&bytes)).then_some(bytes)
 }
 
@@ -367,7 +370,20 @@ mod tests {
         );
         fs::write(dir.join("glow-2.gwav"), vec![4; 3244]).unwrap();
         assert!(voice_run(&leader).is_none());
-        fs::write(dir.join("glow-2.gwav"), vec![7; 2_097_153]).unwrap();
+        let expanded = vec![7; 2_097_153];
+        let mut reader = std::io::Cursor::new(&expanded);
+        assert!(read_verified(&mut reader, &json!({"size":3244})).is_none());
+        assert_eq!(reader.position(), 3245);
+        reader.set_position(0);
+        assert!(
+            read_verified(
+                &mut reader,
+                &json!({"size":expanded.len(),"sha256":hash(&expanded)})
+            )
+            .is_none()
+        );
+        assert_eq!(reader.position(), 0);
+        fs::write(dir.join("glow-2.gwav"), expanded).unwrap();
         assert!(voice_run(&leader).is_none());
         fs::remove_file(dir.join("glow-2.gwav")).unwrap();
         assert!(voice_run(&leader).is_none());

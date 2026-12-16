@@ -1630,7 +1630,7 @@ fn drain_selected(
             log_dispatch(log, context, segment, stream, &retry_use);
             let retry_use_id = retry_use.use_id.clone();
             let mut retry_terminal: Option<DrainOutcome> = None;
-            let retry_result = drain_with_deadline_observed(
+            let retry_result = drain_with_failure_policy(
                 context,
                 runtime,
                 vec![retry_use],
@@ -1639,6 +1639,7 @@ fn drain_selected(
                     retry_terminal = Some(r_outcome.clone());
                     log_use_terminal(log, context, segment, stream, r_item, r_outcome);
                 },
+                &|item| !SEGMENT_NONGATING_TALENTS.contains(&item.name.as_str()),
             );
             total.timed_out |= retry_result.timed_out;
             if retry_result.failed == 0 && retry_result.success != 0 && !retry_result.timed_out {

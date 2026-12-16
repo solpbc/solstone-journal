@@ -6594,6 +6594,7 @@ mod tests {
     #[test]
     fn selected_nongating_failures_remain_visible_without_failing_segment_repair() {
         struct FailingTalent {
+            journal: std::path::PathBuf,
             recorder: Arc<Recorder>,
             name: &'static str,
             failure: &'static str,
@@ -6607,7 +6608,26 @@ mod tests {
             ) -> Result<String, context::DispatchFailure> {
                 let id = context::CortexBoundary::dispatch(&*self.recorder, runtime, request)?;
                 if request.name == self.name {
-                    *self.selected_use.lock().unwrap() = Some(id.clone());
+                    let retry = self
+                        .selected_use
+                        .lock()
+                        .unwrap()
+                        .replace(id.clone())
+                        .is_some();
+                    if self.failure == "retry_timeout" && !retry {
+                        let path = self
+                            .journal
+                            .join("talents/sense")
+                            .join(format!("{id}.jsonl"));
+                        fs::create_dir_all(path.parent().unwrap()).unwrap();
+                        fs::write(path,format!("{}\n{}\n", serde_json::json!({"event":"start","use_id":id}),serde_json::json!({"event":"error","use_id":id,"terminal":true,"reason_code":"local_capacity_exhausted","retryable":true}))).unwrap();
+                        self.recorder
+                            .end_states
+                            .lock()
+                            .unwrap()
+                            .insert(id.clone(), solstone_core_cortex_client::UseEndState::Error);
+                        return Ok(id);
+                    }
                     match self.failure {
                         "terminal" => {
                             self.recorder.end_states.lock().unwrap().insert(
@@ -6615,11 +6635,13 @@ mod tests {
                                 solstone_core_cortex_client::UseEndState::Error,
                             );
                         }
-                        "timeout" => self.recorder.timed_out.lock().unwrap().push(
-                            solstone_core_cortex_client::TimedOutUse::GenuineTimeout {
-                                use_id: id.clone(),
-                            },
-                        ),
+                        "timeout" | "retry_timeout" => {
+                            self.recorder.timed_out.lock().unwrap().push(
+                                solstone_core_cortex_client::TimedOutUse::GenuineTimeout {
+                                    use_id: id.clone(),
+                                },
+                            )
+                        }
                         "lost" => self.recorder.timed_out.lock().unwrap().push(
                             solstone_core_cortex_client::TimedOutUse::LostAtDeadline {
                                 use_id: id.clone(),
@@ -6666,6 +6688,7 @@ mod tests {
                 "terminal",
                 "timeout",
                 "lost",
+                "retry_timeout",
                 "missing",
                 "wait_error",
                 "send",
@@ -6701,6 +6724,7 @@ mod tests {
                 let context = context
                     .with_talent_roots(talent_root, apps_root)
                     .with_boundary(Arc::new(FailingTalent {
+                        journal: journal.path().to_owned(),
                         recorder,
                         name,
                         failure,
@@ -6731,12 +6755,21 @@ mod tests {
                 );
                 assert_eq!(
                     result.timed_out,
-                    blocking && matches!(failure, "timeout" | "lost"),
+                    blocking && matches!(failure, "timeout" | "lost" | "retry_timeout"),
                     "{name}/{failure}"
                 );
                 assert_eq!(result.failed_names.is_empty(), !blocking);
                 assert!(!result.success_names.iter().any(|label| label == name));
                 let records = oplog_records(journal.path(), &context.day, "segment");
+                if failure == "retry_timeout" {
+                    assert_eq!(
+                        records
+                            .iter()
+                            .filter(|row| row["event"] == "talent.dispatch" && row["name"] == name)
+                            .count(),
+                        2
+                    );
+                }
                 let done = records
                     .iter()
                     .find(|row| row["event"] == "completed")
