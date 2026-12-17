@@ -1151,6 +1151,7 @@
     let dayLoad = 'pending';
     let dayBodyWindow = null;
     let selectedSegment = null;
+    let trashLink = null;
     let selectedSegmentZone = null;
     let updateNowPosition = null;
     // Today's day read again while the page is open: the one in flight, and
@@ -3091,6 +3092,7 @@
 
     function selectSegment(seg, updateHash = true, requestedTabId = null) {
       const previous = selectedSegment;
+      trashLink = null;
       selectedSegment = seg;
       segmentPicker.value = segmentChoiceId(seg);
 
@@ -3321,6 +3323,7 @@
 
     function selectLocationSegment(seg, updateHash = true, { recenter = false } = {}) {
       const previous = selectedSegment;
+      trashLink = null;
       selectedSegment = { ...seg, locationRow: true };
       segmentPicker.value = '';
 
@@ -3329,12 +3332,17 @@
       // so the detail timeline is not stuck at another hour.
       const segStart = recenter ? parseTime(seg.start) : NaN;
       if (Number.isFinite(segStart)) {
-        if (segStart < timelineStart || segStart > timelineEnd) {
+        if (segStart < timelineStart || segStart >= timelineEnd) {
           timelineStart = Math.min(timelineStart, Math.max(0, Math.floor((segStart - BUFFER) / 60) * 60));
           timelineEnd = Math.max(timelineEnd, Math.min(1440, Math.ceil((segStart + BUFFER) / 60) * 60));
           timeline.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.day.range', [['start_time', clockLabel(timelineStart)], ['end_time', clockLabel(timelineEnd)]]));
           ppm = height / (timelineEnd - timelineStart);
           buildGrid();
+          resizeOverviewIndicators();
+          // Body events were clipped to the old bounds when first drawn.
+          renderBodyEvents(dayBodyWindow);
+          renderLegend();
+          if (updateNowPosition) updateNowPosition();
         }
         if (segStart < range.start || segStart >= range.end) {
           const rangeLen = range.end - range.start;
@@ -9784,6 +9792,7 @@
 
     // Load combined transcript data
     function loadDayData() {
+      trashLink = null;
       dayLoad = 'pending';
       syncStretchButton();
       if (!selectedSegment) {
@@ -9942,9 +9951,7 @@
             // selectSegment recenters the detail zoom range when needed.
             selectSegment(seg, false, tabIdFromHash);
           } else {
-            // A link to a segment the day doesn't list may lead to the trash.
-            const stream = new URLSearchParams(window.location.search).get('stream');
-            if (stream) showSegmentInTrash(stream, segKey);
+            restoreLocationLink();
           }
         }
       })
@@ -10217,42 +10224,38 @@
       }
     }
 
+    // The day builds the initial range. Resolve a location link only once
+    // both lists have settled, so that range cannot overwrite its selection.
+    function restoreLocationLink() {
+      if (dayLoad !== 'ready' || locationLoad === 'pending' || selectedSegment) return;
+      const { segKey } = hashLocation();
+      if (!segKey || linkedSegment(segKey)) return;
+      const stream = new URLSearchParams(window.location.search).get('stream');
+      const matches = locationSegments.filter(s => s.key === segKey && (!stream || s.stream === stream));
+      if (matches.length === 1) {
+        selectLocationSegment(matches[0], false, { recenter: true });
+      } else if (stream && !matches.length) {
+        showSegmentInTrash(stream, segKey);
+      }
+    }
+
     function loadLocationData() {
       locationLoad = 'pending';
       return dayRead(`/app/transcripts/api/location/${day}`)
-        .then(data => {
-          if (!data || !Array.isArray(data.segments)) {
-            locationSegments = [];
-            locationLoad = 'error';
-            refreshUnselectedLocation(null);
-            return;
-          }
-          locationSegments = data.segments;
-          locationLoad = 'ready';
-          if (selectedSegment) {
-            return;
-          }
-          refreshUnselectedLocation(null);
-          const rawHash = window.location.hash.slice(1);
-          const [segKey] = rawHash.split('/', 2);
-          if (segKey) {
-            if (linkedSegment(segKey)) {
-              return;
-            }
-            const stream = new URLSearchParams(window.location.search).get('stream');
-            const matching = locationSegments.filter(s => s.key === segKey && (!stream || s.stream === stream));
-            if (matching.length === 1) {
-              selectLocationSegment(matching[0], false, { recenter: true });
-            }
-          }
-        })
         .catch(err => {
           console.error('transcripts: location data load failed:', err);
-          locationSegments = [];
-          locationLoad = 'error';
-          if (!selectedSegment) {
-            refreshUnselectedLocation(null);
+          return null;
+        })
+        .then(data => {
+          if (Array.isArray(data?.segments)) {
+            locationSegments = data.segments;
+            locationLoad = 'ready';
+          } else {
+            locationSegments = [];
+            locationLoad = 'error';
           }
+          refreshUnselectedLocation(null);
+          restoreLocationLink();
         });
     }
 
@@ -10299,16 +10302,13 @@
         }
         const seg = linkedSegment(segKey);
         if (!seg) {
+          // Both popstate and hashchange can restore the same location.
           const stream = new URLSearchParams(window.location.search).get('stream');
-          const locSeg = locationSegments.find(s => s.key === segKey && (!stream || s.stream === stream));
-          if (locSeg) {
-            selectLocationSegment(locSeg, false, { recenter: true });
-            return;
-          }
+          if (trashLink && trashLink.key === segKey && trashLink.stream === stream) return;
+          if (selectedSegment?.locationRow && selectedSegment.key === segKey &&
+              (!stream || selectedSegment.stream === stream)) return;
           resetSegmentSelection();
-          // A segment the day doesn't list may wait in the trash: say so, and
-          // where, rather than show the day as if the link led nowhere.
-          if (stream) showSegmentInTrash(stream, segKey);
+          restoreLocationLink();
           return;
         }
         const wantedTab = tabIdFromHash || defaultTabForSegment(seg);
@@ -11438,10 +11438,11 @@
     }
 
     function showSegmentInTrash(stream, key) {
-      const asked = day;
+      const link = { stream, key };
+      trashLink = link;
       dayRead(`/app/transcripts/api/segment/${day}/${encodeURIComponent(stream)}/${encodeURIComponent(key)}`)
         .then((data) => {
-          if (!data || !data.trash || asked !== day || selectedSegment) return;
+          if (!data || !data.trash || link !== trashLink || selectedSegment) return;
           panel.innerHTML = segmentInTrashHtml(data.trash);
           panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
         })
@@ -11660,6 +11661,7 @@
     // Clear selection and reset UI state without modifying browser history
     function resetSegmentSelection() {
       stopAnalyzePoller();
+      trashLink = null;
       selectedSegment = null;
       linkedMoment = null;
       segmentPicker.value = '';

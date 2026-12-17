@@ -871,7 +871,7 @@ async function createEnvironment(
     SurfaceState: {
       loading: () => '<div class="surface-state surface-state--loading"></div>',
       empty: (opts = {}) => `<div class="surface-state surface-state--empty"><h2 class="surface-state-heading">${opts.heading || ''}</h2><p class="surface-state-desc">${opts.desc || ''}</p>${opts.action ? `<div class="surface-state-action">${opts.action}</div>` : ''}</div>`,
-      error: () => '<div class="surface-state surface-state--error"></div>',
+      error: ({ retry } = {}) => `<div class="surface-state surface-state--error">${retry ? '<button class="surface-state-retry"></button>' : ''}</div>`,
     },
     JournalFormat: options.journalFormat || {
       stream: (s) => String(s ?? ''),
@@ -2238,6 +2238,62 @@ test('location-only payload: no tabs, data-location-only, data-location-count fo
   assert.strictEqual(descMissing.hasAttribute('data-location-count'), false);
 });
 
+test('map links keep the location hour and recording positions in either read order', async () => {
+  for (const early of [true, false]) {
+    let release;
+    const dayHold = new Promise(resolve => { release = resolve; });
+    const locationSegments = [{ key: '230000_60', stream: 'phone', start: '23:00' }];
+    // 11:00 to 23:00 before the location extends the day to midnight.
+    const audioRanges = [{ start: '11:45', end: '12:00', streams: ['room'], state: 'analyzed' }];
+    const h = await createEnvironment(
+      'https://journal.example/app/transcripts/20200115?stream=phone#230000_60',
+      'analyzed', false, null,
+      {
+        audioRanges, locationSegments, dayHold: early ? dayHold : null, locationMode: early ? 'ok' : 'deferred',
+        bodyWindow: { has_data: true, events: [
+          { kind: 'sleep', start: '2020-01-15T22:30:00', end: '2020-01-15T23:30:00' },
+        ] },
+      }
+    );
+    if (early) {
+      release();
+      await h.flushHashchanges();
+    } else {
+      await h.releasePendingLocationGets(locationSegments);
+    }
+    const zoom = h.doc.getElementById('trZoom');
+    assert.ok(zoom.getAttribute('aria-label').includes('22:30'), zoom.getAttribute('aria-label'));
+    const mark = h.doc.querySelector('#trSegments .tr-seg');
+    const selection = h.doc.getElementById('trSelWrap');
+    const hour = parseFloat(selection.style.height);
+    const sleep = h.doc.querySelector('.tr-body-event-sleep');
+    assert.ok(Math.abs(parseFloat(sleep.style.height) - hour) < 0.01);
+    assert.ok(Math.abs(parseFloat(mark.style.top) - 0.75 * hour) < 0.01);
+    assert.ok(Math.abs(parseFloat(selection.style.top) - (16 + 11.5 * hour)) < 0.01);
+    assert.deepStrictEqual(h.segmentGetRequests.map(r => r.url), ['/app/transcripts/api/segment/20200115/phone/230000_60']);
+    assert.strictEqual(h.history.length, 1);
+  }
+});
+
+test('a failed location read still lets a missing link show its trash receipt', async () => {
+  const h = await createEnvironment(
+    'https://journal.example/app/transcripts/20200115?stream=phone#090000_60',
+    'analyzed', false, null, { locationMode: 'reject' }
+  );
+  assert.strictEqual(h.segmentGetRequests.length, 1);
+  h.segmentGetRequests[0].resolveStatus(200, { trash: { erase_at: '2020-01-22T09:00:00Z' } });
+  await h.flushHashchanges();
+  assert.ok(h.doc.querySelector('[data-open-trash]'));
+  const picker = h.doc.getElementById('trSegmentPicker');
+  picker.value = JSON.stringify(['room', '114500_300']);
+  picker.dispatchEvent({ type: 'change' });
+  await h.releasePendingSegmentGets();
+  const beforeBack = h.segmentGetRequests.length;
+  h.history.back();
+  await h.flushHashchanges();
+  assert.strictEqual(h.segmentGetRequests.length, beforeBack + 1);
+});
+
 test('deep link with deferred location list opens row on release, history transitions, no active zoom pill', async () => {
   const locSegments = [
     { key: '090000_60', stream: 'phone', start: '09:00' },
@@ -2274,8 +2330,10 @@ test('deep link with deferred location list opens row on release, history transi
   assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 1);
 
   // Back to location segment
+  const beforeBack = h.segmentGetRequests.length;
   h.history.back();
   await h.flushHashchanges();
+  assert.strictEqual(h.segmentGetRequests.length, beforeBack + 1);
   await h.releasePendingSegmentGets('absent', {
     chunks: [],
     holds_location: true,
@@ -2472,19 +2530,22 @@ test('empty timeline plus failed location fetch: notice present, nothing-found a
   assert.strictEqual(h.doc.querySelector('.surface-state--empty'), null);
 });
 
-test('failed day fetch plus successful location list: error stays and section present', async () => {
+test('retrying a failed day restores the linked location from the usable list', async () => {
   const locSegments = [
     { key: '090000_60', stream: 'phone', start: '09:00' },
   ];
+  const options = { dayReject: true, locationSegments: locSegments };
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
-    'analyzed',
-    false,
-    [],
-    { dayReject: true, locationSegments: locSegments }
+    'https://journal.example/app/transcripts/20200115?stream=phone#090000_60',
+    'analyzed', false, [], options
   );
   assert.ok(h.doc.querySelector('.surface-state--error'));
   assert.ok(h.doc.querySelector('[data-location-section="true"]'));
+  assert.strictEqual(h.segmentGetRequests.length, 0);
+  options.dayReject = false;
+  h.doc.querySelector('.surface-state-retry').dispatchEvent({ type: 'click' });
+  await h.flushHashchanges();
+  assert.deepStrictEqual(h.segmentGetRequests.map(r => r.url), ['/app/transcripts/api/segment/20200115/phone/090000_60']);
 });
 
 test('delete one location row from 3 rows: recover restores its order, a refusal keeps it, erase leaves it off', async () => {
