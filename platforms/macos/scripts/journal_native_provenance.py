@@ -670,32 +670,42 @@ def download(url: str, destination: pathlib.Path) -> None:
     # curl, not urllib: the origin refuses urllib's default User-Agent. Transport
     # is not the trust anchor (the minisign signature and digests below are), so
     # file:// origins are accepted for local mirrors and tests.
+    # curl 8.14.1 (shipped on macOS 27.3) exits 0 when --retry is passed without
+    # --retry-all-errors and a transfer fails with a non-retryable error (such as
+    # HTTP 404, missing file://, connection refused, or truncated HTTP 200).
+    # Omit --retry outside https://, pair it with --retry-all-errors for https://,
+    # and verify destination exists before returning.
+    cmd = [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--proto",
+        "=https,file",
+        "--proto-redir",
+        "=https",
+    ]
+    if url.lower().startswith("https://"):
+        cmd.extend(["--retry", "2", "--retry-all-errors"])
+    cmd.extend(["--output", str(destination), url])
     try:
         result = subprocess.run(
-            [
-                "curl",
-                "--fail",
-                "--silent",
-                "--show-error",
-                "--location",
-                "--proto",
-                "=https,file",
-                "--proto-redir",
-                "=https",
-                "--retry",
-                "2",
-                "--output",
-                str(destination),
-                url,
-            ],
+            cmd,
             capture_output=True,
             text=True,
             check=False,
         )
     except OSError as exc:
         die(f"cannot run curl to fetch {url}: {exc}")
-    if result.returncode != 0:
-        die(f"cannot fetch {url}: {result.stderr.strip()}")
+    if result.returncode != 0 or not destination.is_file():
+        detail = result.stderr.strip()
+        if not detail:
+            if not destination.is_file():
+                detail = f"curl exited {result.returncode} without writing {destination.name}"
+            else:
+                detail = f"curl exited {result.returncode}"
+        die(f"cannot fetch {url}: {detail}")
 
 
 def fetch_accepted(args: argparse.Namespace) -> None:
