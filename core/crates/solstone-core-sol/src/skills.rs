@@ -2121,13 +2121,19 @@ mod tests {
     }
 
     #[cfg(all(test, feature = "full-tests"))]
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     #[test]
     #[ignore = "subprocess helper"]
     fn admission_child_helper() {
         if std::env::var("SOLSTONE_ADMISSION_CHILD_ROLE").as_deref() != Ok("helper") {
             return;
         }
+        #[cfg(windows)]
+        let _local_app_data = solstone_core_installation_identity::TestLocalAppData::new(
+            std::env::var_os("SOLSTONE_ADMISSION_CHILD_LOCAL_APP_DATA")
+                .expect("fixture LocalAppData")
+                .into(),
+        );
         let exit = crate::run(
             "solstone",
             vec![
@@ -2218,7 +2224,7 @@ mod tests {
     }
 
     #[cfg(all(test, feature = "full-tests"))]
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     #[test]
     fn admission_holds_lock_while_child_installs_a_separate_skill() {
         use solstone_core_installation_identity::{
@@ -2230,7 +2236,15 @@ mod tests {
         let journal = temp.path().join("journal");
         fs::create_dir_all(home.join(".claude")).unwrap();
         fs::create_dir_all(&journal).unwrap();
-        let owner = OwnerBase::at_home(home.clone(), PlatformTag::Linux).unwrap();
+        // Windows keeps identity storage in LocalAppData, not under the home folder.
+        #[cfg(windows)]
+        let _local_app_data = {
+            fs::create_dir_all(temp.path().join("local-app-data")).unwrap();
+            solstone_core_installation_identity::TestLocalAppData::new(
+                temp.path().join("local-app-data"),
+            )
+        };
+        let owner = OwnerBase::at_home(home.clone(), PlatformTag::current()).unwrap();
         let root = source_root();
         let admission = admit_setup(SetupAdmissionRequest {
             owner,
@@ -2252,6 +2266,10 @@ mod tests {
             .env("SOLSTONE_ADMISSION_CHILD_ROLE", "helper")
             .env("HOME", &home)
             .env("SOLSTONE_JOURNAL", &journal)
+            .env(
+                "SOLSTONE_ADMISSION_CHILD_LOCAL_APP_DATA",
+                temp.path().join("local-app-data"),
+            )
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped())

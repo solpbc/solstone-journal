@@ -3685,12 +3685,19 @@ fn read_namespace(
         }
         bytes += size;
         let mut content = Vec::new();
-        file.read_to_end(&mut content)
-            .map_err(|source| io_error("read adoption marker", source))?;
-        if content != MARKER_BYTES {
-            return Err(IdentityError::UnsafeState(
-                "adoption marker has invalid content",
-            ));
+        match file.read_to_end(&mut content) {
+            Ok(_) if content == MARKER_BYTES => {}
+            Ok(_) => {
+                return Err(IdentityError::UnsafeState(
+                    "adoption marker has invalid content",
+                ));
+            }
+            // LockFileEx also stops other handles reading the range it locks.
+            // An unlocked census can run while setup holds this lock, as when
+            // setup waits for a child. Every holder writes or checks the whole
+            // content before it takes the lock, so the marker is present.
+            Err(source) if source.raw_os_error() == Some(ERROR_LOCK_VIOLATION as i32) => {}
+            Err(source) => return Err(io_error("read adoption marker", source)),
         }
         true
     } else {
@@ -6725,6 +6732,69 @@ mod windows_tests {
 
         assert_eq!(loaded, expected);
         drop(readers);
+    }
+
+    #[test]
+    fn windows_unlocked_census_succeeds_while_setup_holds_the_marker_lock() {
+        let _serial = serial();
+        clear_fault_control_for_test();
+        let fixture = TestRoot::new();
+        let root = r"C:\solstone\held-by-setup";
+        let marker = fixture.namespace_path(root).join("adoption.marker");
+        let census =
+            || read_installation_journal_census(&fixture.owner, &fixture.root_token(root), false);
+        // The first admission creates the marker and the second locks the existing one.
+        for admission in ["first setup", "repeated setup"] {
+            let held = admit_setup(fixture.request(root, r"C:\solstone\journal"))
+                .unwrap_or_else(|error| panic!("{admission}: {error}"));
+            assert_eq!(
+                fs::read(&marker)
+                    .expect_err("the admission locks the marker")
+                    .raw_os_error(),
+                Some(ERROR_LOCK_VIOLATION as i32),
+                "{admission}"
+            );
+
+            let seen = census().unwrap_or_else(|error| panic!("{admission}: {error}"));
+
+            assert!(seen.registry_known);
+            let record = seen.root_record.expect("held installation record");
+            assert_eq!(record.lifecycle, LifecycleState::Adopted);
+            assert_eq!(record.id, held.binding().id);
+            assert_eq!(record.journal_token, held.binding().journal_token);
+        }
+        // Without the lock, the marker's content is still checked.
+        fs::write(&marker, vec![b'x'; MARKER_BYTES.len()]).expect("replace marker content");
+        assert!(matches!(
+            census(),
+            Err(IdentityError::UnsafeState(
+                "adoption marker has invalid content"
+            ))
+        ));
+    }
+
+    #[test]
+    fn windows_setup_admission_changes_the_journal_while_holding_its_own_marker_lock() {
+        let _serial = serial();
+        clear_fault_control_for_test();
+        let fixture = TestRoot::new();
+        let root = r"C:\solstone\retarget";
+        let mut held =
+            admit_setup(fixture.request(root, r"C:\solstone\journal")).expect("admit setup");
+        let moved = JournalToken::from_raw_absolute(token_bytes(r"C:\solstone\moved"))
+            .expect("journal token");
+
+        held.retarget_journal(moved.clone())
+            .expect("change the journal through the held admission");
+
+        let expected = held.binding().clone();
+        assert_eq!(expected.journal_token, moved);
+        drop(held);
+        assert_eq!(
+            load_installation_binding(&fixture.owner, &fixture.root_token(root))
+                .expect("load the changed binding"),
+            expected
+        );
     }
 
     #[test]
