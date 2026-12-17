@@ -2927,6 +2927,289 @@ pass('location pane start-new, switch, gating, setup return, stale disk discard,
 pass('flow can_change_journal sync across switch, stale-status epoch guard, focused-input fast paths, confirm dialog, push, and cmd:flow reply');
 
 // ---------------------------------------------------------------------------
+// Location pane: continuation lock explanation, aria-describedby, transitions,
+// duplicate suppression, stale-error clear, and negative twins
+// ---------------------------------------------------------------------------
+{
+  const flush = async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+    await new Promise(r => setTimeout(r, 0));
+  };
+  const expectedLockText = globalThis.SolstoneI18nBundles['journal-windows-app'].render(
+    'en-US',
+    'journal.windows.error.setup.continuation',
+    [],
+    { useIsolating: false },
+  );
+  const otherPath = 'C:\\journal-other';
+  const makeStatus = (folderOverrides = {}, journalPath = 'C:\\journal-main') => ({
+    ...statusBody('running', true),
+    set_up: true,
+    service: { ...statusBody('running', true).service, journal: journalPath },
+    folders: {
+      can_change_journal: true,
+      can_change_journal_reason: null,
+      new_journal_confirm: { title: 't', body: 'b', hosted: false },
+      other_journals: [{ path: otherPath, confirm_title: 't', confirm_body: 'b', hosted_share_other: null, same_mark: false }],
+      return_journal: null,
+      ...folderOverrides,
+    },
+  });
+  const homeView = (extra = {}) => view({ phase: 'home', step: null, authoritative: true, continuation_pending: false, ...extra });
+  const pushFlow = (extra = {}) => window.journalApp.receive({ type: 'flow', view: homeView(), ...extra });
+  const pushStatus = (folderOverrides = {}, journalPath = 'C:\\journal-main') =>
+    window.journalApp.receive({ type: 'status', status: makeStatus(folderOverrides, journalPath) });
+
+  const startBtn = () => $('pane').querySelector('#start-new-journal');
+  const switchBtn = () => $('pane').querySelector('[data-switch-journal]');
+  const startConfirmBtn = () => $('pane').querySelector('[data-confirm-action="start-new"]');
+  const switchConfirmBtn = () => $('pane').querySelector('[data-confirm-action="switch"]');
+  const lockNotes = () => $('pane').querySelectorAll('#folder-change-lock-note');
+  const assertNoNote = (label) => {
+    if (lockNotes().length !== 0) throw new Error(`${label}: unexpected #folder-change-lock-note`);
+    for (const btn of [startBtn(), switchBtn(), startConfirmBtn(), switchConfirmBtn()]) {
+      if (btn && btn.hasAttribute('aria-describedby')) {
+        throw new Error(`${label}: unexpected aria-describedby on ${btn.id || btn.getAttribute('data-confirm-action') || 'switch'}`);
+      }
+    }
+  };
+  const assertSingleNoteIn = (sectionSelector, label) => {
+    const notes = lockNotes();
+    if (notes.length !== 1) throw new Error(`${label}: expected 1 #folder-change-lock-note, got ${notes.length}`);
+    const note = notes[0];
+    if (note.getAttribute('data-folder-lock') !== 'continuation') {
+      throw new Error(`${label}: wrong data-folder-lock attribute`);
+    }
+    if (note.textContent !== expectedLockText) {
+      throw new Error(`${label}: lock note text did not match catalog key`);
+    }
+    const section = $('pane').querySelector(sectionSelector);
+    if (!section || !section.children.includes(note)) {
+      throw new Error(`${label}: lock note not placed directly inside ${sectionSelector}`);
+    }
+    return { note, section };
+  };
+
+  // Start unlocked on location pane with both start-new and other_journals visible.
+  pushStatus();
+  pushFlow({ can_change_journal: true, can_change_journal_reason: null });
+  click('location');
+  await flush();
+  assertNoNote('unlocked');
+
+  // Open start-new confirm, then lock with continuation: single note above #start-new-journal, aria-describedby on buttons + open confirm.
+  startBtn().click();
+  pushStatus({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  {
+    const { note, section } = assertSingleNoteIn('section.another-journal', 'continuation-locked');
+    const btnIdx = section.children.indexOf(startBtn());
+    const noteIdx = section.children.indexOf(note);
+    if (noteIdx === -1 || btnIdx === -1 || noteIdx > btnIdx) {
+      throw new Error('continuation-locked: note must appear before #start-new-journal');
+    }
+    for (const btn of [startBtn(), switchBtn(), startConfirmBtn()]) {
+      if (!btn?.disabled) throw new Error('continuation-locked: button stayed enabled');
+      if (btn.getAttribute('aria-describedby') !== 'folder-change-lock-note') {
+        throw new Error('continuation-locked: missing aria-describedby');
+      }
+    }
+  }
+
+  // Reverse transition continuation -> busy (same can_change_journal: false): note removed, open confirm has no aria-describedby, buttons stay disabled.
+  pushFlow({ can_change_journal: false, can_change_journal_reason: 'busy' });
+  assertNoNote('continuation-to-busy');
+  if (!startBtn()?.disabled || !switchBtn()?.disabled || !startConfirmBtn()?.disabled) {
+    throw new Error('continuation-to-busy: buttons did not stay disabled');
+  }
+
+  // Check open switch confirm under continuation and busy negative twin.
+  pushFlow({ can_change_journal: true, can_change_journal_reason: null });
+  switchBtn().click();
+  pushFlow({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  if (switchConfirmBtn()?.getAttribute('aria-describedby') !== 'folder-change-lock-note' || !switchConfirmBtn()?.disabled) {
+    throw new Error('continuation-locked: open switch confirm missing disabled/aria-describedby');
+  }
+  // Omitted reason with can_change_journal: false clears stale continuation reason (no fallback shim).
+  pushFlow({ can_change_journal: false });
+  assertNoNote('omitted-reason-from-continuation');
+  if (!startBtn()?.disabled || !switchBtn()?.disabled || !switchConfirmBtn()?.disabled) {
+    throw new Error('omitted-reason-from-continuation: buttons did not stay disabled');
+  }
+
+  // Unreadable continuation marker fails closed (buttons disabled) without showing the continuation note.
+  pushFlow({ can_change_journal: false, can_change_journal_reason: 'continuation_unreadable' });
+  assertNoNote('continuation-unreadable');
+  if (!startBtn()?.disabled || !switchBtn()?.disabled || !switchConfirmBtn()?.disabled) {
+    throw new Error('continuation-unreadable: buttons did not stay disabled');
+  }
+
+  // Forward transition continuation_unreadable -> continuation reveals note.
+  pushFlow({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  assertSingleNoteIn('section.another-journal', 'unreadable-to-continuation');
+
+  // Forward transition busy -> continuation (same can_change_journal: false) reveals note.
+  pushFlow({ can_change_journal: false, can_change_journal_reason: 'busy' });
+  assertNoNote('busy-before-continuation');
+  pushFlow({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  assertSingleNoteIn('section.another-journal', 'busy-to-continuation');
+
+  // Unlock via flow push removes note and aria-describedby.
+  pushFlow({ can_change_journal: true, can_change_journal_reason: null });
+  assertNoNote('unlock-via-flow-push');
+  if (startBtn()?.disabled || switchBtn()?.disabled) {
+    throw new Error('unlock-via-flow-push: buttons stayed disabled');
+  }
+
+  // Omitted reason when transitioning from unlocked stays without note.
+  pushFlow({ can_change_journal: false });
+  assertNoNote('omitted-reason-from-unlocked');
+
+  // Unlock via status (applyStatus).
+  pushFlow({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  assertSingleNoteIn('section.another-journal', 'before-status-unlock');
+  pushStatus({ can_change_journal: true, can_change_journal_reason: null });
+  assertNoNote('unlock-via-status');
+
+  // state.flow.continuation_pending flipping true/false with can_change_journal omitted shows and clears note.
+  window.journalApp.receive({ type: 'flow', view: homeView({ continuation_pending: true }) });
+  assertSingleNoteIn('section.another-journal', 'flow-view-continuation-true');
+  window.journalApp.receive({ type: 'flow', view: homeView({ continuation_pending: false }) });
+  assertNoNote('flow-view-continuation-false');
+
+  // Queue manual cmd:flow from home, switch to location locked, verify cmd:flow reply unlocks.
+  while (inbox.length > 0) inbox.shift();
+  click('home');
+  await flush();
+  flowPlan.push({ manual: true });
+  $('pane').querySelector('[data-intent="continue-solstone"]').click();
+  await flush();
+  const manualFlow = inbox.find(m => m.cmd === 'flow');
+  if (!manualFlow) throw new Error('expected pending manual cmd:flow from home');
+  click('location');
+  await flush();
+  pushStatus({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  assertSingleNoteIn('section.another-journal', 'before-flow-reply-unlock');
+  send(manualFlow.id, true, { value: homeView(), can_change_journal: true, can_change_journal_reason: null });
+  await flush();
+  assertNoNote('unlock-via-flow-reply');
+
+  // Duplicate suppression + stale-error clear on applyStatus and applyFlowUpdate, plus negative twins.
+  const triggerStartError = async (msg) => {
+    startNewPlan.push({ fail: msg });
+    startBtn().click();
+    startConfirmBtn().click();
+    await flush();
+  };
+  await triggerStartError(expectedLockText);
+  if ($('pane').querySelectorAll('p.error').length !== 1) {
+    throw new Error('unlocked race refusal: expected p.error equal to continuation text to render when not locked');
+  }
+  pushStatus({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  assertSingleNoteIn('section.another-journal', 'suppressed-duplicate-error');
+  if ($('pane').querySelectorAll('p.error').length !== 0) {
+    throw new Error('suppressed-duplicate-error: duplicate p.error rendered alongside lock note');
+  }
+  // Unlock via applyStatus clears stale continuation error.
+  pushStatus({ can_change_journal: true, can_change_journal_reason: null });
+  assertNoNote('stale-clear-via-status');
+  if ($('pane').querySelectorAll('p.error').length !== 0) {
+    throw new Error('stale-clear-via-status: stale continuation p.error survived status unlock');
+  }
+
+  // Unlock via applyFlowUpdate also clears stale continuation error.
+  await triggerStartError(expectedLockText);
+  pushFlow({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  if ($('pane').querySelectorAll('p.error').length !== 0) {
+    throw new Error('flow-path duplicate p.error rendered alongside lock note');
+  }
+  pushFlow({ can_change_journal: true, can_change_journal_reason: null });
+  assertNoNote('stale-clear-via-flow');
+  if ($('pane').querySelectorAll('p.error').length !== 0) {
+    throw new Error('stale-clear-via-flow: stale continuation p.error survived flow unlock');
+  }
+
+  // Unrelated folderError is preserved across continuation lock and unlock.
+  const unrelatedErr = 'unrelated switch failure';
+  await triggerStartError(unrelatedErr);
+  pushStatus({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  if ($('pane').querySelector('p.error')?.textContent !== unrelatedErr) {
+    throw new Error('unrelated error was suppressed while continuation-locked');
+  }
+  pushStatus({ can_change_journal: true, can_change_journal_reason: null });
+  if ($('pane').querySelector('p.error')?.textContent !== unrelatedErr) {
+    throw new Error('unrelated error was cleared on continuation unlock');
+  }
+
+  // Unlock via applyFlowUpdate while #firstrun is visible clears stale continuation error before renderFlow paints.
+  pushStatus({
+    can_change_journal: true,
+    can_change_journal_reason: null,
+    return_journal: {
+      path: otherPath,
+      label: `go back to the journal in ${otherPath}`,
+      confirm_title: 't',
+      confirm_body: 'b',
+      hosted_share_other: null,
+      same_mark: false,
+    },
+  });
+  const folderStep = view({ phase: 'folder', step: 2, creating_new_journal: true, journal_path: 'C:\\journal-new' });
+  window.journalApp.receive({ type: 'flow', view: folderStep, can_change_journal: true, can_change_journal_reason: null });
+  if (!$('main').hidden) throw new Error('expected #firstrun visible on folder step');
+  switchPlan.push({ fail: expectedLockText });
+  root().querySelector('[data-setup-action="return-journal"]').click();
+  root().querySelector('[data-confirm="return-journal"]').querySelector('[data-confirm-action="switch"]').click();
+  await flush();
+  if (!root().querySelector('.setup-folder-error')) {
+    throw new Error('expected setup-folder-error on #firstrun after continuation refusal');
+  }
+  window.journalApp.receive({ type: 'flow', view: folderStep, can_change_journal: false, can_change_journal_reason: 'continuation' });
+  window.journalApp.receive({ type: 'flow', view: folderStep, can_change_journal: true, can_change_journal_reason: null });
+  if (!$('main').hidden) throw new Error('expected #firstrun still visible after folder-step unlock');
+  if (root().querySelector('.setup-folder-error')) {
+    throw new Error('stale setup-folder-error remained visible in #firstrun after flow unlock');
+  }
+
+  // Return to main -> location and also verify resting-flow unlock clears stale error before render().
+  window.journalApp.receive({ type: 'flow', view: homeView({ resting: true }), can_change_journal: true, can_change_journal_reason: null });
+  click('location');
+  await flush();
+  await triggerStartError(expectedLockText);
+  pushFlow({ can_change_journal: false, can_change_journal_reason: 'continuation' });
+  window.journalApp.receive({ type: 'flow', view: homeView({ resting: true }), can_change_journal: true, can_change_journal_reason: null });
+  assertNoNote('stale-clear-via-resting-flow');
+  if ($('pane').querySelectorAll('p.error').length !== 0) {
+    throw new Error('stale continuation p.error survived resting-flow unlock');
+  }
+
+  // Empty journalPath with other_journals renders lock note inside section.other-journals-section.
+  pushStatus({ can_change_journal: false, can_change_journal_reason: 'continuation' }, '');
+  {
+    const { note, section } = assertSingleNoteIn('section.other-journals-section', 'empty-journal-with-others');
+    if (section.children[0]?.tagName !== 'H2' || section.children[1] !== note) {
+      throw new Error('empty-journal-with-others: note must sit directly under h2');
+    }
+    if (switchBtn()?.getAttribute('aria-describedby') !== 'folder-change-lock-note' || !switchBtn()?.disabled) {
+      throw new Error('empty-journal-with-others: switch button missing disabled/aria-describedby');
+    }
+  }
+
+  // Empty journalPath with no other_journals renders no orphan note.
+  pushStatus({ can_change_journal: false, can_change_journal_reason: 'continuation', other_journals: [] }, '');
+  assertNoNote('empty-journal-no-others');
+
+  // Leave shared state clean and unlocked for subsequent tests.
+  pushStatus({ can_change_journal: true, can_change_journal_reason: null });
+  pushFlow({ can_change_journal: true, can_change_journal_reason: null });
+  startBtn().click();
+  startBtn().click();
+  await flush();
+  assertNoNote('teardown-clean');
+}
+pass('location pane continuation lock explanation, aria-describedby, transitions, duplicate suppression, and stale-error clear');
+
+// ---------------------------------------------------------------------------
 // Local-network bind_failed recovery and negative twins on Windows devices pane
 // ---------------------------------------------------------------------------
 {

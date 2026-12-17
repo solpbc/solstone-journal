@@ -43,6 +43,7 @@ const COPY = {
   locationCopy: {
     startNewJournal: t('location.start.new.journal'),
     startNewJournalHelp: t('location.start.new.journal.help'),
+    continuationLock: t('error.setup.continuation'),
     startNewJournalConfirmTitle: t('location.start.new.journal.confirm.title'),
     startNewJournalConfirm: path => t('location.start.new.journal.confirm', { path }),
     otherJournals: t('location.other.journals'),
@@ -245,9 +246,7 @@ window.journalApp = {
       waiting.delete(message.id);
       if (entry.cmd === 'flow' && state.init?.setup_sequence_enabled === true) {
         if (message.ok) {
-          const changed = syncCanChangeJournal(message.can_change_journal);
-          renderFlow(message.value);
-          if (changed && !$('main').hidden && state.pane === 'journal') render(false);
+          applyFlowUpdate(message, message.value);
         } else {
           const text = typeof message.error === 'string' ? message.error : String(message.error ?? '');
           if (state.flow) renderFlow({ ...state.flow, busy: false, error: text });
@@ -368,26 +367,63 @@ function resetForJournalTransition() {
 function applyStatus(nextStatus) {
   const prevJournal = state.status?.service?.journal ?? null;
   const nextJournal = nextStatus?.service?.journal ?? null;
+  const wasContinuationLocked = continuationLocked();
   state.status = nextStatus;
   if (nextStatus?.folders !== undefined) state.folders = nextStatus.folders;
+  clearStaleContinuationError(wasContinuationLocked);
   if (prevJournal && nextJournal && prevJournal.toLowerCase() !== nextJournal.toLowerCase()) {
     clearJournalCaches();
   }
 }
 
-function canChangeJournal() {
+function canChangeJournal(flow = state.flow) {
   if (state.folderBusy || state.pending || state.pinResetBusy) return false;
-  if (state.flow?.busy || state.flow?.setup_running || state.flow?.continuation_pending) return false;
+  if (flow?.busy || flow?.setup_running || flow?.continuation_pending) return false;
   if (state.folders && state.folders.can_change_journal === false) return false;
   return true;
 }
 
-function syncCanChangeJournal(value) {
-  if (typeof value === 'boolean' && state.folders && state.folders.can_change_journal !== value) {
-    state.folders = { ...state.folders, can_change_journal: value };
-    return true;
+function continuationLocked(flow = state.flow) {
+  return !canChangeJournal(flow)
+    && (flow?.continuation_pending === true
+      || state.folders?.can_change_journal_reason === 'continuation');
+}
+
+// `error.setup.continuation` takes zero Fluent arguments, so JS `useIsolating`
+// and Rust's RTL-only isolating render identical strings for exact equality.
+function clearStaleContinuationError(wasLocked, flow = state.flow) {
+  if (wasLocked && !continuationLocked(flow) && state.folderError === COPY.locationCopy.continuationLock) {
+    state.folderError = null;
   }
-  return false;
+}
+
+function syncCanChangeJournal(value, reason) {
+  if (!state.folders || typeof value !== 'boolean') return false;
+  const nextReason = value ? null : (typeof reason === 'string' ? reason : null);
+  if (state.folders.can_change_journal === value
+    && (state.folders.can_change_journal_reason ?? null) === nextReason) {
+    return false;
+  }
+  state.folders = {
+    ...state.folders,
+    can_change_journal: value,
+    can_change_journal_reason: nextReason,
+  };
+  return true;
+}
+
+function applyFlowUpdate(message, view) {
+  const prevAllowed = canChangeJournal();
+  const prevContinuation = continuationLocked();
+  const changed = syncCanChangeJournal(message.can_change_journal, message.can_change_journal_reason);
+  // Clear before `renderFlow` so `#firstrun` and `resting` renders never paint
+  // a stale continuation refusal, without mutating `state.flow` early.
+  clearStaleContinuationError(prevContinuation, view || state.flow);
+  renderFlow(view);
+  if ((changed || prevAllowed !== canChangeJournal() || prevContinuation !== continuationLocked())
+    && !$('main').hidden && state.pane === 'journal') {
+    render(false);
+  }
 }
 
 function syncSetupReturnDisabled(root) {
@@ -1916,9 +1952,7 @@ function landHome(view) {
 
 listeners.flow.push((message) => {
   if (state.init?.setup_sequence_enabled !== true) return;
-  const changed = syncCanChangeJournal(message.can_change_journal);
-  renderFlow(message.view);
-  if (changed && !$('main').hidden && state.pane === 'journal') render(false);
+  applyFlowUpdate(message, message.view);
 });
 
 listeners.setup.push(({ progress }) => {
@@ -2169,12 +2203,25 @@ const panes = {
   journal() {
     const journalPath = state.status?.service?.journal ?? '';
     const allowed = canChangeJournal();
+    const lockedByContinuation = continuationLocked();
     const newConfirm = state.folders?.new_journal_confirm ?? (journalPath ? {
       title: COPY.locationCopy.startNewJournalConfirmTitle,
       body: COPY.locationCopy.startNewJournalConfirm(journalPath),
       hosted: false,
     } : null);
     const others = Array.isArray(state.folders?.other_journals) ? state.folders.other_journals : [];
+    const lockNoteId = lockedByContinuation && (journalPath || others.length > 0)
+      ? 'folder-change-lock-note'
+      : null;
+    const lockNote = lockNoteId
+      ? el('p', {
+          id: lockNoteId,
+          class: 'muted',
+          'data-folder-lock': 'continuation',
+        }, document.createTextNode(COPY.locationCopy.continuationLock))
+      : null;
+    const showFolderError = Boolean(state.folderError)
+      && !(lockedByContinuation && state.folderError === COPY.locationCopy.continuationLock);
     return [
       el('h1', {}, COPY.panes.journal),
       info(COPY.location, journalPath),
@@ -2192,10 +2239,12 @@ const panes = {
       info(COPY.diskUsed, state.diskBytes == null ? COPY.unknown : formatBytes(state.diskBytes)),
       journalPath && journalPinRecovery(journalPath),
       journalPath && el('section', { class: 'another-journal' },
+        lockNote,
         el('button', {
           type: 'button',
           id: 'start-new-journal',
           disabled: !allowed,
+          'aria-describedby': lockNoteId,
           on: {
             click: () => {
               state.folderError = null;
@@ -2224,13 +2273,15 @@ const panes = {
               type: 'button',
               class: 'primary',
               disabled: !allowed,
+              'aria-describedby': lockNoteId,
               'data-confirm-action': 'start-new',
               on: { click: () => startNewJournalAction() }
             }, document.createTextNode(COPY.locationCopy.startNewJournal)))) : null,
-        state.folderError ? el('p', { class: 'error', role: 'alert' }, document.createTextNode(state.folderError)) : null
+        showFolderError ? el('p', { class: 'error', role: 'alert' }, document.createTextNode(state.folderError)) : null
       ),
       others.length > 0 ? el('section', { class: 'other-journals-section' },
         el('h2', {}, document.createTextNode(COPY.locationCopy.otherJournals)),
+        !journalPath ? lockNote : null,
         el('ul', { class: 'other-journals' }, ...others.map(entry => {
           const confirming = state.switchConfirmPath === entry.path;
           return el('li', { 'data-journal-path': entry.path },
@@ -2240,6 +2291,7 @@ const panes = {
                 type: 'button',
                 'data-switch-journal': entry.path,
                 disabled: !allowed,
+                'aria-describedby': lockNoteId,
                 on: {
                   click: () => {
                     state.folderError = null;
@@ -2267,6 +2319,7 @@ const panes = {
                   type: 'button',
                   class: 'primary',
                   disabled: !allowed,
+                  'aria-describedby': lockNoteId,
                   'data-confirm-action': 'switch',
                   on: { click: () => switchJournalAction(entry.path, false) }
                 }, document.createTextNode(COPY.locationCopy.switchButton)))) : null

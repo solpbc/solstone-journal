@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the journal app on windows, when "start a new journal" or "switch to this journal" is disabled because setup still needs to finish in the solstone app, the location pane now explains why instead of leaving those buttons disabled with no message. you can also select and copy the error message with Ctrl+C when starting a new journal, switching journals, loading your devices, removing a device, or changing local-network access fails.
 - when you open a location in the map view from the transcripts view, the map view scrolls to the matching record and highlights it. if more than one record matches or none does, you see the whole day. visits and device summaries that cross midnight show both dates.
 - in the speakers view, the calendar now has room to load above your voice controls. scroll inside the calendar to see earlier years.
 - in the transcripts view, the time beside "latest from" now uses the same 24-hour clock as the timeline.

@@ -160,6 +160,7 @@ struct Context {
     updater: Updater,
     session: std::rc::Rc<std::cell::RefCell<crate::setup_flow::Session>>,
     generation: std::sync::Arc<std::sync::atomic::AtomicU64>,
+    continuation_pending: std::sync::Arc<std::sync::atomic::AtomicBool>,
     op_gate: OpGate,
     left_journal: std::rc::Rc<std::cell::RefCell<Option<String>>>,
 }
@@ -168,27 +169,32 @@ struct Context {
 struct FolderContextSnapshot {
     creating_new_journal: bool,
     left_journal: Option<String>,
-    session_allows_change: bool,
+    session_busy: bool,
+    continuation_pending: std::sync::Arc<std::sync::atomic::AtomicBool>,
     op_gate: OpGate,
 }
 
 impl Context {
+    fn sync_continuation_pending(&self) {
+        self.continuation_pending.store(
+            self.session.borrow().continuation_pending,
+            std::sync::atomic::Ordering::SeqCst,
+        );
+    }
+
     fn folder_snapshot(&self) -> FolderContextSnapshot {
         let session = self.session.borrow();
-        let session_allows_change = !session.busy
-            && !session.setup_running
-            && session.inflight.is_none()
-            && !session.continuation_pending;
         FolderContextSnapshot {
             creating_new_journal: session.creating_new_journal,
             left_journal: self.left_journal.borrow().clone(),
-            session_allows_change,
+            session_busy: folders::session_is_busy(&session),
+            continuation_pending: std::sync::Arc::clone(&self.continuation_pending),
             op_gate: self.op_gate.clone(),
         }
     }
 
-    fn can_change_journal(&self) -> bool {
-        folders::can_change_journal(
+    fn journal_change_block(&self) -> Option<folders::JournalChangeBlock> {
+        folders::journal_change_block(
             &self.session.borrow(),
             self.op_gate.is_busy(),
             &prefs::state_dir(),
@@ -196,15 +202,15 @@ impl Context {
     }
 
     fn flow_envelope(&self, view: Value) -> Value {
-        folders::flow_envelope(view, self.can_change_journal())
+        folders::flow_envelope(view, self.journal_change_block())
     }
 
     fn reply_flow(&self, id: &Value, view: Value) {
-        self.push(folders::flow_reply(id, view, self.can_change_journal()));
+        self.push(folders::flow_reply(id, view, self.journal_change_block()));
     }
 
     fn folders_payload(&self, active_journal: Option<&str>) -> Value {
-        let can_change = self.can_change_journal();
+        let block = self.journal_change_block();
         let session = self.session.borrow();
         let known = prefs::load().known_journal_roots;
         folders::folders_view(
@@ -212,7 +218,7 @@ impl Context {
             active_journal,
             self.left_journal.borrow().as_deref(),
             session.creating_new_journal,
-            can_change,
+            block,
         )
     }
 }
@@ -222,18 +228,23 @@ fn attach_folders(mut status: Value, snapshot: &FolderContextSnapshot) -> Value 
         .pointer("/service/journal")
         .and_then(Value::as_str)
         .map(str::to_owned);
-    let pending_clear = matches!(
-        crate::setup_handoff::read_pending(&prefs::state_dir()),
-        Ok(None)
+    let block = folders::journal_change_block_from_flags(
+        folders::JournalChangeFlags {
+            session_busy: snapshot.session_busy,
+            continuation_pending: snapshot
+                .continuation_pending
+                .load(std::sync::atomic::Ordering::SeqCst),
+            op_inflight: snapshot.op_gate.is_busy(),
+        },
+        &prefs::state_dir(),
     );
-    let can_change = snapshot.session_allows_change && !snapshot.op_gate.is_busy() && pending_clear;
     let known = prefs::load().known_journal_roots;
     let payload = folders::folders_view(
         &known,
         active_journal.as_deref(),
         snapshot.left_journal.as_deref(),
         snapshot.creating_new_journal,
-        can_change,
+        block,
     );
     if let Some(obj) = status.as_object_mut() {
         obj.insert("folders".to_owned(), payload);
@@ -551,6 +562,7 @@ fn run_turn(context: &Context, step: crate::setup_flow::Step, reply: impl FnOnce
         crate::setup_flow::withhold_remote(&mut step.session, &mut step.effects, journal_port);
     let rendered = crate::setup_flow::view(&step.session);
     *context.session.borrow_mut() = step.session;
+    context.sync_continuation_pending();
     context.generation.store(
         context.session.borrow().generation,
         std::sync::atomic::Ordering::SeqCst,
@@ -713,17 +725,8 @@ fn handle(context: &Context, window: &Window, message: &str) {
             });
         }
         "startNewJournal" => {
-            if !context.can_change_journal() {
-                let key = if context.session.borrow().continuation_pending
-                    || !matches!(
-                        crate::setup_handoff::read_pending(&prefs::state_dir()),
-                        Ok(None)
-                    ) {
-                    "error.setup.continuation"
-                } else {
-                    "error.operation.busy"
-                };
-                context.reply(&id, Err(crate::i18n::text(key)));
+            if let Some(block) = context.journal_change_block() {
+                context.reply(&id, Err(crate::i18n::text(block.error_key())));
                 return;
             }
             let Some(guard) = context.op_gate.try_acquire() else {
@@ -777,17 +780,8 @@ fn handle(context: &Context, window: &Window, message: &str) {
                 context.reply(&id, Err(crate::i18n::text("error.folder.missing")));
                 return;
             }
-            if !context.can_change_journal() {
-                let key = if context.session.borrow().continuation_pending
-                    || !matches!(
-                        crate::setup_handoff::read_pending(&prefs::state_dir()),
-                        Ok(None)
-                    ) {
-                    "error.setup.continuation"
-                } else {
-                    "error.operation.busy"
-                };
-                context.reply(&id, Err(crate::i18n::text(key)));
+            if let Some(block) = context.journal_change_block() {
+                context.reply(&id, Err(crate::i18n::text(block.error_key())));
                 return;
             }
             let Some(guard) = context.op_gate.try_acquire() else {
@@ -1035,6 +1029,7 @@ fn handle(context: &Context, window: &Window, message: &str) {
                     journal_port,
                 );
                 *context.session.borrow_mut() = step.session;
+                context.sync_continuation_pending();
                 match wanted {
                     crate::setup_flow::BrowserEffect::OpenHome => match bound {
                         Ok(port) => open_journal_page(
@@ -1322,6 +1317,7 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
         updater,
         session: session.clone(),
         generation: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0)),
+        continuation_pending: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
         op_gate: OpGate::default(),
         left_journal: std::rc::Rc::new(std::cell::RefCell::new(None)),
     };

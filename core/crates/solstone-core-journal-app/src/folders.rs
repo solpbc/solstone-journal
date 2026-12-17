@@ -51,24 +51,96 @@ impl OpGate {
     }
 }
 
-/// Whether starting a new journal or switching to another journal is permitted.
+/// Why starting a new journal or switching to another journal is blocked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JournalChangeBlock {
+    /// `setup-continuation.json` is pending (or `session.continuation_pending` is set).
+    Continuation,
+    /// `setup-continuation.json` could not be read or parsed (fail-closed; not
+    /// reported as a pending continuation so the pane never tells the owner to
+    /// finish setup in the solstone app when the marker itself is unreadable).
+    ContinuationUnreadable,
+    /// Another backend operation or setup turn is currently running.
+    Busy,
+}
+
+impl JournalChangeBlock {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Continuation => "continuation",
+            Self::ContinuationUnreadable => "continuation_unreadable",
+            Self::Busy => "busy",
+        }
+    }
+
+    pub const fn error_key(self) -> &'static str {
+        match self {
+            // Preserves existing backend refusal copy if a disabled-button race
+            // reaches `startNewJournal` or `switchJournal`.
+            Self::Continuation | Self::ContinuationUnreadable => "error.setup.continuation",
+            Self::Busy => "error.operation.busy",
+        }
+    }
+}
+
+/// Session and gate flags evaluated alongside `setup-continuation.json`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct JournalChangeFlags {
+    pub session_busy: bool,
+    pub continuation_pending: bool,
+    pub op_inflight: bool,
+}
+
+/// Whether `session` is currently busy with a setup flow turn or running setup.
+pub fn session_is_busy(session: &crate::setup_flow::Session) -> bool {
+    session.busy || session.setup_running || session.inflight.is_some()
+}
+
+/// Return why starting a new journal or switching to another journal is blocked,
+/// or `None` when permitted.
 ///
-/// Fails closed if `setup-continuation.json` is present or unreadable, matching
-/// the macOS app's continuation lock.
-pub fn can_change_journal(
+/// Fails closed with `Continuation` when `setup-continuation.json` is pending
+/// and `ContinuationUnreadable` when it cannot be read or parsed, matching the
+/// macOS app's continuation lock and taking precedence over transient busy
+/// flags so an active continuation explanation does not disappear during brief
+/// refreshes.
+pub fn journal_change_block_from_flags(
+    flags: JournalChangeFlags,
+    state_dir: &Path,
+) -> Option<JournalChangeBlock> {
+    if flags.continuation_pending {
+        return Some(JournalChangeBlock::Continuation);
+    }
+    match crate::setup_handoff::read_pending(state_dir) {
+        Ok(None) => {}
+        Ok(Some(_)) => return Some(JournalChangeBlock::Continuation),
+        Err(error) => {
+            log::warn!(
+                "setup-continuation.json unreadable; failing closed on journal change: {error}"
+            );
+            return Some(JournalChangeBlock::ContinuationUnreadable);
+        }
+    }
+    if flags.op_inflight || flags.session_busy {
+        return Some(JournalChangeBlock::Busy);
+    }
+    None
+}
+
+/// Convenience wrapper over [`journal_change_block_from_flags`] for a live session.
+pub fn journal_change_block(
     session: &crate::setup_flow::Session,
     op_inflight: bool,
     state_dir: &Path,
-) -> bool {
-    if op_inflight
-        || session.busy
-        || session.setup_running
-        || session.inflight.is_some()
-        || session.continuation_pending
-    {
-        return false;
-    }
-    matches!(crate::setup_handoff::read_pending(state_dir), Ok(None))
+) -> Option<JournalChangeBlock> {
+    journal_change_block_from_flags(
+        JournalChangeFlags {
+            session_busy: session_is_busy(session),
+            continuation_pending: session.continuation_pending,
+            op_inflight,
+        },
+        state_dir,
+    )
 }
 
 /// Existing remembered folders other than `current`, most recent first.
@@ -121,23 +193,25 @@ pub fn return_journal_root(
 }
 
 /// Envelope pushed to the webview when a background setup-flow event finishes.
-pub fn flow_envelope(view: Value, can_change_journal: bool) -> Value {
+pub fn flow_envelope(view: Value, block: Option<JournalChangeBlock>) -> Value {
     json!({
         "type": "flow",
         "view": view,
-        "can_change_journal": can_change_journal,
+        "can_change_journal": block.is_none(),
+        "can_change_journal_reason": block.map(JournalChangeBlock::as_str),
     })
 }
 
 /// Reply envelope sent for a `flow` IPC command, keeping `value` as the raw
-/// setup-flow view while carrying the post-turn `can_change_journal` flag.
-pub fn flow_reply(id: &Value, view: Value, can_change_journal: bool) -> Value {
+/// setup-flow view while carrying the post-turn `can_change_journal` state.
+pub fn flow_reply(id: &Value, view: Value, block: Option<JournalChangeBlock>) -> Value {
     json!({
         "type": "reply",
         "id": id,
         "ok": true,
         "value": view,
-        "can_change_journal": can_change_journal,
+        "can_change_journal": block.is_none(),
+        "can_change_journal_reason": block.map(JournalChangeBlock::as_str),
     })
 }
 
@@ -394,7 +468,7 @@ pub fn folders_view(
     active_journal: Option<&str>,
     left_journal: Option<&str>,
     creating_new_journal: bool,
-    can_change: bool,
+    block: Option<JournalChangeBlock>,
 ) -> Value {
     let active_path = active_journal
         .map(str::trim)
@@ -436,7 +510,8 @@ pub fn folders_view(
             },
         );
     json!({
-        "can_change_journal": can_change,
+        "can_change_journal": block.is_none(),
+        "can_change_journal_reason": block.map(JournalChangeBlock::as_str),
         "new_journal_confirm": new_journal_confirm,
         "other_journals": other_journals,
         "return_journal": return_journal,
@@ -586,25 +661,56 @@ mod tests {
     }
 
     #[test]
-    fn flow_envelope_and_reply_carry_can_change_journal() {
+    fn flow_envelope_reply_and_folders_view_carry_can_change_journal_reason() {
         let view = json!({"phase": "mark", "busy": false});
-        assert_eq!(
-            flow_envelope(view.clone(), true),
-            json!({"type": "flow", "view": view, "can_change_journal": true})
-        );
-        assert_eq!(
-            flow_envelope(view.clone(), false),
-            json!({"type": "flow", "view": view, "can_change_journal": false})
-        );
         let id = json!(7);
+        for (block, expected_can_change, expected_reason) in [
+            (None, true, Value::Null),
+            (Some(JournalChangeBlock::Busy), false, json!("busy")),
+            (
+                Some(JournalChangeBlock::Continuation),
+                false,
+                json!("continuation"),
+            ),
+            (
+                Some(JournalChangeBlock::ContinuationUnreadable),
+                false,
+                json!("continuation_unreadable"),
+            ),
+        ] {
+            assert_eq!(
+                flow_envelope(view.clone(), block),
+                json!({
+                    "type": "flow",
+                    "view": view,
+                    "can_change_journal": expected_can_change,
+                    "can_change_journal_reason": expected_reason,
+                })
+            );
+            assert_eq!(
+                flow_reply(&id, view.clone(), block),
+                json!({
+                    "type": "reply",
+                    "id": 7,
+                    "ok": true,
+                    "value": view,
+                    "can_change_journal": expected_can_change,
+                    "can_change_journal_reason": expected_reason,
+                })
+            );
+            let folders = folders_view(&[], None, None, false, block);
+            assert_eq!(folders["can_change_journal"], json!(expected_can_change));
+            assert_eq!(folders["can_change_journal_reason"], expected_reason);
+        }
         assert_eq!(
-            flow_reply(&id, view.clone(), true),
-            json!({"type": "reply", "id": 7, "ok": true, "value": view, "can_change_journal": true})
+            JournalChangeBlock::Continuation.error_key(),
+            "error.setup.continuation"
         );
         assert_eq!(
-            flow_reply(&id, view.clone(), false),
-            json!({"type": "reply", "id": 7, "ok": true, "value": view, "can_change_journal": false})
+            JournalChangeBlock::ContinuationUnreadable.error_key(),
+            "error.setup.continuation"
         );
+        assert_eq!(JournalChangeBlock::Busy.error_key(), "error.operation.busy");
     }
 
     #[test]
@@ -693,24 +799,91 @@ mod tests {
     }
 
     #[test]
-    fn op_gate_and_continuation_block_can_change_journal() {
+    fn op_gate_session_busy_and_continuation_block_reasons() {
         let dir = tempfile::tempdir().unwrap();
-        let session = crate::setup_flow::Session::default();
+        let clear_session = crate::setup_flow::Session::default();
         let gate = OpGate::default();
-        assert!(can_change_journal(&session, gate.is_busy(), dir.path()));
+        assert_eq!(
+            journal_change_block(&clear_session, gate.is_busy(), dir.path()),
+            None
+        );
+
+        // Each busy flag blocks independently with Busy when all others are clear.
         let guard = gate.try_acquire().expect("first acquire");
         assert!(gate.try_acquire().is_none());
-        assert!(!can_change_journal(&session, gate.is_busy(), dir.path()));
+        assert_eq!(
+            journal_change_block(&clear_session, gate.is_busy(), dir.path()),
+            Some(JournalChangeBlock::Busy)
+        );
         drop(guard);
-        assert!(can_change_journal(&session, gate.is_busy(), dir.path()));
+        assert_eq!(
+            journal_change_block(&clear_session, gate.is_busy(), dir.path()),
+            None
+        );
 
-        // Pending continuation blocks change.
+        let mut busy_session = clear_session.clone();
+        busy_session.busy = true;
+        assert_eq!(
+            journal_change_block(&busy_session, false, dir.path()),
+            Some(JournalChangeBlock::Busy)
+        );
+
+        let mut setup_session = clear_session.clone();
+        setup_session.setup_running = true;
+        assert_eq!(
+            journal_change_block(&setup_session, false, dir.path()),
+            Some(JournalChangeBlock::Busy)
+        );
+
+        let mut inflight_session = clear_session.clone();
+        inflight_session.inflight = Some(1);
+        assert_eq!(
+            journal_change_block(&inflight_session, false, dir.path()),
+            Some(JournalChangeBlock::Busy)
+        );
+
+        // In-memory continuation_pending takes precedence over transient busy flags.
+        let mut pending_session = busy_session.clone();
+        pending_session.continuation_pending = true;
+        assert_eq!(
+            journal_change_block(&pending_session, true, dir.path()),
+            Some(JournalChangeBlock::Continuation)
+        );
+
+        // Pending continuation on disk blocks with Continuation and wins over busy.
         crate::setup_handoff::write_pending(dir.path(), "01234567-89ab-4def-8123-456789abcdef")
             .unwrap();
-        assert!(!can_change_journal(&session, false, dir.path()));
+        assert_eq!(
+            journal_change_block(&clear_session, false, dir.path()),
+            Some(JournalChangeBlock::Continuation)
+        );
+        assert_eq!(
+            journal_change_block(&busy_session, true, dir.path()),
+            Some(JournalChangeBlock::Continuation)
+        );
 
-        // Corrupt continuation fails closed.
-        std::fs::write(dir.path().join("setup-continuation.json"), b"not-json").unwrap();
-        assert!(!can_change_journal(&session, false, dir.path()));
+        // Corrupt JSON, invalid UUID, and a directory at the path all fail closed
+        // as ContinuationUnreadable (distinct from a pending continuation) and win over busy.
+        let marker = dir.path().join("setup-continuation.json");
+        std::fs::write(&marker, b"not-json").unwrap();
+        assert_eq!(
+            journal_change_block(&clear_session, false, dir.path()),
+            Some(JournalChangeBlock::ContinuationUnreadable)
+        );
+        assert_eq!(
+            journal_change_block(&busy_session, true, dir.path()),
+            Some(JournalChangeBlock::ContinuationUnreadable)
+        );
+        std::fs::write(&marker, br#"{"handoff_id":"not-a-uuid"}"#).unwrap();
+        assert_eq!(
+            journal_change_block(&clear_session, false, dir.path()),
+            Some(JournalChangeBlock::ContinuationUnreadable)
+        );
+        std::fs::remove_file(&marker).unwrap();
+        std::fs::create_dir(&marker).unwrap();
+        assert_eq!(
+            journal_change_block(&clear_session, false, dir.path()),
+            Some(JournalChangeBlock::ContinuationUnreadable)
+        );
     }
 }

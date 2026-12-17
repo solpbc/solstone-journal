@@ -28,7 +28,7 @@ h2 { font-size: 15px; margin-bottom: var(--space-2); }
 p { margin: 0 0 var(--space-3); line-height: 1.45; }
 .muted { color: var(--ink-soft); }
 .faint { color: var(--ink-faint); font-size: 13px; }
-.error { color: var(--danger); }
+.error { color: var(--danger); user-select: text; overflow-wrap: anywhere; }
 
 .center {
   min-height: 100%;
