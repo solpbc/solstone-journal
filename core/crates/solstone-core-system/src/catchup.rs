@@ -1104,7 +1104,9 @@ fn push_raw_input_entries(
     // expiry. A recovered utterance must invalidate the old day exactly once.
     if let Some(g) = solstone_core_segment::glow::load(segment_dir)
         && g.voice_runs().iter().any(|r| {
-            r.len() > 1 && solstone_core_segment::glow::runs::accepted(segment_dir, r) == Some(true)
+            r[0].recording
+                || (r.len() > 1
+                    && solstone_core_segment::glow::runs::accepted(segment_dir, r) == Some(true))
         })
         && let Some(lines) = solstone_core_segment::glow::lines(segment_dir)
     {

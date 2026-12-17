@@ -26,7 +26,9 @@ impl Glow {
     }
 
     pub fn continuous(&self, a: &Media, b: &Media) -> bool {
-        a.samples.is_some()
+        !a.recording
+            && !b.recording
+            && a.samples.is_some()
             && b.samples.is_some()
             && b.at_ms.saturating_sub(end(a)) <= 1000
             && !self
@@ -144,17 +146,22 @@ impl VoiceRun {
     }
     pub fn wav(self) -> Vec<u8> {
         let len = self.pcm.len() as u32;
-        let mut out = Vec::with_capacity(self.pcm.len() + 44);
-        out.extend(b"RIFF");
-        out.extend((len + 36).to_le_bytes());
-        out.extend(b"WAVEfmt ");
-        out.extend(16u32.to_le_bytes());
-        out.extend([1, 0, 1, 0, 128, 62, 0, 0, 0, 125, 0, 0, 2, 0, 16, 0]);
-        out.extend(b"data");
-        out.extend(len.to_le_bytes());
+        let mut out = wav_header(len);
         out.extend(self.pcm);
         out
     }
+}
+
+pub fn wav_header(len: u32) -> Vec<u8> {
+    let mut out = Vec::with_capacity(44);
+    out.extend(b"RIFF");
+    out.extend((len + 36).to_le_bytes());
+    out.extend(b"WAVEfmt ");
+    out.extend(16u32.to_le_bytes());
+    out.extend([1, 0, 1, 0, 128, 62, 0, 0, 0, 125, 0, 0, 2, 0, 16, 0]);
+    out.extend(b"data");
+    out.extend(len.to_le_bytes());
+    out
 }
 
 pub(super) fn read_member(path: &Path, proof: &Value) -> Option<Vec<u8>> {
@@ -255,6 +262,13 @@ pub fn has_words(path: &Path) -> bool {
 }
 
 pub fn wav_pcm(bytes: &[u8]) -> Option<&[u8]> {
+    wav_item(bytes).map(|(pcm, _)| pcm)
+}
+
+/// A LIST of type glw1 carries the first sample's position within the
+/// current recording. Older readers ignore the optional RIFF metadata.
+pub fn wav_item(bytes: &[u8]) -> Option<(&[u8], Option<u64>)> {
+    let mut offset = None;
     if bytes.len() < 12
         || &bytes[..4] != b"RIFF"
         || &bytes[8..12] != b"WAVE"
@@ -288,12 +302,22 @@ pub fn wav_pcm(bytes: &[u8]) -> Option<&[u8]> {
             {
                 samples = Some(data)
             }
+            b"LIST" if data.starts_with(b"glw1") => {
+                if samples.is_none()
+                    || offset.is_some()
+                    || size != 20
+                    || &data[4..12] != b"samp\x08\0\0\0"
+                {
+                    return None;
+                }
+                offset = Some(u64::from_le_bytes(data[12..].try_into().ok()?));
+            }
             b"JUNK" | b"LIST" | b"fact" => {}
             _ => return None,
         }
         rest = rest.get(8 + size + size % 2..)?;
     }
-    samples
+    Some((samples?, offset))
 }
 
 #[cfg(any(

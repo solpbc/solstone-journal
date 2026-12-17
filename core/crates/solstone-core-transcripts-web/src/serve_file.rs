@@ -163,16 +163,20 @@ pub(crate) async fn serve_file(
                     StatusCode::NOT_FOUND,
                 );
             };
+            let mut verified = None;
             let original=if solstone_core_segment::glow::is_input(&path) {
-                let Some((item,bytes))=solstone_core_segment::glow::original(&path) else{
+                let Some((item,file,size))=solstone_core_segment::glow::original(&path) else{
                     return StatusCode::NOT_FOUND.into_response()
                 };
                 let bytes=if solstone_core_segment::glow::runs::run_output(&path).is_some(){
                     let Some(run)=solstone_core_segment::glow::runs::playback(&path) else{
                         return StatusCode::NOT_FOUND.into_response()
                     };
-                    run
-                }else{bytes};
+                    Some(run)
+                }else{
+                    verified=Some((file,size));
+                    None
+                };
                 Some((if item.kind=="voice"{"audio/wav"}else{"image/jpeg"},bytes))
             }else{None};
             let Some(mime) = original.as_ref().map(|(mime,_)|*mime).or_else(||mime_type(&path)) else {
@@ -187,9 +191,9 @@ pub(crate) async fn serve_file(
             let mixed = if original.is_none(){solstone_core_observe_audio::playback_mix_wav(&path).ok().flatten()}else{None};
             let mime = if mixed.is_some() { "audio/wav" } else { mime };
             // Range the exact verified bytes, without reopening a changed original.
-            let mixed=mixed.or_else(||original.map(|(_,bytes)|bytes));
+            let mixed=mixed.or_else(||original.and_then(|(_,bytes)|bytes));
             let total = match mixed.as_ref().map_or_else(
-                || path.metadata().map(|metadata| metadata.len()),
+                || verified.as_ref().map_or_else(|| path.metadata().map(|metadata| metadata.len()), |(_,size)|Ok(*size)),
                 |bytes| Ok(bytes.len() as u64),
             ) {
                 Ok(total) => total,
@@ -219,7 +223,7 @@ pub(crate) async fn serve_file(
                 .map(|v| parse_range(v, total))
             {
                 Some(ParsedRange::Valid { start, end }) => {
-                    match open_interval(&path, mixed, start, end - start + 1) {
+                    match open_interval(&path, verified, mixed, start, end - start + 1) {
                         Ok(body) => media_response(
                             StatusCode::PARTIAL_CONTENT,
                             mime,
@@ -241,7 +245,7 @@ pub(crate) async fn serve_file(
                     "",
                     StatusCode::RANGE_NOT_SATISFIABLE,
                 ),
-                _ => match open_interval(&path, mixed, 0, total) {
+                _ => match open_interval(&path, verified, mixed, 0, total) {
                     Ok(body) => media_response(StatusCode::OK, mime, &path, body, None),
                     Err(_) => error(
                         "file_not_found",
@@ -258,13 +262,20 @@ pub(crate) async fn serve_file(
 
 fn open_interval(
     path: &Path,
+    verified: Option<(fs::File, u64)>,
     mixed: Option<Vec<u8>>,
     start: usize,
     length: usize,
 ) -> std::io::Result<MediaBody> {
     match mixed {
         Some(bytes) => MediaBody::from_reader(std::io::Cursor::new(bytes), start, length),
-        None => MediaBody::from_reader(fs::File::open(path)?, start, length),
+        None => {
+            let file = match verified {
+                Some((file, _)) => file,
+                None => fs::File::open(path)?,
+            };
+            MediaBody::from_reader(file, start, length)
+        }
     }
 }
 

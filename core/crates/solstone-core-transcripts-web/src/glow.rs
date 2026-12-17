@@ -65,10 +65,16 @@ pub(super) fn detail(
                 )
             })
         });
+        let item_state = solstone_core_system_health::glow_item_data_state(dir, item, now);
         let url = fs::symlink_metadata(&raw)
             .ok()
             .is_some_and(|meta| meta.file_type().is_file())
             .then_some(())
+            .filter(|_| {
+                !item.recording
+                    || item_state != DataState::FailedFinal
+                    || solstone_core_segment::glow::input(&raw).is_some()
+            })
             .filter(|_| {
                 joined.is_none() || solstone_core_segment::glow::runs::voice_run(&raw).is_some()
             })
@@ -80,7 +86,6 @@ pub(super) fn detail(
             });
         audio |= voice;
         camera |= !voice;
-        let item_state = solstone_core_system_health::glow_item_data_state(dir, item, now);
         let status = match item_state {
             DataState::Analyzed => "analyzed",
             DataState::Empty => "empty",

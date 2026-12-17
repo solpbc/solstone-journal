@@ -227,6 +227,170 @@ mod enabled {
         }
     }
 
+    fn recording(offset: u64, value: u8, count: usize) -> String {
+        let mut wav = solstone_core_segment::glow::runs::wav_header(2 * count as u32);
+        wav.resize(44 + 2 * count, value);
+        wav.extend(b"LIST\x14\0\0\0glw1samp\x08\0\0\0");
+        wav.extend(offset.to_le_bytes());
+        let size = wav.len() as u32 - 8;
+        wav[4..8].copy_from_slice(&size.to_le_bytes());
+        STANDARD.encode(wav)
+    }
+
+    #[tokio::test]
+    async fn glow_recording_across_requests_and_short_restart() {
+        use solstone_core_segment::glow;
+        let root = root();
+        let base = root.path();
+        let app = app(base, SpyNotifier::succeeding());
+        let mut finish: Value =
+            serde_json::from_str(cases()["cases"][1]["finish"]["body"].as_str().unwrap()).unwrap();
+        let mut hash = sha2::Sha256::new();
+        let mut index = 0;
+        for minute in 0..5 {
+            let data = recording(minute * 960000, minute as u8, 960000);
+            let body = json!({"v":1,"source":"glow","id":finish["id"],"index":index,"items":[{"kind":"voice","at_ms":minute*60000,"data":data}]}).to_string();
+            assert_eq!(send(&app, basis(CID_A), "part", &body).await.0, 201);
+            hash.update(sha2::Sha256::digest(body));
+            index += 1;
+            if minute == 0 {
+                let frame = STANDARD.encode(include_bytes!(
+                    "../../../fixtures/glow/face_alice_selfie1.jpg"
+                ));
+                let body = json!({"v":1,"source":"glow","id":finish["id"],"index":index,"items":[{"kind":"front","at_ms":1234,"data":frame}]}).to_string();
+                assert_eq!(send(&app, basis(CID_A), "part", &body).await.0, 201);
+                hash.update(sha2::Sha256::digest(body));
+                index += 1;
+            }
+        }
+        let body = json!({"v":1,"source":"glow","id":finish["id"],"index":index,"items":[
+            {"kind":"voice","at_ms":300000,"data":recording(4800000, 5, 960000)},
+            {"kind":"voice","at_ms":360000,"data":recording(5760000, 8, 1)},
+            {"kind":"voice","at_ms":360020,"data":recording(0, 9, 16)}]})
+        .to_string();
+        assert_eq!(send(&app, basis(CID_A), "part", &body).await.0, 201);
+        hash.update(sha2::Sha256::digest(body));
+        finish["parts"] = json!(index + 1);
+        finish["duration_ms"] = json!(361000);
+        assert_eq!(
+            send(&app, basis(CID_A), "finish", &finish.to_string())
+                .await
+                .0,
+            409
+        );
+        finish["parts_sha256"] = json!(format!("{:x}", hash.finalize()));
+        for status in [201, 200] {
+            assert_eq!(
+                send(&app, basis(CID_A), "finish", &finish.to_string())
+                    .await
+                    .0,
+                status
+            );
+        }
+        let stream = solstone_core_segment::lookup_stream(base, CID_A, "glow")
+            .unwrap()
+            .unwrap();
+        let key = format!("20261212/{stream}/235958_361");
+        let dir = base.join("chronicle").join(&key);
+        let manifest = glow::load(&dir).unwrap();
+        let fingerprint = || {
+            solstone_core_system::catchup::read_segment_input_fingerprint(base, "20261212", &dir)
+                .unwrap()
+        };
+        let previous = fingerprint();
+        let header = json!({"raw":"glow-0.gwav","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"analyzed","input_size":11520046}});
+        std::fs::write(
+            dir.join("glow-0.gtext"),
+            format!(
+                "{header}\n{}\n",
+                json!({"text":"marker","timing":{"start":180.0}})
+            ),
+        )
+        .unwrap();
+        let spoken = fingerprint();
+        assert_ne!(previous, spoken);
+        assert_eq!(manifest.media.len(), 3);
+        assert_eq!(manifest.voice_runs().len(), 2);
+        assert_eq!(manifest.media[0].samples, Some(5760001));
+        let path = dir.join("glow-0.gwav");
+        assert_eq!(glow::handler(&path), Some("transcribe"));
+        assert_eq!(
+            std::fs::read_dir(&dir)
+                .unwrap()
+                .flatten()
+                .filter(|p| p.path().extension().is_some_and(|e| e == "gwav"))
+                .count(),
+            2
+        );
+        let owner = solstone_core_transcripts_web::router(
+            base.into(),
+            solstone_core_transcripts_web::Clock::system(),
+            || axum::response::Response::new(Body::empty()),
+        );
+        let request = |start| {
+            Request::builder()
+                .uri(format!("/app/transcripts/api/serve_file/{key}/glow-0.gwav"))
+                .header("range", format!("bytes={start}-{}", start + 3))
+                .body(Body::empty())
+                .unwrap()
+        };
+        for (cut, expected) in [(1, [0, 0, 1, 1]), (3, [2, 2, 3, 3]), (6, [5, 5, 8, 8])] {
+            let response = owner
+                .clone()
+                .oneshot(request(42 + cut * 1920000))
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::PARTIAL_CONTENT);
+            assert_eq!(
+                to_bytes(response.into_body(), 4).await.unwrap().as_ref(),
+                expected
+            );
+        }
+        use std::io::Write;
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .write_all(b"xxxx")
+            .unwrap();
+        assert_eq!(glow::handler(&path), None);
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(fingerprint(), spoken);
+        assert_eq!(
+            owner.oneshot(request(44)).await.unwrap().status(),
+            StatusCode::NOT_FOUND
+        );
+    }
+
+    #[tokio::test]
+    async fn glow_rejects_inconsistent_recording_offsets() {
+        let tail = "UklGRkIAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAD+/0xJU1QUAAAAZ2x3MXNhbXAIAAAAAKYOAAAAAAA=";
+        for (at, data) in [
+            (0, tail.to_owned()),
+            (60001, tail.to_owned()),
+            (60000, recording(1920000, 2, 1)),
+        ] {
+            let root = root();
+            let app = app(root.path(), SpyNotifier::succeeding());
+            let mut finish: Value =
+                serde_json::from_str(cases()["cases"][1]["finish"]["body"].as_str().unwrap())
+                    .unwrap();
+            let body = json!({"v":1,"source":"glow","id":finish["id"],"index":0,"items":[
+                {"kind":"voice","at_ms":0,"data":recording(0,1,960000)},
+                {"kind":"voice","at_ms":at,"data":data}]})
+            .to_string();
+            assert_eq!(send(&app, basis(CID_A), "part", &body).await.0, 400);
+            finish["parts"] = json!(1);
+            assert!(
+                !root
+                    .path()
+                    .join("config/glow/received")
+                    .join(finish["id"].as_str().unwrap())
+                    .exists()
+            );
+        }
+    }
+
     #[tokio::test]
     async fn glow_joined_speech_replaces_old_index_and_ranges_only_verified_audio() {
         use solstone_core_retention::{

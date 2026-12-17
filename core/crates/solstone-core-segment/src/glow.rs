@@ -21,6 +21,8 @@ pub struct Media {
     pub kind: String,
     pub at_ms: u64,
     pub samples: Option<u64>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub recording: bool,
     // Only a verified publication may supply this, never the wire manifest.
     #[serde(skip)]
     camera_proof: Option<(u64, String)>,
@@ -186,9 +188,10 @@ pub fn populate_media_entries(dir: &Path) {
 }
 
 pub fn input(path: &Path) -> Option<Media> {
-    original(path).map(|(item, _)| item)
+    original(path).map(|(item, ..)| item)
 }
-pub fn original(path: &Path) -> Option<(Media, Vec<u8>)> {
+pub fn original(path: &Path) -> Option<(Media, fs::File, u64)> {
+    use std::io::{Read, Seek};
     if !is_input(path) {
         return None;
     }
@@ -199,8 +202,32 @@ pub fn original(path: &Path) -> Option<(Media, Vec<u8>)> {
         .as_array()?
         .iter()
         .find(|f| f["written"] == name)?;
-    let bytes = runs::read_member(path, proof)?;
-    Some((item, bytes))
+    let size = proof["size"].as_u64()?;
+    if item.recording {
+        if item.kind != "voice"
+            || size > u64::from(u32::MAX) + 8
+            || size != item.samples?.checked_mul(2)?.checked_add(44)?
+        {
+            return None;
+        }
+    } else if size > 2_097_152 {
+        return None;
+    }
+    if !fs::symlink_metadata(path).ok()?.is_file() {
+        return None;
+    }
+    let mut file = fs::File::open(path).ok()?;
+    if file.metadata().ok()?.len() != size {
+        return None;
+    }
+    let mut digest = Sha256::new();
+    if std::io::copy(&mut file.by_ref().take(size + 1), &mut digest).ok()? != size
+        || proof["sha256"] != format!("{:x}", digest.finalize())
+    {
+        return None;
+    }
+    file.rewind().ok()?;
+    Some((item, file, size))
 }
 /// Visit the entire publication even when repair has only one pending file.
 /// A missing or invalid member breaks continuity. No raw bytes leave this pass.

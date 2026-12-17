@@ -406,6 +406,9 @@ pub fn glow_item_data_state(
     now: Timestamp,
 ) -> DataState {
     let raw = segment_path.join(&item.file);
+    if item.recording && raw.exists() && solstone_core_segment::glow::input(&raw).is_none() {
+        return DataState::FailedFinal;
+    }
     let output = solstone_core_segment::glow::output(&raw);
     let handler = if item.kind == "voice" {
         vocab::HANDLER_TRANSCRIBE

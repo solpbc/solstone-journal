@@ -6,7 +6,7 @@
 use super::{
     Failure::*,
     Result, admit,
-    wire::{Contents, Finish, Part},
+    wire::{Contents, Finish, Part, Payload},
 };
 use crate::{
     router::{IngestState, activity_timestamp, today},
@@ -195,7 +195,7 @@ pub(super) fn accept(
                 return Err(Conflict);
             }
         } else {
-            Contents::default().append(part, |_, _| Ok(()))?;
+            Contents::validate_part(part)?;
             private(&stage)?;
             write(&file, bytes)?;
         }
@@ -336,6 +336,16 @@ fn reserve(root: &Path, cid: &str, end: &Finish) -> Result<(String, String, Path
     Err(Unavailable)
 }
 
+fn descriptor(name: &str, size: u64, sha256: String) -> FileDescriptor {
+    FileDescriptor {
+        submitted: name.to_owned(),
+        written: name.to_owned(),
+        size,
+        sha256,
+        extra: Default::default(),
+    }
+}
+
 fn publish(
     root: &Path,
     cid: &str,
@@ -368,16 +378,30 @@ fn publish(
     )
     .map_err(|_| Unavailable)?;
     let mut descriptors = Vec::new();
-    let mut save = |name: &str, bytes: &[u8]| -> Result<()> {
-        write(&temp.path().join(name), bytes)?;
+    let mut recordings = std::collections::BTreeMap::new();
+    let mut save = |name: &str, payload: Payload<'_>| -> Result<()> {
+        use io::Write;
+        let path = temp.path().join(name);
+        match payload {
+            Payload::Original(bytes) => {
+                write(&path, bytes)?;
+                descriptors.push(descriptor(name, bytes.len() as u64, digest(bytes)));
+            }
+            Payload::Recording { offset, pcm } => {
+                if offset == 0 {
+                    write(&path, &[0; 44])?;
+                }
+                fs::OpenOptions::new()
+                    .append(true)
+                    .open(path)?
+                    .write_all(pcm)?;
+                recordings.insert(name.to_owned(), offset * 2 + pcm.len() as u64);
+                if offset != 0 {
+                    return Ok(());
+                }
+            }
+        }
         r.files.push(name.to_owned());
-        descriptors.push(FileDescriptor {
-            submitted: name.to_owned(),
-            written: name.to_owned(),
-            size: bytes.len() as u64,
-            sha256: digest(bytes),
-            extra: Default::default(),
-        });
         Ok(())
     };
     let mut contents = Contents::default();
@@ -395,12 +419,30 @@ fn publish(
         let sum = Sha256::digest(&bytes);
         aggregate.update(sum);
         r.parts.push(format!("{sum:x}"));
-        contents.append(part, &mut save)?;
+        contents.append(part, false, &mut save)?;
     }
     if format!("{:x}", aggregate.finalize()) != end.parts_sha256 {
         return Err(Conflict);
     }
-    save("glow.json", &contents.manifest(end)?)?;
+    save("glow.json", Payload::Original(&contents.manifest(end)?))?;
+    for (name, length) in recordings {
+        use io::{Seek, Write};
+        let mut file = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(temp.path().join(&name))?;
+        file.write_all(&solstone_core_segment::glow::runs::wav_header(
+            length as u32,
+        ))?;
+        file.sync_all()?;
+        file.rewind()?;
+        let mut sha = Sha256::new();
+        let size = io::copy(&mut file, &mut sha)?;
+        if size != 44 + length {
+            return Err(Unavailable);
+        }
+        descriptors.push(descriptor(&name, size, format!("{:x}", sha.finalize())));
+    }
     let event = DeviceIngestEvent {
         record_type: "device_ingest".to_owned(),
         record_version: 1,

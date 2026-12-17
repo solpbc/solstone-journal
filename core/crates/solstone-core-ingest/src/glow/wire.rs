@@ -124,10 +124,9 @@ impl Part {
     }
 }
 
-fn wav(bytes: &[u8]) -> Result<u64> {
-    solstone_core_segment::glow::runs::wav_pcm(bytes)
-        .map(|pcm| pcm.len() as u64 / 2)
-        .ok_or(Invalid)
+pub(super) enum Payload<'a> {
+    Original(&'a [u8]),
+    Recording { offset: u64, pcm: &'a [u8] },
 }
 
 #[derive(Serialize)]
@@ -137,20 +136,31 @@ struct Media {
     file: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     samples: Option<u64>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    recording: bool,
 }
 #[derive(Default)]
 pub(super) struct Contents {
     media: Vec<Media>,
+    last_voice: Option<usize>,
     writing: Vec<u8>,
     bins: HashSet<(&'static str, u64)>,
 }
 
 impl Contents {
+    pub fn validate_part(part: Part) -> Result<()> {
+        let partial = part.index != 0;
+        Self::default().append(part, partial, |_, _| Ok(()))
+    }
+
     pub fn append(
         &mut self,
         part: Part,
-        mut save: impl FnMut(&str, &[u8]) -> Result<()>,
+        partial: bool,
+        mut save: impl FnMut(&str, Payload<'_>) -> Result<()>,
     ) -> Result<()> {
+        // Part admission has no prior context. Only finish can check
+        // continuity across requests, including camera-only parts.
         for item in part.items {
             let (kind, at_ms, data) = match item {
                 Item::Front { at_ms, data } => ("front", at_ms, data),
@@ -169,8 +179,42 @@ impl Contents {
             if !self.writing.is_empty() {
                 return Err(Invalid);
             }
+            let mut payload = Payload::Original(&bytes);
+            let mut recording = false;
             let (ext, samples) = if kind == "voice" {
-                ("gwav", Some(wav(&bytes)?))
+                let (pcm, offset) =
+                    solstone_core_segment::glow::runs::wav_item(&bytes).ok_or(Invalid)?;
+                let count = pcm.len() as u64 / 2;
+                recording = offset.is_some();
+                let previous = self.last_voice.map(|i| &mut self.media[i]);
+                if previous.as_ref().is_some_and(|m| m.recording != recording) {
+                    return Err(Invalid);
+                }
+                if let Some(offset) = offset {
+                    if offset % 960_000 != 0 || offset > (u64::from(u32::MAX) - 36) / 2 - count {
+                        return Err(Invalid);
+                    }
+                    if partial {
+                        continue;
+                    }
+                    payload = Payload::Recording { offset, pcm };
+                    if let Some(prev) = previous {
+                        let samples = prev.samples.ok_or(Invalid)?;
+                        let end = prev.at_ms.checked_add(samples / 16).ok_or(Invalid)?;
+                        if at_ms < end || (offset != 0 && (offset != samples || at_ms != end)) {
+                            return Err(Invalid);
+                        }
+                        if offset != 0 {
+                            save(&prev.file, payload)?;
+                            prev.samples = Some(samples + count);
+                            continue;
+                        }
+                    } else if offset != 0 {
+                        return Err(Invalid);
+                    }
+                }
+                self.last_voice = Some(self.media.len());
+                ("gwav", Some(count))
             } else {
                 if !self.bins.insert((kind, at_ms / 1000)) {
                     return Err(Invalid);
@@ -190,12 +234,13 @@ impl Contents {
                 ("gframe", None)
             };
             let file = format!("glow-{}.{ext}", self.media.len());
-            save(&file, &bytes)?;
+            save(&file, payload)?;
             self.media.push(Media {
                 kind,
                 at_ms,
                 file,
                 samples,
+                recording,
             });
         }
         Ok(())

@@ -934,53 +934,46 @@ fn raw_retries(
             }
         }
     }
-    // Inspect only front frames and joined speech outputs, never superseded callback attempts.
-    let front_outputs = std::cell::OnceCell::new();
+    // Inspect front frames, recordings and joined speech outputs, never superseded callback attempts.
+    let glow_outputs = std::cell::OnceCell::new();
     for entry in std::fs::read_dir(&directory).map_err(|e| e.to_string())? {
         let path = entry.map_err(|e| e.to_string())?.path();
         let front = match path.extension().and_then(|p| p.to_str()) {
             Some("jsonl") => false,
             Some("gtext") if solstone_core_segment::glow::ENABLED => {
-                let outputs = front_outputs.get_or_init(|| {
-                    solstone_core_segment::glow::load(&directory)
+                let outputs = glow_outputs.get_or_init(|| {
+                    use solstone_core_segment::glow;
+                    glow::load(&directory)
                         .into_iter()
-                        .flat_map(|glow| glow.analysis().media)
-                        .filter(|item| {
-                            item.kind == "front"
-                                || item.kind == "voice"
-                                    && solstone_core_segment::glow::runs::run_output(
-                                        &directory.join(&item.file),
-                                    )
-                                    .is_some()
+                        .flat_map(|g| g.analysis().media)
+                        .filter_map(|item| {
+                            let source = directory.join(item.file);
+                            let front = item.kind == "front";
+                            if front || item.recording || glow::runs::run_output(&source).is_some()
+                            {
+                                Some((glow::output(&source), (source, front)))
+                            } else {
+                                None
+                            }
                         })
-                        .map(|item| solstone_core_segment::glow::output(directory.join(item.file)))
-                        .collect::<BTreeSet<_>>()
+                        .collect::<BTreeMap<_, _>>()
                 });
-                if !outputs.contains(&path) {
+                let Some((source, front)) = outputs.get(&path) else {
                     continue;
-                }
+                };
                 // The reading can outlive its original after retention.
                 let regular = |p: &std::path::Path| match std::fs::symlink_metadata(p) {
                     Ok(meta) => Ok(meta.is_file()),
                     Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
                     Err(error) => Err(format!("{}: {error}", p.display())),
                 };
-                let voice = solstone_core_segment::glow::runs::is_run_output(&path);
-                let source = if voice {
-                    directory
-                        .join(path.file_name().unwrap().to_string_lossy().replacen(
-                            "glow-run-",
-                            "glow-",
-                            1,
-                        ))
-                        .with_extension("gwav")
-                } else {
-                    path.with_extension("gframe")
-                };
-                if !regular(&path)? || !regular(&source)? {
+                if !front && solstone_core_segment::glow::handler(source) != Some("transcribe") {
                     continue;
                 }
-                !voice
+                if !regular(&path)? || !regular(source)? {
+                    continue;
+                }
+                *front
             }
             _ => continue,
         };

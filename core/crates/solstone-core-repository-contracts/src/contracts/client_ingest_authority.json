@@ -9916,7 +9916,17 @@
       "channels": 1,
       "sample_rate_hz": 16000,
       "min_samples": 1,
-      "max_samples": 960000
+      "max_samples": 960000,
+      "recording": {
+        "optional_riff_list_type": "glw1",
+        "subchunk": "samp",
+        "encoding": "u64le",
+        "unit": "samples",
+        "first_offset": 0,
+        "continuation_stride": 960000,
+        "scope": "all_voice_items_in_glow",
+        "tail_after_one_minute_base64": "UklGRkIAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAD+/0xJU1QUAAAAZ2x3MXNhbXAIAAAAAKYOAAAAAAA="
+      }
     },
     "scenes": {
       "stars": {

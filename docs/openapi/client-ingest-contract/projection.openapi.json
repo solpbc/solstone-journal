@@ -2744,7 +2744,7 @@
   "info": {
     "description": "Linked-device ingest. Check capabilities before calling declared operations.",
     "title": "Linked-device v3 ingest client contract",
-    "version": "16.1.1",
+    "version": "16.2.0",
     "x-generated": true,
     "x-generated-by": "solstone-core-repository-contracts"
   },
@@ -5112,6 +5112,16 @@
       "encoding": "PCM_S16LE",
       "max_samples": 960000,
       "min_samples": 1,
+      "recording": {
+        "continuation_stride": 960000,
+        "encoding": "u64le",
+        "first_offset": 0,
+        "optional_riff_list_type": "glw1",
+        "scope": "all_voice_items_in_glow",
+        "subchunk": "samp",
+        "tail_after_one_minute_base64": "UklGRkIAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAD+/0xJU1QUAAAAZ2x3MXNhbXAIAAAAAKYOAAAAAAA=",
+        "unit": "samples"
+      },
       "sample_rate_hz": 16000
     },
     "word_max_utf16_units": 48,
