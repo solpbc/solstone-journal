@@ -48,7 +48,7 @@ pub struct WindowsLandingPlan {
 struct MemberTargets {
     id: String,
     has_lib: bool,
-    has_bins: bool,
+    has_testable_bins: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -153,17 +153,23 @@ pub fn build_landing_plan(
             continue;
         }
         let mut has_lib = false;
-        let mut has_bins = false;
+        let mut has_testable_bins = false;
         if let Some(targets) = pkg["targets"].as_array() {
             for target in targets {
                 let Some(kinds) = target["kind"].as_array() else {
                     continue;
                 };
+                let testable = target
+                    .get("test")
+                    .and_then(serde_json::Value::as_bool)
+                    .unwrap_or(true);
                 for kind in kinds.iter().filter_map(serde_json::Value::as_str) {
-                    if matches!(kind, "lib" | "rlib" | "cdylib" | "staticlib" | "proc-macro") {
+                    if matches!(kind, "lib" | "rlib" | "cdylib" | "staticlib" | "proc-macro")
+                        && testable
+                    {
                         has_lib = true;
-                    } else if kind == "bin" {
-                        has_bins = true;
+                    } else if kind == "bin" && testable {
+                        has_testable_bins = true;
                     }
                 }
             }
@@ -173,7 +179,7 @@ pub fn build_landing_plan(
             MemberTargets {
                 id: id.to_owned(),
                 has_lib,
-                has_bins,
+                has_testable_bins,
             },
         );
     }
@@ -235,11 +241,15 @@ pub fn build_landing_plan(
             }
         }
 
+        // Match `windows_suite.rs`: packages with a testable library target run
+        // `--lib` only so POSIX-only binary unit tests (e.g. `solstone-core`'s
+        // `src/main.rs`) stay aligned with full `make win-host-ci`. Bin-only
+        // crates with testable binaries (e.g. `solstone-core-journal-app`) run
+        // `--bins`.
         let mut target_flags = Vec::new();
         if info.has_lib {
             target_flags.push("--lib".to_owned());
-        }
-        if info.has_bins {
+        } else if info.has_testable_bins {
             target_flags.push("--bins".to_owned());
         }
         if !target_flags.is_empty() {
@@ -444,6 +454,86 @@ mod tests {
         assert!(plan_ab.needs_ffmpeg);
     }
 
+    #[test]
+    fn landing_plan_prefers_lib_over_bins_and_skips_untestable_bins() {
+        let registry = Registry {
+            version: 1,
+            sets: vec![],
+            areas: vec![],
+            platforms: vec![],
+            prerequisites: vec![],
+            serial_groups: vec![],
+            runtimes: vec![],
+            timeouts: BTreeMap::new(),
+            suites: vec![],
+            package_suites: vec![],
+            legs: vec![],
+        };
+        let metadata = serde_json::json!({
+            "workspace_members": ["id-both", "id-bin", "id-notest"],
+            "packages": [
+                {
+                    "id": "id-both",
+                    "name": "pkg-both",
+                    "targets": [
+                        {"kind": ["lib"], "test": true},
+                        {"kind": ["bin"], "test": true}
+                    ]
+                },
+                {
+                    "id": "id-bin",
+                    "name": "pkg-bin",
+                    "targets": [
+                        {"kind": ["bin"], "test": true}
+                    ]
+                },
+                {
+                    "id": "id-notest",
+                    "name": "pkg-notest",
+                    "targets": [
+                        {"kind": ["bin"], "test": false}
+                    ]
+                }
+            ],
+            "resolve": {
+                "nodes": [
+                    {"id": "id-both", "deps": []},
+                    {"id": "id-bin", "deps": []},
+                    {"id": "id-notest", "deps": []}
+                ]
+            }
+        });
+        let plan = build_landing_plan(
+            &registry,
+            &metadata,
+            &[
+                "pkg-both".to_owned(),
+                "pkg-bin".to_owned(),
+                "pkg-notest".to_owned(),
+            ],
+        )
+        .unwrap();
+        let both = plan
+            .test_runs
+            .iter()
+            .find(|r| r.label == "package::pkg-both")
+            .expect("lib+bin crate emits package run");
+        assert_eq!(both.target_flags, vec!["--lib"]);
+        let bin_only = plan
+            .test_runs
+            .iter()
+            .find(|r| r.label == "package::pkg-bin")
+            .expect("testable bin-only crate emits package run");
+        assert_eq!(bin_only.target_flags, vec!["--bins"]);
+        assert!(
+            !plan
+                .test_runs
+                .iter()
+                .any(|r| r.label == "package::pkg-notest"),
+            "bin-only crate with test=false must not emit an empty --bins run"
+        );
+    }
+
     #[cfg(feature = "full-tests")]
     #[test]
     fn real_suites_landing_plan_handles_bin_only_prebuild_receipts_and_full_tests() {
@@ -505,9 +595,16 @@ mod tests {
                 .any(|r| r.label == "solstone-core-system::system_provider_runtime")
         );
 
-        // solstone-core omits 0-test body=false windows_service_capture.
+        // solstone-core runs `--lib` only (matching `windows_suite.rs`), omits
+        // 0-test body=false windows_service_capture, and keeps windows_task_readback.
         let core_plan =
             build_landing_plan(&registry, &metadata, &["solstone-core".to_owned()]).unwrap();
+        let core_pkg = core_plan
+            .test_runs
+            .iter()
+            .find(|r| r.label == "package::solstone-core")
+            .expect("solstone-core unit test entry");
+        assert_eq!(core_pkg.target_flags, vec!["--lib"]);
         assert!(
             !core_plan
                 .test_runs
@@ -519,6 +616,17 @@ mod tests {
                 .test_runs
                 .iter()
                 .any(|r| r.label == "solstone-core::windows_task_readback")
+        );
+
+        // Bin-only crate whose bins all have test = false emits no empty --bins test run.
+        let sol_bin_plan =
+            build_landing_plan(&registry, &metadata, &["solstone-core-sol-bin".to_owned()])
+                .unwrap();
+        assert!(
+            !sol_bin_plan
+                .test_runs
+                .iter()
+                .any(|r| r.label == "package::solstone-core-sol-bin")
         );
 
         // journal-io includes full-tests despite package_suites.platforms omitting windows,
