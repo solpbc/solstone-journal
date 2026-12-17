@@ -21,7 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - lines in `solstone journal health logs` now show the time to the millisecond with its time zone offset. when a paired device's connection ends abnormally or your journal stops answering it for a while, the log says whether it came through the relay and how long it lasted. when your journal uses the relay, the log also records when its link to the relay connects, drops, or reports an error.
 - on the sources view, you can now turn off the photos source while a scan of your Photos library is running or paused.
 - since 2.0.111, on a wide window, activity blocks on the day's timeline in the activities view no longer show their time range. calendar events still do.
-- if you already connected a Google mailbox with Google sign-in, disconnecting it or replacing it also asks Google to remove access to your mail when it can, as it has since 2.0.111. your journal removes the saved sign-in whether or not Google answers.
+- if you already connected a Google mailbox with Google sign-in, disconnecting it or replacing it removes the saved sign-in from your journal, whether or not Google answers. since 2.0.111, your journal also asks Google to remove access to your mail when it can.
 
 ### Fixed
 
