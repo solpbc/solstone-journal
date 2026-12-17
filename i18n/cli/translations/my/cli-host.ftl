@@ -3496,7 +3496,7 @@ journal.cli.host.windows.service.switch.config.unreadable = သိမ်းထ�
 
 journal.cli.host.windows.service.switch.rollback.failed = ဂျာနယ်ပြောင်းခြင်းကို အပြီးမသတ်နိုင်သလို ယခင် သိမ်းထားသော တွဲချိတ်သတ်မှတ်ချက်ကိုလည်း ပြန်မထားနိုင်ပါ ({ $error })။
 
-journal.cli.host.windows.service.switch.folder.unwritable = Windows က { $path } ထဲတွင် ဖိုင်များ သိမ်းခွင့်မပြုသဖြင့် ထိုနေရာတွင် ဂျာနယ် မလည်ပတ်နိုင်ပါ။ { $current } ထဲရှိ ဂျာနယ်ကိုပင် ဆက်သုံးနေသည်။ ထိုဖိုင်တွဲထဲတွင် ဖိုင်များ သိမ်းခွင့် ရယူပြီးမှ ထပ်စမ်းပါ။
+journal.cli.host.windows.service.switch.folder.unwritable = windows က { $path } ထဲတွင် ဖိုင်များ သိမ်းခွင့်မပြုသဖြင့် ထိုနေရာတွင် ဂျာနယ် မလည်ပတ်နိုင်ပါ။ { $current } ထဲရှိ ဂျာနယ်ကိုပင် ဆက်သုံးနေသည်။ ထိုဖိုင်တွဲထဲတွင် ဖိုင်များ သိမ်းခွင့် ရယူပြီးမှ ထပ်စမ်းပါ။
 
 journal.cli.host.windows.service.switch.returned.not.started = { $target } ထဲရှိ ဂျာနယ် မစတင်သဖြင့် { $previous } ထဲရှိ ဂျာနယ်သို့ ပြန်ရောက်နေသည်၊ သို့သော် ထိုဂျာနယ်လည်း မစတင်ပါ။ တစ်မိနစ်စောင့်ပြီးမှ ဂျာနယ်ကို စတင်ပါ။
 
@@ -3506,7 +3506,7 @@ journal.cli.host.windows.service.switch.returned.stopped = { $target } ထဲရ
 
 journal.cli.host.windows.service.switch.stayed = { $target } ထဲရှိ ဂျာနယ် မစတင်ပါ၊ { $previous } ထဲရှိ ဂျာနယ်သို့လည်း ပြန်မသွားနိုင်ပါ။ ဂျာနယ်ကို { $target } တွင် သတ်မှတ်ထားဆဲဖြစ်သည်။ မိနစ်အနည်းငယ် စောင့်ပြီးမှ { $previous } သို့ ပြန်ပြောင်းပါ။
 
-journal.cli.host.windows.service.switch.still.starting = { $target } ထဲရှိ ဂျာနယ် မစတင်သေးသော်လည်း ဆက်ကြိုးစားနေဆဲဖြစ်သဖြင့် { $previous } ထဲရှိ ဂျာနယ်သို့ ပြန်မသွားနိုင်သေးပါ။ ကွန်ပျူတာကို ပြန်ဖွင့်ပြီးမှ { $previous } သို့ ပြန်ပြောင်းပါ။
+journal.cli.host.windows.service.switch.still.starting = { $target } ထဲရှိ ဂျာနယ် မစတင်သေးသော်လည်း ဆက်ကြိုးစားနေဆဲဖြစ်သဖြင့် { $previous } ထဲရှိ ဂျာနယ်သို့ ပြန်မသွားနိုင်သေးပါ။ ကွန်ပျူတာကို ပြန်စပြီးမှ { $previous } သို့ ပြန်ပြောင်းပါ။
 
 journal.cli.host.windows.service.switch.unsettled = { $target } ထဲရှိ ဂျာနယ် မစတင်ပါ၊ { $previous } ထဲရှိ ဂျာနယ်သို့ ပြန်ပြောင်းခြင်းလည်း မပြီးဆုံးပါ။ ပြီးဆုံးစေရန် ဤကွန်မန်းကို တာမီနယ်တွင် သုံးပါ: { $command }
 

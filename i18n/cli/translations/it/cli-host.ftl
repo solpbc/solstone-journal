@@ -3226,13 +3226,13 @@ journal.cli.host.windows.service.switch.folder.missing = quella cartella del dia
 
 journal.cli.host.windows.service.switch.rollback.failed = non è stato possibile finire il passaggio a un altro diario né ripristinare il vincolo salvato precedente ({ $error })
 
-journal.cli.host.windows.service.switch.folder.unwritable = Windows non ti lascia salvare file in { $path }, quindi lì un diario non può funzionare. sei ancora sul tuo diario in { $current }. ottieni il permesso di salvare file in quella cartella, poi riprova.
+journal.cli.host.windows.service.switch.folder.unwritable = windows non ti lascia salvare file in { $path }, quindi lì un diario non può funzionare. sei ancora sul tuo diario in { $current }. ottieni il permesso di salvare file in quella cartella, poi riprova.
 
 journal.cli.host.windows.service.switch.returned.not.started = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }, ma neanche quello si è avviato. aspetta un minuto, poi avvia il tuo diario.
 
 journal.cli.host.windows.service.switch.returned.running = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }, ed è in esecuzione.
 
-journal.cli.host.windows.service.switch.returned.stopped = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }. è ancora fermato, com'era prima del passaggio.
+journal.cli.host.windows.service.switch.returned.stopped = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }. è ancora fermo, com'era prima del passaggio.
 
 journal.cli.host.windows.service.switch.stayed = il diario in { $target } non si è avviato, e non è stato possibile tornare a quello in { $previous }. il tuo diario è ancora impostato su { $target }. aspetta qualche minuto, poi torna a { $previous }.
 

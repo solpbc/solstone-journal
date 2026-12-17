@@ -5228,7 +5228,7 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67 = esa carpeta del diario no existe
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = Windows no te deja guardar archivos en { $path }, así que ahí no puede funcionar un diario. sigues en tu diario en { $current }. consigue permiso para guardar archivos en esa carpeta y vuelve a intentarlo.
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = windows no te deja guardar archivos en { $path }, así que ahí no puede funcionar un diario. sigues en tu diario en { $current }. consigue permiso para guardar archivos en esa carpeta y vuelve a intentarlo.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e6e6f742e73746172746564 = el diario en { $target } no se inició, así que volviste al que está en { $previous }, pero ese tampoco se inició. espera un minuto y luego inicia tu diario.
 

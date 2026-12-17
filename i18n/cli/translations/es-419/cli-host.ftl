@@ -1232,7 +1232,7 @@ journal.cli.host.windows.service.switch.folder.missing = esa carpeta del diario 
 
 journal.cli.host.windows.service.switch.rollback.failed = no se pudo terminar de cambiar de diario ni restaurar la asociación guardada anterior ({ $error })
 
-journal.cli.host.windows.service.switch.folder.unwritable = Windows no te deja guardar archivos en { $path }, así que ahí no puede funcionar un diario. sigues en tu diario en { $current }. consigue permiso para guardar archivos en esa carpeta y vuelve a intentarlo.
+journal.cli.host.windows.service.switch.folder.unwritable = windows no te deja guardar archivos en { $path }, así que ahí no puede funcionar un diario. sigues en tu diario en { $current }. consigue permiso para guardar archivos en esa carpeta y vuelve a intentarlo.
 
 journal.cli.host.windows.service.switch.returned.not.started = el diario en { $target } no se inició, así que volviste al que está en { $previous }, pero ese tampoco se inició. espera un minuto y luego inicia tu diario.
 

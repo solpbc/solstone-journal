@@ -3607,13 +3607,13 @@ journal.cli.host.windows.service.switch.folder.missing = वह जर्नल 
 
 journal.cli.host.windows.service.switch.rollback.failed = जर्नल बदलना पूरा नहीं हो सका और पहले सहेजी गई बाइंडिंग वापस नहीं लाई जा सकी ({ $error })
 
-journal.cli.host.windows.service.switch.folder.unwritable = Windows आपको { $path } में फ़ाइलें सेव नहीं करने दे रहा, इसलिए वहाँ जर्नल नहीं चल सकता। आप अब भी { $current } वाले अपने जर्नल पर हैं। उस फ़ोल्डर में फ़ाइलें सेव करने की अनुमति लें, फिर कोशिश करें।
+journal.cli.host.windows.service.switch.folder.unwritable = Windows आपको { $path } में फ़ाइलें सहेजने नहीं दे रहा, इसलिए वहाँ जर्नल नहीं चल सकता। आप अब भी { $current } वाले अपने जर्नल पर हैं। उस फ़ोल्डर में फ़ाइलें सहेजने की अनुमति लें, फिर कोशिश करें।
 
-journal.cli.host.windows.service.switch.returned.not.started = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप { $previous } वाले जर्नल पर लौट आए हैं, पर वह भी शुरू नहीं हुआ। एक मिनट रुकें, फिर अपना जर्नल शुरू करें।
+journal.cli.host.windows.service.switch.returned.not.started = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप वापस { $previous } वाले जर्नल पर हैं, पर वह भी शुरू नहीं हुआ। एक मिनट रुकें, फिर अपना जर्नल शुरू करें।
 
-journal.cli.host.windows.service.switch.returned.running = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप { $previous } वाले जर्नल पर लौट आए हैं, और वह चल रहा है।
+journal.cli.host.windows.service.switch.returned.running = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप वापस { $previous } वाले जर्नल पर हैं, और वह चल रहा है।
 
-journal.cli.host.windows.service.switch.returned.stopped = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप { $previous } वाले जर्नल पर लौट आए हैं। वह अब भी बंद है, जैसे बदलने से पहले था।
+journal.cli.host.windows.service.switch.returned.stopped = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप वापस { $previous } वाले जर्नल पर हैं। वह अब भी बंद है, जैसे बदलने से पहले था।
 
 journal.cli.host.windows.service.switch.stayed = { $target } वाला जर्नल शुरू नहीं हुआ, और { $previous } वाले जर्नल पर लौटना भी नहीं हो सका। आपका जर्नल अब भी { $target } पर सेट है। कुछ मिनट रुकें, फिर { $previous } वाले जर्नल पर लौटें।
 
