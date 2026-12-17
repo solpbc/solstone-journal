@@ -910,7 +910,23 @@ journal.cli.journal.facet.trash.unfinished = es ist im Papierkorb. das Verschieb
 
 journal.cli.journal.facet.trash.unknown = dieser Build kann das nicht wiederherstellen
 
+journal.cli.journal.help.desc.doctor = prüfe den Status des Journals und die lokalen Voraussetzungen
+
+journal.cli.journal.help.desc.down = stoppe dein Journal
+
+journal.cli.journal.help.desc.mcp = verbinde Coding-Agenten und prüfe lokale oder entfernte { $term }-Zugänge
+
+journal.cli.journal.help.desc.open = öffne dein Journal in deinem Browser (zum Beispiel: { $example_cmd })
+
+journal.cli.journal.help.desc.setup = richte dein Journal auf diesem Computer ein
+
+journal.cli.journal.help.desc.status = zeige, ob es dein Journal gibt und wie viele Tage es enthält
+
+journal.cli.journal.help.desc.up = starte dein Journal und warte, bis es bereit ist
+
 journal.cli.journal.help.overview = { $invocation } - das Journal auf diesem Computer{ $line_break }{ $line_break }Verwendung: { $syntax }{ $line_break }{ $line_break }{ $old_command } ist zu '{ $invocation }' umgezogen; nutze diesen Befehl für lokale Journal-Vorgänge.{ $line_break }{ $line_break }Lokale Befehle:{ $line_break }{ $commands }{ $line_break }{ $line_break }Prozessbefehle:{ $line_break }{ $processes }{ $line_break }{ $line_break }Lokale Journal-Befehle:{ $line_break }{ $local }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Diese Hilfe anzeigen{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
+journal.cli.journal.help.overview.v2 = { $invocation } - das Journal auf diesem Computer{ $line_break }{ $line_break }Verwendung: { $syntax }{ $line_break }{ $line_break }häufig verwendete Befehle:{ $line_break }{ $common }{ $line_break }{ $line_break }lokale Befehle und Wartungsbefehle:{ $line_break }{ $local }{ $line_break }{ $line_break }Dienst- und Pipeline-Befehle:{ $line_break }{ $processes }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }diese Hilfe anzeigen{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = Verwendung: { $syntax }{ $line_break }{ $line_break }Gibt den aufgelösten Journal-Pfad aus.
 
@@ -2577,6 +2593,24 @@ journal.cli.sol.help.command.usage = Verwendung: { $syntax }
 
 journal.cli.sol.help.computer = Dieser Computer
 
+journal.cli.sol.help.desc.about = zeige die Version und Informationen zum Journal-Build
+
+journal.cli.sol.help.desc.call = rufe eine Journal-App-{ $api_term } auf (für Skripte und administrative Aufgaben)
+
+journal.cli.sol.help.desc.import = importiere Dateien oder Archive in dein Journal
+
+journal.cli.sol.help.desc.journal = starte, stoppe, öffne oder prüfe das Journal auf diesem Computer
+
+journal.cli.sol.help.desc.link = kopple diesen Computer als Gerät mit einem Journal auf einem anderen Computer
+
+journal.cli.sol.help.desc.mcp = verbinde Coding-Agenten ({ $claude_code }, { $codex }, { $gemini_cli }) mit deinem Journal
+
+journal.cli.sol.help.desc.skills = verwalte lokale skill-Dateien für Coding-Agenten
+
+journal.cli.sol.help.desc.status = zeige den Netzwerk- und Kopplungsstatus des Journals
+
+journal.cli.sol.help.desc.update = suche nach Aktualisierungen für { $solstone_name } und installiere sie
+
 journal.cli.sol.help.journal = Dein Journal
 
 journal.cli.sol.help.operation = Vorgang: { $operation }
@@ -3137,6 +3171,8 @@ journal.cli.sol.skills.payload.project = Fehler: Projekt-Skill unter { $path } e
 journal.cli.sol.skills.payload.umbrella = Fehler: gebündelter Dach-Skill unter { $skill_file } ({ $path }) erwartet
 
 journal.cli.sol.skills.project.agent = Fehler: { $agent_flag } { $agent } wird mit { $project_flag } nicht unterstützt; verwende { $all_option } oder { $claude_option }
+
+journal.cli.sol.skills.project.agent.v2 = Fehler: { $agent_flag } { $agent } wird mit { $project_flag } nicht unterstützt; verwende { $all_option }, { $claude_option } oder { $agents_option }
 
 journal.cli.sol.skills.project.missing = Projekt-Skill unter { $path } erwartet
 

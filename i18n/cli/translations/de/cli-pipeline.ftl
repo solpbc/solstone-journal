@@ -586,9 +586,13 @@ journal.cli.client.error.not.set.up = dein Journal ist noch nicht eingerichtet. 
 
 journal.cli.client.error.target.unavailable = das ausgewählte Journal war nicht erreichbar. prüfe, ob es läuft und ob der Socket oder Port zu ihm gehört. um einen TCP-Port auszuwählen, setze { $variable }.
 
+journal.cli.client.error.target.unavailable.v2 = das ausgewählte Journal war nicht erreichbar. stelle sicher, dass dein Journal läuft (führe { $up_cmd } aus, öffne die Journal-App oder prüfe das mit { $doctor_cmd }), oder setze { $variable }, um einen TCP-Port auszuwählen. führe { $mcp_cmd } aus, um einen Coding-Agenten zu verbinden.
+
 journal.cli.client.error.timeout = Das Journal hat nicht rechtzeitig geantwortet.
 
 journal.cli.client.error.unreachable = dein Journal war über { $http } nicht erreichbar.
+
+journal.cli.client.error.unreachable.v2 = dein Journal war über { $http } nicht erreichbar. stelle sicher, dass dein Journal läuft (führe { $up_cmd } aus, öffne die Journal-App oder prüfe das mit { $doctor_cmd }). führe { $mcp_cmd } aus, um einen Coding-Agenten zu verbinden.
 
 journal.cli.client.error.unreadable = Das Journal hat einen unlesbaren Fehler zurückgegeben.
 

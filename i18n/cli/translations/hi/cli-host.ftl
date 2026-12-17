@@ -1852,7 +1852,43 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
        *[other] दायरे के { $count } रिकॉर्ड पढ़े नहीं जा सके। उन्हें ऊपर की गिनती में शामिल नहीं किया गया।
     }
 
+journal.cli.host.mcp.connect.clients.footer = पूछे जाने पर अपने ब्राउज़र में जोड़ी बनाने का कोड डालें और अनुमतियाँ चुनें।
+
+journal.cli.host.mcp.connect.clients.heading = इस कंप्यूटर पर कोडिंग एजेंट कनेक्ट करें:
+
+journal.cli.host.mcp.connect.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }स्थानीय कोडिंग एजेंट कनेक्ट करने का तरीका दिखाएँ और स्थानीय { $term } की तैयारी की स्थिति जाँचें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }मशीन से पढ़ने योग्य { $json_term } आउटपुट दें{ $line_break }
+
+journal.cli.host.mcp.connect.local.config.error = स्थानीय { $term }: { $url } (जर्नल की कॉन्फ़िगरेशन नहीं पढ़ी जा सकी)
+
+journal.cli.host.mcp.connect.local.disabled = स्थानीय { $term }: { $url } ("एजेंट" व्यू में बंद है)
+
+journal.cli.host.mcp.connect.local.listening = स्थानीय { $term }: { $url } (कनेक्शन स्वीकार कर रहा है)
+
+journal.cli.host.mcp.connect.local.not.running = स्थानीय { $term }: { $url } (चल नहीं रहा है। { $up_cmd } से अपना जर्नल शुरू करें या जर्नल ऐप खोलें।)
+
+journal.cli.host.mcp.connect.local.port.in.use = स्थानीय { $term }: { $url } (पोर्ट { $port } किसी दूसरे प्रोग्राम के इस्तेमाल में है)
+
+journal.cli.host.mcp.connect.local.unreachable = स्थानीय { $term }: { $url } (रिपोर्ट के मुताबिक यह चल रहा है, पर जवाब नहीं मिला)
+
+journal.cli.host.mcp.connect.not.compiled = { $cmd } इस बिल्ड में कंपाइल नहीं है
+
+journal.cli.host.mcp.connect.pairing.closed = जोड़ी बनाने की समय सीमा: बंद है। जोड़ी बनाने का कोड पाने के लिए अपने जर्नल का "एजेंट" व्यू खोलें:
+
+journal.cli.host.mcp.connect.pairing.locked = जोड़ी बनाने की समय सीमा: बहुत ज़्यादा कोशिशों के बाद लॉक है। जोड़ी बनाने के नए कोड के लिए अपने जर्नल का "एजेंट" व्यू खोलें:
+
+journal.cli.host.mcp.connect.pairing.open = जोड़ी बनाने की समय सीमा: खुली है ({ $expires_at } पर खत्म होगी)
+
+journal.cli.host.mcp.connect.pairing.other.door = जोड़ी बनाने की समय सीमा: जोड़ी बनाने का मौजूदा कोड कनेक्शन के किसी दूसरे रास्ते के लिए है। जोड़ी बनाने के स्थानीय कोड के लिए अपने जर्नल का "एजेंट" व्यू खोलें:
+
+journal.cli.host.mcp.connect.pairing.unavailable = जोड़ी बनाने की समय सीमा: उपलब्ध नहीं ({ $oauth_term } स्टोर नहीं पढ़ा जा सका)
+
+journal.cli.host.mcp.connect.remote.heading = { $term } कनेक्शन के अन्य सक्रिय रास्ते:
+
+journal.cli.host.mcp.connect.uninitialized = इस कंप्यूटर पर आपका जर्नल अभी तक सेट अप नहीं है। पहले { $setup_cmd } चलाएँ।
+
 journal.cli.host.mcp.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $line_break }सबकमांड:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } एंडपॉइंट चलाएँ{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }इस कंप्यूटर पर एजेंटों के लिए कनेक्शन चलाएँ{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } एंडपॉइंट की स्थिति दिखाएँ{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } बेयरर टोकन सँभालें{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }एजेंट से जोड़ी बनाने का कोड सँभालें{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }रजिस्टर किए गए { $term_16 } क्लाइंट सँभालें{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }कनेक्शन के लिए पढ़ने की अनुमतियाँ सँभालें{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }दिखाएँ कि कनेक्शन ने क्या माँगा और हर अनुरोध का क्या नतीजा रहा{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }पोर्ट खोले बिना { $term } से एक बार पढ़ें{ $line_break }
+
+journal.cli.host.mcp.help.v2 = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $line_break }सबकमांड:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }स्थानीय कोडिंग एजेंट कनेक्ट करने का तरीका दिखाएँ और स्थानीय { $term } की तैयारी की स्थिति जाँचें{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } एंडपॉइंट चलाएँ{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }इस कंप्यूटर पर एजेंटों के लिए कनेक्शन चलाएँ{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } एंडपॉइंट की स्थिति दिखाएँ{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } Bearer टोकन प्रबंधित करें{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }एजेंट से जोड़ी बनाने का कोड प्रबंधित करें{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }रजिस्टर किए गए { $term_16 } क्लाइंट प्रबंधित करें{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }कनेक्शन के लिए पढ़ने की अनुमतियाँ प्रबंधित करें{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }दिखाएँ कि कनेक्शन ने क्या माँगा और हर अनुरोध का क्या नतीजा रहा{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }पोर्ट खोले बिना { $term } से एक बार पढ़ें{ $line_break }
 
 journal.cli.host.mcp.local.door.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }इस कंप्यूटर पर एजेंटों के लिए कनेक्शन चलाएँ।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }
 
@@ -2024,6 +2060,8 @@ journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = 
 
 journal.cli.host.mcp.usage = इस्तेमाल: { $syntax }{ $line_break }
 
+journal.cli.host.mcp.usage.v2 = इस्तेमाल: { $syntax }{ $line_break }
+
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: त्रुटि: { $option } अब समर्थित नहीं है। पहलू का चुनाव गंतव्य के { $term } में दें। उदाहरण: { $path }
 
 journal.cli.host.navigate.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }ब्राउज़र में कोई पाथ खोलें।{ $line_break }{ $line_break }स्थान के हिसाब से आर्ग्युमेंट:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }खोलने के लिए { $term } पाथ।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }
@@ -2098,6 +2136,8 @@ journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: त�
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: त्रुटि: विकल्प { $other } पहचाना नहीं गया। मान्य विकल्प: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
 
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: त्रुटि: { $subcommand } के लिए आर्ग्युमेंट पहचाना नहीं गया: { $value }
+
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: त्रुटि: अमान्य { $term } कमांड: { $value }
 
 journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: त्रुटि: client-id खाली नहीं होना चाहिए और मान्य { $term } होना चाहिए
@@ -2151,6 +2191,8 @@ journal.cli.host.parser.mcp.probe.expected.argument.after.arguments = { $command
 journal.cli.host.parser.mcp.probe.expected.argument.after.tool = { $command }: त्रुटि: { $flag } के बाद एक आर्ग्युमेंट चाहिए
 
 journal.cli.host.parser.mcp.probe.tool.is.required = { $command }: त्रुटि: { $flag } ज़रूरी है
+
+journal.cli.host.parser.mcp.required.v2 = { $command }: त्रुटि: ये आर्ग्युमेंट ज़रूरी हैं: { $literal_0 }, { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }, { $literal_5 }, { $literal_6 }, { $literal_7 }, { $literal_8 }, { $literal_9 }
 
 journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $command }: त्रुटि: { $flag } को { $flag_2 } के साथ इस्तेमाल नहीं कर सकते
 

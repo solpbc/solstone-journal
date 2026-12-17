@@ -1097,6 +1097,48 @@ journal.cli.about.usage.journal = usage: { $syntax }
 
 journal.cli.about.usage.remote = usage: { $syntax }
 
+journal.cli.host.mcp.connect.clients.footer = ప్రాంప్ట్ వచ్చినప్పుడు, మీ బ్రౌజర్‌లో పెయిరింగ్ కోడ్‌ను నమోదు చేసి అనుమతులను ఎంచుకోండి.
+
+journal.cli.host.mcp.connect.clients.heading = ఈ కంప్యూటర్‌లోని కోడింగ్ ఏజెంట్‌ను కనెక్ట్ చేయండి:
+
+journal.cli.host.mcp.connect.help = usage: { $syntax }{ $line_break }{ $line_break }లోకల్ కోడింగ్ ఏజెంట్‌ను ఎలా కనెక్ట్ చేయాలో చూపి, లోకల్ { $term } సిద్ధతను సరిచూడండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }కంప్యూటర్ చదవగల { $json_term } అవుట్‌పుట్ ఇవ్వండి{ $line_break }
+
+journal.cli.host.mcp.connect.local.config.error = లోకల్ { $term }: { $url } (జర్నల్ కాన్ఫిగ్‌ను చదవలేకపోయింది)
+
+journal.cli.host.mcp.connect.local.disabled = లోకల్ { $term }: { $url } (ఏజెంట్‌ల వ్యూలో ఆఫ్ అయి ఉంది)
+
+journal.cli.host.mcp.connect.local.listening = లోకల్ { $term }: { $url } (కనెక్షన్‌ల కోసం వేచి ఉంది)
+
+journal.cli.host.mcp.connect.local.not.running = లోకల్ { $term }: { $url } (నడవడం లేదు. { $up_cmd } వాడి మీ జర్నల్‌ను స్టార్ట్ చేయండి లేదా జర్నల్ యాప్‌ను తెరవండి.)
+
+journal.cli.host.mcp.connect.local.port.in.use = లోకల్ { $term }: { $url } (మరో ప్రోగ్రామ్ { $port } పోర్ట్‌ను వాడుతోంది)
+
+journal.cli.host.mcp.connect.local.unreachable = లోకల్ { $term }: { $url } (నడుస్తోందని నివేదించింది, కానీ స్పందించలేదు)
+
+journal.cli.host.mcp.connect.not.compiled = { $cmd } ఈ బిల్డ్‌లో కంపైల్ కాలేదు
+
+journal.cli.host.mcp.connect.pairing.closed = పెయిరింగ్ విండో: మూసి ఉంది. పెయిరింగ్ కోడ్ పొందడానికి మీ జర్నల్‌లోని ఏజెంట్‌ల వ్యూను తెరవండి:
+
+journal.cli.host.mcp.connect.pairing.locked = పెయిరింగ్ విండో: ప్రయత్నాలు ఎక్కువ కావడంతో లాక్ అయి ఉంది. కొత్త పెయిరింగ్ కోడ్ కోసం మీ జర్నల్‌లోని ఏజెంట్‌ల వ్యూను తెరవండి:
+
+journal.cli.host.mcp.connect.pairing.open = పెయిరింగ్ విండో: తెరిచి ఉంది (గడువు: { $expires_at })
+
+journal.cli.host.mcp.connect.pairing.other.door = పెయిరింగ్ విండో: ప్రస్తుత పెయిరింగ్ కోడ్ వేరే మార్గానికి చెందింది. లోకల్ పెయిరింగ్ కోడ్ కోసం మీ జర్నల్‌లోని ఏజెంట్‌ల వ్యూను తెరవండి:
+
+journal.cli.host.mcp.connect.pairing.unavailable = పెయిరింగ్ విండో: అందుబాటులో లేదు ({ $oauth_term } డేటా నిల్వను చదవలేకపోయింది)
+
+journal.cli.host.mcp.connect.remote.heading = యాక్టివ్‌గా ఉన్న ఇతర { $term } మార్గాలు:
+
+journal.cli.host.mcp.connect.uninitialized = ఈ కంప్యూటర్‌లో మీ జర్నల్ సెటప్ ఇంకా కాలేదు. ముందు { $setup_cmd } రన్ చేయండి.
+
+journal.cli.host.mcp.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }లోకల్ కోడింగ్ ఏజెంట్‌ను ఎలా కనెక్ట్ చేయాలో చూపి, లోకల్ { $term } సిద్ధతను సరిచూడండి{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } endpoint నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ఈ కంప్యూటర్‌లోని ఏజెంట్‌ల కోసం కనెక్షన్ నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } endpoint స్థితి చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } bearer టోకెన్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }ఏజెంట్ పెయిరింగ్ కోడ్‌ను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }రిజిస్టర్ అయిన { $term_16 } క్లయింట్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }కనెక్షన్ చదివే అనుమతులను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }కనెక్షన్‌లు ఏమి అడిగాయి, ప్రతి అభ్యర్థన ఎలా ముగిసింది చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }పోర్ట్ తెరవకుండా { $term } ద్వారా ఒకసారి చదవండి{ $line_break }
+
+journal.cli.host.mcp.usage.v2 = usage: { $syntax }{ $line_break }
+
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: లోపం: { $subcommand } గుర్తించని ఆర్గ్యుమెంట్: { $value }
+
+journal.cli.host.parser.mcp.required.v2 = { $command }: లోపం: ఈ ఆర్గ్యుమెంట్‌లు తప్పనిసరి: { $literal_0 }, { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }, { $literal_5 }, { $literal_6 }, { $literal_7 }, { $literal_8 }, { $literal_9 }
+
 journal.cli.path.home = journal-path విఫలమైంది: హోమ్ డైరెక్టరీని గుర్తించలేకపోయాం
 
 journal.cli.path.utf8 = journal-path విఫలమైంది: కాన్ఫిగరేషన్ చెల్లుబాటు అయ్యే { $encoding }లో లేదు

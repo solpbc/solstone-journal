@@ -524,9 +524,13 @@ journal.cli.client.error.malformed = ဂျာနယ်မှ ပြန်လာ
 
 journal.cli.client.error.not.set.up = ဂျာနယ်ကို မပြင်ဆင်ရသေးပါ။ အစပိုင်းပြင်ဆင်မှု အပြီးသတ်ပြီးမှ ထပ်စမ်းပါ။
 
+journal.cli.client.error.target.unavailable.v2 = ရွေးထားသော ဂျာနယ်သို့ ချိတ်ဆက်၍မရပါ။ သင့်ဂျာနယ် လည်ပတ်နေကြောင်း သေချာပါစေ ({ $up_cmd } ကို လုပ်ဆောင်ပါ၊ ဂျာနယ်အက်ပ်ကို ဖွင့်ပါ သို့မဟုတ် { $doctor_cmd } ဖြင့် စစ်ဆေးပါ) သို့မဟုတ် TCP ပေါ့တ် ရွေးရန် { $variable } ကို သတ်မှတ်ပါ။ ကုဒ်ရေးအေးဂျင့်ကို ချိတ်ဆက်ရန် { $mcp_cmd } ကို လုပ်ဆောင်ပါ။
+
 journal.cli.client.error.timeout = ဂျာနယ်မှ အချိန်မီ အဖြေမရပါ။
 
 journal.cli.client.error.unreachable = { $http } မှတစ်ဆင့် ဂျာနယ်ကို ဆက်သွယ်၍မရပါ။
+
+journal.cli.client.error.unreachable.v2 = { $http } မှတစ်ဆင့် သင့်ဂျာနယ်ကို ချိတ်ဆက်၍မရပါ။ ဂျာနယ် လည်ပတ်နေကြောင်း သေချာပါစေ ({ $up_cmd } ကို လုပ်ဆောင်ပါ၊ ဂျာနယ်အက်ပ်ကို ဖွင့်ပါ သို့မဟုတ် { $doctor_cmd } ဖြင့် စစ်ဆေးပါ)။ ကုဒ်ရေးအေးဂျင့်ကို ချိတ်ဆက်ရန် { $mcp_cmd } ကို လုပ်ဆောင်ပါ။
 
 journal.cli.client.error.unreadable = ဂျာနယ်မှ ဖတ်၍မရသည့် အမှားအချက်အလက် ပြန်လာသည်။
 

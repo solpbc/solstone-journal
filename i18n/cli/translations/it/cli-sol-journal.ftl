@@ -934,7 +934,23 @@ journal.cli.journal.facet.trash.unfinished = è nel cestino. lo spostamento verr
 
 journal.cli.journal.facet.trash.unknown = con questa build non è possibile recuperare l'elemento
 
+journal.cli.journal.help.desc.doctor = controlla lo stato del diario e i prerequisiti locali
+
+journal.cli.journal.help.desc.down = ferma il tuo diario
+
+journal.cli.journal.help.desc.mcp = connetti agenti di programmazione e ispeziona gli accessi { $term } locali o remoti
+
+journal.cli.journal.help.desc.open = apri il tuo diario nel browser (ad esempio: { $example_cmd })
+
+journal.cli.journal.help.desc.setup = configura il tuo diario su questo computer
+
+journal.cli.journal.help.desc.status = mostra se il tuo diario esiste e quanti giorni tiene
+
+journal.cli.journal.help.desc.up = avvia il tuo diario e attendi che sia pronto
+
 journal.cli.journal.help.overview = { $invocation } - il diario su questo computer{ $line_break }{ $line_break }Uso: { $syntax }{ $line_break }{ $line_break }{ $old_command } è passato a '{ $invocation }'; usa quel comando per le operazioni del diario in locale.{ $line_break }{ $line_break }Comandi in locale:{ $line_break }{ $commands }{ $line_break }{ $line_break }Comandi dei processi:{ $line_break }{ $processes }{ $line_break }{ $line_break }Comandi locali del diario:{ $line_break }{ $local }{ $line_break }{ $line_break }Opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Mostra questo aiuto{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
+journal.cli.journal.help.overview.v2 = { $invocation } - il diario su questo computer{ $line_break }{ $line_break }uso: { $syntax }{ $line_break }{ $line_break }comandi comuni:{ $line_break }{ $common }{ $line_break }{ $line_break }comandi locali e di manutenzione:{ $line_break }{ $local }{ $line_break }{ $line_break }comandi dei servizi e della pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }mostra questo aiuto{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = uso: { $syntax }{ $line_break }{ $line_break }Stampa il percorso risolto del diario.
 
@@ -2774,6 +2790,24 @@ journal.cli.sol.help.command.usage = Uso: { $syntax }
 
 journal.cli.sol.help.computer = Questo computer
 
+journal.cli.sol.help.desc.about = mostra la versione e le informazioni di build del diario
+
+journal.cli.sol.help.desc.call = effettua una chiamata { $api_term } all'app del diario (per script e uso amministrativo)
+
+journal.cli.sol.help.desc.import = importa file o archivi compressi nel tuo diario
+
+journal.cli.sol.help.desc.journal = avvia, ferma, apri o ispeziona il diario su questo computer
+
+journal.cli.sol.help.desc.link = abbina questo computer come dispositivo a un diario su un altro computer
+
+journal.cli.sol.help.desc.mcp = connetti agenti di programmazione ({ $claude_code }, { $codex }, { $gemini_cli }) al tuo diario
+
+journal.cli.sol.help.desc.skills = gestisci i file locali degli skill per gli agenti di programmazione
+
+journal.cli.sol.help.desc.status = mostra lo stato di rete e di abbinamento del diario
+
+journal.cli.sol.help.desc.update = cerca e installa gli aggiornamenti di { $solstone_name }
+
 journal.cli.sol.help.journal = Il tuo diario
 
 journal.cli.sol.help.operation = Operazione: { $operation }
@@ -3343,6 +3377,8 @@ journal.cli.sol.skills.payload.project = errore: atteso uno skill di progetto in
 journal.cli.sol.skills.payload.umbrella = errore: atteso uno skill ombrello del pacchetto in { $skill_file } ({ $path })
 
 journal.cli.sol.skills.project.agent = errore: { $agent_flag } { $agent } non è supportato con { $project_flag }; usa { $all_option } o { $claude_option }
+
+journal.cli.sol.skills.project.agent.v2 = errore: { $agent_flag } { $agent } non è supportato con { $project_flag }; usa { $all_option }, { $claude_option } o { $agents_option }
 
 journal.cli.sol.skills.project.missing = atteso uno skill di progetto in { $path }
 

@@ -582,9 +582,13 @@ journal.cli.client.error.not.set.up = 你的 journal 还没有设置。完成首
 
 journal.cli.client.error.target.unavailable = 无法连接到选定的 journal。检查它是否正在运行，以及套接字或端口是否属于它。要选择 TCP 端口，设置 { $variable }。
 
+journal.cli.client.error.target.unavailable.v2 = 无法连接到选定的 journal。确保你的 journal 正在运行（运行 { $up_cmd }、打开 journal 应用或用 { $doctor_cmd } 检查），或设置 { $variable } 来选择 TCP 端口。要连接编程智能体，运行 { $mcp_cmd }。
+
 journal.cli.client.error.timeout = journal 没有及时响应。
 
 journal.cli.client.error.unreachable = 无法通过 { $http } 连上你的 journal。
+
+journal.cli.client.error.unreachable.v2 = 无法通过 { $http } 连上你的 journal。确保你的 journal 正在运行（运行 { $up_cmd }、打开 journal 应用或用 { $doctor_cmd } 检查）。要连接编程智能体，运行 { $mcp_cmd }。
 
 journal.cli.client.error.unreadable = journal 返回了无法读取的错误。
 

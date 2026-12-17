@@ -582,9 +582,13 @@ journal.cli.client.error.not.set.up = journal ของคุณยังตั�
 
 journal.cli.client.error.target.unavailable = เชื่อมต่อกับ journal ที่เลือกไม่ได้ ตรวจสอบว่าทำงานอยู่และซ็อกเก็ตหรือพอร์ตเป็นของ journal นั้น หากต้องการเลือกพอร์ต TCP ให้กำหนดค่า { $variable }
 
+journal.cli.client.error.target.unavailable.v2 = เชื่อมต่อกับ journal ที่เลือกไม่ได้ ตรวจสอบให้แน่ใจว่า journal ของคุณกำลังทำงานอยู่ (รัน { $up_cmd } เปิดแอป journal หรือตรวจสอบด้วย { $doctor_cmd }) หรือกำหนดค่า { $variable } เพื่อเลือกพอร์ต TCP หากต้องการเชื่อมต่อเอเจนต์เขียนโค้ด ให้รัน { $mcp_cmd }
+
 journal.cli.client.error.timeout = journal ตอบกลับไม่ทันเวลา
 
 journal.cli.client.error.unreachable = เชื่อมต่อกับ journal ของคุณผ่าน { $http } ไม่ได้
+
+journal.cli.client.error.unreachable.v2 = เชื่อมต่อกับ journal ของคุณผ่าน { $http } ไม่ได้ ตรวจสอบให้แน่ใจว่า journal กำลังทำงานอยู่ (รัน { $up_cmd } เปิดแอป journal หรือตรวจสอบด้วย { $doctor_cmd }) หากต้องการเชื่อมต่อเอเจนต์เขียนโค้ด ให้รัน { $mcp_cmd }
 
 journal.cli.client.error.unreadable = journal ส่งข้อผิดพลาดที่อ่านไม่ได้กลับมา
 

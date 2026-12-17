@@ -586,9 +586,13 @@ journal.cli.client.error.not.set.up = आपका जर्नल अभी स
 
 journal.cli.client.error.target.unavailable = चुने हुए जर्नल से संपर्क नहीं हो सका। जाँचें कि वह चल रहा है और सॉकेट या पोर्ट उसी का है। TCP पोर्ट चुनने के लिए { $variable } सेट करें।
 
+journal.cli.client.error.target.unavailable.v2 = चुने हुए जर्नल से कनेक्शन नहीं बन सका। पक्का करें कि आपका जर्नल चल रहा है ({ $up_cmd } चलाएँ, जर्नल ऐप खोलें या { $doctor_cmd } से जाँचें), या TCP पोर्ट चुनने के लिए { $variable } सेट करें। कोडिंग एजेंट कनेक्ट करने के लिए { $mcp_cmd } चलाएँ।
+
 journal.cli.client.error.timeout = जर्नल ने समय पर जवाब नहीं दिया।
 
 journal.cli.client.error.unreachable = { $http } से आपके जर्नल तक नहीं पहुँचा जा सका।
+
+journal.cli.client.error.unreachable.v2 = { $http } के ज़रिए आपके जर्नल से कनेक्शन नहीं बन सका। पक्का करें कि आपका जर्नल चल रहा है ({ $up_cmd } चलाएँ, जर्नल ऐप खोलें या { $doctor_cmd } से जाँचें)। कोडिंग एजेंट कनेक्ट करने के लिए { $mcp_cmd } चलाएँ।
 
 journal.cli.client.error.unreadable = जर्नल ने ऐसी त्रुटि लौटाई जिसे पढ़ा नहीं जा सका।
 

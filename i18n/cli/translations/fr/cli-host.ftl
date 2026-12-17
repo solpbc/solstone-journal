@@ -1988,7 +1988,43 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
    *[other] Impossible d’analyser { $count } enregistrements de la période, exclus du total ci-dessus.
 }
 
+journal.cli.host.mcp.connect.clients.footer = quand cela t’est demandé, saisis le code d’association et choisis les autorisations dans ton navigateur.
+
+journal.cli.host.mcp.connect.clients.heading = connecter un agent de programmation sur cet ordinateur :
+
+journal.cli.host.mcp.connect.help = usage: { $syntax }{ $line_break }{ $line_break }indiquer comment connecter un agent de programmation local et vérifier l’état de préparation { $term } local.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }produire du { $json_term } lisible par machine{ $line_break }
+
+journal.cli.host.mcp.connect.local.config.error = { $term } local : { $url } (impossible de lire la configuration du journal)
+
+journal.cli.host.mcp.connect.local.disabled = { $term } local : { $url } (désactivé dans la vue agents)
+
+journal.cli.host.mcp.connect.local.listening = { $term } local : { $url } (en écoute)
+
+journal.cli.host.mcp.connect.local.not.running = { $term } local : { $url } (pas en cours d’exécution. démarre ton journal avec { $up_cmd } ou ouvre l’app journal.)
+
+journal.cli.host.mcp.connect.local.port.in.use = { $term } local : { $url } (le port { $port } est utilisé par un autre programme)
+
+journal.cli.host.mcp.connect.local.unreachable = { $term } local : { $url } (signalé en cours d’exécution, mais il n’a pas répondu)
+
+journal.cli.host.mcp.connect.not.compiled = { $cmd } n’est pas compilé dans ce build
+
+journal.cli.host.mcp.connect.pairing.closed = période d’association : fermée. ouvre la vue agents de ton journal pour obtenir un code d’association :
+
+journal.cli.host.mcp.connect.pairing.locked = période d’association : verrouillée après trop de tentatives. ouvre la vue agents de ton journal pour obtenir un nouveau code d’association :
+
+journal.cli.host.mcp.connect.pairing.open = période d’association : ouverte (expire à { $expires_at })
+
+journal.cli.host.mcp.connect.pairing.other.door = période d’association : le code d’association actuel est destiné à un autre mode de connexion. ouvre la vue agents de ton journal pour obtenir un code d’association local :
+
+journal.cli.host.mcp.connect.pairing.unavailable = période d’association : indisponible (impossible de lire le stockage { $oauth_term })
+
+journal.cli.host.mcp.connect.remote.heading = autres modes de connexion { $term } actifs :
+
+journal.cli.host.mcp.connect.uninitialized = ton journal n’est pas encore configuré sur cet ordinateur. lance d’abord { $setup_cmd }.
+
 journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $line_break }sous-commandes :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Lancer le point de terminaison { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }Lancer la connexion pour les agents sur cet ordinateur{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Afficher l’état du point de terminaison { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }Gérer les jetons porteurs { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }Gérer le code d’association de l’agent{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }Gérer les clients { $term_16 } enregistrés{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Gérer les autorisations de lecture des connexions{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }Afficher les demandes des connexions et l’issue de chaque requête{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }Effectuer une lecture { $term } sans ouvrir de port{ $line_break }
+
+journal.cli.host.mcp.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $line_break }sous-commandes :{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }indiquer comment connecter un agent de programmation local et vérifier l’état de préparation { $term } local{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }lancer le point de terminaison { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }lancer la connexion pour les agents sur cet ordinateur{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }afficher l’état du point de terminaison { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }gérer les jetons porteurs { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }gérer le code d’association de l’agent{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }gérer les clients { $term_16 } enregistrés{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }gérer les autorisations de lecture des connexions{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }afficher les demandes des connexions et l’issue de chaque requête{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }effectuer une lecture { $term } sans ouvrir de port{ $line_break }
 
 journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_break }Lancer la connexion pour les agents sur cet ordinateur.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
@@ -2160,6 +2196,8 @@ journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = 
 
 journal.cli.host.mcp.usage = usage: { $syntax }{ $line_break }
 
+journal.cli.host.mcp.usage.v2 = usage: { $syntax }{ $line_break }
+
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command } : erreur : { $option } n’est plus pris en charge. Indique la facette dans l’{ $term } de destination, par exemple { $path }
 
 journal.cli.host.navigate.help = usage: { $syntax }{ $line_break }{ $line_break }Naviguer vers un chemin dans le navigateur.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }Chemin d’{ $term } où naviguer.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }
@@ -2234,6 +2272,8 @@ journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command } : err
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command } : erreur : option inconnue { $other } ; options acceptées : { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
 
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command } : erreur : argument non reconnu pour { $subcommand } : { $value }
+
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command } : erreur : commande { $term } invalide : { $value }
 
 journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command } : erreur : client-id doit être non vide et en { $term } valide
@@ -2287,6 +2327,8 @@ journal.cli.host.parser.mcp.probe.expected.argument.after.arguments = { $command
 journal.cli.host.parser.mcp.probe.expected.argument.after.tool = { $command } : erreur : argument attendu après { $flag }
 
 journal.cli.host.parser.mcp.probe.tool.is.required = { $command } : erreur : { $flag } est requis
+
+journal.cli.host.parser.mcp.required.v2 = { $command } : erreur : arguments requis : { $literal_0 }, { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }, { $literal_5 }, { $literal_6 }, { $literal_7 }, { $literal_8 }, { $literal_9 }
 
 journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $command } : erreur : { $flag } ne peut pas être utilisé avec { $flag_2 }
 

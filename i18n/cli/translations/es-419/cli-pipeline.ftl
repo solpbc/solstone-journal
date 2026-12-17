@@ -1,8 +1,12 @@
 journal.cli.client.error.malformed = no se pudo leer la respuesta del diario.
 
+journal.cli.client.error.target.unavailable.v2 = no se pudo conectar con el diario seleccionado. asegúrate de que tu diario esté en ejecución (ejecuta { $up_cmd }, abre la app del diario o revisa { $doctor_cmd }), o define { $variable } para elegir un puerto TCP. para conectar un agente de programación, ejecuta { $mcp_cmd }.
+
 journal.cli.client.error.timeout = El diario no respondió a tiempo.
 
 journal.cli.client.error.unreachable = no se pudo conectar con tu diario por { $http }.
+
+journal.cli.client.error.unreachable.v2 = no se pudo conectar con tu diario por { $http }. asegúrate de que tu diario esté en ejecución (ejecuta { $up_cmd }, abre la app del diario o revisa { $doctor_cmd }). para conectar un agente de programación, ejecuta { $mcp_cmd }.
 
 journal.cli.client.error.unreadable = El diario devolvió un error ilegible.
 
