@@ -1372,9 +1372,19 @@
         : window.JournalI18n.render('journal.window.health.status.no.recorded.days');
       const fmtInt = (value) => Number(value || 0).toLocaleString(window.JournalI18n.formatLocale);
       const args = [['checked', fmtInt(inventory.days_inspected)], ['total', fmtInt(inventory.days_total)],
-        ['range', range], ['quantity', window.JournalI18n.cardinalQuantity(inventory.days_total)],
-        ['checked_quantity', window.JournalI18n.cardinalQuantity(inventory.days_inspected)]];
-      const freshness = !fresh ? 'stale' : inventory.complete ? 'complete' : 'incomplete';
+        ['range', range], ['quantity', window.JournalI18n.cardinalQuantity(inventory.days_total)]];
+      const uniqueUnreadable = [...new Set(inventory.unreadable || [])];
+      const allInspectedWithUnreadable = fresh && !inventory.complete
+        && inventory.days_total > 0
+        && inventory.days_inspected === inventory.days_total
+        && uniqueUnreadable.length > 0;
+      const freshness = !fresh ? 'stale' : inventory.complete ? 'complete' : allInspectedWithUnreadable ? 'unreadable' : 'incomplete';
+      if (allInspectedWithUnreadable) {
+        const unreadableCount = uniqueUnreadable.length;
+        args.push(['unreadable', fmtInt(unreadableCount)], ['unreadable_quantity', window.JournalI18n.cardinalQuantity(unreadableCount)]);
+      } else {
+        args.push(['checked_quantity', window.JournalI18n.cardinalQuantity(inventory.days_inspected)]);
+      }
       if (!fresh) {
         const checkedAt = window.JournalFormat?.relativeTimestamp
           ? window.JournalFormat.relativeTimestamp(inventory.as_of_ms)
@@ -1414,8 +1424,10 @@
     history.textContent = '';
     if (progress) {
       const count = value => Number(value).toLocaleString();
-      const day = key => new Date(Number(key.slice(0, 4)), Number(key.slice(4, 6)) - 1, Number(key.slice(6, 8)))
-        .toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const day = key => (typeof key === 'string' && /^\d{8}$/.test(key) && typeof window.JournalFormat?.day === 'function')
+        ? window.JournalFormat.day(key).toLowerCase()
+        : new Date(Number(key.slice(0, 4)), Number(key.slice(4, 6)) - 1, Number(key.slice(6, 8)))
+          .toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
       const range = progress.caught_up_since
         ? window.JournalI18n.render('journal.window.health.history.caught.up.since', [['day', String(day(progress.caught_up_since))]])
         : inventory.oldest_day && inventory.oldest_day <= progress.through_day
@@ -1440,7 +1452,7 @@
       : window.JournalI18n.render('journal.window.health.visible.text.finishing.older.recordings.and.day.updates');
     section.querySelector('[data-work-confirm]').hidden = !work?.confirmation_available || work.history_confirmed;
     const details = section.querySelector('[data-work-details]');
-    const errors = [...(work?.error ? [work.error] : inventory?.unreadable || []), ...(work?.retry_errors || [])];
+    const errors = [...new Set([...(work?.error ? [work.error] : inventory?.unreadable || []), ...(work?.retry_errors || [])])];
     details.hidden = errors.length === 0;
     details.querySelector('pre').textContent = errors.join('\n');
     const button = section.querySelector('[data-work-allow]');
@@ -3038,13 +3050,37 @@
     return client.display_label || client.device_label || client.cid_short || client.cid || window.JournalI18n.render('journal.window.health.status.an.unnamed.device');
   }
 
+  function registeredClientDisambiguator(client, counts) {
+    const primary = registeredClientName(client);
+    if ((counts.get(primary.trim().toLowerCase()) || 0) <= 1) return '';
+    return client.device_label && client.device_label !== primary
+      ? client.device_label
+      : String(client.cid_short || client.cid || '').trim().replace(/^sha256:/i, '').slice(0, 6);
+  }
+
+  function registeredClientNameCounts(clients) {
+    const counts = new Map();
+    for (const c of (Array.isArray(clients) ? clients : [])) {
+      const key = registeredClientName(c).trim().toLowerCase();
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return counts;
+  }
+
+  function registeredClientDisplayName(client, counts) {
+    const primary = registeredClientName(client);
+    const cue = counts ? registeredClientDisambiguator(client, counts) : '';
+    return cue ? `${primary} (${cue})` : primary;
+  }
+
   function registeredClientAge(client) {
     return Number.isFinite(client.capture_elapsed_ms) ? relativeTime(client.capture_elapsed_ms) : null;
   }
 
-  function describeRegisteredClient(client) {
+  function describeRegisteredClient(client, counts) {
     const age = registeredClientAge(client);
-    return age ? `${registeredClientName(client)} (${age})` : registeredClientName(client);
+    const name = registeredClientDisplayName(client, counts);
+    return age ? `${name} (${age})` : name;
   }
 
   function byQuietestFirst(a, b) {
@@ -3061,9 +3097,9 @@
     return client.failing === true || rejectedClientSources(client).length > 0;
   }
 
-  function describeRejectedClient(client) {
+  function describeRejectedClient(client, counts) {
     const sources = rejectedClientSources(client).map(([name]) => name || window.JournalI18n.render('journal.window.health.status.default'));
-    return registeredClientName(client) + (sources.length ? ` (${sources.join(', ')})` : '');
+    return registeredClientDisplayName(client, counts) + (sources.length ? ` (${sources.join(', ')})` : '');
   }
 
   // The device-delivery half of the verdict. Returns null when device delivery
@@ -3092,18 +3128,19 @@
         action: null,
       };
     }
+    const nameCounts = registeredClientNameCounts(clients);
     const failing = clients.filter(registeredClientNeedsAttention).sort(byQuietestFirst);
     if (failing.length === 1) {
       return {
         key: 'HEALTH_GLANCE_DEVICE_FAILING',
-        vars: { device: describeRejectedClient(failing[0]) },
+        vars: { device: describeRejectedClient(failing[0], nameCounts) },
         action: GLANCE_DEVICES_ACTION,
       };
     }
     if (failing.length > 1) {
       return {
         key: 'HEALTH_GLANCE_DEVICES_FAILING',
-        vars: { count: failing.length, devices: failing.map(describeRejectedClient).join(', ') },
+        vars: { count: failing.length, devices: failing.map(c => describeRejectedClient(c, nameCounts)).join(', ') },
         action: GLANCE_DEVICES_ACTION,
       };
     }
@@ -3112,17 +3149,18 @@
       .sort(byQuietestFirst);
     if (silent.length === 1) {
       const age = registeredClientAge(silent[0]);
+      const name = registeredClientDisplayName(silent[0], nameCounts);
       return {
         key: age ? 'HEALTH_GLANCE_DEVICE_SILENT' : 'HEALTH_GLANCE_DEVICE_SILENT_NO_AGE',
-        vars: age ? { device: registeredClientName(silent[0]), age }
-          : { device: registeredClientName(silent[0]) },
+        vars: age ? { device: name, age }
+          : { device: name },
         action: GLANCE_DEVICES_ACTION,
       };
     }
     if (silent.length > 1) {
       return {
         key: 'HEALTH_GLANCE_DEVICES_SILENT',
-        vars: { count: silent.length, devices: silent.map(describeRegisteredClient).join(', ') },
+        vars: { count: silent.length, devices: silent.map(c => describeRegisteredClient(c, nameCounts)).join(', ') },
         action: GLANCE_DEVICES_ACTION,
       };
     }
@@ -3275,6 +3313,7 @@
         details.append(summary, document.createElement('pre'));
         const retry = document.createElement('button');
         retry.type = 'button';
+        retry.className = 'action-btn';
         retry.textContent = window.JournalI18n.render('journal.window.health.visible.text.try.again');
         const guidance = document.createElement('p');
         guidance.className = 'held-work-guidance';
@@ -5051,7 +5090,17 @@
         || Boolean(client.clock_skew);
     };
 
-    const attentionClients = list.filter(isAttention);
+    const attentionClients = list
+      .filter(isAttention)
+      .slice()
+      .sort((a, b) => {
+        const aFail = registeredClientNeedsAttention(a) ? 0 : 1;
+        const bFail = registeredClientNeedsAttention(b) ? 0 : 1;
+        if (aFail !== bFail) return aFail - bFail;
+        const aElapsed = Number.isFinite(a.capture_elapsed_ms) ? a.capture_elapsed_ms : Number.POSITIVE_INFINITY;
+        const bElapsed = Number.isFinite(b.capture_elapsed_ms) ? b.capture_elapsed_ms : Number.POSITIVE_INFINITY;
+        return aElapsed - bElapsed;
+      });
 
     if (state.registeredClientsFailed) {
       const notice = document.createElement('p');
@@ -5135,16 +5184,12 @@
       nameEl.className = 'registered-client-name';
       const primaryName = primaryNameOf(client);
       nameEl.textContent = primaryName;
-      if ((nameCounts.get(primaryName.trim().toLowerCase()) || 0) > 1) {
-        const altLabel = client.device_label && client.device_label !== primaryName
-          ? client.device_label
-          : (client.cid_short || client.cid || '').slice(0, 6);
-        if (altLabel) {
-          const cue = document.createElement('span');
-          cue.className = 'registered-client-disambig';
-          cue.textContent = ` (${altLabel})`;
-          nameEl.appendChild(cue);
-        }
+      const altLabel = registeredClientDisambiguator(client, nameCounts);
+      if (altLabel) {
+        const cue = document.createElement('span');
+        cue.className = 'registered-client-disambig';
+        cue.textContent = ` (${altLabel})`;
+        nameEl.appendChild(cue);
       }
       row.appendChild(nameEl);
 

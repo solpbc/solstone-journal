@@ -273,9 +273,11 @@
   z-index: 10;
 }
 
-.act-block:hover {
-  border-color: var(--orange-ink);
-  z-index: 15;
+@media (hover: hover) {
+  .act-block:hover {
+    border-color: var(--orange-ink);
+    z-index: 15;
+  }
 }
 
 .act-block--hidden {
@@ -337,11 +339,19 @@
 }
 
 .act-block-source {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--orange-ink);
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.act-inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0.05em 0.3em;
+  border-radius: 4px;
+  background: var(--cream);
 }
 
 .act-block-title {
@@ -599,8 +609,10 @@
 .act-panel-evidence-link {
   color: var(--orange-text-aa);
   min-height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
 }
 
 .act-panel-history-list {
@@ -1059,6 +1071,15 @@
     white-space: nowrap;
   }
 
+  .act-panel-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--surface-dark) 45%, transparent);
+    z-index: 95;
+  }
+  .act-panel-backdrop[hidden] {
+    display: none;
+  }
   .act-panel {
     position: fixed;
     top: auto;
@@ -1196,6 +1217,10 @@
   .act-tip {
     margin: 0.75rem 1rem 0;
   }
+  .act-tip-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
   .act-tip-schematic {
     grid-template-columns: 1fr;
     gap: 0.3rem;
@@ -1227,7 +1252,8 @@
 .act-panel-exp-start-link {
   color: var(--orange-text-aa);
   font-weight: 500;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-min, 44px);
@@ -1653,6 +1679,7 @@
         <button type="button" class="act-btn" data-copy-key="show-hidden" data-toggle-hidden>{{journal.window.facets.activities.copy.show.hidden}}</button>
       </div>
     </div>
+    <div class="act-panel-backdrop" data-panel-backdrop hidden></div>
     <aside class="act-panel" data-panel-area tabindex="-1"></aside>
   </div>
 </div>
@@ -1934,6 +1961,49 @@
     return window.matchMedia ? window.matchMedia('(max-width: 700px)').matches : false;
   }
 
+  function renderInlineBackticks(value) {
+    const raw = String(value ?? '');
+    let out = '';
+    let last = 0;
+    const re = /`([^`\n]+)`/g;
+    let match;
+    while ((match = re.exec(raw)) !== null) {
+      out += esc(raw.slice(last, match.index));
+      out += '<code class="act-inline-code">' + esc(match[1]) + '</code>';
+      last = re.lastIndex;
+    }
+    out += esc(raw.slice(last));
+    return out;
+  }
+
+  function parseClockParts(value) {
+    const m = String(value || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const h24 = Number(m[1]);
+    const min = Number(m[2]);
+    if (h24 < 0 || h24 > 23 || min < 0 || min > 59) return null;
+    const period = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 || 12;
+    return { h12, min: String(min).padStart(2, '0'), period };
+  }
+
+  function formatClock12(value) {
+    const p = parseClockParts(value);
+    return p ? `${p.h12}:${p.min} ${p.period}` : String(value || '');
+  }
+
+  function formatClockRange(start, end, hasEnd) {
+    if (!hasEnd || !end) return formatClock12(start);
+    const sp = parseClockParts(start);
+    const ep = parseClockParts(end);
+    if (!sp || !ep) return end === start ? String(start || '') : `${start}–${end}`;
+    if (sp.h12 === ep.h12 && sp.min === ep.min && sp.period === ep.period) {
+      return `${sp.h12}:${sp.min} ${sp.period}`;
+    }
+    if (sp.period === ep.period) return `${sp.h12}:${sp.min}–${ep.h12}:${ep.min} ${ep.period}`;
+    return `${sp.h12}:${sp.min} ${sp.period}–${ep.h12}:${ep.min} ${ep.period}`;
+  }
+
   function formatInstant(timestamp) {
     if (!timestamp) return '';
     try {
@@ -1945,13 +2015,13 @@
         const day = String(Number(p.day));
         const hr = String(p.hour).padStart(2, '0');
         const min = String(p.minute).padStart(2, '0');
-        return `${m} ${day}, ${hr}:${min}`;
+        return `${m} ${day}, ${formatClock12(`${hr}:${min}`)}`;
       }
       const m = MONTHS_SHORT[d.getUTCMonth()];
       const day = String(d.getUTCDate());
       const hr = String(d.getUTCHours()).padStart(2, '0');
       const min = String(d.getUTCMinutes()).padStart(2, '0');
-      return `${m} ${day}, ${hr}:${min}`;
+      return `${m} ${day}, ${formatClock12(`${hr}:${min}`)}`;
     } catch {
       return '';
     }
@@ -2252,7 +2322,7 @@
       let uhtml = '';
       untimed.forEach(it => {
         if (it._scheduled) {
-          uhtml += `<div class="act-untimed-row act-untimed-row--scheduled"><span class="act-untimed-title">${esc(it.title)}</span></div>`;
+          uhtml += `<div class="act-untimed-row act-untimed-row--scheduled"><span class="act-untimed-title">${renderInlineBackticks(it.title)}</span></div>`;
           return;
         }
         const fObj = (state.view.facets || []).find(f => f.name === it.facet);
@@ -2260,7 +2330,7 @@
         const dot = !state.facet
           ? (window.ConveyFacetMark ? window.ConveyFacetMark.html(fObj, 'sm') : (fColor ? `<span class="act-block-dot" style="background-color: ${esc(fColor)}"></span>` : ''))
           : '';
-        uhtml += `<button type="button" class="act-untimed-row" data-id="${esc(it.id)}" data-facet="${esc(it.facet)}">${dot}<span class="act-untimed-label">${esc(it.activity_label || it.kind)}</span><span class="act-untimed-title">${esc(it.title)}</span></button>`;
+        uhtml += `<button type="button" class="act-untimed-row" data-id="${esc(it.id)}" data-facet="${esc(it.facet)}">${dot}<span class="act-untimed-label">${esc(it.activity_label || it.kind)}</span><span class="act-untimed-title">${renderInlineBackticks(it.title)}</span></button>`;
       });
       untimedList.innerHTML = uhtml;
     } else {
@@ -2308,7 +2378,8 @@
     for (let h = startHour; h <= endHour; h++) {
       const top = (h - startHour) * hourHeight;
       const displayHour = (h % 24 + 24) % 24;
-      const label = `${String(displayHour).padStart(2, '0')}:00`;
+      const h12 = displayHour % 12 || 12;
+      const label = `${h12} ${displayHour >= 12 ? 'PM' : 'AM'}`;
       axisHtml += `<div class="act-time-label" style="top: ${top}px">${label}</div>`;
       if (h < endHour) {
         gridHtml += `<div class="act-grid-line" style="top: ${top}px"></div>`;
@@ -2412,7 +2483,7 @@
 
       if (item.start_min !== lastStart) {
         lastStart = item.start_min;
-        bhtml += `<span class="act-time-label act-stack-time" aria-hidden="true">${esc(item.start)}</span>`;
+        bhtml += `<span class="act-time-label act-stack-time" aria-hidden="true">${esc(formatClock12(item.start))}</span>`;
       }
 
       if (item._outline) {
@@ -2421,8 +2492,8 @@
         return;
       }
       if (item._scheduled) {
-        const timeRange = item.end_min != null ? `${item.start}–${item.end}` : item.start;
-        bhtml += `<div class="act-block act-block--scheduled" data-lane="${item.lane}" data-width="${item.fraction}" style="top: ${top}px; height: ${height}px; left: ${leftPct}%; width: ${widthPct}%;"><div class="act-block-line1"><span class="act-block-time">${esc(timeRange)}</span></div><div class="act-block-line2"><span class="act-block-title">${esc(item.title)}</span></div></div>`;
+        const timeRange = formatClockRange(item.start, item.end, item.end_min != null);
+        bhtml += `<div class="act-block act-block--scheduled" data-lane="${item.lane}" data-width="${item.fraction}" style="top: ${top}px; height: ${height}px; left: ${leftPct}%; width: ${widthPct}%;"><div class="act-block-line1"><span class="act-block-time">${esc(timeRange)}</span></div><div class="act-block-line2"><span class="act-block-title">${renderInlineBackticks(item.title)}</span></div></div>`;
         return;
       }
 
@@ -2436,7 +2507,7 @@
       if (isShort) classes += ' act-block--short';
 
       // Accessible label
-      const timeRange = item.end_min != null ? `${item.start}–${item.end}` : item.start;
+      const timeRange = formatClockRange(item.start, item.end, item.end_min != null);
       const facetObj = (state.view.facets || []).find(f => f.name === item.facet);
       const facetTitle = facetObj ? (facetObj.title || facetObj.name) : item.facet;
       const streamWords = item.concurrent && window.JournalFormat?.hasStreamLabel?.(item.stream) ? window.JournalFormat.stream(item.stream) : '';
@@ -2459,7 +2530,7 @@
       // Line 2
       const sourceSpan = streamWords ? `<span class="act-block-source" title="${esc(item.stream)}">${esc(streamWords)}</span>` : '';
       const eyeIcon = isHidden && window.ConveyIcons ? `<span class="act-block-icon">${window.ConveyIcons.svg('eye-off')}</span> ` : '';
-      const line2 = `<div class="act-block-line2">${sourceSpan}<span class="act-block-title">${eyeIcon}${esc(item.title)}</span></div>`;
+      const line2 = `<div class="act-block-line2">${sourceSpan}<span class="act-block-title">${eyeIcon}${renderInlineBackticks(item.title)}</span></div>`;
 
       bhtml += `<button type="button" class="${classes}" data-id="${esc(item.id)}" data-facet="${esc(item.facet)}" data-lane="${item.lane}" data-width="${item.fraction}" data-drawn-minutes="${item.drawn_span}" style="top: ${top}px; height: ${height}px; left: ${leftPct}%; width: ${widthPct}%;" aria-pressed="${isSelected}" aria-label="${esc(ariaLabel)}">${line1}${line2}</button>`;
     });
@@ -2520,6 +2591,11 @@
     const items = state.view.items || [];
     const mobile = isMobile();
 
+    const backdrop = document.querySelector('[data-panel-backdrop]');
+    const syncBackdrop = (show) => {
+      if (backdrop) backdrop.hidden = !show;
+    };
+
     // Reconcile dialog role
     if (mobile && state.selectedId) {
       panelArea.setAttribute('role', 'dialog');
@@ -2530,6 +2606,7 @@
     }
 
     if (!state.selectedId || (!items.length && !justHiddenMatches(state.selectedId, state.selectedFacet))) {
+      syncBackdrop(false);
       if (mobile) {
         panelArea.hidden = true;
         panelArea.innerHTML = '';
@@ -2549,9 +2626,11 @@
     const justHidden = !found && justHiddenMatches(state.selectedId, state.selectedFacet);
     const item = found || (justHidden ? { ...state.justHidden.item, hidden: true, hidden_reason: 'owner' } : null);
     if (!item) {
+      syncBackdrop(false);
       panelArea.innerHTML = '';
       return;
     }
+    syncBackdrop(mobile);
 
     if (state.editing) {
       renderEditForm(panelArea, item);
@@ -2570,10 +2649,10 @@
     phtml += `<div class="act-panel-scroll">`;
 
     // Title
-    phtml += `<div class="act-panel-header"><div class="act-panel-title-wrap"><h2 class="act-panel-title">${esc(item.title)}</h2></div>`;
+    phtml += `<div class="act-panel-header"><div class="act-panel-title-wrap"><h2 class="act-panel-title">${renderInlineBackticks(item.title)}</h2></div>`;
 
     // Meta
-    const timeRange = item.end_min != null ? `${item.start}–${item.end}` : item.start;
+    const timeRange = formatClockRange(item.start, item.end, item.end_min != null);
     const facetObj = (state.view.facets || []).find(f => f.name === item.facet);
     const facetTitle = facetObj ? (facetObj.title || facetObj.name) : item.facet;
     const dot = !state.facet
@@ -2620,7 +2699,7 @@
         const key = meeting.title ? 'calendar-then' : 'calendar-then-untitled';
         const parts = [meeting.title ? activityText('calendar.scheduled.title', [['meeting_title', String(meeting.title)]])
           : STRINGS['calendar-then-untitled']];
-        if (meeting.start && meeting.end) parts.push(`${meeting.start}–${meeting.end}`);
+        if (meeting.start && meeting.end) parts.push(formatClockRange(meeting.start, meeting.end, true));
         if (meeting.people?.length) parts.push(formatPeople(meeting.people));
         phtml += `<div class="act-panel-calendar" data-copy-key="${key}">${esc(parts.join(' · '))}</div>`;
       }
@@ -2635,10 +2714,10 @@
     // summary says so above the one it had; once it's done the new one shows,
     // marked as corrected.
     if (item.updating) {
-      const previous = item.summary != null ? `<p class="act-panel-text act-panel-previous" data-previous-summary>${esc(item.summary)}</p>` : '';
+      const previous = item.summary != null ? `<p class="act-panel-text act-panel-previous" data-previous-summary>${renderInlineBackticks(item.summary)}</p>` : '';
       phtml += `<div class="act-panel-section"><h3 class="act-panel-heading" data-copy-key="heading-summary">${esc(STRINGS['heading-summary'])}</h3><p class="act-panel-text act-panel-updating" role="status" data-copy-key="updating">${esc(STRINGS['updating'])}</p>${previous}</div>`;
     } else if (item.summary != null) {
-      phtml += `<div class="act-panel-section"><h3 class="act-panel-heading" data-copy-key="heading-summary">${esc(STRINGS['heading-summary'])}</h3><p class="act-panel-text">${esc(item.summary)}</p></div>`;
+      phtml += `<div class="act-panel-section"><h3 class="act-panel-heading" data-copy-key="heading-summary">${esc(STRINGS['heading-summary'])}</h3><p class="act-panel-text">${renderInlineBackticks(item.summary)}</p></div>`;
     }
     if (item.people?.length) {
       phtml += `<div class="act-panel-people" data-copy-key="people">${esc(formatPeople(item.people))}</div>`;
@@ -2671,7 +2750,7 @@
         const stream = seg.stream || null;
         const href = stream ? `/app/transcripts/${state.day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(key)}` : `/app/transcripts/${state.day}#${encodeURIComponent(key)}`;
         let parts = [];
-        if (seg.start) parts.push(seg.start);
+        if (seg.start) parts.push(formatClock12(seg.start));
         if (seg.seconds != null) {
           const m = Math.max(1, Math.round(seg.seconds / 60));
           parts.push(activityText('evidence.duration.minutes', activityCount(m)));
@@ -2687,7 +2766,7 @@
 
       const sourceKind = item.mixed ? 'mixed'
         : item.stream && item.stream !== '_default' && window.JournalFormat?.hasStreamLabel?.(item.stream) ? 'named' : 'unknown';
-      const timePart = item.end ? `${item.start}–${item.end}` : (item.start || '');
+      const timePart = formatClockRange(item.start, item.end, Boolean(item.end));
       const evidence = [...activityCount(count), ['time_range', timePart]];
       if (sourceKind === 'named') evidence.push(['stream_name', window.JournalFormat.stream(item.stream)]);
       const countLine = activityText(`evidence.segments.${sourceKind}`, evidence);
@@ -3310,7 +3389,7 @@
   function renderCorrect(panelArea, item) {
     const step = state.correct.step;
     let html = isMobile() ? '<div class="act-panel-grab"></div>' : '';
-    html += `<div class="act-panel-header"><h2 class="act-panel-title act-panel-title--correcting">${esc(item.title)}</h2></div>`;
+    html += `<div class="act-panel-header"><h2 class="act-panel-title act-panel-title--correcting">${renderInlineBackticks(item.title)}</h2></div>`;
     if (step === 'who') html += correctLinesHtml(item);
     else if (step === 'what') html += correctAccountHtml(item);
     else if (step === 'playback') html += correctPlaybackHtml(item);
@@ -3548,10 +3627,11 @@
       hm = `${m.segment.slice(0, 2)}:${m.segment.slice(2, 4)}`;
     }
     if (!hm) return activityText('media.time.unknown');
+    const formatted = formatClock12(hm);
     if (m.day && itemDay && m.day !== itemDay) {
-      return `${formatShortDay(m.day)}, ${hm}`;
+      return `${formatShortDay(m.day)}, ${formatted}`;
     }
-    return hm;
+    return formatted;
   }
 
   function nbsp(str) {
@@ -3787,7 +3867,7 @@
     }
 
     const renderOpt = (c) => {
-      const range = c.start && c.end ? `${c.start}–${c.end}` : (c.start || '');
+      const range = formatClockRange(c.start, c.end, Boolean(c.end));
       const prefix = c.day !== state.day ? `${formatShortDay(c.day)}, ` : '';
       const timeMeta = nbsp(`${prefix}${range}`);
       const curTag = c.isCurrent ? `\u00a0· ${activityText('media.move.current')}` : '';
@@ -4360,6 +4440,10 @@
 
     // Scope control
     ctx.on(document, 'click', (e) => {
+      if (e.target.closest('[data-panel-backdrop]')) {
+        closePanel();
+        return;
+      }
       const btn = e.target.closest('[data-scope-btn]');
       if (btn) {
         toggleScopeListbox();

@@ -845,7 +845,7 @@
 .import-field-optional { font-weight: 400; color: var(--ink-soft); }
 .import-field-hint { font-size: 0.85em; color: var(--ink-soft); margin-top: 0.3em; }
 .confirm-field input,
-.confirm-field select { padding: 6px 10px; border: 1px solid var(--hairline-2); border-radius: 4px; background: var(--paper); }
+.confirm-field select { padding: 6px 10px; min-height: 44px; box-sizing: border-box; border: 1px solid var(--hairline-2); border-radius: 4px; background: var(--paper); }
 .confirm-field input:hover:not(:focus),
 .confirm-field select:hover:not(:focus) {
   border-color: var(--hairline-2);
@@ -859,6 +859,9 @@
 .modal-actions { margin-top: 1em; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: flex-end; }
 #quickSizePreview { flex: 1 1 100%; }
 
+#importGrid,
+#importGuide,
+.import-list { overflow-anchor: none; }
 .import-list { margin-top: 2em; padding: 1rem 1.25rem; border-radius: 12px; background: var(--panel); }
 /* The table scrolls sideways on its own, so the selection strip above it can stay in view. */
 .import-table-wrap { overflow-x: auto; }
@@ -867,8 +870,11 @@
 .import-table th { background: var(--hairline); text-align: left; padding: 8px; border-bottom: 1px solid var(--hairline); font-size: 0.9em; }
 .import-table td { padding: 12px 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
 .import-table td.source-cell { overflow-wrap: anywhere; }
-.import-table tr:hover { background: var(--orange-wash); cursor: pointer; }
-.import-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.85em; }
+.import-table tr { cursor: pointer; }
+@media (hover: hover) {
+  .import-table tr:hover { background: var(--orange-wash); }
+}
+.import-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: max(0.85em, 0.75rem); }
 .import-status.success { background: var(--success-wash); color: var(--success-ink); }
 .import-status.pending { background: var(--warn-wash); color: var(--warn-ink); }
 .import-status.review { background: var(--orange-wash); color: var(--orange-text-aa); border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent); font-weight: 600; white-space: nowrap; }
@@ -880,7 +886,7 @@
 .import-status.unavailable { background: var(--danger-wash); color: var(--danger); }
 .status-badge.unconfirmed { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn-ink); }
 .status-badge.unavailable { background: var(--danger-wash); color: var(--danger); }
-.progress-detail { font-size: 0.8em; color: var(--ink-faint); margin-top: 2px; }
+.progress-detail { font-size: max(0.8em, 0.75rem); color: var(--ink-faint); margin-top: 2px; }
 .progress-detail.import-stalled-meta { color: var(--warn-ink); }
 .import-retry-btn {
   margin-left: 0.45rem;
@@ -903,7 +909,7 @@
 .nowrap { white-space: nowrap; }
 /* X-08: the history date is the row's own link, so it carries the row's tap
    target rather than the 16px of its text. */
-.timestamp-link { color: var(--facet-color, var(--orange-text-aa)); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }
+.timestamp-link { color: var(--facet-color, var(--orange-text-aa)); text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }
 .timestamp-link:hover { text-decoration: underline; }
 .no-imports { color: var(--ink-soft); padding: 2em; text-align: center; }
 .import-source-inline {
@@ -943,16 +949,18 @@
   background: color-mix(in srgb, var(--warn) 8%, transparent);
 }
 
-.import-table tbody tr.import-row--stalled:hover {
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
-}
-
 .import-table tbody tr.import-row--review {
   background: color-mix(in srgb, var(--orange) 5%, transparent);
 }
 
-.import-table tbody tr.import-row--review:hover {
-  background: var(--orange-wash);
+@media (hover: hover) {
+  .import-table tbody tr.import-row--stalled:hover {
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
+  }
+
+  .import-table tbody tr.import-row--review:hover {
+    background: var(--orange-wash);
+  }
 }
 
 .import-review-link {
@@ -1301,6 +1309,15 @@
   .import-table--picking td.import-pick-col { position: absolute; left: 4px; top: 12px; width: auto; }
   .import-pick-col input { width: 20px; height: 20px; }
   .import-pick-bar button { min-height: 44px; }
+}
+
+@media (max-width: 640px) {
+  .import-table tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .import-table td.source-cell {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1665,7 +1682,7 @@
 .import-catalog-search {
   width: 100%;
   min-height: 44px;
-  padding: 8px 38px 8px 36px;
+  padding: 8px 46px 8px 36px;
   border-radius: 10px;
   border: 1px solid var(--hairline-2);
   background: var(--paper);
@@ -1673,15 +1690,20 @@
   font: inherit;
   font-size: 14px;
 }
+.import-catalog-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
 .import-catalog-search:focus {
   outline: none;
   border-color: var(--orange);
 }
 .import-catalog-search-clear {
   position: absolute;
-  right: 4px;
-  width: 36px;
-  height: 36px;
+  right: 0;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -2538,6 +2560,9 @@ async function navigateTo(view, options = {}) {
   }
   if (takeoutReview) {
     takeoutReview.hidden = !isTakeoutPhotosView;
+  }
+  if (!isGridView && typeof window.scrollTo === 'function') {
+    window.scrollTo(0, 0);
   }
 
   if (isTakeoutPhotosView) {
@@ -3558,7 +3583,7 @@ function formatImportStats(entriesWritten, entitiesSeeded) {
   if (typeof entitiesSeeded === 'number') {
     parts.push(window.JournalI18n.render('journal.window.import.progress.count.entities', quantityArgs(entitiesSeeded)));
   }
-  return parts.join(' • ') || '—';
+  return parts.join(' · ') || '—';
 }
 
 function formatProgressStats(eventData) {
@@ -5048,9 +5073,9 @@ function updateImportRow(importId, eventData, options = {}) {
       const progressStats = formatProgressStats(eventData);
       const detailParts = [statusElapsedDetail(eventData)];
       if (progressStats.length) {
-        detailParts.push(progressStats.join(' • '));
+        detailParts.push(progressStats.join(' · '));
       }
-      drawMarkup(statusCell, `<span class="import-status running">${escapeHtml(humanStageName(eventData.stage, eventSourceName(eventData)))}</span><div class="progress-detail">${escapeHtml(detailParts.join(' • '))}</div>${gapDetail}`);
+      drawMarkup(statusCell, `<span class="import-status running">${escapeHtml(humanStageName(eventData.stage, eventSourceName(eventData)))}</span><div class="progress-detail">${escapeHtml(detailParts.join(' · '))}</div>${gapDetail}`);
     }
   } else if (eventData.event === 'completed' || status === 'success') {
     if (statusCell) {
@@ -9056,7 +9081,7 @@ function initImportDetail() {
         : (typeof eventData.percent === 'number' ? eventData.percent : null);
       detailLiveStage = {
         headline: eventData.stage ? humanStageName(eventData.stage, eventSourceName(eventData)) : (detailLiveStage?.headline || ''),
-        detail: stats.length ? stats.join(' • ') : (detailLiveStage?.detail || ''),
+        detail: stats.length ? stats.join(' · ') : (detailLiveStage?.detail || ''),
         pct,
       };
       const slot = document.querySelector('[data-running-progress-slot]');

@@ -93,6 +93,7 @@ h1 {
 .stats-freshness-status {
   color: var(--ink-soft);
   margin-left: 0.5em;
+  white-space: nowrap;
 }
 
 .stats-freshness-status:empty {
@@ -174,6 +175,8 @@ h1 {
 .progress-card h3 {
   margin-top: 0;
   color: var(--ink);
+  font-size: 1.35em;
+  font-weight: 600;
 }
 
 .progress-bar {
@@ -422,12 +425,14 @@ h1 {
   margin-bottom: 1.5em;
   box-shadow: 0 4px 15px rgba(0,0,0,0.08);
   border: 1px solid var(--hairline);
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .chart-section h2 {
   margin-top: 0;
   color: var(--ink);
-  font-size: 1.5em;
+  font-size: 1.35em;
   font-weight: 600;
 }
 
@@ -513,6 +518,17 @@ h1 {
   font-size: 0.75em;
   color: var(--ink-soft);
   white-space: nowrap;
+}
+
+.bar:first-child .bar-label {
+  left: 0;
+  transform: none;
+}
+
+.bar:last-child .bar-label {
+  left: auto;
+  right: 0;
+  transform: none;
 }
 
 .bar-value {
@@ -815,6 +831,7 @@ h1 {
   align-items: center;
   display: flex;
   gap: 0.5em;
+  justify-content: center;
   margin: 0.5rem 0 1rem;
 }
 
@@ -1080,8 +1097,12 @@ h1 {
   .chart-section {
     padding: 1em;
   }
+  .bar-chart {
+    gap: 1px;
+    padding: 0 4px;
+  }
   .bar {
-    min-width: 6px;
+    min-width: 0;
   }
   .bar-value {
     display: none;

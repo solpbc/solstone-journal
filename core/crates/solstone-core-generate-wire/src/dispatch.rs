@@ -390,17 +390,20 @@ fn respond_config_with_packaged(
                         .transpose()
                         .map_err(|error| error.to_string())?
                         .unwrap_or_else(|| json!({}));
-                    let assessment = crate::assess_provider_result(crate::ProviderResultView {
-                        journal_path: journal,
-                        context: &request.context,
-                        model: &success.model,
-                        text: &success.text,
-                        finish_reason: &success.finish_reason,
-                        usage: &usage,
-                        json_output: request.json_output,
-                        raw_response_snippet: None,
-                        thinking_seen: false,
-                    });
+                    let assessment = crate::validation::assess_provider_result_for(
+                        crate::ProviderResultView {
+                            journal_path: journal,
+                            context: &request.context,
+                            model: &success.model,
+                            text: &success.text,
+                            finish_reason: &success.finish_reason,
+                            usage: &usage,
+                            json_output: request.json_output,
+                            raw_response_snippet: None,
+                            thinking_seen: false,
+                        },
+                        Some(&provider),
+                    );
                     if let Some(error) = assessment.token_log_error {
                         eprintln!("generate token usage log failed: {error}");
                     }
@@ -452,6 +455,7 @@ fn respond_config_with_packaged(
                 request,
                 journal,
                 &provider,
+                &provider,
                 request_id.clone(),
                 cancellation,
             )?
@@ -484,6 +488,7 @@ fn respond_config_with_packaged(
                         request,
                         journal,
                         &provider,
+                        "spp",
                         request_id.clone(),
                         cancellation,
                     )?,
@@ -491,6 +496,7 @@ fn respond_config_with_packaged(
                         crate::EndpointResult::Failed(failure),
                         request,
                         journal,
+                        &provider,
                         &provider,
                         request_id.clone(),
                         cancellation,
@@ -527,17 +533,20 @@ fn respond_config_with_packaged(
                     if cancellation.is_cancelled() {
                         return Ok(solstone_core_generate::GenerateResponse::Cancelled);
                     }
-                    let assessment = crate::assess_provider_result(crate::ProviderResultView {
-                        journal_path: journal,
-                        context: &request.context,
-                        model: &success.model,
-                        text: &success.text,
-                        finish_reason: &success.finish_reason,
-                        usage: &success.usage,
-                        json_output: request.json_output,
-                        raw_response_snippet: success.raw_response_snippet.as_deref(),
-                        thinking_seen: success.thinking.is_some(),
-                    });
+                    let assessment = crate::validation::assess_provider_result_for(
+                        crate::ProviderResultView {
+                            journal_path: journal,
+                            context: &request.context,
+                            model: &success.model,
+                            text: &success.text,
+                            finish_reason: &success.finish_reason,
+                            usage: &success.usage,
+                            json_output: request.json_output,
+                            raw_response_snippet: success.raw_response_snippet.as_deref(),
+                            thinking_seen: success.thinking.is_some(),
+                        },
+                        Some(&provider),
+                    );
                     if let Some(error) = assessment.token_log_error {
                         eprintln!("generate token usage log failed: {error}");
                     }
@@ -582,17 +591,20 @@ fn respond_config_with_packaged(
                     if cancellation.is_cancelled() {
                         return Ok(solstone_core_generate::GenerateResponse::Cancelled);
                     }
-                    let assessment = crate::assess_provider_result(crate::ProviderResultView {
-                        journal_path: journal,
-                        context: &request.context,
-                        model: &success.model,
-                        text: &success.text,
-                        finish_reason: &success.finish_reason,
-                        usage: &success.usage,
-                        json_output: request.json_output,
-                        raw_response_snippet: success.raw_response_snippet.as_deref(),
-                        thinking_seen: false,
-                    });
+                    let assessment = crate::validation::assess_provider_result_for(
+                        crate::ProviderResultView {
+                            journal_path: journal,
+                            context: &request.context,
+                            model: &success.model,
+                            text: &success.text,
+                            finish_reason: &success.finish_reason,
+                            usage: &success.usage,
+                            json_output: request.json_output,
+                            raw_response_snippet: success.raw_response_snippet.as_deref(),
+                            thinking_seen: false,
+                        },
+                        Some(&provider),
+                    );
                     if let Some(error) = assessment.token_log_error {
                         eprintln!("generate token usage log failed: {error}");
                     }
@@ -637,17 +649,20 @@ fn respond_config_with_packaged(
                     if cancellation.is_cancelled() {
                         return Ok(solstone_core_generate::GenerateResponse::Cancelled);
                     }
-                    let assessment = crate::assess_provider_result(crate::ProviderResultView {
-                        journal_path: journal,
-                        context: &request.context,
-                        model: &success.model,
-                        text: &success.text,
-                        finish_reason: &success.finish_reason,
-                        usage: &success.usage,
-                        json_output: request.json_output,
-                        raw_response_snippet: success.raw_response_snippet.as_deref(),
-                        thinking_seen: false,
-                    });
+                    let assessment = crate::validation::assess_provider_result_for(
+                        crate::ProviderResultView {
+                            journal_path: journal,
+                            context: &request.context,
+                            model: &success.model,
+                            text: &success.text,
+                            finish_reason: &success.finish_reason,
+                            usage: &success.usage,
+                            json_output: request.json_output,
+                            raw_response_snippet: success.raw_response_snippet.as_deref(),
+                            thinking_seen: false,
+                        },
+                        Some(&provider),
+                    );
                     if let Some(error) = assessment.token_log_error {
                         eprintln!("generate token usage log failed: {error}");
                     }
@@ -694,17 +709,20 @@ fn respond_config_with_packaged(
                     if cancellation.is_cancelled() {
                         return Ok(solstone_core_generate::GenerateResponse::Cancelled);
                     }
-                    let assessment = crate::assess_provider_result(crate::ProviderResultView {
-                        journal_path: journal,
-                        context: &request.context,
-                        model: &success.model,
-                        text: &success.text,
-                        finish_reason: &success.finish_reason,
-                        usage: &success.usage,
-                        json_output: request.json_output,
-                        raw_response_snippet: success.raw_response_snippet.as_deref(),
-                        thinking_seen: false,
-                    });
+                    let assessment = crate::validation::assess_provider_result_for(
+                        crate::ProviderResultView {
+                            journal_path: journal,
+                            context: &request.context,
+                            model: &success.model,
+                            text: &success.text,
+                            finish_reason: &success.finish_reason,
+                            usage: &success.usage,
+                            json_output: request.json_output,
+                            raw_response_snippet: success.raw_response_snippet.as_deref(),
+                            thinking_seen: false,
+                        },
+                        Some(&provider),
+                    );
                     if let Some(error) = assessment.token_log_error {
                         eprintln!("generate token usage log failed: {error}");
                     }
@@ -786,6 +804,7 @@ fn endpoint_result_response(
     request: &solstone_core_generate::GenerateRequest,
     journal: &std::path::Path,
     provider: &str,
+    token_log_provider: &str,
     request_id: Option<String>,
     cancellation: &solstone_core_generate::Cancellation,
 ) -> Result<solstone_core_generate::GenerateResponse, String> {
@@ -801,17 +820,20 @@ fn endpoint_result_response(
                 .transpose()
                 .map_err(|error| error.to_string())?
                 .unwrap_or_else(|| json!({}));
-            let assessment = crate::assess_provider_result(crate::ProviderResultView {
-                journal_path: journal,
-                context: &request.context,
-                model: &success.model,
-                text: &success.text,
-                finish_reason: &success.finish_reason,
-                usage: &usage,
-                json_output: request.json_output,
-                raw_response_snippet: None,
-                thinking_seen: false,
-            });
+            let assessment = crate::validation::assess_provider_result_for(
+                crate::ProviderResultView {
+                    journal_path: journal,
+                    context: &request.context,
+                    model: &success.model,
+                    text: &success.text,
+                    finish_reason: &success.finish_reason,
+                    usage: &usage,
+                    json_output: request.json_output,
+                    raw_response_snippet: None,
+                    thinking_seen: false,
+                },
+                Some(token_log_provider),
+            );
             if let Some(error) = assessment.token_log_error {
                 eprintln!("generate token usage log failed: {error}");
             }

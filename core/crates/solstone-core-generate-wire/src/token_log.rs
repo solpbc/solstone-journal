@@ -15,6 +15,7 @@ struct UsageRecord<'a> {
     usage: &'a Value,
     entry_type: &'a str,
     segment: Option<&'a str>,
+    provider: Option<&'a str>,
 }
 
 pub fn record_generate_usage(
@@ -23,7 +24,24 @@ pub fn record_generate_usage(
     context: &str,
     usage: &Value,
 ) -> io::Result<()> {
-    record_generate_usage_at(journal_path, model, context, usage, Timestamp::now())
+    record_generate_usage_with_provider(journal_path, model, context, usage, None)
+}
+
+pub fn record_generate_usage_with_provider(
+    journal_path: &Path,
+    model: &str,
+    context: &str,
+    usage: &Value,
+    provider: Option<&str>,
+) -> io::Result<()> {
+    record_generate_usage_at(
+        journal_path,
+        model,
+        context,
+        usage,
+        provider,
+        Timestamp::now(),
+    )
 }
 
 fn record_generate_usage_at(
@@ -31,6 +49,7 @@ fn record_generate_usage_at(
     model: &str,
     context: &str,
     usage: &Value,
+    provider: Option<&str>,
     now: Timestamp,
 ) -> io::Result<()> {
     record_usage_at(
@@ -41,6 +60,7 @@ fn record_generate_usage_at(
             usage,
             entry_type: "generate",
             segment: None,
+            provider,
         },
         now,
     )
@@ -62,6 +82,7 @@ pub fn record_usage(
             usage,
             entry_type,
             segment,
+            provider: None,
         },
         Timestamp::now(),
     )
@@ -82,6 +103,9 @@ fn record_usage_at(record: UsageRecord<'_>, now: Timestamp) -> io::Result<()> {
     ]);
     if let Some(segment) = record.segment {
         entry.insert("segment".into(), json!(segment));
+    }
+    if let Some(provider) = record.provider.map(str::trim).filter(|p| !p.is_empty()) {
+        entry.insert("provider".into(), json!(provider));
     }
     entry.insert("type".into(), json!(record.entry_type));
     let zone = owner_zone(record.journal_path);
@@ -210,6 +234,7 @@ mod tests {
             usage: &usage,
             entry_type: "generate",
             segment: None,
+            provider: None,
         };
         record_usage_at(record(), now).unwrap();
         record_usage_at(record(), now).unwrap();
@@ -233,7 +258,8 @@ mod tests {
         let generic_directory = crate::validation::isolated_journal_dir("token-generic");
         let now = fixed_utc();
         let usage = json!({"input_tokens": 2});
-        record_generate_usage_at(&wrapper_directory, "model", "context", &usage, now).unwrap();
+        record_generate_usage_at(&wrapper_directory, "model", "context", &usage, None, now)
+            .unwrap();
         record_usage_at(
             UsageRecord {
                 journal_path: &generic_directory,
@@ -242,6 +268,7 @@ mod tests {
                 usage: &usage,
                 entry_type: "generate",
                 segment: None,
+                provider: None,
             },
             now,
         )
@@ -276,6 +303,7 @@ mod tests {
                 usage: &usage,
                 entry_type: "generate",
                 segment: None,
+                provider: None,
             },
             now,
         )
@@ -303,6 +331,7 @@ mod tests {
             "model",
             crate::PRIVATE_GLOW_WORDS_CONTEXT,
             &usage,
+            None,
             now,
         )
         .unwrap();
@@ -310,6 +339,29 @@ mod tests {
             !directory.join("tokens").exists(),
             "private glow_words context must never write token log files"
         );
+        let _ = fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn records_explicit_provider_when_supplied() {
+        let directory = crate::validation::isolated_journal_dir("token-provider");
+        let now = fixed_utc();
+        let usage = json!({"input_tokens": 10, "output_tokens": 2, "total_tokens": 12});
+        record_generate_usage_at(
+            &directory,
+            "Qwen/Qwen3.5-4B",
+            "talent.system.work",
+            &usage,
+            Some("confidential"),
+            now,
+        )
+        .unwrap();
+        let zone = owner_zone(&directory);
+        let path = directory
+            .join("tokens")
+            .join(now.to_zoned_datetime(zone).strftime("%Y%m%d").to_string() + ".jsonl");
+        let value: Value = serde_json::from_str(fs::read_to_string(path).unwrap().trim()).unwrap();
+        assert_eq!(value["provider"], "confidential");
         let _ = fs::remove_dir_all(directory);
     }
 }

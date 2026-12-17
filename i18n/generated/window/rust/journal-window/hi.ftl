@@ -8074,6 +8074,22 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d6269677569747
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7175657374696f6e = "{ $ambiguous_name }" किस प्रविष्टि से मेल खाता है?
 
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e7061727469616c = { $i18nCategory ->
+    [one] saved 1 choice as { $candidate_name }; { $i18nCategory-remaining_quantity ->
+        [one] 1 left in this group.
+       *[other] { $remaining } left in this group.
+    }
+   *[other] saved { $resolved } choices as { $candidate_name }; { $i18nCategory-remaining_quantity ->
+        [one] 1 left in this group.
+       *[other] { $remaining } left in this group.
+    }
+}
+
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e72656365697074 = { $i18nCategory ->
+    [one] saved 1 choice as { $candidate_name }.
+   *[other] saved { $resolved } choices as { $candidate_name }.
+}
+
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e627574746f6e2e6c6162656c2e7472792e616761696e = फिर कोशिश करें
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e646973636c6f737572652e6c6162656c2e696e646976696475616c2e7175657374696f6e732e616e642e736f7572636573 = अलग-अलग सवाल और डेटा स्रोत
@@ -8348,6 +8364,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7265766965772e746
     [one] समीक्षा के लिए { $count } सुझाव है। शुरू करने के लिए समूह चुनें।
    *[other] समीक्षा के लिए { $count } सुझाव हैं। शुरू करने के लिए समूह चुनें।
 }
+
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = handled or set aside automatically; not included in the count above.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e737065616b65722e6d657267652e7175657374696f6e = हो सकता है "{ $source_name }" और "{ $target_name }" एक ही वक्ता हों। इन्हें मिलाएँ?
 
@@ -9883,13 +9901,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = { $recordings } पुराने खंडों, { $day_outputs } दैनिक नतीजों और { $activities } गतिविधियों का काम पूरा करने में आपके चुने हुए मॉडल का इस्तेमाल होगा। आपका प्रदाता इसके लिए अतिरिक्त शुल्क ले सकता है। आज का काम पहले होगा।
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] बाकी: { $recordings } खंड और { $i18nCategory-output_quantity ->
-        [one] { $outputs } दैनिक नतीजा
-       *[other] { $outputs } दैनिक नतीजे
+    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
+        [one] { $outputs } daily output left (excluding set-aside items and imports)
+       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
     }
-   *[other] बाकी: { $recordings } खंड और { $i18nCategory-output_quantity ->
-        [one] { $outputs } दैनिक नतीजा
-       *[other] { $outputs } दैनिक नतीजे
+   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
+        [one] { $outputs } daily output left (excluding set-aside items and imports)
+       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
     }
 }
 
@@ -10849,7 +10867,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f636
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f63657373696e672e7374617475732e756e617661696c61626c65 = प्रोसेसिंग की स्थिति उपलब्ध नहीं है।
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = इस जर्नल के शुरू होने के बाद जिन प्रोग्रामों ने बिना ब्राउज़र के इस तक पहुँच बनाई, उनकी सूची। यह सूची इसी कंप्यूटर पर रहती है।
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e7175657565642e776f726b2e7374617475732e69732e756e617661696c61626c65 = कतार में मौजूद काम की स्थिति उपलब्ध नहीं है।
 
@@ -11285,6 +11303,17 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e737
         [one] { $checked }
        *[other] { $checked }
     } की जाँच हुई ({ $range })। यह पिछली ज्ञात प्रगति है। जाँच: { $checked_at }।
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e756e7265616461626c65 = { $i18nCategory ->
+    [one] { $checked } of { $total } day checked ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } item couldn't be read.
+       *[other] { $unreadable } items couldn't be read.
+    }
+   *[other] { $checked } of { $total } days checked ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } item couldn't be read.
+       *[other] { $unreadable } items couldn't be read.
+    }
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e72657472792e77616974 = विश्लेषण कई बार विफल हुआ। फिर कोशिश करने से पहले आपका जर्नल कुछ मिनट इंतज़ार कर रहा है।
@@ -13350,7 +13379,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = { "**Export All Health Data**" } पर टैप करें, फिर { "**Export**" } पर। लंबे इतिहास में समय लग सकता है। पूरा होने तक ऐप खुला रखें
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = { "**export.zip**" } इस कंप्यूटर पर भेजें। Mac पर { "AirDrop" } से भेज सकते हैं या Files में सहेजकर कॉपी कर सकते हैं
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6537 = इसे यहाँ अपलोड करें
 
@@ -31009,7 +31038,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e6572726f722e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e627574746f6e = .tile फ़ाइल चुनें
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = या यहाँ .tile फ़ाइल छोड़ें (सामग्री 4 MiB तक, अपलोड 6 MiB)।
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e6d697373696e67 = पहले एक .tile फ़ाइल चुनें।
 
@@ -31019,7 +31048,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d6974 = ट�
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d697474696e67 = जोड़ी जा रही है…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = यह फ़ाइल 6 MiB की सीमा से बड़ी है। छोटी .tile फ़ाइल चुनें।
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = that file is over the 6 MB limit. choose a smaller .tile file.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = टाइल जोड़ें
 

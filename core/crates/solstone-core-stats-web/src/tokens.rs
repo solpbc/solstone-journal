@@ -8,12 +8,67 @@ use std::path::Path;
 
 pub(super) fn aggregate(root: &Path, day: &str) -> Result<Value, String> {
     let entries = read_token_log(root, day)?;
-    Ok(aggregate_entries(day, entries))
+    let active_confidential = active_lane_is_confidential(root);
+    Ok(aggregate_entries_with_lane(
+        day,
+        entries,
+        active_confidential,
+    ))
 }
 
+/// Mirrors `solstone_core_local::endpoint::{active_provider_is_local, resolve_local_endpoint}`
+/// without adding a `solstone-core-local` crate edge to `solstone-core-stats-web`.
+fn active_lane_is_confidential(root: &Path) -> bool {
+    let config = match solstone_core_journal_config::read_journal_config(root) {
+        Ok(read) => match read.config {
+            Some(cfg) => cfg,
+            None => return false,
+        },
+        Err(error) => {
+            eprintln!("stats token aggregation could not read journal config: {error}");
+            return false;
+        }
+    };
+    let active_provider = config
+        .get("providers")
+        .and_then(Value::as_object)
+        .and_then(|providers| providers.get("active"))
+        .and_then(Value::as_object)
+        .and_then(|active| active.get("provider"))
+        .and_then(Value::as_str);
+    let local = config
+        .get("providers")
+        .and_then(Value::as_object)
+        .and_then(|providers| providers.get("local"))
+        .and_then(Value::as_object);
+    let has_endpoint = local
+        .and_then(|l| l.get("endpoint_url"))
+        .and_then(Value::as_str)
+        .is_some_and(|url| !url.trim().is_empty());
+    let has_served_model = local
+        .and_then(|l| l.get("served_model_id"))
+        .and_then(Value::as_str)
+        .is_some_and(|id| !id.trim().is_empty());
+    let has_confidential = config
+        .get("services")
+        .and_then(Value::as_object)
+        .and_then(|services| services.get("confidential"))
+        .is_some_and(Value::is_object);
+    active_provider == Some("local") && has_endpoint && has_served_model && has_confidential
+}
+
+#[cfg(test)]
 pub(super) fn aggregate_entries(day: &str, entries: Vec<Value>) -> Value {
+    aggregate_entries_with_lane(day, entries, false)
+}
+
+pub(super) fn aggregate_entries_with_lane(
+    day: &str,
+    entries: Vec<Value>,
+    active_confidential: bool,
+) -> Value {
     let mut providers: BTreeMap<String, Bucket> = BTreeMap::new();
-    let mut models: BTreeMap<String, Bucket> = BTreeMap::new();
+    let mut models: BTreeMap<(String, String), Bucket> = BTreeMap::new();
     let mut contexts: BTreeMap<String, Bucket> = BTreeMap::new();
     let mut segments: BTreeMap<String, Bucket> = BTreeMap::new();
     let mut types: BTreeMap<String, Bucket> = BTreeMap::new();
@@ -39,17 +94,42 @@ pub(super) fn aggregate_entries(day: &str, entries: Vec<Value>) -> Value {
             .filter(|v| !v.is_empty())
             .unwrap_or("[unattributed]");
         // Model-name recognition is a label only; it must never discard measured usage.
-        // Group by the canonical id so a model that self-reports two different
-        // raw identifiers (e.g. a local server's own wire name vs our install
-        // id) still lands as one row with one provider (G2-31).
-        let canonical = canonical_model(model);
-        let provider = provider(&canonical);
+        // Prefer an explicit provider recorded on the log entry; for older rows
+        // without one, fall back to the active confidential lane when the wire
+        // model would otherwise fold to "local".
+        let recorded_provider = entry
+            .get("provider")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|v| !v.is_empty());
+        let inferred_canonical = canonical_model(model);
+        let inferred_provider = provider(&inferred_canonical);
+        let resolved_provider = match recorded_provider {
+            Some(p) => p.to_ascii_lowercase(),
+            None if active_confidential && inferred_provider == "local" => "spp".to_owned(),
+            None => inferred_provider.to_owned(),
+        };
+        let canonical = if resolved_provider == "spp" {
+            if model.eq_ignore_ascii_case("qwen/qwen3.5-4b")
+                || model.eq_ignore_ascii_case("local/qwen3.5-4b")
+                || model.eq_ignore_ascii_case("qwen3.5-4b")
+            {
+                "qwen/qwen3.5-4b".to_owned()
+            } else {
+                model.to_owned()
+            }
+        } else {
+            inferred_canonical
+        };
         total.add(&usage, model);
         providers
-            .entry(provider.to_owned())
+            .entry(resolved_provider.clone())
             .or_default()
             .add(&usage, model);
-        models.entry(canonical).or_default().add(&usage, model);
+        models
+            .entry((canonical, resolved_provider))
+            .or_default()
+            .add(&usage, model);
         contexts
             .entry(normalize_legacy_context(context).to_owned())
             .or_default()
@@ -79,10 +159,16 @@ pub(super) fn aggregate_entries(day: &str, entries: Vec<Value>) -> Value {
                 .collect(),
         )
     };
-    let mut model_list = list("model", models);
-    for row in &mut model_list {
-        row["provider"] = json!(provider(row["model"].as_str().expect("model")));
-    }
+    let model_list = sorted(
+        models
+            .into_iter()
+            .map(|((name, prov), bucket)| {
+                let mut row = display_bucket("model", name, bucket, total_tokens);
+                row["provider"] = json!(prov);
+                row
+            })
+            .collect(),
+    );
     let by_type = types
         .into_iter()
         .map(|(name, bucket)| {
@@ -312,6 +398,121 @@ mod tests {
             normalize_legacy_context("talent.system.work"),
             "talent.system.work"
         );
+    }
+
+    #[test]
+    fn aggregate_prefers_recorded_provider_and_infers_confidential_when_active() {
+        let entries = vec![
+            json!({
+                "model": "Qwen/Qwen3.5-4B",
+                "provider": "spp",
+                "usage": {"total_tokens": 100}
+            }),
+            json!({
+                "model": "Qwen/Qwen3.5-4B",
+                "usage": {"total_tokens": 50}
+            }),
+            json!({
+                "model": "Qwen/Qwen3.5-4B",
+                "provider": "local",
+                "usage": {"total_tokens": 25}
+            }),
+        ];
+        let agg = aggregate_entries_with_lane("20261217", entries.clone(), true);
+        let providers = agg["by_provider"].as_array().unwrap();
+        let spp = providers
+            .iter()
+            .find(|row| row["provider"] == "spp")
+            .unwrap();
+        assert_eq!(spp["tokens"], 150);
+        assert_eq!(spp["requests"], 2);
+        let local = providers
+            .iter()
+            .find(|row| row["provider"] == "local")
+            .unwrap();
+        assert_eq!(local["tokens"], 25);
+
+        let models = agg["by_model"].as_array().unwrap();
+        assert!(
+            models
+                .iter()
+                .any(|row| row["provider"] == "spp" && row["model"] == "qwen/qwen3.5-4b")
+        );
+        assert!(
+            models
+                .iter()
+                .any(|row| row["provider"] == "local" && row["model"] == "local/qwen3.5-4b")
+        );
+
+        let agg_local_lane = aggregate_entries_with_lane("20261217", entries, false);
+        let local_lane_local = agg_local_lane["by_provider"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["provider"] == "local")
+            .unwrap();
+        assert_eq!(local_lane_local["tokens"], 75);
+    }
+
+    #[test]
+    fn active_lane_is_confidential_checks_local_endpoint_and_handles_errors() {
+        let root = tempfile::tempdir().expect("root");
+        assert!(!active_lane_is_confidential(root.path()));
+
+        let cfg_dir = root.path().join("config");
+        std::fs::create_dir(&cfg_dir).expect("config dir");
+        let cfg_path = cfg_dir.join("journal.json");
+
+        std::fs::write(&cfg_path, "{not json").expect("malformed");
+        assert!(!active_lane_is_confidential(root.path()));
+
+        std::fs::write(
+            &cfg_path,
+            json!({
+                "providers": {
+                    "active": { "provider": "local" },
+                    "local": { "endpoint_url": "https://example.invalid/v1" }
+                },
+                "services": { "confidential": {} }
+            })
+            .to_string(),
+        )
+        .expect("missing served_model_id");
+        assert!(!active_lane_is_confidential(root.path()));
+
+        std::fs::write(
+            &cfg_path,
+            json!({
+                "providers": {
+                    "active": { "provider": "local" },
+                    "local": {
+                        "endpoint_url": "https://example.invalid/v1",
+                        "served_model_id": "Qwen/Qwen3.5-4B"
+                    }
+                },
+                "services": { "confidential": {} }
+            })
+            .to_string(),
+        )
+        .expect("confidential active");
+        assert!(active_lane_is_confidential(root.path()));
+
+        std::fs::write(
+            &cfg_path,
+            json!({
+                "providers": {
+                    "active": { "provider": "openai" },
+                    "local": {
+                        "endpoint_url": "https://example.invalid/v1",
+                        "served_model_id": "Qwen/Qwen3.5-4B"
+                    }
+                },
+                "services": { "confidential": {} }
+            })
+            .to_string(),
+        )
+        .expect("openai active");
+        assert!(!active_lane_is_confidential(root.path()));
     }
 
     #[test]

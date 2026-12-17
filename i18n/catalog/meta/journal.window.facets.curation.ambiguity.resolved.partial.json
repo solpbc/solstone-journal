@@ -1,0 +1,43 @@
+{
+  "description": "Confirmation message shown after resolving a subset of name-clarification choices in a grouped card.",
+  "context": "Journal window, Suggestions (curation) view. Live status receipt showing how many choices were saved and how many remain in the same group.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "resolved",
+      "type": "string"
+    },
+    {
+      "name": "resolved_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "remaining",
+      "type": "string"
+    },
+    {
+      "name": "remaining_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "candidate_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "0abf8b7d572ddfeffcce4a6c68d3f861952694beec78d3eb37de253bc37cc4ba",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "resolved_quantity",
+    "type": "cardinal"
+  }
+}

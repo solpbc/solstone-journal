@@ -8074,6 +8074,22 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d6269677569747
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7175657374696f6e = "{ $ambiguous_name }" అనే పేరుకు సరిపోయే ఎంట్రీ ఏది?
 
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e7061727469616c = { $i18nCategory ->
+    [one] saved 1 choice as { $candidate_name }; { $i18nCategory-remaining_quantity ->
+        [one] 1 left in this group.
+       *[other] { $remaining } left in this group.
+    }
+   *[other] saved { $resolved } choices as { $candidate_name }; { $i18nCategory-remaining_quantity ->
+        [one] 1 left in this group.
+       *[other] { $remaining } left in this group.
+    }
+}
+
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e72656365697074 = { $i18nCategory ->
+    [one] saved 1 choice as { $candidate_name }.
+   *[other] saved { $resolved } choices as { $candidate_name }.
+}
+
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e627574746f6e2e6c6162656c2e7472792e616761696e = మళ్ళీ ప్రయత్నించండి
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e646973636c6f737572652e6c6162656c2e696e646976696475616c2e7175657374696f6e732e616e642e736f7572636573 = విడివిడి ప్రశ్నలు, మూలాలు
@@ -8348,6 +8364,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7265766965772e746
     [one] సమీక్షించాల్సిన { $count } సూచన. మొదలుపెట్టడానికి ఒక సమూహాన్ని ఎంచుకోండి.
    *[other] సమీక్షించాల్సిన { $count } సూచనలు. మొదలుపెట్టడానికి ఒక సమూహాన్ని ఎంచుకోండి.
 }
+
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = handled or set aside automatically; not included in the count above.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e737065616b65722e6d657267652e7175657374696f6e = "{ $source_name }" మరియు "{ $target_name }" పేర్లు ఒకే వ్యక్తివి కావచ్చు. వారిని జత చేయాలా?
 
@@ -9883,13 +9901,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = పాత సెగ్మెంట్‌లు { $recordings }, రోజువారీ అవుట్‌పుట్‌లు { $day_outputs }, కార్యకలాపాలు { $activities } పూర్తి చేయడానికి మీరు ఎంచుకున్న మోడల్‌ను వాడుతుంది. మీ ప్రొవైడర్ ఛార్జీలు విధించవచ్చు. ఈ రోజు పనికి మొదటి ప్రాధాన్యం.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] { $recordings } సెగ్మెంట్, ఇంకా { $i18nCategory-output_quantity ->
-        [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది
-       *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి
+    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
+        [one] { $outputs } daily output left (excluding set-aside items and imports)
+       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
     }
-   *[other] { $recordings } సెగ్మెంట్‌లు, ఇంకా { $i18nCategory-output_quantity ->
-        [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది
-       *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి
+   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
+        [one] { $outputs } daily output left (excluding set-aside items and imports)
+       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
     }
 }
 
@@ -10849,7 +10867,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f636
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f63657373696e672e7374617475732e756e617661696c61626c65 = ప్రాసెసింగ్ స్థితి అందుబాటులో లేదు.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = మీ జర్నల్ మొదలైనప్పటి నుంచి బ్రౌజర్ లేకుండా దానికి కనెక్ట్ అయిన ప్రోగ్రామ్‌లు. ఈ జాబితా ఈ కంప్యూటర్‌లోనే ఉంటుంది.
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e7175657565642e776f726b2e7374617475732e69732e756e617661696c61626c65 = వరుసలో ఉన్న పనుల స్థితి అందుబాటులో లేదు.
 
@@ -11285,6 +11303,17 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e737
         [one] { $checked }
        *[other] { $checked }
     } / { $total } రోజులు సరిచూడబడ్డాయి ({ $range }). చివరిసారి తెలిసిన ప్రోగ్రెస్, { $checked_at } సరిచూసింది.
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e756e7265616461626c65 = { $i18nCategory ->
+    [one] { $checked } of { $total } day checked ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } item couldn't be read.
+       *[other] { $unreadable } items couldn't be read.
+    }
+   *[other] { $checked } of { $total } days checked ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } item couldn't be read.
+       *[other] { $unreadable } items couldn't be read.
+    }
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e72657472792e77616974 = ఆలోచన పలుమార్లు విఫలమైంది. మళ్ళీ ప్రయత్నించే ముందు మీ జర్నల్ కొన్ని నిమిషాలు వేచి ఉంది.
@@ -13350,7 +13379,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = { "**Export All Health Data**" } నొక్కండి, తర్వాత { "**Export**" }. పెద్ద చరిత్రకు కొంత సేపు పట్టవచ్చు, కాబట్టి అది పూర్తయ్యే వరకు యాప్ తెరిచి ఉంచండి
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = { "**export.zip**" }ను ఈ కంప్యూటర్‌కు పంపండి. macకు { "AirDrop" } ద్వారా పంపవచ్చు లేదా Filesలో సేవ్ చేసి కాపీ చేయవచ్చు
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6537 = దీన్ని ఇక్కడ అప్‌లోడ్ చేయండి
 
@@ -31009,7 +31038,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e6572726f722e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e627574746f6e = .tile ఫైల్ ఎంచుకోండి
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = లేదా ఇక్కడ .tile ఫైల్‌ను డ్రాప్ చేయండి (కంటెంట్ 4 MiB వరకు, అప్‌లోడ్ 6 MiB).
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e6d697373696e67 = ముందు .tile ఫైల్ ఎంచుకోండి.
 
@@ -31019,7 +31048,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d6974 = ట�
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d697474696e67 = చేర్చుతోంది…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = ఆ ఫైల్ 6 MiB పరిమితిని దాటింది. చిన్న .tile ఫైల్ ఎంచుకోండి.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = that file is over the 6 MB limit. choose a smaller .tile file.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = టైల్ చేర్చండి
 

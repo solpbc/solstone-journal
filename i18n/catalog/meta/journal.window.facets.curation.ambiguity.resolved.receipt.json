@@ -1,0 +1,34 @@
+{
+  "description": "Confirmation message shown after resolving one or more name-clarification choices with none remaining in the group.",
+  "context": "Journal window, Suggestions (curation) view. Live status receipt after resolving an ambiguity group.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "resolved",
+      "type": "string"
+    },
+    {
+      "name": "resolved_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "candidate_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "3f076b6ea8b401e48682d5b94c78c6ee0a1a53603d9596b0c2f0eee48a97ac94",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "resolved_quantity",
+    "type": "cardinal"
+  }
+}

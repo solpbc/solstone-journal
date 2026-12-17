@@ -154,7 +154,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         None,
         0,
         Some(DateNav {
-            allow_future: true,
+            allow_future: false,
             step: None,
             unit: DateNavUnit {
                 one: "journal.window.view.activities.date.one",

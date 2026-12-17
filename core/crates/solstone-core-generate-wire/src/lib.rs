@@ -71,7 +71,9 @@ pub use schema_prep::{anthropic_schema_violations, prepare_provider_schema};
 pub use schema_validation::{SchemaValidationResult, validate_schema_with_annotations};
 pub use session::{SessionConfig, SessionHost, SessionOutcome, run_session};
 pub use thinking::{BYO_THINKING_BUDGET_KEY, BYO_THINKING_BUDGETS, Thinking, byo_thinking};
-pub use token_log::{record_generate_usage, record_usage, usage_for_log};
+pub use token_log::{
+    record_generate_usage, record_generate_usage_with_provider, record_usage, usage_for_log,
+};
 pub use validation::{
     FACET_DESCRIPTION_CONTEXT, PRIVATE_GLOW_WORDS_CONTEXT, ProviderResultAssessment,
     ProviderResultView, SanitizedFinishReason, ValidationFailure, assess_provider_result,

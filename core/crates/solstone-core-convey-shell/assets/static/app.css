@@ -1310,15 +1310,17 @@ a.notification-card:active {
   position: relative;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 700px) {
   .modal {
-    padding: 1rem;
+    padding: 0.75rem 1rem calc(var(--app-dock-height, 64px) + var(--app-dock-safe-bottom, 0px) + 0.75rem);
   }
 
   .modal-content {
-    margin: 0.75rem auto;
+    margin: 0.5rem auto;
     width: 100%;
-    max-height: calc(100dvh - 3.5rem);
+    box-sizing: border-box;
+    max-height: calc(100dvh - var(--app-dock-height, 64px) - var(--app-dock-safe-bottom, 0px) - 2rem);
+    padding-bottom: 1.25rem;
   }
 }
 
@@ -1714,13 +1716,33 @@ a.notification-card:active {
   border-radius: 6px;
   display: inline-flex;
   font-weight: 600;
+  justify-content: center;
   min-height: 44px;
   padding: 0.5rem 0.95rem;
+  text-align: center;
   text-decoration: none;
 }
 
 .report-error-actions a:hover {
   background: var(--orange-ink);
+}
+
+@media (max-width: 480px) {
+  .report-error-review > div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .report-error-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .report-error-actions button,
+  .report-error-actions a {
+    width: 100%;
+    box-sizing: border-box;
+  }
 }
 
 /* The hit area is at least 24px square around the glyph; the glyph keeps its

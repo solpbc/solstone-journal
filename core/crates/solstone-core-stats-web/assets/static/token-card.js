@@ -124,8 +124,12 @@
     'local/qwen3.5-4b': 'journal.window.thinking.window.explanation.qwen.b.local'
   };
 
-  function readableModelLabel(id, render = window.JournalI18n.render) {
+  function readableModelLabel(id, render = window.JournalI18n.render, providerValue = '') {
     const key = String(id || '').toLowerCase();
+    const prov = String(providerValue || '').toLowerCase();
+    if (key === 'qwen/qwen3.5-4b' || (prov === 'spp' && (key === 'qwen3.5-4b' || key === 'local/qwen3.5-4b'))) {
+      return 'Qwen 3.5 4B';
+    }
     return Object.hasOwn(MODEL_LABELS, key) ? render(MODEL_LABELS[key]) : id;
   }
 
@@ -136,9 +140,9 @@
   // its lowercase raw value (X-05, G2-43, S-5).
   const PROVIDER_LABELS = {
     anthropic: 'Anthropic',
+    chatgpt: 'ChatGPT',
     google: 'Google',
     openai: 'OpenAI',
-
   };
 
   // 'unknown' is the internal sentinel for a row that arrived with no provider
@@ -173,7 +177,7 @@
       : [item.model];
     const details = document.createElement('details');
     const summary = document.createElement('summary');
-    summary.textContent = readableModelLabel(item.model);
+    summary.textContent = readableModelLabel(item.model, window.JournalI18n.render, item.provider);
     details.appendChild(summary);
     const idList = document.createElement('p');
     idList.className = 'token-model-ids';
@@ -186,7 +190,7 @@
   // The model and provider columns show a readable label, not the raw id
   // stored on the row. Use the English labels as stable sort keys.
   function sortValue(item, key) {
-    if (key === 'model') return readableModelLabel(item.model, window.JournalI18n.renderEnglish);
+    if (key === 'model') return readableModelLabel(item.model, window.JournalI18n.renderEnglish, item.provider);
     if (key === 'provider') return providerLabel(item.provider, window.JournalI18n.renderEnglish);
     return item[key];
   }

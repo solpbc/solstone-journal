@@ -19,7 +19,7 @@ full-tests = []
 axum = { workspace = true, features = ["tokio"] }
 jiff.workspace = true
 log.workspace = true
-tokio = { workspace = true, features = ["rt"] }
+tokio = { workspace = true, features = ["rt", "sync"] }
 serde.workspace = true
 serde_json.workspace = true
 solstone-core-callosum.workspace = true

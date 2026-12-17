@@ -836,12 +836,25 @@
           + '</div>';
       }
       const fallbackDevice = window.JournalI18n.render('journal.window.health.status.an.unnamed.device');
+      const deviceNameCounts = new Map();
+      clients.concat(declaredQuietUnassessed, awaitingUnassessed).forEach(function (entry) {
+        const key = (String(entry && entry.name || '').trim() || fallbackDevice).toLowerCase();
+        deviceNameCounts.set(key, (deviceNameCounts.get(key) || 0) + 1);
+      });
+      const displayDeviceLabel = function (entry) {
+        const base = String(entry && entry.name || '').trim() || fallbackDevice;
+        if ((deviceNameCounts.get(base.toLowerCase()) || 0) > 1) {
+          const shortId = String(entry && (entry.cid_short || entry.cid) || '').trim().replace(/^sha256:/i, '').slice(0, 6);
+          if (shortId) return base + ' (' + shortId + ')';
+        }
+        return base;
+      };
       const failingChips = [];
       const activeChips = [];
       const quietChips = [];
       const awaitingChips = [];
       clients.forEach(function (client, index) {
-        const label = String(client.name || '').trim() || fallbackDevice;
+        const label = displayDeviceLabel(client);
         if (client.failing === true || clientHasSourceAttention(client)) {
           failingChips.push({
             elapsed: clientElapsedMs(client),
@@ -884,7 +897,7 @@
         });
       });
       declaredQuietUnassessed.forEach(function (entry, index) {
-        const label = String(entry.name || '').trim() || fallbackDevice;
+        const label = displayDeviceLabel(entry);
         quietChips.push({
           elapsed: Number.POSITIVE_INFINITY,
           index: clients.length + index,
@@ -908,7 +921,7 @@
         .concat(activeChips.map(function (c) { return c.html; }))
         .concat(quietChips.map(function (c) { return c.html; }));
       awaitingUnassessed.forEach(function (entry) {
-        const label = String(entry.name || '').trim() || fallbackDevice;
+        const label = displayDeviceLabel(entry);
         awaitingChips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="awaiting">'
           + window.JournalI18n.renderHtml('journal.window.home.status.device.awaiting', [['device', label]])
           + '</span>');
