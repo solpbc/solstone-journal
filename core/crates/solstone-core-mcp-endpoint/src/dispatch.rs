@@ -2716,6 +2716,10 @@ fn search(
             || request.content_kinds.as_ref().is_some_and(|kinds| {
                 kinds.len() == 1 && kinds.contains(&AdmittedCategory::Places)
             }));
+    // A sparse person filter applies to live activity records after SQL
+    // admission. Fetch its existing examination budget and one lookahead in
+    // one pass. Day grouping must still exclude each newly answered day.
+    let browse_person = !day_dedup && request.person.is_some() && request.query.trim().is_empty();
     let max_examined = if request.summary {
         MAX_SEARCH_SUMMARY_EXAMINED_ROWS
     } else {
@@ -2736,7 +2740,7 @@ fn search(
         let (batch, process_limit) = if request.summary {
             let process_limit = (max_examined - examined).min(SEARCH_SUMMARY_BATCH_SIZE);
             (process_limit + 1, process_limit)
-        } else if browse_places {
+        } else if browse_places || browse_person {
             let remaining = max_examined - examined;
             (remaining + 1, remaining)
         } else {

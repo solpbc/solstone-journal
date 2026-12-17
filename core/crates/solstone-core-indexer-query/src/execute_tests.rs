@@ -781,7 +781,10 @@ fn connection_recency_from_the_path_lookup_keys_answers_as_the_rows_do() {
         withheld("copper"),
         withheld("kettle"),
     );
+    let blank = connection_pages(&root, "");
     set_keys_ready(0);
+    assert_eq!(blank, connection_pages(&root, ""));
+    assert_eq!(blank, keyed.0);
     let from_rows = connection_pages(&root, "copper");
     assert_eq!(keyed, (from_rows.clone(), true, false));
     assert_eq!((withheld("copper"), withheld("kettle")), (true, false));
@@ -799,6 +802,7 @@ fn connection_recency_from_the_path_lookup_keys_answers_as_the_rows_do() {
         .execute("DELETE FROM chunk_sources WHERE path = ?1", [UNDATED])
         .expect("drop a lookup row");
     assert_eq!(connection_pages(&root, "copper"), from_rows);
+    assert_eq!(connection_pages(&root, ""), blank);
     fs::remove_dir_all(root).expect("cleanup connection keys index");
 }
 

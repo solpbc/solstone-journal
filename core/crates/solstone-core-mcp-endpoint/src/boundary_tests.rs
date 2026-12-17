@@ -21978,7 +21978,23 @@ fn places_browse_keeps_the_examination_boundary_and_resumes_on_the_older_day() {
     let journal = fixture();
     let root = journal.path();
     let newer = "20260309";
-    let older = "20260308";
+    let older = "20260307";
+    let activity_day = "20260308";
+    write_activity_line(
+        root,
+        "alpha",
+        activity_day,
+        "act_writing",
+        "Writing session",
+        1,
+        Some("writing"),
+        None,
+        None,
+        Some(&[("Alice", "attendee")]),
+        None,
+        None,
+        None,
+    );
     let cap = crate::dispatch::MAX_SEARCH_EXAMINED_ROWS;
     for (day, count) in [(newer, cap), (older, 1)] {
         let dir = root.join("chronicle").join(day);
@@ -22011,6 +22027,39 @@ fn places_browse_keeps_the_examination_boundary_and_resumes_on_the_older_day() {
     let second = probe(&journal, "search", args).unwrap();
     assert_eq!(second["returned"], 1);
     assert_eq!(second["results"][0]["date"], older);
+    assert_eq!(second["coverage"]["live_examination_complete"], true);
+    assert!(second["next_cursor"].is_null());
+
+    // The same 1,000 unrelated rows exhaust a person browse. A single
+    // older match must survive the lookahead and appear when we resume.
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec![
+                    "places".into(),
+                    "places_full".into(),
+                    "body".into(),
+                    "facets".into(),
+                ],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let mut args = json!({"person":"Alice", "day_from":newer, "day_to":newer, "limit":2});
+    let exact = probe(&journal, "search", args.clone()).unwrap();
+    assert_eq!(exact["returned"], 0);
+    assert_eq!(exact["coverage"]["live_examination_complete"], true);
+    assert!(exact["next_cursor"].is_null());
+    args["day_from"] = json!(activity_day);
+    let first = probe(&journal, "search", args.clone()).unwrap();
+    assert_eq!(first["returned"], 0);
+    assert_eq!(first["coverage"]["live_examination_complete"], false);
+    assert_eq!(first["has_more"], true);
+    args["cursor"] = first["next_cursor"].clone();
+    let second = probe(&journal, "search", args).unwrap();
+    assert_eq!(second["returned"], 1);
+    assert_eq!(second["results"][0]["date"], activity_day);
     assert_eq!(second["coverage"]["live_examination_complete"], true);
     assert!(second["next_cursor"].is_null());
 }

@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in a large journal, your agent could wait several minutes for a search by person to finish.
 - under email on the sources view, starting a sync or choosing messages to bring in now updates your message counts and clears the checking notice on its own when the sync finishes, without reloading.
 - on the status view, exporting service logs now puts each heading and log line on its own line instead of joining them into one unbroken line.
 

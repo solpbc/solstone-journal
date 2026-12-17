@@ -309,14 +309,27 @@ fn search_connection_admitting(
         }
     }
     append_excluded_days(&mut plan, &request.exclude_days);
-    let results = connection
-        .fetch_connection_hits(
+    let window = if request.query.trim().is_empty()
+        && !plan.has_live_match_expression
+        && !request.activity_records_only
+        && calendar_filter.is_none()
+        && !speech_lines_only
+    {
+        connection.browse_window(&plan, request)?
+    } else {
+        None
+    };
+    let hits = match window {
+        Some(hits) => hits,
+        None => connection.fetch_connection_hits(
             &plan,
             request.limit,
             order,
             request.start_after.as_ref(),
             request.collapse_segments,
-        )?
+        )?,
+    };
+    let results = hits
         .into_iter()
         .map(|hit| ConnectionSearchHit {
             row_id: hit.row_id,
@@ -879,6 +892,13 @@ pub(crate) fn plan_from_outcome_with_boundary(
     // Reject unrelated days before opening source files for live checks.
     // MATCH stays first so the keyed plans can split off its binding.
     append_filters(&mut plan, &predicate);
+    if speech_lines_only {
+        push_keyed(
+            &mut plan,
+            " AND solstone_is_audio_transcript(chunks.path)",
+            &[],
+        );
+    }
     if let Some(filter) = calendar_filter {
         append_calendar_filter(&mut plan, filter);
     }
@@ -897,10 +917,6 @@ pub(crate) fn plan_from_outcome_with_boundary(
     plan.where_clause.push_str(BODY_ENTRY_ROWS_ADMITTED);
     if speech_lines_only {
         plan.where_clause.push_str(SPEECH_LINE_ROWS_ADMITTED);
-        if let Some(key) = &mut plan.key {
-            key.clause
-                .push_str(" AND solstone_is_audio_transcript(chunks.path)");
-        }
     }
     if let Some(boundary) = boundary {
         // Empty Photos and Notes queries browse the original items (including week previews).
@@ -1234,17 +1250,28 @@ fn register_indexed_permissions(
             Err(_) => Ok(None),
         },
     )?;
+    // Adjacent speech chunks share the same file. Classification is a pure
+    // path operation; never cache the live speaker or transcript decision.
+    let last_audio = std::cell::RefCell::new(None::<(String, bool)>);
     connection.create_scalar_function(
         "solstone_is_audio_transcript",
         1,
         FunctionFlags::SQLITE_UTF8
             | FunctionFlags::SQLITE_DETERMINISTIC
             | FunctionFlags::SQLITE_DIRECTONLY,
-        |context| match context.get_raw(0).as_str() {
-            Ok(path) => Ok(solstone_core_format::content::is_audio_transcript_path(
-                path,
-            )),
-            Err(_) => Ok(false),
+        move |context| {
+            let Ok(path) = context.get_raw(0).as_str() else {
+                return Ok(false);
+            };
+            let mut last = last_audio.borrow_mut();
+            if let Some((previous, answer)) = last.as_ref()
+                && previous == path
+            {
+                return Ok(*answer);
+            }
+            let answer = solstone_core_format::content::is_audio_transcript_path(path);
+            *last = Some((path.to_owned(), answer));
+            Ok(answer)
         },
     )?;
     connection.create_scalar_function(
@@ -1628,8 +1655,8 @@ fn register_possible_name_admission(
     )
 }
 
-const SPEECH_LINE_ROWS_ADMITTED: &str = " AND solstone_is_audio_transcript(chunks.path) \
-     AND solstone_speech_line_admitted(chunks.path, chunks.idx, chunks.content)";
+const SPEECH_LINE_ROWS_ADMITTED: &str =
+    " AND solstone_speech_line_admitted(chunks.path, chunks.idx, chunks.content)";
 const SPEECH_LINE_ADMISSION_FUNCTION: &str = "solstone_speech_line_admitted";
 
 /// Decides whether one indexed audio speech transcript row may be returned:
@@ -3213,6 +3240,89 @@ impl QueryConnection {
             .unwrap_or(false)
     }
 
+    /// Blank browsing has no postings. Order a bounded prefix of the cheap
+    /// keys first, then run the *entire* predicate, including live checks, on
+    /// the corresponding text rows. A short prefix cannot establish absence.
+    fn browse_window(
+        &self,
+        plan: &SqlPlan,
+        request: &ConnectionSearchRequest,
+    ) -> Result<Option<Vec<SearchHit>>, IndexAccessError> {
+        const WINDOW: usize = 2048;
+        if request.limit == 0 || request.limit > WINDOW {
+            return Ok(None);
+        }
+        let snapshot = self
+            .connection
+            .unchecked_transaction()
+            .map_err(|e| self.classify(e))?;
+        if !solstone_core_indexer_store::chunk_sources::chunk_keys_ready(&snapshot)
+            || !self.has_table("chunks_docsize")?
+        {
+            return Ok(None);
+        }
+        // Like the MATCH path, fall back if a writer left a row unmapped.
+        // FTS5's document-size table enumerates row IDs without their text.
+        let missing: bool = snapshot
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM chunks_docsize d LEFT JOIN chunk_sources s \
+             ON s.rowid=d.id WHERE s.rowid IS NULL)",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(|e| self.classify(e))?;
+        if missing {
+            return Ok(None);
+        }
+        let dates = request.day.as_ref().map_or_else(
+            || EffectiveDateConstraint::Range {
+                day_from: request.day_from.clone(),
+                day_to: request.day_to.clone(),
+            },
+            |day| EffectiveDateConstraint::Exact(day.clone()),
+        );
+        let (clause, params) = effective_date_sql_clause(&dates);
+        let mut keys = SqlPlan {
+            where_clause: format!("1=1{clause}"),
+            params,
+            has_live_match_expression: false,
+            key: None,
+        };
+        append_connection_start_after(&mut keys, request.start_after.as_ref());
+        append_excluded_days(&mut keys, &request.exclude_days);
+        let ids = snapshot
+            .prepare(&format!(
+                "SELECT rowid FROM chunk_sources WHERE {} \
+             ORDER BY COALESCE(day, '') DESC, path DESC, idx DESC, rowid ASC LIMIT {}",
+                keys.where_clause,
+                WINDOW + 1
+            ))
+            .and_then(|mut stmt| {
+                stmt.query_map(params_from_iter(&keys.params), |row| row.get::<_, i64>(0))?
+                    .collect::<rusqlite::Result<Vec<_>>>()
+            })
+            .map_err(|e| self.classify(e))?;
+        let (extra, joins) = self.hit_projection()?;
+        let mut hits = Vec::new();
+        for batch in ids[..ids.len().min(WINDOW)].chunks(256) {
+            let sql = format!(
+                "SELECT content, path, day, facet, agent, stream, idx, 0.0, chunks.rowid, {extra} \
+                 FROM chunks{joins} WHERE chunks.rowid IN ({}) AND {} \
+                 ORDER BY COALESCE(day, '') DESC, path DESC, idx DESC, chunks.rowid ASC",
+                category_placeholders(batch.len()),
+                plan.where_clause
+            );
+            let mut values: Vec<Value> = batch.iter().copied().map(Value::Integer).collect();
+            values.extend(plan.params.iter().cloned().map(Value::Text));
+            hits.extend(self.hit_rows(&sql, &values)?);
+            if hits.len() >= request.limit {
+                hits.truncate(request.limit);
+                return Ok(Some(hits));
+            }
+        }
+        Ok((ids.len() <= WINDOW).then_some(hits))
+    }
+
     fn fetch_connection_hits(
         &mut self,
         plan: &SqlPlan,
@@ -4765,6 +4875,52 @@ pub(crate) fn agents_with_connection_for_test(
 mod first_page_tests {
     use super::*;
     use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn blank_window_counts_admitted_rows_and_defers_when_it_cannot_decide() {
+        use solstone_core_indexer_store::chunk_sources::{
+            CREATE_CHUNK_SOURCE_KEYS, CREATE_CHUNK_SOURCE_READINESS, CREATE_CHUNK_SOURCES,
+        };
+        let db = Connection::open_in_memory().unwrap();
+        for ddl in [
+            CREATE_CHUNK_SOURCES,
+            CREATE_CHUNK_SOURCE_READINESS,
+            CREATE_CHUNK_SOURCE_KEYS,
+        ] {
+            db.execute_batch(ddl).unwrap();
+        }
+        db.execute_batch(
+            "CREATE VIRTUAL TABLE chunks USING fts5(content, path UNINDEXED, day UNINDEXED,
+                 facet UNINDEXED, agent UNINDEXED, stream UNINDEXED, idx UNINDEXED);
+             WITH RECURSIVE nums(i) AS (VALUES (1) UNION ALL SELECT i+1 FROM nums WHERE i<2100)
+             INSERT INTO chunks(content,path,day,idx) SELECT 'line','p','20261201',i FROM nums;
+             INSERT INTO chunks(content,path,day,idx) VALUES ('later','q','20261202',1);
+             INSERT INTO chunk_sources(rowid,path,day,idx) SELECT rowid,path,day,idx FROM chunks;
+             INSERT INTO chunk_source_readiness VALUES(1,1);
+             INSERT INTO chunk_source_keys VALUES(1,2101,1);
+             CREATE TRIGGER chunk_sources_keys AFTER INSERT ON chunk_sources
+               BEGIN SELECT 1; END;",
+        )
+        .unwrap();
+        let reader = QueryConnection::new(db, PathBuf::from(":memory:")).unwrap();
+        let mut plan = SqlPlan {
+            where_clause: "day<=? AND idx%2=0".into(),
+            params: vec!["20261201".into()],
+            has_live_match_expression: false,
+            key: None,
+        };
+        let request = ConnectionSearchRequest {
+            day_to: Some("20261201".into()),
+            limit: 1001,
+            ..Default::default()
+        };
+        let hits = reader.browse_window(&plan, &request).unwrap().unwrap();
+        assert_eq!(hits.len(), 1001);
+        assert_eq!(hits[0].metadata.idx, 2100);
+        assert_eq!(hits[1000].metadata.idx, 100);
+        plan.where_clause.push_str(" AND idx<50");
+        assert!(reader.browse_window(&plan, &request).unwrap().is_none());
+    }
 
     #[test]
     fn relevance_checks_only_decisive_score_groups_and_preserves_a_split_tie() {
