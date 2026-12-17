@@ -530,7 +530,7 @@ journal.window.agents.lane.local.addresses.closed = अभी आपके न�
 
 journal.window.agents.lane.local.also.reachable = आपके नेटवर्क पर एजेंट भी आपके जर्नल तक पहुँच सकते हैं।
 
-journal.window.agents.lane.local.reaches.directly = इस डिवाइस पर एजेंट सीधे आपके जर्नल तक पहुँचते हैं।
+journal.window.agents.lane.local.reaches.directly = आपके जर्नल के कंप्यूटर पर एजेंट सीधे आपके जर्नल तक पहुँचते हैं।
 
 journal.window.agents.lane.local.reaches.directly.default = डिफ़ॉल्ट सेटिंग।
 
@@ -1083,7 +1083,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = इसे इ
 
 journal.window.agents.visible.text.and = और
 
-journal.window.agents.visible.text.any.device.on.a.network.this = जिस नेटवर्क पर यह डिवाइस है, उस पर मौजूद कोई भी डिवाइस इन पतों तक पहुँच सकता है। इसमें कैफ़े या होटल के Wi‑Fi पर दूसरे लोग और VPN सेवा के दूसरे ग्राहक शामिल हैं। बाकी इंटरनेट से इन तक पहुँच नहीं है।
+journal.window.agents.visible.text.any.device.on.a.network.this = जिस नेटवर्क पर आपके जर्नल का कंप्यूटर है, उस पर मौजूद कोई भी डिवाइस इन पतों तक पहुँच सकता है। इसमें कैफ़े या होटल के Wi‑Fi पर दूसरे लोग और VPN सेवा के दूसरे ग्राहक शामिल हैं। बाकी इंटरनेट से इन तक पहुँच नहीं है।
 
 journal.window.agents.visible.text.both.records.found = दोनों रिकॉर्ड मिल गए
 
@@ -1213,7 +1213,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = यह Wind
 
 journal.window.agents.visible.text.turn.it.on = चालू करें
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = अपने Wi‑Fi या Tailscale जैसे VPN पर दूसरे डिवाइस के एजेंटों के लिए इसे चालू करें। इसके चालू रहते, जिस भी नेटवर्क पर यह डिवाइस है, वहाँ के दूसरे डिवाइस इसके पतों तक पहुँच सकते हैं। इसमें कैफ़े या होटल का Wi‑Fi भी शामिल है। एजेंट तब तक कुछ नहीं पढ़ता, जब तक आप उसे जोड़ी कोड से कनेक्ट करके यह नहीं चुनते कि वह क्या देख सकता है।
+journal.window.agents.visible.text.turn.this.on.for.agents.on = अपने Wi‑Fi या Tailscale जैसे VPN पर दूसरे डिवाइस के एजेंटों के लिए इसे चालू करें। इसके चालू रहते, जिस भी नेटवर्क पर आपके जर्नल का कंप्यूटर है, वहाँ के दूसरे डिवाइस इसके पतों तक पहुँच सकते हैं। इसमें कैफ़े या होटल का Wi‑Fi भी शामिल है। एजेंट तब तक कुछ नहीं पढ़ता, जब तक आप उसे जोड़ी कोड से कनेक्ट करके यह नहीं चुनते कि वह क्या देख सकता है।
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = आपके DNS होस्ट पर दो रिकॉर्ड
 
@@ -1307,7 +1307,7 @@ journal.window.agents.window.explanation.agents.on.your.network.can.reach = आ�
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = कहीं से भी, आपके अपने डोमेन पर
 
-journal.window.agents.window.explanation.by.default.agents.on.this.device = डिफ़ॉल्ट रूप से इस डिवाइस के एजेंट सीधे आपके जर्नल तक पहुँचते हैं। संबंधित विकल्प चालू करने पर आपके Wi‑Fi या VPN के एजेंट भी पहुँच सकते हैं।
+journal.window.agents.window.explanation.by.default.agents.on.this.device = डिफ़ॉल्ट रूप से आपके जर्नल के कंप्यूटर के एजेंट सीधे आपके जर्नल तक पहुँचते हैं। संबंधित विकल्प चालू करने पर आपके Wi‑Fi या VPN के एजेंट भी पहुँच सकते हैं।
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = बाहर से आपके पते की जाँच जारी है
 
@@ -3241,9 +3241,9 @@ journal.window.thinking.copy.waiting.for.current.local.work.to = मौजूद
 
 journal.window.thinking.copy.waiting.on = इसकी प्रतीक्षा है
 
-journal.window.thinking.copy.what.leaves.your.device.the.text = मॉडल को ज़रूरी टेक्स्ट और तस्वीरें, और टेक्स्ट में बदलने के लिए आपका ऑडियो डिवाइस से बाहर जाते हैं। आपका जर्नल खुद कभी बाहर नहीं जाता।
+journal.window.thinking.copy.what.leaves.your.device.the.text = आपके जर्नल के कंप्यूटर से बाहर जाने वाली सामग्री: मॉडल को ज़रूरी टेक्स्ट और तस्वीरें, और टेक्स्ट में बदलने के लिए आपका ऑडियो। आपका जर्नल खुद कभी बाहर नहीं जाता।
 
-journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = आपके डिवाइस से वह टेक्स्ट और वे तस्वीरें बाहर जाती हैं जिनकी मॉडल को काम के लिए ज़रूरत है। आपका ऑडियो आपके डिवाइस पर रहता है, जहाँ बोली को टेक्स्ट में बदला जाता है।
+journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = आपके जर्नल के कंप्यूटर से बाहर जाने वाली सामग्री: वह टेक्स्ट और वे तस्वीरें जिनकी मॉडल को काम के लिए ज़रूरत है। आपका ऑडियो आपके जर्नल के कंप्यूटर पर रहता है, जहाँ बोली को टेक्स्ट में बदला जाता है।
 
 journal.window.thinking.copy.when.you.finish.there.the.last = वहाँ पूरा करने के बाद आखिरी पेज कहता है कि उस तक पहुँच नहीं है। ऐसा होना सामान्य है। उस पेज का पूरा पता कॉपी करके यहाँ पेस्ट करें।
 
@@ -4595,3 +4595,11 @@ journal.window.agents.permission.kind.social.label = सोशल मीडि�
 journal.window.agents.permission.kind.social.description = कनेक्ट किए गए Bluesky और Atmosphere खातों से सार्वजनिक पोस्ट, जवाब, कोट, रीपोस्ट, लाइक और Standard.site लेख, साथ ही उनके अटैचमेंट।
 
 journal.window.agents.activity.reason.read.social = इस कनेक्शन को सोशल मीडिया पढ़ने की अनुमति नहीं है
+
+journal.window.agents.permission.summary.transcripts.with.audio = { $label } (ऑडियो सहित)
+
+journal.window.agents.permission.summary.screen.with.screenshots = { $label } (स्क्रीनशॉट सहित)
+
+journal.window.agents.permission.summary.audio = ऑडियो
+
+journal.window.agents.permission.summary.screenshots = स्क्रीनशॉट

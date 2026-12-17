@@ -514,7 +514,7 @@ journal.window.agents.lane.local.addresses.closed = သင့်ကွန်ရ�
 
 journal.window.agents.lane.local.also.reachable = သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များလည်း ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
 
-journal.window.agents.lane.local.reaches.directly = ဤစက်ပေါ်ရှိ အေးဂျင့်များက ဂျာနယ်ကို တိုက်ရိုက်ချိတ်ဆက်သည်။
+journal.window.agents.lane.local.reaches.directly = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များက ဂျာနယ်ကို တိုက်ရိုက်ချိတ်ဆက်သည်။
 
 journal.window.agents.lane.local.reaches.directly.default = မူလသတ်မှတ်ချက်။
 
@@ -1059,7 +1059,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = ဤလိပ�
 
 journal.window.agents.visible.text.and = နှင့်
 
-journal.window.agents.visible.text.any.device.on.a.network.this = ဤစက်နှင့် ကွန်ရက်တူသည့် စက်တိုင်း ဤလိပ်စာများကို ချိတ်ဆက်နိုင်သည်။ ကော်ဖီဆိုင်၊ ဟိုတယ် wifi သုံးသူများနှင့် VPN ဝန်ဆောင်မှု၏ အခြားဖောက်သည်များပါ ပါဝင်သည်။ အပြင်ဘက် အင်တာနက်မှ မချိတ်နိုင်ပါ။
+journal.window.agents.visible.text.any.device.on.a.network.this = သင့်ဂျာနယ်၏ ကွန်ပျူတာနှင့် ကွန်ရက်တူသည့် စက်တိုင်း ၎င်းတို့ကို ချိတ်ဆက်နိုင်သည်။ ကော်ဖီဆိုင်၊ ဟိုတယ် wifi သုံးသူများနှင့် VPN ဝန်ဆောင်မှု၏ အခြားဖောက်သည်များပါ ပါဝင်သည်။ အပြင်ဘက် အင်တာနက်မှ မချိတ်နိုင်ပါ။
 
 journal.window.agents.visible.text.both.records.found = မှတ်တမ်း နှစ်ခုလုံး တွေ့သည်
 
@@ -1189,7 +1189,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = windows တ
 
 journal.window.agents.visible.text.turn.it.on = ဖွင့်
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = သင့် wifi သို့မဟုတ် Tailscale ကဲ့သို့ VPN ပေါ်ရှိ အခြားစက်များမှ အေးဂျင့်များအတွက် ဖွင့်ပါ။ ဖွင့်ထားစဉ် ဤစက်နှင့် ကွန်ရက်တူသော မည်သည့်စက်မဆို ဤလိပ်စာများကို ချိတ်ဆက်နိုင်သည်။ ကော်ဖီဆိုင်၊ ဟိုတယ် wifi ပေါ်ရှိ စက်များလည်း ပါသည်။ တွဲချိတ်ကုဒ်ဖြင့် ချိတ်ဆက်ပြီး ကြည့်နိုင်သည့်အရာ မရွေးမချင်း အေးဂျင့်က ဘာမှ မဖတ်ပါ။
+journal.window.agents.visible.text.turn.this.on.for.agents.on = သင့် wifi သို့မဟုတ် Tailscale ကဲ့သို့ VPN ပေါ်ရှိ အခြားစက်များမှ အေးဂျင့်များအတွက် ဖွင့်ပါ။ ဖွင့်ထားစဉ် သင့်ဂျာနယ်၏ ကွန်ပျူတာနှင့် ကွန်ရက်တူသော မည်သည့်စက်မဆို ၎င်း၏ လိပ်စာများကို ချိတ်ဆက်နိုင်သည်။ ကော်ဖီဆိုင်၊ ဟိုတယ် wifi ပေါ်ရှိ စက်များလည်း ပါသည်။ တွဲချိတ်ကုဒ်ဖြင့် ချိတ်ဆက်ပြီး ကြည့်နိုင်သည့်အရာ မရွေးမချင်း အေးဂျင့်က ဘာမှ မဖတ်ပါ။
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = DNS ဝန်ဆောင်မှုတွင် မှတ်တမ်း နှစ်ခု
 
@@ -1283,7 +1283,7 @@ journal.window.agents.window.explanation.agents.on.your.network.can.reach = သ�
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = ကိုယ်ပိုင် ဒိုမိန်းဖြင့် မည်သည့်နေရာမှမဆို
 
-journal.window.agents.window.explanation.by.default.agents.on.this.device = မူလအတိုင်းဆိုလျှင် ဤစက်ပေါ်ရှိ အေးဂျင့်များက ဂျာနယ်ကို တိုက်ရိုက်ချိတ်ဆက်သည်။ ဖွင့်ပါက သင့် wifi သို့မဟုတ် VPN ပေါ်ရှိ အေးဂျင့်များလည်း ချိတ်နိုင်သည်။
+journal.window.agents.window.explanation.by.default.agents.on.this.device = မူလအတိုင်းဆိုလျှင် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များက ဂျာနယ်ကို တိုက်ရိုက်ချိတ်ဆက်သည်။ ဖွင့်ပါက သင့် wifi သို့မဟုတ် VPN ပေါ်ရှိ အေးဂျင့်များလည်း ချိတ်နိုင်သည်။
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = လိပ်စာကို အပြင်မှ စစ်ဆေးနေသည်
 
@@ -3193,9 +3193,9 @@ journal.window.thinking.copy.waiting.for.current.local.work.to = လက်ရှ
 
 journal.window.thinking.copy.waiting.on = စောင့်နေသည့်အရာ
 
-journal.window.thinking.copy.what.leaves.your.device.the.text = မော်ဒယ် စီမံလုပ်ဆောင်ရန် လိုသည့် စာသားနှင့် ပုံများ၊ စာသားပြောင်းရန် အသံတို့ကို စက်အပြင် ပို့သည်။ ဂျာနယ်တွင်မူ စက်အပြင် လုံးဝ မထွက်ပါ။
+journal.window.thinking.copy.what.leaves.your.device.the.text = သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ထွက်သွားသည့်အရာ- မော်ဒယ် စီမံလုပ်ဆောင်ရန် လိုသည့် စာသားနှင့် ပုံများ၊ စာသားပြောင်းရန် အသံတို့ဖြစ်သည်။ သင့်ဂျာနယ်ကိုယ်တိုင်ကမူ လုံးဝ မထွက်ပါ။
 
-journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = မော်ဒယ် စီမံလုပ်ဆောင်ရန် လိုသည့် စာသားနှင့် ပုံများကို စက်အပြင် ပို့သည်။ အသံက စက်ပေါ်တွင်သာ ရှိပြီး ထိုစက်ပေါ်တွင် စာသားပြောင်းသည်။
+journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ထွက်သွားသည့်အရာ- မော်ဒယ် စီမံလုပ်ဆောင်ရန် လိုသည့် စာသားနှင့် ပုံများဖြစ်သည်။ သင့်အသံက သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်တွင်သာ ရှိပြီး ထိုနေရာတွင် စာသားပြောင်းသည်။
 
 journal.window.thinking.copy.when.you.finish.there.the.last = ထိုနေရာတွင် ပြီးသွားလျှင် နောက်ဆုံးစာမျက်နှာက ချိတ်ဆက်၍ မရကြောင်း ပြမည်။ ယင်းက ပုံမှန် ဖြစ်သည်။ ထိုစာမျက်နှာ၏ လိပ်စာအပြည့်အစုံကို ကူးပြီး ဤနေရာတွင် ထည့်ပါ။
 
@@ -4501,3 +4501,11 @@ journal.window.agents.permission.kind.social.label = လူမှုမီဒီ
 journal.window.agents.permission.kind.social.description = ချိတ်ဆက်ထားသည့် Bluesky နှင့် Atmosphere အကောင့်များမှ အများမြင် ပို့စ်များ၊ ပြန်ကြားချက်များ၊ ကိုးကားပို့စ်များ၊ ပြန်မျှဝေမှုများ၊ နှစ်သက်မှုများနှင့် Standard.site ဆောင်းပါးများအပြင် ၎င်းတို့၏ ပူးတွဲဖိုင်များ။
 
 journal.window.agents.activity.reason.read.social = ဤချိတ်ဆက်မှုတွင် လူမှုမီဒီယာ ဖတ်ခွင့် မရှိပါ
+
+journal.window.agents.permission.summary.transcripts.with.audio = { $label } (အသံပါ)
+
+journal.window.agents.permission.summary.screen.with.screenshots = { $label } (မျက်နှာပြင်ပုံများပါ)
+
+journal.window.agents.permission.summary.audio = အသံ
+
+journal.window.agents.permission.summary.screenshots = မျက်နှာပြင်ပုံများ

@@ -759,6 +759,7 @@
   background: var(--paper);
   color: var(--ink-faint);
   box-shadow: inset 0 0 0 1px var(--hairline-2);
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -773,12 +774,20 @@
   color: var(--ink-soft);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   background: var(--hairline);
 }
 
-.btn-secondary:active {
+.btn-secondary:active:not(:disabled) {
   background: var(--hairline);
+}
+
+.btn-secondary:disabled {
+  background: var(--paper);
+  color: var(--ink-faint);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-danger {
@@ -2038,8 +2047,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 /* The rows answer to the list's own width, not the window's: beside the
    folders on a tablet the list is narrow while the window is wide. */
 .journal-browse-main { min-width: 0; container-type: inline-size; }
-.journal-list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1em; margin-bottom: 0.5em; }
-.journal-list-head .entity-search-input { flex: 1 1 14rem; min-width: 0; max-width: 24rem; margin: 0; }
+.journal-list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.75em; margin-bottom: 0.5em; }
+.journal-list-head .entity-search-input { flex: 1 1 10rem; min-width: 0; max-width: 24rem; min-height: 44px; box-sizing: border-box; margin: 0; }
 .journal-sort-select { min-height: 44px; padding: 0 0.6em; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm, 6px); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.9em; cursor: pointer; }
 .journal-sort-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .journal-list-range { color: var(--ink-soft); font-size: 0.9em; font-variant-numeric: tabular-nums; }
@@ -2050,8 +2059,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 5rem 6rem 13rem; gap: 0.75em; align-items: center; padding: 0.45em 0.6em; border-bottom: 1px solid var(--hairline); cursor: pointer; }
 .journal-row:hover { background: var(--cream); }
 .journal-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.journal-row-tick { display: flex; align-items: center; justify-content: center; min-height: 24px; }
-.journal-row-tick input { width: 1.1rem; height: 1.1rem; margin: 0; }
+.journal-row-tick { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.journal-row-tick input { width: 20px; height: 20px; margin: 0; cursor: pointer; }
 .journal-row-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .journal-row-badge { margin-left: 0.5em; padding: 0 0.4em; border-radius: 999px; font-size: 0.75em; background: var(--cream-bright); color: var(--ink-soft); }
 .journal-row-notes, .journal-row-date { color: var(--ink-soft); font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2068,11 +2077,27 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-tidy-card button { align-self: flex-start; margin-top: 0.25em; }
 .journal-tidy-panel h3 { margin: 0 0 0.25em; font-size: 1.15em; }
 .journal-tidy-lede { margin: 0 0 0.75em; color: var(--ink-soft); }
-.journal-tidy-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1em; margin: 0.5em 0; }
+.journal-tidy-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--panel);
+  padding: 0.4em 0 0.6em;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 0.35em;
+}
+.journal-tidy-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1em; margin: 0.25em 0; }
 .journal-tidy-count { color: var(--ink-soft); font-size: 0.9em; font-variant-numeric: tabular-nums; }
-.journal-tidy-link { padding: 0; border: 0; background: none; color: var(--orange-text-aa); font: inherit; font-size: 0.9em; cursor: pointer; }
+.journal-tidy-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--orange-text-aa); font: inherit; font-size: 0.9em; cursor: pointer; }
 .journal-tidy-pager { display: inline-flex; gap: 0.25em; margin-left: auto; align-items: center; }
-.journal-tidy-actions { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; margin-top: 0.9em; }
+.journal-tidy-actions { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; margin-top: 0.5em; }
+.workspace-content .btn,
+.workspace-content .journal-tidy-actions button,
+.workspace-content .journal-folder {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
 .journal-tidy-note { margin: 0.75em 0 0; color: var(--ink-faint); font-size: 0.85em; }
 .journal-tidy-more { margin-top: 0.75em; color: var(--ink-soft); font-size: 0.9em; }
 .journal-tidy-more p { margin: 0.4em 0 0; }
@@ -11678,6 +11703,8 @@ function renderIdsPanel() {
   const captured = new Set(tidyState.captured);
   const total = tidyState.captured.length;
   const running = tidyState.running;
+  const sticky = document.createElement('div');
+  sticky.className = 'journal-tidy-sticky';
   const bar = document.createElement('div');
   bar.className = 'journal-tidy-bar';
   const count = document.createElement('span');
@@ -11685,7 +11712,34 @@ function renderIdsPanel() {
   count.dataset.tidyCount = 'ids';
   const ticked = idSelection().length;
   count.textContent = window.JournalI18n.render('journal.window.entities.list.selected.count', [...entityCountArgs('selected', ticked), ...entityCountArgs('total', total)]);
-  bar.append(count, tidyPager(tidyState.idsPage, total, async (page) => {
+  bar.append(count);
+  if (ticked < total) {
+    const selectAll = document.createElement('button');
+    selectAll.type = 'button';
+    selectAll.className = 'journal-tidy-link';
+    selectAll.dataset.action = 'ids-select-all';
+    selectAll.textContent = window.JournalI18n.render('journal.window.entities.list.select.all.count', [...entityCountArgs('total', total)]);
+    selectAll.disabled = running;
+    selectAll.onclick = () => {
+      tidyState.unticked.clear();
+      renderIdsPanel();
+    };
+    bar.append(selectAll);
+  }
+  if (ticked > 0) {
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'journal-tidy-link';
+    clear.dataset.action = 'ids-clear';
+    clear.textContent = window.JournalI18n.render('journal.window.entities.visible.text.clear.selection');
+    clear.disabled = running;
+    clear.onclick = () => {
+      tidyState.captured.forEach(id => tidyState.unticked.add(id));
+      renderIdsPanel();
+    };
+    bar.append(clear);
+  }
+  bar.append(tidyPager(tidyState.idsPage, total, async (page) => {
     tidyState.idsPage = page;
     tidyState.idsPageData = page === 0 ? tidyState.data : null;
     renderIdsPanel();
@@ -11698,11 +11752,10 @@ function renderIdsPanel() {
       renderIdsPanel();
     }
   }));
-  panel.append(bar);
+  sticky.append(bar);
   const note = document.createElement('p');
   note.className = 'journal-tidy-note';
   note.textContent = window.JournalI18n.render('journal.window.entities.visible.text.unticked.ones.stay.as.they.are');
-  panel.append(note);
   const actions = document.createElement('div');
   actions.className = 'journal-tidy-actions';
   const notNow = document.createElement('button');
@@ -11718,7 +11771,8 @@ function renderIdsPanel() {
   hide.disabled = running || ticked === 0 || Boolean(tidyState.op && tidyState.op.phase !== 'finished');
   hide.onclick = () => startBulkHide();
   actions.append(notNow, hide);
-  panel.append(actions);
+  sticky.append(actions);
+  panel.append(sticky, note);
   if (running && tidyState.op?.phase === 'hiding') {
     const progress = document.createElement('p');
     progress.className = 'journal-tidy-status';
@@ -12207,6 +12261,8 @@ function renderDupsPanel() {
   }
   const t = tidyState.dupSelected.size;
   const busy = tidyState.dupBusy;
+  const sticky = document.createElement('div');
+  sticky.className = 'journal-tidy-sticky';
   const bar = document.createElement('div');
   bar.className = 'journal-tidy-bar';
   const count = document.createElement('span');
@@ -12252,7 +12308,7 @@ function renderDupsPanel() {
       renderDupsPanel();
     }
   }));
-  panel.append(bar);
+  sticky.append(bar);
   const actions = document.createElement('div');
   actions.className = 'journal-tidy-actions';
   const notNow = document.createElement('button');
@@ -12283,7 +12339,8 @@ function renderDupsPanel() {
     renderDupsPanel();
   };
   actions.append(notNow, keep, merge);
-  panel.append(actions);
+  sticky.append(actions);
+  panel.append(sticky);
   if (tidyState.dupConfirm && tidyState.dupConfirm.kept && !busy && !tidyState.dupConfirm.pendingReport) {
     const confirmBox = renderMergeConfirm(tidyState.dupConfirm);
     panel.append(confirmBox);
@@ -12449,7 +12506,7 @@ async function keepDuplicatesSeparate() {
   if (!members.length) return;
   tidyState.dupBusy = true;
   tidyState.dupConfirm = null;
-  tidyState.dupStatus = null;
+  tidyState.dupStatus = window.JournalI18n.render('journal.window.entities.merge.keep.progress', [...entityCountArgs('total', members.length)]);
   renderDupsPanel();
   const rows = members.flatMap(member => member.rows);
   for (let start = 0; start < rows.length; start += TIDY_HIDE_BATCH) {

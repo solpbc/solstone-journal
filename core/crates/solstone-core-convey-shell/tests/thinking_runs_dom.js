@@ -316,6 +316,7 @@ async function main() {
     followBrainCheck,
     requestBrainCheck,
     applyCopy,
+    runModelLabel,
     runProviderLabel,
     CHATGPT_ATTEMPT_STORAGE_KEY,
     get accessUnknownRereadMs() { return accessUnknownRereadMs; },
@@ -2544,6 +2545,21 @@ async function main() {
 
   // 11. A runs row with provider chatgpt shows the provider_labels.chatgpt sentinel
   assert.strictEqual(thinking.runProviderLabel({ provider: 'chatgpt' }), 'SENTINEL_CHATGPT_LABEL', 'runs row with provider chatgpt shows SENTINEL_CHATGPT_LABEL');
+  assert.strictEqual(
+    thinking.runProviderLabel({ provider: 'confidential' }),
+    context.window.JournalI18n.render('journal.window.shared.date.format.lane.spp'),
+    'confidential runs show confidential processing as provider',
+  );
+  assert.strictEqual(
+    thinking.runModelLabel({ provider: 'confidential', model: 'Qwen/Qwen3.5-4B' }),
+    'Qwen 3.5 4B',
+    'confidential Qwen3.5-4B model label omits raw HF prefix and local suffix',
+  );
+  assert.strictEqual(
+    thinking.runModelLabel({ provider: 'local', model: 'local/qwen3.5-4b' }),
+    context.window.JournalI18n.render('journal.window.thinking.window.explanation.qwen.b.local'),
+    'bundled local Qwen3.5-4B keeps its local suffix',
+  );
 
   // 12. Glance fixtures with brain.action across all states
   // a) chatgpt_usage_limit

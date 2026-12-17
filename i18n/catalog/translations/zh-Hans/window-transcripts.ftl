@@ -1806,7 +1806,7 @@ journal.window.notifications.state.resolved = 已解决
 
 journal.window.notifications.state.withdrawn = 已撤回
 
-journal.window.notifications.today = 今天
+journal.window.notifications.today = 回到今天
 
 journal.window.notifications.today.count = { $count ->
    *[other] 通知 · { $count }

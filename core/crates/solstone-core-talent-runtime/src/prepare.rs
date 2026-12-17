@@ -682,37 +682,45 @@ fn source_count(counts: &solstone_core_transcripts::SourceCounts, source: &str) 
 
 /// The provider and the model a run's records name. On a local endpoint
 /// generation sends the endpoint's served model, never the configured active
-/// model, so the records name the served one.
+/// model, so the records name the served one — and confidential endpoints
+/// record provider `"confidential"` rather than `"local"` so runs views don't
+/// label confidential processing as local thinking.
 fn configured_brain(journal: &Path) -> (String, String) {
     let configured = read_journal_config(journal);
     let active = configured
         .as_ref()
         .and_then(|value| value.pointer("/providers/active"));
-    let provider = active
+    let configured_provider = active
         .and_then(|value| value.get("provider"))
         .and_then(Value::as_str)
         .unwrap_or("none")
         .to_owned();
-    let served = configured
+    let resolved = configured
         .as_ref()
         .and_then(Value::as_object)
-        .filter(|_| provider == "local")
+        .filter(|_| configured_provider == "local")
         .and_then(
             |config| match solstone_core_local::resolve_local_endpoint(config) {
-                solstone_core_local::LocalEndpointResolution::Byo(endpoint) => {
-                    Some(endpoint.served_model_id)
-                }
+                solstone_core_local::LocalEndpointResolution::Byo(endpoint) => Some((
+                    if endpoint.is_confidential {
+                        "confidential".to_owned()
+                    } else {
+                        configured_provider.clone()
+                    },
+                    endpoint.served_model_id,
+                )),
                 solstone_core_local::LocalEndpointResolution::Bundled => None,
             },
         );
-    let model = served.unwrap_or_else(|| {
-        active
-            .and_then(|value| value.get("model"))
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_owned()
-    });
-    (provider, model)
+    if let Some((provider, model)) = resolved {
+        return (provider, model);
+    }
+    let model = active
+        .and_then(|value| value.get("model"))
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_owned();
+    (configured_provider, model)
 }
 
 pub(crate) fn mobile_local_timeout(
@@ -1158,33 +1166,39 @@ mod tests {
         let journal = tempfile::tempdir().unwrap();
         fs::create_dir_all(journal.path().join("config")).unwrap();
         let endpoint = r#""local":{"endpoint_url":"https://endpoint.invalid/v1","served_model_id":"served-model"}"#;
-        for (config, expected) in [
+        for (config, expected_provider, expected_model) in [
             (
                 r#"{"providers":{"active":{"provider":"local","model":"local/qwen3.5-4b"}}}"#
                     .to_owned(),
+                "local",
                 "local/qwen3.5-4b",
             ),
             (
                 format!(
                     r#"{{"providers":{{"active":{{"provider":"local","model":"local/qwen3.5-4b"}},{endpoint}}}}}"#
                 ),
+                "local",
                 "served-model",
             ),
             (
                 format!(
                     r#"{{"providers":{{"active":{{"provider":"local","model":"local/qwen3.5-4b"}},{endpoint}}},"services":{{"confidential":{{}}}}}}"#
                 ),
+                "confidential",
                 "served-model",
             ),
             (
                 format!(
                     r#"{{"providers":{{"active":{{"provider":"google","model":"gemini-model"}},{endpoint}}}}}"#
                 ),
+                "google",
                 "gemini-model",
             ),
         ] {
             fs::write(journal.path().join("config").join("journal.json"), &config).unwrap();
-            assert_eq!(configured_brain(journal.path()).1, expected, "{config}");
+            let (provider, model) = configured_brain(journal.path());
+            assert_eq!(provider, expected_provider, "{config}");
+            assert_eq!(model, expected_model, "{config}");
         }
     }
 

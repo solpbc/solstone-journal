@@ -456,11 +456,11 @@ journal.window.backup.copy.offload.backup.only.label = బ్యాకప్‌�
 
 journal.window.backup.copy.offload.disable.note = తొలగించడానికి పాత అసలు ప్రతుల జాబితా ఇక కనిపించదు. ఇప్పటికే మీ బ్యాకప్‌లో మాత్రమే ఉన్న పాత అసలు ప్రతులు అక్కడే ఎన్‌క్రిప్ట్ అయి ఉంటాయి. వాటిని ఎప్పుడైనా రీస్టోర్ చేయవచ్చు.
 
-journal.window.backup.copy.offload.enable.hint = బ్యాకప్ ధృవీకరణ తర్వాత ఎంత పాత మీడియా ఈ కంప్యూటర్ నుండి వెళ్ళవచ్చో ఎంచుకోండి.
+journal.window.backup.copy.offload.enable.hint = బ్యాకప్ ధృవీకరణ తర్వాత ఎంత పాత మీడియా మీ జర్నల్ కంప్యూటర్ నుండి వెళ్ళవచ్చో ఎంచుకోండి.
 
-journal.window.backup.copy.offload.help.budget.gb = బ్యాకప్ అయిన పాత అసలు ప్రతులను తీసివేయడానికి జాబితాలో చేర్చే ముందు, ఈ కంప్యూటర్‌లో అసలు మీడియా (ఆడియో, వీడియో, స్క్రీన్ ఫ్రేమ్‌లు) కోసం ఉండే గరిష్ఠ చోటు.
+journal.window.backup.copy.offload.help.budget.gb = బ్యాకప్ అయిన పాత అసలు ప్రతులను తీసివేయడానికి జాబితాలో చేర్చే ముందు, మీ జర్నల్ కంప్యూటర్‌లో అసలు మీడియా (ఆడియో, వీడియో, స్క్రీన్ ఫ్రేమ్‌లు) కోసం ఉండే గరిష్ఠ చోటు.
 
-journal.window.backup.copy.offload.help.floor.gb = ఈ డ్రైవ్‌లో ఉంచాల్సిన కనిష్ఠ ఖాళీ చోటు.
+journal.window.backup.copy.offload.help.floor.gb = మీ జర్నల్ డ్రైవ్‌లో ఉంచాల్సిన కనిష్ఠ ఖాళీ చోటు.
 
 journal.window.backup.copy.offload.invalid.limits = ప్రతి పరిమితికి సున్నా కంటే పెద్ద సంఖ్య ఇవ్వండి, తర్వాత మళ్ళీ సేవ్ చేయండి.
 
@@ -474,7 +474,7 @@ journal.window.backup.copy.offload.labels.device.free = ఖాళీ చోట�
 
 journal.window.backup.copy.offload.labels.device.total = మొత్తం చోటు
 
-journal.window.backup.copy.offload.labels.eligible = ఈ కంప్యూటర్ నుండి వెళ్ళడానికి సిద్ధం
+journal.window.backup.copy.offload.labels.eligible = మీ జర్నల్ కంప్యూటర్ నుండి వెళ్ళడానికి సిద్ధం
 
 journal.window.backup.copy.offload.labels.floor.gb = కనిష్ఠ ఖాళీ చోటు
 
@@ -490,11 +490,11 @@ journal.window.backup.copy.offload.labels.last.restore = చివరి రీ�
 
 journal.window.backup.copy.offload.labels.last.verify = చివరి ధృవీకరణ
 
-journal.window.backup.copy.offload.labels.projected = తీసివేసిన తర్వాత ఈ కంప్యూటర్‌లో
+journal.window.backup.copy.offload.labels.projected = తీసివేసిన తర్వాత మీ జర్నల్ కంప్యూటర్‌లో
 
-journal.window.backup.copy.offload.labels.proposed = ఈ కంప్యూటర్ నుంచి తీసివేయడానికి సూచించినవి
+journal.window.backup.copy.offload.labels.proposed = మీ జర్నల్ కంప్యూటర్ నుంచి తీసివేయడానికి సూచించినవి
 
-journal.window.backup.copy.offload.labels.raw.media = ఈ కంప్యూటర్‌లో
+journal.window.backup.copy.offload.labels.raw.media = మీ జర్నల్ కంప్యూటర్‌లో
 
 journal.window.backup.copy.offload.labels.under.one.mb = 1 { $slot1 } కంటే తక్కువ
 
@@ -512,7 +512,7 @@ journal.window.backup.copy.offload.not.ready = మీడియా బయటి�
 
 journal.window.backup.copy.offload.paused.enable.note = మీడియా బయటికి తరలించడం ఆన్ చేయడానికి బ్యాకప్ కొనసాగించండి.
 
-journal.window.backup.copy.offload.paused.note = మీడియా బయటికి తరలింపు బ్యాకప్‌తో పాటు పాజ్ అయి ఉంది. మీరు కొనసాగించే వరకు ఈ కంప్యూటర్ నుండి మీడియా వెళ్ళదు.
+journal.window.backup.copy.offload.paused.note = మీడియా బయటికి తరలింపు బ్యాకప్‌తో పాటు పాజ్ అయి ఉంది. మీరు కొనసాగించే వరకు మీ జర్నల్ కంప్యూటర్ నుండి మీడియా వెళ్ళదు.
 
 journal.window.backup.copy.offload.preparation.checking = సిద్ధం సరిచూస్తోంది…
 
@@ -594,7 +594,7 @@ journal.window.backup.copy.offload.result.labels.unknown = ఫలితం అ�
 
 journal.window.backup.copy.offload.stakes = ఇది తర్వాత, మీ పాత రోజుల ఏకైక కాపీ మీ బ్యాకప్‌లో ఉంటుంది. రికవరీ కీ పోతే వాటిని ఎవరూ రీస్టోర్ చేయలేరు. { $slot1 } కూడా కాదు.
 
-journal.window.backup.copy.offload.stakes.v2 = మీడియాను బయటికి తరలించడం ముందు మీ బ్యాకప్‌ను ధృవీకరిస్తుంది, ఆపై అసలు ప్రతుల పేజీలో పాత అసలు ప్రతులను జాబితా చేస్తుంది. మీరు అక్కడ ఆమోదించే వరకు ఈ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు. ఆ తర్వాత ఏకైక కాపీ మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌లో ఉంటుంది. దాన్ని మీ రికవరీ కీతోనే తెరవగలరు.
+journal.window.backup.copy.offload.stakes.v2 = మీడియాను బయటికి తరలించడం ముందు మీ బ్యాకప్‌ను ధృవీకరిస్తుంది, ఆపై అసలు ప్రతుల వీక్షణలో పాత అసలు ప్రతులను జాబితా చేస్తుంది. మీరు అక్కడ ఆమోదించే వరకు మీ జర్నల్ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు. ఆ తర్వాత ఏకైక కాపీ మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌లో ఉంటుంది. దాన్ని మీ రికవరీ కీతోనే తెరవగలరు.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = మీడియా బయటికి తరలింపు పాత మీడియాను ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు చేర్చలేకపోయింది.
 
@@ -1276,7 +1276,7 @@ journal.window.backup.visible.text.loading.backup.settings = బ్యాకప�
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = కొనసాగుతున్న బ్యాకప్‌కు బదులు ఒకసారి తీసుకునే తరలించగల ZIP కావాలా?
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = పాత ఫైల్‌లు ఈ కంప్యూటర్ నుండి తరలించబడ్డాయి. మీ పూర్తి బ్యాకప్‌లో ఇక్కడ ఉన్న ఫైల్‌లు కూడా ఉంటాయి.
+journal.window.backup.visible.text.older.files.moved.off.this.computer = పాత ఫైల్‌లు మీ జర్నల్ కంప్యూటర్ నుండి తరలించబడ్డాయి. మీ పూర్తి బ్యాకప్‌లో అక్కడ ఉన్న ఫైల్‌లు కూడా ఉంటాయి.
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = ఇది పూర్తయ్యే వరకు ఒక బ్యాకప్ వేచి ఉంటుంది. ఈ పేజీ వదిలి వెళ్ళవచ్చు.
 

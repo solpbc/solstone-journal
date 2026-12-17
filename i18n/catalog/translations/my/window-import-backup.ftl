@@ -410,11 +410,11 @@ journal.window.backup.copy.offload.backup.only.label = အရန်မိတ္�
 
 journal.window.backup.copy.offload.disable.note = ဖယ်ရှားနိုင်သည့် မူရင်းအဟောင်းများကို စာရင်းမပြတော့ပါ။ အရန်မိတ္တူတွင်သာ ရှိပြီးသား မူရင်းအဟောင်းများသည် ကုဒ်ဝှက်ထားလျက် ထိုနေရာတွင် ဆက်ရှိပြီး အချိန်မရွေး ပြန်ယူနိုင်သည်။
 
-journal.window.backup.copy.offload.enable.hint = အရန်မိတ္တူကို စစ်ပြီးလျှင် ဤကွန်ပျူတာမှ မီဒီယာအဟောင်း မည်မျှ ရွှေ့နိုင်မည်ကို ရွေးပါ။
+journal.window.backup.copy.offload.enable.hint = အရန်မိတ္တူကို စစ်ပြီးလျှင် သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မီဒီယာအဟောင်း မည်မျှ ရွှေ့နိုင်မည်ကို ရွေးပါ။
 
-journal.window.backup.copy.offload.help.budget.gb = အရန်သိမ်းထားသည့် မူရင်းအဟောင်းများကို ဖယ်ရှားရန် စာရင်းမတင်မီ မူရင်းမီဒီယာ (အသံ၊ ဗီဒီယိုနှင့် မျက်နှာပြင်ပုံကွက်များ) အတွက် ဤကွန်ပျူတာပေါ်ရှိ အများဆုံး နေရာပမာဏ။
+journal.window.backup.copy.offload.help.budget.gb = အရန်သိမ်းထားသည့် မူရင်းအဟောင်းများကို ဖယ်ရှားရန် စာရင်းမတင်မီ မူရင်းမီဒီယာ (အသံ၊ ဗီဒီယိုနှင့် မျက်နှာပြင်ပုံကွက်များ) အတွက် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အများဆုံး နေရာပမာဏ။
 
-journal.window.backup.copy.offload.help.floor.gb = ဤဒရိုက်ဗ်တွင် ချန်ထားမည့် အနည်းဆုံး နေရာလွတ်။
+journal.window.backup.copy.offload.help.floor.gb = သင့်ဂျာနယ်၏ ဒရိုက်ဗ်တွင် ချန်ထားမည့် အနည်းဆုံး နေရာလွတ်။
 
 journal.window.backup.copy.offload.invalid.limits = ကန့်သတ်ချက်တိုင်းတွင် သုညထက်ကြီးသည့် ကိန်းထည့်ပြီး ပြန်သိမ်းပါ။
 
@@ -428,7 +428,7 @@ journal.window.backup.copy.offload.labels.device.free = နေရာလွတ်
 
 journal.window.backup.copy.offload.labels.device.total = စုစုပေါင်း နေရာ
 
-journal.window.backup.copy.offload.labels.eligible = ဤကွန်ပျူတာမှ ရွှေ့နိုင်ပြီ
+journal.window.backup.copy.offload.labels.eligible = သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ရွှေ့နိုင်ပြီ
 
 journal.window.backup.copy.offload.labels.floor.gb = အနည်းဆုံး ချန်မည့်နေရာလွတ်
 
@@ -444,11 +444,11 @@ journal.window.backup.copy.offload.labels.last.restore = နောက်ဆု�
 
 journal.window.backup.copy.offload.labels.last.verify = နောက်ဆုံး စစ်ဆေးမှု
 
-journal.window.backup.copy.offload.labels.projected = ဖယ်ရှားပြီးနောက် ဤကွန်ပျူတာတွင် ကျန်မည့်ပမာဏ
+journal.window.backup.copy.offload.labels.projected = ဖယ်ရှားပြီးနောက် သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင်
 
-journal.window.backup.copy.offload.labels.proposed = ဤကွန်ပျူတာမှ ရွှေ့ရန် အကြံပြုထားသည်
+journal.window.backup.copy.offload.labels.proposed = သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ရွှေ့ရန် အကြံပြုထားသည်
 
-journal.window.backup.copy.offload.labels.raw.media = ဤကွန်ပျူတာတွင်
+journal.window.backup.copy.offload.labels.raw.media = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင်
 
 journal.window.backup.copy.offload.labels.under.one.mb = 1 { $slot1 } အောက်
 
@@ -466,7 +466,7 @@ journal.window.backup.copy.offload.not.ready = မီဒီယာ မရွှ�
 
 journal.window.backup.copy.offload.paused.enable.note = မီဒီယာ ရွှေ့သိမ်းခြင်း ဖွင့်ရန် အရန်သိမ်းခြင်း ပြန်စပါ။
 
-journal.window.backup.copy.offload.paused.note = အရန်သိမ်းခြင်းနှင့်အတူ မီဒီယာ ရွှေ့သိမ်းခြင်းပါ ခေတ္တရပ်ထားသည်။ ပြန်စသည်အထိ ဤကွန်ပျူတာမှ မီဒီယာ မရွှေ့ပါ။
+journal.window.backup.copy.offload.paused.note = အရန်သိမ်းခြင်းနှင့်အတူ မီဒီယာ ရွှေ့သိမ်းခြင်းပါ ခေတ္တရပ်ထားသည်။ ပြန်စသည်အထိ သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မီဒီယာ မရွှေ့ပါ။
 
 journal.window.backup.copy.offload.preparation.checking = ပြင်ဆင်မှုကို စစ်နေသည်…
 
@@ -548,7 +548,7 @@ journal.window.backup.copy.offload.result.labels.unknown = ရလဒ် မရ�
 
 journal.window.backup.copy.offload.stakes = ထို့နောက် ရက်ဟောင်းများ၏ မိတ္တူကို အရန်မိတ္တူတွင်သာ သိမ်းထားမည်။ ပြန်ရယူကီးပျောက်လျှင် { $slot1 } အပါအဝင် မည်သူမျှ ပြန်မယူပေးနိုင်ပါ။
 
-journal.window.backup.copy.offload.stakes.v2 = မီဒီယာ ရွှေ့သိမ်းရာတွင် အရန်မိတ္တူကို စစ်ပြီး မူရင်းအဟောင်းများကို မူရင်းများစာမျက်နှာတွင် စာရင်းပြသည်။ ထိုနေရာတွင် အတည်ပြုသည်အထိ ဤကွန်ပျူတာမှ ဘာမှ မဖယ်ရှားပါ။ ထို့နောက် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူတွင်သာ ကျန်ပြီး ပြန်ရယူကီးဖြင့်သာ ဖွင့်နိုင်သည်။
+journal.window.backup.copy.offload.stakes.v2 = မီဒီယာ ရွှေ့သိမ်းရာတွင် အရန်မိတ္တူကို စစ်ပြီး မူရင်းအဟောင်းများကို မူရင်းများမြင်ကွင်းတွင် စာရင်းပြသည်။ ထိုနေရာတွင် အတည်ပြုသည်အထိ သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ဘာမှ မဖယ်ရှားပါ။ ထို့နောက် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူတွင်သာ ကျန်ပြီး ပြန်ရယူကီးဖြင့်သာ ဖွင့်နိုင်သည်။
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = မီဒီယာအဟောင်းများကို ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူထဲ မထည့်နိုင်ခဲ့ပါ။
 
@@ -1197,7 +1197,7 @@ journal.window.backup.visible.text.loading.backup.settings = အရန်သိ�
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = ဆက်တိုက် အရန်သိမ်းမည့်အစား တစ်ကြိမ်သုံး သယ်ယူနိုင်သည့် ZIP ဖိုင် လိုပါသလား။
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = ဖိုင်အဟောင်းများကို ဤကွန်ပျူတာမှ ရွှေ့ထားသည်။ ဤနေရာတွင် ရှိနေသေးသည့် ဖိုင်များလည်း အရန်မိတ္တူအပြည့်တွင် ပါသည်။
+journal.window.backup.visible.text.older.files.moved.off.this.computer = ဖိုင်အဟောင်းများကို သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ရွှေ့ထားသည်။ ထိုနေရာတွင် ရှိနေသေးသည့် ဖိုင်များလည်း အရန်မိတ္တူအပြည့်တွင် ပါသည်။
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = ယင်းပြီးသည်အထိ အရန်သိမ်းခြင်းကို ဆိုင်းထားသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
 

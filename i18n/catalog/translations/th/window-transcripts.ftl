@@ -1806,7 +1806,7 @@ journal.window.notifications.state.resolved = แก้ไขแล้ว
 
 journal.window.notifications.state.withdrawn = ถอนออกแล้ว
 
-journal.window.notifications.today = วันนี้
+journal.window.notifications.today = ไปที่วันนี้
 
 journal.window.notifications.today.count = { $count ->
    *[other] การแจ้งเตือน · { $count }

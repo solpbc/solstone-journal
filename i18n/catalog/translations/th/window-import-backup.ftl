@@ -410,11 +410,11 @@ journal.window.backup.copy.offload.backup.only.label = เก็บไว้ใ�
 
 journal.window.backup.copy.offload.disable.note = หยุดแสดงไฟล์ต้นฉบับเก่าให้เลือกนำออก ไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองเท่านั้นจะยังเก็บแบบเข้ารหัสอยู่ที่นั่นและกู้คืนได้ทุกเมื่อ
 
-journal.window.backup.copy.offload.enable.hint = เลือกปริมาณสื่อเก่าที่จะย้ายออกจากเครื่องนี้ได้หลังตรวจสอบข้อมูลสำรองแล้ว
+journal.window.backup.copy.offload.enable.hint = เลือกปริมาณสื่อเก่าที่จะย้ายออกจากคอมพิวเตอร์ของ journal คุณได้หลังตรวจสอบข้อมูลสำรองแล้ว
 
-journal.window.backup.copy.offload.help.budget.gb = พื้นที่สูงสุดบนคอมพิวเตอร์เครื่องนี้สำหรับสื่อต้นฉบับ (เสียง วิดีโอ และเฟรมภาพหน้าจอ) ก่อนที่ไฟล์ต้นฉบับที่เก่ากว่าซึ่งสำรองข้อมูลไว้แล้วจะแสดงในรายการเพื่อนำออก
+journal.window.backup.copy.offload.help.budget.gb = พื้นที่สูงสุดบนคอมพิวเตอร์ของ journal คุณสำหรับสื่อต้นฉบับ (เสียง วิดีโอ และเฟรมภาพหน้าจอ) ก่อนที่ไฟล์ต้นฉบับที่เก่ากว่าซึ่งสำรองข้อมูลไว้แล้วจะแสดงในรายการเพื่อนำออก
 
-journal.window.backup.copy.offload.help.floor.gb = พื้นที่ว่างขั้นต่ำที่จะเหลือไว้ในไดรฟ์นี้
+journal.window.backup.copy.offload.help.floor.gb = พื้นที่ว่างขั้นต่ำที่จะเหลือไว้ในไดรฟ์ของ journal คุณ
 
 journal.window.backup.copy.offload.invalid.limits = ป้อนตัวเลขที่มากกว่า 0 ในแต่ละช่อง แล้วบันทึกอีกครั้ง
 
@@ -428,7 +428,7 @@ journal.window.backup.copy.offload.labels.device.free = พื้นที่ว
 
 journal.window.backup.copy.offload.labels.device.total = พื้นที่ทั้งหมด
 
-journal.window.backup.copy.offload.labels.eligible = พร้อมย้ายออกจากเครื่องนี้
+journal.window.backup.copy.offload.labels.eligible = พร้อมย้ายออกจากคอมพิวเตอร์ของ journal คุณ
 
 journal.window.backup.copy.offload.labels.floor.gb = พื้นที่ว่างขั้นต่ำ
 
@@ -444,11 +444,11 @@ journal.window.backup.copy.offload.labels.last.restore = กู้คืนค�
 
 journal.window.backup.copy.offload.labels.last.verify = การตรวจสอบครั้งล่าสุด
 
-journal.window.backup.copy.offload.labels.projected = บนเครื่องนี้หลังนำออก
+journal.window.backup.copy.offload.labels.projected = บนคอมพิวเตอร์ของ journal คุณหลังนำออก
 
-journal.window.backup.copy.offload.labels.proposed = เสนอให้นำออกจากเครื่องนี้
+journal.window.backup.copy.offload.labels.proposed = เสนอให้นำออกจากคอมพิวเตอร์ของ journal คุณ
 
-journal.window.backup.copy.offload.labels.raw.media = บนเครื่องนี้
+journal.window.backup.copy.offload.labels.raw.media = บนคอมพิวเตอร์ของ journal คุณ
 
 journal.window.backup.copy.offload.labels.under.one.mb = ต่ำกว่า 1 { $slot1 }
 
@@ -466,7 +466,7 @@ journal.window.backup.copy.offload.not.ready = เปิดข้อมูลส
 
 journal.window.backup.copy.offload.paused.enable.note = สำรองข้อมูลต่อเพื่อเปิดการย้ายสื่อออกจากเครื่อง
 
-journal.window.backup.copy.offload.paused.note = พักการย้ายสื่อออกจากเครื่องพร้อมการสำรองข้อมูล สื่อจะยังอยู่บนเครื่องนี้จนกว่าคุณจะทำต่อ
+journal.window.backup.copy.offload.paused.note = พักการย้ายสื่อออกจากเครื่องพร้อมการสำรองข้อมูล สื่อจะยังอยู่บนคอมพิวเตอร์ของ journal คุณจนกว่าคุณจะทำต่อ
 
 journal.window.backup.copy.offload.preparation.checking = กำลังตรวจสอบการเตรียมข้อมูล…
 
@@ -548,7 +548,7 @@ journal.window.backup.copy.offload.result.labels.unknown = ไม่มีข้
 
 journal.window.backup.copy.offload.stakes = หลังจากนี้ ข้อมูลสำรองจะเก็บสำเนาของวันเก่าไว้เพียงชุดเดียว หากทำคีย์กู้คืนหาย จะไม่มีใครกู้คืนได้ แม้แต่ { $slot1 }
 
-journal.window.backup.copy.offload.stakes.v2 = การย้ายสื่อออกจากเครื่องจะตรวจสอบข้อมูลสำรอง แล้วแสดงไฟล์ต้นฉบับเก่าในหน้าไฟล์ต้นฉบับ เครื่องนี้จะยังเก็บทุกอย่างไว้จนกว่าคุณจะอนุมัติในหน้านั้น หลังจากนั้นสำเนาเดียวจะอยู่ในข้อมูลสำรองที่เข้ารหัสและเปิดได้ด้วยคีย์กู้คืนของคุณเท่านั้น
+journal.window.backup.copy.offload.stakes.v2 = การย้ายสื่อออกจากเครื่องจะตรวจสอบข้อมูลสำรอง แล้วแสดงไฟล์ต้นฉบับเก่าในมุมมองไฟล์ต้นฉบับ คอมพิวเตอร์ของ journal คุณจะยังเก็บทุกอย่างไว้จนกว่าคุณจะอนุมัติที่นั่น หลังจากนั้นสำเนาเดียวจะอยู่ในข้อมูลสำรองที่เข้ารหัสและเปิดได้ด้วยคีย์กู้คืนของคุณเท่านั้น
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = เพิ่มสื่อเก่าลงในข้อมูลสำรองที่เข้ารหัสไม่ได้
 
@@ -1197,7 +1197,7 @@ journal.window.backup.visible.text.loading.backup.settings = กำลังโ�
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = ต้องการไฟล์ ZIP แบบพกพาครั้งเดียวแทนการสำรองข้อมูลต่อเนื่องไหม?
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = ไฟล์เก่าถูกย้ายออกจากเครื่องนี้แล้ว ข้อมูลสำรองแบบเต็มรวมไฟล์ที่ยังอยู่ที่นี่ด้วย
+journal.window.backup.visible.text.older.files.moved.off.this.computer = ไฟล์เก่าถูกย้ายออกจากคอมพิวเตอร์ของ journal คุณแล้ว ข้อมูลสำรองแบบเต็มรวมไฟล์ที่ยังอยู่ที่นั่นด้วย
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = การสำรองข้อมูลจะรอจนกว่างานนี้เสร็จ คุณออกจากหน้านี้ได้
 

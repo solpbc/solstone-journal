@@ -5222,3 +5222,8 @@ journal.window.facets.activities.media.time.unknown = తేదీ లేదు
 journal.window.facets.activities.media.viewer.label.photo = ఫోటో వ్యూయర్
 
 journal.window.facets.activities.media.viewer.label.screenshot = స్క్రీన్‌షాట్ వ్యూయర్
+
+journal.window.entities.merge.keep.progress = { $total_quantity ->
+        [one] { $total } జతను వేరుగా ఉంచుతోంది…
+       *[other] { $total } జతలను వేరుగా ఉంచుతోంది…
+    }

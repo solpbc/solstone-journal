@@ -537,7 +537,7 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
   assert.strictEqual(voiceLinks[0].href, '/app/transcripts/20261212?stream=glow_dev_1#091422_38');
   assert.strictEqual(voiceLinks[0].textContent, i18n.render('journal.window.search.glow.open'));
   assert.strictEqual(voiceCard.querySelectorAll('button').length, 0);
-  assert.strictEqual(voiceCard.querySelectorAll('pre').length, 0);
+  assert.strictEqual(voiceCard.querySelectorAll('.search-source').length, 0);
 
   // 2. Typed hit starting with markdown bold colon must NOT dress up as .search-speaker,
   //    strips trailing " · glow" from stream label, and includes typed modality span.
@@ -602,7 +602,7 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
     text: 'ordinary <strong>audio</strong> hit',
   }, '/app/transcripts/20261212');
   assert.strictEqual(regularCard.querySelectorAll('button').length, 1);
-  assert.strictEqual(regularCard.querySelectorAll('pre').length, 1);
+  assert.strictEqual(regularCard.querySelectorAll('.search-source').length, 1);
 });
 
 require('./search_contract_dom.js')({ manifestDir, searchHtml, dateFormatSource, test: asyncTest })

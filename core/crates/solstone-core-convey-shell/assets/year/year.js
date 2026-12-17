@@ -664,6 +664,8 @@
 
     function show() {
       const state = stateFromSearch(global.location.search);
+      asks += 1;
+      const ask = asks;
       const goodRead = read && read.status === 200 && read.body && isYear(read.body.year);
       const hasThreads = !(read && read.body && read.body.threads === false);
       if (goodRead && (readYear === state.year || heldYear() === state.year) && (state.view !== 'threads' || hasThreads)) {
@@ -678,11 +680,28 @@
         return;
       }
       // Only the latest ask draws. The read can take a while on a busy
-      // journal, so the page says what it is waiting for meanwhile.
-      asks += 1;
-      const ask = asks;
+      // journal, so keep the year heading and days/threads switcher mounted
+      // when a prior read already established them and show loading below.
       if (global.SurfaceState && typeof global.SurfaceState.loading === 'function') {
-        root.innerHTML = global.SurfaceState.loading({ text: global.JournalI18n.render('journal.window.loading.year'), busy: false });
+        const loadingHtml = global.SurfaceState.loading({ text: global.JournalI18n.render('journal.window.loading.year'), busy: false });
+        const prior = (goodRead && read.body) || (lastGood && lastGood.body) || null;
+        if (prior && isYear(prior.year)) {
+          if (opts.dayGrid) opts.dayGrid.mount(gridHost, { mode: 'select' });
+          root.textContent = '';
+          const shownYear = state.year || prior.year;
+          drawHead(
+            doc,
+            root,
+            { year: shownYear, years: Array.isArray(prior.years) ? prior.years : [] },
+            { year: shownYear, view: state.view, layer: state.layer },
+            opts,
+          );
+          const loadingSlot = el(doc, 'div', 'year-loading');
+          loadingSlot.innerHTML = loadingHtml;
+          root.appendChild(loadingSlot);
+        } else {
+          root.innerHTML = loadingHtml;
+        }
       }
       load(opts, state.year, state.view).then((answer) => {
         if (ctx.disposed || ask !== asks) return;

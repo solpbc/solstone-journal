@@ -3861,7 +3861,7 @@ journal.window.settings.storage.originals.zero.byte.note =
 
 journal.window.settings.storage.retention.keep.all = అన్నీ ఉంచండి
 
-journal.window.settings.storage.retention.safe.note = ట్రాన్స్క్రిప్ట్‌లు, స్క్రీన్ వివరణలు, కార్యకలాపాలు, సారాంశాలు, జ్ఞాపకాలు చెక్కుచెదరవు. మీరు అసలు ప్రతుల పేజీలో ఆమోదించే వరకు ఈ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు.
+journal.window.settings.storage.retention.safe.note = ట్రాన్స్క్రిప్ట్‌లు, స్క్రీన్ వివరణలు, కార్యకలాపాలు, సారాంశాలు, జ్ఞాపకాలు చెక్కుచెదరవు. మీరు అసలు ప్రతుల వీక్షణలో ఆమోదించే వరకు మీ జర్నల్ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు.
 
 journal.window.settings.storage.storage.config = నిల్వ సెట్టింగ్‌లను చదవలేకపోయింది.
 

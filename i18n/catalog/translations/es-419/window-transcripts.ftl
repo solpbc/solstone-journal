@@ -1577,7 +1577,7 @@ journal.window.notifications.door.unknown = notificaciones recientes
 
 journal.window.notifications.door.zero = todo al día
 
-journal.window.notifications.empty = todavía no hay avisos
+journal.window.notifications.empty = todavía no hay notificaciones
 
 journal.window.notifications.failed = no se pudo abrir este aviso
 
@@ -1731,7 +1731,7 @@ journal.window.notifications.state.resolved = resuelta
 
 journal.window.notifications.state.withdrawn = retirada
 
-journal.window.notifications.today = hoy
+journal.window.notifications.today = ir a hoy
 
 journal.window.notifications.today.count = { $count ->
     [one] notificaciones · { $count }

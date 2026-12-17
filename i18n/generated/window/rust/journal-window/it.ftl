@@ -906,7 +906,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e6164647265737
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e616c736f2e726561636861626c65 = anche gli agenti sulla tua rete possono connettersi al tuo diario.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e726561636865732e6469726563746c79 = gli agenti su questo dispositivo si connettono al tuo diario direttamente.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e726561636865732e6469726563746c79 = gli agenti sul computer del tuo diario si connettono al tuo diario direttamente.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e726561636865732e6469726563746c792e64656661756c74 = il predefinito.
 
@@ -1250,6 +1250,14 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e706c616365732
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e707265736574732e6c6162656c = preimpostazioni rapide
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e617564696f = audio
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e73637265656e2e776974682e73637265656e73686f7473 = { $label } (con screenshot)
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e73637265656e73686f7473 = screenshot
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e7472616e736372697074732e776974682e617564696f = { $label } (con audio)
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e77686f6c652e6a6f75726e616c2e63617465676f72696573 = { $categories }{ " " }in tutto il tuo diario
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e636f6e6e6563742e616e2e6167656e74 = connetti un agente
@@ -1550,7 +1558,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e616
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e64 = e
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e792e6465766963652e6f6e2e612e6e6574776f726b2e74686973 = qualsiasi dispositivo sulla stessa rete può connettersi a essi, comprese altre persone sulla wifi di un bar o di un hotel, o altri clienti di un servizio VPN, ma non la rete internet più ampia.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e792e6465766963652e6f6e2e612e6e6574776f726b2e74686973 = qualsiasi dispositivo sulla stessa rete del computer del tuo diario può connettersi a essi, comprese altre persone sulla wifi di un bar o di un hotel, o altri clienti di un servizio VPN, ma non la rete internet più ampia.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e626f74682e7265636f7264732e666f756e64 = entrambi i record trovati
 
@@ -1680,7 +1688,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7475726e2e69742e6f6e = attivalo
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7475726e2e746869732e6f6e2e666f722e6167656e74732e6f6e = attivalo per gli agenti su altri dispositivi della tua rete wifi o VPN, come Tailscale. finché è attivo, ogni dispositivo sulla stessa rete può connettersi ai suoi indirizzi, anche sul wifi di bar o hotel. l'agente non legge nulla finché non lo connetti con un codice di abbinamento e scegli cosa può vedere.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7475726e2e746869732e6f6e2e666f722e6167656e74732e6f6e = attivalo per gli agenti su altri dispositivi della tua rete wifi o VPN, come Tailscale. finché è attivo, ogni dispositivo sulla stessa rete del computer del tuo diario può connettersi ai suoi indirizzi, anche sul wifi di bar o hotel. l'agente non legge nulla finché non lo connetti con un codice di abbinamento e scegli cosa può vedere.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e74776f2e7265636f7264732e61742e796f75722e646e732e686f7374 = due record presso il tuo host DNS
 
@@ -1774,7 +1782,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e616e7977686572652e61742e796f75722e6f776e2e646f6d61696e = ovunque, sul tuo dominio
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e62792e64656661756c742e6167656e74732e6f6e2e746869732e646576696365 = di default, gli agenti su questo dispositivo si connettono direttamente al tuo diario. anche quelli sul tuo wifi o VPN possono farlo, quando lo attivi.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e62792e64656661756c742e6167656e74732e6f6e2e746869732e646576696365 = di default, gli agenti sul computer del tuo diario si connettono direttamente al tuo diario. anche quelli sul tuo wifi o VPN possono farlo, quando lo attivi.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e636865636b696e672e796f75722e616464726573732e66726f6d2e7468652e6f757473696465 = controllo del tuo indirizzo dall'esterno
 
@@ -2800,11 +2808,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6261636b7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = gli originali meno recenti non compaiono più nell’elenco dei file da rimuovere. quelli già conservati solo nel backup restano lì, cifrati e pronti per il ripristino in qualsiasi momento.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = scegli quanto dei contenuti multimediali più vecchi può lasciare questo computer dopo la verifica del backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = scegli quanto dei contenuti multimediali più vecchi può lasciare il computer del tuo diario dopo la verifica del backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e6275646765742e6762 = spazio massimo su questo computer per i contenuti multimediali originali (audio, video e fotogrammi) prima che gli originali più vecchi di cui è stato fatto il backup vengano elencati per la rimozione.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e6275646765742e6762 = spazio massimo sul computer del tuo diario per i contenuti multimediali originali (audio, video e fotogrammi) prima che gli originali più vecchi di cui è stato fatto il backup vengano elencati per la rimozione.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e666c6f6f722e6762 = spazio libero minimo da mantenere su questa unità.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e666c6f6f722e6762 = spazio libero minimo da mantenere sull'unità del tuo diario.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e696e76616c69642e6c696d697473 = inserisci un numero positivo per ogni limite, poi salva di nuovo.
 
@@ -2818,7 +2826,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6465766963652e746f74616c = spazio totale
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e656c696769626c65 = pronti a lasciare questo computer
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e656c696769626c65 = pronti a lasciare il computer del tuo diario
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e666c6f6f722e6762 = minimo di spazio libero
 
@@ -2834,11 +2842,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e766572696679 = ultima verifica
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f6a6563746564 = su questo computer dopo la rimozione
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f6a6563746564 = sul computer del tuo diario dopo la rimozione
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f706f736564 = proposta di rimozione da questo computer
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f706f736564 = proposta di rimozione dal computer del tuo diario
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e7261772e6d65646961 = su questo computer
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e7261772e6d65646961 = sul computer del tuo diario
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e756e6465722e6f6e652e6d62 = meno di 1 { "MB" }
 
@@ -2856,7 +2864,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6e6f742e7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7061757365642e656e61626c652e6e6f7465 = riprendi il backup per attivare il trasferimento dei contenuti multimediali.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7061757365642e6e6f7465 = il trasferimento dei contenuti multimediali è in pausa insieme al backup. nessun contenuto multimediale lascia questo computer finché non riprendi.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7061757365642e6e6f7465 = il trasferimento dei contenuti multimediali è in pausa insieme al backup. nessun contenuto multimediale lascia il computer del tuo diario finché non riprendi.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7072657061726174696f6e2e636865636b696e67 = controllo della preparazione…
 
@@ -2938,7 +2946,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573756
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b6573 = dopo questo, il tuo backup tiene l'unica copia dei tuoi giorni più vecchi. se perdi la chiave di ripristino, nessuno può ripristinarli. nemmeno { "sol pbc" }.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = il trasferimento dei contenuti multimediali verifica il backup, poi elenca gli originali meno recenti nella pagina originali. nulla viene rimosso da questo computer finché non lo approvi lì. dopo, il backup cifrato conserva l'unica copia, che si apre solo con la tua chiave di ripristino.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = il trasferimento dei contenuti multimediali verifica il backup, poi elenca gli originali meno recenti nella vista originali. nulla viene rimosso dal computer del tuo diario finché non lo approvi lì. dopo, il backup cifrato conserva l'unica copia, che si apre solo con la tua chiave di ripristino.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = durante il trasferimento dei contenuti multimediali non è stato possibile aggiungere i contenuti multimediali più vecchi al backup cifrato.
 
@@ -3652,7 +3660,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e6c6f61646
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e6e6565642e612e6f6e652e74696d652e706f727461626c652e7a6970 = ti serve uno ZIP portatile una tantum invece di un backup periodico?
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e6f6c6465722e66696c65732e6d6f7665642e6f66662e746869732e636f6d7075746572 = i file più vecchi sono stati spostati da questo computer. il tuo backup completo include anche i file ancora qui.
+m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e6f6c6465722e66696c65732e6d6f7665642e6f66662e746869732e636f6d7075746572 = i file più vecchi sono stati spostati dal computer del tuo diario. il tuo backup completo include anche i file ancora lì.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e77696e646f772e6578706c616e6174696f6e2e612e6261636b75702e77616974732e756e74696c2e746869732e66696e6973686573 = un backup aspetta che questo finisca. puoi lasciare questa pagina.
 
@@ -6534,6 +6542,12 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6d657267652e6b6565702e706172746
         [many] { $total } di coppie
        *[other] { $total } coppie
     }. { $failed } sono ancora in elenco.
+}
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6d657267652e6b6565702e70726f6772657373 = { $i18nCategory ->
+    [one] mantengo separata { $total } coppia…
+    [many] mantengo separate { $total } di coppie…
+   *[other] mantengo separate { $total } coppie…
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6d657267652e6b6565702e73656c656374696f6e = { $i18nCategory ->
@@ -18814,7 +18828,7 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73746174652e7265736f6
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73746174652e77697468647261776e = ritirata
 
-m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e746f646179 = oggi
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e746f646179 = vai a oggi
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e746f6461792e636f756e74 = { $i18nCategory ->
     [one] notifiche · { NUMBER($count, useGrouping: 0) }
@@ -23612,7 +23626,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = conserva tutto
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e736166652e6e6f7465 = trascrizioni, descrizioni dello schermo, attività, riepiloghi e ricordi restano intatti. nulla viene rimosso da questo computer finché non lo approvi nella pagina originali.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e736166652e6e6f7465 = trascrizioni, descrizioni dello schermo, attività, riepiloghi e ricordi restano intatti. nulla viene rimosso dal computer del tuo diario finché non lo approvi nella vista originali.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e73746f726167652e636f6e666967 = non è stato possibile leggere le impostazioni di archiviazione.
 
@@ -31518,9 +31532,9 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e77616974696e672e666f7
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e77616974696e672e6f6e = in attesa di
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e776861742e6c65617665732e796f75722e6465766963652e7468652e74657874 = ciò che esce dal tuo dispositivo: il testo e le immagini su cui un modello deve lavorare, e il tuo audio per la trascrizione. il tuo diario in sé non esce mai.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e776861742e6c65617665732e796f75722e6465766963652e7468652e74657874 = ciò che esce dal computer del tuo diario: il testo e le immagini su cui un modello deve lavorare, e il tuo audio per la trascrizione. il tuo diario in sé non esce mai.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e776861742e6c65617665732e796f75722e6465766963652e7468652e746578742e76617269616e7432 = ciò che esce dal tuo dispositivo: il testo e le immagini su cui un modello deve lavorare. il tuo audio resta sul tuo dispositivo; il parlato diventa testo lì.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e776861742e6c65617665732e796f75722e6465766963652e7468652e746578742e76617269616e7432 = ciò che esce dal computer del tuo diario: il testo e le immagini su cui un modello deve lavorare. il tuo audio resta sul computer del tuo diario; il parlato diventa testo lì.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e7768656e2e796f752e66696e6973682e74686572652e7468652e6c617374 = quando finisci lì, l'ultima pagina dice che non ci si può connettere. è previsto. copia l'indirizzo intero di quella pagina e incollalo qui.
 

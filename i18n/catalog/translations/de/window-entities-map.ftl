@@ -5219,3 +5219,8 @@ journal.window.facets.activities.media.time.unknown = kein Datum
 journal.window.facets.activities.media.viewer.label.photo = Fotobetrachter
 
 journal.window.facets.activities.media.viewer.label.screenshot = Bildschirmfoto-Betrachter
+
+journal.window.entities.merge.keep.progress = { $total_quantity ->
+        [one] { $total } Paar wird getrennt behalten…
+       *[other] { $total } Paare werden getrennt behalten…
+    }

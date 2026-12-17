@@ -3060,7 +3060,7 @@ journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
 
 journal.window.settings.storage.retention.keep.all = အားလုံး သိမ်းထား
 
-journal.window.settings.storage.retention.safe.note = အသံမှ ကူးထားသည့်စာများ၊ မျက်နှာပြင် ဖော်ပြချက်များ၊ လုပ်ဆောင်ချက်များ၊ အနှစ်ချုပ်များနှင့် အမှတ်တရများ မပျက်ပါ။ မူရင်းများ စာမျက်နှာတွင် ခွင့်မပြုမချင်း ဤကွန်ပျူတာမှ မည်သည့်အရာမျှ မဖယ်ရှားပါ။
+journal.window.settings.storage.retention.safe.note = အသံမှ ကူးထားသည့်စာများ၊ မျက်နှာပြင် ဖော်ပြချက်များ၊ လုပ်ဆောင်ချက်များ၊ အနှစ်ချုပ်များနှင့် အမှတ်တရများ မပျက်ပါ။ မူရင်းများမြင်ကွင်းတွင် ခွင့်မပြုမချင်း သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မည်သည့်အရာမျှ မဖယ်ရှားပါ။
 
 journal.window.settings.storage.storage.config = သိုလှောင်မှု ဆက်တင်များကို ဖတ်မရပါ။
 

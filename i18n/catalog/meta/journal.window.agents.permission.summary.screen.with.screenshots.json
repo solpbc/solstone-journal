@@ -1,0 +1,21 @@
+{
+  "description": "Summary fragment showing the screen text permission together with screenshots enabled.",
+  "context": "Journal window, agents view. Inline noun phrase like 'screen text (with screenshots)' in an agent's permission summary line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "label",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "81d7c0acfbfc5d90c2cba59ff1508f7555f53eaef493af59b94b40d6c861463c",
+  "max_length": 96,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

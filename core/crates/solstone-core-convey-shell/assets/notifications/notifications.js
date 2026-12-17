@@ -467,7 +467,7 @@
       }
       const showList = !openId || wide;
       const showDetail = Boolean(openId) || (wide && Boolean(detailHtml));
-      root.innerHTML = '<div class="notices-split">'
+      root.innerHTML = '<div class="notices-split' + (showDetail ? '' : ' notices-split--single') + '">'
         + '<div class="notices-list"' + (showList ? '' : ' hidden') + '>'
         + listChrome(rows)
         + listHtml + '</div>'

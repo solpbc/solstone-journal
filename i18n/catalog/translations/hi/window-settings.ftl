@@ -3221,7 +3221,7 @@ journal.window.settings.storage.originals.zero.byte.note =
 
 journal.window.settings.storage.retention.keep.all = सब रखें
 
-journal.window.settings.storage.retention.safe.note = बातचीत का टेक्स्ट, स्क्रीन के विवरण, गतिविधियाँ, सार और यादें जस की तस रहती हैं। जब तक आप मूल प्रतियों वाले पेज पर मंज़ूरी नहीं देते, इस कंप्यूटर से कुछ भी नहीं हटता।
+journal.window.settings.storage.retention.safe.note = बातचीत का टेक्स्ट, स्क्रीन के विवरण, गतिविधियाँ, सार और यादें जस की तस रहती हैं। जब तक आप मूल प्रतियाँ दृश्य में मंज़ूरी नहीं देते, आपके जर्नल के कंप्यूटर से कुछ भी नहीं हटता।
 
 journal.window.settings.storage.storage.config = स्टोरेज की सेटिंग्स पढ़ी नहीं जा सकीं।
 

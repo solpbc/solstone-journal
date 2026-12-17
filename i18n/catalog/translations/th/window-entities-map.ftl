@@ -4809,3 +4809,7 @@ journal.window.facets.activities.media.time.unknown = ไม่มีวัน�
 journal.window.facets.activities.media.viewer.label.photo = ตัวดูรูปภาพ
 
 journal.window.facets.activities.media.viewer.label.screenshot = ตัวดูภาพหน้าจอ
+
+journal.window.entities.merge.keep.progress = { $total_quantity ->
+       *[other] กำลังคงไว้แยกกัน { $total } คู่…
+    }

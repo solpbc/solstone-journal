@@ -5165,3 +5165,8 @@ journal.window.facets.activities.media.time.unknown = कोई तारीख 
 journal.window.facets.activities.media.viewer.label.photo = फ़ोटो व्यूअर
 
 journal.window.facets.activities.media.viewer.label.screenshot = स्क्रीनशॉट व्यूअर
+
+journal.window.entities.merge.keep.progress = { $total_quantity ->
+        [one] { $total } जोड़ी को अलग रखा जा रहा है…
+       *[other] { $total } जोड़ियों को अलग रखा जा रहा है…
+    }

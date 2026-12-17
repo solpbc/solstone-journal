@@ -890,7 +890,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e6164647265737
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e616c736f2e726561636861626c65 = Agenten in deinem Netzwerk können dein Journal auch erreichen.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e726561636865732e6469726563746c79 = Agenten auf diesem Gerät erreichen dein Journal direkt.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e726561636865732e6469726563746c79 = Agenten auf dem Computer deines Journals erreichen dein Journal direkt.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e652e6c6f63616c2e726561636865732e6469726563746c792e64656661756c74 = der Standard.
 
@@ -1226,6 +1226,14 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e706c616365732
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e707265736574732e6c6162656c = Schnellauswahl
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e617564696f = Audio
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e73637265656e2e776974682e73637265656e73686f7473 = { $label } (mit Bildschirmfotos)
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e73637265656e73686f7473 = Bildschirmfotos
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e7472616e736372697074732e776974682e617564696f = { $label } (mit Audio)
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e77686f6c652e6a6f75726e616c2e63617465676f72696573 = { $categories }{ " " }über dein ganzes Journal
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e636f6e6e6563742e616e2e6167656e74 = Agenten verbinden
@@ -1524,7 +1532,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e616
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e64 = und
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e792e6465766963652e6f6e2e612e6e6574776f726b2e74686973 = jedes Gerät in einem Netzwerk, in dem dieses Gerät ist, kann sie erreichen, auch andere Personen im WLAN eines Cafés oder Hotels oder andere Kunden eines VPN-Dienstes, aber nicht das weitere Internet.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e792e6465766963652e6f6e2e612e6e6574776f726b2e74686973 = jedes Gerät im selben Netzwerk wie der Computer deines Journals kann sie erreichen, auch andere Personen im WLAN eines Cafés oder Hotels oder andere Kunden eines VPN-Dienstes, aber nicht das weitere Internet.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e626f74682e7265636f7264732e666f756e64 = beide Einträge gefunden
 
@@ -1654,7 +1662,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7475726e2e69742e6f6e = einschalten
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7475726e2e746869732e6f6e2e666f722e6167656e74732e6f6e = schalte das für Agenten auf anderen Geräten in deinem WLAN oder VPN ein, wie Tailscale. solange es an ist, erreicht jedes Gerät im selben Netzwerk seine Adressen, auch im WLAN eines Cafés oder Hotels. ein Agent liest nichts, bis du ihn mit einem Kopplungscode verbindest und wählst, was er sehen darf.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7475726e2e746869732e6f6e2e666f722e6167656e74732e6f6e = schalte das für Agenten auf anderen Geräten in deinem WLAN oder VPN ein, wie Tailscale. solange es an ist, erreicht jedes Gerät im selben Netzwerk wie der Computer deines Journals seine Adressen, auch im WLAN eines Cafés oder Hotels. ein Agent liest nichts, bis du ihn mit einem Kopplungscode verbindest und wählst, was er sehen darf.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e74776f2e7265636f7264732e61742e796f75722e646e732e686f7374 = zwei DNS-Einträge bei deinem DNS-Host
 
@@ -1748,7 +1756,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e616e7977686572652e61742e796f75722e6f776e2e646f6d61696e = überall, auf deiner eigenen Domain
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e62792e64656661756c742e6167656e74732e6f6e2e746869732e646576696365 = standardmäßig erreichen Agenten auf diesem Gerät dein Journal direkt. Agenten in deinem WLAN oder VPN können das auch, sobald du das einschaltest.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e62792e64656661756c742e6167656e74732e6f6e2e746869732e646576696365 = standardmäßig erreichen Agenten auf dem Computer deines Journals dein Journal direkt. Agenten in deinem WLAN oder VPN können das auch, sobald du das einschaltest.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e636865636b696e672e796f75722e616464726573732e66726f6d2e7468652e6f757473696465 = deine Adresse wird von außen geprüft
 
@@ -2747,11 +2755,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6261636b7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = ältere Originale werden nicht mehr zum Entfernen aufgelistet. ältere Originale, die bereits nur in deiner Sicherung liegen, bleiben dort verschlüsselt und lassen sich jederzeit wiederherstellen.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = wähle, wie viel ältere Medien diesen Computer nach der Überprüfung der Sicherung verlassen können.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = wähle, wie viel ältere Medien den Computer deines Journals nach der Überprüfung der Sicherung verlassen können.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e6275646765742e6762 = maximaler Speicherplatz auf diesem Computer für Originalmedien (Audio, Video und Bildschirmbilder), bevor ältere gesicherte Originale zum Entfernen aufgeführt werden.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e6275646765742e6762 = maximaler Speicherplatz auf dem Computer deines Journals für Originalmedien (Audio, Video und Bildschirmbilder), bevor ältere gesicherte Originale zum Entfernen aufgeführt werden.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e666c6f6f722e6762 = Speicherplatz, der auf diesem Laufwerk mindestens frei bleiben soll.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e68656c702e666c6f6f722e6762 = Speicherplatz, der auf dem Laufwerk deines Journals mindestens frei bleiben soll.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e696e76616c69642e6c696d697473 = gib für jeden Grenzwert eine positive Zahl ein, dann speichere erneut.
 
@@ -2765,7 +2773,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6465766963652e746f74616c = gesamter Speicherplatz
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e656c696769626c65 = bereit, diesen Computer zu verlassen
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e656c696769626c65 = bereit, den Computer deines Journals zu verlassen
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e666c6f6f722e6762 = Untergrenze für freien Speicherplatz
 
@@ -2781,11 +2789,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e766572696679 = letzte Überprüfung
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f6a6563746564 = auf diesem Computer nach dem Entfernen
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f6a6563746564 = auf dem Computer deines Journals nach dem Entfernen
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f706f736564 = zum Entfernen von diesem Computer vorgeschlagen
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f706f736564 = zum Entfernen vom Computer deines Journals vorgeschlagen
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e7261772e6d65646961 = auf diesem Computer
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e7261772e6d65646961 = auf dem Computer deines Journals
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e756e6465722e6f6e652e6d62 = unter 1 { "MB" }
 
@@ -2803,7 +2811,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6e6f742e7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7061757365642e656e61626c652e6e6f7465 = setze die Sicherung fort, um die Medienauslagerung einzuschalten.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7061757365642e6e6f7465 = die Medienauslagerung ist mit der Sicherung pausiert. keine Medien verlassen diesen Computer, bis du fortsetzt.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7061757365642e6e6f7465 = die Medienauslagerung ist mit der Sicherung pausiert. keine Medien verlassen den Computer deines Journals, bis du fortsetzt.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7072657061726174696f6e2e636865636b696e67 = Vorbereitung wird geprüft…
 
@@ -2885,7 +2893,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573756
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b6573 = danach hält deine Sicherung die einzige Kopie deiner älteren Tage. verlierst du deinen Wiederherstellungsschlüssel, holt sie niemand zurück, nicht einmal { "sol pbc" }.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = die Medienauslagerung überprüft deine Sicherung und listet dann ältere Originale auf der Seite Originale auf. Von diesem Computer wird nichts entfernt, bis du es dort genehmigst. Danach hält deine verschlüsselte Sicherung die einzige Kopie. Nur dein Wiederherstellungsschlüssel kann sie öffnen.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = die Medienauslagerung überprüft deine Sicherung und listet dann ältere Originale in der Ansicht Originale auf. Vom Computer deines Journals wird nichts entfernt, bis du es dort genehmigst. Danach hält deine verschlüsselte Sicherung die einzige Kopie. Nur dein Wiederherstellungsschlüssel kann sie öffnen.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = die Medienauslagerung konnte ältere Medien nicht zur verschlüsselten Sicherung hinzufügen.
 
@@ -3594,7 +3602,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e6c6f61646
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e6e6565642e612e6f6e652e74696d652e706f727461626c652e7a6970 = brauchst du ein einmaliges, übertragbares ZIP statt regelmäßiger Sicherungen?
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e6f6c6465722e66696c65732e6d6f7665642e6f66662e746869732e636f6d7075746572 = ältere Dateien wurden von diesem Computer ausgelagert. deine ganze Sicherung enthält auch, was noch hier ist.
+m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e6f6c6465722e66696c65732e6d6f7665642e6f66662e746869732e636f6d7075746572 = ältere Dateien wurden vom Computer deines Journals ausgelagert. deine ganze Sicherung enthält auch Dateien, die noch dort sind.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e77696e646f772e6578706c616e6174696f6e2e612e6261636b75702e77616974732e756e74696c2e746869732e66696e6973686573 = eine Sicherung wartet, bis das fertig ist. du kannst diese Seite verlassen.
 
@@ -6208,6 +6216,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6d657267652e6b6565702e706172746
         [one] { $total } Paar
        *[other] { $total } Paaren
     } getrennt behalten. { $failed } sind noch aufgeführt.
+}
+
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6d657267652e6b6565702e70726f6772657373 = { $i18nCategory ->
+    [one] { $total } Paar wird getrennt behalten…
+   *[other] { $total } Paare werden getrennt behalten…
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6d657267652e6b6565702e73656c656374696f6e = { $i18nCategory ->
@@ -17693,7 +17706,7 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73746174652e7265736f6
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73746174652e77697468647261776e = zurückgezogen
 
-m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e746f646179 = heute
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e746f646179 = zu heute
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e746f6461792e636f756e74 = { $i18nCategory ->
     [one] Benachrichtigungen · { NUMBER($count, useGrouping: 0) }
@@ -22357,7 +22370,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = alles behalten
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e736166652e6e6f7465 = Transkripte, Bildschirmbeschreibungen, Aktivitäten, Zusammenfassungen und Erinnerungen bleiben erhalten. Von diesem Computer wird nichts entfernt, bis du es auf der Seite Originale genehmigst.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e736166652e6e6f7465 = Transkripte, Bildschirmbeschreibungen, Aktivitäten, Zusammenfassungen und Erinnerungen bleiben erhalten. Vom Computer deines Journals wird nichts entfernt, bis du es in der Ansicht Originale genehmigst.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e73746f726167652e636f6e666967 = Speichereinstellungen konnten nicht gelesen werden.
 
@@ -29827,9 +29840,9 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e77616974696e672e666f7
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e77616974696e672e6f6e = wartet auf
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e776861742e6c65617665732e796f75722e6465766963652e7468652e74657874 = dein Gerät sendet die Texte und Bilder, die das Modell braucht, und dein Audio zur Transkription. das Journal selbst verlässt dein Gerät nie.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e776861742e6c65617665732e796f75722e6465766963652e7468652e74657874 = was den Computer deines Journals verlässt: die Texte und Bilder, die das Modell braucht, und dein Audio zur Transkription. dein Journal selbst verlässt ihn nie.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e776861742e6c65617665732e796f75722e6465766963652e7468652e746578742e76617269616e7432 = dein Gerät sendet die Texte und Bilder, die das Modell braucht. dein Audio bleibt auf dem Gerät und wird dort zu Text.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e776861742e6c65617665732e796f75722e6465766963652e7468652e746578742e76617269616e7432 = was den Computer deines Journals verlässt: die Texte und Bilder, die das Modell braucht. dein Audio bleibt auf dem Computer deines Journals; Sprache wird dort zu Text.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f70792e7768656e2e796f752e66696e6973682e74686572652e7468652e6c617374 = wenn du dort fertig bist, meldet der Browser, dass die letzte Seite nicht erreichbar ist. das ist normal. kopiere ihre ganze Adresse und füge sie hier ein.
 

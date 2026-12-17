@@ -2071,7 +2071,7 @@ journal.window.notifications.state.resolved = हल हो गया
 
 journal.window.notifications.state.withdrawn = वापस ली गई
 
-journal.window.notifications.today = आज
+journal.window.notifications.today = आज पर जाएँ
 
 journal.window.notifications.today.count = { $count ->
     [one] सूचनाएँ · { $count }

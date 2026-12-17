@@ -8,7 +8,7 @@
   /* nav + gap + content + side padding, so the pair centres as one block */
   max-width: calc(196px + 2em + 720px + 2em);
   margin: 0 auto;
-  padding: 1em;
+  padding: 0.75em 1em;
   gap: 2em;
 }
 
@@ -26,30 +26,35 @@
   width: 196px;
   flex-shrink: 0;
   position: sticky;
-  top: 1em;
+  top: 0.75em;
   align-self: flex-start;
-  max-height: calc(100vh - 60px - 3em);
+  max-height: calc(100vh - 1.5em);
   overflow-y: auto;
-  padding: 0.75rem 0.65rem 0.75rem 0.5rem;
+  padding: 0.4rem 0.55rem 0.4rem 0.45rem;
   border-radius: 12px;
 }
 
 .settings-nav-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.settings-nav-group:last-child {
+  margin-bottom: 0;
 }
 
 .settings-nav-group + .settings-nav-group {
   border-top: 1px solid var(--hairline);
-  padding-top: 0.75rem;
+  padding-top: 0.25rem;
 }
 
 .settings-nav-label {
-  font-size: 0.78em;
+  font-size: 0.74em;
+  line-height: 1.2;
   font-weight: 600;
   color: var(--ink-faint);
   letter-spacing: 0.02em;
-  padding: 0 0.75rem 0.125rem 0.75rem;
-  margin-bottom: 0.25rem;
+  padding: 0 0.75rem 0.05rem;
+  margin-bottom: 0;
 }
 
 .settings-nav-item {
@@ -59,8 +64,8 @@
   gap: 0.4em;
   width: 100%;
   min-height: 44px;
-  padding: 0.5rem 0.85rem;
-  margin-bottom: 2px;
+  padding: 0.2rem 0.75rem;
+  margin-bottom: 0;
   border: none;
   background: none;
   text-align: left;
@@ -1911,6 +1916,8 @@ input:checked + .slider:before {
 }
 
 .settings-preset-btn {
+  min-width: 44px;
+  min-height: 44px;
   padding: 0.35em 0.75em;
   border: 1px solid var(--hairline-2);
   border-radius: 4px;
@@ -3409,14 +3416,17 @@ button:focus:not(:focus-visible) {
 #section-transcription [lang="my"] {
   line-height: 1.65;
 }
-.trash-danger-outline { padding: .5em 1em; background: var(--paper); color: var(--danger); border: 1px solid var(--danger); border-radius: 6px; font-size: .9em; cursor: pointer; }
+.trash-danger-outline { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5em 1em; background: var(--paper); color: var(--danger); border: 1px solid var(--danger); border-radius: 6px; font-size: .9em; cursor: pointer; }
+.trash-all { display: inline-flex; align-items: center; gap: .55em; min-height: 44px; cursor: pointer; }
 .trash-result { padding: .5em 1em; border-bottom: 1px solid var(--hairline); color: var(--ink-soft); font-size: .9em; }
-.trash-row { display: flex; align-items: flex-start; gap: .75em; padding: .65em 1em; font-size: .85em; }
+.trash-row { display: flex; align-items: center; gap: .75em; min-height: 44px; padding: .55em 1em; font-size: .85em; }
 .trash-row + .trash-row { border-top: 1px solid var(--hairline); }
-.trash-row-pick { flex: 1; min-width: 0; cursor: pointer; }
-.trash-row input { margin-top: .25em; flex: none; }
-.trash-row-recover { flex: none; align-self: center; min-height: 36px; padding: .35em .8em; font-size: .92em; white-space: nowrap; }
-@media (max-width: 480px) { .trash-row-recover { min-height: 44px; } }
+.trash-row-pick { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: .75em; cursor: pointer; }
+.trash-row input, .trash-all input { flex: none; width: 20px; height: 20px; margin: 0; cursor: pointer; }
+.trash-row-recover { flex: none; align-self: center; min-height: 44px; padding: .35em .85em; font-size: .92em; white-space: nowrap; }
+#retentionDaysInput, #logRetentionDaysInput, #trashEraseAfterDays { min-height: 44px; box-sizing: border-box; }
+label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
+#retentionDontRetain { width: 20px; height: 20px; flex: none; margin: 0; cursor: pointer; }
 .trash-row-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .trash-row-body > span { display: block; }
 .trash-row-body > .removal-line { display: flex; }
@@ -5112,9 +5122,48 @@ const VALID_SECTIONS = ['notices', 'about', 'guide', 'profile', 'transcription',
 
 let settingsAbout = '';
 let settingsAboutLoad = null;
+const REPORTED_PLATFORM_LABELS = {
+  ios: 'ios',
+  ipados: 'ipados',
+  macos: 'macos',
+  android: 'android',
+  linux: 'linux',
+  windows: 'windows',
+};
+const REPORTED_APP_LABELS = {
+  'app.solstone.swift': 'solstone',
+  'app.solstone.ios': 'solstone',
+  'app.solstone.observer': 'solstone',
+  'app.solstone.observer.phone': 'solstone',
+  'app.solstone.android': 'solstone',
+  'app.solstone.windows': 'solstone',
+  'solstone-ios': 'solstone',
+  'solstone-macos': 'solstone',
+  'solstone-linux': 'solstone',
+  'solstone-android': 'solstone',
+  'solstone-windows': 'solstone',
+  'solstone-tmux': 'solstone terminal',
+  'app.solstone.journal': 'solstone journal',
+  'app.solstone.development.journal': 'solstone journal',
+  'solstone-journal': 'solstone journal',
+};
+function formatReportedApp(value) {
+  if (typeof value !== 'string' || !value) return value;
+  const key = value.trim().toLowerCase();
+  return Object.hasOwn(REPORTED_APP_LABELS, key) ? REPORTED_APP_LABELS[key] : value;
+}
+function formatReportedPlatform(value) {
+  if (typeof value !== 'string' || !value) return value;
+  const key = value.trim().toLowerCase();
+  return Object.hasOwn(REPORTED_PLATFORM_LABELS, key) ? REPORTED_PLATFORM_LABELS[key] : value;
+}
 function reportedAbout(row) {
   const reported = row?.reported || {};
-  return [reported.app_id, reported.app_version, reported.platform].filter(value => typeof value === 'string' && value.length > 0).join(' · ');
+  return [
+    formatReportedApp(reported.app_id),
+    reported.app_version,
+    formatReportedPlatform(reported.platform),
+  ].filter(value => typeof value === 'string' && value.length > 0).join(' · ');
 }
 async function copyAbout(text, feedback) {
   try {

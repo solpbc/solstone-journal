@@ -1,0 +1,21 @@
+{
+  "description": "Summary fragment showing the transcripts permission together with audio clips enabled.",
+  "context": "Journal window, agents view. Inline noun phrase like 'transcripts (with audio)' in an agent's permission summary line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "label",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "65e77f82a363a453c51c746acb8988b2ea703f6158d4c36fbad196b452d09cae",
+  "max_length": 96,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1812,7 +1812,7 @@ journal.window.notifications.state.resolved = ဖြေရှင်းပြီ�
 
 journal.window.notifications.state.withdrawn = ပြန်ရုပ်သိမ်းပြီး
 
-journal.window.notifications.today = ယနေ့
+journal.window.notifications.today = ယနေ့သို့ သွားရန်
 
 journal.window.notifications.today.count = { $count ->
    *[other] အသိပေးချက်များ · { $count }

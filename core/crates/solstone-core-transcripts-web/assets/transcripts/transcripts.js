@@ -9412,7 +9412,7 @@
     // Rail content is inset below the header and keeps a compact bottom
     // gutter; the zoom rail also reserves the band naming its stream columns.
     const RAIL_BOTTOM = 12;          // the rails' `bottom: 12px` insets
-    const ZOOM_STREAMS_HEIGHT = 34;  // must equal .tr-zoom-streams' height
+    const ZOOM_STREAMS_HEIGHT = 48;  // must equal .tr-zoom-streams' height
     const DAY_PADDING = HEADER_HEIGHT + RAIL_BOTTOM;
     const ZOOM_PADDING = HEADER_HEIGHT + ZOOM_STREAMS_HEIGHT + RAIL_BOTTOM;
 

@@ -3037,7 +3037,7 @@ journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
 
 journal.window.settings.storage.retention.keep.all = เก็บทั้งหมด
 
-journal.window.settings.storage.retention.safe.note = ข้อความถอดเสียง คำอธิบายหน้าจอ กิจกรรม สรุป และความทรงจำจะยังอยู่ครบ ระบบจะไม่นำอะไรออกจากคอมพิวเตอร์เครื่องนี้จนกว่าคุณจะอนุมัติในหน้าไฟล์ต้นฉบับ
+journal.window.settings.storage.retention.safe.note = ข้อความถอดเสียง คำอธิบายหน้าจอ กิจกรรม สรุป และความทรงจำจะยังอยู่ครบ ระบบจะไม่นำอะไรออกจากคอมพิวเตอร์ของ journal คุณจนกว่าคุณจะอนุมัติในมุมมองไฟล์ต้นฉบับ
 
 journal.window.settings.storage.storage.config = อ่านการตั้งค่าพื้นที่จัดเก็บไม่ได้
 

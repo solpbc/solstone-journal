@@ -3,8 +3,11 @@
 
 .backup-shell {
   max-width: 760px;
-  margin: 0 auto;
+  margin: 1rem auto;
   padding: 1.5rem;
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius, 14px);
 }
 
 .backup-header {
@@ -254,6 +257,27 @@
   cursor: pointer;
   color: var(--orange-text-aa);
   font-size: 0.9rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.backup-disclose summary::-webkit-details-marker {
+  display: none;
+}
+
+.backup-disclose summary::before {
+  content: '\25B8';
+  font-size: 0.85em;
+  line-height: 1;
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.backup-disclose[open] > summary::before {
+  transform: rotate(90deg);
 }
 
 .backup-disclose summary:focus-visible {
@@ -426,7 +450,7 @@
 
 .backup-panel button,
 .backup-operation button {
-  min-height: 2.4rem;
+  min-height: 44px;
   border: 1px solid var(--hairline);
   border-radius: 6px;
   background: var(--paper);
@@ -488,7 +512,7 @@
 .backup-panel select,
 .backup-panel textarea {
   width: 100%;
-  min-height: 2.4rem;
+  min-height: 44px;
   box-sizing: border-box;
   border: 1px solid var(--hairline);
   border-radius: 6px;
@@ -531,6 +555,7 @@
 .backup-management-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 0.75rem;
 }
 
@@ -643,6 +668,17 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem 0.75rem;
+}
+
+.backup-offload-grid > label {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+}
+
+.backup-offload-grid .backup-offload-input-unit {
+  margin-top: auto;
+  padding-top: 0.35rem;
 }
 
 .backup-offload-summary {

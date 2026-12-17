@@ -1051,6 +1051,22 @@ async function main() {
     assert.strictEqual(leaveViewCalls.length, 0, 'leaving before detail settles never posts /view');
   });
 
+  await runner.test('empty notifications state renders full-width single column without reserved split detail pane', async () => {
+    const envEmpty = mountNotifications({
+      clientWidth: 1138,
+      fetch: async (url) => {
+        if (url.startsWith('/api/notifications?')) {
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 0, total: 0, items: [] });
+        }
+        return jsonResponse(404, {});
+      },
+    });
+    await flush();
+    const split = envEmpty.root.querySelector('.notices-split');
+    assert.ok(split && split.classList.contains('notices-split--single'), 'empty wide list applies notices-split--single');
+    assert.ok(envEmpty.root.querySelector('.notices-detail')?.hasAttribute('hidden'), 'empty wide list hides detail pane');
+  });
+
   runner.finish();
 }
 

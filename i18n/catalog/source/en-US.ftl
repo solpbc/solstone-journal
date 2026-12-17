@@ -200,7 +200,7 @@ journal.window.agents.lane.local.addresses.closed = your journal's addresses on 
 
 journal.window.agents.lane.local.also.reachable = agents on your network can reach your journal too.
 
-journal.window.agents.lane.local.reaches.directly = agents on this device reach your journal directly.
+journal.window.agents.lane.local.reaches.directly = agents on your journal's computer reach your journal directly.
 
 journal.window.agents.lane.local.reaches.directly.default = the default.
 
@@ -937,7 +937,7 @@ journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = this dele
 
 journal.window.backup.copy.management.teardown.hosted.done = backup is off and deleted. manage encrypted backup in the services portal.
 
-journal.window.backup.copy.offload.stakes.v2 = media offload verifies your backup, then lists older originals on the originals page. nothing is removed from this computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
+journal.window.backup.copy.offload.stakes.v2 = media offload verifies your backup, then lists older originals on the originals view. nothing is removed from your journal's computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
 
 journal.window.backup.erasure.paused.count = { $things_quantity ->
         [one] 1 erased thing waits to be removed from your backups until you resume.
@@ -6180,7 +6180,7 @@ journal.window.settings.storage.media.summary = { $quantity ->
 
 journal.window.settings.storage.retention.keep.all = keep all
 
-journal.window.settings.storage.retention.safe.note = transcripts, screen descriptions, activities, summaries, and memories stay intact. nothing is removed from this computer until you approve it on the originals page.
+journal.window.settings.storage.retention.safe.note = transcripts, screen descriptions, activities, summaries, and memories stay intact. nothing is removed from your journal's computer until you approve it on the originals view.
 
 journal.window.settings.storage.warning.no.automatic.removal = your journal is set to always retain original media, so nothing is added to the list automatically.
 
@@ -7601,7 +7601,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = an agent that
 
 journal.window.agents.visible.text.and = and
 
-journal.window.agents.visible.text.any.device.on.a.network.this = any device on a network this device is on can reach them, including other people on a café's or hotel's wifi, or a VPN service's other customers, but not the wider internet.
+journal.window.agents.visible.text.any.device.on.a.network.this = any device on the same network as your journal's computer can reach them, including other people on a café's or hotel's wifi, or a VPN service's other customers, but not the wider internet.
 
 journal.window.agents.visible.text.both.records.found = both records found
 
@@ -7731,7 +7731,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = this isn't 
 
 journal.window.agents.visible.text.turn.it.on = turn it on
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = turn this on for agents on other devices on your wifi or VPN, like Tailscale. while it's on, any device on a network this device is on can reach its addresses, including on a café's or hotel's wifi. an agent reads nothing until you connect it with a pairing code and choose what it may see.
+journal.window.agents.visible.text.turn.this.on.for.agents.on = turn this on for agents on other devices on your wifi or VPN, like Tailscale. while it's on, any device on the same network as your journal's computer can reach its addresses, including on a café's or hotel's wifi. an agent reads nothing until you connect it with a pairing code and choose what it may see.
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = two records at your DNS host
 
@@ -7825,7 +7825,7 @@ journal.window.agents.window.explanation.agents.on.your.network.can.reach = agen
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = anywhere, at your own domain
 
-journal.window.agents.window.explanation.by.default.agents.on.this.device = by default, agents on this device reach your journal directly. agents on your wifi or VPN can too, once you turn that on.
+journal.window.agents.window.explanation.by.default.agents.on.this.device = by default, agents on your journal's computer reach your journal directly. agents on your wifi or VPN can too, once you turn that on.
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = checking your address from the outside
 
@@ -8217,7 +8217,7 @@ journal.window.backup.copy.offload.backup.only.label = kept only in backup
 
 journal.window.backup.copy.offload.disable.note = stops listing older originals for removal. older originals already kept only in your backup stay there, encrypted and ready to restore anytime.
 
-journal.window.backup.copy.offload.enable.hint = choose how much older media can leave this computer after backup verification.
+journal.window.backup.copy.offload.enable.hint = choose how much older media can leave your journal's computer after backup verification.
 
 journal.window.backup.copy.offload.invalid.limits = enter a positive number for each limit, then save again.
 
@@ -8231,7 +8231,7 @@ journal.window.backup.copy.offload.labels.device.free = free space
 
 journal.window.backup.copy.offload.labels.device.total = total space
 
-journal.window.backup.copy.offload.labels.eligible = ready to leave this computer
+journal.window.backup.copy.offload.labels.eligible = ready to leave your journal's computer
 
 journal.window.backup.copy.offload.labels.floor.gb = free-space floor
 
@@ -8247,11 +8247,11 @@ journal.window.backup.copy.offload.labels.last.restore = last restore
 
 journal.window.backup.copy.offload.labels.last.verify = last verification
 
-journal.window.backup.copy.offload.labels.projected = on this computer after removal
+journal.window.backup.copy.offload.labels.projected = on your journal's computer after removal
 
-journal.window.backup.copy.offload.labels.proposed = proposed to leave this computer
+journal.window.backup.copy.offload.labels.proposed = proposed to leave your journal's computer
 
-journal.window.backup.copy.offload.labels.raw.media = on this computer
+journal.window.backup.copy.offload.labels.raw.media = on your journal's computer
 
 journal.window.backup.copy.offload.labels.under.one.mib = under 1 { $slot1 }
 
@@ -8267,7 +8267,7 @@ journal.window.backup.copy.offload.not.ready = turn on encrypted backup and conf
 
 journal.window.backup.copy.offload.paused.enable.note = resume backup to turn on media offload.
 
-journal.window.backup.copy.offload.paused.note = media offload is paused with backup. no media leaves this computer until you resume.
+journal.window.backup.copy.offload.paused.note = media offload is paused with backup. no media leaves your journal's computer until you resume.
 
 journal.window.backup.copy.offload.preparation.checking = checking preparation…
 
@@ -8719,7 +8719,7 @@ journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = couldn
 
 journal.window.backup.visible.text.loading.backup.settings = loading backup settings…
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = older files moved off this computer. your full backup also includes files still here.
+journal.window.backup.visible.text.older.files.moved.off.this.computer = older files moved off your journal's computer. your full backup also includes files still there.
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = a backup waits until this finishes. you can leave this page.
 
@@ -15240,9 +15240,9 @@ journal.window.thinking.copy.waiting.for.current.local.work.to = waiting for cur
 
 journal.window.thinking.copy.waiting.on = waiting on
 
-journal.window.thinking.copy.what.leaves.your.device.the.text = what leaves your device: the text and images a model needs to work through, and your audio for transcription. your journal itself never leaves.
+journal.window.thinking.copy.what.leaves.your.device.the.text = what leaves your journal's computer: the text and images a model needs to work through, and your audio for transcription. your journal itself never leaves.
 
-journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = what leaves your device: the text and images a model needs to work through. your audio stays on your device; speech becomes text there.
+journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = what leaves your journal's computer: the text and images a model needs to work through. your audio stays on your journal's computer; speech becomes text there.
 
 journal.window.thinking.copy.when.you.finish.there.the.last = when you finish there, the last page says it can't be reached. that's expected. copy that page's whole address and paste it here.
 
@@ -31639,9 +31639,9 @@ journal.window.health.service.names.mcp.local.door = direct agent connections
 
 journal.window.health.integrity.maintenance.heading = maintenance
 
-journal.window.backup.copy.offload.help.budget.gb = maximum space on this computer for original media (audio, video, and screen frames) before older backed-up originals are listed for removal.
+journal.window.backup.copy.offload.help.budget.gb = maximum space on your journal's computer for original media (audio, video, and screen frames) before older backed-up originals are listed for removal.
 
-journal.window.backup.copy.offload.help.floor.gb = minimum free space to keep on this drive.
+journal.window.backup.copy.offload.help.floor.gb = minimum free space to keep on your journal's drive.
 
 journal.window.sources.devices.unused.summary = { $quantity ->
         [one] 1 device awaiting first upload
@@ -31717,7 +31717,7 @@ journal.window.settings.storage.warning.media.gb = raw media is { $current } GB 
 journal.window.view.notifications.label = notifications
 journal.window.view.notifications.description = read weekly reflections, access notices, and warnings saved in your journal.
 journal.window.view.notifications.source = from your journal, including when alerts are off
-journal.window.notifications.empty = no notices yet
+journal.window.notifications.empty = no notifications yet
 journal.window.notifications.unread.empty = nothing unread
 journal.window.notifications.loading = loading notifications...
 journal.window.notifications.offline = can't reach your journal right now
@@ -31748,7 +31748,7 @@ journal.window.notifications.permission.allow = allow alerts
 journal.window.notifications.permission.allowed = alerts allowed
 journal.window.notifications.permission.blocked = alerts blocked
 journal.window.notifications.retry = try again
-journal.window.notifications.today = today
+journal.window.notifications.today = go to today
 journal.window.notifications.rejected = your journal didn't keep that change
 journal.window.settings.button.label.notices = notifications
 journal.window.settings.option.label.notices = notifications
@@ -32108,3 +32108,16 @@ journal.window.backup.capacity.gb = { $amount } { $unit }
 journal.window.backup.capacity.mb = { $amount } { $unit }
 
 journal.window.backup.copy.offload.labels.under.one.mb = under 1 { $slot1 }
+
+journal.window.entities.merge.keep.progress = { $total_quantity ->
+        [one] keeping { $total } pair separate…
+       *[other] keeping { $total } pairs separate…
+    }
+
+journal.window.agents.permission.summary.transcripts.with.audio = { $label } (with audio)
+
+journal.window.agents.permission.summary.screen.with.screenshots = { $label } (with screenshots)
+
+journal.window.agents.permission.summary.audio = audio
+
+journal.window.agents.permission.summary.screenshots = screenshots

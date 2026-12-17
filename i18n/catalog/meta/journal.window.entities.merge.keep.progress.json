@@ -1,0 +1,30 @@
+{
+  "description": "In-progress status message shown while saving a keep-separate choice for duplicate entity pairs.",
+  "context": "Journal window, entities view, tidy possible duplicates sticky bar while dismissing selected duplicate pairs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "c54b378d1bb3ce46af2118d891a3093e98c8507a2c8c5e30ddfd16097bfc6df3",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "total_quantity",
+    "type": "cardinal"
+  }
+}

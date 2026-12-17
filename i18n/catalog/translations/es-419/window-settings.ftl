@@ -1308,7 +1308,7 @@ journal.window.settings.storage.media.summary = { $quantity ->
 
 journal.window.settings.storage.retention.keep.all = conservar todo
 
-journal.window.settings.storage.retention.safe.note = las transcripciones, las descripciones de pantalla, las actividades, los resúmenes y los recuerdos quedan intactos. no se quita nada de esta computadora hasta que lo apruebes en la página de originales.
+journal.window.settings.storage.retention.safe.note = las transcripciones, las descripciones de pantalla, las actividades, los resúmenes y los recuerdos quedan intactos. no se quita nada de la computadora de tu diario hasta que lo apruebes en la vista de originales.
 
 journal.window.settings.storage.warning.media.gb = el contenido multimedia sin procesar ocupa { $current } GB (umbral: { $threshold } GB). puedes ajustar tu configuración de retención o elegir "listar originales para revisar" para ver qué contenido multimedia original está listo para quitarse.
 

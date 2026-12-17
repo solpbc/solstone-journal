@@ -16,6 +16,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in a large journal, your agent could wait several minutes for a search by person to finish.
 - under email on the sources view, starting a sync or choosing messages to bring in now updates your message counts and clears the checking notice on its own when the sync finishes, without reloading.
 - on the status view, exporting service logs now puts each heading and log line on its own line instead of joining them into one unbroken line.
+- on the thinking view, new runs using confidential processing now show confidential processing instead of local, and the model column shows Qwen 3.5 4B instead of the raw "Qwen/Qwen3.5-4B" id. run groups no longer repeat the exact id when it matches the heading, setup views start at the top when opened, and the last-checked time reflects the most recent passing check.
+- on the agents view, the activity date fields wrap instead of clipping on tablets, the browser back button returns from an agent's details or activity log to the agents list, and permission summaries say "transcripts (with audio)" and "screen text (with screenshots)" instead of "include audio" or "include screenshots".
+- on the entities view, the selection bar in "possible duplicates" and "look like an ID" stays pinned while scrolling. "look like an ID" adds select all and clear selection controls, and keeping duplicate pairs separate shows saving progress.
+- on the transcripts view, source headers and detail tabs fit without clipping on tablets. in search, opening a matched entry formats headings and lists instead of showing raw markdown. on the year view, switching to threads keeps the year header and view switcher visible while loading.
+- on the backup view, panels sit inside a framed card with visible expand arrows and aligned fields. in settings, about shows readable app names and the sidebar menu fits at tablet height. an empty notifications view uses the full width with "no notifications yet" and "go to today".
+- more wording in backup, storage settings, agents, and confidential processing setup now says "your journal's computer" so it stays accurate when viewed from another device. buttons, links, tabs, and checkboxes across thinking, transcripts, entities, backup, settings, and sources are easier to tap on tablets and phones.
 
 ## [2.0.111] - 2026-12-16
 

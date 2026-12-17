@@ -434,11 +434,11 @@ journal.window.backup.copy.offload.backup.only.label = conservato solo nel backu
 
 journal.window.backup.copy.offload.disable.note = gli originali meno recenti non compaiono più nell’elenco dei file da rimuovere. quelli già conservati solo nel backup restano lì, cifrati e pronti per il ripristino in qualsiasi momento.
 
-journal.window.backup.copy.offload.enable.hint = scegli quanto dei contenuti multimediali più vecchi può lasciare questo computer dopo la verifica del backup.
+journal.window.backup.copy.offload.enable.hint = scegli quanto dei contenuti multimediali più vecchi può lasciare il computer del tuo diario dopo la verifica del backup.
 
-journal.window.backup.copy.offload.help.budget.gb = spazio massimo su questo computer per i contenuti multimediali originali (audio, video e fotogrammi) prima che gli originali più vecchi di cui è stato fatto il backup vengano elencati per la rimozione.
+journal.window.backup.copy.offload.help.budget.gb = spazio massimo sul computer del tuo diario per i contenuti multimediali originali (audio, video e fotogrammi) prima che gli originali più vecchi di cui è stato fatto il backup vengano elencati per la rimozione.
 
-journal.window.backup.copy.offload.help.floor.gb = spazio libero minimo da mantenere su questa unità.
+journal.window.backup.copy.offload.help.floor.gb = spazio libero minimo da mantenere sull'unità del tuo diario.
 
 journal.window.backup.copy.offload.invalid.limits = inserisci un numero positivo per ogni limite, poi salva di nuovo.
 
@@ -452,7 +452,7 @@ journal.window.backup.copy.offload.labels.device.free = spazio libero
 
 journal.window.backup.copy.offload.labels.device.total = spazio totale
 
-journal.window.backup.copy.offload.labels.eligible = pronti a lasciare questo computer
+journal.window.backup.copy.offload.labels.eligible = pronti a lasciare il computer del tuo diario
 
 journal.window.backup.copy.offload.labels.floor.gb = minimo di spazio libero
 
@@ -468,11 +468,11 @@ journal.window.backup.copy.offload.labels.last.restore = ultimo ripristino
 
 journal.window.backup.copy.offload.labels.last.verify = ultima verifica
 
-journal.window.backup.copy.offload.labels.projected = su questo computer dopo la rimozione
+journal.window.backup.copy.offload.labels.projected = sul computer del tuo diario dopo la rimozione
 
-journal.window.backup.copy.offload.labels.proposed = proposta di rimozione da questo computer
+journal.window.backup.copy.offload.labels.proposed = proposta di rimozione dal computer del tuo diario
 
-journal.window.backup.copy.offload.labels.raw.media = su questo computer
+journal.window.backup.copy.offload.labels.raw.media = sul computer del tuo diario
 
 journal.window.backup.copy.offload.labels.under.one.mb = meno di 1 { $slot1 }
 
@@ -490,7 +490,7 @@ journal.window.backup.copy.offload.not.ready = attiva il backup cifrato e confer
 
 journal.window.backup.copy.offload.paused.enable.note = riprendi il backup per attivare il trasferimento dei contenuti multimediali.
 
-journal.window.backup.copy.offload.paused.note = il trasferimento dei contenuti multimediali è in pausa insieme al backup. nessun contenuto multimediale lascia questo computer finché non riprendi.
+journal.window.backup.copy.offload.paused.note = il trasferimento dei contenuti multimediali è in pausa insieme al backup. nessun contenuto multimediale lascia il computer del tuo diario finché non riprendi.
 
 journal.window.backup.copy.offload.preparation.checking = controllo della preparazione…
 
@@ -1206,7 +1206,7 @@ journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = non è
 
 journal.window.backup.visible.text.loading.backup.settings = caricamento delle impostazioni del backup…
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = i file più vecchi sono stati spostati da questo computer. il tuo backup completo include anche i file ancora qui.
+journal.window.backup.visible.text.older.files.moved.off.this.computer = i file più vecchi sono stati spostati dal computer del tuo diario. il tuo backup completo include anche i file ancora lì.
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = un backup aspetta che questo finisca. puoi lasciare questa pagina.
 
@@ -4081,7 +4081,7 @@ journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = questa op
 
 journal.window.backup.copy.management.teardown.hosted.done = il backup è disattivato ed eliminato. gestisci il backup cifrato nel portale dei servizi.
 
-journal.window.backup.copy.offload.stakes.v2 = il trasferimento dei contenuti multimediali verifica il backup, poi elenca gli originali meno recenti nella pagina originali. nulla viene rimosso da questo computer finché non lo approvi lì. dopo, il backup cifrato conserva l'unica copia, che si apre solo con la tua chiave di ripristino.
+journal.window.backup.copy.offload.stakes.v2 = il trasferimento dei contenuti multimediali verifica il backup, poi elenca gli originali meno recenti nella vista originali. nulla viene rimosso dal computer del tuo diario finché non lo approvi lì. dopo, il backup cifrato conserva l'unica copia, che si apre solo con la tua chiave di ripristino.
 
 journal.window.import.guide.journal.archive.v2.heading = unisci l'esportazione di un altro diario
 

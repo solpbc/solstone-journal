@@ -1914,6 +1914,34 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidySta
   }
 
   {
+    let releaseDismiss;
+    const dismissGate = new Promise(resolve => { releaseDismiss = resolve; });
+    const pair = {pair: ['p1', 'p2'], names: ['Alpha', 'Alpha B'], rows: [{facet: 'work', source_slug: 'p1', target_slug: 'p2'}]};
+    const {context} = tidyHarness(async (url) => {
+      if (url.includes('dismiss-batch')) {
+        await dismissGate;
+        return {ok: true};
+      }
+      if (url.includes('tidy-up')) {
+        return {id_shaped: {count: 0, members: []}, duplicates: {count: 0, members: [], items: []}, damage: {count: 0, paths: []}};
+      }
+      return {ok: true};
+    });
+    context.tidyState.data = {duplicates: {members: [pair]}};
+    context.tidyState.dupSelected = new Set([context.dupKey(pair.pair)]);
+    const pending = context.keepDuplicatesSeparate();
+    await new Promise(resolve => setImmediate(resolve));
+    check(
+      context.tidyState.dupBusy === true
+        && context.tidyState.dupStatus === context.window.JournalI18n.render('journal.window.entities.merge.keep.progress', [['total_quantity', 1], ['total', '1']]),
+      'keeping duplicate pairs separate sets visible saving progress while dismiss-batch is in flight',
+    );
+    releaseDismiss();
+    await pending;
+    check(context.tidyState.dupBusy === false, 'keepDuplicatesSeparate clears busy state after completion');
+  }
+
+  {
     let release;
     const gate = new Promise(resolve => { release = resolve; });
     const {context} = tidyHarness(async () => {

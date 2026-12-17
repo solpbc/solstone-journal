@@ -2413,6 +2413,35 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(savedOn.categories.includes('glows'), 'save after everything includes glows');
   });
 
+  await test('subview routes push hash history so browser back returns to agents home, and permission summary folds audio and screenshots as nouns', async () => {
+    const withMedia = connection('oauth', 'g-media', 'Reader', 'local', {
+      permission: { read: { categories: ['transcripts', 'audio_media', 'screen_text', 'screenshots'], scope: { kind: 'whole_journal' } } },
+    });
+    const { answers } = living({ local_door: DOOR_ON, connections: [withMedia] }, {
+      'GET /app/agents/api/activity': () => ({ items: [], next_cursor: null, total: 0 }),
+    });
+    const p = await boot(env, '/app/agents/', { answers });
+    await keyPress(p, p.q('[data-connection="oauth:g-media"]'));
+    assert.strictEqual(p.context.location.hash, '#agent/oauth/g-media', 'agent subview updates hash');
+    const summaryText = p.main.textContent;
+    assert.ok(summaryText.includes('transcripts (with audio)'), `folds audio_media into transcripts: ${summaryText}`);
+    assert.ok(summaryText.includes('screen text (with screenshots)'), `folds screenshots into screen text: ${summaryText}`);
+    assert.ok(!summaryText.includes('read all of your journal: transcripts, include audio'), 'never outputs verb phrase in summary');
+
+    // Browser back from agent subview returns to agents home.
+    p.context.history.back();
+    await settle();
+    assert.strictEqual(p.context.location.hash, '', 'back clears subview hash');
+    assert.ok(p.q('[data-connection="oauth:g-media"]'), 'agents home is restored on back');
+
+    // Open activity log, then browser back returns to agents home.
+    await keyPress(p, p.q('[data-route="activity"]'));
+    assert.strictEqual(p.context.location.hash, '#activity', 'activity subview updates hash');
+    p.context.history.back();
+    await settle();
+    assert.ok(p.q('[data-connection="oauth:g-media"]'), 'back from activity returns to agents home');
+  });
+
   return cases;
 };
 

@@ -530,7 +530,7 @@ journal.window.agents.lane.local.addresses.closed = మీ నెట్‌వర
 
 journal.window.agents.lane.local.also.reachable = మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు కూడా మీ జర్నల్‌కు చేరగలవు.
 
-journal.window.agents.lane.local.reaches.directly = ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు నేరుగా చేరుతాయి.
+journal.window.agents.lane.local.reaches.directly = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌కు నేరుగా చేరుతాయి.
 
 journal.window.agents.lane.local.reaches.directly.default = డిఫాల్ట్.
 
@@ -1083,7 +1083,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = దాన్�
 
 journal.window.agents.visible.text.and = మరియు
 
-journal.window.agents.visible.text.any.device.on.a.network.this = ఈ పరికరం ఉన్న నెట్‌వర్క్‌లోని ఏ పరికరమైనా వాటి వద్దకు చేరగలదు, కెఫే లేదా హోటల్ వై-ఫైలోని ఇతర వ్యక్తులు, లేదా VPN సేవ యొక్క ఇతర కస్టమర్‌లు సహా, కానీ విస్తృత ఇంటర్నెట్ కాదు.
+journal.window.agents.visible.text.any.device.on.a.network.this = మీ జర్నల్ కంప్యూటర్ ఉన్న నెట్‌వర్క్‌లోని ఏ పరికరమైనా వాటి వద్దకు చేరగలదు, కెఫే లేదా హోటల్ వై-ఫైలోని ఇతర వ్యక్తులు, లేదా VPN సేవ యొక్క ఇతర కస్టమర్‌లు సహా, కానీ విస్తృత ఇంటర్నెట్ కాదు.
 
 journal.window.agents.visible.text.both.records.found = రెండు రికార్డ్‌లూ దొరికాయి
 
@@ -1213,7 +1213,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = ఇది w
 
 journal.window.agents.visible.text.turn.it.on = దీన్ని ఆన్ చేయండి
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = మీ వై-ఫై లేదా VPN‌లోని ఇతర పరికరాల ఏజెంట్‌ల కోసం దీన్ని ఆన్ చేయండి, Tailscale లాగా. ఇది ఆన్‌లో ఉన్నంతసేపు, ఈ పరికరం ఉన్న నెట్‌వర్క్‌లోని ఏ పరికరమైనా దాని చిరునామాలకు చేరగలదు, కేఫే లేదా హోటల్ వై-ఫైలో కూడా. మీరు పెయిరింగ్ కోడ్‌తో దాన్ని కనెక్ట్ చేసి, అది ఏమి చూడవచ్చో ఎంచుకునే వరకు ఏజెంట్ ఏమీ చదవదు.
+journal.window.agents.visible.text.turn.this.on.for.agents.on = మీ వై-ఫై లేదా VPN‌లోని ఇతర పరికరాల ఏజెంట్‌ల కోసం దీన్ని ఆన్ చేయండి, Tailscale లాగా. ఇది ఆన్‌లో ఉన్నంతసేపు, మీ జర్నల్ కంప్యూటర్ ఉన్న నెట్‌వర్క్‌లోని ఏ పరికరమైనా దాని చిరునామాలకు చేరగలదు, కేఫే లేదా హోటల్ వై-ఫైలో కూడా. మీరు పెయిరింగ్ కోడ్‌తో దాన్ని కనెక్ట్ చేసి, అది ఏమి చూడవచ్చో ఎంచుకునే వరకు ఏజెంట్ ఏమీ చదవదు.
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = మీ DNS హోస్ట్ వద్ద రెండు రికార్డ్‌లు
 
@@ -1307,7 +1307,7 @@ journal.window.agents.window.explanation.agents.on.your.network.can.reach = మ�
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = ఎక్కడైనా, మీ సొంత డొమైన్ వద్ద
 
-journal.window.agents.window.explanation.by.default.agents.on.this.device = డిఫాల్ట్‌గా, ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు నేరుగా చేరుతాయి. మీ వై-ఫై లేదా VPN‌లోని ఏజెంట్‌లు కూడా చేరగలవు, దాన్ని మీరు ఆన్ చేసిన తర్వాత.
+journal.window.agents.window.explanation.by.default.agents.on.this.device = డిఫాల్ట్‌గా, మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌కు నేరుగా చేరుతాయి. మీ వై-ఫై లేదా VPN‌లోని ఏజెంట్‌లు కూడా చేరగలవు, దాన్ని మీరు ఆన్ చేసిన తర్వాత.
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = మీ చిరునామాను బయటి నుండి సరిచూస్తోంది
 
@@ -2565,9 +2565,9 @@ journal.window.thinking.copy.waiting.for.current.local.work.to = ప్రస్
 
 journal.window.thinking.copy.waiting.on = దీని కోసం వేచి ఉంది
 
-journal.window.thinking.copy.what.leaves.your.device.the.text = మీ పరికరం నుంచి మోడల్‌కు అవసరమైన వచనం, చిత్రాలు, ట్రాన్స్క్రిప్ట్ కోసం మీ ఆడియో వెళ్తాయి. మీ జర్నల్ మాత్రం పరికరం నుంచి ఎప్పుడూ బయటకు వెళ్లదు.
+journal.window.thinking.copy.what.leaves.your.device.the.text = మీ జర్నల్ కంప్యూటర్ నుంచి బయటకు వెళ్లేవి: మోడల్‌కు అవసరమైన వచనం, చిత్రాలు, ట్రాన్స్క్రిప్ట్ కోసం మీ ఆడియో. మీ జర్నల్ మాత్రం ఎప్పుడూ బయటకు వెళ్లదు.
 
-journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = మీ పరికరం నుంచి మోడల్‌కు అవసరమైన వచనం, చిత్రాలు వెళ్తాయి. మీ ఆడియో పరికరంలోనే ఉంటుంది. మాట అక్కడే వచనంగా మారుతుంది.
+journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = మీ జర్నల్ కంప్యూటర్ నుంచి బయటకు వెళ్లేవి: మోడల్‌కు అవసరమైన వచనం, చిత్రాలు. మీ ఆడియో మీ జర్నల్ కంప్యూటర్‌లోనే ఉంటుంది. మాట అక్కడే వచనంగా మారుతుంది.
 
 journal.window.thinking.copy.when.you.finish.there.the.last = అక్కడ పని పూర్తయ్యాక చివరి పేజీ తెరుచుకోలేదని బ్రౌజర్ చెబుతుంది. అది సాధారణమే. ఆ పేజీ పూర్తి చిరునామాను కాపీ చేసి ఇక్కడ పేస్ట్ చేయండి.
 
@@ -3859,3 +3859,11 @@ journal.window.agents.permission.kind.social.label = సోషల్ మీడ�
 journal.window.agents.permission.kind.social.description = కనెక్ట్ చేసిన Bluesky, Atmosphere ఖాతాల నుండి పబ్లిక్ పోస్ట్‌లు, రిప్లైలు, కోట్‌లు, రీపోస్ట్‌లు, లైక్‌లు, Standard.site వ్యాసాలు, వాటి జోడింపులు.
 
 journal.window.agents.activity.reason.read.social = ఈ కనెక్షన్‌కు సోషల్ మీడియా చదివే అనుమతి లేదు
+
+journal.window.agents.permission.summary.transcripts.with.audio = { $label } (ఆడియోతో)
+
+journal.window.agents.permission.summary.screen.with.screenshots = { $label } (స్క్రీన్‌షాట్‌లతో)
+
+journal.window.agents.permission.summary.audio = ఆడియో
+
+journal.window.agents.permission.summary.screenshots = స్క్రీన్‌షాట్‌లు

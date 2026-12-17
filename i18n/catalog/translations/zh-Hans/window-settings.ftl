@@ -3124,7 +3124,7 @@ journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
 
 journal.window.settings.storage.retention.keep.all = 全部保留
 
-journal.window.settings.storage.retention.safe.note = 转写、屏幕描述、活动、摘要和记忆都会保留。在你于原始文件页面批准之前，不会从这台电脑移除任何内容。
+journal.window.settings.storage.retention.safe.note = 转写、屏幕描述、活动、摘要和记忆都会保留。在你于原始文件视图批准之前，不会从你的 journal 所在电脑移除任何内容。
 
 journal.window.settings.storage.storage.config = 无法读取存储设置。
 

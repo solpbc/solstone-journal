@@ -225,13 +225,13 @@ journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = esto elim
 
 journal.window.backup.copy.management.teardown.hosted.done = se desactivó y eliminó la copia de seguridad. administra la copia de seguridad cifrada en el portal de servicios.
 
-journal.window.backup.copy.offload.help.budget.gb = espacio máximo en esta computadora para el contenido multimedia original (audio, video y fotogramas de pantalla) antes de que los originales más antiguos con copia de seguridad se incluyan en la lista para quitarlos.
+journal.window.backup.copy.offload.help.budget.gb = espacio máximo en la computadora de tu diario para el contenido multimedia original (audio, video y fotogramas de pantalla) antes de que los originales más antiguos con copia de seguridad se incluyan en la lista para quitarlos.
 
-journal.window.backup.copy.offload.help.floor.gb = espacio libre mínimo que se debe mantener en esta unidad.
+journal.window.backup.copy.offload.help.floor.gb = espacio libre mínimo que se debe mantener en la unidad de tu diario.
 
 journal.window.backup.copy.offload.labels.under.one.mb = menos de 1 { $slot1 }
 
-journal.window.backup.copy.offload.stakes.v2 = el traslado de contenido multimedia verifica tu copia de seguridad y luego muestra los originales anteriores en la página de originales. no se quita nada de esta computadora hasta que lo apruebes ahí. después, tu copia de seguridad cifrada guarda la única copia, que solo se abre con tu clave de recuperación.
+journal.window.backup.copy.offload.stakes.v2 = el traslado de contenido multimedia verifica tu copia de seguridad y luego muestra los originales anteriores en la vista de originales. no se quita nada de la computadora de tu diario hasta que lo apruebes ahí. después, tu copia de seguridad cifrada guarda la única copia, que solo se abre con tu clave de recuperación.
 
 journal.window.backup.erasure.paused.count =
     { $things_quantity ->
@@ -1612,7 +1612,7 @@ journal.window.backup.copy.offload.backup.only.label = conservado solo en la cop
 
 journal.window.backup.copy.offload.disable.note = deja de mostrar los originales antiguos que se pueden quitar. los que ya solo se guardan en tu copia de seguridad siguen ahí, cifrados y listos para restaurar cuando quieras.
 
-journal.window.backup.copy.offload.enable.hint = elige cuánto contenido multimedia antiguo retirar de esta computadora tras verificar la copia de seguridad.
+journal.window.backup.copy.offload.enable.hint = elige cuánto contenido multimedia antiguo puede salir de la computadora de tu diario tras verificar la copia de seguridad.
 
 journal.window.backup.copy.offload.invalid.limits = escribe un número positivo para cada límite y luego vuelve a guardar.
 
@@ -1626,7 +1626,7 @@ journal.window.backup.copy.offload.labels.device.free = espacio libre
 
 journal.window.backup.copy.offload.labels.device.total = espacio total
 
-journal.window.backup.copy.offload.labels.eligible = listo para salir de esta computadora
+journal.window.backup.copy.offload.labels.eligible = listo para salir de la computadora de tu diario
 
 journal.window.backup.copy.offload.labels.floor.gb = mínimo de espacio libre
 
@@ -1642,11 +1642,11 @@ journal.window.backup.copy.offload.labels.last.restore = última restauración
 
 journal.window.backup.copy.offload.labels.last.verify = última verificación
 
-journal.window.backup.copy.offload.labels.projected = en esta computadora después de quitarlo
+journal.window.backup.copy.offload.labels.projected = en la computadora de tu diario después de quitarlo
 
-journal.window.backup.copy.offload.labels.proposed = propuesto para quitar de esta computadora
+journal.window.backup.copy.offload.labels.proposed = propuesto para salir de la computadora de tu diario
 
-journal.window.backup.copy.offload.labels.raw.media = en esta computadora
+journal.window.backup.copy.offload.labels.raw.media = en la computadora de tu diario
 
 journal.window.backup.copy.offload.labels.under.one.mib = menos de 1 { $slot1 }
 
@@ -1662,7 +1662,7 @@ journal.window.backup.copy.offload.not.ready = activa la copia de seguridad cifr
 
 journal.window.backup.copy.offload.paused.enable.note = reanuda la copia de seguridad para activar el traslado de contenido multimedia.
 
-journal.window.backup.copy.offload.paused.note = el traslado de contenido multimedia está en pausa junto con la copia de seguridad. no sale contenido multimedia de esta computadora hasta que reanudes.
+journal.window.backup.copy.offload.paused.note = el traslado de contenido multimedia está en pausa junto con la copia de seguridad. no sale contenido multimedia de la computadora de tu diario hasta que reanudes.
 
 journal.window.backup.copy.offload.preparation.checking = revisando la preparación…
 
@@ -2110,7 +2110,7 @@ journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = no se 
 
 journal.window.backup.visible.text.loading.backup.settings = cargando la configuración de la copia de seguridad…
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = los archivos más antiguos se movieron fuera de esta computadora. tu copia de seguridad completa también incluye archivos que siguen aquí.
+journal.window.backup.visible.text.older.files.moved.off.this.computer = los archivos más antiguos se movieron fuera de la computadora de tu diario. tu copia de seguridad completa también incluye los archivos que siguen ahí.
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = una copia de seguridad espera hasta que esto termine. puedes salir de esta página.
 

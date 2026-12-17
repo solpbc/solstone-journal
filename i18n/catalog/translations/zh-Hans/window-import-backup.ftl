@@ -410,11 +410,11 @@ journal.window.backup.copy.offload.backup.only.label = 只保存在备份里
 
 journal.window.backup.copy.offload.disable.note = 停止列出可供移除的较早原始文件。已经只保存在你的备份里的较早原始文件会留在那里，已加密，且随时可以恢复。
 
-journal.window.backup.copy.offload.enable.hint = 选择在备份验证之后，有多少较早的媒体可以离开这台电脑。
+journal.window.backup.copy.offload.enable.hint = 选择在备份验证之后，有多少较早的媒体可以离开你的 journal 所在电脑。
 
-journal.window.backup.copy.offload.help.budget.gb = 在较早的已备份原始文件列入待移除列表前，这台电脑上用于原始媒体（音频、视频和屏幕帧）的最大空间。
+journal.window.backup.copy.offload.help.budget.gb = 在较早的已备份原始文件列入待移除列表前，你的 journal 所在电脑上用于原始媒体（音频、视频和屏幕帧）的最大空间。
 
-journal.window.backup.copy.offload.help.floor.gb = 这个磁盘上要保留的最小可用空间。
+journal.window.backup.copy.offload.help.floor.gb = 你的 journal 所在磁盘上要保留的最小可用空间。
 
 journal.window.backup.copy.offload.invalid.limits = 为每个上限输入一个正数，然后再次保存。
 
@@ -428,7 +428,7 @@ journal.window.backup.copy.offload.labels.device.free = 可用空间
 
 journal.window.backup.copy.offload.labels.device.total = 总空间
 
-journal.window.backup.copy.offload.labels.eligible = 可以从这台电脑移出
+journal.window.backup.copy.offload.labels.eligible = 可以从你的 journal 所在电脑移出
 
 journal.window.backup.copy.offload.labels.floor.gb = 可用空间下限
 
@@ -444,11 +444,11 @@ journal.window.backup.copy.offload.labels.last.restore = 上次恢复
 
 journal.window.backup.copy.offload.labels.last.verify = 上次验证
 
-journal.window.backup.copy.offload.labels.projected = 移除后本机用量
+journal.window.backup.copy.offload.labels.projected = 移除后你的 journal 所在电脑上的用量
 
-journal.window.backup.copy.offload.labels.proposed = 建议从这台电脑移出
+journal.window.backup.copy.offload.labels.proposed = 建议从你的 journal 所在电脑移出
 
-journal.window.backup.copy.offload.labels.raw.media = 在这台电脑上
+journal.window.backup.copy.offload.labels.raw.media = 在你的 journal 所在电脑上
 
 journal.window.backup.copy.offload.labels.under.one.mb = 不到 1 { $slot1 }
 
@@ -466,7 +466,7 @@ journal.window.backup.copy.offload.not.ready = 使用媒体移出本机之前，
 
 journal.window.backup.copy.offload.paused.enable.note = 继续备份才能打开媒体移出本机。
 
-journal.window.backup.copy.offload.paused.note = 媒体移出本机已随备份一起暂停。在你继续之前，不会有媒体离开这台电脑。
+journal.window.backup.copy.offload.paused.note = 媒体移出本机已随备份一起暂停。在你继续之前，不会有媒体离开你的 journal 所在电脑。
 
 journal.window.backup.copy.offload.preparation.checking = 正在检查准备情况…
 
@@ -548,7 +548,7 @@ journal.window.backup.copy.offload.result.labels.unknown = 结果不可用
 
 journal.window.backup.copy.offload.stakes = 在此之后，你的备份留着较早那些天的唯一副本。如果丢失恢复密钥，没有人能恢复它们。就连 { $slot1 } 也不能。
 
-journal.window.backup.copy.offload.stakes.v2 = 媒体移出本机会先验证你的备份，然后在原始文件页列出较早的原始文件。直到你在那一页批准，不会从这台电脑移除任何内容。在那之后，你的加密备份留着唯一的副本，而且只有你的恢复密钥能打开它。
+journal.window.backup.copy.offload.stakes.v2 = 媒体移出本机会先验证你的备份，然后在原始文件视图中列出较早的原始文件。直到你在那里批准，不会从你的 journal 所在电脑移除任何内容。在那之后，你的加密备份留着唯一的副本，而且只有你的恢复密钥能打开它。
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = 媒体移出本机未能把较早的媒体加入加密备份。
 
@@ -1197,7 +1197,7 @@ journal.window.backup.visible.text.loading.backup.settings = 正在加载备份�
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = 需要一次性便携 ZIP，而不是持续备份？
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = 较旧的文件已移出这台电脑。你的完整备份也包括仍在这里的文件。
+journal.window.backup.visible.text.older.files.moved.off.this.computer = 较旧的文件已移出你的 journal 所在电脑。你的完整备份也包括仍在那里的文件。
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = 当前操作完成后，备份才会开始。你可以离开这个页面。
 

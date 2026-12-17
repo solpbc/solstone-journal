@@ -3845,7 +3845,7 @@ journal.window.settings.storage.originals.zero.byte.note =
 
 journal.window.settings.storage.retention.keep.all = alles behalten
 
-journal.window.settings.storage.retention.safe.note = Transkripte, Bildschirmbeschreibungen, Aktivitäten, Zusammenfassungen und Erinnerungen bleiben erhalten. Von diesem Computer wird nichts entfernt, bis du es auf der Seite Originale genehmigst.
+journal.window.settings.storage.retention.safe.note = Transkripte, Bildschirmbeschreibungen, Aktivitäten, Zusammenfassungen und Erinnerungen bleiben erhalten. Vom Computer deines Journals wird nichts entfernt, bis du es in der Ansicht Originale genehmigst.
 
 journal.window.settings.storage.storage.config = Speichereinstellungen konnten nicht gelesen werden.
 

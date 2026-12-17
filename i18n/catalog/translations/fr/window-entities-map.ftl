@@ -5583,3 +5583,9 @@ journal.window.facets.activities.media.time.unknown = sans date
 journal.window.facets.activities.media.viewer.label.photo = visionneuse de photos
 
 journal.window.facets.activities.media.viewer.label.screenshot = visionneuse de captures d’écran
+
+journal.window.entities.merge.keep.progress = { $total_quantity ->
+        [one] maintien de { $total } paire séparée…
+        [many] maintien de { $total } de paires séparées…
+       *[other] maintien de { $total } paires séparées…
+    }

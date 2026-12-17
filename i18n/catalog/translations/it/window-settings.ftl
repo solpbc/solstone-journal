@@ -4622,7 +4622,7 @@ journal.window.settings.storage.mark.summary.added = { $added_quantity ->
 
 journal.window.settings.storage.retention.keep.all = conserva tutto
 
-journal.window.settings.storage.retention.safe.note = trascrizioni, descrizioni dello schermo, attività, riepiloghi e ricordi restano intatti. nulla viene rimosso da questo computer finché non lo approvi nella pagina originali.
+journal.window.settings.storage.retention.safe.note = trascrizioni, descrizioni dello schermo, attività, riepiloghi e ricordi restano intatti. nulla viene rimosso dal computer del tuo diario finché non lo approvi nella vista originali.
 
 journal.window.settings.timezone.save.action = salva il fuso orario
 

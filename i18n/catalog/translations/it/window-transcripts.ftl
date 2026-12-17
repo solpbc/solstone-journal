@@ -1666,7 +1666,7 @@ journal.window.notifications.state.resolved = risolta
 
 journal.window.notifications.state.withdrawn = ritirata
 
-journal.window.notifications.today = oggi
+journal.window.notifications.today = vai a oggi
 
 journal.window.notifications.today.count = { $count ->
     [one] notifiche · { $count }

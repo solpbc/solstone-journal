@@ -514,7 +514,7 @@ journal.window.agents.lane.local.addresses.closed = ตอนนี้ที่�
 
 journal.window.agents.lane.local.also.reachable = เอเจนต์บนเครือข่ายของคุณเชื่อมต่อกับ journal ของคุณได้ด้วย
 
-journal.window.agents.lane.local.reaches.directly = เอเจนต์บนอุปกรณ์นี้เข้าถึง journal ของคุณโดยตรง
+journal.window.agents.lane.local.reaches.directly = เอเจนต์บนคอมพิวเตอร์ของ journal คุณเข้าถึง journal ของคุณโดยตรง
 
 journal.window.agents.lane.local.reaches.directly.default = ค่าเริ่มต้น
 
@@ -1059,7 +1059,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = เอเจ�
 
 journal.window.agents.visible.text.and = และ
 
-journal.window.agents.visible.text.any.device.on.a.network.this = อุปกรณ์ใดก็ตามที่อยู่บนเครือข่ายเดียวกับอุปกรณ์นี้เข้าถึงได้ รวมถึงคนอื่นบน wifi ของร้านกาแฟหรือโรงแรม หรือลูกค้าบริการ VPN รายอื่น แต่เข้าถึงจากอินเทอร์เน็ตทั่วไปไม่ได้
+journal.window.agents.visible.text.any.device.on.a.network.this = อุปกรณ์ใดก็ตามที่อยู่บนเครือข่ายเดียวกับคอมพิวเตอร์ของ journal คุณเข้าถึงได้ รวมถึงคนอื่นบน wifi ของร้านกาแฟหรือโรงแรม หรือลูกค้าบริการ VPN รายอื่น แต่เข้าถึงจากอินเทอร์เน็ตทั่วไปไม่ได้
 
 journal.window.agents.visible.text.both.records.found = พบทั้งสองระเบียนแล้ว
 
@@ -1189,7 +1189,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = ยัง�
 
 journal.window.agents.visible.text.turn.it.on = เปิดใช้
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = เปิดใช้สำหรับเอเจนต์บนอุปกรณ์อื่นใน wifi หรือ VPN ของคุณ เช่น Tailscale ระหว่างที่เปิดอยู่ อุปกรณ์ใดก็ตามบนเครือข่ายเดียวกับอุปกรณ์นี้เข้าถึงที่อยู่ได้ รวมถึงบน wifi ของร้านกาแฟหรือโรงแรม เอเจนต์จะอ่านอะไรไม่ได้จนกว่าคุณจะเชื่อมต่อด้วยรหัสจับคู่และเลือกข้อมูลที่ให้เข้าถึงได้
+journal.window.agents.visible.text.turn.this.on.for.agents.on = เปิดใช้สำหรับเอเจนต์บนอุปกรณ์อื่นใน wifi หรือ VPN ของคุณ เช่น Tailscale ระหว่างที่เปิดอยู่ อุปกรณ์ใดก็ตามบนเครือข่ายเดียวกับคอมพิวเตอร์ของ journal คุณเข้าถึงที่อยู่ของเครื่องได้ รวมถึงบน wifi ของร้านกาแฟหรือโรงแรม เอเจนต์จะอ่านอะไรไม่ได้จนกว่าคุณจะเชื่อมต่อด้วยรหัสจับคู่และเลือกข้อมูลที่ให้เข้าถึงได้
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = สองระเบียนที่ผู้ให้บริการ DNS ของคุณ
 
@@ -1283,7 +1283,7 @@ journal.window.agents.window.explanation.agents.on.your.network.can.reach = เ�
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = จากที่ไหนก็ได้ ที่โดเมนของคุณเอง
 
-journal.window.agents.window.explanation.by.default.agents.on.this.device = ตามค่าเริ่มต้น เอเจนต์บนอุปกรณ์นี้เข้าถึง journal ได้โดยตรง เอเจนต์บน wifi หรือ VPN ของคุณก็เข้าถึงได้เมื่อคุณเปิดใช้
+journal.window.agents.window.explanation.by.default.agents.on.this.device = ตามค่าเริ่มต้น เอเจนต์บนคอมพิวเตอร์ของ journal คุณเข้าถึง journal ได้โดยตรง เอเจนต์บน wifi หรือ VPN ของคุณก็เข้าถึงได้เมื่อคุณเปิดใช้
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = กำลังตรวจสอบที่อยู่ของคุณจากภายนอก
 
@@ -3193,9 +3193,9 @@ journal.window.thinking.copy.waiting.for.current.local.work.to = กำลัง
 
 journal.window.thinking.copy.waiting.on = กำลังรอ
 
-journal.window.thinking.copy.what.leaves.your.device.the.text = สิ่งที่ออกจากอุปกรณ์คือข้อความและภาพที่โมเดลต้องใช้ และเสียงสำหรับถอดเสียง ตัว journal เองจะไม่ออกจากอุปกรณ์
+journal.window.thinking.copy.what.leaves.your.device.the.text = สิ่งที่ออกจากคอมพิวเตอร์ของ journal คุณคือข้อความและภาพที่โมเดลต้องใช้ และเสียงสำหรับถอดเสียง ตัว journal เองจะไม่ออกไป
 
-journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = สิ่งที่ออกจากอุปกรณ์คือข้อความและภาพที่โมเดลต้องใช้ เสียงยังอยู่บนอุปกรณ์และจะแปลงเป็นข้อความที่นั่น
+journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = สิ่งที่ออกจากคอมพิวเตอร์ของ journal คุณคือข้อความและภาพที่โมเดลต้องใช้ เสียงยังอยู่บนคอมพิวเตอร์ของ journal คุณและจะแปลงเป็นข้อความที่นั่น
 
 journal.window.thinking.copy.when.you.finish.there.the.last = เมื่อทำขั้นตอนที่นั่นเสร็จ หน้าสุดท้ายจะแจ้งว่าเข้าถึงไม่ได้ ซึ่งเป็นปกติ ให้คัดลอกที่อยู่เต็มของหน้านั้นมาวางที่นี่
 
@@ -4501,3 +4501,11 @@ journal.window.agents.permission.kind.social.label = โซเชียลมี
 journal.window.agents.permission.kind.social.description = โพสต์สาธารณะ การตอบกลับ โพสต์อ้างอิง รีโพสต์ การถูกใจ และบทความ Standard.site จากบัญชี Bluesky และ Atmosphere ที่เชื่อมต่อไว้ รวมถึงไฟล์แนบ
 
 journal.window.agents.activity.reason.read.social = การเชื่อมต่อนี้ไม่มีสิทธิ์อ่านโซเชียลมีเดีย
+
+journal.window.agents.permission.summary.transcripts.with.audio = { $label } (พร้อมเสียง)
+
+journal.window.agents.permission.summary.screen.with.screenshots = { $label } (พร้อมภาพหน้าจอ)
+
+journal.window.agents.permission.summary.audio = เสียง
+
+journal.window.agents.permission.summary.screenshots = ภาพหน้าจอ

@@ -4809,3 +4809,7 @@ journal.window.facets.activities.media.time.unknown = ရက်စွဲ မပ�
 journal.window.facets.activities.media.viewer.label.photo = ဓာတ်ပုံ ကြည့်ရန်
 
 journal.window.facets.activities.media.viewer.label.screenshot = မျက်နှာပြင်ပုံ ကြည့်ရန်
+
+journal.window.entities.merge.keep.progress = { $total_quantity ->
+       *[other] { $total } တွဲကို သီးခြားစီ ထားနေသည်…
+    }

@@ -359,6 +359,7 @@ fn evidence_view(record: Option<&Value>) -> (Option<String>, Option<String>) {
     else {
         return (None, None);
     };
+    let mut freshest_ts: Option<Timestamp> = None;
     let mut ready = None;
     for name in &local_contract().brain_state.component_order {
         let Some(component) = evidence.get(name).and_then(Value::as_object) else {
@@ -371,8 +372,24 @@ fn evidence_view(record: Option<&Value>) -> (Option<String>, Option<String>) {
         if component.get("status").and_then(Value::as_str) != Some("ok") {
             return (Some(name.clone()), observed_at);
         }
-        if ready.is_none() {
-            ready = observed_at;
+        if let Some(ref raw) = observed_at {
+            let parsed = solstone_core_time::parse_rfc3339(raw)
+                .ok()
+                .map(|value| value.timestamp());
+            match (freshest_ts, parsed) {
+                (None, Some(ts)) => {
+                    freshest_ts = Some(ts);
+                    ready = observed_at;
+                }
+                (Some(current), Some(ts)) if ts > current => {
+                    freshest_ts = Some(ts);
+                    ready = observed_at;
+                }
+                (None, None) if ready.is_none() => {
+                    ready = observed_at;
+                }
+                _ => {}
+            }
         }
     }
     (None, ready)
@@ -608,6 +625,34 @@ mod tests {
         assert_eq!(
             brain_age(now, Some(&solstone_core_time::utc_rfc3339(future)), ENGLISH),
             (Some(0), Some("0s".to_owned()))
+        );
+    }
+
+    #[test]
+    fn evidence_view_picks_freshest_ok_check_across_components() {
+        let record = json!({
+            "evidence": {
+                "generate": { "status": "ok", "observed_at": "2026-12-16T00:00:00Z" },
+                "lane_prerequisites": { "status": "ok", "observed_at": "2026-12-16T09:57:00Z" },
+            }
+        });
+        assert_eq!(
+            super::evidence_view(Some(&record)),
+            (None, Some("2026-12-16T09:57:00Z".to_owned()))
+        );
+
+        let failing = json!({
+            "evidence": {
+                "generate": { "status": "ok", "observed_at": "2026-12-16T09:57:00Z" },
+                "lane_prerequisites": { "status": "blocked", "observed_at": "2026-12-16T08:00:00Z" },
+            }
+        });
+        assert_eq!(
+            super::evidence_view(Some(&failing)),
+            (
+                Some("lane_prerequisites".to_owned()),
+                Some("2026-12-16T08:00:00Z".to_owned()),
+            )
         );
     }
 }

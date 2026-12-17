@@ -530,7 +530,7 @@ journal.window.agents.lane.local.addresses.closed = die Adressen deines Journals
 
 journal.window.agents.lane.local.also.reachable = Agenten in deinem Netzwerk können dein Journal auch erreichen.
 
-journal.window.agents.lane.local.reaches.directly = Agenten auf diesem Gerät erreichen dein Journal direkt.
+journal.window.agents.lane.local.reaches.directly = Agenten auf dem Computer deines Journals erreichen dein Journal direkt.
 
 journal.window.agents.lane.local.reaches.directly.default = der Standard.
 
@@ -1083,7 +1083,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = ein Agent, de
 
 journal.window.agents.visible.text.and = und
 
-journal.window.agents.visible.text.any.device.on.a.network.this = jedes Gerät in einem Netzwerk, in dem dieses Gerät ist, kann sie erreichen, auch andere Personen im WLAN eines Cafés oder Hotels oder andere Kunden eines VPN-Dienstes, aber nicht das weitere Internet.
+journal.window.agents.visible.text.any.device.on.a.network.this = jedes Gerät im selben Netzwerk wie der Computer deines Journals kann sie erreichen, auch andere Personen im WLAN eines Cafés oder Hotels oder andere Kunden eines VPN-Dienstes, aber nicht das weitere Internet.
 
 journal.window.agents.visible.text.both.records.found = beide Einträge gefunden
 
@@ -1213,7 +1213,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = das gibt es
 
 journal.window.agents.visible.text.turn.it.on = einschalten
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = schalte das für Agenten auf anderen Geräten in deinem WLAN oder VPN ein, wie Tailscale. solange es an ist, erreicht jedes Gerät im selben Netzwerk seine Adressen, auch im WLAN eines Cafés oder Hotels. ein Agent liest nichts, bis du ihn mit einem Kopplungscode verbindest und wählst, was er sehen darf.
+journal.window.agents.visible.text.turn.this.on.for.agents.on = schalte das für Agenten auf anderen Geräten in deinem WLAN oder VPN ein, wie Tailscale. solange es an ist, erreicht jedes Gerät im selben Netzwerk wie der Computer deines Journals seine Adressen, auch im WLAN eines Cafés oder Hotels. ein Agent liest nichts, bis du ihn mit einem Kopplungscode verbindest und wählst, was er sehen darf.
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = zwei DNS-Einträge bei deinem DNS-Host
 
@@ -1307,7 +1307,7 @@ journal.window.agents.window.explanation.agents.on.your.network.can.reach = Agen
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = überall, auf deiner eigenen Domain
 
-journal.window.agents.window.explanation.by.default.agents.on.this.device = standardmäßig erreichen Agenten auf diesem Gerät dein Journal direkt. Agenten in deinem WLAN oder VPN können das auch, sobald du das einschaltest.
+journal.window.agents.window.explanation.by.default.agents.on.this.device = standardmäßig erreichen Agenten auf dem Computer deines Journals dein Journal direkt. Agenten in deinem WLAN oder VPN können das auch, sobald du das einschaltest.
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = deine Adresse wird von außen geprüft
 
@@ -2565,9 +2565,9 @@ journal.window.thinking.copy.waiting.for.current.local.work.to = wartet, bis die
 
 journal.window.thinking.copy.waiting.on = wartet auf
 
-journal.window.thinking.copy.what.leaves.your.device.the.text = dein Gerät sendet die Texte und Bilder, die das Modell braucht, und dein Audio zur Transkription. das Journal selbst verlässt dein Gerät nie.
+journal.window.thinking.copy.what.leaves.your.device.the.text = was den Computer deines Journals verlässt: die Texte und Bilder, die das Modell braucht, und dein Audio zur Transkription. dein Journal selbst verlässt ihn nie.
 
-journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = dein Gerät sendet die Texte und Bilder, die das Modell braucht. dein Audio bleibt auf dem Gerät und wird dort zu Text.
+journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = was den Computer deines Journals verlässt: die Texte und Bilder, die das Modell braucht. dein Audio bleibt auf dem Computer deines Journals; Sprache wird dort zu Text.
 
 journal.window.thinking.copy.when.you.finish.there.the.last = wenn du dort fertig bist, meldet der Browser, dass die letzte Seite nicht erreichbar ist. das ist normal. kopiere ihre ganze Adresse und füge sie hier ein.
 
@@ -3859,3 +3859,11 @@ journal.window.agents.permission.kind.social.label = soziale Medien
 journal.window.agents.permission.kind.social.description = öffentliche Beiträge, Antworten, Zitate, Reposts, Likes und Standard.site-Artikel aus verbundenen Bluesky- und Atmosphere-Konten sowie ihre Anhänge.
 
 journal.window.agents.activity.reason.read.social = diese Verbindung hat keine Berechtigung, soziale Medien zu lesen
+
+journal.window.agents.permission.summary.transcripts.with.audio = { $label } (mit Audio)
+
+journal.window.agents.permission.summary.screen.with.screenshots = { $label } (mit Bildschirmfotos)
+
+journal.window.agents.permission.summary.audio = Audio
+
+journal.window.agents.permission.summary.screenshots = Bildschirmfotos

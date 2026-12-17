@@ -553,6 +553,36 @@ test('threads paginates long groups at 50 rows, filters across all rows, and for
   assert.ok(!shown(moreBtn), 'show more hides when all matches fit');
 });
 
+test('switching to threads keeps the year header and view switch mounted while loading', async () => {
+  const daysOnly = Object.assign({}, PAYLOAD, { threads: false, places: [], names: [] });
+  let releaseThreads;
+  const threadsReady = new Promise((resolve) => { releaseThreads = resolve; });
+  globalThis.SurfaceState = {
+    loading: ({ text }) => `<div class="surface-state--loading">${text}</div>`,
+  };
+  try {
+    const page = mounted('', [
+      { status: 200, body: daysOnly },
+      { status: 200, body: PAYLOAD, after: threadsReady },
+    ]);
+    await page.settle();
+    assert.ok(page.root.querySelector('.year-days'));
+    page.root.querySelector('[data-view="threads"]').click();
+    assert.strictEqual(page.root.querySelector('.year-title').textContent, '2025');
+    assert.ok(page.root.querySelector('.year-switch'), 'days/threads switcher stays mounted while loading');
+    assert.ok(page.root.querySelector('.year-loading'), 'loading state renders below the header');
+    // Switching back to days while threads is still in flight restores days and ignores the stale threads reply.
+    page.root.querySelector('[data-view="days"]').click();
+    assert.ok(page.root.querySelector('.year-days'));
+    releaseThreads();
+    await page.settle();
+    assert.ok(page.root.querySelector('.year-days'), 'stale threads response does not replace days');
+    assert.strictEqual(page.root.querySelector('.year-threads'), null);
+  } finally {
+    delete globalThis.SurfaceState;
+  }
+});
+
 chain.then(() => {
   console.log(`DOM CASES: ${cases} passed`);
 }, (error) => {

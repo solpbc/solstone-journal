@@ -102,7 +102,7 @@
   }
   .notices-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   @container (min-width: 720px) {
-    .notices-split { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .notices-split:not(.notices-split--single) { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 24px; align-items: start; }
   }
   @media (max-width: 700px) {
     .notices-page { margin: 8px; padding: 14px 12px 28px; }

@@ -1459,6 +1459,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
     const providersPanel = $('thinkingProvidersPanel');
     writeHidden($('thinkingIntro'), target !== 'main' || Boolean(providersPanel?.hidden));
+    if (previous && previous !== target && !options.replace) {
+      window.scrollTo?.(0, 0);
+    }
     if (target !== 'main') {
       stopLocalConfirmation();
       stopBrainFollow();
@@ -2262,14 +2265,17 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         : window.JournalI18n.render('journal.window.thinking.runs.total', [...countArgs('runs', group.length)]);
       details.appendChild(summary);
       details.addEventListener('toggle', () => state.runsGroupOpen.set(name, details.open));
-      const exact = document.createElement('p');
-      exact.className = 'thinking-runs-group-id';
-      exact.textContent = window.JournalI18n.render('journal.window.thinking.runs.talent.exact.id', [['talent_id', String(name)]]);
-      details.appendChild(exact);
+      const label = talentLabel(name);
+      if (String(name).trim().toLowerCase() !== label.trim().toLowerCase()) {
+        const exact = document.createElement('p');
+        exact.className = 'thinking-runs-group-id';
+        exact.textContent = window.JournalI18n.render('journal.window.thinking.runs.talent.exact.id', [['talent_id', String(name)]]);
+        details.appendChild(exact);
+      }
       // Computed from the whole group, not just the shown page, so the
       // note and the set of hidden columns don't change shape as more rows
       // page in (G2-46).
-      const groupNote = thinkingRunGroupNote(talentLabel(name), group);
+      const groupNote = thinkingRunGroupNote(label, group);
       if (groupNote) {
         const note = document.createElement('p');
         note.className = 'thinking-runs-group-note';
@@ -2736,6 +2742,11 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const modelId = String(run.model || '').trim();
     if (!modelId) return run.model;
     const provider = String(run.provider || '').trim();
+    const providerKey = provider.toLowerCase();
+    const modelKey = modelId.toLowerCase();
+    if (modelKey === 'qwen/qwen3.5-4b' || ((providerKey === 'confidential' || providerKey === 'spp') && modelKey === 'qwen3.5-4b')) {
+      return 'Qwen 3.5 4B';
+    }
     const prefix = `${provider}/`;
     // The local lane's bare wire id ("qwen3.5-4b") would otherwise disagree
     // with stats' "Qwen 3.5 4B (local)" for the same model (G2-43).
@@ -2762,6 +2773,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (!run.provider) return run.provider;
     const key = String(run.provider).toLowerCase();
     if (key === 'local') return 'local';
+    if (key === 'confidential' || key === 'spp') {
+      return window.JournalI18n.render('journal.window.shared.date.format.lane.spp');
+    }
     return mapValue(RUN_PROVIDER_LABELS, key) || providerLabel(run.provider);
   }
 

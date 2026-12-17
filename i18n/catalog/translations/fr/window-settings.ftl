@@ -3417,7 +3417,7 @@ journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
 
 journal.window.settings.storage.retention.keep.all = tout garder
 
-journal.window.settings.storage.retention.safe.note = les transcriptions, les descriptions d’écran, les activités, les résumés et les souvenirs restent intacts. rien n’est retiré de cet ordinateur sans ta confirmation sur la page des fichiers d’origine.
+journal.window.settings.storage.retention.safe.note = les transcriptions, les descriptions d’écran, les activités, les résumés et les souvenirs restent intacts. rien n’est retiré de l’ordinateur de ton journal sans ta confirmation dans la vue des fichiers d’origine.
 
 journal.window.settings.storage.storage.config = impossible de lire les paramètres de stockage.
 

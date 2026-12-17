@@ -438,11 +438,11 @@ journal.window.backup.copy.offload.backup.only.label = nur in der Sicherung gesp
 
 journal.window.backup.copy.offload.disable.note = ältere Originale werden nicht mehr zum Entfernen aufgelistet. ältere Originale, die bereits nur in deiner Sicherung liegen, bleiben dort verschlüsselt und lassen sich jederzeit wiederherstellen.
 
-journal.window.backup.copy.offload.enable.hint = wähle, wie viel ältere Medien diesen Computer nach der Überprüfung der Sicherung verlassen können.
+journal.window.backup.copy.offload.enable.hint = wähle, wie viel ältere Medien den Computer deines Journals nach der Überprüfung der Sicherung verlassen können.
 
-journal.window.backup.copy.offload.help.budget.gb = maximaler Speicherplatz auf diesem Computer für Originalmedien (Audio, Video und Bildschirmbilder), bevor ältere gesicherte Originale zum Entfernen aufgeführt werden.
+journal.window.backup.copy.offload.help.budget.gb = maximaler Speicherplatz auf dem Computer deines Journals für Originalmedien (Audio, Video und Bildschirmbilder), bevor ältere gesicherte Originale zum Entfernen aufgeführt werden.
 
-journal.window.backup.copy.offload.help.floor.gb = Speicherplatz, der auf diesem Laufwerk mindestens frei bleiben soll.
+journal.window.backup.copy.offload.help.floor.gb = Speicherplatz, der auf dem Laufwerk deines Journals mindestens frei bleiben soll.
 
 journal.window.backup.copy.offload.invalid.limits = gib für jeden Grenzwert eine positive Zahl ein, dann speichere erneut.
 
@@ -456,7 +456,7 @@ journal.window.backup.copy.offload.labels.device.free = freier Speicherplatz
 
 journal.window.backup.copy.offload.labels.device.total = gesamter Speicherplatz
 
-journal.window.backup.copy.offload.labels.eligible = bereit, diesen Computer zu verlassen
+journal.window.backup.copy.offload.labels.eligible = bereit, den Computer deines Journals zu verlassen
 
 journal.window.backup.copy.offload.labels.floor.gb = Untergrenze für freien Speicherplatz
 
@@ -472,11 +472,11 @@ journal.window.backup.copy.offload.labels.last.restore = letzte Wiederherstellun
 
 journal.window.backup.copy.offload.labels.last.verify = letzte Überprüfung
 
-journal.window.backup.copy.offload.labels.projected = auf diesem Computer nach dem Entfernen
+journal.window.backup.copy.offload.labels.projected = auf dem Computer deines Journals nach dem Entfernen
 
-journal.window.backup.copy.offload.labels.proposed = zum Entfernen von diesem Computer vorgeschlagen
+journal.window.backup.copy.offload.labels.proposed = zum Entfernen vom Computer deines Journals vorgeschlagen
 
-journal.window.backup.copy.offload.labels.raw.media = auf diesem Computer
+journal.window.backup.copy.offload.labels.raw.media = auf dem Computer deines Journals
 
 journal.window.backup.copy.offload.labels.under.one.mb = unter 1 { $slot1 }
 
@@ -494,7 +494,7 @@ journal.window.backup.copy.offload.not.ready = schalte verschlüsselte Sicherung
 
 journal.window.backup.copy.offload.paused.enable.note = setze die Sicherung fort, um die Medienauslagerung einzuschalten.
 
-journal.window.backup.copy.offload.paused.note = die Medienauslagerung ist mit der Sicherung pausiert. keine Medien verlassen diesen Computer, bis du fortsetzt.
+journal.window.backup.copy.offload.paused.note = die Medienauslagerung ist mit der Sicherung pausiert. keine Medien verlassen den Computer deines Journals, bis du fortsetzt.
 
 journal.window.backup.copy.offload.preparation.checking = Vorbereitung wird geprüft…
 
@@ -576,7 +576,7 @@ journal.window.backup.copy.offload.result.labels.unknown = Ergebnis nicht verfü
 
 journal.window.backup.copy.offload.stakes = danach hält deine Sicherung die einzige Kopie deiner älteren Tage. verlierst du deinen Wiederherstellungsschlüssel, holt sie niemand zurück, nicht einmal { $slot1 }.
 
-journal.window.backup.copy.offload.stakes.v2 = die Medienauslagerung überprüft deine Sicherung und listet dann ältere Originale auf der Seite Originale auf. Von diesem Computer wird nichts entfernt, bis du es dort genehmigst. Danach hält deine verschlüsselte Sicherung die einzige Kopie. Nur dein Wiederherstellungsschlüssel kann sie öffnen.
+journal.window.backup.copy.offload.stakes.v2 = die Medienauslagerung überprüft deine Sicherung und listet dann ältere Originale in der Ansicht Originale auf. Vom Computer deines Journals wird nichts entfernt, bis du es dort genehmigst. Danach hält deine verschlüsselte Sicherung die einzige Kopie. Nur dein Wiederherstellungsschlüssel kann sie öffnen.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = die Medienauslagerung konnte ältere Medien nicht zur verschlüsselten Sicherung hinzufügen.
 
@@ -1232,7 +1232,7 @@ journal.window.backup.visible.text.loading.backup.settings = Sicherungseinstellu
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = brauchst du ein einmaliges, übertragbares ZIP statt regelmäßiger Sicherungen?
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = ältere Dateien wurden von diesem Computer ausgelagert. deine ganze Sicherung enthält auch, was noch hier ist.
+journal.window.backup.visible.text.older.files.moved.off.this.computer = ältere Dateien wurden vom Computer deines Journals ausgelagert. deine ganze Sicherung enthält auch Dateien, die noch dort sind.
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = eine Sicherung wartet, bis das fertig ist. du kannst diese Seite verlassen.
 

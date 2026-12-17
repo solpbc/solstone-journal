@@ -464,11 +464,11 @@ journal.window.backup.copy.offload.backup.only.label = conservé uniquement dans
 
 journal.window.backup.copy.offload.disable.note = les anciens fichiers d’origine ne sont plus proposés au retrait. ceux qui existent déjà uniquement dans ta sauvegarde y restent chiffrés et peuvent être restaurés à tout moment.
 
-journal.window.backup.copy.offload.enable.hint = choisis quelle quantité d’anciens médias peut quitter cet ordinateur après vérification de la sauvegarde.
+journal.window.backup.copy.offload.enable.hint = choisis quelle quantité d’anciens médias peut quitter l’ordinateur de ton journal après vérification de la sauvegarde.
 
-journal.window.backup.copy.offload.help.budget.gb = espace maximal sur cet ordinateur pour les médias d’origine (audio, vidéo et images de l’écran) avant que des fichiers d’origine sauvegardés plus anciens figurent dans la liste pour être retirés.
+journal.window.backup.copy.offload.help.budget.gb = espace maximal sur l’ordinateur de ton journal pour les médias d’origine (audio, vidéo et images de l’écran) avant que des fichiers d’origine sauvegardés plus anciens figurent dans la liste pour être retirés.
 
-journal.window.backup.copy.offload.help.floor.gb = espace disponible minimal à conserver sur ce disque.
+journal.window.backup.copy.offload.help.floor.gb = espace disponible minimal à conserver sur le disque de ton journal.
 
 journal.window.backup.copy.offload.invalid.limits = saisis un nombre positif par limite, puis enregistre à nouveau.
 
@@ -482,7 +482,7 @@ journal.window.backup.copy.offload.labels.device.free = espace libre
 
 journal.window.backup.copy.offload.labels.device.total = espace total
 
-journal.window.backup.copy.offload.labels.eligible = peut être retiré de cet ordinateur
+journal.window.backup.copy.offload.labels.eligible = prêt à quitter l’ordinateur de ton journal
 
 journal.window.backup.copy.offload.labels.floor.gb = espace libre minimal
 
@@ -498,11 +498,11 @@ journal.window.backup.copy.offload.labels.last.restore = dernière restauration
 
 journal.window.backup.copy.offload.labels.last.verify = dernière vérification
 
-journal.window.backup.copy.offload.labels.projected = sur cet ordinateur après le retrait
+journal.window.backup.copy.offload.labels.projected = sur l’ordinateur de ton journal après le retrait
 
-journal.window.backup.copy.offload.labels.proposed = retrait proposé sur cet ordinateur
+journal.window.backup.copy.offload.labels.proposed = retrait proposé sur l’ordinateur de ton journal
 
-journal.window.backup.copy.offload.labels.raw.media = sur cet ordinateur
+journal.window.backup.copy.offload.labels.raw.media = sur l’ordinateur de ton journal
 
 journal.window.backup.copy.offload.labels.under.one.mb = moins de 1 { $slot1 }
 
@@ -520,7 +520,7 @@ journal.window.backup.copy.offload.not.ready = active la sauvegarde chiffrée et
 
 journal.window.backup.copy.offload.paused.enable.note = reprends la sauvegarde pour activer la libération d’espace.
 
-journal.window.backup.copy.offload.paused.note = la libération d’espace est en pause avec la sauvegarde. aucun média ne quitte cet ordinateur avant la reprise.
+journal.window.backup.copy.offload.paused.note = la libération d’espace est en pause avec la sauvegarde. aucun média ne quitte l’ordinateur de ton journal avant la reprise.
 
 journal.window.backup.copy.offload.preparation.checking = vérification de la préparation en cours…
 
@@ -602,7 +602,7 @@ journal.window.backup.copy.offload.result.labels.unknown = résultat indisponibl
 
 journal.window.backup.copy.offload.stakes = ta sauvegarde contiendra la seule copie de tes journées plus anciennes. si tu perds ta clé de récupération, personne ne pourra les récupérer, pas même { $slot1 }.
 
-journal.window.backup.copy.offload.stakes.v2 = pour libérer de l’espace, le journal vérifie ta sauvegarde, puis liste les anciens fichiers d’origine sur la page des fichiers d’origine. rien ne quitte cet ordinateur sans ton accord sur cette page. ensuite, seule ta sauvegarde chiffrée garde une copie, et seule ta clé de récupération peut l’ouvrir.
+journal.window.backup.copy.offload.stakes.v2 = pour libérer de l’espace, le journal vérifie ta sauvegarde, puis liste les anciens fichiers d’origine dans la vue des fichiers d’origine. rien ne quitte l’ordinateur de ton journal sans ton accord là-bas. ensuite, seule ta sauvegarde chiffrée garde une copie, et seule ta clé de récupération peut l’ouvrir.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = impossible d’ajouter les anciens médias à la sauvegarde chiffrée.
 
@@ -1261,7 +1261,7 @@ journal.window.backup.visible.text.loading.backup.settings = chargement des para
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = besoin d’un ZIP portable ponctuel au lieu d’une sauvegarde continue ?
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = les anciens fichiers ont quitté cet ordinateur. la sauvegarde complète inclut aussi les fichiers encore ici.
+journal.window.backup.visible.text.older.files.moved.off.this.computer = les anciens fichiers ont quitté l’ordinateur de ton journal. la sauvegarde complète inclut aussi les fichiers encore là-bas.
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = la sauvegarde attend la fin de cette opération. tu peux quitter la page.
 

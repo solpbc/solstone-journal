@@ -394,7 +394,7 @@ function makePage({ manifestDir, searchHtml, dateFormatSource }, address = '/app
   // The shell around the view: a rail with search and home, and <main>.
   parseInto(doc, doc.body, '<nav id="app-rail"><a href="/app/home/" data-app-name="home">home</a><a href="/app/search/" data-app-name="search">search</a></nav><main id="main-content" tabindex="-1"></main>');
   const main = doc.getElementById('main-content');
-  const markup = searchHtml.replace(/<script>[\s\S]*?<\/script>/, '').replace(/<style>[\s\S]*?<\/style>/, '');
+  const markup = searchHtml.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style>[\s\S]*?<\/style>/, '');
   parseInto(doc, main, markup);
 
   const context = vm.createContext({
@@ -772,7 +772,7 @@ module.exports = async function searchContractCases(env) {
     const entry = p.calls.find((c) => c.url.startsWith('/app/search/api/entry?'));
     assert.ok(entry, 'the entry read');
     assert.strictEqual(p.view.ctx.held().reads, 1, 'it is the mount\'s');
-    const content = p.q('.search-results').querySelector('pre');
+    const content = p.q('.search-results').querySelector('.search-source');
     assert.strictEqual(content.textContent, 'loading entry…');
     p.q('[name=q]').value = 'beta';
     p.submit();
@@ -786,7 +786,7 @@ module.exports = async function searchContractCases(env) {
     await settle();
     q.doc.dispatch(q.q('.search-results').querySelector('button'), { type: 'click', button: 0 });
     const read = q.calls.find((c) => c.url.startsWith('/app/search/api/entry?'));
-    const pre = q.q('.search-results').querySelector('pre');
+    const pre = q.q('.search-results').querySelector('.search-source');
     q.leave('/app/transcripts/20260403');
     q.replaceView();
     assert.strictEqual(read.aborted, true, 'aborted with the view');
@@ -804,12 +804,34 @@ module.exports = async function searchContractCases(env) {
     p.doc.dispatch(button, { type: 'click', button: 0 });
     p.calls.find((c) => c.url.startsWith('/app/search/api/entry?')).answer({ content: 'THE ENTRY', reindexed_since_search: false });
     await settle();
-    const pre = p.q('.search-results').querySelector('pre');
+    const pre = p.q('.search-results').querySelector('.search-source');
     assert.ok(pre.textContent.includes('THE ENTRY'));
     p.doc.dispatch(button, { type: 'click', button: 0 });
     assert.strictEqual(pre.hidden, true);
     p.doc.dispatch(button, { type: 'click', button: 0 });
     assert.strictEqual(p.calls.filter((c) => c.url.startsWith('/app/search/api/entry?')).length, 1);
+  });
+
+  await test('markdown entries render sanitized HTML via AppServices.renderMarkdown while plain JSON stays preformatted', async () => {
+    const p = page('/app/search/?q=alpha');
+    p.window.AppServices = {
+      renderMarkdown(raw) {
+        return raw.replace(/^##\s+(.+)$/gm, '<h2>$1</h2>');
+      },
+    };
+    await p.mount();
+    p.searches()[0].answer(ALPHA);
+    await settle();
+    const button = p.q('.search-results').querySelector('button');
+    p.doc.dispatch(button, { type: 'click', button: 0 });
+    p.calls.find((c) => c.url.startsWith('/app/search/api/entry?')).answer({
+      content: '## Topics\n- item one',
+      reindexed_since_search: false,
+    });
+    await settle();
+    const md = p.q('.search-results').querySelector('.search-source-markdown');
+    assert.ok(md, 'markdown entry renders into .search-source-markdown');
+    assert.ok(md.innerHTML.includes('<h2>Topics</h2>'), 'markdown heading rendered');
   });
 
   await test('try again reads again and puts focus on the first heading', async () => {
@@ -872,7 +894,7 @@ module.exports = async function searchContractCases(env) {
     // Back: the router's pop, and search mounted again into fresh markup.
     p.window.history.back();
     main.replaceChildren();
-    parseInto(p.doc, main, env.searchHtml.replace(/<script>[\s\S]*?<\/script>/, '').replace(/<style>[\s\S]*?<\/style>/, ''));
+    parseInto(p.doc, main, env.searchHtml.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style>[\s\S]*?<\/style>/, ''));
     await p.mount();
     assert.strictEqual(p.searches().length, 1, 'no read on back');
     assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 2, 'the held answer is drawn');
@@ -882,7 +904,7 @@ module.exports = async function searchContractCases(env) {
     p.replaceView();
     p.leave('/app/search/?q=alpha');
     main.replaceChildren();
-    parseInto(p.doc, main, env.searchHtml.replace(/<script>[\s\S]*?<\/script>/, '').replace(/<style>[\s\S]*?<\/style>/, ''));
+    parseInto(p.doc, main, env.searchHtml.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style>[\s\S]*?<\/style>/, ''));
     await p.mount();
     assert.strictEqual(p.searches().length, 2, 'a forward arrival reads');
   });

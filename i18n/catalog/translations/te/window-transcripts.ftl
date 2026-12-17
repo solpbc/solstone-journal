@@ -2032,7 +2032,7 @@ journal.window.notifications.state.resolved = పరిష్కారమైం�
 
 journal.window.notifications.state.withdrawn = వెనక్కి తీసుకోబడింది
 
-journal.window.notifications.today = ఈ రోజు
+journal.window.notifications.today = ఈ రోజుకి వెళ్ళండి
 
 journal.window.notifications.today.count = { $count ->
     [one] నోటిఫికేషన్‌లు · { $count }

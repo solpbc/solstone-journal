@@ -514,7 +514,7 @@ journal.window.agents.lane.local.addresses.closed = 你的 journal 在你的网�
 
 journal.window.agents.lane.local.also.reachable = 你的网络上的智能体也可以访问你的 journal。
 
-journal.window.agents.lane.local.reaches.directly = 这台设备上的智能体直接访问你的 journal。
+journal.window.agents.lane.local.reaches.directly = 你的 journal 所在电脑上的智能体直接访问你的 journal。
 
 journal.window.agents.lane.local.reaches.directly.default = 默认。
 
@@ -1059,7 +1059,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = 使用这个�
 
 journal.window.agents.visible.text.and = 和
 
-journal.window.agents.visible.text.any.device.on.a.network.this = 这台设备所在网络上的任何设备都能访问它们，包括咖啡馆或酒店无线局域网上的其他人，或 VPN 服务的其他客户，但不包括更广的互联网。
+journal.window.agents.visible.text.any.device.on.a.network.this = 与你的 journal 所在电脑处于同一网络上的任何设备都能访问它们，包括咖啡馆或酒店无线局域网上的其他人，或 VPN 服务的其他客户，但不包括更广的互联网。
 
 journal.window.agents.visible.text.both.records.found = 两条记录都找到了
 
@@ -1189,7 +1189,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = Windows 上
 
 journal.window.agents.visible.text.turn.it.on = 打开
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = 为你的无线局域网或 VPN（例如 Tailscale）上其他设备的智能体打开这项。打开期间，凡是和这台设备处于同一网络的设备都能访问这些地址，包括咖啡馆或酒店的无线局域网。在你用配对码连接智能体并选择它可以查看的内容之前，它读不到任何内容。
+journal.window.agents.visible.text.turn.this.on.for.agents.on = 为你的无线局域网或 VPN（例如 Tailscale）上其他设备的智能体打开这项。打开期间，凡是与你的 journal 所在电脑处于同一网络的设备都能访问这些地址，包括咖啡馆或酒店的无线局域网。在你用配对码连接智能体并选择它可以查看的内容之前，它读不到任何内容。
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = 你的 DNS 托管商处的两条记录
 
@@ -1283,7 +1283,7 @@ journal.window.agents.window.explanation.agents.on.your.network.can.reach = 你�
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = 任何地方，在你自己的域名上
 
-journal.window.agents.window.explanation.by.default.agents.on.this.device = 默认情况下，这台设备上的智能体直接访问你的 journal。你的无线局域网或 VPN 上的智能体也可以，只要你打开那一项。
+journal.window.agents.window.explanation.by.default.agents.on.this.device = 默认情况下，你的 journal 所在电脑上的智能体直接访问你的 journal。你的无线局域网或 VPN 上的智能体也可以，只要你打开那一项。
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = 正在从外部检查你的地址
 
@@ -3193,9 +3193,9 @@ journal.window.thinking.copy.waiting.for.current.local.work.to = 正在等待当
 
 journal.window.thinking.copy.waiting.on = 正在等待
 
-journal.window.thinking.copy.what.leaves.your.device.the.text = 离开你的设备的内容：模型需要处理的文字和图像，以及用于转写的音频。你的 journal 本身不会离开。
+journal.window.thinking.copy.what.leaves.your.device.the.text = 离开你的 journal 所在电脑的内容：模型需要处理的文字和图像，以及用于转写的音频。你的 journal 本身不会离开。
 
-journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = 离开你的设备的内容：模型需要处理的文字和图像。你的音频留在你的设备上；语音在那里变成文字。
+journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = 离开你的 journal 所在电脑的内容：模型需要处理的文字和图像。你的音频留在你的 journal 所在电脑上；语音在那里变成文字。
 
 journal.window.thinking.copy.when.you.finish.there.the.last = 完成后，最后一页会显示无法访问。这是正常现象。复制最后一页的完整地址并粘贴到这里。
 
@@ -4501,3 +4501,11 @@ journal.window.agents.permission.kind.social.label = 社交媒体
 journal.window.agents.permission.kind.social.description = 来自已连接的 Bluesky 和 Atmosphere 账户的公开帖子、回复、引用、转发、点赞和 Standard.site 文章，以及其中的附件。
 
 journal.window.agents.activity.reason.read.social = 这个连接没有读取社交媒体的权限。
+
+journal.window.agents.permission.summary.transcripts.with.audio = { $label }（含音频）
+
+journal.window.agents.permission.summary.screen.with.screenshots = { $label }（含截图）
+
+journal.window.agents.permission.summary.audio = 音频
+
+journal.window.agents.permission.summary.screenshots = 截图

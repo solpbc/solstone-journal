@@ -438,11 +438,11 @@ journal.window.backup.copy.offload.backup.only.label = सिर्फ़ बै
 
 journal.window.backup.copy.offload.disable.note = पुरानी मूल प्रतियों को हटाने के लिए सूचीबद्ध करना बंद हो जाता है। जो पुरानी मूल प्रतियाँ पहले से सिर्फ़ बैकअप में हैं, वे वहीं एन्क्रिप्टेड रहती हैं। उन्हें किसी भी समय रीस्टोर कर सकते हैं।
 
-journal.window.backup.copy.offload.enable.hint = चुनें कि बैकअप का सत्यापन होने के बाद कितना पुराना मीडिया इस कंप्यूटर से दूसरी जगह जा सकता है।
+journal.window.backup.copy.offload.enable.hint = चुनें कि बैकअप का सत्यापन होने के बाद कितना पुराना मीडिया आपके जर्नल के कंप्यूटर से दूसरी जगह जा सकता है।
 
-journal.window.backup.copy.offload.help.budget.gb = बैकअप हो चुकी पुरानी मूल प्रतियों को हटाने की सूची में रखने से पहले, इस कंप्यूटर पर मूल मीडिया (ऑडियो, वीडियो और स्क्रीन फ़्रेम) के लिए अधिकतम जगह।
+journal.window.backup.copy.offload.help.budget.gb = बैकअप हो चुकी पुरानी मूल प्रतियों को हटाने की सूची में रखने से पहले, आपके जर्नल के कंप्यूटर पर मूल मीडिया (ऑडियो, वीडियो और स्क्रीन फ़्रेम) के लिए अधिकतम जगह।
 
-journal.window.backup.copy.offload.help.floor.gb = इस ड्राइव पर रखी जाने वाली न्यूनतम खाली जगह।
+journal.window.backup.copy.offload.help.floor.gb = आपके जर्नल की ड्राइव पर रखी जाने वाली न्यूनतम खाली जगह।
 
 journal.window.backup.copy.offload.invalid.limits = हर सीमा के लिए शून्य से बड़ी संख्या दर्ज करें, फिर सहेजें।
 
@@ -456,7 +456,7 @@ journal.window.backup.copy.offload.labels.device.free = खाली जगह
 
 journal.window.backup.copy.offload.labels.device.total = कुल जगह
 
-journal.window.backup.copy.offload.labels.eligible = इस कंप्यूटर से दूसरी जगह ले जाने के लिए तैयार
+journal.window.backup.copy.offload.labels.eligible = आपके जर्नल के कंप्यूटर से दूसरी जगह ले जाने के लिए तैयार
 
 journal.window.backup.copy.offload.labels.floor.gb = कम से कम इतनी जगह खाली रखें
 
@@ -472,11 +472,11 @@ journal.window.backup.copy.offload.labels.last.restore = आखिरी री�
 
 journal.window.backup.copy.offload.labels.last.verify = आखिरी सत्यापन
 
-journal.window.backup.copy.offload.labels.projected = हटाने के बाद इस कंप्यूटर पर
+journal.window.backup.copy.offload.labels.projected = हटाने के बाद आपके जर्नल के कंप्यूटर पर
 
-journal.window.backup.copy.offload.labels.proposed = इन्हें इस कंप्यूटर से दूसरी जगह ले जाने का प्रस्ताव है
+journal.window.backup.copy.offload.labels.proposed = इन्हें आपके जर्नल के कंप्यूटर से दूसरी जगह ले जाने का प्रस्ताव है
 
-journal.window.backup.copy.offload.labels.raw.media = इस कंप्यूटर पर
+journal.window.backup.copy.offload.labels.raw.media = आपके जर्नल के कंप्यूटर पर
 
 journal.window.backup.copy.offload.labels.under.one.mb = 1 { $slot1 } से कम
 
@@ -494,7 +494,7 @@ journal.window.backup.copy.offload.not.ready = मीडिया दूसर�
 
 journal.window.backup.copy.offload.paused.enable.note = मीडिया दूसरी जगह ले जाना चालू करने के लिए बैकअप फिर शुरू करें।
 
-journal.window.backup.copy.offload.paused.note = बैकअप के साथ मीडिया दूसरी जगह ले जाना भी रुका है। फिर शुरू करने तक कोई मीडिया इस कंप्यूटर से नहीं जाएगा।
+journal.window.backup.copy.offload.paused.note = बैकअप के साथ मीडिया दूसरी जगह ले जाना भी रुका है। फिर शुरू करने तक कोई मीडिया आपके जर्नल के कंप्यूटर से नहीं जाएगा।
 
 journal.window.backup.copy.offload.preparation.checking = तैयारी की जाँच जारी है…
 
@@ -576,7 +576,7 @@ journal.window.backup.copy.offload.result.labels.unknown = नतीजा उ�
 
 journal.window.backup.copy.offload.stakes = इसके बाद पुराने दिनों का डेटा सिर्फ़ बैकअप में रहेगा। रिकवरी कुंजी खो गई तो कोई उसे वापस नहीं ला पाएगा, { $slot1 } भी नहीं।
 
-journal.window.backup.copy.offload.stakes.v2 = मीडिया दूसरी जगह ले जाने से पहले बैकअप का सत्यापन होता है। फिर पुरानी मूल प्रतियाँ उनके पेज पर दिखाई जाती हैं। वहाँ आपकी अनुमति मिलने तक इस कंप्यूटर से कुछ नहीं हटता। उसके बाद इकलौती कॉपी एन्क्रिप्टेड बैकअप में रहती है और उसे सिर्फ़ आपकी रिकवरी कुंजी खोल सकती है।
+journal.window.backup.copy.offload.stakes.v2 = मीडिया दूसरी जगह ले जाने से पहले बैकअप का सत्यापन होता है। फिर पुरानी मूल प्रतियाँ मूल प्रतियाँ दृश्य में दिखाई जाती हैं। वहाँ आपकी अनुमति मिलने तक आपके जर्नल के कंप्यूटर से कुछ नहीं हटता। उसके बाद इकलौती कॉपी एन्क्रिप्टेड बैकअप में रहती है और उसे सिर्फ़ आपकी रिकवरी कुंजी खोल सकती है।
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = पुराने मीडिया को एन्क्रिप्टेड बैकअप में नहीं जोड़ा जा सका।
 
@@ -1232,7 +1232,7 @@ journal.window.backup.visible.text.loading.backup.settings = बैकअप क
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = लगातार बैकअप की जगह एक बार इस्तेमाल करने के लिए पोर्टेबल ZIP चाहिए?
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = पुरानी फ़ाइलें इस कंप्यूटर से दूसरी जगह चली गई हैं। पूरे बैकअप में वे फ़ाइलें भी हैं जो अभी यहाँ हैं।
+journal.window.backup.visible.text.older.files.moved.off.this.computer = पुरानी फ़ाइलें आपके जर्नल के कंप्यूटर से दूसरी जगह चली गई हैं। पूरे बैकअप में वे फ़ाइलें भी हैं जो अभी वहाँ हैं।
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = यह पूरा होने तक बैकअप प्रतीक्षा में है। आप यह पेज छोड़ सकते हैं।
 

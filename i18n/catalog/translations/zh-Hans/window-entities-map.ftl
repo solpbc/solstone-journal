@@ -4809,3 +4809,7 @@ journal.window.facets.activities.media.time.unknown = 无日期
 journal.window.facets.activities.media.viewer.label.photo = 照片查看器
 
 journal.window.facets.activities.media.viewer.label.screenshot = 截图查看器
+
+journal.window.entities.merge.keep.progress = { $total_quantity ->
+       *[other] 正在将 { $total } 对保持分开…
+    }

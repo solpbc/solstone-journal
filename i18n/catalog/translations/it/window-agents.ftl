@@ -494,7 +494,7 @@ journal.window.agents.lane.local.addresses.closed = gli indirizzi del tuo diario
 
 journal.window.agents.lane.local.also.reachable = anche gli agenti sulla tua rete possono connettersi al tuo diario.
 
-journal.window.agents.lane.local.reaches.directly = gli agenti su questo dispositivo si connettono al tuo diario direttamente.
+journal.window.agents.lane.local.reaches.directly = gli agenti sul computer del tuo diario si connettono al tuo diario direttamente.
 
 journal.window.agents.lane.local.reaches.directly.default = il predefinito.
 
@@ -1033,7 +1033,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = un agente che
 
 journal.window.agents.visible.text.and = e
 
-journal.window.agents.visible.text.any.device.on.a.network.this = qualsiasi dispositivo sulla stessa rete può connettersi a essi, comprese altre persone sulla wifi di un bar o di un hotel, o altri clienti di un servizio VPN, ma non la rete internet più ampia.
+journal.window.agents.visible.text.any.device.on.a.network.this = qualsiasi dispositivo sulla stessa rete del computer del tuo diario può connettersi a essi, comprese altre persone sulla wifi di un bar o di un hotel, o altri clienti di un servizio VPN, ma non la rete internet più ampia.
 
 journal.window.agents.visible.text.both.records.found = entrambi i record trovati
 
@@ -1163,7 +1163,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = questo non 
 
 journal.window.agents.visible.text.turn.it.on = attivalo
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = attivalo per gli agenti su altri dispositivi della tua rete wifi o VPN, come Tailscale. finché è attivo, ogni dispositivo sulla stessa rete può connettersi ai suoi indirizzi, anche sul wifi di bar o hotel. l'agente non legge nulla finché non lo connetti con un codice di abbinamento e scegli cosa può vedere.
+journal.window.agents.visible.text.turn.this.on.for.agents.on = attivalo per gli agenti su altri dispositivi della tua rete wifi o VPN, come Tailscale. finché è attivo, ogni dispositivo sulla stessa rete del computer del tuo diario può connettersi ai suoi indirizzi, anche sul wifi di bar o hotel. l'agente non legge nulla finché non lo connetti con un codice di abbinamento e scegli cosa può vedere.
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = due record presso il tuo host DNS
 
@@ -1257,7 +1257,7 @@ journal.window.agents.window.explanation.agents.on.your.network.can.reach = gli 
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = ovunque, sul tuo dominio
 
-journal.window.agents.window.explanation.by.default.agents.on.this.device = di default, gli agenti su questo dispositivo si connettono direttamente al tuo diario. anche quelli sul tuo wifi o VPN possono farlo, quando lo attivi.
+journal.window.agents.window.explanation.by.default.agents.on.this.device = di default, gli agenti sul computer del tuo diario si connettono direttamente al tuo diario. anche quelli sul tuo wifi o VPN possono farlo, quando lo attivi.
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = controllo del tuo indirizzo dall'esterno
 
@@ -2421,9 +2421,9 @@ journal.window.thinking.copy.waiting.for.current.local.work.to = in attesa che f
 
 journal.window.thinking.copy.waiting.on = in attesa di
 
-journal.window.thinking.copy.what.leaves.your.device.the.text = ciò che esce dal tuo dispositivo: il testo e le immagini su cui un modello deve lavorare, e il tuo audio per la trascrizione. il tuo diario in sé non esce mai.
+journal.window.thinking.copy.what.leaves.your.device.the.text = ciò che esce dal computer del tuo diario: il testo e le immagini su cui un modello deve lavorare, e il tuo audio per la trascrizione. il tuo diario in sé non esce mai.
 
-journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = ciò che esce dal tuo dispositivo: il testo e le immagini su cui un modello deve lavorare. il tuo audio resta sul tuo dispositivo; il parlato diventa testo lì.
+journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = ciò che esce dal computer del tuo diario: il testo e le immagini su cui un modello deve lavorare. il tuo audio resta sul computer del tuo diario; il parlato diventa testo lì.
 
 journal.window.thinking.copy.when.you.finish.there.the.last = quando finisci lì, l'ultima pagina dice che non ci si può connettere. è previsto. copia l'indirizzo intero di quella pagina e incollalo qui.
 
@@ -3981,3 +3981,11 @@ journal.window.agents.permission.kind.social.label = social media
 journal.window.agents.permission.kind.social.description = post pubblici, risposte, citazioni, repost, mi piace e articoli Standard.site dagli account Bluesky e Atmosphere collegati, insieme ai loro allegati.
 
 journal.window.agents.activity.reason.read.social = questa connessione non ha il permesso di leggere i social media
+
+journal.window.agents.permission.summary.transcripts.with.audio = { $label } (con audio)
+
+journal.window.agents.permission.summary.screen.with.screenshots = { $label } (con screenshot)
+
+journal.window.agents.permission.summary.audio = audio
+
+journal.window.agents.permission.summary.screenshots = screenshot

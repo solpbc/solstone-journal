@@ -3235,6 +3235,11 @@ mod tests {
             json!("confidential processing isn't available yet where your journal lives.");
         // Shared lane descriptions are current copy, not frozen corpus prose.
         expected_copy["lanes"] = live["lanes"].clone();
+        // Confidential egress copy names the journal's computer, not the viewer's device.
+        expected_copy["confidential"]["setup"]["trust_beats"]["egress_audio_on"] =
+            live["confidential"]["setup"]["trust_beats"]["egress_audio_on"].clone();
+        expected_copy["confidential"]["setup"]["trust_beats"]["egress_audio_off"] =
+            live["confidential"]["setup"]["trust_beats"]["egress_audio_off"].clone();
         // The pair-a-device invitation joined the copy after the capture.
         expected_copy["devices_invite"] = live["devices_invite"].clone();
         assert_eq!(body["copy"], expected_copy);
