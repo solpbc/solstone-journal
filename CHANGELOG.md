@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - on windows, if the journal you switch to can't start, you now go back to the one you came from, and it starts again if it was running. before, your journal stayed stopped until you switched back yourself. if you can't save files in a folder, the switch is refused and your journal isn't stopped. switching away from a journal that didn't start now waits for that attempt to end, instead of failing.
+- when your journal saved or refreshed a suggested facet description, it could repeat daily processing for recent days (including up to the past seven finished days and yesterday's daily briefing before noon today). future suggestion updates no longer repeat those runs, while editing or choosing a facet's description in settings still updates those days. if your journal already saved a suggestion before updating, it may repeat those recent days once.
 
 ## [2.0.112] - 2026-12-17
 

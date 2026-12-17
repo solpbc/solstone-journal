@@ -1098,6 +1098,15 @@ fn facet_declarations_from_dirs(
                 let mut value: Value =
                     serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
                 if let Some(map) = value.as_object_mut() {
+                    // Background suggestion refreshes do not invalidate prior daily
+                    // contracts; only explicit owner `description` writes do. Remove
+                    // these with `shift_remove` before the legacy timestamp loop so
+                    // `serde_json::Map::remove` (`swap_remove` under `preserve_order`)
+                    // never perturbs remaining key order or shifts existing digests
+                    // that carry non-trailing legacy timestamps.
+                    for key in ["description_suggestion", "description_day"] {
+                        map.shift_remove(key);
+                    }
                     for key in ["created_at", "updated_at", "last_seen"] {
                         map.remove(key);
                     }
@@ -2388,6 +2397,205 @@ mod tests {
             compute_contract_digest(&root, "morning_briefing", &metadata, "prompt", None, None)
                 .is_err()
         );
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn facet_description_suggestions_leave_contract_digest_and_key_order_unchanged() {
+        // Captured on the pre-fix `facet_declarations_from_dirs` (where `remove`
+        // uses `swap_remove` under `preserve_order`) so changing the legacy
+        // timestamp removal from `remove` to `shift_remove` cannot silently
+        // shift existing journals' digests.
+        const EXPECTED_LEGACY_DIGEST: &str =
+            "1776f015140537612feee2be0a855d76704f8d72a257312bcdf468daa2fa3bda";
+
+        let contract_pair = |root: &Path| {
+            let briefing_meta = metadata_for("morning_briefing");
+            let observer_meta = metadata_for("entities:entity_observer");
+            let direct_briefing = compute_contract_digest(
+                root,
+                "morning_briefing",
+                &briefing_meta,
+                "prompt",
+                None,
+                None,
+            )
+            .unwrap();
+            let direct_observer = compute_contract_digest(
+                root,
+                "entities:entity_observer",
+                &observer_meta,
+                "prompt",
+                None,
+                None,
+            )
+            .unwrap();
+            let pass = DailyEvidencePass::load_in(root, solstone_core_cli_copy::ENGLISH);
+            let mut cache = DayProjectionCache::new(root, "20260910");
+            let pass_briefing = compute_daily_evidence_in_pass(
+                root,
+                "20260910",
+                "morning_briefing",
+                &briefing_meta,
+                "prompt",
+                None,
+                None,
+                &mut cache,
+                Some(&pass),
+            )
+            .unwrap()
+            .contract;
+            let pass_observer = compute_daily_evidence_in_pass(
+                root,
+                "20260910",
+                "entities:entity_observer",
+                &observer_meta,
+                "prompt",
+                Some("work"),
+                None,
+                &mut cache,
+                Some(&pass),
+            )
+            .unwrap()
+            .contract;
+            assert_eq!(direct_briefing, pass_briefing);
+            assert_eq!(direct_observer, pass_observer);
+            (direct_briefing, direct_observer)
+        };
+
+        let root = root("facet-description-suggestion-contract");
+        let meta = metadata_for("morning_briefing");
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"title":"Work","created_at":"2026-01-01T00:00:00Z","color":"blue","emoji":"wrench"}"#,
+        );
+        let legacy =
+            compute_contract_digest(&root, "morning_briefing", &meta, "prompt", None, None)
+                .unwrap();
+        assert_eq!(legacy, EXPECTED_LEGACY_DIGEST);
+
+        // Matches the `swap_remove`-ordered keys, not the `shift_remove` order.
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"title":"Work","emoji":"wrench","color":"blue"}"#,
+        );
+        assert_eq!(
+            compute_contract_digest(&root, "morning_briefing", &meta, "prompt", None, None)
+                .unwrap(),
+            legacy
+        );
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"title":"Work","color":"blue","emoji":"wrench"}"#,
+        );
+        assert_ne!(
+            compute_contract_digest(&root, "morning_briefing", &meta, "prompt", None, None)
+                .unwrap(),
+            legacy
+        );
+
+        for variant in [
+            r#"{"title":"Work","created_at":"2026-01-01T00:00:00Z","color":"blue","emoji":"wrench","description_suggestion":"draft","description_day":"2026-12-16"}"#,
+            r#"{"title":"Work","description_suggestion":"draft","created_at":"2026-01-01T00:00:00Z","description_day":"2026-12-16","color":"blue","emoji":"wrench"}"#,
+            r#"{"title":"Work","description_day":"2026-12-16","description_suggestion":"draft","created_at":"2026-01-01T00:00:00Z","color":"blue","emoji":"wrench"}"#,
+            r#"{"title":"Work","description_suggestion":"draft","created_at":"2026-01-01T00:00:00Z","color":"blue","emoji":"wrench"}"#,
+            r#"{"title":"Work","description_day":null,"created_at":"2026-01-01T00:00:00Z","color":"blue","emoji":"wrench"}"#,
+        ] {
+            write(&root, "facets/work/facet.json", variant);
+            assert_eq!(
+                contract_pair(&root).0,
+                legacy,
+                "legacy digest shifted for {variant}"
+            );
+        }
+
+        for desc_entry in [
+            r#""description":"Owner wording","#,
+            r#""description":"","#,
+            r#""description":"   ","#,
+            "",
+        ] {
+            let base_json = format!(
+                r#"{{"id":"fct_01","title":"Work",{desc_entry}"color":"blue","emoji":"wrench"}}"#
+            );
+            write(&root, "facets/work/facet.json", &base_json);
+            let base = contract_pair(&root);
+            for variant in [
+                format!(
+                    r#"{{"id":"fct_01","title":"Work",{desc_entry}"color":"blue","emoji":"wrench","description_suggestion":"first","description_day":"2026-12-16"}}"#
+                ),
+                format!(
+                    r#"{{"id":"fct_01","title":"Work",{desc_entry}"color":"blue","emoji":"wrench","description_suggestion":"second","description_day":"2026-12-23"}}"#
+                ),
+                format!(
+                    r#"{{"id":"fct_01","title":"Work",{desc_entry}"description_suggestion":"first","description_day":"2026-12-16","color":"blue","emoji":"wrench"}}"#
+                ),
+                format!(
+                    r#"{{"id":"fct_01","title":"Work",{desc_entry}"description_day":"2026-12-16","description_suggestion":"first","color":"blue","emoji":"wrench"}}"#
+                ),
+            ] {
+                write(&root, "facets/work/facet.json", &variant);
+                assert_eq!(contract_pair(&root), base, "digest shifted for {variant}");
+            }
+        }
+
+        // Negative controls: explicit owner description edits still invalidate.
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"id":"fct_01","title":"Work","description":"Owner wording","color":"blue","emoji":"wrench"}"#,
+        );
+        let owner = contract_pair(&root);
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"id":"fct_01","title":"Work","description":"Revised wording","color":"blue","emoji":"wrench"}"#,
+        );
+        let revised = contract_pair(&root);
+        assert_ne!(owner.0, revised.0);
+        assert_ne!(owner.1, revised.1);
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"id":"fct_01","title":"Work","description":"","color":"blue","emoji":"wrench"}"#,
+        );
+        let cleared = contract_pair(&root);
+        assert_ne!(revised.0, cleared.0);
+        assert_ne!(revised.1, cleared.1);
+
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"id":"fct_01","title":"Work","description":"","color":"blue","emoji":"wrench","description_suggestion":"Accepted","description_day":"2026-12-16"}"#,
+        );
+        let empty_with_suggestion = contract_pair(&root);
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"id":"fct_01","title":"Work","description":"Accepted","color":"blue","emoji":"wrench","description_suggestion":"Accepted","description_day":"2026-12-16"}"#,
+        );
+        let accepted = contract_pair(&root);
+        assert_ne!(empty_with_suggestion.0, accepted.0);
+        assert_ne!(empty_with_suggestion.1, accepted.1);
+
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"id":"fct_01","title":"Work","color":"blue","emoji":"wrench","description_suggestion":"Draft","description_day":"2026-12-16"}"#,
+        );
+        let absent = contract_pair(&root);
+        write(
+            &root,
+            "facets/work/facet.json",
+            r#"{"id":"fct_01","title":"Work","color":"blue","emoji":"wrench","description_suggestion":"Draft","description_day":"2026-12-16","description":"Added"}"#,
+        );
+        let added = contract_pair(&root);
+        assert_ne!(absent.0, added.0);
+        assert_ne!(absent.1, added.1);
+
         fs::remove_dir_all(root).unwrap();
     }
 
