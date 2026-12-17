@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 import pathlib
 import plistlib
 import stat
@@ -60,10 +61,11 @@ class JournalNativeProvenanceTest(unittest.TestCase):
             text=True,
         ).stdout.strip()
 
-    def run_script(self, *args):
+    def run_script(self, *args, env=None):
         return subprocess.run(
             ["python3", str(SCRIPT), *args],
             cwd=REPO_ROOT,
+            env=env,
             capture_output=True,
             text=True,
             check=False,
@@ -411,7 +413,7 @@ class JournalNativeProvenanceTest(unittest.TestCase):
             "output": self.root / "fetched",
         }
 
-    def run_fetch(self, fixture, expected_sha256=None, version="2.0.16"):
+    def run_fetch(self, fixture, expected_sha256=None, version="2.0.16", origin=None, env=None):
         return self.run_script(
             "fetch-accepted",
             "--version",
@@ -421,12 +423,85 @@ class JournalNativeProvenanceTest(unittest.TestCase):
             "--expected-sha256",
             expected_sha256 or fixture["archive_sha256"],
             "--origin",
-            fixture["origin"].as_uri(),
+            origin if origin is not None else fixture["origin"].as_uri(),
             "--minisign",
             str(fixture["minisign"]),
             "--output-dir",
             str(fixture["output"]),
+            env=env,
         )
+
+    def env_with_curl_stub(self, body: str) -> dict[str, str]:
+        stub_dir = pathlib.Path(tempfile.mkdtemp(prefix="curl-stub-", dir=self.root))
+        stub = stub_dir / "curl"
+        stub.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+        stub.chmod(0o755)
+        env = dict(os.environ)
+        env["PATH"] = f"{stub_dir}{os.pathsep}{env.get('PATH', '')}"
+        return env
+
+    def test_fetch_accepted_refuses_when_curl_exits_zero_without_writing_file(self):
+        cases = (
+            (
+                "stderr present",
+                'echo "curl: (37) Couldn\'t open file" >&2\nexit 0',
+                ("cannot fetch", "curl: (37) Couldn't open file"),
+            ),
+            (
+                "stderr empty",
+                "exit 0",
+                ("cannot fetch", "without writing", "solstone-journal-2.0.16-macos-arm64.manifest.json"),
+            ),
+        )
+        for label, stub_body, expected_fragments in cases:
+            with self.subTest(label):
+                self.temporary_directory.cleanup()
+                self.setUp()
+                fixture = self.origin_fixture()
+                env = self.env_with_curl_stub(stub_body)
+                result = self.run_fetch(fixture, env=env)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                for fragment in expected_fragments:
+                    self.assertIn(fragment, result.stderr)
+                present = [p.name for p in fixture["output"].iterdir()] if fixture["output"].exists() else []
+                self.assertEqual(present, [], "a refused fetch left inputs behind")
+
+    def test_download_uses_retry_all_errors_for_https_only(self):
+        cases = (
+            ("https lowercase", "https://example.invalid", True),
+            ("https uppercase", "HTTPS://example.invalid", True),
+            ("file", None, False),
+            ("http disabled", "http://example.invalid", False),
+        )
+        for label, origin, expect_retry in cases:
+            with self.subTest(label):
+                self.temporary_directory.cleanup()
+                self.setUp()
+                fixture = self.origin_fixture()
+                argv_log = self.root / "curl-argv.json"
+                stub_body = (
+                    'exec python3 -c '
+                    '\'import json, pathlib, sys; '
+                    'pathlib.Path(sys.argv[1]).write_text(json.dumps(sys.argv[2:]), encoding="utf-8"); '
+                    'sys.stderr.write("stub curl refused\\n"); '
+                    'sys.exit(1)\' '
+                    f'"{argv_log}" "$@"'
+                )
+                env = self.env_with_curl_stub(stub_body)
+                result = self.run_fetch(fixture, origin=origin, env=env)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("cannot fetch", result.stderr)
+                self.assertTrue(argv_log.is_file(), "curl stub was not invoked")
+                argv = json.loads(argv_log.read_text(encoding="utf-8"))
+                if expect_retry:
+                    self.assertIn("--retry", argv)
+                    idx = argv.index("--retry")
+                    self.assertLess(idx + 1, len(argv))
+                    self.assertEqual(argv[idx + 1], "2")
+                    self.assertIn("--retry-all-errors", argv)
+                else:
+                    self.assertNotIn("--retry", argv)
+                    self.assertNotIn("--retry-all-errors", argv)
 
     def test_fetch_accepted_fetches_the_signed_set_by_digest(self):
         fixture = self.origin_fixture()
