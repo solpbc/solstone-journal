@@ -15,6 +15,7 @@ use jiff::{SignedDuration, Timestamp};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_brain::{begin_refresh, finish_refresh};
+use solstone_core_convey_http::window_catalog::{ENGLISH, text};
 use solstone_core_convey_shell::{
     AccessClientHandle, AccessSnapshot, ConfidentialAccess, ConfidentialPoll,
     ConfidentialRuntimeOverride, PollOutcome, router,
@@ -111,13 +112,23 @@ fn corpus() -> Value {
     // one that does needs this projection to pass it.
     let talents = solstone_core_thinking::generators::generators(&Map::new())
         .expect("talent registry renders");
+    let audio_on = text(
+        ENGLISH,
+        "journal.window.thinking.copy.what.leaves.your.device.the.text",
+    );
+    let audio_off = text(
+        ENGLISH,
+        "journal.window.thinking.copy.what.leaves.your.device.the.text.variant2",
+    );
+    assert!(!audio_on.trim().is_empty() && !audio_off.trim().is_empty());
+    assert_ne!(audio_on, audio_off);
     // Talent lists come from the live registry (below). Otherwise project
     // only retired surfaces onto the frozen reference responses: the
     // built-in cloud model catalog with its picker copy (owners now type the
     // model id). One refusal contract moved on purpose: a state refusal carries
     // its owner words in `error`, the only field the page shows, and the generic
     // save failure carries its next step there too. Shared lane descriptions
-    // use their current copy authority. Other copy, provider state, and refusal
+    // and audio disclosures use current copy. Other copy, provider state, and refusal
     // contracts remain captured pins.
     for cases in corpus["phases"]
         .as_object_mut()
@@ -223,6 +234,9 @@ fn corpus() -> Value {
                 .and_then(Value::as_object_mut)
             {
                 confidential.insert("more_label".into(), json!("how it works"));
+                let setup = confidential.get_mut("setup").expect("confidential setup");
+                setup["trust_beats"]["egress_audio_on"] = json!(audio_on);
+                setup["trust_beats"]["egress_audio_off"] = json!(audio_off);
                 // A held transcription is picked up by a later pass, not the
                 // moment the check passes.
                 if let Some(audio) = confidential.get_mut("audio").and_then(Value::as_object_mut) {

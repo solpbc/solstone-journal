@@ -1733,7 +1733,11 @@ asyncCase('about copies only reported facts and handles null and partial rows', 
   assert.strictEqual(rows[0].children[0].textContent, 'PRIVATE DEVICE', 'positive control: identity is present in its separate orientation label');
   rows[0].children[2].dispatchEvent(event('click'));
   await new Promise(resolve => setImmediate(resolve));
-  assert.strictEqual(h.copies[1], 'solstone-ios · 2.0.6 · ios');
+  const appLabel = vm.runInContext("REPORTED_APP_LABELS['solstone-ios']", h.context);
+  assert.ok(appLabel.trim() && appLabel !== 'solstone-ios');
+  const facts = `${appLabel} · 2.0.6 · ios`;
+  assert.strictEqual(rows[0].children[1].textContent, facts);
+  assert.strictEqual(h.copies[1], facts);
   assert.ok(h.copies.every(text => !text.includes('PRIVATE')), 'populated forbidden inputs stay out of copy');
   assert.strictEqual(rows[1].children.length, 2, 'missing facts have no copy button');
   assert.strictEqual(rows[2].children[1].textContent, 'android');
