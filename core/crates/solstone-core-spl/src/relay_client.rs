@@ -293,8 +293,40 @@ struct RelayClientInner {
     token_check_interval_ms: AtomicU64,
 }
 
+/// Why the listen link ended, as the `reason` on its `disconnect` event.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ListenEnd {
+    /// No usable service token to connect with.
+    ServiceTokenUnavailable,
+    /// The relay refused the connection or could not be reached. Health
+    /// carries the classified error.
+    ConnectFailed,
+    /// A ping could not be written before its deadline.
+    PingNotSent,
+    /// The relay did not answer a ping before its deadline.
+    PingUnanswered,
+    /// The relay closed the link, or reading from it failed.
+    LinkClosed,
+    /// This service stopped the client.
+    Stopped,
+}
+
+impl ListenEnd {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::ServiceTokenUnavailable => "service_token_unavailable",
+            Self::ConnectFailed => "connect_failed",
+            Self::PingNotSent => "ping_not_sent",
+            Self::PingUnanswered => "ping_unanswered",
+            Self::LinkClosed => "link_closed",
+            Self::Stopped => "stopped",
+        }
+    }
+}
+
 /// The result of one listen attempt after it has ended and must reconnect.
 struct ListenAttemptEnd {
+    end: ListenEnd,
     reset_backoff: bool,
     last_attempted_token: Option<ServiceToken>,
 }
@@ -380,7 +412,7 @@ impl RelayClient {
             if attempt.reset_backoff {
                 reconnect_base = Duration::ZERO;
             }
-            self.announce_disconnect();
+            self.announce_disconnect(attempt.end);
             let schedule = schedule_reconnect(reconnect_base, jitter_sample())
                 .map_err(|_| RelayError::ListenConnection)?;
             reconnect_base = schedule.next_base;
@@ -428,7 +460,7 @@ impl RelayClient {
         let mut tunnels = self.inner.tunnels.lock().await;
         tunnels.shutdown().await;
         drop(tunnels);
-        self.announce_disconnect();
+        self.announce_disconnect(ListenEnd::Stopped);
     }
 
     async fn run_once(&self) -> ListenAttemptEnd {
@@ -439,6 +471,7 @@ impl RelayClient {
             AttemptToken::Missing | AttemptToken::Unreadable | AttemptToken::Malformed => {
                 self.record_listen_failure(RelayTunnelFailure::ServiceTokenRejected);
                 return ListenAttemptEnd {
+                    end: ListenEnd::ServiceTokenUnavailable,
                     reset_backoff: false,
                     last_attempted_token: None,
                 };
@@ -473,6 +506,7 @@ impl RelayClient {
                 };
                 self.record_listen_failure(failure);
                 return ListenAttemptEnd {
+                    end: ListenEnd::ConnectFailed,
                     reset_backoff: false,
                     last_attempted_token: Some(service_token),
                 };
@@ -493,24 +527,25 @@ impl RelayClient {
 
         if !send_ping_before_deadline(&mut writer, initial_nonce, ack_deadline).await {
             return ListenAttemptEnd {
+                end: ListenEnd::PingNotSent,
                 reset_backoff: false,
                 last_attempted_token: Some(service_token),
             };
         }
 
         loop {
-            let mut old_socket_failed = false;
+            let mut old_socket_end = None;
             tokio::select! {
                 _ = sleep_until(next_ping_at), if outstanding_nonce.is_none() => {
                     let nonce = next_ping_nonce(&mut nonce_sequence);
                     ack_deadline = Instant::now() + self.inner.config.ping_ack_timeout;
                     outstanding_nonce = Some(nonce.clone());
                     if !send_ping_before_deadline(&mut writer, nonce, ack_deadline).await {
-                        old_socket_failed = true;
+                        old_socket_end = Some(ListenEnd::PingNotSent);
                     }
                 }
                 _ = sleep_until(ack_deadline), if outstanding_nonce.is_some() => {
-                    old_socket_failed = true;
+                    old_socket_end = Some(ListenEnd::PingUnanswered);
                 }
                 _ = sleep_until(token_check_at), if pending_rotation.is_none() => {
                     let now = Instant::now();
@@ -557,6 +592,7 @@ impl RelayClient {
                                 health.begin_listen_attempt();
                                 health.mark_listen_upgraded();
                             }
+                            self.emit_listen_replaced();
                             let nonce = next_ping_nonce(&mut nonce_sequence);
                             outstanding_nonce = Some(nonce.clone());
                             ack_deadline = Instant::now() + self.inner.config.ping_ack_timeout;
@@ -567,6 +603,7 @@ impl RelayClient {
                             token_check_at = Instant::now() + self.token_check_interval();
                             if !send_ping_before_deadline(&mut writer, nonce, ack_deadline).await {
                                 return ListenAttemptEnd {
+                                    end: ListenEnd::PingNotSent,
                                     reset_backoff: reset_backoff_earned,
                                     last_attempted_token: Some(service_token),
                                 };
@@ -622,11 +659,11 @@ impl RelayClient {
                         }
                     }
                     Err(_) => {
-                        old_socket_failed = true;
+                        old_socket_end = Some(ListenEnd::LinkClosed);
                     }
                 }
             }
-            if old_socket_failed {
+            if let Some(old_socket_end) = old_socket_end {
                 // When the relay closes the old socket ("replaced") while the replacement
                 // upgrade is already in flight, finish awaiting the replacement and promote it
                 // seamlessly instead of dropping the new socket and reconnecting.
@@ -643,6 +680,7 @@ impl RelayClient {
                                 health.begin_listen_attempt();
                                 health.mark_listen_upgraded();
                             }
+                            self.emit_listen_replaced();
                             let nonce = next_ping_nonce(&mut nonce_sequence);
                             outstanding_nonce = Some(nonce.clone());
                             ack_deadline = Instant::now() + self.inner.config.ping_ack_timeout;
@@ -653,6 +691,7 @@ impl RelayClient {
                             token_check_at = Instant::now() + self.token_check_interval();
                             if !send_ping_before_deadline(&mut writer, nonce, ack_deadline).await {
                                 return ListenAttemptEnd {
+                                    end: ListenEnd::PingNotSent,
                                     reset_backoff: reset_backoff_earned,
                                     last_attempted_token: Some(service_token),
                                 };
@@ -677,6 +716,7 @@ impl RelayClient {
                             };
                             self.record_listen_failure(failure);
                             return ListenAttemptEnd {
+                                end: old_socket_end,
                                 reset_backoff: reset_backoff_earned,
                                 last_attempted_token: Some(next_token),
                             };
@@ -684,6 +724,7 @@ impl RelayClient {
                     }
                 }
                 return ListenAttemptEnd {
+                    end: old_socket_end,
                     reset_backoff: reset_backoff_earned,
                     last_attempted_token: Some(service_token),
                 };
@@ -803,16 +844,23 @@ impl RelayClient {
         self.emit_health();
     }
 
-    fn set_state(&self, state: RelayHealthState, event: &'static str) {
-        lock_unpoisoned(&self.inner.health).set_state(state);
-        self.inner.emit.emit(event, serde_json::json!({}));
-        self.emit_health();
+    fn announce_disconnect(&self, end: ListenEnd) {
+        if !self.inner.disconnect_announced.swap(true, Ordering::AcqRel) {
+            lock_unpoisoned(&self.inner.health).set_state(RelayHealthState::Reconnecting);
+            self.inner
+                .emit
+                .emit("disconnect", serde_json::json!({"reason": end.as_str()}));
+            self.emit_health();
+        }
     }
 
-    fn announce_disconnect(&self) {
-        if !self.inner.disconnect_announced.swap(true, Ordering::AcqRel) {
-            self.set_state(RelayHealthState::Reconnecting, "disconnect");
-        }
+    /// A renewed credential moved the listen link to a new socket. Without this
+    /// the next `connected` reads as a reconnect whose drop went unlogged.
+    fn emit_listen_replaced(&self) {
+        self.inner.emit.emit(
+            "listen_replaced",
+            serde_json::json!({"reason": "credential_renewed"}),
+        );
     }
 
     fn record_listen_failure(&self, failure: RelayTunnelFailure) {
@@ -1588,6 +1636,7 @@ mod tests {
         .await
         .map_err(|_| "missed acknowledgement did not disconnect".to_owned())?;
         let events = emitter.snapshot();
+        assert_eq!(disconnect_reasons(&events), ["ping_unanswered"]);
         assert!(events.iter().all(|(event, _)| event != "connected"));
         assert!(
             events
@@ -1833,7 +1882,13 @@ mod tests {
             )
         );
         assert_eq!(tail[1].0, "health");
-        assert_eq!(tail[2], ("disconnect".to_owned(), serde_json::json!({})));
+        assert_eq!(
+            tail[2],
+            (
+                "disconnect".to_owned(),
+                serde_json::json!({"reason": "stopped"})
+            )
+        );
         assert_eq!(tail[3].0, "health");
         running.abort();
         let _ = running.await;
@@ -2064,6 +2119,57 @@ mod tests {
         Ok(())
     }
 
+    fn disconnect_reasons(events: &[(String, serde_json::Value)]) -> Vec<String> {
+        events
+            .iter()
+            .filter(|(event, _)| event == "disconnect")
+            .map(|(_, fields)| fields["reason"].as_str().unwrap_or_default().to_owned())
+            .collect()
+    }
+
+    fn listen_replacements(events: &[(String, serde_json::Value)]) -> usize {
+        events
+            .iter()
+            .filter(|(event, fields)| {
+                event == "listen_replaced" && fields["reason"] == "credential_renewed"
+            })
+            .count()
+    }
+
+    #[tokio::test]
+    async fn a_link_the_relay_closes_says_so() -> Result<(), String> {
+        let connector = FakeConnector::new();
+        let mut listen = connector.push_socket();
+        let emitter = Arc::new(Emitter::default());
+        let client = RelayClient::new_with_connector(
+            client_config(dummy_addr(), "test-token"),
+            Arc::clone(&emitter) as Arc<dyn CallosumEmit>,
+            Arc::new(Dialer::new(oneshot::channel().0)),
+            connector,
+        );
+        let run = {
+            let client = client.clone();
+            tokio::spawn(async move { client.run().await })
+        };
+        timeout(Duration::from_secs(1), listen.answer_one_ping())
+            .await
+            .map_err(|_| "listen websocket did not connect".to_owned())?
+            .map_err(|_| "listen ping sender dropped".to_owned())?;
+        timeout(Duration::from_secs(2), emitter.wait_for_event("connected"))
+            .await
+            .map_err(|_| "connected event did not arrive".to_owned())?;
+
+        drop(listen);
+        timeout(Duration::from_secs(2), emitter.wait_for_event("disconnect"))
+            .await
+            .map_err(|_| "closing the link did not disconnect".to_owned())?;
+        let reasons = disconnect_reasons(&emitter.snapshot());
+        run.abort();
+        let _ = run.await;
+        assert_eq!(reasons.first().map(String::as_str), Some("link_closed"));
+        Ok(())
+    }
+
     #[tokio::test]
     async fn stop_emits_final_disconnect_and_health_before_run_task_cancellation()
     -> Result<(), String> {
@@ -2108,7 +2214,13 @@ mod tests {
         if tail.len() != 2 {
             return Err("disconnect event tail had an unexpected length".to_owned());
         }
-        assert_eq!(tail[0], ("disconnect".to_owned(), serde_json::json!({})));
+        assert_eq!(
+            tail[0],
+            (
+                "disconnect".to_owned(),
+                serde_json::json!({"reason": "stopped"})
+            )
+        );
         assert_eq!(
             tail[1],
             (
@@ -2158,6 +2270,7 @@ mod tests {
         running.abort();
         let _ = running.await;
 
+        assert_eq!(disconnect_reasons(&emitter.snapshot()), ["connect_failed"]);
         assert_eq!(
             reconnecting["last_relay_tunnel_error"],
             "service_token_rejected"
@@ -2958,6 +3071,7 @@ mod tests {
                 .any(|(event, _)| event == "disconnect"),
             "seamless rollover must not emit false disconnect"
         );
+        assert_eq!(listen_replacements(&emitter.snapshot()), 1);
 
         let obs = connector.observations();
         assert_eq!(obs.last().map(|(_, tok)| tok.as_str()), Some("cred-v2"));
@@ -3113,6 +3227,7 @@ mod tests {
                 .any(|(event, _)| event == "disconnect"),
             "replacement close race must not emit false disconnect"
         );
+        assert_eq!(listen_replacements(&emitter.snapshot()), 1);
         tunnel.push_message(Bytes::from_static(b"still-alive"));
         let mut after = [0_u8; 11];
         peer.read_exact(&mut after)

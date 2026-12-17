@@ -8,7 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- when a paired device connects through the relay, the log you see with `solstone journal health logs` now records the local address and port that connection uses. if a later line says the connection ended abnormally and shows the same address and port, it came through the relay.
+- when a paired device connects through the relay, the log you see with `solstone journal health logs` now records the local address and port that connection uses. if a later line says the connection ended abnormally and shows the same address and port, it came through the relay. when your journal's link to the relay drops, the log now gives a reason.
 
 ### Fixed
 
