@@ -88,11 +88,6 @@ pub use selection::{
     select_candidates,
 };
 
-#[cfg(windows)]
-type Cleanup<'a> = &'a solstone_core_journal_io::windows_sync_dir::CleanupRoot<'a>;
-#[cfg(not(windows))]
-type Cleanup<'a> = &'a ();
-
 // A dangling link or failed stat is not evidence of completed cleanup.
 fn cleanup_entry(path: &std::path::Path, directory: bool) -> Result<bool, String> {
     match std::fs::symlink_metadata(path) {
@@ -116,15 +111,7 @@ fn sync_cleanup_dir(journal: &std::path::Path, relative: &str) -> Result<(), Str
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 /// Finish device metadata cleanup after authorization retirement and writer drain.
-pub fn revoke_device(
-    journal: &std::path::Path,
-    cid: &str,
-    #[cfg(windows)] cleanup: Cleanup<'_>,
-) -> Result<(), String> {
-    #[cfg(not(windows))]
-    let cleanup = &();
-    #[cfg(windows)]
-    cleanup.check()?;
+pub fn revoke_device(journal: &std::path::Path, cid: &str) -> Result<(), String> {
     for dir in [
         "config",
         "config/photos",
@@ -136,10 +123,8 @@ pub fn revoke_device(
     cleanup_entry(&journal.join("config/photos/capable_devices.json"), false)?;
     remove_capable_device(journal, cid)?;
     sync_cleanup_dir(journal, "config/photos")?;
-    #[cfg(windows)]
-    cleanup.confirm(&journal.join("config/photos/capable_devices.json"))?;
-    holding::remove_holding_device(journal, cid, Some(cleanup))?;
-    collections::remove_collections(journal, cid, Some(cleanup))?;
+    holding::remove_holding_device(journal, cid, true)?;
+    collections::remove_collections(journal, cid, true)?;
     sync_cleanup_dir(journal, COLLECTIONS_DIR_REL)
 }
 
@@ -170,13 +155,6 @@ mod tests {
 
     use super::*;
     use crate::geo::GeoResolver;
-
-    #[cfg(windows)]
-    fn revoke_device(journal: &Path, cid: &str) -> Result<(), String> {
-        let root =
-            solstone_core_journal_io::windows_sync_dir::CleanupRoot::open(journal, &|| true)?;
-        super::revoke_device(journal, cid, &root)
-    }
 
     #[cfg(feature = "full-tests")]
     mod contention;

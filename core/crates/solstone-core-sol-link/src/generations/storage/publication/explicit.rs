@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Revoke exactly the forward closure selected under the authorization
-//! guard. A retry joins existing cancellations without renewing tombstones.
+//! Revoke the forward closure selected under the authorization guard.
+//! A retry joins existing cancellations without renewing tombstones.
 
 use super::*;
 
@@ -29,49 +29,34 @@ pub enum Refusal {
 
 impl Generations {
     pub(crate) fn removed(&self, cid: Cid) -> bool {
-        self.history.removed.contains(&cid)
+        self.rows.values().any(|row| {
+            row.cid == cid && matches!(row.phase, Phase::Retired(Retirement::Revoked, _))
+        })
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn revoked_certificates(&self) -> Removal {
-        self.affected(self.history.removed.clone())
-    }
-
-    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-    pub(crate) fn successions(&self) -> impl Iterator<Item = (Cid, Cid)> + '_ {
-        self.history
-            .successors
-            .iter()
-            .map(|(&parent, &child)| (parent, child))
-    }
-
-    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-    pub(crate) fn issued_children(&self) -> impl Iterator<Item = (Cid, (Cid, bool))> + '_ {
-        self.history
-            .rekeys
-            .iter()
-            .map(|(&child, edge)| (child, (edge.issuer, edge.pending)))
+        let cids = self
+            .rows
+            .values()
+            .filter_map(|row| {
+                matches!(row.phase, Phase::Retired(Retirement::Revoked, _)).then_some(row.cid)
+            })
+            .collect();
+        self.affected(cids)
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn moved_parents(&self) -> impl Iterator<Item = Cid> + '_ {
-        self.history.rows.values().filter_map(|r| {
-            r.origin
-                .filter(|o| o.promoted)
-                .map(|o| self.history.rows[&o.parent].cid)
-        })
+        self.rows
+            .values()
+            .filter_map(|row| row.origin.filter(|o| o.promoted).map(|o| o.parent_cid))
     }
 
     fn current_target(&self, cid: Cid) -> bool {
         !self.removed(cid)
-            && !self.history.successors.contains_key(&cid)
-            && !self.history.rows.values().any(|row| {
-                row.cid == cid
-                    && matches!(
-                        row.phase,
-                        Phase::Retired(Retirement::Replaced, _)
-                            | Phase::Purged(Retirement::Replaced, _)
-                    )
+            && !self.rows.values().any(|row| {
+                row.cid == cid && matches!(row.phase, Phase::Retired(Retirement::Replaced, _))
             })
     }
 
@@ -90,20 +75,15 @@ impl Generations {
         if !authorized {
             return Err(Refusal::Forbidden);
         }
-        // A repeated cid request can finish an interrupted cleanup. A stale
-        // label or forget must never start a new cascade through a successor.
         if !self.removed(cid)
             && ((current_only && (!listed || !self.current_target(cid)))
                 || (!listed && self.fresh_cid(cid).is_ok()))
         {
             return Err(Refusal::Missing);
         }
-        let affected = self.affected(self.history.descendants(cid));
+        let affected = self.affected(self.descendants(cid));
         if matches!(authority, Authority::Legacy(_))
-            && affected
-                .generations
-                .iter()
-                .any(|id| self.history.rows[id].floor)
+            && affected.generations.iter().any(|id| self.rows[id].floor)
         {
             return Err(Refusal::Forbidden);
         }
@@ -123,8 +103,7 @@ pub fn revoke_selected(
 ) -> std::result::Result<Removal, Refusal> {
     let off = Refusal::Unavailable;
     view::current(store, view, now).map_err(|_| off)?;
-    let (previous, mut home, now) = recover(store, now, false).map_err(|_| off)?;
-    let cid = request.cid;
+    let (mut home, now) = recover(store, now, false).map_err(|_| off)?;
     let affected = match home.selected(request) {
         Ok(set) => set,
         Err(error) => {
@@ -136,14 +115,12 @@ pub fn revoke_selected(
         store.clock().refresh(home);
         return Err(off);
     }
-    if !home.removed(cid) {
-        home.revoke_set(&affected, now).map_err(|_| off)?;
-        if let Err(error) = publish(store, Some(previous), &home, now) {
-            if error == Failure::Uncertain {
-                fence(&affected);
-            }
-            return Err(off);
+    let changed = home.revoke_set(&affected, now).map_err(|_| off)?;
+    if changed && let Err(error) = publish(store, &home, now) {
+        if error == Failure::Uncertain {
+            fence(&affected);
         }
+        return Err(off);
     }
     fence(&affected);
     store.clock().refresh(home);

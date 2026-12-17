@@ -215,7 +215,7 @@ impl AdmissionLedger<'_> {
         if !binding.live(view, active) {
             return Err(BAD);
         }
-        files.with_lock(false, |store| {
+        files.with_lock(|store| {
             let now = wall_clock()?;
             view::current(store, view, now)?;
             inspect(store, now, |home, _| home.unused(id))
@@ -233,8 +233,8 @@ impl AdmissionLedger<'_> {
         })
     }
 
-    /// The only path to an issuance response. The returned typed offer
-    /// already has a permanent legacy exclusion, even on disconnect.
+    /// The only path to an issuance response. Validates uniqueness without
+    /// writing a row to disk; only a verified COMMIT persists the pairing.
     pub fn issue_pair<S>(
         &self,
         view: &ProofView,
@@ -253,13 +253,18 @@ impl AdmissionLedger<'_> {
             .ok_or(Denied::Ineligible)?;
         movement::verify_issuer(&binding.ca, &leaf)?;
         let cid = sha256(&leaf);
-        let ticket = files.with_lock(false, |store| {
-            view::current(store, view, wall_clock()?)?;
+        let ticket = files.with_lock(|store| {
+            let now = wall_clock()?;
+            view::current(store, view, now)?;
             if self.permits(cid)? || !binding.live(view, active) {
                 return Err(BAD);
             }
-            let ticket = exclude(store, binding.id, cid, wall_clock()?, &|| {
-                self.current() && binding.live(view, active)
+            let ticket = inspect(store, now, |home, _| {
+                if self.current() && binding.live(view, active) {
+                    home.issue(binding.id, cid)
+                } else {
+                    Err(BAD)
+                }
             })?;
             if !self.current() || !binding.live(view, active) {
                 return Err(BAD);
@@ -271,38 +276,5 @@ impl AdmissionLedger<'_> {
             leaf,
             ticket,
         })
-    }
-}
-
-pub(in crate::generations::storage::publication) fn exclude(
-    store: &mut impl LockedRecords,
-    id: Id,
-    cid: Cid,
-    now: u64,
-    active: &dyn Fn() -> bool,
-) -> Result<Issued> {
-    let (history, mut home, now) = recover(store, now, false)?;
-    let result = if active() {
-        home.issue(id, cid)
-    } else {
-        Err(BAD)
-    };
-    if result.is_ok() {
-        publish(store, Some(history), &home, now).map_err(|_| BAD)?;
-    }
-    // Ordinary refusals leave the service usable. A failed publication
-    // keeps the view unavailable until storage is reconciled.
-    store.clock().refresh(home);
-    result
-}
-
-#[cfg(feature = "test-hooks")]
-impl Generations {
-    pub fn issued_for_test(&self, id: Id) -> Option<Cid> {
-        self.history
-            .rows
-            .get(&id)
-            .filter(|row| row.phase == Phase::Issued)
-            .map(|row| row.cid)
     }
 }

@@ -127,40 +127,6 @@ fn boot(root: &Path) -> SupervisorLifecycle {
     SupervisorLifecycle::boot(root, supervisor_writer_id()).expect("boot Windows lifecycle")
 }
 
-#[test]
-fn windows_startup_authority_ends_at_readiness() {
-    use solstone_core_journal_io::JournalRoot;
-    let first = tempfile::tempdir().unwrap();
-    let second = tempfile::tempdir().unwrap();
-    let mut lifecycle = boot(first.path());
-    let root = JournalRoot::open(first.path()).unwrap();
-    assert!(lifecycle.holds_startup_for(&root));
-    assert!(!lifecycle.holds_startup_for(&JournalRoot::open(second.path()).unwrap()));
-    lifecycle.signal_ready(NOW, serde_json::Map::new()).unwrap();
-    assert!(!lifecycle.holds_startup_for(&root));
-    lifecycle.clear_ready().unwrap();
-    assert!(!lifecycle.holds_startup_for(&root));
-}
-
-#[test]
-fn windows_startup_authority_requires_live_lease_and_no_abort() {
-    use solstone_core_journal_io::JournalRoot;
-    for abort in [false, true] {
-        let dir = tempfile::tempdir().unwrap();
-        let lifecycle = boot(dir.path());
-        let root = JournalRoot::open(dir.path()).unwrap();
-        assert!(lifecycle.holds_startup_for(&root));
-        if abort {
-            lifecycle.abort_before_ready().unwrap();
-        } else {
-            let lock = dir.path().join("health/supervisor.lock");
-            fs::rename(&lock, lock.with_extension("displaced")).unwrap();
-            fs::write(lock, b"").unwrap();
-        }
-        assert!(!lifecycle.holds_startup_for(&root));
-    }
-}
-
 fn tick(lifecycle: &mut SupervisorLifecycle, clock: &mut ReceiptClock) -> SyncTickOutcome {
     let outcome = lifecycle.tick_sync_with(None, clock);
     clock.advance();

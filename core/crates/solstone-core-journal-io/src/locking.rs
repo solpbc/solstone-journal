@@ -1827,18 +1827,6 @@ pub fn acquire_existing_parent_lock_bound_checked(
     poll_interval: Duration,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<BoundParentLock, ExistingParentLockError> {
-    lock_bound_windows(parent, name, timeout, poll_interval, true, checkpoint)
-}
-
-#[cfg(windows)]
-pub(crate) fn lock_bound_windows(
-    parent: &impl AsHandle,
-    name: &OsStr,
-    timeout: Duration,
-    poll_interval: Duration,
-    allow_create: bool,
-    checkpoint: &dyn Fn() -> Result<(), String>,
-) -> Result<BoundParentLock, ExistingParentLockError> {
     let name =
         NormalLockName::parse(name).ok_or_else(|| ExistingParentLockError::InvalidLockPath {
             name: name.to_os_string(),
@@ -1853,7 +1841,7 @@ pub(crate) fn lock_bound_windows(
         &path,
         timeout,
         poll_interval,
-        allow_create,
+        true,
         checkpoint,
     )?;
     let lock = BoundParentLock {

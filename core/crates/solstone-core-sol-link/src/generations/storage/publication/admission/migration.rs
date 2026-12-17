@@ -14,7 +14,7 @@ impl AdmissionLedger<'_> {
         let rng = SystemRandom::new();
         rng.fill(&mut id).map_err(|_| BAD)?;
         rng.fill(&mut nonce).map_err(|_| BAD)?;
-        files.with_lock(false, |store| {
+        files.with_lock(|store| {
             let now = wall_clock()?;
             view::current(store, view, now)?;
             inspect(store, now, |home, _| {
@@ -35,7 +35,7 @@ impl AdmissionLedger<'_> {
         active: &dyn Fn() -> bool,
     ) -> Result<[u8; 129]> {
         let (files, _) = self.move_context()?;
-        files.with_lock(false, |store| {
+        files.with_lock(|store| {
             let wall = wall_clock()?;
             view::current(store, view, wall)?;
             if !self.permits(cid)? || !active() {
@@ -55,21 +55,21 @@ impl AdmissionLedger<'_> {
                 if !authorized || identity.jid != store.jid() || identity.cid != cid || !active() {
                     return false;
                 }
-                let Some((history, mut home, now)) = recovered.take() else {
+                let Some((mut home, now)) = recovered.take() else {
                     return false;
                 };
                 if home.migrate(id, cid, parents).is_err() {
                     store.clock().refresh(home);
                     return false;
                 }
-                match publish(store, Some(history), &home, now) {
+                match publish(store, &home, now) {
                     Ok(_) => {
                         store.clock().refresh(home);
                         true
                     }
                     Err(Failure::Uncertain) => false,
                     Err(_) => {
-                        if let Ok((_, previous, _)) = recover(store, wall, false) {
+                        if let Ok((previous, _)) = recover(store, wall, false) {
                             store.clock().refresh(previous);
                         }
                         false
@@ -77,8 +77,8 @@ impl AdmissionLedger<'_> {
                 }
             });
             // A refused stream never entered the write. Undo recovery's
-            // screening invalidation without touching the protected records.
-            if let Some((_, home, _)) = recovered {
+            // screening invalidation without touching the stored record.
+            if let Some((home, _)) = recovered {
                 store.clock().refresh(home);
             }
             result.filter(|_| active()).ok_or(BAD)

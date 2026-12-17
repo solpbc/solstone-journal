@@ -459,22 +459,6 @@ impl TargetRestoreHold {
         Ok(())
     }
 
-    /// Check the drain without entering ordinary target use. The caller
-    /// must retain this hold throughout the protected operation.
-    pub fn drained_root(&self) -> Result<Arc<JournalRoot>, TargetUseRefused> {
-        self.revalidate()?;
-        if lock_map(&target_flights().0)
-            .get(&self.key)
-            .copied()
-            .unwrap_or(0)
-            != 0
-        {
-            return Err(TargetUseRefused);
-        }
-        self.revalidate()?;
-        Ok(Arc::clone(&self.root))
-    }
-
     pub fn wait_for_admitted_use(&self) -> Result<(), TargetUseRefused> {
         self.revalidate()?;
         wait_for_use_key(&self.key);

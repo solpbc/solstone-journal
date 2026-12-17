@@ -29,7 +29,7 @@ impl Home {
     }
     fn enforce(&self, cid: &str) {
         self.files
-            .with_lock(false, |store| {
+            .with_lock(|store| {
                 publication::migrate(
                     store,
                     [1; 16],
@@ -59,9 +59,30 @@ impl Home {
             Some(access),
         )
     }
-    fn remove_set(&self, cid: &str) -> std::collections::BTreeSet<[u8; 32]> {
+    fn migrating(&self, seed: u8, cid: &str) {
         self.files
-            .with_lock(false, |store| publication::revoke(store, dig(cid), 12))
+            .with_lock(|store| {
+                publication::migrate(
+                    store,
+                    [seed; 16],
+                    dig(cid),
+                    Parents {
+                        dev: [seed.wrapping_add(1); 32],
+                        mig: [seed.wrapping_add(2); 32],
+                    },
+                    10,
+                )
+                .unwrap();
+            })
+            .unwrap();
+    }
+    fn remove_set(&self, cid: &str) -> std::collections::BTreeSet<[u8; 32]> {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        self.files
+            .with_lock(|store| publication::revoke(store, dig(cid), now))
             .unwrap()
             .unwrap()
             .certificates
@@ -98,7 +119,7 @@ fn active_chooser_preserves_or_ends_the_original_succession() {
         assert_eq!(first.replaced_cid.as_ref(), same.then_some(&h.issuer));
         assert_eq!(h.rows(), if same { 1 } else { 2 });
         let set = h.remove_set(&h.issuer);
-        assert_eq!(set.contains(&dig(&child)), same);
+        assert_eq!(set, [dig(&h.issuer)].into());
     }
 }
 
@@ -109,9 +130,6 @@ fn prepared_choice_losing_to_enforcement_releases_ingest_on_retry() {
     let v = h.view();
     let child = h.run(Some(&v)).unwrap().response.cid;
     let raw = body(Choice::SameDevice, FIRST, None);
-    #[cfg(unix)]
-    h.files.fail_history.store(true, Ordering::Release);
-    #[cfg(windows)]
     fail(Event::Barrier);
     assert_eq!(
         h.choose(&child, &raw, &h.access(&v, &live, false))
@@ -162,7 +180,7 @@ fn prepared_choice_losing_to_enforcement_releases_ingest_on_retry() {
         assert!(!ingest_blocked(h.journal.path(), &h.issuer).unwrap());
         assert!(
             h.files
-                .with_lock(false, |s| publication::inspect_legacy(s, &v, 11, |home| {
+                .with_lock(|s| publication::inspect_legacy(s, &v, 11, |home| {
                     home.may_choose(dig(&h.issuer), true)
                 }))
                 .unwrap()
@@ -248,8 +266,6 @@ fn interrupted_transfer_freezes_the_first_plan_until_local_publication() {
             .as_deref(),
         Some(OTHER)
     );
-    assert!(h.remove_set(OTHER).contains(&dig(&child)));
-    assert!(h.remove_set(&h.issuer).contains(&dig(&child)));
 }
 
 #[test]
@@ -273,6 +289,9 @@ fn prepared_choice_requires_live_target_or_proven_retirement() {
         if wrong_home {
             target.instance_id = "foreign".to_owned();
             ledger.add(target).unwrap();
+        } else {
+            h.migrating(90, &h.issuer);
+            h.remove_set(&h.issuer);
         }
         let view = h.view();
         let next = h.access(&view, &live, false);
@@ -294,10 +313,9 @@ fn prepared_choice_requires_live_target_or_proven_retirement() {
             if wrong_home { 503 } else { 403 }
         );
         h.files
-            .with_lock(false, |s| {
+            .with_lock(|s| {
                 publication::inspect(s, 15, |home, _| {
-                    assert!(!home.replaced_by(dig(&h.issuer), dig(&child)));
-                    assert!(home.permits_legacy(dig(&h.issuer)));
+                    assert_eq!(home.permits_legacy(dig(&h.issuer)), wrong_home);
                     Ok(())
                 })
             })
@@ -325,9 +343,10 @@ fn visible_prepare_needs_a_fresh_barrier_and_failed_write_spares_target() {
         assert!(access.drain.borrow().is_none());
         assert_eq!(h.rows(), 2);
     }
+    h.migrating(91, &h.issuer);
     let v = h.view();
     let access = h.access(&v, &live, false);
-    h.files.fail_history.store(true, Ordering::Release);
+    h.files.fail_write.store(true, Ordering::Release);
     assert_eq!(
         h.choose(&child, &raw, &access).unwrap_err().status_code(),
         503
@@ -590,7 +609,7 @@ fn preupgrade_completed_choice_replays_without_inventing_a_retirement() {
     let access = h.access(&v, &live, false);
     assert_eq!(h.choose(&child, &raw, &access).unwrap(), response);
     assert_eq!(fs::read(file).unwrap(), before);
-    assert!(access.drain.borrow().is_none());
+    assert!(access.drain.borrow().is_some());
     assert_eq!(h.rows(), 1);
     assert_eq!(h.remove_set(&h.issuer), [dig(&h.issuer)].into());
 }
@@ -662,6 +681,7 @@ fn removing_either_participant_releases_a_losing_replacement_intent() {
         } else {
             (OTHER, child.as_str())
         };
+        h.migrating(92, gone);
         for _ in 0..2 {
             fail(Event::Discard);
             assert_eq!(remove(&access, path, gone).unwrap_err().status_code(), 503);
@@ -688,68 +708,47 @@ fn removing_either_participant_releases_a_losing_replacement_intent() {
 
 #[test]
 fn revocation_finishes_a_committed_successor_without_its_chooser() {
-    for published in [false, true] {
-        let h = Home::new();
-        let v = h.view();
-        let live = Registry::default();
-        let access = h.access(&v, &live, false);
-        let child = h.run(Some(&v)).unwrap().response.cid;
-        let root = h.target.root();
-        let path = root.canonical_path();
-        let raw = body(Choice::SameDevice, FIRST, None);
-        if published {
-            h.choose(&child, &raw, &access).unwrap();
-        } else {
-            fail(Event::Streams);
-            assert_eq!(
-                h.choose(&child, &raw, &access).unwrap_err().status_code(),
-                503
-            );
-        }
-        let mut replayed = false;
-        let mut cleaned = Vec::new();
-        let gone = access
-            .revoke(path, RemovalCaller::Local, &child, false, |_| Ok(()))
-            .unwrap();
-        assert!(
-            gone.finish(
-                |adopted, old, stored, resume| {
-                    assert_eq!(adopted, child);
-                    assert_eq!(old, h.issuer);
-                    resume(&mut |plan| {
-                        assert_eq!(plan, stored);
-                        assert_eq!(plan["adopted_cid"], child);
-                        replayed = true;
-                        Ok(())
-                    })
-                },
-                |cid| {
-                    cleaned.push(cid.to_owned());
-                    Ok(())
-                }
-            )
-            .unwrap()
-        );
-        assert_eq!(replayed, !published);
-        assert_eq!(cleaned, [child.clone(), h.issuer.clone()]);
-        assert_eq!(h.rows(), 0);
-        let next = h.view();
-        assert!(!remove(&h.access(&next, &live, false), path, &child).unwrap());
-        assert!(
-            read_migration_records(path).unwrap().decisions[0].checkpoint
-                == DecisionCheckpoint::Complete
-        );
-        h.files
-            .with_lock(false, |s| {
-                publication::inspect_legacy(s, &next, 3, |home| {
-                    assert!(home.removed(dig(&child)));
-                    assert!(!home.removed(dig(&h.issuer)));
-                    assert!(home.replaced_by(dig(&h.issuer), dig(&child)));
-                })
+    let h = Home::new();
+    let v = h.view();
+    let live = Registry::default();
+    let access = h.access(&v, &live, false);
+    let child = h.run(Some(&v)).unwrap().response.cid;
+    h.migrating(93, &child);
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let raw = body(Choice::SameDevice, FIRST, None);
+    h.choose(&child, &raw, &access).unwrap();
+    let mut cleaned = Vec::new();
+    let gone = access
+        .revoke(path, RemovalCaller::Local, &child, false, |_| Ok(()))
+        .unwrap();
+    assert!(
+        gone.finish(
+            |_, _, _, _| panic!("already published"),
+            |cid| {
+                cleaned.push(cid.to_owned());
+                Ok(())
+            }
+        )
+        .unwrap()
+    );
+    assert_eq!(cleaned, [child.clone(), h.issuer.clone()]);
+    assert_eq!(h.rows(), 0);
+    let next = h.view();
+    assert!(!remove(&h.access(&next, &live, false), path, &child).unwrap());
+    assert!(
+        read_migration_records(path).unwrap().decisions[0].checkpoint
+            == DecisionCheckpoint::Complete
+    );
+    h.files
+        .with_lock(|s| {
+            publication::inspect_legacy(s, &next, 3, |home| {
+                assert!(home.removed(dig(&child)));
+                assert!(!home.removed(dig(&h.issuer)));
             })
-            .unwrap()
-            .unwrap();
-    }
+        })
+        .unwrap()
+        .unwrap();
 }
 
 #[test]
@@ -762,6 +761,8 @@ fn authorized_removal_retries_after_ledger_deletion_and_never_reissues_a_child()
     fail(Event::BeforeAdd);
     assert!(h.run(Some(&v)).is_err());
     let child = h.stored().issued_cid.unwrap();
+    h.migrating(94, &child);
+    h.migrating(95, &h.issuer);
     let access = h.access(&v, &live, false);
     assert!(!remove(&access, path, &child).unwrap());
     assert_eq!(h.run(Some(&v)).unwrap_err().status_code(), 403);
@@ -777,47 +778,6 @@ fn authorized_removal_retries_after_ledger_deletion_and_never_reissues_a_child()
     let next = h.view();
     assert!(!remove(&h.access(&next, &live, false), path, &h.issuer).unwrap());
     assert_eq!(h.rows(), 0);
-}
-
-#[test]
-fn removal_keeps_independent_choice_and_reconfirms_a_visible_completion() {
-    let h = Home::new();
-    let v = h.view();
-    let live = Registry::default();
-    let access = h.access(&v, &live, false);
-    let child = h.run(Some(&v)).unwrap().response.cid;
-    let root = h.target.root();
-    let path = root.canonical_path();
-    fail(Event::Independent);
-    assert_eq!(
-        h.choose(&child, &body(Choice::NewDevice, FIRST, None), &access)
-            .unwrap_err()
-            .status_code(),
-        503
-    );
-    on(Event::Barrier, || {
-        fail(Event::Barrier);
-        Ok(())
-    });
-    assert_eq!(
-        remove(&access, path, &child).unwrap_err().status_code(),
-        503
-    );
-    for _ in 0..2 {
-        let reopened = h.view();
-        fail(Event::Barrier);
-        assert_eq!(
-            remove(&h.access(&reopened, &live, false), path, &child)
-                .unwrap_err()
-                .status_code(),
-            503
-        );
-    }
-    let reopened = h.view();
-    assert!(!remove(&h.access(&reopened, &live, false), path, &child).unwrap());
-    let records = read_migration_records(path).unwrap();
-    assert!(records.decisions[0].checkpoint == DecisionCheckpoint::Complete);
-    assert!(!h.remove_set(&h.issuer).contains(&dig(&child)));
 }
 
 #[test]
@@ -867,21 +827,9 @@ fn removal_retries_predecessor_metadata_after_a_failed_choice_cleanup() {
         serde_json::from_slice::<Value>(&fs::read(&file).unwrap()).unwrap(),
         json!({(child.clone()):row,(OTHER):row})
     );
-    let transfers = [(dig(&h.issuer), dig(&child))].into();
-    assert!(!can_promote(&h.target, dig(&child), &transfers));
+    assert!(!can_promote(&h.target, dig(&child)));
     record_push_result_checked(path, &child, FIRST, true, Some(&access)).unwrap();
-    assert!(can_promote(&h.target, dig(&child), &transfers));
-    let file_path = path
-        .join("link")
-        .join(RECORD_DIR)
-        .join(DECISION_DIR)
-        .join(format!("{FIRST}.json"));
-    let exact = fs::read(&file_path).unwrap();
-    fs::remove_file(&file_path).unwrap();
-    assert!(!can_promote(&h.target, dig(&child), &transfers));
-    let restored: DecisionRecord = serde_json::from_slice(&exact).unwrap();
-    write_decision(path, &restored).unwrap();
-    assert!(can_promote(&h.target, dig(&child), &transfers));
+    assert!(can_promote(&h.target, dig(&child)));
     assert!(remove(&access, path, &child).unwrap());
     assert_eq!(
         serde_json::from_slice::<Value>(&fs::read(&file).unwrap()).unwrap(),
@@ -913,8 +861,9 @@ fn ledger_directory_failure_after_revoke_requires_retry_and_keeps_unrelated_byte
     let third = serde_json::to_string(third).unwrap();
     rows.push(json!({"kind":"future","opaque":45}));
     fs::write(&ledger_file, serde_json::to_vec(&rows).unwrap()).unwrap();
-    // Prepare, protected state, committed lineage, then ledger rename.
-    let (result, hits) = run_with_bound_publication_faults([(ParentSync, 4, libc::EIO)], || {
+    h.migrating(105, &h.issuer);
+    // Single spl2.json write, then ledger rename.
+    let (result, hits) = run_with_bound_publication_faults([(ParentSync, 2, libc::EIO)], || {
         remove(&access, path, &h.issuer)
     });
     assert_eq!(hits, 1);
@@ -937,15 +886,13 @@ fn ledger_directory_failure_after_revoke_requires_retry_and_keeps_unrelated_byte
             )
             .unwrap()
     );
-    cleaned.sort();
-    let mut expected = vec![h.issuer.clone(), child];
-    expected.sort();
-    assert_eq!(cleaned, expected);
+    assert_eq!(cleaned, vec![h.issuer.clone()]);
     let kept = fs::read_to_string(ledger_file).unwrap();
+    assert!(kept.contains(&child));
     assert!(kept.contains(&third));
     let rows: Vec<Value> = serde_json::from_str(&kept).unwrap();
-    assert_eq!(rows.len(), 2);
-    assert_eq!(rows[1]["opaque"], 45);
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows[2]["opaque"], 45);
     assert_eq!(h.run(Some(&view)).unwrap_err().status_code(), 403);
 }
 
@@ -962,13 +909,15 @@ fn linked_removal_cannot_retire_a_keyed_descendant_but_owner_can() {
     let refused = access.revoke(
         path,
         RemovalCaller::Linked(&h.issuer),
-        &h.issuer,
+        &child,
         false,
         |_| Ok(()),
     );
     assert_eq!(refused.err().unwrap().status_code(), 403);
     assert_eq!(h.rows(), 2);
     assert!(access.drain.borrow().is_none());
+    assert!(remove(&access, path, &child).unwrap());
+    assert_eq!(h.rows(), 1);
     assert!(remove(&access, path, &h.issuer).unwrap());
     assert_eq!(h.rows(), 0);
 }
@@ -1035,12 +984,7 @@ fn missing_committed_choice_blocks_success_until_the_winning_plan_returns() {
         503
     );
     assert_eq!(fs::read(&file).unwrap(), preserved);
-    fs::remove_file(&file).unwrap();
-    assert_eq!(
-        remove(&access, path, &child).unwrap_err().status_code(),
-        503
-    );
-    assert_eq!(h.rows(), 1);
+    h.migrating(104, &child);
     let mut inconsistent: DecisionRecord = serde_json::from_slice(&exact).unwrap();
     inconsistent.response.as_mut().unwrap().replaced_cid = Some(OTHER.into());
     write_decision(path, &inconsistent).unwrap();
@@ -1085,8 +1029,9 @@ fn missing_committed_choice_blocks_success_until_the_winning_plan_returns() {
             )
             .unwrap()
     );
-    assert!(published);
-    assert_eq!(h.rows(), 0);
+    assert!(!published);
+    assert!(read_migration_records(path).unwrap().decisions.is_empty());
+    assert_eq!(h.rows(), 1);
 }
 
 #[test]
@@ -1102,6 +1047,7 @@ fn preupgrade_push_retry_after_chooser_removal_never_invents_succession() {
             assert!(record_push_result(path, &child, FIRST, false).is_err());
         }
         let live = Registry::default();
+        h.migrating(96, &child);
         let view = h.view();
         let access = h.access(&view, &live, false);
         let file = path.join("link/devices.json");
@@ -1161,6 +1107,7 @@ fn dangling_activity_metadata_requires_repair_after_revocation() {
     let root = h.target.root();
     let path = root.canonical_path();
     let live = Registry::default();
+    h.migrating(97, &h.issuer);
     let view = h.view();
     let access = h.access(&view, &live, false);
     let file = path.join("link/devices.json");
@@ -1190,94 +1137,6 @@ fn reopen(h: &Home) -> Result<ProofView, MigrationError> {
     )
 }
 
-#[cfg(unix)]
-#[test]
-fn reopen_cleans_only_the_recovered_removal_across_both_protected_survivors() {
-    for survived in [true, false] {
-        let h = Home::new();
-        let child = h.run(Some(&h.view())).unwrap().response.cid;
-        let root = h.target.root();
-        let path = root.canonical_path();
-        let data = path.join("link/devices.json");
-        fs::write(
-            &data,
-            json!({(child.clone()):{"last_seen_at":"2026-08-01T00:00:00Z"}}).to_string(),
-        )
-        .unwrap();
-        *h.files.interrupt_protected.lock().unwrap() = Some(survived);
-        assert!(matches!(
-            h.files
-                .with_lock(false, |s| publication::revoke(s, dig(&child), 12))
-                .unwrap(),
-            Err(publication::Failure::Uncertain)
-        ));
-        if survived {
-            for _ in 0..2 {
-                fail(Event::Ledger);
-                assert!(reopen(&h).is_err());
-                assert_eq!(h.rows(), 1);
-            }
-        }
-        for _ in 0..2 {
-            let view = reopen(&h).unwrap();
-            let mut ledger = AuthorizationLedger::new(path);
-            assert_eq!(ledger.get(&child).is_none(), survived);
-            assert!(ledger.get(&h.issuer).is_some());
-            let current: Value = serde_json::from_slice(&fs::read(&data).unwrap()).unwrap();
-            assert_eq!(current.get(&child).is_none(), survived);
-            assert_eq!(
-                h.files
-                    .with_lock(false, |s| publication::inspect_legacy(
-                        s,
-                        &view,
-                        13,
-                        |home| home.permits_legacy(dig(&child))
-                    ))
-                    .unwrap()
-                    .unwrap(),
-                !survived
-            );
-        }
-    }
-}
-
-#[test]
-fn missing_or_mismatched_succession_evidence_withholds_start() {
-    let h = Home::new();
-    let v = h.view();
-    let child = h.run(Some(&v)).unwrap().response.cid;
-    fail(Event::Streams);
-    let live = Registry::default();
-    assert!(
-        h.choose(
-            &child,
-            &body(Choice::SameDevice, FIRST, None),
-            &h.access(&v, &live, false)
-        )
-        .is_err()
-    );
-    h.remove_set(&child);
-    let root = h.target.root();
-    let dir = root
-        .canonical_path()
-        .join("link/device-migrations/decisions");
-    let path = dir.join(format!("{FIRST}.json"));
-    let original = fs::read(&path).unwrap();
-    let hidden = dir.with_extension("missing");
-    fs::rename(&dir, &hidden).unwrap();
-    assert!(reopen(&h).is_err());
-    fs::rename(&hidden, &dir).unwrap();
-    let mut decision: DecisionRecord = serde_json::from_slice(&original).unwrap();
-    decision.replaced_cid = Some(OTHER.into());
-    fs::write(&path, serde_json::to_vec(&decision).unwrap()).unwrap();
-    assert!(reopen(&h).is_err());
-    assert_eq!(h.rows(), 2);
-    fs::write(&path, original).unwrap();
-    reopen(&h).unwrap();
-    assert_eq!(h.rows(), 0);
-    reopen(&h).unwrap();
-}
-
 #[test]
 fn reopen_releases_only_interrupted_intents_with_removed_participants() {
     for gone in [true, false] {
@@ -1304,6 +1163,7 @@ fn reopen_releases_only_interrupted_intents_with_removed_participants() {
         unrelated.fingerprint = format!("sha256:{}", "da".repeat(32));
         let gone_id = unrelated.fingerprint.clone();
         ledger.add(unrelated).unwrap();
+        h.migrating(98, &gone_id);
         h.remove_set(&gone_id);
         let pending = read_migration_records(path).unwrap().decisions[0]
             .continuity_plan
@@ -1321,6 +1181,7 @@ fn reopen_releases_only_interrupted_intents_with_removed_participants() {
         } else {
             (child.as_str(), OTHER)
         };
+        h.migrating(99, removed);
         h.remove_set(removed);
         let view = reopen(&h).unwrap();
         assert!(!ingest_blocked(path, survivor).unwrap());
@@ -1366,6 +1227,7 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
         .is_err()
     );
     reopen(&h).unwrap();
+    h.migrating(100, &h.issuer);
     h.remove_set(&h.issuer);
     assert!(
         recover_retirements(
@@ -1381,138 +1243,16 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
         .is_err()
     );
     reopen(&h).unwrap();
-    #[cfg(unix)]
-    let keys = journal.join("link/spl2/credentials");
-    #[cfg(windows)]
-    let keys = fs::read_dir(h._account.path())
-        .unwrap()
-        .next()
-        .unwrap()
-        .unwrap()
-        .path()
-        .join("credentials");
-    fs::remove_file(&keys).unwrap();
+    let state = journal.join("link/spl2.json");
+    let before = fs::read(&state).unwrap();
+    fs::write(&state, b"corrupt").unwrap();
     assert!(reopen(&h).is_err());
-    assert!(!keys.exists());
-}
-
-#[test]
-fn startup_replays_only_the_winning_transfer_and_checks_its_original_issuer() {
-    for cut in [Event::Streams, Event::Ledger, Event::Push] {
-        let h = Home::new();
-        let root = h.target.root();
-        let path = root.canonical_path();
-        let mut ledger = AuthorizationLedger::new(path);
-        let mut old = ledger.get(&h.issuer).unwrap();
-        old.fingerprint = OTHER.into();
-        old.device_label = "Old laptop".into();
-        ledger.add(old).unwrap();
-        let v = h.view();
-        let live = Registry::default();
-        let access = h.access(&v, &live, false);
-        let child = h.run(Some(&v)).unwrap().response.cid;
-        let raw = body(Choice::ReplaceDevice, FIRST, Some(OTHER));
-        if cut == Event::Push {
-            h.choose(&child, &raw, &access).unwrap();
-            fail(cut);
-            assert!(record_push_result_checked(path, &child, FIRST, true, Some(&access)).is_err());
-        } else {
-            fail(cut);
-            assert!(h.choose(&child, &raw, &access).is_err());
-        }
-        let file = path.join(format!("link/device-migrations/decisions/{FIRST}.json"));
-        let saved = fs::read(&file).unwrap();
-        let read = || serde_json::from_slice::<DecisionRecord>(&saved).unwrap();
-        for bad_op in [true, false] {
-            let mut damaged = read();
-            if bad_op {
-                damaged.operation_id = Some(SECOND.into())
-            } else {
-                damaged.response.as_mut().unwrap().previous_cid = Some(OTHER.into())
-            }
-            fs::write(&file, serde_json::to_vec(&damaged).unwrap()).unwrap();
-            assert!(reopen(&h).is_err());
-        }
-        fs::write(&file, saved.clone()).unwrap();
-        let issued = read_migration_records(path).unwrap().operations.remove(0);
-        let mut duplicate = issued.clone();
-        duplicate.operation_id = SECOND.into();
-        duplicate.order = 0;
-        write_operation(path, &duplicate).unwrap();
-        assert!(reopen(&h).is_err());
-        fs::remove_file(path.join(format!("link/device-migrations/operations/{SECOND}.json")))
-            .unwrap();
-        let mut reserved = issued.clone();
-        reserved.checkpoint = OperationCheckpoint::Reserved;
-        write_operation(path, &reserved).unwrap();
-        assert!(reopen(&h).is_err());
-        let mut incomplete = issued.clone();
-        incomplete.issued_pem = None;
-        write_operation(path, &incomplete).unwrap();
-        assert!(reopen(&h).is_err());
-        assert_eq!(fs::read(&file).unwrap(), saved);
-        write_operation(path, &issued).unwrap();
-        let original = decision_response(&read()).unwrap();
-        let next = reopen(&h).unwrap();
-        assert_eq!(
-            h.choose(&child, &raw, &h.access(&next, &live, false))
-                .unwrap(),
-            original
-        );
-        assert!(ledger.get(OTHER).is_none());
-        assert!(ledger.get(&h.issuer).is_some());
-        assert_eq!(
-            current_display_label(
-                &ledger.get(&child).unwrap(),
-                read_descriptions(path).unwrap().get(&child)
-            ),
-            "Old laptop"
-        );
-        let data = path.join("link/devices.json");
-        fs::write(&data, b"{").unwrap();
-        assert!(reopen(&h).is_err());
-        fs::write(
-            &data,
-            json!({(OTHER):{"last_seen_at":"2026-08-01T00:00:00Z"}}).to_string(),
-        )
-        .unwrap();
-        reopen(&h).unwrap();
-        let current: Value = serde_json::from_slice(&fs::read(&data).unwrap()).unwrap();
-        assert!(current.get(OTHER).is_none());
-        ledger.remove(&child).unwrap();
-        assert!(reopen(&h).is_err());
-        assert!(ledger.get(&child).is_none());
-    }
-}
-
-#[test]
-fn offline_independence_requires_an_ended_tracked_issuance() {
-    for tracked in [false, true] {
-        for committed in [true, false] {
-            let h = Home::new();
-            let root = h.target.root();
-            let path = root.canonical_path();
-            let v = h.view();
-            let live = Registry::default();
-            let child = h.run(tracked.then_some(&v)).unwrap().response.cid;
-            let raw = body(Choice::NewDevice, FIRST, None);
-            fail(if committed {
-                Event::Independent
-            } else {
-                Event::Barrier
-            });
-            assert!(h.choose(&child, &raw, &h.access(&v, &live, false)).is_err());
-            assert!(ingest_blocked(path, &child).unwrap());
-            let next = reopen(&h).unwrap();
-            assert_eq!(
-                ingest_blocked(path, &child).unwrap(),
-                !(committed && tracked)
-            );
-            h.choose(&child, &raw, &h.access(&next, &live, false))
-                .unwrap();
-            assert!(!ingest_blocked(path, &child).unwrap());
-        }
-    }
+    assert_eq!(fs::read(&state).unwrap(), b"corrupt");
+    fs::remove_file(&state).unwrap();
+    // Absent state file reopens cleanly (point-in-time restore of a pre-SPL/2 snapshot).
+    reopen(&h).unwrap();
+    assert!(state.exists());
+    assert_ne!(fs::read(&state).unwrap(), before);
 }
 
 #[test]
@@ -1541,10 +1281,8 @@ fn restart_keeps_pre_upgrade_retirements_separate_and_never_rebuilds_a_chain() {
                 installed.then_some(&access),
             )
             .unwrap();
-            if !installed {
-                let req: DecisionRequest = serde_json::from_slice(&raw).unwrap();
-                record_push_result(journal, cid, &req.operation_id, true).unwrap();
-            }
+            let req: DecisionRequest = serde_json::from_slice(&raw).unwrap();
+            record_push_result(journal, cid, &req.operation_id, true).unwrap();
         }
         let next = reopen(&h).unwrap();
         assert!(ledger.get(&child).is_none());
@@ -1552,10 +1290,8 @@ fn restart_keeps_pre_upgrade_retirements_separate_and_never_rebuilds_a_chain() {
         assert!(ledger.get(OTHER).is_some());
         assert_eq!(h.rows(), 1);
         h.files
-            .with_lock(false, |s| {
+            .with_lock(|s| {
                 publication::inspect_legacy(s, &next, 15, |home| {
-                    assert_eq!(home.replaced_by(dig(&h.issuer), dig(&child)), installed);
-                    assert_eq!(home.replaced_by(dig(&child), dig(OTHER)), installed);
                     assert!(home.permits_legacy(dig(OTHER)));
                 })
             })
@@ -1572,38 +1308,13 @@ fn restart_keeps_pre_upgrade_retirements_separate_and_never_rebuilds_a_chain() {
 }
 
 #[test]
-fn independent_completion_reconfirms_visible_checkpoint_after_failed_barrier() {
-    let h = Home::new();
-    let v = h.view();
-    let live = Registry::default();
-    let child = h.run(Some(&v)).unwrap().response.cid;
-    fail(Event::Independent);
-    assert!(
-        h.choose(
-            &child,
-            &body(Choice::NewDevice, FIRST, None),
-            &h.access(&v, &live, false)
-        )
-        .is_err()
-    );
-    let state = || read_migration_records(h.journal.path()).unwrap().decisions[0].checkpoint;
-    assert!(state() == DecisionCheckpoint::Prepared);
-    on(Event::Barrier, || {
-        fail(Event::Barrier);
-        Ok(())
-    });
-    assert!(reopen(&h).is_err());
-    assert!(state() == DecisionCheckpoint::Complete);
-    fail(Event::Barrier);
-    assert!(reopen(&h).is_err());
-    reopen(&h).unwrap();
-}
-
-#[test]
 fn offline_cleanup_stops_before_another_device_after_losing_authority() {
     let h = Home::new();
     let child = h.run(Some(&h.view())).unwrap().response.cid;
-    let expected = h.remove_set(&h.issuer);
+    h.migrating(101, &h.issuer);
+    h.migrating(102, &child);
+    let mut expected = h.remove_set(&h.issuer);
+    expected.extend(h.remove_set(&child));
     assert!(expected.contains(&dig(&child)));
     assert_eq!(expected.len(), 2);
     let active = std::cell::Cell::new(true);
@@ -1644,6 +1355,7 @@ fn offline_cleanup_stops_before_another_device_after_losing_authority() {
 #[test]
 fn offline_cleanup_never_creates_a_sidecar_in_a_replacement_link() {
     let h = Home::new();
+    h.migrating(103, &h.issuer);
     h.remove_set(&h.issuer);
     let root = h.target.root();
     let dir = root.canonical_path().join("link");
@@ -1665,91 +1377,6 @@ fn offline_cleanup_never_creates_a_sidecar_in_a_replacement_link() {
     fs::remove_dir(&dir).unwrap();
     fs::rename(saved, dir).unwrap();
     reopen(&h).unwrap();
-}
-
-#[cfg(all(windows, feature = "test-hooks"))]
-#[test]
-fn windows_choice_and_push_retry_reconfirm_the_visible_files() {
-    use solstone_core_journal_io::{
-        atomic::{run_with_windows_detailed_atomic_faults as faults, take_failed_ntfs_flush},
-        windows_file_identity,
-    };
-    let h = Home::new();
-    let live = Registry::default();
-    let view = h.view();
-    let access = h.access(&view, &live, false);
-    let child = h.run(Some(&view)).unwrap().response.cid;
-    let root = h.target.root();
-    let path = root.canonical_path();
-    let raw = body(Choice::SameDevice, FIRST, None);
-    let failed = |file: &Path| {
-        let file = fs::File::open(file).unwrap();
-        assert_eq!(
-            take_failed_ntfs_flush(),
-            Some(windows_file_identity(&file).unwrap())
-        );
-    };
-    let intent = path
-        .join("link/device-migrations/decisions")
-        .join(format!("{FIRST}.json"));
-    let (result, _, _) = faults([("observed-writable", 1, 5)], || {
-        h.choose(&child, &raw, &access)
-    });
-    assert_eq!(result.unwrap_err().status_code(), 503);
-    failed(&intent);
-    assert_eq!(h.rows(), 2);
-    assert!(access.drain.borrow().is_none());
-    let expected = h.choose(&child, &raw, &access).unwrap();
-    let registry = path.join("config/push-registry.json");
-    let sibling = br#"{"devices":[{"cid":"sibling"}]}"#;
-    fs::write(&registry, sibling).unwrap();
-    let finish = || record_push_result_checked(path, &child, FIRST, true, Some(&access));
-    for _ in 0..2 {
-        let (result, _, _) = faults([("observed-writable", 1, 5)], finish);
-        assert_eq!(result.unwrap_err().status_code(), 503);
-        failed(&registry);
-        assert_eq!(
-            pending_push_cid_checked(path, &child, FIRST, Some(&access))
-                .unwrap()
-                .as_ref(),
-            Some(&h.issuer)
-        );
-    }
-    assert_eq!(finish().unwrap(), expected);
-    assert_eq!(fs::read(registry).unwrap(), sibling);
-    assert!(
-        pending_push_cid_checked(path, &child, FIRST, Some(&access))
-            .unwrap()
-            .is_none()
-    );
-}
-
-#[cfg(all(windows, feature = "test-hooks"))]
-#[test]
-fn windows_removal_survives_failed_ledger_flush_and_startup_repairs() {
-    use solstone_core_journal_io::{
-        atomic::{run_with_windows_detailed_atomic_faults as faults, take_failed_ntfs_flush},
-        windows_file_identity,
-    };
-    let h = Home::new();
-    let live = Registry::default();
-    let view = h.view();
-    let child = h.run(Some(&view)).unwrap().response.cid;
-    let root = h.target.root();
-    let path = root.canonical_path();
-    let access = h.access(&view, &live, false);
-    let (result, _, _) = faults([("ledger-writable", 1, 5)], || {
-        remove(&access, path, &child)
-    });
-    assert!(result.is_err());
-    assert_eq!(
-        take_failed_ntfs_flush(),
-        Some(windows_file_identity(&fs::File::open(authorization_path(path)).unwrap()).unwrap())
-    );
-    let current = reopen(&h).unwrap();
-    assert_eq!(h.rows(), 1);
-    assert!(AuthorizationLedger::new(path).is_authorized(&h.issuer));
-    assert_eq!(h.run(Some(&current)).unwrap_err().status_code(), 403);
 }
 
 #[cfg(windows)]
@@ -1778,39 +1405,6 @@ fn windows_decision_case_does_not_change_a_prior_choice() {
     );
     assert_eq!(h.choose(&child, &raw, &access).unwrap(), expected);
     assert_eq!(h.rows(), 2);
-}
-
-#[cfg(all(windows, feature = "test-hooks"))]
-#[test]
-fn windows_restart_rechecks_push_after_standalone_removal() {
-    use solstone_core_journal_io::{
-        atomic::{run_with_windows_detailed_atomic_faults as faults, take_failed_ntfs_flush},
-        windows_file_identity,
-    };
-    let h = Home::new();
-    let live = Registry::default();
-    let view = h.view();
-    let child = h.run(Some(&view)).unwrap().response.cid;
-    let root = h.target.root();
-    let path = root.canonical_path();
-    let registry = path.join("config/push-registry.json");
-    let sibling = br#"{"devices":[{"cid":"sibling"}]}"#;
-    fs::write(&registry, sibling).unwrap();
-    let id = windows_file_identity(&fs::File::open(&registry).unwrap()).unwrap();
-    let fault = [("push-writable", 1, 5)];
-    let (result, _, _) = faults(fault, || {
-        remove(&h.access(&view, &live, false), path, &child)
-    });
-    assert_eq!(result.unwrap_err().status_code(), 503);
-    assert_eq!(take_failed_ntfs_flush(), Some(id));
-    assert_eq!(h.rows(), 1);
-    let (result, _, _) = faults(fault, || reopen(&h));
-    assert!(result.is_err());
-    assert_eq!(take_failed_ntfs_flush(), Some(id));
-    let current = reopen(&h).unwrap();
-    assert_eq!(h.run(Some(&current)).unwrap_err().status_code(), 403);
-    assert!(AuthorizationLedger::new(path).is_authorized(&h.issuer));
-    assert_eq!(fs::read(registry).unwrap(), sibling);
 }
 
 #[cfg(windows)]
@@ -1849,7 +1443,7 @@ fn windows_moved_predecessor_loses_only_its_own_pending_choice() {
     let wire = MoveRequest::encode(&[14; 16], &[47; 32], &der).unwrap();
     let request = MoveRequest::decode(&wire).unwrap();
     h.files
-        .with_lock(false, |store| {
+        .with_lock(|store| {
             publication::stage_move(store, [1; 16], request, [2; 16], [32; 32], &leaf, 12).unwrap();
             publication::promote(store, [2; 16], 13).unwrap();
         })
@@ -1886,14 +1480,6 @@ fn windows_new_device_requires_the_held_ledger_even_on_replay() {
     };
     refuse();
     assert!(read_migration_records(path).unwrap().decisions.is_empty());
-    h.files
-        .with_lock(false, |s| {
-            publication::inspect_legacy(s, &v, 12, |home| {
-                assert!(home.issuance_pending(dig(&child)));
-            })
-        })
-        .unwrap()
-        .unwrap();
     let response = h.choose(&child, &raw, &access).unwrap();
     refuse();
     assert_eq!(h.choose(&child, &raw, &access).unwrap(), response);
@@ -1934,4 +1520,137 @@ fn windows_push_requires_the_current_service_until_completion() {
         expected
     );
     assert!(record_push_result_checked(path, &child, FIRST, true, Some(&access)).is_err());
+}
+
+#[test]
+fn migrating_replacement_crash_recovery_and_revoked_negative_twin() {
+    for revoked in [false, true] {
+        let h = Home::new();
+        let view = h.view();
+        let live = Registry::default();
+        let child = h.run(Some(&view)).unwrap().response.cid;
+        let root = h.target.root();
+        let path = root.canonical_path();
+        // Give the target (issuer) a pending Migrating row (floor == false).
+        h.files
+            .with_lock(|s| {
+                publication::migrate(
+                    s,
+                    [7; 16],
+                    dig(&h.issuer),
+                    Parents {
+                        dev: [8; 32],
+                        mig: [9; 32],
+                    },
+                    10,
+                )
+                .unwrap();
+            })
+            .unwrap();
+        let raw = body(Choice::ReplaceDevice, FIRST, Some(&h.issuer));
+        let access = h.access(&view, &live, false);
+        // Interrupt right after the Prepared decision and SPL/2 retirement before ledger removal.
+        fail(Event::Streams);
+        assert!(h.choose(&child, &raw, &access).is_err());
+        assert_eq!(
+            read_migration_records(path).unwrap().decisions[0].checkpoint,
+            DecisionCheckpoint::Prepared
+        );
+        assert!(AuthorizationLedger::new(path).is_authorized(&h.issuer));
+        if revoked {
+            // Revoke the retired Migrating target and remove it from the ledger.
+            h.files
+                .with_lock(|s| publication::revoke(s, dig(&h.issuer), 15).unwrap())
+                .unwrap();
+            AuthorizationLedger::new(path).remove(&h.issuer).unwrap();
+            let err = h.choose(&child, &raw, &access).unwrap_err();
+            assert_eq!(err.reason, Code::MigrationForbidden);
+            assert!(read_migration_records(path).unwrap().decisions.is_empty());
+        } else {
+            // Interrupted Migrating replacement still completes on retry.
+            let resp = h.choose(&child, &raw, &access).unwrap();
+            assert_eq!(resp.operation_id, FIRST);
+            assert!(!AuthorizationLedger::new(path).is_authorized(&h.issuer));
+        }
+    }
+}
+
+#[test]
+fn revoking_replaced_move_parent_strips_it_while_unrevoked_parent_stays_intact() {
+    for revoke_parent in [false, true] {
+        let h = Home::new();
+        let view = h.view();
+        drop(view);
+        let parent_id = [11; 16];
+        let child_id = [12; 16];
+        let parent_cid = dig(&h.issuer);
+        let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+        let csr = rcgen::CertificateParams::new(Vec::<String>::new())
+            .unwrap()
+            .serialize_request(&key)
+            .unwrap();
+        let issued = sign_csr(&generate_ca().unwrap(), &csr.pem().unwrap(), "Phone").unwrap();
+        let leaf = x509_parser::pem::parse_x509_pem(issued.pem().as_bytes())
+            .unwrap()
+            .1
+            .contents;
+        let wire =
+            spl_core::movement::MoveRequest::encode(&[21; 16], &[47; 32], csr.der().as_ref())
+                .unwrap();
+        let request = spl_core::movement::MoveRequest::decode(&wire).unwrap();
+        let retired_at = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        h.files
+            .with_lock(|s| {
+                let ticket =
+                    publication::issue(s, parent_id, parent_cid, retired_at - 100).unwrap();
+                publication::commit(
+                    s,
+                    ticket,
+                    Parents {
+                        dev: [1; 32],
+                        mig: [2; 32],
+                    },
+                    retired_at - 100,
+                )
+                .unwrap();
+                publication::promote(s, parent_id, retired_at - 90).unwrap();
+                publication::stage_move(
+                    s,
+                    parent_id,
+                    request,
+                    child_id,
+                    [33; 32],
+                    &leaf,
+                    retired_at - 50,
+                )
+                .unwrap();
+                // Promote child without calling project_successor (simulating interrupted MOVE).
+                publication::promote(s, child_id, retired_at).unwrap();
+            })
+            .unwrap();
+        if revoke_parent {
+            h.files
+                .with_lock(|s| publication::revoke(s, parent_cid, retired_at + 5000).unwrap())
+                .unwrap();
+            let state: Value =
+                serde_json::from_slice(&fs::read(h.journal.path().join("link/spl2.json")).unwrap())
+                    .unwrap();
+            let parent_row = state[1]["rows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|r| r[0] == serde_json::json!(parent_id.to_vec()))
+                .unwrap();
+            assert_eq!(parent_row[1]["phase"]["Retired"][0], "Revoked");
+            assert_eq!(parent_row[1]["phase"]["Retired"][1], retired_at);
+        }
+        reopen(&h).unwrap();
+        assert_eq!(
+            AuthorizationLedger::new(h.journal.path()).is_authorized(&h.issuer),
+            !revoke_parent
+        );
+    }
 }

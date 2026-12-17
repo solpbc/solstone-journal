@@ -54,7 +54,7 @@ fn pending(service: &linked::Service, f: &Fixture, id: [u8; 16], live: bool) {
     let cid = spl_core::ca::sha256(f.client_der(0));
     service
         .files
-        .with_lock(false, |s| {
+        .with_lock(|s| {
             publication::inspect(s, now(), |home, t| {
                 assert!(home.permits_legacy(cid));
                 assert_eq!(
@@ -126,7 +126,7 @@ async fn only_an_opted_in_legacy_stream_can_publish_then_fresh_traffic_enforces(
 async fn publication_survives_lost_migrated_and_retry_supersedes_only_the_pending_handle() {
     let f = Fixture::established(2);
     let d = identity_door(&f);
-    let account = install(&f, &d, Seed::Empty);
+    let _account = install(&f, &d, Seed::Empty);
     let service = d.loopback_carriers.proofs().unwrap();
     service.migration.enabled.store(true, Ordering::Release);
     assert!(d.ensure_started().await);
@@ -140,11 +140,9 @@ async fn publication_survives_lost_migrated_and_retry_supersedes_only_the_pendin
     drop(release);
     d.shutdown_and_wait().await;
     let d = identity_door(&f);
-    let files = HomeFiles::open(&f.root, account.path(), service.view.journal_id()).unwrap();
+    let files = HomeFiles::open(&f.root, service.view.journal_id()).unwrap();
     let view = files
-        .with_lock(false, |s| {
-            publication::start_view(s, now() + 86400).unwrap()
-        })
+        .with_lock(|s| publication::start_view(s, now() + 86400).unwrap())
         .unwrap();
     let fresh = crate::door::removal::service(files, view);
     pending(&fresh, &f, id, true);
@@ -225,7 +223,7 @@ async fn reset_and_failed_replacement_keep_the_live_view_without_inspection() {
     ping(&mut reset).await;
     let _ = release.send(());
     let mut refused = legacy(&f, &d, 0).await;
-    service.files.fail_next_history_write();
+    service.files.fail_next_write();
     send(&mut refused, "POST", PATH, &start(&f).1).await;
     binary_response(&mut refused, 503).await;
     ping(&mut legacy(&f, &d, 1).await).await;

@@ -699,16 +699,8 @@ pub fn atomic_replace_from_bound_stage_checked(
 #[cfg(windows)]
 #[path = "windows_atomic.rs"]
 mod windows_atomic;
-#[cfg(all(windows, test, feature = "full-tests"))]
-pub(crate) use windows_atomic::checkpoint as private_checkpoint;
 #[cfg(windows)]
-pub use windows_atomic::{
-    NtfsPublicationError, checkpoint_ntfs_ledger, checkpoint_ntfs_operation,
-    confirm_ntfs_observation, confirm_ntfs_record, preflight_ntfs_ledger, publish_ntfs_record,
-    remove_ntfs_stage, replace_ntfs_observed,
-};
-#[cfg(windows)]
-pub(crate) use windows_atomic::{current_parent, local_ntfs, namespace_change_message};
+pub(crate) use windows_atomic::namespace_change_message;
 #[cfg(windows)]
 #[path = "windows_create_only.rs"]
 mod windows_create_only;
@@ -727,13 +719,11 @@ pub use windows_install::{
 };
 
 #[cfg(all(windows, feature = "test-hooks"))]
+pub use windows_atomic::run_with_windows_detailed_atomic_faults_and_two_barriers;
+#[cfg(all(windows, feature = "test-hooks"))]
 pub use windows_atomic::{
     run_with_windows_detailed_atomic_backoffs, run_with_windows_detailed_atomic_barrier,
     run_with_windows_detailed_atomic_faults, run_with_windows_detailed_atomic_faults_and_barrier,
-};
-#[cfg(all(windows, feature = "test-hooks"))]
-pub use windows_atomic::{
-    run_with_windows_detailed_atomic_faults_and_two_barriers, take_failed_ntfs_flush,
 };
 
 /// Atomically replace a regular destination beneath an already-bound parent.
@@ -991,7 +981,7 @@ pub fn write_bytes_exclusive_detailed(
         options.mode,
         Some(contents),
         path,
-        ExclusiveCheck::standard(&|| Ok(())),
+        &|| Ok(()),
     )
 }
 
@@ -1024,7 +1014,7 @@ pub fn write_reader_exclusive_detailed(
         options.mode,
         None,
         path,
-        ExclusiveCheck::standard(&|| Ok(())),
+        &|| Ok(()),
     )
 }
 
@@ -1075,42 +1065,7 @@ pub fn write_bytes_exclusive_bound_detailed_checked(
         Some(mode),
         Some(contents),
         path,
-        ExclusiveCheck::standard(publish_checkpoint),
-    )
-}
-
-/// Publish an owner-only file with a no-replace rename. A crash cannot
-/// leave an additional hard link to the published inode. Unsupported
-/// storage fails without falling back to link-based publication.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub fn write_private_noreplace_checked(
-    directory: &crate::FlatDirectory,
-    name: &OsStr,
-    contents: &[u8],
-    checkpoint: &dyn Fn() -> Result<(), String>,
-) -> Result<ExclusivePublication, DetailedAtomicError> {
-    let path = Path::new(name);
-    let name = normal_name(Some(name)).ok_or_else(|| {
-        detailed_error(
-            path,
-            "validate destination",
-            io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "destination has no normal name",
-            ),
-        )
-    })?;
-    publish_exclusive_into_bound_directory_detailed(
-        directory,
-        name,
-        &mut io::Cursor::new(contents),
-        Some(0o600),
-        Some(contents),
-        path,
-        ExclusiveCheck {
-            checkpoint,
-            rename: true,
-        },
+        publish_checkpoint,
     )
 }
 
@@ -1217,22 +1172,6 @@ fn bind_existing_parent(path: &Path) -> Result<(File, &OsStr), DetailedAtomicErr
 }
 
 #[cfg(unix)]
-struct ExclusiveCheck<'a> {
-    checkpoint: &'a dyn Fn() -> Result<(), String>,
-    rename: bool,
-}
-
-#[cfg(unix)]
-impl<'a> ExclusiveCheck<'a> {
-    fn standard(checkpoint: &'a dyn Fn() -> Result<(), String>) -> Self {
-        Self {
-            checkpoint,
-            rename: false,
-        }
-    }
-}
-
-#[cfg(unix)]
 fn publish_exclusive_into_bound_directory_detailed(
     directory: &impl AsFd,
     name: &OsStr,
@@ -1240,9 +1179,8 @@ fn publish_exclusive_into_bound_directory_detailed(
     mode: Option<u32>,
     expected_bytes: Option<&[u8]>,
     error_path: &Path,
-    validation: ExclusiveCheck<'_>,
+    publish_checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<ExclusivePublication, DetailedAtomicError> {
-    let publish_checkpoint = validation.checkpoint;
     publish_checkpoint().map_err(|detail| {
         detailed_error(
             error_path,
@@ -1377,18 +1315,13 @@ fn publish_exclusive_into_bound_directory_detailed(
             source,
         )
     })?;
-    let published = if validation.rename {
-        crate::claim_remove::rename_no_replace(directory, &stage_name, name)
-    } else {
-        publish_exclusive_stage(directory, &stage_name, name).map_err(errno_io)
-    };
-    if let Err(source) = published {
+    if let Err(source) = publish_exclusive_stage(directory, stage_name.as_os_str(), name) {
         return Err(cleanup_stage_error(
             directory,
             error_path,
             stage_name,
             "publish stage",
-            source,
+            errno_io(source),
         ));
     }
 
@@ -1399,22 +1332,18 @@ fn publish_exclusive_into_bound_directory_detailed(
     #[cfg(target_os = "android")]
     let cleanup = StageCleanup::Removed;
     #[cfg(not(target_os = "android"))]
-    let cleanup = if validation.rename {
-        StageCleanup::Removed
-    } else {
-        match checkpoint(BoundPublicationPrimitive::StageUnlink) {
+    let cleanup = match checkpoint(BoundPublicationPrimitive::StageUnlink) {
+        Err(source) => StageCleanup::Retained {
+            stage: stage_name.clone(),
+            source,
+        },
+        Ok(()) => match remove_published_stage(directory, stage_name.as_os_str()) {
+            Ok(()) => StageCleanup::Removed,
             Err(source) => StageCleanup::Retained {
                 stage: stage_name.clone(),
-                source,
+                source: errno_io(source),
             },
-            Ok(()) => match remove_published_stage(directory, stage_name.as_os_str()) {
-                Ok(()) => StageCleanup::Removed,
-                Err(source) => StageCleanup::Retained {
-                    stage: stage_name.clone(),
-                    source: errno_io(source),
-                },
-            },
-        }
+        },
     };
     let durability = match checkpoint(BoundPublicationPrimitive::ParentSync) {
         Err(source) => MetadataDurability::Unproven {
@@ -3626,50 +3555,6 @@ mod generic_writers {
             fs::read(temporary.path().join("private.pem")).unwrap(),
             b"synthetic-private-material"
         );
-    }
-
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
-    #[test]
-    fn private_marker_rename_consumes_stage_at_publication_and_never_replaces() {
-        use std::os::unix::fs::MetadataExt;
-        for name in ["witness", "relay-upgrade"] {
-            let temporary = TempDir::new();
-            let root = crate::JournalRoot::open(temporary.path()).unwrap();
-            let directory = crate::FlatDirectory::from_root(&root).unwrap();
-            let write = || {
-                write_private_noreplace_checked(&directory, OsStr::new(name), b"installed", &|| {
-                    Ok(())
-                })
-            };
-            let path = temporary.path().join(name);
-            let late = path.clone();
-            let (result, fired) = run_with_bound_publication_barrier(
-                BoundPublicationPrimitive::ExclusivePublish,
-                1,
-                move || fs::write(late, b"existing").unwrap(),
-                write,
-            );
-            assert!(fired);
-            assert_eq!(
-                result.unwrap_err().source.kind(),
-                io::ErrorKind::AlreadyExists
-            );
-            assert_eq!(fs::read(&path).unwrap(), b"existing");
-            assert!(!candidate_present(temporary.path()));
-            fs::remove_file(&path).unwrap();
-            let published = path.clone();
-            let (result, fired) = run_with_bound_publication_barrier(
-                BoundPublicationPrimitive::PostPublishObserve,
-                1,
-                move || {
-                    assert_eq!(fs::metadata(&published).unwrap().nlink(), 1);
-                    assert!(!candidate_present(published.parent().unwrap()));
-                },
-                write,
-            );
-            assert!(fired && result.unwrap().is_fully_confirmed());
-            assert_eq!(fs::read(&path).unwrap(), b"installed");
-        }
     }
 
     #[cfg(unix)]

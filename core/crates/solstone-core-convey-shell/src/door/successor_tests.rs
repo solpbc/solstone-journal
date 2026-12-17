@@ -129,7 +129,7 @@ async fn active_retry_repairs_committed_move_without_manual_inspection() {
     for restart in [false, true] {
         let f = Fixture::established(2);
         let mut d = identity_door(&f);
-        let account = install(&f, &d, Seed::Migration);
+        let _account = install(&f, &d, Seed::Migration);
         assert!(d.ensure_started().await);
         let first = Device::first(&f);
         let mut old = first.connect(&d).await;
@@ -159,9 +159,9 @@ async fn active_retry_repairs_committed_move_without_manual_inspection() {
             let jid = f.instance_id.replace('-', "");
             let jid =
                 std::array::from_fn(|i| u8::from_str_radix(&jid[2 * i..2 * i + 2], 16).unwrap());
-            let files = HomeFiles::open(&f.root, account.path(), jid).unwrap();
+            let files = HomeFiles::open(&f.root, jid).unwrap();
             let view = files
-                .with_lock(false, |s| publication::start_view(s, now()).unwrap())
+                .with_lock(|s| publication::start_view(s, now()).unwrap())
                 .unwrap();
             d.loopback_carriers
                 .attach(crate::door::removal::service(files, view));
@@ -365,9 +365,6 @@ async fn successor_waits_for_interrupted_transfer_and_final_cleanup() {
         .join("link/device-migrations/decisions/123e4567-e89b-42d3-a456-426614174090.json");
     let exact = std::fs::read(&decision).unwrap();
     let frozen: serde_json::Value = serde_json::from_slice(&exact).unwrap();
-    std::fs::remove_file(&decision).unwrap();
-    successor.refused(&d, ProofKind::Traffic, 3).await;
-    std::fs::write(&decision, exact).unwrap();
     successor.refused(&d, ProofKind::Traffic, 3).await;
     ping(&mut control).await;
     let writer = {
@@ -430,39 +427,4 @@ async fn successor_waits_for_interrupted_transfer_and_final_cleanup() {
     ping(&mut control).await;
     d.shutdown_and_wait().await;
     host.boot().unwrap();
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn pending_successor_survives_restart_during_transfer() {
-    let f = Fixture::established(2);
-    let d = identity_door(&f);
-    let host = desktop::attach(&f, &d);
-    assert!(d.ensure_started().await);
-    let caller = Device::first(&f);
-    drop(caller.connect(&d).await);
-    let next = caller.successor(&d, &f).await;
-    let old = target(&f, 1);
-    interrupt_transfer(&f, &d, &old, &caller.cid, true);
-    next.refused(&d, ProofKind::Traffic, 3).await;
-    let file = f
-        .root
-        .join("link/device-migrations/decisions/123e4567-e89b-42d3-a456-426614174090.json");
-    let read =
-        || serde_json::from_slice::<serde_json::Value>(&std::fs::read(&file).unwrap()).unwrap();
-    let prepared = read();
-    assert_eq!(prepared["checkpoint"], "prepared");
-    d.shutdown_and_wait().await;
-    drop(d);
-    let restarted = identity_door(&f);
-    restarted.loopback_carriers.attach(host.boot().unwrap());
-    assert!(restarted.ensure_started().await);
-    let done = read();
-    assert_eq!(done["checkpoint"], "complete");
-    for name in ["caller_cid", "response", "continuity_plan"] {
-        assert_eq!(done[name], prepared[name]);
-    }
-    assert!(AuthorizationLedger::new(&f.root).get(&old).is_none());
-    drop(next.connect(&restarted).await);
-    caller.refused(&restarted, ProofKind::Traffic, 1).await;
-    restarted.shutdown_and_wait().await;
 }

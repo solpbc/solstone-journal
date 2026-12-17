@@ -149,11 +149,7 @@ struct Policy {
 }
 
 impl AdmissionGuard for Policy {
-    fn authorize(
-        &mut self,
-        c: Candidate,
-        _: &std::collections::BTreeMap<Cid, Cid>,
-    ) -> std::result::Result<(), Refusal> {
+    fn authorize(&mut self, c: Candidate) -> std::result::Result<(), Refusal> {
         self.checked.push(c);
         if self.unavailable {
             Err(Refusal::Unavailable)
@@ -240,7 +236,7 @@ async fn screened_refusals_do_no_storage_work_and_fresh_ledger_denial_never_prom
         .await;
     assert_eq!(p.checked.len(), 1);
     let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
-    store.barrier_failed = true;
+    store.read_failed = true;
     peer.check(decide(&mut store, &newer, leg, &mut p), 3, Outcome::Retry)
         .await;
     assert_eq!(p.checked.len(), 1);
@@ -261,8 +257,9 @@ async fn expiry_while_waiting_for_the_guard_or_authorizing_prevents_promotion() 
         peer.check(answer, 2, Outcome::Retry).await;
         assert!(p.registered.is_empty());
         assert_eq!(p.checked.len(), usize::from(at == 3));
-        let file: KeyFile = parse(store.protected.stable.as_ref().unwrap()).unwrap();
-        assert!(file.entries.is_empty());
+        let (file, _) =
+            Generations::decode_state(JOURNAL, store.state.stable.as_ref().unwrap()).unwrap();
+        assert!(file.rows.is_empty());
         store.crash(false);
         let view = start_view(&mut store, 12).unwrap();
         let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
@@ -323,8 +320,7 @@ async fn fresh_records_overrule_screen_on_removal_and_key_change() {
         let mut p = Policy::default();
         let mut other = store.clone();
         revoke(&mut other, X, 12).unwrap();
-        store.history = other.history;
-        store.protected = other.protected;
+        store.state = other.state;
         let (leg, peer) = attempt(A, kind, &keys(12), false).await;
         peer.check(
             decide(&mut store, &view, leg, &mut p),
@@ -341,8 +337,7 @@ async fn fresh_records_overrule_screen_on_removal_and_key_change() {
     let mut other = Memory::ready();
     let ticket = other.pair();
     commit(&mut other, ticket, keys(42), 10).unwrap();
-    store.history = other.history;
-    store.protected = other.protected;
+    store.state = other.state;
     let mut p = Policy::default();
     let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
     peer.check(decide(&mut store, &view, leg, &mut p), 2, Outcome::Retry)
@@ -359,7 +354,7 @@ async fn fresh_records_overrule_screen_on_removal_and_key_change() {
 
 #[tokio::test]
 async fn move_recovery_supplies_the_original_event_identity_after_interruption() {
-    for cut in [1, 2, 3, 4] {
+    for cut in [1, 2] {
         for survives in [false, true] {
             let (mut store, view) = pending();
             promote(&mut store, A, 11).unwrap();
@@ -368,15 +363,15 @@ async fn move_recovery_supplies_the_original_event_identity_after_interruption()
             let moved = Moved::issue(&request, B, [32; 32], &leaf).unwrap();
             let parents = moved.parents(&request, &keys(12).mig, &JOURNAL).unwrap();
             let mut p = Policy::default();
-            if cut == 4 {
+            if cut == 2 {
                 p.fail_register = true;
             } else {
-                store.fail(cut, Publication::Uncertain);
+                store.fail(1, Publication::Uncertain);
             }
             let (leg, peer) = attempt(B, Traffic, &parents, false).await;
             peer.check(decide(&mut store, &view, leg, &mut p), 3, Outcome::Retry)
                 .await;
-            assert_eq!(p.events.len(), usize::from(cut == 4));
+            assert_eq!(p.events.len(), usize::from(cut == 2));
             assert!(p.fenced.len() == 1 && p.sender.is_none());
             let (leg, peer) = attempt(B, Traffic, &parents, false).await;
             peer.check(decide(&mut store, &view, leg, &mut p), 3, Outcome::Retry)
@@ -384,7 +379,7 @@ async fn move_recovery_supplies_the_original_event_identity_after_interruption()
             assert_eq!(p.checked.len(), 1);
 
             store.crash(survives);
-            let committed = cut > 2 || (cut == 2 && survives);
+            let committed = cut > 1 || survives;
             let mut recovered = Policy {
                 events: p.events,
                 ..Default::default()
@@ -486,7 +481,7 @@ async fn move_kind_repairs_unrelated_expiry_durably_before_a_clean_retry() {
             let mut p = Policy::default();
             let before = store.writes;
             if fail {
-                store.fail(2, Publication::Unpublished);
+                store.fail(1, Publication::Unpublished);
             }
             let (leg, peer) = attempt(A, Move, &keys(12), false).await;
             let mut n = 0;
@@ -503,10 +498,10 @@ async fn move_kind_repairs_unrelated_expiry_durably_before_a_clean_retry() {
                     .await;
             } else {
                 peer.check(answer, 0, Outcome::MoveOnly(A)).await;
-                assert_eq!(store.writes, before + 3);
+                assert_eq!(store.writes, before + 1);
             }
             store.crash(false);
-            let view = start_view(&mut store, 911).unwrap();
+            let view = start_view(&mut store, 912).unwrap();
             let after = store.writes;
             let (leg, peer) = attempt(B, Traffic, &keys(30), false).await;
             peer.check(decide(&mut store, &view, leg, &mut p), 2, Outcome::Retry)
@@ -526,7 +521,7 @@ async fn move_kind_repairs_unrelated_expiry_durably_before_a_clean_retry() {
 #[tokio::test]
 async fn expired_candidate_is_fenced_if_late_cleanup_fails() {
     let (mut store, view) = pending();
-    store.fail(2, Publication::Unpublished);
+    store.fail(1, Publication::Unpublished);
     let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
     let mut p = Policy::default();
     let mut times = [909, 909, 910].into_iter();
@@ -537,95 +532,10 @@ async fn expired_candidate_is_fenced_if_late_cleanup_fails() {
     peer.check(answer, 2, Outcome::Retry).await;
     assert!(p.registered.is_empty() && store.clock.fenced.contains(&A));
     store.crash(false);
-    let view = start_view(&mut store, 909).unwrap();
+    let view = start_view(&mut store, 910).unwrap();
     let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
     peer.check(decide(&mut store, &view, leg, &mut p), 2, Outcome::Retry)
         .await;
-}
-
-#[cfg(all(
-    feature = "full-tests",
-    any(unix, all(windows, feature = "test-hooks"))
-))]
-pub(in crate::generations::storage) async fn file_decision(
-    home: &HomeFiles,
-    inner_held: impl Fn() -> bool,
-) {
-    use std::sync::{Mutex, MutexGuard};
-    struct Guard<'a> {
-        _outer: MutexGuard<'a, ()>,
-        check: &'a dyn Fn(),
-        sender: &'a mut Option<oneshot::Sender<()>>,
-    }
-    impl AdmissionGuard for Guard<'_> {
-        fn authorize(
-            &mut self,
-            c: Candidate,
-            _: &std::collections::BTreeMap<Cid, Cid>,
-        ) -> std::result::Result<(), Refusal> {
-            (self.check)();
-            assert!(c.identity == Identity { id: A, cid: X } && c.status == Status::Migrating);
-            Ok(())
-        }
-        fn still_current(&self) -> bool {
-            true
-        }
-        fn fence(&mut self, _: Candidate) {
-            panic!()
-        }
-        fn register(
-            &mut self,
-            decision: &Committed,
-        ) -> std::result::Result<oneshot::Receiver<()>, Refusal> {
-            (self.check)();
-            assert!(decision.transition == Promotion::Enforced(X));
-            let (tx, rx) = oneshot::channel();
-            *self.sender = Some(tx);
-            Ok(rx)
-        }
-    }
-    let view = home
-        .with_lock(false, |store| {
-            migrate(store, A, X, keys(13), 7).unwrap();
-            start_view(store, 8).unwrap()
-        })
-        .unwrap();
-    let (leg, peer) = attempt(A, Traffic, &keys(13), true).await;
-    let answer = home
-        .decide::<_, Policy>(&view, leg, MuxLimits::default(), || {
-            panic!("failed screen opened authorization")
-        })
-        .unwrap();
-    peer.check(answer, 2, Outcome::Retry).await;
-    let (leg, peer) = attempt(A, Traffic, &keys(13), false).await;
-    let answer = home
-        .decide::<_, Policy>(&view, leg, MuxLimits::default(), || None)
-        .unwrap();
-    peer.check(answer, 3, Outcome::Retry).await;
-    let outer = Mutex::new(());
-    let mut sender = None;
-    let check = || assert!(outer.try_lock().is_err() && inner_held());
-    let (leg, peer) = attempt(A, Traffic, &keys(13), false).await;
-    let answer = home
-        .decide(&view, leg, MuxLimits::default(), || {
-            assert!(!inner_held());
-            Some(Guard {
-                _outer: outer.lock().unwrap(),
-                check: &check,
-                sender: &mut sender,
-            })
-        })
-        .unwrap();
-    assert!(outer.try_lock().is_ok() && !inner_held() && sender.is_some());
-    home.with_lock(false, |store| {
-        inspect(store, 9, |h, _| {
-            assert!(!h.permits_legacy(X));
-            Ok(())
-        })
-    })
-    .unwrap()
-    .unwrap();
-    peer.check(answer, 0, Outcome::Traffic(A)).await;
 }
 
 #[tokio::test]
@@ -643,11 +553,11 @@ async fn authorization_deadline_is_resampled_after_a_durable_cleanup() {
     .unwrap();
     peer.check(reply, 2, Outcome::Retry).await;
     assert!(p.checked.len() == 1 && p.registered.is_empty());
-    assert_eq!(store.writes, before + 6);
+    assert_eq!(store.writes, before + 2);
     store.crash(false);
     inspect(&mut store, 909, |home, now| {
         assert_eq!(now, 911);
-        assert!(home.keys.is_empty());
+        assert!(home.rows.is_empty());
         Ok(())
     })
     .unwrap();
@@ -672,7 +582,7 @@ async fn known_expiry_takes_precedence_over_a_concurrent_ledger_outage() {
         assert!(p.checked.len() == 1 && p.registered.is_empty());
         store.crash(false);
         inspect(&mut store, 909, |h, _| {
-            assert_eq!(h.keys.contains_key(&A), end < 910);
+            assert_eq!(h.rows.contains_key(&A), end < 910);
             Ok(())
         })
         .unwrap();
@@ -704,170 +614,6 @@ async fn stale_leg_still_advances_replacement_view_past_expiry() {
     assert!(p.checked.is_empty() && p.registered.is_empty());
 }
 
-fn detached(reason: Retirement, survivor: bool) -> Memory {
-    use restore_import::{Backup, Binding, Row, Snapshot};
-    let mut old = crate::generations::tests::active();
-    old.revoke(X, 12).unwrap();
-    if survivor {
-        old.migrate(B, Y, keys(33)).unwrap();
-        old.promote(B, 12).unwrap();
-    }
-    let mut file: KeyFile = parse(&old.records().unwrap().protected).unwrap();
-    let Entry::Tombstone { reason: r, .. } = &mut file.entries[0].1 else {
-        panic!()
-    };
-    *r = reason;
-    let source = encode(&file).unwrap();
-    let ledger = if survivor {
-        vec![Row { cid: Y, digest: Y }]
-    } else {
-        Vec::new()
-    };
-    let snapshot = Snapshot {
-        history: restore_import::History::Absent,
-        binding: Binding {
-            jid: JOURNAL,
-            operation: [1; 32],
-            snapshot: [2; 32],
-            revision: [3; 32],
-        },
-        backup: Backup::Protected(&source),
-        ledger: &ledger,
-        attested: &|_| true,
-    };
-    let import = snapshot
-        .review()
-        .unwrap()
-        .apply(&snapshot, if survivor { Some(&[Y]) } else { None }, 12)
-        .unwrap();
-    let mut memory = Memory::default();
-    let history = HistoryFile::read(JOURNAL, &import.records.history).unwrap();
-    memory.write_history(&Manifest::Committed(history).bytes().unwrap());
-    memory.write_protected(&import.records.protected);
-    memory.crash(false);
-    memory
-}
-
-#[tokio::test]
-async fn detached_proofs_can_only_produce_revoked_or_unknown() {
-    for reason in [Retirement::Replaced, Retirement::Revoked] {
-        let mut store = detached(reason, false);
-        let view = start_view(&mut store, 12).unwrap();
-        let mut policy = Policy::default();
-        for kind in [Move, Traffic] {
-            let (leg, peer) = attempt(A, kind, &keys(8), false).await;
-            peer.check(
-                decide(&mut store, &view, leg, &mut policy),
-                1,
-                Outcome::Revoked(A),
-            )
-            .await;
-            let (leg, peer) = attempt(A, kind, &keys(10), false).await;
-            let before = store.begins;
-            peer.check(
-                decide(&mut store, &view, leg, &mut policy),
-                2,
-                Outcome::Retry,
-            )
-            .await;
-            assert_eq!(store.begins, before);
-        }
-        assert!(policy.checked.is_empty() && policy.registered.is_empty());
-    }
-}
-
-#[tokio::test]
-async fn detached_expiry_late_in_a_locked_decision_fences_until_retry() {
-    let mut store = detached(Retirement::Revoked, true);
-    let view = start_view(&mut store, 12).unwrap();
-    let mut policy = Policy::default();
-    store.fail(2, Publication::Unpublished);
-    let (leg, peer) = attempt(B, Traffic, &keys(33), false).await;
-    let mut times = [RETENTION + 11, RETENTION + 12].into_iter();
-    let reply = locked(
-        &mut store,
-        &view,
-        leg,
-        MuxLimits::default(),
-        &mut policy,
-        || Ok(times.next().unwrap()),
-    )
-    .unwrap();
-    peer.check(reply, 3, Outcome::Retry).await;
-    assert!(store.clock.fenced.contains(&A));
-    let (leg, peer) = attempt(A, Move, &keys(8), false).await;
-    peer.check(
-        decide(&mut store, &view, leg, &mut policy),
-        2,
-        Outcome::Retry,
-    )
-    .await;
-    store.crash(false);
-    let view = start_view(&mut store, 1).unwrap();
-    let (leg, peer) = attempt(B, Traffic, &keys(33), false).await;
-    peer.check(
-        decide(&mut store, &view, leg, &mut policy),
-        0,
-        Outcome::Traffic(B),
-    )
-    .await;
-    let file: KeyFile = parse(store.protected.stable.as_ref().unwrap()).unwrap();
-    assert_eq!(
-        file.entries.iter().map(|(id, _)| *id).collect::<Vec<_>>(),
-        vec![B]
-    );
-    assert!(issue(&mut store, A, [23; 32], 12).is_err());
-}
-
-#[test]
-fn detached_only_never_means_uninitialized() {
-    let mut store = detached(Retirement::Replaced, false);
-    store.fail(1, Publication::Unpublished);
-    assert!(start_view(&mut store, RETENTION + 12).is_err());
-    assert!(store.clock.fenced.contains(&A));
-    start_view(&mut store, 12).unwrap();
-    let bytes = store.history.stable.as_deref().unwrap();
-    let Manifest::Committed(h) = Manifest::read(JOURNAL, bytes).unwrap() else {
-        panic!()
-    };
-    assert!(h.rows.is_empty() && h.detached.len() == 1);
-    assert!(matches!(
-        h.detached[0].1,
-        Phase::Purged(Retirement::Replaced, 12)
-    ));
-    let invalid = Manifest::Prepared {
-        previous: None,
-        proposed: h,
-    }
-    .bytes()
-    .unwrap();
-    assert!(Manifest::read(JOURNAL, &invalid).is_err());
-}
-
-#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
-pub(in crate::generations::storage) async fn backup_admission(
-    home: &HomeFiles,
-    stale: &ProofView,
-    live: &ProofView,
-) {
-    let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
-    let answer = home
-        .decide::<_, Policy>(stale, leg, MuxLimits::default(), || panic!("stale view"))
-        .unwrap();
-    peer.check(answer, 3, Outcome::Retry).await;
-    let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
-    let mut policy = Policy::default();
-    let answer = home
-        .with_lock(false, |s| {
-            locked(s, live, leg, MuxLimits::default(), &mut policy, || Ok(1))
-        })
-        .unwrap()
-        .unwrap();
-    assert!(policy.checked.len() == 1 && policy.checked[0].identity == Identity { id: A, cid: X });
-    assert!(policy.registered == [Promotion::Existing]);
-    peer.check(answer, 0, Outcome::Traffic(A)).await;
-}
-
 #[tokio::test]
 async fn lost_leg_after_authorization_cannot_promote() {
     let (mut store, view) = pending();
@@ -886,121 +632,4 @@ async fn lost_leg_after_authorization_cannot_promote() {
     assert_eq!(policy.checked.len(), 1);
     assert!(policy.registered.is_empty());
     assert_eq!(store.writes, before);
-}
-
-#[cfg(all(windows, feature = "full-tests", feature = "test-hooks"))]
-pub(in crate::generations::storage) async fn windows_traffic<'a>(
-    files: &HomeFiles,
-    acquire: impl FnOnce() -> crate::generations::AdmissionLedger<'a>,
-    view: &ProofView,
-    id: Id,
-    parents: &Parents,
-    fault: Option<&'static str>,
-    status: u8,
-) {
-    use crate::generations::AdmissionLedger;
-    use solstone_core_journal_io::atomic::run_with_windows_detailed_atomic_faults as faults;
-
-    struct Project<'a> {
-        ledger: AdmissionLedger<'a>,
-        fault: Option<&'static str>,
-        sender: Option<oneshot::Sender<()>>,
-        fenced: bool,
-    }
-    impl Project<'_> {
-        fn project(
-            &mut self,
-            op: impl FnOnce(&AdmissionLedger<'_>) -> Result<()>,
-        ) -> std::result::Result<(), Refusal> {
-            let result = if let Some(point) = self.fault.take() {
-                let (res, seen, _) = faults([(point, 1, 5)], || op(&self.ledger));
-                assert!(seen.contains(&point) && res.is_err());
-                res
-            } else {
-                op(&self.ledger)
-            };
-            result.map_err(|_| Refusal::Unavailable)
-        }
-    }
-    impl AdmissionGuard for Project<'_> {
-        fn authorize(
-            &mut self,
-            c: Candidate,
-            transfers: &std::collections::BTreeMap<Cid, Cid>,
-        ) -> std::result::Result<(), Refusal> {
-            if c.predecessor.is_some() {
-                self.ledger
-                    .check_successor(c, transfers)
-                    .map_err(|_| Refusal::Unavailable)
-            } else {
-                match self.ledger.permits(c.identity.cid) {
-                    Ok(true) => Ok(()),
-                    Ok(false) => Err(Refusal::Unknown),
-                    Err(_) => Err(Refusal::Unavailable),
-                }
-            }
-        }
-        fn pairing(
-            &mut self,
-            pair: admission::PairProjection<'_>,
-        ) -> std::result::Result<(), Refusal> {
-            if pair.committed() {
-                self.project(|ledger| ledger.pairing(pair))
-            } else {
-                self.ledger.pairing(pair).map_err(|_| Refusal::Unavailable)
-            }
-        }
-        fn still_current(&self) -> bool {
-            self.ledger.current()
-        }
-        fn fence(&mut self, _: Candidate) {
-            self.fenced = true;
-        }
-        fn retries_projection(&self) -> bool {
-            true
-        }
-        fn register(
-            &mut self,
-            d: &Committed,
-        ) -> std::result::Result<oneshot::Receiver<()>, Refusal> {
-            if d.candidate.predecessor.is_some() {
-                self.project(|ledger| ledger.project_successor(d))?;
-            }
-            assert!(self.ledger.permits(d.candidate.identity.cid).unwrap());
-            let (tx, rx) = oneshot::channel();
-            self.sender = Some(tx);
-            Ok(rx)
-        }
-    }
-    let (leg, peer) = attempt(id, Traffic, parents, false).await;
-    let (answer, _sender) = {
-        let mut policy = Project {
-            ledger: acquire(),
-            fault,
-            sender: None,
-            fenced: false,
-        };
-        let answer = files
-            .with_lock(false, |store| {
-                locked(store, view, leg, MuxLimits::default(), &mut policy, || {
-                    Ok(10)
-                })
-            })
-            .unwrap()
-            .unwrap();
-        assert!(policy.fault.is_none());
-        assert_eq!(policy.sender.is_some(), status == 0);
-        assert_eq!(policy.fenced, fault.is_some());
-        (answer, policy.sender)
-    };
-    peer.check(
-        answer,
-        status,
-        if status == 0 {
-            Outcome::Traffic(id)
-        } else {
-            Outcome::Retry
-        },
-    )
-    .await;
 }

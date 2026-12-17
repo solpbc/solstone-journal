@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! One serialized change to the home. The protected record selects which
-//! history survived. No secret or protected before-image goes into prepare.
+//! One serialized change to the home's single durable identity record.
 
 use super::*;
 use spl_core::proof::{Auth, Refusal, Verified};
@@ -18,7 +17,7 @@ pub use view::{ProofView, inspect_legacy, start_view};
 #[derive(Default)]
 pub struct HomeClock {
     latest: Arc<Watermark>,
-    binding: Option<[solstone_core_journal_io::ObjectIdentity; 2]>,
+    binding: Option<solstone_core_journal_io::ObjectIdentity>,
     fenced: BTreeSet<Id>,
 }
 
@@ -47,8 +46,6 @@ impl HomeClock {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Failure {
-    /// This attempt did not publish its requested change. Recovery of
-    /// earlier state may still be required before any admission.
     NoWrite,
     Uncertain,
     Refused(Denied),
@@ -63,388 +60,92 @@ pub enum Publication {
     Uncertain,
 }
 
-/// Implement only on the exclusive per-jid guard. Reads must distinguish
-/// absence from failure. A barrier makes both observed records
-/// and their directories durable before releasing a recovered choice.
+/// Implement only on the exclusive per-journal guard. Reads must distinguish
+/// absence (`Ok(None)`) from failure (`Err`). A single atomic write is the
+/// durability barrier for the entire record.
 pub trait LockedRecords {
     fn jid(&self) -> Id;
-    fn view_roots(&self) -> Option<[solstone_core_journal_io::ObjectIdentity; 2]>;
+    fn view_root(&self) -> Option<solstone_core_journal_io::ObjectIdentity>;
     fn clock(&mut self) -> &mut HomeClock;
-    /// Bind history before opening credentials so an interrupted purge
-    /// restores the expiry fence even if protected storage is unreadable.
-    fn history(&mut self) -> Result<Option<Vec<u8>>>;
-    fn protected(&mut self) -> Result<Option<Vec<u8>>>;
-    fn write_history(&mut self, bytes: &[u8]) -> Publication;
-    fn write_protected(&mut self, bytes: &[u8]) -> Publication;
-    fn barrier(&mut self) -> Result<()>;
+    fn read(&mut self) -> Result<Option<Vec<u8>>>;
+    fn write(&mut self, bytes: &[u8]) -> Publication;
 }
 
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-enum Manifest {
-    Committed(HistoryFile),
-    Prepared {
-        previous: Option<Box<HistoryFile>>,
-        proposed: HistoryFile,
-    },
-}
-
-impl Manifest {
-    fn bytes(&self) -> Result<Vec<u8>> {
-        encode(&(sha256(&encode(self)?), self))
-    }
-
-    fn read(jid: Id, bytes: &[u8]) -> Result<Self> {
-        let (checksum, manifest): ([u8; 32], Self) = parse(bytes)?;
-        if checksum != sha256(&encode(&manifest)?) {
-            return Err(BAD);
-        }
-        let check = |h: &HistoryFile| h.version == VERSION && h.jid == jid;
-        let valid = match &manifest {
-            Self::Committed(h) => check(h),
-            Self::Prepared { previous, proposed } => {
-                check(proposed)
-                    && match previous {
-                        Some(old) => {
-                            check(old)
-                                && old.revision != proposed.revision
-                                && old.digest != proposed.digest
-                                && old.observed <= proposed.observed
-                        }
-                        None => {
-                            proposed.rows.is_empty()
-                                && proposed.detached.is_empty()
-                                && proposed.confirmed.is_none()
-                                && proposed.removed.is_empty()
-                                && proposed.rekeys.is_empty()
-                                && proposed.successors.is_empty()
-                                && proposed.digest == sha256(&empty_keys(proposed)?)
-                        }
-                    }
-            }
-        };
-        if !valid {
-            return Err(BAD);
-        }
-        Ok(manifest)
-    }
-}
-
-fn empty_keys(h: &HistoryFile) -> Result<Vec<u8>> {
-    encode(&KeyFile {
-        version: VERSION,
-        jid: h.jid,
-        revision: h.revision,
-        entries: Vec::new(),
-    })
-}
-
-fn finish(store: &mut impl LockedRecords, h: HistoryFile) -> Result<HistoryFile> {
-    let manifest = Manifest::Committed(h);
-    let bytes = manifest.bytes()?;
-    if store.write_history(&bytes) != Publication::Durable {
-        return Err(BAD);
-    }
-    let Manifest::Committed(h) = manifest else {
-        unreachable!()
-    };
-    Ok(h)
-}
-
-fn publish(
-    store: &mut impl LockedRecords,
-    previous: Option<HistoryFile>,
-    home: &Generations,
-    now: u64,
-) -> Operation<HistoryFile> {
+fn publish(store: &mut impl LockedRecords, home: &Generations, now: u64) -> Operation<()> {
     let jid = store.jid();
-    let records = home.records().map_err(|_| Failure::NoWrite)?;
-    Generations::load_records(jid, &records, now).map_err(|_| Failure::NoWrite)?;
-    let mut proposed = HistoryFile::read(jid, &records.history).map_err(|_| Failure::NoWrite)?;
-    proposed.observed = now;
-    let prepare = Manifest::Prepared {
-        previous: previous.map(Box::new),
-        proposed,
-    };
-    let bytes = prepare.bytes().map_err(|_| Failure::NoWrite)?;
-    Manifest::read(jid, &bytes).map_err(|_| Failure::NoWrite)?;
-    // No protected publication has been attempted. Even a surviving
-    // prepare cannot commit this mutation without the proposed keys.
-    if store.write_history(&bytes) != Publication::Durable {
-        return Err(Failure::NoWrite);
+    let bytes = home.encode_state(now).map_err(|_| Failure::NoWrite)?;
+    Generations::decode_state(jid, &bytes).map_err(|_| Failure::NoWrite)?;
+    match store.write(&bytes) {
+        Publication::Durable => Ok(()),
+        Publication::Unpublished => Err(Failure::NoWrite),
+        Publication::Uncertain => Err(Failure::Uncertain),
     }
-    match store.write_protected(&records.protected) {
-        Publication::Unpublished => return Err(Failure::NoWrite),
-        Publication::Uncertain => return Err(Failure::Uncertain),
-        Publication::Durable => {}
-    }
-    let Manifest::Prepared { proposed, .. } = prepare else {
-        unreachable!()
-    };
-    finish(store, proposed).map_err(|_| Failure::Uncertain)
 }
 
-fn fence_expired(clock: &mut HomeClock, history: &HistoryFile, now: u64) -> bool {
+fn fence_expired(clock: &mut HomeClock, home: &Generations, now: u64) -> bool {
     let mut cleanup = false;
-    for (id, phase) in history
-        .rows
-        .iter()
-        .map(|(id, r)| (id, r.phase))
-        .chain(history.detached.iter().map(|(id, p)| (id, *p)))
-    {
-        if phase.cleanup_due(now) {
-            clock.fenced.insert(*id);
+    for (&id, row) in &home.rows {
+        if row.phase.cleanup_due(now) {
+            clock.fenced.insert(id);
             cleanup = true;
         }
     }
     cleanup
 }
 
-// The high-water mark must not conceal a wall-clock rewind before
-// pairing. Keep a failed cleanup fenced across retries in this process.
-fn purge_staging(
-    clock: &mut HomeClock,
-    history: &HistoryFile,
-    home: &mut Generations,
-    wall: u64,
-) -> bool {
-    let mut changed = false;
-    for &(id, row) in &history.rows {
-        if (row.phase == Phase::Active && home.history.rows[&id].phase == Phase::Unknown)
-            || (matches!(row.phase, Phase::Provisional(_))
-                && (clock.fenced.contains(&id)
-                    || home.history.rows[&id].phase == Phase::Unknown
-                    || home.staged.get(&id).is_some_and(|stage| wall < stage.at)))
+// A wall-clock rewind before pairing retires only Provisional rows (never
+// Active rows, so an enforced legacy floor is never downgraded).
+fn purge_rewound_staging(clock: &mut HomeClock, home: &mut Generations, wall: u64) -> bool {
+    let before = home.rows.len();
+    home.rows.retain(|&id, row| {
+        if matches!(row.phase, Phase::Provisional(_))
+            && (clock.fenced.contains(&id)
+                || row.staging.as_ref().is_some_and(|stage| wall < stage.at))
         {
             clock.fenced.insert(id);
-            home.discard(id);
-            changed = true;
+            return false;
         }
-    }
-    changed
+        true
+    });
+    home.rows.len() != before
 }
 
 fn recover(
     store: &mut impl LockedRecords,
     now: u64,
-    bootstrap: bool,
-) -> Result<(HistoryFile, Generations, u64)> {
-    let roots = store.view_roots();
+    persist_if_absent: bool,
+) -> Result<(Generations, u64)> {
+    let root = store.view_root();
     let clock = store.clock();
     clock.invalidate();
-    if clock.binding != roots {
+    if clock.binding != root {
         clock.latest.state().1 = Default::default();
     }
     let wall = now;
     let now = store.clock().observe(now);
     let jid = store.jid();
-    let manifest = store
-        .history()?
-        .as_deref()
-        .map(|bytes| Manifest::read(jid, bytes))
-        .transpose()?;
-    if let Some(Manifest::Committed(h) | Manifest::Prepared { proposed: h, .. }) = &manifest {
-        store.clock().observe(h.observed);
-    }
-    // The protected half may already have been purged. Recover the
-    // fence from the prior deadlines before any further fallible reads.
-    if let Some(Manifest::Prepared {
-        previous: Some(previous),
-        proposed,
-    }) = &manifest
-    {
-        fence_expired(store.clock(), previous, proposed.observed);
-        // A rewind or invalid staging can retire a pairing before its
-        // deadline. The durable prepare is enough to remember that decision
-        // even if the old protected file survived and the clock recovered.
-        let discarded: BTreeSet<Id> = proposed
-            .rows
-            .iter()
-            .filter_map(|(id, row)| (row.phase == Phase::Unknown).then_some(*id))
-            .collect();
-        for (id, row) in &previous.rows {
-            if matches!(row.phase, Phase::Provisional(_)) && discarded.contains(id) {
-                store.clock().fenced.insert(*id);
-            }
+    let Some(bytes) = store.read()? else {
+        let home = Generations::new(jid);
+        if persist_if_absent {
+            publish(store, &home, now).map_err(|_| BAD)?;
         }
-    }
-    let protected = store.protected()?;
-    let (mut h, protected, prepared) = match (manifest, protected) {
-        (None, None) if bootstrap => {
-            let home = Generations::new(jid);
-            let h = publish(store, None, &home, now).map_err(|_| BAD)?;
-            return Ok((h, home, now));
-        }
-        (
-            Some(Manifest::Prepared {
-                previous: None,
-                mut proposed,
-            }),
-            protected,
-        ) if bootstrap => {
-            proposed.observed = store.clock().latest();
-            let bytes = match protected {
-                Some(bytes) => bytes,
-                None => {
-                    let bytes = empty_keys(&proposed)?;
-                    // Renew even a visible prepare before writing the missing half.
-                    let first = Manifest::Prepared {
-                        previous: None,
-                        proposed,
-                    };
-                    if store.write_history(&first.bytes()?) != Publication::Durable
-                        || store.write_protected(&bytes) != Publication::Durable
-                    {
-                        return Err(BAD);
-                    }
-                    let Manifest::Prepared {
-                        proposed: renewed, ..
-                    } = first
-                    else {
-                        unreachable!()
-                    };
-                    proposed = renewed;
-                    bytes
-                }
-            };
-            (proposed, bytes, true)
-        }
-        (
-            Some(Manifest::Prepared {
-                previous: Some(mut previous),
-                proposed,
-            }),
-            Some(bytes),
-        ) => {
-            let digest = sha256(&bytes);
-            let selected = if proposed.digest == digest {
-                proposed
-            } else if previous.digest == digest {
-                // An observed expiry is irreversible. Never finalize the
-                // old half in between retries, even on clock rewind.
-                previous.observed = proposed.observed;
-                *previous
-            } else {
-                return Err(BAD);
-            };
-            (selected, bytes, true)
-        }
-        (Some(Manifest::Committed(h)), Some(bytes)) => (h, bytes, false),
-        _ => return Err(BAD),
+        store.clock().fenced.clear();
+        return Ok((home, now));
     };
-    let records = Records {
-        history: h.checked_bytes()?,
-        protected,
-    };
-    store.clock().observe(h.observed);
-    let mut home = Generations::load_records(jid, &records, wall)?;
-    purge_staging(store.clock(), &h, &mut home, wall);
-    // A visible commit can still be the result of an uncertain final rename.
-    if let Err(error) = store.barrier() {
-        let now = store.clock().latest();
-        fence_expired(store.clock(), &h, now);
-        return Err(error);
-    }
-    let mut prepared = prepared;
+    let (mut home, observed) = Generations::decode_state(jid, &bytes)?;
+    store.clock().observe(observed);
     loop {
-        // A busy screen can advance time during a barrier or cleanup write.
-        // Hand off the clock and the state together. Each retry removes at
-        // least one expired row or finishes the single outstanding prepare.
         let now = store.clock().latest();
-        let cleanup = fence_expired(store.clock(), &h, now);
-        if purge_staging(store.clock(), &h, &mut home, wall) || cleanup {
+        let expired = fence_expired(store.clock(), &home, now);
+        let rewound = purge_rewound_staging(store.clock(), &mut home, wall);
+        if expired || rewound {
             home.expire(now);
-            h = publish(store, Some(h), &home, now).map_err(|_| BAD)?;
-        } else if prepared {
-            h.observed = now;
-            h = finish(store, h)?;
+            publish(store, &home, now).map_err(|_| BAD)?;
         } else {
             store.clock().fenced.clear();
-            return Ok((h, home, now));
+            return Ok((home, now));
         }
-        prepared = false;
     }
-}
-
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(super) fn backup_cut(
-    store: &mut impl LockedRecords,
-    now: u64,
-    ledger: Option<&[u8]>,
-) -> Result<(Vec<u8>, u64)> {
-    let (mut h, home, high) = recover(store, now, false)?;
-    let result = (|| {
-        if h.observed < high {
-            h.observed = high;
-            finish(store, h)?;
-        }
-        let protected = store.protected()?.ok_or(BAD)?;
-        let bytes = restore_import::ledger::backup::prepare(&home, &protected, ledger)?;
-        store.barrier()?;
-        Ok((bytes, high))
-    })();
-    store.clock().refresh(home);
-    result
-}
-
-/// Recover the exact committed pair without reattaching a proof view.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(super) fn restore_source(store: &mut impl LockedRecords, now: u64) -> Result<(Records, u64)> {
-    let clock = store.clock();
-    clock.invalidate();
-    clock.latest.state().1 = Default::default();
-    let (committed, _, _) = recover(store, now, false)?;
-    let records = Records {
-        history: committed.checked_bytes()?,
-        protected: store.protected()?.ok_or(BAD)?,
-    };
-    store.barrier()?;
-    Ok((records, store.clock().latest()))
-}
-
-/// Pre-copy only. The stage is the recovery authority for expiry.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(super) fn matches_source(store: &mut impl LockedRecords, expected: [u8; 32]) -> Result<()> {
-    let bytes = store.history()?.ok_or(BAD)?;
-    let Manifest::Committed(h) = Manifest::read(store.jid(), &bytes)? else {
-        return Err(BAD);
-    };
-    if sha256(&h.checked_bytes()?) != expected
-        || sha256(&store.protected()?.ok_or(BAD)?) != h.digest
-    {
-        return Err(BAD);
-    }
-    store.barrier()
-}
-
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(super) fn prior_commit(jid: Id, bytes: &[u8]) -> Result<[u8; 32]> {
-    let Manifest::Committed(h) = Manifest::read(jid, bytes)? else {
-        return Err(BAD);
-    };
-    Ok(sha256(&h.checked_bytes()?))
-}
-
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(super) fn restored_manifest(jid: Id, pair: &Records) -> Result<Vec<u8>> {
-    let h = HistoryFile::read(jid, &pair.history)?;
-    Generations::load_records(jid, pair, h.observed)?;
-    Manifest::Committed(h).bytes()
-}
-
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(super) fn offline_clock(store: &mut impl LockedRecords, now: u64) -> u64 {
-    let clock = store.clock();
-    clock.invalidate();
-    clock.latest.state().1 = Default::default();
-    clock.observe(now)
-}
-
-/// Reserved for a verified fresh installation or first upgrade, never restore.
-pub fn initialize(store: &mut impl LockedRecords, now: u64) -> Result<()> {
-    let (_, home, _) = recover(store, now, true)?;
-    store.clock().refresh(home);
-    Ok(())
 }
 
 /// Admission checks run under the same lock after recovery and durable cleanup.
@@ -453,7 +154,7 @@ pub fn inspect<T>(
     now: u64,
     read: impl FnOnce(&Generations, u64) -> Result<T>,
 ) -> Result<T> {
-    let (_, home, now) = recover(store, now, false)?;
+    let (home, now) = recover(store, now, false)?;
     let result = read(&home, now);
     store.clock().refresh(home);
     result
@@ -468,7 +169,7 @@ pub fn verify(
 ) -> std::result::Result<Verified, Refusal> {
     let (id, kind) = auth.lookup();
     let row = match recover(store, now, false) {
-        Ok((_, home, now)) => {
+        Ok((home, now)) => {
             let result = auth.verify(home.lookup(id, kind, now));
             store.clock().refresh(home);
             return result;
@@ -479,21 +180,23 @@ pub fn verify(
     auth.verify(row)
 }
 
-// Keep mutation private. A caller cannot supply a stale Generations snapshot.
 fn change<T>(
     store: &mut impl LockedRecords,
     now: u64,
     apply: impl FnOnce(&mut Generations, u64) -> Result<T>,
 ) -> Operation<T> {
-    let (h, mut home, now) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
+    let (mut home, now) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
     let result = apply(&mut home, now).map_err(Failure::Refused)?;
-    publish(store, Some(h), &home, now)?;
+    publish(store, &home, now)?;
     store.clock().refresh(home);
     Ok(result)
 }
 
 pub fn issue(store: &mut impl LockedRecords, id: Id, cid: Cid, now: u64) -> Operation<Issued> {
-    change(store, now, |home, _| home.issue(id, cid))
+    let (home, _) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
+    let result = home.issue(id, cid).map_err(Failure::Refused);
+    store.clock().refresh(home);
+    result
 }
 
 pub fn commit(
@@ -530,55 +233,13 @@ pub fn stage_move(
 }
 
 pub fn promote(store: &mut impl LockedRecords, id: Id, now: u64) -> Operation<Promotion> {
-    let (h, mut home, now) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
+    let (mut home, now) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
     let result = home.promote(id, now).map_err(Failure::Refused)?;
     if result != Promotion::Existing {
-        publish(store, Some(h), &home, now)?;
+        publish(store, &home, now)?;
     }
     store.clock().refresh(home);
     Ok(result)
-}
-
-pub fn legacy_pair(store: &mut impl LockedRecords, cid: Cid, now: u64) -> Operation<()> {
-    change(store, now, |home, _| home.legacy_pair(cid))
-}
-
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
-/// Reservation is serialized with the caller's ledger check. Only a
-/// recorded winning operation may reuse an existing edge on replay.
-pub(crate) fn fresh_legacy_issue(
-    store: &mut impl LockedRecords,
-    view: &ProofView,
-    issuer: Cid,
-    child: Cid,
-    now: u64,
-    active: impl Fn() -> bool,
-) -> Operation<()> {
-    view::current(store, view, now).map_err(Failure::Refused)?;
-    let (h, mut home, now) = recover(store, now, false).map_err(|_| Failure::Uncertain)?;
-    if !active() {
-        store.clock().refresh(home);
-        return Err(Failure::Refused(Denied::Ineligible));
-    }
-    let result = home
-        .fresh_cid(child)
-        .and_then(|_| home.legacy_issue(issuer, child));
-    if let Err(error) = result {
-        store.clock().refresh(home);
-        return Err(Failure::Refused(error));
-    }
-    publish(store, Some(h), &home, now)?;
-    store.clock().refresh(home);
-    Ok(())
-}
-
-pub fn legacy_issue(
-    store: &mut impl LockedRecords,
-    issuer: Cid,
-    child: Cid,
-    now: u64,
-) -> Operation<()> {
-    change(store, now, |home, _| home.legacy_issue(issuer, child))
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
@@ -590,105 +251,39 @@ pub(crate) fn guarded_choice(
     retired: Option<Cid>,
     now: u64,
     active: impl Fn() -> bool,
-) -> Operation<Removal> {
+) -> Operation<()> {
     view::current(store, view, now).map_err(Failure::Refused)?;
-    let (h, mut home, now) = recover(store, now, false).map_err(|_| Failure::Uncertain)?;
+    let (mut home, now) = recover(store, now, false).map_err(|_| Failure::Uncertain)?;
     if !home.may_choose(chooser, keyed) || !active() {
         store.clock().refresh(home);
         return Err(Failure::Refused(Denied::Ineligible));
     }
-    let effects = home
-        .legacy_choice(chooser, retired, now)
-        .map_err(Failure::Refused)?;
-    publish(store, Some(h), &home, now)?;
+    if let Some(target) = retired {
+        let changed = match home.retire_migrating(chooser, keyed, target, now) {
+            Ok(changed) => changed,
+            Err(error) => {
+                store.clock().refresh(home);
+                return Err(Failure::Refused(error));
+            }
+        };
+        if changed {
+            publish(store, &home, now)?;
+        }
+    }
     store.clock().refresh(home);
-    Ok(effects)
-}
-
-pub fn legacy_choice(
-    store: &mut impl LockedRecords,
-    chooser: Cid,
-    retired: Option<Cid>,
-    now: u64,
-) -> Operation<Removal> {
-    change(store, now, |home, now| {
-        home.legacy_choice(chooser, retired, now)
-    })
+    Ok(())
 }
 
 pub fn revoke(store: &mut impl LockedRecords, cid: Cid, now: u64) -> Operation<Removal> {
-    change(store, now, |home, now| home.revoke(cid, now))
+    let (mut home, now) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
+    let affected = home.affected(home.descendants(cid));
+    let changed = home.revoke_set(&affected, now).map_err(Failure::Refused)?;
+    if changed {
+        publish(store, &home, now)?;
+    }
+    store.clock().refresh(home);
+    Ok(affected)
 }
 
 #[cfg(test)]
 pub(super) mod tests;
-
-// Before startup recovery may finalize a prepare or sweep a candidate,
-// check both revisions. Only ordered prefixes of this exact upgrade can
-// have reached disk. Credentials in each such revision are empty.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(super) fn seed_prefix(
-    jid: Id,
-    history: Option<&[u8]>,
-    keys: Option<&[u8]>,
-    edges: &[(Cid, Cid)],
-) -> Result<usize> {
-    let Some(history) = history else {
-        return keys.is_none().then_some(0).ok_or(BAD);
-    };
-    let prefix = |h: &HistoryFile| -> Result<usize> {
-        let count = h.rekeys.len();
-        if count > edges.len()
-            || !h.rows.is_empty()
-            || !h.detached.is_empty()
-            || h.confirmed.is_some()
-            || !h.removed.is_empty()
-            || !h.successors.is_empty()
-            || h.digest != sha256(&empty_keys(h)?)
-        {
-            return Err(BAD);
-        }
-        let expected = edges[..count]
-            .iter()
-            .map(|&(issuer, child)| (child, issuer))
-            .collect::<BTreeMap<_, _>>();
-        if count != expected.len()
-            || !h
-                .rekeys
-                .iter()
-                .zip(expected)
-                .all(|((child, edge), (want, issuer))| {
-                    *child == want && edge.pending && edge.issuer == issuer
-                })
-        {
-            return Err(BAD);
-        }
-        Ok(count)
-    };
-    let matches = |h: &HistoryFile| keys.is_some_and(|k| sha256(k) == h.digest);
-    match Manifest::read(jid, history)? {
-        Manifest::Committed(h) if matches(&h) => prefix(&h),
-        Manifest::Prepared {
-            previous: None,
-            proposed,
-        } if keys.is_none() || matches(&proposed) => prefix(&proposed),
-        Manifest::Prepared {
-            previous: Some(old),
-            proposed,
-        } => {
-            let before = prefix(&old)?;
-            let after = prefix(&proposed)?;
-            if before.checked_add(1) != Some(after) {
-                return Err(BAD);
-            }
-            if matches(&old) {
-                Ok(before)
-            } else if matches(&proposed) {
-                Ok(after)
-            } else {
-                Err(BAD)
-            }
-        }
-        _ => Err(BAD),
-    }
-}

@@ -55,24 +55,11 @@ fn fail(at: Event) {
 
 struct Home {
     journal: Journal,
-    _account: Journal,
     issuer: String,
     spki: Vec<u8>,
     raw: Vec<u8>,
     files: HomeFiles,
     target: TargetUse,
-}
-fn seed_pending_rekeys(
-    target: &TargetUse,
-    _sidecar: &solstone_core_journal_io::FileLock,
-    store: &mut impl publication::LockedRecords,
-) -> Result<(), MigrationError> {
-    let root = target.root();
-    let link = crate::ledger::authorization_guard::open_link(&root).unwrap();
-    for (parent, child) in pending_rekeys(target, store.jid(), &link)? {
-        publication::legacy_issue(store, parent, child, 3).unwrap();
-    }
-    Ok(())
 }
 
 fn dig(s: &str) -> [u8; 32] {
@@ -89,13 +76,12 @@ impl Home {
             dir
         };
         let journal = fixture();
-        let account = fixture();
         for dir in ["streams", "config"] {
             fs::create_dir_all(journal.path().join(dir)).unwrap();
         }
         let (ca, id) = identity(journal.path());
         #[cfg(unix)]
-        for path in [journal.path(), account.path(), &journal.path().join("link")] {
+        for path in [journal.path(), &journal.path().join("link")] {
             fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
         }
         let leaf = sign_csr(&ca, &csr().1, "Issuer").unwrap();
@@ -122,19 +108,13 @@ impl Home {
         let id = id.replace('-', "");
         let jid = std::array::from_fn(|i| u8::from_str_radix(&id[2 * i..2 * i + 2], 16).unwrap());
         let target = begin_target_use(journal.path()).unwrap();
-        let files = HomeFiles::open(
-            &journal.path().canonicalize().unwrap(),
-            &account.path().canonicalize().unwrap(),
-            jid,
-        )
-        .unwrap();
+        let files = HomeFiles::open(&journal.path().canonicalize().unwrap(), jid).unwrap();
         files
-            .with_lock(true, |s| publication::initialize(s, 1))
+            .with_lock(|s| publication::start_view(s, 1))
             .unwrap()
             .unwrap();
         Self {
             journal,
-            _account: account,
             issuer,
             spki,
             raw,
@@ -144,7 +124,7 @@ impl Home {
     }
     fn view(&self) -> ProofView {
         self.files
-            .with_lock(false, |s| publication::start_view(s, 2))
+            .with_lock(|s| publication::start_view(s, 2))
             .unwrap()
             .unwrap()
     }
@@ -176,19 +156,23 @@ impl Home {
     }
     fn removed(&self, cid: &str) {
         let mut ledger = AuthorizationLedger::new(self.journal.path());
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
         self.files
-            .with_lock(false, |s| publication::revoke(s, dig(cid), 10))
+            .with_lock(|s| publication::revoke(s, dig(cid), now))
             .unwrap()
             .unwrap();
         ledger.remove(cid).unwrap();
     }
-    fn assert_edge(&self, child: &str, exists: bool) {
+    fn assert_edge(&self, child: &str, permitted: bool) {
         self.files
-            .with_lock(false, |s| {
+            .with_lock(|s| {
                 publication::inspect(s, 11, |home, _| {
                     assert_eq!(
-                        home.eligible_replay(dig(&self.issuer), dig(child), true),
-                        exists
+                        home.permits_legacy(dig(&self.issuer)) && home.permits_legacy(dig(child)),
+                        permitted
                     );
                     Ok(())
                 })
@@ -286,7 +270,7 @@ fn enforcement_while_signing_prevents_any_publication_or_retry() {
             hold_lock(authorization_path(other.journal.path()), Default::default()).unwrap();
         other
             .files
-            .with_lock(false, |s| {
+            .with_lock(|s| {
                 publication::migrate(
                     s,
                     [1; 16],
@@ -324,7 +308,25 @@ fn removal_or_missing_issued_row_never_returns_a_pairing() {
             }
             assert_eq!(h.run(Some(&view)).is_err(), cut.is_some());
             let child = h.stored().issued_cid.unwrap();
-            h.removed(if parent { &h.issuer } else { &child });
+            let target = if parent { &h.issuer } else { &child };
+            if cut.is_some() && !parent {
+                h.files
+                    .with_lock(|s| {
+                        publication::migrate(
+                            s,
+                            [5; 16],
+                            dig(target),
+                            spl_core::generation::Parents {
+                                dev: [6; 32],
+                                mig: [7; 32],
+                            },
+                            8,
+                        )
+                        .unwrap();
+                    })
+                    .unwrap();
+            }
+            h.removed(target);
             let rows = h.rows();
             assert_eq!(
                 h.run(Some(&view)).unwrap_err().reason,
@@ -347,7 +349,7 @@ fn removal_or_missing_issued_row_never_returns_a_pairing() {
 }
 
 #[test]
-fn preupgrade_completed_replay_stays_unrelated_and_interrupted_repair_needs_seed() {
+fn preupgrade_completed_replay_and_interrupted_repair_succeed_without_seeding() {
     for cut in [false, true] {
         let h = Home::new();
         if cut {
@@ -356,28 +358,12 @@ fn preupgrade_completed_replay_stays_unrelated_and_interrupted_repair_needs_seed
         assert_eq!(h.run(None).is_err(), cut);
         let op = h.stored();
         let child = op.issued_cid.as_deref().unwrap();
-        h.assert_edge(child, false);
-        let sidecar = hold_lock(authorization_path(h.journal.path()), Default::default()).unwrap();
-        h.files
-            .with_lock(false, |s| seed_pending_rekeys(&h.target, &sidecar, s))
-            .unwrap()
-            .unwrap();
-        drop(sidecar);
         let view = h.view();
         let replay = h.run(Some(&view)).unwrap();
         assert_eq!(replay.response, rekey_response(&op).unwrap());
-        h.assert_edge(child, cut);
+        h.assert_edge(child, true);
         assert_eq!(h.rows(), 2);
     }
-    let h = Home::new();
-    fail(Event::BeforeAdd);
-    h.run(None).unwrap_err();
-    let view = h.view();
-    assert_eq!(
-        h.run(Some(&view)).unwrap_err().reason,
-        Code::MigrationForbidden
-    );
-    assert_eq!(h.rows(), 1);
 }
 
 #[test]
@@ -392,21 +378,30 @@ fn replaced_and_enforced_children_are_forbidden_even_to_an_eligible_issuer() {
             assert_eq!(h.run(Some(&view)).is_err(), repair);
             let child = dig(&h.stored().issued_cid.unwrap());
             h.files
-                .with_lock(false, |s| {
+                .with_lock(|s| {
+                    publication::migrate(
+                        s,
+                        [2; 16],
+                        child,
+                        spl_core::generation::Parents {
+                            dev: [3; 32],
+                            mig: [4; 32],
+                        },
+                        8,
+                    )
+                    .unwrap();
                     if replace {
-                        publication::legacy_choice(s, [61; 32], Some(child), 9).unwrap();
-                    } else {
-                        publication::migrate(
+                        publication::guarded_choice(
                             s,
-                            [2; 16],
-                            child,
-                            spl_core::generation::Parents {
-                                dev: [3; 32],
-                                mig: [4; 32],
-                            },
-                            10,
+                            &view,
+                            [61; 32],
+                            false,
+                            Some(child),
+                            9,
+                            || true,
                         )
                         .unwrap();
+                    } else {
                         publication::promote(s, [2; 16], 11).unwrap();
                     }
                 })
@@ -419,18 +414,13 @@ fn replaced_and_enforced_children_are_forbidden_even_to_an_eligible_issuer() {
 }
 
 #[test]
-fn lost_lineage_after_signing_leaves_only_the_reservation() {
+fn corrupt_state_after_signing_leaves_only_the_reservation() {
     let h = Arc::new(Home::new());
     let view = h.view();
     let other = h.clone();
     on(Event::Signed, move || {
-        let base = fs::read_dir(other._account.path())
-            .unwrap()
-            .next()
-            .unwrap()
-            .unwrap()
-            .path();
-        fs::rename(base.join("history"), base.join("unavailable")).unwrap();
+        let state = other.journal.path().join("link/spl2.json");
+        fs::write(&state, b"corrupt").unwrap();
         Ok(())
     });
     assert_eq!(
@@ -456,48 +446,6 @@ fn changed_bytes_cannot_reuse_the_winning_operation() {
 }
 
 #[test]
-fn prepared_retirement_with_a_missing_target_is_never_seeded() {
-    let h = Home::new();
-    fail(Event::AfterAdd);
-    h.run(None).unwrap_err();
-    let child = h.stored().issued_cid.unwrap();
-    let home = load_committed_identity(h.journal.path()).unwrap();
-    AuthorizationLedger::new(h.journal.path())
-        .add(ClientEntry::new(
-            OTHER,
-            "Other",
-            "2026-09-01T00:00:00Z",
-            home.instance_id(),
-            ClientRole::Roleless,
-        ))
-        .unwrap();
-    let raw = body(
-        Choice::ReplaceDevice,
-        "123e4567-e89b-42d3-a456-426614174051",
-        Some(&child),
-    );
-    decide(h.journal.path(), OTHER, &raw, &mut direct_boundary).unwrap();
-    let mut record = read_migration_records(h.journal.path())
-        .unwrap()
-        .decisions
-        .pop()
-        .unwrap();
-    assert!(record.response.is_some());
-    record.checkpoint = DecisionCheckpoint::Prepared;
-    let sidecar = hold_lock(authorization_path(h.journal.path()), Default::default()).unwrap();
-    write_decision(h.journal.path(), &record).unwrap();
-    h.files
-        .with_lock(false, |s| seed_pending_rekeys(&h.target, &sidecar, s))
-        .unwrap()
-        .unwrap();
-    drop(sidecar);
-    let view = h.view();
-    h.assert_edge(&child, false);
-    assert_eq!(h.run(Some(&view)).unwrap_err().status_code(), 403);
-    assert!(!AuthorizationLedger::new(h.journal.path()).is_authorized(&child));
-}
-
-#[test]
 fn older_signer_cannot_replay_the_winner_after_issuer_enforcement() {
     let h = Arc::new(Home::new());
     let view = Arc::new(h.view());
@@ -511,7 +459,7 @@ fn older_signer_cannot_replay_the_winner_after_issuer_enforcement() {
             hold_lock(authorization_path(other.journal.path()), Default::default()).unwrap();
         other
             .files
-            .with_lock(false, |s| {
+            .with_lock(|s| {
                 publication::migrate(
                     s,
                     [12; 16],
@@ -535,24 +483,6 @@ fn older_signer_cannot_replay_the_winner_after_issuer_enforcement() {
     assert_eq!(h.rows(), 2);
     assert_eq!(winner, rekey_response(&h.stored()).unwrap());
     assert!(AuthorizationLedger::new(h.journal.path()).is_authorized(&winner.cid));
-}
-
-#[cfg(unix)]
-#[test]
-fn failed_edge_publication_cannot_commit_or_return_the_signed_child() {
-    let h = Home::new();
-    let view = h.view();
-    h.files.fail_history.store(true, Ordering::Release);
-    assert_eq!(h.run(Some(&view)).unwrap_err().status_code(), 503);
-    assert!(!h.files.fail_history.load(Ordering::Acquire));
-    let op = h.stored();
-    assert_eq!(op.checkpoint, OperationCheckpoint::Reserved);
-    assert!(op.pairing.is_none() && op.issued_cid.is_none() && op.issued_pem.is_none());
-    assert_eq!(h.rows(), 1);
-    let view = h.view();
-    let result = h.run(Some(&view)).unwrap();
-    h.assert_edge(&result.response.cid, true);
-    assert_eq!(h.rows(), 2);
 }
 
 #[test]
@@ -596,11 +526,11 @@ fn failed_directory_sync_never_advances_the_next_checkpoint() {
     use solstone_core_journal_io::{
         BoundPublicationPrimitive::ParentSync, run_with_bound_publication_faults,
     };
-    // Reservation, three lineage writes, CertRecorded, ledger, Issued.
+    // Reservation, CertRecorded, ledger, Issued.
     for (n, expected, rows) in [
-        (5, OperationCheckpoint::CertRecorded, 1),
-        (6, OperationCheckpoint::CertRecorded, 2),
-        (7, OperationCheckpoint::Issued, 2),
+        (2, OperationCheckpoint::CertRecorded, 1),
+        (3, OperationCheckpoint::CertRecorded, 2),
+        (4, OperationCheckpoint::Issued, 2),
     ] {
         let h = Home::new();
         let view = h.view();
@@ -646,5 +576,3 @@ fn partial_candidate_is_ignored_but_invalid_published_record_blocks_repair() {
 }
 
 mod choices;
-#[cfg(windows)]
-mod windows;

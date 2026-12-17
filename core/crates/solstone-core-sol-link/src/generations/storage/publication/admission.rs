@@ -46,11 +46,11 @@ pub struct Candidate {
 pub struct Committed {
     pub candidate: Candidate,
     pub transition: Promotion,
-    roots: Option<[solstone_core_journal_io::ObjectIdentity; 2]>,
+    root: Option<solstone_core_journal_io::ObjectIdentity>,
 }
 impl Committed {
-    pub fn bound_to(&self, roots: [solstone_core_journal_io::ObjectIdentity; 2]) -> bool {
-        self.roots == Some(roots)
+    pub fn bound_to(&self, root: solstone_core_journal_io::ObjectIdentity) -> bool {
+        self.root == Some(root)
     }
 }
 
@@ -59,8 +59,7 @@ impl Committed {
 pub struct PairProjection<'a> {
     pub(in crate::generations::storage) candidate: Candidate,
     pub(in crate::generations::storage) stage: &'a Staging,
-    pub(in crate::generations::storage) roots:
-        Option<[solstone_core_journal_io::ObjectIdentity; 2]>,
+    pub(in crate::generations::storage) root: Option<solstone_core_journal_io::ObjectIdentity>,
     pub(in crate::generations::storage) committed: bool,
 }
 
@@ -70,7 +69,7 @@ impl PairProjection<'_> {
     }
 
     fn apply(self, guard: &mut impl AdmissionGuard) -> Approval<()> {
-        if self.roots.is_none()
+        if self.root.is_none()
             || self.candidate.kind != ProofKind::Traffic
             || self.candidate.predecessor.is_some()
             || !self.stage.role.is_empty()
@@ -86,11 +85,7 @@ impl PairProjection<'_> {
 pub trait AdmissionGuard {
     /// Check the current ledger, pending owner action and eligibility.
     /// An already-active successor may still require ledger reconciliation.
-    fn authorize(
-        &mut self,
-        candidate: Candidate,
-        transfers: &std::collections::BTreeMap<Cid, Cid>,
-    ) -> Approval<()>;
+    fn authorize(&mut self, candidate: Candidate) -> Approval<()>;
 
     /// Preflight a staged pairing, then project only after durable promotion.
     fn pairing(&mut self, _pair: PairProjection<'_>) -> Approval<()> {
@@ -150,7 +145,7 @@ impl HomeFiles {
             return refuse(leg, limits, Refusal::Unavailable);
         };
         let mut pending = Some(leg);
-        match self.with_lock(false, |store| {
+        match self.with_lock(|store| {
             let leg = pending.take().expect("single locked decision");
             locked(store, view, leg, limits, &mut guard, wall_clock)
         }) {
@@ -170,23 +165,20 @@ impl HomeFiles {
 // until independent recovery if either record cannot be published.
 fn at_decision(
     store: &mut impl LockedRecords,
-    mut history: HistoryFile,
     home: &mut Generations,
     id: Id,
     time: &mut impl FnMut() -> Result<u64>,
-) -> Approval<(HistoryFile, u64)> {
-    // Each pass that repeats has permanently expired at least one row.
-    // Resample after disk IO before applying any further transition.
+) -> Approval<u64> {
     loop {
         let wall = time().map_err(|_| Refusal::Unavailable)?;
         let now = store.clock().observe(wall);
-        let cleanup = fence_expired(store.clock(), &history, now);
-        if !purge_staging(store.clock(), &history, home, wall) && !cleanup {
-            return Ok((history, now));
+        let expired = fence_expired(store.clock(), home, now);
+        let rewound = purge_rewound_staging(store.clock(), home, wall);
+        if !expired && !rewound {
+            return Ok(now);
         }
         home.expire(now);
-        history =
-            publish(store, Some(history), home, now).map_err(|_| storage_refusal(store, id))?;
+        publish(store, home, now).map_err(|_| storage_refusal(store, id))?;
         store.clock().fenced.clear();
     }
 }
@@ -215,8 +207,8 @@ pub(super) fn locked<S>(
     // A new service or journal may have replaced the original view
     // while the caller waited for the outer guard.
     store.clock().observe(now);
-    let roots = store.view_roots();
-    if store.clock().binding != roots {
+    let root = store.view_root();
+    if store.clock().binding != root {
         return refuse(leg, limits, Refusal::Unavailable);
     }
     // The preliminary tag check already passed. Do not screen again
@@ -227,11 +219,11 @@ pub(super) fn locked<S>(
     if !matches!(view.rows.lock().as_deref(), Ok(Some(_))) {
         return refuse(leg, limits, storage_refusal(store, id));
     }
-    let Ok((history, mut home, _)) = recover(store, now, false) else {
+    let Ok((mut home, _)) = recover(store, now, false) else {
         return refuse(leg, limits, storage_refusal(store, id));
     };
-    let (history, now) = match at_decision(store, history, &mut home, id, &mut time) {
-        Ok(record) => record,
+    let now = match at_decision(store, &mut home, id, &mut time) {
+        Ok(now) => now,
         Err(reason) => return refuse(leg, limits, reason),
     };
     let row = home.lookup(id, kind, now);
@@ -241,23 +233,31 @@ pub(super) fn locked<S>(
         return decision;
     };
 
-    let record = home.history.rows[&id];
+    let (record_cid, record_origin, record_phase, pairing) = {
+        let record = &home.rows[&id];
+        (
+            record.cid,
+            record.origin,
+            record.phase,
+            record.staging.is_some(),
+        )
+    };
     let candidate = Candidate {
         identity: Identity {
             id,
-            cid: record.cid,
+            cid: record_cid,
         },
         kind,
-        predecessor: record.origin.map(|origin| Identity {
+        predecessor: record_origin.map(|origin| Identity {
             id: origin.parent,
-            cid: home.history.rows[&origin.parent].cid,
+            cid: origin.parent_cid,
         }),
-        status: match record.phase {
+        status: match record_phase {
             Phase::Active => Status::Active,
             Phase::Provisional(_) => Status::Provisional,
             Phase::Migrating => Status::Migrating,
             Phase::Moving(_) => Status::Moving,
-            _ => return refuse(leg, limits, Refusal::Unavailable),
+            Phase::Retired(..) => return refuse(leg, limits, Refusal::Unavailable),
         },
     };
     // Borrow from a short-lived copy of this live pair so the verified
@@ -275,25 +275,23 @@ pub(super) fn locked<S>(
         },
         limits,
         |_, _| {
-            let pairing = home.staged.contains_key(&id);
-            let allowed = match home.staged.get(&id) {
+            let allowed = match home.rows.get(&id).and_then(|r| r.staging.as_ref()) {
                 Some(stage) => PairProjection {
                     candidate,
                     stage,
-                    roots,
+                    root,
                     committed: false,
                 }
                 .apply(guard),
-                None => guard.authorize(candidate, &home.history.successors),
+                None => guard.authorize(candidate),
             };
             // Check again after authorization. An expiry observed while waiting
             // wins even if the OS clock was subsequently set back.
-            let (mut history, now) = at_decision(store, history, &mut home, id, &mut time)
-                .inspect_err(|_| {
-                    refresh = false;
-                })?;
+            let now = at_decision(store, &mut home, id, &mut time).inspect_err(|_| {
+                refresh = false;
+            })?;
             // A known expiry wins over an unrelated ledger outage.
-            if record.phase.expired(now) || home.history.rows[&id].phase == Phase::Unknown {
+            if record_phase.expired(now) || !home.rows.contains_key(&id) {
                 return Err(Refusal::Unknown);
             }
             allowed?;
@@ -315,21 +313,23 @@ pub(super) fn locked<S>(
                 Refusal::Unavailable
             };
             if transition != Promotion::Existing {
-                history = publish(store, Some(history), &home, now).map_err(&mut failed)?;
+                publish(store, &home, now).map_err(&mut failed)?;
             }
-            if let Some(stage) = home.staged.get(&id) {
+            if let Some(stage) = home.rows.get(&id).and_then(|r| r.staging.as_ref()) {
                 // A failed projection leaves durable Active + staging.
                 // A retry still has to authenticate and check that exact row.
                 PairProjection {
                     candidate,
                     stage,
-                    roots,
+                    root,
                     committed: true,
                 }
                 .apply(guard)
                 .inspect_err(|_| guard.fence(candidate))?;
-                home.staged.remove(&id);
-                if publish(store, Some(history), &home, now).is_err() {
+                if let Some(row) = home.rows.get_mut(&id) {
+                    row.staging = None;
+                }
+                if publish(store, &home, now).is_err() {
                     refresh = false;
                     guard.fence(candidate);
                     return Err(Refusal::Unavailable);
@@ -339,7 +339,7 @@ pub(super) fn locked<S>(
                 .register(&Committed {
                     candidate,
                     transition,
-                    roots,
+                    root,
                 })
                 .inspect_err(|_| {
                     // Publication succeeded. A screen allows another proof to

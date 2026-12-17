@@ -5712,15 +5712,10 @@ pub fn mark_library_collection_non_copy(
 /// exclusively by `cid` while leaving all other devices' folders and libraries
 /// untouched. Never unlinks `.lock` files.
 pub fn remove_unpaired_device_collections(journal: &Path, cid: &str) -> Result<usize, String> {
-    remove_collections(journal, cid, None)
+    remove_collections(journal, cid, false)
 }
 
-pub(crate) fn remove_collections(
-    journal: &Path,
-    cid: &str,
-    cleanup: Option<crate::Cleanup<'_>>,
-) -> Result<usize, String> {
-    let strict = cleanup.is_some();
+pub(crate) fn remove_collections(journal: &Path, cid: &str, strict: bool) -> Result<usize, String> {
     let base = journal.join(COLLECTIONS_DIR_REL);
     let exists = if strict {
         crate::cleanup_entry(&base, true)?
@@ -5778,7 +5773,7 @@ pub(crate) fn remove_collections(
                         return Err("invalid collection directory".into());
                     }
                     let marker = base.join(format!(".{name}.turned_off.json"));
-                    cleanup.expect("strict cleanup").require(&marker)?;
+                    crate::cleanup_entry(&marker, false)?;
                     let saved = read_json_optional::<TurnedOffMarker>(&marker)?
                         .ok_or("missing folder marker")?;
                     if saved.turned_off_at.parse::<Timestamp>().is_err()
@@ -5857,11 +5852,6 @@ pub(crate) fn remove_collections(
                 // turned-off marker has reached stable storage.
                 if strict {
                     turn_off()?;
-                    #[cfg(windows)]
-                    if let Some(guard) = cleanup {
-                        guard.require(&root.join("state.json"))?;
-                        guard.require(&collection_turned_off_path(journal, &collection))?;
-                    }
                     solstone_core_journal_io::sync_dir(journal, COLLECTIONS_DIR_REL)
                         .map_err(|e| e.to_string())?;
                     // Leave the identifying record in place throughout
@@ -5903,12 +5893,6 @@ pub(crate) fn remove_collections(
                         "{COLLECTIONS_DIR_REL}/{}",
                         collection_storage_key(&collection)
                     );
-                    #[cfg(windows)]
-                    if let Some(guard) = cleanup {
-                        guard.require(&root.join("state.json"))?;
-                        guard.confirm(&root.join("devices.json"))?;
-                        guard.confirm(&root.join("wanted/state.json"))?;
-                    }
                     crate::sync_cleanup_dir(journal, &format!("{dir}/wanted"))?;
                     crate::sync_cleanup_dir(journal, &dir)?;
                 }

@@ -411,6 +411,42 @@ fn tighten_restored_tiles_permissions(journal: &Path) -> std::io::Result<()> {
     tighten_restored_subtree_permissions(journal, "tiles")
 }
 
+/// Narrow restored `link/spl2.json` and `link/authorized_clients.json` to
+/// `0o600` (clearing special bits) so backups created on Windows satisfy
+/// Unix's owner-only mode checks without touching `link/ca/cert.pem`.
+#[cfg(unix)]
+fn tighten_restored_link_secret_permissions(journal: &Path) -> std::io::Result<()> {
+    use nix::errno::Errno;
+    use nix::fcntl::{AT_FDCWD, OFlag, openat};
+    use nix::sys::stat::{Mode, SFlag, fchmod, fstat};
+
+    let dir_flags = OFlag::O_RDONLY | OFlag::O_DIRECTORY | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC;
+    let link_fd = match openat(AT_FDCWD, &journal.join("link"), dir_flags, Mode::empty()) {
+        Ok(fd) => fd,
+        Err(Errno::ENOENT | Errno::ENOTDIR | Errno::ELOOP) => return Ok(()),
+        Err(err) => return Err(std::io::Error::from(err)),
+    };
+    let file_flags = OFlag::O_RDONLY | OFlag::O_NONBLOCK | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC;
+    let file_mode = Mode::from_bits_truncate(0o600);
+    for name in ["spl2.json", "authorized_clients.json"] {
+        let fd = match openat(&link_fd, name, file_flags, Mode::empty()) {
+            Ok(fd) => fd,
+            Err(Errno::ENOENT | Errno::ENOTDIR | Errno::ELOOP | Errno::ENXIO) => continue,
+            Err(err) => return Err(std::io::Error::from(err)),
+        };
+        let stat = fstat(&fd).map_err(std::io::Error::from)?;
+        let kind = SFlag::from_bits_truncate(stat.st_mode) & SFlag::S_IFMT;
+        let special_mask =
+            Mode::S_ISUID | Mode::S_ISGID | Mode::S_ISVTX | Mode::from_bits_truncate(0o777);
+        if kind == SFlag::S_IFREG
+            && (Mode::from_bits_truncate(stat.st_mode) & special_mask) != file_mode
+        {
+            fchmod(&fd, file_mode).map_err(std::io::Error::from)?;
+        }
+    }
+    Ok(())
+}
+
 /// Narrow restored journal-owned subtree entries to `0o700` dirs / `0o600`
 /// regular files. Skips absent trees, symlinks, special files, and excluded
 /// runtime paths.
@@ -1811,6 +1847,21 @@ fn restore_journal_with(
     #[cfg(unix)]
     if let Err(error) = tighten_restored_tiles_permissions(target_path) {
         log::warn!("restore: failed to tighten tiles permissions: {error}");
+        return finish(
+            journal,
+            services.clock,
+            recorder,
+            counters.into_draft(
+                "error",
+                Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned()),
+                false,
+                false,
+            ),
+        );
+    }
+    #[cfg(unix)]
+    if let Err(error) = tighten_restored_link_secret_permissions(target_path) {
+        log::warn!("restore: failed to tighten link secret permissions: {error}");
         return finish(
             journal,
             services.clock,
@@ -4481,6 +4532,62 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn tighten_restored_link_secret_permissions_handles_modes_and_special_entries() {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        // Absent link/ is a clean no-op.
+        tighten_restored_link_secret_permissions(root).unwrap();
+
+        let link = root.join("link");
+        std::fs::create_dir_all(link.join("ca")).unwrap();
+        let spl2 = link.join("spl2.json");
+        let auth = link.join("authorized_clients.json");
+        let cert = link.join("ca/cert.pem");
+        std::fs::write(&spl2, b"{}").unwrap();
+        std::fs::write(&auth, b"[]").unwrap();
+        std::fs::write(&cert, b"cert").unwrap();
+        std::fs::set_permissions(&spl2, std::fs::Permissions::from_mode(0o4644)).unwrap();
+        std::fs::set_permissions(&auth, std::fs::Permissions::from_mode(0o644)).unwrap();
+        std::fs::set_permissions(&cert, std::fs::Permissions::from_mode(0o644)).unwrap();
+
+        tighten_restored_link_secret_permissions(root).unwrap();
+        assert_eq!(std::fs::metadata(&spl2).unwrap().mode() & 0o7777, 0o600);
+        assert_eq!(std::fs::metadata(&auth).unwrap().mode() & 0o7777, 0o600);
+        assert_eq!(std::fs::metadata(&cert).unwrap().mode() & 0o7777, 0o644);
+
+        // Symlinked spl2.json is skipped without touching its target.
+        let outside = root.join("outside.json");
+        std::fs::write(&outside, b"{}").unwrap();
+        std::fs::set_permissions(&outside, std::fs::Permissions::from_mode(0o644)).unwrap();
+        std::fs::remove_file(&spl2).unwrap();
+        symlink(&outside, &spl2).unwrap();
+        tighten_restored_link_secret_permissions(root).unwrap();
+        assert_eq!(std::fs::metadata(&outside).unwrap().mode() & 0o7777, 0o644);
+
+        // FIFO at spl2.json is skipped without blocking.
+        std::fs::remove_file(&spl2).unwrap();
+        nix::unistd::mkfifo(&spl2, nix::sys::stat::Mode::from_bits_truncate(0o644)).unwrap();
+        tighten_restored_link_secret_permissions(root).unwrap();
+
+        // Symlinked link/ directory is skipped without touching target files.
+        let alt_root = tempfile::tempdir().unwrap();
+        let real_link = alt_root.path().join("real");
+        std::fs::create_dir(&real_link).unwrap();
+        let target_spl2 = real_link.join("spl2.json");
+        std::fs::write(&target_spl2, b"{}").unwrap();
+        std::fs::set_permissions(&target_spl2, std::fs::Permissions::from_mode(0o644)).unwrap();
+        symlink(&real_link, alt_root.path().join("link")).unwrap();
+        tighten_restored_link_secret_permissions(alt_root.path()).unwrap();
+        assert_eq!(
+            std::fs::metadata(&target_spl2).unwrap().mode() & 0o7777,
+            0o644
+        );
     }
 
     #[cfg(not(target_os = "ios"))]

@@ -290,21 +290,16 @@ mod tests {
             };
             #[cfg(unix)]
             use std::os::unix::fs::PermissionsExt;
-            let account = tempfile::tempdir().unwrap();
             #[cfg(unix)]
-            for path in [account.path(), root, &root.join("link")] {
+            for path in [root, &root.join("link")] {
                 fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
             }
             let id = id.replace('-', "");
             let jid =
                 std::array::from_fn(|i| u8::from_str_radix(&id[2 * i..2 * i + 2], 16).unwrap());
-            let files =
-                HomeFiles::open(root, &account.path().canonicalize().unwrap(), jid).unwrap();
+            let files = HomeFiles::open(root, jid).unwrap();
             let view = files
-                .with_lock(true, |s| {
-                    publication::initialize(s, 1).unwrap();
-                    publication::start_view(s, 1).unwrap()
-                })
+                .with_lock(|s| publication::start_view(s, 1).unwrap())
                 .unwrap();
             let target =
                 solstone_core_journal_io::whole_journal_restore::begin_target_use(root).unwrap();

@@ -37,7 +37,7 @@ use super::{
 #[path = "device_migration_seed.rs"]
 mod seed;
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-pub(crate) use seed::{can_promote, pending_rekeys};
+pub(crate) use seed::can_promote;
 
 const RECORD_DIR: &str = "device-migrations";
 const OPERATION_DIR: &str = "operations";
@@ -654,12 +654,6 @@ fn decision_records(
     if let Some(access) = access {
         if journal != access.link.target.root().canonical_path()
             || !access.link.files.owns_journal(&access.link.target.root())
-        {
-            return Err(MigrationError::new(Code::MigrationStateUnavailable));
-        }
-        #[cfg(windows)]
-        if !crate::ledger::authorization_guard::open_link(&access.link.target.root())
-            .is_ok_and(|link| link.is_local_ntfs())
         {
             return Err(MigrationError::new(Code::MigrationStateUnavailable));
         }

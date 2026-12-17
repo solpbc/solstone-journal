@@ -3608,15 +3608,14 @@ fn rebuild_with_inventory(
 /// and top-level `attention_reason` stay accurate. Never unlinks `.lock` files or deletes
 /// landed `chronicle/` photos / durable `config/photos/received/` suppression.
 pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool, String> {
-    remove_holding_device(journal, cid, None)
+    remove_holding_device(journal, cid, false)
 }
 
 pub(crate) fn remove_holding_device(
     journal: &Path,
     cid: &str,
-    cleanup: Option<crate::Cleanup<'_>>,
+    strict: bool,
 ) -> Result<bool, String> {
-    let strict = cleanup.is_some();
     let present = |path: &Path| {
         if strict {
             crate::cleanup_entry(path, true)
@@ -3642,8 +3641,8 @@ pub(crate) fn remove_holding_device(
     }
     let mut state = load_holding_state(journal)?;
     let mut devices = load_devices(journal)?;
-    if let Some(guard) = cleanup {
-        reconcile_flat_scan(journal, &state, &devices, guard)?;
+    if strict {
+        reconcile_flat_scan(journal, &state, &devices)?;
     } else {
         migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
     }
@@ -3695,7 +3694,7 @@ pub(crate) fn remove_holding_device(
     }
     if !touched {
         if strict {
-            sync_removal(journal, cleanup.expect("strict cleanup"))?;
+            sync_removal(journal)?;
         }
         return Ok(false);
     }
@@ -3726,10 +3725,6 @@ pub(crate) fn remove_holding_device(
         // Keep the retry marker even when a single orphaned scan or
         // lease is the only evidence that selection needs rebuilding.
         crate::sync_cleanup_dir(journal, HOLDING_DIR_REL)?;
-        #[cfg(windows)]
-        cleanup
-            .expect("strict cleanup")
-            .require(&holding_root(journal).join("state.json"))?;
         for path in pending {
             fs::remove_dir_all(path).map_err(|e| e.to_string())?;
         }
@@ -3812,7 +3807,7 @@ pub(crate) fn remove_holding_device(
         save_holding_state(journal, &state)?;
     }
     if strict {
-        sync_removal(journal, cleanup.expect("strict cleanup"))?;
+        sync_removal(journal)?;
     }
     Ok(true)
 }
@@ -3823,7 +3818,6 @@ fn reconcile_flat_scan(
     journal: &Path,
     state: &HoldingState,
     devices: &DevicesFile,
-    _cleanup: crate::Cleanup<'_>,
 ) -> Result<(), String> {
     let flat = holding_root(journal).join("scan");
     let (batches, catalog) = checked_scan_files(&flat)?;
@@ -3871,13 +3865,6 @@ fn reconcile_flat_scan(
                 )? {
                     return Err("missing migrated scan batch".into());
                 }
-            }
-            _cleanup.require(&dir.join("meta.json"))?;
-            for path in &paths {
-                _cleanup.require(path)?;
-            }
-            if _catalog_present {
-                _cleanup.require(&dir.join("smart_albums.json"))?;
             }
         }
         parse_scan_batches(paths)?;
@@ -3999,21 +3986,7 @@ fn checked_survivors(
     Ok(scans.into_values().collect())
 }
 
-fn sync_removal(journal: &Path, _cleanup: crate::Cleanup<'_>) -> Result<(), String> {
-    #[cfg(windows)]
-    for name in [
-        "state.json",
-        "devices.json",
-        "wanted/state.json",
-        "selection/summary.json",
-        "selection/decisions.json",
-        "selection/left_out.json",
-        "selection/moments.json",
-        "selection/routine_places.json",
-        "selection/aliases.json",
-    ] {
-        _cleanup.confirm(&holding_root(journal).join(name))?;
-    }
+fn sync_removal(journal: &Path) -> Result<(), String> {
     for sub in ["scan/devices", "scan", "selection", "wanted"] {
         crate::sync_cleanup_dir(journal, &format!("{HOLDING_DIR_REL}/{sub}"))?;
     }

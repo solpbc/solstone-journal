@@ -22,12 +22,12 @@ mod host;
     feature = "host",
     any(target_os = "linux", target_os = "macos", windows)
 ))]
-pub use host::{ChoiceAccess, ContinuityPublisher, RemovalCaller, Revocation, recover_retirements};
+pub(crate) use host::can_promote;
 #[cfg(all(
     feature = "host",
     any(target_os = "linux", target_os = "macos", windows)
 ))]
-pub(crate) use host::{can_promote, pending_rekeys};
+pub use host::{ChoiceAccess, ContinuityPublisher, RemovalCaller, Revocation, recover_retirements};
 
 #[cfg(all(
     feature = "host",

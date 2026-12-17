@@ -13,9 +13,6 @@ use crate::generations::{
 };
 #[cfg(unix)]
 use nix::unistd::fsync;
-#[cfg(windows)]
-#[path = "device_migration_windows.rs"]
-mod windows;
 use std::cell::RefCell;
 
 const OFF: MigrationError = MigrationError {
@@ -102,31 +99,36 @@ impl ChoiceAccess<'_> {
         let result = self
             .link
             .files
-            .with_lock(false, |s| {
+            .with_lock(|s| {
                 publication::inspect_legacy(s, self.link.view, now, |home| {
                     if !home.may_choose(chooser, self.keyed) {
                         return Err(DENY);
                     }
-                    Ok(match target {
+                    let target_state = match target {
                         None => Target::Eligible,
-                        Some(t) if home.replaced_by(t, chooser) => Target::Applied,
+                        Some(t) if home.removed(t) => Target::Blocked,
+                        Some(t) if home.legacy_replaced(t) => Target::Applied,
                         Some(t) if home.permits_legacy(t) => Target::Eligible,
                         Some(_) => Target::Blocked,
-                    })
+                    };
+                    Ok(target_state)
                 })
             })
             .map_err(|_| OFF)?
             .map_err(|_| OFF)??;
         self.link.current(journal, caller)?;
+        let mut target_absent = false;
         if let Some(target) = retired {
             let entries = present_entries(&authorization_path(journal))?;
             match entries.iter().find(|e| e.fingerprint == target) {
-                Some(entry) if entry.instance_id != caller.instance_id => return Err(DENY),
-                None if matches!(result, Target::Eligible) => return Err(DENY),
+                Some(entry) if entry.instance_id != caller.instance_id => return Err(OFF),
+                None => target_absent = true,
                 _ => {}
             }
         }
         match result {
+            Target::Eligible if target_absent && resume.is_some() => Ok(true),
+            Target::Eligible if target_absent => Err(DENY),
             Target::Eligible => Ok(false),
             Target::Applied if resume.is_some() => Ok(true),
             Target::Applied => Err(DENY),
@@ -165,7 +167,7 @@ impl ChoiceAccess<'_> {
         let chooser = self.link.current(journal, caller)?;
         let target = retired.map(digest).transpose()?;
         let now = time()?;
-        let applied = self.link.files.with_lock(false, |store| {
+        let applied = self.link.files.with_lock(|store| {
             publication::guarded_choice(
                 store,
                 self.link.view,
@@ -197,22 +199,7 @@ impl ChoiceAccess<'_> {
     ) -> Result<(), MigrationError> {
         self.validate(journal, caller, None, None)?;
         if let Some(retired) = &record.replaced_cid {
-            let t = digest(retired)?;
-            let chooser = digest(&caller.fingerprint)?;
-            let now = time()?;
-            if self
-                .link
-                .files
-                .with_lock(false, |s| {
-                    publication::inspect_legacy(s, self.link.view, now, |home| {
-                        home.replaced_by(t, chooser)
-                    })
-                })
-                .map_err(|_| OFF)?
-                .map_err(|_| OFF)?
-            {
-                self.fence(t);
-            }
+            self.fence(digest(retired)?);
         }
         self.barrier(record)
     }
@@ -295,6 +282,53 @@ impl ChoiceAccess<'_> {
         decisions
             .verify_regular_file(&file, &entry)
             .map_err(|_| OFF)?;
+        root.revalidate_canonical_binding().map_err(|_| OFF)
+    }
+}
+
+#[cfg(windows)]
+impl ChoiceAccess<'_> {
+    pub(super) fn confirm_directory(&self, name: &str) -> Result<(), MigrationError> {
+        let root = self.link.target.root();
+        root.revalidate_canonical_binding().map_err(|_| OFF)?;
+        let dir = solstone_core_journal_io::open_windows_flat_directory_bound(
+            root.as_ref(),
+            std::ffi::OsStr::new(name),
+            root.canonical_path(),
+        )
+        .map_err(|_| OFF)?
+        .ok_or(OFF)?;
+        #[cfg(test)]
+        tests::issuance::event(match name {
+            "streams" => tests::issuance::Event::Streams,
+            "link" => tests::issuance::Event::Ledger,
+            "config" => tests::issuance::Event::Push,
+            _ => unreachable!(),
+        })?;
+        dir.revalidate_bound().map_err(|_| OFF)?;
+        root.revalidate_canonical_binding().map_err(|_| OFF)
+    }
+
+    pub(super) fn barrier(&self, record: &DecisionRecord) -> Result<(), MigrationError> {
+        if !valid_uuid(&record.decision_id) {
+            return Err(OFF);
+        }
+        let root = self.link.target.root();
+        root.revalidate_canonical_binding().map_err(|_| OFF)?;
+        let link = crate::ledger::authorization_guard::open_link(&root).map_err(|_| OFF)?;
+        let base = seed::child(&link, RECORD_DIR)?.ok_or(OFF)?;
+        let dir = seed::child(&base, DECISION_DIR)?.ok_or(OFF)?;
+        let name = format!("{}.json", record.decision_id);
+        let file = seed::read(&dir, std::ffi::OsStr::new(&name))?.ok_or(OFF)?;
+        let found: DecisionRecord = serde_json::from_slice(&file.bytes).map_err(|_| OFF)?;
+        if serde_json::to_value(found).map_err(|_| OFF)?
+            != serde_json::to_value(record).map_err(|_| OFF)?
+        {
+            return Err(OFF);
+        }
+        #[cfg(test)]
+        tests::issuance::event(tests::issuance::Event::Barrier)?;
+        dir.revalidate_bound().map_err(|_| OFF)?;
         root.revalidate_canonical_binding().map_err(|_| OFF)
     }
 }

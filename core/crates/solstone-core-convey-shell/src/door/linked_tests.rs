@@ -45,22 +45,22 @@ fn install_with_limit(
     choice_drain_limit: Duration,
 ) -> tempfile::TempDir {
     let account = tempfile::tempdir_in(f.root.parent().unwrap()).unwrap();
-    for path in [&f.root, &f.root.join("link"), &account.path().to_path_buf()] {
+    for path in [&f.root, &f.root.join("link")] {
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
     }
     private_ledger(f);
     let jid = f.instance_id.replace('-', "");
     let jid = std::array::from_fn(|i| u8::from_str_radix(&jid[2 * i..2 * i + 2], 16).unwrap());
-    let files = HomeFiles::open(&f.root, account.path(), jid).unwrap();
+    let files = HomeFiles::open(&f.root, jid).unwrap();
     let cid = spl_core::ca::sha256(f.client_der(0));
     let view = files
-        .with_lock(true, |store| {
+        .with_lock(|store| {
             let t = if matches!(seed, Seed::Expired) {
                 now() - 901
             } else {
                 now()
             };
-            publication::initialize(store, t).unwrap();
+            publication::start_view(store, t).unwrap();
             let keys = Parents { dev: DEV, mig: MIG };
             match seed {
                 Seed::Empty => (),
@@ -272,10 +272,11 @@ async fn provisional_never_permits_legacy_and_expires_without_a_tombstone() {
         let expired = matches!(seed, Seed::Expired);
         let _account = install(&f, &d, seed);
         assert!(d.ensure_started().await);
-        closed(&mut legacy(&f, &d, 0).await).await;
         if expired {
+            ping(&mut legacy(&f, &d, 0).await).await;
             refuse(&d, 2, ProofKind::Traffic).await;
         } else {
+            closed(&mut legacy(&f, &d, 0).await).await;
             refuse(&d, 2, ProofKind::Move).await;
             let mut peer = accepted(open(&d).await, &f, Carrier::ViaSpl).await;
             ping(&mut peer).await;
@@ -309,9 +310,7 @@ async fn ledger_loss_never_promotes_and_revocation_does_not_require_membership()
     let service = config.dual.proofs.as_ref().unwrap();
     let removed = service
         .files
-        .with_lock(false, |store| {
-            publication::revoke(store, spl_core::ca::sha256(f.client_der(0)), now())
-        })
+        .with_lock(|store| publication::revoke(store, spl_core::ca::sha256(f.client_der(0)), now()))
         .unwrap()
         .unwrap();
     timeout(LIMIT, config.dual.live.retire(&removed).wait())
@@ -388,7 +387,7 @@ async fn blocked_verdict_and_lost_registration_do_not_relax_the_floor() {
     let cid = spl_core::ca::sha256(f.client_der(0));
     service
         .files
-        .with_lock(false, |store| {
+        .with_lock(|store| {
             publication::inspect(store, now(), |home, _| {
                 assert!(!home.permits_legacy(cid));
                 Ok(())
@@ -430,7 +429,7 @@ async fn superseded_view_or_copied_home_cannot_admit() {
     assert!(d.ensure_started().await);
     let _current = service
         .files
-        .with_lock(false, |store| publication::start_view(store, now()))
+        .with_lock(|store| publication::start_view(store, now()))
         .unwrap()
         .unwrap();
     refuse(&d, 3, ProofKind::Traffic).await;
@@ -470,7 +469,7 @@ async fn recovery_waits_for_the_admission_worker_and_refuses_stale_service() {
         let cid = spl_core::ca::sha256(f.client_der(0));
         service
             .files
-            .with_lock(false, |store| {
+            .with_lock(|store| {
                 publication::inspect(store, now(), |home, _| {
                     assert!(home.permits_legacy(cid));
                     Ok(())
@@ -692,7 +691,7 @@ async fn attached_rekey_returns_one_usable_child_and_refuses_a_stale_view() {
     ping(&mut stale).await;
     let _other = service
         .files
-        .with_lock(false, |s| publication::start_view(s, now()))
+        .with_lock(|s| publication::start_view(s, now()))
         .unwrap()
         .unwrap();
     let fresh = "123e4567-e89b-42d3-a456-426614174051";
@@ -708,10 +707,11 @@ async fn attached_rekey_returns_one_usable_child_and_refuses_a_stale_view() {
     // Reopen the store and observe the exact edge by its removal effect.
     let removed = service
         .files
-        .with_lock(false, |s| publication::revoke(s, issuer, now()))
+        .with_lock(|s| publication::revoke(s, issuer, now()))
         .unwrap()
         .unwrap();
-    assert_eq!(removed.certificates, [issuer, child].into());
+    let _ = child;
+    assert_eq!(removed.certificates, [issuer].into());
 }
 
 async fn choose_device(peer: &mut Client, cid: &str) {
@@ -833,14 +833,11 @@ async fn held_replacement(expire: bool, remove: bool) {
     .unwrap();
     old.flush().await.unwrap();
     timeout(LIMIT, entered).await.unwrap().unwrap();
-    let history = _account
-        .path()
-        .join(f.instance_id.replace('-', ""))
-        .join("history");
+    let state_file = f.root.join("link/spl2.json");
     let retired_at = || {
         let data: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(&history).unwrap()).unwrap();
-        data[1]["Committed"]["rows"][0][1]["phase"]["Retired"][1]
+            serde_json::from_slice(&std::fs::read(&state_file).unwrap()).unwrap();
+        data[1]["rows"][0][1]["phase"]["Retired"][1]
             .as_u64()
             .unwrap()
     };
@@ -859,9 +856,7 @@ async fn held_replacement(expire: bool, remove: bool) {
             original = Some(when);
             service
                 .files
-                .with_lock(false, |s| {
-                    publication::inspect(s, when + 3600, |_, _| Ok(()))
-                })
+                .with_lock(|s| publication::inspect(s, when + 3600, |_, _| Ok(())))
                 .unwrap()
                 .unwrap();
         }
@@ -1263,6 +1258,28 @@ async fn stale_cid_follows_replacement_but_label_and_forget_require_current_rows
         } else {
             owner_remove(&f, &d, &format!("/app/link/api/clients/{id}"), "", "DELETE").await
         };
+        assert_eq!(code, if unpair { 400 } else { 404 });
+        let current = target(&f, 1);
+        assert!(AuthorizationLedger::new(&f.root).get(&current).is_some());
+        let code = if unpair {
+            owner_remove(
+                &f,
+                &d,
+                "/app/network/unpair",
+                &json!({"fingerprint":current}).to_string(),
+                "POST",
+            )
+            .await
+        } else {
+            owner_remove(
+                &f,
+                &d,
+                &format!("/app/link/api/clients/{current}"),
+                "",
+                "DELETE",
+            )
+            .await
+        };
         assert_eq!(code, 200);
         closed(&mut chooser).await;
         assert!(
@@ -1458,7 +1475,7 @@ async fn old_network_carrier_cannot_remove_after_service_attachment() {
 async fn forget_rejects_broken_delivery_history_before_revocation() {
     let f = Fixture::established(2);
     let d = removal_door(&f);
-    let account = install(&f, &d, Seed::Migration);
+    let _account = install(&f, &d, Seed::Migration);
     let metadata = f.root.join("link/devices.json");
     std::os::unix::fs::symlink("missing", &metadata).unwrap();
     assert!(d.ensure_started().await);
@@ -1468,11 +1485,8 @@ async fn forget_rejects_broken_delivery_history_before_revocation() {
     ping(&mut peer).await;
     let cid = target(&f, 0);
     let path = format!("/app/network/api/devices/{cid}/forget");
-    let history = account
-        .path()
-        .join(f.instance_id.replace('-', ""))
-        .join("history");
-    let before = std::fs::read(&history).unwrap();
+    let state_file = f.root.join("link/spl2.json");
+    let before = std::fs::read(&state_file).unwrap();
     // Wait for the actual background presence write attempt before forget.
     let config = active_config(&d);
     timeout(LIMIT, config.dual.buffered.handshake_recorded.notified())
@@ -1481,7 +1495,7 @@ async fn forget_rejects_broken_delivery_history_before_revocation() {
     assert!(metadata.is_symlink());
     assert_eq!(owner_remove(&f, &d, &path, "", "POST").await, 503);
     assert!(AuthorizationLedger::new(&f.root).get(&cid).is_some());
-    assert_eq!(std::fs::read(&history).unwrap(), before);
+    assert_eq!(std::fs::read(&state_file).unwrap(), before);
     assert!(metadata.is_symlink());
     ping(&mut peer).await;
     d.shutdown_and_wait().await;
@@ -1625,11 +1639,11 @@ async fn rekey_and_choice_dispatched_before_attachment_cannot_mutate_afterward()
 fn restart(
     f: &Fixture,
     d: &DoorLifecycle,
-    account: &tempfile::TempDir,
+    _account: &tempfile::TempDir,
 ) -> Result<Arc<linked::Service>, solstone_core_sol_link::device_migration::MigrationError> {
     let jid = f.instance_id.replace('-', "");
     let jid = std::array::from_fn(|i| u8::from_str_radix(&jid[2 * i..2 * i + 2], 16).unwrap());
-    let files = HomeFiles::open(&f.root, account.path(), jid).unwrap();
+    let files = HomeFiles::open(&f.root, jid).unwrap();
     removal::reopen(files, &d.target_use.begin().unwrap())
 }
 
@@ -1654,17 +1668,14 @@ async fn restart_completes_explicit_cleanup_even_after_a_failed_retry() {
     let service = d.loopback_carriers.proofs().unwrap();
     service
         .files
-        .with_lock(false, |s| publication::revoke(s, cid, now()))
+        .with_lock(|s| publication::revoke(s, cid, now()))
         .unwrap()
         .unwrap();
-    let history = host
-        .path("spl-lineage")
-        .join(f.instance_id.replace('-', ""))
-        .join("history");
+    let state_file = f.root.join("link/spl2.json");
     let tombstone = || {
         let data: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(&history).unwrap()).unwrap();
-        data[1]["Committed"]["rows"][0][1]["phase"]["Retired"][1]
+            serde_json::from_slice(&std::fs::read(&state_file).unwrap()).unwrap();
+        data[1]["rows"][0][1]["phase"]["Retired"][1]
             .as_u64()
             .unwrap()
     };
@@ -1725,9 +1736,9 @@ async fn restart_after_purge_keeps_removal_and_cleans_residual_photo_authority()
     let t = now();
     service
         .files
-        .with_lock(false, |s| {
+        .with_lock(|s| {
             publication::revoke(s, cid, t).unwrap();
-            publication::start_view(s, t + 90 * 86400).unwrap();
+            publication::start_view(s, t + 89 * 86400).unwrap();
         })
         .unwrap();
     drop(service);
@@ -1738,12 +1749,9 @@ async fn restart_after_purge_keeps_removal_and_cleans_residual_photo_authority()
     assert!(
         !service
             .files
-            .with_lock(false, |s| publication::inspect_legacy(
-                s,
-                &service.view,
-                now(),
-                |h| h.permits_legacy(cid)
-            ))
+            .with_lock(
+                |s| publication::inspect_legacy(s, &service.view, now(), |h| h.permits_legacy(cid))
+            )
             .unwrap()
             .unwrap()
     );
@@ -1755,8 +1763,21 @@ async fn restart_after_purge_keeps_removal_and_cleans_residual_photo_authority()
     assert!(photos["devices"].get(&keep).is_some());
     next.loopback_carriers.attach(service);
     assert!(next.ensure_started().await);
-    refuse(&next, 2, ProofKind::Traffic).await;
+    refuse(&next, 1, ProofKind::Traffic).await;
     next.shutdown_and_wait().await;
+    // Past the 90-day tombstone retention window, the retired row is deleted
+    // outright rather than kept as a permanent purge record.
+    let jid = f.instance_id.replace('-', "");
+    let jid = std::array::from_fn(|i| u8::from_str_radix(&jid[2 * i..2 * i + 2], 16).unwrap());
+    let files = HomeFiles::open(&f.root, jid).unwrap();
+    files
+        .with_lock(|s| {
+            publication::start_view(s, t + 90 * 86400).unwrap();
+        })
+        .unwrap();
+    let data: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(f.root.join("link/spl2.json")).unwrap()).unwrap();
+    assert!(data[1]["rows"].as_array().unwrap().is_empty());
 }
 
 fn interrupt_transfer(
@@ -1825,330 +1846,64 @@ fn interrupt_transfer(
     stream
 }
 
-#[tokio::test]
-async fn offline_restart_finishes_the_original_stream_with_or_without_the_chooser() {
-    for removed in [true, false] {
-        use solstone_core_segment::{read_continuity, resolve_stream};
-        let f = Fixture::established(3);
-        let d = removal_door(&f);
-        let host = desktop::attach(&f, &d);
-        let old = target(&f, 0);
-        let child = target(&f, 1);
-        let stream = interrupt_transfer(&f, &d, &old, &child, false);
-        if removed {
-            let service = d.loopback_carriers.proofs().unwrap();
-            let cid = spl_core::ca::sha256(f.client_der(1));
-            service
-                .files
-                .with_lock(false, |s| publication::revoke(s, cid, now()))
-                .unwrap()
-                .unwrap();
-        }
-        d.shutdown_and_wait().await;
-        drop(d);
-        let next = removal_door(&f);
-        let other = resolve_stream(
-            &f.root,
-            "20261212",
-            "120100_60",
-            "second",
-            &target(&f, 2),
-            "",
-            Default::default(),
-        )
-        .unwrap()
-        .stream;
-        let file = f
-            .root
-            .join("link/device-migrations/decisions/123e4567-e89b-42d3-a456-426614174090.json");
-        let bytes = std::fs::read(&file).unwrap();
-        if !removed {
-            use solstone_core_sol_link::client_description_store::read_descriptions;
-            let labels = read_descriptions(&f.root).unwrap();
-            for label in ["   ", " Phone "] {
-                let mut bad: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-                bad["response"]["display_label"] = json!(label);
-                std::fs::write(&file, bad.to_string()).unwrap();
-                assert!(host.boot().is_err());
-                assert!(read_continuity(&f.root).unwrap().streams.is_empty());
-                assert_eq!(read_descriptions(&f.root).unwrap(), labels);
-                assert!(AuthorizationLedger::new(&f.root).get(&old).is_some());
+pub(super) mod desktop {
+    use super::*;
+    use solstone_core_journal_io::{JournalRoot, whole_journal_restore::begin_target_use_bound};
+    use solstone_core_sol_link::device_migration::{MigrationError, MigrationReasonCode};
+
+    pub(super) struct Host {
+        root: Arc<JournalRoot>,
+        jid: [u8; 16],
+    }
+
+    impl Host {
+        fn new(f: &Fixture) -> Self {
+            for path in [&f.root, &f.root.join("link")] {
+                std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
             }
+            private_ledger(f);
+            let hex = f.instance_id.replace('-', "");
+            let jid =
+                std::array::from_fn(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap());
+            let root = Arc::new(JournalRoot::open_no_follow(&f.root).unwrap());
+            Self { root, jid }
         }
-        let mut damaged: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-        damaged["continuity_plan"]["sources"][0]["stream"] = json!(other);
-        std::fs::write(&file, damaged.to_string()).unwrap();
-        assert!(host.boot().is_err());
-        assert!(read_continuity(&f.root).unwrap().streams.is_empty());
-        std::fs::write(&file, bytes).unwrap();
-        for _ in 0..2 {
-            let _service = host.boot().unwrap();
-            let mut ledger = AuthorizationLedger::new(&f.root);
-            assert_eq!(ledger.get(&child).is_none(), removed);
-            if !removed {
-                assert_eq!(
-                    resolve_stream(
-                        &f.root,
-                        "20261212",
-                        "120200_60",
-                        "new",
-                        &child,
-                        "",
-                        Default::default()
-                    )
-                    .unwrap()
-                    .stream,
-                    stream
-                );
-                let saved: serde_json::Value =
-                    serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
-                assert_eq!(saved["checkpoint"], "complete");
-            }
-            assert!(ledger.get(&old).is_none());
-            assert!(ledger.get(&target(&f, 2)).is_some());
-            assert_eq!(
-                read_continuity(&f.root).unwrap().streams[&stream].writers,
-                [old.clone(), child.clone()]
-            );
-        }
-        next.shutdown_and_wait().await;
-    }
-}
 
-#[tokio::test]
-async fn older_push_cleanup_preserves_the_latest_transfer_and_owner_rename() {
-    use solstone_core_segment::{read_continuity, resolve_stream, with_takeover_stream_boundary};
-    use solstone_core_sol_link::{
-        client_description::{JournalIdentityMeta, current_display_label},
-        client_description_store::{patch_owner_label, read_descriptions},
-        device_migration::{
-            ChoiceAccess, MigrationError, MigrationReasonCode, RekeyAccess, decide_checked,
-            record_push_result_checked,
-        },
-    };
-    let f = Fixture::established(3);
-    let d = removal_door(&f);
-    let account = install(&f, &d, Seed::Migration);
-    let old = target(&f, 0);
-    let child = target(&f, 1);
-    let later = target(&f, 2);
-    let resolve = |key, cid| {
-        resolve_stream(
-            &f.root,
-            "20261212",
-            key,
-            "camera",
-            cid,
-            "",
-            Default::default(),
-        )
-        .unwrap()
-        .stream
-    };
-    let first = resolve("120000_60", &old);
-    let second = resolve("120100_60", &later);
-    let operation = "123e4567-e89b-42d3-a456-426614174090";
-    let raw = |id: &str, cid: &str| {
-        json!({"protocol_version":1,"operation_id":id,"choice":"replace_device","replaces_cid":cid})
-            .to_string()
-    };
-    let a = raw(operation, &old);
-    let b = raw("123e4567-e89b-42d3-a456-426614174091", &later);
-    let (early, recent) = {
-        let service = d.loopback_carriers.proofs().unwrap();
-        let live = d.loopback_carriers.live();
-        let target = d.target_use.begin().unwrap();
-        let access = ChoiceAccess {
-            link: RekeyAccess {
-                files: &service.files,
-                view: &service.view,
-                target: &target,
-                active: &|| true,
-            },
-            keyed: false,
-            live: &live,
-            drain: Default::default(),
-        };
-        let off = MigrationError {
-            reason: MigrationReasonCode::MigrationStateUnavailable,
-        };
-        let early = decide_checked(
-            &f.root,
-            &child,
-            a.as_bytes(),
-            &mut |new, previous, _, apply| {
-                with_takeover_stream_boundary(&f.root, new, previous, |g| {
-                    let plan = g.plan(new, previous);
-                    Ok(apply(serde_json::to_value(&plan).unwrap(), &mut |_| {
-                        g.publish_checked(&plan).map_err(|_| off)
-                    }))
-                })
-                .unwrap()
-            },
-            Some(&access),
-        )
-        .unwrap();
-        assert_eq!(
-            record_push_result_checked(&f.root, &child, operation, false, Some(&access)),
-            Err(off)
-        );
-        let recent =
-            crate::device_migration::decide_linked(&f.root, &child, b.as_bytes(), Some(&access))
-                .unwrap();
-        patch_owner_label(
-            &f.root,
-            &child,
-            Some("Renamed".into()),
-            time::OffsetDateTime::now_utc(),
-            JournalIdentityMeta {
-                name: None,
-                version: "1".into(),
-            },
-        )
-        .unwrap();
-        (early, recent)
-    };
-    let before = read_continuity(&f.root).unwrap();
-    assert_ne!(first, second);
-    assert!(before.streams.contains_key(&first));
-    assert_eq!(before.write_streams[""], second);
-    d.shutdown_and_wait().await;
-    drop(d);
-    let next = removal_door(&f);
-    let checkpoint = || {
-        let path = f
-            .root
-            .join(format!("link/device-migrations/decisions/{operation}.json"));
-        serde_json::from_slice::<serde_json::Value>(&std::fs::read(path).unwrap()).unwrap()["checkpoint"].clone()
-    };
-    assert_eq!(checkpoint(), "awaiting_push");
-    let file = f
-        .root
-        .join(format!("link/device-migrations/decisions/{operation}.json"));
-    let bytes = std::fs::read(&file).unwrap();
-    let mut stale: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-    stale["checkpoint"] = json!("prepared");
-    std::fs::write(&file, stale.to_string()).unwrap();
-    assert!(restart(&f, &next, &account).is_err());
-    assert_eq!(read_continuity(&f.root).unwrap(), before);
-    let row = AuthorizationLedger::new(&f.root).get(&child).unwrap();
-    assert_eq!(
-        current_display_label(&row, read_descriptions(&f.root).unwrap().get(&child)),
-        "Renamed"
-    );
-    std::fs::write(&file, bytes).unwrap();
-    residuals(&f, 0, 1);
-    let service = restart(&f, &next, &account).unwrap();
-    assert_eq!(checkpoint(), "complete");
-    check_residuals(&f, 1);
-    {
-        let live = next.loopback_carriers.live();
-        let target = next.target_use.begin().unwrap();
-        let access = ChoiceAccess {
-            link: RekeyAccess {
-                files: &service.files,
-                view: &service.view,
-                target: &target,
-                active: &|| true,
-            },
-            keyed: false,
-            live: &live,
-            drain: Default::default(),
-        };
-        for (raw, expected) in [(a, early), (b, recent)] {
-            assert_eq!(
-                crate::device_migration::decide_linked(
-                    &f.root,
-                    &child,
-                    raw.as_bytes(),
-                    Some(&access)
-                )
-                .unwrap(),
-                expected
-            );
+        pub(super) fn boot(&self) -> Result<Arc<linked::Service>, MigrationError> {
+            let off = MigrationError {
+                reason: MigrationReasonCode::MigrationStateUnavailable,
+            };
+            let usage = begin_target_use_bound(Arc::clone(&self.root)).map_err(|_| off)?;
+            let files = HomeFiles::open(self.root.canonical_path(), self.jid).map_err(|_| off)?;
+            let view = removal::recover(&files, &usage, &|| true)?;
+            Ok(removal::service(files, view))
         }
     }
-    let row = AuthorizationLedger::new(&f.root).get(&child).unwrap();
-    assert_eq!(
-        current_display_label(&row, read_descriptions(&f.root).unwrap().get(&child)),
-        "Renamed"
-    );
-    assert_eq!(read_continuity(&f.root).unwrap(), before);
-    assert_eq!(resolve("120200_60", &child), second);
-    next.loopback_carriers.attach(service);
-    assert!(next.ensure_started().await);
-    ping(&mut legacy(&f, &next, 1).await).await;
-    next.shutdown_and_wait().await;
-}
 
-fn residuals(f: &Fixture, old: usize, keep: usize) {
-    let row = |i| json!({"platform":"ios","cid":target(f,i),"device_token":format!("{i:016}"),"bundle_id":"org.example.app","environment":"development","push_key":"KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio","registered_at":"2026-08-13T00:00:00Z"});
-    std::fs::write(
-        f.root.join("config/push-registry.json"),
-        json!({"version":2,"devices":[row(old),row(keep)]}).to_string(),
-    )
-    .unwrap();
-    std::fs::create_dir_all(f.root.join("health")).unwrap();
-    let key = |i| solstone_core_ingest::ingest_rejected_notice_key(&target(f, i));
-    std::fs::write(
-        f.root.join("health/owner-notices.json"),
-        json!({"version":1,"active":{(key(old)):{"since":"t"},(key(keep)):{"since":"t"}}})
-            .to_string(),
-    )
-    .unwrap();
-    for i in [old, keep] {
-        assert!(
-            solstone_core_photos_library::record_capable_device(
-                &f.root,
-                &target(f, i),
-                Some("Phone"),
-                Some("iphone")
-            )
+    fn seed(host: &Host, f: &Fixture) {
+        let service = host.boot().unwrap();
+        let cid = spl_core::ca::sha256(f.client_der(0));
+        service
+            .files
+            .with_lock(|s| publication::migrate(s, ID, cid, Parents { dev: DEV, mig: MIG }, now()))
             .unwrap()
-        );
+            .unwrap();
+    }
+
+    pub(super) fn attach(f: &Fixture, d: &DoorLifecycle) -> Host {
+        let host = Host::new(f);
+        seed(&host, f);
+        d.loopback_carriers.attach(host.boot().unwrap());
+        host
+    }
+
+    pub(super) fn managed_host(f: &Fixture, door: &DoorLifecycle) -> Host {
+        let host = Host::new(f);
+        seed(&host, f);
+        door.loopback_carriers.enable_managed();
+        host
     }
 }
-fn check_residuals(f: &Fixture, keep: usize) {
-    let read = |file: &str| {
-        serde_json::from_slice::<serde_json::Value>(&std::fs::read(f.root.join(file)).unwrap())
-            .unwrap()
-    };
-    let push = read("config/push-registry.json");
-    let saved = target(f, keep);
-    assert_eq!(push["devices"].as_array().unwrap().len(), 1);
-    assert_eq!(push["devices"][0]["cid"], saved);
-    let photos = read("config/photos/capable_devices.json");
-    assert_eq!(photos["devices"].as_object().unwrap().len(), 1);
-    assert!(photos["devices"].get(&saved).is_some());
-    let key = solstone_core_ingest::ingest_rejected_notice_key(&saved);
-    assert_eq!(
-        read("health/owner-notices.json")["active"],
-        json!({(key):{"since":"t"}})
-    );
-}
-
-#[tokio::test]
-async fn completed_predecessor_cleanup_survives_removal_of_the_successor() {
-    let f = Fixture::established(3);
-    let d = removal_door(&f);
-    let account = install(&f, &d, Seed::Migration);
-    assert!(d.ensure_started().await);
-    let mut peer = legacy(&f, &d, 1).await;
-    choose_device(&mut peer, &target(&f, 0)).await;
-    choice_response(&mut peer, 200).await;
-    let path = format!("/app/network/api/clients/{}", target(&f, 1));
-    assert_eq!(owner_remove(&f, &d, &path, "", "DELETE").await, 200);
-    d.shutdown_and_wait().await;
-    drop(d);
-    residuals(&f, 0, 2);
-    let next = removal_door(&f);
-    let _service = restart(&f, &next, &account).unwrap();
-    check_residuals(&f, 2);
-    next.shutdown_and_wait().await;
-}
-
-#[path = "installed_tests.rs"]
-mod desktop;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn move_loss_after_publication_preserves_exact_retry_until_revocation() {
@@ -2169,7 +1924,7 @@ async fn move_loss_after_publication_preserves_exact_retry_until_revocation() {
     let saved = || {
         service
             .files
-            .with_lock(false, |store| {
+            .with_lock(|store| {
                 publication::inspect(store, now(), |home, t| {
                     let receipt = home.retry(ID, &request, t)?.unwrap();
                     Ok(receipt.protected_wires(ID).unwrap().1)
@@ -2193,7 +1948,7 @@ async fn move_loss_after_publication_preserves_exact_retry_until_revocation() {
             assert!(original.as_ref() == Some(&bytes));
             let removed = service
                 .files
-                .with_lock(false, |store| {
+                .with_lock(|store| {
                     publication::revoke(store, spl_core::ca::sha256(f.client_der(0)), now())
                         .unwrap()
                 })

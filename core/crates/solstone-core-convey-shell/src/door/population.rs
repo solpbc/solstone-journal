@@ -26,6 +26,18 @@ impl Scope {
     }
 }
 
+fn parse_jid(value: &str) -> Result<[u8; 16], ()> {
+    let hex = value.replace('-', "");
+    if !hex.is_ascii() || hex.len() != 32 {
+        return Err(());
+    }
+    let mut out = [0; 16];
+    for (i, b) in out.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).map_err(|_| ())?;
+    }
+    Ok(out)
+}
+
 #[derive(Ord, PartialOrd, Eq, PartialEq)]
 enum Claim {
     Root(std::path::PathBuf),
@@ -60,8 +72,7 @@ struct State {
 
 pub(in crate::door) struct Carriers {
     #[cfg(test)]
-    pub(in crate::door) managed_fixture:
-        std::sync::OnceLock<(crate::door::installed::Desktop, std::path::PathBuf)>,
+    pub(in crate::door) managed_enabled: std::sync::atomic::AtomicBool,
     // Keep installation exclusive with removal, including a request
     // on a network carrier accepted by a previous listener.
     pub(in crate::door) installation: Arc<std::sync::RwLock<()>>,
@@ -87,7 +98,7 @@ impl Carriers {
         let owner = Arc::new(());
         Self {
             #[cfg(test)]
-            managed_fixture: Default::default(),
+            managed_enabled: std::sync::atomic::AtomicBool::new(false),
             installation: Default::default(),
             connection: Default::default(),
             transport: Default::default(),
@@ -126,28 +137,32 @@ impl Carriers {
 
     pub(in crate::door) fn managed(&self) -> bool {
         #[cfg(test)]
-        return self.managed_fixture.get().is_some();
+        return self
+            .managed_enabled
+            .load(std::sync::atomic::Ordering::Acquire);
         #[cfg(not(test))]
         true
     }
 
-    // Rebind must keep the original population. Recovery is allowed a new
-    // service only after the old one's carriers have drained.
+    // Rebind keeps the original population. Recovery opens a fresh service
+    // after `resume()` clears `state.proofs`, so in-place point-in-time
+    // restores always re-run `start_view` and `recover_retirements`.
     pub(in crate::door) fn reopen(&self, journal: &std::path::Path, jid: &str) -> Result<(), ()> {
-        let _install = self.installation.write().map_err(|_| ())?;
-        #[cfg(test)]
-        let (desktop, home) = self.managed_fixture.get().ok_or(())?.clone();
-        #[cfg(all(not(test), windows))]
-        let (desktop, home) = {
-            let desktop = crate::door::installed::Desktop::current().map_err(|_| ())?;
-            let home = desktop.profile().map_err(|_| ())?;
-            (desktop, home)
+        use solstone_core_journal_io::{
+            JournalRoot, read_only_locks_enabled,
+            whole_journal_restore::{begin_target_use_bound, whole_journal_restore_blocks},
         };
-        #[cfg(all(not(test), unix))]
-        let (desktop, home) = (
-            crate::door::installed::Desktop::current().map_err(|_| ())?,
-            std::path::PathBuf::from(std::env::var_os("HOME").ok_or(())?),
-        );
+        use solstone_core_sol_link::{
+            committed::load_committed_identity_bound,
+            generations::{HomeFiles, publication},
+        };
+        use std::time::{SystemTime, UNIX_EPOCH};
+
+        let _install = self.installation.write().map_err(|_| ())?;
+        if !self.managed() || read_only_locks_enabled() {
+            return Err(());
+        }
+        let id = parse_jid(jid)?;
         {
             let state = self.state.lock().map_err(|_| ())?;
             if state.stopped {
@@ -158,11 +173,50 @@ impl Carriers {
                 state.owner.as_ref().ok_or(())?,
             )?;
         }
+        let root = Arc::new(JournalRoot::open(journal).map_err(|_| ())?);
+        root.revalidate_canonical_binding().map_err(|_| ())?;
+        if whole_journal_restore_blocks(root.canonical_path())
+            || load_committed_identity_bound(&root)
+                .map_err(|_| ())?
+                .instance_id()
+                != jid
+        {
+            return Err(());
+        }
+        let usage = begin_target_use_bound(Arc::clone(&root)).map_err(|_| ())?;
         let previous = self.proofs();
-        let live = || !*self.stop.borrow();
-        let service = desktop
-            .reopen(&home, journal, jid, previous.as_ref(), &live)
-            .map_err(|_| ())?;
+        let live = || {
+            !*self.stop.borrow()
+                && !whole_journal_restore_blocks(root.canonical_path())
+                && root.revalidate_canonical_binding().is_ok()
+                && load_committed_identity_bound(&root)
+                    .is_ok_and(|current| current.instance_id() == jid)
+        };
+        if !live() {
+            return Err(());
+        }
+        let service = if let Some(service) = previous.as_ref() {
+            if !service.matches(&root, jid) {
+                return Err(());
+            }
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_err(|_| ())?
+                .as_secs();
+            service
+                .files
+                .with_lock(|s| publication::inspect_legacy(s, &service.view, now, |_| ()))
+                .map_err(|_| ())?
+                .map_err(|_| ())?;
+            service.clone()
+        } else {
+            let files = HomeFiles::open(root.canonical_path(), id).map_err(|_| ())?;
+            let view = crate::door::removal::recover(&files, &usage, &live).map_err(|_| ())?;
+            if !live() {
+                return Err(());
+            }
+            crate::door::removal::service(files, view)
+        };
         let mut state = self.state.lock().map_err(|_| ())?;
         if state.stopped || (previous.is_none() && !state.tasks.is_empty()) {
             return Err(());
@@ -187,6 +241,12 @@ impl Carriers {
             .unwrap_or_else(|p| p.into_inner())
             .proofs
             .clone()
+    }
+
+    #[cfg(test)]
+    pub(in crate::door) fn enable_managed(&self) {
+        self.managed_enabled
+            .store(true, std::sync::atomic::Ordering::Release);
     }
 
     #[cfg(all(test, unix))]

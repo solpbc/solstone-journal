@@ -42,22 +42,11 @@ pub(crate) fn cleanup_revoked(root: &Path, cid: &str, current: &dyn Fn() -> bool
     if !current() {
         return false;
     }
-    #[cfg(windows)]
-    let Ok(guard) = solstone_core_journal_io::windows_sync_dir::CleanupRoot::open(root, current)
-    else {
-        return false;
-    };
     let mut ok = push::revoke_cid_registrations(root, cid).is_ok();
     if !current() {
         return false;
     }
-    ok &= photos::revoke_device(
-        root,
-        cid,
-        #[cfg(windows)]
-        &guard,
-    )
-    .is_ok();
+    ok &= photos::revoke_device(root, cid).is_ok();
     if !current() {
         return false;
     }
@@ -66,23 +55,9 @@ pub(crate) fn cleanup_revoked(root: &Path, cid: &str, current: &dyn Fn() -> bool
         &solstone_core_ingest::ingest_rejected_notice_key(cid),
     )
     .is_some();
-    #[cfg(windows)]
-    for name in [
-        "config/push-registry.json",
-        "config/push-capabilities.json",
-        "config/push-alert-pause.json",
-        "health/owner-notices.json",
-        "health/notifications.json",
-    ] {
-        ok &= guard.confirm(&root.join(name)).is_ok();
-    }
     #[cfg(unix)]
     for dir in ["config", "health"] {
         ok &= solstone_core_journal_io::sync_dir(root, dir).is_ok();
-    }
-    #[cfg(windows)]
-    {
-        ok &= guard.check().is_ok();
     }
     ok
 }
@@ -129,9 +104,6 @@ mod tests {
         };
         crate::owner_notices::handle(journal, "", &envelope, now).is_some()
     }
-
-    #[cfg(all(windows, feature = "full-tests"))]
-    mod retirement;
 
     #[test]
     fn unpairing_a_device_ends_its_upload_notice() {

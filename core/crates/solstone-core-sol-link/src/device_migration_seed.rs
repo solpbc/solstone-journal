@@ -14,19 +14,22 @@ use std::ffi::OsStr;
 use std::os::unix::fs::MetadataExt;
 
 #[cfg(windows)]
-pub(super) struct FileObservation(pub(super) io::windows_sync_dir::RetainedRead);
+pub(super) struct FileObservation(
+    pub(super) io::WindowsFileIdentity,
+    pub(super) io::FileObservation,
+);
 
 #[cfg(windows)]
 impl PartialEq for FileObservation {
     fn eq(&self, other: &Self) -> bool {
-        self.0.identity() == other.0.identity() && self.0.observation() == other.0.observation()
+        self.0 == other.0 && self.1 == other.1
     }
 }
 #[cfg(windows)]
 impl std::ops::Deref for FileObservation {
     type Target = io::FileObservation;
     fn deref(&self) -> &Self::Target {
-        self.0.observation()
+        &self.1
     }
 }
 
@@ -36,7 +39,11 @@ pub(super) fn read(
     name: &OsStr,
 ) -> Result<Option<FileObservation>, MigrationError> {
     io::windows_sync_dir::read_single_link_file(dir, name)
-        .map(|file| file.map(FileObservation))
+        .map(|file| {
+            file.map(|retained| {
+                FileObservation(retained.identity(), retained.observation().clone())
+            })
+        })
         .map_err(|_| OFF)
 }
 
@@ -182,7 +189,7 @@ fn records<T: serde::de::DeserializeOwned>(
         let (entry, id_expected) = (entry.entry, entry.identity);
         let file = read(&dir, &entry.name)?.ok_or(OFF)?;
         #[cfg(windows)]
-        if file.0.identity() != id_expected {
+        if file.0 != id_expected {
             return Err(OFF);
         }
         if file.entry != entry {
@@ -226,66 +233,12 @@ pub(super) fn checked_records(target: &TargetUse) -> Result<MigrationRecords, Mi
     Ok(out)
 }
 
-/// Caller holds the authorization sidecar and excludes migration writers.
-pub(crate) fn pending_rekeys(
-    target: &TargetUse,
-    instance: [u8; 16],
-    link: &FlatDirectory,
-) -> Result<Vec<(Cid, Cid)>, MigrationError> {
-    let root = target.root();
-    let Some(base) = child(link, RECORD_DIR)? else {
-        return Ok(Vec::new());
-    };
-    let mut operations = records(&base, OPERATION_DIR, |r: &OperationRecord| &r.operation_id)?;
-    operations.retain(|op| op.checkpoint == OperationCheckpoint::CertRecorded);
-    if operations.is_empty() {
-        return Ok(Vec::new());
-    }
-    operations.sort_by_key(|op| op.order);
-    let decisions = records(&base, DECISION_DIR, |r: &DecisionRecord| &r.decision_id)?;
-    let home = crate::committed::load_committed_identity_bound(&root).map_err(|_| OFF)?;
-    let ledger = read(link, OsStr::new("authorized_clients.json"))?.ok_or(OFF)?;
-    let entries =
-        crate::generations::restore_import::ledger::seed_inventory(instance, &ledger.bytes)
-            .map_err(|_| OFF)?;
-    let mut edges = Vec::new();
-    for record in &operations {
-        let issuer = certificate_digest(&record.caller_cid).ok_or(OFF)?;
-        if !entries.contains(&issuer) {
-            continue;
-        }
-        let child = verify_child(&home, record)?;
-        // An earlier writer could remove a row before advancing Prepared.
-        if decisions.iter().any(|r| {
-            r.replaced_cid == record.issued_cid
-                && (!entries.contains(&child) || r.checkpoint != DecisionCheckpoint::Prepared)
-        }) {
-            continue;
-        }
-        if edges.iter().any(|&(_, seen)| seen == child) {
-            return Err(OFF);
-        }
-        edges.push((issuer, child));
-    }
-    revalidate(&base)?;
-    revalidate(link)?;
-    Ok(edges)
-}
-
 // An unresolved choice must remain retryable by its original caller.
 // The admission sidecar excludes a new choice until promotion completes.
-pub(crate) fn can_promote(
-    target: &TargetUse,
-    predecessor: Cid,
-    transfers: &std::collections::BTreeMap<Cid, Cid>,
-) -> bool {
+pub(crate) fn can_promote(target: &TargetUse, predecessor: Cid) -> bool {
     let Ok(records) = checked_records(target) else {
         return false;
     };
-    let mut expected: std::collections::BTreeSet<_> = transfers
-        .iter()
-        .filter_map(|(&old, &child)| (child == predecessor).then_some(old))
-        .collect();
     for d in &records.decisions {
         let Some(chooser) = certificate_digest(&d.caller_cid) else {
             return false;
@@ -298,9 +251,6 @@ pub(crate) fn can_promote(
         {
             return false;
         }
-        if let Some(old) = d.replaced_cid.as_deref().and_then(certificate_digest) {
-            expected.remove(&old);
-        }
     }
-    expected.is_empty()
+    true
 }

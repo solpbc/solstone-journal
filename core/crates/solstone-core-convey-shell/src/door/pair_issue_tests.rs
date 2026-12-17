@@ -316,9 +316,11 @@ async fn routed_client(
 async fn issuance_excludes_immediately_and_hands_off_only_a_verified_commit() {
     let f = Fixture::established(2);
     let d = identity_door(&f);
-    let account = install(&f, &d, Seed::Migration);
+    let _account = install(&f, &d, Seed::Migration);
     assert!(d.ensure_started().await);
     let config = active_config(&d);
+    let state_path = f.root.join("link/spl2.json");
+    let before_state = std::fs::read(&state_path).unwrap();
     let mut issued = Vec::new();
     for case in [
         "wrong",
@@ -340,25 +342,28 @@ async fn issuance_excludes_immediately_and_hands_off_only_a_verified_commit() {
         .unwrap();
         assert_eq!(verified, matches!(case, "two" | "one"), "{case}");
         if let Some((id, observed)) = result {
-            let stored = config
+            let unknown = config
                 .dual
                 .proofs
                 .as_ref()
                 .unwrap()
                 .files
-                .with_lock(false, |s| {
-                    publication::inspect(s, now(), |home, _| Ok(home.issued_for_test(id)))
+                .with_lock(|s| {
+                    publication::inspect(s, now(), |home, t| {
+                        Ok(matches!(
+                            home.lookup(id, ProofKind::Traffic, t),
+                            spl_core::proof::Lookup::Unknown
+                        ))
+                    })
                 })
                 .unwrap()
                 .unwrap();
-            if case == "stale" {
-                assert!(stored.is_none());
+            assert!(unknown);
+            assert_eq!(std::fs::read(&state_path).unwrap(), before_state);
+            if matches!(case, "stale" | "cancel-offer") {
                 continue;
             }
-            let cid = stored.unwrap();
-            if case != "cancel-offer" {
-                assert!(observed.is_some_and(|(actual, _)| actual == cid));
-            }
+            let (cid, _) = observed.unwrap();
             assert!(!lock(&config).permits(cid).unwrap());
             issued.push((id, cid));
         }
@@ -367,15 +372,14 @@ async fn issuance_excludes_immediately_and_hands_off_only_a_verified_commit() {
     d.shutdown_and_wait().await;
     drop(config);
     let jid = fixture_jid(&f);
-    let files = HomeFiles::open(&f.root, account.path(), jid).unwrap();
+    let files = HomeFiles::open(&f.root, jid).unwrap();
     files
-        .with_lock(false, |s| {
+        .with_lock(|s| {
             publication::inspect(s, now(), |home, t| {
                 assert!(home.permits_legacy(spl_core::ca::sha256(f.client_der(1))));
-                assert_eq!(issued.len(), 4);
+                assert_eq!(issued.len(), 3);
                 for (id, cid) in issued {
-                    assert!(home.issued_for_test(id) == Some(cid));
-                    assert!(!home.permits_legacy(cid));
+                    assert!(home.permits_legacy(cid));
                     assert!(matches!(
                         home.lookup(id, ProofKind::Traffic, t),
                         spl_core::proof::Lookup::Unknown
@@ -392,7 +396,7 @@ async fn issuance_excludes_immediately_and_hands_off_only_a_verified_commit() {
 async fn commit_is_durable_before_ack_without_ordinary_access() {
     let f = Fixture::established(2);
     let d = identity_door(&f);
-    let account = install(&f, &d, Seed::Migration);
+    let _account = install(&f, &d, Seed::Migration);
     assert!(d.ensure_started().await);
     let config = active_config(&d);
     let view = &config.dual.proofs.as_ref().unwrap().view;
@@ -422,17 +426,17 @@ async fn commit_is_durable_before_ack_without_ordinary_access() {
     ping(&mut legacy(&f, &d, 1).await).await;
     d.shutdown_and_wait().await;
     drop(config);
-    let files = HomeFiles::open(&f.root, account.path(), fixture_jid(&f)).unwrap();
+    let files = HomeFiles::open(&f.root, fixture_jid(&f)).unwrap();
     files
-        .with_lock(false, |s| {
+        .with_lock(|s| {
             publication::inspect(s, now(), |home, t| {
                 for (id, cid, parents, ok) in pairs {
-                    assert!(!home.permits_legacy(cid));
                     assert!(matches!(
                         home.lookup(id, ProofKind::Move, t),
                         spl_core::proof::Lookup::Unknown
                     ));
                     if ok {
+                        assert!(!home.permits_legacy(cid));
                         let spl_core::proof::Lookup::Live { dev, mig, .. } =
                             home.lookup(id, ProofKind::Traffic, t)
                         else {
@@ -440,7 +444,11 @@ async fn commit_is_durable_before_ack_without_ordinary_access() {
                         };
                         assert!(dev == &parents.dev && mig == &parents.mig);
                     } else {
-                        assert!(home.issued_for_test(id) == Some(cid));
+                        assert!(home.permits_legacy(cid));
+                        assert!(matches!(
+                            home.lookup(id, ProofKind::Traffic, t),
+                            spl_core::proof::Lookup::Unknown
+                        ));
                     }
                 }
                 Ok(())
@@ -512,7 +520,7 @@ async fn interrupted_pairing_retries_only_this_committed_generation() {
         for action in ["retry", "restart", "remove"] {
             let f = Fixture::established(2);
             let mut d = identity_door(&f);
-            let account = install(&f, &d, Seed::Migration);
+            let _account = install(&f, &d, Seed::Migration);
             assert!(d.ensure_started().await);
             let pair = staged_device(&f, &d).await;
             let service = d.loopback_carriers.proofs().unwrap();
@@ -530,9 +538,9 @@ async fn interrupted_pairing_retries_only_this_committed_generation() {
             if action == "restart" {
                 d.shutdown_and_wait().await;
                 d = identity_door(&f);
-                let files = HomeFiles::open(&f.root, account.path(), fixture_jid(&f)).unwrap();
+                let files = HomeFiles::open(&f.root, fixture_jid(&f)).unwrap();
                 let view = files
-                    .with_lock(false, |s| publication::start_view(s, now() + 1000).unwrap())
+                    .with_lock(|s| publication::start_view(s, now() + 1000).unwrap())
                     .unwrap();
                 d.loopback_carriers
                     .attach(crate::door::removal::service(files, view));
@@ -671,7 +679,7 @@ async fn direct_close_serializes_with_the_commit_decision_on_the_pinned_transpor
         assert!(!lock(&active_config(&d)).permits(cid).unwrap());
         service
             .files
-            .with_lock(false, |store| {
+            .with_lock(|store| {
                 publication::inspect(store, now(), |home, t| {
                     assert_eq!(
                         matches!(
@@ -680,7 +688,7 @@ async fn direct_close_serializes_with_the_commit_decision_on_the_pinned_transpor
                         ),
                         inside
                     );
-                    assert_eq!(home.issued_for_test(id).is_some(), !inside);
+                    assert_eq!(!home.permits_legacy(cid), inside);
                     Ok(())
                 })
             })
@@ -739,9 +747,8 @@ async fn replacement_refuses_queued_issuance_before_it_can_exclude_a_leaf() {
     d.shutdown_and_wait().await;
     service
         .files
-        .with_lock(false, |store| {
+        .with_lock(|store| {
             publication::inspect(store, now(), |home, t| {
-                assert!(home.issued_for_test(id).is_none());
                 assert!(matches!(
                     home.lookup(id, ProofKind::Traffic, t),
                     spl_core::proof::Lookup::Unknown
@@ -922,10 +929,9 @@ async fn real_port_and_registered_tunnel_select_distinct_ceremonies() {
             let (cid, _) = material.unwrap();
             service
                 .files
-                .with_lock(false, |s| {
+                .with_lock(|s| {
                     publication::inspect(s, now(), |home, t| {
-                        assert!(home.issued_for_test(issued) == Some(cid));
-                        assert!(!home.permits_legacy(cid));
+                        assert!(home.permits_legacy(cid));
                         assert!(matches!(
                             home.lookup(issued, ProofKind::Traffic, t),
                             spl_core::proof::Lookup::Unknown

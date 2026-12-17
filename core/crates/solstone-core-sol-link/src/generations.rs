@@ -2,7 +2,8 @@
 // Copyright (c) 2026 sol pbc
 
 //! SPL/2 home transitions. The journal serializes a transaction with
-//! authorization, commits both stores and applies cancellations before ok.
+//! authorization, commits the single identity record, and applies
+//! cancellations before acknowledging.
 
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,14 +12,11 @@ use std::fmt;
 pub mod carriers;
 mod storage;
 mod succession;
-#[cfg(unix)]
-pub use storage::unix::HomeFiles;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use storage::unix::{AdmissionLedger, restore as unix_restore};
-#[cfg(windows)]
-pub use storage::windows::{AdmissionLedger, HomeFiles};
-pub use storage::{Records, publication, restore_import};
-use succession::Rekey;
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub use storage::files::AdmissionLedger;
+#[cfg(any(unix, windows))]
+pub use storage::files::HomeFiles;
+pub use storage::publication;
 
 use spl_core::{
     ca::sha256,
@@ -43,30 +41,30 @@ pub enum Denied {
 type Result<T> = std::result::Result<T, Denied>;
 
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(Debug))]
 enum Retirement {
     Revoked,
     Replaced,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(Debug))]
 enum Phase {
-    Issued,
     Provisional(u64),
     Migrating,
     Moving(u64),
     Active,
-    Unknown,
-    Omitted,
     Retired(Retirement, u64),
-    Purged(Retirement, u64),
 }
 
 impl Phase {
     fn cleanup_due(self, now: u64) -> bool {
-        self.expired(now) || matches!(self,Self::Retired(_,at) if now.saturating_sub(at)>=RETENTION)
+        self.expired(now)
+            || matches!(self, Self::Retired(_, at) if now.saturating_sub(at) >= RETENTION)
     }
+
     fn expired(self, now: u64) -> bool {
-        matches!(self,Self::Provisional(until)|Self::Moving(until) if now>=until)
+        matches!(self, Self::Provisional(until) | Self::Moving(until) if now >= until)
     }
 }
 
@@ -75,47 +73,8 @@ impl Phase {
 struct Relation {
     promoted: bool,
     parent: Id,
+    parent_cid: Cid,
     operation_hash: [u8; 32],
-}
-
-#[derive(Clone, Copy, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Record {
-    cid: Cid,
-    origin: Option<Relation>,
-    floor: bool,
-    phase: Phase,
-}
-
-// This permanent, keyless history belongs outside the backup boundary.
-#[derive(Default)]
-struct Lineage {
-    rows: BTreeMap<Id, Record>,
-    // A backup carries retirement by key id, with no certificate or parent.
-    detached: BTreeMap<Id, Phase>,
-    // None only on the original home. Empty is a durable owner decision.
-    confirmed: Option<BTreeSet<Cid>>,
-    removed: BTreeSet<Cid>,
-    rekeys: BTreeMap<Cid, Rekey>,
-    successors: BTreeMap<Cid, Cid>,
-}
-
-impl Lineage {
-    fn allowed(&self, cid: Cid) -> bool {
-        self.confirmed.as_ref().is_none_or(|set| set.contains(&cid))
-    }
-    fn issued(&mut self, cid: Cid) {
-        if let Some(set) = &mut self.confirmed {
-            set.insert(cid);
-        }
-    }
-
-    fn phase(&self, id: Id) -> Option<Phase> {
-        self.rows
-            .get(&id)
-            .map(|r| r.phase)
-            .or_else(|| self.detached.get(&id).copied())
-    }
 }
 
 enum Secret {
@@ -123,12 +82,19 @@ enum Secret {
     Retired(Tombstone),
 }
 
-/// In-memory view of one validated journal. Never serialize this union.
+struct Row {
+    cid: Cid,
+    origin: Option<Relation>,
+    floor: bool,
+    phase: Phase,
+    secret: Secret,
+    staging: Option<storage::Staging>,
+}
+
+/// In-memory view of one validated journal's SPL/2 identity record.
 pub struct Generations {
     jid: Id,
-    history: Lineage,
-    keys: BTreeMap<Id, Secret>,
-    staged: BTreeMap<Id, storage::Staging>,
+    rows: BTreeMap<Id, Row>,
 }
 
 impl fmt::Debug for Generations {
@@ -137,7 +103,7 @@ impl fmt::Debug for Generations {
     }
 }
 
-/// Unique to this issuance. Dropping it leaves the cid excluded.
+/// Unique to this in-flight pairing issuance. Nothing is persisted until commit.
 pub struct Issued {
     jid: Id,
     id: Id,
@@ -146,6 +112,7 @@ pub struct Issued {
 
 /// One transition to commit and apply before returning a traffic verdict.
 #[derive(Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug))]
 pub enum Promotion {
     Existing,
     Paired(Cid),
@@ -178,25 +145,27 @@ impl Generations {
     pub fn new(jid: Id) -> Self {
         Self {
             jid,
-            history: Lineage::default(),
-            keys: BTreeMap::new(),
-            staged: BTreeMap::new(),
+            rows: BTreeMap::new(),
         }
     }
 
     /// A negative filter only. The live authorization ledger must also admit.
     pub fn permits_legacy(&self, cid: Cid) -> bool {
-        self.history.allowed(cid)
-            && !self.history.removed.contains(&cid)
-            && !self.history.successors.contains_key(&cid)
-            && !self.history.rows.values().any(|r| r.cid == cid && r.floor)
+        !self
+            .rows
+            .values()
+            .any(|r| r.cid == cid && (r.floor || matches!(r.phase, Phase::Retired(..))))
     }
 
     fn unused(&self, id: Id) -> Result<()> {
-        if self.history.rows.contains_key(&id)
-            || self.history.detached.contains_key(&id)
-            || self.keys.contains_key(&id)
-        {
+        if self.rows.contains_key(&id) {
+            return Err(Denied::Collision);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn fresh_cid(&self, cid: Cid) -> Result<()> {
+        if self.rows.values().any(|row| row.cid == cid) {
             return Err(Denied::Collision);
         }
         Ok(())
@@ -207,20 +176,11 @@ impl Generations {
         self.fresh_cid(cid)
     }
 
-    /// Commit before returning the leaf. The caller also rejects collisions
-    /// with legacy cids in the authorization ledger.
-    pub fn issue(&mut self, id: Id, cid: Cid) -> Result<Issued> {
+    /// Validate uniqueness before returning the signed leaf. The caller also
+    /// rejects collisions with legacy cids in the authorization ledger.
+    /// Nothing is written to disk until the matching verified COMMIT arrives.
+    pub fn issue(&self, id: Id, cid: Cid) -> Result<Issued> {
         self.new_leaf(id, cid)?;
-        self.history.issued(cid);
-        self.history.rows.insert(
-            id,
-            Record {
-                cid,
-                origin: None,
-                floor: true,
-                phase: Phase::Issued,
-            },
-        );
         Ok(Issued {
             jid: self.jid,
             id,
@@ -231,20 +191,21 @@ impl Generations {
     /// Call only inside the matching verified COMMIT callback.
     pub fn commit(&mut self, ticket: Issued, parents: Parents, now: u64) -> Result<()> {
         let until = now.checked_add(PROVISIONAL).ok_or(Denied::Unavailable)?;
-        let row = self
-            .history
-            .rows
-            .get_mut(&ticket.id)
-            .ok_or(Denied::Ineligible)?;
-        if ticket.jid != self.jid
-            || ticket.cid != row.cid
-            || row.phase != Phase::Issued
-            || self.history.removed.contains(&row.cid)
-        {
+        if ticket.jid != self.jid {
             return Err(Denied::Ineligible);
         }
-        row.phase = Phase::Provisional(until);
-        self.keys.insert(ticket.id, Secret::Live(parents, None));
+        self.new_leaf(ticket.id, ticket.cid)?;
+        self.rows.insert(
+            ticket.id,
+            Row {
+                cid: ticket.cid,
+                origin: None,
+                floor: true,
+                phase: Phase::Provisional(until),
+                secret: Secret::Live(parents, None),
+                staging: None,
+            },
+        );
         Ok(())
     }
 
@@ -254,55 +215,42 @@ impl Generations {
         if !self.permits_legacy(cid) {
             return Err(Denied::Ineligible);
         }
-        for (old, row) in &mut self.history.rows {
-            if row.cid == cid
-                && !row.floor
-                && matches!(row.phase, Phase::Migrating | Phase::Omitted)
-            {
-                row.phase = Phase::Unknown;
-                self.keys.remove(old);
-            }
-        }
-        self.history.rows.insert(
+        self.rows
+            .retain(|_, row| !(row.cid == cid && !row.floor && row.phase == Phase::Migrating));
+        self.rows.insert(
             id,
-            Record {
+            Row {
                 cid,
                 origin: None,
                 floor: false,
                 phase: Phase::Migrating,
+                secret: Secret::Live(parents, None),
+                staging: None,
             },
         );
-        self.keys.insert(id, Secret::Live(parents, None));
         Ok(())
     }
 
     /// Apply eligibility before verification even when cleanup is delayed.
     pub fn lookup(&self, id: Id, kind: ProofKind, now: u64) -> Lookup<'_> {
-        let Some(phase) = self.history.phase(id) else {
+        let Some(row) = self.rows.get(&id) else {
             return Lookup::Unknown;
         };
-        match (phase, self.keys.get(&id)) {
-            (Phase::Retired(_, at), Some(Secret::Retired(keys)))
+        match (row.phase, &row.secret) {
+            (Phase::Retired(_, at), Secret::Retired(keys))
                 if now.saturating_sub(at) < RETENTION =>
             {
                 Lookup::Retired(id, keys)
             }
-            (
-                Phase::Issued
-                | Phase::Unknown
-                | Phase::Omitted
-                | Phase::Retired(..)
-                | Phase::Purged(..),
-                _,
-            ) => Lookup::Unknown,
+            (Phase::Retired(..), _) => Lookup::Unknown,
             (phase, _)
                 if phase.expired(now)
                     || (kind == ProofKind::Move
-                        && (phase != Phase::Active || self.staged.contains_key(&id))) =>
+                        && (phase != Phase::Active || row.staging.is_some())) =>
             {
                 Lookup::Unknown
             }
-            (_, Some(Secret::Live(keys, _))) => Lookup::Live {
+            (_, Secret::Live(keys, _)) => Lookup::Live {
                 id,
                 dev: &keys.dev,
                 mig: &keys.mig,
@@ -311,34 +259,35 @@ impl Generations {
         }
     }
 
-    fn active(&self, id: Id) -> Result<&Parents> {
-        match (self.history.rows.get(&id), self.keys.get(&id)) {
-            (Some(row), Some(Secret::Live(keys, None)))
-                if row.phase == Phase::Active && !self.staged.contains_key(&id) =>
-            {
-                Ok(keys)
-            }
+    fn active(&self, id: Id) -> Result<(Cid, &Parents)> {
+        match self.rows.get(&id) {
+            Some(row) if row.phase == Phase::Active && row.staging.is_none() => match &row.secret {
+                Secret::Live(keys, None) => Ok((row.cid, keys)),
+                _ => Err(Denied::Ineligible),
+            },
             _ => Err(Denied::Ineligible),
         }
     }
 
-    /// Check before signing another leaf. A stale operation cannot displace
-    /// its replacement even after all replay material has been erased.
+    /// Check before signing another leaf. While a move is pending, an identical
+    /// retry returns the cached receipt and a changed nonce or CSR is refused.
     pub fn retry(&self, parent: Id, request: &MoveRequest, now: u64) -> Result<Option<&Receipt>> {
         self.active(parent)?;
         let digest = operation_hash(parent, request.operation());
-        for (id, row) in &self.history.rows {
+        for row in self.rows.values() {
             if !row
                 .origin
-                .as_ref()
                 .is_some_and(|r| r.parent == parent && r.operation_hash == digest)
             {
                 continue;
             }
-            if !matches!(row.phase, Phase::Moving(until) if now<until) {
+            let Phase::Moving(until) = row.phase else {
                 return Err(Denied::Replay);
+            };
+            if now >= until {
+                return Ok(None);
             }
-            let Some(Secret::Live(_, Some(saved))) = self.keys.get(id) else {
+            let Secret::Live(_, Some(saved)) = &row.secret else {
                 return Err(Denied::Unavailable);
             };
             if saved.response_for(parent, request).is_none() {
@@ -366,34 +315,31 @@ impl Generations {
         let cid = sha256(leaf);
         self.new_leaf(id, cid)?;
         let until = now.checked_add(PROVISIONAL).ok_or(Denied::Unavailable)?;
+        let (parent_cid, parent_keys) = self.active(parent)?;
         let response = Moved::issue(&request, id, nonce, leaf).ok_or(Denied::Ineligible)?;
         let keys = response
-            .parents(&request, &self.active(parent)?.mig, &self.jid)
+            .parents(&request, &parent_keys.mig, &self.jid)
             .ok_or(Denied::Unavailable)?;
         let origin = Relation {
             promoted: false,
             parent,
+            parent_cid,
             operation_hash: operation_hash(parent, request.operation()),
         };
         let receipt = Receipt::new(parent, request, response).ok_or(Denied::Unavailable)?;
-        for (old, row) in &mut self.history.rows {
-            if matches!(row.phase, Phase::Moving(_))
-                && row.origin.as_ref().is_some_and(|r| r.parent == parent)
-            {
-                row.phase = Phase::Unknown;
-                self.keys.remove(old);
-            }
-        }
-        self.history.issued(cid);
-        self.keys
-            .insert(id, Secret::Live(keys, Some(Box::new(receipt))));
-        self.history.rows.insert(
+        self.rows.retain(|_, row| {
+            !(matches!(row.phase, Phase::Moving(_))
+                && row.origin.is_some_and(|r| r.parent == parent))
+        });
+        self.rows.insert(
             id,
-            Record {
+            Row {
                 cid,
                 origin: Some(origin),
                 floor: true,
                 phase: Phase::Moving(until),
+                secret: Secret::Live(keys, Some(Box::new(receipt))),
+                staging: None,
             },
         );
         Ok(())
@@ -401,7 +347,11 @@ impl Generations {
 
     fn tombstone(&self, id: Id, now: u64) -> Result<Secret> {
         now.checked_add(RETENTION).ok_or(Denied::Unavailable)?;
-        let Some(Secret::Live(keys, _)) = self.keys.get(&id) else {
+        let Some(Row {
+            secret: Secret::Live(keys, _),
+            ..
+        }) = self.rows.get(&id)
+        else {
             return Err(Denied::Unavailable);
         };
         Tombstone::derive(&keys.dev, &keys.mig)
@@ -411,15 +361,15 @@ impl Generations {
 
     /// Call only after verifying fresh traffic AUTH under the same lock.
     pub fn promote(&mut self, id: Id, now: u64) -> Result<Promotion> {
-        if self.staged.contains_key(&id) {
+        if self.rows.get(&id).is_some_and(|row| row.staging.is_some()) {
             return Err(Denied::Ineligible);
         }
         self.promote_locked(id, now)
     }
 
     fn promote_locked(&mut self, id: Id, now: u64) -> Result<Promotion> {
-        let row = self.history.rows.get(&id).ok_or(Denied::Ineligible)?;
-        if row.phase.expired(now) || !matches!(self.keys.get(&id), Some(Secret::Live(..))) {
+        let row = self.rows.get(&id).ok_or(Denied::Ineligible)?;
+        if row.phase.expired(now) || !matches!(row.secret, Secret::Live(..)) {
             return Err(Denied::Ineligible);
         }
         let effect = match row.phase {
@@ -427,105 +377,76 @@ impl Generations {
             Phase::Provisional(_) => Promotion::Paired(row.cid),
             Phase::Migrating => Promotion::Enforced(row.cid),
             Phase::Moving(_) => {
-                let parent = row.origin.as_ref().ok_or(Denied::Unavailable)?.parent;
+                let parent = row.origin.ok_or(Denied::Unavailable)?.parent;
                 self.active(parent)?;
                 let tombstone = self.tombstone(parent, now)?;
-                self.keys.insert(parent, tombstone);
-                self.history
-                    .rows
-                    .get_mut(&parent)
-                    .expect("active parent")
-                    .phase = Phase::Retired(Retirement::Replaced, now);
+                let parent_row = self.rows.get_mut(&parent).expect("active parent");
+                parent_row.secret = tombstone;
+                parent_row.phase = Phase::Retired(Retirement::Replaced, now);
                 Promotion::Moved {
                     predecessor: parent,
                     successor: id,
                 }
             }
-            _ => return Err(Denied::Ineligible),
+            Phase::Retired(..) => return Err(Denied::Ineligible),
         };
-        let row = self.history.rows.get_mut(&id).expect("checked generation");
+        let row = self.rows.get_mut(&id).expect("checked generation");
         if let Some(origin) = &mut row.origin {
             origin.promoted = true;
         }
         row.phase = Phase::Active;
         row.floor = true;
-        if let Some(Secret::Live(_, replay)) = self.keys.get_mut(&id) {
+        if let Secret::Live(_, replay) = &mut row.secret {
             *replay = None;
         }
         Ok(effect)
     }
 
-    /// Explicit owner action only. Walk permanent links even when the
-    /// ancestor's replacement tombstone is no longer present.
+    /// Explicit owner action. Walk surviving move relations (covering an active
+    /// device plus any in-flight or in-window successor).
     pub fn revoke(&mut self, cid: Cid, now: u64) -> Result<Removal> {
-        let affected = self.affected(self.history.descendants(cid));
+        let affected = self.affected(self.descendants(cid));
         self.revoke_set(&affected, now)?;
         Ok(affected)
     }
 
-    fn revoke_set(&mut self, affected: &Removal, now: u64) -> Result<()> {
-        let Removal {
-            certificates,
-            generations,
-        } = affected;
+    fn revoke_set(&mut self, affected: &Removal, now: u64) -> Result<bool> {
         let mut prepared = Vec::new();
-        for &id in generations {
-            let phase = self.history.rows[&id].phase;
-            if !phase.expired(now)
-                && !matches!(
-                    phase,
-                    Phase::Issued
-                        | Phase::Unknown
-                        | Phase::Omitted
-                        | Phase::Retired(..)
-                        | Phase::Purged(..)
-                )
-            {
+        for &id in &affected.generations {
+            let Some(row) = self.rows.get(&id) else {
+                continue;
+            };
+            if !row.phase.expired(now) && !matches!(row.phase, Phase::Retired(..)) {
                 prepared.push((id, self.tombstone(id, now)?));
             }
         }
-        self.expire(now);
+        let mut changed = self.expire(now);
         for (id, secret) in prepared {
-            self.staged.remove(&id);
-            self.keys.insert(id, secret);
-            self.history
-                .rows
-                .get_mut(&id)
-                .expect("prepared generation")
-                .phase = Phase::Retired(Retirement::Revoked, now);
-        }
-        for id in generations {
-            let row = self.history.rows.get_mut(id).expect("known generation");
-            if row.phase == Phase::Issued {
-                row.phase = Phase::Unknown;
+            if let Some(row) = self.rows.get_mut(&id) {
+                row.staging = None;
+                row.secret = secret;
+                row.phase = Phase::Retired(Retirement::Revoked, now);
+                changed = true;
             }
         }
-        self.history.removed.extend(certificates);
-        Ok(())
+        // Flip a still-valid Replaced predecessor to Revoked while preserving its
+        // original timestamp so startup recovery removes it without extending TTL.
+        for &id in &affected.generations {
+            if let Some(row) = self.rows.get_mut(&id)
+                && let Phase::Retired(Retirement::Replaced, at) = row.phase
+            {
+                row.phase = Phase::Retired(Retirement::Revoked, at);
+                changed = true;
+            }
+        }
+        Ok(changed)
     }
 
-    /// Purge protected bytes. Keep only keyless history after expiry.
-    pub fn expire(&mut self, now: u64) {
-        for (id, phase) in &mut self.history.detached {
-            if let Phase::Retired(reason, at) = *phase
-                && phase.cleanup_due(now)
-            {
-                *phase = Phase::Purged(reason, at);
-                self.keys.remove(id);
-            }
-        }
-        for (id, row) in &mut self.history.rows {
-            if row.phase.expired(now) {
-                row.phase = Phase::Unknown;
-                self.staged.remove(id);
-                self.keys.remove(id);
-            } else if let Phase::Retired(reason, at) = row.phase
-                && now.saturating_sub(at) >= RETENTION
-            {
-                row.phase = Phase::Purged(reason, at);
-                self.keys.remove(id);
-            }
-        }
+    /// Remove expired provisional/move rows and tombstones past the retention TTL.
+    pub fn expire(&mut self, now: u64) -> bool {
+        let before = self.rows.len();
+        self.rows.retain(|_, row| !row.phase.cleanup_due(now));
+        self.rows.len() != before
     }
 }
 

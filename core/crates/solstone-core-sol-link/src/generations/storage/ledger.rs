@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Plan from the complete authenticated files. The ordinary ledger's
-//! ClientEntry projection cannot reproduce all pairing or future metadata.
+//! Raw-JSON helpers for `link/authorized_clients.json` so projections preserve
+//! unknown fields and exact numeric tokens written by newer clients.
 
 use super::*;
 use crate::{
@@ -11,61 +11,13 @@ use crate::{
 };
 use serde_json::value::RawValue;
 
-type Digest = [u8; 32];
-
-/// Verify the complete original snapshot, including positive evidence
-/// for absent files, the destination, operation and current clock bounds.
-pub struct Image<'a> {
-    pub target: Digest,
-    pub binding: Binding,
-    pub history: History,
-    pub ledger: Option<&'a [u8]>,
-    pub backup: Backup<'a>,
-    pub now: u64,
-    pub high_water: u64,
-    pub attested: &'a dyn Fn(&Image<'_>) -> bool,
-}
-
-pub struct Reviewed {
-    input: Digest,
-    review: Review,
-}
-
-/// Only a proposed publication. It cannot independently authorize a copy
-/// or admission. The decision digest is stable across revision allocation
-/// and expiry. Verify the exact output bytes separately on publication.
-pub struct Proposed {
-    decision: Digest,
-    ledger: Option<Vec<u8>>,
-    records: Records,
-}
-
-impl fmt::Debug for Proposed {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Proposed([redacted])")
-    }
-}
-
-impl Proposed {
-    pub fn decision(&self) -> Digest {
-        self.decision
-    }
-    pub fn ledger(&self) -> Option<&[u8]> {
-        self.ledger.as_deref()
-    }
-    pub fn records(&self) -> &Records {
-        &self.records
-    }
-}
-
 struct Inventory<'a> {
-    rows: Vec<Row>,
+    cids: Vec<Cid>,
     raw: Vec<(Option<Cid>, &'a RawValue)>,
 }
 
-// Traverse the complete document under the ordinary JSON depth limit.
-// Reject duplicate keys and the private map tag serde_json::Value can
-// interpret as embedded JSON. Raw slices below preserve reviewed bytes.
+// Traverse the complete document under serde_json's depth limit, rejecting
+// duplicate keys and the private RawValue map tag.
 struct UniqueJson;
 
 impl<'de> serde::de::Visitor<'de> for UniqueJson {
@@ -112,27 +64,27 @@ impl<'de> serde::de::Visitor<'de> for UniqueJson {
         Ok(self)
     }
 }
+
 impl<'de> Deserialize<'de> for UniqueJson {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> std::result::Result<Self, D::Error> {
         d.deserialize_any(UniqueJson)
     }
 }
 
-pub mod backup;
-
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
-pub(crate) fn seed_inventory(jid: Id, bytes: &[u8]) -> Result<BTreeSet<Cid>> {
+pub(in crate::generations::storage) fn seed_inventory(
+    jid: Id,
+    bytes: &[u8],
+) -> Result<BTreeSet<Cid>> {
     let mut ids = BTreeSet::new();
-    for row in inventory(jid, Some(bytes))?.rows {
-        if !ids.insert(row.cid) {
+    for cid in inventory(jid, Some(bytes))?.cids {
+        if !ids.insert(cid) {
             return Err(BAD);
         }
     }
     Ok(ids)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
-pub(crate) fn omit_retired(
+pub(in crate::generations::storage) fn omit_retired(
     jid: Id,
     bytes: &[u8],
     retired: &BTreeSet<Cid>,
@@ -149,7 +101,6 @@ pub(crate) fn omit_retired(
     encode(&kept).map(Some)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(in crate::generations::storage) fn move_fingerprint(
     jid: Id,
     bytes: &[u8],
@@ -167,7 +118,7 @@ pub(in crate::generations::storage) fn move_fingerprint(
         .iter()
         .position(|(cid, _)| *cid == Some(old))
         .ok_or(BAD)?;
-    // Preserve all unknown fields and numeric tokens, even on the moved row.
+    // Preserve all unknown fields and numeric tokens on the moved row.
     let mut fields: BTreeMap<String, &RawValue> =
         serde_json::from_str(raw[index].get()).map_err(|_| BAD)?;
     let digest = new.iter().map(|b| format!("{b:02x}")).collect::<String>();
@@ -179,7 +130,6 @@ pub(in crate::generations::storage) fn move_fingerprint(
     encode(&raw)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(in crate::generations::storage) fn pair_row(
     jid: Id,
     ledger: Option<&[u8]>,
@@ -224,7 +174,7 @@ fn inventory(jid: Id, ledger: Option<&[u8]>) -> Result<Inventory<'_>> {
         }
     };
     let mut inventory = Inventory {
-        rows: Vec::new(),
+        cids: Vec::new(),
         raw: Vec::with_capacity(raw.len()),
     };
     let identity = jid.iter().map(|b| format!("{b:02x}")).collect::<String>();
@@ -243,115 +193,10 @@ fn inventory(jid: Id, ledger: Option<&[u8]>) -> Result<Inventory<'_>> {
                 return Err(BAD);
             }
             let cid = certificate_digest(&text("fingerprint")?).ok_or(BAD)?;
-            inventory.rows.push(Row {
-                cid,
-                digest: sha256(object.get().as_bytes()),
-            });
+            inventory.cids.push(cid);
             Some(cid)
         };
         inventory.raw.push((cid, object));
     }
     Ok(inventory)
 }
-
-impl<'a> Image<'a> {
-    fn inspect(&self) -> Result<(Digest, Inventory<'a>)> {
-        if self.target == [0; 32]
-            || matches!(self.history,History::Surviving{target,..} if target!=self.target)
-            || !(self.attested)(self)
-        {
-            return Err(BAD);
-        }
-        let input = sha256(&encode(&(
-            "spl-restore-input-v1",
-            self.target,
-            self.binding,
-            self.history,
-            self.ledger.map(sha256),
-            match self.backup {
-                Backup::VerifiedLegacy => None,
-                Backup::Protected(bytes) => Some(sha256(bytes)),
-            },
-        ))?);
-        Ok((input, inventory(self.binding.jid, self.ledger)?))
-    }
-
-    pub fn review(&self) -> Result<Reviewed> {
-        let (input, inventory) = self.inspect()?;
-        let review = Snapshot {
-            binding: self.binding,
-            history: self.history,
-            ledger: &inventory.rows,
-            backup: self.backup,
-            attested: &|_| (self.attested)(self),
-        }
-        .review()?;
-        Ok(Reviewed { input, review })
-    }
-
-    pub fn reconcile(&self, staged: Staged) -> Result<Proposed> {
-        self.plan(|_, snapshot, now| staged.reconcile(snapshot, now))
-    }
-
-    fn plan(
-        &self,
-        apply: impl FnOnce(Digest, &Snapshot<'_>, u64) -> Result<Import>,
-    ) -> Result<Proposed> {
-        let (input, inventory) = self.inspect()?;
-        let snapshot = Snapshot {
-            binding: self.binding,
-            history: self.history,
-            ledger: &inventory.rows,
-            backup: self.backup,
-            attested: &|_| (self.attested)(self),
-        };
-        let Import {
-            authorized,
-            records,
-        } = apply(input, &snapshot, self.now.max(self.high_water))?;
-        let decision = sha256(&encode(&("spl-restore-choice-v1", input, &authorized))?);
-        let ledger = match self.ledger {
-            None => None,
-            Some(original) => {
-                let keep: Vec<_> = inventory
-                    .raw
-                    .iter()
-                    .filter_map(|(cid, object)| {
-                        cid.is_none_or(|c| authorized.contains(&c))
-                            .then_some(*object)
-                    })
-                    .collect();
-                Some(if keep.len() == inventory.raw.len() {
-                    original.to_vec()
-                } else {
-                    encode(&keep)?
-                })
-            }
-        };
-        if !(self.attested)(self) {
-            return Err(BAD);
-        }
-        Ok(Proposed {
-            decision,
-            ledger,
-            records,
-        })
-    }
-}
-
-impl Reviewed {
-    pub fn eligible(&self) -> &BTreeSet<Cid> {
-        self.review.eligible()
-    }
-    pub fn apply(self, image: &Image<'_>, selection: Option<&[Cid]>) -> Result<Proposed> {
-        image.plan(|input, snapshot, now| {
-            if input != self.input {
-                return Err(BAD);
-            }
-            self.review.apply(snapshot, selection, now)
-        })
-    }
-}
-
-#[cfg(all(test, feature = "full-tests"))]
-mod tests;

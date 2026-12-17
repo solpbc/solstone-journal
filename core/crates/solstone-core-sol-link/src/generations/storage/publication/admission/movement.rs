@@ -68,22 +68,21 @@ impl AdmissionLedger<'_> {
             return Err(BAD);
         }
         let (files, identity) = self.move_context()?;
-        files.with_lock(false, |store| {
+        files.with_lock(|store| {
             let now = time()?;
             view::current(store, view, now)?;
-            let (mut history, mut home, _) = recover(store, now, false)?;
+            let (mut home, _) = recover(store, now, false)?;
             let refresh = std::cell::Cell::new(true);
             let result = (|| {
-                let mut sample = |store: &mut _, history, home: &mut Generations| {
-                    at_decision(store, history, home, parent, &mut time).map_err(|_| {
+                let mut sample = |store: &mut _, home: &mut Generations| {
+                    at_decision(store, home, parent, &mut time).map_err(|_| {
                         refresh.set(false);
                         BAD
                     })
                 };
-                let (h, now) = sample(store, history, &mut home)?;
-                history = h;
+                let now = sample(store, &mut home)?;
                 let fresh = home.retry(parent, request, now)?.is_none();
-                let cid = home.history.rows.get(&parent).ok_or(BAD)?.cid;
+                let cid = home.rows.get(&parent).ok_or(BAD)?.cid;
                 let authorized = || self.permits(cid).is_ok_and(|ok| ok) && active();
                 if !authorized() {
                     return Err(BAD);
@@ -99,13 +98,13 @@ impl AdmissionLedger<'_> {
                     if self.permits(sha256(&leaf))? || !authorized() {
                         return Err(BAD);
                     }
-                    let (h, now) = sample(store, history, &mut home)?;
+                    let now = sample(store, &mut home)?;
                     // Expiry cleanup can outlive the leg.
                     if !self.current() || !active() {
                         return Err(BAD);
                     }
                     home.stage_move(parent, request.clone(), id, nonce, &leaf, now)?;
-                    history = publish(store, Some(h), &home, now).map_err(|_| {
+                    publish(store, &home, now).map_err(|_| {
                         refresh.set(false);
                         BAD
                     })?;
@@ -119,12 +118,14 @@ impl AdmissionLedger<'_> {
                 if self.permits(sha256(leaf))? || !authorized() {
                     return Err(BAD);
                 }
-                store.barrier().inspect_err(|_| refresh.set(false))?;
+                // On `fresh == true`, `publish` already synced the file and
+                // directory atomically. On `fresh == false` retries, no extra
+                // directory barrier is issued beyond the original publish.
                 if !self.current() || !active() {
                     return Err(BAD);
                 }
                 // Resample after the last blocking identity check.
-                let (_, now) = sample(store, history, &mut home)?;
+                let now = sample(store, &mut home)?;
                 let receipt = home.retry(parent, request, now)?.ok_or(BAD)?;
                 let response = receipt
                     .response_for(parent, request)

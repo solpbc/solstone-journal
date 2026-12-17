@@ -209,7 +209,7 @@ workspace = true
 
 [features]
 # Managed desktop integration only. Not part of default or shipped builds.
-spl2 = ["host","dep:zeroize", "dep:solstone-core-setup", "dep:solstone-core-installation-identity"]
+spl2 = ["host", "dep:zeroize"]
 glow-dev = ["solstone-core-ingest/glow-dev"]
 journal-pds = ["solstone-core-journal-cli/journal-pds"]
 full-tests = ["solstone-core-thinking/test-hooks", "solstone-core-sol-link/test-hooks"]
@@ -330,9 +330,6 @@ ureq.workspace = true
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 solstone-core-update = { workspace = true }
 
-[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
-solstone-core-setup = { workspace = true, optional = true }
-
 [target.'cfg(unix)'.dependencies]
 nix = { workspace = true, features = ["signal"] }
 
@@ -377,16 +374,12 @@ solstone-core-mcp-endpoint = { workspace = true, features = ["tile-reads"] }
 
 [target.'cfg(unix)'.dev-dependencies]
 zeroize = "1"
-solstone-core-setup.workspace = true
-solstone-core-installation-identity.workspace = true
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }
 
 [target.'cfg(windows)'.dev-dependencies]
 zeroize = "1"
-solstone-core-installation-identity = { workspace = true, features = ["test-hooks"] }
 solstone-core-callosum = { workspace = true, features = ["test-fixtures", "test-hooks"] }
 
 [target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
 zeroize = { version = "1", optional = true }
-solstone-core-installation-identity = { workspace = true, optional = true }
 solstone-core-local-endpoint.workspace = true

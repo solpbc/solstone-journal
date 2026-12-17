@@ -38,7 +38,7 @@ impl AdmissionLedger<'_> {
         if identity.certificate_der() != binding.ca {
             return Err(BAD);
         }
-        files.with_lock(false, |store| {
+        files.with_lock(|store| {
             view::current(store, view, wall_clock()?)?;
             if self.permits(ticket.cid)? {
                 return Err(BAD);
@@ -54,7 +54,7 @@ impl AdmissionLedger<'_> {
             // section. Explicit closure during that work wins over COMMIT.
             let ready = recover(store, wall_clock()?, false)?;
             if !self.current() || !binding.live(view, active) {
-                store.clock().refresh(ready.1);
+                store.clock().refresh(ready.0);
                 return Err(BAD);
             }
             let mut pending = Some(ready);
@@ -68,7 +68,7 @@ impl AdmissionLedger<'_> {
                     wall_clock(),
                 )
             });
-            if let Some((_, home, _)) = pending {
+            if let Some((home, _)) = pending {
                 store.clock().refresh(home);
             }
             let ack = result.map_err(|_| BAD)?;
@@ -82,7 +82,7 @@ impl AdmissionLedger<'_> {
 
 pub(in crate::generations::storage::publication) fn stage_pair(
     store: &mut impl LockedRecords,
-    (h, mut home, _): (HistoryFile, Generations, u64),
+    (mut home, _): (Generations, u64),
     ticket: Issued,
     parents: Parents,
     mut stage: Staging,
@@ -99,17 +99,17 @@ pub(in crate::generations::storage::publication) fn stage_pair(
         store.clock().refresh(home);
         return Persistence::NoWrite;
     }
-    home.staged.insert(id, stage);
-    match publish(store, Some(h), &home, now) {
+    if let Some(row) = home.rows.get_mut(&id) {
+        row.staging = Some(stage);
+    }
+    match publish(store, &home, now) {
         Ok(_) => {
             store.clock().refresh(home);
             Persistence::Stored
         }
         Err(Failure::Uncertain) => Persistence::Uncertain,
         Err(_) => {
-            // Release the claim. Reconcile any surviving prepare before
-            // screening an unrelated device or starting another ceremony.
-            if let Ok((_, previous, _)) = recover(store, wall, false) {
+            if let Ok((previous, _)) = recover(store, wall, false) {
                 store.clock().refresh(previous);
             }
             Persistence::NoWrite

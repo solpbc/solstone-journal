@@ -840,7 +840,6 @@ mod platform {
             _journal_root: root,
             _lease: lease,
             identity: state.identity,
-            startup_open: true.into(),
             retained_self_heartbeat: Some(state.retained_self_heartbeat),
             retained_readiness: None,
             last_completed_sync_result: Some(state.last_completed_sync_result),

@@ -5,7 +5,7 @@ use super::*;
 use crate::{
     generations::{
         publication::admission::{Candidate, PairProjection, Status},
-        storage::restore_import::ledger::{move_fingerprint, pair_row, seed_inventory},
+        storage::ledger::{move_fingerprint, pair_row, seed_inventory},
     },
     ledger::{ClientEntry, ClientRole},
     pairing_identity::Platform,
@@ -31,13 +31,13 @@ pub(super) fn successor(jid: Id, bytes: &[u8], c: Candidate) -> Result<Option<Ve
 
 pub(super) fn pair(
     jid: Id,
-    roots: [solstone_core_journal_io::ObjectIdentity; 2],
+    root: solstone_core_journal_io::ObjectIdentity,
     instance_id: &str,
     bytes: Option<&[u8]>,
     pair: &PairProjection<'_>,
 ) -> Result<Option<Vec<u8>>> {
     let c = pair.candidate;
-    if pair.roots != Some(roots)
+    if pair.root != Some(root)
         || c.predecessor.is_some()
         || !matches!(c.status, Status::Provisional | Status::Active)
         || c.kind != ProofKind::Traffic

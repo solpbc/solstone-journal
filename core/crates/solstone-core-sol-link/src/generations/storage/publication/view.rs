@@ -44,7 +44,7 @@ pub struct ProofView {
 }
 
 impl ProofView {
-    /// Fixed when the service is installed. Rechecked under lock at publication.
+    /// Fixed when the service is opened. Rechecked under lock at publication.
     pub fn journal_id(&self) -> Id {
         self.jid
     }
@@ -56,17 +56,24 @@ impl fmt::Debug for ProofView {
     }
 }
 
-/// Replace the service's previous view. No bootstrap through this entry.
-/// A failed start leaves the old view inactive.
+/// Replace the service's previous view, auto-initializing an absent record.
+/// Resets the in-process watermark and fence set so an in-place point-in-time
+/// restore (which keeps the same journal root identity) matches a fresh process.
 pub fn start_view(store: &mut impl LockedRecords, now: u64) -> Result<ProofView> {
-    store.clock().invalidate();
-    store.clock().latest.state().1 = Weak::new();
-    let (_, home, _) = recover(store, now, false)?;
+    {
+        let clock = store.clock();
+        clock.invalidate();
+        clock.fenced.clear();
+        let mut state = clock.latest.state();
+        state.0 = 0;
+        state.1 = Weak::new();
+    }
+    let (home, _) = recover(store, now, true)?;
     let view = ProofView {
         jid: store.jid(),
         rows: Arc::new(Mutex::new(None)),
     };
-    store.clock().binding = store.view_roots();
+    store.clock().binding = store.view_root();
     store.clock().latest.state().1 = Arc::downgrade(&view.rows);
     store.clock().refresh(home);
     Ok(view)
@@ -85,11 +92,11 @@ pub fn inspect_legacy<T>(
 }
 
 pub(super) fn current(store: &mut impl LockedRecords, view: &ProofView, now: u64) -> Result<()> {
-    let roots = store.view_roots();
+    let root = store.view_root();
     let jid = store.jid();
     let clock = store.clock();
     clock.observe(now);
-    if clock.binding != roots
+    if clock.binding != root
         || !clock.current_view(jid, view)
         || view.rows.lock().map_err(|_| BAD)?.is_none()
     {
@@ -112,34 +119,24 @@ impl HomeClock {
         let Some(rows) = state.1.upgrade() else {
             return;
         };
-        // Keep only proof-bearing rows. Forget duplicate metadata and
+        // Keep only proof-bearing rows. Forget staging metadata and move
         // receipts immediately, including the operation and CSR.
         home.expire(state.0);
-        home.staged.clear();
-        home.history.confirmed = None;
-        home.history
-            .detached
-            .retain(|id, _| home.keys.contains_key(id));
-        home.history.removed.clear();
-        home.history.rekeys.clear();
-        home.history.successors.clear();
-        home.history.rows.retain(|id, row| {
+        for row in home.rows.values_mut() {
             row.origin = None;
-            home.keys.contains_key(id)
-        });
-        for secret in home.keys.values_mut() {
-            if let Secret::Live(_, receipt) = secret {
+            row.staging = None;
+            if let Secret::Live(_, receipt) = &mut row.secret {
                 *receipt = None;
             }
         }
         *rows.lock().unwrap_or_else(|p| p.into_inner()) = Some(home);
     }
 
-    pub(in crate::generations::storage) fn matches_roots(
+    pub(in crate::generations::storage) fn matches_root(
         &self,
-        roots: [solstone_core_journal_io::ObjectIdentity; 2],
+        root: solstone_core_journal_io::ObjectIdentity,
     ) -> bool {
-        self.binding == Some(roots)
+        self.binding == Some(root)
     }
 
     pub(super) fn current_view(&self, jid: Id, view: &ProofView) -> bool {
@@ -179,7 +176,7 @@ impl ProofView {
             .unwrap()
             .as_ref()
             .unwrap()
-            .keys
+            .rows
             .contains_key(&id)
     }
 }

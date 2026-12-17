@@ -6,8 +6,8 @@
 
 use super::*;
 use crate::generations::{
-    Cid, Denied, HomeFiles,
-    publication::{self, Failure, ProofView},
+    Cid, HomeFiles,
+    publication::{self, ProofView},
 };
 #[cfg(unix)]
 use nix::unistd::fsync;
@@ -68,10 +68,12 @@ impl RekeyAccess<'_> {
         let now = time()?;
         let eligible = self
             .files
-            .with_lock(false, |store| {
+            .with_lock(|store| {
                 publication::inspect_legacy(store, self.view, now, |home| match child {
                     None => home.permits_legacy(issuer),
-                    Some((child, repair)) => home.eligible_replay(issuer, child, repair),
+                    Some((child, _)) => {
+                        issuer != child && home.permits_legacy(issuer) && home.permits_legacy(child)
+                    }
                 })
             })
             .map_err(|_| OFF)?
@@ -95,16 +97,22 @@ impl RekeyAccess<'_> {
             return Err(DENY);
         }
         let child = certificate_digest(cid).ok_or(OFF)?;
+        if issuer == child {
+            return Err(DENY);
+        }
         let now = time()?;
-        self.files
-            .with_lock(false, |store| {
-                publication::fresh_legacy_issue(store, self.view, issuer, child, now, self.active)
+        let allowed = self
+            .files
+            .with_lock(|store| {
+                publication::inspect_legacy(store, self.view, now, |home| {
+                    home.permits_legacy(issuer) && home.fresh_cid(child).is_ok()
+                })
             })
             .map_err(|_| OFF)?
-            .map_err(|failure| match failure {
-                Failure::Refused(Denied::Ineligible | Denied::Collision) => DENY,
-                _ => OFF,
-            })?;
+            .map_err(|_| OFF)?;
+        if !allowed {
+            return Err(DENY);
+        }
         self.current(journal, caller)?;
         Ok(())
     }
@@ -268,26 +276,39 @@ impl<'a> Transaction<'a> {
         prior: Option<&FileObservation>,
         bytes: Option<&[u8]>,
     ) -> Result<(), MigrationError> {
-        let authority = || self.bound(dir).map_err(|_| String::new());
-        let previous = prior.map(|v| &v.0);
-        let link = self.lock.link();
-        if dir.identity() == link.identity() {
-            if name != OsStr::new(LEDGER) {
+        let authority = || {
+            self.bound(dir).map_err(|_| String::new())?;
+            if seed::read(dir, name).map_err(|_| String::new())?.as_ref() != prior {
+                return Err(String::new());
+            }
+            Ok(())
+        };
+        if let Some(contents) = bytes {
+            let link = self.lock.link();
+            let outcome = if dir.identity() == link.identity() {
+                if name != OsStr::new(LEDGER) {
+                    return Err(OFF);
+                }
+                io::atomic_replace_detailed_bound_checked(
+                    link,
+                    self.lock.held(),
+                    name,
+                    contents,
+                    0o600,
+                    &authority,
+                )
+            } else {
+                io::atomic_replace_from_bound_stage_checked(
+                    dir, dir, name, contents, 0o600, &authority,
+                )
+            }
+            .map_err(|_| OFF)?;
+            if !matches!(outcome, io::DetailedAtomicOutcome::Published) {
                 return Err(OFF);
             }
-            io::checkpoint_ntfs_ledger(link, self.lock.held(), previous, bytes, &authority)
         } else {
-            io::checkpoint_ntfs_operation(
-                link,
-                self.lock.held(),
-                dir,
-                name,
-                previous,
-                bytes,
-                &authority,
-            )
+            authority().map_err(|_| OFF)?;
         }
-        .map_err(|_| OFF)?;
         self.bound(dir)
     }
 

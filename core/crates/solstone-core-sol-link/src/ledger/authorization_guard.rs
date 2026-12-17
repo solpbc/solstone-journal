@@ -41,10 +41,6 @@ impl AuthorizationGuard {
         }
         let root = target.root();
         let link = open_link(&root)?;
-        #[cfg(windows)]
-        if !link.is_local_ntfs() {
-            return Err(());
-        }
         let held = io::hold_exclusive_parent_lock_bound_checked(
             &link,
             OsStr::new("authorized_clients.json"),
@@ -68,26 +64,6 @@ impl AuthorizationGuard {
     #[cfg(windows)]
     pub(crate) fn held(&self) -> &io::BoundParentLock {
         &self.held
-    }
-
-    #[cfg(unix)]
-    pub(crate) fn restore(hold: &io::whole_journal_restore::TargetRestoreHold) -> Result<Self, ()> {
-        if io::read_only_locks_enabled() {
-            return Err(());
-        }
-        let root = hold.drained_root().map_err(|_| ())?;
-        let link = open_link(&root)?;
-        let held = io::open_existing_parent_lock_bound(
-            &link,
-            OsStr::new("authorized_clients.json.lock"),
-            std::time::Duration::ZERO,
-            io::DEFAULT_LOCK_POLL_INTERVAL,
-        )
-        .map_err(|_| ())?
-        .ok_or(())?;
-        let guard = Self { root, link, held };
-        guard.check()?;
-        Ok(guard)
     }
 
     pub(crate) fn link(&self) -> &Directory {
@@ -171,10 +147,6 @@ impl AuthorizationGuard {
 
     pub(crate) fn check(&self) -> Result<(), ()> {
         same(&self.root, &self.link)?;
-        #[cfg(windows)]
-        if !io::preflight_ntfs_ledger(&self.link, &self.held) {
-            return Err(());
-        }
         self.held
             .revalidate_bound(&self.link, OsStr::new("authorized_clients.json.lock"))
             .map_err(|_| ())

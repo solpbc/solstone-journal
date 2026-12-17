@@ -19,15 +19,6 @@ pub struct WindowsFileIdentity {
     file_id: [u8; 16],
 }
 
-impl From<WindowsFileIdentity> for crate::media::MediaIdentity {
-    fn from(identity: WindowsFileIdentity) -> Self {
-        Self::Windows {
-            volume: identity.volume_serial,
-            file_id: identity.file_id,
-        }
-    }
-}
-
 impl WindowsFileIdentity {
     /// Reconstruct an identity decoded from a fixed-width on-disk representation.
     #[cfg(test)]

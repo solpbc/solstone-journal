@@ -130,18 +130,14 @@ impl AdmissionGuard for Policy<'_> {
         self.guard.current() && (self.active)()
     }
 
-    fn authorize(
-        &mut self,
-        c: Candidate,
-        transfers: &std::collections::BTreeMap<Cid, Cid>,
-    ) -> Result<(), Refusal> {
+    fn authorize(&mut self, c: Candidate) -> Result<(), Refusal> {
         if c.kind == ProofKind::Move && c.status != Status::Active {
             return Err(Refusal::Unavailable);
         }
         if c.predecessor.is_some() {
             self.guard
                 .ledger
-                .check_successor(c, transfers)
+                .check_successor(c)
                 .map_err(|_| Refusal::Unavailable)?;
         } else {
             if c.status == Status::Moving {
@@ -298,7 +294,7 @@ pub(super) async fn legacy(
         let service = guard.service;
         service
             .files
-            .with_lock(false, |store| {
+            .with_lock(|store| {
                 publication::inspect_legacy(store, &service.view, now, |home| {
                     if let Some(cid) = digest {
                         if !home.permits_legacy(cid) {

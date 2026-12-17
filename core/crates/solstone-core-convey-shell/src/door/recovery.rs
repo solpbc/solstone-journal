@@ -106,48 +106,6 @@ pub(super) use population::Carriers;
 ))]
 pub(super) use population::Scope;
 
-#[cfg(all(
-    windows,
-    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
-))]
-fn confirm_port(
-    root: &solstone_core_journal_io::JournalRoot,
-    port: u16,
-    outcome: &solstone_core_journal_config_write::BoundConfigOutcome,
-    check: &dyn Fn() -> Result<(), String>,
-) -> Option<()> {
-    use solstone_core_journal_config_write::{
-        BoundConfigOutcome, DirectoryFlush, MAX_BOUND_CONFIG_BYTES,
-    };
-    use solstone_core_journal_io as io;
-    use std::ffi::OsStr;
-    let config =
-        io::open_windows_flat_directory_bound(root, OsStr::new("config"), root.canonical_path())
-            .ok()??;
-    let current = io::windows_sync_dir::read_single_link_file_bounded(
-        &config,
-        OsStr::new("journal.json"),
-        MAX_BOUND_CONFIG_BYTES,
-    )
-    .ok()??;
-    if let BoundConfigOutcome::Published(record) = outcome
-        && (record.directory_flush != DirectoryFlush::Unavailable
-            || record.durability_uncertainty.is_some()
-            || record.observation_uncertainty.is_some()
-            || record.confirmation_refusal.is_some()
-            || record.published_identity != Some(current.identity().into())
-            || record.candidate_sha256
-                != solstone_core_journal_config::fingerprint_journal_config_bytes(current.bytes()))
-    {
-        return None;
-    }
-    let settings: serde_json::Value = serde_json::from_slice(current.bytes()).ok()?;
-    if settings["pairing"]["direct_port"].as_u64() != Some(u64::from(port)) {
-        return None;
-    }
-    io::confirm_ntfs_observation(&config, &current, check).ok()
-}
-
 impl DoorLifecycle {
     fn check_recovery_root(&self, journal: &std::path::Path) -> Result<(), String> {
         self.target_use
@@ -196,10 +154,6 @@ impl DoorLifecycle {
         &self,
         journal: &std::path::Path,
     ) -> Result<(), String> {
-        #[cfg(not(all(
-            windows,
-            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
-        )))]
         use solstone_core_journal_config_write::{BoundConfigOutcome, DirectoryFlush};
         use solstone_core_journal_io::JournalRoot;
         use std::sync::Arc;
@@ -229,20 +183,12 @@ impl DoorLifecycle {
                 &root, port, &check,
             )
             .map_err(|error| error.to_string())?;
-        #[cfg(all(
-            windows,
-            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
-        ))]
-        confirm_port(&root, port, &transaction.outcome, &check)
-            .ok_or("bound port publication is uncertain")?;
-        #[cfg(not(all(
-            windows,
-            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
-        )))]
         match transaction.outcome {
             BoundConfigOutcome::Unchanged => {}
             BoundConfigOutcome::Published(publication)
-                if publication.directory_flush == DirectoryFlush::Synced
+                if (publication.directory_flush == DirectoryFlush::Synced
+                    || (cfg!(windows)
+                        && publication.directory_flush == DirectoryFlush::Unavailable))
                     && publication.durability_uncertainty.is_none()
                     && publication.observation_uncertainty.is_none()
                     && publication.confirmation_refusal.is_none() => {}
@@ -374,5 +320,150 @@ mod tests {
         };
         listener.retire().await;
         assert!(dropped.load(Ordering::Acquire), "accepted carrier joined");
+    }
+
+    #[cfg(all(
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    #[tokio::test]
+    async fn managed_door_auto_inits_restores_in_place_and_fails_closed_on_corrupt_state() {
+        use crate::door::selection_tests::support::Fixture;
+        use crate::door::{AuthorizedClientsRead, DeviceDoorAuthorization};
+        use crate::door::{DoorLifecycle, DoorStartOptions, RelayAdmissionRegistry};
+        use axum::Router;
+        use solstone_core_sol_link::generations::{HomeFiles, publication};
+        use spl_core::{generation::Parents, proof::ProofKind};
+        use std::time::{Duration, SystemTime, UNIX_EPOCH};
+        use tokio::sync::watch;
+
+        let f = Fixture::established(1);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            for path in [&f.root, &f.root.join("link")] {
+                std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
+            }
+            std::fs::set_permissions(
+                f.root.join("link/authorized_clients.json"),
+                std::fs::Permissions::from_mode(0o600),
+            )
+            .unwrap();
+        }
+        let make_door = || {
+            let (tx, _) = watch::channel(DeviceDoorAuthorization::from(
+                AuthorizedClientsRead::Missing,
+            ));
+            let d = DoorLifecycle::new(DoorStartOptions {
+                journal_root: f.root.clone(),
+                port: 0,
+                network_ipv4: None,
+                handshake_timeout: Duration::from_secs(10),
+                stream_stall_timeout: Duration::from_secs(10),
+                router: Router::new(),
+                carrier_loop_iterations: Default::default(),
+                handshake_authorization_read_ticks: Default::default(),
+                authorization_sender: tx,
+                relay_admissions: Arc::new(RelayAdmissionRegistry::new()),
+            });
+            d.loopback_carriers.enable_managed();
+            d
+        };
+
+        let state_path = f.root.join("link/spl2.json");
+        assert!(!state_path.exists());
+        let d = make_door();
+        assert!(d.ensure_started().await);
+        assert!(state_path.is_file());
+
+        // Capture T1 with one paired Provisional device.
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let hex = f.instance_id.replace('-', "");
+        let jid: [u8; 16] =
+            std::array::from_fn(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap());
+        let id = [0x51; 16];
+        let cid = [0x52; 32];
+        let keys = Parents {
+            dev: [0x53; 32],
+            mig: [0x54; 32],
+        };
+        let service = d.loopback_carriers.proofs().unwrap();
+        service
+            .files
+            .with_lock(|s| {
+                let ticket = publication::issue(s, id, cid, now).unwrap();
+                publication::commit(s, ticket, keys, now).unwrap();
+            })
+            .unwrap();
+        let t1_bytes = std::fs::read(&state_path).unwrap();
+
+        // Advance to T2 far past T1's provisional deadline and revoke.
+        service
+            .files
+            .with_lock(|s| {
+                publication::revoke(s, cid, now + 100_000).unwrap();
+            })
+            .unwrap();
+        drop(service);
+
+        // Same-process pause -> in-place restore of T1 -> resume resets clock watermark.
+        d.pause_for_recovery(&f.root).await.unwrap();
+        std::fs::write(&state_path, &t1_bytes).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&state_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        }
+        d.resume_after_recovery(&f.root).await.unwrap();
+        let resumed = d.loopback_carriers.proofs().unwrap();
+        resumed
+            .files
+            .with_lock(|s| {
+                publication::inspect(s, now, |g, current| {
+                    assert!(matches!(
+                        g.lookup(id, ProofKind::Traffic, current),
+                        spl_core::proof::Lookup::Live { .. }
+                    ));
+                    Ok(())
+                })
+                .unwrap();
+            })
+            .unwrap();
+        drop(resumed);
+
+        // Same-process pause -> in-place restore of T0 (absent) -> resume recreates empty file.
+        d.pause_for_recovery(&f.root).await.unwrap();
+        std::fs::remove_file(&state_path).unwrap();
+        d.resume_after_recovery(&f.root).await.unwrap();
+        assert!(state_path.is_file());
+        let empty = d.loopback_carriers.proofs().unwrap();
+        empty
+            .files
+            .with_lock(|s| {
+                publication::inspect(s, now, |g, _| {
+                    assert!(g.permits_legacy(cid));
+                    Ok(())
+                })
+                .unwrap();
+            })
+            .unwrap();
+        drop(empty);
+        d.shutdown_and_wait().await;
+
+        // Corrupt link/spl2.json withholds managed door without overwriting bytes.
+        std::fs::write(&state_path, b"corrupt").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&state_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        }
+        let d2 = make_door();
+        assert!(!d2.ensure_started().await);
+        d2.shutdown_and_wait().await;
+        assert_eq!(std::fs::read(&state_path).unwrap(), b"corrupt");
+        let _ = HomeFiles::open(&f.root.canonicalize().unwrap(), jid).unwrap();
     }
 }

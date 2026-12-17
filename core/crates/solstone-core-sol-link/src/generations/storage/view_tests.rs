@@ -9,7 +9,7 @@ fn proof_view_tracks_reopen_and_rejects_a_different_home() {
     let f = Fixture::new();
     let first = f.initialized();
     let view = first
-        .with_lock(false, |store| {
+        .with_lock(|store| {
             let ticket = tx::issue(store, A, X, 2).unwrap();
             tx::commit(store, ticket, keys(9), 3).unwrap();
             tx::start_view(store, 4).unwrap()
@@ -31,7 +31,7 @@ fn proof_view_tracks_reopen_and_rejects_a_different_home() {
         Err(Refusal::Unavailable)
     ));
     reopened
-        .with_lock(false, |store| {
+        .with_lock(|store| {
             assert!(matches!(
                 first.screen(&view, 6, &make(9)),
                 Err(Refusal::Unavailable)
@@ -41,7 +41,7 @@ fn proof_view_tracks_reopen_and_rejects_a_different_home() {
         .unwrap();
     assert!(first.screen(&view, 8, &make(9)).is_ok());
     let replacement = reopened
-        .with_lock(false, |store| tx::start_view(store, 9))
+        .with_lock(|store| tx::start_view(store, 9))
         .unwrap()
         .unwrap();
     assert!(matches!(
@@ -57,7 +57,7 @@ fn proof_view_rejected_screens_still_observe_expiry() {
         let f = Fixture::new();
         let home = f.initialized();
         let old = home
-            .with_lock(false, |store| {
+            .with_lock(|store| {
                 let ticket = tx::issue(store, A, X, 2).unwrap();
                 tx::commit(store, ticket, keys(9), 3).unwrap();
                 tx::start_view(store, 4).unwrap()
@@ -67,13 +67,13 @@ fn proof_view_rejected_screens_still_observe_expiry() {
         let auth = Auth::decode(&wire, [7; 32]).unwrap();
         let replacement = f
             .home()
-            .with_lock(false, |s| tx::start_view(s, 5))
+            .with_lock(|s| tx::start_view(s, 5))
             .unwrap()
             .unwrap();
         assert!(home.screen(&replacement, 902, &auth).is_ok());
         if busy == 2 {
             f.home()
-                .with_lock(false, |s| {
+                .with_lock(|s| {
                     tx::inspect(s, 902, |_, _| {
                         assert!(matches!(
                             home.screen(&replacement, 903, &auth),
@@ -86,7 +86,7 @@ fn proof_view_rejected_screens_still_observe_expiry() {
                 .unwrap();
         } else if busy == 1 {
             f.home()
-                .with_lock(false, |_| {
+                .with_lock(|_| {
                     assert!(matches!(
                         home.screen(&replacement, 903, &auth),
                         Err(Refusal::Unavailable)
@@ -104,10 +104,10 @@ fn proof_view_rejected_screens_still_observe_expiry() {
             home.screen(&replacement, 902, &auth),
             Err(Refusal::Unknown)
         ));
-        home.with_lock(false, |store| {
+        home.with_lock(|store| {
             tx::inspect(store, 902, |state, now| {
                 assert_eq!(now, 903);
-                assert!(!state.keys.contains_key(&A));
+                assert!(!state.rows.contains_key(&A));
                 Ok(())
             })
         })
@@ -126,7 +126,7 @@ fn proof_view_separates_roots_with_the_same_committed_jid() {
     }
     other.jid = f.jid;
     let view = first
-        .with_lock(false, |store| {
+        .with_lock(|store| {
             let ticket = tx::issue(store, A, X, 2).unwrap();
             tx::commit(store, ticket, keys(9), 3).unwrap();
             tx::start_view(store, 4).unwrap()
@@ -135,17 +135,11 @@ fn proof_view_separates_roots_with_the_same_committed_jid() {
     let (_, wire) = Pending::begin(ProofKind::Traffic, A, [7; 32], &keys(9).dev).unwrap();
     let auth = Auth::decode(&wire, [7; 32]).unwrap();
     assert!(f.home().screen(&view, 5, &auth).is_ok());
-    for (root, account) in [
-        (&f.journal, &other.account),
-        (&other.journal, &f.account),
-        (&other.journal, &other.account),
-    ] {
-        let different = HomeFiles::open(root, account, f.jid).unwrap();
-        assert!(matches!(
-            different.screen(&view, 6, &auth),
-            Err(Refusal::Unavailable)
-        ));
-    }
+    let different = HomeFiles::open(&other.journal, f.jid).unwrap();
+    assert!(matches!(
+        different.screen(&view, 6, &auth),
+        Err(Refusal::Unavailable)
+    ));
     let different = other.initialized();
     assert!(matches!(
         first.screen(&view, 7, &auth),
@@ -155,9 +149,6 @@ fn proof_view_separates_roots_with_the_same_committed_jid() {
         different.screen(&view, 7, &auth),
         Err(Refusal::Unavailable)
     ));
-    let fresh = first
-        .with_lock(false, |s| tx::start_view(s, 8))
-        .unwrap()
-        .unwrap();
+    let fresh = first.with_lock(|s| tx::start_view(s, 8)).unwrap().unwrap();
     assert!(first.screen(&fresh, 9, &auth).is_ok());
 }
