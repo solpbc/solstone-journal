@@ -420,7 +420,11 @@ impl AppService {
             ]),
             Self::Sense => argv.push("sense".to_owned()),
             Self::Cortex => argv.push("cortex".to_owned()),
-            Self::Spl => argv.push("spl".to_owned()),
+            // why: `-v` is what logs the relay link's lifecycle and health
+            // transitions. It goes after the token: the dispatcher takes a
+            // leading `-v` as its own flag, and the native spec already
+            // supplies `service`.
+            Self::Spl => argv.extend(["spl".to_owned(), "-v".to_owned()]),
             Self::Mcp => argv.extend(["mcp".to_owned(), "service".to_owned()]),
             Self::McpLocalDoor => argv.extend(["mcp".to_owned(), "local-door".to_owned()]),
         }
@@ -3155,6 +3159,25 @@ mod tests {
         assert_eq!(
             &argv[if cfg!(windows) { 2 } else { 1 }..],
             ["mcp".to_owned(), "local-door".to_owned()].as_slice()
+        );
+    }
+
+    #[test]
+    fn spl_is_launched_verbose_through_the_journal_dispatcher() {
+        use std::ffi::OsString;
+
+        let argv = super::AppService::Spl.production_argv(std::path::Path::new("journal"), 5015);
+        let args = argv[if cfg!(windows) { 2 } else { 1 }..]
+            .iter()
+            .map(OsString::from)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            solstone_core_journal_cli::evaluate_args(&args),
+            solstone_core_journal_cli::JournalCommand::Known {
+                token: "spl",
+                rest: vec![OsString::from("-v")],
+                verbose: false,
+            }
         );
     }
 

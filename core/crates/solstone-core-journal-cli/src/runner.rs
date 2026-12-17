@@ -287,6 +287,15 @@ mod tests {
         ));
     }
 
+    #[test]
+    fn supervised_spl_verbose_reaches_the_service_after_its_preset() {
+        let spec = crate::processes::native_process_spec_for("spl").expect("spl NativeProcessSpec");
+        assert_eq!(
+            native_process_args(spec, &[OsString::from("-v")]),
+            ["spl", "service", "-v"].map(OsString::from)
+        );
+    }
+
     #[cfg(unix)]
     #[test]
     fn native_process_args_preserve_non_utf8_owner_arguments() {
