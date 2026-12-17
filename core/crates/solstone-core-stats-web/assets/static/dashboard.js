@@ -192,6 +192,7 @@
     const total = processed + repairable;
     const rawPct = total > 0 ? Math.round((processed / total) * 100) : 100;
     const pct = repairable > 0 ? Math.min(99, rawPct) : rawPct;
+    const fillWidth = repairable > 0 ? Math.min(97, pct) : pct;
     return el('div', {className: 'progress-card'}, [
       el('h3', {}, [title]),
       // These are all-time totals, not the 30-day backlog window above —
@@ -200,7 +201,7 @@
       el('div', {className: 'progress-bar'}, [
         el('div', {
           className: 'progress-fill',
-          style: {width: `${pct}%`}
+          style: {width: `${fillWidth}%`}
         }, [`${pct}%`])
       ]),
       el('div', {className: 'progress-stats'}, [

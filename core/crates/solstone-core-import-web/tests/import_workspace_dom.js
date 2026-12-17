@@ -961,7 +961,7 @@ function runImportRowColumns() {
   vm.runInContext(functionSource(workspace, 'renderImportRow'), context);
   assert.strictEqual(
     vm.runInContext("formatImportStats(0, 0)", context),
-    '0 entries • 0 entities',
+    '0 entries · 0 entities',
     'measured zero is 0 not a dash'
   );
 
@@ -3529,7 +3529,7 @@ function runMeasuredZeroIsNotUnknown() {
   assert.strictEqual(vm.runInContext('formatStatValue(0)', context), '0', 'a measured zero renders as 0');
   assert.strictEqual(
     vm.runInContext('formatImportStats(0, 0)', context),
-    '0 entries • 0 entities',
+    '0 entries · 0 entities',
     'a measured zero is not an unknown in the history stats either'
   );
 

@@ -582,6 +582,25 @@ async function issueReadCases() {
   document.activeElement = priorActive;
   document.querySelectorAll = priorAll;
 
+  const dupCidHtml = renderVitalsHtml({
+    ...ordinary,
+    capture_health: {
+      status: 'active',
+      registry: 'registry_complete',
+      clients: [
+        { name: 'My Mac', cid: 'sha256:abcdef1234567890', status: 'active', failing: false, capture_elapsed_ms: 60000 },
+        { name: 'My Mac', cid: 'sha256:987654fedcba0123', status: 'stale', failing: false, capture_elapsed_ms: 3600000 },
+      ],
+      unassessed: [
+        { name: 'My Mac', cid: 'sha256:1122334455667788', reason: 'awaiting_first_delivery', reach: 'direct' },
+      ],
+    },
+  });
+  assert(dupCidHtml.includes('My Mac (abcdef)'), dupCidHtml);
+  assert(dupCidHtml.includes('My Mac (987654)'), dupCidHtml);
+  assert(dupCidHtml.includes('My Mac (112233)'), dupCidHtml);
+  assert(!dupCidHtml.includes('(sha256)'), dupCidHtml);
+
   console.log('vitals render and issue-read contracts passed');
 }
 let issueReadDone = false;

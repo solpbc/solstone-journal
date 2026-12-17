@@ -1,0 +1,47 @@
+{
+  "description": "Work inspection when every day was checked but one or more items could not be read.",
+  "context": "Journal window, Status view. Replaces the generic incomplete line when days_inspected equals days_total and at least one unreadable item was reported.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "checked",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "range",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "unreadable",
+      "type": "string"
+    },
+    {
+      "name": "unreadable_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "2c5d9bc6084b0a26b6029fbfa25c04e15f0be450628508ff2da7d0205325ec47",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

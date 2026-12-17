@@ -2780,12 +2780,12 @@ journal.window.health.history.cost.consent = finishing { $recordings } older seg
 
 journal.window.health.history.counts = { $recording_quantity ->
         [one] { $recordings } segment and { $output_quantity ->
-            [one] { $outputs } daily output left
-           *[other] { $outputs } daily outputs left
+            [one] { $outputs } daily output left (excluding set-aside items and imports)
+           *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
         }
        *[other] { $recordings } segments and { $output_quantity ->
-            [one] { $outputs } daily output left
-           *[other] { $outputs } daily outputs left
+            [one] { $outputs } daily output left (excluding set-aside items and imports)
+           *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
         }
     }
 
@@ -3118,6 +3118,17 @@ journal.window.health.work.inspection.incomplete = { $quantity ->
             [one] { $checked }
            *[other] { $checked }
         } of { $total } days checked ({ $range }). the inspection is incomplete.
+    }
+
+journal.window.health.work.inspection.unreadable = { $quantity ->
+        [one] { $checked } of { $total } day checked ({ $range }). { $unreadable_quantity ->
+            [one] { $unreadable } item couldn't be read.
+           *[other] { $unreadable } items couldn't be read.
+        }
+       *[other] { $checked } of { $total } days checked ({ $range }). { $unreadable_quantity ->
+            [one] { $unreadable } item couldn't be read.
+           *[other] { $unreadable } items couldn't be read.
+        }
     }
 
 journal.window.health.work.inspection.stale = { $quantity ->
@@ -11322,7 +11333,7 @@ journal.window.health.visible.text.processing.details = processing details
 
 journal.window.health.visible.text.processing.status.unavailable = processing status unavailable.
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = programs that reach your journal without a browser, since your journal started. this list stays on this computer.
+journal.window.health.visible.text.programs.that.reach.your.journal.without = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = queued work status is unavailable.
 
@@ -20166,7 +20177,7 @@ journal.window.import.guide.apple.health.line4 = tap { $slot1 }, then your pictu
 
 journal.window.import.guide.apple.health.line5 = tap { $slot1 }, then { $slot2 }. a long history can take a while, so leave the app open until it finishes
 
-journal.window.import.guide.apple.health.line6 = send { $slot1 } to this computer. { $slot2 } to a mac, or saving it to Files and copying it across, both work
+journal.window.import.guide.apple.health.line6 = send { $slot1 } to the device you're uploading from. { $slot2 } to a mac, or saving it to Files and copying it across, both work
 
 journal.window.import.guide.apple.health.line7 = upload it here
 
@@ -29677,13 +29688,13 @@ journal.window.tiles.add.tab.address = public address
 
 journal.window.tiles.add.file.button = choose .tile file
 
-journal.window.tiles.add.file.drop = or drop a .tile file here (up to 4 MiB of contents, 6 MiB upload).
+journal.window.tiles.add.file.drop = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
 
 journal.window.tiles.add.file.selected = selected: { $filename } ({ $size })
 
 journal.window.tiles.add.file.missing = choose a .tile file first.
 
-journal.window.tiles.add.file.too.large = that file is over the 6 MiB limit. choose a smaller .tile file.
+journal.window.tiles.add.file.too.large = that file is over the 6 MB limit. choose a smaller .tile file.
 
 journal.window.tiles.add.file.submit = add tile
 
@@ -32121,3 +32132,21 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label } (w
 journal.window.agents.permission.summary.audio = audio
 
 journal.window.agents.permission.summary.screenshots = screenshots
+
+journal.window.facets.curation.set.aside.subtitle = handled or set aside automatically; not included in the count above.
+
+journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
+        [one] saved 1 choice as { $candidate_name }.
+       *[other] saved { $resolved } choices as { $candidate_name }.
+    }
+
+journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
+        [one] saved 1 choice as { $candidate_name }; { $remaining_quantity ->
+            [one] 1 left in this group.
+           *[other] { $remaining } left in this group.
+        }
+       *[other] saved { $resolved } choices as { $candidate_name }; { $remaining_quantity ->
+            [one] 1 left in this group.
+           *[other] { $remaining } left in this group.
+        }
+    }

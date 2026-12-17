@@ -3535,6 +3535,8 @@ fn reconcile_pass_with_roots(
             )?;
         }
     }
+    report.unreadable.sort();
+    report.unreadable.dedup();
     report.complete = report.unreadable.is_empty() && report.days_inspected == report.days_total;
     if stopped.load(Ordering::Acquire) {
         return Ok(Backlog::default());

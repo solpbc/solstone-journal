@@ -8508,6 +8508,22 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d6269677569747
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7175657374696f6e = quale elemento corrisponde a "{ $ambiguous_name }"?
 
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e7061727469616c = { $i18nCategory ->
+    [one] saved 1 choice as { $candidate_name }; { $i18nCategory-remaining_quantity ->
+        [one] 1 left in this group.
+       *[other] { $remaining } left in this group.
+    }
+   *[other] saved { $resolved } choices as { $candidate_name }; { $i18nCategory-remaining_quantity ->
+        [one] 1 left in this group.
+       *[other] { $remaining } left in this group.
+    }
+}
+
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e72656365697074 = { $i18nCategory ->
+    [one] saved 1 choice as { $candidate_name }.
+   *[other] saved { $resolved } choices as { $candidate_name }.
+}
+
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e627574746f6e2e6c6162656c2e7472792e616761696e = riprova
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e646973636c6f737572652e6c6162656c2e696e646976696475616c2e7175657374696f6e732e616e642e736f7572636573 = singole domande e relative fonti
@@ -8817,6 +8833,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7265766965772e746
     [many] { $count } di suggerimenti da rivedere. scegli un gruppo per iniziare.
    *[other] { $count } suggerimenti da rivedere. scegli un gruppo per iniziare.
 }
+
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = handled or set aside automatically; not included in the count above.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e737065616b65722e6d657267652e7175657374696f6e = "{ $source_name }" e "{ $target_name }" potrebbero essere lo stesso parlante. vuoi unirli?
 
@@ -10419,20 +10437,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = per completare { $recordings } segmenti meno recenti, { $day_outputs } risultati giornalieri e { $activities } attività viene usato il modello che hai scelto. il tuo fornitore potrebbe addebitarti dei costi. il lavoro di oggi ha la precedenza.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] { $recordings } segmento e { $i18nCategory-output_quantity ->
-        [one] { $outputs } risultato del giorno rimasto
-        [many] { $outputs } di risultati del giorno rimasti
-       *[other] { $outputs } risultati del giorno rimasti
+    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
+        [one] { $outputs } daily output left (excluding set-aside items and imports)
+       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
     }
-    [many] { $recordings } di segmenti e { $i18nCategory-output_quantity ->
-        [one] { $outputs } risultato del giorno rimasto
-        [many] { $outputs } di risultati del giorno rimasti
-       *[other] { $outputs } risultati del giorno rimasti
-    }
-   *[other] { $recordings } segmenti e { $i18nCategory-output_quantity ->
-        [one] { $outputs } risultato del giorno rimasto
-        [many] { $outputs } di risultati del giorno rimasti
-       *[other] { $outputs } risultati del giorno rimasti
+   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
+        [one] { $outputs } daily output left (excluding set-aside items and imports)
+       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
     }
 }
 
@@ -11496,7 +11507,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f636
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f63657373696e672e7374617475732e756e617661696c61626c65 = stato dell'elaborazione non disponibile.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programmi che si connettono al tuo diario senza un browser, dall'avvio del tuo diario. questo elenco resta su questo computer.
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e7175657565642e776f726b2e7374617475732e69732e756e617661696c61626c65 = lo stato del lavoro in coda non è disponibile.
 
@@ -12026,6 +12037,17 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e737
         [many] { $checked }
        *[other] { $checked }
     } su { $total } giorni controllati ({ $range }). ultimo avanzamento noto, controllato { $checked_at }.
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e756e7265616461626c65 = { $i18nCategory ->
+    [one] { $checked } of { $total } day checked ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } item couldn't be read.
+       *[other] { $unreadable } items couldn't be read.
+    }
+   *[other] { $checked } of { $total } days checked ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } item couldn't be read.
+       *[other] { $unreadable } items couldn't be read.
+    }
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e72657472792e77616974 = il ragionamento non è riuscito più volte. il tuo diario aspetta qualche minuto prima di riprovare.
@@ -14250,7 +14272,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = tocca { "**Export All Health Data**" }, poi { "**Export**" }. una cronologia lunga può metterci un po', quindi lascia l'app aperta finché non finisce
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = invia { "**export.zip**" } a questo computer. puoi usare { "AirDrop" } verso un mac oppure salvare il file nell'app File e copiarlo
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6537 = caricalo qui
 
@@ -32758,7 +32780,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e6572726f722e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e627574746f6e = scegli file .tile
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = oppure rilascia qui un file .tile (fino a 4 MiB di contenuto, 6 MiB in caricamento).
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e6d697373696e67 = scegli prima un file .tile.
 
@@ -32768,7 +32790,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d6974 = aggi
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d697474696e67 = aggiunta in corso…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = quel file supera il limite di 6 MiB. scegli un file .tile più piccolo.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = that file is over the 6 MB limit. choose a smaller .tile file.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = aggiungi un riquadro
 

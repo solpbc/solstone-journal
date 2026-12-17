@@ -34,7 +34,7 @@ const RECENT_BACKLOG_DAY_WINDOW: usize = 30;
 const NO_ENGINE_ANALYSIS_TEXT: &str =
     "No model is chosen yet. Choose one in Thinking so your segments can be analyzed.";
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(crate) enum HealthError {
     InvalidRequest(String),
     MissingRequiredField(String),

@@ -7702,6 +7702,22 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d6269677569747
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7175657374696f6e = "{ $ambiguous_name }" နှင့် မည်သည့်ထည့်သွင်းချက် ကိုက်ညီသနည်း။
 
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e7061727469616c = { $i18nCategory ->
+    [one] saved 1 choice as { $candidate_name }; { $i18nCategory-remaining_quantity ->
+        [one] 1 left in this group.
+       *[other] { $remaining } left in this group.
+    }
+   *[other] saved { $resolved } choices as { $candidate_name }; { $i18nCategory-remaining_quantity ->
+        [one] 1 left in this group.
+       *[other] { $remaining } left in this group.
+    }
+}
+
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e72656365697074 = { $i18nCategory ->
+    [one] saved 1 choice as { $candidate_name }.
+   *[other] saved { $resolved } choices as { $candidate_name }.
+}
+
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e627574746f6e2e6c6162656c2e7472792e616761696e = ထပ်စမ်းပါ
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e646973636c6f737572652e6c6162656c2e696e646976696475616c2e7175657374696f6e732e616e642e736f7572636573 = မေးခွန်းတစ်ခုချင်းစီနှင့် ရင်းမြစ်များ
@@ -7949,6 +7965,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e726573706f6e73652
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7265766965772e746f74616c = { $i18nCategory ->
    *[other] ပြန်စစ်ရန် အကြံပြုချက် { $count } ခု ရှိသည်။ စတင်ရန် အုပ်စုတစ်ခု ရွေးပါ။
 }
+
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = handled or set aside automatically; not included in the count above.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e737065616b65722e6d657267652e7175657374696f6e = "{ $source_name }" နှင့် "{ $target_name }" တို့က ပြောသူတစ်ဦးတည်း ဖြစ်နိုင်သည်။ ပေါင်းစည်းမည်လား။
 
@@ -9423,8 +9441,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = ယခင် အပိုင်း { $recordings } ပိုင်း၊ နေ့စဉ်ရလဒ် { $day_outputs } ခုနှင့် လုပ်ဆောင်ချက် { $activities } ခုကို အပြီးလုပ်ရန် ရွေးထားသည့် မော်ဒယ်ကို သုံးမည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်။
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-   *[other] အပိုင်း { $recordings } ပိုင်းနှင့် { $i18nCategory-output_quantity ->
-       *[other] နေ့စဉ်ရလဒ် { $outputs } ခု ကျန်သည်
+    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
+        [one] { $outputs } daily output left (excluding set-aside items and imports)
+       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+    }
+   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
+        [one] { $outputs } daily output left (excluding set-aside items and imports)
+       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
     }
 }
 
@@ -10302,7 +10325,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f636
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f63657373696e672e7374617475732e756e617661696c61626c65 = စီမံလုပ်ဆောင်မှု အခြေအနေ မရနိုင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = ဂျာနယ် စတင်ကတည်းက ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို အသုံးပြုခဲ့သည့် ပရိုဂရမ်များ။ ဤစာရင်းသည် ဤကွန်ပျူတာပေါ်တွင်သာ ရှိနေသည်။
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e7175657565642e776f726b2e7374617475732e69732e756e617661696c61626c65 = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေ မရနိုင်ပါ။
 
@@ -10666,6 +10689,17 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e737
    *[other] ရက် { $total } ရက်အနက် { $i18nCategory-checked_quantity ->
        *[other] { $checked } ရက်
     } စစ်ဆေးပြီး ({ $range })။ နောက်ဆုံး သိရသည့် တိုးတက်မှုကို { $checked_at } တွင် စစ်ဆေးခဲ့သည်။
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e756e7265616461626c65 = { $i18nCategory ->
+    [one] { $checked } of { $total } day checked ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } item couldn't be read.
+       *[other] { $unreadable } items couldn't be read.
+    }
+   *[other] { $checked } of { $total } days checked ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } item couldn't be read.
+       *[other] { $unreadable } items couldn't be read.
+    }
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e72657472792e77616974 = စဉ်းစားမှု အကြိမ်အနည်းငယ် မအောင်မြင်ခဲ့ပါ။ ထပ်မစမ်းမီ သင့်ဂျာနယ်က မိနစ်အနည်းငယ် စောင့်နေသည်။
@@ -12582,7 +12616,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = { "**Export All Health Data**" } ကို နှိပ်ပြီး { "**Export**" } ကို နှိပ်ပါ။ မှတ်တမ်းရှည်လျှင် အချိန်ကြာနိုင်၍ ပြီးသည်အထိ အက်ပ်ကို ဖွင့်ထားပါ
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = { "**export.zip**" } ကို ဤကွန်ပျူတာသို့ ပို့ပါ။ mac သို့ { "AirDrop" } ဖြင့် ပို့နိုင်သည်၊ သို့မဟုတ် Files တွင် သိမ်းပြီး ကူးယူနိုင်သည်
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6537 = ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
@@ -29480,7 +29514,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e6572726f722e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e627574746f6e = .tile ဖိုင် ရွေး
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = သို့မဟုတ် .tile ဖိုင်ကို ဤနေရာသို့ ချပါ (အကြောင်းအရာ 4 MiB အထိ၊ အပ်လုဒ် 6 MiB)။
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e6d697373696e67 = .tile ဖိုင်ကို အရင် ရွေးပါ။
 
@@ -29490,7 +29524,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d6974 = tile
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d697474696e67 = ထည့်နေသည်…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = ထိုဖိုင်သည် 6 MiB ကန့်သတ်ချက်ထက် ကျော်သည်။ ပိုသေးသော .tile ဖိုင် ရွေးပါ။
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = that file is over the 6 MB limit. choose a smaller .tile file.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = tile တစ်ခု ထည့်
 

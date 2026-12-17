@@ -337,7 +337,7 @@
               "app_bar": true,
               "background_url": null,
               "date_nav": {
-                "allow_future": true,
+                "allow_future": false,
                 "step": null,
                 "unit": {
                   "none": "no activities",

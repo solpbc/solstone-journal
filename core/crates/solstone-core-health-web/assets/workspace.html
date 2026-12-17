@@ -90,6 +90,21 @@
   min-width: 44px;
 }
 
+.backlog-verdict-day {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .glance-sentence .glance-action {
+    display: flex;
+    width: fit-content;
+    margin-top: 0.25rem;
+  }
+}
+
 /* X-08's one unnamed 19px anchor: the token link inside the "processing
    details" disclosure. The sweep measured it at 186x19 with no class and no
    name, because the disclosure was closed and innerText reads empty there --
@@ -727,15 +742,16 @@ h2.card-title {
 
 .registered-client-label,
 .registered-client-skew {
-  font-size: 0.72em;
+  font-size: 0.75rem;
   border-radius: 999px;
   padding: 0.2em 0.55em;
+  border: 1px solid transparent;
 }
 
 .registered-client-label.connected { background: var(--success-wash); color: var(--success-ink); }
 .registered-client-label.stale { background: var(--warn-wash); color: var(--warn-ink); }
 .registered-client-label.disconnected,
-.registered-client-label.revoked { background: var(--hairline); color: var(--ink-soft); }
+.registered-client-label.revoked { background: var(--hairline); color: var(--ink-soft); border-color: var(--hairline-2); }
 .registered-client-label.failing { background: var(--danger-wash); color: var(--danger); }
 .registered-client-detail { color: var(--danger); font-size: 0.78em; margin-left: 0.5em; min-width: 0; overflow-wrap: anywhere; }
 .registered-client-recovery { color: var(--ink-faint); font-size: 0.78em; margin-left: 0.5em; min-width: 0; overflow-wrap: anywhere; }
@@ -1888,6 +1904,11 @@ h2.card-title {
 .integrity-finding-actions .integrity-btn--danger {
   margin-left: auto;
 }
+@media (max-width: 640px) {
+  .integrity-finding-actions .integrity-btn--danger {
+    margin-left: 0;
+  }
+}
 .integrity-link {
   color: var(--orange-text-aa);
   font-size: 0.85rem;
@@ -1915,6 +1936,23 @@ h2.card-title {
 .integrity-finding-details summary {
   cursor: pointer;
   color: var(--ink-soft);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.integrity-finding-details summary::-webkit-details-marker {
+  display: none;
+}
+.integrity-finding-details summary::before {
+  content: '▸';
+  display: inline-block;
+  font-size: 0.85em;
+  color: var(--ink-faint);
+  transition: transform 0.15s ease;
+}
+.integrity-finding-details[open] summary::before {
+  transform: rotate(90deg);
 }
 .integrity-finding-details code,
 .integrity-finding-details ul {
@@ -1950,6 +1988,8 @@ h2.card-title {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .integrity-maintenance-more-list {
   display: flex;
@@ -2023,6 +2063,41 @@ h2.card-title {
   background: var(--cream-bright);
   color: var(--ink-soft);
   border: 1px solid var(--hairline-2);
+}
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.action-btn:hover:not(:disabled) {
+  background: var(--cream-bright);
+  border-color: var(--ink-faint);
+}
+.action-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.action-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+[data-held-work-support] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 @media (max-width: 900px), (pointer: coarse) {
   .integrity-btn:not([hidden]),

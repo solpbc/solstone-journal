@@ -12,7 +12,7 @@ use serde_json::Value;
 
 pub use crate::token_log::usage_for_log;
 
-use crate::token_log::record_generate_usage;
+use crate::token_log::record_generate_usage_with_provider;
 
 const MAX_SAFE_FINISH_REASON_LENGTH: usize = 64;
 /// Generate context reserved for the private Glow words talent. Its token usage
@@ -79,13 +79,21 @@ pub struct ProviderResultAssessment {
 }
 
 pub fn assess_provider_result(view: ProviderResultView<'_>) -> ProviderResultAssessment {
+    assess_provider_result_for(view, None)
+}
+
+pub fn assess_provider_result_for(
+    view: ProviderResultView<'_>,
+    provider: Option<&str>,
+) -> ProviderResultAssessment {
     let private_glow_words = view.context == PRIVATE_GLOW_WORDS_CONTEXT;
     let token_log_error = if !private_glow_words && has_usage(view.usage) {
-        record_generate_usage(
+        record_generate_usage_with_provider(
             view.journal_path,
             view.model,
             view.context,
             &usage_for_log(view.usage),
+            provider,
         )
         .err()
     } else {

@@ -131,28 +131,64 @@
         });
         return;
       }
-      if (editApp) button(body, t('journal.window.sources.selective.action.cancel'), () => load());
+      const panel = frame.el(doc, 'div', 'ss-form-panel');
+      body.appendChild(panel);
+      if (editApp) button(panel, t('journal.window.sources.selective.action.cancel'), () => load());
       let client, secret;
       if (editApp || !status.has_app) {
-        body.appendChild(frame.text(doc, 'p', 'ss-note', copy('register')));
+        panel.appendChild(frame.text(doc, 'p', 'ss-note', copy('register')));
         const registration = frame.el(doc, 'div', 'ss-field');
-        body.appendChild(registration);
-        registration.appendChild(frame.text(doc, 'code', 'ss-note', redirect));
-        registration.appendChild(frame.text(doc, 'code', 'ss-note', mobileRedirect));
+        panel.appendChild(registration);
+        const copyLabel = t('journal.window.settings.button.label.copy');
+        const copiedLabel = t('journal.window.settings.visible.text.copied');
+        const copyFailedLabel = t('journal.window.settings.visible.text.couldn.t.copy.select.the.text');
+        const copyFeedback = frame.el(doc, 'p', 'ss-note', { role: 'status', 'aria-live': 'polite' });
+        copyFeedback.hidden = true;
+        const addCopyableUri = (uri) => {
+          const row = frame.el(doc, 'div', 'ss-uri-row');
+          row.appendChild(frame.text(doc, 'code', 'ss-note ss-uri-code', uri));
+          const copyBtn = frame.text(doc, 'button', 'ss-btn ss-uri-copy', copyLabel, {
+            type: 'button',
+            'aria-label': `${copyLabel} ${uri}`,
+          });
+          copyBtn.addEventListener('click', async () => {
+            try {
+              const write = global.convey && typeof global.convey.copyToClipboard === 'function'
+                ? global.convey.copyToClipboard(uri)
+                : global.navigator?.clipboard?.writeText
+                  ? global.navigator.clipboard.writeText(uri)
+                  : Promise.reject(new Error('clipboard unavailable'));
+              await write;
+              copyFeedback.hidden = true;
+              copyFeedback.textContent = '';
+              copyBtn.textContent = copiedLabel;
+              global.setTimeout(() => { copyBtn.textContent = copyLabel; }, 2000);
+            } catch (error) {
+              copyFeedback.textContent = copyFailedLabel;
+              copyFeedback.hidden = false;
+              if (global.logError) global.logError(error, { context: 'oura redirect uri copy failed' });
+            }
+          });
+          row.appendChild(copyBtn);
+          registration.appendChild(row);
+        };
+        addCopyableUri(redirect);
+        addCopyableUri(mobileRedirect);
+        registration.appendChild(copyFeedback);
         const portal = frame.text(doc, 'a', 'ss-btn', copy('portal'), {
           href: 'https://developer.ouraring.com/', target: '_blank', rel: 'noopener noreferrer',
         });
         registration.appendChild(portal);
-        client = field(body, copy('client'), 'text', 'oura-client');
-        secret = field(body, copy('secret'), 'password', 'oura-secret');
+        client = field(panel, copy('client'), 'text', 'oura-client');
+        secret = field(panel, copy('secret'), 'password', 'oura-secret');
       }
-      signInButtons(body, copy('connect'), (manual) => {
+      signInButtons(panel, copy('connect'), (manual) => {
         if (client && !client.value.trim()) { client.focus(); return; }
         if (secret && !secret.value.trim()) { secret.focus(); return; }
         const app = client ? { client_id: client.value.trim(), client_secret: secret.value.trim() } : null;
         if (secret) secret.value = '';
         void signIn(app, manual);
-      });
+      }, true);
     }
     async function signIn(app, manual) {
       if (active) return;
