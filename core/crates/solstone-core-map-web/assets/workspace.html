@@ -292,10 +292,13 @@
 
 .map-row[data-active] {
   background: var(--cream-bright);
+  box-shadow: inset 3px 0 var(--orange);
 }
 
 .map-row-time {
   color: var(--ink-soft);
+  text-wrap: balance;
+  white-space: pre-line;
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
 }
@@ -854,6 +857,11 @@ button.map-month-row:hover { background: var(--cream); }
     return zone ? `${shown}\u00a0${zone}` : shown;
   }
 
+  // If either endpoint needs a date, keep both dates visible.
+  function rangeDay(first, last, day) {
+    return first && last && first.day !== last.day ? null : day;
+  }
+
   // A range on one other clock names it once, at its end.
   function range(first, last, day) {
     if (first && !last) {
@@ -863,6 +871,7 @@ button.map-month-row:hover { background: var(--cream); }
       return window.JournalI18n.render('journal.window.map.time.until', [['end', String(moment(last, day))]]);
     }
     if (!first && !last) return "";
+    day = rangeDay(first, last, day);
     const sameZone = otherClock(first) && otherClock(first) === otherClock(last);
     return `${moment(first, day, !sameZone)}–\u200b${moment(last, day)}`;
   }
@@ -1046,7 +1055,8 @@ button.map-month-row:hover { background: var(--cream); }
     if (device.readings) counts.push(plural(device.readings, "reading"));
     if (device.visits) counts.push(plural(device.visits, "visit"));
     if (device.first && device.last && device.readings > 1) {
-      counts.push(window.JournalI18n.render('journal.window.map.date.time.range', [['first', String(moment(device.first, day))], ['last', String(moment(device.last, day))]]));
+      const displayDay = rangeDay(device.first, device.last, day);
+      counts.push(window.JournalI18n.render('journal.window.map.date.time.range', [['first', String(moment(device.first, displayDay))], ['last', String(moment(device.last, displayDay))]]));
     }
     const notes = deviceNotes(device).map((note) => `<p class="map-muted">${note}</p>`).join("");
     const isPhoto = device.platform === "photo" || device.word_key === "photo";
@@ -1176,9 +1186,10 @@ button.map-month-row:hover { background: var(--cream); }
         parts.push(window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo'));
         if (entry.arrival) parts.push(moment(entry.arrival, data.day));
       } else {
+        const displayDay = rangeDay(entry.arrival, entry.departure, data.day);
         parts.push(deviceDescription('visit', device, 'journal.window.map.entry.reported.visit'));
-        parts.push(entry.arrival ? window.JournalI18n.render('journal.window.map.entry.time.arrival', [['time', String(moment(entry.arrival, data.day))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.arrival'));
-        parts.push(entry.departure ? window.JournalI18n.render('journal.window.map.entry.time.departure', [['time', String(moment(entry.departure, data.day))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.departure'));
+        parts.push(entry.arrival ? window.JournalI18n.render('journal.window.map.entry.time.arrival', [['time', String(moment(entry.arrival, displayDay))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.arrival'));
+        parts.push(entry.departure ? window.JournalI18n.render('journal.window.map.entry.time.departure', [['time', String(moment(entry.departure, displayDay))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.departure'));
       }
     } else {
       parts.push(deviceDescription('from', device, 'journal.window.map.device.from'));
@@ -1222,8 +1233,14 @@ button.map-month-row:hover { background: var(--cream); }
     const why = reasons.length
       ? `<details class="map-why"><summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.why.these.words')}</summary><ul>${reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></details>`
       : "";
+    // In the narrow time column, let the offset wrap as a unit and
+    // start the second date on its own line for overnight records.
+    const first = entry.arrival || entry.first;
+    const last = entry.departure || entry.last;
+    let time = entryTime(entry, data.day).replaceAll('\u00a0UTC', ' UTC');
+    if (rangeDay(first, last, data.day) === null) time = time.replace('–\u200b', '–\n');
     return `<li class="map-row" data-map-entry="${index}">
-      <span class="map-row-time">${escapeHtml(entryTime(entry, data.day))}</span>
+      <span class="map-row-time">${escapeHtml(time)}</span>
       <span class="map-row-mark ${markClass(entry)}" aria-hidden="true"></span>
       <div><p class="map-row-title">${escapeHtml(entryTitle(entry))}</p>${where}${placeLink(entry.place_ref)}
       <p class="map-muted">${escapeHtml(entryMeta(entry, data))}</p>${why}${entryActions(entry, index)}</div></li>`;
@@ -1358,6 +1375,28 @@ button.map-month-row:hover { background: var(--cream); }
     const source = installed ? (installed.containment ? 'outlines' : 'places') : 'base';
     if (installed) elements.overture = link('https://docs.overturemaps.org/attribution/');
     return markupHtml(window.JournalI18n.renderMarkup(`journal.window.map.attribution.${source}`, [], { elements }));
+  }
+
+  // A grouped record can link to several segments. Only a unique record
+  // for this exact day, stream and segment can take us back to the right row.
+  function linkedEntry(entries, day) {
+    const target = new URLSearchParams(window.location.hash.slice(1));
+    const stream = target.get("stream");
+    const key = target.get("segment");
+    if (!stream || !key) return -1;
+    let found = -1;
+    for (const [index, entry] of entries.entries()) {
+      const matches = asArray(entry.segments).some((segment) => {
+        if (segment.segment !== key) return false;
+        const link = new URL(segment.url, window.location.origin);
+        return link.origin === window.location.origin && link.pathname === `/app/transcripts/${day}` &&
+          link.searchParams.get("stream") === stream && link.hash === `#${key}`;
+      });
+      if (!matches) continue;
+      if (found !== -1) return -1;
+      found = index;
+    }
+    return found;
   }
 
   function renderDay(data) {
@@ -1515,14 +1554,15 @@ button.map-month-row:hover { background: var(--cream); }
     mapState = { map, layers };
   }
 
-  function focusEntry(index, onMap) {
+  function focusEntry(index, onMap, scroll = { block: "nearest", behavior: "smooth" }) {
     root.querySelectorAll("[data-map-entry]").forEach((row) => {
       if (Number(row.getAttribute("data-map-entry")) === index) row.setAttribute("data-active", "");
       else row.removeAttribute("data-active");
     });
+    if (!scroll) return;
     const row = root.querySelector(`[data-map-entry="${index}"]`);
     if (!onMap) {
-      row?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+      row?.scrollIntoView?.(scroll);
       return;
     }
     const layer = mapState?.layers?.[index];
@@ -1558,7 +1598,7 @@ button.map-month-row:hover { background: var(--cream); }
     });
   }
 
-  async function loadDay(day, arrive) {
+  async function loadDay(day, arrive, centerLink = false) {
     if (!alive() || !DAY_RE.test(String(day || ""))) return;
     // The link that opened this day, or what had focus in the day a step
     // leaves, is about to leave the page. Focus moves before that, or it
@@ -1590,10 +1630,20 @@ button.map-month-row:hover { background: var(--cream); }
       syncMapPinOffer(hasStopOrPlace ? "places" : "location");
       if (refocus) focusArrived();
       reportMapReady("content");
+      const index = linkedEntry(entries, data.day);
+      if (index !== -1) {
+        // Let the router restore scroll and focus first. Back already has
+        // its own saved position, but should still show the highlight.
+        const hash = window.location.hash;
+        ctx.setTimeout(() => {
+          if (mine !== epoch || !alive() || window.location.hash !== hash) return;
+          focusEntry(index, false, centerLink ? { block: "center", behavior: "instant" } : null);
+        }, 0);
+      }
     } catch (err) {
       if (mine !== epoch || !alive()) return;
       syncMapPinOffer(null);
-      showError(err, () => loadDay(day, arrive));
+      showError(err, () => loadDay(day, arrive, centerLink));
       if (refocus) focusArrived();
       reportMapReady("error");
     }
@@ -3434,8 +3484,11 @@ button.map-month-row:hover { background: var(--cream); }
     });
     const page = pathView();
     if (page.page) loadPage(page);
-    else if (mountCtx.route && DAY_RE.test(String(mountCtx.route.day || ""))) loadDay(mountCtx.route.day);
-    else await openUndated();
+    else if (mountCtx.route && DAY_RE.test(String(mountCtx.route.day || ""))) {
+      // Only a new mount has an arrival mode. The router owns saved
+      // positions on in-place day steps, including a return via Back.
+      loadDay(mountCtx.route.day, false, window.solRouter?.arrival?.() !== "pop");
+    } else await openUndated();
     return { update(params) { showDay(params && params.day); } };
   }
 

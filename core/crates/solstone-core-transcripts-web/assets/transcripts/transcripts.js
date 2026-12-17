@@ -3989,13 +3989,14 @@
         desc = window.JournalI18n.render('journal.window.transcripts.location.only.readings', transcriptCount('readings', readings));
       }
       const countAttr = (hasReadings && readings > 0) ? ` data-location-count="${readings}"` : '';
-      const mapHref = `/app/map/${encodeURIComponent(day)}`;
+      const target = new URLSearchParams({ stream: selectedSegment.stream, segment: selectedSegment.key });
+      const mapHref = `/app/map/${encodeURIComponent(day)}#${target}`;
       panel.innerHTML = `
         <div class="tr-location-only-detail" data-location-only="true">
           <div class="surface-state surface-state--empty">
             <div class="surface-state-icon" aria-hidden="true">${window.ConveyIcons.svg('map-pin')}</div>
             <p class="surface-state-desc"${countAttr}>${escapeHtml(desc)}</p>
-            <p class="tr-location-map-back"><a class="tr-location-map-link" href="${mapHref}">${window.JournalI18n.renderHtml('journal.window.transcripts.link.label.open.in.map')}</a></p>
+            <p class="tr-location-map-back"><a class="tr-location-map-link" href="${escapeHtml(mapHref)}">${window.JournalI18n.renderHtml('journal.window.transcripts.link.label.open.in.map')}</a></p>
           </div>
         </div>
       `;
@@ -9656,7 +9657,7 @@
       }
       line.textContent = window.JournalI18n.render('journal.window.transcripts.day.latest', [
         ['device', humanizeStreamName(latest.stream)],
-        ['time', window.JournalFormat.segmentTimeOfDay(latest.end.replace(':', '') + '00')],
+        ['time', clockLabel(parseTime(latest.end))],
       ]);
       line.title = latest.stream;
     }

@@ -259,6 +259,8 @@ class DOMNode {
     return current;
   }
 
+  scrollIntoView() { this.scrolled = true; }
+
   get innerHTML() {
     if (!this.children || this.children.length === 0) {
       return this._innerHTML;
@@ -515,7 +517,7 @@ function makeClock() {
   };
 }
 
-async function run({ pathname, responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null }) {
+async function run({ pathname, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null }) {
   const timers = clock || { setTimeout, clearTimeout };
   const elements = {
     'map-shell': element('map-shell'),
@@ -549,10 +551,12 @@ async function run({ pathname, responses, withLeaflet = false, withGrid = true, 
       if (!(key in responses)) throw new Error(`unexpected fetch ${key}`);
       return responses[key];
     },
+    solRouter: { arrival: () => arrival },
     location: {
       pathname,
       search: '',
-      hash: '',
+      hash,
+      origin: 'https://journal.example',
       replace: (url) => hard.push(url),
     },
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
@@ -593,6 +597,8 @@ async function run({ pathname, responses, withLeaflet = false, withGrid = true, 
     window,
     document,
     console,
+    URL,
+    URLSearchParams,
     encodeURIComponent,
     decodeURIComponent,
     Number,
@@ -721,6 +727,57 @@ test('every supporting segment is linked from its record', async () => {
   assert.strictEqual((markup.match(/data-map-entry=/g) || []).length, day.entries.length);
 });
 
+test('a link from transcripts brings only a unique matching record into view', async () => {
+  async function opened(hash, entries = day.entries) {
+    const { elements } = await run({ pathname: '/app/map/20261002', hash, responses: {
+      '/app/map/api/day/20261002': { ...day, entries },
+    } });
+    const rows = elements['map-view-root'].querySelectorAll('[data-map-entry]');
+    assert.strictEqual(rows.length, entries.length);
+    return rows.filter(row => row.hasAttribute('data-active') && row.scrolled).map(row => row.getAttribute('data-map-entry'));
+  }
+  const target = '#stream=s&segment=090500_300';
+  assert.deepStrictEqual(await opened(target), ['1']);
+  assert.deepStrictEqual(await opened('#stream=s&segment=074500_300'), ['0']);
+  assert.deepStrictEqual(await opened('#stream=other&segment=090500_300'), []);
+  assert.deepStrictEqual(await opened(target, [...day.entries, day.entries[1]]), []);
+  assert.deepStrictEqual(await opened(''), []);
+  const { elements } = await run({ pathname: '/app/map/20261002', hash: target, arrival: 'pop',
+    responses: { '/app/map/api/day/20261002': day } });
+  const restored = elements['map-view-root'].querySelector('[data-active]');
+  assert.strictEqual(restored.getAttribute('data-map-entry'), '1');
+  assert.ok(!restored.scrolled, 'Back keeps the saved scroll position');
+
+  // Same-view day updates leave the initial arrival mode at push.
+  const view = await run({ pathname: '/app/map/20261002', hash: target, responses: {
+    '/app/map/api/day/20261002': day, '/app/map/api/day/20261003': { ...day, day: '20261003' },
+  } });
+  view.page.location.hash = '';
+  view.handle.update({ day: '20261003' });
+  await flush();
+  view.page.location.hash = target;
+  view.handle.update({ day: day.day });
+  await flush();
+  await flush();
+  const returned = view.elements['map-view-root'].querySelector('[data-active]');
+  assert.strictEqual(returned.getAttribute('data-map-entry'), '1');
+  assert.ok(!returned.scrolled, 'a day step back keeps the saved position too');
+});
+
+test('overnight records, visit details and device summaries date both endpoints', async () => {
+  const arrival = { ...day.entries[0].arrival, utc: '2026-10-01T18:14:00Z' };
+  const departure = { ...day.entries[0].departure, utc: '2026-10-02T07:44:00Z' };
+  const visit = { ...day.entries[0], arrival, departure };
+  const data = { ...day, devices: [{ ...day.devices[0], first: arrival, last: departure }], entries: [visit] };
+  const { workspace, elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': data } });
+  const device = elements['map-view-root'].innerHTML.split('map-columns')[0];
+  for (const text of [workspace.entryTime(visit, day.day), workspace.entryMeta(visit, data), device]) {
+    assert.ok(text.includes(workspace.moment(arrival, null)), text);
+    assert.ok(text.includes(workspace.moment(departure, null)), text);
+  }
+  assert.ok(!workspace.entryTime({ ...visit, arrival: null }, day.day).includes(workspace.moment(departure, null)));
+});
+
 test('a visit with no known ends shows neither end', async () => {
   const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': day } });
   const markup = elements['map-view-root'].innerHTML;
@@ -753,7 +810,7 @@ test('a time read on another clock carries its offset, once per range', async ()
   const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': zoned }, journalClock });
   const markup = elements['map-view-root'].innerHTML;
   assert.ok(markup.includes('10:01–\u200b10:17'), 'the journal\'s own clock carries no offset');
-  assert.ok(markup.includes('08:13–\u200b08:20\u00a0UTC\u22127'), 'another clock names its offset once, at the end');
+  assert.ok(markup.replaceAll('\u00a0', ' ').includes('08:13–\u200b08:20 UTC\u22127'), 'another clock names its offset once, at the end');
   assert.ok(!markup.includes('UTC\u22125'), 'the journal clock is never named');
 });
 
