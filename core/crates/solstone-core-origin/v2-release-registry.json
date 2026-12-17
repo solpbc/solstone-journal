@@ -77,6 +77,11 @@
       "record_sha256": "77a1849f88d79cd6866b4ffc515dd94964797a46d7ad4f6edd8c3e00e9b2c97b"
     },
     {
+      "version": "2.0.112",
+      "logical_target": "software/journal/2.0.112/release-record.json",
+      "record_sha256": "0916e68d8f0d75e2e5ab410ad21f4b2c69ddec5f7ecc1a33b0e3f14ea302deb0"
+    },
+    {
       "version": "2.0.12",
       "logical_target": "software/journal/2.0.12/release-record.json",
       "record_sha256": "52de06abc530cfc4bd424a459b9598a2e3f41def1fe9c9cd86d2b068ea7b1d8f"
