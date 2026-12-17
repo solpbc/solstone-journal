@@ -354,6 +354,17 @@ mod enabled {
             .write_all(b"xxxx")
             .unwrap();
         assert_eq!(glow::handler(&path), None);
+        assert_eq!(
+            owner.clone().oneshot(request(44)).await.unwrap().status(),
+            StatusCode::NOT_FOUND
+        );
+        let detail = get_transcripts_json(base, &format!("segment/{key}")).await;
+        let items = detail["glow"]["items"].as_array().unwrap();
+        assert!(
+            items
+                .iter()
+                .any(|i| i["modality"] == "voice" && i["at_ms"] == 0 && i["audio_url"].is_null())
+        );
         std::fs::remove_file(&path).unwrap();
         assert_eq!(fingerprint(), spoken);
         assert_eq!(
