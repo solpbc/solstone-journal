@@ -2736,6 +2736,196 @@ pass('Step 3 owner name field pre-fill, in-place error patch, focus move, input 
 }
 pass('location pane start-new, switch, gating, setup return, stale disk discard, and home reload');
 
+// Flow-driven can_change_journal sync (switch to unfinished journal, focused-input fast path,
+// confirm button, cmd:flow reply, journal-pane refresh, and stale-status epoch guard).
+{
+  const makeFolders = (overrides = {}) => ({
+    can_change_journal: true,
+    new_journal_confirm: { title: 'start a new journal?', body: 'stops current.', hosted: false },
+    other_journals: [{ path: 'C:\\journal-unfinished' }],
+    return_journal: {
+      path: 'C:\\journal-old',
+      label: 'go back to the journal in C:\\journal-old',
+      confirm_title: 'switch back?',
+      confirm_body: 'setup stops.',
+      hosted_share_other: null,
+      same_mark: false,
+    },
+    ...overrides,
+  });
+  const baseStatus = {
+    ...statusBody('running', true),
+    set_up: true,
+    service: { ...statusBody('running', true).service, journal: 'C:\\journal-old' },
+    folders: makeFolders(),
+  };
+  statusPlan.push(baseStatus);
+  identityPlan.push({ committed: true, instance_id: 'inst-old', mark: cachedSeedMark() });
+  paint(view({ phase: 'home', step: null, authoritative: true }));
+  await flush();
+  window.journalApp.receive({ type: 'status', status: baseStatus });
+  click('location');
+  await flush();
+  while (inbox.length > 0) inbox.shift();
+
+  // Hold two in-flight refreshStatus() calls across switchJournalAction to test both stale resolve and stale reject.
+  let staleStatusOkId = null;
+  let staleStatusErrId = null;
+  statusPlan.push(id => { staleStatusOkId = id; });
+  window.journalApp.receive({ type: 'shown' });
+  statusPlan.push(id => { staleStatusErrId = id; });
+  window.journalApp.receive({ type: 'shown' });
+  await flush();
+  if (staleStatusOkId == null || staleStatusErrId == null) {
+    throw new Error('expected two pending status calls from shown');
+  }
+
+  // Switch to unfinished journal where SwitchFinished returns can_change_journal: false while fetching state.
+  $('pane').querySelector('[data-switch-journal="C:\\journal-unfinished"]').click();
+  switchPlan.push({
+    status: {
+      ...statusBody('running', true),
+      set_up: false,
+      service: { ...statusBody('running', true).service, journal: 'C:\\journal-unfinished' },
+      folders: makeFolders({ can_change_journal: false, other_journals: [{ path: 'C:\\journal-old' }] }),
+    },
+    folders: makeFolders({ can_change_journal: false, other_journals: [{ path: 'C:\\journal-old' }] }),
+    flow: view({ phase: 'opening', step: null, busy: true }),
+  });
+  $('pane').querySelector('[data-confirm="switch-journal"]').querySelector('[data-confirm-action="switch"]').click();
+  await flush();
+
+  // Negative twin: StateLoaded with can_change_journal: false keeps return-journal disabled even when busy is false.
+  const markView = view({
+    phase: 'mark',
+    step: 3,
+    busy: false,
+    authoritative: true,
+    mark: { state: 'ready', proposal_id: 'p1', seed: cachedSeedMark() },
+  });
+  window.journalApp.receive({ type: 'flow', view: markView, can_change_journal: false });
+  if (!root().querySelector('[data-setup-action="return-journal"]')?.disabled) {
+    throw new Error('return-journal enabled while flow can_change_journal was false');
+  }
+
+  // Positive: StateLoaded with can_change_journal: true unlocks return-journal without a status poll.
+  window.journalApp.receive({ type: 'flow', view: markView, can_change_journal: true });
+  const unlockedBtn = root().querySelector('[data-setup-action="return-journal"]');
+  if (!unlockedBtn || unlockedBtn.disabled) {
+    throw new Error('return-journal stayed disabled after flow can_change_journal flipped true');
+  }
+
+  // Resolving or rejecting the pre-switch refreshStatus() calls must not overwrite folders or set an error.
+  send(staleStatusOkId, true, { value: { ...baseStatus, folders: makeFolders({ can_change_journal: false }) } });
+  send(staleStatusErrId, false, { error: 'stale status boom' });
+  await flush();
+  window.journalApp.receive({ type: 'flow', view: markView });
+  if (root().querySelector('[data-setup-action="return-journal"]')?.disabled) {
+    throw new Error('stale status resolve overwrote can_change_journal back to false');
+  }
+
+  // Focused #setup-name fast path with open return-journal confirm dialog updates both buttons without moving focus.
+  unlockedBtn.click();
+  const nameInput = $('setup-name');
+  if (!nameInput) throw new Error('expected #setup-name input on mark step');
+  nameInput.focus();
+  window.journalApp.receive({ type: 'flow', view: markView, can_change_journal: false });
+  if (document.activeElement !== nameInput) throw new Error('flow update moved focus off #setup-name');
+  if (!root().querySelector('[data-setup-action="return-journal"]')?.disabled) {
+    throw new Error('return-journal stayed enabled on #setup-name fast path');
+  }
+  if (!root().querySelector('[data-confirm="return-journal"]')?.querySelector('[data-confirm-action="switch"]')?.disabled) {
+    throw new Error('return-journal confirm stayed enabled on #setup-name fast path');
+  }
+  window.journalApp.receive({ type: 'flow', view: markView, can_change_journal: true });
+  if (document.activeElement !== nameInput) throw new Error('unlock flow update moved focus off #setup-name');
+  if (root().querySelector('[data-setup-action="return-journal"]')?.disabled) {
+    throw new Error('return-journal stayed disabled after unlock on #setup-name fast path');
+  }
+  if (root().querySelector('[data-confirm="return-journal"]')?.querySelector('[data-confirm-action="switch"]')?.disabled) {
+    throw new Error('return-journal confirm stayed disabled after unlock on #setup-name fast path');
+  }
+
+  // Focused unnamed folder input fast path also updates return-journal and its confirm button.
+  const folderView = view({ phase: 'folder', step: 2, creating_new_journal: true, journal_path: 'C:\\journal-new' });
+  window.journalApp.receive({ type: 'flow', view: folderView, can_change_journal: true });
+  if (!root().querySelector('[data-confirm="return-journal"]')) {
+    root().querySelector('[data-setup-action="return-journal"]').click();
+  }
+  const folderConfirmBtn = () => root().querySelector('[data-confirm="return-journal"]')?.querySelector('[data-confirm-action="switch"]');
+  if (!folderConfirmBtn()) throw new Error('expected open return-journal confirm on folder step');
+  const folderInput = root().querySelector('input[type="text"]');
+  if (!folderInput) throw new Error('expected unnamed folder input');
+  folderInput.focus();
+  window.journalApp.receive({ type: 'flow', view: folderView, can_change_journal: false });
+  if (document.activeElement !== folderInput) throw new Error('flow update moved focus off folder input');
+  if (!root().querySelector('[data-setup-action="return-journal"]')?.disabled) {
+    throw new Error('return-journal stayed enabled on folder input fast path');
+  }
+  if (!folderConfirmBtn()?.disabled) {
+    throw new Error('return-journal confirm stayed enabled on folder input fast path');
+  }
+  window.journalApp.receive({ type: 'flow', view: folderView, can_change_journal: true });
+  if (root().querySelector('[data-setup-action="return-journal"]')?.disabled) {
+    throw new Error('return-journal stayed disabled after unlock on folder input fast path');
+  }
+  if (folderConfirmBtn()?.disabled) {
+    throw new Error('return-journal confirm stayed disabled after unlock on folder input fast path');
+  }
+  root().querySelector('[data-setup-action="return-journal"]').click();
+
+  // Queue a manual cmd:flow request, land on home -> location pane locked, verify both flow push and cmd:flow reply unlock it.
+  while (inbox.length > 0) inbox.shift();
+  window.journalApp.receive({ type: 'flow', view: markView, can_change_journal: true });
+  flowPlan.push({ manual: true });
+  root().querySelector('[data-focus-key="mark:try"]').click();
+  await flush();
+  const pendingFlow = inbox.shift();
+  if (!pendingFlow || pendingFlow.cmd !== 'flow') {
+    throw new Error(`expected pending manual flow call, got ${JSON.stringify(pendingFlow)}`);
+  }
+
+  const lockedHomeStatus = { ...baseStatus, folders: makeFolders({ can_change_journal: false }) };
+  statusPlan.push(lockedHomeStatus);
+  identityPlan.push({ committed: true, instance_id: 'inst-old', mark: cachedSeedMark() });
+  paint(view({ phase: 'home', step: null, authoritative: true, continuation_pending: false }));
+  await flush();
+  if ($('pane').textContent.includes('stale status boom')) {
+    throw new Error('stale status reject leaked error message across journal switch');
+  }
+  window.journalApp.receive({ type: 'status', status: lockedHomeStatus });
+  click('location');
+  await flush();
+  if (!$('pane').querySelector('#start-new-journal')?.disabled) {
+    throw new Error('expected #start-new-journal disabled while locked on location pane');
+  }
+  window.journalApp.receive({
+    type: 'flow',
+    view: view({ phase: 'home', step: null, authoritative: true, continuation_pending: false }),
+    can_change_journal: true,
+  });
+  if ($('pane').querySelector('#start-new-journal')?.disabled) {
+    throw new Error('flow push did not re-enable #start-new-journal on location pane');
+  }
+  window.journalApp.receive({
+    type: 'flow',
+    view: view({ phase: 'home', step: null, authoritative: true, continuation_pending: false }),
+    can_change_journal: false,
+  });
+  if (!$('pane').querySelector('#start-new-journal')?.disabled) {
+    throw new Error('flow push did not re-disable #start-new-journal on location pane');
+  }
+  send(pendingFlow.id, true, {
+    value: view({ phase: 'home', step: null, authoritative: true, continuation_pending: false }),
+    can_change_journal: true,
+  });
+  await flush();
+  if ($('pane').querySelector('#start-new-journal')?.disabled) {
+    throw new Error('cmd:flow reply did not re-enable #start-new-journal on location pane');
+  }
+}
+pass('flow can_change_journal sync across switch, stale-status epoch guard, focused-input fast paths, confirm dialog, push, and cmd:flow reply');
+
 // ---------------------------------------------------------------------------
 // Local-network bind_failed recovery and negative twins on Windows devices pane
 // ---------------------------------------------------------------------------

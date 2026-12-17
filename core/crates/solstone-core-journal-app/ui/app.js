@@ -245,7 +245,9 @@ window.journalApp = {
       waiting.delete(message.id);
       if (entry.cmd === 'flow' && state.init?.setup_sequence_enabled === true) {
         if (message.ok) {
+          const changed = syncCanChangeJournal(message.can_change_journal);
           renderFlow(message.value);
+          if (changed && !$('main').hidden && state.pane === 'journal') render(false);
         } else {
           const text = typeof message.error === 'string' ? message.error : String(message.error ?? '');
           if (state.flow) renderFlow({ ...state.flow, busy: false, error: text });
@@ -378,6 +380,24 @@ function canChangeJournal() {
   if (state.flow?.busy || state.flow?.setup_running || state.flow?.continuation_pending) return false;
   if (state.folders && state.folders.can_change_journal === false) return false;
   return true;
+}
+
+function syncCanChangeJournal(value) {
+  if (typeof value === 'boolean' && state.folders && state.folders.can_change_journal !== value) {
+    state.folders = { ...state.folders, can_change_journal: value };
+    return true;
+  }
+  return false;
+}
+
+function syncSetupReturnDisabled(root) {
+  const disabled = !canChangeJournal();
+  const returnBtn = root.querySelector('[data-setup-action="return-journal"]');
+  if (returnBtn) returnBtn.disabled = disabled;
+  const confirmBtn = root
+    .querySelector('[data-confirm="return-journal"]')
+    ?.querySelector('[data-confirm-action="switch"]');
+  if (confirmBtn) confirmBtn.disabled = disabled;
 }
 
 function renderParagraphs(text) {
@@ -560,9 +580,13 @@ function syncSetupGround() {
 // --- status --------------------------------------------------------------
 
 async function refreshStatus(throwOnError = false) {
+  const epoch = state.journalEpoch;
   try {
-    applyStatus(await call('status'));
+    const next = await call('status');
+    if (epoch !== state.journalEpoch) return state.status;
+    applyStatus(next);
   } catch (error) {
+    if (epoch !== state.journalEpoch) return null;
     state.message = error.message;
     if (state.flow?.creating_new_journal === true) {
       if (throwOnError) throw error;
@@ -1306,10 +1330,12 @@ function renderFlow(view) {
         if (tryBtn) tryBtn.disabled = Boolean(view.busy) || view.authoritative === false;
         const restoreBtn = root.querySelector('[data-setup-action="open-restore"]');
         if (restoreBtn) restoreBtn.disabled = Boolean(view.busy) || view.authoritative === false;
+        syncSetupReturnDisabled(root);
         firstRun.lastNameError = typeof view.name_error === 'string' && view.name_error.length > 0 ? view.name_error : null;
         return;
       }
     } else {
+      syncSetupReturnDisabled(root);
       return;
     }
   }
@@ -1888,8 +1914,11 @@ function landHome(view) {
   if (state.pane === 'home') render(false);
 }
 
-listeners.flow.push(({ view }) => {
-  if (state.init?.setup_sequence_enabled === true) renderFlow(view);
+listeners.flow.push((message) => {
+  if (state.init?.setup_sequence_enabled !== true) return;
+  const changed = syncCanChangeJournal(message.can_change_journal);
+  renderFlow(message.view);
+  if (changed && !$('main').hidden && state.pane === 'journal') render(false);
 });
 
 listeners.setup.push(({ progress }) => {

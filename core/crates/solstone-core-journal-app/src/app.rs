@@ -187,10 +187,25 @@ impl Context {
         }
     }
 
+    fn can_change_journal(&self) -> bool {
+        folders::can_change_journal(
+            &self.session.borrow(),
+            self.op_gate.is_busy(),
+            &prefs::state_dir(),
+        )
+    }
+
+    fn flow_envelope(&self, view: Value) -> Value {
+        folders::flow_envelope(view, self.can_change_journal())
+    }
+
+    fn reply_flow(&self, id: &Value, view: Value) {
+        self.push(folders::flow_reply(id, view, self.can_change_journal()));
+    }
+
     fn folders_payload(&self, active_journal: Option<&str>) -> Value {
+        let can_change = self.can_change_journal();
         let session = self.session.borrow();
-        let can_change =
-            folders::can_change_journal(&session, self.op_gate.is_busy(), &prefs::state_dir());
         let known = prefs::load().known_journal_roots;
         folders::folders_view(
             &known,
@@ -698,11 +713,7 @@ fn handle(context: &Context, window: &Window, message: &str) {
             });
         }
         "startNewJournal" => {
-            if !folders::can_change_journal(
-                &context.session.borrow(),
-                context.op_gate.is_busy(),
-                &prefs::state_dir(),
-            ) {
+            if !context.can_change_journal() {
                 let key = if context.session.borrow().continuation_pending
                     || !matches!(
                         crate::setup_handoff::read_pending(&prefs::state_dir()),
@@ -766,11 +777,7 @@ fn handle(context: &Context, window: &Window, message: &str) {
                 context.reply(&id, Err(crate::i18n::text("error.folder.missing")));
                 return;
             }
-            if !folders::can_change_journal(
-                &context.session.borrow(),
-                context.op_gate.is_busy(),
-                &prefs::state_dir(),
-            ) {
+            if !context.can_change_journal() {
                 let key = if context.session.borrow().continuation_pending
                     || !matches!(
                         crate::setup_handoff::read_pending(&prefs::state_dir()),
@@ -1112,7 +1119,7 @@ fn handle(context: &Context, window: &Window, message: &str) {
                                     message: crate::i18n::text("setup.folder.overlaps"),
                                 },
                             );
-                            run_turn(context, step, |view| context.reply(&id, Ok(view)));
+                            run_turn(context, step, |view| context.reply_flow(&id, view));
                             return;
                         }
                     }
@@ -1120,7 +1127,7 @@ fn handle(context: &Context, window: &Window, message: &str) {
             }
             let session = context.session.borrow().clone();
             let step = crate::setup_flow::reduce(&session, &event);
-            run_turn(context, step, |view| context.reply(&id, Ok(view)));
+            run_turn(context, step, |view| context.reply_flow(&id, view));
         }
         "adminTerminal" => {
             context.reply(
@@ -1333,7 +1340,7 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
                 *context.left_journal.borrow_mut() = None;
             }
             run_turn(&context, step, |view| {
-                let message = json!({"type": "flow", "view": view});
+                let message = context.flow_envelope(view);
                 page.run_script(&format!("window.journalApp.receive({message});"));
             });
         }
@@ -1442,7 +1449,7 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
                     &crate::setup_flow::Event::RequestModelsCheck,
                 );
                 run_turn(&context, step, |view| {
-                    let message = json!({"type": "flow", "view": view});
+                    let message = context.flow_envelope(view);
                     page.run_script(&format!("window.journalApp.receive({message});"));
                 });
                 if context.session.borrow().phase == crate::setup_flow::Phase::Home {
@@ -1450,7 +1457,7 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
                     let step =
                         crate::setup_flow::reduce(&session, &crate::setup_flow::Event::HomeShown);
                     run_turn(&context, step, |view| {
-                        let message = json!({"type": "flow", "view": view});
+                        let message = context.flow_envelope(view);
                         page.run_script(&format!("window.journalApp.receive({message});"));
                     });
                 }
