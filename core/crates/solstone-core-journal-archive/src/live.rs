@@ -439,6 +439,86 @@ mod tests {
         assert!(matches!(err4, EncodeArchiveError::Aborted(ref msg) if msg == "trash_erased"));
     }
 
+    const IN_FLIGHT_RECORD: &str = "health/task-queue/in-flight/p-4242--b-unknown/7468696e6b.json";
+
+    /// A journal with one running queue task and one owner note.
+    fn journal_with_running_task(work: &TempDir) -> PathBuf {
+        let root = work.path().join("journal");
+        for (rel, bytes) in [
+            ("notes/important.txt", b"original-bytes".as_slice()),
+            (
+                "health/task-queue/holds.jsonl",
+                b"{\"event\":\"released\"}\n",
+            ),
+            (IN_FLIGHT_RECORD, b"{\"phase\":\"intent\"}"),
+        ] {
+            let full = root.join(rel);
+            fs::create_dir_all(full.parent().unwrap()).unwrap();
+            fs::write(full, bytes).unwrap();
+        }
+        root
+    }
+
+    fn encode_live(source: &ArchiveSource, out_path: &Path) -> Result<(), EncodeArchiveError> {
+        let mut out = OpenOptions::new()
+            .create_new(true)
+            .read(true)
+            .write(true)
+            .open(out_path)
+            .unwrap();
+        let request = EncodeArchiveRequest {
+            source,
+            solstone_version: "2.0.111",
+            exported_at: "2026-12-17T12:00:00Z",
+            day_window: None,
+        };
+        encode_archive_with_options(&request, &mut out, EncodeOptions::default()).map(|_| ())
+    }
+
+    #[test]
+    fn live_journal_tolerates_a_queued_task_finishing_during_export() {
+        let work = TempDir::new("task-finished");
+        let root = journal_with_running_task(&work);
+
+        let source = ArchiveSource::open_live(&root).expect("open live source");
+        // The queue deletes a task's in-flight record when the task ends.
+        fs::remove_file(root.join(IN_FLIGHT_RECORD)).unwrap();
+
+        let out_path = work.path().join("task-finished.zip");
+        encode_live(&source, &out_path).expect("a finished task does not abort the export");
+
+        let archive = ZipArchive::new(fs::File::open(&out_path).unwrap()).unwrap();
+        let names = archive
+            .file_names()
+            .map(|name| name.unwrap().into_owned())
+            .collect::<BTreeSet<_>>();
+        assert!(names.contains("notes/important.txt"));
+        assert!(names.contains("health/task-queue/holds.jsonl"));
+        assert!(
+            !names
+                .iter()
+                .any(|name| name.starts_with("health/task-queue/in-flight"))
+        );
+    }
+
+    #[test]
+    fn live_journal_still_fails_when_an_owner_file_is_deleted_as_a_task_finishes() {
+        let work = TempDir::new("owner-file-deleted");
+        let root = journal_with_running_task(&work);
+
+        let source = ArchiveSource::open_live(&root).expect("open live source");
+        fs::remove_file(root.join(IN_FLIGHT_RECORD)).unwrap();
+        fs::remove_file(root.join("notes/important.txt")).unwrap();
+
+        let error = encode_live(&source, &work.path().join("owner-file-deleted.zip"))
+            .expect_err("a deleted owner file fails the export");
+        assert!(matches!(
+            error,
+            EncodeArchiveError::Source(ArchiveError::SourceChanged { member: Some(ref member) })
+                if member.as_str() == "notes/important.txt"
+        ));
+    }
+
     #[test]
     fn live_journal_tolerates_atomic_rewrite_of_derived_files_like_speaker_candidates() {
         let work = TempDir::new("derived-atomic");

@@ -17,6 +17,8 @@ const EXTRA_PREFIXES: &[&str] = &[
     "imports/archive-merge-work",
     "awareness/activity_state",
     "awareness/activity_settle",
+    // This computer's running tasks. Each record is deleted when its task ends.
+    "health/task-queue/in-flight",
     "apps/support/portal",
     ".agents/skills/journal",
     ".agents/skills/solstone",
@@ -633,6 +635,30 @@ mod tests {
         ] {
             assert!(!deny_member(kept, true), "should keep {kept}");
         }
+    }
+
+    #[test]
+    fn in_flight_task_records_are_denied_and_neighbours_are_kept() {
+        for (path, regular_file) in [
+            ("health/task-queue/in-flight", false),
+            ("health/task-queue/in-flight/p-1--b-unknown", false),
+            ("health/task-queue/in-flight/p-1--b-unknown/61.json", true),
+        ] {
+            assert!(deny_member(path, regular_file), "should deny {path}");
+        }
+        assert!(!deny_member("health/task-queue", false));
+        for path in [
+            "health/task-queue/holds.jsonl",
+            "health/task-queue/in-flight.json",
+            "health/task-queue/in-flight-notes/61.json",
+            "notes/health/task-queue/in-flight/61.json",
+        ] {
+            assert!(!deny_member(path, true), "should keep {path}");
+        }
+        assert_eq!(
+            deny_member("Health/Task-Queue/In-Flight/p-1--b-unknown/61.json", true),
+            cfg!(windows)
+        );
     }
 
     #[cfg(windows)]
