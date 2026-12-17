@@ -15,6 +15,60 @@ use std::path::{Component, Path, PathBuf};
 pub mod setup_failure;
 
 pub const ROUTER_SKILL_NAMES: [&str; 2] = ["solstone", "journal"];
+pub const USER_SKILL_NAME: &str = "solstone";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UserSkillAgent {
+    pub name: &'static str,
+    pub parent_dir: &'static str,
+    pub skills_dir: &'static str,
+    pub silent_when_default_all: bool,
+}
+
+/// Canonical home-directory agent skill targets shared across CLI, startup
+/// refresh, setup, and clean uninstall.
+pub const USER_SKILL_AGENTS: [UserSkillAgent; 4] = [
+    UserSkillAgent {
+        name: "claude",
+        parent_dir: ".claude",
+        skills_dir: ".claude/skills",
+        silent_when_default_all: false,
+    },
+    UserSkillAgent {
+        name: "codex",
+        parent_dir: ".codex",
+        skills_dir: ".codex/skills",
+        silent_when_default_all: false,
+    },
+    UserSkillAgent {
+        name: "gemini",
+        parent_dir: ".gemini",
+        skills_dir: ".gemini/skills",
+        silent_when_default_all: true,
+    },
+    UserSkillAgent {
+        name: "agents",
+        parent_dir: ".agents",
+        skills_dir: ".agents/skills",
+        silent_when_default_all: true,
+    },
+];
+
+pub fn user_skill_paths(home: &Path) -> [PathBuf; 4] {
+    USER_SKILL_AGENTS.map(|agent| home.join(agent.skills_dir).join(USER_SKILL_NAME))
+}
+
+pub fn user_skills_state_path(home: &Path) -> PathBuf {
+    home.join(".config")
+        .join("solstone")
+        .join("user-skills.json")
+}
+
+pub fn user_skills_lock_path(home: &Path) -> PathBuf {
+    home.join(".config")
+        .join("solstone")
+        .join("user-skills.lock")
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RouterSkillLinkState {

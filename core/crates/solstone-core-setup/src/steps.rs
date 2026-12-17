@@ -1588,9 +1588,7 @@ fn command_for_step(context: &SetupContext<'_>, name: StepName) -> Option<Vec<St
     };
     let sol = |args: Vec<String>| {
         std::iter::once(
-            context
-                .install_bin_dir
-                .join("solstone")
+            solstone_executable(&context.install_bin_dir)
                 .to_string_lossy()
                 .into_owned(),
         )
@@ -2166,8 +2164,8 @@ fn step_install_models(context: &mut SetupContext<'_>) -> Result<StepResult, Ste
     Ok(result)
 }
 
-/// Windows setup does not yet install user skill copies or journal router
-/// symlinks. Both skills steps skip instead of failing setup with a misleading remedy.
+/// Windows setup skips symlink-based journal router skills (`StepName::SkillsJournal`)
+/// while user-home skill copies run via `step_skills_user`.
 #[cfg(windows)]
 fn skipped_windows_skills(context: &SetupContext<'_>, name: StepName) -> StepResult {
     let mut result = StepResult::new(name, StepStatus::Skipped, Vec::new(), (context.now)());
@@ -2180,29 +2178,21 @@ fn skipped_windows_skills(context: &SetupContext<'_>, name: StepName) -> StepRes
 }
 
 fn step_skills_user(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecutionError> {
-    #[cfg(windows)]
-    {
-        Ok(skipped_windows_skills(context, StepName::SkillsUser))
-    }
-    #[cfg(not(windows))]
-    {
-        let paths = vec![
-            context.home_dir.join(".claude/skills/solstone/SKILL.md"),
-            context.home_dir.join(".codex/skills/solstone/SKILL.md"),
-            context.home_dir.join(".gemini/skills/solstone/SKILL.md"),
-        ];
-        run_skill_step(
-            context,
-            StepName::SkillsUser,
-            paths,
-            vec![
-                "skills".into(),
-                "install".into(),
-                "--agent".into(),
-                "all".into(),
-            ],
-        )
-    }
+    let paths = solstone_core_skill_state::user_skill_paths(&context.home_dir)
+        .into_iter()
+        .map(|path| path.join("SKILL.md"))
+        .collect();
+    run_skill_step(
+        context,
+        StepName::SkillsUser,
+        paths,
+        vec![
+            "skills".into(),
+            "install".into(),
+            "--agent".into(),
+            "all".into(),
+        ],
+    )
 }
 
 fn step_skills_journal(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecutionError> {
@@ -2895,7 +2885,6 @@ fn brain_endpoint_environment(context: &SetupContext<'_>) -> Vec<(String, String
     }
 }
 
-#[cfg(not(windows))]
 fn run_skill_step(
     context: &mut SetupContext<'_>,
     name: StepName,
@@ -2911,7 +2900,7 @@ fn run_skill_step(
     let output = context
         .runner
         .run(&CommandRequest {
-            program: context.install_bin_dir.join("solstone"),
+            program: solstone_executable(&context.install_bin_dir),
             args,
             timeout_seconds: Some(context.args.step_timeout_seconds.max(0) as u64),
             idle_timeout_seconds: None,
@@ -3168,7 +3157,7 @@ fn plan_skills_user(context: &SetupContext<'_>) -> String {
         "journal.cli.setup.plan.skills.user",
         [(
             "binary",
-            &context.install_bin_dir.join("solstone").display(),
+            &solstone_executable(&context.install_bin_dir).display(),
         )],
     )
 }
@@ -7258,6 +7247,55 @@ mod tests {
         let service = command_for_step(&setup, StepName::Service).unwrap();
         let port_at = service.iter().position(|arg| arg == "--port").unwrap();
         assert_eq!(service[port_at + 1], "5016");
+    }
+
+    #[test]
+    fn skills_user_command_and_plan_use_platform_solstone_executable() {
+        let (args, resolved, root, home) = fixture("skills-user-exec", &[]);
+        let mut runner = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 0,
+            stdout: String::new(),
+            stderr: String::new(),
+            timed_out: false,
+        })]);
+        let mut prompt = Prompt(false);
+        let mut setup = context(
+            &args,
+            &resolved,
+            &root,
+            &home,
+            &mut runner,
+            &mut prompt,
+            None,
+        );
+        let expected_bin = solstone_executable(&setup.install_bin_dir);
+        let expected_bin_str = expected_bin.to_string_lossy().into_owned();
+        let cmd = command_for_step(&setup, StepName::SkillsUser).unwrap();
+        assert_eq!(cmd[0], expected_bin_str);
+        assert_eq!(&cmd[1..], ["skills", "install", "--agent", "all"]);
+        let plan_text = plan_skills_user(&setup);
+        assert!(plan_text.contains(&expected_bin_str), "{plan_text}");
+
+        let user_step = step_skills_user(&mut setup).expect("step_skills_user succeeds");
+        assert_eq!(user_step.status, StepStatus::Ok);
+
+        #[cfg(windows)]
+        {
+            let journal_step =
+                step_skills_journal(&mut setup).expect("step_skills_journal skips on Windows");
+            assert_eq!(journal_step.status, StepStatus::Skipped);
+            assert_eq!(
+                journal_step.reason.as_deref(),
+                Some(SkipReason::WindowsAgentSkillsUnavailable.as_str())
+            );
+        }
+
+        assert_eq!(runner.requests.len(), 1);
+        assert_eq!(runner.requests[0].program, expected_bin);
+        assert_eq!(
+            runner.requests[0].args,
+            vec!["skills", "install", "--agent", "all"]
+        );
     }
 }
 

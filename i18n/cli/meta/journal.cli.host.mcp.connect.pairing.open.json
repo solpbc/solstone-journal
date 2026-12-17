@@ -1,0 +1,22 @@
+{
+  "description": "Shown by solstone mcp when an unlocked local pairing window is currently open.",
+  "context": "Shown by solstone mcp when an unlocked local pairing window is currently open.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "expires_at",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "564b6f7c5f289c62e9b39d39997b0616c14d6948fef4b666b35dad7533c59bc7",
+  "max_length": 138,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

@@ -1,0 +1,63 @@
+{
+  "description": "Terminal help for solstone journal mcp connect.",
+  "context": "Terminal help for solstone journal mcp connect.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ddb8f81a8b6f74506dfd8334559e5c2fe4331e0d22e7b60396dde1cd90b1cbba",
+  "max_length": 669,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "syntax",
+      "value": "solstone journal mcp connect [-h] [--json]",
+      "kind": "command"
+    },
+    {
+      "name": "line_break",
+      "value": "\n",
+      "kind": "whitespace"
+    },
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    },
+    {
+      "name": "spaces_2",
+      "value": "  ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "option",
+      "value": "-h, --help",
+      "kind": "command"
+    },
+    {
+      "name": "spaces_4",
+      "value": "    ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "json_option",
+      "value": "--json",
+      "kind": "flag"
+    },
+    {
+      "name": "spaces_8",
+      "value": "        ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "json_term",
+      "value": "JSON",
+      "kind": "mark-word"
+    }
+  ]
+}

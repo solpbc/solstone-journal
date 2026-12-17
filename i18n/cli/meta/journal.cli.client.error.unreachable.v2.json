@@ -1,0 +1,38 @@
+{
+  "description": "Shown when a CLI command fails to reach the journal over HTTP.",
+  "context": "Shown when a CLI command fails to reach the journal over HTTP.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c74b46fb1e35f0e6fe11f2be4512705cc667488d4bac57b3b02116a899a72449",
+  "max_length": 549,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "http",
+      "value": "HTTP",
+      "kind": "mark-word"
+    },
+    {
+      "name": "up_cmd",
+      "value": "'solstone journal up'",
+      "kind": "command"
+    },
+    {
+      "name": "doctor_cmd",
+      "value": "'solstone journal doctor'",
+      "kind": "command"
+    },
+    {
+      "name": "mcp_cmd",
+      "value": "'solstone mcp'",
+      "kind": "command"
+    }
+  ]
+}

@@ -8345,6 +8345,7 @@ version = "2.0.111"
 dependencies = [
  "log",
  "serde",
+ "serde_json",
  "serde_yaml_ng",
  "solstone-core-cli-copy",
  "solstone-core-installation-identity",

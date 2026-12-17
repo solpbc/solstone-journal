@@ -25,6 +25,14 @@ pub fn render_root_help_for(locale: &str) -> String {
     push_line(&mut output, &text("journal.cli.sol.usage"));
     output.push('\n');
     if let Some(groups) = contract["access_groups"].as_array() {
+        let max_cmd_len = groups
+            .iter()
+            .filter_map(|group| group["commands"].as_array())
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::len)
+            .max()
+            .unwrap_or(0);
         for group in groups {
             push_line(
                 &mut output,
@@ -36,10 +44,16 @@ pub fn render_root_help_for(locale: &str) -> String {
             );
             if let Some(commands) = group["commands"].as_array() {
                 for command in commands {
-                    push_line(
-                        &mut output,
-                        &format!("  {}", command.as_str().unwrap_or_default()),
-                    );
+                    let name = command.as_str().unwrap_or_default();
+                    if let Some(desc_id) = root_command_description_id(name) {
+                        let pad = max_cmd_len.saturating_sub(name.len()) + 2;
+                        push_line(
+                            &mut output,
+                            &format!("  {name}{:pad$}{}", "", text(desc_id)),
+                        );
+                    } else {
+                        push_line(&mut output, &format!("  {name}"));
+                    }
                 }
             }
             output.push('\n');
@@ -51,6 +65,21 @@ pub fn render_root_help_for(locale: &str) -> String {
     }
     output.push('\n');
     output
+}
+
+fn root_command_description_id(command: &str) -> Option<&'static str> {
+    match command {
+        "about" => Some("journal.cli.sol.help.desc.about"),
+        "status" => Some("journal.cli.sol.help.desc.status"),
+        "call" => Some("journal.cli.sol.help.desc.call"),
+        "import" => Some("journal.cli.sol.help.desc.import"),
+        "mcp" => Some("journal.cli.sol.help.desc.mcp"),
+        "journal" => Some("journal.cli.sol.help.desc.journal"),
+        "update" => Some("journal.cli.sol.help.desc.update"),
+        "skills" => Some("journal.cli.sol.help.desc.skills"),
+        "link" => Some("journal.cli.sol.help.desc.link"),
+        _ => None,
+    }
 }
 
 #[must_use]

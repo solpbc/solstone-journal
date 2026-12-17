@@ -1,0 +1,17 @@
+{
+  "description": "One-line description of solstone about in root help.",
+  "context": "One-line description of solstone about in root help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a87d3498ffa58a1a24839abcc0fd80c4e81d33c5838586bdbd44329abc23d92c",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

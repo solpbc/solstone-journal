@@ -660,25 +660,26 @@ pub const SPL_HELP: &str = concat!(
 );
 
 /// The parse-error usage for `journal mcp`.
-pub const MCP_USAGE: &str = "usage: solstone journal mcp [-h] {service,local-door,status,token,pairing,oauth,permission,activity,probe} ...\n";
+pub const MCP_USAGE: &str = "usage: solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ...\n";
 
 /// `journal mcp --help`.
 pub const MCP_HELP: &str = concat!(
-    "usage: solstone journal mcp [-h] {service,local-door,status,token,pairing,oauth,permission,activity,probe} ...\n",
+    "usage: solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ...\n",
     "\n",
     "options:\n",
     "  -h, --help            show this help message and exit\n",
     "\n",
     "subcommands:\n",
-    "  service               Run the MCP endpoint\n",
-    "  local-door            Run the connection for agents on this computer\n",
-    "  status                Show MCP endpoint status\n",
-    "  token                 Manage MCP bearer tokens\n",
-    "  pairing               Manage the agent pairing code\n",
-    "  oauth                 Manage registered OAuth clients\n",
-    "  permission            Manage connection read permissions\n",
-    "  activity              Show what connections asked for and how each request ended\n",
-    "  probe                 Invoke one MCP read without opening a port\n",
+    "  connect               show how to connect a local coding agent and check local MCP readiness\n",
+    "  service               run the MCP endpoint\n",
+    "  local-door            run the connection for agents on this computer\n",
+    "  status                show MCP endpoint status\n",
+    "  token                 manage MCP bearer tokens\n",
+    "  pairing               manage the agent pairing code\n",
+    "  oauth                 manage registered OAuth clients\n",
+    "  permission            manage connection read permissions\n",
+    "  activity              show what connections asked for and how each request ended\n",
+    "  probe                 invoke one MCP read without opening a port\n",
 );
 
 /// The help for each `journal mcp` subcommand, chosen by [`mcp_help`].
@@ -698,6 +699,9 @@ pub fn permission_kind_label_for(
 
 fn mcp_subcommand_help(locale: &str, words: &[&str]) -> String {
     match words {
+        ["connect", ..] => {
+            solstone_core_cli_copy::render_for(locale, "journal.cli.host.mcp.connect.help", &[])
+        }
         ["service", ..] => {
             solstone_core_cli_copy::render_for(locale, "journal.cli.host.mcp.service.help", &[])
         }
@@ -819,7 +823,7 @@ fn mcp_subcommand_help(locale: &str, words: &[&str]) -> String {
         ["probe", ..] => {
             solstone_core_cli_copy::render_for(locale, "journal.cli.host.mcp.probe.help", &[])
         }
-        _ => solstone_core_cli_copy::render_for(locale, "journal.cli.host.mcp.help", &[]),
+        _ => solstone_core_cli_copy::render_for(locale, "journal.cli.host.mcp.help.v2", &[]),
     }
 }
 
@@ -1393,6 +1397,7 @@ pub enum SplCommand {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum McpCommand {
+    Connect { json: bool },
     Service,
     LocalDoor,
     Status,
@@ -4313,13 +4318,14 @@ fn parse_spl(copy: ParserCopy<'_>, args: &[OsString]) -> Result<SplCommand, SplU
 fn parse_mcp(copy: ParserCopy<'_>, args: &[OsString]) -> Result<McpCommand, McpUsageError> {
     let [command, rest @ ..] = args else {
         return Err(McpUsageError(copy.diagnostic(
-            "journal.cli.host.parser.mcp.the.following.arguments.are.required.service.local.door.status.token.pairing.oauth.permission.activity.probe",
+            "journal.cli.host.parser.mcp.required.v2",
             [("command", &copy.command)],
-            || "the following arguments are required: service, local-door, status, token, pairing, oauth, permission, activity, probe"
+            || "the following arguments are required: connect, service, local-door, status, token, pairing, oauth, permission, activity, probe"
                 .to_owned(),
         )));
     };
     match command.to_str() {
+        Some("connect") => parse_mcp_connect(copy, rest),
         Some("service") if rest.is_empty() => Ok(McpCommand::Service),
         Some("local-door") if rest.is_empty() => Ok(McpCommand::LocalDoor),
         Some("status") if rest.is_empty() => Ok(McpCommand::Status),
@@ -4336,6 +4342,39 @@ fn parse_mcp(copy: ParserCopy<'_>, args: &[OsString]) -> Result<McpCommand, McpU
                 ("value", &(command.to_string_lossy())),
             ],
             || format!("invalid MCP command: {}", command.to_string_lossy()),
+        ))),
+    }
+}
+
+fn parse_mcp_connect(copy: ParserCopy<'_>, args: &[OsString]) -> Result<McpCommand, McpUsageError> {
+    match args {
+        [] => Ok(McpCommand::Connect { json: false }),
+        [flag] if flag == OsStr::new("--json") => Ok(McpCommand::Connect { json: true }),
+        [flag, arg, ..] if flag == OsStr::new("--json") => Err(McpUsageError(copy.diagnostic(
+            "journal.cli.host.parser.mcp.connect.unexpected.arg",
+            [
+                ("command", &copy.command),
+                ("value", &(arg.to_string_lossy())),
+            ],
+            || {
+                format!(
+                    "unrecognized argument for connect: {}",
+                    arg.to_string_lossy()
+                )
+            },
+        ))),
+        [arg, ..] => Err(McpUsageError(copy.diagnostic(
+            "journal.cli.host.parser.mcp.connect.unexpected.arg",
+            [
+                ("command", &copy.command),
+                ("value", &(arg.to_string_lossy())),
+            ],
+            || {
+                format!(
+                    "unrecognized argument for connect: {}",
+                    arg.to_string_lossy()
+                )
+            },
         ))),
     }
 }
@@ -6693,6 +6732,32 @@ mod tests {
                 "{bad:?} must be refused rather than silently reinterpreted"
             );
         }
+    }
+
+    #[test]
+    fn mcp_connect_parses_optional_json_and_reports_extra_arguments_accurately() {
+        assert_eq!(
+            evaluate_args(&args(&["mcp", "connect"])),
+            Ok(Command::Mcp(McpCommand::Connect { json: false }))
+        );
+        assert_eq!(
+            evaluate_args(&args(&["mcp", "connect", "--json"])),
+            Ok(Command::Mcp(McpCommand::Connect { json: true }))
+        );
+        let Ok(Command::McpUsage(err)) =
+            evaluate_args(&args(&["mcp", "connect", "--json", "--bogus"]))
+        else {
+            panic!("extra argument after --json must be rejected");
+        };
+        let rendered = &err.0;
+        assert!(
+            rendered.contains("--bogus"),
+            "diagnostic should name --bogus, got: {rendered}"
+        );
+        assert!(
+            !rendered.contains("--json"),
+            "diagnostic must not misreport valid --json flag, got: {rendered}"
+        );
     }
 
     #[test]
@@ -10610,6 +10675,18 @@ mod tests {
     #[test]
     fn mcp_command_grammar_is_available_without_the_endpoint_feature() {
         assert_eq!(
+            evaluate_args(&args(&["mcp", "connect"])),
+            Ok(Command::Mcp(McpCommand::Connect { json: false }))
+        );
+        assert_eq!(
+            evaluate_args(&args(&["mcp", "connect", "--json"])),
+            Ok(Command::Mcp(McpCommand::Connect { json: true }))
+        );
+        assert!(matches!(
+            evaluate_args(&args(&["mcp", "connect", "--bogus"])),
+            Ok(Command::McpUsage(McpUsageError(_)))
+        ));
+        assert_eq!(
             evaluate_args(&args(&["mcp", "service"])),
             Ok(Command::Mcp(McpCommand::Service))
         );
@@ -10852,7 +10929,7 @@ mod tests {
         assert_eq!(
             evaluate_args(&args(&["mcp"])),
             Ok(Command::McpUsage(McpUsageError(
-                "the following arguments are required: service, local-door, status, token, pairing, oauth, permission, activity, probe"
+                "the following arguments are required: connect, service, local-door, status, token, pairing, oauth, permission, activity, probe"
                     .to_owned()
             )))
         );
@@ -10929,6 +11006,10 @@ mod tests {
         let cases: &[(&[&str], &str)] = &[
             (&["mcp", "-h"], "usage: solstone journal mcp [-h]"),
             (&["mcp", "-h", "token"], "usage: solstone journal mcp [-h]"),
+            (
+                &["mcp", "connect", "-h"],
+                "usage: solstone journal mcp connect ",
+            ),
             (
                 &["mcp", "service", "-h"],
                 "usage: solstone journal mcp service ",

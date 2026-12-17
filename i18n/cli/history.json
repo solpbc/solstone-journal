@@ -8796,6 +8796,39 @@
       "selector": null
     },
     {
+      "id": "journal.cli.client.error.target.unavailable.v2",
+      "resource": "m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632",
+      "namespace": "journal.cli.client.error.target.unavailable",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "up_cmd",
+          "kind": "command",
+          "value": "'solstone journal up'"
+        },
+        {
+          "name": "doctor_cmd",
+          "kind": "command",
+          "value": "'solstone journal doctor'"
+        },
+        {
+          "name": "variable",
+          "kind": "accepted-input",
+          "value": "SOLSTONE_CONVEY_PORT"
+        },
+        {
+          "name": "mcp_cmd",
+          "kind": "command",
+          "value": "'solstone mcp'"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.client.error.timeout",
       "resource": "m6a6f75726e616c2e636c692e636c69656e742e6572726f722e74696d656f7574",
       "namespace": "journal.cli.client.error",
@@ -8821,6 +8854,39 @@
           "name": "http",
           "kind": "accepted-input",
           "value": "HTTP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.client.error.unreachable.v2",
+      "resource": "m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c652e7632",
+      "namespace": "journal.cli.client.error.unreachable",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "http",
+          "kind": "mark-word",
+          "value": "HTTP"
+        },
+        {
+          "name": "up_cmd",
+          "kind": "command",
+          "value": "'solstone journal up'"
+        },
+        {
+          "name": "doctor_cmd",
+          "kind": "command",
+          "value": "'solstone journal doctor'"
+        },
+        {
+          "name": "mcp_cmd",
+          "kind": "command",
+          "value": "'solstone mcp'"
         }
       ],
       "selector": null
@@ -36463,6 +36529,384 @@
       }
     },
     {
+      "id": "journal.cli.host.mcp.connect.clients.footer",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e666f6f746572",
+      "namespace": "journal.cli.host.mcp.connect.clients",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.clients.heading",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e68656164696e67",
+      "namespace": "journal.cli.host.mcp.connect.clients",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.help",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e68656c70",
+      "namespace": "journal.cli.host.mcp.connect",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "syntax",
+          "kind": "command",
+          "value": "solstone journal mcp connect [-h] [--json]"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        },
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        },
+        {
+          "name": "spaces_2",
+          "kind": "whitespace",
+          "value": "  "
+        },
+        {
+          "name": "option",
+          "kind": "command",
+          "value": "-h, --help"
+        },
+        {
+          "name": "spaces_4",
+          "kind": "whitespace",
+          "value": "    "
+        },
+        {
+          "name": "json_option",
+          "kind": "flag",
+          "value": "--json"
+        },
+        {
+          "name": "spaces_8",
+          "kind": "whitespace",
+          "value": "        "
+        },
+        {
+          "name": "json_term",
+          "kind": "mark-word",
+          "value": "JSON"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.local.config.error",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e636f6e6669672e6572726f72",
+      "namespace": "journal.cli.host.mcp.connect.local.config",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "url",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.local.disabled",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e64697361626c6564",
+      "namespace": "journal.cli.host.mcp.connect.local",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "url",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.local.listening",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6c697374656e696e67",
+      "namespace": "journal.cli.host.mcp.connect.local",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "url",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.local.not.running",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6e6f742e72756e6e696e67",
+      "namespace": "journal.cli.host.mcp.connect.local.not",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "url",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        },
+        {
+          "name": "up_cmd",
+          "kind": "command",
+          "value": "solstone journal up"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.local.port.in.use",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e706f72742e696e2e757365",
+      "namespace": "journal.cli.host.mcp.connect.local.port.in",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "url",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "port",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.local.unreachable",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e756e726561636861626c65",
+      "namespace": "journal.cli.host.mcp.connect.local",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "url",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.not.compiled",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6e6f742e636f6d70696c6564",
+      "namespace": "journal.cli.host.mcp.connect.not",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "cmd",
+          "kind": "command",
+          "value": "solstone journal mcp connect"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.pairing.closed",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e636c6f736564",
+      "namespace": "journal.cli.host.mcp.connect.pairing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.pairing.locked",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6c6f636b6564",
+      "namespace": "journal.cli.host.mcp.connect.pairing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.pairing.open",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f70656e",
+      "namespace": "journal.cli.host.mcp.connect.pairing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "expires_at",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.pairing.other.door",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f746865722e646f6f72",
+      "namespace": "journal.cli.host.mcp.connect.pairing.other",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.pairing.unavailable",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e756e617661696c61626c65",
+      "namespace": "journal.cli.host.mcp.connect.pairing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "oauth_term",
+          "kind": "mark-word",
+          "value": "OAuth"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.remote.heading",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e72656d6f74652e68656164696e67",
+      "namespace": "journal.cli.host.mcp.connect.remote",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.connect.uninitialized",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e756e696e697469616c697a6564",
+      "namespace": "journal.cli.host.mcp.connect",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "setup_cmd",
+          "kind": "command",
+          "value": "solstone journal setup"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.mcp.help",
       "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e68656c70",
       "namespace": "journal.cli.host.mcp",
@@ -36496,6 +36940,124 @@
           "name": "spaces_12",
           "kind": "whitespace",
           "value": "            "
+        },
+        {
+          "name": "subcommand",
+          "kind": "accepted-input",
+          "value": "service"
+        },
+        {
+          "name": "spaces_15",
+          "kind": "whitespace",
+          "value": "               "
+        },
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        },
+        {
+          "name": "subcommand_9",
+          "kind": "accepted-input",
+          "value": "local-door"
+        },
+        {
+          "name": "subcommand_10",
+          "kind": "accepted-input",
+          "value": "status"
+        },
+        {
+          "name": "spaces_16",
+          "kind": "whitespace",
+          "value": "                "
+        },
+        {
+          "name": "subcommand_12",
+          "kind": "accepted-input",
+          "value": "token"
+        },
+        {
+          "name": "spaces_17",
+          "kind": "whitespace",
+          "value": "                 "
+        },
+        {
+          "name": "subcommand_14",
+          "kind": "accepted-input",
+          "value": "pairing"
+        },
+        {
+          "name": "subcommand_15",
+          "kind": "accepted-input",
+          "value": "oauth"
+        },
+        {
+          "name": "term_16",
+          "kind": "mark-word",
+          "value": "OAuth"
+        },
+        {
+          "name": "subcommand_17",
+          "kind": "accepted-input",
+          "value": "permission"
+        },
+        {
+          "name": "subcommand_18",
+          "kind": "accepted-input",
+          "value": "activity"
+        },
+        {
+          "name": "spaces_14",
+          "kind": "whitespace",
+          "value": "              "
+        },
+        {
+          "name": "subcommand_20",
+          "kind": "accepted-input",
+          "value": "probe"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.help.v2",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e68656c702e7632",
+      "namespace": "journal.cli.host.mcp.help",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "syntax",
+          "kind": "command",
+          "value": "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..."
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        },
+        {
+          "name": "spaces_2",
+          "kind": "whitespace",
+          "value": "  "
+        },
+        {
+          "name": "option",
+          "kind": "command",
+          "value": "-h, --help"
+        },
+        {
+          "name": "spaces_12",
+          "kind": "whitespace",
+          "value": "            "
+        },
+        {
+          "name": "subcommand_0",
+          "kind": "accepted-input",
+          "value": "connect"
         },
         {
           "name": "subcommand",
@@ -39098,6 +39660,29 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.mcp.usage.v2",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e75736167652e7632",
+      "namespace": "journal.cli.host.mcp.usage",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "syntax",
+          "kind": "command",
+          "value": "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..."
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for",
       "resource": "m6a6f75726e616c2e636c692e686f73742e6e617669676174652e6572726f722e69732e6e6f2e6c6f6e6765722e737570706f727465642e7075742e66616365742e73656c656374696f6e2e696e2e7468652e64657374696e6174696f6e2e75726c2e666f72",
       "namespace": "journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url",
@@ -40061,6 +40646,39 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.parser.mcp.connect.unexpected.arg",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e636f6e6e6563742e756e65787065637465642e617267",
+      "namespace": "journal.cli.host.parser.mcp.connect.unexpected",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "subcommand",
+          "kind": "accepted-input",
+          "value": "connect"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.parser.mcp.invalid.mcp.command.value",
       "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e696e76616c69642e6d63702e636f6d6d616e642e76616c7565",
       "namespace": "journal.cli.host.parser.mcp.invalid.mcp.command",
@@ -40813,6 +41431,77 @@
           "name": "flag",
           "kind": "flag",
           "value": "--tool"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.parser.mcp.required.v2",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e72657175697265642e7632",
+      "namespace": "journal.cli.host.parser.mcp.required",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "literal_0",
+          "kind": "accepted-input",
+          "value": "connect"
+        },
+        {
+          "name": "literal",
+          "kind": "accepted-input",
+          "value": "service"
+        },
+        {
+          "name": "literal_2",
+          "kind": "accepted-input",
+          "value": "local-door"
+        },
+        {
+          "name": "literal_3",
+          "kind": "accepted-input",
+          "value": "status"
+        },
+        {
+          "name": "literal_4",
+          "kind": "accepted-input",
+          "value": "token"
+        },
+        {
+          "name": "literal_5",
+          "kind": "accepted-input",
+          "value": "pairing"
+        },
+        {
+          "name": "literal_6",
+          "kind": "accepted-input",
+          "value": "oauth"
+        },
+        {
+          "name": "literal_7",
+          "kind": "accepted-input",
+          "value": "permission"
+        },
+        {
+          "name": "literal_8",
+          "kind": "accepted-input",
+          "value": "activity"
+        },
+        {
+          "name": "literal_9",
+          "kind": "accepted-input",
+          "value": "probe"
         }
       ],
       "selector": null
@@ -70735,6 +71424,102 @@
       "selector": null
     },
     {
+      "id": "journal.cli.journal.help.desc.doctor",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f63746f72",
+      "namespace": "journal.cli.journal.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.help.desc.down",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f776e",
+      "namespace": "journal.cli.journal.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.help.desc.mcp",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6d6370",
+      "namespace": "journal.cli.journal.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "MCP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.help.desc.open",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6f70656e",
+      "namespace": "journal.cli.journal.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "example_cmd",
+          "kind": "command",
+          "value": "solstone journal open /app/agents/"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.help.desc.setup",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7365747570",
+      "namespace": "journal.cli.journal.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.help.desc.status",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e737461747573",
+      "namespace": "journal.cli.journal.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.help.desc.up",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7570",
+      "namespace": "journal.cli.journal.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.journal.help.overview",
       "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f76657276696577",
       "namespace": "journal.cli.journal.help",
@@ -70805,6 +71590,81 @@
           "name": "syntax_continuation_18",
           "kind": "accepted-input",
           "value": "  -v, --verbose Enable verbose mode"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.help.overview.v2",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f766572766965772e7632",
+      "namespace": "journal.cli.journal.help.overview",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "common",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "local",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "processes",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "invocation",
+          "kind": "command",
+          "value": "solstone journal"
+        },
+        {
+          "name": "syntax",
+          "kind": "command",
+          "value": "solstone journal <command> [args...]"
+        },
+        {
+          "name": "indent_2",
+          "kind": "whitespace",
+          "value": "  "
+        },
+        {
+          "name": "help_option",
+          "kind": "accepted-input",
+          "value": "-h, --help"
+        },
+        {
+          "name": "gap_4",
+          "kind": "whitespace",
+          "value": "    "
+        },
+        {
+          "name": "syntax_continuation_17",
+          "kind": "accepted-input",
+          "value": "  -V, --version show version"
+        },
+        {
+          "name": "syntax_continuation_18",
+          "kind": "accepted-input",
+          "value": "  -v, --verbose enable verbose mode"
         },
         {
           "name": "line_break",
@@ -101608,6 +102468,142 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.help.desc.about",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e61626f7574",
+      "namespace": "journal.cli.sol.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.help.desc.call",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e63616c6c",
+      "namespace": "journal.cli.sol.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "api_term",
+          "kind": "mark-word",
+          "value": "API"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.help.desc.import",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e696d706f7274",
+      "namespace": "journal.cli.sol.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.help.desc.journal",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6a6f75726e616c",
+      "namespace": "journal.cli.sol.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.help.desc.link",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6c696e6b",
+      "namespace": "journal.cli.sol.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.help.desc.mcp",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6d6370",
+      "namespace": "journal.cli.sol.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "claude_code",
+          "kind": "mark-word",
+          "value": "Claude Code"
+        },
+        {
+          "name": "codex",
+          "kind": "mark-word",
+          "value": "Codex"
+        },
+        {
+          "name": "gemini_cli",
+          "kind": "mark-word",
+          "value": "Gemini CLI"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.help.desc.skills",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e736b696c6c73",
+      "namespace": "journal.cli.sol.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.help.desc.status",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e737461747573",
+      "namespace": "journal.cli.sol.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.help.desc.update",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e757064617465",
+      "namespace": "journal.cli.sol.help.desc",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "solstone_name",
+          "kind": "mark-word",
+          "value": "solstone"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.help.journal",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e6a6f75726e616c",
       "namespace": "journal.cli.sol.help",
@@ -108309,6 +109305,52 @@
           "name": "project_flag",
           "kind": "flag",
           "value": "--project"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.skills.project.agent.v2",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e742e7632",
+      "namespace": "journal.cli.sol.skills.project.agent",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "agent",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "agent_flag",
+          "kind": "flag",
+          "value": "--agent"
+        },
+        {
+          "name": "project_flag",
+          "kind": "flag",
+          "value": "--project"
+        },
+        {
+          "name": "all_option",
+          "kind": "flag",
+          "value": "--agent all"
+        },
+        {
+          "name": "claude_option",
+          "kind": "flag",
+          "value": "--agent claude"
+        },
+        {
+          "name": "agents_option",
+          "kind": "flag",
+          "value": "--agent agents"
         }
       ],
       "selector": null

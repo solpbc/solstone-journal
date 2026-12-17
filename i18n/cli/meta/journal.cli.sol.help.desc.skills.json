@@ -1,0 +1,17 @@
+{
+  "description": "One-line description of solstone skills in root help.",
+  "context": "One-line description of solstone skills in root help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "65e7ccfd0bdd31172ce4a7767a04aa4c4c5ab3a3976c9ab1bb3c637e2c1a0506",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

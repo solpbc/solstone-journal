@@ -1,0 +1,33 @@
+{
+  "description": "Shown by solstone mcp when the local loopback MCP door is enabled but not currently running.",
+  "context": "Shown by solstone mcp when the local loopback MCP door is enabled but not currently running.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "url",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "69f1a9e471cb5956a1caffd60da55fe5439f38474913122286e8b89d531ebd94",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    },
+    {
+      "name": "up_cmd",
+      "value": "solstone journal up",
+      "kind": "command"
+    }
+  ]
+}

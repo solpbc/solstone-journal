@@ -3,7 +3,8 @@
 
 use std::fmt;
 
-pub const UNREACHABLE_MESSAGE: &str = "your journal couldn't be reached over HTTP.";
+pub const LOCAL_TARGET_UNAVAILABLE_MESSAGE: &str = "couldn't reach the selected journal. make sure your journal is running (run 'solstone journal up', open the journal app, or check 'solstone journal doctor'), or set SOLSTONE_CONVEY_PORT to select a TCP port. to connect a coding agent, run 'solstone mcp'.";
+pub const UNREACHABLE_MESSAGE: &str = "couldn't reach your journal over HTTP. make sure your journal is running (run 'solstone journal up', open the journal app, or check 'solstone journal doctor'). to connect a coding agent, run 'solstone mcp'.";
 pub const TIMEOUT_MESSAGE: &str = "The journal didn't answer in time.";
 pub const SERVICE_DOWN_MESSAGE: &str =
     "journal isn't running. start it with 'solstone journal up' and retry.";
@@ -49,8 +50,8 @@ impl ClientError {
     #[must_use]
     pub fn message_for(&self, locale: &str) -> String {
         let id = match self {
-            ClientError::LocalTargetUnavailable => "journal.cli.client.error.target.unavailable",
-            ClientError::Unreachable { .. } => "journal.cli.client.error.unreachable",
+            ClientError::LocalTargetUnavailable => "journal.cli.client.error.target.unavailable.v2",
+            ClientError::Unreachable { .. } => "journal.cli.client.error.unreachable.v2",
             ClientError::Timeout { .. } => "journal.cli.client.error.timeout",
             ClientError::MalformedSuccess { .. } => "journal.cli.client.error.malformed",
             ClientError::UnreadableServerError { .. } => "journal.cli.client.error.unreadable",
@@ -78,7 +79,7 @@ impl ClientError {
     #[must_use]
     pub fn message(&self) -> &str {
         match self {
-            ClientError::LocalTargetUnavailable => "couldn't reach the selected journal.",
+            ClientError::LocalTargetUnavailable => LOCAL_TARGET_UNAVAILABLE_MESSAGE,
             ClientError::Unreachable { .. } => UNREACHABLE_MESSAGE,
             ClientError::Timeout { .. } => TIMEOUT_MESSAGE,
             ClientError::MalformedSuccess { .. } => MALFORMED_RESPONSE_MESSAGE,
@@ -151,3 +152,18 @@ impl fmt::Display for ClientError {
 }
 
 impl std::error::Error for ClientError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reachability_errors_stay_aligned_between_message_and_english_catalog() {
+        assert_eq!(
+            ClientError::LocalTargetUnavailable.message(),
+            ClientError::LocalTargetUnavailable.message_for("en-US")
+        );
+        let unreachable = ClientError::unreachable(None);
+        assert_eq!(unreachable.message(), unreachable.message_for("en-US"));
+    }
+}

@@ -1,0 +1,33 @@
+{
+  "description": "One-line description of solstone mcp in root help.",
+  "context": "One-line description of solstone mcp in root help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c65b2dde06f83c83e6c111eea8ee325749b5bbd94e3639e9c2aa61ce068f30f6",
+  "max_length": 210,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "claude_code",
+      "value": "Claude Code",
+      "kind": "mark-word"
+    },
+    {
+      "name": "codex",
+      "value": "Codex",
+      "kind": "mark-word"
+    },
+    {
+      "name": "gemini_cli",
+      "value": "Gemini CLI",
+      "kind": "mark-word"
+    }
+  ]
+}

@@ -102,6 +102,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "core",
+        "mcp_connect",
+        include_str!("../../../solstone-core/src/mcp_connect.rs"),
+    ),
+    (
+        "core",
         "navigate",
         include_str!("../../../solstone-core/src/navigate.rs"),
     ),

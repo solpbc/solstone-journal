@@ -340,25 +340,30 @@ fn unix_startup_refresh_second_call_preserves_inodes_and_mtimes() {
 }
 
 #[test]
-fn unix_startup_refresh_config_root_without_skill_stays_absent() {
+fn unix_startup_refresh_backfills_unseeded_config_root_and_respects_removal() {
     let temp = unique_temp("absent");
     let home = temp.join("home");
     let journal = temp.join("journal");
     fs::create_dir_all(&home).unwrap();
     fs::create_dir_all(&journal).unwrap();
 
-    // Create .claude without skills/solstone
+    // Unseeded .claude dir is backfilled on startup.
     fs::create_dir_all(home.join(".claude")).unwrap();
-
     refresh_installed_user_skills(&home, &journal);
+    let claude_skill = home.join(".claude/skills/solstone");
+    let bundled = bundled_user_skill_dir().expect("bundled");
+    assert!(solstone_core_skill_state::user_skill_copy_matches(&bundled, &claude_skill).unwrap());
 
-    assert!(!home.join(".claude/skills").exists());
-    assert!(!home.join(".claude/skills/solstone").exists());
+    // Once removed by the owner, subsequent startup leaves it absent.
+    fs::remove_dir_all(&claude_skill).unwrap();
+    refresh_installed_user_skills(&home, &journal);
+    assert!(!claude_skill.exists());
 
-    // A removed skill also stays absent (skills/ exists but not solstone)
+    // A later unseeded .codex dir is still backfilled on next startup.
     fs::create_dir_all(home.join(".codex/skills")).unwrap();
     refresh_installed_user_skills(&home, &journal);
-    assert!(!home.join(".codex/skills/solstone").exists());
+    let codex_skill = home.join(".codex/skills/solstone");
+    assert!(solstone_core_skill_state::user_skill_copy_matches(&bundled, &codex_skill).unwrap());
 
     let _ = fs::remove_dir_all(temp);
 }

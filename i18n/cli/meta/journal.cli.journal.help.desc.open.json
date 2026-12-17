@@ -1,0 +1,23 @@
+{
+  "description": "One-line description of solstone journal open in journal help.",
+  "context": "One-line description of solstone journal open in journal help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "38d50ce3b54c543587269323c2010ff927099dfc4fa81c6d4a9a08dbb94a11bd",
+  "max_length": 249,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "example_cmd",
+      "value": "solstone journal open /app/agents/",
+      "kind": "command"
+    }
+  ]
+}

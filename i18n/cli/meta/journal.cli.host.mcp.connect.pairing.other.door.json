@@ -1,0 +1,17 @@
+{
+  "description": "Shown by solstone mcp when the active pairing code is bound to a non-local door.",
+  "context": "Shown by solstone mcp when the active pairing code is bound to a non-local door.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d8b0691fe2ad680ac50ca61efb65648505eb4e9cc922bdf5d9354bdd448605cc",
+  "max_length": 345,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

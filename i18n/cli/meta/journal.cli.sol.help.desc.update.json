@@ -1,0 +1,23 @@
+{
+  "description": "One-line description of solstone update in root help.",
+  "context": "One-line description of solstone update in root help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3d05c01a9a95a94cd15c6629827d1b969e6be6c36a7933bab9b9e8b180e16c4e",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "solstone_name",
+      "value": "solstone",
+      "kind": "mark-word"
+    }
+  ]
+}

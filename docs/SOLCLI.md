@@ -13,7 +13,7 @@ The CLI has two tiers with distinct purposes:
 
 ### The boundary
 
-**If an AI agent should tool-call a journal-access data operation → `solstone call`.** These commands appear in SKILL.md files and are invoked by talent agents during conversations.
+**If an owner CLI workflow or in-journal script needs a journal-access data operation → `solstone call`.** Local coding agents (Claude Code, Codex, Gemini CLI, Grok Build) connect through the journal's MCP server (`solstone mcp` / `core/payload/solstone/talent/solstone/SKILL.md`) with owner-controlled permissions instead of bypassing MCP over the owner socket.
 
 **If it's system plumbing or local-only host control → `solstone journal <cmd>`.** Processing pipelines, supervisor, services, capture — things that cron or systemd runs. These commands always act on the journal on this computer and never reach a connected journal.
 
@@ -370,6 +370,7 @@ Grant before the agent connects, for example
 (no `--facet` means the whole journal). An agent that connected first keeps its
 old tool list until it reconnects.
 `solstone journal mcp probe` runs one permissioned tool call locally without starting a listener.
+`solstone mcp` (and `solstone journal mcp connect [--json]`) performs a read-only check of local MCP configuration, `local-door-state.json` ownership and loopback protected-resource metadata reachability, local pairing-window status (never emitting raw codes or bearer tokens), active remote routes (LAN, `solstone.me`, your own domain), and prints the client commands to connect a local coding agent. Top-level `solstone mcp <subcommand>` forwards to `solstone journal mcp <subcommand>`.
 `solstone journal mcp status` reports the compiled capability, the current journal
 configuration result, whether the local and LAN doors are set on, and the token
 count. It is capability/configuration status,
@@ -384,9 +385,10 @@ same private network uses the LAN door.
 Remote agents use the public `solstone.me` URL.
 TLS there requires the owner-authorized hostname as both the TLS server name
 (SNI) and the certificate-validation name, and a client that sends `127.0.0.1`,
-`localhost`, or no SNI will not complete the handshake. That hostname is not
-exposed by `solstone journal mcp status` or another operator command, so remote agents
-reach this listener through the owner-authorized bridge.
+`localhost`, or no SNI will not complete the handshake. `solstone journal mcp status`
+does not expose that hostname; `solstone mcp` (`solstone journal mcp connect`)
+reports the active `solstone.me` URL when that route is running, and remote
+agents reach this listener through the owner-authorized bridge.
 
 At every door, send `Authorization: Bearer <token>` on every request, where
 `<token>` is a static MCP token or an OAuth access token ([MCP OAuth](MCP_OAUTH.md)). The normal flow is `initialize`, retain the returned
@@ -614,7 +616,7 @@ not the codebase. See [APPS.md](APPS.md).
 
 ## Skill System
 
-User installation (`solstone skills install`) copies the bundled `solstone` skill into `~/.claude/skills/solstone`, `~/.codex/skills/solstone`, and `~/.gemini/skills/solstone` only when the respective agent configuration folder already exists. This also applies to explicit `--agent` selections. On mac and linux, journal startup refreshes existing user skills from the current bundled payload; it leaves matching copies untouched and missing skills absent. Use `solstone skills install` to add the skill after configuring another agent. User installation and refresh preserve locations that overlap your selected or registered journals.
+Home-directory skill installation (`solstone skills install`) copies the bundled `solstone` skill into `~/.claude/skills/solstone`, `~/.codex/skills/solstone`, `~/.gemini/skills/solstone`, and `~/.agents/skills/solstone` only when the respective agent configuration folder already exists. This also applies to explicit `--agent` selections. On mac, linux, and windows, journal startup refreshes existing home-directory skills from the current bundled payload and backfills any newly configured agent directory that has not been seeded or opted out. Per-owner seed and opt-out state is stored under a lock at `~/.config/solstone/user-skills.json`, so manual deletion or `solstone skills uninstall` stays absent until you explicitly run `solstone skills install` again. Home-directory installation, backfill, and refresh preserve locations that overlap your selected or registered journals.
 
 Project skill installation installs exactly two router skills into both `journal/.claude/skills/` and `journal/.agents/skills/`: `solstone` and `journal`. `solstone skills install --project` does not install per-app fragments or every `SKILL.md` as a top-level skill.
 

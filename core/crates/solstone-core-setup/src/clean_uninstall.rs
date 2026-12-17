@@ -514,6 +514,13 @@ pub fn clean_uninstall_has_managed_paths(context: &CleanUninstallContext<'_>) ->
         || (context.plan.remove_owner_config
             && present(&context.config_path)
             && policy(&context.config_path, CleanupTargetKind::Shared, true))
+        || (context.plan.remove_owner_config
+            && [
+                solstone_core_skill_state::user_skills_state_path(&context.home_dir),
+                solstone_core_skill_state::user_skills_lock_path(&context.home_dir),
+            ]
+            .iter()
+            .any(|path| present(path) && policy(path, CleanupTargetKind::Shared, true)))
         || (context.platform == PlatformTag::Linux && {
             let path = context.home_dir.join(".cache/solstone/rclone");
             present(&path) && policy(&path, CleanupTargetKind::Shared, true)
@@ -1077,12 +1084,42 @@ fn remove_manifest(context: &CleanUninstallContext<'_>) -> CleanUninstallStepRes
     )
 }
 
-fn user_skill_paths(home: &Path) -> [PathBuf; 3] {
-    [
-        home.join(".claude/skills/solstone"),
-        home.join(".codex/skills/solstone"),
-        home.join(".gemini/skills/solstone"),
-    ]
+fn user_skill_paths(home: &Path) -> [PathBuf; 4] {
+    solstone_core_skill_state::user_skill_paths(home)
+}
+
+fn remove_user_skills_state_files(context: &CleanUninstallContext<'_>) -> Result<bool, String> {
+    let mut removed_any = false;
+    for path in [
+        solstone_core_skill_state::user_skills_state_path(&context.home_dir),
+        solstone_core_skill_state::user_skills_lock_path(&context.home_dir),
+    ] {
+        let metadata = match fs::symlink_metadata(&path) {
+            Ok(metadata) => metadata,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(error.to_string()),
+        };
+        if metadata.file_type().is_dir() {
+            continue;
+        }
+        let decision = may_remove_cleanup_target(
+            &path,
+            CleanupTargetKind::Shared,
+            context.plan.remove_owner_config,
+            context.registry_known,
+            &context.protected_journals,
+            context.platform,
+        );
+        if decision != CleanupTargetDecision::Remove {
+            continue;
+        }
+        match fs::remove_file(&path) {
+            Ok(()) => removed_any = true,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.to_string()),
+        }
+    }
+    Ok(removed_any)
 }
 
 fn remove_user_skill(
@@ -1281,7 +1318,7 @@ fn cleanup_step_inventory(
         legacy_replacement: false,
     }
     .backup_dir();
-    vec![
+    let mut steps = vec![
         ("service", service_path),
         ("wrapper", Some(wrappers.solstone)),
         ("config", Some(context.config_path.clone())),
@@ -1296,19 +1333,13 @@ fn cleanup_step_inventory(
             Some(crate::package_install_receipt_path(&context.home_dir)),
         ),
         ("setup-backups", Some(backup_dir)),
-        (
-            "user-skill",
-            Some(user_skill_paths(&context.home_dir)[0].clone()),
-        ),
-        (
-            "user-skill",
-            Some(user_skill_paths(&context.home_dir)[1].clone()),
-        ),
-        (
-            "user-skill",
-            Some(user_skill_paths(&context.home_dir)[2].clone()),
-        ),
-    ]
+    ];
+    steps.extend(
+        user_skill_paths(&context.home_dir)
+            .into_iter()
+            .map(|path| ("user-skill", Some(path))),
+    );
+    steps
 }
 
 fn stop_after_failed_step(
@@ -1409,13 +1440,38 @@ pub fn run_clean_uninstall(context: &mut CleanUninstallContext<'_>) -> CleanUnin
     if wrapper_failed {
         return stop_after_failed_step(context, results, 1, service);
     }
-    let config_result = remove_file_target(
+    let mut config_result = remove_file_target(
         "config",
         context.config_path.clone(),
         CleanupTargetKind::Shared,
         context.plan.remove_owner_config,
         context,
     );
+    if config_result.state != CleanUninstallState::Failed {
+        match remove_user_skills_state_files(context) {
+            Ok(true) if config_result.state == CleanUninstallState::AlreadyAbsent => {
+                config_result = result(
+                    "config",
+                    CleanUninstallState::Removed,
+                    Some(solstone_core_skill_state::user_skills_state_path(
+                        &context.home_dir,
+                    )),
+                    None,
+                );
+            }
+            Ok(_) => {}
+            Err(error) => {
+                config_result = result(
+                    "config",
+                    CleanUninstallState::Failed,
+                    Some(solstone_core_skill_state::user_skills_state_path(
+                        &context.home_dir,
+                    )),
+                    Some(error),
+                );
+            }
+        }
+    }
     let config_failed = config_result.state == CleanUninstallState::Failed;
     results.push(config_result);
     if config_failed {
@@ -2087,6 +2143,7 @@ mod tests {
                 "user-skill",
                 "user-skill",
                 "user-skill",
+                "user-skill",
             ]
         );
         assert_eq!(
@@ -2097,6 +2154,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             [
                 CleanUninstallState::Failed,
+                CleanUninstallState::Skipped,
                 CleanUninstallState::Skipped,
                 CleanUninstallState::Skipped,
                 CleanUninstallState::Skipped,
@@ -2753,5 +2811,96 @@ mod tests {
                 ),
             }
         }
+    }
+
+    #[test]
+    fn clean_uninstall_covers_agents_skill_and_user_skills_state_by_owner_config_plan() {
+        let root = root("user-skills-state-cleanup");
+        let home = root.join("home");
+        let bundled = root.join("bundled-skill");
+        fs::create_dir_all(&bundled).unwrap();
+        fs::write(bundled.join("SKILL.md"), "---\nname: solstone\n---\n").unwrap();
+        let agents_skill = home.join(".agents/skills/solstone");
+        fs::create_dir_all(&agents_skill).unwrap();
+        fs::write(agents_skill.join("SKILL.md"), "---\nname: solstone\n---\n").unwrap();
+        let state_path = solstone_core_skill_state::user_skills_state_path(&home);
+        let lock_path = solstone_core_skill_state::user_skills_lock_path(&home);
+        fs::create_dir_all(state_path.parent().unwrap()).unwrap();
+        fs::write(
+            &state_path,
+            "{\"schema\":1,\"seeded\":[\"agents\"],\"opted_out\":[]}\n",
+        )
+        .unwrap();
+        fs::write(&lock_path, "").unwrap();
+
+        let events = Rc::new(RefCell::new(Vec::new()));
+        let mut runner = RecordingRunner(events, 0);
+        let mut confirm = || true;
+        let mut hold = |_| Ok(());
+        let mut preserve_ctx = held_context(&root, &mut runner, &mut confirm, &mut hold);
+        preserve_ctx.plan.remove_owner_config = false;
+        preserve_ctx.platform = PlatformTag::current();
+        preserve_ctx.protected_journals = ProtectedJournals::new(PlatformTag::current());
+        preserve_ctx.bundled_user_skill = bundled.clone();
+        let preserve_outcome = run_clean_uninstall(&mut preserve_ctx);
+        assert_eq!(preserve_outcome.exit_code, 0, "{preserve_outcome:?}");
+        assert!(
+            agents_skill.exists(),
+            ".agents/skills/solstone directory copy is shared and must stay when remove_owner_config is false"
+        );
+        assert!(
+            state_path.exists(),
+            "user-skills.json must stay when remove_owner_config is false"
+        );
+        assert!(
+            lock_path.exists(),
+            "user-skills.lock must stay when remove_owner_config is false"
+        );
+
+        let events = Rc::new(RefCell::new(Vec::new()));
+        let mut runner = RecordingRunner(events, 0);
+        let mut confirm = || true;
+        let mut hold = |_| Ok(());
+        let mut protected_ctx = held_context(&root, &mut runner, &mut confirm, &mut hold);
+        protected_ctx.plan.remove_owner_config = true;
+        protected_ctx.platform = PlatformTag::current();
+        protected_ctx.protected_journals = ProtectedJournals::new(PlatformTag::current());
+        protected_ctx.bundled_user_skill = bundled.clone();
+        protected_ctx
+            .protected_journals
+            .insert(home.join(".config/solstone"));
+        let protected_outcome = run_clean_uninstall(&mut protected_ctx);
+        assert_eq!(protected_outcome.exit_code, 0, "{protected_outcome:?}");
+        assert!(
+            !agents_skill.exists(),
+            ".agents/skills/solstone should be removed when remove_owner_config is true"
+        );
+        assert!(
+            state_path.exists(),
+            "user-skills.json must stay when inside a protected journal"
+        );
+
+        let events = Rc::new(RefCell::new(Vec::new()));
+        let mut runner = RecordingRunner(events, 0);
+        let mut confirm = || true;
+        let mut hold = |_| Ok(());
+        let mut remove_ctx = held_context(&root, &mut runner, &mut confirm, &mut hold);
+        remove_ctx.plan.remove_owner_config = true;
+        remove_ctx.platform = PlatformTag::current();
+        remove_ctx.protected_journals = ProtectedJournals::new(PlatformTag::current());
+        remove_ctx.bundled_user_skill = bundled;
+        assert!(clean_uninstall_has_managed_paths(&remove_ctx));
+        let remove_outcome = run_clean_uninstall(&mut remove_ctx);
+        assert_eq!(remove_outcome.exit_code, 0, "{remove_outcome:?}");
+        assert!(!state_path.exists(), "user-skills.json should be removed");
+        assert!(!lock_path.exists(), "user-skills.lock should be removed");
+        assert!(
+            remove_outcome
+                .results
+                .iter()
+                .any(|step| step.name == "config" && step.state == CleanUninstallState::Removed),
+            "{:?}",
+            remove_outcome.results
+        );
     }
 }

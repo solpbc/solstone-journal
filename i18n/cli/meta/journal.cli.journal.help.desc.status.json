@@ -1,0 +1,17 @@
+{
+  "description": "One-line description of solstone journal status in journal help.",
+  "context": "One-line description of solstone journal status in journal help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fa5bd76bd70ceee506c6499d750b0005fa622d04ede19e4e0ac1336af8047d28",
+  "max_length": 177,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

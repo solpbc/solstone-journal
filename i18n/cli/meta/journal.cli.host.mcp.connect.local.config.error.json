@@ -1,0 +1,28 @@
+{
+  "description": "Shown by solstone mcp when journal.json could not be read or parsed.",
+  "context": "Shown by solstone mcp when journal.json could not be read or parsed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "url",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bed29762a752b900aca4ff87787d77482bf4fb6497952dcc925a7cfd75c5ec3b",
+  "max_length": 189,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    }
+  ]
+}

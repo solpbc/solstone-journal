@@ -3,6 +3,7 @@
     {
       "commands": [
         "about",
+        "status",
         "call",
         "import"
       ],
@@ -11,6 +12,7 @@
     },
     {
       "commands": [
+        "mcp",
         "journal",
         "update"
       ],

@@ -1,0 +1,23 @@
+{
+  "description": "Shown when solstone journal mcp connect runs in a binary built without the MCP endpoint feature.",
+  "context": "Shown when solstone journal mcp connect runs in a binary built without the MCP endpoint feature.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6b1a3126a15cc5629164271f98f660e3702dbf544fd39ecb4507ff46a64ada21",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "cmd",
+      "value": "solstone journal mcp connect",
+      "kind": "command"
+    }
+  ]
+}

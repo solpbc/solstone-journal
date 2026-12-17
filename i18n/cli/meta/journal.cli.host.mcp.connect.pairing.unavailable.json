@@ -1,0 +1,23 @@
+{
+  "description": "Shown by solstone mcp when the OAuth ledger could not be read.",
+  "context": "Shown by solstone mcp when the OAuth ledger could not be read.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "96095e14560fc16eec3392a9a515c93a386e7e3a67159c035f87b8a1ff64dab7",
+  "max_length": 168,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "oauth_term",
+      "value": "OAuth",
+      "kind": "mark-word"
+    }
+  ]
+}

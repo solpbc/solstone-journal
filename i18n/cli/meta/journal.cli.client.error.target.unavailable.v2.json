@@ -1,0 +1,38 @@
+{
+  "description": "Shown when a CLI command cannot reach or verify its local journal target.",
+  "context": "Shown when a CLI command cannot reach or verify its local journal target.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d72a836f516e8ea042cfb37d4c77e4da1d2257ff83baaec14b5af6b90f9bad3d",
+  "max_length": 693,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "up_cmd",
+      "value": "'solstone journal up'",
+      "kind": "command"
+    },
+    {
+      "name": "doctor_cmd",
+      "value": "'solstone journal doctor'",
+      "kind": "command"
+    },
+    {
+      "name": "variable",
+      "value": "SOLSTONE_CONVEY_PORT",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "mcp_cmd",
+      "value": "'solstone mcp'",
+      "kind": "command"
+    }
+  ]
+}

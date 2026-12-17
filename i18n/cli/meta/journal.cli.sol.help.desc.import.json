@@ -1,0 +1,17 @@
+{
+  "description": "One-line description of solstone import in root help.",
+  "context": "One-line description of solstone import in root help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ede23d0a5bd40f84a632e04051a354760aa1aadc65b0b1830e0360167f01a735",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

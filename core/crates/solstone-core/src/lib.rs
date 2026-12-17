@@ -27,12 +27,14 @@ mod credential_binding_composition;
 #[cfg(feature = "journal-mcp-endpoint")]
 pub use solstone_core_mcp_endpoint::{
     ActivityAnchor, ActivityEntry, ActivityPage, ActivityQuery, ActivityReadError, AuditOutcome,
-    AuditToolName, ConnectionReadSnapshot, CreatedPairingCode, McpEndpointTlsService,
-    McpProbeError, McpServiceError, OAuthClientSummary, OAuthGrantSummary, OAuthStore,
-    OAuthStoreError, PermissionDecision, PermissionStore, PermissionStoreError, PermissionsFile,
+    AuditToolName, ByoDoorState, ConnectionReadSnapshot, CreatedPairingCode, LanAddressState,
+    LanDoorState, LocalDoorState, McpEndpointTlsService, McpOwnerState, McpProbeError,
+    McpServiceError, OAuthClientSummary, OAuthGrantSummary, OAuthStore, OAuthStoreError,
+    PairingCodeSummary, PermissionDecision, PermissionStore, PermissionStoreError, PermissionsFile,
     ReadPermission, ReadScope, RecordedOutcome, RequestRecord, ResultShape, TokenStore,
     TokenStoreError, TokenSummary, VerifiedToken, evaluate_connection_read,
-    mcp_endpoint_server_config, read_activity, read_activity_for_locale,
+    mcp_endpoint_server_config, read_activity, read_activity_for_locale, read_byo_door_state,
+    read_lan_door_state, read_local_door_state, read_mcp_owner_state,
     resolve_permission_facet_names, resolve_permission_facet_names_for,
     run_local_door_with_hosted_parent, run_mcp_probe, run_native_service_with_hosted_parent, tally,
 };

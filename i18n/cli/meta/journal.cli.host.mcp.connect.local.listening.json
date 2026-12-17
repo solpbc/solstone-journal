@@ -1,0 +1,28 @@
+{
+  "description": "Shown by solstone mcp when the local loopback MCP door is listening and answered the probe.",
+  "context": "Shown by solstone mcp when the local loopback MCP door is listening and answered the probe.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "url",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ad0155ad705489a31709f15f00519ee6ccd0546cbe51ceeb361ab8f445d4214d",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    }
+  ]
+}

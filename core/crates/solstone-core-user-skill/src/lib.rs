@@ -1,11 +1,264 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use serde::{Deserialize, Serialize};
 use solstone_core_cli_copy::{ENGLISH, MessageDetail, display_for};
-use std::fs::{self, File, OpenOptions};
+use std::collections::BTreeSet;
+use std::ffi::OsStr;
+use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
+
+pub use solstone_core_skill_state::{
+    USER_SKILL_AGENTS, USER_SKILL_NAME, UserSkillAgent, user_skill_paths, user_skills_lock_path,
+    user_skills_state_path,
+};
+const USER_SKILLS_STATE_SCHEMA: u32 = 1;
+const USER_SKILLS_LOCK_TIMEOUT: Duration = Duration::from_secs(2);
+const USER_SKILLS_LOCK_POLL_INTERVAL: Duration = Duration::from_millis(10);
+
+/// Resolve the owner's absolute home directory across Unix and Windows.
+///
+/// Explicit non-empty `HOME` takes precedence; empty or unset `HOME` falls
+/// back to the native platform home directory (`USERPROFILE` on Windows).
+pub fn resolve_user_skill_home() -> Option<PathBuf> {
+    let home_env = std::env::var_os("HOME");
+    let non_empty_home = home_env.as_deref().filter(|value| !value.is_empty());
+    let native = non_empty_home.is_none().then(std::env::home_dir).flatten();
+    resolve_user_skill_home_from(home_env.as_deref(), native.as_deref())
+}
+
+pub fn resolve_user_skill_home_from(
+    home_env: Option<&OsStr>,
+    native_home: Option<&Path>,
+) -> Option<PathBuf> {
+    let effective_env = home_env.filter(|value| !value.is_empty());
+    let resolved = solstone_core_journal::discover_home(effective_env, native_home).ok()?;
+    resolved.is_absolute().then_some(resolved)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct UserSkillsState {
+    schema: u32,
+    #[serde(default)]
+    seeded: BTreeSet<String>,
+    #[serde(default)]
+    opted_out: BTreeSet<String>,
+}
+
+impl Default for UserSkillsState {
+    fn default() -> Self {
+        Self {
+            schema: USER_SKILLS_STATE_SCHEMA,
+            seeded: BTreeSet::new(),
+            opted_out: BTreeSet::new(),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub enum UserSkillsStateError {
+    ProtectedOverlap(PathBuf),
+    Io(io::Error),
+    Corrupt(String),
+}
+
+impl std::fmt::Display for UserSkillsStateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ProtectedOverlap(path) => {
+                write!(
+                    f,
+                    "refused to touch user-skills state overlapping a protected journal: {}",
+                    path.display()
+                )
+            }
+            Self::Io(error) => write!(f, "{error}"),
+            Self::Corrupt(detail) => write!(f, "invalid user-skills state: {detail}"),
+        }
+    }
+}
+
+impl std::error::Error for UserSkillsStateError {}
+
+struct LockedUserSkillsState {
+    _lock: File,
+    state_path: PathBuf,
+    state: UserSkillsState,
+}
+
+impl LockedUserSkillsState {
+    fn open(guard: &UserSkillGuard, home: &Path) -> Result<Self, UserSkillsStateError> {
+        Self::open_with_timeout(guard, home, USER_SKILLS_LOCK_TIMEOUT)
+    }
+
+    fn open_with_timeout(
+        guard: &UserSkillGuard,
+        home: &Path,
+        timeout: Duration,
+    ) -> Result<Self, UserSkillsStateError> {
+        let state_path = user_skills_state_path(home);
+        let lock_path = user_skills_lock_path(home);
+        let state_dir = state_path
+            .parent()
+            .ok_or_else(|| UserSkillsStateError::Corrupt("missing state parent".to_owned()))?;
+        for path in [state_dir, &state_path, &lock_path] {
+            if guard.allows(path).is_err() {
+                return Err(UserSkillsStateError::ProtectedOverlap(path.to_path_buf()));
+            }
+        }
+        fs::create_dir_all(state_dir).map_err(UserSkillsStateError::Io)?;
+        if guard.allows(&state_path).is_err() || guard.allows(&lock_path).is_err() {
+            return Err(UserSkillsStateError::ProtectedOverlap(state_path));
+        }
+        if let Ok(meta) = fs::symlink_metadata(&lock_path)
+            && meta.file_type().is_symlink()
+        {
+            return Err(UserSkillsStateError::Corrupt(
+                "user-skills lock path must not be a symlink".to_owned(),
+            ));
+        }
+        let lock_file = open_lock_file_0600(&lock_path).map_err(UserSkillsStateError::Io)?;
+        acquire_user_skills_lock(&lock_file, timeout).map_err(UserSkillsStateError::Io)?;
+        let state = read_user_skills_state(&state_path)?;
+        Ok(Self {
+            _lock: lock_file,
+            state_path,
+            state,
+        })
+    }
+
+    fn save(&self, guard: &UserSkillGuard) -> Result<(), UserSkillsStateError> {
+        if guard.allows(&self.state_path).is_err() {
+            return Err(UserSkillsStateError::ProtectedOverlap(
+                self.state_path.clone(),
+            ));
+        }
+        if let Ok(meta) = fs::symlink_metadata(&self.state_path)
+            && (meta.file_type().is_symlink() || !meta.file_type().is_file())
+        {
+            return Err(UserSkillsStateError::Corrupt(
+                "user-skills state path must be a regular file".to_owned(),
+            ));
+        }
+        let mut bytes = serde_json::to_vec_pretty(&self.state)
+            .map_err(|error| UserSkillsStateError::Corrupt(error.to_string()))?;
+        bytes.push(b'\n');
+        let temp = temp_path(&self.state_path);
+        if guard.allows(&temp).is_err() {
+            return Err(UserSkillsStateError::ProtectedOverlap(temp));
+        }
+        let result = (|| -> io::Result<()> {
+            let mut output = create_temp_file_0600(&temp)?;
+            output.write_all(&bytes)?;
+            output.sync_all()?;
+            drop(output);
+            set_mode_0600(&temp)?;
+            fs::rename(&temp, &self.state_path)
+        })();
+        if result.is_err() {
+            let _ = fs::remove_file(&temp);
+        }
+        result.map_err(UserSkillsStateError::Io)
+    }
+}
+
+fn acquire_user_skills_lock(file: &File, timeout: Duration) -> io::Result<()> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        match file.try_lock() {
+            Ok(()) => return Ok(()),
+            Err(TryLockError::WouldBlock) => {
+                if Instant::now() >= deadline {
+                    return Err(io::Error::new(
+                        io::ErrorKind::TimedOut,
+                        "timed out waiting for user-skills state lock",
+                    ));
+                }
+                std::thread::sleep(USER_SKILLS_LOCK_POLL_INTERVAL);
+            }
+            Err(TryLockError::Error(error)) => return Err(error),
+        }
+    }
+}
+
+fn read_user_skills_state(path: &Path) -> Result<UserSkillsState, UserSkillsStateError> {
+    match fs::symlink_metadata(path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            return Ok(UserSkillsState::default());
+        }
+        Err(error) => return Err(UserSkillsStateError::Io(error)),
+        Ok(meta) => {
+            if meta.file_type().is_symlink() || !meta.file_type().is_file() {
+                return Err(UserSkillsStateError::Corrupt(
+                    "state file is not a regular file".to_owned(),
+                ));
+            }
+        }
+    }
+    let bytes = fs::read(path).map_err(UserSkillsStateError::Io)?;
+    let parsed: UserSkillsState = serde_json::from_slice(&bytes)
+        .map_err(|error| UserSkillsStateError::Corrupt(error.to_string()))?;
+    if parsed.schema != USER_SKILLS_STATE_SCHEMA {
+        return Err(UserSkillsStateError::Corrupt(format!(
+            "unsupported schema {}",
+            parsed.schema
+        )));
+    }
+    Ok(parsed)
+}
+
+/// Record that the owner explicitly installed the skill for `agent_names`,
+/// clearing any prior opt-out so future refreshes keep it current.
+pub fn record_user_skills_installed(
+    guard: &UserSkillGuard,
+    home: &Path,
+    agent_names: &[&str],
+) -> Result<(), UserSkillsStateError> {
+    if agent_names.is_empty() {
+        return Ok(());
+    }
+    let mut locked = LockedUserSkillsState::open(guard, home)?;
+    let mut changed = false;
+    for &name in agent_names {
+        if locked.state.opted_out.remove(name) {
+            changed = true;
+        }
+        if locked.state.seeded.insert(name.to_owned()) {
+            changed = true;
+        }
+    }
+    if changed || !locked.state_path.exists() {
+        locked.save(guard)?;
+    }
+    Ok(())
+}
+
+/// Record that the owner explicitly uninstalled the skill for `agent_names`,
+/// preventing startup backfill from recreating it until reinstalled.
+pub fn record_user_skills_uninstalled(
+    guard: &UserSkillGuard,
+    home: &Path,
+    agent_names: &[&str],
+) -> Result<(), UserSkillsStateError> {
+    if agent_names.is_empty() {
+        return Ok(());
+    }
+    let mut locked = LockedUserSkillsState::open(guard, home)?;
+    let mut changed = false;
+    for &name in agent_names {
+        if locked.state.opted_out.insert(name.to_owned()) {
+            changed = true;
+        }
+    }
+    if changed || !locked.state_path.exists() {
+        locked.save(guard)?;
+    }
+    Ok(())
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UserSkillMode {
@@ -524,7 +777,8 @@ impl UserSkillGuard {
     }
 }
 
-/// Inspect and refresh installed user skills across .claude, .codex, and .gemini.
+/// Inspect, backfill unseeded agents, and refresh installed user skills across
+/// `.claude`, `.codex`, `.gemini`, and `.agents`.
 pub fn refresh_installed_user_skills(home: &Path, selected_journal: &Path) {
     let bundled = match bundled_user_skill_dir() {
         Ok(b) => b,
@@ -533,6 +787,35 @@ pub fn refresh_installed_user_skills(home: &Path, selected_journal: &Path) {
             return;
         }
     };
+    refresh_user_skills_from(&bundled, home, selected_journal);
+}
+
+/// Refresh and backfill user skills from an explicit bundled skill source.
+pub fn refresh_user_skills_from(bundled: &Path, home: &Path, selected_journal: &Path) {
+    refresh_user_skills_from_with_timeout(
+        bundled,
+        home,
+        selected_journal,
+        USER_SKILLS_LOCK_TIMEOUT,
+    );
+}
+
+fn refresh_user_skills_from_with_timeout(
+    bundled: &Path,
+    home: &Path,
+    selected_journal: &Path,
+    lock_timeout: Duration,
+) {
+    let present_agents: Vec<UserSkillAgent> = USER_SKILL_AGENTS
+        .into_iter()
+        .filter(|agent| {
+            let parent = home.join(agent.parent_dir);
+            fs::symlink_metadata(&parent).is_ok() && parent.is_dir()
+        })
+        .collect();
+    if present_agents.is_empty() {
+        return;
+    }
     let guard = match guard_user_skill_mutation(home, selected_journal) {
         Ok(g) => g,
         Err(e) => {
@@ -540,19 +823,37 @@ pub fn refresh_installed_user_skills(home: &Path, selected_journal: &Path) {
             return;
         }
     };
-    const AGENTS: [&str; 3] = [".claude", ".codex", ".gemini"];
-    for agent_dir in AGENTS {
-        let parent = home.join(agent_dir);
-        match fs::symlink_metadata(&parent) {
-            Ok(_) => {
-                if !parent.is_dir() {
-                    continue;
+    let mut locked_state =
+        match LockedUserSkillsState::open_with_timeout(&guard, home, lock_timeout) {
+            Ok(state) => Some(state),
+            Err(e) => {
+                log::warn!(
+                    "refresh user skills: state unavailable, falling back to refresh-only: {e}"
+                );
+                None
+            }
+        };
+    let mut state_dirty = false;
+    for agent in present_agents {
+        let target = home.join(agent.skills_dir).join(USER_SKILL_NAME);
+        // Use symlink_metadata (not Path::exists) so a dangling foreign symlink
+        // is seen as present and preserved rather than overwritten.
+        let outcome = match fs::symlink_metadata(&target) {
+            Ok(_) => guard.sync(bundled, &target, UserSkillMode::Refresh),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                let should_backfill = locked_state.as_ref().is_some_and(|locked| {
+                    !locked.state.seeded.contains(agent.name)
+                        && !locked.state.opted_out.contains(agent.name)
+                });
+                if !should_backfill {
+                    UserSkillSync::Ineligible
+                } else {
+                    guard.sync(bundled, &target, UserSkillMode::Install)
                 }
             }
-            Err(_) => continue,
-        }
-        let target = parent.join("skills").join("solstone");
-        match guard.sync(&bundled, &target, UserSkillMode::Refresh) {
+            Err(e) => UserSkillSync::Failed(e.to_string()),
+        };
+        match outcome {
             UserSkillSync::Failed(e) => {
                 log::warn!(
                     "refresh user skills: failed to sync {}: {e}",
@@ -565,11 +866,21 @@ pub fn refresh_installed_user_skills(home: &Path, selected_journal: &Path) {
                     target.display()
                 );
             }
-            UserSkillSync::Ineligible
-            | UserSkillSync::Unchanged
-            | UserSkillSync::Installed
-            | UserSkillSync::Replaced => {}
+            UserSkillSync::Unchanged | UserSkillSync::Installed | UserSkillSync::Replaced => {
+                if let Some(locked) = locked_state.as_mut()
+                    && locked.state.seeded.insert(agent.name.to_owned())
+                {
+                    state_dirty = true;
+                }
+            }
+            UserSkillSync::Ineligible => {}
         }
+    }
+    if state_dirty
+        && let Some(locked) = locked_state.as_ref()
+        && let Err(e) = locked.save(&guard)
+    {
+        log::warn!("refresh user skills: failed to persist state: {e}");
     }
 }
 
@@ -676,6 +987,28 @@ fn temp_path(dst: &Path) -> PathBuf {
 }
 
 #[cfg(unix)]
+fn open_lock_file_0600(path: &Path) -> io::Result<File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .mode(0o600)
+        .open(path)
+}
+
+#[cfg(not(unix))]
+fn open_lock_file_0600(path: &Path) -> io::Result<File> {
+    OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(path)
+}
+
+#[cfg(unix)]
 fn create_temp_file_0600(path: &Path) -> io::Result<File> {
     use std::os::unix::fs::OpenOptionsExt;
     OpenOptions::new()
@@ -703,7 +1036,60 @@ fn set_mode_0600(_path: &Path) -> io::Result<()> {
 
 #[cfg(test)]
 mod header_tests {
-    use super::{SkillMdCheck, check_skill_md_name};
+    use super::{
+        SkillMdCheck, USER_SKILL_AGENTS, check_skill_md_name, resolve_user_skill_home_from,
+    };
+    use std::ffi::OsStr;
+    use std::path::Path;
+
+    #[test]
+    fn resolve_home_treats_empty_home_as_absent_and_requires_absolute() {
+        let fallback = if cfg!(windows) {
+            Path::new(r"C:\Users\owner")
+        } else {
+            Path::new("/home/owner")
+        };
+        let explicit = if cfg!(windows) {
+            Path::new(r"C:\Users\explicit")
+        } else {
+            Path::new("/home/explicit")
+        };
+        assert_eq!(
+            resolve_user_skill_home_from(Some(OsStr::new("")), Some(fallback)),
+            Some(fallback.to_path_buf())
+        );
+        assert_eq!(
+            resolve_user_skill_home_from(None, Some(fallback)),
+            Some(fallback.to_path_buf())
+        );
+        assert_eq!(
+            resolve_user_skill_home_from(Some(explicit.as_os_str()), Some(fallback)),
+            Some(explicit.to_path_buf())
+        );
+        assert_eq!(
+            resolve_user_skill_home_from(Some(OsStr::new("relative/home")), None),
+            None
+        );
+        assert_eq!(resolve_user_skill_home_from(None, None), None);
+    }
+
+    #[test]
+    fn canonical_agents_include_agents_dir() {
+        let names: Vec<&str> = USER_SKILL_AGENTS.iter().map(|a| a.name).collect();
+        assert_eq!(names, vec!["claude", "codex", "gemini", "agents"]);
+    }
+
+    #[test]
+    fn bundled_solstone_skill_keeps_solstone_header_name() {
+        let skill_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../payload/solstone/talent/solstone/SKILL.md");
+        let skill = std::fs::read(&skill_path)
+            .unwrap_or_else(|e| panic!("read {}: {e}", skill_path.display()));
+        assert!(matches!(
+            check_skill_md_name(&skill),
+            SkillMdCheck::MatchesSolstone
+        ));
+    }
 
     #[test]
     fn only_an_unambiguous_top_level_solstone_name_qualifies() {
@@ -994,5 +1380,217 @@ mod tests {
         }
 
         let _ = fs::remove_dir_all(&temp);
+    }
+
+    #[test]
+    fn refresh_backfills_unseeded_agents_and_respects_removal_and_opt_out() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let home = temp.path().join("home");
+        let journal = temp.path().join("journal");
+        let source = temp.path().join("source");
+        fs::create_dir_all(&home).unwrap();
+        fs::create_dir_all(&journal).unwrap();
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("SKILL.md"), b"---\nname: solstone\n---\n# v1\n").unwrap();
+
+        // Owner installs Claude Code and an ~/.agents tool after journal setup.
+        fs::create_dir_all(home.join(".claude")).unwrap();
+        fs::create_dir_all(home.join(".agents")).unwrap();
+
+        refresh_user_skills_from(&source, &home, &journal);
+        let claude_target = home.join(".claude/skills/solstone");
+        let agents_target = home.join(".agents/skills/solstone");
+        assert!(
+            solstone_core_skill_state::user_skill_copy_matches(&source, &claude_target).unwrap()
+        );
+        assert!(
+            solstone_core_skill_state::user_skill_copy_matches(&source, &agents_target).unwrap()
+        );
+        assert!(!home.join(".codex").exists());
+        assert!(!home.join(".gemini").exists());
+
+        // Manual deletion stays absent because claude is recorded in seeded.
+        fs::remove_dir_all(&claude_target).unwrap();
+        refresh_user_skills_from(&source, &home, &journal);
+        assert!(!claude_target.exists());
+        assert!(agents_target.exists());
+
+        // A later Codex install is backfilled on next startup.
+        fs::create_dir_all(home.join(".codex")).unwrap();
+        refresh_user_skills_from(&source, &home, &journal);
+        let codex_target = home.join(".codex/skills/solstone");
+        assert!(
+            solstone_core_skill_state::user_skill_copy_matches(&source, &codex_target).unwrap()
+        );
+        assert!(!claude_target.exists());
+
+        // Explicit uninstall opts out even if a fresh agent dir had never been seeded.
+        let guard = guard_user_skill_mutation(&home, &journal).unwrap();
+        fs::create_dir_all(home.join(".gemini")).unwrap();
+        record_user_skills_uninstalled(&guard, &home, &["gemini"]).unwrap();
+        refresh_user_skills_from(&source, &home, &journal);
+        assert!(!home.join(".gemini/skills/solstone").exists());
+
+        // Explicit reinstall clears opt-out.
+        record_user_skills_installed(&guard, &home, &["gemini"]).unwrap();
+        let state = read_user_skills_state(&user_skills_state_path(&home)).unwrap();
+        assert!(state.seeded.contains("gemini"));
+        assert!(!state.opted_out.contains("gemini"));
+    }
+
+    #[test]
+    fn corrupt_state_fails_closed_to_refresh_only_and_errors_on_cli_record() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let home = temp.path().join("home");
+        let journal = temp.path().join("journal");
+        let source = temp.path().join("source");
+        fs::create_dir_all(home.join(".claude/skills/solstone")).unwrap();
+        fs::create_dir_all(home.join(".codex")).unwrap();
+        fs::create_dir_all(&journal).unwrap();
+        fs::create_dir_all(&source).unwrap();
+        fs::write(
+            home.join(".claude/skills/solstone/SKILL.md"),
+            b"---\nname: solstone\n---\nold\n",
+        )
+        .unwrap();
+        fs::write(source.join("SKILL.md"), b"---\nname: solstone\n---\nnew\n").unwrap();
+
+        let state_path = user_skills_state_path(&home);
+        fs::create_dir_all(state_path.parent().unwrap()).unwrap();
+        fs::write(&state_path, b"{not valid json").unwrap();
+
+        // Startup refreshes existing solstone skill but refuses to backfill unseeded codex.
+        refresh_user_skills_from(&source, &home, &journal);
+        assert!(
+            solstone_core_skill_state::user_skill_copy_matches(
+                &source,
+                &home.join(".claude/skills/solstone")
+            )
+            .unwrap()
+        );
+        assert!(!home.join(".codex/skills/solstone").exists());
+        assert_eq!(fs::read(&state_path).unwrap(), b"{not valid json");
+
+        // CLI state update refuses corrupt state rather than clobbering it.
+        let guard = guard_user_skill_mutation(&home, &journal).unwrap();
+        assert!(matches!(
+            record_user_skills_uninstalled(&guard, &home, &["claude"]),
+            Err(UserSkillsStateError::Corrupt(_))
+        ));
+    }
+
+    #[test]
+    fn protected_journal_overlapping_state_path_fails_closed_to_refresh_only() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let home = temp.path().join("home");
+        let journal = home.join(".config/solstone");
+        let source = temp.path().join("source");
+        fs::create_dir_all(home.join(".claude")).unwrap();
+        fs::create_dir_all(&journal).unwrap();
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("SKILL.md"), b"---\nname: solstone\n---\nnew\n").unwrap();
+
+        refresh_user_skills_from(&source, &home, &journal);
+        assert!(!home.join(".claude/skills/solstone").exists());
+        assert!(!user_skills_state_path(&home).exists());
+        assert!(!user_skills_lock_path(&home).exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn dangling_foreign_symlink_is_preserved_during_backfill_refresh() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let home = temp.path().join("home");
+        let journal = temp.path().join("journal");
+        let source = temp.path().join("source");
+        fs::create_dir_all(home.join(".claude/skills")).unwrap();
+        fs::create_dir_all(&journal).unwrap();
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("SKILL.md"), b"---\nname: solstone\n---\nnew\n").unwrap();
+
+        let dangling = home.join(".claude/skills/solstone");
+        std::os::unix::fs::symlink(temp.path().join("missing-target"), &dangling).unwrap();
+
+        refresh_user_skills_from(&source, &home, &journal);
+        assert!(
+            fs::symlink_metadata(&dangling)
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(
+            fs::read_link(&dangling).unwrap(),
+            temp.path().join("missing-target")
+        );
+    }
+
+    #[test]
+    fn concurrent_state_updates_preserve_all_agents() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let home = temp.path().join("home");
+        let journal = temp.path().join("journal");
+        fs::create_dir_all(&home).unwrap();
+        fs::create_dir_all(&journal).unwrap();
+
+        std::thread::scope(|scope| {
+            for agent in ["claude", "codex", "gemini", "agents"] {
+                let home = &home;
+                let journal = &journal;
+                scope.spawn(move || {
+                    let guard = guard_user_skill_mutation(home, journal).unwrap();
+                    record_user_skills_uninstalled(&guard, home, &[agent]).unwrap();
+                });
+            }
+        });
+        let state = read_user_skills_state(&user_skills_state_path(&home)).unwrap();
+        for agent in ["claude", "codex", "gemini", "agents"] {
+            assert!(state.opted_out.contains(agent), "missing {agent}");
+        }
+    }
+
+    #[test]
+    fn held_lock_times_out_and_startup_falls_back_to_refresh_only() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let home = temp.path().join("home");
+        let journal = temp.path().join("journal");
+        let source = temp.path().join("source");
+        fs::create_dir_all(home.join(".claude/skills/solstone")).unwrap();
+        fs::create_dir_all(home.join(".codex")).unwrap();
+        fs::create_dir_all(&journal).unwrap();
+        fs::create_dir_all(&source).unwrap();
+        fs::write(
+            home.join(".claude/skills/solstone/SKILL.md"),
+            b"---\nname: solstone\n---\nold\n",
+        )
+        .unwrap();
+        fs::write(source.join("SKILL.md"), b"---\nname: solstone\n---\nnew\n").unwrap();
+
+        let lock_path = user_skills_lock_path(&home);
+        fs::create_dir_all(lock_path.parent().unwrap()).unwrap();
+        let holder = open_lock_file_0600(&lock_path).unwrap();
+        holder.lock().unwrap();
+
+        let guard = guard_user_skill_mutation(&home, &journal).unwrap();
+        let err =
+            LockedUserSkillsState::open_with_timeout(&guard, &home, Duration::from_millis(60))
+                .err()
+                .expect("held lock must time out");
+        assert!(
+            matches!(err, UserSkillsStateError::Io(ref io_err) if io_err.kind() == io::ErrorKind::TimedOut),
+            "expected TimedOut, got {err}"
+        );
+
+        // Startup degrades to refresh-only instead of stalling or backfilling unseeded agents.
+        refresh_user_skills_from_with_timeout(&source, &home, &journal, Duration::from_millis(60));
+        assert!(
+            solstone_core_skill_state::user_skill_copy_matches(
+                &source,
+                &home.join(".claude/skills/solstone")
+            )
+            .unwrap()
+        );
+        assert!(!home.join(".codex/skills/solstone").exists());
+
+        drop(holder);
     }
 }

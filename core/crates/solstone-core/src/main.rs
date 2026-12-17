@@ -55,6 +55,8 @@ mod install_models;
 mod install_provider;
 #[cfg(unix)]
 mod journal_route;
+#[cfg(feature = "journal-mcp-endpoint")]
+mod mcp_connect;
 mod navigate;
 mod open;
 #[cfg(unix)]
@@ -1145,7 +1147,7 @@ fn main() -> ExitCode {
         Ok(Command::McpUsage(error)) => {
             eprint!(
                 "{}",
-                solstone_core_cli_copy::render_for(locale, "journal.cli.host.mcp.usage", &[])
+                solstone_core_cli_copy::render_for(locale, "journal.cli.host.mcp.usage.v2", &[])
             );
             eprintln!("{}", error.0);
             ExitCode::from(2)
@@ -5552,6 +5554,7 @@ fn run_mcp_process(
     #[cfg(windows)] admitted: Option<&solstone_core_system::process::AdmittedWindowsLaunch>,
 ) -> ExitCode {
     match command {
+        McpCommand::Connect { json } => run_mcp_connect(json),
         McpCommand::Service => run_mcp_service(
             #[cfg(windows)]
             admitted,
@@ -5568,6 +5571,24 @@ fn run_mcp_process(
         McpCommand::Activity(command) => run_mcp_activity(command),
         McpCommand::Probe(command) => run_mcp_probe_command(command),
     }
+}
+
+#[cfg(feature = "journal-mcp-endpoint")]
+fn run_mcp_connect(json_output: bool) -> ExitCode {
+    let journal = match resolve_process_journal_path() {
+        Ok(journal) => journal,
+        Err(error) => {
+            eprint_journal_path_error(error);
+            return ExitCode::from(EXIT_TEMPFAIL);
+        }
+    };
+    mcp_connect::run(&journal.path, json_output, host_locale())
+}
+
+#[cfg(not(feature = "journal-mcp-endpoint"))]
+fn run_mcp_connect(_json_output: bool) -> ExitCode {
+    eprintln!("{}", host_text("journal.cli.host.mcp.connect.not.compiled"));
+    ExitCode::from(EXIT_UNAVAILABLE)
 }
 
 #[cfg(feature = "journal-mcp-endpoint")]

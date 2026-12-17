@@ -1,0 +1,32 @@
+{
+  "description": "Terminal parser diagnostic when solstone journal mcp connect receives an unknown argument.",
+  "context": "Terminal parser diagnostic when solstone journal mcp connect receives an unknown argument.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    },
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a396038e3b20aa02d129891cad4009c2b557431e6493cd01ad1c5d4738245520",
+  "max_length": 198,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "subcommand",
+      "value": "connect",
+      "kind": "accepted-input"
+    }
+  ]
+}

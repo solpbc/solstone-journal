@@ -1,0 +1,28 @@
+{
+  "description": "Shown by solstone mcp when local-door state reports listening but the loopback probe failed.",
+  "context": "Shown by solstone mcp when local-door state reports listening but the loopback probe failed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "url",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "89865fbe2ce1b1f02f7fd9fca5fb5756c144d73cb081ad4d854cc01f1a8548c5",
+  "max_length": 252,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    }
+  ]
+}

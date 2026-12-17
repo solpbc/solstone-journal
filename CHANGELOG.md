@@ -6,8 +6,14 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- running `solstone mcp` (or `solstone mcp --json`) checks whether your journal's local MCP connection and pairing window are ready and prints the commands to connect Claude Code, Codex, Gemini CLI, or Grok Build.
+
 ### Changed
 
+- the `solstone` coding-agent skill now guides local agents like Claude Code, Codex, and Gemini CLI to connect to your journal over MCP with your approval in the agents view instead of calling CLI tools directly. it also installs into the shared agent skills folder, works on windows as well as mac and linux, and adds itself the next time your journal starts after you set up a supported coding agent, while staying removed if you uninstall or delete it.
+- `solstone --help` and `solstone journal --help` now describe the main commands, and CLI connection errors point straight to `solstone mcp` for connecting coding agents.
 - when you open a camera during a glow, your journal now picks pictures that show changes in the scene. it brings those views together with what you said or typed.
 - on updated iphone, ipad, and android apps, tapping a notification from your journal now opens that exact notification, and reading one closes its matching alert on those paired devices when the app is open and connected.
 

@@ -1,0 +1,17 @@
+{
+  "description": "Closing guidance line in solstone mcp output explaining the browser consent step.",
+  "context": "Closing guidance line in solstone mcp output explaining the browser consent step.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "025ede0bedd5136bb4a568f870fb7834bd42e03975fe06fc85c8d2426d62a0ae",
+  "max_length": 231,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

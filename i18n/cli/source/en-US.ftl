@@ -14032,3 +14032,85 @@ journal.cli.sol.link.open.manual.open = open this link in your browser:{ $line_b
 journal.cli.sol.link.serve.help.access = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }options:{ $line_break }{ $h_help }{ $space_12 }show this help message and exit{ $line_break }{ $label_label }{ $space_9 }Link bundle label{ $line_break }{ $port_port }{ $space_11 }Loopback port to serve on (default: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Override the relay { $url }{ $line_break }{ $direct }{ $space_14 }Direct only: reach the journal through a direct{ $line_break }{ $space_24 }connection, never the relay. use when your journal is{ $line_break }{ $space_24 }reachable directly (same network/vpn) to avoid relay{ $line_break }{ $space_24 }dependency.{ $line_break }{ $relay_only }{ $space_10 }Relay only: reach the journal through the relay,{ $line_break }{ $space_24 }never a direct connection. use when direct connections{ $line_break }{ $space_24 }must not be attempted, even if your journal is reachable{ $line_break }{ $space_24 }locally.{ $line_break }{ $open }{ $space_16 }Open access: any account on this computer can use{ $line_break }{ $space_24 }the port. without it, { $solstone_link_serve }{ $line_break }{ $space_24 }answers only your account: { $solstone } commands{ $line_break }{ $space_24 }through the private endpoint, and your browser{ $line_break }{ $space_24 }through { $solstone_link_open }.{ $line_break }
 
 journal.cli.sol.help.command.link.open = open a served journal in your browser
+
+journal.cli.sol.skills.project.agent.v2 = error: { $agent_flag } { $agent } is not supported with { $project_flag }; use { $all_option }, { $claude_option }, or { $agents_option }
+
+journal.cli.host.mcp.usage.v2 = usage: { $syntax }{ $line_break }
+
+journal.cli.host.mcp.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }show this help message and exit{ $line_break }{ $line_break }subcommands:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }show how to connect a local coding agent and check local { $term } readiness{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }run the { $term } endpoint{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }run the connection for agents on this computer{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }show { $term } endpoint status{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }manage { $term } bearer tokens{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }manage the agent pairing code{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }manage registered { $term_16 } clients{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }manage connection read permissions{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }show what connections asked for and how each request ended{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }invoke one { $term } read without opening a port{ $line_break }
+
+journal.cli.host.mcp.connect.help = usage: { $syntax }{ $line_break }{ $line_break }show how to connect a local coding agent and check local { $term } readiness.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }show this help message and exit{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }emit machine-readable { $json_term }{ $line_break }
+
+journal.cli.host.parser.mcp.required.v2 = { $command }: error: the following arguments are required: { $literal_0 }, { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }, { $literal_5 }, { $literal_6 }, { $literal_7 }, { $literal_8 }, { $literal_9 }
+
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: error: unrecognized argument for { $subcommand }: { $value }
+
+journal.cli.host.mcp.connect.uninitialized = your journal is not set up on this computer yet. run { $setup_cmd } first.
+
+journal.cli.host.mcp.connect.local.listening = local { $term }: { $url } (listening)
+
+journal.cli.host.mcp.connect.local.not.running = local { $term }: { $url } (not running. start your journal with { $up_cmd } or open the journal app.)
+
+journal.cli.host.mcp.connect.local.disabled = local { $term }: { $url } (turned off in the agents view)
+
+journal.cli.host.mcp.connect.local.port.in.use = local { $term }: { $url } (port { $port } is in use by another program)
+
+journal.cli.host.mcp.connect.local.unreachable = local { $term }: { $url } (reported running, but it did not answer)
+
+journal.cli.host.mcp.connect.local.config.error = local { $term }: { $url } (could not read journal configuration)
+
+journal.cli.host.mcp.connect.pairing.open = pairing window: open (expires { $expires_at })
+
+journal.cli.host.mcp.connect.pairing.closed = pairing window: closed. open your journal's agents view to get a pairing code:
+
+journal.cli.host.mcp.connect.pairing.locked = pairing window: locked after too many attempts. open your journal's agents view for a new pairing code:
+
+journal.cli.host.mcp.connect.pairing.other.door = pairing window: current pairing code is for another route. open your journal's agents view for a local pairing code:
+
+journal.cli.host.mcp.connect.pairing.unavailable = pairing window: unavailable (could not read { $oauth_term } store)
+
+journal.cli.host.mcp.connect.remote.heading = other active { $term } routes:
+
+journal.cli.host.mcp.connect.clients.heading = connect a coding agent on this computer:
+
+journal.cli.host.mcp.connect.clients.footer = when prompted, enter the pairing code and choose permissions in your browser.
+
+journal.cli.host.mcp.connect.not.compiled = { $cmd } is not compiled into this build
+
+journal.cli.sol.help.desc.about = show version and journal build info
+
+journal.cli.sol.help.desc.status = show journal network and pairing status
+
+journal.cli.sol.help.desc.call = call a journal app { $api_term } (for scripts and admin use)
+
+journal.cli.sol.help.desc.import = import files or archives into your journal
+
+journal.cli.sol.help.desc.mcp = connect coding agents ({ $claude_code }, { $codex }, { $gemini_cli }) to your journal
+
+journal.cli.sol.help.desc.journal = start, stop, open, or inspect the journal on this computer
+
+journal.cli.sol.help.desc.update = check for and install { $solstone_name } updates
+
+journal.cli.sol.help.desc.skills = manage local coding-agent skill files
+
+journal.cli.sol.help.desc.link = pair this computer as a device with a journal on another computer
+
+journal.cli.journal.help.overview.v2 = { $invocation } - the journal on this computer{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }common commands:{ $line_break }{ $common }{ $line_break }{ $line_break }local and maintenance commands:{ $line_break }{ $local }{ $line_break }{ $line_break }service and pipeline commands:{ $line_break }{ $processes }{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }show this help{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
+journal.cli.journal.help.desc.open = open your journal in your browser (for example: { $example_cmd })
+
+journal.cli.journal.help.desc.mcp = connect coding agents and inspect local or remote { $term } routes
+
+journal.cli.journal.help.desc.status = show whether your journal exists and how many days it holds
+
+journal.cli.journal.help.desc.up = start your journal and wait until it is ready
+
+journal.cli.journal.help.desc.down = stop your journal
+
+journal.cli.journal.help.desc.setup = set up your journal on this computer
+
+journal.cli.journal.help.desc.doctor = check journal status and local prerequisites
+
+journal.cli.client.error.target.unavailable.v2 = couldn't reach the selected journal. make sure your journal is running (run { $up_cmd }, open the journal app, or check { $doctor_cmd }), or set { $variable } to select a TCP port. to connect a coding agent, run { $mcp_cmd }.
+
+journal.cli.client.error.unreachable.v2 = couldn't reach your journal over { $http }. make sure your journal is running (run { $up_cmd }, open the journal app, or check { $doctor_cmd }). to connect a coding agent, run { $mcp_cmd }.

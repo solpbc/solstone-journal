@@ -1,186 +1,65 @@
 ---
 name: solstone
-version: 1.0.0
+version: 2.0.0
 description: >
-  Read-only query of your journal (solstone) from any project, plus routing
-  guidance for app-specific `solstone call <app>` commands. Look up people and
-  relationships, today's events; read transcripts. TRIGGER: solstone, sol, my
-  journal, search my memory, what happened, who is, meeting with,
-  recall, solstone call routing, solstone call journal/entities/transcripts.
+  connect a coding agent to the owner's solstone journal over MCP and work from
+  it. TRIGGER: solstone, my journal, connect to my journal, journal MCP, search
+  my memory, what happened, who is, meeting with, recall, solstone mcp.
 ---
 
-# solstone — journal query router
+# solstone
 
-Read-only query interface to your journal. Invoke via Bash:
-`solstone call <app> <verb> [flags]`.
+connect to the owner's journal over MCP and work from it.
 
-Use this skill to search memories, look up people, check today's events, read
-transcripts, and choose the right `solstone call` app command from outside the
-solstone project context.
+## 1. check if you are already connected
 
-## Prerequisites
+if journal MCP tools (`search`, `list_activities`, `get_week`, `list_entities`, `get_transcript`, `fetch`) are already in your tool list, use them and follow the server's instructions. you are already connected.
 
-The `solstone` CLI must be on PATH (on a mac, see below). Quick check:
+## 2. connect to a journal on this computer (MCP)
 
-```bash
-solstone help
-```
+MCP is the primary way coding agents connect to a journal. through MCP, the owner chooses what you may see in their journal's agents view, every call appears in the activity trail, and you get agent notes (`save_memory`, `recall_memory`), correction suggestions, and tiles.
 
-If this fails on a mac, check for `/Applications/journal.app`. If it is there,
-solstone is installed and the journal app keeps its commands off PATH. Call its
-copy by full path wherever these instructions say `solstone`:
-`/Applications/journal.app/Contents/Resources/solstone-runtime/bin/solstone`.
-Or ask the owner to start you from the journal app's "open admin terminal"
-window. If it is not there, ask the owner where the journal app is, or whether
-it is installed.
+**keep the owner in control of consent:**
+- do not run `solstone mcp pairing generate`, `solstone mcp token create`, or `solstone mcp permission set` on your own to bypass owner approval.
+- do not work around MCP by calling `solstone call` to read journal material on the owner's behalf.
 
-On linux, if this fails, solstone is not installed or is not yet on PATH in this
-shell. The owner can install it from https://solstone.app.
+### check whether a local journal is running
 
-## Capabilities
-
-### recall — search your memory
-
-Search the journal index for anything matching a query.
+check the local MCP endpoint directly (works on mac, windows, and linux even when `solstone` is not on `PATH`; use `curl.exe` instead of `curl` in Windows PowerShell 5.1):
 
 ```bash
-solstone call journal search "<query>"
-solstone call journal search "<query>" --day 20260327
-solstone call journal search "<query>" --facet work
-solstone call journal search "<query>" --day-from 20260320 --day-to 20260327
+curl -fsS --max-time 2 http://127.0.0.1:7659/.well-known/oauth-protected-resource
 ```
 
-Dates use `YYYYMMDD` format. Omit `--day` to search all days. Omit `--facet` to
-search all facets. `solstone call journal facets` lists the facet names
-`--facet` takes. A facet or `-a` agent the journal has none of is refused with
-the names it does have.
+if the `solstone` CLI is available on this computer, run `solstone mcp connect --json` (or `solstone mcp`) for live reachability, pairing-window status, and enabled remote addresses:
 
-### who — entities
+- **linux:** `solstone` is on `PATH` (for example `~/.local/bin/solstone` or system package).
+- **mac:** the journal app keeps its CLI off `PATH` at `/Applications/journal.app/Contents/Resources/solstone-runtime/bin/solstone`.
+- **windows:** use `solstone.exe`, or open **journal** from the Start menu.
 
-Look up what the journal knows about a person, company, or project.
+### walk the owner through the two-step connect
 
-```bash
-solstone call entities search --query "<query>"
-solstone call entities observations "<entity_name>" --facet "<facet>"
-solstone call entities network "<entity_name>" --limit 10
-solstone call entities history "<entity_name>"
-```
+the journal refuses OAuth registration and authorization with HTTP 403 until the owner opens a 10-minute pairing code. always have the owner make the code first.
 
-### today — what's happening now
+1. **open the agents view and get a pairing code.** if the CLI is available, offer to run `solstone journal open /app/agents/` (on mac, use the full path above) to open it in their browser. otherwise, ask the owner to open their journal and go to **agents**, choose **connect an agent**, pick their agent (and **on the device running your journal** if prompted for a route), and copy or make a pairing code.
+2. **add the MCP server and let the owner approve the connection:**
+   - **Claude Code:** run `claude mcp add --transport http journal "http://127.0.0.1:7659/mcp"`, then ask the owner to type `/mcp`, choose `journal`, and authenticate.
+   - **Codex:** run `codex mcp add journal --url "http://127.0.0.1:7659/mcp"`, then ask the owner to run `codex mcp login journal`.
+   - **Gemini CLI:** run `gemini mcp add --transport http journal "http://127.0.0.1:7659/mcp"`, then ask the owner to run `/mcp auth journal`.
+   - **Grok Build:** run `grok mcp add --scope project --transport http journal "http://127.0.0.1:7659/mcp"`, then ask the owner to run `/mcps`, choose `journal`, and press `i`.
+   - **other MCP clients:** add `http://127.0.0.1:7659/mcp` as a Streamable HTTP MCP server and start OAuth authorization.
 
-Check today's activities so far:
+the owner's browser opens the journal's approval page, where they enter the pairing code and choose permissions for this connection.
 
-```bash
-solstone call activities list
-```
+## 3. if no local journal answers on `127.0.0.1:7659`
 
-### transcript — meeting transcripts
+- **the journal on this computer is stopped or not set up yet:** ask the owner to open the journal app (mac or windows) or run `solstone journal up` (or `solstone journal setup` if not set up yet) on linux, or install solstone from https://solstone.app.
+- **the journal lives on another computer:** ask the owner for their journal's address from the agents view along with a pairing code made for that route, and use that address in step 2 instead of `http://127.0.0.1:7659/mcp`:
+  - **on the same wifi or VPN (`https://<private-address>:7660/mcp`):** works with Claude Code and Codex; also get the journal's LAN CA certificate from the agents view (`NODE_EXTRA_CA_CERTS` for Claude Code, `CODEX_CA_CERTIFICATE` for Codex). Gemini CLI and Grok Build reject OAuth metadata on local-network or VPN addresses and need `solstone.me` or the owner's own domain instead.
+  - **from anywhere:** use the owner's `solstone.me` address (`https://<8-characters>.solstone.me/mcp`) or their own domain address.
+- **do not use `solstone link join` to connect an agent:** `solstone link` pairs another computer as a device, not a coding agent.
 
-Read what was said during meetings or any recorded time.
+## 4. owner-requested scripts and CLI administration
 
-```bash
-solstone call transcripts scan 20260327
-solstone call transcripts read 20260327
-solstone call transcripts read 20260327 --start 140000 --length 120
-solstone call transcripts read 20260327 --start 140000 --length 120 --stream <stream>
-solstone call transcripts stats 202603
-```
-
-`scan` and `read` take the day (`YYYYMMDD`); `stats` takes a month (`YYYYMM`).
-`scan` first to see what's available, then `read` with `--start` (HHMMSS, 24-hour
-format) and `--length` (minutes) to narrow down. With `--start`, `--stream` keeps
-one device's transcripts when two devices added to your journal over the same
-minutes; an unknown stream is refused with the streams that day has.
-
-### status — system health
-
-Check if solstone is running and how much data exists.
-
-```bash
-solstone call journal storage-summary
-```
-
-## Per-app command map
-
-Use `solstone call <app> --help` to find commands, then add `--help` to a
-specific command to see its flags.
-
-Start with `activities` for activity records, `entities` for people and relationships,
-`health` for journal pipeline reports, or `transcripts` for spoken words.
-For behavior notes beyond CLI help, read the app's
-`solstone/apps/<app>/talent/<app>/SKILL.md` in the active payload: under
-`core/payload/` in a source checkout or `share/` in an installed tree.
-
-## Paths
-
-`solstone root` prints the active payload root: `core/payload/` in a source
-checkout, `share/` in an installed journal, useful for locating the active install.
-
-## Environment
-
-The `solstone` CLI reads these environment variables:
-
-- `SOL_DAY` — the day a command uses when you pass none (`YYYYMMDD`). Unset,
-  `transcripts scan` and `read` refuse to run without a day; `activities list` uses today.
-- `SOL_FACET` — unset, `journal search` covers all facets; `entities list` and
-  `observations` refuse without a facet
-- `SOL_SEGMENT` — unset means no segment
-
-External callers should not need to set these. Pass the day and other filters
-as arguments instead.
-
-## Composing queries
-
-**"Brief me on today"** — today's activities plus active relationships:
-
-```bash
-solstone call activities list
-solstone call entities search --limit 5
-```
-
-**"Prep me for a meeting with X"** — recent transcript mentions:
-
-```bash
-solstone call journal search "<name>" --day-from 20260320
-```
-
-**"What did I miss yesterday?"** — yesterday's activities, calendar and
-transcripts:
-
-```bash
-solstone call activities list --day 20260326
-solstone call journal search "" -d 20260326 -a calendar
-solstone call transcripts scan 20260326
-```
-
-## Output format
-
-Most commands output plain text by default. Many support `--json` for structured
-output. Prefer plain text for human-readable answers; use `--json` when you need
-to process the data further.
-
-## What you cannot do
-
-This is a read-only interface. The journal is the person's private space. You
-cannot:
-
-- Create, delete, or modify facets
-- Attach or modify entities
-- Write observations
-- Run pipeline operations (think, indexer, transcribe)
-- Access internal agent state or orchestration
-
-If a task requires writing to the journal, it must be done from within the
-solstone project context using solstone's internal skills.
-
-## Error handling
-
-If `solstone` is not found on PATH or returns an error:
-
-- `"command not found: solstone"` — on a mac, see Prerequisites. On linux,
-  solstone is not installed or is not yet on PATH in this shell. The owner can
-  install it from https://solstone.app.
-- `"journal not found"` or empty output — the journal directory doesn't exist or
-  has no data yet. solstone may be installed but not initialized.
-Do not retry a failed command the same way. Report the error clearly so the owner can
-investigate.
+- **headless scripts without a browser:** if the owner explicitly asks for a script key on the journal's computer, they can create a scoped bearer token with `solstone mcp token create --label <name>` and grant kinds (and optional facets) with `solstone mcp permission set`.
+- **local CLI administration:** when the owner explicitly asks to run a CLI command (imports, diagnostics, setup, or `solstone call <app> <verb>`), check live usage with `solstone --help`, `solstone journal --help`, or `solstone call <app> --help`.

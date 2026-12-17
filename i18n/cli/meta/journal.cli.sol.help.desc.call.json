@@ -1,0 +1,23 @@
+{
+  "description": "One-line description of solstone call in root help.",
+  "context": "One-line description of solstone call in root help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "67fde197b499e619612f8d2fdd3c081b009ffa3a17d51bd866b5b76597a57644",
+  "max_length": 216,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "api_term",
+      "value": "API",
+      "kind": "mark-word"
+    }
+  ]
+}

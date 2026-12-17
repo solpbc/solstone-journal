@@ -1,0 +1,17 @@
+{
+  "description": "Shown by solstone mcp when the current pairing code is locked.",
+  "context": "Shown by solstone mcp when the current pairing code is locked.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "20a65f3e392dee30a732ec5e3e62c6c7fdc9cb8043a034ee72356148d49414be",
+  "max_length": 309,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

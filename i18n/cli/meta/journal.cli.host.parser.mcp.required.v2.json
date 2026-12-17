@@ -1,0 +1,73 @@
+{
+  "description": "Terminal parser diagnostic when solstone journal mcp is called without a subcommand.",
+  "context": "Terminal parser diagnostic when solstone journal mcp is called without a subcommand.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "200aee5a9a079d4c79bb3da596aa7861e68d47a7e0b0b822e62fbc52c5866bc7",
+  "max_length": 441,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "literal_0",
+      "value": "connect",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "literal",
+      "value": "service",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "literal_2",
+      "value": "local-door",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "literal_3",
+      "value": "status",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "literal_4",
+      "value": "token",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "literal_5",
+      "value": "pairing",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "literal_6",
+      "value": "oauth",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "literal_7",
+      "value": "permission",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "literal_8",
+      "value": "activity",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "literal_9",
+      "value": "probe",
+      "kind": "accepted-input"
+    }
+  ]
+}

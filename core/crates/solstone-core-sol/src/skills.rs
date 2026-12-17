@@ -25,7 +25,7 @@ const ALL_AGENTS: &str = "all";
 const PROJECT_MULTI_AGENT: &str = "agents";
 const PROJECT_CLAUDE_SKILLS_REL: &str = ".claude/skills";
 const PROJECT_AGENTS_SKILLS_REL: &str = ".agents/skills";
-const USER_SKILL_NAME: &str = "solstone";
+use solstone_core_user_skill::{USER_SKILL_AGENTS, USER_SKILL_NAME, UserSkillAgent};
 const RETIRED_USER_SKILL_NAME: &str = "sol";
 const RETIRED_SOL_USER_SKILL_JSON: &str =
     include_str!("../../../fixtures/native-sol/retired-sol-user-skill-v1.json");
@@ -35,42 +35,21 @@ enum Agent {
     Claude,
     Codex,
     Gemini,
-}
-
-#[derive(Debug, Clone, Copy)]
-struct AgentSpec {
-    name: &'static str,
-    parent_dir: &'static str,
-    skills_dir: &'static str,
-    silent_when_default_all: bool,
+    Agents,
 }
 
 impl Agent {
-    fn spec(self) -> AgentSpec {
+    fn spec(self) -> UserSkillAgent {
         match self {
-            Agent::Claude => AgentSpec {
-                name: "claude",
-                parent_dir: ".claude",
-                skills_dir: PROJECT_CLAUDE_SKILLS_REL,
-                silent_when_default_all: false,
-            },
-            Agent::Codex => AgentSpec {
-                name: "codex",
-                parent_dir: ".codex",
-                skills_dir: ".codex/skills",
-                silent_when_default_all: false,
-            },
-            Agent::Gemini => AgentSpec {
-                name: "gemini",
-                parent_dir: ".gemini",
-                skills_dir: ".gemini/skills",
-                silent_when_default_all: true,
-            },
+            Agent::Claude => USER_SKILL_AGENTS[0],
+            Agent::Codex => USER_SKILL_AGENTS[1],
+            Agent::Gemini => USER_SKILL_AGENTS[2],
+            Agent::Agents => USER_SKILL_AGENTS[3],
         }
     }
 }
 
-const USER_AGENT_ORDER: [Agent; 3] = [Agent::Claude, Agent::Codex, Agent::Gemini];
+const USER_AGENT_ORDER: [Agent; 4] = [Agent::Claude, Agent::Codex, Agent::Gemini, Agent::Agents];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum AgentSelection {
@@ -92,13 +71,16 @@ impl AgentSelection {
         if value == OsStr::new("gemini") {
             return Ok(Self::One(Agent::Gemini));
         }
+        if value == OsStr::new(PROJECT_MULTI_AGENT) {
+            return Ok(Self::One(Agent::Agents));
+        }
         Err(display(
             "journal.cli.sol.skills.agent.invalid",
             [("agent", &(value.to_string_lossy()))],
         ))
     }
 
-    fn user_agents(self) -> (Vec<AgentSpec>, bool) {
+    fn user_agents(self) -> (Vec<UserSkillAgent>, bool) {
         match self {
             Self::All => (
                 USER_AGENT_ORDER.into_iter().map(Agent::spec).collect(),
@@ -252,9 +234,7 @@ fn execute(
 }
 
 fn real_context() -> Result<RuntimeContext, MessageDetail> {
-    let home = std::env::var_os("HOME")
-        .filter(|value| !value.is_empty())
-        .map(PathBuf::from)
+    let home = solstone_core_user_skill::resolve_user_skill_home()
         .ok_or_else(|| MessageDetail::message("journal.cli.sol.skills.home.missing", []))?;
     let cwd = std::env::current_dir().map_err(|error| {
         MessageDetail::message("journal.cli.sol.skills.cwd.failed", [("error", &error)])
@@ -565,6 +545,7 @@ fn install_user(skill_dir: &Path, home: &Path, selection: AgentSelection) -> Ins
         }
     };
 
+    let mut installed_agents: Vec<&'static str> = Vec::new();
     for spec in selected {
         let config_root = home.join(spec.parent_dir);
         match fs::symlink_metadata(&config_root) {
@@ -657,6 +638,7 @@ fn install_user(skill_dir: &Path, home: &Path, selection: AgentSelection) -> Ins
         );
         match sync_res {
             solstone_core_user_skill::UserSkillSync::Installed => {
+                installed_agents.push(spec.name);
                 report.rows.push(ActionRow {
                     agent: spec.name.to_string(),
                     skill: USER_SKILL_NAME.to_string(),
@@ -665,6 +647,7 @@ fn install_user(skill_dir: &Path, home: &Path, selection: AgentSelection) -> Ins
                 });
             }
             solstone_core_user_skill::UserSkillSync::Replaced => {
+                installed_agents.push(spec.name);
                 report.rows.push(ActionRow {
                     agent: spec.name.to_string(),
                     skill: USER_SKILL_NAME.to_string(),
@@ -673,6 +656,7 @@ fn install_user(skill_dir: &Path, home: &Path, selection: AgentSelection) -> Ins
                 });
             }
             solstone_core_user_skill::UserSkillSync::Unchanged => {
+                installed_agents.push(spec.name);
                 report.rows.push(ActionRow {
                     agent: spec.name.to_string(),
                     skill: USER_SKILL_NAME.to_string(),
@@ -712,14 +696,51 @@ fn install_user(skill_dir: &Path, home: &Path, selection: AgentSelection) -> Ins
             }
         }
     }
+    if !installed_agents.is_empty()
+        && let Err(error) =
+            solstone_core_user_skill::record_user_skills_installed(&guard, home, &installed_agents)
+    {
+        for agent in installed_agents {
+            report.rows.push(ActionRow {
+                agent: agent.to_string(),
+                skill: USER_SKILL_NAME.to_string(),
+                action: Action::Error(error.to_string().into()),
+                path: solstone_core_user_skill::user_skills_state_path(home),
+            });
+        }
+    }
     report
 }
 
 fn uninstall_user(skill_dir: &Path, home: &Path, selection: AgentSelection) -> InstallReport {
     let (selected, default_all) = selection.user_agents();
     let mut report = InstallReport::default();
+
+    let guard = match solstone_core_user_skill::selected_journal_for_install_detailed(home)
+        .and_then(|j| solstone_core_user_skill::guard_user_skill_mutation_detailed(home, &j))
+    {
+        Ok(guard) => guard,
+        Err(err) => {
+            for spec in selected {
+                let target = home.join(spec.skills_dir).join(USER_SKILL_NAME);
+                report.rows.push(ActionRow {
+                    agent: spec.name.to_string(),
+                    skill: USER_SKILL_NAME.to_string(),
+                    action: Action::Error(err.clone()),
+                    path: target,
+                });
+            }
+            return report;
+        }
+    };
+
+    let mut opted_out_agents: Vec<&'static str> = Vec::new();
     for spec in selected {
-        cleanup_retired_sol_user_skill(&home.join(spec.skills_dir), spec.name, &mut report);
+        let skills_root = home.join(spec.skills_dir);
+        let retired_path = skills_root.join(RETIRED_USER_SKILL_NAME);
+        if guard.allows_detailed(&retired_path).is_ok() {
+            cleanup_retired_sol_user_skill(&skills_root, spec.name, &mut report);
+        }
         let parent = home.join(spec.parent_dir);
         if !parent.exists() {
             if default_all && spec.silent_when_default_all {
@@ -733,13 +754,23 @@ fn uninstall_user(skill_dir: &Path, home: &Path, selection: AgentSelection) -> I
             });
             continue;
         }
-        let target = home.join(spec.skills_dir).join(
+        let target = skills_root.join(
             skill_dir
                 .file_name()
                 .unwrap_or_else(|| OsStr::new(USER_SKILL_NAME)),
         );
+        if let Err(e) = guard.allows_detailed(&target) {
+            report.rows.push(ActionRow {
+                agent: spec.name.to_string(),
+                skill: USER_SKILL_NAME.to_string(),
+                action: Action::Error(e),
+                path: target,
+            });
+            continue;
+        }
         match fs::symlink_metadata(&target) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                opted_out_agents.push(spec.name);
                 report.rows.push(ActionRow {
                     agent: spec.name.to_string(),
                     skill: USER_SKILL_NAME.to_string(),
@@ -766,6 +797,7 @@ fn uninstall_user(skill_dir: &Path, home: &Path, selection: AgentSelection) -> I
                     append_error(&mut report.rows, spec.name, USER_SKILL_NAME, &target, error);
                     continue;
                 }
+                opted_out_agents.push(spec.name);
                 report.rows.push(ActionRow {
                     agent: spec.name.to_string(),
                     skill: USER_SKILL_NAME.to_string(),
@@ -773,6 +805,22 @@ fn uninstall_user(skill_dir: &Path, home: &Path, selection: AgentSelection) -> I
                     path: target,
                 });
             }
+        }
+    }
+    if !opted_out_agents.is_empty()
+        && let Err(error) = solstone_core_user_skill::record_user_skills_uninstalled(
+            &guard,
+            home,
+            &opted_out_agents,
+        )
+    {
+        for agent in opted_out_agents {
+            report.rows.push(ActionRow {
+                agent: agent.to_string(),
+                skill: USER_SKILL_NAME.to_string(),
+                action: Action::Error(error.to_string().into()),
+                path: solstone_core_user_skill::user_skills_state_path(home),
+            });
         }
     }
     report
@@ -790,8 +838,12 @@ fn project_targets(
         AgentSelection::One(Agent::Claude) => {
             Ok(vec![("claude", target.join(PROJECT_CLAUDE_SKILLS_REL))])
         }
+        AgentSelection::One(Agent::Agents) => Ok(vec![(
+            PROJECT_MULTI_AGENT,
+            target.join(PROJECT_AGENTS_SKILLS_REL),
+        )]),
         AgentSelection::One(agent) => Err(MessageDetail::message(
-            "journal.cli.sol.skills.project.agent",
+            "journal.cli.sol.skills.project.agent.v2",
             [("agent", &(agent.spec().name))],
         )),
     }
@@ -2234,5 +2286,145 @@ mod tests {
         assert!(!home.join(".codex").exists());
         assert!(!home.join(".gemini").exists());
         drop(admission);
+    }
+
+    #[test]
+    fn user_install_and_uninstall_support_agents_dir_and_persist_state() {
+        let temp = unique_temp("user-agents-state");
+        let home = temp.path().join("home");
+        fs::create_dir_all(home.join(".agents")).expect("create .agents");
+        fs::create_dir_all(home.join(".claude")).expect("create .claude");
+        let context = RuntimeContext {
+            home: home.clone(),
+            cwd: temp.path().to_path_buf(),
+            project_root: source_root(),
+        };
+
+        let install = run_with_context(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--agent"),
+                OsString::from("agents"),
+            ])
+            .expect("parse install agents"),
+            &context,
+        );
+        assert_eq!(install.exit, 0, "stderr: {}", install.stderr);
+        assert!(home.join(".agents/skills/solstone/SKILL.md").is_file());
+        let state_path = solstone_core_user_skill::user_skills_state_path(&home);
+        let state: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).expect("read state")).expect("json");
+        assert_eq!(state["seeded"], serde_json::json!(["agents"]));
+        assert_eq!(state["opted_out"], serde_json::json!([]));
+
+        let listed = run_with_context(
+            parse_command(&[OsString::from("list")]).expect("parse list"),
+            &context,
+        );
+        assert_eq!(listed.exit, 0);
+        assert!(
+            listed.stdout.contains("agents"),
+            "stdout: {}",
+            listed.stdout
+        );
+
+        let uninstall = run_with_context(
+            parse_command(&[
+                OsString::from("uninstall"),
+                OsString::from("--agent"),
+                OsString::from("agents"),
+            ])
+            .expect("parse uninstall agents"),
+            &context,
+        );
+        assert_eq!(uninstall.exit, 0, "stderr: {}", uninstall.stderr);
+        assert!(!home.join(".agents/skills/solstone").exists());
+        let state: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).expect("read state")).expect("json");
+        assert_eq!(state["opted_out"], serde_json::json!(["agents"]));
+
+        // Reinstall clears opt-out.
+        let reinstall = run_with_context(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--agent"),
+                OsString::from("agents"),
+            ])
+            .expect("parse reinstall agents"),
+            &context,
+        );
+        assert_eq!(reinstall.exit, 0, "stderr: {}", reinstall.stderr);
+        let state: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).expect("read state")).expect("json");
+        assert_eq!(state["seeded"], serde_json::json!(["agents"]));
+        assert_eq!(state["opted_out"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn user_skills_cli_surfaces_corrupt_state_without_clobbering_it() {
+        let temp = unique_temp("user-corrupt-state");
+        let home = temp.path().join("home");
+        fs::create_dir_all(home.join(".claude")).expect("create .claude");
+        let state_path = solstone_core_user_skill::user_skills_state_path(&home);
+        fs::create_dir_all(state_path.parent().unwrap()).expect("create state dir");
+        fs::write(&state_path, b"{corrupt").expect("write corrupt state");
+        let context = RuntimeContext {
+            home: home.clone(),
+            cwd: temp.path().to_path_buf(),
+            project_root: source_root(),
+        };
+
+        let install = run_with_context(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--agent"),
+                OsString::from("claude"),
+            ])
+            .expect("parse install"),
+            &context,
+        );
+        assert_eq!(install.exit, 1);
+        assert!(
+            install.stderr.contains("invalid user-skills state")
+                || install.stdout.contains("invalid user-skills state"),
+            "stdout: {}\nstderr: {}",
+            install.stdout,
+            install.stderr
+        );
+        assert_eq!(fs::read(&state_path).unwrap(), b"{corrupt");
+
+        let uninstall = run_with_context(
+            parse_command(&[
+                OsString::from("uninstall"),
+                OsString::from("--agent"),
+                OsString::from("claude"),
+            ])
+            .expect("parse uninstall"),
+            &context,
+        );
+        assert_eq!(uninstall.exit, 1);
+        assert_eq!(fs::read(&state_path).unwrap(), b"{corrupt");
+    }
+
+    #[test]
+    fn user_uninstall_refuses_when_target_overlaps_protected_journal() {
+        let temp = unique_temp("user-uninstall-overlap");
+        let home = temp.path().join("home");
+        let skill_target = home.join(".claude/skills/solstone");
+        fs::create_dir_all(&skill_target).expect("create skill target");
+        let marker = skill_target.join("marker.txt");
+        fs::write(&marker, b"keep-journal").expect("write marker");
+        let config_dir = home.join(".config/solstone");
+        fs::create_dir_all(&config_dir).expect("create config dir");
+        fs::write(
+            config_dir.join("config.toml"),
+            format!("journal = '{}'\n", skill_target.display()),
+        )
+        .expect("write config.toml");
+
+        let skill_dir = source_root().join("solstone/talent/solstone");
+        let report = uninstall_user(&skill_dir, &home, AgentSelection::One(Agent::Claude));
+        assert_eq!(report.error_count(), 1);
+        assert_eq!(fs::read(&marker).expect("marker intact"), b"keep-journal");
     }
 }

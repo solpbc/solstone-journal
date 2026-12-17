@@ -1,0 +1,17 @@
+{
+  "description": "Shown by solstone mcp when no active pairing window is open.",
+  "context": "Shown by solstone mcp when no active pairing window is open.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3e73f3f7d93ed72c3d4cb95a0d73fae5d7186b592fe4caac3d19bc70677e1e3b",
+  "max_length": 234,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

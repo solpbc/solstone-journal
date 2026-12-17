@@ -1006,9 +1006,13 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6e6f742e7365742e7570 = 你的
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c65 = 无法连接到选定的 journal。检查它是否正在运行，以及套接字或端口是否属于它。要选择 TCP 端口，设置 { "SOLSTONE_CONVEY_PORT" }。
 
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632 = couldn't reach the selected journal. make sure your journal is running (run { "'solstone journal up'" }, open the journal app, or check { "'solstone journal doctor'" }), or set { "SOLSTONE_CONVEY_PORT" } to select a TCP port. to connect a coding agent, run { "'solstone mcp'" }.
+
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e74696d656f7574 = journal 没有及时响应。
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c65 = 无法通过 { "HTTP" } 连上你的 journal。
+
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c652e7632 = couldn't reach your journal over { "HTTP" }. make sure your journal is running (run { "'solstone journal up'" }, open the journal app, or check { "'solstone journal doctor'" }). to connect a coding agent, run { "'solstone mcp'" }.
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e7265616461626c65 = journal 返回了无法读取的错误。
 
@@ -3634,7 +3638,43 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e756e7265616461626c6
    *[other] 范围内有 { $count } 条记录无法解析，没有计入上面的数字。
 }
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e666f6f746572 = when prompted, enter the pairing code and choose permissions in your browser.
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e68656164696e67 = connect a coding agent on this computer:
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e68656c70 = usage: { "solstone journal mcp connect [-h] [--json]" }{ "\u000a" }{ "\u000a" }show how to connect a local coding agent and check local { "MCP" } readiness.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }show this help message and exit{ "\u000a" }{ "  " }{ "--json" }{ "        " }emit machine-readable { "JSON" }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e636f6e6669672e6572726f72 = local { "MCP" }: { $url } (could not read journal configuration)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e64697361626c6564 = local { "MCP" }: { $url } (turned off in the agents view)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6c697374656e696e67 = local { "MCP" }: { $url } (listening)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6e6f742e72756e6e696e67 = local { "MCP" }: { $url } (not running. start your journal with { "solstone journal up" } or open the journal app.)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e706f72742e696e2e757365 = local { "MCP" }: { $url } (port { $port } is in use by another program)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e756e726561636861626c65 = local { "MCP" }: { $url } (reported running, but it did not answer)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6e6f742e636f6d70696c6564 = { "solstone journal mcp connect" } is not compiled into this build
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e636c6f736564 = pairing window: closed. open your journal's agents view to get a pairing code:
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6c6f636b6564 = pairing window: locked after too many attempts. open your journal's agents view for a new pairing code:
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f70656e = pairing window: open (expires { $expires_at })
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f746865722e646f6f72 = pairing window: current pairing code is for another route. open your journal's agents view for a local pairing code:
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e756e617661696c61626c65 = pairing window: unavailable (could not read { "OAuth" } store)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e72656d6f74652e68656164696e67 = other active { "MCP" } routes:
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e756e696e697469616c697a6564 = your journal is not set up on this computer yet. run { "solstone journal setup" } first.
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e68656c70 = usage: { "solstone journal mcp [-h] {service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }选项：{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }显示此帮助信息并退出{ "\u000a" }{ "\u000a" }子命令：{ "\u000a" }{ "  " }{ "service" }{ "               " }运行 { "MCP" } 端点{ "\u000a" }{ "  " }{ "local-door" }{ "            " }为这台电脑上的智能体运行此连接{ "\u000a" }{ "  " }{ "status" }{ "                " }显示 { "MCP" } 端点状态{ "\u000a" }{ "  " }{ "token" }{ "                 " }管理 { "MCP" } bearer 令牌{ "\u000a" }{ "  " }{ "pairing" }{ "               " }管理智能体配对码{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }管理已注册的 { "OAuth" } 客户端{ "\u000a" }{ "  " }{ "permission" }{ "            " }管理连接的读取权限{ "\u000a" }{ "  " }{ "activity" }{ "              " }显示各连接请求了什么，以及每个请求如何结束{ "\u000a" }{ "  " }{ "probe" }{ "                 " }不打开端口，发起一次 { "MCP" } 读取{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e68656c702e7632 = usage: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }{ "  " }{ "connect" }{ "               " }show how to connect a local coding agent and check local { "MCP" } readiness{ "\u000a" }{ "  " }{ "service" }{ "               " }run the { "MCP" } endpoint{ "\u000a" }{ "  " }{ "local-door" }{ "            " }run the connection for agents on this computer{ "\u000a" }{ "  " }{ "status" }{ "                " }show { "MCP" } endpoint status{ "\u000a" }{ "  " }{ "token" }{ "                 " }manage { "MCP" } bearer tokens{ "\u000a" }{ "  " }{ "pairing" }{ "               " }manage the agent pairing code{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }manage registered { "OAuth" } clients{ "\u000a" }{ "  " }{ "permission" }{ "            " }manage connection read permissions{ "\u000a" }{ "  " }{ "activity" }{ "              " }show what connections asked for and how each request ended{ "\u000a" }{ "  " }{ "probe" }{ "                 " }invoke one { "MCP" } read without opening a port{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e6c6f63616c2e646f6f722e68656c70 = usage: { "solstone journal mcp local-door [-h]" }{ "\u000a" }{ "\u000a" }为这台电脑上的智能体运行此连接。{ "\u000a" }{ "\u000a" }选项：{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }显示此帮助信息并退出{ "\u000a" }
 
@@ -3806,6 +3846,8 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e756e74696c2e796f752e67726
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7573616765 = usage: { "solstone journal mcp [-h] {service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e75736167652e7632 = usage: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }
+
 m6a6f75726e616c2e636c692e686f73742e6e617669676174652e6572726f722e69732e6e6f2e6c6f6e6765722e737570706f727465642e7075742e66616365742e73656c656374696f6e2e696e2e7468652e64657374696e6174696f6e2e75726c2e666f72 = { "solstone journal navigate" }: error: { $option } 已不再支持。把分面选择放到目标 { "URL" }；例如，{ "/app/entities?facet=work." }
 
 m6a6f75726e616c2e636c692e686f73742e6e617669676174652e68656c70 = usage: { "solstone journal navigate [-h] PATH" }{ "\u000a" }{ "\u000a" }让浏览器打开一个路径。{ "\u000a" }{ "\u000a" }位置参数：{ "\u000a" }{ "  " }{ "PATH" }{ "                  " }{ "URL" } 要打开的路径。{ "\u000a" }{ "\u000a" }选项：{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }显示此帮助信息并退出{ "\u000a" }
@@ -3880,6 +3922,8 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e61637469766974792e6d757
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e61637469766974792e756e6b6e6f776e2e6f7074696f6e2e61636365707465642e746f6b656e2e6f617574682e637265617465642e746f6f6c2e6f7574636f6d652e6461792e66726f6d2e6461792e746f2e6c696d69742e6a736f6e2e6f74686572 = { $command }: error: 未知选项 { $other }；已接受：{ "--token" }，{ "--oauth" }，{ "--created" }，{ "--tool" }，{ "--outcome" }，{ "--day-from" }，{ "--day-to" }，{ "--limit" }，{ "--json" }
 
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e636f6e6e6563742e756e65787065637465642e617267 = { $command }: error: unrecognized argument for { "connect" }: { $value }
+
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e696e76616c69642e6d63702e636f6d6d616e642e76616c7565 = { $command }: error: 无效 { "MCP" } 命令：{ $value }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e6f617574682e636c69656e742e69642e636c69656e742e69642e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: error: client-id 必须是有效的 { "UTF-8" }，且不能为空
@@ -3933,6 +3977,8 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70726f62652e65787065637
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70726f62652e65787065637465642e617267756d656e742e61667465722e746f6f6c = { $command }: error: { "--tool" } 后需要参数
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70726f62652e746f6f6c2e69732e7265717569726564 = { $command }: error: { "--tool" } 是必需的
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e72657175697265642e7632 = { $command }: error: the following arguments are required: { "connect" }, { "service" }, { "local-door" }, { "status" }, { "token" }, { "pairing" }, { "oauth" }, { "permission" }, { "activity" }, { "probe" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e637265617465642e63616e6e6f742e62652e757365642e776974682e746f6b656e = { $command }: error: { "--created" } 不能与 { "--token" } 同时使用
 
@@ -7054,7 +7100,23 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e74726173682e756e66696e69736
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e74726173682e756e6b6e6f776e = 此构建无法恢复它
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f63746f72 = check journal status and local prerequisites
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f776e = stop your journal
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6d6370 = connect coding agents and inspect local or remote { "MCP" } routes
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6f70656e = open your journal in your browser (for example: { "solstone journal open /app/agents/" })
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7365747570 = set up your journal on this computer
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e737461747573 = show whether your journal exists and how many days it holds
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7570 = start your journal and wait until it is ready
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f76657276696577 = { "solstone journal" } - 这台电脑上的 journal{ "\u000a" }{ "\u000a" }Usage: { "solstone journal <command> [args...]" }{ "\u000a" }{ "\u000a" }{ "'journal'" } 已移到 '{ "solstone journal" }'；本机 journal 操作使用该命令。{ "\u000a" }{ "\u000a" }本机命令：{ "\u000a" }{ $commands }{ "\u000a" }{ "\u000a" }进程命令：{ "\u000a" }{ $processes }{ "\u000a" }{ "\u000a" }journal 内命令：{ "\u000a" }{ $local }{ "\u000a" }{ "\u000a" }选项：{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }显示此帮助{ "\u000a" }{ "  -V, --version Show version" }{ "\u000a" }{ "  -v, --verbose Enable verbose mode" }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f766572766965772e7632 = { "solstone journal" } - the journal on this computer{ "\u000a" }{ "\u000a" }usage: { "solstone journal <command> [args...]" }{ "\u000a" }{ "\u000a" }common commands:{ "\u000a" }{ $common }{ "\u000a" }{ "\u000a" }local and maintenance commands:{ "\u000a" }{ $local }{ "\u000a" }{ "\u000a" }service and pipeline commands:{ "\u000a" }{ $processes }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }show this help{ "\u000a" }{ "  -V, --version show version" }{ "\u000a" }{ "  -v, --verbose enable verbose mode" }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e70617468 = usage: { "solstone journal path [-h]" }{ "\u000a" }{ "\u000a" }打印解析后的 journal 路径。
 
@@ -10110,6 +10172,24 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7573616765 = 用法�
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d7075746572 = 这台电脑
 
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e61626f7574 = show version and journal build info
+
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e63616c6c = call a journal app { "API" } (for scripts and admin use)
+
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e696d706f7274 = import files or archives into your journal
+
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6a6f75726e616c = start, stop, open, or inspect the journal on this computer
+
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6c696e6b = pair this computer as a device with a journal on another computer
+
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6d6370 = connect coding agents ({ "Claude Code" }, { "Codex" }, { "Gemini CLI" }) to your journal
+
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e736b696c6c73 = manage local coding-agent skill files
+
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e737461747573 = show journal network and pairing status
+
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e757064617465 = check for and install { "solstone" } updates
+
 m6a6f75726e616c2e636c692e736f6c2e68656c702e6a6f75726e616c = 你的 journal
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e6f7065726174696f6e = 操作：{ $operation }
@@ -10717,6 +10797,8 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e70726f6a656374 = 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e756d6272656c6c61 = 错误：预期在 { "solstone/talent/solstone/SKILL.md" } 有随附的总入口 skill（{ $path }）
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e74 = 错误：{ "--agent" } { $agent } 不能与 { "--project" } 一起使用；改用 { "--agent all" } 或 { "--agent claude" }
+
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e742e7632 = error: { "--agent" } { $agent } is not supported with { "--project" }; use { "--agent all" }, { "--agent claude" }, or { "--agent agents" }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6d697373696e67 = 预期在 { $path } 有项目 skill
 

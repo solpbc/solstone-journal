@@ -1,0 +1,123 @@
+{
+  "description": "Terminal help for solstone journal mcp.",
+  "context": "Terminal help for solstone journal mcp.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "68db5c406734e6a9ffa55cca6441c11211920b48821bba6ab3fcc03e67217d37",
+  "max_length": 2466,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "syntax",
+      "value": "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ...",
+      "kind": "command"
+    },
+    {
+      "name": "line_break",
+      "value": "\n",
+      "kind": "whitespace"
+    },
+    {
+      "name": "spaces_2",
+      "value": "  ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "option",
+      "value": "-h, --help",
+      "kind": "command"
+    },
+    {
+      "name": "spaces_12",
+      "value": "            ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "subcommand_0",
+      "value": "connect",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "subcommand",
+      "value": "service",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "spaces_15",
+      "value": "               ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    },
+    {
+      "name": "subcommand_9",
+      "value": "local-door",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "subcommand_10",
+      "value": "status",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "spaces_16",
+      "value": "                ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "subcommand_12",
+      "value": "token",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "spaces_17",
+      "value": "                 ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "subcommand_14",
+      "value": "pairing",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "subcommand_15",
+      "value": "oauth",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "term_16",
+      "value": "OAuth",
+      "kind": "mark-word"
+    },
+    {
+      "name": "subcommand_17",
+      "value": "permission",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "subcommand_18",
+      "value": "activity",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "spaces_14",
+      "value": "              ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "subcommand_20",
+      "value": "probe",
+      "kind": "accepted-input"
+    }
+  ]
+}

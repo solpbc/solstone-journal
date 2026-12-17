@@ -1,0 +1,71 @@
+{
+  "description": "Journal command-line help overview with common commands described first.",
+  "context": "Journal command-line help overview with common commands described first.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "common",
+      "type": "string"
+    },
+    {
+      "name": "local",
+      "type": "string"
+    },
+    {
+      "name": "processes",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2532a0c58f7d13c0248d948d565f0a514696e7968bc59ea24166e4121078b6cb",
+  "max_length": 957,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "invocation",
+      "value": "solstone journal",
+      "kind": "command"
+    },
+    {
+      "name": "syntax",
+      "value": "solstone journal <command> [args...]",
+      "kind": "command"
+    },
+    {
+      "name": "indent_2",
+      "value": "  ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "help_option",
+      "value": "-h, --help",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "gap_4",
+      "value": "    ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "syntax_continuation_17",
+      "value": "  -V, --version show version",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "syntax_continuation_18",
+      "value": "  -v, --verbose enable verbose mode",
+      "kind": "accepted-input"
+    },
+    {
+      "name": "line_break",
+      "value": "\n",
+      "kind": "whitespace"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "description": "One-line description of solstone journal mcp in journal help.",
+  "context": "One-line description of solstone journal mcp in journal help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d43c607345c0ebdcdbee0dc1dec6e2fc53362af9b738cc39e9bb87386034c944",
+  "max_length": 177,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    }
+  ]
+}

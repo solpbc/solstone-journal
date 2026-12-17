@@ -137,6 +137,11 @@ fn run_with_stdin_provider(
                 Some(env!("CARGO_PKG_VERSION")),
             ))
         }
+        // Top-level `solstone mcp` forwards to `solstone journal mcp ...`,
+        // defaulting `solstone mcp` and `solstone mcp --json` to `connect`.
+        [command, rest @ ..] if command == OsStr::new("mcp") => {
+            entry::run_journal(mcp_journal_args(rest))
+        }
         // The journal family acts on this computer only; it never reaches a
         // connected journal, so it is entered before any access setup.
         [command, rest @ ..] if command == OsStr::new("journal") => {
@@ -150,6 +155,20 @@ fn run_with_stdin_provider(
         }
         _ => render_output(unsupported_output(&args)),
     }
+}
+
+fn mcp_journal_args(rest: &[OsString]) -> Vec<OsString> {
+    let mut forwarded = Vec::with_capacity(rest.len() + 2);
+    forwarded.push(OsString::from("mcp"));
+    match rest {
+        [] => forwarded.push(OsString::from("connect")),
+        [flag] if flag == OsStr::new("--json") => {
+            forwarded.push(OsString::from("connect"));
+            forwarded.push(flag.clone());
+        }
+        _ => forwarded.extend(rest.iter().cloned()),
+    }
+    forwarded
 }
 
 fn run_about(args: &[OsString]) -> ExitCode {
@@ -2149,12 +2168,27 @@ mod tests {
                 .stdout
                 .starts_with("solstone - your journal, from the command line\n\n")
         );
-        assert!(output.stdout.contains("This computer\n  journal\n"));
         assert!(
             output
                 .stdout
                 .contains("Usage: solstone <command> [args...]\n")
         );
+        for cmd in [
+            "about", "status", "call", "import", "mcp", "journal", "update", "skills", "link",
+        ] {
+            let line = output
+                .stdout
+                .lines()
+                .find(|line| line.starts_with(&format!("  {cmd}  ")))
+                .unwrap_or_else(|| {
+                    panic!("missing described root command `{cmd}`:\n{}", output.stdout)
+                });
+            assert!(
+                line.trim_start().len() > cmd.len() + 2,
+                "root command `{cmd}` must include a one-line description: {line:?}"
+            );
+        }
+        assert!(output.stdout.contains("This computer\n  mcp  "));
         assert!(output.stdout.contains("Apps (solstone call <app>):\n"));
         assert!(output.stdout.contains("  call journal\n"));
         assert!(!output.stdout.contains("Journal: "));
@@ -3141,5 +3175,25 @@ mod tests {
         assert!(!out.stdout.contains("pair-link:"), "{}", out.stdout);
         assert!(out.stdout.contains("Laptop"), "{}", out.stdout);
         transport.assert_done();
+    }
+
+    #[test]
+    fn top_level_mcp_forwarding_defaults_bare_and_json_to_connect() {
+        let os = |items: &[&str]| items.iter().map(OsString::from).collect::<Vec<_>>();
+        assert_eq!(mcp_journal_args(&os(&[])), os(&["mcp", "connect"]));
+        assert_eq!(
+            mcp_journal_args(&os(&["--json"])),
+            os(&["mcp", "connect", "--json"])
+        );
+        assert_eq!(
+            mcp_journal_args(&os(&["connect", "--json"])),
+            os(&["mcp", "connect", "--json"])
+        );
+        assert_eq!(mcp_journal_args(&os(&["status"])), os(&["mcp", "status"]));
+        assert_eq!(mcp_journal_args(&os(&["--help"])), os(&["mcp", "--help"]));
+        assert_eq!(
+            mcp_journal_args(&os(&["token", "list"])),
+            os(&["mcp", "token", "list"])
+        );
     }
 }

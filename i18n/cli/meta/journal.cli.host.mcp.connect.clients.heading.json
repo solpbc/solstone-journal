@@ -1,0 +1,17 @@
+{
+  "description": "Section heading in solstone mcp output listing coding agent MCP setup commands.",
+  "context": "Section heading in solstone mcp output listing coding agent MCP setup commands.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "439add70a2c9829c143104930940163a7fcb7d3d285bb02b64f460e5ba58bea2",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

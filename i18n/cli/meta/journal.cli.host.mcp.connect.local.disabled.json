@@ -1,0 +1,28 @@
+{
+  "description": "Shown by solstone mcp when the local loopback MCP door is turned off in journal configuration.",
+  "context": "Shown by solstone mcp when the local loopback MCP door is turned off in journal configuration.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "url",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e833bebd9c389258864ff22a0b1a9645534271bd02733654625948fa28eb8255",
+  "max_length": 171,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    }
+  ]
+}

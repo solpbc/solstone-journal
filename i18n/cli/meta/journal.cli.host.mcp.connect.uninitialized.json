@@ -1,0 +1,23 @@
+{
+  "description": "Shown by solstone mcp when no journal directory exists yet.",
+  "context": "Shown by solstone mcp when no journal directory exists yet.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "98c3d7b08f796bb49f582c14408b0c413e9f4c1b9ca3653ba6135a1b05431010",
+  "max_length": 246,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "setup_cmd",
+      "value": "solstone journal setup",
+      "kind": "command"
+    }
+  ]
+}

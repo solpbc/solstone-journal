@@ -1,0 +1,17 @@
+{
+  "description": "One-line description of solstone link in root help, disambiguating device pairing from MCP agent connection.",
+  "context": "One-line description of solstone link in root help, disambiguating device pairing from MCP agent connection.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8316ecb1fcd4f438894bd45ace1ced81dc4b0c3cee46fbeea19b061f847f2df4",
+  "max_length": 195,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

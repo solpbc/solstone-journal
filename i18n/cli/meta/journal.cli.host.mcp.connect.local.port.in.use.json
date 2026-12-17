@@ -1,0 +1,32 @@
+{
+  "description": "Shown by solstone mcp when another process is occupying the local MCP loopback port.",
+  "context": "Shown by solstone mcp when another process is occupying the local MCP loopback port.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "url",
+      "type": "string"
+    },
+    {
+      "name": "port",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3af88d087e54b0c6af8618976cc33d56ed2951a489eb3658059b709f7c0b634b",
+  "max_length": 210,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    }
+  ]
+}

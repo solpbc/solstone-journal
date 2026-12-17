@@ -22,7 +22,7 @@ Your journal is a folder of dated directories on a machine you choose. You can r
 - **daily and weekly synthesis.** A daily briefing from each day's activity records, ready the next morning, and a weekly reflection, written from your own material.
 - **imports.** Audio and images, documents, calendar files, conversation exports from ChatGPT, Claude and Gemini, Plaud devices, Apple Health and Oura body data, and archives from another journal.
 - **full-text search.** From the command line and from your agents: `solstone call journal search`.
-- **your agents, your choice.** Claude Code, Codex, Gemini CLI, or anything that runs a shell reads your journal through its solstone skill. The journal does not chat with you. Your agent does, grounded in your journal.
+- **your agents, your choice.** Claude Code, Codex, Gemini CLI, Grok Build, or any MCP client connects to your journal over local MCP (`http://127.0.0.1:7659/mcp`) or a remote route you turn on, with owner-controlled permissions and a bundled `solstone` skill that guides setup. The journal does not chat with you. Your agent does, grounded in your journal.
 - **local-first processing.** transcription and speaker analysis run on your own machine by default, and nothing leaves for thinking unless you connect your own model or turn on confidential processing. first-run setup preselects local thinking when your computer fits it comfortably; see [choosing a provider](INSTALL.md#choosing-a-provider).
 
 <img src="docs/static/screenshot-transcripts.png" alt="a speaker-attributed transcript in the journal's web interface" width="800">
@@ -75,7 +75,7 @@ curl -fsSL https://solstone.app/install.sh | sh
 
 On windows, download the journal installer from [solstone.app/download/journal/windows/latest](https://solstone.app/download/journal/windows/latest), or [solstone.app/download/journal/windows/arm64/latest](https://solstone.app/download/journal/windows/arm64/latest) on an arm64 PC, and run it. Then open a new terminal window and run `solstone journal setup`. Details are in [INSTALL.md](INSTALL.md#install-on-windows).
 
-Linux package installs, prerequisites, and both migration paths are in [INSTALL.md](INSTALL.md). Linux setup confirms the journal directory at `~/journal`, fetches the transcription model, installs the `solstone` skill for Claude Code, Codex and Gemini CLI where they are configured, and starts a background service. Run **`solstone journal open`** to open your journal in the browser. On mac, open the journal app instead. First run sets your identity and lets you choose a provider.
+Linux package installs, prerequisites, and both migration paths are in [INSTALL.md](INSTALL.md). Linux setup confirms the journal directory at `~/journal`, fetches the transcription model, installs the `solstone` skill for Claude Code, Codex, Gemini CLI, and `~/.agents/skills` where configured, and starts a background service. Journal startup refreshes the skill and adds it for newly configured agents across mac, windows, and linux while leaving it gone if you uninstall or remove it. On linux and windows, run **`solstone journal open`** to open your journal in the browser, or **`solstone mcp`** to connect a coding agent. On mac, open the journal app instead (and use **open admin terminal** in the app for CLI commands). First run sets your identity and lets you choose a provider.
 
 On linux, check whether a computer is ready for the local models after the tree is on PATH:
 
@@ -87,12 +87,13 @@ the bundled local thinking model needs enough GPU memory on linux or windows, or
 
 ## The solstone command
 
-The linux tree puts `solstone` on your PATH. Its commands reach the journal in two ways.
+The linux tree puts `solstone` on your PATH. Its commands reach the journal in these ways.
 
 | command | what it is for | reaches the journal |
 |---------|---------------|---------------------|
+| `solstone mcp` | connect coding agents and check local or remote MCP routes | read-only check by default; subcommands forward directly to `solstone journal mcp` on this computer |
 | `solstone journal` | the journal on this computer: setup, service, health, processing, repair | directly, and only on this computer |
-| every other `solstone` command | day-to-day journal access, from this machine or any other. What your agents call | only through the journal's HTTP API |
+| `solstone call`, `import`, `status`, `about` | day-to-day CLI journal access and scripts, from this machine or any other | only through the journal's HTTP API |
 
 'journal' has moved to 'solstone journal'; use that command for local journal operations.
 
@@ -108,6 +109,7 @@ solstone journal think --day 20260304  # run the day's processing now
 solstone journal indexer --rescan-full # rebuild the search index
 solstone journal backup status         # encrypted backup: status, enable, run, restore
 
+solstone mcp                                           # check local MCP readiness and coding-agent setup commands
 solstone call journal search "mesh routing"           # full-text search
 solstone call entities network "Romeo Montague"        # who this person is connected to, with evidence
 solstone call transcripts read 20260304                # a day's transcripts
@@ -121,7 +123,7 @@ Run `solstone` or `solstone journal` with no arguments for the full grouped list
 
 The journal ships no agent of its own. It carries a memory and the tools to read it, and lets you choose who thinks.
 
-- **Your coding agent, from any project.** `solstone journal setup` installs the `solstone` skill into Claude Code, Codex and Gemini CLI when they are configured. With it, an agent in any directory can search your memory, look up a person, check today's schedule, or read a transcript through `solstone call`, and every mutating call it makes is logged in the journal. The skill is [here](core/payload/solstone/talent/solstone/SKILL.md).
+- **Your coding agent, from any project.** Setup installs the `solstone` skill in Claude Code (`~/.claude/skills`), Codex (`~/.codex/skills`), Gemini CLI (`~/.gemini/skills`), and `~/.agents/skills` wherever an agent folder exists. Journal startup refreshes it and adds it for newly configured agents across mac, windows, and linux, while leaving it gone if you uninstall or remove it. The skill guides your coding agent to connect over local MCP (`http://127.0.0.1:7659/mcp`) with your approval in the agents view, so you control what each agent can see. Run `solstone mcp` (or `solstone mcp --json`) on linux and windows (or in the journal app's admin terminal on mac) to check local MCP readiness and print setup commands. The skill is [here](core/payload/solstone/talent/solstone/SKILL.md).
 - **Processing inside the journal.** Bounded model completions produce briefings, reflections, screen descriptions, speaker attribution, and other useful views. They use the model you configured; Rust prepares their context and applies their output and domain-write rules. Their prompts live in [core/payload/solstone/talent/](core/payload/solstone/talent/), their completion contract is [docs/GENERATE.md](docs/GENERATE.md), and their execution lifecycle is [docs/CORTEX.md](docs/CORTEX.md). A coding agent whose working directory is the journal itself gets its own `journal` skill, [here](core/payload/solstone/talent/journal/SKILL.md).
 - **MCP.** the journal serves ten read-only tools over MCP: `list_facets`, `list_activities`, `get_activity_sources`, `search`, `fetch`, `list_transcripts`, `get_transcript`, `list_entities`, `get_entity`, and `get_week`. it also serves two memory tools: `save_memory` writes a note the agent keeps as its own memory, and `recall_memory` reads back only that connection's own notes. in builds with tile suggestions, connected agents can also read the files in any tile and suggest tiles and updates by default. you decide which suggestions to add or apply. [tile access](docs/MCP_OAUTH.md#tile-access) `suggest_correction` queues a correction for the owner to review in suggestions. an agent on the same computer connects at `http://127.0.0.1:7659/mcp`, which is on by default. an agent on your wifi or VPN connects over TLS on port 7660 at one of the journal's local network or VPN addresses, once you turn that on in the agents app. an agent pairs with a code from your journal, and the access it gets works only at the route it paired through. released journals are built with the `journal-mcp-endpoint` feature; a plain `cargo build` leaves it out. details and the OAuth pairing flow: [docs/SOLCLI.md](docs/SOLCLI.md#journal-mcp-endpoint), [docs/MCP_OAUTH.md](docs/MCP_OAUTH.md).
 

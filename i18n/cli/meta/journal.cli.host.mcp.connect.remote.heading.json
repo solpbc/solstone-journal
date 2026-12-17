@@ -1,0 +1,23 @@
+{
+  "description": "Section heading in solstone mcp output listing active LAN, solstone.me, or custom-domain doors.",
+  "context": "Section heading in solstone mcp output listing active LAN, solstone.me, or custom-domain doors.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8202029bc3006ed39209d04a99b13f751d5b60357c2898153443a350576baffb",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "term",
+      "value": "MCP",
+      "kind": "mark-word"
+    }
+  ]
+}

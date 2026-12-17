@@ -1046,9 +1046,16 @@ mod tests {
     fn render_help_projects_the_manifest() {
         let output = help::render_help();
         for path in all_leaf_paths() {
-            assert!(
-                output.contains(&format!("  {}\n", path.join(" "))),
-                "{path:?}"
+            let joined = path.join(" ");
+            let exact = format!("  {joined}");
+            let prefixed = format!("  {joined}  ");
+            let count = output
+                .lines()
+                .filter(|line| *line == exact || line.starts_with(&prefixed))
+                .count();
+            assert_eq!(
+                count, 1,
+                "expected `{joined}` to appear exactly once in journal --help, found {count}:\n{output}"
             );
         }
         assert!(!output.contains("solstone.think."));

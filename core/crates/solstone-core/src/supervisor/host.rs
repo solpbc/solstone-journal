@@ -367,12 +367,8 @@ pub async fn run_hosted_in(
         Err(reason) => return SupervisorHostOutcome::Refused { reason },
     };
     let journal = binding.journal.as_path();
-    #[cfg(unix)]
-    if let Some(home_val) = std::env::var_os("HOME") {
-        let home_path = PathBuf::from(home_val);
-        if home_path.is_absolute() {
-            solstone_core_user_skill::refresh_installed_user_skills(&home_path, journal);
-        }
+    if let Some(home_path) = solstone_core_user_skill::resolve_user_skill_home() {
+        solstone_core_user_skill::refresh_installed_user_skills(&home_path, journal);
     }
     let journal_binary = match runtime::preflight_journal_binary() {
         Ok(binary) => binary,

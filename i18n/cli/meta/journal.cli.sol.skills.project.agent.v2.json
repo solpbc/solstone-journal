@@ -1,0 +1,48 @@
+{
+  "description": "Journal command-line error when --project is combined with an unsupported --agent value.",
+  "context": "Journal command-line error when --project is combined with an unsupported --agent value.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "agent",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d7df5f6bc4ad2d4d18f0dbce0368de251e48e9c24eeaee3f9c476a293aeeed3d",
+  "max_length": 327,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "agent_flag",
+      "value": "--agent",
+      "kind": "flag"
+    },
+    {
+      "name": "project_flag",
+      "value": "--project",
+      "kind": "flag"
+    },
+    {
+      "name": "all_option",
+      "value": "--agent all",
+      "kind": "flag"
+    },
+    {
+      "name": "claude_option",
+      "value": "--agent claude",
+      "kind": "flag"
+    },
+    {
+      "name": "agents_option",
+      "value": "--agent agents",
+      "kind": "flag"
+    }
+  ]
+}
