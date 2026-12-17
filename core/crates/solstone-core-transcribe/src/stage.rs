@@ -861,6 +861,12 @@ pub(crate) fn process_one_with_speech_runtime(
     let decoded_at = Instant::now();
     let decoded = match run {
         Some(r) => Ok(r.samples().collect::<Vec<_>>()),
+        None if solstone_core_segment::glow::is_input(audio_path) => {
+            solstone_core_observe_audio::decode_f32_mono_bounded(
+                audio_path,
+                solstone_core_segment::glow::RECORDING_SAMPLES as usize,
+            )
+        }
         None => decode_f32_mono(audio_path),
     };
     let full_audio = match decoded {

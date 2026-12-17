@@ -138,11 +138,14 @@ struct Media {
     samples: Option<u64>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     recording: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    continuation: bool,
 }
 #[derive(Default)]
 pub(super) struct Contents {
     media: Vec<Media>,
     last_voice: Option<usize>,
+    next_sample: u64,
     writing: Vec<u8>,
     bins: HashSet<(&'static str, u64)>,
 }
@@ -181,6 +184,7 @@ impl Contents {
             }
             let mut payload = Payload::Original(&bytes);
             let mut recording = false;
+            let mut continuation = false;
             let (ext, samples) = if kind == "voice" {
                 let (pcm, offset) =
                     solstone_core_segment::glow::runs::wav_item(&bytes).ok_or(Invalid)?;
@@ -191,27 +195,31 @@ impl Contents {
                     return Err(Invalid);
                 }
                 if let Some(offset) = offset {
-                    if offset % 960_000 != 0 || offset > (u64::from(u32::MAX) - 36) / 2 - count {
+                    if offset % 960_000 != 0 || offset.checked_add(count).is_none() {
                         return Err(Invalid);
                     }
                     if partial {
                         continue;
                     }
-                    payload = Payload::Recording { offset, pcm };
+                    if offset != 0 && offset != self.next_sample {
+                        return Err(Invalid);
+                    }
+                    self.next_sample = offset + count;
+                    let local = offset % solstone_core_segment::glow::RECORDING_SAMPLES;
+                    payload = Payload::Recording { offset: local, pcm };
                     if let Some(prev) = previous {
                         let samples = prev.samples.ok_or(Invalid)?;
                         let end = prev.at_ms.checked_add(samples / 16).ok_or(Invalid)?;
-                        if at_ms < end || (offset != 0 && (offset != samples || at_ms != end)) {
+                        if at_ms < end || (offset != 0 && at_ms != end) {
                             return Err(Invalid);
                         }
-                        if offset != 0 {
+                        if local != 0 {
                             save(&prev.file, payload)?;
                             prev.samples = Some(samples + count);
                             continue;
                         }
-                    } else if offset != 0 {
-                        return Err(Invalid);
                     }
+                    continuation = offset != 0;
                 }
                 self.last_voice = Some(self.media.len());
                 ("gwav", Some(count))
@@ -241,6 +249,7 @@ impl Contents {
                 file,
                 samples,
                 recording,
+                continuation,
             });
         }
         Ok(())

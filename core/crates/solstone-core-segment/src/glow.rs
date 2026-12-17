@@ -13,6 +13,11 @@ use std::{
 
 pub mod runs;
 
+// Desktop speech analysis decodes its whole input before voice detection.
+// Bound each physical input to 30 minutes (115.2 MB of mono f32); longer
+// recordings continue at the exact next sample on the same playback timeline.
+pub const RECORDING_SAMPLES: u64 = 30 * 60 * 16_000;
+
 pub const ENABLED: bool = solstone_core_format::GLOW_ENABLED;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -23,6 +28,8 @@ pub struct Media {
     pub samples: Option<u64>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub recording: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub continuation: bool,
     // Only a verified publication may supply this, never the wire manifest.
     #[serde(skip)]
     camera_proof: Option<(u64, String)>,
@@ -205,7 +212,7 @@ pub fn original(path: &Path) -> Option<(Media, fs::File, u64)> {
     let size = proof["size"].as_u64()?;
     if item.recording {
         if item.kind != "voice"
-            || size > u64::from(u32::MAX) + 8
+            || size > RECORDING_SAMPLES * 2 + 44
             || size != item.samples?.checked_mul(2)?.checked_add(44)?
         {
             return None;

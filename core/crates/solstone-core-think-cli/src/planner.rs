@@ -4999,6 +4999,68 @@ mod tests {
 
     #[cfg(feature = "glow-dev")]
     #[test]
+    fn glow_retries_find_recordings_without_granting_an_extra_attempt() {
+        use solstone_core_system::work_retry;
+        let root = fixture("local");
+        let journal = root.path();
+        let dir = solstone_core_segment::glow::runs::voice_fixture(
+            journal,
+            &[(0, &[1; 3200])],
+            &[],
+            true,
+        );
+        let output = dir.join("glow-0.gtext");
+        let header = serde_json::json!({"raw":"glow-0.gwav","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"failed","input_size":3244,"reason_code":"analysis_failed","attempts":3}});
+        std::fs::write(
+            &output,
+            format!(
+                "{header}
+"
+            ),
+        )
+        .unwrap();
+        let evidence = work_retry::raw::inspect_output(journal, &output)
+            .unwrap()
+            .unwrap();
+        let id = evidence.unit.id().unwrap();
+        let day = "20260101";
+        let (_, _, segments) = solstone_core_system_health::scan_day(
+            &solstone_core_system_health::FilesystemSegmentSource,
+            journal,
+            day,
+            jiff::Timestamp::now(),
+        )
+        .unwrap();
+        let segment = segments
+            .iter()
+            .find(|seg| seg.stream == "lab_glow")
+            .unwrap();
+        assert!(work_retry::read(journal, &id).unwrap().is_none());
+        for _ in 0..2 {
+            let mut report = WorkInventory::default();
+            let tasks = raw_retries(
+                journal,
+                day,
+                owner_today(journal),
+                segment,
+                None,
+                &[],
+                WorkPolicy::read(journal).unwrap(),
+                &BTreeSet::new(),
+                &mut false,
+                &mut BTreeMap::new(),
+                &mut report,
+                &|| Ok(()),
+            )
+            .unwrap();
+            assert!(report.unreadable.is_empty());
+            assert!(tasks.is_empty());
+            assert!(work_retry::read(journal, &id).unwrap().is_some());
+        }
+    }
+
+    #[cfg(feature = "glow-dev")]
+    #[test]
     fn glow_retries_discover_exhausted_front_only_and_spend_each_fix_once() {
         use solstone_core_system::work_retry::{self, DECLARED_FIXES};
         for lens in ["front", "rear"] {

@@ -26,9 +26,10 @@ impl Glow {
     }
 
     pub fn continuous(&self, a: &Media, b: &Media) -> bool {
-        !a.recording
-            && !b.recording
-            && a.samples.is_some()
+        if a.recording || b.recording {
+            return a.recording && b.continuation && end(a) == b.at_ms;
+        }
+        a.samples.is_some()
             && b.samples.is_some()
             && b.at_ms.saturating_sub(end(a)) <= 1000
             && !self
@@ -41,7 +42,7 @@ impl Glow {
         let mut items: Vec<_> = self.media.iter().filter(|m| m.kind == "voice").collect();
         items.sort_by_key(|m| m.at_ms);
         let mut out = vec![];
-        for group in items.chunk_by(|a, b| self.continuous(a, b)) {
+        for group in items.chunk_by(|a, b| !a.recording && self.continuous(a, b)) {
             let mut rest = group;
             while !rest.is_empty() {
                 let mut n = 0usize;
@@ -326,6 +327,20 @@ pub fn wav_item(bytes: &[u8]) -> Option<(&[u8], Option<u64>)> {
 ))]
 #[allow(clippy::disallowed_methods)]
 pub fn fixture(root: &Path, parts: &[(u64, &[u8])], typing: &[[u64; 2]]) -> PathBuf {
+    voice_fixture(root, parts, typing, false)
+}
+
+#[cfg(any(
+    feature = "test-fixtures",
+    all(test, feature = "full-tests", feature = "glow-dev")
+))]
+#[allow(clippy::disallowed_methods)]
+pub fn voice_fixture(
+    root: &Path,
+    parts: &[(u64, &[u8])],
+    typing: &[[u64; 2]],
+    recording: bool,
+) -> PathBuf {
     use serde_json::json;
     use std::fs;
     let id = "00000000-0000-4000-8000-000000000002";
@@ -349,7 +364,11 @@ pub fn fixture(root: &Path, parts: &[(u64, &[u8])], typing: &[[u64; 2]]) -> Path
             }
             .wav(),
         );
-        media.push(json!({"file":name,"at_ms":at,"kind":"voice","samples":pcm.len()/2}));
+        let mut item = json!({"file":name,"at_ms":at,"kind":"voice","samples":pcm.len()/2});
+        if recording {
+            item["recording"] = json!(true);
+        }
+        media.push(item);
     }
     let manifest=json!({"id":id,"source":"glow","owner":true,"opened_at":"2026-01-01T12:00:00Z","duration_ms":300000,"typing_ms":typing,"text":"","media":media}).to_string();
     write("glow.json", manifest.as_bytes());

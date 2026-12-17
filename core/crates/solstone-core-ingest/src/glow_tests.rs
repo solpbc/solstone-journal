@@ -363,6 +363,98 @@ mod enabled {
     }
 
     #[tokio::test]
+    async fn glow_recording_bounds_whole_file_analysis() {
+        use solstone_core_segment::glow;
+        let root = root();
+        let base = root.path();
+        let app = app(base, SpyNotifier::succeeding());
+        let mut finish: Value =
+            serde_json::from_str(cases()["cases"][1]["finish"]["body"].as_str().unwrap()).unwrap();
+        let mut hash = sha2::Sha256::new();
+        let limit = glow::RECORDING_SAMPLES / 960000;
+        for minute in 0..=limit {
+            let data = recording(
+                minute * 960000,
+                minute as u8,
+                if minute == limit { 16 } else { 960000 },
+            );
+            let body = json!({"v":1,"source":"glow","id":finish["id"],"index":minute,"items":[{"kind":"voice","at_ms":minute*60000,"data":data}]}).to_string();
+            assert_eq!(send(&app, basis(CID_A), "part", &body).await.0, 201);
+            hash.update(sha2::Sha256::digest(body));
+        }
+        finish["parts"] = json!(limit + 1);
+        finish["duration_ms"] = json!(limit * 60000 + 1000);
+        finish["parts_sha256"] = json!(format!("{:x}", hash.finalize()));
+        assert_eq!(
+            send(&app, basis(CID_A), "finish", &finish.to_string())
+                .await
+                .0,
+            201
+        );
+        let stream = solstone_core_segment::lookup_stream(base, CID_A, "glow")
+            .unwrap()
+            .unwrap();
+        let dir = base.join(format!(
+            "chronicle/20261212/{stream}/235958_{}",
+            limit * 60 + 1
+        ));
+        let g = glow::load(&dir).unwrap();
+        assert_eq!(g.voice_runs().len(), 2);
+        assert!(g.continuous(&g.media[0], &g.media[1]));
+        assert_eq!(
+            glow::input(&dir.join("glow-0.gwav")).unwrap().samples,
+            Some(glow::RECORDING_SAMPLES)
+        );
+        assert_eq!(
+            glow::input(&dir.join("glow-1.gwav")).unwrap().samples,
+            Some(16)
+        );
+    }
+
+    #[tokio::test]
+    async fn glow_rejects_invalid_cross_request_sequence_before_publication() {
+        let mut unmarked = STANDARD.decode(recording(0, 2, 16)).unwrap();
+        unmarked.truncate(44 + 32);
+        unmarked[4..8].copy_from_slice(&68u32.to_le_bytes());
+        for (at, data) in [
+            (60000, recording(1920000, 2, 16)),
+            (60001, recording(960000, 2, 16)),
+            (60000, STANDARD.encode(unmarked)),
+        ] {
+            let root = root();
+            let app = app(root.path(), SpyNotifier::succeeding());
+            let mut finish: Value =
+                serde_json::from_str(cases()["cases"][1]["finish"]["body"].as_str().unwrap())
+                    .unwrap();
+            let mut hash = sha2::Sha256::new();
+            for (index, (ms, data)) in [(0, recording(0, 1, 960000)), (at, data)]
+                .into_iter()
+                .enumerate()
+            {
+                let body=json!({"v":1,"source":"glow","id":finish["id"],"index":index,"items":[{"kind":"voice","at_ms":ms,"data":data}]}).to_string();
+                assert_eq!(send(&app, basis(CID_A), "part", &body).await.0, 201);
+                hash.update(sha2::Sha256::digest(body));
+            }
+            finish["duration_ms"] = json!(62000);
+            finish["parts"] = json!(2);
+            finish["parts_sha256"] = json!(format!("{:x}", hash.finalize()));
+            assert_eq!(
+                send(&app, basis(CID_A), "finish", &finish.to_string())
+                    .await
+                    .0,
+                400
+            );
+            assert!(
+                !root
+                    .path()
+                    .join("config/glow/received")
+                    .join(finish["id"].as_str().unwrap())
+                    .exists()
+            );
+        }
+    }
+
+    #[tokio::test]
     async fn glow_rejects_inconsistent_recording_offsets() {
         let tail = "UklGRkIAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAD+/0xJU1QUAAAAZ2x3MXNhbXAIAAAAAKYOAAAAAAA=";
         for (at, data) in [
