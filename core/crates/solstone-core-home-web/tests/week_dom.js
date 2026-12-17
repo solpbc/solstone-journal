@@ -992,8 +992,8 @@ async function runTests() {
     const searchDoc = new Document();
     searchDoc.body.innerHTML = searchHtml;
 
-    const scriptMatch = searchHtml.match(/<script[\s\S]*?>([\s\S]*?)<\/script>/i);
-    assert.ok(scriptMatch, 'script tag in search.html');
+    const scriptMatch = searchHtml.match(/<script>([\s\S]*?)<\/script>/i);
+    assert.ok(scriptMatch, 'inline script tag in search.html');
     let searchScript = scriptMatch[1];
     searchScript = searchScript.replace(
       'function renderHit(hit,dayHref){',
