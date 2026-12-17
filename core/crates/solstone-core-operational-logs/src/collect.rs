@@ -213,17 +213,24 @@ impl CapturedOutput {
     }
 }
 
-/// The timestamp in the default `env_logger` header the supervisor writes:
-/// `[2026-09-29T15:41:17Z WARN  target] message`.
+/// The timestamp in the `env_logger` header the supervisor writes:
+/// `[2026-09-29T15:41:17.123Z WARN  target] message`.
+///
+/// Whole seconds, like the rows `parse_health_log_row` reads: rows from every
+/// source sort together, and mixed precision would put a logger line after a
+/// service line written later in the same second. `raw` keeps the fraction.
 fn logger_timestamp(line: &str) -> Option<DateTime> {
     let (stamp, rest) = line.strip_prefix('[')?.split_once(' ')?;
     let level = rest.split_whitespace().next()?;
     if !matches!(level, "ERROR" | "WARN" | "INFO" | "DEBUG" | "TRACE") || !rest.contains(']') {
         return None;
     }
-    solstone_core_time::parse_rfc3339(stamp)
+    let stamp = solstone_core_time::parse_rfc3339(stamp).ok()?;
+    local_time(stamp.timestamp())
+        .with()
+        .subsec_nanosecond(0)
+        .build()
         .ok()
-        .map(|stamp| local_time(stamp.timestamp()))
 }
 
 fn local_time(instant: Timestamp) -> DateTime {
@@ -538,6 +545,27 @@ details: saved binding: open storage directory: No such file or directory (os er
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn logger_and_service_lines_in_one_second_share_a_sort_key() {
+        let temporary = tempfile::tempdir().unwrap();
+        let opened = utc(2026, 9, 29, 15, 41, 17);
+        let logged = local_time(opened.timestamp());
+        let captured = "[2026-09-29T15:41:17.950Z WARN  supervisor] logger line\n\
+                        bare line after it\n";
+        let service = format!(
+            "{}.990+00:00 [convey:stderr] service line\n",
+            logged.strftime("%Y-%m-%dT%H:%M:%S")
+        );
+        write_leaf(temporary.path(), "service", &opened, captured.as_bytes());
+        write_leaf(temporary.path(), "convey", &opened, service.as_bytes());
+
+        let rows = collect_health_logs(temporary.path(), logged, &query(None, None)).unwrap();
+        assert_eq!(rows.len(), 3);
+        assert!(rows.iter().all(|row| row.timestamp == logged), "{rows:?}");
+        assert!(rows.iter().any(|row| row.raw.contains("17.950Z")));
+        assert!(rows.iter().any(|row| row.raw.contains("17.990+00:00")));
     }
 
     #[test]
