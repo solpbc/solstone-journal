@@ -3248,7 +3248,9 @@ impl QueryConnection {
         plan: &SqlPlan,
         request: &ConnectionSearchRequest,
     ) -> Result<Option<Vec<SearchHit>>, IndexAccessError> {
-        const WINDOW: usize = 2048;
+        // Narrow grants may reject most of a recent day's rows. Keep
+        // only IDs for this prefix and load their text in small batches.
+        const WINDOW: usize = 8192;
         if request.limit == 0 || request.limit > WINDOW {
             return Ok(None);
         }
@@ -4892,19 +4894,19 @@ mod first_page_tests {
         db.execute_batch(
             "CREATE VIRTUAL TABLE chunks USING fts5(content, path UNINDEXED, day UNINDEXED,
                  facet UNINDEXED, agent UNINDEXED, stream UNINDEXED, idx UNINDEXED);
-             WITH RECURSIVE nums(i) AS (VALUES (1) UNION ALL SELECT i+1 FROM nums WHERE i<2100)
+             WITH RECURSIVE nums(i) AS (VALUES (1) UNION ALL SELECT i+1 FROM nums WHERE i<8400)
              INSERT INTO chunks(content,path,day,idx) SELECT 'line','p','20261201',i FROM nums;
              INSERT INTO chunks(content,path,day,idx) VALUES ('later','q','20261202',1);
              INSERT INTO chunk_sources(rowid,path,day,idx) SELECT rowid,path,day,idx FROM chunks;
              INSERT INTO chunk_source_readiness VALUES(1,1);
-             INSERT INTO chunk_source_keys VALUES(1,2101,1);
+             INSERT INTO chunk_source_keys VALUES(1,8401,1);
              CREATE TRIGGER chunk_sources_keys AFTER INSERT ON chunk_sources
                BEGIN SELECT 1; END;",
         )
         .unwrap();
         let reader = QueryConnection::new(db, PathBuf::from(":memory:")).unwrap();
         let mut plan = SqlPlan {
-            where_clause: "day<=? AND idx%2=0".into(),
+            where_clause: "day<=? AND idx%8=0".into(),
             params: vec!["20261201".into()],
             has_live_match_expression: false,
             key: None,
@@ -4916,8 +4918,8 @@ mod first_page_tests {
         };
         let hits = reader.browse_window(&plan, &request).unwrap().unwrap();
         assert_eq!(hits.len(), 1001);
-        assert_eq!(hits[0].metadata.idx, 2100);
-        assert_eq!(hits[1000].metadata.idx, 100);
+        assert_eq!(hits[0].metadata.idx, 8400);
+        assert_eq!(hits[1000].metadata.idx, 400);
         plan.where_clause.push_str(" AND idx<50");
         assert!(reader.browse_window(&plan, &request).unwrap().is_none());
     }
