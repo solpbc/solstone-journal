@@ -12,6 +12,7 @@ use std::{
     collections::VecDeque,
     env,
     future::Future,
+    net::SocketAddr,
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
@@ -338,7 +339,10 @@ impl ServiceDeps for ProcessServiceDeps {
                 Arc::clone(&self.callosum) as Arc<dyn CallosumEmit>,
                 self.verbosity,
             )) as Arc<dyn CallosumEmit>,
-            Arc::new(local_loopback_dialer(&self.journal_root).map_err(|_| ProcessStartError)?),
+            Arc::new(
+                local_loopback_dialer(&self.journal_root, self.verbosity)
+                    .map_err(|_| ProcessStartError)?,
+            ),
         );
         let running_client = client.clone();
         let run_task = tokio::spawn(async move { running_client.run().await });
@@ -373,15 +377,36 @@ impl ServiceDeps for ProcessServiceDeps {
     }
 }
 
+#[derive(Clone, Copy)]
 struct LocalLoopbackDialer {
     port: u16,
+    verbosity: Verbosity,
+}
+
+impl LocalLoopbackDialer {
+    /// The line that ties a relay tunnel to the journal's own close line.
+    ///
+    /// why: a relay tunnel and an app on this computer both reach the journal
+    /// from loopback. `peer=` here is the address the journal logs for this
+    /// carrier, so one search tells the two apart.
+    fn bridge_line(&self, local: SocketAddr) -> Option<String> {
+        (self.verbosity != Verbosity::Quiet)
+            .then(|| format!("spl service: tunnel_bridge peer={local}"))
+    }
 }
 
 impl LoopbackDialer for LocalLoopbackDialer {
     fn connect(&self) -> LoopbackConnect {
-        let port = self.port;
+        let dialer = *self;
         Box::pin(async move {
-            let stream = tokio::net::TcpStream::connect(("127.0.0.1", port)).await?;
+            let stream = tokio::net::TcpStream::connect(("127.0.0.1", dialer.port)).await?;
+            if let Some(line) = stream
+                .local_addr()
+                .ok()
+                .and_then(|local| dialer.bridge_line(local))
+            {
+                eprintln!("{line}");
+            }
             // A latency option: a socket that refuses it still carries the request.
             let _ = stream.set_nodelay(true);
             Ok(Box::new(stream) as Box<dyn LoopbackStream>)
@@ -394,9 +419,13 @@ fn read_journal_config_map(journal_root: &Path) -> Result<Map<String, Value>, Co
     Ok(read.config.unwrap_or_else(plain_defaults))
 }
 
-fn local_loopback_dialer(journal_root: &Path) -> Result<LocalLoopbackDialer, DirectDoorPortError> {
+fn local_loopback_dialer(
+    journal_root: &Path,
+    verbosity: Verbosity,
+) -> Result<LocalLoopbackDialer, DirectDoorPortError> {
     Ok(LocalLoopbackDialer {
         port: read_direct_door_port(journal_root)?,
+        verbosity,
     })
 }
 
@@ -878,7 +907,7 @@ mod tests {
         PENDING_TERMINAL_CAPACITY, ProcessServiceDeps, QueueEvictions, QueueInsertion, ServiceDeps,
         callosum_line,
     };
-    use crate::CallosumEmit;
+    use crate::{CallosumEmit, callosum::Verbosity};
 
     struct TempJournal {
         path: PathBuf,
@@ -1229,8 +1258,8 @@ mod tests {
     fn custom_direct_port_constructs_a_dialer_for_that_port() -> Result<(), String> {
         let journal = TempJournal::new()?;
         journal.write("config/journal.json", r#"{"pairing":{"direct_port":9000}}"#)?;
-        let dialer =
-            super::local_loopback_dialer(journal.path()).map_err(|error| error.to_string())?;
+        let dialer = super::local_loopback_dialer(journal.path(), Verbosity::Quiet)
+            .map_err(|error| error.to_string())?;
         assert_eq!(dialer.port, 9000);
         Ok(())
     }
@@ -1239,13 +1268,24 @@ mod tests {
     fn omitted_direct_port_constructs_a_dialer_for_the_default() -> Result<(), String> {
         let journal = TempJournal::new()?;
         journal.write("config/journal.json", "{}")?;
-        let dialer =
-            super::local_loopback_dialer(journal.path()).map_err(|error| error.to_string())?;
+        let dialer = super::local_loopback_dialer(journal.path(), Verbosity::Quiet)
+            .map_err(|error| error.to_string())?;
         assert_eq!(
             dialer.port,
             solstone_core_journal_config::DEFAULT_DIRECT_DOOR_PORT
         );
         Ok(())
+    }
+
+    #[test]
+    fn a_bridge_names_the_address_the_journal_logs_for_it() {
+        let local = "127.0.0.1:53000".parse().expect("loopback address");
+        let line = |verbosity| super::LocalLoopbackDialer { port: 1, verbosity }.bridge_line(local);
+        assert_eq!(
+            line(Verbosity::Verbose).as_deref(),
+            Some("spl service: tunnel_bridge peer=127.0.0.1:53000")
+        );
+        assert_eq!(line(Verbosity::Quiet), None);
     }
 
     fn test_deps(root: &Path) -> ProcessServiceDeps {
@@ -1255,7 +1295,7 @@ mod tests {
         ProcessServiceDeps::new(
             root.to_path_buf(),
             callosum,
-            crate::callosum::Verbosity::Quiet,
+            Verbosity::Quiet,
             shutdown_receive,
         )
     }

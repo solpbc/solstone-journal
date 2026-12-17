@@ -1771,7 +1771,8 @@ async fn accept_loop(
 
 /// Names the dialing peer in carrier warnings, which land only in the owner's
 /// own journal log. A relay-bridged carrier's socket peer is the local bridge,
-/// not the device, so it is named `via-relay`.
+/// not the device, so it is named `via-relay` when a pairing admission proves
+/// it. Loopback alone does not: an app on this computer dials it too.
 fn carrier_peer_label(peer: Option<SocketAddr>, relay_bridged: bool) -> String {
     match (relay_bridged, peer) {
         (true, _) => "via-relay".to_owned(),
@@ -2215,8 +2216,10 @@ fn report_carrier_close(
 /// What a measured carrier adds to its close line, after the fields every
 /// close carries.
 ///
-/// - `peer` is the dialing address, or `via-relay` for a relay-bridged
-///   carrier, so it names the route.
+/// - `peer` is the dialing address, or `via-relay` for a relay carrier that
+///   arrived with a pairing admission. A linked device's relay carrier has
+///   none, so it shows the bridge's loopback address, which the relay service
+///   logs as `tunnel_bridge peer=` when it dials.
 /// - `established_at` is when the handshake completed, in UTC to the
 ///   millisecond, so it can be matched against the peer's own log.
 /// - `handshake_ms` runs from the start of the TLS accept to its completion.
