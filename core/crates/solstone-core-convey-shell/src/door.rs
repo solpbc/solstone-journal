@@ -61,11 +61,6 @@ use crate::{DoorOutcome, DoorWithheldReason};
     any(target_os = "linux", target_os = "macos", windows)
 ))]
 use solstone_core_sol_link::generations::carriers::Registry;
-#[cfg(not(all(
-    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos", windows)
-)))]
-use spl_home::HomeConnection;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos", windows)
@@ -142,6 +137,12 @@ impl RemovalContext {
     }
 }
 
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+mod measure_tests;
 #[cfg(any(
     test,
     all(
@@ -1412,6 +1413,199 @@ async fn server_identity_for_admission(
     .map_err(|error| format!("server certificate task failed: {error}"))?
 }
 
+/// Counts every byte read from the carrier's socket, so a close can say
+/// whether the peer sent anything after the handshake.
+#[cfg(any(
+    test,
+    not(all(
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))
+))]
+struct CountingIo<S> {
+    inner: S,
+    read: Arc<AtomicU64>,
+}
+
+#[cfg(any(
+    test,
+    not(all(
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))
+))]
+impl<S> CountingIo<S> {
+    fn new(inner: S) -> Self {
+        Self {
+            inner,
+            read: Arc::new(AtomicU64::new(0)),
+        }
+    }
+
+    fn counter(&self) -> Arc<AtomicU64> {
+        self.read.clone()
+    }
+}
+
+#[cfg(any(
+    test,
+    not(all(
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))
+))]
+impl<S: AsyncRead + Unpin> AsyncRead for CountingIo<S> {
+    fn poll_read(
+        mut self: Pin<&mut Self>,
+        context: &mut Context<'_>,
+        buffer: &mut ReadBuf<'_>,
+    ) -> Poll<std::io::Result<()>> {
+        let before = buffer.filled().len();
+        let result = Pin::new(&mut self.inner).poll_read(context, buffer);
+        if matches!(result, Poll::Ready(Ok(()))) {
+            let read = buffer.filled().len().saturating_sub(before);
+            self.read
+                .fetch_add(u64::try_from(read).unwrap_or(u64::MAX), Ordering::AcqRel);
+        }
+        result
+    }
+}
+
+#[cfg(any(
+    test,
+    not(all(
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))
+))]
+impl<S: AsyncWrite + Unpin> AsyncWrite for CountingIo<S> {
+    fn poll_write(
+        mut self: Pin<&mut Self>,
+        context: &mut Context<'_>,
+        bytes: &[u8],
+    ) -> Poll<std::io::Result<usize>> {
+        Pin::new(&mut self.inner).poll_write(context, bytes)
+    }
+    fn poll_write_vectored(
+        mut self: Pin<&mut Self>,
+        context: &mut Context<'_>,
+        buffers: &[std::io::IoSlice<'_>],
+    ) -> Poll<std::io::Result<usize>> {
+        Pin::new(&mut self.inner).poll_write_vectored(context, buffers)
+    }
+    fn is_write_vectored(&self) -> bool {
+        self.inner.is_write_vectored()
+    }
+    fn poll_flush(
+        mut self: Pin<&mut Self>,
+        context: &mut Context<'_>,
+    ) -> Poll<std::io::Result<()>> {
+        Pin::new(&mut self.inner).poll_flush(context)
+    }
+    fn poll_shutdown(
+        mut self: Pin<&mut Self>,
+        context: &mut Context<'_>,
+    ) -> Poll<std::io::Result<()>> {
+        Pin::new(&mut self.inner).poll_shutdown(context)
+    }
+}
+
+/// When one carrier's handshake started and finished, and where its read
+/// counter stood at that moment.
+#[cfg(any(
+    test,
+    not(all(
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))
+))]
+struct CarrierMeasure {
+    handshake_started: std::time::Instant,
+    established: std::time::Instant,
+    established_wall: jiff::Timestamp,
+    counter: Arc<AtomicU64>,
+    snapshot: u64,
+    streams: u64,
+}
+
+#[cfg(any(
+    test,
+    not(all(
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))
+))]
+impl CarrierMeasure {
+    /// One peer-opened stream was accepted on this carrier.
+    fn note_stream(&mut self) {
+        self.streams = self.streams.saturating_add(1);
+    }
+
+    /// What the close line adds for this carrier, as of `now`.
+    fn close_context(&self, peer: &str, now: std::time::Instant) -> CarrierCloseContext {
+        let millis = |duration: Duration| u64::try_from(duration.as_millis()).unwrap_or(u64::MAX);
+        CarrierCloseContext {
+            peer: peer.to_owned(),
+            established_at: solstone_core_time::utc_z(
+                self.established_wall,
+                solstone_core_time::Precision::Millis,
+            ),
+            handshake_ms: millis(
+                self.established
+                    .saturating_duration_since(self.handshake_started),
+            ),
+            age_ms: millis(now.saturating_duration_since(self.established)),
+            streams: self.streams,
+            bytes_in_after_handshake: self
+                .counter
+                .load(Ordering::Acquire)
+                .saturating_sub(self.snapshot),
+        }
+    }
+}
+
+/// `HomeConnection::accept`, plus the measurements a carrier's close line
+/// reports.
+///
+/// The byte snapshot is taken after the handshake and **before** the carrier
+/// driver is spawned, so nothing the driver reads can land before it. The
+/// driver is spawned at once, exactly as `HomeConnection::accept` does, so
+/// every later step (including a pairing-cap refusal's `close()`) runs in the
+/// same order as before.
+#[cfg(any(
+    test,
+    not(all(
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))
+))]
+async fn accept_measured<S>(
+    io: CountingIo<S>,
+    config: HomeConfig,
+) -> Result<(spl_home::HomeConnection, CarrierMeasure), spl_home::HomeError>
+where
+    S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
+{
+    let counter = io.counter();
+    let handshake_started = std::time::Instant::now();
+    let (connection, driver) = spl_home::HomeConnection::accept_with_driver(io, config).await?;
+    let snapshot = counter.load(Ordering::Acquire);
+    let established = std::time::Instant::now();
+    let established_wall = jiff::Timestamp::now();
+    tokio::spawn(driver);
+    Ok((
+        connection,
+        CarrierMeasure {
+            handshake_started,
+            established,
+            established_wall,
+            counter,
+            snapshot,
+            streams: 0,
+        },
+    ))
+}
+
 async fn pairing_reaper(journal_root: PathBuf, registry: Arc<PairingCarrierRegistry>) {
     #[cfg(feature = "glow-dev")]
     let mut next_cleanup = std::time::Instant::now();
@@ -1685,13 +1879,13 @@ async fn serve_carrier(
             decoder_buffer_bytes: DEFAULT_DECODER_BUFFER_BYTES,
         },
     };
-    let mut connection = match tokio::time::timeout(
+    let (mut connection, mut measure) = match tokio::time::timeout(
         config.handshake_timeout,
-        HomeConnection::accept(stream, home_config),
+        accept_measured(CountingIo::new(stream), home_config),
     )
     .await
     {
-        Ok(Ok(connection)) => connection,
+        Ok(Ok(accepted)) => accepted,
         Ok(Err(error)) => {
             // warn, not debug: this is the one line that explains a client-observed
             // connection drop from the server's side, and production runs at the
@@ -1764,6 +1958,7 @@ async fn serve_carrier(
         tokio::select! {
             stream = connection.accept_stream() => {
                 let Ok(stream) = stream else { break; };
+                measure.note_stream();
                 let router = router.clone();
                 let basis = basis.clone();
                 let pairing_admission = pairing_admission.clone();
@@ -1882,7 +2077,12 @@ async fn serve_carrier(
         connection.refusals(),
         &mut reported_refusals,
     );
-    report_carrier_close(cid.as_ref(), connection.carrier_counts());
+    let close_context = measure.close_context(&carrier_peer, std::time::Instant::now());
+    report_carrier_close(
+        cid.as_ref(),
+        connection.carrier_counts(),
+        Some(&close_context),
+    );
     if let Some((id, _, _)) = pairing_control {
         config.pairing_registry.release(id);
     }
@@ -1997,7 +2197,69 @@ fn carrier_close_is_notable(counts: CarrierCounts) -> bool {
 /// longer than the client's own 30 s deferral limit; `debug` otherwise. The
 /// journal runs at the `warn` default, so an unconditional `warn` here would
 /// be one line per disconnect for every client, forever.
-fn report_carrier_close(cid: Option<&LinkedDeviceCid>, counts: CarrierCounts) {
+fn report_carrier_close(
+    cid: Option<&LinkedDeviceCid>,
+    counts: CarrierCounts,
+    context: Option<&CarrierCloseContext>,
+) {
+    let level = if carrier_close_is_notable(counts) {
+        log::Level::Warn
+    } else {
+        log::Level::Debug
+    };
+    if log::log_enabled!(level) {
+        log::log!(level, "{}", carrier_close_line(cid, counts, context));
+    }
+}
+
+/// What a measured carrier adds to its close line, after the fields every
+/// close carries.
+///
+/// - `peer` is the dialing address, or `via-relay` for a relay-bridged
+///   carrier, so it names the route.
+/// - `established_at` is when the handshake completed, in UTC to the
+///   millisecond, so it can be matched against the peer's own log.
+/// - `handshake_ms` runs from the start of the TLS accept to its completion.
+///   It excludes the authorized-clients read that precedes TLS.
+/// - `age_ms` runs from handshake completion to the close.
+/// - `streams` counts the peer-opened streams this side accepted. It does not
+///   depend on how TLS records are split.
+/// - `bytes_in_after_handshake` counts socket bytes read after handshake
+///   completion. Bytes that shared a read with the client Finished count
+///   toward the handshake instead. A graceful close (`close_notify`) and other
+///   post-handshake TLS records add bytes too, so read it together with
+///   `reason=`.
+///
+/// `streams=0 answered=0 bytes_in_after_handshake=0` with `PeerReadFailed`
+/// means the peer sent no application data after the handshake, beyond any
+/// that shared a read with the client Finished.
+///
+/// None of these carry a token, a key or a tunnel id.
+#[derive(Clone, Debug, PartialEq, Eq)]
+// why: the dual-listener build reports its closes without this context, so it
+// constructs none; the type stays shared so both builds call one reporter.
+#[cfg_attr(
+    all(
+        not(test),
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    ),
+    allow(dead_code)
+)]
+struct CarrierCloseContext {
+    peer: String,
+    established_at: String,
+    handshake_ms: u64,
+    age_ms: u64,
+    streams: u64,
+    bytes_in_after_handshake: u64,
+}
+
+fn carrier_close_line(
+    cid: Option<&LinkedDeviceCid>,
+    counts: CarrierCounts,
+    context: Option<&CarrierCloseContext>,
+) -> String {
     let cid = cid.map_or("-", |cid| cid.as_str());
     let answered = counts.pings_answered;
     // A gap is only meaningful against the peer's own ping cadence, so the two
@@ -2008,17 +2270,22 @@ fn report_carrier_close(cid: Option<&LinkedDeviceCid>, counts: CarrierCounts) {
     let longest = counts
         .longest_gap_ms
         .map_or_else(|| "never".to_owned(), |gap| gap.to_string());
-    if carrier_close_is_notable(counts) {
-        log::warn!(
-            "paired-device carrier closed cid={cid} reason={:?} answered={answered} gap_ms={current} longest_gap_ms={longest}",
-            counts.close
-        );
-    } else {
-        log::debug!(
-            "paired-device carrier closed cid={cid} reason={:?} answered={answered} gap_ms={current} longest_gap_ms={longest}",
-            counts.close
-        );
+    let mut line = format!(
+        "paired-device carrier closed cid={cid} reason={:?} answered={answered} gap_ms={current} longest_gap_ms={longest}",
+        counts.close
+    );
+    if let Some(context) = context {
+        line.push_str(&format!(
+            " peer={} established_at={} handshake_ms={} age_ms={} streams={} bytes_in_after_handshake={}",
+            context.peer,
+            context.established_at,
+            context.handshake_ms,
+            context.age_ms,
+            context.streams,
+            context.bytes_in_after_handshake
+        ));
     }
+    line
 }
 
 #[cfg(not(all(
@@ -2914,7 +3181,10 @@ mod access_tests {
 
 #[cfg(test)]
 mod carrier_close_report_tests {
-    use super::{CLIENT_DEFERRAL_LIMIT_MS, carrier_close_is_notable};
+    use super::{
+        CLIENT_DEFERRAL_LIMIT_MS, CarrierCloseContext, CarrierMeasure, CountingIo, Duration,
+        Ordering, carrier_close_is_notable, carrier_close_line,
+    };
     use spl_home::{CarrierClose, CarrierCounts};
 
     fn counts(close: CarrierClose, longest_gap_ms: Option<u64>) -> CarrierCounts {
@@ -2977,5 +3247,90 @@ mod carrier_close_report_tests {
             CarrierClose::WriteFailed,
             None
         )));
+    }
+
+    #[test]
+    fn an_unmeasured_close_keeps_the_line_it_always_had() {
+        assert_eq!(
+            carrier_close_line(None, counts(CarrierClose::PeerReadFailed, None), None),
+            "paired-device carrier closed cid=- reason=PeerReadFailed answered=0 gap_ms=never longest_gap_ms=never"
+        );
+    }
+
+    #[test]
+    fn a_measured_close_appends_route_timing_and_traffic() {
+        let context = CarrierCloseContext {
+            peer: "via-relay".to_owned(),
+            established_at: "2026-12-16T17:03:04.123Z".to_owned(),
+            handshake_ms: 42,
+            age_ms: 61_000,
+            streams: 3,
+            bytes_in_after_handshake: 517,
+        };
+        assert_eq!(
+            carrier_close_line(
+                None,
+                counts(CarrierClose::PeerReadFailed, Some(900)),
+                Some(&context)
+            ),
+            "paired-device carrier closed cid=- reason=PeerReadFailed answered=4 gap_ms=900 longest_gap_ms=900 \
+             peer=via-relay established_at=2026-12-16T17:03:04.123Z handshake_ms=42 age_ms=61000 \
+             streams=3 bytes_in_after_handshake=517"
+        );
+    }
+
+    #[tokio::test]
+    async fn only_bytes_read_after_the_snapshot_count_as_after_the_handshake() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let (mut peer, local) = tokio::io::duplex(64);
+        let mut local = CountingIo::new(local);
+        let mut buffer = [0_u8; 32];
+        peer.write_all(b"handshake").await.expect("peer writes");
+        local
+            .read_exact(&mut buffer[..9])
+            .await
+            .expect("handshake bytes read");
+
+        let handshake_started = std::time::Instant::now();
+        let established = handshake_started + Duration::from_millis(250);
+        let counter = local.counter();
+        let mut measure = CarrierMeasure {
+            handshake_started,
+            established,
+            established_wall: jiff::Timestamp::from_millisecond(1_797_440_584_123)
+                .expect("timestamp"),
+            snapshot: counter.load(Ordering::Acquire),
+            counter,
+            streams: 0,
+        };
+        let at_handshake = measure.close_context("192.0.2.7:50123", established);
+        assert_eq!(at_handshake.bytes_in_after_handshake, 0);
+
+        peer.write_all(b"after-tls").await.expect("peer writes");
+        local
+            .read_exact(&mut buffer[..9])
+            .await
+            .expect("post-handshake bytes read");
+        // Writes are not reads; they must not count.
+        local.write_all(b"reply").await.expect("local writes");
+        measure.note_stream();
+        measure.note_stream();
+
+        let closed = measure.close_context(
+            "192.0.2.7:50123",
+            established + Duration::from_millis(1_500),
+        );
+        assert_eq!(
+            closed,
+            CarrierCloseContext {
+                peer: "192.0.2.7:50123".to_owned(),
+                established_at: "2026-12-16T17:03:04.123Z".to_owned(),
+                handshake_ms: 250,
+                age_ms: 1_500,
+                streams: 2,
+                bytes_in_after_handshake: 9,
+            }
+        );
     }
 }

@@ -12,7 +12,7 @@ use tokio::time::{Instant, timeout};
 use tokio_rustls::{TlsConnector, client::TlsStream};
 
 #[path = "../../tests/door_support.rs"]
-mod support;
+pub(super) mod support;
 use support::{Fixture, get_over_carrier};
 
 const SPL: &[u8] = b"solstone-spl/2";

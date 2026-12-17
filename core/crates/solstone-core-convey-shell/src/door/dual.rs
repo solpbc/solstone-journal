@@ -458,7 +458,7 @@ pub(super) async fn serve_carrier(
     let final_counts = connection.carrier_counts();
     #[cfg(all(test, feature = "full-tests"))]
     config.dual.closed.send_replace(Some(final_counts.close));
-    report_carrier_close(cid.as_ref(), final_counts);
+    report_carrier_close(cid.as_ref(), final_counts, None);
     report_carrier_refusals(&config, cid.as_ref(), connection.refusals(), &mut reported).await;
 }
 
