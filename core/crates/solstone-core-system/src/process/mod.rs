@@ -177,3 +177,44 @@ mod current_process_identity_tests {
         ));
     }
 }
+
+/// The supervisor's log prefix is read back by the operational-log parser.
+/// One test, through whichever platform writer this target compiles.
+#[cfg(all(test, any(unix, windows)))]
+mod log_line_tests {
+    use super::OutputStream;
+    use super::platform::format_log_line;
+    use crate::operational_log_parse::parse_health_log_row;
+
+    /// True when `raw` holds `.ddd` then a `+hh:mm` or `-hh:mm` offset.
+    fn has_millis_and_offset(raw: &str) -> bool {
+        let bytes = raw.as_bytes();
+        let digits = |range: std::ops::Range<usize>| {
+            bytes
+                .get(range)
+                .is_some_and(|slice| slice.iter().all(u8::is_ascii_digit))
+        };
+        (0..bytes.len()).any(|start| {
+            bytes[start] == b'.'
+                && digits(start + 1..start + 4)
+                && matches!(bytes.get(start + 4), Some(b'+' | b'-'))
+                && digits(start + 5..start + 7)
+                && bytes.get(start + 7) == Some(&b':')
+                && digits(start + 8..start + 10)
+        })
+    }
+
+    #[test]
+    fn a_supervised_line_round_trips_through_the_log_parser() {
+        let line = format_log_line("spl", OutputStream::Stderr, "spl service: connected");
+        let row = parse_health_log_row(&line).expect("the parser reads the line");
+        assert_eq!(row.service, "spl");
+        assert_eq!(row.stream, "stderr");
+        assert_eq!(row.message, "spl service: connected");
+        assert!(
+            has_millis_and_offset(&row.raw),
+            "the stamp carries milliseconds and a UTC offset: {}",
+            row.raw
+        );
+    }
+}

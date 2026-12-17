@@ -93,6 +93,8 @@ pub use launch_control::{
 mod command;
 #[cfg(windows)]
 mod managed;
+#[cfg(all(windows, test))]
+pub(crate) use managed::format_log_line;
 #[cfg(any(windows, test))]
 mod path_list;
 #[cfg(any(windows, test))]

@@ -505,14 +505,16 @@ where
         })
 }
 
-fn format_log_line(name: &str, stream: OutputStream, line: &str) -> String {
+pub(crate) fn format_log_line(name: &str, stream: OutputStream, line: &str) -> String {
     let stream = match stream {
         OutputStream::Stdout => "stdout",
         OutputStream::Stderr => "stderr",
     };
     format!(
         "{} [{name}:{stream}] {line}\n",
-        jiff::ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S")
+        // why: milliseconds and the UTC offset let a line be matched against a
+        // paired device's own log, which no local second-resolution stamp can.
+        jiff::ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%.3f%:z")
     )
 }
 

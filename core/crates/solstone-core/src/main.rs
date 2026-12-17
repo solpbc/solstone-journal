@@ -177,7 +177,10 @@ fn host_count_quantity(value: u64) -> i64 {
 }
 
 fn install_logger() {
+    // why: millisecond stamps line up with the supervisor's line prefix and a
+    // paired device's own log.
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .format_timestamp_millis()
         .try_init();
 }
 
