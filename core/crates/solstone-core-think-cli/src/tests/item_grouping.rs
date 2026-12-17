@@ -186,7 +186,7 @@ fn glow_siblings_settle_together_without_absorbing_the_next_send_or_ordinary_inp
         )
         .unwrap();
         fs::write(dir.join("events.jsonl"),json!({"record_type":"device_ingest","source":"glow","day":DAY,"stream":"shots","segment":key,"cid":"test","files":[{"written":"glow.json","size":bytes.len(),"sha256":digest}]}).to_string()).unwrap();
-        let sense = json!({"density":"active","content_type":["planning","writing","work","work"][i],"activity_summary":"work","facets":[{"facet":"work","level":"high","activity":"work"}]});
+        let sense = json!({"density":"active","content_type":(["planning","writing","work","work"][i]),"activity_summary":"work","facets":[{"facet":"work","level":"high","activity":"work"}]});
         fs::write(dir.join("talents/sense.json"), sense.to_string()).unwrap();
         assert!(solstone_core_segment::glow::load(&dir).is_some());
     }
