@@ -162,6 +162,7 @@ pub(super) fn accept(
     cid: &str,
     bytes: &[u8],
     finish: bool,
+    session: Option<String>,
 ) -> Result<Response> {
     let root = &state.journal_root;
     let _lock = hold_source_mutation(root, "glow").map_err(|_| Unavailable)?;
@@ -202,7 +203,8 @@ pub(super) fn accept(
         write(&stage.join("active"), b"1")?;
         return Ok(answer(!replay, reply));
     }
-    let end = Finish::parse(bytes)?;
+    let mut end = Finish::parse(bytes)?;
+    end.session_id = session;
     let path = root.join(RECEIVED).join(&end.id);
     let reply = json!({"id":end.id,"sha256":hash});
     let prior = load(&path)?;

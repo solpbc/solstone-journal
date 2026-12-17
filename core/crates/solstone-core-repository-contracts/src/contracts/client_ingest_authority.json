@@ -2219,6 +2219,15 @@
               "const": 3
             },
             "in": "header"
+          },
+          {
+            "name": "X-Solstone-Glow-Session",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "header"
           }
         ],
         "responses": {

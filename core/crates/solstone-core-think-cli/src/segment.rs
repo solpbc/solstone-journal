@@ -2505,7 +2505,8 @@ fn join_open_activity(
         }
         object.insert("facets".to_owned(), facets);
     }
-    Ok(machine.join_late(&sense, segment, &context.day))
+    let scope = segment_coalesce_scope(&context.journal, segment_dir, Some(coordinate));
+    Ok(machine.join_late_with_scope(&sense, segment, &context.day, &scope))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2947,6 +2948,9 @@ pub(crate) fn segment_coalesce_scope(
     stream: Option<&str>,
 ) -> solstone_core_system::activity_state::CoalesceScope {
     use solstone_core_system::activity_state::CoalesceScope;
+    if let Some(glow) = solstone_core_segment::glow::load(segment_dir) {
+        return CoalesceScope::Session(glow.session_id.unwrap_or(glow.id));
+    }
     if !stream.is_some_and(|name| solstone_core_segment::is_backfill_stream(journal, name)) {
         return CoalesceScope::ContinuousStream;
     }

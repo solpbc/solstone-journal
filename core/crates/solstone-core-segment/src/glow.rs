@@ -37,6 +37,8 @@ pub struct Media {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Glow {
     pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session_id: Option<String>,
     pub source: String,
     pub owner: bool,
     pub opened_at: String,

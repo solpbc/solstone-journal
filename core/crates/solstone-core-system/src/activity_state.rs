@@ -341,6 +341,8 @@ pub enum CoalesceScope {
     /// Continuous live or spoken-audio stream: coalesces across segments within
     /// `GAP_THRESHOLD_SECONDS` with `END_HYSTERESIS_SEGMENTS`.
     ContinuousStream,
+    /// One explicit capture session within this stream and day.
+    Session(String),
     /// Standalone point-in-time item (single email, photo, screenshot, vault
     /// note, or document): never merges into a preceding or following item.
     DiscreteItem,
@@ -405,6 +407,10 @@ impl ActivityStateMachine {
                 })
                 .collect()
         } else if let Some(object) = value.as_object() {
+            machine.last_scope = object
+                .get("session_id")
+                .and_then(Value::as_str)
+                .map(|id| CoalesceScope::Session(id.to_owned()));
             machine.last_segment_key = object
                 .get("last_segment_key")
                 .and_then(Value::as_str)
@@ -503,12 +509,20 @@ impl ActivityStateMachine {
         let mut changes = Vec::new();
         // A standalone item never shares an activity with what came before
         // it, nor with what follows.
-        let scope_boundary = self.last_scope.as_ref().is_some_and(|prev| {
-            *prev == CoalesceScope::DiscreteItem || *scope == CoalesceScope::DiscreteItem
-        });
+        let session = matches!(scope, CoalesceScope::Session(_));
+        let same_session = session
+            && self.last_scope.as_ref() == Some(scope)
+            && self.last_segment_day.as_deref() == Some(day);
+        let scope_boundary = !same_session
+            && (session
+                || *scope == CoalesceScope::DiscreteItem
+                || matches!(
+                    self.last_scope,
+                    Some(CoalesceScope::Session(_) | CoalesceScope::DiscreteItem)
+                ));
         if scope_boundary {
             changes.extend(self.end_all(segment, "ended_item_boundary", created_at));
-        } else if self.should_reset(segment, day, previous) {
+        } else if !same_session && self.should_reset(segment, day, previous) {
             changes.extend(self.end_all(segment, "ended_gap", created_at));
         }
         self.last_scope = Some(scope.clone());
@@ -516,7 +530,8 @@ impl ActivityStateMachine {
             .get("content_type")
             .and_then(Value::as_str)
             .unwrap_or_default();
-        if is_idle_sense(sense) {
+        let continuing = same_session && !self.state.is_empty();
+        if !continuing && is_idle_sense(sense) {
             changes.extend(self.end_all(segment, "ended_idle", created_at));
             self.last_segment_key = Some(segment.to_owned());
             self.last_segment_day = Some(day.to_owned());
@@ -538,7 +553,7 @@ impl ActivityStateMachine {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        let facets = sense
+        let mut facets = sense
             .get("facets")
             .and_then(Value::as_array)
             .map(|values| {
@@ -553,6 +568,34 @@ impl ActivityStateMachine {
                     .collect::<BTreeMap<_, _>>()
             })
             .unwrap_or_default();
+        // One declared destination for an explicit session. Changing input
+        // mode or topic does not open a second activity in the same session.
+        if continuing {
+            for (facet, entry) in &mut self.state {
+                if let Some(activity) = facets
+                    .get(facet)
+                    .and_then(|data| data.get("activity").and_then(Value::as_str))
+                {
+                    entry.insert(
+                        "description".to_owned(),
+                        json!(normalize_activity_description(activity)),
+                    );
+                }
+                merge_entities(entry, &entities);
+                append_segment(entry, segment);
+                entry.insert("_change".to_owned(), json!("continuing"));
+                changes.push(Value::Object(entry.clone()));
+            }
+            self.last_segment_key = Some(segment.to_owned());
+            return changes;
+        }
+        if session && facets.len() > 1 {
+            let primary = facets
+                .iter()
+                .max_by_key(|(_, data)| data.get("level").and_then(Value::as_str) == Some("high"))
+                .map(|(name, _)| name.clone());
+            facets.retain(|name, _| Some(name) == primary.as_ref());
+        }
         let inactive = self
             .state
             .keys()
@@ -694,7 +737,23 @@ impl ActivityStateMachine {
     /// Nothing ends and the stream's last segment stays where it is. Returns
     /// whether any open activity took it.
     pub fn join_late(&mut self, sense: &Value, segment: &str, day: &str) -> bool {
-        if self.last_segment_day.as_deref() != Some(day) || is_idle_sense(sense) {
+        self.join_late_with_scope(sense, segment, day, &CoalesceScope::ContinuousStream)
+    }
+
+    pub fn join_late_with_scope(
+        &mut self,
+        sense: &Value,
+        segment: &str,
+        day: &str,
+        scope: &CoalesceScope,
+    ) -> bool {
+        let session = matches!(scope, CoalesceScope::Session(_));
+        if (session || matches!(self.last_scope, Some(CoalesceScope::Session(_))))
+            && self.last_scope.as_ref() != Some(scope)
+        {
+            return false;
+        }
+        if self.last_segment_day.as_deref() != Some(day) || (!session && is_idle_sense(sense)) {
             return false;
         }
         let facets = sense
@@ -712,7 +771,7 @@ impl ActivityStateMachine {
                 .get("since")
                 .and_then(Value::as_str)
                 .is_some_and(|since| since < segment);
-            if !started_before || !facets.contains(facet.as_str()) {
+            if !started_before || (!session && !facets.contains(facet.as_str())) {
                 continue;
             }
             let pending = read_pending_type_segments(entry);
@@ -756,7 +815,7 @@ impl ActivityStateMachine {
     /// Return the on-disk representation; the think orchestrator owns writing
     /// this domain state, while this system helper remains deterministic.
     pub fn snapshot(&self) -> Value {
-        Value::Object(Map::from_iter([
+        let mut snapshot = Map::from_iter([
             (
                 "last_segment_key".to_owned(),
                 self.last_segment_key
@@ -782,7 +841,11 @@ impl ActivityStateMachine {
                         .collect(),
                 ),
             ),
-        ]))
+        ]);
+        if let Some(CoalesceScope::Session(id)) = &self.last_scope {
+            snapshot.insert("session_id".into(), json!(id));
+        }
+        Value::Object(snapshot)
     }
     fn end_all(&mut self, segment: &str, change: &str, created_at: i64) -> Vec<Value> {
         let active = std::mem::take(&mut self.state);
@@ -1875,6 +1938,33 @@ mod tests {
         assert_eq!(level_value("high"), 1.0);
         assert_eq!(level_value("medium"), 0.5);
         assert_eq!(level_value("low"), 0.25);
+    }
+
+    #[test]
+    fn glow_session_survives_type_changes_hydration_and_late_delivery() {
+        use super::CoalesceScope::Session;
+        let mut machine = ActivityStateMachine::default();
+        let a = Session("a".into());
+        let b = Session("b".into());
+        let day = "20261216";
+        let planning = typed_sense("planning", "personal", "high", "a plan", &[]);
+        let writing = typed_sense("writing", "work", "high", "notes", &[]);
+        machine.update_with_scope(&planning, "100000_300", day, None, 0, &a);
+        let mut machine = ActivityStateMachine::from_snapshot(&machine.snapshot());
+        machine.update_with_scope(&writing, "101000_300", day, None, 1, &a);
+        assert!(!machine.join_late_with_scope(&planning, "100500_300", day, &b));
+        assert!(machine.join_late_with_scope(&writing, "100500_300", day, &a));
+        machine.update_with_scope(&writing, "101500_10", day, None, 2, &a);
+        machine.update_with_scope(&writing, "101510_15", day, None, 3, &b);
+        machine.close_active("101510_15", 4);
+        let rows = machine.completed_activities();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0]["facet"], "personal");
+        assert_eq!(
+            rows[0]["segments"],
+            json!(["100000_300", "100500_300", "101000_300", "101500_10"])
+        );
+        assert_eq!(rows[1]["segments"], json!(["101510_15"]));
     }
 
     fn typed_sense(

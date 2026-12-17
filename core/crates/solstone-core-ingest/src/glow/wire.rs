@@ -27,6 +27,8 @@ enum Item {
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Finish {
+    #[serde(skip)]
+    pub session_id: Option<String>,
     v: u8,
     source: String,
     pub id: String,
@@ -43,7 +45,7 @@ struct Writing {
     text: String,
 }
 
-fn valid_id(id: &str) -> bool {
+pub(super) fn valid_id(id: &str) -> bool {
     id.len() == 36
         && id.bytes().enumerate().all(|(i, c)| match i {
             8 | 13 | 18 | 23 => c == b'-',
@@ -298,8 +300,12 @@ impl Contents {
             return Err(Invalid);
         }
         self.media.sort_by_key(|m| m.at_ms);
-        serde_json::to_vec(&serde_json::json!({"v":1,"id":end.id,"owner":true,"source":"glow",
+        let mut manifest = serde_json::json!({"v":1,"id":end.id,"owner":true,"source":"glow",
      "opened_at":end.opened_at,"duration_ms":end.duration_ms,"media":self.media,
-     "typing_ms":writing.typing_ms,"text":writing.text,"text_at_ms":writing.typing_ms.last().map(|i|i[1])})).map_err(|_|Invalid)
+     "typing_ms":writing.typing_ms,"text":writing.text,"text_at_ms":writing.typing_ms.last().map(|i|i[1])});
+        if let Some(id) = &end.session_id {
+            manifest["session_id"] = serde_json::json!(id);
+        }
+        serde_json::to_vec(&manifest).map_err(|_| Invalid)
     }
 }

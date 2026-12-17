@@ -67,6 +67,12 @@ fn admit(root: &Path, cid: &str) -> Result<()> {
 pub(super) async fn handle(state: IngestState, cid: String, request: Request) -> Response {
     let path = request.uri().path();
     let finish = path.ends_with("/finish");
+    let session = request
+        .headers()
+        .get("X-Solstone-Glow-Session")
+        .and_then(|h| h.to_str().ok())
+        .filter(|id| finish && wire::valid_id(id))
+        .map(str::to_owned);
     let body = if path.ends_with("/bundle") {
         None
     } else {
@@ -88,7 +94,7 @@ pub(super) async fn handle(state: IngestState, cid: String, request: Request) ->
         let root = &state.journal_root;
         let result = admit(root, &cid).and_then(|()| match body {
             None => bundle(root),
-            Some(bytes) => store::accept(&state, &cid, &bytes, finish),
+            Some(bytes) => store::accept(&state, &cid, &bytes, finish, session),
         });
         result.unwrap_or_else(IntoResponse::into_response)
     })

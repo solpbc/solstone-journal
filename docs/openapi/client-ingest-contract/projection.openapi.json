@@ -2744,7 +2744,7 @@
   "info": {
     "description": "Linked-device ingest. Check capabilities before calling declared operations.",
     "title": "Linked-device v3 ingest client contract",
-    "version": "16.2.0",
+    "version": "16.3.0",
     "x-generated": true,
     "x-generated-by": "solstone-core-repository-contracts"
   },
@@ -4675,6 +4675,15 @@
             "schema": {
               "const": 3,
               "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Solstone-Glow-Session",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],

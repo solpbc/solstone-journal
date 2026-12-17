@@ -18,7 +18,7 @@
     }
   ],
   "bundle_schema_identity": "solstone.client-ingest-contract-bundle.schema.v1",
-  "bundle_semver": "16.2.0",
+  "bundle_semver": "16.3.0",
   "client_protocol_version": 3,
   "component_closure": [
     "GlowBundle",
@@ -104,7 +104,7 @@
     },
     {
       "path": "projection.openapi.json",
-      "sha256": "7f77f477fa103e3c4a87136727d36f169a1e75a2656ee0bd687ef7ce5b82a5ee"
+      "sha256": "00598b2d43ef93572954b90e8b5ea49a5747855c758b4fc91e88fc95ecb14db4"
     },
     {
       "path": "vectors.json",
@@ -117,7 +117,7 @@
       "id": "openapi.client_ingest_authority",
       "path": "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json",
       "role": "openapi_source",
-      "sha256": "66585d2fc9fcd9c5f2614d5f13521bd9073813ad17e894e643e767b5b0cc4b62"
+      "sha256": "57c17ea8d0189388275faad8efec01cb14c4587228e5ff887d2805b9ea79e4f8"
     }
   ],
   "openapi_document_version": "1.0.0",

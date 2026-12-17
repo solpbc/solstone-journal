@@ -4,6 +4,15 @@
 use super::*;
 
 async fn send(app: &axum::Router, access: AccessBasis, op: &str, body: &str) -> (u16, Value) {
+    send_session(app, access, op, body, None).await
+}
+async fn send_session(
+    app: &axum::Router,
+    access: AccessBasis,
+    op: &str,
+    body: &str,
+    session: Option<&str>,
+) -> (u16, Value) {
     let mut request = Request::builder()
         .uri(format!("/app/devices/ingest/glow/{op}"))
         .method(if op == "bundle" { "GET" } else { "POST" })
@@ -11,6 +20,11 @@ async fn send(app: &axum::Router, access: AccessBasis, op: &str, body: &str) -> 
         .header(header::CONTENT_TYPE, "application/json")
         .body(Body::from(body.to_owned()))
         .unwrap();
+    if let Some(id) = session {
+        request
+            .headers_mut()
+            .insert("X-Solstone-Glow-Session", id.parse().unwrap());
+    }
     request.extensions_mut().insert(access);
     let response = app.clone().oneshot(request).await.unwrap();
     let status = response.status().as_u16();
@@ -44,6 +58,51 @@ async fn glow_refuses_unlinked_and_generic_uploads() {
 mod enabled {
     use super::*;
     use base64::{Engine, engine::general_purpose::STANDARD};
+
+    #[tokio::test]
+    async fn glow_session_is_a_hint_on_independent_immutable_sends() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        let session = "68462fb6-30c7-420f-9efb-4acc0874b319";
+        let case = &cases()["cases"][0];
+        let body = case["parts"][0]["body"].as_str().unwrap();
+        let finish = case["finish"]["body"].as_str().unwrap();
+        for (id, hint) in [
+            ("db54e2b0-708d-4074-bab8-fd5578e77183", Some(session)),
+            ("db54e2b0-708d-4074-bab8-fd5578e77184", Some(session)),
+            ("db54e2b0-708d-4074-bab8-fd5578e77185", Some("invalid")),
+            ("db54e2b0-708d-4074-bab8-fd5578e77186", None),
+        ] {
+            let mut close: Value = serde_json::from_str(finish).unwrap();
+            let part = body.replace(close["id"].as_str().unwrap(), id);
+            close["id"] = json!(id);
+            close["parts_sha256"] = json!(format!(
+                "{:x}",
+                sha2::Sha256::digest(sha2::Sha256::digest(&part))
+            ));
+            let bytes = close.to_string();
+            assert_eq!(send(&app, basis(CID_A), "part", &part).await.0, 201);
+            let first = send_session(&app, basis(CID_A), "finish", &bytes, hint).await;
+            assert_eq!(first.0, 201);
+            assert_eq!(
+                send_session(&app, basis(CID_A), "finish", &bytes, Some(id)).await,
+                (200, first.1)
+            );
+            let r: Value = serde_json::from_slice(
+                &std::fs::read(dir.path().join("config/glow/received").join(id)).unwrap(),
+            )
+            .unwrap();
+            let folder = dir
+                .path()
+                .join("chronicle")
+                .join(r["day"].as_str().unwrap())
+                .join(r["stream"].as_str().unwrap())
+                .join(r["key"].as_str().unwrap());
+            let glow = solstone_core_segment::glow::load(&folder).unwrap();
+            assert_eq!(glow.id, id);
+            assert_eq!(glow.session_id.as_deref(), hint.filter(|h| *h == session));
+        }
+    }
 
     #[tokio::test]
     async fn glow_two_openings_in_one_second_and_expiry() {
