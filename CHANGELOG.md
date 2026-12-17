@@ -6,29 +6,35 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.112] - 2026-12-17
+
 ### Added
 
 - running `solstone mcp` (or `solstone mcp --json`) checks whether your journal's local MCP connection and pairing window are ready and prints the commands to connect Claude Code, Codex, Gemini CLI, or Grok Build.
 
 ### Changed
 
-- the `solstone` coding-agent skill now guides local agents like Claude Code, Codex, and Gemini CLI to connect to your journal over MCP with your approval in the agents view instead of calling CLI tools directly. it also installs into the shared agent skills folder, works on windows as well as mac and linux, and adds itself the next time your journal starts after you set up a supported coding agent, while staying removed if you uninstall or delete it.
+- the `solstone` coding-agent skill now guides local agents like Claude Code, Codex, and Gemini CLI to connect to your journal over MCP with your approval in the agents view instead of calling CLI tools directly. it also installs into the shared agent skills folder and works on windows as well as mac and linux. it is added the next time your journal starts after you set up a supported coding agent, even if you removed it earlier. after that, it stays removed if you uninstall or delete it.
 - `solstone --help` and `solstone journal --help` now describe the main commands, and CLI connection errors point straight to `solstone mcp` for connecting coding agents.
-- when you open a camera during a glow, your journal now picks pictures that show changes in the scene. it brings those views together with what you said or typed.
+- when you open a camera during a glow, your journal now picks pictures that show changes in the scene. it brings them together with what you said or typed.
 - on updated iphone, ipad, and android apps, tapping a notification from your journal now opens that exact notification, and reading one closes its matching alert on those paired devices when the app is open and connected.
-- lines in `solstone journal health logs` now show the time to the millisecond with its time zone offset. when a paired device's connection drops, the log says whether it came through the relay, how long it lasted, and whether anything arrived after it was set up. the log also records when your journal's own link to the relay connects, drops, or reports an error.
+- lines in `solstone journal health logs` now show the time to the millisecond with its time zone offset. when a paired device's connection ends abnormally or your journal stops answering it for a while, the log says whether it came through the relay and how long it lasted. when your journal uses the relay, the log also records when its link to the relay connects, drops, or reports an error.
+- on the sources view, you can now turn off the photos source while a scan of your Photos library is running or paused.
+- since 2.0.111, on a wide window, activity blocks on the day's timeline in the activities view no longer show their time range. calendar events still do.
+- if you already connected a Google mailbox with Google sign-in, disconnecting it or replacing it removes the saved sign-in from your journal, whether or not Google answers. since 2.0.111, your journal also asks Google to remove access to your mail when it can.
 
 ### Fixed
 
-- in a large journal, your agent could wait several minutes for a search by person to finish.
+- in a large journal, your agent could wait several minutes for a search by person with no search words to finish.
 - under email on the sources view, starting a sync or choosing messages to bring in now updates your message counts and clears the checking notice on its own when the sync finishes, without reloading.
-- on the status view, exporting service logs now puts each heading and log line on its own line instead of joining them into one unbroken line.
-- on the thinking view, new runs using confidential processing now show confidential processing instead of local, and the model column shows Qwen 3.5 4B instead of the raw "Qwen/Qwen3.5-4B" id. run groups no longer repeat the exact id when it matches the heading, setup views start at the top when opened, and the last-checked time reflects the most recent passing check.
+- on the status view, exporting service logs now puts each heading and log line on its own line instead of joining them into one unbroken line, and leaves out lines under a service you have collapsed.
+- on the thinking view, new runs using confidential processing now show confidential processing instead of local, and earlier runs keep the label they were saved with. the model column shows Qwen 3.5 4B instead of the raw "Qwen/Qwen3.5-4B" id. run groups no longer repeat the exact id when it matches the heading, setup views start at the top when opened, and the last-checked time reflects the most recent passing check.
 - on the agents view, the activity date fields wrap instead of clipping on tablets, the browser back button returns from an agent's details or activity log to the agents list, and permission summaries say "transcripts (with audio)" and "screen text (with screenshots)" instead of "include audio" or "include screenshots".
 - on the entities view, the selection bar in "possible duplicates" and "look like an ID" stays pinned while scrolling. "look like an ID" adds select all and clear selection controls, and keeping duplicate pairs separate shows saving progress.
 - on the transcripts view, source headers and detail tabs fit without clipping on tablets. in search, opening a matched entry formats headings and lists instead of showing raw markdown. on the year view, switching to threads keeps the year header and view switcher visible while loading.
-- on the backup view, panels sit inside a framed card with visible expand arrows and aligned fields. in settings, about shows readable app names and the sidebar menu fits at tablet height. an empty notifications view uses the full width with "no notifications yet" and "go to today".
-- more wording in backup, storage settings, agents, and confidential processing setup now says "your journal's computer" so it stays accurate when viewed from another device. buttons, links, tabs, and checkboxes across thinking, transcripts, entities, backup, settings, and sources are easier to tap on tablets and phones.
+- on the backup view, panels sit inside a framed card with visible expand arrows and aligned fields. in settings, the about section shows readable app names and the sidebar menu fits at tablet height. an empty notifications view uses the full width with "no notifications yet" and "go to today".
+- wording in backup, storage settings, agents, and confidential processing setup now says "your journal's computer" so it stays accurate when viewed from another device. buttons, links, tabs, and checkboxes across thinking, transcripts, entities, backup, settings, and sources are easier to tap on tablets and phones.
+- on windows, the items view and its count could miss a recording added to a past day your journal had already counted.
 
 ## [2.0.111] - 2026-12-16
 
