@@ -42,7 +42,7 @@ velopack.workspace = true
 
 [dev-dependencies]
 log.workspace = true
-solstone-core-installation-identity = { workspace = true }
+solstone-core-installation-identity = { workspace = true, features = ["test-hooks"] }
 tempfile = "3.24.0"
 
 [lints]
