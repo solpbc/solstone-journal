@@ -590,9 +590,13 @@ journal.cli.client.error.not.set.up = il tuo diario non è ancora configurato. c
 
 journal.cli.client.error.target.unavailable = non è stato possibile connettersi al diario selezionato. controlla che sia in esecuzione e che il socket o la porta gli appartengano. per selezionare una porta TCP, imposta { $variable }.
 
+journal.cli.client.error.target.unavailable.v2 = non è stato possibile connettersi al diario selezionato. assicurati che il tuo diario sia in esecuzione (esegui { $up_cmd }, apri l'app del diario o controlla { $doctor_cmd }), oppure imposta { $variable } per selezionare una porta TCP. per connettere un agente di programmazione, esegui { $mcp_cmd }.
+
 journal.cli.client.error.timeout = Il diario non ha risposto in tempo.
 
 journal.cli.client.error.unreachable = non è stato possibile connettersi al tuo diario tramite { $http }.
+
+journal.cli.client.error.unreachable.v2 = non è stato possibile connettersi al tuo diario tramite { $http }. assicurati che il tuo diario sia in esecuzione (esegui { $up_cmd }, apri l'app del diario o controlla { $doctor_cmd }). per connettere un agente di programmazione, esegui { $mcp_cmd }.
 
 journal.cli.client.error.unreadable = Il diario ha restituito un errore illeggibile.
 

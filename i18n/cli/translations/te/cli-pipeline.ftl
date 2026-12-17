@@ -2,9 +2,13 @@ journal.cli.client.error.malformed = జర్నల్ స్పందనను
 
 journal.cli.client.error.target.unavailable = ఎంచుకున్న జర్నల్‌ను చేరుకోలేకపోయింది. అది నడుస్తోందని, సాకెట్ లేదా పోర్ట్ దానికే చెందినవని సరిచూడండి. TCP పోర్ట్ ఎంచుకోవడానికి, { $variable } సెట్ చేయండి.
 
+journal.cli.client.error.target.unavailable.v2 = ఎంచుకున్న జర్నల్‌తో కనెక్ట్ కాలేదు. మీ జర్నల్ నడుస్తోందని నిర్ధారించుకోండి ({ $up_cmd } రన్ చేయండి, జర్నల్ యాప్‌ను తెరవండి లేదా { $doctor_cmd } సరిచూడండి), లేదా TCP పోర్ట్ ఎంచుకోవడానికి { $variable } సెట్ చేయండి. కోడింగ్ ఏజెంట్‌ను కనెక్ట్ చేయడానికి { $mcp_cmd } రన్ చేయండి.
+
 journal.cli.client.error.timeout = జర్నల్ సమయానికి సమాధానం ఇవ్వలేదు.
 
 journal.cli.client.error.unreachable = మీ జర్నల్‌తో { $http } ద్వారా కనెక్ట్ కాలేదు.
+
+journal.cli.client.error.unreachable.v2 = మీ జర్నల్‌తో { $http } ద్వారా కనెక్ట్ కాలేదు. మీ జర్నల్ నడుస్తోందని నిర్ధారించుకోండి ({ $up_cmd } రన్ చేయండి, జర్నల్ యాప్‌ను తెరవండి లేదా { $doctor_cmd } సరిచూడండి). కోడింగ్ ఏజెంట్‌ను కనెక్ట్ చేయడానికి { $mcp_cmd } రన్ చేయండి.
 
 journal.cli.client.error.unreadable = జర్నల్ చదవలేని లోపం ఇచ్చింది.
 

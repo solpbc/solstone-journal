@@ -1182,6 +1182,48 @@ journal.cli.about.usage.remote = uso: { $syntax }
 
 journal.cli.host.config.overlap = solstone journal config: rechazado: { $target } se superpone a la carpeta actual del diario { $current }
 
+journal.cli.host.mcp.connect.clients.footer = cuando se te pida, ingresa el código de vinculación y elige los permisos en el navegador.
+
+journal.cli.host.mcp.connect.clients.heading = conecta un agente de programación en esta computadora:
+
+journal.cli.host.mcp.connect.help = uso: { $syntax }{ $line_break }{ $line_break }muestra cómo conectar un agente de programación local y revisa si { $term } local está listo.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }emite { $json_term } legible por máquina{ $line_break }
+
+journal.cli.host.mcp.connect.local.config.error = { $term } local: { $url } (no se pudo leer la configuración del diario)
+
+journal.cli.host.mcp.connect.local.disabled = { $term } local: { $url } (desactivado en la vista de agentes)
+
+journal.cli.host.mcp.connect.local.listening = { $term } local: { $url } (aceptando conexiones)
+
+journal.cli.host.mcp.connect.local.not.running = { $term } local: { $url } (no está en ejecución. inicia tu diario con { $up_cmd } o abre la app del diario.)
+
+journal.cli.host.mcp.connect.local.port.in.use = { $term } local: { $url } (otro programa está usando el puerto { $port })
+
+journal.cli.host.mcp.connect.local.unreachable = { $term } local: { $url } (se informa que está en ejecución, pero no respondió)
+
+journal.cli.host.mcp.connect.not.compiled = { $cmd } no está incluido en esta compilación
+
+journal.cli.host.mcp.connect.pairing.closed = ventana de vinculación: cerrada. abre la vista de agentes de tu diario para obtener un código de vinculación:
+
+journal.cli.host.mcp.connect.pairing.locked = ventana de vinculación: bloqueada tras demasiados intentos. abre la vista de agentes de tu diario para obtener un nuevo código de vinculación:
+
+journal.cli.host.mcp.connect.pairing.open = ventana de vinculación: abierta (vence: { $expires_at })
+
+journal.cli.host.mcp.connect.pairing.other.door = ventana de vinculación: el código de vinculación actual es para otra ruta. abre la vista de agentes de tu diario para obtener un código de vinculación local:
+
+journal.cli.host.mcp.connect.pairing.unavailable = ventana de vinculación: no disponible (no se pudo leer el almacén de { $oauth_term })
+
+journal.cli.host.mcp.connect.remote.heading = otras rutas activas de { $term }:
+
+journal.cli.host.mcp.connect.uninitialized = tu diario todavía no está configurado en esta computadora. ejecuta { $setup_cmd } primero.
+
+journal.cli.host.mcp.help.v2 = uso: { $syntax }{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }{ $line_break }subcomandos:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }muestra cómo conectar un agente de programación local y revisa si { $term } local está listo{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }ejecuta el endpoint de { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ejecuta la conexión para los agentes de esta computadora{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }muestra el estado del endpoint de { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }administra los tokens de portador de { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }administra el código de vinculación del agente{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }administra los clientes registrados de { $term_16 }{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }administra los permisos de lectura de la conexión{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }muestra qué pidieron las conexiones y cómo terminó cada solicitud{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }invoca una lectura de { $term } sin abrir un puerto{ $line_break }
+
+journal.cli.host.mcp.usage.v2 = uso: { $syntax }{ $line_break }
+
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: error: argumento no reconocido para { $subcommand }: { $value }
+
+journal.cli.host.parser.mcp.required.v2 = { $command }: error: los siguientes argumentos son obligatorios: { $literal_0 }, { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }, { $literal_5 }, { $literal_6 }, { $literal_7 }, { $literal_8 }, { $literal_9 }
+
 journal.cli.host.windows.service.stop.before.switching = detén tu diario antes de cambiar a otra carpeta
 
 journal.cli.host.windows.service.switch.config.unreadable = no se pudo leer la configuración guardada del diario: { $error }

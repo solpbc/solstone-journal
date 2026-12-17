@@ -934,7 +934,23 @@ journal.cli.journal.facet.trash.unfinished = c’est dans la corbeille, qui fini
 
 journal.cli.journal.facet.trash.unknown = cette version ne peut pas récupérer cet élément
 
+journal.cli.journal.help.desc.doctor = vérifier l’état du journal et les prérequis locaux
+
+journal.cli.journal.help.desc.down = arrêter ton journal
+
+journal.cli.journal.help.desc.mcp = connecter des agents de programmation et examiner les modes de connexion { $term } locaux ou distants
+
+journal.cli.journal.help.desc.open = ouvrir ton journal dans ton navigateur (par exemple : { $example_cmd })
+
+journal.cli.journal.help.desc.setup = configurer ton journal sur cet ordinateur
+
+journal.cli.journal.help.desc.status = indiquer si ton journal existe et combien de jours il contient
+
+journal.cli.journal.help.desc.up = démarrer ton journal et attendre qu’il soit prêt
+
 journal.cli.journal.help.overview = { $invocation } - le journal sur cet ordinateur{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } est devenu "{ $invocation }". Utilise cette commande pour les opérations sur le journal local.{ $line_break }{ $line_break }Commandes locales :{ $line_break }{ $commands }{ $line_break }{ $line_break }Commandes de gestion des processus :{ $line_break }{ $processes }{ $line_break }{ $line_break }Commandes propres au journal :{ $line_break }{ $local }{ $line_break }{ $line_break }Options :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Afficher cette aide{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
+journal.cli.journal.help.overview.v2 = { $invocation } - le journal sur cet ordinateur{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }commandes courantes :{ $line_break }{ $common }{ $line_break }{ $line_break }commandes locales et de maintenance :{ $line_break }{ $local }{ $line_break }{ $line_break }commandes de service et de pipeline :{ $line_break }{ $processes }{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }afficher cette aide{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }Afficher le chemin résolu du journal.
 
@@ -2774,6 +2790,24 @@ journal.cli.sol.help.command.usage = Utilisation : { $syntax }
 
 journal.cli.sol.help.computer = Cet ordinateur
 
+journal.cli.sol.help.desc.about = afficher la version et les informations de build du journal
+
+journal.cli.sol.help.desc.call = appeler une { $api_term } d’app du journal (pour les scripts et l’administration)
+
+journal.cli.sol.help.desc.import = importer des fichiers ou des archives dans ton journal
+
+journal.cli.sol.help.desc.journal = démarrer, arrêter, ouvrir ou examiner le journal sur cet ordinateur
+
+journal.cli.sol.help.desc.link = associer cet ordinateur comme appareil à un journal sur un autre ordinateur
+
+journal.cli.sol.help.desc.mcp = connecter des agents de programmation ({ $claude_code }, { $codex }, { $gemini_cli }) à ton journal
+
+journal.cli.sol.help.desc.skills = gérer les fichiers skill locaux des agents de programmation
+
+journal.cli.sol.help.desc.status = afficher l’état du réseau et de l’association du journal
+
+journal.cli.sol.help.desc.update = vérifier et installer les mises à jour de { $solstone_name }
+
 journal.cli.sol.help.journal = Ton journal
 
 journal.cli.sol.help.operation = Opération : { $operation }
@@ -3343,6 +3377,8 @@ journal.cli.sol.skills.payload.project = erreur : skill du projet attendu à { 
 journal.cli.sol.skills.payload.umbrella = erreur : skill principal fourni attendu à { $skill_file } ({ $path })
 
 journal.cli.sol.skills.project.agent = erreur : { $agent_flag } { $agent } n’est pas pris en charge avec { $project_flag }. Utilise { $all_option } ou { $claude_option }
+
+journal.cli.sol.skills.project.agent.v2 = erreur : { $agent_flag } { $agent } n’est pas pris en charge avec { $project_flag } ; utilise { $all_option }, { $claude_option } ou { $agents_option }
 
 journal.cli.sol.skills.project.missing = skill du projet attendu à { $path }
 

@@ -1,6 +1,40 @@
+journal.cli.journal.help.desc.doctor = revisar el estado del diario y los requisitos previos locales
+
+journal.cli.journal.help.desc.down = detener tu diario
+
+journal.cli.journal.help.desc.mcp = conectar agentes de programación e inspeccionar rutas locales o remotas de { $term }
+
+journal.cli.journal.help.desc.open = abrir tu diario en el navegador (por ejemplo: { $example_cmd })
+
+journal.cli.journal.help.desc.setup = configurar tu diario en esta computadora
+
+journal.cli.journal.help.desc.status = mostrar si tu diario existe y cuántos días guarda
+
+journal.cli.journal.help.desc.up = iniciar tu diario y esperar hasta que esté listo
+
+journal.cli.journal.help.overview.v2 = { $invocation } - el diario en esta computadora{ $line_break }{ $line_break }uso: { $syntax }{ $line_break }{ $line_break }comandos comunes:{ $line_break }{ $common }{ $line_break }{ $line_break }comandos locales y de mantenimiento:{ $line_break }{ $local }{ $line_break }{ $line_break }comandos de servicio y canalización:{ $line_break }{ $processes }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }mostrar esta ayuda{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
 journal.cli.sol.help.apps = Aplicaciones ({ $invocation }):
 
 journal.cli.sol.help.computer = Esta computadora
+
+journal.cli.sol.help.desc.about = mostrar la versión y la información de compilación del diario
+
+journal.cli.sol.help.desc.call = llamar a una { $api_term } de la app del diario (para scripts y uso administrativo)
+
+journal.cli.sol.help.desc.import = importar archivos o archivos comprimidos a tu diario
+
+journal.cli.sol.help.desc.journal = iniciar, detener, abrir o inspeccionar el diario en esta computadora
+
+journal.cli.sol.help.desc.link = vincular esta computadora como dispositivo con un diario en otra computadora
+
+journal.cli.sol.help.desc.mcp = conectar agentes de programación ({ $claude_code }, { $codex }, { $gemini_cli }) a tu diario
+
+journal.cli.sol.help.desc.skills = administrar archivos de skill locales para agentes de programación
+
+journal.cli.sol.help.desc.status = mostrar el estado de red y vinculación del diario
+
+journal.cli.sol.help.desc.update = buscar e instalar actualizaciones de { $solstone_name }
 
 journal.cli.sol.help.journal = Tu diario
 
@@ -137,6 +171,8 @@ journal.cli.sol.skills.payload.project = error: se esperaba el skill del proyect
 journal.cli.sol.skills.payload.umbrella = error: se esperaba el skill paraguas empaquetado en { $skill_file } ({ $path })
 
 journal.cli.sol.skills.project.agent = error: { $agent_flag } { $agent } no es compatible con { $project_flag }; usa { $all_option } o { $claude_option }
+
+journal.cli.sol.skills.project.agent.v2 = error: { $agent_flag } { $agent } no es compatible con { $project_flag }; usa { $all_option }, { $claude_option } o { $agents_option }
 
 journal.cli.sol.skills.project.missing = se esperaba el skill del proyecto en { $path }
 

@@ -1772,7 +1772,43 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
 
 }
 
+journal.cli.host.mcp.connect.clients.footer = 出现提示时，在浏览器里输入配对码并选择权限。
+
+journal.cli.host.mcp.connect.clients.heading = 连接这台电脑上的编程智能体：
+
+journal.cli.host.mcp.connect.help = usage: { $syntax }{ $line_break }{ $line_break }显示如何连接本机编程智能体，并检查本机 { $term } 就绪情况。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }输出机器可读的 { $json_term }{ $line_break }
+
+journal.cli.host.mcp.connect.local.config.error = 本机 { $term }：{ $url }（无法读取 journal 配置）
+
+journal.cli.host.mcp.connect.local.disabled = 本机 { $term }：{ $url }（已在智能体视图中关闭）
+
+journal.cli.host.mcp.connect.local.listening = 本机 { $term }：{ $url }（正在接受连接）
+
+journal.cli.host.mcp.connect.local.not.running = 本机 { $term }：{ $url }（未运行。用 { $up_cmd } 启动你的 journal，或打开 journal 应用。）
+
+journal.cli.host.mcp.connect.local.port.in.use = 本机 { $term }：{ $url }（端口 { $port } 已被其他程序占用）
+
+journal.cli.host.mcp.connect.local.unreachable = 本机 { $term }：{ $url }（报告为正在运行，但没有响应）
+
+journal.cli.host.mcp.connect.not.compiled = { $cmd } 没有编入此构建
+
+journal.cli.host.mcp.connect.pairing.closed = 可配对的时间：已关闭。打开你的 journal 的智能体视图获取配对码：
+
+journal.cli.host.mcp.connect.pairing.locked = 可配对的时间：尝试次数过多，已锁定。打开你的 journal 的智能体视图获取新配对码：
+
+journal.cli.host.mcp.connect.pairing.open = 可配对的时间：已开启（{ $expires_at } 过期）
+
+journal.cli.host.mcp.connect.pairing.other.door = 可配对的时间：当前配对码用于其他连接途径。打开你的 journal 的智能体视图获取本机配对码：
+
+journal.cli.host.mcp.connect.pairing.unavailable = 可配对的时间：不可用（无法读取 { $oauth_term } 存储）
+
+journal.cli.host.mcp.connect.remote.heading = 其他活动的 { $term } 连接途径：
+
+journal.cli.host.mcp.connect.uninitialized = 你的 journal 还没有在这台电脑上设置。先运行 { $setup_cmd }。
+
 journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }{ $line_break }子命令：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }运行 { $term } 端点{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }为这台电脑上的智能体运行此连接{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }显示 { $term } 端点状态{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }管理 { $term } bearer 令牌{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }管理智能体配对码{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }管理已注册的 { $term_16 } 客户端{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }管理连接的读取权限{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }显示各连接请求了什么，以及每个请求如何结束{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }不打开端口，发起一次 { $term } 读取{ $line_break }
+
+journal.cli.host.mcp.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }{ $line_break }子命令：{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }显示如何连接本机编程智能体，并检查本机 { $term } 就绪情况{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }运行 { $term } 端点{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }为这台电脑上的智能体运行此连接{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }显示 { $term } 端点状态{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }管理 { $term } bearer 令牌{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }管理智能体配对码{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }管理已注册的 { $term_16 } 客户端{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }管理连接的读取权限{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }显示各连接请求了什么，以及每个请求如何结束{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }不打开端口，发起一次 { $term } 读取{ $line_break }
 
 journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_break }为这台电脑上的智能体运行此连接。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }
 
@@ -1944,6 +1980,8 @@ journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = 
 
 journal.cli.host.mcp.usage = usage: { $syntax }{ $line_break }
 
+journal.cli.host.mcp.usage.v2 = usage: { $syntax }{ $line_break }
+
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: error: { $option } 已不再支持。把分面选择放到目标 { $term }；例如，{ $path }
 
 journal.cli.host.navigate.help = usage: { $syntax }{ $line_break }{ $line_break }让浏览器打开一个路径。{ $line_break }{ $line_break }位置参数：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }{ $term } 要打开的路径。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }
@@ -2018,6 +2056,8 @@ journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: error
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: error: 未知选项 { $other }；已接受：{ $flag }，{ $flag_2 }，{ $flag_3 }，{ $flag_4 }，{ $flag_5 }，{ $flag_6 }，{ $flag_7 }，{ $flag_8 }，{ $flag_9 }
 
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: error: 无法识别的 { $subcommand } 参数：{ $value }
+
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: error: 无效 { $term } 命令：{ $value }
 
 journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: error: client-id 必须是有效的 { $term }，且不能为空
@@ -2071,6 +2111,8 @@ journal.cli.host.parser.mcp.probe.expected.argument.after.arguments = { $command
 journal.cli.host.parser.mcp.probe.expected.argument.after.tool = { $command }: error: { $flag } 后需要参数
 
 journal.cli.host.parser.mcp.probe.tool.is.required = { $command }: error: { $flag } 是必需的
+
+journal.cli.host.parser.mcp.required.v2 = { $command }: error: 缺少以下参数：{ $literal_0 }，{ $literal }，{ $literal_2 }，{ $literal_3 }，{ $literal_4 }，{ $literal_5 }，{ $literal_6 }，{ $literal_7 }，{ $literal_8 }，{ $literal_9 }
 
 journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $command }: error: { $flag } 不能与 { $flag_2 } 同时使用
 

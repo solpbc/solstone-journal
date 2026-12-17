@@ -1988,7 +1988,43 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
    *[other] non è stato possibile analizzare { $count } registri nell'intervallo e non sono contati sopra.
 }
 
+journal.cli.host.mcp.connect.clients.footer = quando richiesto, inserisci il codice di abbinamento e scegli i permessi nel browser.
+
+journal.cli.host.mcp.connect.clients.heading = connetti un agente di programmazione su questo computer:
+
+journal.cli.host.mcp.connect.help = uso: { $syntax }{ $line_break }{ $line_break }mostra come connettere un agente di programmazione locale e controlla se { $term } locale è pronto.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }emetti { $json_term } leggibile da una macchina{ $line_break }
+
+journal.cli.host.mcp.connect.local.config.error = { $term } locale: { $url } (non è stato possibile leggere la configurazione del diario)
+
+journal.cli.host.mcp.connect.local.disabled = { $term } locale: { $url } (disattivato nella vista degli agenti)
+
+journal.cli.host.mcp.connect.local.listening = { $term } locale: { $url } (in ascolto)
+
+journal.cli.host.mcp.connect.local.not.running = { $term } locale: { $url } (non in esecuzione. avvia il tuo diario con { $up_cmd } o apri l'app del diario.)
+
+journal.cli.host.mcp.connect.local.port.in.use = { $term } locale: { $url } (la porta { $port } è usata da un altro programma)
+
+journal.cli.host.mcp.connect.local.unreachable = { $term } locale: { $url } (risulta in esecuzione, ma non ha risposto)
+
+journal.cli.host.mcp.connect.not.compiled = { $cmd } non è compilato in questo build
+
+journal.cli.host.mcp.connect.pairing.closed = finestra di abbinamento: chiusa. apri la vista degli agenti del tuo diario per ottenere un codice di abbinamento:
+
+journal.cli.host.mcp.connect.pairing.locked = finestra di abbinamento: bloccata dopo troppi tentativi. apri la vista degli agenti del tuo diario per un nuovo codice di abbinamento:
+
+journal.cli.host.mcp.connect.pairing.open = finestra di abbinamento: aperta (scadenza: { $expires_at })
+
+journal.cli.host.mcp.connect.pairing.other.door = finestra di abbinamento: il codice di abbinamento corrente è per un altro accesso. apri la vista degli agenti del tuo diario per un codice di abbinamento locale:
+
+journal.cli.host.mcp.connect.pairing.unavailable = finestra di abbinamento: non disponibile (non è stato possibile leggere l'archivio { $oauth_term })
+
+journal.cli.host.mcp.connect.remote.heading = altri accessi { $term } attivi:
+
+journal.cli.host.mcp.connect.uninitialized = il tuo diario non è ancora configurato su questo computer. esegui prima { $setup_cmd }.
+
 journal.cli.host.mcp.help = uso: { $syntax }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $line_break }sottocomandi:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Esegui l'endpoint { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }Esegui la connessione per gli agenti su questo computer{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Mostra lo stato dell'endpoint { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }Gestisci i token bearer { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }Gestisci il codice di abbinamento dell'agente{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }Gestisci i client { $term_16 } registrati{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Gestisci i permessi di lettura delle connessioni{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }Mostra che cosa hanno chiesto le connessioni e come è finita ogni richiesta{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }Invoca una lettura { $term } senza aprire una porta{ $line_break }
+
+journal.cli.host.mcp.help.v2 = uso: { $syntax }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $line_break }sottocomandi:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }mostra come connettere un agente di programmazione locale e controlla se { $term } locale è pronto{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }esegui l'endpoint { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }esegui la connessione per gli agenti su questo computer{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }mostra lo stato dell'endpoint { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }gestisci i token bearer { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }gestisci il codice di abbinamento dell'agente{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }gestisci i client { $term_16 } registrati{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }gestisci i permessi di lettura delle connessioni{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }mostra che cosa hanno chiesto le connessioni e come è finita ogni richiesta{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }invoca una lettura { $term } senza aprire una porta{ $line_break }
 
 journal.cli.host.mcp.local.door.help = uso: { $syntax }{ $line_break }{ $line_break }Esegui la connessione per gli agenti su questo computer.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }
 
@@ -2160,6 +2196,8 @@ journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = 
 
 journal.cli.host.mcp.usage = uso: { $syntax }{ $line_break }
 
+journal.cli.host.mcp.usage.v2 = uso: { $syntax }{ $line_break }
+
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: errore: { $option } non è più supportato. Metti la selezione della faccetta in { $term } di destinazione; per esempio, { $path }
 
 journal.cli.host.navigate.help = uso: { $syntax }{ $line_break }{ $line_break }Porta il browser su un percorso.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }percorso { $term } a cui navigare.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }mostra questo messaggio di aiuto ed esci{ $line_break }
@@ -2234,6 +2272,8 @@ journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: error
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: errore: opzione sconosciuta { $other }; accettati: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
 
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: errore: argomento non riconosciuto per { $subcommand }: { $value }
+
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: errore: comando { $term } non valido: { $value }
 
 journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: errore: client-id deve essere { $term } valido e non vuoto
@@ -2287,6 +2327,8 @@ journal.cli.host.parser.mcp.probe.expected.argument.after.arguments = { $command
 journal.cli.host.parser.mcp.probe.expected.argument.after.tool = { $command }: errore: argomento atteso dopo { $flag }
 
 journal.cli.host.parser.mcp.probe.tool.is.required = { $command }: errore: { $flag } è obbligatorio
+
+journal.cli.host.parser.mcp.required.v2 = { $command }: errore: i seguenti argomenti sono obbligatori: { $literal_0 }, { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }, { $literal_5 }, { $literal_6 }, { $literal_7 }, { $literal_8 }, { $literal_9 }
 
 journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $command }: errore: { $flag } non può essere usato con { $flag_2 }
 

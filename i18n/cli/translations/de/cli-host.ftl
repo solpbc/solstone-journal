@@ -1854,7 +1854,43 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
     *[other] { $count } Datensätze im Bereich konnten nicht ausgewertet werden und werden oben nicht mitgezählt.
     }
 
+journal.cli.host.mcp.connect.clients.footer = wenn du dazu aufgefordert wirst, gib in deinem Browser den Kopplungscode ein und wähle die Berechtigungen aus.
+
+journal.cli.host.mcp.connect.clients.heading = verbinde einen Coding-Agenten auf diesem Computer:
+
+journal.cli.host.mcp.connect.help = Verwendung: { $syntax }{ $line_break }{ $line_break }anzeigen, wie du einen lokalen Coding-Agenten verbindest, und prüfen, ob { $term } lokal einsatzbereit ist.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }maschinenlesbares { $json_term } ausgeben{ $line_break }
+
+journal.cli.host.mcp.connect.local.config.error = lokales { $term }: { $url } (die Journal-Konfiguration konnte nicht gelesen werden)
+
+journal.cli.host.mcp.connect.local.disabled = lokales { $term }: { $url } (in der Agentenansicht ausgeschaltet)
+
+journal.cli.host.mcp.connect.local.listening = lokales { $term }: { $url } (wartet auf Verbindungen)
+
+journal.cli.host.mcp.connect.local.not.running = lokales { $term }: { $url } (läuft nicht. starte dein Journal mit { $up_cmd } oder öffne die Journal-App.)
+
+journal.cli.host.mcp.connect.local.port.in.use = lokales { $term }: { $url } (Port { $port } wird von einem anderen Programm verwendet)
+
+journal.cli.host.mcp.connect.local.unreachable = lokales { $term }: { $url } (läuft laut Status, hat aber nicht geantwortet)
+
+journal.cli.host.mcp.connect.not.compiled = { $cmd } ist in diesen Build nicht einkompiliert
+
+journal.cli.host.mcp.connect.pairing.closed = Kopplungsfenster: geschlossen. öffne die Agentenansicht deines Journals, um einen Kopplungscode zu erhalten:
+
+journal.cli.host.mcp.connect.pairing.locked = Kopplungsfenster: nach zu vielen Versuchen gesperrt. öffne die Agentenansicht deines Journals, um einen neuen Kopplungscode zu erhalten:
+
+journal.cli.host.mcp.connect.pairing.open = Kopplungsfenster: offen (Ablaufzeitpunkt: { $expires_at })
+
+journal.cli.host.mcp.connect.pairing.other.door = Kopplungsfenster: der aktuelle Kopplungscode gilt für einen anderen Zugang. öffne die Agentenansicht deines Journals, um einen lokalen Kopplungscode zu erhalten:
+
+journal.cli.host.mcp.connect.pairing.unavailable = Kopplungsfenster: nicht verfügbar (der { $oauth_term }-Speicher konnte nicht gelesen werden)
+
+journal.cli.host.mcp.connect.remote.heading = weitere aktive { $term }-Zugänge:
+
+journal.cli.host.mcp.connect.uninitialized = dein Journal ist auf diesem Computer noch nicht eingerichtet. führe zuerst { $setup_cmd } aus.
+
 journal.cli.host.mcp.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Den { $term }-endpoint ausführen{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }Die Verbindung für Agenten auf diesem Computer ausführen{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Status des { $term }-endpoints anzeigen{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term }-Bearer-Tokens verwalten{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }Den Kopplungscode des Agenten verwalten{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }Registrierte { $term_16 }-Clients verwalten{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Leseberechtigungen von Verbindungen verwalten{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }Anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }Einen { $term }-Lesevorgang aufrufen, ohne einen Port zu öffnen{ $line_break }
+
+journal.cli.host.mcp.help.v2 = Verwendung: { $syntax }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }anzeigen, wie du einen lokalen Coding-Agenten verbindest, und prüfen, ob { $term } lokal einsatzbereit ist{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }den { $term }-endpoint ausführen{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }die Verbindung für Agenten auf diesem Computer ausführen{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Status des { $term }-endpoints anzeigen{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term }-Bearer-Tokens verwalten{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }den Kopplungscode des Agenten verwalten{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }registrierte { $term_16 }-Clients verwalten{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Leseberechtigungen von Verbindungen verwalten{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }anzeigen, was Verbindungen angefragt haben und wie jede Anfrage endete{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }einen { $term }-Lesevorgang aufrufen, ohne einen Port zu öffnen{ $line_break }
 
 journal.cli.host.mcp.local.door.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Die Verbindung für Agenten auf diesem Computer ausführen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }
 
@@ -2026,6 +2062,8 @@ journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = 
 
 journal.cli.host.mcp.usage = Verwendung: { $syntax }{ $line_break }
 
+journal.cli.host.mcp.usage.v2 = Verwendung: { $syntax }{ $line_break }
+
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: Fehler: { $option } wird nicht mehr unterstützt. Leg die Facettenauswahl in die Ziel-{ $term }; zum Beispiel, { $path }
 
 journal.cli.host.navigate.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Einen Pfad im Browser öffnen.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }{ $term }-Pfad, den der Browser öffnen soll.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }
@@ -2100,6 +2138,8 @@ journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: Fehle
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: Fehler: unbekannte Option { $other }; zulässig: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
 
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: Fehler: unbekanntes Argument für { $subcommand }: { $value }
+
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: Fehler: ungültiger { $term }-Befehl: { $value }
 
 journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: Fehler: Die Client-ID muss in gültigem { $term } kodiert sein und darf nicht leer sein
@@ -2153,6 +2193,8 @@ journal.cli.host.parser.mcp.probe.expected.argument.after.arguments = { $command
 journal.cli.host.parser.mcp.probe.expected.argument.after.tool = { $command }: Fehler: Argument nach { $flag } erwartet
 
 journal.cli.host.parser.mcp.probe.tool.is.required = { $command }: Fehler: { $flag } ist erforderlich
+
+journal.cli.host.parser.mcp.required.v2 = { $command }: Fehler: die folgenden Argumente sind erforderlich: { $literal_0 }, { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }, { $literal_5 }, { $literal_6 }, { $literal_7 }, { $literal_8 }, { $literal_9 }
 
 journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $command }: Fehler: { $flag } kann nicht mit { $flag_2 } verwendet werden
 

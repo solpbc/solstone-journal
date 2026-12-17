@@ -1,6 +1,40 @@
+journal.cli.journal.help.desc.doctor = జర్నల్ స్థితిని, లోకల్ ముందస్తు అవసరాలను సరిచూడండి
+
+journal.cli.journal.help.desc.down = మీ జర్నల్‌ను ఆపండి
+
+journal.cli.journal.help.desc.mcp = కోడింగ్ ఏజెంట్‌లను కనెక్ట్ చేయండి, లోకల్ లేదా రిమోట్ { $term } మార్గాలను పరిశీలించండి
+
+journal.cli.journal.help.desc.open = మీ బ్రౌజర్‌లో మీ జర్నల్‌ను తెరవండి (ఉదాహరణకు: { $example_cmd })
+
+journal.cli.journal.help.desc.setup = ఈ కంప్యూటర్‌లో మీ జర్నల్‌ను సెటప్ చేయండి
+
+journal.cli.journal.help.desc.status = మీ జర్నల్ ఉందో లేదో, అందులో ఎన్ని రోజులు ఉన్నాయో చూపండి
+
+journal.cli.journal.help.desc.up = మీ జర్నల్‌ను స్టార్ట్ చేసి, అది సిద్ధమయ్యే వరకు వేచి ఉండండి
+
+journal.cli.journal.help.overview.v2 = { $invocation } - ఈ కంప్యూటర్‌లోని జర్నల్{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }సాధారణ కమాండ్‌లు:{ $line_break }{ $common }{ $line_break }{ $line_break }లోకల్, మెయింటెనెన్స్ కమాండ్‌లు:{ $line_break }{ $local }{ $line_break }{ $line_break }సర్వీస్, పైప్‌లైన్ కమాండ్‌లు:{ $line_break }{ $processes }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ఈ సహాయాన్ని చూపండి{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
 journal.cli.sol.help.apps = యాప్‌లు ({ $invocation }):
 
 journal.cli.sol.help.computer = ఈ కంప్యూటర్
+
+journal.cli.sol.help.desc.about = వెర్షన్, జర్నల్ బిల్డ్ వివరాలు చూపండి
+
+journal.cli.sol.help.desc.call = జర్నల్ యాప్ { $api_term } కాల్ చేయండి (స్క్రిప్ట్‌లు, అడ్మిన్ పనుల కోసం)
+
+journal.cli.sol.help.desc.import = ఫైల్‌లను లేదా ఆర్కైవ్‌లను మీ జర్నల్‌లోకి దిగుమతి చేయండి
+
+journal.cli.sol.help.desc.journal = ఈ కంప్యూటర్‌లోని జర్నల్‌ను స్టార్ట్ చేయండి, ఆపండి, తెరవండి లేదా పరిశీలించండి
+
+journal.cli.sol.help.desc.link = మరో కంప్యూటర్‌లోని జర్నల్‌తో ఈ కంప్యూటర్‌ను పరికరంగా పెయిరింగ్ చేయండి
+
+journal.cli.sol.help.desc.mcp = కోడింగ్ ఏజెంట్‌లను ({ $claude_code }, { $codex }, { $gemini_cli }) మీ జర్నల్‌కు కనెక్ట్ చేయండి
+
+journal.cli.sol.help.desc.skills = కోడింగ్ ఏజెంట్‌ల కోసం లోకల్ skill ఫైల్‌లను నిర్వహించండి
+
+journal.cli.sol.help.desc.status = జర్నల్ నెట్‌వర్క్, పెయిరింగ్ స్థితి చూపండి
+
+journal.cli.sol.help.desc.update = { $solstone_name } అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూసి, వాటిని ఇన్‌స్టాల్ చేయండి
 
 journal.cli.sol.help.journal = మీ జర్నల్
 
@@ -137,6 +171,8 @@ journal.cli.sol.skills.payload.project = లోపం: { $path } వద్ద �
 journal.cli.sol.skills.payload.umbrella = లోపం: { $skill_file } ({ $path }) వద్ద బండిల్ అంబ్రెల్లా skill ఉండాలి
 
 journal.cli.sol.skills.project.agent = లోపం: { $agent_flag } { $agent } { $project_flag } తో మద్దతు లేదు; { $all_option } లేదా { $claude_option } వాడండి
+
+journal.cli.sol.skills.project.agent.v2 = లోపం: { $agent_flag } { $agent } { $project_flag } తో మద్దతు లేదు; { $all_option }, { $claude_option } లేదా { $agents_option } వాడండి
 
 journal.cli.sol.skills.project.missing = { $path } వద్ద ప్రాజెక్ట్ skill ఉండాలి
 

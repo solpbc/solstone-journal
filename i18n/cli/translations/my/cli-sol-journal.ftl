@@ -874,7 +874,23 @@ journal.cli.journal.facet.trash.unfinished = အမှိုက်ပုံး�
 
 journal.cli.journal.facet.trash.unknown = ဤဗားရှင်းတွင် ၎င်းကို ပြန်လည်ရယူ၍မရပါ
 
+journal.cli.journal.help.desc.doctor = ဂျာနယ်၏ အခြေအနေနှင့် စက်တွင်း ကြိုတင်လိုအပ်ချက်များကို စစ်ဆေးပါ
+
+journal.cli.journal.help.desc.down = ဂျာနယ်ကို ရပ်ပါ
+
+journal.cli.journal.help.desc.mcp = ကုဒ်ရေးအေးဂျင့်များကို ချိတ်ဆက်ပြီး စက်တွင်း သို့မဟုတ် အဝေးရှိ { $term } ချိတ်ဆက်ရာလမ်းကြောင်းများကို အသေးစိတ်စစ်ပါ
+
+journal.cli.journal.help.desc.open = ဘရောက်ဇာတွင် ဂျာနယ်ကို ဖွင့်ပါ (ဥပမာ: { $example_cmd })
+
+journal.cli.journal.help.desc.setup = ဤကွန်ပျူတာတွင် သင့်ဂျာနယ်ကို စီစဉ်သတ်မှတ်ပါ
+
+journal.cli.journal.help.desc.status = ဂျာနယ် ရှိမရှိနှင့် သိမ်းထားသည့် ရက်အရေအတွက်ကို ပြပါ
+
+journal.cli.journal.help.desc.up = ဂျာနယ်ကို စတင်ပြီး အဆင်သင့်ဖြစ်သည်အထိ စောင့်ပါ
+
 journal.cli.journal.help.overview = { $invocation } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } ကို '{ $invocation }' သို့ ပြောင်းထားသည်။ စက်တွင်း ဂျာနယ်လုပ်ဆောင်ချက်များအတွက် ထိုအမိန့်ကို သုံးပါ။{ $line_break }{ $line_break }စက်တွင်း အမိန့်များ:{ $line_break }{ $commands }{ $line_break }{ $line_break }ပရိုဆက်စ် အမိန့်များ:{ $line_break }{ $processes }{ $line_break }{ $line_break }ဂျာနယ်တွင်း အမိန့်များ:{ $line_break }{ $local }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဤအကူအညီကို ပြပါ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
+journal.cli.journal.help.overview.v2 = { $invocation } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }အသုံးများသည့် ကွန်မန်းများ :{ $line_break }{ $common }{ $line_break }{ $line_break }စက်တွင်းသုံး ကွန်မန်းများနှင့် ထိန်းသိမ်းမှုဆိုင်ရာ ကွန်မန်းများ :{ $line_break }{ $local }{ $line_break }{ $line_break }ဝန်ဆောင်မှုနှင့် လုပ်ငန်းစဉ်အဆင့်ဆင့်အတွက် ကွန်မန်းများ :{ $line_break }{ $processes }{ $line_break }{ $line_break }ရွေးစရာများ :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဤအကူအညီကို ပြပါ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }သတ်မှတ်ပြီးသည့် ဂျာနယ်လမ်းကြောင်းကို ထုတ်ပြပါ။
 
@@ -2184,6 +2200,24 @@ journal.cli.sol.help.command.transcripts.stats = တစ်လအတွက် န
 
 journal.cli.sol.help.computer = ဤကွန်ပျူတာ
 
+journal.cli.sol.help.desc.about = ဗားရှင်းနှင့် ဂျာနယ်ဘီလ်ဒ် အချက်အလက်ကို ပြပါ
+
+journal.cli.sol.help.desc.call = ဂျာနယ်အက်ပ်၏ { $api_term } ကို ခေါ်ပါ (စခရစ်များနှင့် စီမံခန့်ခွဲရေးအတွက်)
+
+journal.cli.sol.help.desc.import = ဖိုင်များ သို့မဟုတ် စုစည်းဖိုင်များကို သင့်ဂျာနယ်ထဲသို့ ထည့်သွင်းပါ
+
+journal.cli.sol.help.desc.journal = ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်ကို စတင်ပါ၊ ရပ်ပါ၊ ဖွင့်ပါ သို့မဟုတ် အသေးစိတ်စစ်ပါ
+
+journal.cli.sol.help.desc.link = ဤကွန်ပျူတာကို စက်တစ်လုံးအဖြစ် အခြားကွန်ပျူတာပေါ်ရှိ ဂျာနယ်နှင့် တွဲချိတ်ပါ
+
+journal.cli.sol.help.desc.mcp = ကုဒ်ရေးအေးဂျင့်များ ({ $claude_code }၊ { $codex }၊ { $gemini_cli }) ကို သင့်ဂျာနယ်သို့ ချိတ်ဆက်ပါ
+
+journal.cli.sol.help.desc.skills = ကုဒ်ရေးအေးဂျင့်များအတွက် စက်တွင်းရှိ skill ဖိုင်များကို စီမံပါ
+
+journal.cli.sol.help.desc.status = ဂျာနယ်ကွန်ရက် အခြေအနေနှင့် တွဲချိတ်မှု အခြေအနေကို ပြပါ
+
+journal.cli.sol.help.desc.update = { $solstone_name } အပ်ဒိတ်များ ရှိမရှိ စစ်ဆေးပြီး ထည့်သွင်းပါ
+
 journal.cli.sol.help.journal = သင့်ဂျာနယ်
 
 journal.cli.sol.help.operation = လုပ်ဆောင်ချက်: { $operation }
@@ -2717,6 +2751,8 @@ journal.cli.sol.skills.payload.project = အမှား: { $path } တွင်
 journal.cli.sol.skills.payload.umbrella = အမှား: { $skill_file } ({ $path }) တွင် အတူပါသည့် အဓိက skill ရှိရမည်
 
 journal.cli.sol.skills.project.agent = အမှား: { $agent_flag } { $agent } ကို { $project_flag } နှင့် တွဲသုံး၍မရပါ။ { $all_option } သို့မဟုတ် { $claude_option } သုံးပါ။
+
+journal.cli.sol.skills.project.agent.v2 = အမှား : { $agent_flag } { $agent } ကို { $project_flag } နှင့် တွဲသုံးရန် မပံ့ပိုးပါ။ { $all_option }၊ { $claude_option } သို့မဟုတ် { $agents_option } သုံးပါ။
 
 journal.cli.sol.skills.project.missing = { $path } တွင် ပရောဂျက် skill ရှိရမည်
 

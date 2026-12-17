@@ -1718,7 +1718,43 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
    *[other] ရက်အပိုင်းအခြားအတွင်းမှ မှတ်တမ်း { $count } ခုကို ခွဲဖတ်၍မရသဖြင့် အထက်ပါ အရေအတွက်တွင် မပါပါ။
 }
 
+journal.cli.host.mcp.connect.clients.footer = တောင်းဆိုချက် ပေါ်လာသည့်အခါ ဘရောက်ဇာတွင် တွဲချိတ်ကုဒ်ကို ထည့်ပြီး ခွင့်ပြုချက်များကို ရွေးပါ။
+
+journal.cli.host.mcp.connect.clients.heading = ဤကွန်ပျူတာရှိ ကုဒ်ရေးအေးဂျင့်ကို ချိတ်ဆက်ရန်:
+
+journal.cli.host.mcp.connect.help = usage: { $syntax }{ $line_break }{ $line_break }စက်တွင်း ကုဒ်ရေးအေးဂျင့် ချိတ်ဆက်နည်းကို ပြပြီး စက်တွင်း { $term } အဆင်သင့်ဖြစ်မဖြစ် စစ်ဆေးပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }စက်ဖြင့် ဖတ်နိုင်သည့် { $json_term } ကို ထုတ်သည်{ $line_break }
+
+journal.cli.host.mcp.connect.local.config.error = စက်တွင်း { $term }: { $url } (ဂျာနယ်၏ ဖွဲ့စည်းပုံဆက်တင်ကို ဖတ်၍မရပါ)
+
+journal.cli.host.mcp.connect.local.disabled = စက်တွင်း { $term }: { $url } (အေးဂျင့်များ မြင်ကွင်းတွင် ပိတ်ထားသည်)
+
+journal.cli.host.mcp.connect.local.listening = စက်တွင်း { $term }: { $url } (ချိတ်ဆက်မှုများကို စောင့်လက်ခံနေသည်)
+
+journal.cli.host.mcp.connect.local.not.running = စက်တွင်း { $term }: { $url } (လည်ပတ်မနေပါ။ { $up_cmd } ဖြင့် သင့်ဂျာနယ်ကို စတင်ပါ သို့မဟုတ် ဂျာနယ်အက်ပ်ကို ဖွင့်ပါ။)
+
+journal.cli.host.mcp.connect.local.port.in.use = စက်တွင်း { $term }: { $url } (ပေါ့တ် { $port } ကို အခြားပရိုဂရမ်တစ်ခုက သုံးနေသည်)
+
+journal.cli.host.mcp.connect.local.unreachable = စက်တွင်း { $term }: { $url } (လည်ပတ်နေသည်ဟု ဖော်ပြထားသော်လည်း အဖြေမရပါ)
+
+journal.cli.host.mcp.connect.not.compiled = { $cmd } ကို ဤဗားရှင်းတွင် ထည့်သွင်းတည်ဆောက်မထားပါ။
+
+journal.cli.host.mcp.connect.pairing.closed = တွဲချိတ်နိုင်သည့် ကာလ: ပိတ်ထားသည်။ တွဲချိတ်ကုဒ် ရယူရန် သင့်ဂျာနယ်ရှိ အေးဂျင့်များ မြင်ကွင်းကို ဖွင့်ပါ:
+
+journal.cli.host.mcp.connect.pairing.locked = တွဲချိတ်နိုင်သည့် ကာလ: ကြိုးစားသည့် အကြိမ်ရေ များလွန်းသဖြင့် သော့ခတ်ထားသည်။ တွဲချိတ်ကုဒ်အသစ် ရယူရန် သင့်ဂျာနယ်ရှိ အေးဂျင့်များ မြင်ကွင်းကို ဖွင့်ပါ:
+
+journal.cli.host.mcp.connect.pairing.open = တွဲချိတ်နိုင်သည့် ကာလ: ဖွင့်ထားသည် ({ $expires_at } တွင် သက်တမ်းကုန်မည်)
+
+journal.cli.host.mcp.connect.pairing.other.door = တွဲချိတ်နိုင်သည့် ကာလ: လက်ရှိ တွဲချိတ်ကုဒ်သည် အခြား ချိတ်ဆက်ရာလမ်းကြောင်းအတွက် ဖြစ်သည်။ စက်တွင်းသုံး တွဲချိတ်ကုဒ် ရယူရန် သင့်ဂျာနယ်ရှိ အေးဂျင့်များ မြင်ကွင်းကို ဖွင့်ပါ:
+
+journal.cli.host.mcp.connect.pairing.unavailable = တွဲချိတ်နိုင်သည့် ကာလ: မရနိုင်ပါ ({ $oauth_term } သိုလှောင်ရာကို ဖတ်၍မရပါ)
+
+journal.cli.host.mcp.connect.remote.heading = အသက်ဝင်နေသည့် အခြား { $term } ချိတ်ဆက်ရာလမ်းကြောင်းများ :
+
+journal.cli.host.mcp.connect.uninitialized = ဤကွန်ပျူတာတွင် သင့်ဂျာနယ်ကို မစီစဉ်သတ်မှတ်ရသေးပါ။ { $setup_cmd } ကို ဦးစွာ လုပ်ဆောင်ပါ။
+
 journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $line_break }ကွန်မန်းခွဲများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } ချိတ်ဆက်ရာကို လုပ်ဆောင်သည်{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ဤကွန်ပျူတာရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်ရာကို လုပ်ဆောင်သည်{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } ချိတ်ဆက်ရာ အခြေအနေကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } bearer တိုကင်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }အေးဂျင့် တွဲချိတ်ကုဒ်ကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }စာရင်းသွင်းထားသော { $term_16 } ချိတ်ဆက်ပရိုဂရမ်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }ချိတ်ဆက်မှု၏ ဖတ်ခွင့်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }ချိတ်ဆက်မှုများက မည်သည့်အရာ တောင်းဆိုခဲ့သည်နှင့် တောင်းဆိုချက်တစ်ခုစီ မည်သို့ အဆုံးသတ်သည်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }ပေါ့တ် မဖွင့်ဘဲ { $term } ဖတ်မှုတစ်ခုကို ခေါ်သည်{ $line_break }
+
+journal.cli.host.mcp.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $line_break }ကွန်မန်းခွဲများ{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }စက်တွင်း ကုဒ်ရေးအေးဂျင့် ချိတ်ဆက်နည်းကို ပြပြီး စက်တွင်း { $term } အဆင်သင့်ဖြစ်မဖြစ် စစ်ဆေးသည်{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } ချိတ်ဆက်ရာလိပ်စာကို လုပ်ဆောင်သည်{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ဤကွန်ပျူတာရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်မှုကို လုပ်ဆောင်သည်{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } ချိတ်ဆက်ရာလိပ်စာ အခြေအနေကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } bearer တိုကင်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }အေးဂျင့် တွဲချိတ်ကုဒ်ကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }မှတ်ပုံတင်ထားသော { $term_16 } ကလိုင်းယင့်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }ချိတ်ဆက်မှု၏ ဖတ်ခွင့်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }ချိတ်ဆက်မှုများက မည်သည့်အရာ တောင်းဆိုခဲ့သည်နှင့် တောင်းဆိုချက်တစ်ခုစီ မည်သို့ အဆုံးသတ်သည်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }ပေါ့တ် မဖွင့်ဘဲ { $term } ဖတ်မှုတစ်ခုကို ခေါ်သည်{ $line_break }
 
 journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_break }ဤကွန်ပျူတာရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်ရာကို လုပ်ဆောင်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
 
@@ -1878,6 +1914,8 @@ journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = 
 
 journal.cli.host.mcp.usage = usage: { $syntax }{ $line_break }
 
+journal.cli.host.mcp.usage.v2 = usage: { $syntax }{ $line_break }
+
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: အမှား။ { $option } ကို ဆက်မပံ့ပိုးပါ။ ကဏ္ဍ ရွေးချယ်မှုကို သွားမည့် { $term } ထဲတွင် ထည့်ပါ။ ဥပမာ { $path }
 
 journal.cli.host.navigate.help = usage: { $syntax }{ $line_break }{ $line_break }ဘရောက်ဇာကို လမ်းကြောင်းတစ်ခုသို့ ခေါ်သွားပါ။{ $line_break }{ $line_break }အစဉ်လိုက် ပေးရမည့် ပေးသွင်းတန်ဖိုးများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }သွားမည့် { $term } လမ်းကြောင်း{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
@@ -1952,6 +1990,8 @@ journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: အ�
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: အမှား။ ရွေးစရာ { $other } ကို မသိပါ။ လက်ခံသည်မှာ { $flag }၊ { $flag_2 }၊ { $flag_3 }၊ { $flag_4 }၊ { $flag_5 }၊ { $flag_6 }၊ { $flag_7 }၊ { $flag_8 }၊ { $flag_9 }
 
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: အမှား။ { $subcommand } အတွက် ပေးသွင်းတန်ဖိုး { $value } ကို မသိပါ။
+
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: အမှား။ { $term } ကွန်မန်း မမှန်ပါ။ { $value }
 
 journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: အမှား။ client-id သည် မှန်ကန်သော { $term } ဖြစ်ရပြီး ဗလာ မဖြစ်ရပါ။
@@ -2005,6 +2045,8 @@ journal.cli.host.parser.mcp.probe.expected.argument.after.arguments = { $command
 journal.cli.host.parser.mcp.probe.expected.argument.after.tool = { $command }: အမှား။ { $flag } နောက်တွင် ပေးသွင်းတန်ဖိုး လိုသည်။
 
 journal.cli.host.parser.mcp.probe.tool.is.required = { $command }: အမှား။ { $flag } လိုသည်။
+
+journal.cli.host.parser.mcp.required.v2 = { $command }: အမှား။ အောက်ပါ ပေးသွင်းတန်ဖိုးများ လိုသည်။ { $literal_0 }၊ { $literal }၊ { $literal_2 }၊ { $literal_3 }၊ { $literal_4 }၊ { $literal_5 }၊ { $literal_6 }၊ { $literal_7 }၊ { $literal_8 }၊ { $literal_9 }
 
 journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $command }: အမှား။ { $flag } နှင့် { $flag_2 } ကို အတူ သုံး၍မရပါ။
 

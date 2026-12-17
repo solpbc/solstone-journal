@@ -1746,7 +1746,43 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
    *[other] แยกวิเคราะห์ { $count } รายการในช่วงที่ระบุไม่ได้ จึงไม่นับรวมด้านบน
 }
 
+journal.cli.host.mcp.connect.clients.footer = เมื่อมีข้อความแจ้ง ให้ป้อนรหัสจับคู่และเลือกสิทธิ์ในเบราว์เซอร์ของคุณ
+
+journal.cli.host.mcp.connect.clients.heading = เชื่อมต่อเอเจนต์เขียนโค้ดบนคอมพิวเตอร์เครื่องนี้:
+
+journal.cli.host.mcp.connect.help = usage: { $syntax }{ $line_break }{ $line_break }แสดงวิธีเชื่อมต่อเอเจนต์เขียนโค้ดบนเครื่องและตรวจสอบความพร้อมของ { $term } ภายในเครื่อง{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }แสดงผลเป็น { $json_term } ที่เครื่องอ่านได้{ $line_break }
+
+journal.cli.host.mcp.connect.local.config.error = { $term } ภายในเครื่อง: { $url } (อ่านการกำหนดค่า journal ไม่ได้)
+
+journal.cli.host.mcp.connect.local.disabled = { $term } ภายในเครื่อง: { $url } (ปิดอยู่ในมุมมองเอเจนต์)
+
+journal.cli.host.mcp.connect.local.listening = { $term } ภายในเครื่อง: { $url } (รอรับการเชื่อมต่อ)
+
+journal.cli.host.mcp.connect.local.not.running = { $term } ภายในเครื่อง: { $url } (ไม่ได้ทำงาน ให้เริ่มการทำงานของ journal ของคุณด้วย { $up_cmd } หรือเปิดแอป journal)
+
+journal.cli.host.mcp.connect.local.port.in.use = { $term } ภายในเครื่อง: { $url } (พอร์ต { $port } มีโปรแกรมอื่นใช้งานอยู่)
+
+journal.cli.host.mcp.connect.local.unreachable = { $term } ภายในเครื่อง: { $url } (รายงานว่ากำลังทำงาน แต่ไม่ตอบกลับ)
+
+journal.cli.host.mcp.connect.not.compiled = บิลด์นี้ไม่มี { $cmd }
+
+journal.cli.host.mcp.connect.pairing.closed = ช่วงเวลาที่จับคู่ได้: ปิดอยู่ เปิดมุมมองเอเจนต์ของ journal ของคุณเพื่อรับรหัสจับคู่:
+
+journal.cli.host.mcp.connect.pairing.locked = ช่วงเวลาที่จับคู่ได้: ล็อกอยู่หลังจากพยายามหลายครั้งเกินไป เปิดมุมมองเอเจนต์ของ journal ของคุณเพื่อรับรหัสจับคู่ใหม่:
+
+journal.cli.host.mcp.connect.pairing.open = ช่วงเวลาที่จับคู่ได้: เปิดอยู่ (หมดอายุเมื่อ { $expires_at })
+
+journal.cli.host.mcp.connect.pairing.other.door = ช่วงเวลาที่จับคู่ได้: รหัสจับคู่ปัจจุบันใช้สำหรับช่องทางเชื่อมต่ออื่น เปิดมุมมองเอเจนต์ของ journal ของคุณเพื่อรับรหัสจับคู่สำหรับภายในเครื่อง:
+
+journal.cli.host.mcp.connect.pairing.unavailable = ช่วงเวลาที่จับคู่ได้: ไม่มีข้อมูล (อ่านที่เก็บ { $oauth_term } ไม่ได้)
+
+journal.cli.host.mcp.connect.remote.heading = ช่องทางเชื่อมต่อ { $term } อื่นที่ใช้งานอยู่:
+
+journal.cli.host.mcp.connect.uninitialized = ยังไม่ได้ตั้งค่า journal ของคุณบนคอมพิวเตอร์เครื่องนี้ ให้รัน { $setup_cmd } ก่อน
+
 journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $line_break }คำสั่งย่อย:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }เปิดเอนด์พอยต์ { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }เปิดช่องทางเชื่อมต่อสำหรับเอเจนต์บนคอมพิวเตอร์เครื่องนี้{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }แสดงสถานะเอนด์พอยต์ { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }จัดการโทเค็น Bearer ของ { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }จัดการรหัสจับคู่สำหรับเอเจนต์{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }จัดการไคลเอนต์ { $term_16 } ที่ลงทะเบียนไว้{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }จัดการสิทธิ์อ่านของการเชื่อมต่อ{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }แสดงว่าแต่ละการเชื่อมต่อขออะไรและคำขอจบลงอย่างไร{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }เรียกอ่านผ่าน { $term } หนึ่งครั้งโดยไม่เปิดพอร์ต{ $line_break }
+
+journal.cli.host.mcp.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $line_break }คำสั่งย่อย:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }แสดงวิธีเชื่อมต่อเอเจนต์เขียนโค้ดบนเครื่องและตรวจสอบความพร้อมของ { $term } ภายในเครื่อง{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }เปิดเอนด์พอยต์ { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }เปิดช่องทางเชื่อมต่อสำหรับเอเจนต์บนคอมพิวเตอร์เครื่องนี้{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }แสดงสถานะเอนด์พอยต์ { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }จัดการโทเค็น Bearer ของ { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }จัดการรหัสจับคู่สำหรับเอเจนต์{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }จัดการไคลเอนต์ { $term_16 } ที่ลงทะเบียนไว้{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }จัดการสิทธิ์อ่านของการเชื่อมต่อ{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }แสดงว่าแต่ละการเชื่อมต่อขออะไรและคำขอจบลงอย่างไร{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }เรียกอ่านผ่าน { $term } หนึ่งครั้งโดยไม่เปิดพอร์ต{ $line_break }
 
 journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_break }เปิดช่องทางเชื่อมต่อสำหรับเอเจนต์บนคอมพิวเตอร์เครื่องนี้{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }
 
@@ -1918,6 +1954,8 @@ journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = 
 
 journal.cli.host.mcp.usage = usage: { $syntax }{ $line_break }
 
+journal.cli.host.mcp.usage.v2 = usage: { $syntax }{ $line_break }
+
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: ข้อผิดพลาด: ไม่รองรับ { $option } แล้ว ระบุ facet ใน { $term } ปลายทาง ตัวอย่างเช่น { $path }
 
 journal.cli.host.navigate.help = usage: { $syntax }{ $line_break }{ $line_break }เปิดพาธในเบราว์เซอร์{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }พาธ { $term } ที่จะเปิด{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }
@@ -1992,6 +2030,8 @@ journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: ข�
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: ข้อผิดพลาด: ไม่รู้จักตัวเลือก { $other }; ใช้ได้: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
 
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: ข้อผิดพลาด: ไม่รู้จักอาร์กิวเมนต์สำหรับ { $subcommand }: { $value }
+
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: ข้อผิดพลาด: คำสั่ง { $term } ไม่ถูกต้อง: { $value }
 
 journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: ข้อผิดพลาด: client-id ต้องเป็น { $term } ที่ถูกต้องและไม่ว่าง
@@ -2045,6 +2085,8 @@ journal.cli.host.parser.mcp.probe.expected.argument.after.arguments = { $command
 journal.cli.host.parser.mcp.probe.expected.argument.after.tool = { $command }: ข้อผิดพลาด: ต้องระบุอาร์กิวเมนต์หลัง { $flag }
 
 journal.cli.host.parser.mcp.probe.tool.is.required = { $command }: ข้อผิดพลาด: ต้องระบุ { $flag }
+
+journal.cli.host.parser.mcp.required.v2 = { $command }: ข้อผิดพลาด: ต้องระบุอาร์กิวเมนต์ต่อไปนี้: { $literal_0 }, { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }, { $literal_5 }, { $literal_6 }, { $literal_7 }, { $literal_8 }, { $literal_9 }
 
 journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $command }: ข้อผิดพลาด: ใช้ { $flag } กับ { $flag_2 } พร้อมกันไม่ได้
 

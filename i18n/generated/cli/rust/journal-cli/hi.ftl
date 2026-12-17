@@ -1010,13 +1010,13 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6e6f742e7365742e7570 = आप
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c65 = चुने हुए जर्नल से संपर्क नहीं हो सका। जाँचें कि वह चल रहा है और सॉकेट या पोर्ट उसी का है। TCP पोर्ट चुनने के लिए { "SOLSTONE_CONVEY_PORT" } सेट करें।
 
-m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632 = couldn't reach the selected journal. make sure your journal is running (run { "'solstone journal up'" }, open the journal app, or check { "'solstone journal doctor'" }), or set { "SOLSTONE_CONVEY_PORT" } to select a TCP port. to connect a coding agent, run { "'solstone mcp'" }.
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632 = चुने हुए जर्नल से कनेक्शन नहीं बन सका। पक्का करें कि आपका जर्नल चल रहा है ({ "'solstone journal up'" } चलाएँ, जर्नल ऐप खोलें या { "'solstone journal doctor'" } से जाँचें), या TCP पोर्ट चुनने के लिए { "SOLSTONE_CONVEY_PORT" } सेट करें। कोडिंग एजेंट कनेक्ट करने के लिए { "'solstone mcp'" } चलाएँ।
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e74696d656f7574 = जर्नल ने समय पर जवाब नहीं दिया।
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c65 = { "HTTP" } से आपके जर्नल तक नहीं पहुँचा जा सका।
 
-m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c652e7632 = couldn't reach your journal over { "HTTP" }. make sure your journal is running (run { "'solstone journal up'" }, open the journal app, or check { "'solstone journal doctor'" }). to connect a coding agent, run { "'solstone mcp'" }.
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c652e7632 = { "HTTP" } के ज़रिए आपके जर्नल से कनेक्शन नहीं बन सका। पक्का करें कि आपका जर्नल चल रहा है ({ "'solstone journal up'" } चलाएँ, जर्नल ऐप खोलें या { "'solstone journal doctor'" } से जाँचें)। कोडिंग एजेंट कनेक्ट करने के लिए { "'solstone mcp'" } चलाएँ।
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e7265616461626c65 = जर्नल ने ऐसी त्रुटि लौटाई जिसे पढ़ा नहीं जा सका।
 
@@ -3756,43 +3756,43 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e756e7265616461626c6
    *[other] दायरे के { $count } रिकॉर्ड पढ़े नहीं जा सके। उन्हें ऊपर की गिनती में शामिल नहीं किया गया।
 }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e666f6f746572 = when prompted, enter the pairing code and choose permissions in your browser.
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e666f6f746572 = पूछे जाने पर अपने ब्राउज़र में जोड़ी बनाने का कोड डालें और अनुमतियाँ चुनें।
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e68656164696e67 = connect a coding agent on this computer:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e68656164696e67 = इस कंप्यूटर पर कोडिंग एजेंट कनेक्ट करें:
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e68656c70 = usage: { "solstone journal mcp connect [-h] [--json]" }{ "\u000a" }{ "\u000a" }show how to connect a local coding agent and check local { "MCP" } readiness.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }show this help message and exit{ "\u000a" }{ "  " }{ "--json" }{ "        " }emit machine-readable { "JSON" }{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e68656c70 = इस्तेमाल: { "solstone journal mcp connect [-h] [--json]" }{ "\u000a" }{ "\u000a" }स्थानीय कोडिंग एजेंट कनेक्ट करने का तरीका दिखाएँ और स्थानीय { "MCP" } की तैयारी की स्थिति जाँचें।{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }यह मदद दिखाएँ और बाहर निकलें{ "\u000a" }{ "  " }{ "--json" }{ "        " }मशीन से पढ़ने योग्य { "JSON" } आउटपुट दें{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e636f6e6669672e6572726f72 = local { "MCP" }: { $url } (could not read journal configuration)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e636f6e6669672e6572726f72 = स्थानीय { "MCP" }: { $url } (जर्नल की कॉन्फ़िगरेशन नहीं पढ़ी जा सकी)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e64697361626c6564 = local { "MCP" }: { $url } (turned off in the agents view)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e64697361626c6564 = स्थानीय { "MCP" }: { $url } ("एजेंट" व्यू में बंद है)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6c697374656e696e67 = local { "MCP" }: { $url } (listening)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6c697374656e696e67 = स्थानीय { "MCP" }: { $url } (कनेक्शन स्वीकार कर रहा है)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6e6f742e72756e6e696e67 = local { "MCP" }: { $url } (not running. start your journal with { "solstone journal up" } or open the journal app.)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6e6f742e72756e6e696e67 = स्थानीय { "MCP" }: { $url } (चल नहीं रहा है। { "solstone journal up" } से अपना जर्नल शुरू करें या जर्नल ऐप खोलें।)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e706f72742e696e2e757365 = local { "MCP" }: { $url } (port { $port } is in use by another program)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e706f72742e696e2e757365 = स्थानीय { "MCP" }: { $url } (पोर्ट { $port } किसी दूसरे प्रोग्राम के इस्तेमाल में है)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e756e726561636861626c65 = local { "MCP" }: { $url } (reported running, but it did not answer)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e756e726561636861626c65 = स्थानीय { "MCP" }: { $url } (रिपोर्ट के मुताबिक यह चल रहा है, पर जवाब नहीं मिला)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6e6f742e636f6d70696c6564 = { "solstone journal mcp connect" } is not compiled into this build
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6e6f742e636f6d70696c6564 = { "solstone journal mcp connect" } इस बिल्ड में कंपाइल नहीं है
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e636c6f736564 = pairing window: closed. open your journal's agents view to get a pairing code:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e636c6f736564 = जोड़ी बनाने की समय सीमा: बंद है। जोड़ी बनाने का कोड पाने के लिए अपने जर्नल का "एजेंट" व्यू खोलें:
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6c6f636b6564 = pairing window: locked after too many attempts. open your journal's agents view for a new pairing code:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6c6f636b6564 = जोड़ी बनाने की समय सीमा: बहुत ज़्यादा कोशिशों के बाद लॉक है। जोड़ी बनाने के नए कोड के लिए अपने जर्नल का "एजेंट" व्यू खोलें:
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f70656e = pairing window: open (expires { $expires_at })
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f70656e = जोड़ी बनाने की समय सीमा: खुली है ({ $expires_at } पर खत्म होगी)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f746865722e646f6f72 = pairing window: current pairing code is for another route. open your journal's agents view for a local pairing code:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f746865722e646f6f72 = जोड़ी बनाने की समय सीमा: जोड़ी बनाने का मौजूदा कोड कनेक्शन के किसी दूसरे रास्ते के लिए है। जोड़ी बनाने के स्थानीय कोड के लिए अपने जर्नल का "एजेंट" व्यू खोलें:
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e756e617661696c61626c65 = pairing window: unavailable (could not read { "OAuth" } store)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e756e617661696c61626c65 = जोड़ी बनाने की समय सीमा: उपलब्ध नहीं ({ "OAuth" } स्टोर नहीं पढ़ा जा सका)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e72656d6f74652e68656164696e67 = other active { "MCP" } routes:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e72656d6f74652e68656164696e67 = { "MCP" } कनेक्शन के अन्य सक्रिय रास्ते:
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e756e696e697469616c697a6564 = your journal is not set up on this computer yet. run { "solstone journal setup" } first.
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e756e696e697469616c697a6564 = इस कंप्यूटर पर आपका जर्नल अभी तक सेट अप नहीं है। पहले { "solstone journal setup" } चलाएँ।
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e68656c70 = इस्तेमाल: { "solstone journal mcp [-h] {service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }यह मदद दिखाएँ और बाहर निकलें{ "\u000a" }{ "\u000a" }सबकमांड:{ "\u000a" }{ "  " }{ "service" }{ "               " }{ "MCP" } एंडपॉइंट चलाएँ{ "\u000a" }{ "  " }{ "local-door" }{ "            " }इस कंप्यूटर पर एजेंटों के लिए कनेक्शन चलाएँ{ "\u000a" }{ "  " }{ "status" }{ "                " }{ "MCP" } एंडपॉइंट की स्थिति दिखाएँ{ "\u000a" }{ "  " }{ "token" }{ "                 " }{ "MCP" } बेयरर टोकन सँभालें{ "\u000a" }{ "  " }{ "pairing" }{ "               " }एजेंट से जोड़ी बनाने का कोड सँभालें{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }रजिस्टर किए गए { "OAuth" } क्लाइंट सँभालें{ "\u000a" }{ "  " }{ "permission" }{ "            " }कनेक्शन के लिए पढ़ने की अनुमतियाँ सँभालें{ "\u000a" }{ "  " }{ "activity" }{ "              " }दिखाएँ कि कनेक्शन ने क्या माँगा और हर अनुरोध का क्या नतीजा रहा{ "\u000a" }{ "  " }{ "probe" }{ "                 " }पोर्ट खोले बिना { "MCP" } से एक बार पढ़ें{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e68656c702e7632 = usage: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }{ "  " }{ "connect" }{ "               " }show how to connect a local coding agent and check local { "MCP" } readiness{ "\u000a" }{ "  " }{ "service" }{ "               " }run the { "MCP" } endpoint{ "\u000a" }{ "  " }{ "local-door" }{ "            " }run the connection for agents on this computer{ "\u000a" }{ "  " }{ "status" }{ "                " }show { "MCP" } endpoint status{ "\u000a" }{ "  " }{ "token" }{ "                 " }manage { "MCP" } bearer tokens{ "\u000a" }{ "  " }{ "pairing" }{ "               " }manage the agent pairing code{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }manage registered { "OAuth" } clients{ "\u000a" }{ "  " }{ "permission" }{ "            " }manage connection read permissions{ "\u000a" }{ "  " }{ "activity" }{ "              " }show what connections asked for and how each request ended{ "\u000a" }{ "  " }{ "probe" }{ "                 " }invoke one { "MCP" } read without opening a port{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e68656c702e7632 = इस्तेमाल: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }यह मदद दिखाएँ और बाहर निकलें{ "\u000a" }{ "\u000a" }सबकमांड:{ "\u000a" }{ "  " }{ "connect" }{ "               " }स्थानीय कोडिंग एजेंट कनेक्ट करने का तरीका दिखाएँ और स्थानीय { "MCP" } की तैयारी की स्थिति जाँचें{ "\u000a" }{ "  " }{ "service" }{ "               " }{ "MCP" } एंडपॉइंट चलाएँ{ "\u000a" }{ "  " }{ "local-door" }{ "            " }इस कंप्यूटर पर एजेंटों के लिए कनेक्शन चलाएँ{ "\u000a" }{ "  " }{ "status" }{ "                " }{ "MCP" } एंडपॉइंट की स्थिति दिखाएँ{ "\u000a" }{ "  " }{ "token" }{ "                 " }{ "MCP" } Bearer टोकन प्रबंधित करें{ "\u000a" }{ "  " }{ "pairing" }{ "               " }एजेंट से जोड़ी बनाने का कोड प्रबंधित करें{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }रजिस्टर किए गए { "OAuth" } क्लाइंट प्रबंधित करें{ "\u000a" }{ "  " }{ "permission" }{ "            " }कनेक्शन के लिए पढ़ने की अनुमतियाँ प्रबंधित करें{ "\u000a" }{ "  " }{ "activity" }{ "              " }दिखाएँ कि कनेक्शन ने क्या माँगा और हर अनुरोध का क्या नतीजा रहा{ "\u000a" }{ "  " }{ "probe" }{ "                 " }पोर्ट खोले बिना { "MCP" } से एक बार पढ़ें{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e6c6f63616c2e646f6f722e68656c70 = इस्तेमाल: { "solstone journal mcp local-door [-h]" }{ "\u000a" }{ "\u000a" }इस कंप्यूटर पर एजेंटों के लिए कनेक्शन चलाएँ।{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }यह मदद दिखाएँ और बाहर निकलें{ "\u000a" }
 
@@ -3964,7 +3964,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e746f6b656e2e756e74696c2e796f752e67726
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7573616765 = इस्तेमाल: { "solstone journal mcp [-h] {service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e75736167652e7632 = usage: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e75736167652e7632 = इस्तेमाल: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6e617669676174652e6572726f722e69732e6e6f2e6c6f6e6765722e737570706f727465642e7075742e66616365742e73656c656374696f6e2e696e2e7468652e64657374696e6174696f6e2e75726c2e666f72 = { "solstone journal navigate" }: त्रुटि: { $option } अब समर्थित नहीं है। पहलू का चुनाव गंतव्य के { "URL" } में दें। उदाहरण: { "/app/entities?facet=work." }
 
@@ -4040,7 +4040,7 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e61637469766974792e6d757
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e61637469766974792e756e6b6e6f776e2e6f7074696f6e2e61636365707465642e746f6b656e2e6f617574682e637265617465642e746f6f6c2e6f7574636f6d652e6461792e66726f6d2e6461792e746f2e6c696d69742e6a736f6e2e6f74686572 = { $command }: त्रुटि: विकल्प { $other } पहचाना नहीं गया। मान्य विकल्प: { "--token" }, { "--oauth" }, { "--created" }, { "--tool" }, { "--outcome" }, { "--day-from" }, { "--day-to" }, { "--limit" }, { "--json" }
 
-m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e636f6e6e6563742e756e65787065637465642e617267 = { $command }: error: unrecognized argument for { "connect" }: { $value }
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e636f6e6e6563742e756e65787065637465642e617267 = { $command }: त्रुटि: { "connect" } के लिए आर्ग्युमेंट पहचाना नहीं गया: { $value }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e696e76616c69642e6d63702e636f6d6d616e642e76616c7565 = { $command }: त्रुटि: अमान्य { "MCP" } कमांड: { $value }
 
@@ -4096,7 +4096,7 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70726f62652e65787065637
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70726f62652e746f6f6c2e69732e7265717569726564 = { $command }: त्रुटि: { "--tool" } ज़रूरी है
 
-m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e72657175697265642e7632 = { $command }: error: the following arguments are required: { "connect" }, { "service" }, { "local-door" }, { "status" }, { "token" }, { "pairing" }, { "oauth" }, { "permission" }, { "activity" }, { "probe" }
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e72657175697265642e7632 = { $command }: त्रुटि: ये आर्ग्युमेंट ज़रूरी हैं: { "connect" }, { "service" }, { "local-door" }, { "status" }, { "token" }, { "pairing" }, { "oauth" }, { "permission" }, { "activity" }, { "probe" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e637265617465642e63616e6e6f742e62652e757365642e776974682e746f6b656e = { $command }: त्रुटि: { "--created" } को { "--token" } के साथ इस्तेमाल नहीं कर सकते
 
@@ -7276,23 +7276,23 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e74726173682e756e66696e69736
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e74726173682e756e6b6e6f776e = इस बिल्ड में उसे वापस नहीं ला सकते
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f63746f72 = check journal status and local prerequisites
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f63746f72 = जर्नल की स्थिति और स्थानीय ज़रूरी शर्तें जाँचें
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f776e = stop your journal
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f776e = अपना जर्नल बंद करें
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6d6370 = connect coding agents and inspect local or remote { "MCP" } routes
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6d6370 = कोडिंग एजेंट कनेक्ट करें और { "MCP" } कनेक्शन के स्थानीय या रिमोट रास्ते जाँचें
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6f70656e = open your journal in your browser (for example: { "solstone journal open /app/agents/" })
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6f70656e = अपने ब्राउज़र में अपना जर्नल खोलें (उदाहरण के लिए: { "solstone journal open /app/agents/" })
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7365747570 = set up your journal on this computer
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7365747570 = इस कंप्यूटर पर अपना जर्नल सेट अप करें
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e737461747573 = show whether your journal exists and how many days it holds
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e737461747573 = दिखाएँ कि आपका जर्नल मौजूद है या नहीं और उसमें कितने दिन हैं
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7570 = start your journal and wait until it is ready
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7570 = अपना जर्नल शुरू करें और उसके तैयार होने तक प्रतीक्षा करें
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f76657276696577 = { "solstone journal" } - इस कंप्यूटर पर जर्नल{ "\u000a" }{ "\u000a" }इस्तेमाल: { "solstone journal <command> [args...]" }{ "\u000a" }{ "\u000a" }{ "'journal'" } अब '{ "solstone journal" }' है। इसी कंप्यूटर पर जर्नल के साथ काम करने के लिए यह कमांड चलाएँ।{ "\u000a" }{ "\u000a" }लोकल कमांड:{ "\u000a" }{ $commands }{ "\u000a" }{ "\u000a" }प्रक्रियाओं के कमांड:{ "\u000a" }{ $processes }{ "\u000a" }{ "\u000a" }इस जर्नल के कमांड:{ "\u000a" }{ $local }{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }यह मदद दिखाएँ{ "\u000a" }{ "  -V, --version Show version" }{ "\u000a" }{ "  -v, --verbose Enable verbose mode" }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f766572766965772e7632 = { "solstone journal" } - the journal on this computer{ "\u000a" }{ "\u000a" }usage: { "solstone journal <command> [args...]" }{ "\u000a" }{ "\u000a" }common commands:{ "\u000a" }{ $common }{ "\u000a" }{ "\u000a" }local and maintenance commands:{ "\u000a" }{ $local }{ "\u000a" }{ "\u000a" }service and pipeline commands:{ "\u000a" }{ $processes }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }show this help{ "\u000a" }{ "  -V, --version show version" }{ "\u000a" }{ "  -v, --verbose enable verbose mode" }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f766572766965772e7632 = { "solstone journal" } - इस कंप्यूटर पर जर्नल{ "\u000a" }{ "\u000a" }इस्तेमाल: { "solstone journal <command> [args...]" }{ "\u000a" }{ "\u000a" }सामान्य कमांड:{ "\u000a" }{ $common }{ "\u000a" }{ "\u000a" }स्थानीय और रखरखाव के कमांड:{ "\u000a" }{ $local }{ "\u000a" }{ "\u000a" }सेवा और पाइपलाइन के कमांड:{ "\u000a" }{ $processes }{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }यह मदद दिखाएँ{ "\u000a" }{ "  -V, --version show version" }{ "\u000a" }{ "  -v, --verbose enable verbose mode" }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e70617468 = इस्तेमाल: { "solstone journal path [-h]" }{ "\u000a" }{ "\u000a" }जर्नल के लिए मिला पाथ दिखाएँ।
 
@@ -10529,23 +10529,23 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7573616765 = इस�
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d7075746572 = यह कंप्यूटर
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e61626f7574 = show version and journal build info
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e61626f7574 = वर्शन और जर्नल बिल्ड की जानकारी दिखाएँ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e63616c6c = call a journal app { "API" } (for scripts and admin use)
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e63616c6c = जर्नल ऐप का { "API" } कॉल करें (स्क्रिप्ट और एडमिन के इस्तेमाल के लिए)
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e696d706f7274 = import files or archives into your journal
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e696d706f7274 = अपने जर्नल में फ़ाइलें या आर्काइव इंपोर्ट करें
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6a6f75726e616c = start, stop, open, or inspect the journal on this computer
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6a6f75726e616c = इस कंप्यूटर पर जर्नल को शुरू करें, बंद करें, खोलें या जाँचें
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6c696e6b = pair this computer as a device with a journal on another computer
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6c696e6b = डिवाइस के तौर पर इस कंप्यूटर की किसी दूसरे कंप्यूटर के जर्नल से जोड़ी बनाएँ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6d6370 = connect coding agents ({ "Claude Code" }, { "Codex" }, { "Gemini CLI" }) to your journal
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6d6370 = कोडिंग एजेंटों ({ "Claude Code" }, { "Codex" }, { "Gemini CLI" }) को अपने जर्नल से कनेक्ट करें
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e736b696c6c73 = manage local coding-agent skill files
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e736b696c6c73 = कोडिंग एजेंट की स्थानीय skill फ़ाइलें प्रबंधित करें
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e737461747573 = show journal network and pairing status
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e737461747573 = जर्नल के नेटवर्क और जोड़ी बनाने की स्थिति दिखाएँ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e757064617465 = check for and install { "solstone" } updates
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e757064617465 = { "solstone" } के अपडेट की जाँच करें और उन्हें इंस्टॉल करें
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e6a6f75726e616c = आपका जर्नल
 
@@ -11162,7 +11162,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e756d6272656c6c61 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e74 = त्रुटि: { "--project" } के साथ { "--agent" } { $agent } समर्थित नहीं है। { "--agent all" } या { "--agent claude" } इस्तेमाल करें।
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e742e7632 = error: { "--agent" } { $agent } is not supported with { "--project" }; use { "--agent all" }, { "--agent claude" }, or { "--agent agents" }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e742e7632 = त्रुटि: { "--project" } के साथ { "--agent" } { $agent } समर्थित नहीं है। { "--agent all" }, { "--agent claude" } या { "--agent agents" } इस्तेमाल करें।
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6d697373696e67 = { $path } पर प्रोजेक्ट का skill होना चाहिए
 

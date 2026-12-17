@@ -882,7 +882,23 @@ journal.cli.journal.facet.trash.unfinished = รายการนี้อย�
 
 journal.cli.journal.facet.trash.unknown = รุ่นนี้กู้คืนรายการนั้นไม่ได้
 
+journal.cli.journal.help.desc.doctor = ตรวจสอบสถานะของ journal และข้อกำหนดเบื้องต้นบนเครื่อง
+
+journal.cli.journal.help.desc.down = หยุดการทำงานของ journal ของคุณ
+
+journal.cli.journal.help.desc.mcp = เชื่อมต่อเอเจนต์เขียนโค้ดและตรวจดูช่องทางเชื่อมต่อ { $term } ภายในเครื่องหรือระยะไกล
+
+journal.cli.journal.help.desc.open = เปิด journal ของคุณในเบราว์เซอร์ (เช่น { $example_cmd })
+
+journal.cli.journal.help.desc.setup = ตั้งค่า journal ของคุณบนเครื่องนี้
+
+journal.cli.journal.help.desc.status = แสดงว่ามี journal ของคุณอยู่หรือไม่และเก็บข้อมูลของกี่วันไว้
+
+journal.cli.journal.help.desc.up = เริ่มการทำงานของ journal ของคุณและรอจนกว่าจะพร้อม
+
 journal.cli.journal.help.overview = { $invocation } - journal บนเครื่องนี้{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } ย้ายไปที่ "{ $invocation }" แล้ว ใช้คำสั่งนั้นเพื่อทำงานกับ journal บนเครื่อง{ $line_break }{ $line_break }คำสั่งภายในเครื่อง:{ $line_break }{ $commands }{ $line_break }{ $line_break }คำสั่งสำหรับโปรเซส:{ $line_break }{ $processes }{ $line_break }{ $line_break }คำสั่งสำหรับ journal บนเครื่อง:{ $line_break }{ $local }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }แสดงวิธีใช้นี้{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
+journal.cli.journal.help.overview.v2 = { $invocation } - journal บนเครื่องนี้{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }คำสั่งที่ใช้บ่อย:{ $line_break }{ $common }{ $line_break }{ $line_break }คำสั่งภายในเครื่องและการบำรุงรักษา:{ $line_break }{ $local }{ $line_break }{ $line_break }คำสั่งบริการและไปป์ไลน์:{ $line_break }{ $processes }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }แสดงวิธีใช้นี้{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }แสดงพาธ journal ที่ระบบระบุได้
 
@@ -2440,6 +2456,24 @@ journal.cli.sol.help.command.usage = Usage: { $syntax }
 
 journal.cli.sol.help.computer = เครื่องนี้
 
+journal.cli.sol.help.desc.about = แสดงเวอร์ชันและข้อมูลบิลด์ของ journal
+
+journal.cli.sol.help.desc.call = เรียกใช้ { $api_term } ของแอป journal (สำหรับสคริปต์และงานดูแลระบบ)
+
+journal.cli.sol.help.desc.import = นำเข้าไฟล์หรือไฟล์เก็บถาวรลงใน journal ของคุณ
+
+journal.cli.sol.help.desc.journal = เริ่ม หยุด เปิด หรือตรวจดู journal บนเครื่องนี้
+
+journal.cli.sol.help.desc.link = จับคู่คอมพิวเตอร์เครื่องนี้ในฐานะอุปกรณ์กับ journal บนคอมพิวเตอร์อีกเครื่อง
+
+journal.cli.sol.help.desc.mcp = เชื่อมต่อเอเจนต์เขียนโค้ด ({ $claude_code }, { $codex }, { $gemini_cli }) กับ journal ของคุณ
+
+journal.cli.sol.help.desc.skills = จัดการไฟล์ skill ของเอเจนต์เขียนโค้ดบนเครื่อง
+
+journal.cli.sol.help.desc.status = แสดงสถานะเครือข่ายและการจับคู่ของ journal
+
+journal.cli.sol.help.desc.update = ตรวจสอบและติดตั้งรายการอัปเดตของ { $solstone_name }
+
 journal.cli.sol.help.journal = journal ของคุณ
 
 journal.cli.sol.help.operation = การทำงาน: { $operation }
@@ -2993,6 +3027,8 @@ journal.cli.sol.skills.payload.project = ข้อผิดพลาด: คว�
 journal.cli.sol.skills.payload.umbrella = ข้อผิดพลาด: ควรพบ skill หลักที่มาพร้อมโปรแกรมที่ { $skill_file } ({ $path })
 
 journal.cli.sol.skills.project.agent = ข้อผิดพลาด: { $agent_flag } { $agent } ใช้ร่วมกับ { $project_flag } ไม่ได้ ให้ใช้ { $all_option } หรือ { $claude_option }
+
+journal.cli.sol.skills.project.agent.v2 = ข้อผิดพลาด: { $agent_flag } { $agent } ใช้ร่วมกับ { $project_flag } ไม่ได้ ให้ใช้ { $all_option }, { $claude_option } หรือ { $agents_option }
 
 journal.cli.sol.skills.project.missing = ควรพบ skill ของโปรเจกต์ที่ { $path }
 

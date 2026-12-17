@@ -924,7 +924,23 @@ journal.cli.journal.facet.trash.unfinished = यह ट्रैश में �
 
 journal.cli.journal.facet.trash.unknown = इस बिल्ड में उसे वापस नहीं ला सकते
 
+journal.cli.journal.help.desc.doctor = जर्नल की स्थिति और स्थानीय ज़रूरी शर्तें जाँचें
+
+journal.cli.journal.help.desc.down = अपना जर्नल बंद करें
+
+journal.cli.journal.help.desc.mcp = कोडिंग एजेंट कनेक्ट करें और { $term } कनेक्शन के स्थानीय या रिमोट रास्ते जाँचें
+
+journal.cli.journal.help.desc.open = अपने ब्राउज़र में अपना जर्नल खोलें (उदाहरण के लिए: { $example_cmd })
+
+journal.cli.journal.help.desc.setup = इस कंप्यूटर पर अपना जर्नल सेट अप करें
+
+journal.cli.journal.help.desc.status = दिखाएँ कि आपका जर्नल मौजूद है या नहीं और उसमें कितने दिन हैं
+
+journal.cli.journal.help.desc.up = अपना जर्नल शुरू करें और उसके तैयार होने तक प्रतीक्षा करें
+
 journal.cli.journal.help.overview = { $invocation } - इस कंप्यूटर पर जर्नल{ $line_break }{ $line_break }इस्तेमाल: { $syntax }{ $line_break }{ $line_break }{ $old_command } अब '{ $invocation }' है। इसी कंप्यूटर पर जर्नल के साथ काम करने के लिए यह कमांड चलाएँ।{ $line_break }{ $line_break }लोकल कमांड:{ $line_break }{ $commands }{ $line_break }{ $line_break }प्रक्रियाओं के कमांड:{ $line_break }{ $processes }{ $line_break }{ $line_break }इस जर्नल के कमांड:{ $line_break }{ $local }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }यह मदद दिखाएँ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
+journal.cli.journal.help.overview.v2 = { $invocation } - इस कंप्यूटर पर जर्नल{ $line_break }{ $line_break }इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सामान्य कमांड:{ $line_break }{ $common }{ $line_break }{ $line_break }स्थानीय और रखरखाव के कमांड:{ $line_break }{ $local }{ $line_break }{ $line_break }सेवा और पाइपलाइन के कमांड:{ $line_break }{ $processes }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }यह मदद दिखाएँ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }जर्नल के लिए मिला पाथ दिखाएँ।
 
@@ -2627,6 +2643,24 @@ journal.cli.sol.help.command.usage = इस्तेमाल: { $syntax }
 
 journal.cli.sol.help.computer = यह कंप्यूटर
 
+journal.cli.sol.help.desc.about = वर्शन और जर्नल बिल्ड की जानकारी दिखाएँ
+
+journal.cli.sol.help.desc.call = जर्नल ऐप का { $api_term } कॉल करें (स्क्रिप्ट और एडमिन के इस्तेमाल के लिए)
+
+journal.cli.sol.help.desc.import = अपने जर्नल में फ़ाइलें या आर्काइव इंपोर्ट करें
+
+journal.cli.sol.help.desc.journal = इस कंप्यूटर पर जर्नल को शुरू करें, बंद करें, खोलें या जाँचें
+
+journal.cli.sol.help.desc.link = डिवाइस के तौर पर इस कंप्यूटर की किसी दूसरे कंप्यूटर के जर्नल से जोड़ी बनाएँ
+
+journal.cli.sol.help.desc.mcp = कोडिंग एजेंटों ({ $claude_code }, { $codex }, { $gemini_cli }) को अपने जर्नल से कनेक्ट करें
+
+journal.cli.sol.help.desc.skills = कोडिंग एजेंट की स्थानीय skill फ़ाइलें प्रबंधित करें
+
+journal.cli.sol.help.desc.status = जर्नल के नेटवर्क और जोड़ी बनाने की स्थिति दिखाएँ
+
+journal.cli.sol.help.desc.update = { $solstone_name } के अपडेट की जाँच करें और उन्हें इंस्टॉल करें
+
 journal.cli.sol.help.journal = आपका जर्नल
 
 journal.cli.sol.help.operation = ऑपरेशन: { $operation }
@@ -3195,6 +3229,8 @@ journal.cli.sol.skills.payload.project = त्रुटि: { $path } पर �
 journal.cli.sol.skills.payload.umbrella = त्रुटि: { $skill_file } ({ $path }) पर साथ आया मुख्य skill होना चाहिए
 
 journal.cli.sol.skills.project.agent = त्रुटि: { $project_flag } के साथ { $agent_flag } { $agent } समर्थित नहीं है। { $all_option } या { $claude_option } इस्तेमाल करें।
+
+journal.cli.sol.skills.project.agent.v2 = त्रुटि: { $project_flag } के साथ { $agent_flag } { $agent } समर्थित नहीं है। { $all_option }, { $claude_option } या { $agents_option } इस्तेमाल करें।
 
 journal.cli.sol.skills.project.missing = { $path } पर प्रोजेक्ट का skill होना चाहिए
 

@@ -882,7 +882,23 @@ journal.cli.journal.facet.trash.unfinished = 该项已进入回收站，journal 
 
 journal.cli.journal.facet.trash.unknown = 此构建无法恢复它
 
+journal.cli.journal.help.desc.doctor = 检查 journal 状态和本机前置条件
+
+journal.cli.journal.help.desc.down = 停止你的 journal
+
+journal.cli.journal.help.desc.mcp = 连接编程智能体，并查看本机或远程 { $term } 连接途径
+
+journal.cli.journal.help.desc.open = 在浏览器里打开你的 journal（例如：{ $example_cmd }）
+
+journal.cli.journal.help.desc.setup = 在这台电脑上设置你的 journal
+
+journal.cli.journal.help.desc.status = 显示你的 journal 是否存在，以及留着多少天的内容
+
+journal.cli.journal.help.desc.up = 启动你的 journal 并等待就绪
+
 journal.cli.journal.help.overview = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } 已移到 '{ $invocation }'；本机 journal 操作使用该命令。{ $line_break }{ $line_break }本机命令：{ $line_break }{ $commands }{ $line_break }{ $line_break }进程命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }journal 内命令：{ $line_break }{ $local }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+
+journal.cli.journal.help.overview.v2 = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }常用命令：{ $line_break }{ $common }{ $line_break }{ $line_break }本机与维护命令：{ $line_break }{ $local }{ $line_break }{ $line_break }服务与流水线命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }打印解析后的 journal 路径。
 
@@ -2441,6 +2457,24 @@ journal.cli.sol.help.command.usage = 用法：{ $syntax }
 
 journal.cli.sol.help.computer = 这台电脑
 
+journal.cli.sol.help.desc.about = 显示版本和 journal 构建信息
+
+journal.cli.sol.help.desc.call = 调用 journal 应用 { $api_term }（供脚本和管理员使用）
+
+journal.cli.sol.help.desc.import = 把文件或归档文件导入你的 journal
+
+journal.cli.sol.help.desc.journal = 启动、停止、打开或查看这台电脑上的 journal
+
+journal.cli.sol.help.desc.link = 把这台电脑作为设备与另一台电脑上的 journal 配对
+
+journal.cli.sol.help.desc.mcp = 把编程智能体（{ $claude_code }、{ $codex }、{ $gemini_cli }）连接到你的 journal
+
+journal.cli.sol.help.desc.skills = 管理本机编程智能体 skill 文件
+
+journal.cli.sol.help.desc.status = 显示 journal 网络和配对状态
+
+journal.cli.sol.help.desc.update = 检查并安装 { $solstone_name } 更新
+
 journal.cli.sol.help.journal = 你的 journal
 
 journal.cli.sol.help.operation = 操作：{ $operation }
@@ -2994,6 +3028,8 @@ journal.cli.sol.skills.payload.project = 错误：预期在 { $path } 有项目 
 journal.cli.sol.skills.payload.umbrella = 错误：预期在 { $skill_file } 有随附的总入口 skill（{ $path }）
 
 journal.cli.sol.skills.project.agent = 错误：{ $agent_flag } { $agent } 不能与 { $project_flag } 一起使用；改用 { $all_option } 或 { $claude_option }
+
+journal.cli.sol.skills.project.agent.v2 = 错误：{ $agent_flag } { $agent } 不能与 { $project_flag } 一起使用；改用 { $all_option }、{ $claude_option } 或 { $agents_option }
 
 journal.cli.sol.skills.project.missing = 预期在 { $path } 有项目 skill
 

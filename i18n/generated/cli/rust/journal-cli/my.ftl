@@ -1006,13 +1006,13 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6e6f742e7365742e7570 = ဂျ
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c65 = ရွေးထားသော ဂျာနယ်သို့ ချိတ်ဆက်၍မရပါ။ ဂျာနယ် လည်ပတ်နေခြင်းနှင့် socket သို့မဟုတ် ပေါ့တ် မှန်ကန်ခြင်း ရှိမရှိ စစ်ပါ။ TCP ပေါ့တ် ရွေးရန် { "SOLSTONE_CONVEY_PORT" } ကို သတ်မှတ်ပါ။
 
-m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632 = couldn't reach the selected journal. make sure your journal is running (run { "'solstone journal up'" }, open the journal app, or check { "'solstone journal doctor'" }), or set { "SOLSTONE_CONVEY_PORT" } to select a TCP port. to connect a coding agent, run { "'solstone mcp'" }.
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632 = ရွေးထားသော ဂျာနယ်သို့ ချိတ်ဆက်၍မရပါ။ သင့်ဂျာနယ် လည်ပတ်နေကြောင်း သေချာပါစေ ({ "'solstone journal up'" } ကို လုပ်ဆောင်ပါ၊ ဂျာနယ်အက်ပ်ကို ဖွင့်ပါ သို့မဟုတ် { "'solstone journal doctor'" } ဖြင့် စစ်ဆေးပါ) သို့မဟုတ် TCP ပေါ့တ် ရွေးရန် { "SOLSTONE_CONVEY_PORT" } ကို သတ်မှတ်ပါ။ ကုဒ်ရေးအေးဂျင့်ကို ချိတ်ဆက်ရန် { "'solstone mcp'" } ကို လုပ်ဆောင်ပါ။
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e74696d656f7574 = ဂျာနယ်မှ အချိန်မီ အဖြေမရပါ။
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c65 = { "HTTP" } မှတစ်ဆင့် ဂျာနယ်ကို ဆက်သွယ်၍မရပါ။
 
-m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c652e7632 = couldn't reach your journal over { "HTTP" }. make sure your journal is running (run { "'solstone journal up'" }, open the journal app, or check { "'solstone journal doctor'" }). to connect a coding agent, run { "'solstone mcp'" }.
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c652e7632 = { "HTTP" } မှတစ်ဆင့် သင့်ဂျာနယ်ကို ချိတ်ဆက်၍မရပါ။ ဂျာနယ် လည်ပတ်နေကြောင်း သေချာပါစေ ({ "'solstone journal up'" } ကို လုပ်ဆောင်ပါ၊ ဂျာနယ်အက်ပ်ကို ဖွင့်ပါ သို့မဟုတ် { "'solstone journal doctor'" } ဖြင့် စစ်ဆေးပါ)။ ကုဒ်ရေးအေးဂျင့်ကို ချိတ်ဆက်ရန် { "'solstone mcp'" } ကို လုပ်ဆောင်ပါ။
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e7265616461626c65 = ဂျာနယ်မှ ဖတ်၍မရသည့် အမှားအချက်အလက် ပြန်လာသည်။
 
@@ -3638,43 +3638,43 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e61637469766974792e756e7265616461626c6
    *[other] ရက်အပိုင်းအခြားအတွင်းမှ မှတ်တမ်း { $count } ခုကို ခွဲဖတ်၍မရသဖြင့် အထက်ပါ အရေအတွက်တွင် မပါပါ။
 }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e666f6f746572 = when prompted, enter the pairing code and choose permissions in your browser.
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e666f6f746572 = တောင်းဆိုချက် ပေါ်လာသည့်အခါ ဘရောက်ဇာတွင် တွဲချိတ်ကုဒ်ကို ထည့်ပြီး ခွင့်ပြုချက်များကို ရွေးပါ။
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e68656164696e67 = connect a coding agent on this computer:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e636c69656e74732e68656164696e67 = ဤကွန်ပျူတာရှိ ကုဒ်ရေးအေးဂျင့်ကို ချိတ်ဆက်ရန်:
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e68656c70 = usage: { "solstone journal mcp connect [-h] [--json]" }{ "\u000a" }{ "\u000a" }show how to connect a local coding agent and check local { "MCP" } readiness.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }show this help message and exit{ "\u000a" }{ "  " }{ "--json" }{ "        " }emit machine-readable { "JSON" }{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e68656c70 = usage: { "solstone journal mcp connect [-h] [--json]" }{ "\u000a" }{ "\u000a" }စက်တွင်း ကုဒ်ရေးအေးဂျင့် ချိတ်ဆက်နည်းကို ပြပြီး စက်တွင်း { "MCP" } အဆင်သင့်ဖြစ်မဖြစ် စစ်ဆေးပါ။{ "\u000a" }{ "\u000a" }ရွေးစရာများ{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ "\u000a" }{ "  " }{ "--json" }{ "        " }စက်ဖြင့် ဖတ်နိုင်သည့် { "JSON" } ကို ထုတ်သည်{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e636f6e6669672e6572726f72 = local { "MCP" }: { $url } (could not read journal configuration)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e636f6e6669672e6572726f72 = စက်တွင်း { "MCP" }: { $url } (ဂျာနယ်၏ ဖွဲ့စည်းပုံဆက်တင်ကို ဖတ်၍မရပါ)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e64697361626c6564 = local { "MCP" }: { $url } (turned off in the agents view)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e64697361626c6564 = စက်တွင်း { "MCP" }: { $url } (အေးဂျင့်များ မြင်ကွင်းတွင် ပိတ်ထားသည်)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6c697374656e696e67 = local { "MCP" }: { $url } (listening)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6c697374656e696e67 = စက်တွင်း { "MCP" }: { $url } (ချိတ်ဆက်မှုများကို စောင့်လက်ခံနေသည်)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6e6f742e72756e6e696e67 = local { "MCP" }: { $url } (not running. start your journal with { "solstone journal up" } or open the journal app.)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e6e6f742e72756e6e696e67 = စက်တွင်း { "MCP" }: { $url } (လည်ပတ်မနေပါ။ { "solstone journal up" } ဖြင့် သင့်ဂျာနယ်ကို စတင်ပါ သို့မဟုတ် ဂျာနယ်အက်ပ်ကို ဖွင့်ပါ။)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e706f72742e696e2e757365 = local { "MCP" }: { $url } (port { $port } is in use by another program)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e706f72742e696e2e757365 = စက်တွင်း { "MCP" }: { $url } (ပေါ့တ် { $port } ကို အခြားပရိုဂရမ်တစ်ခုက သုံးနေသည်)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e756e726561636861626c65 = local { "MCP" }: { $url } (reported running, but it did not answer)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6c6f63616c2e756e726561636861626c65 = စက်တွင်း { "MCP" }: { $url } (လည်ပတ်နေသည်ဟု ဖော်ပြထားသော်လည်း အဖြေမရပါ)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6e6f742e636f6d70696c6564 = { "solstone journal mcp connect" } is not compiled into this build
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e6e6f742e636f6d70696c6564 = { "solstone journal mcp connect" } ကို ဤဗားရှင်းတွင် ထည့်သွင်းတည်ဆောက်မထားပါ။
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e636c6f736564 = pairing window: closed. open your journal's agents view to get a pairing code:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e636c6f736564 = တွဲချိတ်နိုင်သည့် ကာလ: ပိတ်ထားသည်။ တွဲချိတ်ကုဒ် ရယူရန် သင့်ဂျာနယ်ရှိ အေးဂျင့်များ မြင်ကွင်းကို ဖွင့်ပါ:
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6c6f636b6564 = pairing window: locked after too many attempts. open your journal's agents view for a new pairing code:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6c6f636b6564 = တွဲချိတ်နိုင်သည့် ကာလ: ကြိုးစားသည့် အကြိမ်ရေ များလွန်းသဖြင့် သော့ခတ်ထားသည်။ တွဲချိတ်ကုဒ်အသစ် ရယူရန် သင့်ဂျာနယ်ရှိ အေးဂျင့်များ မြင်ကွင်းကို ဖွင့်ပါ:
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f70656e = pairing window: open (expires { $expires_at })
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f70656e = တွဲချိတ်နိုင်သည့် ကာလ: ဖွင့်ထားသည် ({ $expires_at } တွင် သက်တမ်းကုန်မည်)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f746865722e646f6f72 = pairing window: current pairing code is for another route. open your journal's agents view for a local pairing code:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e6f746865722e646f6f72 = တွဲချိတ်နိုင်သည့် ကာလ: လက်ရှိ တွဲချိတ်ကုဒ်သည် အခြား ချိတ်ဆက်ရာလမ်းကြောင်းအတွက် ဖြစ်သည်။ စက်တွင်းသုံး တွဲချိတ်ကုဒ် ရယူရန် သင့်ဂျာနယ်ရှိ အေးဂျင့်များ မြင်ကွင်းကို ဖွင့်ပါ:
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e756e617661696c61626c65 = pairing window: unavailable (could not read { "OAuth" } store)
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e70616972696e672e756e617661696c61626c65 = တွဲချိတ်နိုင်သည့် ကာလ: မရနိုင်ပါ ({ "OAuth" } သိုလှောင်ရာကို ဖတ်၍မရပါ)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e72656d6f74652e68656164696e67 = other active { "MCP" } routes:
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e72656d6f74652e68656164696e67 = အသက်ဝင်နေသည့် အခြား { "MCP" } ချိတ်ဆက်ရာလမ်းကြောင်းများ :
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e756e696e697469616c697a6564 = your journal is not set up on this computer yet. run { "solstone journal setup" } first.
+m6a6f75726e616c2e636c692e686f73742e6d63702e636f6e6e6563742e756e696e697469616c697a6564 = ဤကွန်ပျူတာတွင် သင့်ဂျာနယ်ကို မစီစဉ်သတ်မှတ်ရသေးပါ။ { "solstone journal setup" } ကို ဦးစွာ လုပ်ဆောင်ပါ။
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e68656c70 = usage: { "solstone journal mcp [-h] {service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }ရွေးစရာများ{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ "\u000a" }{ "\u000a" }ကွန်မန်းခွဲများ{ "\u000a" }{ "  " }{ "service" }{ "               " }{ "MCP" } ချိတ်ဆက်ရာကို လုပ်ဆောင်သည်{ "\u000a" }{ "  " }{ "local-door" }{ "            " }ဤကွန်ပျူတာရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်ရာကို လုပ်ဆောင်သည်{ "\u000a" }{ "  " }{ "status" }{ "                " }{ "MCP" } ချိတ်ဆက်ရာ အခြေအနေကို ပြသည်{ "\u000a" }{ "  " }{ "token" }{ "                 " }{ "MCP" } bearer တိုကင်များကို စီမံသည်{ "\u000a" }{ "  " }{ "pairing" }{ "               " }အေးဂျင့် တွဲချိတ်ကုဒ်ကို စီမံသည်{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }စာရင်းသွင်းထားသော { "OAuth" } ချိတ်ဆက်ပရိုဂရမ်များကို စီမံသည်{ "\u000a" }{ "  " }{ "permission" }{ "            " }ချိတ်ဆက်မှု၏ ဖတ်ခွင့်များကို စီမံသည်{ "\u000a" }{ "  " }{ "activity" }{ "              " }ချိတ်ဆက်မှုများက မည်သည့်အရာ တောင်းဆိုခဲ့သည်နှင့် တောင်းဆိုချက်တစ်ခုစီ မည်သို့ အဆုံးသတ်သည်ကို ပြသည်{ "\u000a" }{ "  " }{ "probe" }{ "                 " }ပေါ့တ် မဖွင့်ဘဲ { "MCP" } ဖတ်မှုတစ်ခုကို ခေါ်သည်{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e68656c702e7632 = usage: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }{ "  " }{ "connect" }{ "               " }show how to connect a local coding agent and check local { "MCP" } readiness{ "\u000a" }{ "  " }{ "service" }{ "               " }run the { "MCP" } endpoint{ "\u000a" }{ "  " }{ "local-door" }{ "            " }run the connection for agents on this computer{ "\u000a" }{ "  " }{ "status" }{ "                " }show { "MCP" } endpoint status{ "\u000a" }{ "  " }{ "token" }{ "                 " }manage { "MCP" } bearer tokens{ "\u000a" }{ "  " }{ "pairing" }{ "               " }manage the agent pairing code{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }manage registered { "OAuth" } clients{ "\u000a" }{ "  " }{ "permission" }{ "            " }manage connection read permissions{ "\u000a" }{ "  " }{ "activity" }{ "              " }show what connections asked for and how each request ended{ "\u000a" }{ "  " }{ "probe" }{ "                 " }invoke one { "MCP" } read without opening a port{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e68656c702e7632 = usage: { "solstone journal mcp [-h] {connect,service,local-door,status,token,pairing,oauth,permission,activity,probe} ..." }{ "\u000a" }{ "\u000a" }ရွေးစရာများ{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ "\u000a" }{ "\u000a" }ကွန်မန်းခွဲများ{ "\u000a" }{ "  " }{ "connect" }{ "               " }စက်တွင်း ကုဒ်ရေးအေးဂျင့် ချိတ်ဆက်နည်းကို ပြပြီး စက်တွင်း { "MCP" } အဆင်သင့်ဖြစ်မဖြစ် စစ်ဆေးသည်{ "\u000a" }{ "  " }{ "service" }{ "               " }{ "MCP" } ချိတ်ဆက်ရာလိပ်စာကို လုပ်ဆောင်သည်{ "\u000a" }{ "  " }{ "local-door" }{ "            " }ဤကွန်ပျူတာရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်မှုကို လုပ်ဆောင်သည်{ "\u000a" }{ "  " }{ "status" }{ "                " }{ "MCP" } ချိတ်ဆက်ရာလိပ်စာ အခြေအနေကို ပြသည်{ "\u000a" }{ "  " }{ "token" }{ "                 " }{ "MCP" } bearer တိုကင်များကို စီမံသည်{ "\u000a" }{ "  " }{ "pairing" }{ "               " }အေးဂျင့် တွဲချိတ်ကုဒ်ကို စီမံသည်{ "\u000a" }{ "  " }{ "oauth" }{ "                 " }မှတ်ပုံတင်ထားသော { "OAuth" } ကလိုင်းယင့်များကို စီမံသည်{ "\u000a" }{ "  " }{ "permission" }{ "            " }ချိတ်ဆက်မှု၏ ဖတ်ခွင့်များကို စီမံသည်{ "\u000a" }{ "  " }{ "activity" }{ "              " }ချိတ်ဆက်မှုများက မည်သည့်အရာ တောင်းဆိုခဲ့သည်နှင့် တောင်းဆိုချက်တစ်ခုစီ မည်သို့ အဆုံးသတ်သည်ကို ပြသည်{ "\u000a" }{ "  " }{ "probe" }{ "                 " }ပေါ့တ် မဖွင့်ဘဲ { "MCP" } ဖတ်မှုတစ်ခုကို ခေါ်သည်{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e6c6f63616c2e646f6f722e68656c70 = usage: { "solstone journal mcp local-door [-h]" }{ "\u000a" }{ "\u000a" }ဤကွန်ပျူတာရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်ရာကို လုပ်ဆောင်ပါ။{ "\u000a" }{ "\u000a" }ရွေးစရာများ{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ "\u000a" }
 
@@ -3922,7 +3922,7 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e61637469766974792e6d757
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e61637469766974792e756e6b6e6f776e2e6f7074696f6e2e61636365707465642e746f6b656e2e6f617574682e637265617465642e746f6f6c2e6f7574636f6d652e6461792e66726f6d2e6461792e746f2e6c696d69742e6a736f6e2e6f74686572 = { $command }: အမှား။ ရွေးစရာ { $other } ကို မသိပါ။ လက်ခံသည်မှာ { "--token" }၊ { "--oauth" }၊ { "--created" }၊ { "--tool" }၊ { "--outcome" }၊ { "--day-from" }၊ { "--day-to" }၊ { "--limit" }၊ { "--json" }
 
-m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e636f6e6e6563742e756e65787065637465642e617267 = { $command }: error: unrecognized argument for { "connect" }: { $value }
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e636f6e6e6563742e756e65787065637465642e617267 = { $command }: အမှား။ { "connect" } အတွက် ပေးသွင်းတန်ဖိုး { $value } ကို မသိပါ။
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e696e76616c69642e6d63702e636f6d6d616e642e76616c7565 = { $command }: အမှား။ { "MCP" } ကွန်မန်း မမှန်ပါ။ { $value }
 
@@ -3978,7 +3978,7 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70726f62652e65787065637
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e70726f62652e746f6f6c2e69732e7265717569726564 = { $command }: အမှား။ { "--tool" } လိုသည်။
 
-m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e72657175697265642e7632 = { $command }: error: the following arguments are required: { "connect" }, { "service" }, { "local-door" }, { "status" }, { "token" }, { "pairing" }, { "oauth" }, { "permission" }, { "activity" }, { "probe" }
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e72657175697265642e7632 = { $command }: အမှား။ အောက်ပါ ပေးသွင်းတန်ဖိုးများ လိုသည်။ { "connect" }၊ { "service" }၊ { "local-door" }၊ { "status" }၊ { "token" }၊ { "pairing" }၊ { "oauth" }၊ { "permission" }၊ { "activity" }၊ { "probe" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7461726765742e637265617465642e63616e6e6f742e62652e757365642e776974682e746f6b656e = { $command }: အမှား။ { "--created" } နှင့် { "--token" } ကို အတူ သုံး၍မရပါ။
 
@@ -7100,23 +7100,23 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e74726173682e756e66696e69736
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e74726173682e756e6b6e6f776e = ဤဗားရှင်းတွင် ၎င်းကို ပြန်လည်ရယူ၍မရပါ
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f63746f72 = check journal status and local prerequisites
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f63746f72 = ဂျာနယ်၏ အခြေအနေနှင့် စက်တွင်း ကြိုတင်လိုအပ်ချက်များကို စစ်ဆေးပါ
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f776e = stop your journal
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e646f776e = ဂျာနယ်ကို ရပ်ပါ
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6d6370 = connect coding agents and inspect local or remote { "MCP" } routes
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6d6370 = ကုဒ်ရေးအေးဂျင့်များကို ချိတ်ဆက်ပြီး စက်တွင်း သို့မဟုတ် အဝေးရှိ { "MCP" } ချိတ်ဆက်ရာလမ်းကြောင်းများကို အသေးစိတ်စစ်ပါ
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6f70656e = open your journal in your browser (for example: { "solstone journal open /app/agents/" })
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e6f70656e = ဘရောက်ဇာတွင် ဂျာနယ်ကို ဖွင့်ပါ (ဥပမာ: { "solstone journal open /app/agents/" })
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7365747570 = set up your journal on this computer
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7365747570 = ဤကွန်ပျူတာတွင် သင့်ဂျာနယ်ကို စီစဉ်သတ်မှတ်ပါ
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e737461747573 = show whether your journal exists and how many days it holds
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e737461747573 = ဂျာနယ် ရှိမရှိနှင့် သိမ်းထားသည့် ရက်အရေအတွက်ကို ပြပါ
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7570 = start your journal and wait until it is ready
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e646573632e7570 = ဂျာနယ်ကို စတင်ပြီး အဆင်သင့်ဖြစ်သည်အထိ စောင့်ပါ
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f76657276696577 = { "solstone journal" } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ "\u000a" }{ "\u000a" }Usage: { "solstone journal <command> [args...]" }{ "\u000a" }{ "\u000a" }{ "'journal'" } ကို '{ "solstone journal" }' သို့ ပြောင်းထားသည်။ စက်တွင်း ဂျာနယ်လုပ်ဆောင်ချက်များအတွက် ထိုအမိန့်ကို သုံးပါ။{ "\u000a" }{ "\u000a" }စက်တွင်း အမိန့်များ:{ "\u000a" }{ $commands }{ "\u000a" }{ "\u000a" }ပရိုဆက်စ် အမိန့်များ:{ "\u000a" }{ $processes }{ "\u000a" }{ "\u000a" }ဂျာနယ်တွင်း အမိန့်များ:{ "\u000a" }{ $local }{ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }ဤအကူအညီကို ပြပါ{ "\u000a" }{ "  -V, --version Show version" }{ "\u000a" }{ "  -v, --verbose Enable verbose mode" }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f766572766965772e7632 = { "solstone journal" } - the journal on this computer{ "\u000a" }{ "\u000a" }usage: { "solstone journal <command> [args...]" }{ "\u000a" }{ "\u000a" }common commands:{ "\u000a" }{ $common }{ "\u000a" }{ "\u000a" }local and maintenance commands:{ "\u000a" }{ $local }{ "\u000a" }{ "\u000a" }service and pipeline commands:{ "\u000a" }{ $processes }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }show this help{ "\u000a" }{ "  -V, --version show version" }{ "\u000a" }{ "  -v, --verbose enable verbose mode" }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f766572766965772e7632 = { "solstone journal" } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ "\u000a" }{ "\u000a" }usage: { "solstone journal <command> [args...]" }{ "\u000a" }{ "\u000a" }အသုံးများသည့် ကွန်မန်းများ :{ "\u000a" }{ $common }{ "\u000a" }{ "\u000a" }စက်တွင်းသုံး ကွန်မန်းများနှင့် ထိန်းသိမ်းမှုဆိုင်ရာ ကွန်မန်းများ :{ "\u000a" }{ $local }{ "\u000a" }{ "\u000a" }ဝန်ဆောင်မှုနှင့် လုပ်ငန်းစဉ်အဆင့်ဆင့်အတွက် ကွန်မန်းများ :{ "\u000a" }{ $processes }{ "\u000a" }{ "\u000a" }ရွေးစရာများ :{ "\u000a" }{ "  " }{ "-h, --help" }{ "    " }ဤအကူအညီကို ပြပါ{ "\u000a" }{ "  -V, --version show version" }{ "\u000a" }{ "  -v, --verbose enable verbose mode" }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e70617468 = usage: { "solstone journal path [-h]" }{ "\u000a" }{ "\u000a" }သတ်မှတ်ပြီးသည့် ဂျာနယ်လမ်းကြောင်းကို ထုတ်ပြပါ။
 
@@ -10172,23 +10172,23 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7573616765 = အသ�
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d7075746572 = ဤကွန်ပျူတာ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e61626f7574 = show version and journal build info
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e61626f7574 = ဗားရှင်းနှင့် ဂျာနယ်ဘီလ်ဒ် အချက်အလက်ကို ပြပါ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e63616c6c = call a journal app { "API" } (for scripts and admin use)
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e63616c6c = ဂျာနယ်အက်ပ်၏ { "API" } ကို ခေါ်ပါ (စခရစ်များနှင့် စီမံခန့်ခွဲရေးအတွက်)
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e696d706f7274 = import files or archives into your journal
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e696d706f7274 = ဖိုင်များ သို့မဟုတ် စုစည်းဖိုင်များကို သင့်ဂျာနယ်ထဲသို့ ထည့်သွင်းပါ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6a6f75726e616c = start, stop, open, or inspect the journal on this computer
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6a6f75726e616c = ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်ကို စတင်ပါ၊ ရပ်ပါ၊ ဖွင့်ပါ သို့မဟုတ် အသေးစိတ်စစ်ပါ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6c696e6b = pair this computer as a device with a journal on another computer
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6c696e6b = ဤကွန်ပျူတာကို စက်တစ်လုံးအဖြစ် အခြားကွန်ပျူတာပေါ်ရှိ ဂျာနယ်နှင့် တွဲချိတ်ပါ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6d6370 = connect coding agents ({ "Claude Code" }, { "Codex" }, { "Gemini CLI" }) to your journal
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e6d6370 = ကုဒ်ရေးအေးဂျင့်များ ({ "Claude Code" }၊ { "Codex" }၊ { "Gemini CLI" }) ကို သင့်ဂျာနယ်သို့ ချိတ်ဆက်ပါ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e736b696c6c73 = manage local coding-agent skill files
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e736b696c6c73 = ကုဒ်ရေးအေးဂျင့်များအတွက် စက်တွင်းရှိ skill ဖိုင်များကို စီမံပါ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e737461747573 = show journal network and pairing status
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e737461747573 = ဂျာနယ်ကွန်ရက် အခြေအနေနှင့် တွဲချိတ်မှု အခြေအနေကို ပြပါ
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e757064617465 = check for and install { "solstone" } updates
+m6a6f75726e616c2e636c692e736f6c2e68656c702e646573632e757064617465 = { "solstone" } အပ်ဒိတ်များ ရှိမရှိ စစ်ဆေးပြီး ထည့်သွင်းပါ
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e6a6f75726e616c = သင့်ဂျာနယ်
 
@@ -10798,7 +10798,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7061796c6f61642e756d6272656c6c61 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e74 = အမှား: { "--agent" } { $agent } ကို { "--project" } နှင့် တွဲသုံး၍မရပါ။ { "--agent all" } သို့မဟုတ် { "--agent claude" } သုံးပါ။
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e742e7632 = error: { "--agent" } { $agent } is not supported with { "--project" }; use { "--agent all" }, { "--agent claude" }, or { "--agent agents" }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6167656e742e7632 = အမှား : { "--agent" } { $agent } ကို { "--project" } နှင့် တွဲသုံးရန် မပံ့ပိုးပါ။ { "--agent all" }၊ { "--agent claude" } သို့မဟုတ် { "--agent agents" } သုံးပါ။
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e70726f6a6563742e6d697373696e67 = { $path } တွင် ပရောဂျက် skill ရှိရမည်
 
