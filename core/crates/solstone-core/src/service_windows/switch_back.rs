@@ -26,9 +26,8 @@ const RUN_END_TIMEOUT: Duration = Duration::from_secs(300);
 /// program may hold its file for a moment.
 const MOVE_ATTEMPTS: usize = 3;
 
-/// A switch that moved the identity record and `config.toml` to `target`, and
-/// then failed to register or start its journal.
-pub(super) struct FailedSwitch {
+/// The contexts and settings on either side of a journal folder change.
+pub(super) struct FolderSwitch {
     pub(super) previous: ServiceContext,
     pub(super) target: ServiceContext,
     pub(super) previous_binding: InstallationBinding,
@@ -44,7 +43,35 @@ pub(super) struct FailedSwitch {
     pub(super) restart_previous: bool,
 }
 
-impl FailedSwitch {
+impl FolderSwitch {
+    pub(super) fn config_failed(
+        &self,
+        error: std::io::Error,
+        rollback: Result<(), IdentityError>,
+        was_running: bool,
+    ) -> ExitCode {
+        let code = task_error(error);
+        if let Err(error) = &rollback {
+            let _ = task_error(error);
+        }
+        let records = [
+            WindowsSwitchRecord::Identity,
+            WindowsSwitchRecord::Config,
+            WindowsSwitchRecord::Task,
+        ]
+        .map(|record| self.named(record));
+        if rollback.is_ok() && records[0] == Side(Previous) && records[2] == Side(Previous) {
+            restore_old_run_intent(&self.previous, was_running, self.restart_previous);
+        }
+        if rollback.is_ok() && WindowsSwitchNamed::restored(records) {
+            return code;
+        }
+        self.report(WindowsSwitchUndo::Unverified {
+            records,
+            running: false,
+        })
+    }
+
     pub(super) fn undo(&self) -> ExitCode {
         let outcome = windows_switch_undo(
             self.restart_previous,
@@ -56,6 +83,10 @@ impl FailedSwitch {
                 start_previous: &mut || start_task(&self.previous).is_ok(),
             },
         );
+        self.report(outcome)
+    }
+
+    fn report(&self, outcome: WindowsSwitchUndo) -> ExitCode {
         // One line, printed last: it is the one the journal app shows.
         match outcome {
             WindowsSwitchUndo::TargetReady => {
@@ -591,6 +622,17 @@ other = 1";
             config_folder(restored.as_deref()).unwrap(),
             Some(PathBuf::from(r"C:\a"))
         );
+    }
+
+    #[test]
+    fn a_failed_config_write_needs_the_task_back_too() {
+        let previous = Side(Previous);
+        assert!(!WindowsSwitchNamed::restored([previous, previous, Third]));
+        assert!(!WindowsSwitchNamed::restored([
+            previous, Unreadable, previous
+        ]));
+        assert!(WindowsSwitchNamed::restored([previous, previous, Absent]));
+        assert!(WindowsSwitchNamed::restored([previous; 3]));
     }
 
     #[test]

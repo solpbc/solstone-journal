@@ -86,6 +86,21 @@ pub enum WindowsSwitchNamed {
     Unreadable,
 }
 
+impl WindowsSwitchNamed {
+    /// An absent registration is valid only when there was no task to restore.
+    pub fn restored(records: [Self; 3]) -> bool {
+        use WindowsSwitchSide::Previous;
+        matches!(
+            records,
+            [
+                Self::Side(Previous),
+                Self::Side(Previous),
+                Self::Side(Previous) | Self::Absent
+            ]
+        )
+    }
+}
+
 /// The three saved records that together choose the journal folder, in the
 /// order a switch writes them.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -242,10 +257,7 @@ pub fn windows_switch_undo(
 
     // An earlier record can change while a later one is being written.
     let restored = SWITCH_RECORDS.map(&mut *steps.named);
-    if !matches!(
-        restored,
-        [Side(Previous), Side(Previous), Side(Previous) | Absent]
-    ) {
+    if !WindowsSwitchNamed::restored(restored) {
         return unsettled(restored, steps.enable);
     }
     if !restart_previous {
