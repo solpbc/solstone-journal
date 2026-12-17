@@ -70,6 +70,72 @@ async fn installed_start_and_reboot() {
     door.shutdown_and_wait().await;
 }
 
+#[tokio::test]
+async fn installed_boot_enforces_migration_and_removal_after_a_legacy_ledger_rewrite() {
+    let f = Fixture::established(2);
+    let mut host = Host::new(&f);
+    let path = f.root.join("link/authorized_clients.json");
+    let original = fs::read(&path).unwrap();
+    let phone = target(&f, 0);
+    let sibling = target(&f, 1);
+    let check_ledger = |present| {
+        let mut ledger = AuthorizationLedger::new(&f.root);
+        assert!(ledger.get(&sibling).is_some());
+        assert_eq!(ledger.get(&phone).is_some(), present);
+    };
+    // Model a historical installation writing only the legacy device list.
+    // The installed journal keeps its own protected state and lineage.
+    let rewrite = || {
+        fs::write(&path, &original).unwrap();
+        private_ledger(&f);
+        check_ledger(true);
+    };
+
+    stage(&mut host, &f);
+    let first = identity_door(&f);
+    first.loopback_carriers.attach(host.boot().unwrap());
+    assert!(first.ensure_started().await);
+    ping(&mut legacy(&f, &first, 0).await).await;
+    drop(accepted(open(&first).await, &f, Carrier::ViaSpl).await);
+    first.shutdown_and_wait().await;
+    drop(first);
+
+    rewrite();
+    let second = identity_door(&f);
+    second.loopback_carriers.attach(host.boot().unwrap());
+    check_ledger(true);
+    assert!(second.ensure_started().await);
+    closed(&mut legacy(&f, &second, 0).await).await;
+    ping(&mut legacy(&f, &second, 1).await).await;
+    drop(accepted(open(&second).await, &f, Carrier::ViaSpl).await);
+    let route = format!("/app/network/api/clients/{phone}");
+    assert_eq!(owner_remove(&f, &second, &route, "", "DELETE").await, 200);
+    check_ledger(false);
+    second.shutdown_and_wait().await;
+    drop(second);
+
+    rewrite();
+    let third = identity_door(&f);
+    third.loopback_carriers.attach(host.boot().unwrap());
+    check_ledger(false);
+    assert!(third.ensure_started().await);
+    let mut retired = legacy(&f, &third, 0).await;
+    let err = timeout(LIMIT, retired.read_u8())
+        .await
+        .unwrap()
+        .unwrap_err();
+    assert!(matches!(
+        err.get_ref()
+            .and_then(|e| e.downcast_ref::<rustls::Error>()),
+        Some(rustls::Error::AlertReceived(
+            rustls::AlertDescription::AccessDenied
+        ))
+    ));
+    refuse(&third, 1, ProofKind::Traffic).await;
+    ping(&mut legacy(&f, &third, 1).await).await;
+    third.shutdown_and_wait().await;
+}
+
 fn stage(h: &mut Host, f: &Fixture) {
     let service = h.boot().unwrap();
     let cid = spl_core::ca::sha256(f.client_der(0));
