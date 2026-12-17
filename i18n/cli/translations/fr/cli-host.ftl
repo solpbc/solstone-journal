@@ -3226,7 +3226,7 @@ journal.cli.host.windows.service.switch.folder.missing = ce dossier de journal n
 
 journal.cli.host.windows.service.switch.rollback.failed = impossible de terminer le basculement de journal ou de restaurer l’association enregistrée précédente ({ $error })
 
-journal.cli.host.windows.service.switch.folder.unwritable = Windows ne te laisse pas enregistrer de fichiers dans { $path }, donc un journal ne peut pas y fonctionner. tu es toujours sur ton journal dans { $current }. obtiens l’autorisation d’enregistrer des fichiers dans ce dossier, puis réessaie.
+journal.cli.host.windows.service.switch.folder.unwritable = windows ne te laisse pas enregistrer de fichiers dans { $path }, donc un journal ne peut pas y fonctionner. tu es toujours sur ton journal dans { $current }. obtiens l’autorisation d’enregistrer des fichiers dans ce dossier, puis réessaie.
 
 journal.cli.host.windows.service.switch.returned.not.started = le journal dans { $target } n’a pas démarré, donc tu es de retour sur celui dans { $previous }, mais il n’a pas démarré non plus. attends une minute, puis démarre ton journal.
 
@@ -3238,7 +3238,7 @@ journal.cli.host.windows.service.switch.stayed = le journal dans { $target } n�
 
 journal.cli.host.windows.service.switch.still.starting = le journal dans { $target } n’a pas démarré, mais il essaie encore, donc tu ne peux pas encore revenir à celui dans { $previous }. redémarre ton ordinateur, puis rebascule vers { $previous }.
 
-journal.cli.host.windows.service.switch.unsettled = le journal dans { $target } n’a pas démarré, et le retour à celui dans { $previous } n’est pas terminé. pour le terminer, lance ceci dans un terminal : { $command }
+journal.cli.host.windows.service.switch.unsettled = le journal dans { $target } n’a pas démarré, et le retour à celui dans { $previous } n’est pas terminé. pour le terminer, exécute ceci dans un terminal : { $command }
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot est indisponible
 

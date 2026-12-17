@@ -718,7 +718,9 @@ fn admit_setup_identity(
     })
 }
 
-fn validate_effective_wrapper_journal(journal: &JournalToken) -> Result<(), IdentityError> {
+pub(crate) fn validate_effective_wrapper_journal(
+    journal: &JournalToken,
+) -> Result<(), IdentityError> {
     wrapper::validate_journal_path_for_wrapper(&journal.to_path_buf()).map_err(|_| {
         IdentityError::AdmissionRefused(
             "effective journal path cannot be represented safely in managed wrappers",
@@ -1394,21 +1396,11 @@ fn rollback_windows_retarget(
     prev_config: Option<&[u8]>,
 ) -> Result<(), String> {
     let mut errors = Vec::new();
-    if let Err(error) = user_config::restore_user_config(&config_path(home_dir), prev_config) {
-        errors.push(format!("config.toml: {error}"));
-    }
     let root = resolve_identity_root(executable_dir, project_root);
     let identity_result = (|| -> Result<(), String> {
         let root_token = root_token_from_path(&root).map_err(|e| e.to_string())?;
         let owner = OwnerBase::at_home(home_dir.to_path_buf(), PlatformTag::current())
             .map_err(|e| e.to_string())?;
-        let current = load_installation_binding(&owner, &root_token).map_err(|e| e.to_string())?;
-        let prev_guard =
-            solstone_core_installation_identity::GuardFields::from_binding(prev_binding);
-        let cur_guard = solstone_core_installation_identity::GuardFields::from_binding(&current);
-        if !cur_guard.same_identity(&prev_guard) || current.journal_token != *new_journal_token {
-            return Ok(());
-        }
         let namespace = namespace_name(PlatformTag::current(), &root_token);
         let mut admission = solstone_core_installation_identity::admit_journal_relocation(
             SetupAdmissionRequest {
@@ -1417,17 +1409,31 @@ fn rollback_windows_retarget(
                 journal_token: new_journal_token.clone(),
                 journal_is_explicit: false,
                 accept_prepared_retarget: false,
-                legacy_manifest: legacy_manifest_evidence(&manifest_path(
-                    &new_journal_token.to_path_buf(),
-                )),
-                artifacts: gather_artifact_evidence(home_dir, &namespace),
+                legacy_manifest:
+                    solstone_core_installation_identity::LegacyManifestEvidence::Absent,
+                artifacts: gather_setup_artifact_evidence(home_dir, &namespace, true)
+                    .artifacts()
+                    .clone(),
             },
             &|token| refuse_journal_in_program_folder(&token.to_path_buf(), executable_dir),
         )
         .map_err(|e| e.to_string())?;
+        let prev_guard =
+            solstone_core_installation_identity::GuardFields::from_binding(prev_binding);
+        let cur_guard =
+            solstone_core_installation_identity::GuardFields::from_binding(admission.binding());
+        if !cur_guard.same_identity(&prev_guard)
+            || admission.binding().journal_token != *new_journal_token
+        {
+            return Ok(());
+        }
         admission
             .retarget_journal(prev_binding.journal_token.clone())
-            .map_err(|e| e.to_string())
+            .map_err(|e| e.to_string())?;
+        if let Err(error) = user_config::restore_user_config(&config_path(home_dir), prev_config) {
+            errors.push(format!("config.toml: {error}"));
+        }
+        Ok(())
     })();
     if let Err(error) = identity_result {
         errors.push(format!("identity: {error}"));
@@ -4505,6 +4511,120 @@ mod tests {
         assert!(should_rollback_windows_retarget(true, 1, false, None));
         assert!(should_rollback_windows_retarget(true, 2, false, None));
         assert!(should_rollback_windows_retarget(true, 1, false, Some(1)));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn rollback_windows_retarget_does_not_clobber_config_after_concurrent_switch() {
+        let root = TestRoot::new("rollback-concurrent");
+        let home = root.join("home");
+        let bin = root.join("bin");
+        let repo = root.join("repo");
+        let journal_a = root.join("journal-a");
+        let journal_b = root.join("journal-b");
+        let journal_c = root.join("journal-c");
+        for dir in [&home, &bin, &repo, &journal_a, &journal_b, &journal_c] {
+            fs::create_dir_all(dir).unwrap();
+        }
+        let owner = OwnerBase::at_home(home.clone(), PlatformTag::Windows).unwrap();
+        let root_token = root_token_from_path(&repo).unwrap();
+        let token_a = journal_token_from_path(&journal_a).unwrap();
+        let token_b = journal_token_from_path(&journal_b).unwrap();
+        let token_c = journal_token_from_path(&journal_c).unwrap();
+        let mut admission = admit_setup(SetupAdmissionRequest {
+            owner: owner.clone(),
+            root_token: root_token.clone(),
+            journal_token: token_a,
+            journal_is_explicit: true,
+            accept_prepared_retarget: false,
+            legacy_manifest: solstone_core_installation_identity::LegacyManifestEvidence::Absent,
+            artifacts: ArtifactBindingEvidence::Fresh,
+        })
+        .unwrap();
+        let prev_binding = admission.binding().clone();
+        let cfg = config_path(&home);
+        user_config::write_user_config(&cfg, &journal_a.to_string_lossy()).unwrap();
+        let prev_config = user_config::snapshot_user_config(&cfg).unwrap();
+
+        // Simulate retarget A -> B followed by a concurrent switch B -> C.
+        admission.retarget_journal(token_b.clone()).unwrap();
+        admission.retarget_journal(token_c.clone()).unwrap();
+        drop(admission);
+        user_config::write_user_config(&cfg, &journal_c.to_string_lossy()).unwrap();
+
+        rollback_windows_retarget(
+            &home,
+            &bin,
+            &repo,
+            &prev_binding,
+            &token_b,
+            prev_config.as_deref(),
+        )
+        .unwrap();
+
+        let current = load_installation_binding(&owner, &root_token).unwrap();
+        assert_eq!(current.journal_token, token_c);
+        assert_eq!(
+            user_config::read_user_config(&cfg)
+                .get("journal")
+                .map(String::as_str),
+            Some(journal_c.to_string_lossy().as_ref())
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn rollback_windows_retarget_restores_identity_and_config_when_uncontended() {
+        let root = TestRoot::new("rollback-uncontended");
+        let home = root.join("home");
+        let bin = root.join("bin");
+        let repo = root.join("repo");
+        let journal_a = root.join("journal-a");
+        let journal_b = root.join("journal-b");
+        for dir in [&home, &bin, &repo, &journal_a, &journal_b] {
+            fs::create_dir_all(dir).unwrap();
+        }
+        let owner = OwnerBase::at_home(home.clone(), PlatformTag::Windows).unwrap();
+        let root_token = root_token_from_path(&repo).unwrap();
+        let token_a = journal_token_from_path(&journal_a).unwrap();
+        let token_b = journal_token_from_path(&journal_b).unwrap();
+        let mut admission = admit_setup(SetupAdmissionRequest {
+            owner: owner.clone(),
+            root_token: root_token.clone(),
+            journal_token: token_a.clone(),
+            journal_is_explicit: true,
+            accept_prepared_retarget: false,
+            legacy_manifest: solstone_core_installation_identity::LegacyManifestEvidence::Absent,
+            artifacts: ArtifactBindingEvidence::Fresh,
+        })
+        .unwrap();
+        let prev_binding = admission.binding().clone();
+        let cfg = config_path(&home);
+        user_config::write_user_config(&cfg, &journal_a.to_string_lossy()).unwrap();
+        let prev_config = user_config::snapshot_user_config(&cfg).unwrap();
+
+        admission.retarget_journal(token_b.clone()).unwrap();
+        drop(admission);
+        user_config::write_user_config(&cfg, &journal_b.to_string_lossy()).unwrap();
+
+        rollback_windows_retarget(
+            &home,
+            &bin,
+            &repo,
+            &prev_binding,
+            &token_b,
+            prev_config.as_deref(),
+        )
+        .unwrap();
+
+        let current = load_installation_binding(&owner, &root_token).unwrap();
+        assert_eq!(current.journal_token, token_a);
+        assert_eq!(
+            user_config::read_user_config(&cfg)
+                .get("journal")
+                .map(String::as_str),
+            Some(journal_a.to_string_lossy().as_ref())
+        );
     }
 
     #[test]

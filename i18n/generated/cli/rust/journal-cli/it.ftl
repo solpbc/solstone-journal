@@ -5228,13 +5228,13 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67 = quella cartella del diario non c'è
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = Windows non ti lascia salvare file in { $path }, quindi lì un diario non può funzionare. sei ancora sul tuo diario in { $current }. ottieni il permesso di salvare file in quella cartella, poi riprova.
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = windows non ti lascia salvare file in { $path }, quindi lì un diario non può funzionare. sei ancora sul tuo diario in { $current }. ottieni il permesso di salvare file in quella cartella, poi riprova.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e6e6f742e73746172746564 = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }, ma neanche quello si è avviato. aspetta un minuto, poi avvia il tuo diario.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e72756e6e696e67 = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }, ed è in esecuzione.
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e73746f70706564 = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }. è ancora fermato, com'era prima del passaggio.
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e73746f70706564 = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }. è ancora fermo, com'era prima del passaggio.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564 = non è stato possibile finire il passaggio a un altro diario né ripristinare il vincolo salvato precedente ({ $error })
 

@@ -419,6 +419,9 @@ pub struct SetupContext<'a> {
     pub check_report_builder: &'a dyn CheckReportBuilder,
     /// Holds setup leases until guarded service publication on Unix, or until
     /// complete guards are saved before service child execution on Windows.
+    /// Windows also releases and re-acquires the admission around the read-only
+    /// `doctor` child because `load_installation_binding` takes an exclusive
+    /// provider lock there.
     pub installation_admission: Option<SetupAdmission>,
     /// Guard-drifted artifacts that must be reconciled even after a prior successful step.
     pub identity_guard_repair_steps: Vec<StepName>,
@@ -1705,7 +1708,101 @@ fn emit_step_result(context: &mut SetupContext<'_>, result: &StepResult, duratio
     }
 }
 
+#[cfg(windows)]
+fn reacquire_doctor_admission(
+    context: &SetupContext<'_>,
+    expected: &solstone_core_installation_identity::InstallationBinding,
+) -> Result<SetupAdmission, StepExecutionError> {
+    use solstone_core_installation_identity::{
+        IdentityError, LegacyManifestEvidence, OwnerBase, SetupAdmissionRequest,
+        admit_journal_relocation,
+    };
+
+    let owner =
+        OwnerBase::at_home(context.home_dir.clone(), expected.platform).map_err(|error| {
+            StepExecutionError::Unhandled {
+                message: SetupText::Diagnostic(format!(
+                    "could not resolve installation identity store after readiness checks: {error}"
+                )),
+            }
+        })?;
+    let artifacts = crate::identity_evidence::gather_setup_artifact_evidence(
+        &context.home_dir,
+        &expected.namespace,
+        true,
+    )
+    .artifacts()
+    .clone();
+    let validate_wrapper = !context.args.skip_wrapper;
+    let reacquired = admit_journal_relocation(
+        SetupAdmissionRequest {
+            owner,
+            root_token: expected.root_token.clone(),
+            journal_token: expected.journal_token.clone(),
+            journal_is_explicit: false,
+            accept_prepared_retarget: false,
+            legacy_manifest: LegacyManifestEvidence::Absent,
+            artifacts,
+        },
+        &|token| {
+            crate::refuse_journal_in_program_folder(
+                &token.to_path_buf(),
+                &context.install_bin_dir,
+            )?;
+            if validate_wrapper {
+                crate::validate_effective_wrapper_journal(token)?;
+            }
+            Ok(())
+        },
+    )
+    .map_err(|error| {
+        let message = match error {
+            IdentityError::AdmissionRefused(reason) if reason.contains("changing") => {
+                "installation identity is no longer adopted after readiness checks; re-run setup"
+                    .to_owned()
+            }
+            other => format!(
+                "could not re-acquire installation identity after readiness checks: {other}"
+            ),
+        };
+        StepExecutionError::Unhandled {
+            message: SetupText::Diagnostic(message),
+        }
+    })?;
+    if reacquired.binding() != expected {
+        return Err(StepExecutionError::Unhandled {
+            message: SetupText::Diagnostic(
+                "installation identity binding changed while readiness checks ran; re-run setup"
+                    .to_owned(),
+            ),
+        });
+    }
+    Ok(reacquired)
+}
+
 fn step_doctor(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecutionError> {
+    // Windows `load_installation_binding` acquires the same exclusive provider
+    // locks that `SetupAdmission` holds. When `doctor --readiness` probes a
+    // running target journal over Callosum, holding the admission here
+    // deadlocks the child until its 90 s silence timeout fires. Release across
+    // the read-only child and verify the exact same binding before any
+    // mutating step runs.
+    #[cfg(windows)]
+    let saved_binding = context
+        .installation_admission
+        .take()
+        .map(|admission| admission.binding().clone());
+    let outcome = run_doctor_step(context);
+    #[cfg(windows)]
+    if let (Some(expected), Ok(result)) = (saved_binding, &outcome)
+        && result.status != StepStatus::Failed
+    {
+        context.installation_admission = Some(reacquire_doctor_admission(context, &expected)?);
+    }
+    outcome
+}
+
+fn run_doctor_step(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecutionError> {
     let request = CommandRequest {
         program: solstone_executable(&context.install_bin_dir),
         args: vec![
@@ -7492,5 +7589,379 @@ mod held_stdin {
         let payload = "x".repeat(256 * 1024);
         assert!(output.stdout.contains(&payload));
         assert!(output.stderr.contains(&payload));
+    }
+}
+
+#[cfg(all(test, windows, feature = "full-tests"))]
+mod doctor_admission_tests {
+    use std::fs;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    use solstone_core_installation_identity::{
+        ArtifactBindingEvidence, LegacyManifestEvidence, OwnerBase, PlatformTag,
+        SetupAdmissionRequest, TestLocalAppData, admit_journal_relocation, admit_setup,
+        journal_token_from_path, load_installation_binding, root_token_from_path,
+    };
+
+    use super::{
+        CheckReportBuilder, CommandOutput, CommandRequest, CommandRunner, LocalProviderReadiness,
+        NoPrompt, ServiceOps, SetupContext, StepStatus, run_setup, step_doctor, step_specs,
+    };
+    use crate::args::{ResolutionContext, parse_args_at, resolve_mode, resolve_setup};
+    use crate::events::{ErrorCode, StepName};
+    use crate::manifest::manifest_path;
+    use crate::user_config::config_path;
+
+    struct DummyServiceOps;
+    impl ServiceOps for DummyServiceOps {
+        fn is_installed(
+            &mut self,
+            _runner: &mut dyn CommandRunner,
+            _journal_path: &std::path::Path,
+        ) -> Result<bool, String> {
+            Ok(false)
+        }
+        fn health_check(
+            &mut self,
+            _runner: &mut dyn CommandRunner,
+            _journal_path: &std::path::Path,
+        ) -> Result<bool, String> {
+            Ok(false)
+        }
+        fn restart(
+            &mut self,
+            _runner: &mut dyn CommandRunner,
+            _journal_path: &std::path::Path,
+        ) -> Result<(), String> {
+            Ok(())
+        }
+        fn up(
+            &mut self,
+            _runner: &mut dyn CommandRunner,
+            _journal_path: &std::path::Path,
+        ) -> Result<CommandOutput, String> {
+            Ok(ok_doctor_output())
+        }
+    }
+
+    struct DummyCheck;
+    impl CheckReportBuilder for DummyCheck {
+        fn local_provider_readiness(&self, _journal: &std::path::Path) -> LocalProviderReadiness {
+            LocalProviderReadiness::Ready
+        }
+    }
+
+    struct HookRunner<F: FnMut(&CommandRequest) -> CommandOutput>(F);
+    impl<F: FnMut(&CommandRequest) -> CommandOutput> CommandRunner for HookRunner<F> {
+        fn run(&mut self, request: &CommandRequest) -> Result<CommandOutput, String> {
+            Ok((self.0)(request))
+        }
+    }
+
+    fn no_probe(_: &SetupContext<'_>) -> Result<bool, String> {
+        Ok(false)
+    }
+
+    fn fixed_now() -> String {
+        "2026-01-01T00:00:00Z".into()
+    }
+
+    fn ok_doctor_output() -> CommandOutput {
+        CommandOutput {
+            exit_code: 0,
+            stdout: "{}".into(),
+            stderr: String::new(),
+            timed_out: false,
+        }
+    }
+
+    #[test]
+    fn windows_step_doctor_releases_and_reacquires_admission() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let home = root.join("home");
+        let cwd = root.join("cwd");
+        let repo = root.join("repo");
+        let bin = root.join("bin");
+        let journal = root.join("journal");
+        let local_app_data = root.join("local-app-data");
+        for d in [&home, &cwd, &repo, &bin, &journal, &local_app_data] {
+            fs::create_dir_all(d).unwrap();
+        }
+        let _override = TestLocalAppData::new(local_app_data);
+        let owner = OwnerBase::at_home(home.clone(), PlatformTag::Windows).unwrap();
+        let root_token = root_token_from_path(&repo).unwrap();
+        let journal_token = journal_token_from_path(&journal).unwrap();
+        let admission = admit_setup(SetupAdmissionRequest {
+            owner: owner.clone(),
+            root_token: root_token.clone(),
+            journal_token,
+            journal_is_explicit: true,
+            accept_prepared_retarget: false,
+            legacy_manifest: LegacyManifestEvidence::Absent,
+            artifacts: ArtifactBindingEvidence::Fresh,
+        })
+        .unwrap();
+        let expected = admission.binding().clone();
+
+        let resolution = ResolutionContext {
+            home_dir: home.clone(),
+            current_dir: cwd.clone(),
+            journal_env: Some(journal.to_string_lossy().into_owned()),
+            journal_variant_env: None,
+            is_source_checkout: false,
+        };
+        let args = parse_args_at(&[], &cwd).unwrap();
+        let resolved = resolve_setup(&args, &resolution);
+        let owner_for_runner = owner.clone();
+        let root_for_runner = root_token.clone();
+        let mut runner = HookRunner(move |_req| {
+            let (tx, rx) = mpsc::channel();
+            let thread_owner = owner_for_runner.clone();
+            let thread_root = root_for_runner.clone();
+            std::thread::spawn(move || {
+                let _ = tx.send(load_installation_binding(&thread_owner, &thread_root));
+            });
+            let loaded = rx
+                .recv_timeout(Duration::from_secs(5))
+                .expect("load_installation_binding deadlocked while step_doctor ran")
+                .expect("load_installation_binding succeeds");
+            assert_eq!(loaded, expected);
+            ok_doctor_output()
+        });
+        let mut prompt = NoPrompt;
+        let mut ops = DummyServiceOps;
+        let check = DummyCheck;
+        let expected_after = admission.binding().clone();
+        let mut ctx = SetupContext {
+            args: &args,
+            resolved: &resolved,
+            mode: resolve_mode(&args, false, false),
+            home_dir: home.clone(),
+            config_path: config_path(&home),
+            journal_path: resolved.journal_path.clone(),
+            current_dir: cwd,
+            project_root: repo,
+            install_bin_dir: bin,
+            manifest_path: manifest_path(&resolved.journal_path),
+            stdin_is_tty: false,
+            stdout_is_tty: false,
+            now: fixed_now,
+            runner: &mut runner,
+            prompt: &mut prompt,
+            events: None,
+            wrapper_backup_dir: None,
+            service_ops: &mut ops,
+            already_keeps_journal_probe: no_probe,
+            is_macos: false,
+            check_report_builder: &check,
+            installation_admission: Some(admission),
+            identity_guard_repair_steps: Vec::new(),
+            legacy_replacement: false,
+            service_install_exit: None,
+        };
+
+        let result = step_doctor(&mut ctx).expect("step_doctor succeeds");
+        assert_eq!(result.status, StepStatus::Ok);
+        assert_eq!(
+            ctx.installation_admission
+                .as_ref()
+                .expect("admission restored after step_doctor")
+                .binding(),
+            &expected_after
+        );
+    }
+
+    #[test]
+    fn windows_step_doctor_fails_when_binding_changes_concurrently() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let home = root.join("home");
+        let cwd = root.join("cwd");
+        let repo = root.join("repo");
+        let bin = root.join("bin");
+        let journal_a = root.join("journal-a");
+        let journal_c = root.join("journal-c");
+        let local_app_data = root.join("local-app-data");
+        for d in [
+            &home,
+            &cwd,
+            &repo,
+            &bin,
+            &journal_a,
+            &journal_c,
+            &local_app_data,
+        ] {
+            fs::create_dir_all(d).unwrap();
+        }
+        let _override = TestLocalAppData::new(local_app_data);
+        let owner = OwnerBase::at_home(home.clone(), PlatformTag::Windows).unwrap();
+        let root_token = root_token_from_path(&repo).unwrap();
+        let token_a = journal_token_from_path(&journal_a).unwrap();
+        let token_c = journal_token_from_path(&journal_c).unwrap();
+        let admission = admit_setup(SetupAdmissionRequest {
+            owner: owner.clone(),
+            root_token: root_token.clone(),
+            journal_token: token_a.clone(),
+            journal_is_explicit: true,
+            accept_prepared_retarget: false,
+            legacy_manifest: LegacyManifestEvidence::Absent,
+            artifacts: ArtifactBindingEvidence::Fresh,
+        })
+        .unwrap();
+
+        let resolution = ResolutionContext {
+            home_dir: home.clone(),
+            current_dir: cwd.clone(),
+            journal_env: Some(journal_a.to_string_lossy().into_owned()),
+            journal_variant_env: None,
+            is_source_checkout: false,
+        };
+        let args = parse_args_at(&[], &cwd).unwrap();
+        let resolved = resolve_setup(&args, &resolution);
+        let owner_for_runner = owner.clone();
+        let root_for_runner = root_token.clone();
+        let token_a_for_runner = token_a.clone();
+        let token_c_for_runner = token_c.clone();
+        let mut runner = HookRunner(move |_req| {
+            let mut other = admit_journal_relocation(
+                SetupAdmissionRequest {
+                    owner: owner_for_runner.clone(),
+                    root_token: root_for_runner.clone(),
+                    journal_token: token_a_for_runner.clone(),
+                    journal_is_explicit: false,
+                    accept_prepared_retarget: false,
+                    legacy_manifest: LegacyManifestEvidence::Absent,
+                    artifacts: ArtifactBindingEvidence::Fresh,
+                },
+                &|_| Ok(()),
+            )
+            .expect("concurrent writer acquires admission during doctor");
+            other.retarget_journal(token_c_for_runner.clone()).unwrap();
+            ok_doctor_output()
+        });
+        let mut prompt = NoPrompt;
+        let mut ops = DummyServiceOps;
+        let check = DummyCheck;
+        let mut ctx = SetupContext {
+            args: &args,
+            resolved: &resolved,
+            mode: resolve_mode(&args, false, false),
+            home_dir: home.clone(),
+            config_path: config_path(&home),
+            journal_path: resolved.journal_path.clone(),
+            current_dir: cwd,
+            project_root: repo,
+            install_bin_dir: bin,
+            manifest_path: manifest_path(&resolved.journal_path),
+            stdin_is_tty: false,
+            stdout_is_tty: false,
+            now: fixed_now,
+            runner: &mut runner,
+            prompt: &mut prompt,
+            events: None,
+            wrapper_backup_dir: None,
+            service_ops: &mut ops,
+            already_keeps_journal_probe: no_probe,
+            is_macos: false,
+            check_report_builder: &check,
+            installation_admission: Some(admission),
+            identity_guard_repair_steps: Vec::new(),
+            legacy_replacement: false,
+            service_install_exit: None,
+        };
+
+        let outcome = run_setup(&mut ctx, &step_specs());
+        assert_ne!(outcome.exit_code, 0);
+        assert_eq!(outcome.ran_steps, vec![StepName::Doctor]);
+        assert!(ctx.installation_admission.is_none());
+    }
+
+    #[test]
+    fn windows_step_doctor_timeout_is_not_masked_by_readmission() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let home = root.join("home");
+        let cwd = root.join("cwd");
+        let repo = root.join("repo");
+        let bin = root.join("bin");
+        let journal = root.join("journal");
+        let local_app_data = root.join("local-app-data");
+        for d in [&home, &cwd, &repo, &bin, &journal, &local_app_data] {
+            fs::create_dir_all(d).unwrap();
+        }
+        let _override = TestLocalAppData::new(local_app_data.clone());
+        let owner = OwnerBase::at_home(home.clone(), PlatformTag::Windows).unwrap();
+        let root_token = root_token_from_path(&repo).unwrap();
+        let journal_token = journal_token_from_path(&journal).unwrap();
+        let admission = admit_setup(SetupAdmissionRequest {
+            owner,
+            root_token,
+            journal_token,
+            journal_is_explicit: true,
+            accept_prepared_retarget: false,
+            legacy_manifest: LegacyManifestEvidence::Absent,
+            artifacts: ArtifactBindingEvidence::Fresh,
+        })
+        .unwrap();
+
+        let resolution = ResolutionContext {
+            home_dir: home.clone(),
+            current_dir: cwd.clone(),
+            journal_env: Some(journal.to_string_lossy().into_owned()),
+            journal_variant_env: None,
+            is_source_checkout: false,
+        };
+        let args = parse_args_at(&[], &cwd).unwrap();
+        let resolved = resolve_setup(&args, &resolution);
+        let owner_path = local_app_data;
+        let mut runner = HookRunner(move |_req| {
+            let _ = fs::remove_dir_all(&owner_path);
+            CommandOutput {
+                exit_code: 1,
+                stdout: String::new(),
+                stderr: "timed out".into(),
+                timed_out: true,
+            }
+        });
+        let mut prompt = NoPrompt;
+        let mut ops = DummyServiceOps;
+        let check = DummyCheck;
+        let mut ctx = SetupContext {
+            args: &args,
+            resolved: &resolved,
+            mode: resolve_mode(&args, false, false),
+            home_dir: home.clone(),
+            config_path: config_path(&home),
+            journal_path: resolved.journal_path.clone(),
+            current_dir: cwd,
+            project_root: repo,
+            install_bin_dir: bin,
+            manifest_path: manifest_path(&resolved.journal_path),
+            stdin_is_tty: false,
+            stdout_is_tty: false,
+            now: fixed_now,
+            runner: &mut runner,
+            prompt: &mut prompt,
+            events: None,
+            wrapper_backup_dir: None,
+            service_ops: &mut ops,
+            already_keeps_journal_probe: no_probe,
+            is_macos: false,
+            check_report_builder: &check,
+            installation_admission: Some(admission),
+            identity_guard_repair_steps: Vec::new(),
+            legacy_replacement: false,
+            service_install_exit: None,
+        };
+
+        let result = step_doctor(&mut ctx).expect("returns DoctorTimeout rather than Unhandled");
+        assert_eq!(result.status, StepStatus::Failed);
+        assert!(matches!(
+            result.error,
+            Some(super::StepErrorPayload::Failure(ref e)) if e.code == ErrorCode::DoctorTimeout
+        ));
+        assert!(ctx.installation_admission.is_none());
     }
 }

@@ -98,28 +98,47 @@ pub fn other_journal_roots(known: &[String], current: Option<&str>) -> Vec<Strin
 
 /// Most recently left existing journal folder reachable from setup.
 ///
-/// Derives from persistent `known` first so quitting and relaunching mid-setup
-/// keeps `go back` visible; falls back to `left_journal` while still on the
-/// folder step before setup has rebound away from `left_journal`.
+/// While creating a new journal, prefers the in-memory `left_journal` first so
+/// `go back` offers the journal the owner just left even when other folders are
+/// remembered and setup has not rebound away from `left_journal` yet. Falls back
+/// to persistent `known` so quitting and relaunching mid-setup keeps `go back`
+/// visible.
 pub fn return_journal_root(
     known: &[String],
     active_journal: Option<&str>,
     left_journal: Option<&str>,
     creating_new_journal: bool,
 ) -> Option<String> {
-    if let Some(first) = other_journal_roots(known, active_journal)
-        .into_iter()
-        .next()
-    {
-        return Some(first);
-    }
     if creating_new_journal
         && let Some(left) = left_journal.map(str::trim).filter(|path| !path.is_empty())
         && Path::new(left).is_dir()
     {
         return Some(left.to_owned());
     }
-    None
+    other_journal_roots(known, active_journal)
+        .into_iter()
+        .next()
+}
+
+/// Envelope pushed to the webview when a background setup-flow event finishes.
+pub fn flow_envelope(view: Value, can_change_journal: bool) -> Value {
+    json!({
+        "type": "flow",
+        "view": view,
+        "can_change_journal": can_change_journal,
+    })
+}
+
+/// Reply envelope sent for a `flow` IPC command, keeping `value` as the raw
+/// setup-flow view while carrying the post-turn `can_change_journal` flag.
+pub fn flow_reply(id: &Value, view: Value, can_change_journal: bool) -> Value {
+    json!({
+        "type": "reply",
+        "id": id,
+        "ok": true,
+        "value": view,
+        "can_change_journal": can_change_journal,
+    })
 }
 
 /// Whether `candidate` equals, encloses, or sits inside any folder in `known` or
@@ -532,6 +551,59 @@ mod tests {
                 true,
             ),
             Some(old.to_string_lossy().into_owned())
+        );
+    }
+
+    #[test]
+    fn return_journal_prefers_left_journal_while_creating_new_with_multiple_known() {
+        let dir = tempfile::tempdir().unwrap();
+        let a = dir.path().join("journal");
+        let b = dir.path().join("journal-2");
+        let missing = dir.path().join("missing");
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        let a_str = a.to_string_lossy().into_owned();
+        let b_str = b.to_string_lossy().into_owned();
+        let missing_str = missing.to_string_lossy().into_owned();
+        let known = vec![b_str.clone(), a_str.clone()];
+
+        assert_eq!(
+            return_journal_root(&known, Some(&a_str), Some(&a_str), true),
+            Some(a_str.clone())
+        );
+        assert_eq!(
+            return_journal_root(&known, Some(&a_str), Some(&a_str), false),
+            Some(b_str.clone())
+        );
+        assert_eq!(
+            return_journal_root(&known, Some(&a_str), None, false),
+            Some(b_str.clone())
+        );
+        assert_eq!(
+            return_journal_root(&known, Some(&a_str), Some(&missing_str), true),
+            Some(b_str)
+        );
+    }
+
+    #[test]
+    fn flow_envelope_and_reply_carry_can_change_journal() {
+        let view = json!({"phase": "mark", "busy": false});
+        assert_eq!(
+            flow_envelope(view.clone(), true),
+            json!({"type": "flow", "view": view, "can_change_journal": true})
+        );
+        assert_eq!(
+            flow_envelope(view.clone(), false),
+            json!({"type": "flow", "view": view, "can_change_journal": false})
+        );
+        let id = json!(7);
+        assert_eq!(
+            flow_reply(&id, view.clone(), true),
+            json!({"type": "reply", "id": 7, "ok": true, "value": view, "can_change_journal": true})
+        );
+        assert_eq!(
+            flow_reply(&id, view.clone(), false),
+            json!({"type": "reply", "id": 7, "ok": true, "value": view, "can_change_journal": false})
         );
     }
 
