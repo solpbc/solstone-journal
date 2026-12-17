@@ -5053,7 +5053,7 @@ mod tests {
                 &|| Ok(()),
             )
             .unwrap();
-            assert!(report.unreadable.is_empty());
+            assert!(report.unreadable.is_empty(), "{:?}", report.unreadable);
             assert!(tasks.is_empty());
             assert!(work_retry::read(journal, &id).unwrap().is_some());
         }

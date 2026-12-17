@@ -372,7 +372,9 @@ pub fn voice_fixture(
     }
     let manifest=json!({"id":id,"source":"glow","owner":true,"opened_at":"2026-01-01T12:00:00Z","duration_ms":300000,"typing_ms":typing,"text":"","media":media}).to_string();
     write("glow.json", manifest.as_bytes());
-    fs::write(dir.join("events.jsonl"),json!({"record_type":"device_ingest","source":"glow","cid":"lab","segment":"120000_300","day":"20260101","stream":"lab_glow","files":files}).to_string()).unwrap();
+    let event = json!({"record_type":"device_ingest","source":"glow","cid":"lab","segment":"120000_300","day":"20260101","stream":"lab_glow","files":files});
+    fs::write(dir.join("events.jsonl"), format!("{event}
+")).unwrap();
     fs::write(
         receipts.join(id),
         json!({"done":true,"day":"20260101","stream":"lab_glow","key":"120000_300","cid":"lab"})
