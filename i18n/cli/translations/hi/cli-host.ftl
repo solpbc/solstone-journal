@@ -3605,7 +3605,7 @@ journal.cli.host.windows.service.switch.config.unreadable = सहेजी ग�
 
 journal.cli.host.windows.service.switch.folder.missing = वह जर्नल फ़ोल्डर वहाँ नहीं है
 
-journal.cli.host.windows.service.switch.rollback.failed = जर्नल बदलना पूरा नहीं हो सका और पहले सहेजी गई बाइंडिंग वापस नहीं लाई जा सकी ({ $error })
+journal.cli.host.windows.service.switch.rollback.failed = यह पक्का नहीं हो सका कि आपका जर्नल किस फ़ोल्डर का इस्तेमाल करता है ({ $error })
 
 journal.cli.host.windows.service.switch.folder.unwritable = Windows आपको { $path } में फ़ाइलें सहेजने नहीं दे रहा, इसलिए वहाँ जर्नल नहीं चल सकता। आप अब भी { $current } वाले अपने जर्नल पर हैं। उस फ़ोल्डर में फ़ाइलें सहेजने की अनुमति लें, फिर कोशिश करें।
 
@@ -3615,10 +3615,11 @@ journal.cli.host.windows.service.switch.returned.running = { $target } वाल
 
 journal.cli.host.windows.service.switch.returned.stopped = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप वापस { $previous } वाले जर्नल पर हैं। वह अब भी बंद है, जैसे बदलने से पहले था।
 
-journal.cli.host.windows.service.switch.stayed = { $target } वाला जर्नल शुरू नहीं हुआ, और { $previous } वाले जर्नल पर लौटना भी नहीं हो सका। आपका जर्नल अब भी { $target } पर सेट है। कुछ मिनट रुकें, फिर { $previous } वाले जर्नल पर लौटें।
+journal.cli.host.windows.service.switch.stayed = आपका जर्नल अब भी { $target } पर सेट है। अगर आपको { $previous } पर लौटना है, तो कुछ मिनट रुकें और फिर से लौटने की कोशिश करें।
 
-journal.cli.host.windows.service.switch.still.starting = { $target } वाला जर्नल शुरू नहीं हुआ, पर वह अब भी कोशिश कर रहा है, इसलिए आप अभी { $previous } वाले जर्नल पर नहीं लौट सकते। अपना कंप्यूटर रीस्टार्ट करें, फिर { $previous } वाले जर्नल पर लौटें।
+journal.cli.host.windows.service.switch.restart = { $target } वाला जर्नल अभी तक बंद नहीं हुआ है। फ़ोल्डर बदलने से पहले अपना कंप्यूटर रीस्टार्ट करें।
 
-journal.cli.host.windows.service.switch.unsettled = { $target } वाला जर्नल शुरू नहीं हुआ, और { $previous } वाले जर्नल पर लौटना पूरा नहीं हुआ। इसे पूरा करने के लिए टर्मिनल में यह चलाएँ: { $command }
+journal.cli.host.windows.service.switch.check.folder = यह पक्का नहीं हो सका कि फ़ोल्डर { $previous } से बदलकर { $target } हो गया है। जाँचें कि आपको कौन-सा फ़ोल्डर इस्तेमाल करना है, फिर उसे दोबारा चुनने की कोशिश करें। अगर ऐसा न हो पाए, तो सहायता टीम से संपर्क करें।
+journal.cli.host.windows.service.switch.changed = फ़ोल्डर बदलते समय आपके जर्नल के फ़ोल्डर की सेटिंग्स बदल गईं। दोबारा कोशिश करने से पहले जाँचें कि आपको कौन-सा फ़ोल्डर इस्तेमाल करना है।
 
 journal.cli.host.windows.service.task.profile.unconfirmed = सेवा के शेड्यूल किए गए काम की सहेजी गई प्रोफ़ाइल की पुष्टि नहीं हो सकी

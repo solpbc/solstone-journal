@@ -5,11 +5,15 @@
 //! to move the saved records, above all when the new folder's journal does not
 //! start. `windows_switch_undo` decides; this module performs its steps.
 
+use WindowsSwitchNamed::{Absent, Elsewhere, Side, Third, Unreadable};
+use WindowsSwitchSide::{Previous, Target};
 use solstone_core_service_unit::{
     WindowsSwitchNamed, WindowsSwitchQuiesce, WindowsSwitchRecord, WindowsSwitchSide,
     WindowsSwitchUndo, WindowsSwitchUndoSteps, windows_switch_undo,
 };
-use solstone_core_setup::user_config::cleanup_journal_from_toml;
+use solstone_core_setup::user_config::{
+    CleanupConfigError, cleanup_journal_from_toml, default_journal,
+};
 
 use super::*;
 
@@ -33,7 +37,8 @@ pub(super) struct FailedSwitch {
     pub(super) home: PathBuf,
     pub(super) config_path: PathBuf,
     pub(super) config_before: Option<Vec<u8>>,
-    pub(super) config_switched: Option<Vec<u8>>,
+    pub(super) config_switched: Vec<u8>,
+    pub(super) registered: bool,
     /// The folder the task named before the switch, if one was registered.
     pub(super) task_before: Option<String>,
     pub(super) restart_previous: bool,
@@ -75,49 +80,36 @@ impl FailedSwitch {
                 self.say("journal.cli.host.windows.service.switch.returned.not.started")
             }
             WindowsSwitchUndo::Kept => self.say("journal.cli.host.windows.service.switch.stayed"),
-            WindowsSwitchUndo::StillRunning => {
-                self.say("journal.cli.host.windows.service.switch.still.starting")
-            }
-            WindowsSwitchUndo::Unverified => {
-                let detail = [
-                    ("identity", WindowsSwitchRecord::Identity),
-                    ("config.toml", WindowsSwitchRecord::Config),
-                    ("task", WindowsSwitchRecord::Task),
-                ]
-                .map(|(name, record)| match self.named(record) {
-                    WindowsSwitchNamed::Side(side) => {
-                        format!("{name}: {}", self.context(side).journal.display())
-                    }
-                    WindowsSwitchNamed::Absent => format!("{name}: none"),
-                    WindowsSwitchNamed::Third => {
-                        format!(
+            WindowsSwitchUndo::StillRunning => task_error(still_running(&self.target.journal)),
+            WindowsSwitchUndo::Unverified { records, running } => {
+                let detail = ["identity", "config.toml", "task"]
+                    .into_iter()
+                    .zip(records)
+                    .map(|(name, record)| match record {
+                        Side(side) => format!("{name}: {}", self.context(side).journal.display()),
+                        Absent => format!("{name}: none"),
+                        Third => format!(
                             "{name}: {}",
                             self.task_before.as_deref().unwrap_or_default()
-                        )
-                    }
-                    WindowsSwitchNamed::Elsewhere => {
-                        format!("{name}: changed")
-                    }
-                    WindowsSwitchNamed::Unreadable => format!("{name}: unreadable"),
-                })
-                .join("; ");
+                        ),
+                        Elsewhere => format!("{name}: changed"),
+                        Unreadable => format!("{name}: unreadable"),
+                    })
+                    .collect::<Vec<_>>()
+                    .join("; ");
                 let _ = task_error(crate::host_display(
                     "journal.cli.host.windows.service.switch.rollback.failed",
                     [("error", &detail)],
                 ));
-                let command = format!(
-                    "solstone journal setup --journal \"{}\" --accept-existing-journal",
-                    self.previous.journal.display()
-                );
-                let _ = task_error(crate::host_display(
-                    "journal.cli.host.windows.service.switch.unsettled",
-                    [
-                        ("target", &self.target.journal.display()),
-                        ("previous", &self.previous.journal.display()),
-                        ("command", &command),
-                    ],
-                ));
-                post_update_drift_exit_code()
+                task_error_with_code(
+                    recovery_message(
+                        records,
+                        running,
+                        &self.target.journal,
+                        &self.previous.journal,
+                    ),
+                    post_update_drift_exit_code(),
+                )
             }
         }
     }
@@ -169,8 +161,9 @@ impl FailedSwitch {
             };
             // Not the target's task (the registration may never have landed),
             // so nothing of the target's runs and there is nothing to disable.
-            if self.task_named(&now) != WindowsSwitchNamed::Side(WindowsSwitchSide::Target) {
-                return WindowsSwitchQuiesce::Ended;
+            if let Some(outcome) = task_quiescence(self.task_named(&now), !now.instances.is_empty())
+            {
+                return outcome;
             }
             if now.state == Some(TASK_STATE_DISABLED) && now.instances.is_empty() {
                 return WindowsSwitchQuiesce::Ended;
@@ -179,7 +172,19 @@ impl FailedSwitch {
             if matches!(waited, WindowsRunWait::Ready(_)) {
                 return WindowsSwitchQuiesce::Ready;
             }
-            match self.disable(&mut refused) {
+            let Some(before) = self.inspect() else {
+                std::thread::sleep(READY_WAIT_SLICE);
+                continue;
+            };
+            if let Some(outcome) =
+                task_quiescence(self.task_named(&before), !before.instances.is_empty())
+            {
+                return outcome;
+            }
+            match self.disable(&before, &mut refused) {
+                Some(now) if self.task_named(&now) == Elsewhere => {
+                    return WindowsSwitchQuiesce::Changed;
+                }
                 Some(now) if now.instances.is_empty() => {}
                 Some(_) if matches!(waited, WindowsRunWait::TimedOut) => {
                     return WindowsSwitchQuiesce::Running;
@@ -195,16 +200,13 @@ impl FailedSwitch {
     }
 
     /// Asked again until the bound, so a refusal is not printed each time.
-    fn disable(&self, refused: &mut Option<String>) -> Option<Snapshot> {
-        let before = self.inspect().filter(|now| {
-            self.task_named(now) == WindowsSwitchNamed::Side(WindowsSwitchSide::Target)
-        })?;
+    fn disable(&self, before: &Snapshot, refused: &mut Option<String>) -> Option<Snapshot> {
         task_scheduler::execute_until(
             &self.target.scheduler,
             &self.target.sid,
             &self.target.guard.id.as_hex(),
             Operation::SetEnabled {
-                before: &before,
+                before,
                 enabled: false,
             },
             Instant::now() + STOP_TIMEOUT,
@@ -237,10 +239,7 @@ impl FailedSwitch {
     fn task_named(&self, task: &Snapshot) -> WindowsSwitchNamed {
         let before = self.task_before.as_deref();
         if !task.present {
-            return match before {
-                None => WindowsSwitchNamed::Absent,
-                Some(_) => WindowsSwitchNamed::Elsewhere,
-            };
+            return missing_task(before, self.registered);
         }
         let Some(definition) = task
             .validation_xml
@@ -249,45 +248,40 @@ impl FailedSwitch {
         else {
             return WindowsSwitchNamed::Unreadable;
         };
-        [WindowsSwitchSide::Previous, WindowsSwitchSide::Target]
-            .into_iter()
-            .find(|side| {
-                let ctx = self.context(*side);
-                definition.action.guard == ctx.guard
-                    && definition.action.journal == definition.working_directory
-                    && Some(definition.working_directory.as_str()) == ctx.journal.to_str()
-            })
-            .map_or_else(
-                || {
-                    if before == Some(definition.working_directory.as_str()) {
-                        WindowsSwitchNamed::Third
-                    } else {
-                        WindowsSwitchNamed::Elsewhere
-                    }
-                },
-                WindowsSwitchNamed::Side,
-            )
+        let ctx = &self.target;
+        let legacy = ctx.public_solstone_exe.with_file_name("journal.exe");
+        // Classify ownership independently of whether a run is active.
+        // The scheduler must still prove the task idle before a retarget.
+        match validate_task_definition_for_install(
+            &definition,
+            &ctx.sid,
+            ctx.public_solstone_exe.to_str().unwrap_or_default(),
+            legacy.to_str().unwrap_or_default(),
+            ctx.journal.to_str().unwrap_or_default(),
+            &ctx.guard,
+            0,
+        ) {
+            Ok(false) => return Side(Target),
+            Err(_) => return Elsewhere,
+            Ok(true) => {}
+        }
+        if definition.action.guard == self.previous.guard
+            && Some(definition.working_directory.as_str()) == self.previous.journal.to_str()
+        {
+            return Side(Previous);
+        }
+        if !self.registered && before == Some(definition.working_directory.as_str()) {
+            Third
+        } else {
+            Elsewhere
+        }
     }
 
     fn config_named(&self, config: Option<&[u8]>) -> WindowsSwitchNamed {
-        // The switch's own bytes first: a file that already named the target
-        // before the switch is the same on both sides.
-        if self.config_switched.is_some() && config == self.config_switched.as_deref() {
-            return WindowsSwitchNamed::Side(WindowsSwitchSide::Target);
+        match config_token(config, &self.home) {
+            Some(token) => self.token_named(&token),
+            None => Unreadable,
         }
-        if config == self.config_before.as_deref() {
-            return WindowsSwitchNamed::Side(WindowsSwitchSide::Previous);
-        }
-        let Some(config) = config else {
-            return WindowsSwitchNamed::Elsewhere;
-        };
-        std::str::from_utf8(config)
-            .ok()
-            .and_then(|text| cleanup_journal_from_toml(text).ok())
-            .and_then(|journal| journal_token_from_path(&journal).ok())
-            .map_or(WindowsSwitchNamed::Unreadable, |token| {
-                self.token_named(&token)
-            })
     }
 
     fn named(&self, record: WindowsSwitchRecord) -> WindowsSwitchNamed {
@@ -310,35 +304,32 @@ impl FailedSwitch {
         }
     }
 
-    fn point(&self, record: WindowsSwitchRecord, side: WindowsSwitchSide) {
+    fn point(&self, record: WindowsSwitchRecord, side: WindowsSwitchSide) -> WindowsSwitchNamed {
+        let mut after = Unreadable;
         for attempt in 0..MOVE_ATTEMPTS {
             if attempt > 0 {
                 std::thread::sleep(Duration::from_secs(1));
             }
-            self.point_once(record, side);
-            if self.named(record) == WindowsSwitchNamed::Side(side) {
-                return;
+            after = self
+                .point_once(record, side)
+                .unwrap_or_else(|| self.named(record));
+            if after == Side(side) || after == Elsewhere {
+                break;
             }
         }
+        after
     }
 
-    /// Move a record only from the other side or from where the switch found it,
-    /// so a change made by something else meanwhile is not written over.
-    fn point_once(&self, record: WindowsSwitchRecord, side: WindowsSwitchSide) {
-        let other = match side {
-            WindowsSwitchSide::Previous => WindowsSwitchSide::Target,
-            WindowsSwitchSide::Target => WindowsSwitchSide::Previous,
-        };
-        let named = self.named(record);
-        if !matches!(
-            named,
-            WindowsSwitchNamed::Absent | WindowsSwitchNamed::Third
-        ) && named != WindowsSwitchNamed::Side(other)
-        {
-            return;
-        }
+    /// Check the same input the writer uses. A refusal returns the observation
+    /// that stopped the move. Otherwise the caller reads the record back.
+    fn point_once(
+        &self,
+        record: WindowsSwitchRecord,
+        side: WindowsSwitchSide,
+    ) -> Option<WindowsSwitchNamed> {
         match record {
             WindowsSwitchRecord::Identity => {
+                let other = if side == Previous { Target } else { Previous };
                 let moved = admit_journal_move(
                     &self.home,
                     self.target.owner.clone(),
@@ -347,49 +338,280 @@ impl FailedSwitch {
                     self.token(other).clone(),
                 )
                 .and_then(|mut admission| {
-                    if admission.binding().journal_token == *self.token(other) {
-                        admission.retarget_journal(self.token(side).clone())
-                    } else {
-                        Ok(())
+                    if admission.binding().id != self.previous_binding.id
+                        || admission.binding().generation != self.previous_binding.generation
+                    {
+                        return Ok(Some(Elsewhere));
                     }
+                    let found = self.token_named(&admission.binding().journal_token);
+                    if found != Side(other) {
+                        return Ok(Some(found));
+                    }
+                    admission.retarget_journal(self.token(side).clone())?;
+                    Ok(None)
                 });
-                if let Err(error) = moved {
-                    let _ = task_error(error);
+                match moved {
+                    Ok(found) => return found,
+                    Err(error) => {
+                        let _ = task_error(error);
+                    }
                 }
             }
-            WindowsSwitchRecord::Config => {
-                if let Err(error) = self.point_config(side) {
+            WindowsSwitchRecord::Config => match self.point_config(side) {
+                Ok(found) => return found,
+                Err(error) => {
                     let _ = task_error(format!("config.toml: {error}"));
                 }
-            }
-            // It reports its own failure.
+            },
             WindowsSwitchRecord::Task => {
-                let _ = install_task_detailed(self.context(side), None, None);
+                let before = self.inspect()?;
+                let found = self.task_named(&before);
+                if found == Side(side) || matches!(found, Elsewhere | Unreadable) {
+                    return Some(found);
+                }
+                let _ = install_task_from_snapshot(
+                    self.context(side),
+                    None,
+                    None,
+                    before,
+                    Instant::now() + STOP_TIMEOUT,
+                );
             }
         }
+        None
     }
 
-    /// The exact bytes when nothing else changed the file, otherwise only the
-    /// journal entry, so a setting saved meanwhile is kept.
-    fn point_config(&self, side: WindowsSwitchSide) -> std::io::Result<()> {
-        let (from, to) = match side {
-            WindowsSwitchSide::Previous => (&self.config_switched, &self.config_before),
-            WindowsSwitchSide::Target => (&self.config_before, &self.config_switched),
-        };
-        if from != to && snapshot_user_config(&self.config_path)? == *from {
-            return restore_user_config(&self.config_path, to.as_deref());
+    fn point_config(&self, side: WindowsSwitchSide) -> std::io::Result<Option<WindowsSwitchNamed>> {
+        let current = snapshot_user_config(&self.config_path)?;
+        let found = self.config_named(current.as_deref());
+        if found == Side(side) || matches!(found, Elsewhere | Unreadable) {
+            return Ok(Some(found));
         }
         let journal = self
             .context(side)
             .journal
             .to_str()
             .ok_or_else(|| std::io::Error::other("the journal path is not valid text"))?;
-        write_user_config(&self.config_path, journal).map(|_| ())
+        let next = rollback_config(
+            current.as_deref(),
+            &self.config_switched,
+            self.config_before.as_deref(),
+            journal,
+            &self.home,
+        )?;
+        restore_user_config(&self.config_path, next.as_deref())?;
+        Ok(None)
     }
 
     fn enable(&self) {
-        if let WindowsSwitchNamed::Side(side) = self.named(WindowsSwitchRecord::Task) {
-            restore_old_run_intent(self.context(side), true, true);
+        if let Some(now) = self.inspect()
+            && let Side(side) = self.task_named(&now)
+        {
+            let ctx = self.context(side);
+            if set_task_enabled(ctx, &now, true, Instant::now() + STOP_TIMEOUT).is_err() {
+                let _ = prepare_sign_in_resume(ctx);
+            }
+        }
+    }
+}
+
+fn task_quiescence(task: WindowsSwitchNamed, active: bool) -> Option<WindowsSwitchQuiesce> {
+    use WindowsSwitchQuiesce::{Changed, Ended, Unknown};
+    match task {
+        Side(Target) => None,
+        Elsewhere => Some(Changed),
+        Unreadable => Some(Unknown),
+        _ if active => Some(Unknown),
+        _ => Some(Ended),
+    }
+}
+
+fn missing_task(before: Option<&str>, registered: bool) -> WindowsSwitchNamed {
+    if before.is_none() && !registered {
+        Absent
+    } else {
+        Elsewhere
+    }
+}
+
+fn config_token(bytes: Option<&[u8]>, home: &Path) -> Option<JournalToken> {
+    let path = config_folder(bytes)
+        .ok()?
+        .unwrap_or_else(|| default_journal(home));
+    journal_token_from_path(&path).ok()
+}
+
+pub(super) fn config_error(error: std::io::Error) -> ExitCode {
+    task_error_with_code(
+        crate::host_display(
+            "journal.cli.host.windows.service.switch.config.unreadable",
+            [("error", &error)],
+        ),
+        post_update_drift_exit_code(),
+    )
+}
+
+pub(super) fn prepare_switch(
+    same_binding: bool,
+    original: Option<&[u8]>,
+    before: Option<&[u8]>,
+    target: &str,
+) -> Result<Vec<u8>, ExitCode> {
+    if !same_binding
+        || (before != original
+            && config_folder(before).map_err(config_error)?
+                != config_folder(original).map_err(config_error)?)
+    {
+        return Err(task_error_with_code(
+            crate::host_text("journal.cli.host.windows.service.switch.changed"),
+            post_update_drift_exit_code(),
+        ));
+    }
+    config_with_journal(before, target).map_err(config_error)
+}
+
+fn config_folder(bytes: Option<&[u8]>) -> std::io::Result<Option<PathBuf>> {
+    let text = std::str::from_utf8(bytes.unwrap_or_default()).map_err(std::io::Error::other)?;
+    match cleanup_journal_from_toml(text) {
+        Ok(path) => Ok(Some(path)),
+        Err(CleanupConfigError::MissingJournal) => Ok(None),
+        Err(error) => Err(std::io::Error::other(error)),
+    }
+}
+
+/// Restore exact bytes only when they really select the requested folder.
+/// Otherwise keep all current settings and change just the journal entry.
+fn rollback_config(
+    current: Option<&[u8]>,
+    switched: &[u8],
+    before: Option<&[u8]>,
+    journal: &str,
+    home: &Path,
+) -> std::io::Result<Option<Vec<u8>>> {
+    if current == Some(switched)
+        && config_token(before, home)
+            .is_some_and(|token| Some(token) == journal_token_from_path(Path::new(journal)).ok())
+    {
+        return Ok(before.map(<[u8]>::to_vec));
+    }
+    config_with_journal(current, journal).map(Some)
+}
+
+fn still_running(target: &Path) -> String {
+    crate::host_display(
+        "journal.cli.host.windows.service.switch.restart",
+        [("target", &target.display())],
+    )
+}
+
+fn recovery_message(
+    records: [WindowsSwitchNamed; 3],
+    running: bool,
+    target: &Path,
+    previous: &Path,
+) -> String {
+    let advice = if records.contains(&Elsewhere) {
+        crate::host_text("journal.cli.host.windows.service.switch.changed")
+    } else {
+        crate::host_display(
+            "journal.cli.host.windows.service.switch.check.folder",
+            [
+                ("target", &target.display()),
+                ("previous", &previous.display()),
+            ],
+        )
+    };
+    if running {
+        format!("{} {advice}", still_running(target))
+    } else {
+        advice
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_task_must_be_recognized_before_moving_any_record() {
+        use WindowsSwitchQuiesce::{Changed, Ended, Unknown};
+        assert_eq!(task_quiescence(Unreadable, false), Some(Unknown));
+        assert_eq!(task_quiescence(Side(Target), true), None);
+        assert_eq!(task_quiescence(Third, true), Some(Unknown));
+        assert_eq!(task_quiescence(Third, false), Some(Ended));
+        assert_eq!(
+            task_quiescence(missing_task(None, false), false),
+            Some(Ended)
+        );
+        assert_eq!(
+            task_quiescence(missing_task(None, true), false),
+            Some(Changed)
+        );
+        assert_eq!(
+            task_quiescence(missing_task(Some("a"), false), false),
+            Some(Changed)
+        );
+    }
+
+    #[test]
+    fn a_switch_preserves_edits_on_either_side_of_the_write() {
+        let home = Path::new(r"C:\owner");
+        let original = br"journal = 'C:\a'";
+        let edited = br"journal = 'C:\a'
+other = 1";
+        let changed = br"journal = 'C:\c'";
+        for (same_binding, current) in [(false, original), (true, changed)] {
+            assert_eq!(
+                prepare_switch(same_binding, Some(original), Some(current), r"C:\b"),
+                Err(ExitCode::from(2))
+            );
+        }
+        let switched = prepare_switch(true, Some(original), Some(edited), r"C:\b").unwrap();
+        let restore = |now: &[u8], before: &[u8]| {
+            rollback_config(Some(now), &switched, Some(before), r"C:\a", home)
+                .unwrap()
+                .unwrap()
+        };
+        assert_eq!(restore(&switched, edited), edited);
+        let later = config_with_journal(Some(b"other = 2"), r"C:\b").unwrap();
+        let restored = restore(&later, edited);
+        assert!(
+            std::str::from_utf8(&restored)
+                .unwrap()
+                .contains("other = 2")
+        );
+        assert_eq!(
+            config_folder(Some(&restored)).unwrap(),
+            Some(PathBuf::from(r"C:\a"))
+        );
+        // Original bytes naming a third folder are not a restoration to A.
+        let split = prepare_switch(true, Some(changed), Some(changed), r"C:\b").unwrap();
+        let restored = rollback_config(Some(&split), &split, Some(changed), r"C:\a", home).unwrap();
+        assert_eq!(
+            config_folder(restored.as_deref()).unwrap(),
+            Some(PathBuf::from(r"C:\a"))
+        );
+    }
+
+    #[test]
+    fn only_a_verified_default_can_restore_an_absent_journal_setting() {
+        let home = Path::new(r"C:\owner");
+        for before in [None, Some(b"other = 1".as_slice())] {
+            let switched = config_with_journal(before, r"C:\b").unwrap();
+            let restored = rollback_config(
+                Some(&switched),
+                &switched,
+                before,
+                r"C:\owner\journal",
+                home,
+            )
+            .unwrap();
+            assert_eq!(restored.as_deref(), before);
+            let fallback = rollback_config(before, &switched, before, r"C:\b", home).unwrap();
+            assert_eq!(
+                config_folder(fallback.as_deref()).unwrap(),
+                Some(PathBuf::from(r"C:\b"))
+            );
         }
     }
 }

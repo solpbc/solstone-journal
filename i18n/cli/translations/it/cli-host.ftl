@@ -3224,7 +3224,7 @@ journal.cli.host.windows.service.switch.config.unreadable = non è stato possibi
 
 journal.cli.host.windows.service.switch.folder.missing = quella cartella del diario non c'è
 
-journal.cli.host.windows.service.switch.rollback.failed = non è stato possibile finire il passaggio a un altro diario né ripristinare il vincolo salvato precedente ({ $error })
+journal.cli.host.windows.service.switch.rollback.failed = non è stato possibile confermare quale cartella usa il tuo diario ({ $error })
 
 journal.cli.host.windows.service.switch.folder.unwritable = windows non ti lascia salvare file in { $path }, quindi lì un diario non può funzionare. sei ancora sul tuo diario in { $current }. ottieni il permesso di salvare file in quella cartella, poi riprova.
 
@@ -3234,11 +3234,12 @@ journal.cli.host.windows.service.switch.returned.running = il diario in { $targe
 
 journal.cli.host.windows.service.switch.returned.stopped = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }. è ancora fermo, com'era prima del passaggio.
 
-journal.cli.host.windows.service.switch.stayed = il diario in { $target } non si è avviato, e non è stato possibile tornare a quello in { $previous }. il tuo diario è ancora impostato su { $target }. aspetta qualche minuto, poi torna a { $previous }.
+journal.cli.host.windows.service.switch.stayed = il tuo diario è ancora impostato su { $target }. se vuoi tornare a { $previous }, aspetta qualche minuto, poi riprova.
 
-journal.cli.host.windows.service.switch.still.starting = il diario in { $target } non si è avviato, ma ci sta ancora provando, quindi non puoi ancora tornare a quello in { $previous }. riavvia il computer, poi torna a { $previous }.
+journal.cli.host.windows.service.switch.restart = il diario in { $target } non si è ancora fermato. riavvia il computer prima di cambiare cartella.
 
-journal.cli.host.windows.service.switch.unsettled = il diario in { $target } non si è avviato, e il ritorno a quello in { $previous } non è stato completato. per completarlo, esegui questo in un terminale: { $command }
+journal.cli.host.windows.service.switch.check.folder = non è stato possibile confermare il passaggio da { $previous } a { $target }. controlla quale cartella vuoi usare, poi prova a selezionarla di nuovo. se non ci riesci, contatta il supporto.
+journal.cli.host.windows.service.switch.changed = le impostazioni della cartella del tuo diario sono cambiate durante il passaggio. controlla quale cartella vuoi usare prima di riprovare.
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot non è disponibile
 

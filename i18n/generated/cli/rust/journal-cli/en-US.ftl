@@ -5079,11 +5079,17 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7375706572766
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73757065727669736f722e72656164696e6573732e7265616479 = Supervisor readiness: ready
 
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6368616e676564 = your journal's folder settings changed during the switch. check which folder you want to use before trying again.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636865636b2e666f6c646572 = couldn't confirm the switch from { $previous } to { $target }. check which folder you want to use, then try choosing it again. if you can't, contact support.
+
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636f6e6669672e756e7265616461626c65 = couldn't read saved journal settings: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67 = that journal folder isn't there
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = windows won't let you save files in { $path }, so a journal can't run there. you're still on your journal in { $current }. get permission to save files in that folder, then try again.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657374617274 = the journal in { $target } hasn't stopped yet. restart your computer before switching folders.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e6e6f742e73746172746564 = the journal in { $target } didn't start, so you're back to the one in { $previous }, but that one didn't start either. wait a minute, then start your journal.
 
@@ -5091,13 +5097,9 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e73746f70706564 = the journal in { $target } didn't start, so you're back to the one in { $previous }. it's still stopped, as it was before you switched.
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564 = couldn't finish switching journals or restore the previous saved binding ({ $error })
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564 = couldn't confirm which folder your journal uses ({ $error })
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e737461796564 = the journal in { $target } didn't start, and going back to the one in { $previous } didn't work. your journal is still set to { $target }. wait a few minutes, then switch back to { $previous }.
-
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e7374696c6c2e7374617274696e67 = the journal in { $target } didn't start, but it's still trying, so you can't go back to the one in { $previous } yet. restart your computer, then switch back to { $previous }.
-
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e756e736574746c6564 = the journal in { $target } didn't start, and going back to the one in { $previous } didn't finish. to finish it, run this in a terminal: { $command }
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e737461796564 = your journal is still set to { $target }. if you want to go back to { $previous }, wait a few minutes, then try switching back.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73797374656d726f6f742e69732e756e617661696c61626c65 = SystemRoot is unavailable
 

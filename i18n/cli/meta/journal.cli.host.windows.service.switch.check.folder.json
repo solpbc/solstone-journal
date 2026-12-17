@@ -1,0 +1,25 @@
+{
+  "description": "The saved settings disagree or cannot be checked. The owner needs to decide which folder to use.",
+  "context": "Windows journal app or terminal. Keep the message on one line. $previous is the original folder path. $target is the requested folder path.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "previous",
+      "type": "string"
+    },
+    {
+      "name": "target",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "606ee5bbf444bbad76e182b018d196c0235085f177ce5770b7e4c7f2c1c25402",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

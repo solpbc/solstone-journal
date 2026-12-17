@@ -3494,7 +3494,7 @@ journal.cli.host.windows.service.switch.folder.missing = ထိုဂျာန�
 
 journal.cli.host.windows.service.switch.config.unreadable = သိမ်းထားသည့် ဂျာနယ် ဆက်တင်များကို ဖတ်၍မရပါ: { $error }
 
-journal.cli.host.windows.service.switch.rollback.failed = ဂျာနယ်ပြောင်းခြင်းကို အပြီးမသတ်နိုင်သလို ယခင် သိမ်းထားသော တွဲချိတ်သတ်မှတ်ချက်ကိုလည်း ပြန်မထားနိုင်ပါ ({ $error })။
+journal.cli.host.windows.service.switch.rollback.failed = သင့်ဂျာနယ်သည် မည်သည့်ဖိုင်တွဲကို သုံးနေသည်ကို အတည်မပြုနိုင်ပါ ({ $error })
 
 journal.cli.host.windows.service.switch.folder.unwritable = windows က { $path } ထဲတွင် ဖိုင်များ သိမ်းခွင့်မပြုသဖြင့် ထိုနေရာတွင် ဂျာနယ် မလည်ပတ်နိုင်ပါ။ { $current } ထဲရှိ ဂျာနယ်ကိုပင် ဆက်သုံးနေသည်။ ထိုဖိုင်တွဲထဲတွင် ဖိုင်များ သိမ်းခွင့် ရယူပြီးမှ ထပ်စမ်းပါ။
 
@@ -3504,10 +3504,11 @@ journal.cli.host.windows.service.switch.returned.running = { $target } ထဲရ
 
 journal.cli.host.windows.service.switch.returned.stopped = { $target } ထဲရှိ ဂျာနယ် မစတင်သဖြင့် { $previous } ထဲရှိ ဂျာနယ်သို့ ပြန်ရောက်နေသည်။ မပြောင်းမီကအတိုင်း ရပ်ထားဆဲဖြစ်သည်။
 
-journal.cli.host.windows.service.switch.stayed = { $target } ထဲရှိ ဂျာနယ် မစတင်ပါ၊ { $previous } ထဲရှိ ဂျာနယ်သို့လည်း ပြန်မသွားနိုင်ပါ။ ဂျာနယ်ကို { $target } တွင် သတ်မှတ်ထားဆဲဖြစ်သည်။ မိနစ်အနည်းငယ် စောင့်ပြီးမှ { $previous } သို့ ပြန်ပြောင်းပါ။
+journal.cli.host.windows.service.switch.stayed = သင့်ဂျာနယ်ကို { $target } တွင် သတ်မှတ်ထားဆဲဖြစ်သည်။ { $previous } သို့ ပြန်ပြောင်းလိုပါက မိနစ်အနည်းငယ်စောင့်ပြီးမှ ပြန်ပြောင်းကြည့်ပါ။
 
-journal.cli.host.windows.service.switch.still.starting = { $target } ထဲရှိ ဂျာနယ် မစတင်သေးသော်လည်း ဆက်ကြိုးစားနေဆဲဖြစ်သဖြင့် { $previous } ထဲရှိ ဂျာနယ်သို့ ပြန်မသွားနိုင်သေးပါ။ ကွန်ပျူတာကို ပြန်စပြီးမှ { $previous } သို့ ပြန်ပြောင်းပါ။
+journal.cli.host.windows.service.switch.restart = { $target } ထဲရှိ ဂျာနယ် မရပ်သေးပါ။ ဖိုင်တွဲမပြောင်းမီ ကွန်ပျူတာကို ပြန်စပါ။
 
-journal.cli.host.windows.service.switch.unsettled = { $target } ထဲရှိ ဂျာနယ် မစတင်ပါ၊ { $previous } ထဲရှိ ဂျာနယ်သို့ ပြန်ပြောင်းခြင်းလည်း မပြီးဆုံးပါ။ ပြီးဆုံးစေရန် ဤကွန်မန်းကို တာမီနယ်တွင် သုံးပါ: { $command }
+journal.cli.host.windows.service.switch.check.folder = { $previous } မှ { $target } သို့ ပြောင်းပြီးကြောင်း အတည်မပြုနိုင်ပါ။ မည်သည့်ဖိုင်တွဲကို သုံးလိုသည်ကို စစ်ဆေးပြီး ထပ်ရွေးကြည့်ပါ။ မရွေးနိုင်ပါက ပံ့ပိုးကူညီမှုအဖွဲ့ကို ဆက်သွယ်ပါ။
+journal.cli.host.windows.service.switch.changed = ဖိုင်တွဲပြောင်းနေစဉ် သင့်ဂျာနယ်၏ ဖိုင်တွဲဆက်တင်များ ပြောင်းသွားသည်။ ထပ်မကြိုးစားမီ မည်သည့်ဖိုင်တွဲကို သုံးလိုသည်ကို စစ်ဆေးပါ။
 
 journal.cli.host.windows.service.task.profile.unconfirmed = သိမ်းထားသည့် ဝန်ဆောင်မှု အလုပ်ပရိုဖိုင်ကို အတည်မပြုနိုင်ပါ။

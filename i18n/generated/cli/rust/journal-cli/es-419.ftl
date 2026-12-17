@@ -5224,11 +5224,17 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7375706572766
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73757065727669736f722e72656164696e6573732e7265616479 = Estado del supervisor: listo
 
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6368616e676564 = la configuración de la carpeta de tu diario se modificó durante el cambio. revisa qué carpeta quieres usar antes de volver a intentarlo.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636865636b2e666f6c646572 = no se pudo confirmar el cambio de { $previous } a { $target }. revisa qué carpeta quieres usar e intenta seleccionarla de nuevo. si no puedes, contacta a soporte.
+
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636f6e6669672e756e7265616461626c65 = no se pudo leer la configuración guardada del diario: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67 = esa carpeta del diario no existe
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = windows no te deja guardar archivos en { $path }, así que ahí no puede funcionar un diario. sigues en tu diario en { $current }. consigue permiso para guardar archivos en esa carpeta y vuelve a intentarlo.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657374617274 = el diario en { $target } aún no se ha detenido. reinicia tu computadora antes de cambiar de carpeta.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e6e6f742e73746172746564 = el diario en { $target } no se inició, así que volviste al que está en { $previous }, pero ese tampoco se inició. espera un minuto y luego inicia tu diario.
 
@@ -5236,13 +5242,9 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e73746f70706564 = el diario en { $target } no se inició, así que volviste al que está en { $previous }. sigue detenido, como estaba antes de que cambiaras.
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564 = no se pudo terminar de cambiar de diario ni restaurar la asociación guardada anterior ({ $error })
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564 = no se pudo confirmar qué carpeta usa tu diario ({ $error })
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e737461796564 = el diario en { $target } no se inició, y no se pudo volver al que está en { $previous }. tu diario sigue configurado en { $target }. espera unos minutos y luego vuelve a cambiar a { $previous }.
-
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e7374696c6c2e7374617274696e67 = el diario en { $target } no se inició, pero lo sigue intentando, así que todavía no puedes volver al que está en { $previous }. reinicia tu computadora y luego vuelve a cambiar a { $previous }.
-
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e756e736574746c6564 = el diario en { $target } no se inició, y el regreso al que está en { $previous } quedó sin terminar. para terminarlo, ejecuta esto en una terminal: { $command }
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e737461796564 = tu diario sigue configurado en { $target }. si quieres regresar a { $previous }, espera unos minutos y vuelve a intentar el cambio.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73797374656d726f6f742e69732e756e617661696c61626c65 = SystemRoot no está disponible
 

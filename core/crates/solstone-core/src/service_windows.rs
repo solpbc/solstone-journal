@@ -40,7 +40,8 @@ use solstone_core_setup::clean_uninstall::{
 };
 use solstone_core_setup::identity_evidence::gather_artifact_evidence;
 use solstone_core_setup::user_config::{
-    config_path, read_cleanup_journal, restore_user_config, snapshot_user_config, write_user_config,
+    config_path, config_with_journal, read_cleanup_journal, restore_user_config,
+    snapshot_user_config, write_user_config,
 };
 use solstone_core_system::lifecycle::{ReadinessMarker, wait_ready};
 mod native_process;
@@ -552,6 +553,22 @@ fn install_task_detailed(
 ) -> Result<(), InstallTaskError> {
     let deadline = Instant::now() + STOP_TIMEOUT;
     let before = inspect_task(ctx, deadline).map_err(InstallTaskError::PreUpdate)?;
+    install_task_from_snapshot(
+        ctx,
+        requested_port,
+        initial_start_at_sign_in,
+        before,
+        deadline,
+    )
+}
+
+fn install_task_from_snapshot(
+    ctx: &ServiceContext,
+    requested_port: Option<u16>,
+    initial_start_at_sign_in: Option<InitialStartAtSignIn>,
+    before: Snapshot,
+    deadline: Instant,
+) -> Result<(), InstallTaskError> {
     let (registered, is_retarget) = if before.present {
         let (def, retarget) =
             validate_task_for_install(ctx, &before).map_err(InstallTaskError::PreUpdate)?;
@@ -2070,12 +2087,36 @@ fn run_switch_action(target_raw: String) -> ExitCode {
             return task_error(error);
         }
     };
+    // Stop may have taken minutes. Check the binding under admission and
+    // prepare the exact config pair before publishing either change.
+    let same_binding = admission.binding() == &old_binding;
+    let prepared = snapshot_user_config(&cfg_path)
+        .map_err(switch_back::config_error)
+        .and_then(|before| {
+            let switched = switch_back::prepare_switch(
+                same_binding,
+                prev_config.as_deref(),
+                before.as_deref(),
+                target_str,
+            )?;
+            Ok((before, switched))
+        });
+    let (config_before, config_switched) = match prepared {
+        Ok(pair) => pair,
+        Err(code) => {
+            drop(admission);
+            if same_binding {
+                restore_old_run_intent(&old_ctx, was_running, was_enabled);
+            }
+            return code;
+        }
+    };
     if let Err(error) = admission.retarget_journal(target_token.clone()) {
         drop(admission);
         restore_old_run_intent(&old_ctx, was_running, was_enabled);
         return task_error(error);
     }
-    if let Err(error) = write_user_config(&cfg_path, target_str) {
+    if let Err(error) = restore_user_config(&cfg_path, Some(&config_switched)) {
         let rollback = admission.retarget_journal(prev_token);
         drop(admission);
         if let Err(rollback_error) = rollback {
@@ -2088,10 +2129,11 @@ fn run_switch_action(target_raw: String) -> ExitCode {
             );
         }
         restore_old_run_intent(&old_ctx, was_running, was_enabled);
+        if !config_names(&cfg_path, &old_binding.journal_token) {
+            return task_error_with_code(error, post_update_drift_exit_code());
+        }
         return task_error(error);
     }
-
-    let config_switched = snapshot_user_config(&cfg_path).ok().flatten();
 
     // Hold `admission` across Task Scheduler COM update (PowerShell never reads
     // the identity file), so nothing else changes the binding under it.
@@ -2130,9 +2172,10 @@ fn run_switch_action(target_raw: String) -> ExitCode {
         root_token,
         home,
         config_path: cfg_path,
-        config_before: prev_config,
+        config_before,
         config_switched,
         task_before: before_def.map(|definition| definition.working_directory),
+        registered,
         restart_previous: was_enabled,
     }
     .undo()
@@ -2479,7 +2522,8 @@ fn restore_enabled_after_failed_stop(ctx: &ServiceContext) -> bool {
     inspect_task(ctx, restore_deadline)
         .and_then(|after| {
             if after.present {
-                // A surviving instance still needs its registration enabled.
+                // Do not enable a different journal that replaced this one.
+                validate_task(ctx, &after)?;
                 set_task_enabled(ctx, &after, true, restore_deadline)?;
             }
             Ok(())

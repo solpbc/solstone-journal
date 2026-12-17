@@ -1,0 +1,16 @@
+{
+  "description": "Another change was detected. Never tell the owner to force a particular folder.",
+  "context": "Windows journal app or terminal. Keep the message on one line.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e02def8c8fd551e1c76a32db24e4653a6c0b97e3f3396032114fd2145387afea",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

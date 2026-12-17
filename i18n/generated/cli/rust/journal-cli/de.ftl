@@ -5079,11 +5079,17 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7375706572766
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73757065727669736f722e72656164696e6573732e7265616479 = Supervisor-Bereitschaft: bereit
 
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6368616e676564 = die Ordnereinstellungen deines Journals haben sich während des Wechsels geändert. prüfe, welchen Ordner du verwenden möchtest, bevor du es erneut versuchst.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636865636b2e666f6c646572 = der Wechsel von { $previous } zu { $target } ließ sich nicht bestätigen. prüfe, welchen Ordner du verwenden möchtest, und versuche, ihn erneut auszuwählen. wenn das nicht geht, wende dich an den Support.
+
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636f6e6669672e756e7265616461626c65 = gespeicherte Journal-Einstellungen konnten nicht gelesen werden: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67 = dieser Journal-Ordner ist nicht da
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = Windows lässt dich in { $path } keine Dateien speichern, also kann dort kein Journal laufen. du bist weiter bei deinem Journal in { $current }. hol dir die Berechtigung, in diesem Ordner Dateien zu speichern, und versuch es dann noch einmal.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657374617274 = das Journal in { $target } ist noch nicht beendet. starte deinen Computer neu, bevor du den Ordner wechselst.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e6e6f742e73746172746564 = das Journal in { $target } ist nicht gestartet, also bist du wieder bei dem in { $previous }, aber das ist auch nicht gestartet. warte eine Minute und starte dann dein Journal.
 
@@ -5091,13 +5097,9 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e73746f70706564 = das Journal in { $target } ist nicht gestartet, also bist du wieder bei dem in { $previous }. es ist weiterhin gestoppt, wie vor dem Wechsel.
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564 = der Journalwechsel konnte nicht abgeschlossen werden, und die vorherige gespeicherte Bindung konnte nicht wiederhergestellt werden ({ $error })
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564 = es ließ sich nicht bestätigen, welchen Ordner dein Journal verwendet ({ $error })
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e737461796564 = das Journal in { $target } ist nicht gestartet, und die Rückkehr zu dem in { $previous } hat nicht geklappt. dein Journal ist weiterhin auf { $target } eingestellt. warte ein paar Minuten und wechsle dann zurück zu { $previous }.
-
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e7374696c6c2e7374617274696e67 = das Journal in { $target } ist nicht gestartet, versucht es aber noch, also kannst du noch nicht zu dem in { $previous } zurückkehren. starte deinen Computer neu und wechsle dann zurück zu { $previous }.
-
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e756e736574746c6564 = das Journal in { $target } ist nicht gestartet, und die Rückkehr zu dem in { $previous } wurde nicht abgeschlossen. um sie abzuschließen, führe das in einem Terminal aus: { $command }
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e737461796564 = dein Journal ist weiterhin auf { $target } eingestellt. wenn du wieder zu { $previous } wechseln möchtest, warte ein paar Minuten und versuche es dann noch einmal.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73797374656d726f6f742e69732e756e617661696c61626c65 = SystemRoot ist nicht verfügbar
 

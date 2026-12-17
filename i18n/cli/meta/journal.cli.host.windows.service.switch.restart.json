@@ -1,0 +1,21 @@
+{
+  "description": "The new journal has not reported ready and is still running. This may precede more advice on the same line.",
+  "context": "Windows journal app or terminal. Keep the message on one line. $target is the requested folder path.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "target",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0285523e602fffb1862046534f968d3f3c9a9f78131006b5d9c8c50671cf6761",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

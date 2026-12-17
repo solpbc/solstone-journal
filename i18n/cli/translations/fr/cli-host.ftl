@@ -3224,7 +3224,7 @@ journal.cli.host.windows.service.switch.config.unreadable = impossible de lire l
 
 journal.cli.host.windows.service.switch.folder.missing = ce dossier de journal n’existe pas
 
-journal.cli.host.windows.service.switch.rollback.failed = impossible de terminer le basculement de journal ou de restaurer l’association enregistrée précédente ({ $error })
+journal.cli.host.windows.service.switch.rollback.failed = impossible de confirmer quel dossier ton journal utilise ({ $error })
 
 journal.cli.host.windows.service.switch.folder.unwritable = windows ne te laisse pas enregistrer de fichiers dans { $path }, donc un journal ne peut pas y fonctionner. tu es toujours sur ton journal dans { $current }. obtiens l’autorisation d’enregistrer des fichiers dans ce dossier, puis réessaie.
 
@@ -3234,11 +3234,12 @@ journal.cli.host.windows.service.switch.returned.running = le journal dans { $ta
 
 journal.cli.host.windows.service.switch.returned.stopped = le journal dans { $target } n’a pas démarré, donc tu es de retour sur celui dans { $previous }. il est toujours arrêté, comme avant le basculement.
 
-journal.cli.host.windows.service.switch.stayed = le journal dans { $target } n’a pas démarré, et le retour à celui dans { $previous } n’a pas fonctionné. ton journal est toujours réglé sur { $target }. attends quelques minutes, puis rebascule vers { $previous }.
+journal.cli.host.windows.service.switch.stayed = ton journal est toujours réglé sur { $target }. si tu veux revenir à { $previous }, attends quelques minutes, puis réessaie.
 
-journal.cli.host.windows.service.switch.still.starting = le journal dans { $target } n’a pas démarré, mais il essaie encore, donc tu ne peux pas encore revenir à celui dans { $previous }. redémarre ton ordinateur, puis rebascule vers { $previous }.
+journal.cli.host.windows.service.switch.restart = le journal dans { $target } ne s’est pas encore arrêté. redémarre ton ordinateur avant de changer de dossier.
 
-journal.cli.host.windows.service.switch.unsettled = le journal dans { $target } n’a pas démarré, et le retour à celui dans { $previous } n’est pas terminé. pour le terminer, exécute ceci dans un terminal : { $command }
+journal.cli.host.windows.service.switch.check.folder = impossible de confirmer le passage de { $previous } à { $target }. vérifie quel dossier tu veux utiliser, puis essaie de le sélectionner à nouveau. si tu n’y arrives pas, contacte l’assistance.
+journal.cli.host.windows.service.switch.changed = les réglages du dossier de ton journal ont changé pendant le passage d’un dossier à l’autre. vérifie quel dossier tu veux utiliser avant de réessayer.
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot est indisponible
 
