@@ -184,7 +184,10 @@ async fn native_service_drives_its_relay_then_closes_it_when_posture_leaves_spl(
         .get(events.len().saturating_sub(2)..)
         .ok_or_else(|| "Callosum event list had no final tail".to_owned())?;
     assert_eq!(tail.len(), 2);
-    assert_eq!(tail[0], json!({"tract": "link", "event": "disconnect"}));
+    assert_eq!(
+        tail[0],
+        json!({"tract": "link", "event": "disconnect", "reason": "stopped"})
+    );
     assert_eq!(tail[1]["tract"], "link");
     assert_eq!(tail[1]["event"], "health");
     assert_eq!(tail[1]["state"], "reconnecting");
