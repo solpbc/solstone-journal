@@ -16,6 +16,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `solstone --help` and `solstone journal --help` now describe the main commands, and CLI connection errors point straight to `solstone mcp` for connecting coding agents.
 - when you open a camera during a glow, your journal now picks pictures that show changes in the scene. it brings those views together with what you said or typed.
 - on updated iphone, ipad, and android apps, tapping a notification from your journal now opens that exact notification, and reading one closes its matching alert on those paired devices when the app is open and connected.
+- lines in `solstone journal health logs` now show the time to the millisecond with its time zone offset. when a paired device's connection drops, the log says whether it came through the relay, how long it lasted, and whether anything arrived after it was set up. the log also records when your journal's own link to the relay connects, drops, or reports an error.
 
 ### Fixed
 
