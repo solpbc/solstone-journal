@@ -155,3 +155,48 @@ fn filling_in_one_day_leaves_reading_all_of_history_to_the_end_of_the_walk() {
             .exists()
     );
 }
+
+#[test]
+#[cfg(feature = "glow-dev")]
+fn glow_siblings_settle_together_without_absorbing_the_next_send_or_ordinary_input() {
+    use serde_json::json;
+    use sha2::{Digest, Sha256};
+    let (_journal, _roots, context) = shots();
+    let root = context.journal.join("chronicle").join(DAY).join("shots");
+    let receipts = context.journal.join("config/glow/received");
+    fs::create_dir_all(&receipts).unwrap();
+    let session = "00000000-0000-4000-8000-000000000030";
+    for (i, key) in ["095700_1", "095800_1", "095900_1", "100000_1"]
+        .iter()
+        .enumerate()
+    {
+        let dir = root.join(key);
+        fs::create_dir_all(dir.join("talents")).unwrap();
+        let id = format!("00000000-0000-4000-8000-{i:012}");
+        let mut manifest = json!({"id":id,"owner":true,"source":"glow","duration_ms":1000,"opened_at":format!("2026-08-13T{}:{}:00.000+00:00",&key[..2],&key[2..4]),"text":"work","text_at_ms":1000,"typing_ms":[[0,1000]],"media":[]});
+        if i < 3 {
+            manifest["session_id"] = json!(session);
+        }
+        let bytes = manifest.to_string();
+        let digest = format!("{:x}", Sha256::digest(&bytes));
+        fs::write(dir.join("glow.json"), &bytes).unwrap();
+        fs::write(
+            receipts.join(id),
+            json!({"done":true,"day":DAY,"stream":"shots","key":key,"cid":"test"}).to_string(),
+        )
+        .unwrap();
+        fs::write(dir.join("events.jsonl"),json!({"record_type":"device_ingest","source":"glow","day":DAY,"stream":"shots","segment":key,"cid":"test","files":[{"written":"glow.json","size":bytes.len(),"sha256":digest}]}).to_string()).unwrap();
+        let sense = json!({"density":"active","content_type":["planning","writing","work","work"][i],"activity_summary":"work","facets":[{"facet":"work","level":"high","activity":"work"}]});
+        fs::write(dir.join("talents/sense.json"), sense.to_string()).unwrap();
+        assert!(solstone_core_segment::glow::load(&dir).is_some());
+    }
+    settle(&context, NOW + 86_400_000);
+    let expected = [
+        vec!["095700_1", "095800_1", "095900_1"],
+        vec!["100000_1"],
+        vec!["100100_1"],
+    ];
+    assert_eq!(rows(&context), expected);
+    fill_in(&context);
+    assert_eq!(rows(&context), expected);
+}

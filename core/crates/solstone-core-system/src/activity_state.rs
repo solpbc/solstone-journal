@@ -553,6 +553,8 @@ impl ActivityStateMachine {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
+        let mut primary = None;
+        let mut high = false;
         let mut facets = sense
             .get("facets")
             .and_then(Value::as_array)
@@ -562,8 +564,15 @@ impl ActivityStateMachine {
                     .filter_map(|entry| {
                         let object = entry.as_object()?;
                         let facet = object.get("facet")?.as_str()?;
-                        (object.get("level").and_then(Value::as_str) != Some("low"))
-                            .then_some((facet.to_owned(), object.clone()))
+                        let level = object.get("level").and_then(Value::as_str);
+                        if level == Some("low") {
+                            return None;
+                        }
+                        if session && (primary.is_none() || (!high && level == Some("high"))) {
+                            high = level == Some("high");
+                            primary = Some(facet.to_owned());
+                        }
+                        Some((facet.to_owned(), object.clone()))
                     })
                     .collect::<BTreeMap<_, _>>()
             })
@@ -589,12 +598,8 @@ impl ActivityStateMachine {
             self.last_segment_key = Some(segment.to_owned());
             return changes;
         }
-        if session && facets.len() > 1 {
-            let primary = facets
-                .iter()
-                .max_by_key(|(_, data)| data.get("level").and_then(Value::as_str) == Some("high"))
-                .map(|(name, _)| name.clone());
-            facets.retain(|name, _| Some(name) == primary.as_ref());
+        if let Some(primary) = primary {
+            facets.retain(|name, _| *name == primary);
         }
         let inactive = self
             .state
@@ -1938,6 +1943,28 @@ mod tests {
         assert_eq!(level_value("high"), 1.0);
         assert_eq!(level_value("medium"), 0.5);
         assert_eq!(level_value("low"), 0.25);
+    }
+
+    #[test]
+    fn glow_prefers_first_high_facet_in_sense_order() {
+        for (a, b) in [("personal", "work"), ("work", "personal")] {
+            let mut machine = ActivityStateMachine::default();
+            let input = sense(
+                json!([{"facet":"ignored","level":"low"},{"facet":"other","level":"medium"},{"facet":a,"level":"high"},{"facet":b,"level":"high"}]),
+            );
+            machine.update_with_scope(
+                &input,
+                "100000_300",
+                "20261216",
+                None,
+                0,
+                &super::CoalesceScope::Session("a".into()),
+            );
+            machine.close_active("100000_300", 1);
+            let rows = machine.completed_activities();
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0]["facet"], a);
+        }
     }
 
     #[test]
