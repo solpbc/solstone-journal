@@ -11,7 +11,7 @@ pub mod common;
 pub mod config_dir_readable;
 pub mod default_stt_ready;
 pub mod device_day_listing;
-pub(crate) mod directory_access;
+pub mod directory_access;
 pub mod disk_space;
 pub mod facet_routing;
 pub mod journal_caught_up;

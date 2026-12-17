@@ -1,0 +1,25 @@
+{
+  "description": "A switch to the journal in another folder failed because that journal neither started nor stopped trying. Going back isn't possible until it ends, which a restart of the computer makes sure of. Shown as one line in the Windows journal app or a terminal.",
+  "context": "$target is the folder of the journal they switched to. $previous is the folder of the journal they were using. Both are Windows folder paths.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "target",
+      "type": "string"
+    },
+    {
+      "name": "previous",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7b02e118434371f59e8226689349526596ad896428eed547378ca4c674794a1c",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -3222,11 +3222,23 @@ journal.cli.host.windows.service.supervisor.readiness.ready = Stato del supervis
 
 journal.cli.host.windows.service.switch.config.unreadable = non è stato possibile leggere le impostazioni salvate del diario: { $error }
 
-journal.cli.host.windows.service.switch.drift = il supporto in secondo piano è cambiato durante il passaggio alla nuova cartella del diario, non è stato possibile verificarlo o salvarlo, e non è stato possibile ripristinarlo
-
 journal.cli.host.windows.service.switch.folder.missing = quella cartella del diario non c'è
 
 journal.cli.host.windows.service.switch.rollback.failed = non è stato possibile finire il passaggio a un altro diario né ripristinare il vincolo salvato precedente ({ $error })
+
+journal.cli.host.windows.service.switch.folder.unwritable = Windows non ti lascia salvare file in { $path }, quindi lì un diario non può funzionare. sei ancora sul tuo diario in { $current }. ottieni il permesso di salvare file in quella cartella, poi riprova.
+
+journal.cli.host.windows.service.switch.returned.not.started = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }, ma neanche quello si è avviato. aspetta un minuto, poi avvia il tuo diario.
+
+journal.cli.host.windows.service.switch.returned.running = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }, ed è in esecuzione.
+
+journal.cli.host.windows.service.switch.returned.stopped = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }. è ancora fermato, com'era prima del passaggio.
+
+journal.cli.host.windows.service.switch.stayed = il diario in { $target } non si è avviato, e non è stato possibile tornare a quello in { $previous }. il tuo diario è ancora impostato su { $target }. aspetta qualche minuto, poi torna a { $previous }.
+
+journal.cli.host.windows.service.switch.still.starting = il diario in { $target } non si è avviato, ma ci sta ancora provando, quindi non puoi ancora tornare a quello in { $previous }. riavvia il computer, poi torna a { $previous }.
+
+journal.cli.host.windows.service.switch.unsettled = il diario in { $target } non si è avviato, e il ritorno a quello in { $previous } non è stato completato. per completarlo, esegui questo in un terminale: { $command }
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot non è disponibile
 

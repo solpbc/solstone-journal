@@ -3603,10 +3603,22 @@ journal.cli.host.windows.service.stop.before.switching = दूसरे फ़�
 
 journal.cli.host.windows.service.switch.config.unreadable = सहेजी गई जर्नल सेटिंग्स पढ़ी नहीं जा सकीं: { $error }
 
-journal.cli.host.windows.service.switch.drift = नए जर्नल फ़ोल्डर पर जाते समय बैकग्राउंड सुविधा बदल गई, उसकी जाँच नहीं हो सकी या उसे सहेजा नहीं जा सका, और उसे वापस नहीं लाया जा सका
-
 journal.cli.host.windows.service.switch.folder.missing = वह जर्नल फ़ोल्डर वहाँ नहीं है
 
 journal.cli.host.windows.service.switch.rollback.failed = जर्नल बदलना पूरा नहीं हो सका और पहले सहेजी गई बाइंडिंग वापस नहीं लाई जा सकी ({ $error })
+
+journal.cli.host.windows.service.switch.folder.unwritable = Windows आपको { $path } में फ़ाइलें सेव नहीं करने दे रहा, इसलिए वहाँ जर्नल नहीं चल सकता। आप अब भी { $current } वाले अपने जर्नल पर हैं। उस फ़ोल्डर में फ़ाइलें सेव करने की अनुमति लें, फिर कोशिश करें।
+
+journal.cli.host.windows.service.switch.returned.not.started = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप { $previous } वाले जर्नल पर लौट आए हैं, पर वह भी शुरू नहीं हुआ। एक मिनट रुकें, फिर अपना जर्नल शुरू करें।
+
+journal.cli.host.windows.service.switch.returned.running = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप { $previous } वाले जर्नल पर लौट आए हैं, और वह चल रहा है।
+
+journal.cli.host.windows.service.switch.returned.stopped = { $target } वाला जर्नल शुरू नहीं हुआ, इसलिए आप { $previous } वाले जर्नल पर लौट आए हैं। वह अब भी बंद है, जैसे बदलने से पहले था।
+
+journal.cli.host.windows.service.switch.stayed = { $target } वाला जर्नल शुरू नहीं हुआ, और { $previous } वाले जर्नल पर लौटना भी नहीं हो सका। आपका जर्नल अब भी { $target } पर सेट है। कुछ मिनट रुकें, फिर { $previous } वाले जर्नल पर लौटें।
+
+journal.cli.host.windows.service.switch.still.starting = { $target } वाला जर्नल शुरू नहीं हुआ, पर वह अब भी कोशिश कर रहा है, इसलिए आप अभी { $previous } वाले जर्नल पर नहीं लौट सकते। अपना कंप्यूटर रीस्टार्ट करें, फिर { $previous } वाले जर्नल पर लौटें।
+
+journal.cli.host.windows.service.switch.unsettled = { $target } वाला जर्नल शुरू नहीं हुआ, और { $previous } वाले जर्नल पर लौटना पूरा नहीं हुआ। इसे पूरा करने के लिए टर्मिनल में यह चलाएँ: { $command }
 
 journal.cli.host.windows.service.task.profile.unconfirmed = सेवा के शेड्यूल किए गए काम की सहेजी गई प्रोफ़ाइल की पुष्टि नहीं हो सकी

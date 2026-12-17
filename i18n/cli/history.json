@@ -50549,8 +50549,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6472696674",
       "namespace": "journal.cli.host.windows.service.switch",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.windows.service.switch.unsettled",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [],
@@ -50569,6 +50569,114 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.windows.service.switch.folder.unwritable",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65",
+      "namespace": "journal.cli.host.windows.service.switch.folder",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.windows.service.switch.returned.not.started",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e6e6f742e73746172746564",
+      "namespace": "journal.cli.host.windows.service.switch.returned.not",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "target",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.windows.service.switch.returned.running",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e72756e6e696e67",
+      "namespace": "journal.cli.host.windows.service.switch.returned",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "target",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.windows.service.switch.returned.stopped",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e73746f70706564",
+      "namespace": "journal.cli.host.windows.service.switch.returned",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "target",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.windows.service.switch.rollback.failed",
       "resource": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564",
       "namespace": "journal.cli.host.windows.service.switch.rollback",
@@ -50579,6 +50687,94 @@
       "arguments": [
         {
           "name": "error",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.windows.service.switch.stayed",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e737461796564",
+      "namespace": "journal.cli.host.windows.service.switch",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "target",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.windows.service.switch.still.starting",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e7374696c6c2e7374617274696e67",
+      "namespace": "journal.cli.host.windows.service.switch.still",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "target",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.windows.service.switch.unsettled",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e756e736574746c6564",
+      "namespace": "journal.cli.host.windows.service.switch",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "target",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "command",
           "type": "string",
           "numeric_style": null,
           "min": null,

@@ -5226,11 +5226,23 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7375706572766
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636f6e6669672e756e7265616461626c65 = non è stato possibile leggere le impostazioni salvate del diario: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6472696674 = il supporto in secondo piano è cambiato durante il passaggio alla nuova cartella del diario, non è stato possibile verificarlo o salvarlo, e non è stato possibile ripristinarlo
-
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67 = quella cartella del diario non c'è
 
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = Windows non ti lascia salvare file in { $path }, quindi lì un diario non può funzionare. sei ancora sul tuo diario in { $current }. ottieni il permesso di salvare file in quella cartella, poi riprova.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e6e6f742e73746172746564 = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }, ma neanche quello si è avviato. aspetta un minuto, poi avvia il tuo diario.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e72756e6e696e67 = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }, ed è in esecuzione.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e73746f70706564 = il diario in { $target } non si è avviato, quindi sei di nuovo su quello in { $previous }. è ancora fermato, com'era prima del passaggio.
+
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564 = non è stato possibile finire il passaggio a un altro diario né ripristinare il vincolo salvato precedente ({ $error })
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e737461796564 = il diario in { $target } non si è avviato, e non è stato possibile tornare a quello in { $previous }. il tuo diario è ancora impostato su { $target }. aspetta qualche minuto, poi torna a { $previous }.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e7374696c6c2e7374617274696e67 = il diario in { $target } non si è avviato, ma ci sta ancora provando, quindi non puoi ancora tornare a quello in { $previous }. riavvia il computer, poi torna a { $previous }.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e756e736574746c6564 = il diario in { $target } non si è avviato, e il ritorno a quello in { $previous } non è stato completato. per completarlo, esegui questo in un terminale: { $command }
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73797374656d726f6f742e69732e756e617661696c61626c65 = SystemRoot non è disponibile
 

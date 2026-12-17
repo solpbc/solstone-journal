@@ -10,6 +10,7 @@ mod plist;
 mod plist_managed;
 mod systemd;
 mod windows_action;
+mod windows_switch;
 mod windows_task;
 mod windows_task_readback;
 mod windows_task_reason;
@@ -36,6 +37,12 @@ pub use windows_task::{
 pub use windows_action::{
     WINDOWS_COMMAND_LINE_LIMIT, WindowsServiceAction, decode_windows_task_arguments,
     encode_windows_task_arguments, powershell_encoded_length, powershell_wire_script,
+};
+
+pub use windows_switch::{
+    WindowsRunState, WindowsRunWait, WindowsSwitchNamed, WindowsSwitchQuiesce, WindowsSwitchRecord,
+    WindowsSwitchSide, WindowsSwitchUndo, WindowsSwitchUndoSteps, windows_switch_undo,
+    windows_wait_ready_or_ended,
 };
 
 pub use windows_task_readback::{

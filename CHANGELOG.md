@@ -10,6 +10,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - when a paired device connects through the relay, the log you see with `solstone journal health logs` now records the local address and port that connection uses. if a later line says the connection ended abnormally and shows the same address and port, it came through the relay.
 
+### Fixed
+
+- on windows, if the journal you switch to can't start, you now go back to the one you came from, and it starts again if it was running. before, your journal stayed stopped until you switched back yourself. if you can't save files in a folder, the switch is refused and your journal isn't stopped. switching away from a journal that didn't start now waits for that attempt to end, instead of failing.
+
 ## [2.0.112] - 2026-12-17
 
 ### Added

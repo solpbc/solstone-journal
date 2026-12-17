@@ -1,0 +1,25 @@
+{
+  "description": "A switch to the journal in another folder failed because that journal didn't start. The previous journal is in use again and is stopped, because the owner had stopped it before switching. Shown as one line in the Windows journal app or a terminal.",
+  "context": "$target is the folder of the journal they switched to. $previous is the folder of the journal they were using. Both are Windows folder paths.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "target",
+      "type": "string"
+    },
+    {
+      "name": "previous",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0104f80bf13d9a1e1003545cecaa3694490f4f1f4669508802f20e558866da24",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -2978,11 +2978,23 @@ journal.cli.host.windows.service.supervisor.readiness.ready = ความพร
 
 journal.cli.host.windows.service.switch.config.unreadable = อ่านการตั้งค่า journal ที่บันทึกไว้ไม่ได้: { $error }
 
-journal.cli.host.windows.service.switch.drift = การทำงานเบื้องหลังเปลี่ยนไประหว่างสลับไปยังโฟลเดอร์ journal ใหม่ ตรวจสอบหรือบันทึกไม่ได้ และกู้คืนไม่ได้
-
 journal.cli.host.windows.service.switch.folder.missing = ไม่พบโฟลเดอร์ journal นั้น
 
 journal.cli.host.windows.service.switch.rollback.failed = สลับ journal ให้เสร็จหรือกู้คืนการผูกที่บันทึกไว้ก่อนหน้าไม่ได้ ({ $error })
+
+journal.cli.host.windows.service.switch.folder.unwritable = Windows ไม่ให้คุณบันทึกไฟล์ใน { $path } journal จึงทำงานที่นั่นไม่ได้ คุณยังใช้ journal ของคุณใน { $current } อยู่ ขอสิทธิ์บันทึกไฟล์ในโฟลเดอร์นั้น แล้วลองอีกครั้ง
+
+journal.cli.host.windows.service.switch.returned.not.started = journal ใน { $target } ไม่เริ่มทำงาน คุณจึงกลับมาใช้ journal ใน { $previous } แต่ journal นั้นก็ไม่เริ่มทำงานเช่นกัน รอหนึ่งนาที แล้วเริ่ม journal ของคุณ
+
+journal.cli.host.windows.service.switch.returned.running = journal ใน { $target } ไม่เริ่มทำงาน คุณจึงกลับมาใช้ journal ใน { $previous } และ journal นั้นกำลังทำงานอยู่
+
+journal.cli.host.windows.service.switch.returned.stopped = journal ใน { $target } ไม่เริ่มทำงาน คุณจึงกลับมาใช้ journal ใน { $previous } ซึ่งยังหยุดอยู่เหมือนก่อนที่คุณจะสลับ
+
+journal.cli.host.windows.service.switch.stayed = journal ใน { $target } ไม่เริ่มทำงาน และกลับไปใช้ journal ใน { $previous } ไม่สำเร็จ journal ของคุณยังตั้งไว้ที่ { $target } รอสักครู่ แล้วสลับกลับไปที่ { $previous }
+
+journal.cli.host.windows.service.switch.still.starting = journal ใน { $target } ไม่เริ่มทำงาน แต่ยังพยายามอยู่ คุณจึงยังกลับไปใช้ journal ใน { $previous } ไม่ได้ รีสตาร์ทคอมพิวเตอร์ของคุณ แล้วสลับกลับไปที่ { $previous }
+
+journal.cli.host.windows.service.switch.unsettled = journal ใน { $target } ไม่เริ่มทำงาน และการกลับไปใช้ journal ใน { $previous } ยังไม่เสร็จ หากต้องการทำให้เสร็จ ให้รันคำสั่งนี้ในเทอร์มินัล: { $command }
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot ใช้งานไม่ได้
 

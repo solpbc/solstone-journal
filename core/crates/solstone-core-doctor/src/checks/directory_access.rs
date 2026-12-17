@@ -11,7 +11,7 @@
 use std::path::Path;
 
 /// May this account create entries in `path`?
-pub(crate) fn writable(path: &Path) -> bool {
+pub fn writable(path: &Path) -> bool {
     #[cfg(unix)]
     {
         nix::unistd::access(path, nix::unistd::AccessFlags::W_OK).is_ok()

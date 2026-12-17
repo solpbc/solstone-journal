@@ -3,6 +3,7 @@
 
 //! Windows Task Scheduler service management.
 
+use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::fs;
@@ -11,23 +12,25 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use solstone_core_cli::{ServiceAction, ServiceInstallationGuardArguments};
+use solstone_core_doctor::checks::directory_access;
 use solstone_core_installation_identity::{
     ArtifactBindingEvidence, CleanUninstallPlan, CleanUninstallRequest, CleanupSkip,
     CleanupTargetDecision, CleanupTargetKind, GuardFields, IdentityError, InstallationBinding,
-    OwnerBase, PlatformTag, ProtectedJournals, SetupAdmissionRequest, admit_clean_uninstall,
-    admit_journal_relocation, journal_token_from_path, load_installation_binding,
-    may_remove_cleanup_target, owner_base, parse_service_guard_environment,
-    read_installation_journal_census, root_token_from_path,
+    JournalToken, LegacyManifestEvidence, OwnerBase, PlatformTag, ProtectedJournals, RootToken,
+    SetupAdmission, SetupAdmissionRequest, admit_clean_uninstall, admit_journal_relocation,
+    journal_token_from_path, load_installation_binding, may_remove_cleanup_target, owner_base,
+    parse_service_guard_environment, read_installation_journal_census, root_token_from_path,
 };
 use solstone_core_journal::resolve_identity_root_from_executable_dir;
 use solstone_core_journal_io::{DetailedAtomicOutcome, atomic_replace_detailed};
 use solstone_core_service_unit::{
-    OwnerRunIntent, WindowsRegistrationUpdateSteps, WindowsServiceAction, WindowsTaskDefinition,
-    WindowsTaskInput, WindowsTaskProfile, encode_windows_task_xml, parse_windows_task_xml,
-    parse_windows_update_intent, render_windows_task_xml, windows_registration_is_current,
-    windows_registration_profile, windows_service_update_plan, windows_update_intent_bytes,
-    windows_update_present_registration, windows_update_quiesce, windows_update_restore,
-    windows_update_stop_failure_restore,
+    OwnerRunIntent, WindowsRegistrationUpdateSteps, WindowsRunState, WindowsRunWait,
+    WindowsServiceAction, WindowsTaskDefinition, WindowsTaskInput, WindowsTaskProfile,
+    encode_windows_task_xml, parse_windows_task_xml, parse_windows_update_intent,
+    render_windows_task_xml, windows_registration_is_current, windows_registration_profile,
+    windows_service_update_plan, windows_update_intent_bytes, windows_update_present_registration,
+    windows_update_quiesce, windows_update_restore, windows_update_stop_failure_restore,
+    windows_wait_ready_or_ended,
 };
 use solstone_core_setup::WINDOWS_SERVICE_POST_UPDATE_DRIFT_EXIT_CODE;
 use solstone_core_setup::args::InitialStartAtSignIn;
@@ -36,13 +39,13 @@ use solstone_core_setup::clean_uninstall::{
     CleanUninstallStepResult, clean_uninstall_preflight,
 };
 use solstone_core_setup::identity_evidence::gather_artifact_evidence;
-use solstone_core_setup::manifest::{legacy_manifest_evidence, manifest_path};
 use solstone_core_setup::user_config::{
-    config_path, restore_user_config, snapshot_user_config, write_user_config,
+    config_path, read_cleanup_journal, restore_user_config, snapshot_user_config, write_user_config,
 };
-use solstone_core_system::lifecycle::wait_ready;
+use solstone_core_system::lifecycle::{ReadinessMarker, wait_ready};
 mod native_process;
 mod sign_in_resume;
+mod switch_back;
 mod task_scheduler;
 use task_scheduler::{Operation, Snapshot, TaskInstance};
 
@@ -58,6 +61,10 @@ const STOP_TIMEOUT: Duration = Duration::from_secs(
     solstone_core_system::lifecycle::standard_shutdown_ceiling().as_secs() + 15,
 );
 const POLL_INTERVAL: Duration = Duration::from_millis(100);
+/// How long one look at readiness lasts before the task is looked at too.
+const READY_WAIT_SLICE: Duration = Duration::from_secs(1);
+const TASK_STATE_DISABLED: u32 = 1;
+const TASK_STATE_READY: u32 = 3;
 
 pub(crate) fn run(action: ServiceAction) -> ExitCode {
     // Explicit service entry may settle this process's failed independent launches;
@@ -856,22 +863,72 @@ fn set_task_enabled(
     Ok(after)
 }
 
+/// Wait for the registered run to report ready or to end, until `deadline`.
+///
+/// With `own_run_only`, readiness published by a supervisor this task did not
+/// start is not its run being ready.
+fn wait_ready_or_ended(
+    ctx: &ServiceContext,
+    own_run_only: bool,
+    deadline: Instant,
+) -> WindowsRunWait<ReadinessMarker> {
+    let remaining = || deadline.saturating_duration_since(Instant::now());
+    let forwarder = Cell::new(None);
+    windows_wait_ready_or_ended(
+        &mut || {
+            let marker = wait_ready(
+                &ctx.journal,
+                remaining().min(READY_WAIT_SLICE),
+                POLL_INTERVAL,
+            )?;
+            let own = || {
+                marker
+                    .extra
+                    .get("windows_task_forwarder")
+                    .cloned()
+                    .and_then(|value| serde_json::from_value::<ReadyForwarder>(value).ok())
+                    .map(|ready| ready.instance.pid)
+            };
+            if own_run_only && (forwarder.get().is_none() || own() != forwarder.get()) {
+                std::thread::sleep(remaining().min(READY_WAIT_SLICE));
+                return None;
+            }
+            Some(marker)
+        },
+        &mut || {
+            let Ok(now) = task_scheduler::execute_until(
+                &ctx.scheduler,
+                &ctx.sid,
+                &ctx.guard.id.as_hex(),
+                Operation::Inspect,
+                deadline.min(Instant::now() + STOP_TIMEOUT),
+            ) else {
+                return WindowsRunState::Unknown;
+            };
+            forwarder.set(now.instances.first().map(|instance| instance.engine_pid));
+            match now.state {
+                _ if !now.instances.is_empty() => WindowsRunState::Present,
+                None | Some(TASK_STATE_DISABLED | TASK_STATE_READY) => WindowsRunState::Absent,
+                Some(_) => WindowsRunState::Present,
+            }
+        },
+        &mut || Instant::now() >= deadline,
+    )
+}
+
+fn not_ready_error() -> ExitCode {
+    task_error(crate::host_text(
+        "journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can",
+    ))
+}
+
 fn retain_task_run(
     ctx: &ServiceContext,
     before: &Snapshot,
     selected_guid: &str,
+    marker: &ReadinessMarker,
     deadline: Instant,
 ) -> Result<RetainedTaskRun, ExitCode> {
-    let marker = wait_ready(
-        &ctx.journal,
-        deadline.saturating_duration_since(Instant::now()),
-        POLL_INTERVAL,
-    )
-    .ok_or_else(|| {
-        task_error(crate::host_text(
-            "journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can",
-        ))
-    })?;
     let supervisor_instance: solstone_core_system::process::ProcessInstance =
         serde_json::from_value(
             marker
@@ -991,7 +1048,10 @@ fn start_task(ctx: &ServiceContext) -> Result<(), ExitCode> {
             )));
         }
     };
-    let _run = retain_task_run(ctx, &before, &selected_guid, deadline)?;
+    let WindowsRunWait::Ready(marker) = wait_ready_or_ended(ctx, false, deadline) else {
+        return Err(not_ready_error());
+    };
+    let _run = retain_task_run(ctx, &before, &selected_guid, &marker, deadline)?;
     sign_in_resume::clear(&ctx.owner.path(), &ctx.guard.id.as_hex()).map_err(task_error)?;
     println!(
         "{}",
@@ -1031,7 +1091,29 @@ fn stop_task(ctx: &ServiceContext, disable: bool) -> Result<(), ExitCode> {
             )));
         }
     };
-    let run = retain_task_run(ctx, &before, &selected.guid, deadline)?;
+    // A run that is not ready yet takes no stop request. It either becomes
+    // ready, or its forwarder gives up and it ends on its own.
+    let marker = match wait_ready_or_ended(ctx, false, Instant::now() + READY_TIMEOUT) {
+        WindowsRunWait::Ready(marker) => marker,
+        WindowsRunWait::Ended => {
+            let after = inspect_task(ctx, Instant::now() + STOP_TIMEOUT)?;
+            validate_task(ctx, &after)?;
+            if !after.instances.is_empty() || (disable && after.state != Some(TASK_STATE_DISABLED))
+            {
+                return Err(task_error(crate::host_text(
+                    "journal.cli.host.windows.service.service.task.changed.during.stop",
+                )));
+            }
+            println!(
+                "{}",
+                crate::host_text("journal.cli.host.windows.service.background.service.stopped")
+            );
+            return Ok(());
+        }
+        WindowsRunWait::TimedOut => return Err(not_ready_error()),
+    };
+    let deadline = Instant::now() + STOP_TIMEOUT;
+    let run = retain_task_run(ctx, &before, &selected.guid, &marker, deadline)?;
     let frame = serde_json::json!({"tract":"supervisor", "event":"service_stop", "target":run.supervisor_instance,
         "guard":solstone_core_installation_identity::service_guard_environment(&ctx.guard)});
     let mut line = serde_json::to_string(&frame).map_err(task_error)?;
@@ -1764,6 +1846,43 @@ fn restore_old_run_intent(ctx: &ServiceContext, was_running: bool, was_enabled: 
     }
 }
 
+/// Admit moving an adopted installation's journal away from `leaving`.
+///
+/// Nothing in the folder being left decides whether it may be left: a folder
+/// that cannot be read, or is gone, is when an owner most needs to move. Its
+/// setup manifest only vouches for an installation that has no record yet,
+/// and this one was just loaded.
+fn admit_journal_move(
+    home: &Path,
+    owner: OwnerBase,
+    root_token: RootToken,
+    binding: &InstallationBinding,
+    leaving: JournalToken,
+) -> Result<SetupAdmission, IdentityError> {
+    admit_journal_relocation(
+        SetupAdmissionRequest {
+            owner,
+            root_token,
+            journal_token: leaving,
+            journal_is_explicit: false,
+            accept_prepared_retarget: false,
+            legacy_manifest: LegacyManifestEvidence::Absent,
+            artifacts: gather_artifact_evidence(home, &binding.namespace),
+        },
+        &|_| Ok(()),
+    )
+}
+
+/// Whether `config.toml` names `journal`. A file that is missing, unreadable or
+/// names no folder does not.
+fn config_names(path: &Path, journal: &JournalToken) -> bool {
+    read_cleanup_journal(path)
+        .ok()
+        .flatten()
+        .and_then(|named| journal_token_from_path(&named).ok())
+        .is_some_and(|named| named == *journal)
+}
+
 /// Coherently switch the Windows installation binding, saved `config.toml`,
 /// Task Scheduler registration, and saved task XML profile to `target_raw`,
 /// leaving the previous journal folder untouched and preserving
@@ -1861,26 +1980,47 @@ fn run_switch_action(target_raw: String) -> ExitCode {
         task_scheduler::ControlSession::default(),
     );
     if target_token == old_binding.journal_token {
+        // Choosing the saved folder again also repairs a switch that could not
+        // be finished or undone: the other two records are brought to it.
         let before = match inspect_task(&old_ctx, Instant::now() + STOP_TIMEOUT) {
             Ok(snapshot) => snapshot,
             Err(code) => return code,
         };
-        if before.present {
-            if let Err(code) = validate_task(&old_ctx, &before) {
-                return code;
+        let registered = if before.present {
+            match validate_task_for_install(&old_ctx, &before) {
+                Ok((_, elsewhere)) => !elsewhere,
+                Err(code) => return code,
             }
-        } else if let Err(code) = install_task(&old_ctx, None, None) {
+        } else {
+            false
+        };
+        if !config_names(&config_path(&home), &target_token)
+            && let Err(error) = write_user_config(&config_path(&home), target_str)
+        {
+            return task_error(error);
+        }
+        if !registered && let Err(code) = install_task(&old_ctx, None, None) {
             return code;
         }
         if let Err(code) = clear_update_intent(&old_ctx) {
             return code;
         }
-        if before.instances.is_empty()
-            && let Err(code) = start_task(&old_ctx)
-        {
+        if let Err(code) = start_task(&old_ctx) {
             return code;
         }
         return ExitCode::SUCCESS;
+    }
+
+    // Asked before anything is stopped: a folder Windows won't let this account
+    // save in cannot hold the journal, and the running one stays as it is.
+    if !directory_access::writable(&target_canonical) {
+        return task_error(crate::host_display(
+            "journal.cli.host.windows.service.switch.folder.unwritable",
+            [
+                ("path", &target_canonical.display()),
+                ("current", &old_journal.display()),
+            ],
+        ));
     }
 
     let cfg_path = config_path(&home);
@@ -1898,8 +2038,10 @@ fn run_switch_action(target_raw: String) -> ExitCode {
         Err(code) => return code,
     };
     let before_def = if before.present {
-        match validate_task(&old_ctx, &before) {
-            Ok(definition) => Some(definition),
+        // An idle task this installation left on another folder is the remains
+        // of a switch that could not be undone, and this one settles it.
+        match validate_task_for_install(&old_ctx, &before) {
+            Ok((definition, _)) => Some(definition),
             Err(code) => return code,
         }
     } else {
@@ -1915,22 +2057,12 @@ fn run_switch_action(target_raw: String) -> ExitCode {
     }
 
     let prev_token = old_binding.journal_token.clone();
-    let mut admission = match admit_journal_relocation(
-        SetupAdmissionRequest {
-            owner: owner.clone(),
-            root_token,
-            journal_token: prev_token.clone(),
-            journal_is_explicit: false,
-            accept_prepared_retarget: false,
-            legacy_manifest: legacy_manifest_evidence(&manifest_path(&old_journal)),
-            artifacts: gather_artifact_evidence(&home, &old_binding.namespace),
-        },
-        &|token| {
-            solstone_core_setup::refuse_journal_in_program_folder(
-                &token.to_path_buf(),
-                &public_solstone_exe,
-            )
-        },
+    let mut admission = match admit_journal_move(
+        &home,
+        owner.clone(),
+        root_token.clone(),
+        &old_binding,
+        prev_token.clone(),
     ) {
         Ok(admission) => admission,
         Err(error) => {
@@ -1938,7 +2070,7 @@ fn run_switch_action(target_raw: String) -> ExitCode {
             return task_error(error);
         }
     };
-    if let Err(error) = admission.retarget_journal(target_token) {
+    if let Err(error) = admission.retarget_journal(target_token.clone()) {
         drop(admission);
         restore_old_run_intent(&old_ctx, was_running, was_enabled);
         return task_error(error);
@@ -1959,8 +2091,10 @@ fn run_switch_action(target_raw: String) -> ExitCode {
         return task_error(error);
     }
 
+    let config_switched = snapshot_user_config(&cfg_path).ok().flatten();
+
     // Hold `admission` across Task Scheduler COM update (PowerShell never reads
-    // the identity file), so any rollback runs on the exact same lease.
+    // the identity file), so nothing else changes the binding under it.
     let new_ctx = context_from_binding(
         owner.clone(),
         target_canonical,
@@ -1969,57 +2103,39 @@ fn run_switch_action(target_raw: String) -> ExitCode {
         public_solstone_exe.clone(),
         old_ctx.scheduler,
     );
-    match install_task_detailed(&new_ctx, None, None) {
-        Ok(()) => {
-            drop(admission);
-            if let Err(code) = clear_update_intent(&new_ctx) {
-                return code;
-            }
-            match start_task(&new_ctx) {
-                Ok(()) => ExitCode::SUCCESS,
-                Err(code) => code,
-            }
-        }
-        Err(InstallTaskError::PreUpdate(code) | InstallTaskError::RolledBack(code)) => {
-            let mut rollback_errors = Vec::new();
-            if let Err(error) = restore_user_config(&cfg_path, prev_config.as_deref()) {
-                rollback_errors.push(format!("config.toml: {error}"));
-            }
-            if let Err(error) = admission.retarget_journal(prev_token) {
-                rollback_errors.push(format!("identity: {error}"));
-            }
-            drop(admission);
-            if !rollback_errors.is_empty() {
-                let detail = rollback_errors.join("; ");
-                return task_error_with_code(
-                    crate::host_display(
-                        "journal.cli.host.windows.service.switch.rollback.failed",
-                        [("error", &detail)],
-                    ),
-                    post_update_drift_exit_code(),
-                );
-            }
-            let restored_old_ctx = context_from_binding(
-                owner,
-                old_journal,
-                sid,
-                &old_binding,
-                public_solstone_exe,
-                new_ctx.scheduler,
-            );
-            restore_old_run_intent(&restored_old_ctx, was_running, was_enabled);
-            code
-        }
-        Err(InstallTaskError::PostUpdateDrift(code)) => {
-            // Leave identity and config.toml on the target folder so they match
-            // the live Scheduler registration instead of creating reverse drift.
-            drop(admission);
-            task_error_with_code(
-                crate::host_text("journal.cli.host.windows.service.switch.drift"),
-                code,
-            )
-        }
+    let registered = install_task_detailed(&new_ctx, None, None).is_ok();
+    drop(admission);
+    // Each failure has printed its own reason. A registration that failed may
+    // still have landed, so both ways of failing are undone by what the records
+    // say, not by which step reported it.
+    if registered
+        && clear_update_intent(&new_ctx)
+            .and_then(|()| start_task(&new_ctx))
+            .is_ok()
+    {
+        return ExitCode::SUCCESS;
     }
+    switch_back::FailedSwitch {
+        previous: context_from_binding(
+            owner,
+            old_journal,
+            sid,
+            &old_binding,
+            public_solstone_exe,
+            task_scheduler::ControlSession::default(),
+        ),
+        target: new_ctx,
+        previous_binding: old_binding,
+        target_token,
+        root_token,
+        home,
+        config_path: cfg_path,
+        config_before: prev_config,
+        config_switched,
+        task_before: before_def.map(|definition| definition.working_directory),
+        restart_previous: was_enabled,
+    }
+    .undo()
 }
 
 fn task_error_with_code(error: impl std::fmt::Display, code: ExitCode) -> ExitCode {

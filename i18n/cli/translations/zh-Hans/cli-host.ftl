@@ -3534,10 +3534,22 @@ journal.cli.host.windows.service.stop.before.switching = 切换到另一个文�
 
 journal.cli.host.windows.service.switch.config.unreadable = 无法读取已保存的 journal 设置：{ $error }
 
-journal.cli.host.windows.service.switch.drift = 切换到新的 journal 文件夹时，后台支持已变化，无法核实或保存，也无法还原
-
 journal.cli.host.windows.service.switch.folder.missing = 那个 journal 文件夹不存在
 
 journal.cli.host.windows.service.switch.rollback.failed = 无法完成 journal 切换，也无法还原之前保存的绑定（{ $error }）
+
+journal.cli.host.windows.service.switch.folder.unwritable = Windows 不允许你在 { $path } 中保存文件，因此 journal 无法在那里运行。你仍在使用 { $current } 里的 journal。请先获取在该文件夹中保存文件的权限，然后重试。
+
+journal.cli.host.windows.service.switch.returned.not.started = { $target } 里的 journal 没有启动，因此你已回到 { $previous } 里的 journal，但它也没有启动。等一分钟，然后启动你的 journal。
+
+journal.cli.host.windows.service.switch.returned.running = { $target } 里的 journal 没有启动，因此你已回到 { $previous } 里的 journal，它正在运行。
+
+journal.cli.host.windows.service.switch.returned.stopped = { $target } 里的 journal 没有启动，因此你已回到 { $previous } 里的 journal。它仍处于停止状态，和切换前一样。
+
+journal.cli.host.windows.service.switch.stayed = { $target } 里的 journal 没有启动，也未能回到 { $previous } 里的 journal。你的 journal 仍设置为 { $target }。等几分钟，然后切换回 { $previous }。
+
+journal.cli.host.windows.service.switch.still.starting = { $target } 里的 journal 没有启动，但它仍在尝试，因此你暂时无法回到 { $previous } 里的 journal。重启你的电脑，然后切换回 { $previous }。
+
+journal.cli.host.windows.service.switch.unsettled = { $target } 里的 journal 没有启动，回到 { $previous } 里的 journal 也没有完成。要完成这一步，请在终端中运行：{ $command }
 
 journal.cli.host.windows.service.task.profile.unconfirmed = 无法确认已保存的服务计划任务配置

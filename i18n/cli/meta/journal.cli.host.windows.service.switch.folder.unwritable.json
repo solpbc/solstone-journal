@@ -1,0 +1,25 @@
+{
+  "description": "The folder the owner picked for their journal can't be written to by their Windows account, so nothing was stopped or changed. Shown as one line in the Windows journal app or a terminal.",
+  "context": "$path is the folder they picked. $current is the folder of the journal they were using. Both are Windows folder paths.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    },
+    {
+      "name": "current",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b0d19d39f7618e5a99154d51b0e1da7ce9781e073c99f6a533c8d27e01cd15bf",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

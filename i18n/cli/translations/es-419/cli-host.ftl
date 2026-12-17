@@ -1228,11 +1228,23 @@ journal.cli.host.windows.service.stop.before.switching = detén tu diario antes 
 
 journal.cli.host.windows.service.switch.config.unreadable = no se pudo leer la configuración guardada del diario: { $error }
 
-journal.cli.host.windows.service.switch.drift = el soporte en segundo plano cambió al pasar a la nueva carpeta del diario, no se pudo verificar ni guardar, y no se pudo restaurar
-
 journal.cli.host.windows.service.switch.folder.missing = esa carpeta del diario no existe
 
 journal.cli.host.windows.service.switch.rollback.failed = no se pudo terminar de cambiar de diario ni restaurar la asociación guardada anterior ({ $error })
+
+journal.cli.host.windows.service.switch.folder.unwritable = Windows no te deja guardar archivos en { $path }, así que ahí no puede funcionar un diario. sigues en tu diario en { $current }. consigue permiso para guardar archivos en esa carpeta y vuelve a intentarlo.
+
+journal.cli.host.windows.service.switch.returned.not.started = el diario en { $target } no se inició, así que volviste al que está en { $previous }, pero ese tampoco se inició. espera un minuto y luego inicia tu diario.
+
+journal.cli.host.windows.service.switch.returned.running = el diario en { $target } no se inició, así que volviste al que está en { $previous }, y está en ejecución.
+
+journal.cli.host.windows.service.switch.returned.stopped = el diario en { $target } no se inició, así que volviste al que está en { $previous }. sigue detenido, como estaba antes de que cambiaras.
+
+journal.cli.host.windows.service.switch.stayed = el diario en { $target } no se inició, y no se pudo volver al que está en { $previous }. tu diario sigue configurado en { $target }. espera unos minutos y luego vuelve a cambiar a { $previous }.
+
+journal.cli.host.windows.service.switch.still.starting = el diario en { $target } no se inició, pero lo sigue intentando, así que todavía no puedes volver al que está en { $previous }. reinicia tu computadora y luego vuelve a cambiar a { $previous }.
+
+journal.cli.host.windows.service.switch.unsettled = el diario en { $target } no se inició, y el regreso al que está en { $previous } quedó sin terminar. para terminarlo, ejecuta esto en una terminal: { $command }
 
 journal.cli.host.windows.service.task.profile.unconfirmed = no se pudo confirmar el perfil guardado de la tarea del servicio
 

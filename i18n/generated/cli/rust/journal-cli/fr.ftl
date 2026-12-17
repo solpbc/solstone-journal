@@ -5226,11 +5226,23 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7375706572766
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636f6e6669672e756e7265616461626c65 = impossible de lire les paramètres de journal enregistrés : { $error }
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6472696674 = le fonctionnement en arrière-plan a changé pendant le basculement vers le nouveau dossier du journal, n’a pas pu être vérifié ni enregistré, et n’a pas pu être restauré
-
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67 = ce dossier de journal n’existe pas
 
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = Windows ne te laisse pas enregistrer de fichiers dans { $path }, donc un journal ne peut pas y fonctionner. tu es toujours sur ton journal dans { $current }. obtiens l’autorisation d’enregistrer des fichiers dans ce dossier, puis réessaie.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e6e6f742e73746172746564 = le journal dans { $target } n’a pas démarré, donc tu es de retour sur celui dans { $previous }, mais il n’a pas démarré non plus. attends une minute, puis démarre ton journal.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e72756e6e696e67 = le journal dans { $target } n’a pas démarré, donc tu es de retour sur celui dans { $previous }, et il est en cours d’exécution.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e73746f70706564 = le journal dans { $target } n’a pas démarré, donc tu es de retour sur celui dans { $previous }. il est toujours arrêté, comme avant le basculement.
+
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564 = impossible de terminer le basculement de journal ou de restaurer l’association enregistrée précédente ({ $error })
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e737461796564 = le journal dans { $target } n’a pas démarré, et le retour à celui dans { $previous } n’a pas fonctionné. ton journal est toujours réglé sur { $target }. attends quelques minutes, puis rebascule vers { $previous }.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e7374696c6c2e7374617274696e67 = le journal dans { $target } n’a pas démarré, mais il essaie encore, donc tu ne peux pas encore revenir à celui dans { $previous }. redémarre ton ordinateur, puis rebascule vers { $previous }.
+
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e756e736574746c6564 = le journal dans { $target } n’a pas démarré, et le retour à celui dans { $previous } n’est pas terminé. pour le terminer, lance ceci dans un terminal : { $command }
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73797374656d726f6f742e69732e756e617661696c61626c65 = SystemRoot est indisponible
 

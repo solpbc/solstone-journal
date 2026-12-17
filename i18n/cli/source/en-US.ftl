@@ -13985,7 +13985,19 @@ journal.cli.host.windows.service.switch.config.unreadable = couldn't read saved 
 
 journal.cli.host.windows.service.switch.rollback.failed = couldn't finish switching journals or restore the previous saved binding ({ $error })
 
-journal.cli.host.windows.service.switch.drift = background support changed while switching to the new journal folder, could not be verified or saved, and could not be restored
+journal.cli.host.windows.service.switch.folder.unwritable = windows won't let you save files in { $path }, so a journal can't run there. you're still on your journal in { $current }. get permission to save files in that folder, then try again.
+
+journal.cli.host.windows.service.switch.returned.running = the journal in { $target } didn't start, so you're back to the one in { $previous }, and it's running.
+
+journal.cli.host.windows.service.switch.returned.stopped = the journal in { $target } didn't start, so you're back to the one in { $previous }. it's still stopped, as it was before you switched.
+
+journal.cli.host.windows.service.switch.returned.not.started = the journal in { $target } didn't start, so you're back to the one in { $previous }, but that one didn't start either. wait a minute, then start your journal.
+
+journal.cli.host.windows.service.switch.stayed = the journal in { $target } didn't start, and going back to the one in { $previous } didn't work. your journal is still set to { $target }. wait a few minutes, then switch back to { $previous }.
+
+journal.cli.host.windows.service.switch.still.starting = the journal in { $target } didn't start, but it's still trying, so you can't go back to the one in { $previous } yet. restart your computer, then switch back to { $previous }.
+
+journal.cli.host.windows.service.switch.unsettled = the journal in { $target } didn't start, and going back to the one in { $previous } didn't finish. to finish it, run this in a terminal: { $command }
 
 journal.cli.host.windows.service.task.profile.unconfirmed = could not confirm saved service task profile
 
