@@ -292,6 +292,7 @@
           "posture": "direct",
           "reachability": "<HOST_DEPENDENT>",
           "relay_listen_generation": null,
+          "relay_offline_reason": null,
           "relay_state": "not-enrolled",
           "relay_url": "https://link.solstone.app",
           "vpn": {

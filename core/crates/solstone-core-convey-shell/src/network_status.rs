@@ -195,6 +195,8 @@ pub(crate) struct StatusBody {
     pub(crate) posture: &'static str,
     pub(crate) reachability: &'static str,
     pub(crate) relay_listen_generation: Option<i64>,
+    /// Why `relay_state` is `offline`; null in every other state.
+    pub(crate) relay_offline_reason: Option<&'static str>,
     pub(crate) relay_state: &'static str,
     pub(crate) relay_url: String,
     pub(crate) vpn: VpnStatus,
@@ -486,13 +488,13 @@ pub(crate) fn private_link_body_with_context(
             let expired_free = free_claims
                 .as_ref()
                 .is_some_and(|claims| claims.exp <= now_unix);
+            let (relay_state, _) =
+                derive_relay_state(posture, token_present, health_projection.as_ref(), now_ms);
             let condition = if expired_free || renewal.status == RenewalHealthStatus::Outage {
                 "renewal_outage"
             } else if renewal.status == RenewalHealthStatus::Retrying {
                 "renewal_retrying"
-            } else if derive_spl_relay_state(token_present, health_projection.as_ref(), now_ms)
-                == RelayState::Parked
-            {
+            } else if relay_state == RelayState::Parked {
                 "ready"
             } else {
                 "connecting"
@@ -643,35 +645,66 @@ fn derive_spl_service_state(posture: LinkPosture, token_present: bool) -> SplSer
     }
 }
 
-fn derive_direct_relay_state(token_present: bool) -> RelayState {
-    if token_present {
-        RelayState::Offline
-    } else {
-        RelayState::NotEnrolled
+/// Why the relay reads `offline`, published only when it does.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum RelayOfflineReason {
+    /// Link health exists but has gone stale, or carries no event time.
+    LinkQuiet,
+    /// The current tunnel error is one of `OFFLINE_TUNNEL_REASONS`.
+    Tunnel(&'static str),
+    /// Direct posture with a relay token: the relay is switched off here.
+    RelayOff,
+}
+
+impl RelayOfflineReason {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::LinkQuiet => "link_quiet",
+            Self::Tunnel(reason) => reason,
+            Self::RelayOff => "relay_off",
+        }
     }
 }
 
-fn derive_spl_relay_state(
+/// The relay state, and why it is `Offline` when it is. The reason is `Some`
+/// exactly when the state is `Offline`; the first matching branch wins.
+fn derive_relay_state(
+    posture: LinkPosture,
     token_present: bool,
     health: Option<&LinkHealthProjection>,
     now_ms: i64,
-) -> RelayState {
+) -> (RelayState, Option<RelayOfflineReason>) {
+    if posture == LinkPosture::Direct {
+        return if token_present {
+            (RelayState::Offline, Some(RelayOfflineReason::RelayOff))
+        } else {
+            (RelayState::NotEnrolled, None)
+        };
+    }
     if !token_present {
-        return RelayState::NotEnrolled;
+        return (RelayState::NotEnrolled, None);
     }
     let Some(health) = health else {
-        return RelayState::Connecting;
+        return (RelayState::Connecting, None);
     };
     if !link_health_is_fresh(health, now_ms) {
-        return RelayState::Offline;
+        return (RelayState::Offline, Some(RelayOfflineReason::LinkQuiet));
     }
-    if current_tunnel_error(health).is_some_and(|error| OFFLINE_TUNNEL_REASONS.contains(&error)) {
-        return RelayState::Offline;
+    if let Some(reason) = current_tunnel_error(health).and_then(|error| {
+        OFFLINE_TUNNEL_REASONS
+            .iter()
+            .copied()
+            .find(|reason| *reason == error)
+    }) {
+        return (
+            RelayState::Offline,
+            Some(RelayOfflineReason::Tunnel(reason)),
+        );
     }
     match health.state.as_deref() {
-        Some("reconnecting") => RelayState::Reconnecting,
-        Some("connected") => RelayState::Parked,
-        _ => RelayState::Connecting,
+        Some("reconnecting") => (RelayState::Reconnecting, None),
+        Some("connected") => (RelayState::Parked, None),
+        _ => (RelayState::Connecting, None),
     }
 }
 
@@ -865,10 +898,8 @@ pub(crate) fn build_status_body(inputs: StatusInputs<'_>) -> Result<StatusBody, 
                 ),
             },
         };
-    let relay_state = match posture {
-        LinkPosture::Direct => derive_direct_relay_state(token_present),
-        LinkPosture::Spl => derive_spl_relay_state(token_present, health, now_ms),
-    };
+    let (relay_state, relay_offline_reason) =
+        derive_relay_state(posture, token_present, health, now_ms);
     Ok(StatusBody {
         ca_fingerprint,
         device_addresses,
@@ -892,6 +923,7 @@ pub(crate) fn build_status_body(inputs: StatusInputs<'_>) -> Result<StatusBody, 
         posture: posture.as_str(),
         reachability: derive_reachability(lan_accessible, posture, relay_state).as_str(),
         relay_listen_generation: health.and_then(|value| value.relay_listen_generation),
+        relay_offline_reason: relay_offline_reason.map(RelayOfflineReason::as_str),
         relay_state: relay_state.as_str(),
         relay_url,
         vpn,
@@ -1133,8 +1165,14 @@ mod tests {
 
     #[test]
     fn direct_relay_state_covers_enrollment_pair() {
-        assert_eq!(derive_direct_relay_state(false), RelayState::NotEnrolled);
-        assert_eq!(derive_direct_relay_state(true), RelayState::Offline);
+        assert_eq!(
+            derive_relay_state(LinkPosture::Direct, false, None, 0).0,
+            RelayState::NotEnrolled
+        );
+        assert_eq!(
+            derive_relay_state(LinkPosture::Direct, true, None, 0).0,
+            RelayState::Offline
+        );
     }
 
     #[test]
@@ -1143,7 +1181,7 @@ mod tests {
         assert!(!link_health_is_fresh(&health(Some(909_999)), 1_000_000));
         assert!(link_health_is_fresh(&health(Some(1_000_001)), 1_000_000));
         assert_eq!(
-            derive_spl_relay_state(true, Some(&health(None)), 1_000_000),
+            derive_relay_state(LinkPosture::Spl, true, Some(&health(None)), 1_000_000).0,
             RelayState::Offline
         );
     }
@@ -1202,7 +1240,7 @@ mod tests {
         ];
         for (token_present, health, expected) in cases {
             assert_eq!(
-                derive_spl_relay_state(token_present, health.as_ref(), fresh),
+                derive_relay_state(LinkPosture::Spl, token_present, health.as_ref(), fresh).0,
                 expected
             );
         }
@@ -1364,14 +1402,14 @@ mod tests {
         equal_error.last_relay_tunnel_error = Some(REASON_SERVICE_TOKEN_REJECTED.to_owned());
         equal_error.last_relay_tunnel_error_at = Some(700);
         assert_eq!(
-            derive_spl_relay_state(true, Some(&equal_error), fresh),
+            derive_relay_state(LinkPosture::Spl, true, Some(&equal_error), fresh).0,
             RelayState::Offline
         );
 
         let mut earlier_error = equal_error.clone();
         earlier_error.last_relay_tunnel_error_at = Some(699);
         assert_eq!(
-            derive_spl_relay_state(true, Some(&earlier_error), fresh),
+            derive_relay_state(LinkPosture::Spl, true, Some(&earlier_error), fresh).0,
             RelayState::Parked
         );
 
@@ -1379,14 +1417,14 @@ mod tests {
         missing_error_time.last_successful_relay_tunnel_at = None;
         missing_error_time.last_relay_tunnel_error = Some(REASON_SERVICE_TOKEN_REJECTED.to_owned());
         assert_eq!(
-            derive_spl_relay_state(true, Some(&missing_error_time), fresh),
+            derive_relay_state(LinkPosture::Spl, true, Some(&missing_error_time), fresh).0,
             RelayState::Offline
         );
 
         let mut unrelated_error = equal_error;
         unrelated_error.last_relay_tunnel_error = Some("unrelated".to_owned());
         assert_eq!(
-            derive_spl_relay_state(true, Some(&unrelated_error), fresh),
+            derive_relay_state(LinkPosture::Spl, true, Some(&unrelated_error), fresh).0,
             RelayState::Parked
         );
 
@@ -1396,9 +1434,133 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            derive_spl_relay_state(true, Some(&reconnecting), fresh),
+            derive_relay_state(LinkPosture::Spl, true, Some(&reconnecting), fresh).0,
             RelayState::Reconnecting
         );
+    }
+
+    #[test]
+    fn relay_offline_reason_names_the_branch_that_made_the_relay_offline() {
+        let now = 1_000_000;
+        let stale_at = Some(now - LINK_HEALTH_FRESHNESS_MS - 1);
+        let projection = |state: &str, event_at, error: Option<&str>, error_at, success_at| {
+            Some(LinkHealthProjection {
+                state: Some(state.to_owned()),
+                last_link_event_at: event_at,
+                last_relay_tunnel_error: error.map(str::to_owned),
+                last_relay_tunnel_error_at: error_at,
+                last_successful_relay_tunnel_at: success_at,
+                ..Default::default()
+            })
+        };
+        let rejected = Some(REASON_SERVICE_TOKEN_REJECTED);
+        let steady = |event_at| projection("connected", event_at, None, None, None);
+        let quiet = (RelayState::Offline, Some("link_quiet"));
+        let cases = [
+            (
+                "direct posture with a token",
+                (LinkPosture::Direct, true, None),
+                (RelayState::Offline, Some("relay_off")),
+            ),
+            (
+                "direct posture with no token",
+                (LinkPosture::Direct, false, None),
+                (RelayState::NotEnrolled, None),
+            ),
+            (
+                "not enrolled with stale health",
+                (LinkPosture::Spl, false, steady(stale_at)),
+                (RelayState::NotEnrolled, None),
+            ),
+            (
+                "no health yet",
+                (LinkPosture::Spl, true, None),
+                (RelayState::Connecting, None),
+            ),
+            (
+                "stale health with an error that does not itself mean offline",
+                (
+                    LinkPosture::Spl,
+                    true,
+                    projection(
+                        "connected",
+                        stale_at,
+                        Some("relay_tunnel_unreachable"),
+                        Some(2),
+                        Some(1),
+                    ),
+                ),
+                quiet,
+            ),
+            (
+                "health with no event time",
+                (LinkPosture::Spl, true, steady(None)),
+                quiet,
+            ),
+            (
+                "stale health wins over a current rejection",
+                (
+                    LinkPosture::Spl,
+                    true,
+                    projection("connected", stale_at, rejected, Some(2), Some(1)),
+                ),
+                quiet,
+            ),
+            (
+                "current rejection",
+                (
+                    LinkPosture::Spl,
+                    true,
+                    projection("connected", Some(now), rejected, Some(2), Some(1)),
+                ),
+                (RelayState::Offline, rejected),
+            ),
+            (
+                "rejection superseded by a later success",
+                (
+                    LinkPosture::Spl,
+                    true,
+                    projection("connected", Some(now), rejected, Some(1), Some(2)),
+                ),
+                (RelayState::Parked, None),
+            ),
+            (
+                "reconnecting",
+                (
+                    LinkPosture::Spl,
+                    true,
+                    projection("reconnecting", Some(now), None, None, None),
+                ),
+                (RelayState::Reconnecting, None),
+            ),
+            (
+                "fresh health in any other state",
+                (
+                    LinkPosture::Spl,
+                    true,
+                    projection("idle", Some(now), None, None, None),
+                ),
+                (RelayState::Connecting, None),
+            ),
+        ];
+        for (name, (posture, token_present, health), expected) in cases {
+            let (state, reason) = derive_relay_state(posture, token_present, health.as_ref(), now);
+            let reason = reason.map(RelayOfflineReason::as_str);
+            assert_eq!((state, reason), expected, "{name}");
+            assert_eq!(reason.is_some(), state == RelayState::Offline, "{name}");
+        }
+        for tunnel_reason in OFFLINE_TUNNEL_REASONS {
+            let health = projection(
+                "connected",
+                Some(now),
+                Some(tunnel_reason),
+                Some(2),
+                Some(1),
+            );
+            let (state, reason) = derive_relay_state(LinkPosture::Spl, true, health.as_ref(), now);
+            assert_eq!(state, RelayState::Offline);
+            assert_eq!(reason.map(RelayOfflineReason::as_str), Some(tunnel_reason));
+        }
     }
 
     #[test]
