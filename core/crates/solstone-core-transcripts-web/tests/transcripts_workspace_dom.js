@@ -2319,7 +2319,7 @@ test('deep link with deferred location list opens row on release, history transi
   });
   assert.strictEqual(isDeleteBtnVisible(h.doc), true);
   assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 0);
-  assert.ok(h.doc.querySelector('[data-location-only="true"] a[href="/app/map/20200115"]'), 'location-only detail links back to map');
+  assert.ok(h.doc.querySelector('[data-location-only="true"] a[href="/app/map/20200115#stream=phone&amp;segment=090000_60"]'), 'location-only detail links back to map');
   assert.ok(/0?8:30/.test(h.doc.getElementById('trZoom').getAttribute('aria-label')), 'detail zoom recenters around deep-linked location time');
 
   // Select timeline segment from picker (recenters zoom back to 11:45)
@@ -4792,12 +4792,13 @@ test('the key shows only the kinds the day draws, on either rail', async () => {
 
 test('on today the latest line names the device with the newest capture, and keeps its stream on hover', async () => {
   const format = deviceFormat();
-  const env = await createEnvironment(undefined, 'analyzed', false, TODAY_SEGMENTS, { journalFormat: format, journalClock: clockAt() });
+  const afternoon = audioAt('desk', '151000_300', '15:10', '15:15');
+  const env = await createEnvironment(undefined, 'analyzed', false, [...TODAY_SEGMENTS, afternoon], { journalFormat: format, journalClock: clockAt() });
   const line = env.doc.getElementById('trDayLatest');
   assert.strictEqual(line.hidden, false);
   assert.strictEqual(line.title, 'desk');
   assert.strictEqual(line.textContent, env.context.window.JournalI18n.render('journal.window.transcripts.day.latest', [
-    ['device', format.stream('desk')], ['time', format.segmentTimeOfDay('121500')],
+    ['device', format.stream('desk')], ['time', '15:15'],
   ]));
 });
 

@@ -744,6 +744,25 @@ module.exports = async function speakersContractCases(manifestDir) {
   const copy = readCopyTable(path.join(manifestDir, 'assets/speakers/copy.json'));
   const env = { manifestDir, script, markup, whoIsThis, copy };
 
+  await test('the calendar has a loading state until the grid arrives or is unavailable', async () => {
+    for (const status of [200, 500]) {
+      const p = makePage(env, '/app/speakers/');
+      p.holds.push(call => call.url === '/app/speakers/api/grid');
+      p.loadScripts();
+      p.place();
+      await p.mount();
+      await settle();
+      const card = p.byId('spkDayGridCard');
+      const host = p.byId('spkDayGridHost');
+      assert.strictEqual(card.hidden, false);
+      assert.strictEqual(host.getAttribute('aria-busy'), 'true');
+      p.calls.find(call => call.url === '/app/speakers/api/grid').answer({ activity: {} }, status);
+      await settle();
+      assert.strictEqual(card.hidden, true);
+      assert.ok(!host.hasAttribute('aria-busy'));
+    }
+  });
+
   // ---- AC 1: a contract view, in both modes
 
   await test('the script only registers: nothing reads, draws, listens or times at load', async () => {

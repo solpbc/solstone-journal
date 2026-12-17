@@ -1433,8 +1433,24 @@
   min-width: 0;
 }
 
+/* Reserve the newest year while loading. Older years scroll inside the
+   same calendar, so their arrival cannot push the voice controls away. */
+.spk-day-grid-host .daygrid-scroller {
+  box-sizing: border-box;
+  block-size: calc(var(--space-5) + 18px + var(--space-1) + 7 * var(--daygrid-cell) + 6 * var(--daygrid-gap) + var(--space-4) + 18px);
+  overflow-y: auto;
+}
+
+.spk-day-grid-host [role="status"] {
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft-paper);
+}
+
 .spk-day-grid-legend {
   margin-top: var(--space-2);
+  font-size: var(--text-min);
+  min-block-size: 1lh;
 }
 
 .spk-overview-header {
@@ -6774,6 +6790,7 @@ function runOverview(ctx, page) {
 
   function hideDayGrid() {
     dayGridCard.hidden = true;
+    dayGridHost.removeAttribute('aria-busy');
     mountedDayGridKey = null;
     if (window.DayGrid) {
       window.DayGrid.mount(dayGridHost, {
@@ -6810,6 +6827,7 @@ function runOverview(ctx, page) {
     }
 
     dayGridCard.hidden = false;
+    dayGridHost.removeAttribute('aria-busy');
     window.DayGrid.mount(dayGridHost, {
       data,
       mode: 'navigate',
@@ -6872,6 +6890,9 @@ function runOverview(ctx, page) {
     const context = page.context;
     if (context.isDay) return;
     document.getElementById('speakersOverviewView').hidden = false;
+    dayGridCard.hidden = false;
+    dayGridHost.setAttribute('aria-busy', 'true');
+    dayGridHost.innerHTML = `<div class="daygrid"><div class="daygrid-scroller" role="status">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.loading')}</div></div>`;
     ownerPanel.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.speakers.text.loading.your.voice') });
     // These two panels otherwise sit blank (not a labeled loading state) for
     // as long as their own reads take, which can be well over ten seconds.
@@ -6883,6 +6904,7 @@ function runOverview(ctx, page) {
       applyOverviewState(payload);
       init();
     } catch (err) {
+      hideDayGrid();
       renderOverviewStateError(err);
       reportSpeakersReady('error');
     }

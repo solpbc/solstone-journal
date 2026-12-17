@@ -12,6 +12,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you open a location in the map view from the transcripts view, the map view scrolls to the matching record and highlights it. if more than one record matches or none does, you see the whole day. visits and device summaries that cross midnight show both dates.
+- in the speakers view, the calendar now has room to load above your voice controls. scroll inside the calendar to see earlier years.
+- in the transcripts view, the time beside "latest from" now uses the same 24-hour clock as the timeline.
 - when you record a glow with an updated app, your journal keeps each stretch of audio together for playback.
 - when you open a location from the map view, the timeline in the transcripts view now shows the hour you picked, even if the rest of the day takes longer to load.
 - on windows, switching to an unfinished journal now enables the "go back" link once its setup view loads, instead of leaving it disabled until you quit and reopen the journal app. starting a new journal when the journal app already lists another journal now offers to go back to the journal you just left. re-running setup on a journal that is already running no longer stalls and fails with "doctor reported no progress for 90s".
