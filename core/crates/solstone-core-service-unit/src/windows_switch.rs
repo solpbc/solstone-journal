@@ -86,6 +86,21 @@ pub enum WindowsSwitchNamed {
     Unreadable,
 }
 
+impl WindowsSwitchNamed {
+    /// An absent registration is valid only when there was no task to restore.
+    pub fn restored(records: [Self; 3]) -> bool {
+        use WindowsSwitchSide::Previous;
+        matches!(
+            records,
+            [
+                Self::Side(Previous),
+                Self::Side(Previous),
+                Self::Side(Previous) | Self::Absent
+            ]
+        )
+    }
+}
+
 /// The three saved records that together choose the journal folder, in the
 /// order a switch writes them.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -111,6 +126,8 @@ pub enum WindowsSwitchQuiesce {
     /// The run did not end. Its task is disabled, so a restarted computer does
     /// not start it again.
     Running,
+    /// The task was changed by another switch.
+    Changed,
     /// The scheduler would not say, or would not disable the task.
     Unknown,
 }
@@ -120,8 +137,8 @@ pub struct WindowsSwitchUndoSteps<'a> {
     /// Wait for the target's run to end, and disable its task.
     pub quiesce: &'a mut dyn FnMut() -> WindowsSwitchQuiesce,
     /// Make a record that names the other side, or that the switch never moved,
-    /// name this one. It reports nothing: the driver reads the record back.
-    pub point: &'a mut dyn FnMut(WindowsSwitchRecord, WindowsSwitchSide),
+    /// name this one. Return its readback, even if the operation failed.
+    pub point: &'a mut dyn FnMut(WindowsSwitchRecord, WindowsSwitchSide) -> WindowsSwitchNamed,
     /// Read what a record names now.
     pub named: &'a mut dyn FnMut(WindowsSwitchRecord) -> WindowsSwitchNamed,
     /// Let the registered task start again.
@@ -149,8 +166,12 @@ pub enum WindowsSwitchUndo {
     /// All three records still name the target, whose run neither became
     /// ready nor ended.
     StillRunning,
-    /// The records could not be shown to name one folder.
-    Unverified,
+    /// The observations that prevented a verified outcome. Keep them for
+    /// diagnostics rather than asking the scheduler again after the decision.
+    Unverified {
+        records: [WindowsSwitchNamed; 3],
+        running: bool,
+    },
 }
 
 /// Undo a switch that failed after it began to move the records.
@@ -174,75 +195,92 @@ pub fn windows_switch_undo(
     use WindowsSwitchNamed::{Absent, Elsewhere, Side, Third, Unreadable};
     use WindowsSwitchSide::{Previous, Target};
 
-    match (steps.quiesce)() {
-        WindowsSwitchQuiesce::Ended => {}
-        WindowsSwitchQuiesce::Ready => {
-            (steps.enable)();
-            return WindowsSwitchUndo::TargetReady;
-        }
-        WindowsSwitchQuiesce::Running => {
-            return if all_name(steps.named, Target) {
-                WindowsSwitchUndo::StillRunning
-            } else {
-                WindowsSwitchUndo::Unverified
-            };
-        }
-        WindowsSwitchQuiesce::Unknown => {
-            (steps.enable)();
-            return kept_or_unverified(steps.named);
-        }
+    use WindowsSwitchQuiesce::{Changed, Ended, Ready, Running, Unknown};
+    use WindowsSwitchUndo as Undo;
+
+    let run = (steps.quiesce)();
+    let mut records = SWITCH_RECORDS.map(&mut *steps.named);
+    if run == Changed {
+        records[WindowsSwitchRecord::Task as usize] = Elsewhere;
     }
-    let before = SWITCH_RECORDS.map(&mut *steps.named);
-    if before.contains(&Elsewhere) || before.contains(&Unreadable) {
-        (steps.enable)();
-        return WindowsSwitchUndo::Unverified;
+    if run != Ended || records.contains(&Elsewhere) || records.contains(&Unreadable) {
+        if !matches!(run, Running | Changed) {
+            (steps.enable)();
+        }
+        if records == [Side(Target); 3] {
+            match run {
+                Ready => return Undo::TargetReady,
+                Running => return Undo::StillRunning,
+                Unknown => return Undo::Kept,
+                _ => {}
+            }
+        }
+        return Undo::Unverified {
+            records,
+            running: run == Running,
+        };
     }
+
     for record in SWITCH_RECORDS {
-        if matches!((steps.named)(record), Side(Previous) | Absent) {
+        let at = record as usize;
+        if matches!(records[at], Side(Previous) | Absent) {
             continue;
         }
-        (steps.point)(record, Previous);
-        match (steps.named)(record) {
+        records[at] = (steps.point)(record, Previous);
+        match records[at] {
             Side(Previous) => continue,
-            Third => {
-                (steps.enable)();
-                return WindowsSwitchUndo::Unverified;
-            }
+            Elsewhere | Third => return unsettled(records, steps.enable),
             _ => {}
         }
-        for moved in SWITCH_RECORDS.into_iter().rev() {
-            if (steps.named)(moved) != Side(Target) {
-                (steps.point)(moved, Target);
+
+        // A failed write can still have landed. Only compensate while the
+        // records still belong to this switch.
+        records = SWITCH_RECORDS.map(&mut *steps.named);
+        if !records.contains(&Elsewhere) && !records.contains(&Unreadable) {
+            for moved in SWITCH_RECORDS.into_iter().rev() {
+                if records[moved as usize] != Side(Target) {
+                    let found = (steps.point)(moved, Target);
+                    records[moved as usize] = found;
+                    if matches!(found, Elsewhere | Unreadable) {
+                        return unsettled(records, steps.enable);
+                    }
+                }
             }
+            records = SWITCH_RECORDS.map(&mut *steps.named);
         }
-        (steps.enable)();
-        return kept_or_unverified(steps.named);
+        if records == [Side(Target); 3] {
+            (steps.enable)();
+            return Undo::Kept;
+        }
+        return unsettled(records, steps.enable);
+    }
+
+    // An earlier record can change while a later one is being written.
+    let restored = SWITCH_RECORDS.map(&mut *steps.named);
+    if !WindowsSwitchNamed::restored(restored) {
+        return unsettled(restored, steps.enable);
     }
     if !restart_previous {
-        return WindowsSwitchUndo::Stopped;
+        return Undo::Stopped;
     }
-    if (steps.start_previous)() {
-        return WindowsSwitchUndo::Running;
+    let started = (steps.start_previous)();
+    let after = SWITCH_RECORDS.map(&mut *steps.named);
+    if after != [Side(Previous); 3] {
+        return unsettled(after, steps.enable);
+    }
+    if started {
+        return Undo::Running;
     }
     (steps.enable)();
-    WindowsSwitchUndo::NotStarted
+    Undo::NotStarted
 }
 
-fn kept_or_unverified(
-    named: &mut dyn FnMut(WindowsSwitchRecord) -> WindowsSwitchNamed,
-) -> WindowsSwitchUndo {
-    if all_name(named, WindowsSwitchSide::Target) {
-        WindowsSwitchUndo::Kept
-    } else {
-        WindowsSwitchUndo::Unverified
+fn unsettled(records: [WindowsSwitchNamed; 3], enable: &mut dyn FnMut()) -> WindowsSwitchUndo {
+    enable();
+    WindowsSwitchUndo::Unverified {
+        records,
+        running: false,
     }
-}
-
-fn all_name(
-    named: &mut dyn FnMut(WindowsSwitchRecord) -> WindowsSwitchNamed,
-    side: WindowsSwitchSide,
-) -> bool {
-    SWITCH_RECORDS.map(named) == [WindowsSwitchNamed::Side(side); 3]
 }
 
 #[cfg(test)]
@@ -265,6 +303,7 @@ mod tests {
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
     enum Fault {
         ChangesNothing,
+        ConcurrentChange(WindowsSwitchRecord),
         /// It moves, and then this many reads of it fail.
         LeavesItUnreadable(u32),
     }
@@ -316,8 +355,10 @@ mod tests {
                         let mut state = state.borrow_mut();
                         state.steps.push(Step::Quiesce);
                         // Only the target's own task is disabled.
-                        if state.quiesced != WindowsSwitchQuiesce::Ready
-                            && state.named[Task as usize] == Side(Target)
+                        if !matches!(
+                            state.quiesced,
+                            WindowsSwitchQuiesce::Ready | WindowsSwitchQuiesce::Changed
+                        ) && state.named[Task as usize] == Side(Target)
                         {
                             state.enabled = false;
                         }
@@ -337,14 +378,19 @@ mod tests {
                             || !matches!(state.named[at], Side(_) | Absent | Third)
                             || fault == Some(Fault::ChangesNothing)
                         {
-                            return;
+                            return state.named[at];
                         }
                         // A new registration is enabled.
                         state.enabled |= state.named[at] == Absent;
                         state.named[at] = Side(side);
-                        if let Some(Fault::LeavesItUnreadable(reads)) = fault {
-                            state.unreadable[at] = reads;
+                        if let Some(Fault::ConcurrentChange(changed)) = fault {
+                            state.named[changed as usize] = Elsewhere;
                         }
+                        if let Some(Fault::LeavesItUnreadable(reads)) = fault {
+                            state.unreadable[at] = reads - 1;
+                            return Unreadable;
+                        }
+                        state.named[at]
                     },
                     named: &mut |record| {
                         let mut state = state.borrow_mut();
@@ -432,22 +478,104 @@ mod tests {
 
     #[test]
     fn a_record_that_names_neither_folder_or_cannot_be_read_moves_nothing() {
-        for quiesced in [WindowsSwitchQuiesce::Ended, WindowsSwitchQuiesce::Running] {
+        for quiesced in [
+            WindowsSwitchQuiesce::Ended,
+            WindowsSwitchQuiesce::Running,
+            WindowsSwitchQuiesce::Unknown,
+            WindowsSwitchQuiesce::Ready,
+        ] {
             for record in SWITCH_RECORDS {
                 for named in [Elsewhere, Unreadable] {
                     let mut installation = Installation::after_a_failed_start();
                     installation.quiesced = quiesced;
                     installation.named[record as usize] = named;
                     let (outcome, after) = installation.undo(true);
-                    assert_eq!(outcome, WindowsSwitchUndo::Unverified, "{record:?}");
+                    assert_eq!(
+                        outcome,
+                        WindowsSwitchUndo::Unverified {
+                            records: after.named,
+                            running: quiesced == WindowsSwitchQuiesce::Running,
+                        }
+                    );
                     assert!(!after.moved(), "{record:?}");
                     // Enabling it would start a target that still runs again.
                     if record != Task {
-                        assert_eq!(after.enabled, quiesced == WindowsSwitchQuiesce::Ended);
+                        assert_eq!(after.enabled, quiesced != WindowsSwitchQuiesce::Running);
                     }
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_change_during_restore_or_compensation_stops_further_writes() {
+        for (faults, last) in [
+            (
+                vec![(Identity, Previous, Fault::ConcurrentChange(Identity))],
+                Step::Point(Identity, Previous),
+            ),
+            (
+                vec![(Task, Previous, Fault::ConcurrentChange(Config))],
+                Step::Point(Task, Previous),
+            ),
+            (
+                vec![
+                    (Task, Previous, Fault::ChangesNothing),
+                    (Config, Target, Fault::ConcurrentChange(Config)),
+                ],
+                Step::Point(Config, Target),
+            ),
+            (
+                vec![
+                    (Task, Previous, Fault::ChangesNothing),
+                    (Identity, Target, Fault::ConcurrentChange(Identity)),
+                ],
+                Step::Point(Identity, Target),
+            ),
+        ] {
+            let (outcome, after) = Installation::failing(&faults).undo(true);
+            assert!(after.named.contains(&Elsewhere));
+            assert_eq!(
+                outcome,
+                WindowsSwitchUndo::Unverified {
+                    records: after.named,
+                    running: false
+                }
+            );
+            assert!(after.steps.ends_with(&[last, Step::Enable]));
+        }
+    }
+
+    #[test]
+    fn an_observed_task_change_is_not_forgotten_if_target_reappears() {
+        let mut installation = Installation::after_a_failed_start();
+        installation.quiesced = WindowsSwitchQuiesce::Changed;
+        let (outcome, after) = installation.undo(true);
+        assert_eq!(
+            outcome,
+            WindowsSwitchUndo::Unverified {
+                records: [Side(Target), Side(Target), Elsewhere],
+                running: false
+            }
+        );
+        assert_eq!(after.steps, [Step::Quiesce]);
+    }
+
+    #[test]
+    fn a_running_target_with_split_settings_stays_disabled() {
+        let mut installation = Installation::after_a_failed_start();
+        installation.quiesced = WindowsSwitchQuiesce::Running;
+        installation.named[Config as usize] = Side(Previous);
+        let (outcome, after) = installation.undo(true);
+        assert_eq!(
+            outcome,
+            WindowsSwitchUndo::Unverified {
+                records: after.named,
+                running: true
+            }
+        );
+        assert_eq!(after.steps, [Step::Quiesce]);
+        assert!(!after.enabled);
     }
 
     #[test]
@@ -463,7 +591,10 @@ mod tests {
         installation.quiesced = WindowsSwitchQuiesce::Unknown;
         installation.named[Task as usize] = Side(Previous);
         let (outcome, after) = installation.undo(true);
-        assert_eq!(outcome, WindowsSwitchUndo::Unverified);
+        assert!(matches!(
+            outcome,
+            WindowsSwitchUndo::Unverified { running: false, .. }
+        ));
         assert!(!after.moved());
     }
 
@@ -487,7 +618,10 @@ mod tests {
         assert_eq!(after.named, [Side(Target); 3]);
         let refused = (Task, Target, Fault::ChangesNothing);
         let (outcome, _) = never_registered(&[stuck, refused]).undo(false);
-        assert_eq!(outcome, WindowsSwitchUndo::Unverified);
+        assert!(matches!(
+            outcome,
+            WindowsSwitchUndo::Unverified { running: false, .. }
+        ));
     }
 
     #[test]
@@ -504,7 +638,10 @@ mod tests {
         let refused = (Task, Previous, Fault::ChangesNothing);
         for restart_previous in [false, true] {
             let (outcome, after) = left(&[refused]).undo(restart_previous);
-            assert_eq!(outcome, WindowsSwitchUndo::Unverified);
+            assert!(matches!(
+                outcome,
+                WindowsSwitchUndo::Unverified { running: false, .. }
+            ));
             assert_eq!(after.named, [Side(Previous), Side(Previous), Third]);
             assert!(!after.steps.contains(&Step::StartPrevious));
         }
@@ -547,7 +684,10 @@ mod tests {
 
             let always = (record, Previous, Fault::LeavesItUnreadable(u32::MAX));
             let (outcome, after) = Installation::failing(&[always]).undo(true);
-            assert_eq!(outcome, WindowsSwitchUndo::Unverified, "{record:?}");
+            assert!(matches!(
+                outcome,
+                WindowsSwitchUndo::Unverified { running: false, .. }
+            ));
             assert!(!after.steps.contains(&Step::StartPrevious), "{record:?}");
         }
     }
@@ -561,11 +701,10 @@ mod tests {
                     (*stuck, Target, Fault::ChangesNothing),
                 ])
                 .undo(true);
-                assert_eq!(
+                assert!(matches!(
                     outcome,
-                    WindowsSwitchUndo::Unverified,
-                    "{record:?} then {stuck:?}"
-                );
+                    WindowsSwitchUndo::Unverified { running: false, .. }
+                ));
                 assert!(!after.steps.contains(&Step::StartPrevious));
             }
         }

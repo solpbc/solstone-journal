@@ -3089,7 +3089,7 @@ journal.cli.host.windows.service.switch.config.unreadable = gespeicherte Journal
 
 journal.cli.host.windows.service.switch.folder.missing = dieser Journal-Ordner ist nicht da
 
-journal.cli.host.windows.service.switch.rollback.failed = der Journalwechsel konnte nicht abgeschlossen werden, und die vorherige gespeicherte Bindung konnte nicht wiederhergestellt werden ({ $error })
+journal.cli.host.windows.service.switch.rollback.failed = es ließ sich nicht bestätigen, welchen Ordner dein Journal verwendet ({ $error })
 
 journal.cli.host.windows.service.switch.folder.unwritable = Windows lässt dich in { $path } keine Dateien speichern, also kann dort kein Journal laufen. du bist weiter bei deinem Journal in { $current }. hol dir die Berechtigung, in diesem Ordner Dateien zu speichern, und versuch es dann noch einmal.
 
@@ -3099,11 +3099,12 @@ journal.cli.host.windows.service.switch.returned.running = das Journal in { $tar
 
 journal.cli.host.windows.service.switch.returned.stopped = das Journal in { $target } ist nicht gestartet, also bist du wieder bei dem in { $previous }. es ist weiterhin gestoppt, wie vor dem Wechsel.
 
-journal.cli.host.windows.service.switch.stayed = das Journal in { $target } ist nicht gestartet, und die Rückkehr zu dem in { $previous } hat nicht geklappt. dein Journal ist weiterhin auf { $target } eingestellt. warte ein paar Minuten und wechsle dann zurück zu { $previous }.
+journal.cli.host.windows.service.switch.stayed = dein Journal ist weiterhin auf { $target } eingestellt. wenn du wieder zu { $previous } wechseln möchtest, warte ein paar Minuten und versuche es dann noch einmal.
 
-journal.cli.host.windows.service.switch.still.starting = das Journal in { $target } ist nicht gestartet, versucht es aber noch, also kannst du noch nicht zu dem in { $previous } zurückkehren. starte deinen Computer neu und wechsle dann zurück zu { $previous }.
+journal.cli.host.windows.service.switch.restart = das Journal in { $target } ist noch nicht beendet. starte deinen Computer neu, bevor du den Ordner wechselst.
 
-journal.cli.host.windows.service.switch.unsettled = das Journal in { $target } ist nicht gestartet, und die Rückkehr zu dem in { $previous } wurde nicht abgeschlossen. um sie abzuschließen, führe das in einem Terminal aus: { $command }
+journal.cli.host.windows.service.switch.check.folder = der Wechsel von { $previous } zu { $target } ließ sich nicht bestätigen. prüfe, welchen Ordner du verwenden möchtest, und versuche, ihn erneut auszuwählen. wenn das nicht geht, wende dich an den Support.
+journal.cli.host.windows.service.switch.changed = die Ordnereinstellungen deines Journals haben sich während des Wechsels geändert. prüfe, welchen Ordner du verwenden möchtest, bevor du es erneut versuchst.
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot ist nicht verfügbar
 

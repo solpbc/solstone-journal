@@ -2980,7 +2980,7 @@ journal.cli.host.windows.service.switch.config.unreadable = อ่านกา�
 
 journal.cli.host.windows.service.switch.folder.missing = ไม่พบโฟลเดอร์ journal นั้น
 
-journal.cli.host.windows.service.switch.rollback.failed = สลับ journal ให้เสร็จหรือกู้คืนการผูกที่บันทึกไว้ก่อนหน้าไม่ได้ ({ $error })
+journal.cli.host.windows.service.switch.rollback.failed = ยืนยันไม่ได้ว่า journal ของคุณใช้โฟลเดอร์ไหน ({ $error })
 
 journal.cli.host.windows.service.switch.folder.unwritable = windows ไม่ให้คุณบันทึกไฟล์ใน { $path } journal จึงทำงานที่นั่นไม่ได้ คุณยังใช้ journal ของคุณใน { $current } อยู่ ขอสิทธิ์บันทึกไฟล์ในโฟลเดอร์นั้น แล้วลองอีกครั้ง
 
@@ -2990,11 +2990,12 @@ journal.cli.host.windows.service.switch.returned.running = journal ใน { $tar
 
 journal.cli.host.windows.service.switch.returned.stopped = journal ใน { $target } ไม่เริ่มทำงาน คุณจึงกลับมาใช้ journal ใน { $previous } ซึ่งยังหยุดอยู่เหมือนก่อนที่คุณจะสลับ
 
-journal.cli.host.windows.service.switch.stayed = journal ใน { $target } ไม่เริ่มทำงาน และกลับไปใช้ journal ใน { $previous } ไม่สำเร็จ journal ของคุณยังตั้งไว้ที่ { $target } รอสักสองสามนาที แล้วสลับกลับไปที่ { $previous }
+journal.cli.host.windows.service.switch.stayed = journal ของคุณยังตั้งไว้ที่ { $target } ถ้าต้องการกลับไปใช้ { $previous } ให้รอสักสองสามนาที แล้วลองสลับกลับอีกครั้ง
 
-journal.cli.host.windows.service.switch.still.starting = journal ใน { $target } ไม่เริ่มทำงาน แต่ยังพยายามอยู่ คุณจึงยังกลับไปใช้ journal ใน { $previous } ไม่ได้ รีสตาร์ทคอมพิวเตอร์ของคุณ แล้วสลับกลับไปที่ { $previous }
+journal.cli.host.windows.service.switch.restart = journal ใน { $target } ยังไม่หยุดทำงาน รีสตาร์ทคอมพิวเตอร์ก่อนสลับโฟลเดอร์
 
-journal.cli.host.windows.service.switch.unsettled = journal ใน { $target } ไม่เริ่มทำงาน และการกลับไปใช้ journal ใน { $previous } ยังไม่เสร็จ หากต้องการทำให้เสร็จ ให้รันคำสั่งนี้ในเทอร์มินัล: { $command }
+journal.cli.host.windows.service.switch.check.folder = ยืนยันไม่ได้ว่าสลับจาก { $previous } ไปยัง { $target } แล้วหรือยัง ตรวจสอบว่าต้องการใช้โฟลเดอร์ไหน แล้วลองเลือกโฟลเดอร์นั้นอีกครั้ง ถ้าเลือกไม่ได้ ให้ติดต่อฝ่ายช่วยเหลือ
+journal.cli.host.windows.service.switch.changed = การตั้งค่าโฟลเดอร์ของ journal ของคุณเปลี่ยนไประหว่างที่สลับโฟลเดอร์ ตรวจสอบว่าต้องการใช้โฟลเดอร์ไหนก่อนลองอีกครั้ง
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot ใช้งานไม่ได้
 

@@ -40,7 +40,8 @@ use solstone_core_setup::clean_uninstall::{
 };
 use solstone_core_setup::identity_evidence::gather_artifact_evidence;
 use solstone_core_setup::user_config::{
-    config_path, read_cleanup_journal, restore_user_config, snapshot_user_config, write_user_config,
+    config_path, config_with_journal, read_cleanup_journal, restore_user_config,
+    snapshot_user_config, write_user_config,
 };
 use solstone_core_system::lifecycle::{ReadinessMarker, wait_ready};
 mod native_process;
@@ -552,6 +553,22 @@ fn install_task_detailed(
 ) -> Result<(), InstallTaskError> {
     let deadline = Instant::now() + STOP_TIMEOUT;
     let before = inspect_task(ctx, deadline).map_err(InstallTaskError::PreUpdate)?;
+    install_task_from_snapshot(
+        ctx,
+        requested_port,
+        initial_start_at_sign_in,
+        before,
+        deadline,
+    )
+}
+
+fn install_task_from_snapshot(
+    ctx: &ServiceContext,
+    requested_port: Option<u16>,
+    initial_start_at_sign_in: Option<InitialStartAtSignIn>,
+    before: Snapshot,
+    deadline: Instant,
+) -> Result<(), InstallTaskError> {
     let (registered, is_retarget) = if before.present {
         let (def, retarget) =
             validate_task_for_install(ctx, &before).map_err(InstallTaskError::PreUpdate)?;
@@ -1971,7 +1988,7 @@ fn run_switch_action(target_raw: String) -> ExitCode {
         }
     };
     let old_journal = old_binding.journal_token.to_path_buf();
-    let old_ctx = context_from_binding(
+    let mut old_ctx = context_from_binding(
         owner.clone(),
         old_journal.clone(),
         sid.clone(),
@@ -2070,72 +2087,74 @@ fn run_switch_action(target_raw: String) -> ExitCode {
             return task_error(error);
         }
     };
+    // Stop may have taken minutes. Check the binding under admission and
+    // prepare the exact config pair before publishing either change.
+    let same_binding = admission.binding() == &old_binding;
+    let prepared = snapshot_user_config(&cfg_path)
+        .map_err(switch_back::config_error)
+        .and_then(|before| {
+            let switched = switch_back::prepare_switch(
+                same_binding,
+                prev_config.as_deref(),
+                before.as_deref(),
+                target_str,
+            )?;
+            Ok((before, switched))
+        });
+    let (config_before, config_switched) = match prepared {
+        Ok(pair) => pair,
+        Err(code) => {
+            drop(admission);
+            if same_binding {
+                restore_old_run_intent(&old_ctx, was_running, was_enabled);
+            }
+            return code;
+        }
+    };
     if let Err(error) = admission.retarget_journal(target_token.clone()) {
         drop(admission);
         restore_old_run_intent(&old_ctx, was_running, was_enabled);
         return task_error(error);
     }
-    if let Err(error) = write_user_config(&cfg_path, target_str) {
-        let rollback = admission.retarget_journal(prev_token);
-        drop(admission);
-        if let Err(rollback_error) = rollback {
-            return task_error_with_code(
-                crate::host_display(
-                    "journal.cli.host.windows.service.switch.rollback.failed",
-                    [("error", &rollback_error)],
-                ),
-                post_update_drift_exit_code(),
-            );
-        }
-        restore_old_run_intent(&old_ctx, was_running, was_enabled);
-        return task_error(error);
-    }
-
-    let config_switched = snapshot_user_config(&cfg_path).ok().flatten();
-
-    // Hold `admission` across Task Scheduler COM update (PowerShell never reads
-    // the identity file), so nothing else changes the binding under it.
-    let new_ctx = context_from_binding(
-        owner.clone(),
-        target_canonical,
-        sid.clone(),
-        admission.binding(),
-        public_solstone_exe.clone(),
-        old_ctx.scheduler,
-    );
-    let registered = install_task_detailed(&new_ctx, None, None).is_ok();
-    drop(admission);
-    // Each failure has printed its own reason. A registration that failed may
-    // still have landed, so both ways of failing are undone by what the records
-    // say, not by which step reported it.
-    if registered
-        && clear_update_intent(&new_ctx)
-            .and_then(|()| start_task(&new_ctx))
-            .is_ok()
-    {
-        return ExitCode::SUCCESS;
-    }
-    switch_back::FailedSwitch {
-        previous: context_from_binding(
+    let mut switch = switch_back::FolderSwitch {
+        target: context_from_binding(
             owner,
-            old_journal,
+            target_canonical,
             sid,
-            &old_binding,
+            admission.binding(),
             public_solstone_exe,
-            task_scheduler::ControlSession::default(),
+            std::mem::take(&mut old_ctx.scheduler),
         ),
-        target: new_ctx,
+        previous: old_ctx,
         previous_binding: old_binding,
         target_token,
         root_token,
         home,
         config_path: cfg_path,
-        config_before: prev_config,
+        config_before,
         config_switched,
         task_before: before_def.map(|definition| definition.working_directory),
+        registered: false,
         restart_previous: was_enabled,
+    };
+    if let Err(error) = restore_user_config(&switch.config_path, Some(&switch.config_switched)) {
+        let rollback = admission.retarget_journal(prev_token);
+        drop(admission);
+        return switch.config_failed(error, rollback, was_running);
     }
-    .undo()
+
+    // Hold the admission across registration, then release it before start.
+    // A failed registration may still have landed. Undo by readback in either case.
+    switch.registered = install_task_detailed(&switch.target, None, None).is_ok();
+    drop(admission);
+    if switch.registered
+        && clear_update_intent(&switch.target)
+            .and_then(|()| start_task(&switch.target))
+            .is_ok()
+    {
+        return ExitCode::SUCCESS;
+    }
+    switch.undo()
 }
 
 fn task_error_with_code(error: impl std::fmt::Display, code: ExitCode) -> ExitCode {
@@ -2479,7 +2498,8 @@ fn restore_enabled_after_failed_stop(ctx: &ServiceContext) -> bool {
     inspect_task(ctx, restore_deadline)
         .and_then(|after| {
             if after.present {
-                // A surviving instance still needs its registration enabled.
+                // Do not enable a different journal that replaced this one.
+                validate_task(ctx, &after)?;
                 set_task_enabled(ctx, &after, true, restore_deadline)?;
             }
             Ok(())

@@ -13983,7 +13983,7 @@ journal.cli.host.windows.service.switch.folder.missing = that journal folder isn
 
 journal.cli.host.windows.service.switch.config.unreadable = couldn't read saved journal settings: { $error }
 
-journal.cli.host.windows.service.switch.rollback.failed = couldn't finish switching journals or restore the previous saved binding ({ $error })
+journal.cli.host.windows.service.switch.rollback.failed = couldn't confirm which folder your journal uses ({ $error })
 
 journal.cli.host.windows.service.switch.folder.unwritable = windows won't let you save files in { $path }, so a journal can't run there. you're still on your journal in { $current }. get permission to save files in that folder, then try again.
 
@@ -13993,11 +13993,12 @@ journal.cli.host.windows.service.switch.returned.stopped = the journal in { $tar
 
 journal.cli.host.windows.service.switch.returned.not.started = the journal in { $target } didn't start, so you're back to the one in { $previous }, but that one didn't start either. wait a minute, then start your journal.
 
-journal.cli.host.windows.service.switch.stayed = the journal in { $target } didn't start, and going back to the one in { $previous } didn't work. your journal is still set to { $target }. wait a few minutes, then switch back to { $previous }.
+journal.cli.host.windows.service.switch.stayed = your journal is still set to { $target }. if you want to go back to { $previous }, wait a few minutes, then try switching back.
 
-journal.cli.host.windows.service.switch.still.starting = the journal in { $target } didn't start, but it's still trying, so you can't go back to the one in { $previous } yet. restart your computer, then switch back to { $previous }.
+journal.cli.host.windows.service.switch.restart = the journal in { $target } hasn't stopped yet. restart your computer before switching folders.
 
-journal.cli.host.windows.service.switch.unsettled = the journal in { $target } didn't start, and going back to the one in { $previous } didn't finish. to finish it, run this in a terminal: { $command }
+journal.cli.host.windows.service.switch.check.folder = couldn't confirm the switch from { $previous } to { $target }. check which folder you want to use, then try choosing it again. if you can't, contact support.
+journal.cli.host.windows.service.switch.changed = your journal's folder settings changed during the switch. check which folder you want to use before trying again.
 
 journal.cli.host.windows.service.task.profile.unconfirmed = could not confirm saved service task profile
 

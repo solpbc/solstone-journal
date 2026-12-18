@@ -1733,6 +1733,7 @@ fn bundled_confidential_is_generated_and_logs_usage_while_refusals_do_not_log() 
     let lines = text.lines().collect::<Vec<_>>();
     assert_eq!(lines.len(), 1);
     let value: Value = serde_json::from_str(lines[0]).expect("usage JSON");
+    assert_eq!(value["provider"], "local");
     let keys = value
         .as_object()
         .unwrap()
@@ -1744,6 +1745,7 @@ fn bundled_confidential_is_generated_and_logs_usage_while_refusals_do_not_log() 
         BTreeSet::from([
             "context".into(),
             "model".into(),
+            "provider".into(),
             "timestamp".into(),
             "type".into(),
             "usage".into()

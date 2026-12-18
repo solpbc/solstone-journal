@@ -1,6 +1,6 @@
 {
-  "description": "A switch to the journal in another folder failed because that journal didn't start, and going back to the previous journal failed too, so the new folder is still the saved one. Shown as one line in the Windows journal app or a terminal.",
-  "context": "$target is the folder of the journal they switched to. $previous is the folder of the journal they were using. Both are Windows folder paths.",
+  "description": "The settings still point to the new folder. Whether its journal is running may be unknown.",
+  "context": "Windows journal app or terminal. Keep the message on one line. $target is the requested folder path. $previous is the original folder path.",
   "bundles": [
     "journal-cli"
   ],
@@ -15,7 +15,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "9a63fcb970a10cee33408e380da4f6f646f240347176a5aa95a9ec30e16251bc",
+  "source_revision": "20da97d219285455f65f869c528d8105f252ed8faad057e9a9fc09a19781dece",
   "max_length": 400,
   "risk": "routine",
   "auto_merge": true,

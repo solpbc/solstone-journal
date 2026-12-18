@@ -134,44 +134,31 @@ fn top_level_string(item: &Item) -> Option<String> {
 /// Validate an existing config before changing other installation coordinates.
 /// Missing config is a fresh installation; unreadable or malformed config is not.
 pub fn validate_user_config(path: &Path) -> io::Result<()> {
-    read_user_document(path).map(|_| ())
+    parse_user_document(snapshot_user_config(path)?.as_deref()).map(|_| ())
 }
 
-fn read_user_document(path: &Path) -> io::Result<DocumentMut> {
-    match fs::read_to_string(path) {
-        Ok(content) => content
-            .parse::<DocumentMut>()
-            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(DocumentMut::new()),
-        Err(error) => Err(error),
-    }
+fn parse_user_document(bytes: Option<&[u8]>) -> io::Result<DocumentMut> {
+    let Some(bytes) = bytes else {
+        return Ok(DocumentMut::new());
+    };
+    std::str::from_utf8(bytes)
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?
+        .parse()
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
+}
+
+/// Change only the journal entry of the exact snapshot the caller inspected.
+pub fn config_with_journal(bytes: Option<&[u8]>, journal: &str) -> io::Result<Vec<u8>> {
+    let mut document = parse_user_document(bytes)?;
+    document["journal"] = toml_edit::value(journal);
+    Ok(document.to_string().into_bytes())
 }
 
 /// Atomically update only the setup-owned journal entry, preserving owner settings.
 pub fn write_user_config(path: &Path, journal: &str) -> io::Result<PathBuf> {
-    let mut document = read_user_document(path)?;
-    document["journal"] = toml_edit::value(journal);
-    let parent = path.parent().ok_or_else(|| {
-        io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "user config path must have a parent directory",
-        )
-    })?;
-    fs::create_dir_all(parent)?;
-
-    let content = document.to_string();
-    let (temp_path, mut file) = create_temp_file(parent)?;
-    let result = (|| {
-        file.write_all(content.as_bytes())?;
-        file.flush()?;
-        drop(file);
-        fs::rename(&temp_path, path)?;
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(&temp_path);
-    }
-    result.map(|()| path.to_path_buf())
+    let updated = config_with_journal(snapshot_user_config(path)?.as_deref(), journal)?;
+    restore_user_config(path, Some(&updated))?;
+    Ok(path.to_path_buf())
 }
 
 /// Snapshot raw `config.toml` bytes before a mutating journal rebind.
