@@ -239,7 +239,7 @@
 }
 
 .exp-btn--sm {
-  min-height: 36px;
+  min-height: var(--touch-min, 44px);
   padding: 0.3rem 0.7rem;
   font-size: 0.82rem;
 }
@@ -1285,6 +1285,8 @@
   .exp-detail-pane {
     position: static;
     height: auto;
+    max-height: none;
+    overflow-y: visible;
     border-left: none;
     border-top: 1px solid var(--hairline);
     padding: 1rem 1rem 4rem;

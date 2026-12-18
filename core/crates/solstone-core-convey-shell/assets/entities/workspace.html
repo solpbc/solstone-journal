@@ -234,16 +234,19 @@
 
 .entity-detail-link-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5em 1em;
+  margin-bottom: 1em;
+}
+
+.entity-detail-link-row .entity-detail-back {
+  margin-bottom: 0;
 }
 
 .entity-detail-allfacets {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
+  display: inline;
   color: var(--facet-color, var(--orange-text-aa));
   text-decoration: none;
   font-size: 0.9em;
@@ -1100,6 +1103,10 @@ tr:hover .entity-delete-btn {
   color: var(--ink-soft);
 }
 
+.entities-loading .surface-state {
+  border-radius: var(--radius, 14px);
+}
+
 .entities-scope-anchor {
   position: relative;
 }
@@ -1301,10 +1308,9 @@ tr:hover .entity-delete-btn {
   display: none;
   position: fixed;
   z-index: 1000;
-  left: 0;
-  top: 60px;
-  width: 100%;
-  height: calc(100% - 60px);
+  inset: 0;
+  width: auto;
+  height: auto;
   background: color-mix(in srgb, var(--surface-dark) 60%, transparent);
   align-items: center;
   justify-content: center;
@@ -1350,6 +1356,14 @@ tr:hover .entity-delete-btn {
   justify-content: flex-end;
 }
 
+.modal-footer .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
+}
+
 .close {
   color: var(--ink-faint);
   font-size: 28px;
@@ -1391,6 +1405,10 @@ tr:hover .entity-delete-btn {
   border-radius: 6px;
   padding: 0.75em 1em;
   margin-bottom: 1em;
+}
+
+#detach-action-error {
+  margin: 0 1.5em 1em;
 }
 
 /* =============================================================================
@@ -1644,7 +1662,6 @@ tr:hover .entity-delete-btn {
   font-size: 0.78em;
   font-weight: 600;
   margin-bottom: 0.35em;
-  text-transform: uppercase;
 }
 
 .entity-conn-with-you-summary {
@@ -3279,6 +3296,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 </style>
 
 <div class="workspace-content">
+  <div id="entities-scope-anchor" class="entities-scope-anchor"></div>
   <div id="entities-loading" class="entities-loading">
     <div class="surface-state surface-state--loading" role="status" aria-busy="true">
       <div class="surface-state-spinner spinner" aria-hidden="true"></div>
@@ -3286,7 +3304,6 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       <span class="surface-state-still" data-role="still-working">{{journal.window.entities.visible.text.still.working}}</span>
     </div>
   </div>
-  <div id="entities-scope-anchor" class="entities-scope-anchor"></div>
 
   <section id="facet-entities-empty-view" class="entities-scope-empty" style="display: none;">
     <h2 id="facet-entities-empty-title"></h2>
@@ -3705,10 +3722,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 </div>
 
 <!-- Detach Confirmation Modal (reversible — intentionally not danger-styled) -->
-<div id="detachConfirmModal" class="modal">
+<div id="detachConfirmModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detachConfirmModalTitle">
   <div class="modal-content">
     <div class="modal-header">
-      <h3>{{journal.window.entities.section.heading.detach}}</h3>
+      <h3 id="detachConfirmModalTitle">{{journal.window.entities.section.heading.detach}}</h3>
       <button class="close" aria-label="{{journal.window.entities.accessible.name.close}}" data-entities-action="detach-close">&times;</button>
     </div>
     <div class="modal-body">
@@ -3721,7 +3738,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   </div>
 </div>
 
-<div id="facetMoveModal" class="modal">
+<div id="facetMoveModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="facetMoveModalHeading">
   <div class="modal-content">
     <div class="modal-header">
       <h3 id="facetMoveModalHeading"></h3>
@@ -4143,6 +4160,7 @@ let detailObservationState = {
   entity: null,
   observations: [],
   observationsReady: false,
+  hasSharedConnections: false,
   mode: 'default',
   range: null,
   gridData: null,
@@ -4419,6 +4437,7 @@ function beginDetailObservationOpen() {
     entity: null,
     observations: [],
     observationsReady: false,
+    hasSharedConnections: false,
     hasMore: false,
     totalCount: 0,
     loadingAll: false,
@@ -5211,7 +5230,10 @@ function renderObservationList(entity, observations, options = {}) {
     }
   } else {
     obsContainer.innerHTML = '<span class="observations-empty"></span>';
-    obsContainer.querySelector('.observations-empty').textContent = entityWindowText('journal.window.entities.observation.none.with.entity', { entity_name: entity.name });
+    const emptyKey = (detailObservationState.mode === 'default' && detailObservationState.hasSharedConnections)
+      ? 'journal.window.entities.observation.none.with.entity.shared'
+      : 'journal.window.entities.observation.none.with.entity';
+    obsContainer.querySelector('.observations-empty').textContent = entityWindowText(emptyKey, { entity_name: entity.name });
   }
 }
 
@@ -5784,7 +5806,7 @@ function formatEntityConnDay(day, referenceDay) {
     return /^(today|yesterday|tomorrow)$/i.test(day) ? day.toLowerCase() : day;
   }
   const date = parseYYYYMMDD(day);
-  let label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toLowerCase();
+  let label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   if (/^\d{8}$/.test(referenceDay || '')) {
     const reference = parseYYYYMMDD(referenceDay);
     if (date.getFullYear() !== reference.getFullYear()) {
@@ -5856,20 +5878,47 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal) {
       : [];
     const withYouSlot = renderConnectionsNetwork(container, entityId, neighbors, referenceDay, isPrincipal);
     let hasWithYou = false;
+    let withYouFailed = false;
+    let withYouIsSharedEvent = false;
 
     if (!isPrincipal && withYouSlot) {
       try {
         const history = await loadWithYouHistory(entityId);
         if (!isCurrentConnectionEntity(entityId)) return;
         hasWithYou = renderWithYouBlock(withYouSlot, entityId, history, referenceDay);
+        const withYouRows = Array.isArray(history?.evidence) ? history.evidence : [];
+        withYouIsSharedEvent = hasWithYou && (
+          history?.evidence_class === 'attendance'
+          || (withYouRows.length > 0 && withYouRows.every((row) => (
+            row?.kind === 'attended-with' || row?.kind === 'co-present'
+          )))
+        );
       } catch (error) {
         if (!isCurrentConnectionEntity(entityId)) return;
         console.error('Error loading owner connection history:', error);
         renderWithYouFailure(withYouSlot);
         hasWithYou = true;
+        withYouFailed = true;
       }
     }
 
+    const hasSharedNeighbors = neighbors.some((n) => n.evidence_class === 'attendance');
+    const hasNonSharedNeighbors = neighbors.some((n) => n.evidence_class !== 'attendance');
+    const withYouHasNonShared = hasWithYou && !withYouFailed && !withYouIsSharedEvent;
+    const allConnectionsShared = !withYouFailed
+      && (hasSharedNeighbors || withYouIsSharedEvent)
+      && !hasNonSharedNeighbors
+      && !withYouHasNonShared;
+    if (containerId === 'detail-connections') {
+      detailObservationState.hasSharedConnections = allConnectionsShared;
+      if (allConnectionsShared && detailObservationState.mode === 'default' && detailObservationState.observationsReady && detailObservationState.observations.length === 0) {
+        const emptyEl = document.querySelector('#detail-observations .observations-empty');
+        const activeEntity = detailObservationState.entity || currentDetailEntity;
+        if (emptyEl && activeEntity) {
+          emptyEl.textContent = entityWindowText('journal.window.entities.observation.none.with.entity.shared', { entity_name: activeEntity.name });
+        }
+      }
+    }
     if (neighbors.length === 0 && !hasWithYou) {
       renderConnectionsEmpty(container);
     }
@@ -9576,6 +9625,7 @@ function detachChosenFromFacet() {
   detachOpener = document.activeElement;
   document.getElementById('detachConfirmMessage').textContent = message;
   document.getElementById('detachConfirmModal').style.display = 'flex';
+  window.ConveyModalLayer?.reconcile?.({ restore: false });
 }
 
 // Detaches one; a name already off the facet counts as detached.
@@ -9698,6 +9748,7 @@ async function loadFacetCluesBridge(slug) {
 function closeFacetMoveModal() {
   const modal = document.getElementById('facetMoveModal');
   if (modal) modal.style.display = 'none';
+  window.ConveyModalLayer?.reconcile?.();
   const opener = pendingFacetMove?.opener || null;
   pendingFacetMove = null;
   if (opener) holdFocus(true, null, () => opener);
@@ -9781,6 +9832,7 @@ function openFacetMoveModalForItems(fromFacet, items, opener, options = {}) {
     void executeFacetMove(state, toFacet);
   };
   modal.style.display = 'flex';
+  window.ConveyModalLayer?.reconcile?.({ restore: false });
 }
 
 async function executeFacetMove(state, toFacet) {
@@ -10080,10 +10132,12 @@ function showDetachConfirmModal(entity) {
   const message = entityWindowText('journal.window.entities.facet.detach.confirm', { entity_name: entity.name, facet_name: title });
   document.getElementById('detachConfirmMessage').textContent = message;
   document.getElementById('detachConfirmModal').style.display = 'flex';
+  window.ConveyModalLayer?.reconcile?.({ restore: false });
 }
 
 function closeDetachConfirmModal() {
   document.getElementById('detachConfirmModal').style.display = 'none';
+  window.ConveyModalLayer?.reconcile?.();
   pendingDetachEntity = null;
   pendingDetachSet = null;
   const opener = detachOpener;

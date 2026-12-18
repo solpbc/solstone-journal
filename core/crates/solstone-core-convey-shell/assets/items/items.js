@@ -105,11 +105,14 @@
     const h = Number(match[1]);
     const m = Number(match[2]);
     if (h > 23 || m > 59) return raw;
+    let formatted;
     if (global.JournalFormat && typeof global.JournalFormat.segmentTimeOfDay === 'function') {
-      return global.JournalFormat.segmentTimeOfDay(`${match[1]}${match[2]}00_0`);
+      formatted = global.JournalFormat.segmentTimeOfDay(`${match[1]}${match[2]}00_0`);
+    } else {
+      const locale = global.JournalI18n && global.JournalI18n.formatLocale;
+      formatted = new Date(2000, 0, 1, h, m).toLocaleString(locale, { hour: 'numeric', minute: '2-digit' });
     }
-    const locale = global.JournalI18n && global.JournalI18n.formatLocale;
-    return new Date(2000, 0, 1, h, m).toLocaleString(locale, { hour: 'numeric', minute: '2-digit' });
+    return String(formatted).replace(/\s+([APap]\.?[Mm]\.?)/g, '\u00a0$1');
   }
 
   function sameLabel(a, b) {
@@ -256,7 +259,7 @@
     }
     const sizeText = formatSize(d.size_bytes);
     if (sizeText) parts.push(sizeText);
-    meta.appendChild(el(doc, 'span', '', parts.join(' \u00b7 ')));
+    meta.appendChild(el(doc, 'span', '', parts.join('\u00a0\u00b7 ')));
     const chip = facetChip(doc, d.facet);
     if (chip) meta.appendChild(chip);
     titleWrap.appendChild(meta);
@@ -264,9 +267,9 @@
 
     const actions = el(doc, 'div', 'items-reader-actions');
     if (d.day_href) {
-      const openKey = (d.kind === 'photos' || d.kind === 'screenshots')
-        ? 'journal.window.items.reader.open.photo.day'
-        : 'journal.window.items.reader.open.day';
+      const openKey = (d.kind === 'transcripts')
+        ? 'journal.window.items.reader.open.day'
+        : 'journal.window.items.reader.open.photo.day';
       const dayLink = el(doc, 'a', 'items-day-link', t(openKey));
       dayLink.setAttribute('href', d.day_href);
       actions.appendChild(dayLink);

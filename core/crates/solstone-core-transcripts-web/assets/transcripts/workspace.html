@@ -210,8 +210,10 @@
 
 .tr-label {
   position: absolute;
+  left: 0;
   right: 0;
-  padding-right: 8px;
+  padding: 0 6px 0 4px;
+  text-align: right;
   transform: translateY(-50%);
   font-size: 12px;
   color: var(--ink-faint);
@@ -3732,9 +3734,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   font: inherit;
 }
 
-@media (max-width: 768px) {
-  .tr-segment-picker { display: block; }
-
+@media (max-width: 1024px) {
   .tr-card {
     grid-template-columns: var(--tr-day-col) minmax(0, 1fr);
     grid-template-rows: auto auto;
@@ -3772,7 +3772,12 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   .tr-content {
     grid-column: 1 / -1;
     grid-row: 2;
+    border-top: 1px solid var(--hairline-2);
   }
+}
+
+@media (max-width: 768px) {
+  .tr-segment-picker { display: block; }
 }
   .tr-zoom-pill-folder {
     border: 1px solid var(--warn);

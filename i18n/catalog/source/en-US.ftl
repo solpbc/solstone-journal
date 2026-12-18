@@ -1191,7 +1191,7 @@ journal.window.body.date.clock.range = { $first_clock }–{ $last_clock }
 
 journal.window.body.day.nearby.with.data = nearby days with data: { $nearby_days }
 
-journal.window.body.empty.workouts.import = nothing here yet. bring in your workouts from a Strava download on the { $import_link_start }import page{ $import_link_end }.
+journal.window.body.empty.workouts.import = nothing here yet. bring in your workouts from a Strava download on the { $import_link_start }import view{ $import_link_end }.
 
 journal.window.body.empty.workouts.import.resources = if your journal runs on a computer, you can also bring in an Apple Health export on the import page or Oura data from that computer's command line. { $docs_link_start }read about body imports{ $docs_link_end }.
 
@@ -1424,8 +1424,8 @@ journal.window.entities.connections.you.latest.attended.with = { $moments_quanti
     }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-        [one] 1 moment together · latest around together ({ $day })
-       *[other] { $moments } moments together · latest around together ({ $day })
+        [one] 1 moment together · latest nearby ({ $day })
+       *[other] { $moments } moments together · latest nearby ({ $day })
     }
 
 journal.window.entities.connections.you.latest.created = { $moments_quantity ->
@@ -7088,7 +7088,7 @@ journal.window.agents.access.disconnect = disconnect
 
 journal.window.agents.access.revoke = revoke
 
-journal.window.agents.access.this.device = agents on this device
+journal.window.agents.access.this.device = agents on the same device as your journal
 
 journal.window.agents.access.your.network = agents on your network
 
@@ -7822,15 +7822,15 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = agents can reach your journal through solstone.me.
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = agents on this device, and anywhere through solstone.me, can reach your journal.
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = agents on your journal's computer, and anywhere through solstone.me, can reach your journal.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach = agents on this device can reach your journal.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach = agents on your journal's computer can reach your journal.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = agents on this device can reach your journal. solstone.me isn't working on it.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = agents on your journal's computer can reach your journal. solstone.me isn't working on it.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = agents on this device can reach your journal. solstone.me isn't reaching it right now.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = agents on your journal's computer can reach your journal. solstone.me isn't reaching it right now.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.t = agents on this device can't reach your journal right now.
+journal.window.agents.window.explanation.agents.on.this.device.can.t = agents on your journal's computer can't reach your journal right now.
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = agents on your network can reach your journal.
 
@@ -16934,7 +16934,7 @@ journal.window.year.copy.step.label.other.years = other years
 
 journal.window.year.copy.switch.label.how.to.see.this.year = how to see this year
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = each row is a place or a name your journal found. each square is a week, colored by how many days that week the place or name appears on. rows are in the order they first appear.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = each row is a place or a name your journal found. each bar is a week, colored by how many days that week the place or name appears on. rows are in the order they first appear.
 
 journal.window.year.copy.threads.threads = threads
 
@@ -18032,7 +18032,7 @@ journal.window.settings.group.label.identity = identity
 
 journal.window.settings.group.label.overview = overview
 
-journal.window.settings.group.label.this.computer = this computer
+journal.window.settings.group.label.this.computer = journal computer
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = Activity not found in facet
 
@@ -18890,7 +18890,7 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = things 
 
 journal.window.settings.visible.text.thinking = thinking
 
-journal.window.settings.visible.text.this.computer = this computer
+journal.window.settings.visible.text.this.computer = journal computer
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = this device hasn't reported versions.
 
@@ -32207,3 +32207,9 @@ journal.window.oauth.receipt.tiles.note = suggestions wait for your review in th
 journal.window.oauth.scope.required.after.code.tiles = choose at least one kind of material, or choose read and suggest tiles. if you choose kinds of material, keep all facets of your journal checked or pick at least one facet.
 
 journal.window.oauth.reconnect.edit.heading.all = change permissions for { $agent_name }
+
+journal.window.loading.threads = loading threads…
+
+journal.window.entities.observation.none.with.entity.shared = no direct moments with { $entity_name } here yet. the connections above come from shared events.
+
+journal.window.settings.trash.erase.after.autosave = saves automatically

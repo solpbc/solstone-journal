@@ -50207,6 +50207,26 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.observation.none.with.entity.shared",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e746974792e736861726564",
+      "namespace": "journal.window.entities.observation.none.with.entity",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "entity_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.observation.range",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e72616e6765",
       "namespace": "journal.window.entities.observation",
@@ -128048,6 +128068,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.loading.threads",
+      "resource": "m6a6f75726e616c2e77696e646f772e6c6f6164696e672e74687265616473",
+      "namespace": "journal.window.loading",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.loading.transcripts",
       "resource": "m6a6f75726e616c2e77696e646f772e6c6f6164696e672e7472616e73637269707473",
       "namespace": "journal.window.loading",
@@ -175537,6 +175569,18 @@
       "id": "journal.window.settings.trash.copy.selectall.select.all",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e636f70792e73656c656374616c6c2e73656c6563742e616c6c",
       "namespace": "journal.window.settings.trash.copy.selectall.select",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.trash.erase.after.autosave",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e61667465722e6175746f73617665",
+      "namespace": "journal.window.settings.trash.erase.after",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

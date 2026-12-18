@@ -683,7 +683,8 @@
       // journal, so keep the year heading and days/threads switcher mounted
       // when a prior read already established them and show loading below.
       if (global.SurfaceState && typeof global.SurfaceState.loading === 'function') {
-        const loadingHtml = global.SurfaceState.loading({ text: global.JournalI18n.render('journal.window.loading.year'), busy: false });
+        const loadingKey = state.view === 'threads' ? 'journal.window.loading.threads' : 'journal.window.loading.year';
+        const loadingHtml = global.SurfaceState.loading({ text: global.JournalI18n.render(loadingKey), busy: false });
         const prior = (goodRead && read.body) || (lastGood && lastGood.body) || null;
         if (prior && isYear(prior.year)) {
           if (opts.dayGrid) opts.dayGrid.mount(gridHost, { mode: 'select' });

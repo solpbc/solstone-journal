@@ -1150,8 +1150,12 @@ a.pulse-device-chip--failing {
 }
 
 .pulse-tell-more {
-  display: inline-block;
-  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min, 44px);
+  padding-block: 10px;
+  margin-top: calc(0.5rem - 10px);
+  margin-bottom: -10px;
   font-size: 0.8rem;
   color: var(--orange-text-aa);
   text-decoration: underline;

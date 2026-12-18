@@ -1,0 +1,16 @@
+{
+  "description": "Short inline note beside the trash erase-after days input explaining that changes save without a save button.",
+  "context": "Shown next to the 'days' unit in settings › trash for the erase-after retention number input, which saves on change.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 60,
+  "source_revision": "ac29e11d2a76be776ae2e291f7bb025fa1254df2194a1fbc4a125bb67b84de5b",
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

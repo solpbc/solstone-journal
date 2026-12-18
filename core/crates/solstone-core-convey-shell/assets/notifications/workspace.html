@@ -2,7 +2,7 @@
 <!-- view-contract -->
 <link rel="stylesheet" href="/app/home/static/week.css">
 <style>
-  .notices-page { max-width: 1100px; margin: 16px auto; padding: 28px 20px 40px; color: var(--ink); background: var(--panel); border-radius: 14px; container-type: inline-size; }
+  .notices-page { max-width: 1100px; width: calc(100% - 32px); box-sizing: border-box; margin: 16px auto; padding: 28px 20px 40px; color: var(--ink); background: var(--panel); border-radius: 14px; container-type: inline-size; }
   .notices-split { display: block; }
   .notices-list[hidden], .notices-detail[hidden] { display: none; }
   .notices-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 16px; }
@@ -105,10 +105,10 @@
     .notices-split:not(.notices-split--single) { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 24px; align-items: start; }
   }
   @media (max-width: 700px) {
-    .notices-page { margin: 8px; padding: 14px 12px 28px; }
+    .notices-page { margin: 8px auto; width: calc(100% - 16px); padding: 14px 12px 28px; }
   }
 </style>
-<main id="notices-root" class="notices-page" tabindex="-1" data-arrival-focus="main"></main>
+<div id="notices-root" class="notices-page" tabindex="-1" data-arrival-focus="main"></div>
 <script src="/static/vendor/marked/marked.min.js"></script>
 <script src="/static/vendor/dompurify/dompurify.min.js"></script>
 <script src="/app/home/static/week.js"></script>

@@ -1358,10 +1358,10 @@ module.exports = async function agentsContractCases(manifestDir) {
       'PUT /app/agents/api/lan-door': (box) => { box.st = { ...box.st, lan_door: LAN_ON }; return {}; },
     });
     const p = await boot(env, '/app/agents/', { answers });
-    const own = sw(p, 'agents on this device');
+    const own = sw(p, 'agents on the same device as your journal');
     await keyPress(p, own);
     assert.ok(own.isConnected === false, 'the switch was drawn again');
-    lands(p, sw(p, 'agents on this device'), 'this device on: the same switch');
+    lands(p, sw(p, 'agents on the same device as your journal'), 'this device on: the same switch');
     assert.ok(p.doc.activeElement.getAttribute('aria-checked') === 'true', 'now on');
     await keyPress(p, sw(p, 'agents on your network'));
     assert.ok(p.q('[role="dialog"] [data-action="lan-door-on"]'), 'your network on: opens confirm modal first');
@@ -1374,7 +1374,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     const { box, answers } = living({ local_door: DOOR_OFF }, { 'PUT /app/agents/api/local-door': (box) => { box.st = { ...box.st, local_door: DOOR_ON }; return {}; } });
     const p = await boot(env, '/app/agents/', { answers });
     p.holds.push((call) => call.method === 'PUT');
-    const own = sw(p, 'agents on this device');
+    const own = sw(p, 'agents on the same device as your journal');
     await keyPress(p, own);
     assert.ok(own.getAttribute('aria-busy') === 'true' && own.getAttribute('aria-disabled') === 'true' && !own.hasAttribute('disabled'), 'busy, not disabled');
     lands(p, own, 'focus stays on it while the write is out');
@@ -1388,20 +1388,20 @@ module.exports = async function agentsContractCases(manifestDir) {
     p.clock.advance(20000);
     await settle();
     own.setAttribute = set;
-    assert.ok(sw(p, 'agents on this device') === own && own.getAttribute('aria-busy') === 'true', 'a poll that changes nothing leaves the busy switch alone');
+    assert.ok(sw(p, 'agents on the same device as your journal') === own && own.getAttribute('aria-busy') === 'true', 'a poll that changes nothing leaves the busy switch alone');
     assert.ok(marks === 0, `and marks nothing on it again (${marks})`);
     // One that changes something draws the page again while the write is out.
     box.st = { ...box.st, lan_door: LAN_ON };
     p.clock.advance(20000);
     await settle();
-    const redrawn = sw(p, 'agents on this device');
+    const redrawn = sw(p, 'agents on the same device as your journal');
     assert.ok(redrawn !== own && redrawn.getAttribute('aria-busy') === 'true', 'drawn busy again by the redraw');
     lands(p, redrawn, 'and focus is still on it');
     p.holds.length = 0;
     p.calls.filter((c) => c.method === 'PUT' && !c.settled).forEach((c) => c.answer(answers(c.url, { method: 'PUT' })));
     await settle();
-    notBusy(sw(p, 'agents on this device'), 'once answered, the switch');
-    lands(p, sw(p, 'agents on this device'), 'focus on the switch');
+    notBusy(sw(p, 'agents on the same device as your journal'), 'once answered, the switch');
+    lands(p, sw(p, 'agents on the same device as your journal'), 'focus on the switch');
   });
 
   await test('a draw moves nothing when focus wasn\'t in the view: the first draw, and a poll with focus on the page', async () => {
@@ -1424,7 +1424,7 @@ module.exports = async function agentsContractCases(manifestDir) {
   await test('a write that fails leaves focus on the control that sent it, no longer busy', async () => {
     const p = await boot(env, '/app/agents/', { answers: living({ local_door: DOOR_OFF }).answers });
     p.statuses.push([(call) => call.method === 'PUT', 503]);
-    const own = sw(p, 'agents on this device');
+    const own = sw(p, 'agents on the same device as your journal');
     await keyPress(p, own);
     lands(p, own, 'the switch');
     notBusy(own, 'the switch');
@@ -1437,10 +1437,10 @@ module.exports = async function agentsContractCases(manifestDir) {
       'PUT /app/agents/api/lan-door': (box) => { box.st = { ...box.st, lan_door: LAN_OFF }; return {}; },
     });
     const p = await boot(env, '/app/agents/', { answers });
-    await keyPress(p, sw(p, 'agents on this device'));
+    await keyPress(p, sw(p, 'agents on the same device as your journal'));
     await keyPress(p, p.q('[role="dialog"] [data-action="door-off"]'));
     assert.ok(p.q('[role="dialog"]') === null, 'the dialog is gone');
-    lands(p, sw(p, 'agents on this device'), 'this device off: its switch');
+    lands(p, sw(p, 'agents on the same device as your journal'), 'this device off: its switch');
     await keyPress(p, sw(p, 'agents on your network'));
     await keyPress(p, p.q('[role="dialog"] [data-action="lan-door-off"]'));
     lands(p, sw(p, 'agents on your network'), 'your network off: its switch');
@@ -1524,9 +1524,9 @@ module.exports = async function agentsContractCases(manifestDir) {
     await escape(p);
     assert.ok(p.q('[role="dialog"]') === null, 'Escape closed it');
     lands(p, opener(), 'connect, Escape: "connect an agent"');
-    await keyPress(p, sw(p, 'agents on this device'));
+    await keyPress(p, sw(p, 'agents on the same device as your journal'));
     await keyPress(p, p.find('[role="dialog"] button', 'keep it on'));
-    lands(p, sw(p, 'agents on this device'), 'turn off this device, keep it on: the switch');
+    lands(p, sw(p, 'agents on the same device as your journal'), 'turn off this device, keep it on: the switch');
     await goTo(p, 'oauth:g1');
     const del = () => p.q(`[data-memory-delete="20261101/agent-memory-${SOURCE}/120000_1"]`);
     await keyPress(p, del());
@@ -1765,7 +1765,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     const down = { enabled: true, listening: false, reason: 'not_running', address: 'http://127.0.0.1:7659/mcp' };
     const { box, answers } = living({ local_door: down });
     const p = await boot(env, '/app/agents/', { answers });
-    const own = sw(p, 'agents on this device');
+    const own = sw(p, 'agents on the same device as your journal');
     own.focus();
     const nodes = viewNodes(p);
     const reads = p.reads('/app/agents/api/state').length;
@@ -1778,7 +1778,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     p.clock.advance(20000);
     await settle();
     assert.ok(!own.isConnected, 'a re-read that changes something draws again');
-    lands(p, sw(p, 'agents on this device'), 'the 20 s re-read: the same switch');
+    lands(p, sw(p, 'agents on the same device as your journal'), 'the 20 s re-read: the same switch');
   });
 
   // The DNS check answers what `dns.verdict` says, so a test can change it between polls.
@@ -1814,7 +1814,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(p.q('[data-action="reload"]'), 'the poll\'s failed read drew the error');
     p.statuses.length = 0;
     await keyPress(p, p.q('[data-action="reload"]'));
-    assert.ok(!p.q('[data-action="reload"]') && sw(p, 'agents on this device'), 'the same state as before the error draws the page again');
+    assert.ok(!p.q('[data-action="reload"]') && sw(p, 'agents on the same device as your journal'), 'the same state as before the error draws the page again');
     const copy = p.q('[data-copy]');
     p.press(copy);
     await settle();

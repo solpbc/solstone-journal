@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/static/day-grid.css">
 <script src="/static/day-grid.js"></script>
 <style>
-  .year-page { max-width: 1100px; margin: 16px auto; padding: 28px 20px 40px; color: var(--ink); background: var(--panel); border-radius: 14px; }
+  .year-page { --daygrid-bg: var(--panel); max-width: 1100px; width: calc(100% - 32px); box-sizing: border-box; margin: 16px auto; padding: 28px 20px 40px; color: var(--ink); background: var(--panel); border-radius: 14px; }
   .year-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin: 0 0 16px; }
   .year-title { font-size: 1.6rem; line-height: 1.15; margin: 0; }
   .year-step { display: flex; gap: 16px; }
@@ -33,9 +33,9 @@
   .year-th-head span:nth-of-type(even) { visibility: hidden; }
   .year-th-section { font-size: 0.95rem; margin: 18px 0 2px; }
   .year-th-section small { font-weight: 400; color: var(--ink-faint); }
-  .year-th-row { min-height: 28px; }
+  .year-th-row { min-height: 44px; }
   .year-th-row[data-selected] { background: var(--orange-wash); }
-  .year-th-label { grid-column: 1; grid-row: 1; min-height: 28px; padding: 0 6px 0 0; font: inherit; font-size: 13px; text-align: left; color: var(--ink); background: none; border: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .year-th-label { grid-column: 1; grid-row: 1; min-height: 44px; padding: 0 6px 0 0; font: inherit; font-size: 13px; text-align: left; color: var(--ink); background: none; border: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   .year-th-row[data-selected] .year-th-label { font-weight: 700; }
   .year-th-cell { grid-column: calc(var(--year-w) + 2); grid-row: 1; height: 16px; padding: 0; border: 0; border-radius: 1px; cursor: pointer; background: color-mix(in srgb, var(--orange) calc(var(--year-heat, 0) * 100%), var(--cream-bright)); }
   .year-th-cell[data-selected] { outline: 2px solid var(--ink); outline-offset: 0; position: relative; z-index: 1; }
@@ -48,7 +48,7 @@
   .year-peek-step-button, .year-peek-start { min-width: 44px; min-height: 44px; font: inherit; color: var(--ink); background: var(--cream-bright); border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); cursor: pointer; }
   .year-peek-start { margin-top: 8px; padding: 0 14px; }
   .year-peek-step-button[disabled] { color: var(--ink-faint); cursor: default; }
-  .year-peek-day { color: var(--orange-text-aa); text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+  .year-peek-day { color: var(--orange-text-aa); text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
   .year-th-more-wrap { grid-column: 1 / -1; padding: 6px 0 10px; }
   .year-th-more { min-height: 44px; padding: 0 14px; font: inherit; font-size: 13px; color: var(--ink); background: var(--cream-bright); border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); cursor: pointer; }
   .year-th-more:focus-visible { outline: 2px solid var(--focus-ring, #B06A1A); outline-offset: 2px; }
@@ -61,10 +61,10 @@
     .year-th-cell { border-radius: 2px; }
   }
   @media (max-width: 700px) {
-    .year-page { margin: 8px; padding: 20px 16px 32px; }
+    .year-page { margin: 8px auto; width: calc(100% - 16px); padding: 20px 16px 32px; }
     .year-switch { margin-left: 0; width: 100%; }
     .year-switch-item { flex: 1; }
   }
 </style>
-<main id="year-root" class="year-page" tabindex="-1" data-arrival-focus="main"></main>
+<div id="year-root" class="year-page" tabindex="-1" data-arrival-focus="main"></div>
 <script src="/app/year/static/year.js"></script>

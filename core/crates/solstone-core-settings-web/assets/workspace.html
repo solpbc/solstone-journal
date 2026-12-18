@@ -546,7 +546,7 @@ input:checked + .slider:before {
 
 /* Positive toggle: orange when checked (for enable/active states) */
 .toggle-switch.toggle-positive .slider {
-  background-color: var(--ink-faint);
+  background-color: var(--hairline-2);
 }
 
 .toggle-switch.toggle-positive input:checked + .slider {
@@ -2549,6 +2549,9 @@ button:focus:not(:focus-visible) {
 }
 .facets-subtabs[hidden], .facets-subpanel[hidden] { display: none; }
 .facets-subtab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min, 44px);
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -3045,7 +3048,8 @@ button:focus:not(:focus-visible) {
   }
 }
 .settings-about-block { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; user-select: text; }
-.settings-about-device { border-top: 1px solid var(--hairline); padding: 12px 0; }
+.settings-about-device { border-top: 1px solid var(--hairline); padding: 12px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.settings-about-device > p, .settings-about-device > pre { flex: 0 0 100%; margin: 0 0 4px; }
 
 /* Removal history: read-only list of the journal's deletion record */
 .removals-block { margin-top: 2em; padding-top: 0.5em; border-top: 1px solid var(--hairline); }
@@ -4167,9 +4171,10 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
       <div class="settings-field trash-setting" id="trashSettingField">
         <label for="trashEraseAfterDays">{{journal.window.settings.field.label.erase.after}}</label>
         <small>{{journal.window.settings.visible.text.how.long.things.wait.in.the}}</small>
-        <div class="retention-days-row" style="margin-top: 0.5em;">
+        <div class="retention-days-row" style="margin-top: 0.5em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
           <input type="number" id="trashEraseAfterDays" min="1" max="30" step="1" disabled style="width: 7em; padding: 0.4em 0.6em; border: 1px solid var(--hairline-2); border-radius: 4px;">
           <span style="color: var(--ink-soft); font-size: 0.9em;">{{journal.window.settings.visible.text.days}}</span>
+          <span class="settings-autosave-hint" style="color: var(--ink-soft); font-size: 0.85em;">{{journal.window.settings.trash.erase.after.autosave}}</span>
         </div>
       </div>
 
@@ -5614,7 +5619,10 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
   if (sectionId === 'lock') loadDashboardPin();
   else leaveDashboardPin();
   if (loadSection && sectionId === 'about') loadAbout();
-  if (loadSection && sectionId === 'trash') loadTrash();
+  if (loadSection && sectionId === 'trash') {
+    loadTrash();
+    loadRemovalHistory();
+  }
   if (loadSection && sectionId === 'transcription' && !ownerVoiceRequested) {
     ownerVoiceRequested = true;
     loadOwnerVoiceStatus();
@@ -5623,7 +5631,6 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
     if (!storageSectionRequested) {
       storageSectionRequested = true;
       loadStorage();
-      loadRemovalHistory();
     } else if (storageLoadedOnce && storageMeasurementFailed) {
       void measureStorage();
     }

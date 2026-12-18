@@ -1605,7 +1605,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
   const calText = calDescendants.map(n => n.textContent).join(' ');
 
   check(
-    calDescendants.some(n => n.textContent === 'may 3'),
+    calDescendants.some(n => n.textContent === 'May 3'),
     'scheduled row gives its last day',
   );
   check(
@@ -1651,7 +1651,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     'scheduled single',
   );
   check(
-    resScheduled1.text === 'on your calendar only · latest may 1',
+    resScheduled1.text === 'on your calendar only · latest May 1',
     'scheduled total 1 uses scheduled copy and neither one- nor many-moments copy',
   );
 
@@ -1667,7 +1667,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     'scheduled multiple',
   );
   check(
-    resScheduledMany.text === 'on your calendar only · latest may 1',
+    resScheduledMany.text === 'on your calendar only · latest May 1',
     'scheduled total > 1 uses scheduled copy and neither one- nor many-moments copy',
   );
 

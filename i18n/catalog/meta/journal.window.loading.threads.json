@@ -1,0 +1,16 @@
+{
+  "description": "Status shown while the year view loads its threads tab.",
+  "context": "Shown below the year heading and days/threads switcher while fetching thread rows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 60,
+  "source_revision": "3ef20ec434fa997199fc23069182cf7b898d756ec06631b274c5918aba321861",
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

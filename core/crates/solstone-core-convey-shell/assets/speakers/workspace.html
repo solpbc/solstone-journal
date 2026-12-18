@@ -133,7 +133,7 @@
 }
 
 .spk-filter-indicator {
-  margin: 0 0 12px;
+  margin: 12px 16px;
   padding: 6px 10px;
   background: var(--cream-bright);
   border: 1px solid var(--hairline);
@@ -175,10 +175,11 @@
 
 .spk-detail > .surface-state {
   flex: 1;
+  width: auto;
   background: var(--cream-bright);
   border: 1px dashed var(--hairline);
   border-radius: 12px;
-  margin: 20px;
+  margin: 0;
   padding: 80px 24px 24px;
 }
 
@@ -710,6 +711,10 @@
 }
 
 .spk-owner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min, 44px);
   padding: 8px 14px;
   border-radius: 8px;
   border: 1px solid transparent;
@@ -851,10 +856,10 @@
 .spk-discovery-banner {
   display: none;
   margin-bottom: 8px;
-  padding: 16px 18px;
+  padding: 10px 18px;
   border-radius: 12px;
-  border: 1px solid var(--success);
-  background: var(--success-wash);
+  border: 1px solid var(--hairline-2);
+  background: var(--panel);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
@@ -867,7 +872,14 @@
 .spk-discovery-title {
   font-size: 18px;
   font-weight: 600;
-  color: var(--success-ink);
+  color: var(--ink);
+}
+
+summary.spk-discovery-title {
+  cursor: pointer;
+  padding-block: 11px;
+  min-height: var(--touch-min, 44px);
+  box-sizing: border-box;
 }
 
 .spk-discovery-copy {
@@ -1500,7 +1512,7 @@
 .spk-overview-btn,
 .spk-overview-link,
 .spk-overview-select {
-  min-height: 38px;
+  min-height: var(--touch-min, 44px);
   border: 1px solid var(--hairline-2);
   border-radius: 6px;
   background: var(--paper);

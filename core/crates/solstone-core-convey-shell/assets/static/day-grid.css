@@ -51,7 +51,7 @@
   grid-template-rows: 18px auto;
   gap: var(--space-1);
   padding-right: var(--space-4);
-  background: var(--paper);
+  background: var(--daygrid-bg, var(--paper));
   color: var(--ink-faint-paper);
   font-size: var(--text-min);
   line-height: 1;
@@ -339,6 +339,23 @@ button.daygrid-cell {
   box-shadow: 6px 0 8px -6px color-mix(in srgb, var(--surface-dark) 30%, transparent);
 }
 
+.daygrid-gutter::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 100%;
+  bottom: 0;
+  width: 24px;
+  background: linear-gradient(to right, var(--daygrid-bg, var(--paper)), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.daygrid--scrolled .daygrid-gutter::after {
+  opacity: 1;
+}
+
 .daygrid::after {
   content: "";
   position: absolute;
@@ -347,7 +364,7 @@ button.daygrid-cell {
   bottom: 0;
   z-index: 2;
   width: 28px;
-  background: linear-gradient(to left, var(--paper), transparent);
+  background: linear-gradient(to left, var(--daygrid-bg, var(--paper)), transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s ease;
@@ -358,7 +375,8 @@ button.daygrid-cell {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .daygrid::after {
+  .daygrid::after,
+  .daygrid-gutter::after {
     transition: none;
   }
 }
@@ -371,11 +389,13 @@ button.daygrid-cell {
    pushing anything else off the page; the legend swatches keep the base size
    because they are read, not tapped (X-09). The gap is the base 3px at every
    width, so no override restates it. */
-@media (max-width: 768px) {
+@media (max-width: 900px), (pointer: coarse) {
   .daygrid {
     --daygrid-cell: 24px;
   }
+}
 
+@media (max-width: 768px) {
   .daygrid-legend {
     align-items: flex-start;
     flex-direction: column;

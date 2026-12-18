@@ -2388,11 +2388,111 @@ fn clean_photo_caption_markdown(raw: &str) -> String {
     }
 }
 
+fn unescape_ascii_markdown_punct(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    let mut chars = input.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '\\'
+            && let Some(&next) = chars.peek()
+            && next.is_ascii_punctuation()
+        {
+            out.push(next);
+            chars.next();
+            continue;
+        }
+        out.push(ch);
+    }
+    out
+}
+
+fn is_unavailable_caption_line(text: &str) -> bool {
+    let lower = text.trim().to_ascii_lowercase();
+    lower == "unavailable"
+        || lower.starts_with("unavailable —")
+        || lower.starts_with("unavailable -")
+        || lower.starts_with("[page text unavailable")
+}
+
+fn truncate_word_boundary(text: &str, max_chars: usize, min_break: usize) -> String {
+    let trimmed = text.trim();
+    if trimmed.chars().count() <= max_chars {
+        return trimmed.to_owned();
+    }
+    let cut: String = trimmed.chars().take(max_chars).collect();
+    let bounded = cut
+        .rfind(char::is_whitespace)
+        .filter(|&i| i >= min_break)
+        .map(|i| cut[..i].trim_end())
+        .unwrap_or(cut.trim_end());
+    format!("{bounded}…")
+}
+
+fn strip_inline_markdown(input: &str) -> String {
+    let trimmed = input.trim().trim_start_matches('>').trim();
+    let trimmed = trimmed
+        .strip_prefix("- ")
+        .or_else(|| trimmed.strip_prefix("* "))
+        .or_else(|| trimmed.strip_prefix("+ "))
+        .unwrap_or(trimmed);
+    let chars: Vec<char> = trimmed.chars().collect();
+    let mut out = String::with_capacity(trimmed.len());
+    let mut i = 0;
+    while i < chars.len() {
+        let ch = chars[i];
+        if ch == '\\' && i + 1 < chars.len() && chars[i + 1].is_ascii_punctuation() {
+            out.push(chars[i + 1]);
+            i += 2;
+            continue;
+        }
+        if ch == '`' || ch == '*' {
+            i += 1;
+            continue;
+        }
+        if ch == '_' {
+            let prev_alnum = i > 0 && chars[i - 1].is_alphanumeric();
+            let next_alnum = i + 1 < chars.len() && chars[i + 1].is_alphanumeric();
+            if chars.get(i + 1) == Some(&'_') {
+                i += 2;
+                continue;
+            }
+            if !prev_alnum || !next_alnum {
+                i += 1;
+                continue;
+            }
+        }
+        if ch == '['
+            && let Some(close_rel) = chars[i + 1..].iter().position(|&c| c == ']')
+        {
+            let close_idx = i + 1 + close_rel;
+            if chars.get(close_idx + 1) == Some(&'(')
+                && let Some(paren_rel) = chars[close_idx + 2..].iter().position(|&c| c == ')')
+            {
+                let label: String = chars[i + 1..close_idx].iter().collect();
+                out.push_str(&strip_inline_markdown(&label));
+                i = close_idx + 2 + paren_rel + 1;
+                continue;
+            }
+        }
+        out.push(ch);
+        i += 1;
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 fn photo_title_from_caption(markdown: &str) -> Option<String> {
     if let Some(heading) = first_heading_or_line(markdown)
         && !is_synthetic_photo_heading(&heading)
     {
-        return Some(heading);
+        let unescaped = unescape_ascii_markdown_punct(
+            heading
+                .trim()
+                .trim_start_matches(['#', '>', '-', '*'])
+                .trim(),
+        );
+        if !unescaped.is_empty() && !is_unavailable_caption_line(&unescaped) {
+            return Some(unescaped);
+        }
+        return None;
     }
     let body = clean_photo_caption_markdown(markdown);
     for line in body.lines() {
@@ -2404,17 +2504,11 @@ fn photo_title_from_caption(markdown: &str) -> Option<String> {
         {
             continue;
         }
-        let max_chars = 68;
-        if trimmed.chars().count() <= max_chars {
-            return Some(trimmed.to_owned());
+        let unescaped = unescape_ascii_markdown_punct(trimmed);
+        if unescaped.trim().is_empty() || is_unavailable_caption_line(&unescaped) {
+            continue;
         }
-        let cut: String = trimmed.chars().take(max_chars).collect();
-        let bounded = cut
-            .rfind(char::is_whitespace)
-            .filter(|&i| i >= 24)
-            .map(|i| cut[..i].trim_end())
-            .unwrap_or(cut.trim_end());
-        return Some(format!("{bounded}…"));
+        return Some(truncate_word_boundary(&unescaped, 68, 24));
     }
     None
 }
@@ -2461,6 +2555,20 @@ fn clean_screen_text_for_preview(markdown: &str, locale: &str) -> String {
     kept.join("\n")
 }
 
+fn clean_screen_text_for_detail(markdown: &str, locale: &str) -> String {
+    let preview = clean_screen_text_for_preview(markdown, locale);
+    let kept: Vec<&str> = preview
+        .lines()
+        .filter(|line| !is_screen_ocr_timed_heading(line.trim()))
+        .collect();
+    let out = kept.join("\n").trim().to_owned();
+    if out.is_empty() {
+        preview.trim().to_owned()
+    } else {
+        out
+    }
+}
+
 fn screenshot_title_from_caption(markdown: &str, locale: &str) -> Option<String> {
     let cleaned = clean_screen_text_for_preview(markdown, locale);
     for line in cleaned.lines() {
@@ -2472,17 +2580,11 @@ fn screenshot_title_from_caption(markdown: &str, locale: &str) -> Option<String>
         if text.is_empty() || is_synthetic_photo_heading(text) {
             continue;
         }
-        let max_chars = 68;
-        if text.chars().count() <= max_chars {
-            return Some(text.to_owned());
+        let unescaped = unescape_ascii_markdown_punct(text);
+        if unescaped.trim().is_empty() || is_unavailable_caption_line(&unescaped) {
+            continue;
         }
-        let cut: String = text.chars().take(max_chars).collect();
-        let bounded = cut
-            .rfind(char::is_whitespace)
-            .filter(|&i| i >= 24)
-            .map(|i| cut[..i].trim_end())
-            .unwrap_or(cut.trim_end());
-        return Some(format!("{bounded}…"));
+        return Some(truncate_word_boundary(&unescaped, 68, 24));
     }
     None
 }
@@ -2502,7 +2604,7 @@ fn first_heading_or_line(markdown: &str) -> Option<String> {
 }
 
 fn extract_snippet(markdown: &str) -> String {
-    let mut parts: Vec<&str> = Vec::new();
+    let mut parts: Vec<String> = Vec::new();
     let mut past_preamble = false;
     let mut saw_type_header = false;
     for line in markdown.lines() {
@@ -2530,12 +2632,16 @@ fn extract_snippet(markdown: &str) -> String {
         {
             continue;
         }
-        parts.push(trimmed);
-        if parts.iter().map(|s| s.len()).sum::<usize>() >= 160 {
+        let plain = strip_inline_markdown(trimmed);
+        if plain.is_empty() {
+            continue;
+        }
+        parts.push(plain);
+        if parts.iter().map(|s| s.chars().count()).sum::<usize>() >= 200 {
             break;
         }
     }
-    parts.join(" ").chars().take(160).collect()
+    truncate_word_boundary(&parts.join(" "), 160, 80)
 }
 
 fn classify_doc_sub_and_format(
@@ -4036,7 +4142,7 @@ fn extract_live_generic_items(
         let title = topic.unwrap_or_else(|| {
             turns
                 .first()
-                .map(|t| t.text.chars().take(72).collect())
+                .map(|t| truncate_word_boundary(&t.text, 72, 24))
                 .unwrap_or_else(|| format!("{source_label} · {time}"))
         });
         let snippet: String = turns
@@ -4300,6 +4406,8 @@ fn read_item_detail(
             {
                 let cleaned = if source_tag == "ai_description" {
                     clean_photo_caption_markdown(&raw)
+                } else if source_tag == "screen_text" {
+                    clean_screen_text_for_detail(&raw, locale)
                 } else {
                     raw
                 };
@@ -5571,6 +5679,42 @@ mod tests {
         let title = photo_title_from_caption(raw).expect("derived title");
         assert!(!title.contains("library_photo"));
         assert!(title.starts_with("A sunny desk"));
+    }
+
+    #[test]
+    fn caption_titles_unescape_markdown_and_skip_unavailable_markers() {
+        let escaped = "## 00:00 — browser\n\n11\\:37 Thu\\, Dec 17 \\- it\\'s ready\n";
+        assert_eq!(
+            screenshot_title_from_caption(escaped, "en-US").as_deref(),
+            Some("11:37 Thu, Dec 17 - it's ready")
+        );
+
+        let failed_photo = "# library_photo\n\n---\n\n> [image description]\n> unavailable — incomplete\\-json\\: unexpected eof\n";
+        assert_eq!(photo_title_from_caption(failed_photo), None);
+
+        let bare_failed = "unavailable — incomplete\\-json\\: ceiling\n";
+        assert_eq!(photo_title_from_caption(bare_failed), None);
+    }
+
+    #[test]
+    fn snippet_strips_inline_markdown_and_truncates_on_word_boundary() {
+        let md = "During the `ai_conversation` on **Wednesday**, see [notes](https://example.com) and **keep** underscores intact.";
+        let snippet = extract_snippet(md);
+        assert_eq!(
+            snippet,
+            "During the ai_conversation on Wednesday, see notes and keep underscores intact."
+        );
+        let long = "alpha ".repeat(40);
+        let cut = truncate_word_boundary(&long, 72, 24);
+        assert!(cut.ends_with('…'));
+        assert!(cut.chars().count() <= 73);
+        assert!(!cut.ends_with("alph…"));
+    }
+
+    #[test]
+    fn screen_text_detail_strips_timed_headings() {
+        let raw = "## 00:00 — app\n\nVisible line\n";
+        assert_eq!(clean_screen_text_for_detail(raw, "en-US"), "Visible line");
     }
 
     #[test]

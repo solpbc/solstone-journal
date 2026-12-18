@@ -103,7 +103,7 @@ h1 {
 /* Stats grid */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
   gap: 1.5em;
   margin-bottom: 1.5em;
 }
@@ -120,6 +120,9 @@ h1 {
 }
 
 .stat-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   background: var(--paper);
   border-radius: 12px;
   padding: 1.5em;
@@ -134,6 +137,8 @@ h1 {
 
 .stat-card h3 {
   font-size: 0.9em;
+  line-height: 1.3;
+  min-height: 2.6em;
   color: var(--ink-soft);
   margin: 0 0 0.75em 0;
   text-transform: none;
@@ -147,6 +152,7 @@ h1 {
   margin: 0;
   color: var(--orange-text-aa);
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .stat-subtitle {

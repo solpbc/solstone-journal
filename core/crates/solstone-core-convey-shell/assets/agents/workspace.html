@@ -56,7 +56,7 @@
   @media(max-width:640px){.agents .mem{flex-wrap:wrap}.agents .mem .m{flex-basis:100%}.agents .mem .btn{margin-left:auto;min-height:44px;min-width:44px}}
   .agents [aria-disabled="true"]{opacity:.8;cursor:progress}
   .agents .ideas{margin-top:16px;border:1px solid var(--hairline);border-radius:10px;background:var(--cream-bright);padding:14px 16px}.agents .ideas-head{font-size:.96rem;font-weight:650;margin:0;color:var(--ink)}.agents .ideas-lead{font-size:.84rem;color:var(--muted);margin:3px 0 0;line-height:1.45}.agents .ideas-list{list-style:none;padding:0;margin:12px 0 0;border:1px solid var(--hairline);border-radius:8px;background:var(--paper)}.agents .idea-row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--hairline)}.agents .idea-row:first-child{border-top:0}.agents .idea-main{flex:1;min-width:0}.agents .idea-q{display:block;font-size:.92rem;line-height:1.48;color:var(--ink);overflow-wrap:anywhere}.agents .idea-q:lang(en){quotes:'"' '"'}.agents .idea-uses{display:block;font-size:.78rem;color:var(--muted);margin-top:4px;line-height:1.35}.agents .idea-copy{flex:none;white-space:nowrap}
-  @media(max-width:900px){.agents .seg3{grid-template-columns:1fr}}
+  @media(max-width:900px){.agents .seg3{grid-template-columns:1fr}.agents .lane-row{grid-template-columns:1fr;gap:4px}}
   @media(max-width:900px),(pointer:coarse){
     .agents .btn,.agents .pick,.agents .back,.agents .link{min-height:44px;display:inline-flex;align-items:center}
     .agents .ag-sugg{min-height:44px}
@@ -66,13 +66,13 @@
     .agents .sw{position:relative}
     .agents .sw::after{content:'';position:absolute;inset:-8px -4px}
   }
-  @media(max-width:640px){.agents h1{font-size:2rem}.agents .activity-row time{flex-basis:100%}.agents .seg2{grid-template-columns:1fr}.agents .lane-row{grid-template-columns:1fr;gap:4px}.agents .idea-row{flex-wrap:wrap;align-items:flex-start}.agents .idea-main{flex-basis:100%}.agents .idea-copy{margin-left:auto;min-height:44px;min-width:44px;padding:8px 14px}}
+  @media(max-width:640px){.agents h1{font-size:2rem}.agents .activity-row time{flex-basis:100%}.agents .seg2{grid-template-columns:1fr}.agents .idea-row{flex-wrap:wrap;align-items:flex-start}.agents .idea-main{flex-basis:100%}.agents .idea-copy{margin-left:auto;min-height:44px;min-width:44px;padding:8px 14px}}
 </style>
 
-<main class="agents" id="agents-root" tabindex="-1">
+<div class="agents" id="agents-root" tabindex="-1">
   <div id="agents-access-notice" hidden></div>
   <div id="agents-view" aria-live="polite"><p class="lead">{{journal.window.agents.visible.text.loading.agents}}</p></div>
-</main>
+</div>
 
 <script>
 (() => {

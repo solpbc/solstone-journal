@@ -1059,7 +1059,7 @@ body.has-managed-dialog .workspace {
   position: fixed;
   top: calc(var(--status-instrument-inset) + var(--status-instrument-size) + var(--chrome-gap));
   right: var(--status-instrument-inset);
-  width: 280px;
+  width: min(380px, calc(100vw - 24px));
   z-index: var(--z-notifications);
   pointer-events: none;
   display: flex;
@@ -1234,6 +1234,7 @@ a.notification-card:active {
   padding-top: 8px;
   border-top: 1px solid var(--hairline);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -1245,6 +1246,7 @@ a.notification-card:active {
 
 .notification-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-left: auto;
 }
@@ -1261,6 +1263,7 @@ a.notification-card:active {
   font-weight: 600;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
 }
 
 .notification-action:hover {
