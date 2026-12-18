@@ -12,7 +12,8 @@ use crate::{
 use serde_json::value::RawValue;
 
 struct Inventory<'a> {
-    cids: Vec<Cid>,
+    // Every certificate row, and whether it names this journal's id.
+    cids: Vec<(Cid, bool)>,
     raw: Vec<(Option<Cid>, &'a RawValue)>,
 }
 
@@ -71,17 +72,32 @@ impl<'de> Deserialize<'de> for UniqueJson {
     }
 }
 
-pub(in crate::generations::storage) fn seed_inventory(
+/// Every listed certificate, each at most once. The value is false for a row
+/// from before the journal took its current id. Pairing recorded that id but
+/// never renewed it, so such a row says nothing against the rows beside it. It
+/// is kept as written and never counts as a row of the current id.
+pub(in crate::generations::storage) fn listed(
     jid: Id,
     bytes: &[u8],
-) -> Result<BTreeSet<Cid>> {
-    let mut ids = BTreeSet::new();
-    for cid in inventory(jid, Some(bytes))?.cids {
-        if !ids.insert(cid) {
+) -> Result<BTreeMap<Cid, bool>> {
+    let mut ids = BTreeMap::new();
+    for (cid, current) in inventory(jid, Some(bytes))?.cids {
+        if ids.insert(cid, current).is_some() {
             return Err(BAD);
         }
     }
     Ok(ids)
+}
+
+/// Only the rows of the current id can hold or gain SPL/2 authority.
+pub(in crate::generations::storage) fn seed_inventory(
+    jid: Id,
+    bytes: &[u8],
+) -> Result<BTreeSet<Cid>> {
+    Ok(listed(jid, bytes)?
+        .into_iter()
+        .filter_map(|(cid, current)| current.then_some(cid))
+        .collect())
 }
 
 pub(in crate::generations::storage) fn omit_retired(
@@ -107,8 +123,8 @@ pub(in crate::generations::storage) fn move_fingerprint(
     old: Cid,
     new: Cid,
 ) -> Result<Vec<u8>> {
-    let ids = seed_inventory(jid, bytes)?;
-    if !ids.contains(&old) || ids.contains(&new) {
+    let ids = listed(jid, bytes)?;
+    if ids.get(&old) != Some(&true) || ids.contains_key(&new) {
         return Err(BAD);
     }
     let rows = inventory(jid, Some(bytes))?;
@@ -188,12 +204,10 @@ fn inventory(jid: Id, ledger: Option<&[u8]>) -> Result<Inventory<'_>> {
         let cid = if fields.contains_key("kind") && text("kind")? != CERT_KIND {
             None
         } else {
-            let instance = text("instance_id")?;
-            if !valid_uuid(&instance) || instance.replace('-', "") != identity {
-                return Err(BAD);
-            }
+            let current = text("instance_id")
+                .is_ok_and(|id| valid_uuid(&id) && id.replace('-', "") == identity);
             let cid = certificate_digest(&text("fingerprint")?).ok_or(BAD)?;
-            inventory.cids.push(cid);
+            inventory.cids.push((cid, current));
             Some(cid)
         };
         inventory.raw.push((cid, object));

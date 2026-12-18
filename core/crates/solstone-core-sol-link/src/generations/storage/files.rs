@@ -30,7 +30,10 @@ use std::{
 #[cfg(unix)]
 use std::{
     fs::File,
-    os::unix::{fs::MetadataExt, io::AsFd},
+    os::unix::{
+        fs::{MetadataExt, PermissionsExt},
+        io::AsFd,
+    },
 };
 
 const STATE: &str = "spl2.json";
@@ -66,6 +69,23 @@ fn check_directory(dir: &impl AsFd) -> Result<()> {
     let meta = file.metadata().map_err(|_| BAD)?;
     if !meta.is_dir() || meta.uid() != geteuid().as_raw() || meta.mode() & 0o022 != 0 {
         return Err(BAD);
+    }
+    Ok(())
+}
+
+// Earlier versions made `link` under the owner's umask, which can leave it
+// writable by a group. Take that away before `check_directory` refuses it.
+// Never touch a folder another account owns.
+#[cfg(unix)]
+fn close_link(root: &JournalRoot) -> Result<()> {
+    let link = Directory::open(root, Path::new("link")).map_err(|_| BAD)?;
+    let file = File::from(link.as_fd().try_clone_to_owned().map_err(|_| BAD)?);
+    let meta = file.metadata().map_err(|_| BAD)?;
+    if meta.uid() == geteuid().as_raw() && meta.mode() & 0o022 != 0 {
+        file.set_permissions(std::fs::Permissions::from_mode(
+            meta.mode() & 0o7777 & !0o022,
+        ))
+        .map_err(|_| BAD)?;
     }
     Ok(())
 }
@@ -213,6 +233,7 @@ impl HomeFiles {
             }
             root.revalidate_canonical_binding().map_err(|_| BAD)?;
             check_directory(&root)?;
+            close_link(&root)?;
             root
         };
         #[cfg(windows)]
@@ -447,7 +468,7 @@ mod desktop {
         generations::{
             publication::admission::{Candidate, Committed, PairProjection, Status},
             storage::{
-                ledger::{omit_retired, seed_inventory},
+                ledger::{listed, omit_retired, seed_inventory},
                 projection,
             },
         },
@@ -531,13 +552,25 @@ mod desktop {
         }
 
         pub fn permits(&self, cid: [u8; 32]) -> Result<bool> {
+            self.lists(|jid, data| Ok(seed_inventory(jid, data)?.contains(&cid)))
+        }
+
+        /// Only for a certificate the legacy handshake already verified
+        /// against this journal's authority. That check, not the id recorded
+        /// at pairing, ties the device to this journal, so a row from before
+        /// the current id keeps its ordinary connection and nothing more.
+        pub fn permits_legacy(&self, cid: [u8; 32]) -> Result<bool> {
+            self.lists(|jid, data| Ok(listed(jid, data)?.contains_key(&cid)))
+        }
+
+        fn lists(&self, find: impl FnOnce(Id, &[u8]) -> Result<bool>) -> Result<bool> {
             if !self.current() {
                 return Err(BAD);
             }
             let link = self.files.check_identity()?;
             let (held, bytes) = self.read_ledger(&link)?;
             let authorized = match &bytes {
-                Some(data) => seed_inventory(self.files.jid, data)?.contains(&cid),
+                Some(data) => find(self.files.jid, data)?,
                 None => false,
             };
             Held::verify(&held, &link, LEDGER)?;

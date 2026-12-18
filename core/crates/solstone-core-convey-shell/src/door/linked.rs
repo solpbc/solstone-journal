@@ -100,6 +100,10 @@ impl<'a> Locked<'a> {
             Err(_) => Err(Refusal::Unavailable),
         }
     }
+
+    fn authorizes_legacy(&self, cid: Cid) -> bool {
+        self.current() && self.ledger.permits_legacy(cid).is_ok_and(|ok| ok)
+    }
 }
 
 fn text(cid: Cid) -> Result<LinkedDeviceCid, Refusal> {
@@ -300,11 +304,10 @@ pub(super) async fn legacy(
             .files
             .with_lock(|store| {
                 publication::inspect_legacy(store, &service.view, now, |home| {
-                    if let Some(cid) = digest {
-                        if !home.permits_legacy(cid) {
-                            return None;
-                        }
-                        guard.authorize(cid).ok()?;
+                    if let Some(cid) = digest
+                        && (!home.permits_legacy(cid) || !guard.authorizes_legacy(cid))
+                    {
+                        return None;
                     }
                     #[cfg(test)]
                     if let Some((notify, release)) = service.hold_legacy.lock().unwrap().take() {

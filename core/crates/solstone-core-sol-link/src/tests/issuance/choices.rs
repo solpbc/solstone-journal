@@ -1203,14 +1203,31 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
     let journal = path.canonical_path();
     let ledger = authorization_path(journal);
     let bytes = fs::read(&ledger).unwrap();
+    let row = String::from_utf8(bytes.clone()).unwrap();
+    let row = row.trim().trim_start_matches('[').trim_end_matches(']');
     for bad in [
         b"{".to_vec(),
-        fs::read(authorization_path(other.journal.path())).unwrap(),
+        b"{}".to_vec(),
+        format!("[{row},{row}]").into_bytes(),
+        format!("[{row},{{}}]").into_bytes(),
     ] {
         fs::write(&ledger, &bad).unwrap();
         assert!(reopen(&h).is_err());
         assert_eq!(fs::read(&ledger).unwrap(), bad);
     }
+    // Rows that all carry another id open the door but never become this
+    // journal's own.
+    let moved = fs::read(authorization_path(other.journal.path())).unwrap();
+    fs::write(&ledger, &moved).unwrap();
+    reopen(&h).unwrap();
+    assert_eq!(fs::read(&ledger).unwrap(), moved);
+    let guard = h
+        .files
+        .admission_ledger(begin_target_use(h.journal.path()).unwrap())
+        .unwrap();
+    assert!(!guard.permits(dig(&other.issuer)).unwrap());
+    assert!(!guard.permits_legacy(dig(&h.issuer)).unwrap());
+    drop(guard);
     fs::write(&ledger, &bytes).unwrap();
     let never = |_: &str| panic!("unexpected cleanup");
     assert!(
@@ -1253,6 +1270,90 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
     reopen(&h).unwrap();
     assert!(state.exists());
     assert_ne!(fs::read(&state).unwrap(), before);
+}
+
+#[test]
+fn startup_accepts_valid_rows_beside_ones_from_an_earlier_journal_id() {
+    for earlier in ["00000000-0000-4000-8000-000000000001", "", "earlier"] {
+        for restarted in [false, true] {
+            let h = Home::new();
+            let root = h.target.root();
+            let journal = root.canonical_path();
+            let state = journal.join("link/spl2.json");
+            if !restarted {
+                fs::remove_file(&state).unwrap();
+            }
+            let mut ledger = AuthorizationLedger::new(journal);
+            let mut old = ledger.get(&h.issuer).unwrap();
+            old.fingerprint = OTHER.into();
+            old.instance_id = earlier.into();
+            ledger.add(old).unwrap();
+            let before = fs::read(authorization_path(journal)).unwrap();
+
+            let view = reopen(&h).unwrap();
+            assert!(state.exists());
+            assert_eq!(fs::read(authorization_path(journal)).unwrap(), before);
+            let guard = h
+                .files
+                .admission_ledger(begin_target_use(h.journal.path()).unwrap())
+                .unwrap();
+            assert!(guard.permits(dig(&h.issuer)).unwrap());
+            assert!(!guard.permits(dig(OTHER)).unwrap());
+            drop(guard);
+
+            let live = Registry::default();
+            let access = h.access(&view, &live, false);
+            let raw = body(Choice::NewDevice, FIRST, None);
+            assert_eq!(
+                h.choose(OTHER, &raw, &access).unwrap_err().status_code(),
+                503
+            );
+            let child = h.run(Some(&view)).unwrap().response.cid;
+            assert_eq!(ledger.get(OTHER).unwrap().instance_id, earlier);
+            assert!(remove(&access, journal, OTHER).unwrap());
+            assert!(ledger.get(OTHER).is_none());
+            assert!(ledger.get(&h.issuer).is_some() && ledger.get(&child).is_some());
+        }
+    }
+}
+
+#[test]
+fn a_row_from_an_earlier_journal_id_never_blocks_another_devices_choice() {
+    let h = Home::new();
+    let root = h.target.root();
+    let journal = root.canonical_path();
+    let mut ledger = AuthorizationLedger::new(journal);
+    let mut old = ledger.get(&h.issuer).unwrap();
+    old.fingerprint = OTHER.into();
+    old.instance_id = "00000000-0000-4000-8000-000000000001".into();
+    ledger.add(old).unwrap();
+
+    let view = h.view();
+    let child = h.run(Some(&view)).unwrap().response.cid;
+    let live = Registry::default();
+    let access = h.access(&view, &live, false);
+    // It cannot be taken over, and refusing that leaves nothing pending.
+    let replace = body(Choice::ReplaceDevice, FIRST, Some(OTHER));
+    assert_eq!(
+        h.choose(&child, &replace, &access)
+            .unwrap_err()
+            .status_code(),
+        503
+    );
+    assert!(
+        read_migration_records(journal)
+            .unwrap()
+            .decisions
+            .is_empty()
+    );
+    assert!(!ingest_blocked(journal, &child).unwrap());
+    assert!(!ingest_blocked(journal, OTHER).unwrap());
+    h.choose(&child, &body(Choice::SameDevice, SECOND, None), &access)
+        .unwrap();
+    assert!(ledger.get(&h.issuer).is_none());
+    assert!(ledger.get(OTHER).is_some());
+    assert!(remove(&access, journal, &child).unwrap());
+    assert_eq!(h.rows(), 1);
 }
 
 #[test]

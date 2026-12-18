@@ -147,7 +147,13 @@ impl Carriers {
     // Rebind keeps the original population. Recovery opens a fresh service
     // after `resume()` clears `state.proofs`, so in-place point-in-time
     // restores always re-run `start_view` and `recover_retirements`.
-    pub(in crate::door) fn reopen(&self, journal: &std::path::Path, jid: &str) -> Result<(), ()> {
+    // `step` names what was being checked when it fails, for the log.
+    pub(in crate::door) fn reopen(
+        &self,
+        journal: &std::path::Path,
+        jid: &str,
+        step: &mut &'static str,
+    ) -> Result<(), ()> {
         use solstone_core_journal_io::{
             JournalRoot, read_only_locks_enabled,
             whole_journal_restore::{begin_target_use_bound, whole_journal_restore_blocks},
@@ -163,6 +169,7 @@ impl Carriers {
             return Err(());
         }
         let id = parse_jid(jid)?;
+        *step = "another door holds this journal";
         {
             let state = self.state.lock().map_err(|_| ())?;
             if state.stopped {
@@ -173,6 +180,7 @@ impl Carriers {
                 state.owner.as_ref().ok_or(())?,
             )?;
         }
+        *step = "journal identity or a pending restore";
         let root = Arc::new(JournalRoot::open(journal).map_err(|_| ())?);
         root.revalidate_canonical_binding().map_err(|_| ())?;
         if whole_journal_restore_blocks(root.canonical_path())
@@ -199,6 +207,7 @@ impl Carriers {
             if !service.matches(&root, jid) {
                 return Err(());
             }
+            *step = "device key record";
             let now = SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .map_err(|_| ())?
@@ -210,7 +219,9 @@ impl Carriers {
                 .map_err(|_| ())?;
             service.clone()
         } else {
+            *step = "journal or link folder owner, permissions or identity";
             let files = HomeFiles::open(root.canonical_path(), id).map_err(|_| ())?;
+            *step = "device key record, paired devices or unfinished device changes";
             let view = crate::door::removal::recover(&files, &usage, &live).map_err(|_| ())?;
             if !live() {
                 return Err(());

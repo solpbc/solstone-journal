@@ -56,15 +56,10 @@ pub fn recover_retirements(
         live: &live,
         drain: Default::default(),
     };
-    let committed = crate::committed::load_committed_identity_bound(&root).map_err(|_| OFF)?;
+    // The file must be readable as a whole. A row from before the journal took
+    // its current id is not a reason to refuse the rest: see `ledger::listed`.
     if let Some(file) = access.snapshot(&guard)? {
-        let entries = guard.entries(&file.bytes).map_err(|_| OFF)?;
-        if entries
-            .iter()
-            .any(|e| e.instance_id != committed.instance_id())
-        {
-            return Err(OFF);
-        }
+        guard.entries(&file.bytes).map_err(|_| OFF)?;
     }
     // Discard any Prepared legacy decision whose target is already SPL/2-enforced
     // or was already replaced by an SPL/2 move.

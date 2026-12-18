@@ -264,3 +264,92 @@ async fn incomplete_body_deadline_leaves_the_previous_handle_usable() {
     ping(&mut first.connect(&d).await).await;
     d.shutdown_and_wait().await;
 }
+
+// A row keeps the id its journal had when it was paired. Journals paired
+// before the id came from the certificate authority hold a random one.
+fn pair_under_earlier_id(f: &Fixture, index: usize) -> Vec<u8> {
+    let path = f.root.join("link/authorized_clients.json");
+    let mut rows: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    let row = rows
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|row| row["fingerprint"] == target(f, index))
+        .unwrap();
+    row["instance_id"] = json!("00000000-0000-4000-8000-000000000001");
+    let bytes = serde_json::to_vec_pretty(&rows).unwrap();
+    std::fs::write(&path, &bytes).unwrap();
+    private_ledger(f);
+    bytes
+}
+
+#[tokio::test]
+async fn one_row_under_an_earlier_id_never_withholds_the_door_or_gains_an_upgrade() {
+    let f = Fixture::established(2);
+    for path in [&f.root, &f.root.join("link")] {
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    let rows = pair_under_earlier_id(&f, 1);
+    let ledger = f.root.join("link/authorized_clients.json");
+    let state = f.root.join("link/spl2.json");
+    let jid = f.instance_id.replace('-', "");
+    let jid = std::array::from_fn(|i| u8::from_str_radix(&jid[2 * i..2 * i + 2], 16).unwrap());
+    for restarted in [false, true] {
+        assert_eq!(state.exists(), restarted);
+        let d = removal_door(&f);
+        d.loopback_carriers.enable_managed();
+        assert!(d.ensure_started().await, "restarted: {restarted}");
+        ping(&mut legacy(&f, &d, 0).await).await;
+        // Its certificate still comes from this journal, so it connects as before.
+        ping(&mut legacy(&f, &d, 1).await).await;
+
+        let service = d.loopback_carriers.proofs().unwrap();
+        service.migration.enabled.store(true, Ordering::Release);
+        for (index, status) in [(1, 503), (0, 200)] {
+            let cid = spl_core::ca::sha256(f.client_der(index));
+            let (_, wire) = Migration::start(jid, cid, [37; 32]);
+            let mut peer = legacy(&f, &d, index).await;
+            send(&mut peer, "POST", PATH, &wire).await;
+            binary_response(&mut peer, status).await;
+        }
+        let mut peer = legacy(&f, &d, 1).await;
+        delete_device(&mut peer, &target(&f, 0)).await;
+        choice_response(&mut peer, 503).await;
+        assert_eq!(std::fs::read(&ledger).unwrap(), rows);
+        d.shutdown_and_wait().await;
+    }
+
+    let d = removal_door(&f);
+    d.loopback_carriers.enable_managed();
+    assert!(d.ensure_started().await);
+    let request = json!({"fingerprint":target(&f, 1)}).to_string();
+    assert_eq!(
+        owner_remove(&f, &d, "/app/link/unpair", &request, "POST").await,
+        200
+    );
+    let mut left = AuthorizationLedger::new(&f.root);
+    assert!(left.get(&target(&f, 0)).is_some());
+    assert!(left.get(&target(&f, 1)).is_none());
+    let mut removed = legacy(&f, &d, 1).await;
+    let refused = timeout(LIMIT, removed.read(&mut [0; 1])).await.unwrap();
+    assert!(refused.is_err(), "{refused:?}");
+    ping(&mut legacy(&f, &d, 0).await).await;
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn a_shared_link_folder_from_an_older_install_opens_private() {
+    let f = Fixture::established(1);
+    let link = f.root.join("link");
+    std::fs::set_permissions(&f.root, std::fs::Permissions::from_mode(0o700)).unwrap();
+    std::fs::set_permissions(&link, std::fs::Permissions::from_mode(0o775)).unwrap();
+    private_ledger(&f);
+    let d = identity_door(&f);
+    d.loopback_carriers.enable_managed();
+    assert!(d.ensure_started().await);
+    ping(&mut legacy(&f, &d, 0).await).await;
+    let mode = std::fs::metadata(&link).unwrap().permissions().mode();
+    assert_eq!(mode & 0o022, 0);
+    d.shutdown_and_wait().await;
+}
