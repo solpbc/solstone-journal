@@ -8,12 +8,14 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2.0.113] - 2026-12-18
 
+we've stopped offering 2.0.113 as an update, because it can stop every paired device from connecting to your journal. the fix will be in 2.0.114. on linux, apt and rpm still install 2.0.113 until then.
+
 on windows computers with arm processors, 2.0.113 is the first update since 2.0.111, so it also brings everything listed under 2.0.112.
 
 ### Added
 
 - you can now connect a personal Outlook.com, Hotmail, Live, or MSN mailbox on the sources view by signing in with Microsoft in your browser or with a short code on another device. your journal asks Microsoft only to read your mail and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync. it scans headers first and lets you choose what comes in before anything syncs; if you already have a mailbox connected, you can switch to Outlook while keeping messages already in your journal.
-- you can now pair a device that has the latest solstone app from the network view, confirming your journal's mark before pairing finishes. existing pairings keep working without changes.
+- you can now pair a device that has the latest solstone app from the network view, confirming your journal's mark before pairing finishes.
 
 ### Changed
 
