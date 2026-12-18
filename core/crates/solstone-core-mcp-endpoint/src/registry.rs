@@ -13,7 +13,7 @@ use solstone_core_indexer_query::{AdmittedCategory, ConnectionScope};
 use crate::audit::Reason;
 use crate::permissions::{ConnectionReadSnapshot, PermissionDecision};
 use crate::tools::search::MAX_QUERY_BYTES;
-use crate::tools::{DAY_PATTERN, MAX_DAY_BYTES, MAX_OPAQUE_REFERENCE_BYTES};
+use crate::tools::{DAY_PATTERN, MAX_DAY_BYTES, MAX_FACET_BYTES, MAX_OPAQUE_REFERENCE_BYTES};
 
 /// What one tool needs before a connection may see or call it.
 ///
@@ -249,7 +249,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::Search,
         wire_name: "search",
         title: "search the journal",
-        description: "search permitted journal material (including spoken lines and experiences) by relevance, or omit query to browse newest first (photos chronologically per day). for recent activities with someone, start with list_activities if available. use fetch for full entries and get_transcript before quoting anyone. when has_more or truncated is true, page with next_cursor as cursor, narrow dates, or use dedup: \"day\". dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. screen text shows what was visible, not what the owner read or did.",
+        description: "search permitted journal material (including spoken lines and experiences) by relevance, or omit query to browse newest first (photos chronologically per day). for activities with someone, start with list_activities if available. use fetch for full entries and get_transcript before quoting anyone. when has_more or truncated is true, page with next_cursor as cursor, narrow dates, or use dedup: \"day\". dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. screen text shows what was visible, not what the owner read or did.",
         input_schema: search_input_schema,
         requires: SEARCH,
         audit_name: solstone_core_mcp_audit::ToolName::Search,
@@ -1387,12 +1387,23 @@ fn list_transcripts_input_schema(context: &SchemaContext<'_>) -> Value {
 }
 
 fn list_entities_input_schema(context: &SchemaContext<'_>) -> Value {
+    let query_description = if context.whole_journal {
+        "case-insensitive substring matched against entity names and aliases (up to 256 bytes before trimming; must not be blank). repeat the exact trimmed query when paging with cursor."
+    } else {
+        "case-insensitive substring matched against entity names (up to 256 bytes before trimming; must not be blank). repeat the exact trimmed query when paging with cursor."
+    };
     let schema = json!({
         "type": "object",
         "additionalProperties": false,
         "properties": {
             "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
             "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
+            "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": MAX_FACET_BYTES,
+                "description": query_description,
+            },
             "day_to": {
                 "type": "string",
                 "minLength": 1,
@@ -2022,6 +2033,19 @@ mod tests {
                 .get("facet")
                 .is_some()
         );
+        let scoped_context = SchemaContext {
+            whole_journal: false,
+            ..context
+        };
+        let scoped_query = &list_entities_input_schema(&scoped_context)["properties"]["query"];
+        assert_eq!(scoped_query["type"], "string");
+        assert_eq!(scoped_query["maxLength"], MAX_FACET_BYTES);
+        let whole_context = SchemaContext {
+            whole_journal: true,
+            ..context
+        };
+        let whole_query = &list_entities_input_schema(&whole_context)["properties"]["query"];
+        assert_ne!(scoped_query["description"], whole_query["description"]);
         assert_eq!(
             list_entities_input_schema(&context)["properties"]["day_to"]["pattern"],
             DAY_PATTERN

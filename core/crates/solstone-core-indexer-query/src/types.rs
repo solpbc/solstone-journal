@@ -323,7 +323,7 @@ pub struct ConnectionSearchRequest {
     /// slot during relevance-ordered search. Defaults to `true`.
     #[serde(default = "default_true")]
     pub collapse_segments: bool,
-    /// A person summary can match only records from activity files.
+    /// A person filter can match only records from activity files.
     #[serde(skip)]
     pub activity_records_only: bool,
     /// Optional filter restricting results to one calendar hit version

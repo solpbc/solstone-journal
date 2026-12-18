@@ -251,12 +251,13 @@ pub(crate) fn span_reference(
 
 /// `get_transcript` on a day list's `span_reference`: what was said in the
 /// listed segments, in time order, each under its time and source.
-pub(crate) fn read_segment_span(
+pub(crate) fn read_segment_span_with_links(
     journal_root: &Path,
     principal: DispatchPrincipal<'_>,
     snapshot: &ConnectionReadSnapshot,
     request: &TranscriptReferenceRequest,
     reference: SegmentSpanReference,
+    owner_links: &mut crate::journal_links::Recordings,
 ) -> Result<Prepared, DispatchError> {
     if request.speaker.is_some() {
         return read_spoken_range_inner(
@@ -275,6 +276,7 @@ pub(crate) fn read_segment_span(
                 context_lines: request.context_lines,
                 cursor: request.cursor.clone(),
             },
+            owner_links,
         );
     }
     let not_found = || DispatchError::Tool(ToolError::ReferenceNotFound);
@@ -336,7 +338,6 @@ pub(crate) fn read_segment_span(
     let speakers = solstone_core_talent_runtime::agent_speakers(journal_root);
     let possible_names = ConnectionPossibleNames::new(journal_root, snapshot);
 
-    let mut owner_links = crate::journal_links::Recordings::default();
     let mut read = Vec::new();
     let mut targets = Vec::new();
     let mut entries_served = 0_usize;
@@ -615,6 +616,7 @@ pub(crate) fn read_transcript_range(
     snapshot: &ConnectionReadSnapshot,
     request: &TranscriptRangeRequest,
 ) -> Result<Prepared, DispatchError> {
+    let mut owner_links = crate::journal_links::Recordings::default();
     read_spoken_range_inner(
         journal_root,
         principal,
@@ -631,6 +633,7 @@ pub(crate) fn read_transcript_range(
             context_lines: request.context_lines,
             cursor: request.cursor.clone(),
         },
+        &mut owner_links,
     )
 }
 
@@ -639,6 +642,7 @@ fn read_spoken_range_inner(
     principal: DispatchPrincipal<'_>,
     snapshot: &ConnectionReadSnapshot,
     query: SpokenRangeQuery,
+    owner_links: &mut crate::journal_links::Recordings,
 ) -> Result<Prepared, DispatchError> {
     let not_found = || DispatchError::Tool(ToolError::ReferenceNotFound);
     if !snapshot.categories.contains(&AdmittedCategory::Transcripts) {
@@ -736,7 +740,6 @@ fn read_spoken_range_inner(
     let declarations = FacetDeclarationSet::from_journal(journal_root).ok();
     let seg_boundary = segment_boundary(snapshot, query.facet.as_deref());
     let possible_names = ConnectionPossibleNames::new(journal_root, snapshot);
-    let mut owner_links = crate::journal_links::Recordings::default();
 
     let mut read = Vec::new();
     let mut targets = Vec::new();

@@ -6613,3 +6613,252 @@ fn a_view_an_earlier_build_left_in_the_index_is_dropped_on_open() {
     drop(reopened);
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn connection_index_reader_caches_coverage_and_observes_live_writes() {
+    use std::sync::Arc;
+
+    let root = temp_root("conn-reader-reuse");
+    let rel = root.join("facets/work/activities/20260105.jsonl");
+    fs::create_dir_all(rel.parent().unwrap()).unwrap();
+    fs::write(
+        &rel,
+        r#"{"id":"a1","activity":"meeting","title":"Nebula planning"}"#,
+    )
+    .unwrap();
+    let tx = root.join("chronicle/20260105/desk/090000_300/talents/audio.md");
+    fs::create_dir_all(tx.parent().unwrap()).unwrap();
+    fs::write(&tx, "Nebula spoken recap\n").unwrap();
+    scan_journal(&root, true).unwrap();
+
+    // Mark classification incomplete so we verify `false` is preserved across cached calls.
+    let conn = Connection::open(db_path(&root)).unwrap();
+    conn.execute_batch("UPDATE chunk_classification_backfill SET completed = 0")
+        .unwrap();
+    drop(conn);
+
+    let boundary = ConnectionBoundary::from_category_tokens(
+        ["facets", "transcripts"],
+        ConnectionScope::WholeJournal,
+    )
+    .unwrap();
+    let allow_possible: crate::PossibleNameAdmission = Arc::new(|_: &str, _: i64, _: &str| false);
+    let allow_body = || -> crate::BodyEntryAdmission { Arc::new(|_: &str, _: i64| false) };
+    let mut reader = crate::ConnectionIndexReader::new(
+        &root,
+        boundary.clone(),
+        Some(Arc::clone(&allow_possible)),
+        None,
+    );
+    let req = ConnectionSearchRequest {
+        query: "Nebula".to_owned(),
+        limit: 10,
+        ..ConnectionSearchRequest::default()
+    };
+
+    let first = reader
+        .search_connection(&req, reference_date(), allow_body())
+        .unwrap();
+    let free = crate::search_connection_with_admissions(
+        &root,
+        &boundary,
+        &req,
+        reference_date(),
+        Arc::clone(&allow_possible),
+        allow_body(),
+        None,
+    )
+    .unwrap();
+    assert_eq!(first.results.len(), free.results.len());
+    assert!(!first.coverage_complete);
+    assert_eq!(reader.coverage_calls(), 1);
+
+    // Second search reuses cached `coverage_complete` (`false`) without re-running the scan.
+    let second = reader
+        .search_connection(&req, reference_date(), allow_body())
+        .unwrap();
+    assert!(!second.coverage_complete);
+    assert_eq!(reader.coverage_calls(), 1);
+
+    // Reused reader observes live in-place index mutations on `read_activity_observation`.
+    let conn = Connection::open(db_path(&root)).unwrap();
+    let (row_id, path, idx): (i64, String, i64) = conn
+        .query_row(
+            "SELECT rowid, path, idx FROM chunks WHERE path = '20260105/desk/090000_300/talents/audio.md' LIMIT 1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    drop(conn);
+
+    let obs_before = reader
+        .read_activity_observation(&path, idx, row_id, 64 * 1024)
+        .unwrap();
+    let obs_free = read_activity_observation(
+        &root,
+        QueryBoundary::Connection(boundary),
+        &path,
+        idx,
+        row_id,
+        64 * 1024,
+    )
+    .unwrap();
+    assert_eq!(format!("{obs_before:?}"), format!("{obs_free:?}"));
+
+    let conn = Connection::open(db_path(&root)).unwrap();
+    conn.execute(
+        "UPDATE chunks SET content = 'Updated nebula recap' WHERE rowid = ?",
+        params![row_id],
+    )
+    .unwrap();
+    drop(conn);
+
+    let obs_after = reader
+        .read_activity_observation(&path, idx, row_id, 64 * 1024)
+        .unwrap();
+    assert!(matches!(
+        obs_after,
+        ActivityObservationRead::NonActivity(ref text) if text == "Updated nebula recap"
+    ));
+
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn activity_records_only_relevance_pushdown_with_and_without_chunk_keys() {
+    use std::sync::Arc;
+
+    let root = temp_root("activity-only-relevance");
+    let fdir = root.join("facets/work");
+    fs::create_dir_all(&fdir).unwrap();
+    fs::write(
+        fdir.join("facet.json"),
+        r#"{"id":"11111111-1111-4111-8111-111111111111","title":"Work"}"#,
+    )
+    .unwrap();
+    let act = fdir.join("activities/20260105.jsonl");
+    fs::create_dir_all(act.parent().unwrap()).unwrap();
+    fs::write(
+        &act,
+        r#"{"id":"a1","activity":"meeting","title":"Quasar real activity"}"#,
+    )
+    .unwrap();
+    let tx = root.join("chronicle/20260105/desk/090000_300/talents/audio.md");
+    fs::create_dir_all(tx.parent().unwrap()).unwrap();
+    fs::write(&tx, "Quasar transcript noise\n").unwrap();
+    scan_journal(&root, true).unwrap();
+
+    // Add a non-activity row under `facets/work/activities/` (`is_activity = 0`)
+    // and a legacy `agent = 'activity'` row without provenance/membership.
+    let conn = Connection::open(db_path(&root)).unwrap();
+    conn.execute(
+        "INSERT INTO chunks (content, path, day, facet, agent, stream, idx)
+         VALUES ('Quasar excluded row', 'facets/work/activities/20260106.jsonl', '20260106', 'work', 'activity', 'activities', 0)",
+        [],
+    )
+    .unwrap();
+    let excluded_rid = conn.last_insert_rowid();
+    conn.execute(
+        "INSERT OR REPLACE INTO chunk_sources (rowid, path, day, idx)
+         VALUES (?1, 'facets/work/activities/20260106.jsonl', '20260106', 0)",
+        params![excluded_rid],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT OR REPLACE INTO activity_membership (rowid, is_activity) VALUES (?1, 0)",
+        params![excluded_rid],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT OR REPLACE INTO chunk_classification (path, eligible, unclassified, category, basis)
+         VALUES ('facets/work/activities/20260106.jsonl', 1, 0, 'facets', 'facet_owned')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO chunks (content, path, day, facet, agent, stream, idx)
+         VALUES ('Quasar legacy row', '20260104/desk/090000_300/talents/audio.md', '20260104', 'work', 'activity', 'desk', 0)",
+        [],
+    )
+    .unwrap();
+    let legacy_rid = conn.last_insert_rowid();
+    conn.execute(
+        "INSERT OR REPLACE INTO chunk_sources (rowid, path, day, idx)
+         VALUES (?1, '20260104/desk/090000_300/talents/audio.md', '20260104', 0)",
+        params![legacy_rid],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT OR REPLACE INTO chunk_classification (path, eligible, unclassified, category, basis)
+         VALUES ('20260104/desk/090000_300/talents/audio.md', 1, 0, 'transcripts', 'segment_assigned')",
+        [],
+    )
+    .unwrap();
+    assert!(solstone_core_indexer_store::chunk_sources::chunk_keys_ready(&conn));
+    drop(conn);
+
+    let boundary = ConnectionBoundary::from_category_tokens(
+        ["facets", "transcripts"],
+        ConnectionScope::WholeJournal,
+    )
+    .unwrap();
+    let run = |limit: usize| {
+        let mut reader = crate::ConnectionIndexReader::new(
+            &root,
+            boundary.clone(),
+            Some(Arc::new(|_: &str, _: i64, _: &str| false)),
+            None,
+        );
+        let resp = reader
+            .search_connection(
+                &ConnectionSearchRequest {
+                    query: "Quasar".to_owned(),
+                    limit,
+                    activity_records_only: true,
+                    ..ConnectionSearchRequest::default()
+                },
+                reference_date(),
+                Arc::new(|_: &str, _: i64| false),
+            )
+            .unwrap();
+        let mut paths: Vec<String> = resp.results.into_iter().map(|h| h.metadata.path).collect();
+        paths.sort();
+        paths
+    };
+
+    // With chunk_keys_ready = true (both default and >256 limit skipping first_relevance_page).
+    for limit in [20, 300] {
+        let paths = run(limit);
+        assert!(
+            paths.iter().any(|p| p.ends_with("20260105.jsonl")),
+            "missing real activity (limit={limit}): {paths:?}"
+        );
+        assert!(
+            paths.iter().any(|p| p.contains("20260104")),
+            "missing legacy activity row (limit={limit}): {paths:?}"
+        );
+        assert!(
+            !paths.iter().any(|p| p.contains("20260105/desk")),
+            "transcript leaked (limit={limit}): {paths:?}"
+        );
+        assert!(
+            !paths.iter().any(|p| p.ends_with("20260106.jsonl")),
+            "is_activity=0 row leaked (limit={limit}): {paths:?}"
+        );
+    }
+
+    // With chunk_keys_ready = false (while path_lookup_ready stays true) so
+    // `fetch_connection_hits_relevance` exercises `plan.where_clause` directly.
+    let conn = Connection::open(db_path(&root)).unwrap();
+    conn.execute_batch("DROP TABLE chunk_source_keys;").unwrap();
+    assert!(!solstone_core_indexer_store::chunk_sources::chunk_keys_ready(&conn));
+    assert!(solstone_core_indexer_store::chunk_sources::path_lookup_ready(&conn));
+    drop(conn);
+    let paths_fallback = run(300);
+    assert!(paths_fallback.iter().any(|p| p.ends_with("20260105.jsonl")));
+    assert!(paths_fallback.iter().any(|p| p.contains("20260104")));
+    assert!(!paths_fallback.iter().any(|p| p.contains("20260105/desk")));
+    assert!(!paths_fallback.iter().any(|p| p.ends_with("20260106.jsonl")));
+
+    fs::remove_dir_all(root).unwrap();
+}

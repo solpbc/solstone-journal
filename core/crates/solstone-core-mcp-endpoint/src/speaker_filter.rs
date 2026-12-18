@@ -22,7 +22,9 @@ use solstone_core_indexer_query::AdmittedCategory;
 use solstone_core_transcripts::{AgentSpeakers, ResolvedSpeechLine};
 
 use crate::dispatch::{
-    DispatchError, DispatchPrincipal, available_facets, codec, entity_name, read_scoped_entities,
+    DispatchError, DispatchPrincipal, allows_global_aka, available_facets, codec,
+    entity_aka_matches_exact, entity_name, fold_literal, read_scoped_entities,
+    read_scoped_entities_resolved,
 };
 use crate::permissions::ConnectionReadSnapshot;
 use crate::references::{ReferenceKind, ReferenceTarget, is_framed_entity_token};
@@ -40,6 +42,8 @@ pub(crate) enum SpeakerFilter {
         raw_folded: String,
         words: Vec<String>,
         matches_owner_name: bool,
+        alias_entity_ids: BTreeSet<String>,
+        alias_folded_names: BTreeSet<String>,
     },
 }
 
@@ -75,15 +79,26 @@ impl SpeakerFilter {
                 raw_folded,
                 words,
                 matches_owner_name,
+                alias_entity_ids,
+                alias_folded_names,
             } => {
                 if *matches_owner_name && line.is_owner {
+                    return true;
+                }
+                if line
+                    .speaker_entity_id
+                    .as_deref()
+                    .is_some_and(|id| alias_entity_ids.contains(id))
+                {
                     return true;
                 }
                 let Some(speaker) = line.speaker.as_deref() else {
                     return false;
                 };
                 let speaker_folded = fold_literal(speaker);
-                if speaker_folded == *raw_folded {
+                if speaker_folded == *raw_folded
+                    || (!line.is_owner && alias_folded_names.contains(&speaker_folded))
+                {
                     return true;
                 }
                 if words.is_empty() {
@@ -176,7 +191,7 @@ pub(crate) fn resolve_speaker_filter(
     }
     let raw_folded = fold_literal(trimmed);
     let words = split_alnum_words(&raw_folded);
-    let matches_owner_name = speakers.is_some_and(|s| {
+    let mut matches_owner_name = speakers.is_some_and(|s| {
         let owner_folded = fold_literal(&s.owner);
         if raw_folded == owner_folded {
             return true;
@@ -186,10 +201,53 @@ pub(crate) fn resolve_speaker_filter(
             .map(fold_literal)
             .is_some_and(|bare| !bare.is_empty() && raw_folded == bare)
     });
+    let mut alias_entity_ids = BTreeSet::new();
+    let mut alias_folded_names = BTreeSet::new();
+    if allows_global_aka(snapshot) && !raw_folded.is_empty() {
+        // Check the unique unblocked principal directly so an unlinked owner
+        // entity (present only under `entities/*/entity.json`) still resolves
+        // by global `aka`, without pulling in blocked or non-person names.
+        if !matches_owner_name
+            && let Some(principal_identity) =
+                solstone_core_entity::read_journal_principal(journal_root)
+                    .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?
+            && entity_aka_matches_exact(&principal_identity, &raw_folded)
+        {
+            matches_owner_name = true;
+        }
+        let facets = available_facets(journal_root, snapshot)?;
+        let mut identities = None;
+        for (facet_id, facet_dir, _) in facets {
+            if scoped_facet.is_some_and(|want| want != facet_id) {
+                continue;
+            }
+            if identities.is_none() {
+                identities = Some(
+                    solstone_core_facets::read_identity_map(journal_root)
+                        .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?,
+                );
+            }
+            let identity_map = identities.as_ref().expect("read above");
+            for item in read_scoped_entities_resolved(journal_root, &facet_dir, identity_map)? {
+                if solstone_core_entity::identity_is_principal(&item.identity) {
+                    continue;
+                }
+                if entity_aka_matches_exact(&item.identity, &raw_folded) {
+                    alias_entity_ids.insert(item.entity_id);
+                    let canonical = fold_literal(&entity_name(&item.identity));
+                    if !canonical.is_empty() {
+                        alias_folded_names.insert(canonical);
+                    }
+                }
+            }
+        }
+    }
     Ok(SpeakerFilter::Literal {
         raw_folded,
         words,
         matches_owner_name,
+        alias_entity_ids,
+        alias_folded_names,
     })
 }
 
@@ -214,14 +272,6 @@ pub(crate) fn select_spoken_line_indices(
         }
     }
     selected.into_iter().collect()
-}
-
-fn fold_literal(value: &str) -> String {
-    value
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .to_lowercase()
 }
 
 fn split_alnum_words(folded: &str) -> Vec<String> {
@@ -273,6 +323,8 @@ mod tests {
             raw_folded,
             words,
             matches_owner_name: false,
+            alias_entity_ids: std::collections::BTreeSet::new(),
+            alias_folded_names: std::collections::BTreeSet::new(),
         }
     }
 
@@ -311,5 +363,175 @@ mod tests {
             vec![0, 1, 2, 3, 4]
         );
         assert!(select_spoken_line_indices(&lines, &literal("Missing"), 2).is_empty());
+    }
+
+    #[test]
+    fn resolve_speaker_filter_honors_global_aka_only_on_whole_journal_with_entities() {
+        use std::collections::BTreeSet;
+        use std::fs;
+
+        use serde_json::json;
+        use solstone_core_indexer_query::{AdmittedCategory, ConnectionScope};
+
+        use super::resolve_speaker_filter;
+        use crate::dispatch::DispatchPrincipal;
+        use crate::permissions::ConnectionReadSnapshot;
+
+        let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let root = journal.path();
+        for (dir, body) in [
+            (
+                "owner",
+                json!({
+                    "id": "ent-owner",
+                    "name": "Morgan Owner",
+                    "type": "Person",
+                    "aka": ["Mo"],
+                    "is_principal": true
+                }),
+            ),
+            (
+                "alice",
+                json!({
+                    "id": "ent-alice",
+                    "name": "Alice Ward",
+                    "type": "Person",
+                    "aka": ["Ally"]
+                }),
+            ),
+            (
+                "blocked",
+                json!({
+                    "id": "ent-blocked",
+                    "name": "Blocked Bob",
+                    "type": "Person",
+                    "aka": ["Bobby"],
+                    "blocked": true
+                }),
+            ),
+            (
+                "acme",
+                json!({
+                    "id": "ent-acme",
+                    "name": "Acme Corp",
+                    "type": "Organization",
+                    "aka": ["Ac"]
+                }),
+            ),
+            (
+                "namesake",
+                json!({
+                    "id": "ent-namesake",
+                    "name": "Morgan Owner",
+                    "type": "Person",
+                    "aka": ["Morgie"]
+                }),
+            ),
+        ] {
+            let dir_path = root.join("entities").join(dir);
+            fs::create_dir_all(&dir_path).unwrap();
+            fs::write(dir_path.join("entity.json"), body.to_string()).unwrap();
+        }
+        // Only link alice (and blocked) into alpha; leave owner unlinked and beta empty.
+        let alpha_id = "11111111-1111-4111-8111-111111111111";
+        let beta_id = "22222222-2222-4222-8222-222222222222";
+        for (name, id) in [("alpha", alpha_id), ("beta", beta_id)] {
+            let fdir = root.join("facets").join(name);
+            fs::create_dir_all(&fdir).unwrap();
+            fs::write(
+                fdir.join("facet.json"),
+                json!({"id": id, "title": name}).to_string(),
+            )
+            .unwrap();
+        }
+        for (dir, id) in [
+            ("alice", "ent-alice"),
+            ("blocked", "ent-blocked"),
+            ("namesake", "ent-namesake"),
+        ] {
+            let ldir = root.join("facets/alpha/entities").join(dir);
+            fs::create_dir_all(&ldir).unwrap();
+            fs::write(
+                ldir.join("entity.json"),
+                json!({"entity_id": id, "detached": false}).to_string(),
+            )
+            .unwrap();
+        }
+
+        let make_snap = |scope: ConnectionScope, with_entities: bool| {
+            let mut categories = BTreeSet::from([AdmittedCategory::Transcripts]);
+            if with_entities {
+                categories.insert(AdmittedCategory::Entities);
+            }
+            ConnectionReadSnapshot {
+                categories,
+                scope,
+                generation: 1,
+                places_precision: None,
+            }
+        };
+        let principal = DispatchPrincipal {
+            connection: "bearer:test",
+            agent_identity: "bearer:test",
+        };
+        let whole_ent = make_snap(ConnectionScope::WholeJournal, true);
+        let whole_no_ent = make_snap(ConnectionScope::WholeJournal, false);
+        let scoped_ent = make_snap(
+            ConnectionScope::ChosenFacets {
+                ids: BTreeSet::from([alpha_id.to_owned()]),
+            },
+            true,
+        );
+
+        let owner_line = line(Some("Morgan Owner (owner)"), true, Some("ent-owner"));
+        let alice_by_id = line(Some("Speaker 1"), false, Some("ent-alice"));
+        let alice_by_name = line(Some("Alice Ward"), false, None);
+        let blocked_line = line(Some("Blocked Bob"), false, Some("ent-blocked"));
+
+        // Unlinked owner alias resolves on WholeJournal + Entities (even with scoped_facet).
+        let mo =
+            resolve_speaker_filter(root, principal, &whole_ent, Some(beta_id), None, "mo").unwrap();
+        assert!(mo.matches(&owner_line));
+        assert!(!mo.matches(&alice_by_name));
+
+        // Linked non-owner alias resolves by entity_id and canonical name on WholeJournal + Entities.
+        let ally = resolve_speaker_filter(root, principal, &whole_ent, None, None, "ALLY").unwrap();
+        assert!(ally.matches(&alice_by_id));
+        assert!(ally.matches(&alice_by_name));
+
+        // Substring of alias does not match.
+        let sub = resolve_speaker_filter(root, principal, &whole_ent, None, None, "all").unwrap();
+        assert!(!sub.matches(&alice_by_id));
+        assert!(!sub.matches(&alice_by_name));
+
+        // scoped_facet restricts non-owner aliases.
+        let ally_beta =
+            resolve_speaker_filter(root, principal, &whole_ent, Some(beta_id), None, "Ally")
+                .unwrap();
+        assert!(!ally_beta.matches(&alice_by_id));
+
+        // Blocked and non-person aliases never match as owner (and blocked stays excluded).
+        let bobby =
+            resolve_speaker_filter(root, principal, &whole_ent, None, None, "Bobby").unwrap();
+        assert!(!bobby.matches(&blocked_line));
+        assert!(!bobby.matches(&owner_line));
+        let acme = resolve_speaker_filter(root, principal, &whole_ent, None, None, "Ac").unwrap();
+        assert!(!acme.matches(&owner_line));
+
+        // A distinct non-owner sharing the owner's display name must not match the owner's line via alias.
+        let morgie =
+            resolve_speaker_filter(root, principal, &whole_ent, None, None, "Morgie").unwrap();
+        assert!(!morgie.matches(&owner_line));
+        assert!(morgie.matches(&line(Some("Morgan Owner"), false, Some("ent-namesake"))));
+
+        // Without Entities or on ChosenFacets, global aka stays off.
+        for snap in [&whole_no_ent, &scoped_ent] {
+            let no_mo = resolve_speaker_filter(root, principal, snap, None, None, "Mo").unwrap();
+            assert!(!no_mo.matches(&owner_line));
+            let no_ally =
+                resolve_speaker_filter(root, principal, snap, None, None, "Ally").unwrap();
+            assert!(!no_ally.matches(&alice_by_id));
+            assert!(!no_ally.matches(&alice_by_name));
+        }
     }
 }

@@ -17,7 +17,7 @@ use solstone_core_convey_http::{
 };
 use solstone_core_system_health::{
     DaySegment, FilesystemHealthLogSource, FilesystemSegmentSource, HealthError, HealthLogSource,
-    TimeRange, scan_day,
+    SegmentSource, TimeRange, scan_day,
 };
 
 use crate::attach::{
@@ -195,6 +195,77 @@ pub fn day_segment_list(
         .collect())
 }
 
+struct SingleSegmentSource(solstone_core_journal_io::Segment);
+
+impl SegmentSource for SingleSegmentSource {
+    fn segments(
+        &self,
+        _journal: &Path,
+        _day: &str,
+    ) -> Result<Vec<solstone_core_journal_io::Segment>, HealthError> {
+        Ok(vec![self.0.clone()])
+    }
+}
+
+/// Resolve and check visibility for a single recording segment without scanning
+/// unrelated sibling segments or reading `health/*.jsonl` logs.
+///
+/// When `chronicle/<day>/_default` exists, delegates to [`day_segment_list`] so
+/// an ambiguous named `_default` directory still rejects the entire day, matching
+/// [`scan_day`]. Also excludes segments that are not live under
+/// [`solstone_core_segment::owner_deletion_state`].
+pub fn day_segment_ref(
+    journal: &Path,
+    day: &str,
+    stream: &str,
+    key: &str,
+    now: Timestamp,
+) -> Result<Option<DaySegmentRef>, String> {
+    let day_path = solstone_core_journal_io::day_path(journal, day, false)
+        .map_err(HealthError::from)
+        .map_err(|err| err.to_string())?;
+    if !day_path.is_dir() {
+        return Ok(None);
+    }
+    solstone_core_time::parse_day(day)
+        .ok_or_else(|| HealthError::InvalidDay(day.to_owned()).to_string())?;
+    let default_stream = solstone_core_journal_io::paths::DEFAULT_STREAM;
+    let direct = stream == default_stream;
+    if solstone_core_journal_io::path_lexists(&day_path.join(default_stream))
+        .map_err(HealthError::from)
+        .map_err(|err| err.to_string())?
+    {
+        return Ok(day_segment_list(journal, day, now)?
+            .into_iter()
+            .find(|item| item.stream == stream && item.key == key && item.direct == direct));
+    }
+    if stream == "health"
+        || (!direct && solstone_core_format::segment::segment_key(stream).is_some())
+    {
+        return Ok(None);
+    }
+    let Some(segment) = solstone_core_journal_io::Segment::resolve_exact(journal, day, stream, key)
+        .map_err(|err| err.to_string())?
+    else {
+        return Ok(None);
+    };
+    if solstone_core_segment::owner_deletion_state(segment.path()).map_err(|err| err.to_string())?
+        != solstone_core_segment::OwnerDeletionState::Live
+    {
+        return Ok(None);
+    }
+    let (_, _, segments) = scan_day(&SingleSegmentSource(segment), journal, day, now)
+        .map_err(|err| err.to_string())?;
+    Ok(visible_segments(journal, day, segments)
+        .into_iter()
+        .find(|seg| seg.stream == stream && seg.key == key)
+        .map(|seg| DaySegmentRef {
+            key: seg.key,
+            stream: seg.stream,
+            direct: seg.stream_layout == "direct",
+        }))
+}
+
 pub(crate) fn visible_segments(
     root: &Path,
     day: &str,
@@ -331,5 +402,81 @@ mod tests {
                 .collect::<Vec<_>>(),
             expected
         );
+    }
+
+    #[test]
+    fn day_segment_ref_checks_single_segment_visibility_and_named_default() {
+        let root = tempfile::tempdir().unwrap();
+        let day = "20260304";
+        let dir = root.path().join("chronicle").join(day);
+        let now = Timestamp::now();
+        for (rel, file) in [
+            ("090000_300", "meeting_transcript.md"),
+            ("desk/090000_300", "meeting_transcript.md"),
+            ("photos/100000_0", "library_photo_input.json"),
+            ("photos/110000_0", "library_photo_input.json"),
+            ("import.apple_health/120000_300", "body.jsonl"),
+            ("import.strava/130000_300", "workout.json"),
+            ("desk/140000_300", "meeting_transcript.md"),
+            ("health/150000_300", "meeting_transcript.md"),
+            ("080000_300/160000_300", "meeting_transcript.md"),
+        ] {
+            let path = dir.join(rel);
+            fs::create_dir_all(&path).unwrap();
+            fs::write(path.join(file), "a line\n").unwrap();
+        }
+        fs::write(dir.join("photos/110000_0/audio.wav"), b"audio").unwrap();
+        fs::write(dir.join("desk/140000_300/tombstone.json"), b"{}").unwrap();
+
+        let direct = day_segment_ref(root.path(), day, "_default", "090000_300", now)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (direct.stream.as_str(), direct.key.as_str(), direct.direct),
+            ("_default", "090000_300", true)
+        );
+
+        let named = day_segment_ref(root.path(), day, "desk", "090000_300", now)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (named.stream.as_str(), named.key.as_str(), named.direct),
+            ("desk", "090000_300", false)
+        );
+
+        let photo_audio = day_segment_ref(root.path(), day, "photos", "110000_0", now)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (
+                photo_audio.stream.as_str(),
+                photo_audio.key.as_str(),
+                photo_audio.direct
+            ),
+            ("photos", "110000_0", false)
+        );
+
+        for (stream, key) in [
+            ("photos", "100000_0"),
+            ("import.apple_health", "120000_300"),
+            ("import.strava", "130000_300"),
+            ("desk", "140000_300"),
+            ("desk", "170000_300"),
+            ("health", "150000_300"),
+            ("080000_300", "160000_300"),
+        ] {
+            assert!(
+                day_segment_ref(root.path(), day, stream, key, now)
+                    .unwrap()
+                    .is_none(),
+                "expected None for {stream}/{key}"
+            );
+        }
+
+        // Adding a named `_default` directory with a visible segment rejects the whole day.
+        let ambig = dir.join("_default/090000_300");
+        fs::create_dir_all(&ambig).unwrap();
+        fs::write(ambig.join("meeting_transcript.md"), "a line\n").unwrap();
+        assert!(day_segment_ref(root.path(), day, "desk", "090000_300", now).is_err());
     }
 }

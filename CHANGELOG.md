@@ -12,10 +12,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when a connected agent can read your whole journal and entities, it can now match people and other entities by their exact saved aliases when looking up an entity in search (without changing the search words), filtering a search by person, filtering activities, or filtering by speaker. connections limited to chosen facets keep aliases excluded.
+- connected agents with entities permission can filter the entities list by a partial name, or by a partial alias with whole-journal access.
 - when a paired device connects through the relay, the log you see with `solstone journal health logs` now records the local address and port that connection uses. if a later line says the connection ended abnormally and shows the same address and port, it came through the relay. when your journal's link to the relay drops, the log now gives a reason.
 
 ### Fixed
 
+- in a large journal, connected-agent searches with recording links or a person filter could be slow, and searching with a person filter could miss a matching activity behind many matches outside activities. both kinds of searches now run faster, and person-filtered searches check activities directly so those matches don't hide them.
 - when several recordings arrive together, they take turns using local speech recognition on linux and windows. if the speech model is still starting, your journal tries again after a few seconds.
 - pulse can now use quotes from later in a glow. if it takes a few minutes to tell which part of your journal a glow belongs in, the activity includes the beginning too.
 - in the journal app on windows, the location pane now explains when setup is blocking a change of journals. if setup hasn't started in the solstone app, you can skip that step and start a new journal or switch to another one.

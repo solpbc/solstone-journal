@@ -11148,6 +11148,8 @@ fn list_activities_entity_filtering_and_tokens() {
     assert_eq!(acts_grace.len(), 1);
     assert_eq!(acts_grace[0]["title"], "Grace Activity");
 
+    // On WholeJournal with Entities granted, global `aka` resolves to Ada
+    // without emitting the alias string in the response payload.
     let res_alias = probe(
         &journal,
         "list_activities",
@@ -11158,7 +11160,9 @@ fn list_activities_entity_filtering_and_tokens() {
     )
     .unwrap();
     assert_no_leaked_keys(&res_alias);
-    assert!(res_alias["activities"].as_array().unwrap().is_empty());
+    let acts_alias = res_alias["activities"].as_array().unwrap();
+    assert_eq!(acts_alias.len(), 1);
+    assert_eq!(acts_alias[0]["title"], "Ada Activity");
     assert!(!res_alias.to_string().contains("secret alias"));
 
     let res_sub = probe(
@@ -22030,8 +22034,9 @@ fn places_browse_keeps_the_examination_boundary_and_resumes_on_the_older_day() {
     assert_eq!(second["coverage"]["live_examination_complete"], true);
     assert!(second["next_cursor"].is_null());
 
-    // The same 1,000 unrelated rows exhaust a person browse. A single
-    // older match must survive the lookahead and appear when we resume.
+    // A person browse pushes `activity_records_only` down into SQL, so the 1,000
+    // unrelated non-activity rows do not exhaust its examination budget: the older
+    // matching activity appears directly on the first page with complete coverage.
     PermissionStore::open(root)
         .set_permission(
             CONNECTION,
@@ -22052,16 +22057,12 @@ fn places_browse_keeps_the_examination_boundary_and_resumes_on_the_older_day() {
     assert_eq!(exact["coverage"]["live_examination_complete"], true);
     assert!(exact["next_cursor"].is_null());
     args["day_from"] = json!(activity_day);
-    let first = probe(&journal, "search", args.clone()).unwrap();
-    assert_eq!(first["returned"], 0);
-    assert_eq!(first["coverage"]["live_examination_complete"], false);
-    assert_eq!(first["has_more"], true);
-    args["cursor"] = first["next_cursor"].clone();
-    let second = probe(&journal, "search", args).unwrap();
-    assert_eq!(second["returned"], 1);
-    assert_eq!(second["results"][0]["date"], activity_day);
-    assert_eq!(second["coverage"]["live_examination_complete"], true);
-    assert!(second["next_cursor"].is_null());
+    let first = probe(&journal, "search", args).unwrap();
+    assert_eq!(first["returned"], 1);
+    assert_eq!(first["results"][0]["date"], activity_day);
+    assert_eq!(first["coverage"]["live_examination_complete"], true);
+    assert_eq!(first["has_more"], false);
+    assert!(first["next_cursor"].is_null());
 }
 
 #[test]
@@ -23925,8 +23926,8 @@ fn list_activities_native_person_role_filtering_and_cursor_stability() {
         vec!["Screenshot showing Alice"]
     );
 
-    // Owner, blocked entity, and aka never match `person`.
-    for excluded in ["Owner Person", "Blocked Bob", "secret-alice"] {
+    // Owner and blocked entity never match `person`.
+    for excluded in ["Owner Person", "Blocked Bob"] {
         let res = probe(
             &journal,
             "list_activities",
@@ -23938,6 +23939,16 @@ fn list_activities_native_person_role_filtering_and_cursor_stability() {
             "{excluded} leaked: {res}"
         );
     }
+    // On WholeJournal with Entities granted, global `aka` resolves to Alice
+    // without emitting the alias string in the response payload.
+    let res_alice_aka = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "person": "secret-alice", "limit": 100}),
+    )
+    .unwrap();
+    assert!(!res_alice_aka["activities"].as_array().unwrap().is_empty());
+    assert!(!res_alice_aka.to_string().contains("secret-alice"));
 
     // Entity reference token works with person + roles, and fails when entities permission is revoked.
     let ent_list = probe(&journal, "list_entities", json!({})).unwrap();
@@ -31327,6 +31338,607 @@ fn list_activities_pagination_metadata_modes_byte_cap_and_privacy() {
         scoped_exact["body_note"],
         crate::body_source::BODY_NOT_GRANTED,
         "{scoped_exact}"
+    );
+}
+
+#[test]
+fn mcp_search_person_pushdown_list_entities_query_and_whole_journal_aka() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let grant = |kinds: &[&str], scope: ReadScope| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: kinds.iter().map(|s| s.to_string()).collect(),
+                    scope,
+                },
+            )
+            .unwrap();
+    };
+    let write_entity = |dir: &str, body: Value| {
+        let p = root.join("entities").join(dir);
+        fs::create_dir_all(&p).unwrap();
+        fs::write(p.join("entity.json"), body.to_string()).unwrap();
+    };
+    let link_entity = |facet: &str, dir: &str, id: &str| {
+        let p = root.join("facets").join(facet).join("entities").join(dir);
+        fs::create_dir_all(&p).unwrap();
+        fs::write(
+            p.join("entity.json"),
+            json!({"entity_id": id, "detached": false}).to_string(),
+        )
+        .unwrap();
+    };
+
+    write_entity(
+        "owner",
+        json!({"id": "ent-owner", "name": "Morgan Owner", "type": "Person", "aka": ["ChiefX"], "is_principal": true}),
+    );
+    write_entity(
+        "blocked",
+        json!({"id": "ent-blocked", "name": "Blocked Bob", "type": "Person", "aka": ["Bobby"], "blocked": true}),
+    );
+    write_entity(
+        "alice",
+        json!({"id": "ent-alice", "name": "Alice Ward", "type": "Person", "aka": ["AlicePrime"]}),
+    );
+    write_entity(
+        "alex1",
+        json!({"id": "ent-alex-1", "name": "Alex", "type": "Person", "aka": ["Zed"]}),
+    );
+    write_entity(
+        "alex2",
+        json!({"id": "ent-alex-2", "name": "Alex", "type": "Person"}),
+    );
+    write_entity(
+        "juniper",
+        json!({"id": "ent-juniper", "name": "Project Juniper", "type": "Project", "aka": ["CodeX"]}),
+    );
+    write_entity(
+        "beta_person",
+        json!({"id": "ent-beta", "name": "Beth Beta", "type": "Person", "aka": ["Betsy"]}),
+    );
+
+    for (dir, id) in [
+        ("owner", "ent-owner"),
+        ("blocked", "ent-blocked"),
+        ("alice", "ent-alice"),
+        ("alex1", "ent-alex-1"),
+        ("alex2", "ent-alex-2"),
+        ("juniper", "ent-juniper"),
+    ] {
+        link_entity("alpha", dir, id);
+    }
+    link_entity("beta", "beta_person", "ent-beta");
+
+    let act_path = root.join("facets/alpha/activities/20260308.jsonl");
+    fs::create_dir_all(act_path.parent().unwrap()).unwrap();
+    let act_lines = [
+        // Canonical-name-only record (no entity_id) mentioning Alice, plus rare keyword "zephyr".
+        json!({
+            "id": "act_alice_name",
+            "title": "Zephyr chat with Alice",
+            "activity": "meeting",
+            "created_at": 100,
+            "participation": [{"name": "Alice Ward", "role": "attendee"}]
+        }),
+        // Entity-id record + active_entities for Project Juniper, owner, and blocked entity
+        // (plus owner and blocked in participation so negative alias assertions are falsified).
+        json!({
+            "id": "act_juniper",
+            "title": "Roadmap sync",
+            "activity": "meeting",
+            "created_at": 200,
+            "active_entities": ["Project Juniper", "Morgan Owner", "Blocked Bob"],
+            "participation": [
+                {"name": "Alice Ward", "entity_id": "ent-alice", "role": "heard"},
+                {"name": "Morgan Owner", "entity_id": "ent-owner", "role": "attendee"},
+                {"name": "Blocked Bob", "entity_id": "ent-blocked", "role": "attendee"}
+            ]
+        }),
+        // Bare-name ambiguous "Alex" activity (must not be attributed to alex-1 alone).
+        json!({
+            "id": "act_alex_bare",
+            "title": "Coffee with Alex",
+            "activity": "meeting",
+            "created_at": 300,
+            "participation": [{"name": "Alex", "role": "attendee"}]
+        }),
+    ];
+    fs::write(
+        &act_path,
+        act_lines
+            .iter()
+            .map(Value::to_string)
+            .collect::<Vec<_>>()
+            .join("\n")
+            + "\n",
+    )
+    .unwrap();
+
+    // Notes for CodeX vs Juniper (to check alias doesn't rewrite query to "Juniper")
+    // and one transcript segment for read_batch.
+    let seg = root.join("chronicle/20260308/desk/090000_300");
+    fs::create_dir_all(seg.join("talents")).unwrap();
+    fs::write(
+        seg.join("talents/audio.md"),
+        "CodeX briefing note and Juniper standalone note\n",
+    )
+    .unwrap();
+    fs::write(seg.join("meeting_transcript.md"), "CodeX briefing note\n").unwrap();
+    let seg2 = root.join("chronicle/20260308/desk/100000_300");
+    fs::create_dir_all(seg2.join("talents")).unwrap();
+    fs::write(seg2.join("talents/audio.md"), "Juniper only note\n").unwrap();
+    fs::write(seg2.join("meeting_transcript.md"), "Juniper only note\n").unwrap();
+    fs::write(
+        seg.join("facets.json"),
+        json!({"facets": [FACET_A]}).to_string(),
+    )
+    .unwrap();
+    fs::write(
+        seg2.join("facets.json"),
+        json!({"facets": [FACET_A]}).to_string(),
+    )
+    .unwrap();
+
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    // Insert 1,050 non-activity chunks matching "zephyr" with high term frequency so
+    // an un-pushed relevance query would exhaust MAX_SEARCH_EXAMINED_ROWS (1,000).
+    let conn = rusqlite::Connection::open(solstone_core_indexer_store::db::db_path(root)).unwrap();
+    let tx = conn.unchecked_transaction().unwrap();
+    for i in 0..1_050_i64 {
+        let path = format!(
+            "20260307/desk/{:02}{:02}00_60/talents/audio.md",
+            i / 60,
+            i % 60
+        );
+        tx.execute(
+            "INSERT INTO chunks (content, path, day, facet, agent, stream, idx)
+             VALUES ('zephyr zephyr zephyr zephyr', ?1, '20260307', 'alpha', 'transcript', 'desk', 0)",
+            rusqlite::params![path],
+        )
+        .unwrap();
+        let rid = tx.last_insert_rowid();
+        tx.execute(
+            "INSERT OR REPLACE INTO chunk_sources (rowid, path, day, idx) VALUES (?1, ?2, '20260307', 0)",
+            rusqlite::params![rid, path],
+        )
+        .unwrap();
+        tx.execute(
+            "INSERT OR REPLACE INTO activity_membership (rowid, is_activity) VALUES (?1, 0)",
+            rusqlite::params![rid],
+        )
+        .unwrap();
+        tx.execute(
+            "INSERT OR REPLACE INTO chunk_classification (path, eligible, unclassified, category, basis) VALUES (?1, 1, 0, 'transcripts', 'segment_assigned')",
+            rusqlite::params![path],
+        )
+        .unwrap();
+    }
+    tx.commit().unwrap();
+    drop(conn);
+
+    // 1. WholeJournal + Entities: list_entities query filter, cursor binding, and collision disambiguation.
+    let all_ents = probe(
+        &journal,
+        "list_entities",
+        json!({"query": "  al  ", "limit": 100}),
+    )
+    .unwrap();
+    let names: Vec<&str> = all_ents["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|e| e["name"].as_str())
+        .collect();
+    assert!(names.contains(&"Alice Ward"), "{names:?}");
+    assert_eq!(
+        names.iter().filter(|&&n| n == "Alex").count(),
+        2,
+        "{names:?}"
+    );
+    assert!(!names.contains(&"Project Juniper"), "{names:?}");
+
+    // Single-facet + paging + cursor binding (casing mismatch rejected, trimmed match accepted).
+    let page1 = probe(
+        &journal,
+        "list_entities",
+        json!({"facet": FACET_A, "query": "Al", "limit": 1}),
+    )
+    .unwrap();
+    let cursor = page1["next_cursor"].as_str().unwrap().to_owned();
+    assert!(matches!(
+        crate::dispatch::dispatch_authenticated_tool_call(
+            root,
+            crate::dispatch::DispatchPrincipal {
+                connection: CONNECTION,
+                agent_identity: CONNECTION,
+            },
+            crate::jsonrpc::ToolName::ListEntities,
+            Some(&json!({"facet": FACET_A, "query": "al", "limit": 1, "cursor": cursor})),
+            jiff::Timestamp::now(),
+        ),
+        Err(crate::dispatch::DispatchError::Tool(
+            crate::tools::ToolError::ReferenceNotFound
+        ))
+    ));
+    let page2 = probe(
+        &journal,
+        "list_entities",
+        json!({"facet": FACET_A, "query": "  Al  ", "limit": 1, "cursor": cursor}),
+    )
+    .unwrap();
+    assert_eq!(page2["entities"].as_array().unwrap().len(), 1);
+
+    // Substring of `aka` matches list_entities on WholeJournal.
+    let aka_sub = probe(
+        &journal,
+        "list_entities",
+        json!({"query": "prime", "include_summary": true}),
+    )
+    .unwrap();
+    assert_eq!(aka_sub["entities"].as_array().unwrap().len(), 1);
+    assert_eq!(aka_sub["entities"][0]["name"], "Alice Ward");
+    assert!(aka_sub["entities"][0].get("aka").is_none());
+    assert!(!aka_sub.to_string().contains("AlicePrime"));
+
+    // Duplicate-name collision: querying "Zed" (only alex-1's aka, not a substring of "Alex")
+    // must NOT attribute bare "Alex" activity.
+    let lex_sum = probe(
+        &journal,
+        "list_entities",
+        json!({"query": "Zed", "include_summary": true}),
+    )
+    .unwrap();
+    assert_eq!(
+        lex_sum["entities"].as_array().unwrap().len(),
+        1,
+        "{lex_sum}"
+    );
+    assert_eq!(lex_sum["entities"][0]["activities"], 0, "{lex_sum}");
+    let lex_day = probe(
+        &journal,
+        "list_entities",
+        json!({"query": "Zed", "day_to": "20260308"}),
+    )
+    .unwrap();
+    assert!(
+        lex_day["entities"].as_array().unwrap().is_empty(),
+        "ambiguous bare-name activity must not qualify alex-1 for day_to: {lex_day}"
+    );
+
+    // 2. WholeJournal + Entities: keyword + person= pushdown via alias past 1,000 non-activity hits.
+    let pushed = probe(
+        &journal,
+        "search",
+        json!({"query": "zephyr", "person": "AlicePrime", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(pushed["results"].as_array().unwrap().len(), 1, "{pushed}");
+    assert!(!pushed.to_string().contains("AlicePrime"));
+
+    let pushed_summary = probe(
+        &journal,
+        "search",
+        json!({"query": "zephyr", "person": "AlicePrime", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(pushed_summary["total_matches"], 1, "{pushed_summary}");
+
+    // 3. WholeJournal + Entities: search entity_matches alias without derived_name_query rewrite.
+    let codex = probe(&journal, "search", json!({"query": "CodeX", "limit": 10})).unwrap();
+    let cards = codex["entity_matches"].as_array().unwrap();
+    assert_eq!(cards.len(), 1, "{codex}");
+    assert_eq!(cards[0]["name"], "Project Juniper");
+    assert!(cards[0].get("aka").is_none());
+    assert!(!cards[0].to_string().contains("CodeX"));
+    assert_eq!(
+        codex["results"].as_array().unwrap().len(),
+        1,
+        "CodeX must not rewrite effective_query to Juniper and pull Juniper-only note: {codex}"
+    );
+
+    // get_entity(all_facets=true) emits no `aka`.
+    let alice_ref = aka_sub["entities"][0]["reference"].as_str().unwrap();
+    let alice_card = probe(
+        &journal,
+        "get_entity",
+        json!({"reference": alice_ref, "all_facets": true}),
+    )
+    .unwrap();
+    assert!(alice_card.get("aka").is_none());
+    assert!(!alice_card.to_string().contains("AlicePrime"));
+
+    // 4. list_activities entity= and person= alias matches + active_entities; owner/blocked excluded.
+    let act_j = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "entity": "CodeX"}),
+    )
+    .unwrap();
+    assert_eq!(act_j["activities"].as_array().unwrap().len(), 1, "{act_j}");
+    let act_a = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "person": "AlicePrime"}),
+    )
+    .unwrap();
+    assert_eq!(act_a["activities"].as_array().unwrap().len(), 2, "{act_a}");
+
+    // Owner aka and blocked aka stay excluded from search person=, list_activities person=, list_activities entity=.
+    for forbidden_alias in ["ChiefX", "Bobby"] {
+        let s = probe(
+            &journal,
+            "search",
+            json!({"query": "zephyr OR Roadmap", "person": forbidden_alias}),
+        )
+        .unwrap();
+        assert!(
+            s["results"].as_array().unwrap().is_empty(),
+            "{forbidden_alias}: {s}"
+        );
+        let lp = probe(
+            &journal,
+            "list_activities",
+            json!({"day": "20260308", "person": forbidden_alias}),
+        )
+        .unwrap();
+        assert!(
+            lp["activities"].as_array().unwrap().is_empty(),
+            "{forbidden_alias}: {lp}"
+        );
+        let le = probe(
+            &journal,
+            "list_activities",
+            json!({"day": "20260308", "entity": forbidden_alias}),
+        )
+        .unwrap();
+        assert!(
+            le["activities"].as_array().unwrap().is_empty(),
+            "{forbidden_alias}: {le}"
+        );
+    }
+
+    // Substring of alias does NOT match exact-match surfaces.
+    let sub_ent = probe(&journal, "search", json!({"query": "Prime", "limit": 10})).unwrap();
+    assert!(sub_ent.get("entity_matches").is_none());
+    let sub_person = probe(
+        &journal,
+        "search",
+        json!({"query": "zephyr", "person": "Prime"}),
+    )
+    .unwrap();
+    assert!(sub_person["results"].as_array().unwrap().is_empty());
+    let sub_lp = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "person": "Prime"}),
+    )
+    .unwrap();
+    assert!(sub_lp["activities"].as_array().unwrap().is_empty());
+    let sub_le = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "entity": "Prime"}),
+    )
+    .unwrap();
+    assert!(sub_le["activities"].as_array().unwrap().is_empty());
+
+    // 5. kind filter skipping entity resolution (no rewrite on "Project Juniper", no entity_matches).
+    let tx_only = probe(
+        &journal,
+        "search",
+        json!({"query": "Project Juniper", "kind": ["transcripts"]}),
+    )
+    .unwrap();
+    assert!(tx_only.get("entity_matches").is_none());
+    assert_eq!(
+        tx_only["relaxed"], true,
+        "kind=[transcripts] must not rewrite Project Juniper to Juniper (stays two-word query and relaxes): {tx_only}"
+    );
+    let unscoped_juniper = probe(&journal, "search", json!({"query": "Project Juniper"})).unwrap();
+    assert_eq!(unscoped_juniper["relaxed"], false, "{unscoped_juniper}");
+    let facets_only = probe(
+        &journal,
+        "search",
+        json!({"query": "AlicePrime", "kind": ["facets"]}),
+    )
+    .unwrap();
+    assert!(facets_only.get("entity_matches").is_none());
+    let with_entities = probe(
+        &journal,
+        "search",
+        json!({"query": "AlicePrime", "kind": ["transcripts", "entities"]}),
+    )
+    .unwrap();
+    assert_eq!(with_entities["entity_matches"].as_array().unwrap().len(), 1);
+
+    // 6. ChosenFacets + Entities: global aka stays excluded everywhere.
+    grant(
+        &["facets", "transcripts", "entities"],
+        ReadScope::Facets {
+            ids: vec![FACET_A.to_owned()],
+        },
+    );
+    let sc_list = probe(&journal, "list_entities", json!({"query": "AlicePrime"})).unwrap();
+    assert!(sc_list["entities"].as_array().unwrap().is_empty());
+    let sc_search = probe(&journal, "search", json!({"query": "AlicePrime"})).unwrap();
+    assert!(sc_search.get("entity_matches").is_none());
+    let sc_person = probe(
+        &journal,
+        "search",
+        json!({"query": "zephyr", "person": "AlicePrime"}),
+    )
+    .unwrap();
+    assert!(sc_person["results"].as_array().unwrap().is_empty());
+    let sc_lp = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "person": "AlicePrime"}),
+    )
+    .unwrap();
+    assert!(sc_lp["activities"].as_array().unwrap().is_empty());
+    let sc_le = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "entity": "CodeX"}),
+    )
+    .unwrap();
+    assert!(sc_le["activities"].as_array().unwrap().is_empty());
+
+    // 7. WholeJournal without Entities: global aka stays excluded and list_entities is denied.
+    grant(&["facets", "transcripts"], ReadScope::WholeJournal);
+    assert!(matches!(
+        probe(&journal, "list_entities", json!({"query": "Alice"})),
+        Err(McpProbeError::PermissionDenied)
+    ));
+    let ne_search = probe(&journal, "search", json!({"query": "AlicePrime"})).unwrap();
+    assert!(ne_search.get("entity_matches").is_none());
+    let ne_person = probe(
+        &journal,
+        "search",
+        json!({"query": "zephyr", "person": "AlicePrime"}),
+    )
+    .unwrap();
+    assert!(ne_person["results"].as_array().unwrap().is_empty());
+    let ne_lp = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "person": "AlicePrime"}),
+    )
+    .unwrap();
+    assert!(ne_lp["activities"].as_array().unwrap().is_empty());
+    let ne_le = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "entity": "CodeX"}),
+    )
+    .unwrap();
+    assert!(ne_le["activities"].as_array().unwrap().is_empty());
+
+    // 8. Corrupt relationship file in scope: skipped by kind=[transcripts], fails closed on list_entities.
+    grant(
+        &["facets", "transcripts", "entities"],
+        ReadScope::WholeJournal,
+    );
+    let corrupt_dir = root.join("facets/alpha/entities/broken");
+    fs::create_dir_all(&corrupt_dir).unwrap();
+    fs::write(corrupt_dir.join("entity.json"), b"{not json").unwrap();
+    let skip_corrupt = probe(
+        &journal,
+        "search",
+        json!({"query": "Juniper", "kind": ["transcripts"]}),
+    )
+    .unwrap();
+    assert!(skip_corrupt.get("entity_context_incomplete").is_none());
+    let skip_speaker = probe(
+        &journal,
+        "search",
+        json!({"query": "Juniper", "speaker": "owner"}),
+    )
+    .unwrap();
+    assert!(skip_speaker.get("entity_context_incomplete").is_none());
+    grant(
+        &["facets", "transcripts", "entities", "calendar"],
+        ReadScope::WholeJournal,
+    );
+    let skip_cal = probe(
+        &journal,
+        "search",
+        json!({"query": "Juniper", "calendar_version": "latest"}),
+    )
+    .unwrap();
+    assert!(skip_cal.get("entity_context_incomplete").is_none());
+    assert!(probe(&journal, "list_entities", json!({"query": "Alice"})).is_err());
+    fs::remove_dir_all(&corrupt_dir).unwrap();
+
+    // 9. Batched fetch (entry + activity) and get_transcript return all items cleanly.
+    // Re-mint references under the current grant generation (sections 6-8 changed grants).
+    grant(
+        &["facets", "transcripts", "entities", "messages"],
+        ReadScope::WholeJournal,
+    );
+    let seg_list = probe(&journal, "list_transcripts", json!({"day": "20260308"})).unwrap();
+    let seg_refs: Vec<String> = seg_list["transcripts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|s| s["reference"].as_str().map(str::to_owned))
+        .collect();
+    assert!(seg_refs.len() >= 2, "{seg_list}");
+    let span_ref = seg_list["span_reference"]
+        .as_str()
+        .expect("list_transcripts for a day must emit span_reference")
+        .to_owned();
+    let batch_tx = probe(
+        &journal,
+        "get_transcript",
+        json!({"references": [&seg_refs[0], &seg_refs[1], &span_ref]}),
+    )
+    .unwrap();
+    let batch_tx_items = batch_tx["items"].as_array().unwrap();
+    assert_eq!(batch_tx_items.len(), 3, "{batch_tx}");
+    assert!(
+        batch_tx_items
+            .iter()
+            .all(|item| item.get("error").is_none()),
+        "{batch_tx}"
+    );
+    let fresh_act_j = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260308", "entity": "CodeX"}),
+    )
+    .unwrap();
+    let act_ref = fresh_act_j["activities"][0]["reference"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let fresh_codex = probe(&journal, "search", json!({"query": "CodeX", "limit": 10})).unwrap();
+    let entry_ref = fresh_codex["results"][0]["reference"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let batch_fetch = probe(
+        &journal,
+        "fetch",
+        json!({"references": [entry_ref, act_ref]}),
+    )
+    .unwrap();
+    let batch_fetch_items = batch_fetch["items"].as_array().unwrap();
+    assert_eq!(batch_fetch_items.len(), 2, "{batch_fetch}");
+    assert!(
+        batch_fetch_items
+            .iter()
+            .all(|item| item.get("error").is_none()),
+        "{batch_fetch}"
+    );
+
+    // 10. Multi-batch search retains `coverage.index_classification_complete == false` from batch 0.
+    let conn = rusqlite::Connection::open(solstone_core_indexer_store::db::db_path(root)).unwrap();
+    conn.execute_batch("UPDATE chunk_classification_backfill SET completed = 0")
+        .unwrap();
+    drop(conn);
+    let incomplete = probe(&journal, "search", json!({"query": "zephyr", "limit": 50})).unwrap();
+    assert_eq!(
+        incomplete["coverage"]["index_classification_complete"], false,
+        "{incomplete}"
+    );
+
+    // 11. When segment_boundary is None (facets-only grant, no transcripts/body),
+    // `SegmentLinkContext::new` returns None while `owner_links` still attaches activity links.
+    grant(&["facets"], ReadScope::WholeJournal);
+    let facets_search = probe(&journal, "search", json!({"query": "Roadmap", "limit": 5})).unwrap();
+    assert_eq!(
+        facets_search["results"].as_array().unwrap().len(),
+        1,
+        "{facets_search}"
+    );
+    assert!(
+        facets_search["results"][0]["link"].is_string(),
+        "activity link must still attach when segment_boundary is absent: {facets_search}"
     );
 }
 

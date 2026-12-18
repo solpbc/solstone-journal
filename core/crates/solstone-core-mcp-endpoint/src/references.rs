@@ -285,6 +285,8 @@ pub(crate) struct EntityListCursor {
     pub facet: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub day_to: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub query: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub include_summary: bool,
     pub last_facet_id: String,
@@ -977,6 +979,7 @@ mod tests {
                 ReferenceTarget::EntityList(super::EntityListCursor {
                     facet: None,
                     day_to: None,
+                    query: None,
                     include_summary: false,
                     last_facet_id: "facet-1".to_owned(),
                     last_entity_id: "ent-1".to_owned(),
@@ -996,6 +999,7 @@ mod tests {
                 .expect("legacy entity list cursor");
         assert_eq!(cursor.facet, None);
         assert_eq!(cursor.day_to, None);
+        assert_eq!(cursor.query, None);
         assert!(!cursor.include_summary);
         assert_eq!(cursor.last_facet_id, "facet-1");
         assert_eq!(cursor.last_entity_id, "ent-1");

@@ -53,6 +53,7 @@ impl Default for EntityBatchOptions {
 pub(crate) struct ValidatedListEntities {
     pub(crate) facet_id: Option<String>,
     pub(crate) day_to: Option<String>,
+    pub(crate) query: Option<String>,
     pub(crate) include_summary: bool,
     pub(crate) limit: usize,
     pub(crate) cursor: Option<String>,
@@ -74,6 +75,8 @@ struct ListParams {
     facet: Option<String>,
     #[serde(default)]
     day_to: Option<String>,
+    #[serde(default)]
+    query: Option<String>,
     #[serde(default)]
     include_summary: bool,
     #[serde(default = "default_limit")]
@@ -150,6 +153,19 @@ pub(crate) fn validate_list(params: Option<&Value>) -> Result<ValidatedListEntit
     if !optional_string_within_limit(&params.facet, MAX_FACET_BYTES) {
         return Err(ToolError::InvalidInput);
     }
+    if !optional_string_within_limit(&params.query, MAX_FACET_BYTES) {
+        return Err(ToolError::InvalidInput);
+    }
+    let query = match params.query {
+        Some(raw) => {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                return Err(ToolError::InvalidInput);
+            }
+            Some(trimmed.to_owned())
+        }
+        None => None,
+    };
     let day_to = normalize_day(params.day_to)?;
     if params
         .cursor
@@ -161,6 +177,7 @@ pub(crate) fn validate_list(params: Option<&Value>) -> Result<ValidatedListEntit
     Ok(ValidatedListEntities {
         facet_id: params.facet,
         day_to,
+        query,
         include_summary: params.include_summary,
         limit: params.limit,
         cursor: params.cursor,
@@ -273,6 +290,39 @@ mod tests {
         let summary_list = validate_list(Some(&json!({"include_summary": true}))).unwrap();
         assert!(summary_list.include_summary);
         assert!(validate_list(Some(&json!({"include_summary": "yes"}))).is_err());
+
+        assert_eq!(default_list.query, None);
+        assert_eq!(
+            validate_list(Some(&json!({"query": null}))).unwrap().query,
+            None
+        );
+        assert_eq!(
+            validate_list(Some(&json!({"query": "  Alice  "})))
+                .unwrap()
+                .query
+                .as_deref(),
+            Some("Alice")
+        );
+        let exact_max = "a".repeat(MAX_FACET_BYTES);
+        assert_eq!(
+            validate_list(Some(&json!({"query": exact_max})))
+                .unwrap()
+                .query
+                .as_deref(),
+            Some(exact_max.as_str())
+        );
+        let padded_over = format!(" {} ", "a".repeat(MAX_FACET_BYTES));
+        let over_max = "a".repeat(MAX_FACET_BYTES + 1);
+        for bad in [
+            json!({"query": ""}),
+            json!({"query": "   \t\n "}),
+            json!({"query": over_max}),
+            json!({"query": padded_over}),
+            json!({"query": 42}),
+            json!({"query": true}),
+        ] {
+            assert!(validate_list(Some(&bad)).is_err(), "{bad}");
+        }
 
         let default_get = validate_get(Some(&json!({"reference": "ref-1"}))).unwrap();
         assert!(default_get.include_photo);

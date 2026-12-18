@@ -200,6 +200,137 @@ pub fn connection_search_withheld_body(
     connection.any_row(&plan)
 }
 
+/// Single-request-scoped read-only index session for a connection.
+///
+/// Reuses one SQLite connection across multiple search batches and
+/// [`Self::read_activity_observation`] calls, and caches
+/// `classification_coverage_complete` after its first check. Each call executes
+/// a fresh read with no transaction held open between calls so in-place index
+/// updates remain visible immediately; like [`OwnerIndex`], `solstone_today_anywhere`
+/// and `solstone_body_data_open` are captured once at open and the reader stays on
+/// the opened database inode for the lifetime of the request.
+pub struct ConnectionIndexReader {
+    journal: PathBuf,
+    boundary: ConnectionBoundary,
+    possible_names: Option<PossibleNameAdmission>,
+    speech_lines: Option<SpeechLineAdmission>,
+    connection: Option<Option<QueryConnection>>,
+    coverage_complete: Option<bool>,
+    #[cfg(any(test, feature = "test-hooks"))]
+    coverage_calls: usize,
+}
+
+impl ConnectionIndexReader {
+    /// Prepare a lazy reader for one connection request. The index file is not
+    /// opened until the first search or observation read.
+    #[must_use]
+    pub fn new(
+        journal: impl Into<PathBuf>,
+        boundary: ConnectionBoundary,
+        possible_names: Option<PossibleNameAdmission>,
+        speech_lines: Option<SpeechLineAdmission>,
+    ) -> Self {
+        Self {
+            journal: journal.into(),
+            boundary,
+            possible_names,
+            speech_lines,
+            connection: None,
+            coverage_complete: None,
+            #[cfg(any(test, feature = "test-hooks"))]
+            coverage_calls: 0,
+        }
+    }
+
+    #[cfg(any(test, feature = "test-hooks"))]
+    #[must_use]
+    pub fn coverage_calls(&self) -> usize {
+        self.coverage_calls
+    }
+
+    fn ensure_open(&mut self) -> Result<Option<&mut QueryConnection>, IndexAccessError> {
+        if self.connection.is_none() {
+            let query_boundary = QueryBoundary::Connection(self.boundary.clone());
+            let opened = match open_index_reader(&self.journal, &query_boundary) {
+                Ok(mut connection) => {
+                    if let Some(admission) = &self.possible_names {
+                        connection.admit_possible_names(Arc::clone(admission))?;
+                    }
+                    if let Some(admission) = &self.speech_lines {
+                        connection.admit_speech_lines(Arc::clone(admission))?;
+                    }
+                    Some(connection)
+                }
+                Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => None,
+                Err(error) => return Err(error),
+            };
+            self.connection = Some(opened);
+        }
+        Ok(self.connection.as_mut().expect("opened above").as_mut())
+    }
+
+    /// Execute one connection search batch using a caller-supplied per-batch
+    /// `body_entries` admission (resetting cached body-entry state on every call).
+    pub fn search_connection(
+        &mut self,
+        request: &ConnectionSearchRequest,
+        reference_date: Date,
+        body_entries: BodyEntryAdmission,
+    ) -> Result<ConnectionSearchResponse, IndexAccessError> {
+        let compilation = compile_query(&request.query, reference_date);
+        let boundary = self.boundary.clone();
+        let speech_lines_only = self.speech_lines.is_some();
+        let cached_coverage = self.coverage_complete;
+        if self.ensure_open()?.is_none() {
+            return Ok(empty_connection_response(
+                compilation.temporal.remaining_text.clone(),
+            ));
+        }
+        let connection = self
+            .connection
+            .as_mut()
+            .expect("opened above")
+            .as_mut()
+            .expect("present");
+        let mut coverage_complete = cached_coverage;
+        let mut ran_coverage = false;
+        let result = search_connection_on_open(
+            connection,
+            &boundary,
+            request,
+            reference_date,
+            compilation,
+            Some(body_entries),
+            speech_lines_only,
+            &mut coverage_complete,
+            &mut ran_coverage,
+        );
+        if ran_coverage {
+            self.coverage_complete = coverage_complete;
+            #[cfg(any(test, feature = "test-hooks"))]
+            {
+                self.coverage_calls += 1;
+            }
+        }
+        result
+    }
+
+    /// Read one indexed observation on the reused connection using a fresh query.
+    pub fn read_activity_observation(
+        &mut self,
+        path: &str,
+        idx: i64,
+        row_id: i64,
+        max_bytes: u64,
+    ) -> Result<ActivityObservationRead, IndexAccessError> {
+        let query_boundary = QueryBoundary::Connection(self.boundary.clone());
+        let Some(reader) = self.ensure_open()? else {
+            return Ok(ActivityObservationRead::Absent);
+        };
+        read_activity_observation_with_reader(reader, &query_boundary, path, idx, row_id, max_bytes)
+    }
+}
+
 fn search_connection_admitting(
     journal: &Path,
     boundary: &ConnectionBoundary,
@@ -209,9 +340,8 @@ fn search_connection_admitting(
     speech_lines: Option<SpeechLineAdmission>,
 ) -> Result<ConnectionSearchResponse, IndexAccessError> {
     let compilation = compile_query(&request.query, reference_date);
-    let no_tokenizable_term = matches!(compilation.outcome, CompileOutcome::NoTokenizableTerm);
-    let boundary = QueryBoundary::Connection(boundary.clone());
-    let mut connection = match open_index_reader(journal, &boundary) {
+    let query_boundary = QueryBoundary::Connection(boundary.clone());
+    let mut connection = match open_index_reader(journal, &query_boundary) {
         Ok(connection) => connection,
         Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => {
             return Ok(empty_connection_response(
@@ -220,31 +350,67 @@ fn search_connection_admitting(
         }
         Err(error) => return Err(error),
     };
-    let strava_lines = boundary
-        .connection()
-        .is_some_and(|boundary| boundary.categories().contains(&AdmittedCategory::Body));
-    let body_entries: BodyEntryAdmission = match admission {
-        Some((admission, body_entries)) => {
-            connection.admit_possible_names(admission)?;
-            body_entries
+    let body_entries = match admission {
+        Some((possible_names, body_entries)) => {
+            connection.admit_possible_names(possible_names)?;
+            Some(body_entries)
         }
-        None => Arc::new(|_: &str, _: i64| false),
+        None => None,
     };
     let speech_lines_only = speech_lines.is_some();
     if let Some(speech_admission) = speech_lines {
         connection.admit_speech_lines(speech_admission)?;
     }
+    let mut coverage_complete = None;
+    let mut ran_coverage = false;
+    search_connection_on_open(
+        &mut connection,
+        boundary,
+        request,
+        reference_date,
+        compilation,
+        body_entries,
+        speech_lines_only,
+        &mut coverage_complete,
+        &mut ran_coverage,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn search_connection_on_open(
+    connection: &mut QueryConnection,
+    boundary: &ConnectionBoundary,
+    request: &ConnectionSearchRequest,
+    reference_date: Date,
+    compilation: QueryCompilation,
+    body_entries: Option<BodyEntryAdmission>,
+    speech_lines_only: bool,
+    cached_coverage: &mut Option<bool>,
+    ran_coverage: &mut bool,
+) -> Result<ConnectionSearchResponse, IndexAccessError> {
+    let no_tokenizable_term = matches!(compilation.outcome, CompileOutcome::NoTokenizableTerm);
+    let strava_lines = boundary.categories().contains(&AdmittedCategory::Body);
+    let body_entries = body_entries.unwrap_or_else(|| Arc::new(|_: &str, _: i64| false));
     connection.set_body_entries(BodyEntries::Admitted {
         admission: body_entries,
         strava_lines,
     });
+    let mut resolve_coverage = |conn: &QueryConnection| -> Result<bool, IndexAccessError> {
+        if let Some(value) = *cached_coverage {
+            return Ok(value);
+        }
+        let value = conn.classification_coverage_complete()?;
+        *cached_coverage = Some(value);
+        *ran_coverage = true;
+        Ok(value)
+    };
     // A query with no searchable word still lists a bounded day range, as an
     // empty query does; without a day bound it finds nothing.
     let day_bounded =
         request.day.is_some() || request.day_from.is_some() || request.day_to.is_some();
     if no_tokenizable_term && !day_bounded {
         return Ok(ConnectionSearchResponse {
-            coverage_complete: connection.classification_coverage_complete()?,
+            coverage_complete: resolve_coverage(connection)?,
             speech_transcripts_indexed: connection.speech_transcripts_indexed(),
             degraded: connection.connection_index_degraded()?,
             ..empty_connection_response(compilation.temporal.remaining_text.clone())
@@ -263,11 +429,11 @@ fn search_connection_admitting(
             None
         };
     let (mut plan, relaxed) = resolve_plan_with_boundary(
-        &mut connection,
+        connection,
         &owner_request,
         reference_date,
         compilation,
-        Some(boundary.connection().expect("connection boundary")),
+        Some(boundary),
         speech_lines_only,
         calendar_filter.as_ref(),
     )?;
@@ -307,6 +473,26 @@ fn search_connection_admitting(
                 )",
             );
         }
+    } else if request.activity_records_only
+        && calendar_filter.is_none()
+        && solstone_core_indexer_store::chunk_sources::path_lookup_ready(&connection.connection)
+        && connection.has_table("activity_provenance")?
+        && connection.has_table("activity_membership")?
+    {
+        // `key.clause` runs against `chunk_sources AS chunks` (no `agent`
+        // column), so reference only `chunks.rowid` from the outer alias and
+        // probe `chunks legacy` for the legacy-agent fallback.
+        push_keyed(
+            &mut plan,
+            " AND (EXISTS (SELECT 1 FROM activity_provenance p WHERE p.rowid=chunks.rowid) \
+             OR EXISTS (SELECT 1 FROM chunk_sources s \
+             LEFT JOIN activity_membership m ON m.rowid=s.rowid \
+             WHERE s.rowid=chunks.rowid AND m.is_activity IS NOT 0 AND (\
+             m.is_activity=1 OR s.path GLOB 'facets/*/activities/*.jsonl' \
+             OR EXISTS (SELECT 1 FROM chunks legacy WHERE legacy.rowid=s.rowid \
+             AND (legacy.agent IS NULL OR legacy.agent='activity')))))",
+            &[],
+        );
     }
     append_excluded_days(&mut plan, &request.exclude_days);
     let window = if request.query.trim().is_empty()
@@ -319,14 +505,17 @@ fn search_connection_admitting(
     } else {
         None
     };
+    let skip_first_relevance_page =
+        request.activity_records_only && request.limit > FIRST_RELEVANCE_WINDOW;
     let hits = match window {
         Some(hits) => hits,
-        None => connection.fetch_connection_hits(
+        None => connection.fetch_connection_hits_inner(
             &plan,
             request.limit,
             order,
             request.start_after.as_ref(),
             request.collapse_segments,
+            skip_first_relevance_page,
         )?,
     };
     let results = hits
@@ -344,7 +533,7 @@ fn search_connection_admitting(
         order,
         relaxed,
         cleaned_query,
-        coverage_complete: connection.classification_coverage_complete()?,
+        coverage_complete: resolve_coverage(connection)?,
         speech_transcripts_indexed: connection.speech_transcripts_indexed(),
         degraded: connection.connection_index_degraded()?,
     })
@@ -1313,6 +1502,7 @@ pub(crate) struct KeyPlan {
 
 /// How every live match expression starts a plan's clause.
 const MATCH_CLAUSE: &str = "chunks MATCH ?";
+const FIRST_RELEVANCE_WINDOW: usize = 256;
 
 /// An opaque resolved query plan.
 pub struct SearchPlan(pub(crate) SqlPlan);
@@ -2298,6 +2488,17 @@ pub fn read_activity_observation(
         }
         Err(error) => return Err(error),
     };
+    read_activity_observation_with_reader(&reader, &boundary, path, idx, row_id, max_bytes)
+}
+
+fn read_activity_observation_with_reader(
+    reader: &QueryConnection,
+    boundary: &QueryBoundary,
+    path: &str,
+    idx: i64,
+    row_id: i64,
+    max_bytes: u64,
+) -> Result<ActivityObservationRead, IndexAccessError> {
     let mut clause = String::from(
         "chunks.rowid=? AND chunks.path=? AND chunks.idx=? AND NOT (\
          chunks.path LIKE '________/chat/%/chat.jsonl' OR \
@@ -2310,7 +2511,7 @@ pub fn read_activity_observation(
         Value::Text(path.to_string()),
         Value::Integer(idx),
     ];
-    if let QueryBoundary::Connection(connection_boundary) = &boundary {
+    if let QueryBoundary::Connection(connection_boundary) = boundary {
         let mut plan = SqlPlan {
             where_clause: clause,
             params: Vec::new(),
@@ -3325,6 +3526,7 @@ impl QueryConnection {
         Ok((ids.len() <= WINDOW).then_some(hits))
     }
 
+    #[cfg(test)]
     fn fetch_connection_hits(
         &mut self,
         plan: &SqlPlan,
@@ -3332,6 +3534,18 @@ impl QueryConnection {
         order: Order,
         start_after: Option<&crate::types::ConnectionStartAfter>,
         collapse_segments: bool,
+    ) -> Result<Vec<SearchHit>, IndexAccessError> {
+        self.fetch_connection_hits_inner(plan, limit, order, start_after, collapse_segments, false)
+    }
+
+    fn fetch_connection_hits_inner(
+        &mut self,
+        plan: &SqlPlan,
+        limit: usize,
+        order: Order,
+        start_after: Option<&crate::types::ConnectionStartAfter>,
+        collapse_segments: bool,
+        skip_first_relevance_page: bool,
     ) -> Result<Vec<SearchHit>, IndexAccessError> {
         const CONNECTION_RECENCY_ORDER: &str =
             "ORDER BY COALESCE(day, '') DESC, path DESC, idx DESC";
@@ -3352,7 +3566,8 @@ impl QueryConnection {
                 self.query_hits(plan, limit, 0, CONNECTION_RECENCY_ORDER)
             }
             Order::Relevance => {
-                if start_after.is_none()
+                if !skip_first_relevance_page
+                    && start_after.is_none()
                     && let Some(hits) = self.first_relevance_page(plan, limit, collapse_segments)?
                 {
                     return Ok(hits);
@@ -3385,7 +3600,7 @@ impl QueryConnection {
         limit: usize,
         collapse_segments: bool,
     ) -> Result<Option<Vec<SearchHit>>, IndexAccessError> {
-        const WINDOW: usize = 256;
+        const WINDOW: usize = FIRST_RELEVANCE_WINDOW;
         let Some(rest) = plan.where_clause.strip_prefix(MATCH_CLAUSE) else {
             return Ok(None);
         };

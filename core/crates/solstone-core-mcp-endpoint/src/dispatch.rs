@@ -18,13 +18,13 @@ use solstone_core_format::content::topics::{
     TopicDocument, kind_words, segment_path as topic_segment,
 };
 use solstone_core_indexer_query::{
-    AdmittedCategory, ConnectionBoundary, ConnectionScope, ConnectionSearchRequest,
-    ConnectionStartAfter, EntryLocation, IndexedObservationStats, IndexedObservationSummary,
-    OwnMemoryOpenError, QueryBoundary, SpeechLineAdmission, indexed_observation_stats_by_path,
-    indexed_observation_summaries_by_path, indexed_path_has_later_chunk, locate_indexed_entry,
-    memory_row_matches_original, open_own_memory_index, read_indexed_entry,
-    read_indexed_path_entries, read_own_memory_row, scan_indexed_observation_entries,
-    search_connection_with_admissions,
+    AdmittedCategory, ConnectionBoundary, ConnectionIndexReader, ConnectionScope,
+    ConnectionSearchRequest, ConnectionStartAfter, EntryLocation, IndexedObservationStats,
+    IndexedObservationSummary, OwnMemoryOpenError, QueryBoundary, SpeechLineAdmission,
+    indexed_observation_stats_by_path, indexed_observation_summaries_by_path,
+    indexed_path_has_later_chunk, locate_indexed_entry, memory_row_matches_original,
+    open_own_memory_index, read_indexed_entry, read_indexed_path_entries, read_own_memory_row,
+    scan_indexed_observation_entries,
 };
 use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
 use solstone_core_journal_io::paths::{
@@ -38,6 +38,7 @@ use solstone_core_mcp_audit::{Admission, AuditCoordinates, Outcome, result_shape
 
 use crate::activity_admit::{
     ActivityAdmit, ActivityCursorProof, activity_cursor_proof_matches, admit_activity,
+    admit_activity_with_reader,
 };
 use crate::audit;
 use crate::permissions::{ConnectionReadSnapshot, PermissionDecision, evaluate_connection_read};
@@ -48,7 +49,9 @@ use crate::references::{
     ReferenceTarget, SegmentReference, TranscriptListCursor,
 };
 use crate::registry::{ToolEntry, category_token, find_tool, requirement_refusal};
-use crate::segment_links::{LinkSubject, LiveTranscriptPages, issue_segment_links};
+use crate::segment_links::{
+    LinkSubject, LiveTranscriptPages, SegmentLinkContext, issue_segment_links_with_context,
+};
 use crate::tools::{
     EntityBatchOptions, EntityNotesOrder, SearchDedup, ToolError, TranscriptReferenceRequest,
     ValidatedFetch, ValidatedGetActivitySources, ValidatedGetEntity, ValidatedGetTranscript,
@@ -1834,6 +1837,10 @@ fn read_batch(
     let mut batch = Prepared::new(Value::Null, 0, Vec::new());
     let mut text_bytes = 0;
     let mut image_bytes = 0;
+    let mut owner_links = crate::journal_links::Recordings::default();
+    let mut segment_links = matches!(tool, ToolName::Fetch)
+        .then(|| SegmentLinkContext::new(journal_root, snapshot))
+        .flatten();
     for (index, reference) in references.into_iter().enumerate() {
         let request = match tool {
             ToolName::Fetch => ValidatedTool::Fetch(ValidatedFetch { reference, size }),
@@ -1877,7 +1884,24 @@ fn read_batch(
             }));
             continue;
         }
-        let read = execute_validated(journal_root, principal, snapshot, request);
+        let read = match request {
+            ValidatedTool::Fetch(fetch_request) => fetch_with_links(
+                journal_root,
+                principal,
+                snapshot,
+                fetch_request,
+                segment_links.as_mut(),
+                &mut owner_links,
+            ),
+            ValidatedTool::GetTranscript(transcript_request) => get_transcript_with_links(
+                journal_root,
+                principal,
+                snapshot,
+                transcript_request,
+                &mut owner_links,
+            ),
+            other => execute_validated(journal_root, principal, snapshot, other),
+        };
         let mut item = match read {
             Ok(item) => item,
             Err(error) => {
@@ -2106,6 +2130,44 @@ pub(crate) fn fold_literal(text: &str) -> String {
     result
 }
 
+/// Whether this connection may match entities by global aliases (`aka`).
+/// Restricted to `whole_journal` connections holding `Entities` permission;
+/// facet-scoped connections (`ChosenFacets`) always exclude global `aka`.
+pub(crate) fn allows_global_aka(snapshot: &ConnectionReadSnapshot) -> bool {
+    matches!(snapshot.scope, ConnectionScope::WholeJournal)
+        && snapshot.categories.contains(&AdmittedCategory::Entities)
+}
+
+pub(crate) fn entity_aka_matches_exact(identity: &Value, folded_target: &str) -> bool {
+    if folded_target.is_empty() {
+        return false;
+    }
+    identity
+        .get("aka")
+        .and_then(Value::as_array)
+        .is_some_and(|aliases| {
+            aliases.iter().filter_map(Value::as_str).any(|alias| {
+                let folded = fold_literal(alias);
+                !folded.is_empty() && folded == folded_target
+            })
+        })
+}
+
+pub(crate) fn entity_aka_contains(identity: &Value, folded_needle: &str) -> bool {
+    if folded_needle.is_empty() {
+        return false;
+    }
+    identity
+        .get("aka")
+        .and_then(Value::as_array)
+        .is_some_and(|aliases| {
+            aliases.iter().filter_map(Value::as_str).any(|alias| {
+                let folded = fold_literal(alias);
+                !folded.is_empty() && folded.contains(folded_needle)
+            })
+        })
+}
+
 pub(crate) fn clean_note_entry(raw: &str) -> Option<String> {
     let cleaned = raw.trim().trim_start_matches("- ").trim();
     if cleaned.is_empty() {
@@ -2175,10 +2237,12 @@ fn resolve_search_entities(
     snapshot: &ConnectionReadSnapshot,
     search_boundary: &ConnectionBoundary,
     request: &ValidatedSearch,
+    identities: &mut Option<solstone_core_facets::EntityIdentityMap>,
 ) -> EntityResolutionOutcome {
     if !search_boundary
         .categories()
         .contains(&AdmittedCategory::Entities)
+        || !search_boundary.selects_kind(AdmittedCategory::Entities)
         || request
             .category
             .is_some_and(|kind| kind != AdmittedCategory::Entities)
@@ -2220,8 +2284,7 @@ fn resolve_search_entities(
 
     let mut matches = Vec::new();
     let query_folded = fold_literal(&request.query);
-    // Read once a facet needs it: it reads every entity in the journal.
-    let mut identities = None;
+    let allow_aka = allows_global_aka(snapshot);
 
     for (facet_id, facet_dir, _) in facets {
         if request.facet_id.as_deref().is_some_and(|id| id != facet_id) {
@@ -2234,7 +2297,8 @@ fn resolve_search_entities(
             continue;
         }
         if identities.is_none() {
-            identities = solstone_core_facets::read_identity_map(journal_root).ok();
+            // Read once a facet needs it: it reads every entity in the journal.
+            *identities = solstone_core_facets::read_identity_map(journal_root).ok();
         }
         let scoped = match identities.as_ref().map_or(
             Err(DispatchError::Tool(ToolError::FileUnreadable)),
@@ -2260,10 +2324,19 @@ fn resolve_search_entities(
                 .map(str::trim)
                 .filter(|t| !t.is_empty())
                 .map(str::to_owned);
+            let name_matched = fold_literal(&name) == query_folded;
+            let aka_matched = !name_matched
+                && allow_aka
+                && entity_aka_matches_exact(&item.identity, &query_folded);
             drop(item.identity);
 
-            if fold_literal(&name) == query_folded {
-                let derived = derived_name_query(&name, kind.as_deref());
+            if name_matched || aka_matched {
+                // Only derive a kind-stripped query when the canonical name itself
+                // matched; an alias hit must not replace the caller's alias with
+                // a stripped fragment of the canonical name.
+                let derived = name_matched
+                    .then(|| derived_name_query(&name, kind.as_deref()))
+                    .flatten();
                 matches.push(GrantedMatch {
                     facet_id: facet_id.clone(),
                     facet_dir: facet_dir.clone(),
@@ -2521,8 +2594,15 @@ fn search(
             )
         })
         .transpose()?;
-    let resolution =
-        resolve_search_entities(journal_root, principal, snapshot, &boundary, &request);
+    let mut search_identities = None;
+    let resolution = resolve_search_entities(
+        journal_root,
+        principal,
+        snapshot,
+        &boundary,
+        &request,
+        &mut search_identities,
+    );
     let resolution_status_str = match resolution.status {
         EntityResolutionStatus::NotAttempted => "not_attempted",
         EntityResolutionStatus::Incomplete => "incomplete",
@@ -2632,6 +2712,7 @@ fn search(
         && matches!(snapshot.scope, ConnectionScope::WholeJournal);
     let mut results = Vec::new();
     let mut owner_links = crate::journal_links::Recordings::default();
+    let mut segment_links = SegmentLinkContext::new(journal_root, snapshot);
     let listable_facets = std::cell::LazyCell::new(|| {
         source_facet_ids(journal_root, snapshot, request.facet_id.as_deref())
     });
@@ -2688,6 +2769,32 @@ fn search(
         .person
         .as_ref()
         .map(|_| crate::people_view::OwnerIdentity::load(journal_root));
+    let person_filter = match request.person.as_deref() {
+        Some(raw) => {
+            if snapshot.categories.contains(&AdmittedCategory::Entities) {
+                let scoped_facets: Vec<_> = available_facets(journal_root, snapshot)?
+                    .into_iter()
+                    .filter(|(id, _, _)| request.facet_id.as_deref().is_none_or(|want| want == id))
+                    .map(|(id, dir, _)| (id, dir, String::new()))
+                    .collect();
+                Some(crate::tools::activities::resolve_literal_entity_filter(
+                    journal_root,
+                    snapshot,
+                    &scoped_facets,
+                    raw,
+                    true,
+                    &mut search_identities,
+                )?)
+            } else {
+                Some(crate::tools::activities::EntityFilter::Literal {
+                    target: fold_literal(raw),
+                    entity_ids: std::collections::HashSet::new(),
+                    folded_names: std::collections::HashSet::new(),
+                })
+            }
+        }
+        None => None,
+    };
     #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
     enum SearchSummaryKind {
         Kind(AdmittedCategory),
@@ -2719,7 +2826,23 @@ fn search(
     // A sparse person filter applies to live activity records after SQL
     // admission. Fetch its existing examination budget and one lookahead in
     // one pass. Day grouping must still exclude each newly answered day.
-    let browse_person = !day_dedup && request.person.is_some() && request.query.trim().is_empty();
+    let browse_person = !day_dedup && request.person.is_some();
+    let fallback_declarations = if segment_links.is_none() {
+        FacetDeclarationSet::from_journal(journal_root).ok()
+    } else {
+        None
+    };
+    // Journal days are the owner's days, so relative dates resolve against
+    // the owner's today.
+    let reference_date = Timestamp::now()
+        .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal_root))
+        .date();
+    let mut index_reader = ConnectionIndexReader::new(
+        journal_root,
+        boundary.clone(),
+        Some(possible_names.admission()),
+        speech_admission.clone(),
+    );
     let max_examined = if request.summary {
         MAX_SEARCH_SUMMARY_EXAMINED_ROWS
     } else {
@@ -2757,39 +2880,30 @@ fn search(
             };
             (process_limit + 1, process_limit)
         };
-        let response = search_connection_with_admissions(
-            journal_root,
-            &boundary,
-            &ConnectionSearchRequest {
-                query: resolution.effective_query.clone(),
-                limit: batch,
-                start_after: start_after.clone(),
-                activity_records_only: request.summary
-                    && request.person.is_some()
-                    && request.query.trim().is_empty(),
-                day: request.day.clone(),
-                day_from: request.day_from.clone(),
-                day_to: request.day_to.clone(),
-                // A hosted agent sends a sentence as often as keywords. When every
-                // word must match and none does, the index retries on the content
-                // words; `relaxed` tells the agent the hits match only some of them.
-                relax: true,
-                collapse_segments: request.dedup.collapse_segments(),
-                calendar_version: request.calendar_version,
-                calendar_changed_to: request.calendar_changed_to.clone(),
-                exclude_days: seen_days.iter().cloned().collect(),
-                ..ConnectionSearchRequest::default()
-            },
-            // Journal days are the owner's days, so relative dates resolve against
-            // the owner's today.
-            Timestamp::now()
-                .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal_root))
-                .date(),
-            possible_names.admission(),
-            crate::body_source::body_entry_admission(journal_root, snapshot, day_files.clone()),
-            speech_admission.clone(),
-        )
-        .map_err(index_error)?;
+        let response = index_reader
+            .search_connection(
+                &ConnectionSearchRequest {
+                    query: resolution.effective_query.clone(),
+                    limit: batch,
+                    start_after: start_after.clone(),
+                    activity_records_only: request.person.is_some(),
+                    day: request.day.clone(),
+                    day_from: request.day_from.clone(),
+                    day_to: request.day_to.clone(),
+                    // A hosted agent sends a sentence as often as keywords. When every
+                    // word must match and none does, the index retries on the content
+                    // words; `relaxed` tells the agent the hits match only some of them.
+                    relax: true,
+                    collapse_segments: request.dedup.collapse_segments(),
+                    calendar_version: request.calendar_version,
+                    calendar_changed_to: request.calendar_changed_to.clone(),
+                    exclude_days: seen_days.iter().cloned().collect(),
+                    ..ConnectionSearchRequest::default()
+                },
+                reference_date,
+                crate::body_source::body_entry_admission(journal_root, snapshot, day_files.clone()),
+            )
+            .map_err(index_error)?;
         index_coverage_complete &= response.coverage_complete;
         speech_transcripts_indexed &= response.speech_transcripts_indexed;
         degraded |= response.degraded.is_some();
@@ -2802,7 +2916,6 @@ fn search(
         let batch_order = response.order;
         let batch_query = response.cleaned_query.clone();
         let batch_relaxed = response.relaxed;
-        let facet_declarations = FacetDeclarationSet::from_journal(journal_root).ok();
         let mut processed = 0;
         for hit in response.results.into_iter().take(process_limit) {
             let probing_more = !request.summary && results.len() >= request.limit;
@@ -2877,14 +2990,18 @@ fn search(
             } else {
                 None
             };
-            let classification = facet_declarations.as_ref().map(|declarations| {
-                classify_source(
-                    journal_root,
-                    &hit.metadata.path,
-                    Some(&hit.metadata.stream),
-                    declarations,
-                )
-            });
+            let classification = segment_links
+                .as_ref()
+                .map(SegmentLinkContext::declarations)
+                .or(fallback_declarations.as_ref())
+                .map(|declarations| {
+                    classify_source(
+                        journal_root,
+                        &hit.metadata.path,
+                        Some(&hit.metadata.stream),
+                        declarations,
+                    )
+                });
             let Some(classification) = classification.filter(|classification| {
                 if topic.is_some() {
                     boundary.allows_scope(classification)
@@ -2896,9 +3013,9 @@ fn search(
                 continue;
             };
             let (served_text, activity_proof, hidden, record, record_identity) =
-                match admit_activity(
+                match admit_activity_with_reader(
+                    &mut index_reader,
                     journal_root,
-                    &boundary,
                     &hit.metadata.path,
                     hit.metadata.idx,
                     hit.row_id,
@@ -3092,6 +3209,7 @@ fn search(
                 record.as_ref(),
                 category,
                 topic.as_ref(),
+                person_filter.as_ref(),
                 person_filter_owner.as_ref(),
             ) {
                 continue;
@@ -3302,8 +3420,9 @@ fn search(
                 && !request.compact
                 && !replaying
                 && !probing_more
+                && let Some(ctx) = segment_links.as_mut()
             {
-                issue_segment_links(
+                issue_segment_links_with_context(
                     journal_root,
                     principal,
                     snapshot,
@@ -3312,6 +3431,8 @@ fn search(
                     30,
                     &mut response_checks,
                     &mut checker,
+                    ctx,
+                    &mut owner_links,
                 );
             }
             #[cfg(feature = "test-hooks")]
@@ -4110,9 +4231,12 @@ fn matches_find_filters(
     record: Option<&Map<String, Value>>,
     category: Option<AdmittedCategory>,
     topic: Option<&TopicDocument>,
+    person_filter: Option<&crate::tools::activities::EntityFilter>,
     owner: Option<&crate::people_view::OwnerIdentity>,
 ) -> bool {
-    use crate::tools::activities::{activity_kind, activity_people_in_context};
+    use crate::tools::activities::{
+        activity_kind, participant_matches_filter, resolve_activity_participants,
+    };
     if request.activity.as_deref().is_some_and(|wanted| {
         // A mixed-kind find leaves selected original material in the answer.
         // With no other kind selected the activity predicate is exclusive.
@@ -4131,25 +4255,16 @@ fn matches_find_filters(
     }) {
         return false;
     }
-    if request.person.as_deref().is_some_and(|name| {
-        let name = fold_literal(name);
-        !record
-            .map(|record| {
-                activity_people_in_context(std::iter::once(record), None, None, None, owner)
-            })
-            .is_some_and(|people| {
-                people
-                    .participants
-                    .iter()
-                    .chain(&people.heard)
-                    .chain(&people.corresponded)
-                    .chain(&people.in_photo)
-                    .chain(&people.mentioned)
-                    .chain(&people.on_screen)
-                    .any(|person| fold_literal(person).contains(&name))
-            })
-    }) {
-        return false;
+    if let Some(person_filter) = person_filter {
+        let matched = record.is_some_and(|record| {
+            resolve_activity_participants(std::iter::once(record), None, None, None, owner)
+                .participants
+                .iter()
+                .any(|participant| participant_matches_filter(participant, person_filter))
+        });
+        if !matched {
+            return false;
+        }
     }
     true
 }
@@ -4614,12 +4729,39 @@ fn fetch(
     snapshot: &ConnectionReadSnapshot,
     request: ValidatedFetch,
 ) -> Result<Prepared, DispatchError> {
+    let mut owner_links = crate::journal_links::Recordings::default();
+    let mut segment_links = SegmentLinkContext::new(journal_root, snapshot);
+    fetch_with_links(
+        journal_root,
+        principal,
+        snapshot,
+        request,
+        segment_links.as_mut(),
+        &mut owner_links,
+    )
+}
+
+fn fetch_with_links(
+    journal_root: &Path,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
+    request: ValidatedFetch,
+    segment_links: Option<&mut SegmentLinkContext>,
+    owner_links: &mut crate::journal_links::Recordings,
+) -> Result<Prepared, DispatchError> {
     // An activity's name: read as this connection's own list shows it now.
     if crate::names::is_name(&request.reference) {
         let Some(address) = crate::names::parse_activity(&request.reference) else {
             return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
         };
-        return match fetch_activity(journal_root, principal, snapshot, &address) {
+        return match fetch_activity_with_links(
+            journal_root,
+            principal,
+            snapshot,
+            &address,
+            segment_links,
+            owner_links,
+        ) {
             Err(DispatchError::Tool(ToolError::ReferenceNotFound))
                 if crate::names::is_segment_name_shape(&request.reference) =>
             {
@@ -4987,8 +5129,8 @@ fn fetch(
                 None => LiveTranscriptPages::new(possible_names, snapshot),
             };
             let mut response_checks = 0;
-            if allowed {
-                issue_segment_links(
+            if allowed && let Some(ctx) = segment_links {
+                issue_segment_links_with_context(
                     journal_root,
                     principal,
                     snapshot,
@@ -4997,6 +5139,8 @@ fn fetch(
                     48,
                     &mut response_checks,
                     &mut checker,
+                    ctx,
+                    owner_links,
                 );
             }
             #[cfg(feature = "test-hooks")]
@@ -5051,12 +5195,7 @@ fn fetch(
                 if speech.untimed {
                     value["untimed"] = Value::Bool(true);
                 }
-                crate::journal_links::Recordings::default().entry(
-                    journal_root,
-                    &mut value,
-                    &entry.path,
-                    None,
-                );
+                owner_links.entry(journal_root, &mut value, &entry.path, None);
             }
             if let Some(doc) = &topic {
                 insert_topic_kinds(&mut value, doc);
@@ -5188,9 +5327,14 @@ fn fetch(
             prepared.resource_links.extend(resource_link);
             Ok(prepared)
         }
-        ReferenceTarget::Activity(act_ref) => {
-            fetch_activity(journal_root, principal, snapshot, &act_ref.into())
-        }
+        ReferenceTarget::Activity(act_ref) => fetch_activity_with_links(
+            journal_root,
+            principal,
+            snapshot,
+            &act_ref.into(),
+            segment_links,
+            owner_links,
+        ),
         #[cfg(feature = "social-memory-dev")]
         ReferenceTarget::SharedExperience { id } => {
             crate::shared::fetch(journal_root, snapshot, &id, &request.reference)
@@ -5270,11 +5414,32 @@ fn fetch(
 
 /// An activity fetched by reference: its record as this connection's own
 /// list shows it now.
+#[cfg(all(test, feature = "full-tests"))]
 pub(crate) fn fetch_activity(
     journal_root: &Path,
     principal: DispatchPrincipal<'_>,
     snapshot: &ConnectionReadSnapshot,
     address: &crate::references::ActivityAddress,
+) -> Result<Prepared, DispatchError> {
+    let mut owner_links = crate::journal_links::Recordings::default();
+    let mut segment_links = SegmentLinkContext::new(journal_root, snapshot);
+    fetch_activity_with_links(
+        journal_root,
+        principal,
+        snapshot,
+        address,
+        segment_links.as_mut(),
+        &mut owner_links,
+    )
+}
+
+fn fetch_activity_with_links(
+    journal_root: &Path,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
+    address: &crate::references::ActivityAddress,
+    segment_links: Option<&mut SegmentLinkContext>,
+    owner_links: &mut crate::journal_links::Recordings,
 ) -> Result<Prepared, DispatchError> {
     // Hidden, superseded, out of scope and gone all read as not found.
     let seen = crate::may_see::activity_at(
@@ -5325,8 +5490,8 @@ pub(crate) fn fetch_activity(
         snapshot,
     );
     let mut response_checks = 0;
-    if allowed {
-        issue_segment_links(
+    if allowed && let Some(ctx) = segment_links {
+        issue_segment_links_with_context(
             journal_root,
             principal,
             snapshot,
@@ -5335,6 +5500,8 @@ pub(crate) fn fetch_activity(
             48,
             &mut response_checks,
             &mut checker,
+            ctx,
+            owner_links,
         );
     }
     #[cfg(feature = "test-hooks")]
@@ -6156,6 +6323,7 @@ fn list_entities(
             };
             if cursor.facet != request.facet_id
                 || cursor.day_to != request.day_to
+                || cursor.query != request.query
                 || cursor.include_summary != request.include_summary
             {
                 return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
@@ -6204,7 +6372,21 @@ fn list_entities(
         }
     }
 
-    let obs_lookup = if !all_entities.is_empty() && request.include_summary {
+    let allow_aka = allows_global_aka(snapshot);
+    let query_folded = request.query.as_deref().map(fold_literal);
+    let mut eligible: Vec<bool> = all_entities
+        .iter()
+        .map(|(_, _, item)| match query_folded.as_deref() {
+            None => true,
+            Some(needle) => {
+                fold_literal(&entity_name(&item.identity)).contains(needle)
+                    || (allow_aka && entity_aka_contains(&item.identity, needle))
+            }
+        })
+        .collect();
+    let any_matched = eligible.iter().any(|&matched| matched);
+
+    let obs_lookup = if any_matched && request.include_summary {
         ObservationLookup::Summaries(
             indexed_observation_summaries_by_path(
                 journal_root,
@@ -6218,8 +6400,7 @@ fn list_entities(
             )
             .map_err(index_error)?,
         )
-    } else if !all_entities.is_empty() && (request.facet_id.is_none() || effective_day_to.is_some())
-    {
+    } else if any_matched && (request.facet_id.is_none() || effective_day_to.is_some()) {
         ObservationLookup::Stats(
             indexed_observation_stats_by_path(
                 journal_root,
@@ -6238,10 +6419,13 @@ fn list_entities(
 
     let mut activity_latest_day: BTreeMap<(String, String), String> = BTreeMap::new();
     if let Some(cutoff) = effective_day_to.as_deref()
-        && !all_entities.is_empty()
+        && any_matched
     {
         let mut unresolved_by_facet: BTreeMap<String, (String, BTreeSet<String>)> = BTreeMap::new();
-        for (facet_id, facet_dir, item) in &all_entities {
+        for (idx, (facet_id, facet_dir, item)) in all_entities.iter().enumerate() {
+            if !eligible[idx] {
+                continue;
+            }
             let obs_rel =
                 solstone_core_facets::facet_links::LinkDirs::for_facet(journal_root, facet_dir)
                     .observations_rel(&item.relationship_dir);
@@ -6257,6 +6441,8 @@ fn list_entities(
             }
         }
         if !unresolved_by_facet.is_empty() {
+            // Keep `all_entities` unfiltered so bare-name collision disambiguation
+            // across all scoped entities stays intact when `query` is set.
             activity_latest_day = latest_activity_day_for_unresolved_entities(
                 journal_root,
                 snapshot,
@@ -6265,18 +6451,22 @@ fn list_entities(
                 &unresolved_by_facet,
             )?;
         }
-        all_entities.retain(|(facet_id, facet_dir, item)| {
+        for (idx, (facet_id, facet_dir, item)) in all_entities.iter().enumerate() {
+            if !eligible[idx] {
+                continue;
+            }
             let obs_rel =
                 solstone_core_facets::facet_links::LinkDirs::for_facet(journal_root, facet_dir)
                     .observations_rel(&item.relationship_dir);
-            obs_lookup.dated_note_count(&obs_rel) > 0
+            eligible[idx] = obs_lookup.dated_note_count(&obs_rel) > 0
                 || parse_relationship_last_seen_day(&item.relationship)
                     .is_some_and(|day| day.as_str() <= cutoff)
-                || activity_latest_day.contains_key(&(facet_id.clone(), item.entity_id.clone()))
-        });
+                || activity_latest_day.contains_key(&(facet_id.clone(), item.entity_id.clone()));
+        }
     }
 
-    let photos_allowed = !all_entities.is_empty()
+    let any_eligible = eligible.iter().any(|&ok| ok);
+    let photos_allowed = any_eligible
         && snapshot.categories.contains(&AdmittedCategory::ProfilePics)
         && solstone_core_entities::photos::enabled(journal_root)
             .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
@@ -6306,22 +6496,24 @@ fn list_entities(
     let mut targets = Vec::new();
     let mut entities = Vec::new();
     let (has_more, last_anchor) = if request.facet_id.is_some() {
-        all_entities.sort_by(|(f_a, _, item_a), (f_b, _, item_b)| {
-            f_a.cmp(f_b)
-                .then_with(|| item_a.entity_id.cmp(&item_b.entity_id))
-        });
-
         let mut page_indices: Vec<usize> = all_entities
             .iter()
             .enumerate()
-            .filter(|(_, (facet_id, _, item))| {
-                cursor.as_ref().is_none_or(|c| {
-                    (facet_id.as_str(), item.entity_id.as_str())
-                        > (c.last_facet_id.as_str(), c.last_entity_id.as_str())
-                })
+            .filter(|(idx, (facet_id, _, item))| {
+                eligible[*idx]
+                    && cursor.as_ref().is_none_or(|c| {
+                        (facet_id.as_str(), item.entity_id.as_str())
+                            > (c.last_facet_id.as_str(), c.last_entity_id.as_str())
+                    })
             })
             .map(|(idx, _)| idx)
             .collect();
+        page_indices.sort_by(|&a, &b| {
+            let (f_a, _, item_a) = &all_entities[a];
+            let (f_b, _, item_b) = &all_entities[b];
+            f_a.cmp(f_b)
+                .then_with(|| item_a.entity_id.cmp(&item_b.entity_id))
+        });
 
         let has_more = page_indices.len() > request.limit;
         page_indices.truncate(request.limit);
@@ -6436,7 +6628,9 @@ fn list_entities(
         type FacetPrimaryRank = (bool, usize, Option<String>, bool, std::cmp::Reverse<String>);
         let mut grouped: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for (idx, (_, _, item)) in all_entities.iter().enumerate() {
-            grouped.entry(item.entity_id.clone()).or_default().push(idx);
+            if eligible[idx] {
+                grouped.entry(item.entity_id.clone()).or_default().push(idx);
+            }
         }
 
         let mut deduped: Vec<(String, Vec<usize>)> = grouped
@@ -6629,6 +6823,7 @@ fn list_entities(
                         ReferenceTarget::EntityList(EntityListCursor {
                             facet: request.facet_id.clone(),
                             day_to: request.day_to.clone(),
+                            query: request.query.clone(),
                             include_summary: request.include_summary,
                             last_facet_id,
                             last_entity_id,
@@ -7795,6 +7990,17 @@ fn get_transcript(
     snapshot: &ConnectionReadSnapshot,
     request: ValidatedGetTranscript,
 ) -> Result<Prepared, DispatchError> {
+    let mut owner_links = crate::journal_links::Recordings::default();
+    get_transcript_with_links(journal_root, principal, snapshot, request, &mut owner_links)
+}
+
+fn get_transcript_with_links(
+    journal_root: &Path,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
+    request: ValidatedGetTranscript,
+    owner_links: &mut crate::journal_links::Recordings,
+) -> Result<Prepared, DispatchError> {
     let request = match request {
         ValidatedGetTranscript::Range(range) => {
             return crate::segment_span::read_transcript_range(
@@ -7831,6 +8037,7 @@ fn get_transcript(
             moment,
             request.audio.as_ref(),
             Some(&request.reference),
+            owner_links,
         );
     }
     let reference = match codec()
@@ -7864,12 +8071,13 @@ fn get_transcript(
             );
         }
         ReferenceTarget::SegmentSpan(span) => {
-            return crate::segment_span::read_segment_span(
+            return crate::segment_span::read_segment_span_with_links(
                 journal_root,
                 principal,
                 snapshot,
                 &request,
                 span,
+                owner_links,
             );
         }
         _ => return Err(DispatchError::Tool(ToolError::ReferenceNotFound)),
@@ -7894,6 +8102,7 @@ fn get_transcript(
         moment,
         request.audio.as_ref(),
         Some(&request.reference),
+        owner_links,
     )
 }
 
@@ -7908,6 +8117,7 @@ pub(crate) fn read_segment(
     moment: Option<(u32, Option<&str>)>,
     audio_request: Option<&crate::tools::transcripts::AudioClipRequest>,
 ) -> Result<Prepared, DispatchError> {
+    let mut owner_links = crate::journal_links::Recordings::default();
     read_segment_with_reference(
         journal_root,
         principal,
@@ -7917,6 +8127,7 @@ pub(crate) fn read_segment(
         moment,
         audio_request,
         None,
+        &mut owner_links,
     )
 }
 
@@ -7930,6 +8141,7 @@ fn read_segment_with_reference(
     moment: Option<(u32, Option<&str>)>,
     audio_request: Option<&crate::tools::transcripts::AudioClipRequest>,
     wire_reference: Option<&str>,
+    owner_links: &mut crate::journal_links::Recordings,
 ) -> Result<Prepared, DispatchError> {
     let owner_zone = solstone_core_journal_config::owner_zone(journal_root);
     let segment =
@@ -8158,7 +8370,7 @@ fn read_segment_with_reference(
     if page.unresolved_conversation {
         response_val["conversation_state"] = json!("unresolved");
     }
-    crate::journal_links::Recordings::default().attach(
+    owner_links.attach(
         journal_root,
         &mut response_val,
         &reference.day,

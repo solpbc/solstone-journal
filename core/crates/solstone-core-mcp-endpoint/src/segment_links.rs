@@ -163,6 +163,40 @@ pub(crate) struct LinkSubject<'a> {
     pub activity_record: Option<&'a Map<String, Value>>,
 }
 
+/// Reusable per-response state for [`issue_segment_links_with_context`].
+///
+/// Kept separate from `owner_links` ([`crate::journal_links::Recordings`]) so
+/// callers that attach entry links after a segment link pass can keep sharing
+/// `owner_links` even when [`SegmentLinkContext::new`] returns `None`.
+pub(crate) struct SegmentLinkContext {
+    transcript_boundary: solstone_core_indexer_query::ConnectionBoundary,
+    declarations: FacetDeclarationSet,
+    owner_zone: jiff::tz::TimeZone,
+    sources: Option<BTreeMap<String, String>>,
+    hides: Option<crate::body_source::BodyHides>,
+    day_cache: BTreeMap<String, Vec<Segment>>,
+}
+
+impl SegmentLinkContext {
+    pub(crate) fn new(journal_root: &Path, snapshot: &ConnectionReadSnapshot) -> Option<Self> {
+        let transcript_boundary = crate::dispatch::segment_boundary(snapshot, None)?;
+        let declarations = FacetDeclarationSet::from_journal(journal_root).ok()?;
+        let owner_zone = solstone_core_journal_config::owner_zone(journal_root);
+        Some(Self {
+            transcript_boundary,
+            declarations,
+            owner_zone,
+            sources: None,
+            hides: None,
+            day_cache: BTreeMap::new(),
+        })
+    }
+
+    pub(crate) fn declarations(&self) -> &FacetDeclarationSet {
+        &self.declarations
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn issue_segment_links(
     journal_root: &Path,
@@ -174,23 +208,46 @@ pub(crate) fn issue_segment_links(
     response_checks: &mut usize,
     checker: &mut dyn TranscriptPageCheck,
 ) {
-    let Some(transcript_boundary) = crate::dispatch::segment_boundary(snapshot, None) else {
+    let Some(mut context) = SegmentLinkContext::new(journal_root, snapshot) else {
         return;
     };
-    let Ok(declarations) = FacetDeclarationSet::from_journal(journal_root) else {
-        return;
-    };
-    let owner_zone = solstone_core_journal_config::owner_zone(journal_root);
-    // Read once a link is issued: most subjects name no segment.
-    let mut sources = None;
-    // What the owner hid of their body data, read once a segment is judged.
-    let mut hides = None;
-
-    let mut day_cache: BTreeMap<String, Vec<Segment>> = BTreeMap::new();
     let mut owner_links = crate::journal_links::Recordings::default();
+    issue_segment_links_with_context(
+        journal_root,
+        principal,
+        snapshot,
+        subjects,
+        per_result,
+        response_budget,
+        response_checks,
+        checker,
+        &mut context,
+        &mut owner_links,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn issue_segment_links_with_context(
+    journal_root: &Path,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
+    subjects: &mut [LinkSubject<'_>],
+    per_result: usize,
+    response_budget: usize,
+    response_checks: &mut usize,
+    checker: &mut dyn TranscriptPageCheck,
+    context: &mut SegmentLinkContext,
+    owner_links: &mut crate::journal_links::Recordings,
+) {
+    let transcript_boundary = &context.transcript_boundary;
+    let declarations = &context.declarations;
+    let owner_zone = &context.owner_zone;
+    let sources = &mut context.sources;
+    let hides = &mut context.hides;
+    let day_cache = &mut context.day_cache;
 
     for subject in subjects.iter_mut() {
-        let candidates = resolve_candidates(journal_root, subject, &mut day_cache);
+        let candidates = resolve_candidates(journal_root, subject, day_cache);
         let mut subject_checks = 0;
         for (day, candidate) in candidates {
             let Ok(identity) = candidate.record_identity() else {
@@ -204,8 +261,8 @@ pub(crate) fn issue_segment_links(
             // read of the linked segment makes again.
             if crate::may_see::segment_shown_within(
                 journal_root,
-                &transcript_boundary,
-                &declarations,
+                transcript_boundary,
+                declarations,
                 hides.get_or_insert_with(|| crate::body_source::BodyHides::read(journal_root)),
                 &day,
                 identity.stream,
@@ -269,7 +326,7 @@ pub(crate) fn issue_segment_links(
                     );
                     if let Some(zone) = differing_capture_zone(
                         journal_root,
-                        &owner_zone,
+                        owner_zone,
                         &day,
                         identity.name,
                         &candidate,
@@ -347,16 +404,35 @@ fn resolve_candidates(
             let day = parts[0];
             let stream = parts[1];
             let seg_name = parts[2];
-            let day_segments = get_day_segments(journal_root, day, day_cache);
-            let found = day_segments.iter().find(|s| {
-                s.record_identity()
-                    .map(|id| id.stream == stream && id.name == seg_name)
-                    .unwrap_or(false)
-            });
-            if let Some(segment) = found {
-                return vec![(day.to_string(), segment.clone())];
+            if let Some(day_segments) = day_cache.get(day) {
+                let found = day_segments.iter().find(|s| {
+                    s.record_identity()
+                        .map(|id| id.stream == stream && id.name == seg_name)
+                        .unwrap_or(false)
+                });
+                if let Some(segment) = found {
+                    return vec![(day.to_string(), segment.clone())];
+                }
+                return Vec::new();
             }
-            return Vec::new();
+            let default_stream = solstone_core_journal_io::paths::DEFAULT_STREAM;
+            if stream == "health"
+                || (stream != default_stream
+                    && solstone_core_format::segment::segment_key(stream).is_some())
+            {
+                return Vec::new();
+            }
+            let Ok(Some(segment)) = Segment::resolve_exact(journal_root, day, stream, seg_name)
+            else {
+                return Vec::new();
+            };
+            if solstone_core_segment::is_calendar_segment(journal_root, &segment)
+                || solstone_core_segment::owner_deletion_state(segment.path()).ok()
+                    != Some(solstone_core_segment::OwnerDeletionState::Live)
+            {
+                return Vec::new();
+            }
+            return vec![(day.to_string(), segment)];
         }
     }
 
@@ -729,5 +805,74 @@ mod tests {
         fs::remove_file(dir.join("talents/owner_line_labels.json")).unwrap();
         assert_eq!(read(), unanswered);
         assert_eq!(check(), Ok(Some(unanswered.version.fingerprint())));
+    }
+
+    #[test]
+    fn resolve_candidates_direct_segment_skips_day_scan_and_deleted_segments() {
+        let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let root = journal.path();
+        let live = root.join("chronicle/20260304/desk/090000_300");
+        let deleted = root.join("chronicle/20260304/desk/100000_300");
+        let health = root.join("chronicle/20260304/health/110000_300");
+        let seg_shaped_stream = root.join("chronicle/20260304/080000_300/120000_300");
+        let cal = root.join("chronicle/20260304/cal/130000_300");
+        for dir in [&live, &deleted, &health, &seg_shaped_stream, &cal] {
+            fs::create_dir_all(dir).unwrap();
+            fs::write(dir.join("audio.jsonl"), "{}\n").unwrap();
+        }
+        fs::write(deleted.join("tombstone.json"), b"{}").unwrap();
+        fs::create_dir_all(root.join("streams")).unwrap();
+        fs::write(
+            root.join("streams/cal.json"),
+            json!({
+                "name": "cal",
+                "kind": "observer",
+                "host": null,
+                "platform": null,
+                "created_at": 0,
+                "last_day": null,
+                "last_segment": null,
+                "seq": 1,
+                "cid": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source": solstone_core_format::calendar::CALENDAR_SOURCE,
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let cal_seg = Segment::resolve_exact(root, "20260304", "cal", "130000_300")
+            .unwrap()
+            .unwrap();
+        assert!(solstone_core_segment::is_calendar_segment(root, &cal_seg));
+
+        let mut day_cache = BTreeMap::new();
+        let make = |path: &'static str| LinkSubject {
+            path,
+            idx: 0,
+            text: "",
+            segments: Vec::new(),
+            more_segments: false,
+            activity_record: None,
+        };
+        let found = resolve_candidates(
+            root,
+            &make("20260304/desk/090000_300/audio.jsonl"),
+            &mut day_cache,
+        );
+        assert_eq!(found.len(), 1);
+        assert!(day_cache.is_empty(), "direct lookup must not scan the day");
+
+        for skipped in [
+            "20260304/desk/100000_300/audio.jsonl",
+            "20260304/health/110000_300/audio.jsonl",
+            "20260304/080000_300/120000_300/audio.jsonl",
+            "20260304/cal/130000_300/audio.jsonl",
+            "20260304/desk/140000_300/audio.jsonl",
+        ] {
+            assert!(
+                resolve_candidates(root, &make(skipped), &mut day_cache).is_empty(),
+                "expected empty for {skipped}"
+            );
+            assert!(day_cache.is_empty());
+        }
     }
 }

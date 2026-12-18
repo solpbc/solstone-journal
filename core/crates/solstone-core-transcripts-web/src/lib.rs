@@ -316,7 +316,7 @@ struct EmbeddedAsset {
     bytes: &'static [u8],
 }
 
-pub use day::{DaySegmentRef, day_segment_list};
+pub use day::{DaySegmentRef, day_segment_list, day_segment_ref};
 
 include!(concat!(env!("OUT_DIR"), "/transcripts_assets.rs"));
 

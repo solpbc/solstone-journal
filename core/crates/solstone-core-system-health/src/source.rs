@@ -111,7 +111,7 @@ impl HealthLogSource for FilesystemHealthLogSource {
                 message: error.to_string(),
             })?
             .into_iter()
-            .filter(|path| path.is_file() && path.extension().is_some_and(|ext| ext == "jsonl"))
+            .filter(|path| path.extension().is_some_and(|ext| ext == "jsonl") && path.is_file())
             .collect::<Vec<_>>();
         paths.sort();
         Ok(paths)
@@ -188,5 +188,28 @@ mod tests {
 
         let error = day_is_complete(temporary.path(), "20990202").unwrap_err();
         assert!(matches!(error, HealthError::HealthMarker(_)));
+    }
+
+    #[test]
+    fn health_log_paths_returns_only_sorted_jsonl_files() {
+        use super::{FilesystemHealthLogSource, HealthLogSource};
+
+        let temporary = tempdir().unwrap();
+        let health = temporary.path().join("chronicle/20260304/health");
+        fs::create_dir_all(&health).unwrap();
+        fs::write(health.join("b.jsonl"), b"{}\n").unwrap();
+        fs::write(health.join("a.jsonl"), b"{}\n").unwrap();
+        fs::write(health.join("service.log"), b"line\n").unwrap();
+        fs::write(health.join("notes.txt"), b"note\n").unwrap();
+        fs::create_dir(health.join("dir.jsonl")).unwrap();
+
+        let paths = FilesystemHealthLogSource::new(temporary.path())
+            .health_log_paths("20260304")
+            .unwrap();
+        let names: Vec<_> = paths
+            .iter()
+            .map(|p| p.file_name().unwrap().to_str().unwrap())
+            .collect();
+        assert_eq!(names, vec!["a.jsonl", "b.jsonl"]);
     }
 }

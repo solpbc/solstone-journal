@@ -8,8 +8,8 @@ use std::path::Path;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use solstone_core_indexer_query::{
-    ActivityObservation, ActivityObservationRead, ConnectionBoundary, IndexAccessError,
-    QueryBoundary, read_activity_observation,
+    ActivityObservation, ActivityObservationRead, ConnectionBoundary, ConnectionIndexReader,
+    IndexAccessError, QueryBoundary, read_activity_observation,
 };
 use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
 
@@ -61,6 +61,62 @@ pub(crate) fn admit_activity(
         row_id,
         max_bytes,
     )?;
+    finish_admit_activity(
+        journal_root,
+        path,
+        idx,
+        candidate,
+        required_proof,
+        require_binding,
+        record_identity,
+        records,
+        read,
+    )
+}
+
+/// Like [`admit_activity`], reusing a single-request [`ConnectionIndexReader`]
+/// while still running a fresh SQLite read after the activity read seam.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn admit_activity_with_reader(
+    reader: &mut ConnectionIndexReader,
+    journal_root: &Path,
+    path: &str,
+    idx: i64,
+    row_id: i64,
+    candidate: Option<&str>,
+    required_proof: Option<&str>,
+    require_binding: bool,
+    record_identity: Option<&str>,
+    max_bytes: u64,
+    records: &mut ActivityRecords,
+) -> Result<ActivityAdmit, IndexAccessError> {
+    pause_activity_read_seam();
+    let read = reader.read_activity_observation(path, idx, row_id, max_bytes)?;
+    finish_admit_activity(
+        journal_root,
+        path,
+        idx,
+        candidate,
+        required_proof,
+        require_binding,
+        record_identity,
+        records,
+        read,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn finish_admit_activity(
+    journal_root: &Path,
+    path: &str,
+    idx: i64,
+    candidate: Option<&str>,
+    required_proof: Option<&str>,
+    require_binding: bool,
+    record_identity: Option<&str>,
+    records: &mut ActivityRecords,
+    read: ActivityObservationRead,
+) -> Result<ActivityAdmit, IndexAccessError> {
     if let ActivityObservationRead::NonActivity(content) = read {
         return Ok(
             if required_proof.is_none() && candidate.is_none_or(|candidate| candidate == content) {

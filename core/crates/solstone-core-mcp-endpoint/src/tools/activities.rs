@@ -700,16 +700,16 @@ pub(crate) fn activity_people_across<'a>(
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct ResolvedParticipant {
-    name: String,
-    entity_ids: Vec<String>,
-    role: ActivityRole,
+pub(crate) struct ResolvedParticipant {
+    pub(crate) name: String,
+    pub(crate) entity_ids: Vec<String>,
+    pub(crate) role: ActivityRole,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-struct ResolvedMomentPeople {
-    participants: Vec<ResolvedParticipant>,
-    unnamed_voices: usize,
+pub(crate) struct ResolvedMomentPeople {
+    pub(crate) participants: Vec<ResolvedParticipant>,
+    pub(crate) unnamed_voices: usize,
 }
 
 impl ResolvedMomentPeople {
@@ -739,7 +739,7 @@ impl ResolvedMomentPeople {
     }
 }
 
-fn resolve_activity_participants<'a>(
+pub(crate) fn resolve_activity_participants<'a>(
     records: impl Iterator<Item = &'a Map<String, Value>>,
     journal_root: Option<&Path>,
     day: Option<&str>,
@@ -1291,17 +1291,71 @@ pub(crate) fn clean_activity_record_for_wire_with_owner(
     record
 }
 
-enum EntityFilter {
+pub(crate) enum EntityFilter {
     Token {
         entity_id: String,
         folded_name: String,
     },
-    /// Words a record's names contain, or the ids of the entities this
-    /// list reaches that the words name exactly.
+    /// Words a record's names contain, or the ids and canonical folded names
+    /// of reachable entities that the words name (or alias on `whole_journal`)
+    /// exactly.
     Literal {
         target: String,
         entity_ids: HashSet<String>,
+        folded_names: HashSet<String>,
     },
+}
+
+pub(crate) fn resolve_literal_entity_filter(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    facets_to_search: &[(String, String, String)],
+    raw: &str,
+    exclude_principal_name: bool,
+    identities: &mut Option<solstone_core_facets::EntityIdentityMap>,
+) -> Result<EntityFilter, DispatchError> {
+    let target = fold_literal(raw);
+    let mut entity_ids = HashSet::new();
+    let mut folded_names = HashSet::new();
+    // A record can name an entity by its id (merges before 2.0.82 wrote the
+    // survivor's id where its name belonged) or by canonical display name.
+    // Words that are a reachable entity's name find those records too when the
+    // connection reads entities. On `whole_journal` connections with entities
+    // granted, global aliases (`aka`) also match non-principal entities; on
+    // facet-scoped connections, `aka` stays excluded.
+    if snapshot.categories.contains(&AdmittedCategory::Entities) {
+        let allow_aka = crate::dispatch::allows_global_aka(snapshot);
+        for (_, facet_dir, _) in facets_to_search {
+            if identities.is_none() {
+                // Reads every entity in the journal once across all facets.
+                *identities = Some(
+                    solstone_core_facets::read_identity_map(journal_root)
+                        .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?,
+                );
+            }
+            let identity_map = identities.as_ref().expect("read above");
+            for item in read_scoped_entities_resolved(journal_root, facet_dir, identity_map)? {
+                let is_principal = solstone_core_entity::identity_is_principal(&item.identity);
+                let canonical = fold_literal(&entity_name(&item.identity));
+                let name_matched =
+                    (!exclude_principal_name || !is_principal) && canonical == target;
+                let aka_matched = allow_aka
+                    && !is_principal
+                    && crate::dispatch::entity_aka_matches_exact(&item.identity, &target);
+                if name_matched || aka_matched {
+                    entity_ids.insert(item.entity_id);
+                    if !canonical.is_empty() {
+                        folded_names.insert(canonical);
+                    }
+                }
+            }
+        }
+    }
+    Ok(EntityFilter::Literal {
+        target,
+        entity_ids,
+        folded_names,
+    })
 }
 
 fn resolve_entity_filter(
@@ -1310,6 +1364,8 @@ fn resolve_entity_filter(
     snapshot: &ConnectionReadSnapshot,
     facets_to_search: &[(String, String, String)],
     raw: &str,
+    exclude_principal_name: bool,
+    identities: &mut Option<solstone_core_facets::EntityIdentityMap>,
 ) -> Result<EntityFilter, DispatchError> {
     if is_framed_entity_token(raw) {
         if !snapshot.categories.contains(&AdmittedCategory::Entities) {
@@ -1365,30 +1421,21 @@ fn resolve_entity_filter(
             folded_name: fold_literal(&entity_name(&item.identity)),
         })
     } else {
-        let target = fold_literal(raw);
-        let mut entity_ids = HashSet::new();
-        // A record can name an entity by its id: merges before 2.0.82
-        // wrote the survivor's id where its name belonged. Words that are
-        // a reachable entity's name find those records too, and only for
-        // a connection that reads entities. An aka is never matched: it
-        // stays out of every answer.
-        if snapshot.categories.contains(&AdmittedCategory::Entities) {
-            // It reads every entity in the journal, so once for all facets.
-            let identities = solstone_core_facets::read_identity_map(journal_root)
-                .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
-            for (_, facet_dir, _) in facets_to_search {
-                for item in read_scoped_entities_resolved(journal_root, facet_dir, &identities)? {
-                    if fold_literal(&entity_name(&item.identity)) == target {
-                        entity_ids.insert(item.entity_id);
-                    }
-                }
-            }
-        }
-        Ok(EntityFilter::Literal { target, entity_ids })
+        resolve_literal_entity_filter(
+            journal_root,
+            snapshot,
+            facets_to_search,
+            raw,
+            exclude_principal_name,
+            identities,
+        )
     }
 }
 
-fn participant_matches_filter(participant: &ResolvedParticipant, filter: &EntityFilter) -> bool {
+pub(crate) fn participant_matches_filter(
+    participant: &ResolvedParticipant,
+    filter: &EntityFilter,
+) -> bool {
     match filter {
         EntityFilter::Token {
             entity_id,
@@ -1398,13 +1445,19 @@ fn participant_matches_filter(participant: &ResolvedParticipant, filter: &Entity
                 || participant.name == *entity_id
                 || fold_literal(&participant.name) == *folded_name
         }
-        EntityFilter::Literal { target, entity_ids } => {
+        EntityFilter::Literal {
+            target,
+            entity_ids,
+            folded_names,
+        } => {
+            let folded = fold_literal(&participant.name);
             participant
                 .entity_ids
                 .iter()
                 .any(|id| entity_ids.contains(id))
                 || entity_ids.contains(&participant.name)
-                || fold_literal(&participant.name).contains(target.as_str())
+                || folded_names.contains(&folded)
+                || folded.contains(target.as_str())
         }
     }
 }
@@ -1415,8 +1468,15 @@ fn entity_names_match_filter(entities: &[String], filter: &EntityFilter) -> bool
             entity_id,
             folded_name,
         } => entity == entity_id || fold_literal(entity) == *folded_name,
-        EntityFilter::Literal { target, entity_ids } => {
-            entity_ids.contains(entity) || fold_literal(entity).contains(target.as_str())
+        EntityFilter::Literal {
+            target,
+            entity_ids,
+            folded_names,
+        } => {
+            let folded = fold_literal(entity);
+            entity_ids.contains(entity)
+                || folded_names.contains(&folded)
+                || folded.contains(target.as_str())
         }
     })
 }
@@ -1657,6 +1717,7 @@ pub(crate) fn execute_list(
             all_facets
         };
 
+    let mut filter_identities = None;
     let entity_filter: Option<EntityFilter> = match request.entity.as_deref() {
         Some(raw) => Some(resolve_entity_filter(
             journal_root,
@@ -1664,6 +1725,8 @@ pub(crate) fn execute_list(
             snapshot,
             &facets_to_search,
             raw,
+            false,
+            &mut filter_identities,
         )?),
         None => None,
     };
@@ -1674,6 +1737,8 @@ pub(crate) fn execute_list(
             snapshot,
             &facets_to_search,
             raw,
+            true,
+            &mut filter_identities,
         )?),
         None => None,
     };
