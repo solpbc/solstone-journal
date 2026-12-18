@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.114] - 2026-12-18
+
+this update brings everything listed under 2.0.113. if you're updating from 2.0.111, it brings everything listed under 2.0.112 too.
+
 ### Fixed
 
 - in 2.0.113, some journals stopped letting any paired device connect. this could happen if one of your devices was paired in june 2026 or earlier, if your journal was first set up on linux before 2.0.66, or if it's kept on a drive that doesn't store file permissions, as some external and network drives don't. your devices can connect again without being paired again, though on some of those drives they still can't.
