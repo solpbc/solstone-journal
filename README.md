@@ -255,6 +255,7 @@ The complete Make table, the layer-hygiene rules every change must respect, and 
 |----------|------|
 | install, set up, migrate, upgrade, uninstall | [INSTALL.md](INSTALL.md) |
 | what reaches a provider, and what never leaves | [DATA-FLOW.md](DATA-FLOW.md) |
+| what the journal remembers, how, and where its limits are, in the Agent Memory System Card format | [docs/AMS_CARD.md](docs/AMS_CARD.md) |
 | choosing where thinking runs | [docs/PROVIDERS.md](docs/PROVIDERS.md), [INSTALL.md § choosing a provider](INSTALL.md#choosing-a-provider) |
 | something is wrong with a running journal | [docs/DOCTOR.md](docs/DOCTOR.md), then `solstone journal doctor` |
 | what changed, release by release | [CHANGELOG.md](CHANGELOG.md) |
