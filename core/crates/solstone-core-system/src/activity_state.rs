@@ -1403,7 +1403,15 @@ pub fn rederive_with_facet(
             .as_ref()?;
         let resolved = declarations.as_ref()?.live_name_for_reference(name);
         let name = resolved.as_deref().unwrap_or(name);
-        if inventory.unreadable.iter().any(|f| f == name) {
+        // A rename or merge points at an ID. An unreadable successor
+        // cannot supply that ID, so its old name looks missing as well.
+        if inventory.unreadable.iter().any(|f| f == name)
+            || (resolved.is_none()
+                && !inventory.unreadable.is_empty()
+                && solstone_core_facets::retired_facet_entry(journal, name)
+                    .ok()?
+                    .is_some_and(|entry| entry.redirects()))
+        {
             return None;
         }
         Some(

@@ -318,6 +318,28 @@ fn check_glow_grouping(refresh_first: bool, weak_edges: bool) {
             rederive(&context.journal, DAY, &record),
             Rederived::Removed
         ));
+        // A renamed destination can be temporarily unreadable. Narrow
+        // membership and withhold old evidence until it can be resolved.
+        let successor = "11111111-1111-4111-8111-111111111111";
+        fs::write(
+            context.journal.join("facets/retired.json"),
+            json!({"names":{"previous":{"state":"renamed","successor":successor}}}).to_string(),
+        )
+        .unwrap();
+        sense["facets"][0]["facet"] = json!("previous");
+        fs::write(&path, sense.to_string()).unwrap();
+        fs::remove_file(&declaration).unwrap();
+        fs::create_dir(&declaration).unwrap();
+        let Rederived::Changed(held) = rederive(&context.journal, DAY, &record) else {
+            panic!("unreadable successor must not delete an activity");
+        };
+        assert_eq!(held["segments"], json!(["095700_1", "095900_1"]));
+        assert_eq!(held["active_entities"], json!([]));
+        fs::remove_dir(&declaration).unwrap();
+        fs::write(&declaration, json!({"id":successor}).to_string()).unwrap();
+        assert!(
+            matches!(rederive(&context.journal, DAY, &record),Rederived::Changed(row) if row["active_entities"] == held["segments"])
+        );
         fs::write(&path, original).unwrap();
         fs::rename(&away, &middle).unwrap();
         assert!(
