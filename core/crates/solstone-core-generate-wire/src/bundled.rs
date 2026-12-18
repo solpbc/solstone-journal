@@ -285,6 +285,41 @@ mod tests {
     }
 
     #[test]
+    fn bundled_startup_refusals_use_public_readiness_codes() {
+        let journal = tempfile::tempdir().unwrap();
+        let input = bundled_input(&request(), journal.path()).unwrap();
+        let mut transport = WireGenerateTransport::default();
+        for (outcome, expected) in [
+            (
+                ConnectOutcome::Loading {
+                    reason: "starting".into(),
+                },
+                "local_model_loading",
+            ),
+            (
+                ConnectOutcome::NotReady {
+                    reason: "no port".into(),
+                },
+                "local_model_not_ready",
+            ),
+        ] {
+            let GenerateResult::Failure(failure) =
+                generate_with(input.clone(), &mut transport, |_| outcome)
+            else {
+                panic!("expected refusal before inference");
+            };
+            let refusal = crate::refusal_for(
+                &crate::LaneOutcome::BundledFailure(Box::new(failure)),
+                "local",
+                None,
+            );
+            assert_eq!(refusal.reason_code.unwrap().as_wire(), expected);
+            assert!(refusal.retryable && refusal.blocking);
+            assert!(transport.posts.is_empty());
+        }
+    }
+
+    #[test]
     fn bundled_completion_transport_failures_allow_retry_after_recovery() {
         let journal = tempfile::tempdir().expect("temporary journal");
         let request = oracle_generate_request("hello world", Some("Return JSON."), None);

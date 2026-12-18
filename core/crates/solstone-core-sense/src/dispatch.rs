@@ -3097,7 +3097,7 @@ mod tests {
             let temp = tempfile::tempdir().unwrap();
             let dir = temp.path().join("chronicle/20260812/one/120000_1");
             fs::create_dir_all(&dir).unwrap();
-            for file in ["audio.flac", "audio2.flac"] {
+            for file in ["audio.flac", "browser_audio.flac"] {
                 fs::write(dir.join(file), b"audio").unwrap();
             }
             if outage {
@@ -3124,7 +3124,7 @@ printf '{"raw":"%s","_solstone_processing":{"schema":"solstone.processing.v1","s
             );
             let mut msg = observing("one", "120000_1");
             msg.extra
-                .insert("files".into(), json!(["audio.flac", "audio2.flac"]));
+                .insert("files".into(), json!(["audio.flac", "browser_audio.flac"]));
             dispatcher.handle(&msg);
             let event = loop {
                 let e = rx.recv_timeout(Duration::from_secs(15)).unwrap();
@@ -3141,7 +3141,7 @@ printf '{"raw":"%s","_solstone_processing":{"schema":"solstone.processing.v1","s
                 2
             );
             assert_eq!(
-                fs::read_to_string(dir.join("audio2.flac.calls"))
+                fs::read_to_string(dir.join("browser_audio.flac.calls"))
                     .unwrap()
                     .lines()
                     .count(),

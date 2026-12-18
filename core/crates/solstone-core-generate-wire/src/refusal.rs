@@ -51,7 +51,13 @@ pub fn refusal_for(
         ),
         LaneOutcome::BundledFailure(failure) => (
             RefusalReason::ProviderResponseInvalid,
-            failure.reason_code.clone(),
+            // The bundled runtime names readiness locally. Translate at
+            // this boundary so every client sees the public generate codes.
+            match failure.reason_code.as_deref() {
+                Some("model_loading") => Some("local_model_loading".into()),
+                Some("model_not_ready") => Some("local_model_not_ready".into()),
+                _ => failure.reason_code.clone(),
+            },
             LIVE_PROVIDER_FAILURE_DETAIL,
         ),
         LaneOutcome::EndpointFailure(failure) => {

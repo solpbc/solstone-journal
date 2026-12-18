@@ -4231,8 +4231,8 @@ mod tests {
             let raw = b"retained synthetic speech";
             fs::write(path.join("audio.wav"), raw).unwrap();
             if live {
-                fs::write(path.join("audio2.wav"), raw).unwrap();
-                fs::write(path.join("audio2.jsonl"), "{\"raw\":\"audio2.wav\"}\n{\"start\":\"09:00:02\",\"text\":\"The second recording was already available.\"}\n").unwrap();
+                fs::write(path.join("browser_audio.wav"), raw).unwrap();
+                fs::write(path.join("browser_audio.jsonl"), "{\"raw\":\"browser_audio.wav\"}\n{\"start\":\"09:00:02\",\"text\":\"The second recording was already available.\"}\n").unwrap();
             }
             let failure = serde_json::json!({
                 "raw":"audio.wav", "_solstone_processing": {
@@ -4255,17 +4255,34 @@ mod tests {
             // same ordinary segment execution; no refresh or diagnostic rescue.
             fs::write(path.join("audio.jsonl"), "{\"raw\":\"audio.wav\"}\n{\"start\":\"09:00:00\",\"text\":\"Maya checked the pump; an unidentified speaker requested supplies.\"}\n").unwrap();
             run_segment(&context, journal.path(), segment, false, live);
-            assert_eq!(
-                recorder
-                    .requests
-                    .lock()
-                    .unwrap()
-                    .iter()
-                    .filter(|request| request.name == "sense")
-                    .count(),
-                1,
-                "live={live}"
-            );
+            use solstone_core_talent_runtime::{
+                ExecutionContext,
+                prepare::{PrepareMode, RuntimePaths, prepare},
+            };
+            let requests = recorder.requests.lock().unwrap();
+            let mut summaries = requests.iter().filter(|request| request.name == "sense");
+            let request = summaries.next().expect("dispatch after recovery");
+            assert!(summaries.next().is_none());
+            let mut config = request.config.clone();
+            config.insert("name".into(), Value::String(request.name.clone()));
+            let prepared = prepare(
+                config,
+                &RuntimePaths {
+                    talent_root: context.talent_root.clone(),
+                    apps_root: context.apps_root.clone(),
+                    templates_dir: roots.path().join("templates"),
+                },
+                &ExecutionContext {
+                    journal: journal.path().to_path_buf(),
+                },
+                PrepareMode::Execute,
+            )
+            .unwrap();
+            let transcript = prepared.config["transcript"].as_str().unwrap();
+            assert!(transcript.contains("Maya checked the pump"));
+            if live {
+                assert!(transcript.contains("The second recording was already available"));
+            }
             assert_eq!(fs::read(path.join("audio.wav")).unwrap(), raw);
         }
     }
