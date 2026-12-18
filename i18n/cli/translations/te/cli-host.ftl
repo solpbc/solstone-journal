@@ -3611,3 +3611,43 @@ journal.cli.host.windows.service.switch.restart = { $target } లోని జ�
 journal.cli.host.windows.service.switch.check.folder = { $previous } నుంచి { $target } కు మారిందో లేదో నిర్ధారించలేకపోయాం. మీరు ఏ ఫోల్డర్‌ను ఉపయోగించాలనుకుంటున్నారో చూసుకుని, మళ్లీ దాన్ని ఎంచుకోవడానికి ప్రయత్నించండి. కుదరకపోతే సపోర్ట్‌ను సంప్రదించండి.
 journal.cli.host.windows.service.switch.changed = ఫోల్డర్ మార్చేటప్పుడు మీ జర్నల్ ఫోల్డర్ సెట్టింగ్‌లు మారాయి. మళ్లీ ప్రయత్నించే ముందు మీరు ఏ ఫోల్డర్‌ను ఉపయోగించాలనుకుంటున్నారో చూసుకోండి.
 journal.cli.host.windows.service.task.profile.unconfirmed = సేవ్ అయిన సర్వీస్ పని ప్రొఫైల్‌ను నిర్ధారించలేకపోయాం
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }{ $val_everyday } లేదా { $val_everything } వర్తింపజేయండి (అందుబాటులో ఉన్నప్పుడు టైల్‌లు ఉంటాయి){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }టైల్ ఫైళ్లను చదవడానికి మరియు టైల్‌లను సూచించడానికి అనుమతించండి ({ $flag_preset } లేదా { $opt_tiles } ఇవ్వకపోతే ఆఫ్‌లో ఉంటుంది; ప్రతి { $sub_set } ఉన్న అనుమతులను భర్తీ చేస్తుంది){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }{ $flag_preset } లేదా { $flag_category } ఉపయోగిస్తున్నప్పుడు టైల్‌లను ఆఫ్ చేయండి (అన్ని అనుమతులను తొలగించడానికి { $sub_clear } ఉపయోగించండి){ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = { $connection } కనెక్షన్‌కు { $literal_mcp } టైల్ అనుమతిని సెట్ చేశాం.
+
+journal.cli.host.mcp.permission.tiles.on = టైల్‌లు: ఆన్ (చదవడం మరియు సూచించడం)
+
+journal.cli.host.mcp.permission.tiles.off = టైల్‌లు: ఆఫ్
+
+journal.cli.host.mcp.permission.tiles.unreadable = టైల్‌లు: చదవలేకపోయాం (ఆఫ్‌లో ఉన్నట్లుగా పరిగణించబడింది)
+
+journal.cli.host.mcp.permission.list.tiles.on = టైల్‌లు: ఆన్
+
+journal.cli.host.mcp.permission.list.tiles.off = టైల్‌లు: ఆఫ్
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = టైల్‌లు: చదవలేకపోయాం
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }టైల్‌లు: ఆన్ (చదవడం మరియు సూచించడం)
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }టైల్‌లు: చదవలేకపోయాం
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: ఈ బిల్డ్‌లో టైల్ అనుమతులు కంపైల్ చేయబడలేదు
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: { $values } నుండి ఒక ప్రీసెట్ ఎంచుకోండి
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } ను { $flag_category } లేదా { $flag_places_precision } తో కలిపి ఉపయోగించలేరు
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } కు { $flag_preset } లేదా కనీసం ఒక { $flag_category } కావాలి
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: లోపం: { $flag_tiles } మరియు { $flag_no_tiles } ను కలిపి ఉపయోగించలేరు
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: లోపం: { $flag_no_tiles } కు { $flag_preset } లేదా కనీసం ఒక { $flag_category } కావాలి; అన్ని అనుమతులను తొలగించడానికి { $sub_clear } ఉపయోగించండి
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: లోపం: { $flag_preset }, కనీసం ఒక { $flag_category }, లేదా { $flag_tiles } ఇవ్వండి
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: లోపం: { $flag } తర్వాత ఆర్గ్యుమెంట్ కావాలి
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: లోపం: ప్రీసెట్ సరైన { $term } అయి ఖాళీగా ఉండకూడదు
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: లోపం: { $flag } ఒక్కసారి మాత్రమే ఇవ్వవచ్చు

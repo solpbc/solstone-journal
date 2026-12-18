@@ -1,0 +1,16 @@
+{
+  "description": "Agents and connect views. Checkbox label allowing an agent to read tile files and suggest new tiles or updates.",
+  "context": "Journal window. Single permission checkbox for tiles, separate from journal content.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "82d2e73a60b340a1bed06fa7dbe95b489248ab0fdc21f07e35bc5b9e4b6f2743",
+  "max_length": 80,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

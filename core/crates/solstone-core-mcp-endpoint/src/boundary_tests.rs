@@ -22592,7 +22592,7 @@ fn places_precision_tiers_roster_week_cap_dedup_hidden_suppression_and_tools_lis
         let tools_arr = tools["tools"].as_array().unwrap();
         assert_eq!(
             tools_arr.len(),
-            expected_tools - usize::from(!crate::suggestions::suggestions_ready())
+            13 - usize::from(!crate::suggestions::suggestions_ready())
         );
         for tool in tools_arr {
             let schema = tool["inputSchema"].as_object().unwrap();

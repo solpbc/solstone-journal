@@ -2442,6 +2442,109 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(p.q('[data-connection="oauth:g-media"]'), 'back from activity returns to agents home');
   });
 
+  await test('tiles is a single separate permission checkbox, presets check it, tiles-only never widens, and unreadable omits tiles on save', async () => {
+    const tilesSummary = journalContext({}).JournalI18n.renderEnglish('journal.window.agents.tiles.permission.summary');
+    const nothingText = journalContext({}).JournalI18n.renderEnglish('journal.window.agents.window.explanation.nothing.until.you.choose');
+    const tilesUnreadable = journalContext({}).JournalI18n.renderEnglish('journal.window.agents.tiles.permission.unreadable');
+    const accessLabel = journalContext({}).JournalI18n.renderEnglish('journal.window.agents.visible.text.access');
+
+    const saved = [];
+    const conns = [
+      connection('bearer', 'b-none', 'Fresh Key', 'local', { permission: null, tiles: false, pending_tile_suggestions: 0 }),
+      connection('bearer', 'b-tiles', 'Tiles Only', 'local', { permission: null, tiles: true, pending_tile_suggestions: 0 }),
+      connection('oauth', 'o-both', 'Both Agent', 'local', {
+        permission: { read: { categories: ['transcripts'], scope: { kind: 'whole_journal' } } },
+        tiles: true,
+        pending_tile_suggestions: 1,
+      }),
+      connection('oauth', 'o-unreadable', 'Unreadable Agent', 'local', {
+        permission: { read: { categories: ['transcripts'], scope: { kind: 'whole_journal' } } },
+        tiles: null,
+        pending_tile_suggestions: 0,
+      }),
+    ];
+    const { answers } = living({ local_door: DOOR_ON, tiles_enabled: true, connections: conns }, {
+      'PUT /app/agents/api/connections/bearer/b-tiles/permission': (_b, _u, opts) => { saved.push(['b-tiles', JSON.parse(opts.body)]); return { ok: true }; },
+      'PUT /app/agents/api/connections/oauth/o-both/permission': (_b, _u, opts) => { saved.push(['o-both', JSON.parse(opts.body)]); return { ok: true }; },
+      'PUT /app/agents/api/connections/oauth/o-unreadable/permission': (_b, _u, opts) => { saved.push(['o-unreadable', JSON.parse(opts.body)]); return { ok: true }; },
+      'PUT /app/agents/api/connections/bearer/b-none/permission': (_b, _u, opts) => { saved.push(['b-none', JSON.parse(opts.body)]); return { ok: true }; },
+    });
+    const p = await boot(env, '/app/agents/', { answers });
+
+    // 1. List summaries: nothing-until-you-choose ONLY when neither read nor tiles is granted.
+    const rowNone = p.q('[data-connection="bearer:b-none"]');
+    const rowTiles = p.q('[data-connection="bearer:b-tiles"]');
+    const rowBoth = p.q('[data-connection="oauth:o-both"]');
+    assert.ok(rowNone.textContent.includes(nothingText), `fresh key summary: ${rowNone.textContent}`);
+    assert.ok(!rowNone.textContent.includes(tilesSummary), 'fresh key omits tiles summary');
+    assert.ok(rowTiles.textContent.includes(tilesSummary), `tiles-only summary: ${rowTiles.textContent}`);
+    assert.ok(!rowTiles.textContent.includes(nothingText), 'tiles-only does not say nothing until you choose');
+    assert.ok(rowBoth.textContent.includes(tilesSummary), `both summary includes tiles: ${rowBoth.textContent}`);
+
+    // 2. Fresh key details: tiles checkbox starts unchecked, outside .kind-checks, no switch, no suggestions card.
+    await goTo(p, 'bearer:b-none');
+    assert.ok(p.q('[data-tiles-permission-group]'), 'tiles permission group rendered');
+    assert.strictEqual(p.q('[data-tile-suggestions-switch]'), null, 'old switch removed');
+    assert.strictEqual(p.q('[data-tile-suggestions-card]'), null, 'suggestions card hidden when 0 pending');
+    const freshTiles = p.q('input[name="tiles"]');
+    assert.strictEqual(freshTiles.checked, false, 'fresh key tiles starts unchecked');
+    assert.strictEqual(p.qa('.kind-checks input[name="tiles"]').length, 0, 'tiles checkbox is outside journal kind-checks');
+    // Preset everyday checks tiles; save transmits tiles: true.
+    p.press(p.q('[data-perm-preset="everyday"]'));
+    await settle();
+    assert.strictEqual(p.q('input[name="tiles"]').checked, true, 'everyday checks tiles');
+    await keyPress(p, p.q('[data-save-permission="bearer:b-none"]'));
+    assert.strictEqual(saved.at(-1)[0], 'b-none');
+    assert.strictEqual(saved.at(-1)[1].tiles, true);
+
+    // 3. Tiles-only details: picker leaves ALL journal category checkboxes unchecked (never silently widens).
+    await goTo(p, 'bearer:b-tiles');
+    const checkedCats = p.qa('input[name="category"]').filter((el) => el.checked);
+    assert.strictEqual(checkedCats.length, 0, `tiles-only leaves all categories unchecked: ${checkedCats.map((e) => e.value)}`);
+    const tilesBox = p.q('input[name="tiles"]');
+    assert.strictEqual(tilesBox.checked, true, 'tiles-only checks tiles box');
+    // Unchecking tiles and saving sends categories: [], tiles: false.
+    tilesBox.checked = false;
+    await keyPress(p, p.q('[data-save-permission="bearer:b-tiles"]'));
+    assert.strictEqual(saved.at(-1)[0], 'b-tiles');
+    assert.deepStrictEqual(saved.at(-1)[1].categories, []);
+    assert.strictEqual(saved.at(-1)[1].tiles, false);
+
+    // 4. Both + 1 pending suggestion: suggestions card renders without switch; everything preset checks tiles.
+    await goTo(p, 'oauth:o-both');
+    assert.ok(p.q('[data-tile-suggestions-card]'), 'suggestions card renders when pending > 0');
+    assert.strictEqual(p.q('[data-tile-suggestions-switch]'), null, 'suggestions card has no switch');
+    p.q('input[name="tiles"]').checked = false;
+    p.press(p.q('[data-perm-preset="everything"]'));
+    await settle();
+    assert.strictEqual(p.q('input[name="tiles"]').checked, true, 'everything checks tiles');
+    await keyPress(p, p.q('[data-save-permission="oauth:o-both"]'));
+    assert.strictEqual(saved.at(-1)[1].tiles, true);
+
+    // 5. Unreadable tiles (null): checkbox disabled, shows unreadable description, omitted from PUT payload on save.
+    await goTo(p, 'oauth:o-unreadable');
+    const unreadBox = p.q('input[name="tiles"]');
+    assert.strictEqual(unreadBox.disabled, true, 'unreadable tiles checkbox is disabled');
+    assert.strictEqual(unreadBox.checked, false, 'unreadable tiles checkbox is unchecked');
+    assert.ok(p.q('[data-tiles-permission-group]').textContent.includes(tilesUnreadable), 'unreadable description shown');
+    await keyPress(p, p.q('[data-save-permission="oauth:o-unreadable"]'));
+    assert.strictEqual(saved.at(-1)[0], 'o-unreadable');
+    assert.strictEqual('tiles' in saved.at(-1)[1], false, 'unreadable tiles omitted from PUT payload');
+
+    // 6. When tiles_enabled is false, all tiles controls and summary fragments are hidden.
+    const { answers: offAnswers } = living({ local_door: DOOR_ON, tiles_enabled: false, connections: [
+      connection('bearer', 'b-off', 'No Tiles Build', 'local', { permission: null, tiles: true, pending_tile_suggestions: 3 }),
+    ] });
+    const pOff = await boot(env, '/app/agents/', { answers: offAnswers });
+    assert.ok(pOff.q('[data-connection="bearer:b-off"]').textContent.includes(nothingText), 'off build ignores tiles in summary');
+    assert.ok(!pOff.q('[data-connection="bearer:b-off"]').textContent.includes(tilesSummary));
+    await goTo(pOff, 'bearer:b-off');
+    assert.strictEqual(pOff.q('[data-tiles-permission-group]'), null);
+    assert.strictEqual(pOff.q('input[name="tiles"]'), null);
+    assert.strictEqual(pOff.q('[data-tile-suggestions-card]'), null);
+    assert.ok(accessLabel.length > 0);
+  });
+
   return cases;
 };
 

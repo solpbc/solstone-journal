@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- tiles is now a standard agent permission covering reading tile files and suggesting new tiles or updates, and suggestions still wait for your review in the tiles view. it is included in the everyday and everything presets, unchecked in custom on the connect page, and off for new keys until you turn it on in the agents view. from the command line, `solstone journal mcp permission set` replaces existing permissions: `--preset everyday` and `--preset everything` include tiles (add `--no-tiles` to leave tiles off), `--tiles` allows tiles, and `--category` without `--tiles` turns tiles off. new connections with no permission chosen no longer get tile access, and the separate tile-suggestions switch in the agents view has moved into each connection's permissions. existing connections keep their current tile access on upgrade. the agents list, connect dialog, and connection details now include tiles in the permission summary when it is on.
+
 ### Fixed
 
 - in 2.0.113, some journals stopped letting any paired device connect. this could happen if one of your devices was paired in june 2026 or earlier, if your journal was first set up on linux before 2.0.66, or if it's kept on a drive that doesn't store file permissions, as some external and network drives don't. your devices can connect again without being paired again, though on some of those drives they still can't.

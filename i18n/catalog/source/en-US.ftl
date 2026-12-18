@@ -32176,3 +32176,29 @@ journal.window.network.pair.movedbody = the old pairing for { $device } can no l
 journal.window.network.pair.movehelp = if you didn't make this move, review your paired devices.
 
 journal.window.network.pair.devices = review devices
+
+journal.window.agents.tiles.permission.heading = tiles
+
+journal.window.agents.tiles.permission.label = read and suggest tiles
+
+journal.window.agents.tiles.permission.description = read the files in any tile and suggest new tiles or updates for you to review in the tiles view. can't read what a tile saves, and only you can add or update tiles.
+
+journal.window.agents.tiles.permission.summary = read and suggest tiles
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = tiles permission couldn't be read right now. tile access stays off until your journal can read it again.
+
+journal.window.agents.connection.permissions.heading.all = permissions for { $agent_name }
+
+journal.window.agents.visible.text.access = access
+
+journal.window.agents.button.label.change.permissions = change permissions
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = every connected agent can save and recall its own notes. these choices control journal reads and tiles.
+
+journal.window.oauth.receipt.tiles.note = suggestions wait for your review in the tiles view
+
+journal.window.oauth.scope.required.after.code.tiles = choose at least one kind of material, or choose read and suggest tiles. if you choose kinds of material, keep all facets of your journal checked or pick at least one facet.
+
+journal.window.oauth.reconnect.edit.heading.all = change permissions for { $agent_name }

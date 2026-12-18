@@ -767,6 +767,11 @@ fn mcp_subcommand_help(locale: &str, words: &[&str]) -> String {
                 "journal.cli.host.mcp.permission.set.help.places.precision",
                 &[],
             ));
+            help.push_str(&solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.host.mcp.permission.set.help.tiles",
+                &[],
+            ));
             use std::fmt::Write as _;
             for kind in solstone_core_format::content::kinds::permission_kinds() {
                 let copy = kind
@@ -1439,9 +1444,11 @@ pub enum McpPermissionCommand {
     },
     Set {
         target: McpTarget,
+        preset: Option<String>,
         categories: Vec<String>,
         facets: Vec<String>,
         places_precision: Option<String>,
+        tiles: Option<bool>,
     },
     Clear {
         target: McpTarget,
@@ -4427,12 +4434,77 @@ fn parse_mcp_permission_set(
     args: &[OsString],
 ) -> Result<McpPermissionCommand, McpUsageError> {
     let mut target_args = Vec::new();
+    let mut preset: Option<String> = None;
     let mut categories = Vec::new();
     let mut facets = Vec::new();
     let mut places_precision: Option<String> = None;
+    let mut tiles: Option<bool> = None;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
-        if arg == OsStr::new("--category") {
+        if arg == OsStr::new("--preset") {
+            let value = iter.next().ok_or_else(|| {
+                McpUsageError(copy.diagnostic(
+                    "journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset",
+                    [("command", &copy.command)],
+                    || "expected argument after --preset".to_owned(),
+                ))
+            })?;
+            let value = value
+                .to_str()
+                .filter(|value| !value.is_empty())
+                .ok_or_else(|| {
+                    McpUsageError(copy.diagnostic(
+                        "journal.cli.host.parser.mcp.permission.set.preset.nonempty",
+                        [("command", &copy.command)],
+                        || "preset must be valid UTF-8 and nonempty".to_owned(),
+                    ))
+                })?;
+            if preset.is_some() {
+                return Err(McpUsageError(copy.diagnostic(
+                    "journal.cli.host.parser.mcp.permission.set.preset.repeated",
+                    [("command", &copy.command)],
+                    || "--preset may only be given once".to_owned(),
+                )));
+            }
+            preset = Some(value.to_owned());
+        } else if let Some(value) = arg
+            .to_str()
+            .and_then(|value| value.strip_prefix("--preset="))
+        {
+            if value.is_empty() {
+                return Err(McpUsageError(copy.diagnostic(
+                    "journal.cli.host.parser.mcp.permission.set.preset.nonempty",
+                    [("command", &copy.command)],
+                    || "preset must be valid UTF-8 and nonempty".to_owned(),
+                )));
+            }
+            if preset.is_some() {
+                return Err(McpUsageError(copy.diagnostic(
+                    "journal.cli.host.parser.mcp.permission.set.preset.repeated",
+                    [("command", &copy.command)],
+                    || "--preset may only be given once".to_owned(),
+                )));
+            }
+            preset = Some(value.to_owned());
+        } else if arg == OsStr::new("--tiles") {
+            if tiles == Some(false) {
+                return Err(McpUsageError(copy.diagnostic(
+                    "journal.cli.host.parser.mcp.permission.set.tiles.conflict",
+                    [("command", &copy.command)],
+                    || "--tiles and --no-tiles cannot be combined".to_owned(),
+                )));
+            }
+            tiles = Some(true);
+        } else if arg == OsStr::new("--no-tiles") {
+            if tiles == Some(true) {
+                return Err(McpUsageError(copy.diagnostic(
+                    "journal.cli.host.parser.mcp.permission.set.tiles.conflict",
+                    [("command", &copy.command)],
+                    || "--tiles and --no-tiles cannot be combined".to_owned(),
+                )));
+            }
+            tiles = Some(false);
+        } else if arg == OsStr::new("--category") {
             let value = iter.next().ok_or_else(|| {
                 McpUsageError(copy.diagnostic(
                     "journal.cli.host.parser.mcp.permission.set.expected.argument.after.category",
@@ -4544,18 +4616,35 @@ fn parse_mcp_permission_set(
         }
     }
     let target = parse_mcp_target(copy, &target_args)?;
-    if categories.is_empty() {
-        return Err(McpUsageError(copy.diagnostic(
-            "journal.cli.host.parser.mcp.permission.set.at.least.one.category.is.required",
-            [("command", &copy.command)],
-            || "at least one --category is required".to_owned(),
-        )));
+    if preset.is_none() && categories.is_empty() {
+        match tiles {
+            Some(true) => {}
+            Some(false) => {
+                return Err(McpUsageError(copy.diagnostic(
+                    "journal.cli.host.parser.mcp.permission.set.notiles.alone",
+                    [("command", &copy.command)],
+                    || {
+                        "--no-tiles requires --preset or at least one --category; use clear to remove all permissions"
+                            .to_owned()
+                    },
+                )));
+            }
+            None => {
+                return Err(McpUsageError(copy.diagnostic(
+                    "journal.cli.host.parser.mcp.permission.set.choice.required",
+                    [("command", &copy.command)],
+                    || "pass --preset, at least one --category, or --tiles".to_owned(),
+                )));
+            }
+        }
     }
     Ok(McpPermissionCommand::Set {
         target,
+        preset,
         categories,
         facets,
         places_precision,
+        tiles,
     })
 }
 
@@ -10822,9 +10911,11 @@ mod tests {
                         client_id: "client-1".to_owned(),
                         created_at: Some("2026-09-13T18:00:00Z".to_owned()),
                     },
+                    preset: None,
                     categories: vec!["transcripts".to_owned()],
                     facets: vec!["work".to_owned()],
                     places_precision: None,
+                    tiles: None,
                 }
             )))
         );
@@ -10845,9 +10936,11 @@ mod tests {
                     target: McpTarget::Token {
                         label: "test-agent".to_owned(),
                     },
+                    preset: None,
                     categories: vec!["places".to_owned()],
                     facets: Vec::new(),
                     places_precision: Some("approx".to_owned()),
+                    tiles: None,
                 }
             )))
         );
@@ -10867,9 +10960,11 @@ mod tests {
                     target: McpTarget::Token {
                         label: "test-agent".to_owned(),
                     },
+                    preset: None,
                     categories: vec!["places".to_owned()],
                     facets: Vec::new(),
                     places_precision: Some("names".to_owned()),
+                    tiles: None,
                 }
             )))
         );
@@ -10891,6 +10986,132 @@ mod tests {
                 "--places-precision may only be given once".to_owned()
             )))
         );
+        assert_eq!(
+            evaluate_args(&args(&[
+                "mcp",
+                "permission",
+                "set",
+                "--token",
+                "test-agent",
+                "--preset",
+                "everyday"
+            ])),
+            Ok(Command::Mcp(McpCommand::Permission(
+                McpPermissionCommand::Set {
+                    target: McpTarget::Token {
+                        label: "test-agent".to_owned(),
+                    },
+                    preset: Some("everyday".to_owned()),
+                    categories: Vec::new(),
+                    facets: Vec::new(),
+                    places_precision: None,
+                    tiles: None,
+                }
+            )))
+        );
+        assert_eq!(
+            evaluate_args(&args(&[
+                "mcp",
+                "permission",
+                "set",
+                "--token",
+                "test-agent",
+                "--preset=everything",
+                "--no-tiles"
+            ])),
+            Ok(Command::Mcp(McpCommand::Permission(
+                McpPermissionCommand::Set {
+                    target: McpTarget::Token {
+                        label: "test-agent".to_owned(),
+                    },
+                    preset: Some("everything".to_owned()),
+                    categories: Vec::new(),
+                    facets: Vec::new(),
+                    places_precision: None,
+                    tiles: Some(false),
+                }
+            )))
+        );
+        assert_eq!(
+            evaluate_args(&args(&[
+                "mcp",
+                "permission",
+                "set",
+                "--token",
+                "test-agent",
+                "--tiles"
+            ])),
+            Ok(Command::Mcp(McpCommand::Permission(
+                McpPermissionCommand::Set {
+                    target: McpTarget::Token {
+                        label: "test-agent".to_owned(),
+                    },
+                    preset: None,
+                    categories: Vec::new(),
+                    facets: Vec::new(),
+                    places_precision: None,
+                    tiles: Some(true),
+                }
+            )))
+        );
+        assert!(matches!(
+            evaluate_args(&args(&[
+                "mcp",
+                "permission",
+                "set",
+                "--token",
+                "test-agent",
+                "--tiles",
+                "--no-tiles"
+            ])),
+            Ok(Command::McpUsage(_))
+        ));
+        assert!(matches!(
+            evaluate_args(&args(&[
+                "mcp",
+                "permission",
+                "set",
+                "--token",
+                "test-agent",
+                "--no-tiles"
+            ])),
+            Ok(Command::McpUsage(_))
+        ));
+        assert!(matches!(
+            evaluate_args(&args(&[
+                "mcp",
+                "permission",
+                "set",
+                "--token",
+                "test-agent",
+                "--preset",
+                "everyday",
+                "--preset",
+                "everything"
+            ])),
+            Ok(Command::McpUsage(_))
+        ));
+        assert!(matches!(
+            evaluate_args(&args(&[
+                "mcp",
+                "permission",
+                "set",
+                "--token",
+                "test-agent"
+            ])),
+            Ok(Command::McpUsage(_))
+        ));
+        assert!(matches!(
+            evaluate_args(&args(&[
+                "mcp",
+                "permission",
+                "set",
+                "--token",
+                "test-agent",
+                "--preset="
+            ])),
+            Ok(Command::McpUsage(_))
+        ));
         assert_eq!(
             evaluate_args(&args(&[
                 "mcp",

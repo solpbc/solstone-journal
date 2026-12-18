@@ -4731,3 +4731,29 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label } (a
 journal.window.agents.permission.summary.audio = audio
 
 journal.window.agents.permission.summary.screenshots = captures d’écran
+
+journal.window.agents.tiles.permission.heading = tuiles
+
+journal.window.agents.tiles.permission.label = lire et proposer des tuiles
+
+journal.window.agents.tiles.permission.description = lit les fichiers de chaque tuile et propose de nouvelles tuiles ou des mises à jour que tu peux examiner dans la vue des tuiles. ne peut pas lire ce qu'une tuile enregistre, et il n'y a que toi qui peux ajouter ou mettre à jour des tuiles.
+
+journal.window.agents.tiles.permission.summary = lire et proposer des tuiles
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = l'autorisation des tuiles n'a pas pu être lue pour le moment. l'accès aux tuiles reste désactivé jusqu'à ce que ton journal puisse la relire.
+
+journal.window.agents.connection.permissions.heading.all = autorisations pour { $agent_name }
+
+journal.window.agents.visible.text.access = accès
+
+journal.window.agents.button.label.change.permissions = modifier les autorisations
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = chaque agent connecté peut enregistrer et retrouver ses propres notes. ces choix contrôlent les lectures du journal et les tuiles.
+
+journal.window.oauth.receipt.tiles.note = les suggestions attendent ton examen dans la vue des tuiles
+
+journal.window.oauth.scope.required.after.code.tiles = choisis au moins un type de contenu, ou choisis lire et proposer des tuiles. si tu choisis des types de contenu, laisse toutes les facettes de ton journal cochées ou choisis au moins une facette.
+
+journal.window.oauth.reconnect.edit.heading.all = modifier les autorisations pour { $agent_name }

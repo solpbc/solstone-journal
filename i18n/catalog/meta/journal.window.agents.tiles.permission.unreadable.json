@@ -1,0 +1,16 @@
+{
+  "description": "Agents view. Shown next to the disabled tiles checkbox when the journal cannot read the stored tiles permission state.",
+  "context": "Journal window. Fail-closed notice when agent-state.json or a connection store is unreadable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6538c23531af9a64d6e90a638ac8b2c34a4d8839b5a6f980d22aeaafb113b8cd",
+  "max_length": 260,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

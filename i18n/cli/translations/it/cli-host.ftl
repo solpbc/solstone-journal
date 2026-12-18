@@ -3760,3 +3760,43 @@ journal.cli.path.create = non è stato possibile creare la directory del diario 
 journal.cli.path.home = journal-path non riuscito: non è stato possibile determinare la directory personale
 
 journal.cli.path.utf8 = journal-path non riuscito: codifica { $encoding } non valida nella configurazione
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }applica { $val_everyday } o { $val_everything } (include i riquadri quando disponibili){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }consente di leggere i file dei riquadri e suggerire riquadri (disattivato se non passi { $flag_preset } o { $opt_tiles }; ogni { $sub_set } sostituisce i permessi esistenti){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }disattiva i riquadri quando usi { $flag_preset } o { $flag_category } (usa { $sub_clear } per rimuovere tutti i permessi){ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = permesso riquadri { $literal_mcp } impostato per la connessione { $connection }.
+
+journal.cli.host.mcp.permission.tiles.on = Riquadri: attivo (leggi e suggerisci)
+
+journal.cli.host.mcp.permission.tiles.off = Riquadri: disattivato
+
+journal.cli.host.mcp.permission.tiles.unreadable = Riquadri: illeggibile (trattato come disattivato)
+
+journal.cli.host.mcp.permission.list.tiles.on = riquadri: attivo
+
+journal.cli.host.mcp.permission.list.tiles.off = riquadri: disattivato
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = riquadri: illeggibile
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }riquadri: attivo (leggi e suggerisci)
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }riquadri: illeggibile
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: i permessi per i riquadri non sono compilati in questa build
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: scegli una preimpostazione tra { $values }
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } non può essere combinato con { $flag_category } o { $flag_places_precision }
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } richiede { $flag_preset } o almeno un { $flag_category }
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: errore: { $flag_tiles } e { $flag_no_tiles } non possono essere combinati
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: errore: { $flag_no_tiles } richiede { $flag_preset } o almeno un { $flag_category }; usa { $sub_clear } per rimuovere tutti i permessi
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: errore: passa { $flag_preset }, almeno un { $flag_category } o { $flag_tiles }
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: errore: argomento atteso dopo { $flag }
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: errore: la preimpostazione deve essere { $term } valido e non vuota
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: errore: { $flag } può essere indicato una sola volta

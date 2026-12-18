@@ -1,0 +1,28 @@
+{
+  "description": "Journal host output after setting a tiles-only MCP permission (no journal read grant).",
+  "context": "Journal host output for mcp permission set --tiles.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "connection",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "94ffac303cb4894e6fbdcbf63bd16fd3c58754d1815825bd7c6cab69742bd70a",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "literal_mcp",
+      "kind": "accepted-input",
+      "value": "MCP"
+    }
+  ]
+}

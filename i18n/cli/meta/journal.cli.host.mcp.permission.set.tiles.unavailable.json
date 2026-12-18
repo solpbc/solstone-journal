@@ -1,0 +1,23 @@
+{
+  "description": "Journal host error when --tiles or --no-tiles is passed to a build without tiles-mcp-dev.",
+  "context": "Journal host output for mcp permission set.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0533224c2af329f040768535f348b66c5e3de7b4261a2a94c61a102cfa20e913",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command_solstone_journal_mcp_permission_set",
+      "kind": "command",
+      "value": "solstone journal mcp permission set"
+    }
+  ]
+}

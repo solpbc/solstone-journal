@@ -3623,3 +3623,43 @@ journal.cli.path.create = das Journal-Verzeichnis konnte nicht erstellt werden (
 journal.cli.path.home = journal-path fehlgeschlagen: das Home-Verzeichnis konnte nicht bestimmt werden
 
 journal.cli.path.utf8 = journal-path fehlgeschlagen: ungültige { $encoding }-Kodierung der Konfiguration
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }{ $val_everyday } oder { $val_everything } anwenden (schließt Kacheln ein, sofern verfügbar){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }Lesen von Kacheldateien und Vorschlagen von Kacheln erlauben (aus, sofern nicht { $flag_preset } oder { $opt_tiles } angegeben ist; jedes { $sub_set } ersetzt bestehende Berechtigungen){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }Kacheln bei { $flag_preset } oder { $flag_category } ausschalten ({ $sub_clear } entfernt alle Berechtigungen){ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = { $literal_mcp }-Kachelberechtigung für Verbindung { $connection } festgelegt.
+
+journal.cli.host.mcp.permission.tiles.on = Kacheln: an (lesen und vorschlagen)
+
+journal.cli.host.mcp.permission.tiles.off = Kacheln: aus
+
+journal.cli.host.mcp.permission.tiles.unreadable = Kacheln: nicht lesbar (wie aus behandelt)
+
+journal.cli.host.mcp.permission.list.tiles.on = Kacheln: an
+
+journal.cli.host.mcp.permission.list.tiles.off = Kacheln: aus
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = Kacheln: nicht lesbar
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }Kacheln: an (lesen und vorschlagen)
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }Kacheln: nicht lesbar
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: Kachelberechtigungen sind in diesem Build nicht enthalten
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: wähle eine Voreinstellung aus { $values }
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } kann nicht mit { $flag_category } oder { $flag_places_precision } kombiniert werden
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } setzt { $flag_preset } oder mindestens ein { $flag_category } voraus
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: Fehler: { $flag_tiles } und { $flag_no_tiles } können nicht kombiniert werden
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: Fehler: { $flag_no_tiles } setzt { $flag_preset } oder mindestens ein { $flag_category } voraus; verwende { $sub_clear }, um alle Berechtigungen zu entfernen
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: Fehler: gib { $flag_preset }, mindestens ein { $flag_category } oder { $flag_tiles } an
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: Fehler: Argument nach { $flag } erwartet
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: Fehler: Voreinstellung muss gültiges { $term } sein und darf nicht leer sein
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: Fehler: { $flag } darf nur einmal angegeben werden

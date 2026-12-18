@@ -98,11 +98,6 @@ pub fn owner_routes(journal_root: PathBuf) -> Router {
             "/app/agents/api/connections/{kind}/{id}/suggestions",
             put(crate::suggestions::owner::set_connection_suggestions),
         );
-    #[cfg(feature = "tiles-dev")]
-    let router = router.route(
-        "/app/agents/api/connections/{kind}/{id}/tile-suggestions",
-        put(set_connection_tile_suggestions),
-    );
     let owner = with_byo_routes(router)
         .route_layer(middleware::from_fn(admit_owner))
         .layer(Extension(journal.clone()));
@@ -359,6 +354,7 @@ fn state_value_with_iface_and_basis(
         })
         .collect();
     let (activity_by_connection, activity_complete) = activity_this_week(root)?;
+    let _ = crate::agent_state::ensure_tile_permission_migrated(root, false);
     let side_store_fault = crate::agent_state::read_store(root).is_err();
     let now = crate::oauth::current_time();
     let settings =
@@ -414,7 +410,7 @@ fn state_value_with_iface_and_basis(
         });
         #[cfg(feature = "tiles-dev")]
         {
-            entry["tile_suggestions_enabled"] = if side_store_fault {
+            entry["tiles"] = if side_store_fault {
                 Value::Null
             } else {
                 match crate::agent_state::tile_suggestions_enabled(root, &key) {
@@ -455,7 +451,7 @@ fn state_value_with_iface_and_basis(
         });
         #[cfg(feature = "tiles-dev")]
         {
-            entry["tile_suggestions_enabled"] = if side_store_fault {
+            entry["tiles"] = if side_store_fault {
                 Value::Null
             } else {
                 match crate::agent_state::tile_suggestions_enabled(root, &key) {
@@ -1162,91 +1158,6 @@ fn state_value_with_iface_and_basis(
     Ok(response)
 }
 
-#[cfg(feature = "tiles-dev")]
-#[derive(serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-struct SetTileSuggestionsBody {
-    enabled: bool,
-}
-
-#[cfg(feature = "tiles-dev")]
-async fn set_connection_tile_suggestions(
-    Extension(journal): Extension<Arc<PathBuf>>,
-    axum::extract::Path((kind, id)): axum::extract::Path<(String, String)>,
-    axum::Json(body): axum::Json<SetTileSuggestionsBody>,
-) -> Response {
-    if !matches!(kind.as_str(), "bearer" | "oauth") {
-        return (
-            StatusCode::BAD_REQUEST,
-            axum::Json(json!({
-                "error": "unknown connection kind",
-                "reason_code": "invalid_kind",
-            })),
-        )
-            .into_response();
-    }
-    let root = journal.as_ref().clone();
-    let enabled = body.enabled;
-    let outcome = tokio::task::spawn_blocking(move || {
-        let exists = if kind == "bearer" {
-            crate::tokens::TokenStore::open(&root)
-                .list()
-                .ok()
-                .is_some_and(|tokens| tokens.iter().any(|token| token.id == id))
-        } else {
-            crate::oauth::store::OAuthStore::open(&root)
-                .list_grants()
-                .ok()
-                .is_some_and(|grants| grants.iter().any(|grant| grant.id == id))
-        };
-        if !exists {
-            return Err((
-                StatusCode::NOT_FOUND,
-                "not_found",
-                "connection not found".to_owned(),
-            ));
-        }
-        let authority_id = format!("{kind}:{id}");
-        crate::agent_state::set_tile_suggestions_enabled(&root, &authority_id, enabled)
-            .map(|()| authority_id)
-            .map_err(|error| {
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "agent_state_unavailable",
-                    error.to_string(),
-                )
-            })
-    })
-    .await;
-    match outcome {
-        Ok(Ok(authority_id)) => (
-            StatusCode::OK,
-            axum::Json(json!({
-                "ok": true,
-                "connection": authority_id,
-                "enabled": enabled,
-            })),
-        )
-            .into_response(),
-        Ok(Err((status, reason_code, message))) => (
-            status,
-            axum::Json(json!({
-                "error": message,
-                "reason_code": reason_code,
-            })),
-        )
-            .into_response(),
-        Err(_) => (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            axum::Json(json!({
-                "error": "failed to update tile suggestions setting",
-                "reason_code": "agent_state_unavailable",
-            })),
-        )
-            .into_response(),
-    }
-}
-
 /// Bounded-I/O summary of what kinds of material the journal currently holds,
 /// used by `/app/agents/` to offer grounded example questions without scanning
 /// or parsing the full journal on page load.
@@ -1748,6 +1659,7 @@ pub(crate) fn pairing_watch_value(root: &std::path::Path) -> Result<Value, Strin
             (permission.connection.clone(), permission)
         })
         .collect();
+    let _ = crate::agent_state::ensure_tile_permission_migrated(root, false);
     let side_store_fault = crate::agent_state::read_store(root).is_err();
     let now = crate::oauth::current_time();
     let connections: Vec<Value> = grants
@@ -1757,7 +1669,8 @@ pub(crate) fn pairing_watch_value(root: &std::path::Path) -> Result<Value, Strin
             let refresh_expires_at = oauth.grant_refresh_expires_at(&grant.id).ok().flatten();
             let (memory_source, paused, paused_attempts) =
                 connection_projection_fields(root, &key, refresh_expires_at, side_store_fault, now);
-            json!({
+            #[allow(unused_mut)]
+            let mut entry = json!({
                 "kind": "oauth", "id": grant.id, "key": key,
                 "memory_source": memory_source,
                 "paused": paused,
@@ -1766,7 +1679,19 @@ pub(crate) fn pairing_watch_value(root: &std::path::Path) -> Result<Value, Strin
                 "created_at": solstone_core_time::utc_iso(grant.created_at),
                 "permission": by_key.get(&key),
                 "door": grant_door(grant.resource.as_deref()),
-            })
+            });
+            #[cfg(feature = "tiles-dev")]
+            {
+                entry["tiles"] = if side_store_fault {
+                    Value::Null
+                } else {
+                    match crate::agent_state::tile_suggestions_enabled(root, &key) {
+                        Ok(enabled) => Value::Bool(enabled),
+                        Err(_) => Value::Null,
+                    }
+                };
+            }
+            entry
         })
         .collect();
     let now = crate::oauth::current_time();
@@ -3622,12 +3547,16 @@ async fn rename_connection(
 
 #[derive(Deserialize)]
 struct PermissionBody {
+    #[serde(default)]
     categories: Vec<String>,
+    #[serde(default)]
     scope: String,
     #[serde(default)]
     facets: Vec<String>,
     #[serde(default)]
     places_precision: Option<String>,
+    #[serde(default)]
+    tiles: Option<bool>,
 }
 
 async fn set_permission(
@@ -3642,12 +3571,25 @@ async fn set_permission(
             StatusCode::BAD_REQUEST,
         );
     }
+    if !cfg!(feature = "tiles-dev") && body.tiles.is_some() {
+        return refusal(
+            "permission_tiles_unavailable",
+            "tile permissions are not enabled in this build",
+            StatusCode::BAD_REQUEST,
+        );
+    }
+    if body.categories.is_empty() && body.tiles.is_none() {
+        return refusal(
+            "permission_categories_invalid",
+            "choose at least one supported category",
+            StatusCode::BAD_REQUEST,
+        );
+    }
     let allowed = solstone_core_format::content::kinds::permission_words().collect::<Vec<_>>();
-    if body.categories.is_empty()
-        || body
-            .categories
-            .iter()
-            .any(|category| !allowed.contains(&category.as_str()))
+    if body
+        .categories
+        .iter()
+        .any(|category| !allowed.contains(&category.as_str()))
     {
         return refusal(
             "permission_categories_invalid",
@@ -3655,56 +3597,164 @@ async fn set_permission(
             StatusCode::BAD_REQUEST,
         );
     }
-    let scope = match body.scope.as_str() {
-        "whole_journal" => ReadScope::WholeJournal,
-        "facets" if !body.facets.is_empty() => {
-            match resolve_permission_facet_names_for(
-                owner_response_locale(),
-                &journal,
-                &body.facets,
-            ) {
-                Ok(ids) => ReadScope::Facets { ids },
-                Err(detail) => {
-                    return refusal("permission_facets_invalid", detail, StatusCode::BAD_REQUEST);
+    // Capture task-local response locale before crossing into spawn_blocking.
+    let locale = owner_response_locale();
+    let root = journal.as_ref().clone();
+    let outcome = tokio::task::spawn_blocking(move || {
+        let read_permission = if body.categories.is_empty() {
+            None
+        } else {
+            let scope = match body.scope.as_str() {
+                "whole_journal" => ReadScope::WholeJournal,
+                "facets" if !body.facets.is_empty() => {
+                    match resolve_permission_facet_names_for(locale, &root, &body.facets) {
+                        Ok(ids) => ReadScope::Facets { ids },
+                        Err(detail) => {
+                            return Err((
+                                StatusCode::BAD_REQUEST,
+                                "permission_facets_invalid",
+                                detail,
+                            ));
+                        }
+                    }
                 }
-            }
-        }
-        _ => {
-            return refusal(
-                "permission_scope_invalid",
-                "choose the whole journal or at least one facet",
-                StatusCode::BAD_REQUEST,
-            );
-        }
-    };
-    let places_precision = match body.places_precision.as_deref() {
-        Some(raw) => {
-            match solstone_core_format::content::kinds::PlacesPrecision::from_wire_value(raw) {
-                Some(tier) => Some(tier),
-                None => {
-                    return refusal(
-                        "permission_places_precision_invalid",
-                        "choose a supported places detail level",
+                _ => {
+                    return Err((
                         StatusCode::BAD_REQUEST,
-                    );
+                        "permission_scope_invalid",
+                        "choose the whole journal or at least one facet".to_owned(),
+                    ));
+                }
+            };
+            let places_precision = match body.places_precision.as_deref() {
+                Some(raw) => {
+                    match solstone_core_format::content::kinds::PlacesPrecision::from_wire_value(
+                        raw,
+                    ) {
+                        Some(tier) => Some(tier),
+                        None => {
+                            return Err((
+                                StatusCode::BAD_REQUEST,
+                                "permission_places_precision_invalid",
+                                "choose a supported places detail level".to_owned(),
+                            ));
+                        }
+                    }
+                }
+                None => None,
+            };
+            let mut categories = body.categories;
+            solstone_core_format::content::kinds::record_profile_pics_choice(&mut categories);
+            solstone_core_format::content::kinds::record_places_precision_choice(
+                &mut categories,
+                places_precision,
+            );
+            Some(ReadPermission { categories, scope })
+        };
+        let key = format!("{kind}:{id}");
+        if let Some(tiles) = body.tiles {
+            let exists = if kind == "bearer" {
+                TokenStore::open(&root)
+                    .list()
+                    .map(|tokens| tokens.iter().any(|token| token.id == id))
+                    .map_err(|_| ())
+            } else {
+                OAuthStore::open(&root)
+                    .list_grants()
+                    .map(|grants| grants.iter().any(|grant| grant.id == id))
+                    .map_err(|_| ())
+            };
+            match exists {
+                Ok(true) => {}
+                Ok(false) => {
+                    return Err((
+                        StatusCode::NOT_FOUND,
+                        "connection_not_found",
+                        "connection was not found".to_owned(),
+                    ));
+                }
+                Err(()) => {
+                    return Err((
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        "connection_store_unavailable",
+                        "could not read connections".to_owned(),
+                    ));
                 }
             }
+            let updated = crate::replace_connection_permissions_with_tiles(
+                &root,
+                &key,
+                read_permission,
+                tiles,
+            );
+            match updated {
+                Ok(record) => Ok(json!({"permission": record, "tiles": tiles})),
+                Err(crate::agent_state::TileLockedUpdateError::Inner(error)) => Err((
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "permission_write_failed",
+                    error.to_string(),
+                )),
+                Err(crate::agent_state::TileLockedUpdateError::Migration(err)) => {
+                    let (code, msg) = match err {
+                        crate::agent_state::TileMigrationError::Unreadable(path) => {
+                            let is_agent_state = path.file_name().and_then(|n| n.to_str())
+                                == Some("agent-state.json");
+                            if is_agent_state {
+                                (
+                                    "agent_state_unavailable",
+                                    "MCP agent state store is unreadable".to_owned(),
+                                )
+                            } else {
+                                (
+                                    "connection_store_unavailable",
+                                    "could not read connections".to_owned(),
+                                )
+                            }
+                        }
+                        other => (
+                            "agent_state_unavailable",
+                            crate::agent_state::AgentStateError::from(other).to_string(),
+                        ),
+                    };
+                    Err((StatusCode::INTERNAL_SERVER_ERROR, code, msg))
+                }
+                Err(crate::agent_state::TileLockedUpdateError::State(error)) => Err((
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "agent_state_unavailable",
+                    error.to_string(),
+                )),
+                Err(crate::agent_state::TileLockedUpdateError::WriteAfterInner(error)) => Err((
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "agent_state_unavailable",
+                    error.to_string(),
+                )),
+                Err(crate::agent_state::TileLockedUpdateError::Conflict) => Err((
+                    StatusCode::CONFLICT,
+                    "permission_conflict",
+                    "permission changed concurrently".to_owned(),
+                )),
+            }
+        } else {
+            let read = read_permission.expect("non-empty categories validated");
+            PermissionStore::open(&root)
+                .set_permission(&key, read)
+                .map(|permission| json!({"permission": permission}))
+                .map_err(|error| {
+                    (
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        "permission_write_failed",
+                        error.to_string(),
+                    )
+                })
         }
-        None => None,
-    };
-    let key = format!("{kind}:{id}");
-    let mut categories = body.categories;
-    solstone_core_format::content::kinds::record_profile_pics_choice(&mut categories);
-    solstone_core_format::content::kinds::record_places_precision_choice(
-        &mut categories,
-        places_precision,
-    );
-    match PermissionStore::open(&journal).set_permission(&key, ReadPermission { categories, scope })
-    {
-        Ok(permission) => Json(json!({"permission": permission})).into_response(),
-        Err(error) => refusal(
+    })
+    .await;
+    match outcome {
+        Ok(Ok(body)) => Json(body).into_response(),
+        Ok(Err((status, code, detail))) => refusal(code, detail, status),
+        Err(_) => refusal(
             "permission_write_failed",
-            error,
+            "permission update task failed",
             StatusCode::INTERNAL_SERVER_ERROR,
         ),
     }
@@ -5793,7 +5843,8 @@ mod tests {
             )
             .unwrap();
 
-        // 1. Missing or non-bool `paused` is 400 and does not create agent-state.json
+        // 1. Missing or non-bool `paused` is 400 and does not change agent-state.json
+        let state_before_invalid = std::fs::read(root.join("mcp-endpoint/agent-state.json")).ok();
         let resp_missing = set_pause(
             Extension(journal.clone()),
             Path(("oauth".to_string(), oauth_id.clone())),
@@ -5801,7 +5852,10 @@ mod tests {
         )
         .await;
         assert_eq!(resp_missing.status(), StatusCode::BAD_REQUEST);
-        assert!(!root.join("mcp-endpoint/agent-state.json").exists());
+        assert_eq!(
+            std::fs::read(root.join("mcp-endpoint/agent-state.json")).ok(),
+            state_before_invalid
+        );
 
         let resp_nonbool = set_pause(
             Extension(journal.clone()),
@@ -5810,7 +5864,10 @@ mod tests {
         )
         .await;
         assert_eq!(resp_nonbool.status(), StatusCode::BAD_REQUEST);
-        assert!(!root.join("mcp-endpoint/agent-state.json").exists());
+        assert_eq!(
+            std::fs::read(root.join("mcp-endpoint/agent-state.json")).ok(),
+            state_before_invalid
+        );
 
         // 2. `paused: true` on `oauth/<id>` writes evaluation `hold` without changing `generation`,
         // then an `owner_pause` row. `state_value` for that connection is `{"by":"owner","since":...}`
@@ -6438,6 +6495,7 @@ mod tests {
                 scope: "whole_journal".to_owned(),
                 facets: Vec::new(),
                 places_precision: None,
+                tiles: None,
             }),
         )
         .await;
@@ -6472,6 +6530,7 @@ mod tests {
                     scope: "whole_journal".to_owned(),
                     facets: Vec::new(),
                     places_precision: Some(wire.to_owned()),
+                    tiles: None,
                 }),
             )
             .await;
@@ -6497,6 +6556,7 @@ mod tests {
                 scope: "whole_journal".to_owned(),
                 facets: Vec::new(),
                 places_precision: Some("exact".to_owned()),
+                tiles: None,
             }),
         )
         .await;
@@ -6771,11 +6831,14 @@ mod tests {
             .iter()
             .find(|c| c["id"] == created.id)
             .expect("created connection");
-        assert_eq!(conn["tile_suggestions_enabled"], json!(true));
+        // Post-upgrade key starts with tiles off until chosen.
+        assert_eq!(conn["tiles"], json!(false));
+        assert!(conn.get("tile_suggestions_enabled").is_none());
         assert_eq!(conn["pending_tile_suggestions"], json!(0));
 
         let app = owner_routes(root.as_ref().clone());
-        let toggle_off = app
+        // The legacy separate /tile-suggestions route is removed.
+        let removed_route = app
             .clone()
             .oneshot(
                 Request::builder()
@@ -6786,12 +6849,40 @@ mod tests {
                     ))
                     .header("content-type", "application/json")
                     .extension(AccessBasis::Localhost)
-                    .body(Body::from(r#"{"enabled":false}"#))
+                    .body(Body::from(r#"{"enabled":true}"#))
                     .unwrap(),
             )
             .await
             .unwrap();
-        assert_eq!(toggle_off.status(), StatusCode::OK);
+        assert_eq!(removed_route.status(), StatusCode::NOT_FOUND);
+
+        // Enable tiles-only via PUT /permission.
+        let tiles_only = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/bearer/{}/permission",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(
+                        r#"{"categories":[],"scope":"whole_journal","tiles":true}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(tiles_only.status(), StatusCode::OK);
+        let tiles_only_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(tiles_only.into_body(), usize::MAX)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(tiles_only_body, json!({"permission": null, "tiles": true}));
 
         let updated = read_state_json(&root).await;
         let conn = updated["connections"]
@@ -6800,52 +6891,156 @@ mod tests {
             .iter()
             .find(|c| c["id"] == created.id)
             .unwrap();
-        assert_eq!(conn["tile_suggestions_enabled"], json!(false));
+        assert_eq!(conn["tiles"], json!(true));
+        assert!(conn["permission"].is_null());
 
+        // Turn tiles off via PUT /permission (categories empty, tiles false).
+        let clear_both = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/bearer/{}/permission",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(
+                        r#"{"categories":[],"scope":"whole_journal","tiles":false}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(clear_both.status(), StatusCode::OK);
+        let cleared = read_state_json(&root).await;
+        let conn = cleared["connections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == created.id)
+            .unwrap();
+        assert_eq!(conn["tiles"], json!(false));
+
+        // Unknown connection with tiles returns 404.
         let missing = app
             .clone()
             .oneshot(
                 Request::builder()
                     .method("PUT")
-                    .uri("/app/agents/api/connections/bearer/nope/tile-suggestions")
+                    .uri("/app/agents/api/connections/bearer/nope/permission")
                     .header("content-type", "application/json")
                     .extension(AccessBasis::Localhost)
-                    .body(Body::from(r#"{"enabled":true}"#))
+                    .body(Body::from(
+                        r#"{"categories":[],"scope":"whole_journal","tiles":true}"#,
+                    ))
                     .unwrap(),
             )
             .await
             .unwrap();
         assert_eq!(missing.status(), StatusCode::NOT_FOUND);
 
-        let bad_kind = app
+        // Invalid categories with tiles: true returns 400 and leaves agent-state.json untouched.
+        let state_path = crate::agent_state::agent_state_path(&root);
+        let before_bad = std::fs::read(&state_path).unwrap();
+        let bad_cat = app
+            .clone()
             .oneshot(
                 Request::builder()
                     .method("PUT")
                     .uri(format!(
-                        "/app/agents/api/connections/other/{}/tile-suggestions",
+                        "/app/agents/api/connections/bearer/{}/permission",
                         created.id
                     ))
                     .header("content-type", "application/json")
                     .extension(AccessBasis::Localhost)
-                    .body(Body::from(r#"{"enabled":true}"#))
+                    .body(Body::from(
+                        r#"{"categories":["nope"],"scope":"whole_journal","tiles":true}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(bad_cat.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(std::fs::read(&state_path).unwrap(), before_bad);
+
+        let bad_kind = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/other/{}/permission",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(
+                        r#"{"categories":[],"scope":"whole_journal","tiles":true}"#,
+                    ))
                     .unwrap(),
             )
             .await
             .unwrap();
         assert_eq!(bad_kind.status(), StatusCode::BAD_REQUEST);
 
-        // Corrupt agent-state.json fails closed to null.
-        let state_path = crate::agent_state::agent_state_path(&root);
+        // Corrupt agent-state.json fails closed to null, while editing read-only (tiles omitted) still succeeds.
         std::fs::create_dir_all(state_path.parent().unwrap()).unwrap();
         std::fs::write(&state_path, b"{bad").unwrap();
         let corrupt = read_state_json(&root).await;
+        assert_eq!(corrupt["agent_state_unreadable"], json!(true));
         let conn = corrupt["connections"]
             .as_array()
             .unwrap()
             .iter()
             .find(|c| c["id"] == created.id)
             .unwrap();
-        assert!(conn["tile_suggestions_enabled"].is_null());
+        assert!(conn["tiles"].is_null());
+
+        let read_only_ok = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/bearer/{}/permission",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(
+                        r#"{"categories":["notes"],"scope":"whole_journal"}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(read_only_ok.status(), StatusCode::OK);
+        assert_eq!(std::fs::read(&state_path).unwrap(), b"{bad");
+
+        // Attempting to change tiles while agent-state.json is corrupt returns 500 without touching permissions.json.
+        let perm_path = root.join("mcp-endpoint/permissions.json");
+        let perm_before = std::fs::read(&perm_path).unwrap();
+        let tiles_fail = app
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/bearer/{}/permission",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(
+                        r#"{"categories":["transcripts"],"scope":"whole_journal","tiles":true}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(tiles_fail.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(std::fs::read(&perm_path).unwrap(), perm_before);
     }
 
     fn linked_device_basis() -> AccessBasis {
@@ -7322,6 +7517,322 @@ mod tests {
                 ok.headers().get(axum::http::header::CACHE_CONTROL),
                 Some(&axum::http::HeaderValue::from_static("no-store"))
             );
+        }
+    }
+
+    #[tokio::test]
+    async fn tiles_permission_edge_cases_watch_locale_and_feature_gate() {
+        let dir = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root_arc = Arc::new(dir.path().to_path_buf());
+        let root = dir.path();
+        let tokens = crate::tokens::TokenStore::open(root);
+        let _ = tokens.create("Edge").unwrap();
+        let created = tokens.list().unwrap().remove(0);
+        let key = format!("bearer:{}", created.id);
+        let app = owner_routes(root.to_path_buf());
+
+        // categories: [] with tiles omitted returns 400 (no silent clear).
+        let empty_no_tiles = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/bearer/{}/permission",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(r#"{"categories":[],"scope":"whole_journal"}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(empty_no_tiles.status(), StatusCode::BAD_REQUEST);
+
+        // Non-English locale is preserved across spawn_blocking on permission validation errors.
+        let de_resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/bearer/{}/permission",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .extension(solstone_core_convey_http::coalesce::ResponseLocale("de"))
+                    .body(Body::from(
+                        r#"{"categories":["transcripts"],"scope":"facets","facets":["missing"]}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let en_resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/bearer/{}/permission",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .extension(solstone_core_convey_http::coalesce::ResponseLocale("en-US"))
+                    .body(Body::from(
+                        r#"{"categories":["transcripts"],"scope":"facets","facets":["missing"]}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(de_resp.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(en_resp.status(), StatusCode::BAD_REQUEST);
+        let de_bytes = axum::body::to_bytes(de_resp.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let en_bytes = axum::body::to_bytes(en_resp.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        assert_ne!(
+            de_bytes, en_bytes,
+            "German error should not fall back to English"
+        );
+
+        if cfg!(feature = "tiles-dev") {
+            // Corrupt permissions.json returns 500 and leaves agent-state.json untouched
+            // on both unmigrated (absent agent-state.json) and already-migrated journals.
+            let state_path = crate::agent_state::agent_state_path(root);
+            let perm_path = root.join("mcp-endpoint/permissions.json");
+            let _ = std::fs::remove_file(&state_path);
+            std::fs::write(&perm_path, b"{corrupt").unwrap();
+            let fail_unmigrated = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method("PUT")
+                        .uri(format!(
+                            "/app/agents/api/connections/bearer/{}/permission",
+                            created.id
+                        ))
+                        .header("content-type", "application/json")
+                        .extension(AccessBasis::Localhost)
+                        .body(Body::from(
+                            r#"{"categories":[],"scope":"whole_journal","tiles":true}"#,
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(fail_unmigrated.status(), StatusCode::INTERNAL_SERVER_ERROR);
+            assert!(
+                !state_path.exists(),
+                "unmigrated journal must not create agent-state.json when permissions.json is corrupt"
+            );
+            std::fs::remove_file(&perm_path).unwrap();
+
+            crate::agent_state::set_tile_suggestions_enabled(root, &key, false).unwrap();
+            let state_before = std::fs::read(&state_path).unwrap();
+            std::fs::write(&perm_path, b"{corrupt").unwrap();
+            let fail = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method("PUT")
+                        .uri(format!(
+                            "/app/agents/api/connections/bearer/{}/permission",
+                            created.id
+                        ))
+                        .header("content-type", "application/json")
+                        .extension(AccessBasis::Localhost)
+                        .body(Body::from(
+                            r#"{"categories":[],"scope":"whole_journal","tiles":true}"#,
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(fail.status(), StatusCode::INTERNAL_SERVER_ERROR);
+            assert_eq!(std::fs::read(&state_path).unwrap(), state_before);
+            std::fs::remove_file(&perm_path).unwrap();
+
+            // pairing_watch_value projects `tiles` for OAuth connections and preserves paused/memory_source
+            // when tokens.json is corrupt (side_store_fault stays false).
+            let oauth = crate::oauth::store::OAuthStore::open(root);
+            let client = oauth
+                .register_client(
+                    "https://watch.example/cimd.json",
+                    vec!["http://127.0.0.1/cb".to_owned()],
+                    Some("WatchAgent".to_owned()),
+                    "127.0.0.1",
+                )
+                .unwrap();
+            let pairing = oauth.generate_pairing_code_with_door("relay").unwrap();
+            let binding =
+                crate::oauth::OAuthRuntime::new(root, "http://127.0.0.1".to_owned()).binding();
+            let challenge = {
+                use base64::Engine as _;
+                use sha2::Digest as _;
+                base64::engine::general_purpose::URL_SAFE_NO_PAD
+                    .encode(sha2::Sha256::digest(b"watch-verifier"))
+            };
+            let tx = oauth
+                .create_transaction_with_generation(
+                    &client.id,
+                    "http://127.0.0.1/cb",
+                    binding.canonical(),
+                    "http://127.0.0.1",
+                    &challenge,
+                    "S256",
+                    None,
+                    "127.0.0.1",
+                    binding.stored_grant_generation(),
+                )
+                .unwrap();
+            let verified = oauth.verify_pairing(&tx, &pairing.code, &binding).unwrap();
+            let auth = oauth
+                .complete_verified_pairing(&verified, None, Some(true), &binding)
+                .unwrap();
+            let tok = oauth
+                .redeem_authorization_code(
+                    &auth.code,
+                    &client.client_id,
+                    "http://127.0.0.1/cb",
+                    binding.canonical(),
+                    "watch-verifier",
+                    &binding,
+                )
+                .unwrap();
+            let oauth_key = format!("oauth:{}", tok.token_id);
+            let now = "2026-11-01T00:00:00Z".parse().unwrap();
+            crate::agent_state::set_owner_pause(
+                root,
+                &oauth_key,
+                now,
+                &crate::tokens::SystemRandomSource,
+            )
+            .unwrap();
+            // While both stores are readable, agent_state_unreadable is omitted.
+            let healthy_state = read_state_json(&root_arc).await;
+            assert!(healthy_state.get("agent_state_unreadable").is_none());
+
+            // Also create an OAuth grant with NO explicit tile_suggestions entry, then strip
+            // tile_permission_migrated from agent-state.json and corrupt tokens.json so migration
+            // genuinely fails while the explicit entry and owner_pause remain intact.
+            let pairing2 = oauth.generate_pairing_code_with_door("relay").unwrap();
+            let tx2 = oauth
+                .create_transaction_with_generation(
+                    &client.id,
+                    "http://127.0.0.1/cb",
+                    binding.canonical(),
+                    "http://127.0.0.1",
+                    &challenge,
+                    "S256",
+                    None,
+                    "127.0.0.1",
+                    binding.stored_grant_generation(),
+                )
+                .unwrap();
+            let verified2 = oauth
+                .verify_pairing(&tx2, &pairing2.code, &binding)
+                .unwrap();
+            let auth2 = oauth
+                .complete_verified_pairing(&verified2, None, None, &binding)
+                .unwrap();
+            let tok2 = oauth
+                .redeem_authorization_code(
+                    &auth2.code,
+                    &client.client_id,
+                    "http://127.0.0.1/cb",
+                    binding.canonical(),
+                    "watch-verifier",
+                    &binding,
+                )
+                .unwrap();
+            let oauth_unmigrated_key = format!("oauth:{}", tok2.token_id);
+
+            let mut doc: Value =
+                serde_json::from_slice(&std::fs::read(&state_path).unwrap()).unwrap();
+            doc["entries"].as_array_mut().unwrap().retain(|e| {
+                e.get("kind").and_then(Value::as_str) != Some("tile_permission_migrated")
+            });
+            std::fs::write(&state_path, serde_json::to_vec(&doc).unwrap()).unwrap();
+            std::fs::write(root.join("mcp-endpoint/tokens.json"), b"{corrupt").unwrap();
+
+            let watched = pairing_watch_value(root).unwrap();
+            let entry = watched["connections"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|c| c["key"] == oauth_key)
+                .expect("oauth connection in watch");
+            assert_eq!(entry["tiles"], json!(true));
+            let unmig_entry = watched["connections"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|c| c["key"] == oauth_unmigrated_key)
+                .expect("unmigrated oauth connection in watch");
+            assert!(unmig_entry["tiles"].is_null());
+            assert!(
+                crate::agent_state::is_owner_paused(root, &oauth_key)
+                    .unwrap()
+                    .is_some(),
+                "owner pause remains intact when migration fails"
+            );
+
+            // GET /app/agents/api/state fails with 500 when tokens.json is corrupt.
+            let state_err = app
+                .clone()
+                .oneshot(
+                    Request::get("/app/agents/api/state")
+                        .extension(AccessBasis::Localhost)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(state_err.status(), StatusCode::INTERNAL_SERVER_ERROR);
+
+            // Unreadable connection store returns 503 on PUT /permission for bearer.
+            let unavail = app
+                .oneshot(
+                    Request::builder()
+                        .method("PUT")
+                        .uri(format!(
+                            "/app/agents/api/connections/bearer/{}/permission",
+                            created.id
+                        ))
+                        .header("content-type", "application/json")
+                        .extension(AccessBasis::Localhost)
+                        .body(Body::from(
+                            r#"{"categories":[],"scope":"whole_journal","tiles":true}"#,
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(unavail.status(), StatusCode::SERVICE_UNAVAILABLE);
+        } else {
+            // Without tiles-dev, supplying `tiles` is rejected with 400 and tiles_enabled is omitted.
+            let state = read_state_json(&root_arc).await;
+            assert!(state.get("tiles_enabled").is_none());
+            let rej = app
+                .oneshot(
+                    Request::builder()
+                        .method("PUT")
+                        .uri(format!("/app/agents/api/connections/bearer/{}/permission", created.id))
+                        .header("content-type", "application/json")
+                        .extension(AccessBasis::Localhost)
+                        .body(Body::from(r#"{"categories":["transcripts"],"scope":"whole_journal","tiles":true}"#))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(rej.status(), StatusCode::BAD_REQUEST);
         }
     }
 }

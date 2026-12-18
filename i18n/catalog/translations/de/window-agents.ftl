@@ -3867,3 +3867,29 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label } (m
 journal.window.agents.permission.summary.audio = Audio
 
 journal.window.agents.permission.summary.screenshots = Bildschirmfotos
+
+journal.window.agents.tiles.permission.heading = Kacheln
+
+journal.window.agents.tiles.permission.label = Kacheln lesen und vorschlagen
+
+journal.window.agents.tiles.permission.description = liest die Dateien jeder Kachel und schlägt neue Kacheln oder Aktualisierungen vor, die du in der Ansicht "Kacheln" prüfen kannst. kann nicht lesen, was eine Kachel speichert, und nur du kannst Kacheln hinzufügen oder aktualisieren.
+
+journal.window.agents.tiles.permission.summary = Kacheln lesen und vorschlagen
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = die Kachel-Berechtigung konnte gerade nicht gelesen werden. der Kachelzugriff bleibt aus, bis dein Journal sie wieder lesen kann.
+
+journal.window.agents.connection.permissions.heading.all = Berechtigungen für { $agent_name }
+
+journal.window.agents.visible.text.access = Zugriff
+
+journal.window.agents.button.label.change.permissions = Berechtigungen ändern
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = jeder verbundene Agent kann eigene Notizen speichern und abrufen. diese Auswahlen steuern Journal-Lesezugriffe und Kacheln.
+
+journal.window.oauth.receipt.tiles.note = Vorschläge warten in der Ansicht "Kacheln" auf deine Prüfung
+
+journal.window.oauth.scope.required.after.code.tiles = wähle mindestens eine Art von Material oder wähle Kacheln lesen und vorschlagen. wenn du Arten von Material wählst, lass alle Facetten deines Journals ausgewählt oder wähle mindestens eine Facette.
+
+journal.window.oauth.reconnect.edit.heading.all = Berechtigungen für { $agent_name } ändern

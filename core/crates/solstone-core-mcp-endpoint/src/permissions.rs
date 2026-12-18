@@ -471,7 +471,28 @@ impl PermissionStore {
         connection_key: &str,
         read: ReadPermission,
     ) -> Result<ConnectionPermissionRecord, PermissionStoreError> {
-        let pause_status = crate::agent_state::is_owner_paused_locked(&self.root, connection_key);
+        let pause_status =
+            crate::agent_state::is_owner_paused_locked(&self.root, connection_key).map_err(|_| ());
+        self.set_permission_with_pause_status(connection_key, read, pause_status)
+            .map(|(_, record)| record)
+    }
+
+    /// Set permission using a caller-supplied `owner_paused` reading so callers
+    /// already holding `agent-state.json.lock` do not re-lock it.
+    ///
+    /// Returns `(previous, current)` captured under `permissions.json.lock`.
+    pub(crate) fn set_permission_with_pause_status(
+        &self,
+        connection_key: &str,
+        read: ReadPermission,
+        pause_status: Result<bool, ()>,
+    ) -> Result<
+        (
+            Option<ConnectionPermissionRecord>,
+            ConnectionPermissionRecord,
+        ),
+        PermissionStoreError,
+    > {
         self.ensure_directory()?;
         let path = self.permissions_path();
         let _lock = hold_lock(
@@ -483,11 +504,12 @@ impl PermissionStore {
         )
         .map_err(PermissionStoreError::Lock)?;
         let mut file = self.read()?;
-        let existing = file
+        let existing_pos = file
             .permissions
             .iter()
-            .find(|p| p.connection == connection_key);
-        let next_generation = match existing {
+            .position(|p| p.connection == connection_key);
+        let previous = existing_pos.map(|pos| file.permissions[pos].clone());
+        let next_generation = match previous.as_ref() {
             Some(existing) => existing.generation.saturating_add(1),
             None => 1,
         };
@@ -498,7 +520,7 @@ impl PermissionStore {
             // with no record yet gets the guard, so it fails closed on downgrade;
             // this binary never decides from the guard, so it is served as usual
             // once the agent state reads again.
-            Err(_) => match existing {
+            Err(_) => match previous.as_ref() {
                 Some(existing) => existing.evaluation.clone(),
                 None => "hold".to_string(),
             },
@@ -510,27 +532,51 @@ impl PermissionStore {
             evaluation,
             read: Some(read),
         };
-        if let Some(pos) = file
-            .permissions
-            .iter()
-            .position(|p| p.connection == connection_key)
-        {
+        if let Some(pos) = existing_pos {
             file.permissions[pos] = record.clone();
         } else {
             file.permissions.push(record.clone());
         }
         self.write_locked(&file)?;
-        Ok(record)
+        Ok((previous, record))
     }
 
-    /// Update read grant without changing generation. Used in takeover step 3.
+    /// Update or clear read grant without changing generation. Used in takeover step 3.
+    ///
+    /// When `read` is `None` and no row exists for `connection_key`, returns `Ok(None)`
+    /// without inserting a `read: None` row.
     pub fn update_permission_preserving_generation(
         &self,
         connection_key: &str,
-        read: ReadPermission,
+        read: Option<ReadPermission>,
         evaluation: &str,
         confirmed_revision: &str,
-    ) -> Result<ConnectionPermissionRecord, PermissionStoreError> {
+    ) -> Result<Option<ConnectionPermissionRecord>, PermissionStoreError> {
+        self.update_permission_preserving_generation_transition(
+            connection_key,
+            read,
+            evaluation,
+            confirmed_revision,
+        )
+        .map(|(_, current)| current)
+    }
+
+    /// Like [`Self::update_permission_preserving_generation`], returning `(previous, current)`
+    /// captured strictly under `permissions.json.lock` so rollback never relies on unlocked reads.
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn update_permission_preserving_generation_transition(
+        &self,
+        connection_key: &str,
+        read: Option<ReadPermission>,
+        evaluation: &str,
+        confirmed_revision: &str,
+    ) -> Result<
+        (
+            Option<ConnectionPermissionRecord>,
+            Option<ConnectionPermissionRecord>,
+        ),
+        PermissionStoreError,
+    > {
         self.ensure_directory()?;
         let path = self.permissions_path();
         let _lock = hold_lock(
@@ -542,16 +588,32 @@ impl PermissionStore {
         )
         .map_err(PermissionStoreError::Lock)?;
         let mut file = self.read()?;
-        let existing = file
+        let existing_pos = file
             .permissions
             .iter()
-            .find(|p| p.connection == connection_key);
-        if read_revision(existing) != confirmed_revision {
+            .position(|p| p.connection == connection_key);
+        let previous = existing_pos.map(|pos| file.permissions[pos].clone());
+        if read_revision(previous.as_ref()) != confirmed_revision {
             return Err(PermissionStoreError::ConnectionNotFound {
                 key: connection_key.to_owned(),
             });
         }
-        let generation = match existing {
+        let Some(read) = read else {
+            let Some(pos) = existing_pos else {
+                return Ok((None, None));
+            };
+            let record = ConnectionPermissionRecord {
+                connection: connection_key.to_string(),
+                schema: SCHEMA_VERSION,
+                generation: file.permissions[pos].generation,
+                evaluation: evaluation.to_string(),
+                read: None,
+            };
+            file.permissions[pos] = record.clone();
+            self.write_locked(&file)?;
+            return Ok((previous, Some(record)));
+        };
+        let generation = match previous.as_ref() {
             Some(existing) => existing.generation,
             None => 1,
         };
@@ -562,24 +624,83 @@ impl PermissionStore {
             evaluation: evaluation.to_string(),
             read: Some(read),
         };
-        if let Some(pos) = file
-            .permissions
-            .iter()
-            .position(|p| p.connection == connection_key)
-        {
+        if let Some(pos) = existing_pos {
             file.permissions[pos] = record.clone();
         } else {
             file.permissions.push(record.clone());
         }
         self.write_locked(&file)?;
-        Ok(record)
+        Ok((previous, Some(record)))
+    }
+
+    /// Restore `previous` only if the current row still matches `expected_revision`.
+    /// Preserves the live row's `evaluation` so a concurrent `set_evaluation_only`
+    /// downgrade guard (e.g. `"hold"`) is never reverted.
+    pub(crate) fn restore_permission_if_revision(
+        &self,
+        connection_key: &str,
+        previous: Option<ConnectionPermissionRecord>,
+        expected_revision: &str,
+    ) -> Result<(), PermissionStoreError> {
+        self.ensure_directory()?;
+        let path = self.permissions_path();
+        let _lock = hold_lock(
+            &path,
+            LockOptions {
+                mode: Some(0o600),
+                ..LockOptions::default()
+            },
+        )
+        .map_err(PermissionStoreError::Lock)?;
+        let mut file = self.read()?;
+        let existing_pos = file
+            .permissions
+            .iter()
+            .position(|p| p.connection == connection_key);
+        if read_revision(existing_pos.map(|pos| &file.permissions[pos])) != expected_revision {
+            return Ok(());
+        }
+        match (existing_pos, previous) {
+            (Some(pos), Some(mut prev)) => {
+                prev.evaluation = file.permissions[pos].evaluation.clone();
+                file.permissions[pos] = prev;
+            }
+            (Some(pos), None) => {
+                file.permissions.remove(pos);
+            }
+            (None, Some(prev)) => file.permissions.push(prev),
+            (None, None) => return Ok(()),
+        }
+        self.write_locked(&file)
     }
 
     /// Clear permission for one connection key under lock.
     /// Returns true if an existing permission was cleared (incrementing generation and leaving read: None).
     /// Clear of missing does not invent a document and returns false.
     pub fn clear_permission(&self, connection_key: &str) -> Result<bool, PermissionStoreError> {
-        let pause_status = crate::agent_state::is_owner_paused_locked(&self.root, connection_key);
+        let pause_status =
+            crate::agent_state::is_owner_paused_locked(&self.root, connection_key).map_err(|_| ());
+        self.clear_permission_with_pause_status(connection_key, pause_status)
+            .map(|(_, _, cleared)| cleared)
+    }
+
+    /// Clear permission using a caller-supplied `owner_paused` reading so callers
+    /// already holding `agent-state.json.lock` do not re-lock it.
+    ///
+    /// Returns `(previous, current, cleared)` captured under `permissions.json.lock`.
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn clear_permission_with_pause_status(
+        &self,
+        connection_key: &str,
+        pause_status: Result<bool, ()>,
+    ) -> Result<
+        (
+            Option<ConnectionPermissionRecord>,
+            Option<ConnectionPermissionRecord>,
+            bool,
+        ),
+        PermissionStoreError,
+    > {
         self.ensure_directory()?;
         let path = self.permissions_path();
         let _lock = hold_lock(
@@ -596,23 +717,25 @@ impl PermissionStore {
             .iter()
             .position(|p| p.connection == connection_key)
         {
-            let next_generation = file.permissions[pos].generation.saturating_add(1);
+            let previous = file.permissions[pos].clone();
+            let next_generation = previous.generation.saturating_add(1);
             let evaluation = match pause_status {
                 Ok(true) => "hold".to_string(),
                 Ok(false) => "enforce".to_string(),
-                Err(_) => file.permissions[pos].evaluation.clone(),
+                Err(_) => previous.evaluation.clone(),
             };
-            file.permissions[pos] = ConnectionPermissionRecord {
+            let current = ConnectionPermissionRecord {
                 connection: connection_key.to_string(),
                 schema: SCHEMA_VERSION,
                 generation: next_generation,
                 evaluation,
                 read: None,
             };
+            file.permissions[pos] = current.clone();
             self.write_locked(&file)?;
-            Ok(true)
+            Ok((Some(previous), Some(current), true))
         } else {
-            Ok(false)
+            Ok((None, None, false))
         }
     }
 
@@ -744,7 +867,12 @@ mod tests {
         assert!(broad.categories.contains(&AdmittedCategory::Notes));
         let confirm = read_revision(Some(&before));
         store
-            .update_permission_preserving_generation(key, read(&["notes"]), "enforce", &confirm)
+            .update_permission_preserving_generation(
+                key,
+                Some(read(&["notes"])),
+                "enforce",
+                &confirm,
+            )
             .unwrap();
         let after = snapshot();
         assert_eq!(after.generation, broad.generation);
@@ -759,7 +887,12 @@ mod tests {
         );
         assert!(
             store
-                .update_permission_preserving_generation(key, read(&["glows"]), "enforce", &confirm)
+                .update_permission_preserving_generation(
+                    key,
+                    Some(read(&["glows"])),
+                    "enforce",
+                    &confirm
+                )
                 .is_err()
         );
         assert_eq!(snapshot(), after);
@@ -1242,5 +1375,62 @@ mod tests {
                 "{connection}"
             );
         }
+    }
+
+    #[test]
+    fn restore_permission_if_revision_preserves_evaluation_and_respects_cas() {
+        let temp = tempfile::TempDir::new_in(crate::test_scratch()).unwrap();
+        let store = PermissionStore::open(temp.path());
+        let key = "bearer:rollback-test";
+        let (prev0, rec1) = store
+            .set_permission_with_pause_status(
+                key,
+                ReadPermission::default_whole_journal(),
+                Ok(false),
+            )
+            .unwrap();
+        assert!(prev0.is_none());
+        assert_eq!(rec1.evaluation, "enforce");
+
+        let (prev1, rec2) = store
+            .set_permission_with_pause_status(
+                key,
+                ReadPermission {
+                    categories: vec!["notes".to_owned()],
+                    scope: ReadScope::WholeJournal,
+                },
+                Ok(false),
+            )
+            .unwrap();
+        assert_eq!(prev1.as_ref().map(|r| r.generation), Some(rec1.generation));
+        let rev2 = read_revision(Some(&rec2));
+
+        // Concurrent downgrade guard switches evaluation to "hold" without changing read_revision.
+        assert!(store.set_evaluation_only(key, "hold").unwrap());
+        store
+            .restore_permission_if_revision(key, prev1, &rev2)
+            .unwrap();
+        let restored = store.get_permission(key).unwrap().unwrap();
+        assert_eq!(restored.generation, rec1.generation);
+        assert_eq!(
+            restored.evaluation, "hold",
+            "rollback must preserve concurrent evaluation downgrade guard"
+        );
+
+        // Concurrent set_permission advances revision so stale rollback is a no-op.
+        let rec3 = store
+            .set_permission(
+                key,
+                ReadPermission {
+                    categories: vec!["calendar".to_owned()],
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+        store
+            .restore_permission_if_revision(key, Some(rec1), &rev2)
+            .unwrap();
+        let current = store.get_permission(key).unwrap().unwrap();
+        assert_eq!(current.generation, rec3.generation);
     }
 }

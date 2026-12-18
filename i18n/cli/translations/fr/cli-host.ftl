@@ -3760,3 +3760,43 @@ journal.cli.path.create = impossible de créer le répertoire du journal ({ $sou
 journal.cli.path.home = échec de journal-path : impossible de déterminer le répertoire personnel
 
 journal.cli.path.utf8 = échec de journal-path : configuration non conforme à { $encoding }
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }appliquer { $val_everyday } ou { $val_everything } (inclut les tuiles lorsqu'elles sont disponibles){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }autoriser la lecture des fichiers de tuiles et la proposition de tuiles (désactivé sauf si tu passes { $flag_preset } ou { $opt_tiles } ; chaque { $sub_set } remplace les autorisations existantes){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }désactiver les tuiles avec { $flag_preset } ou { $flag_category } (utilise { $sub_clear } pour retirer toutes les autorisations){ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = autorisation de tuiles { $literal_mcp } définie pour la connexion { $connection }.
+
+journal.cli.host.mcp.permission.tiles.on = Tuiles : activées (lire et proposer)
+
+journal.cli.host.mcp.permission.tiles.off = Tuiles : désactivées
+
+journal.cli.host.mcp.permission.tiles.unreadable = Tuiles : illisibles (traitées comme désactivées)
+
+journal.cli.host.mcp.permission.list.tiles.on = tuiles : activées
+
+journal.cli.host.mcp.permission.list.tiles.off = tuiles : désactivées
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = tuiles : illisibles
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }tuiles : activées (lire et proposer)
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }tuiles : illisibles
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set } : les autorisations de tuiles ne sont pas compilées dans cette version
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set } : choisis un préréglage parmi { $values }
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set } : { $flag_preset } ne peut pas être combiné avec { $flag_category } ou { $flag_places_precision }
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set } : { $flag_facet } exige { $flag_preset } ou au moins un { $flag_category }
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command } : erreur : { $flag_tiles } et { $flag_no_tiles } ne peuvent pas être combinés
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command } : erreur : { $flag_no_tiles } exige { $flag_preset } ou au moins un { $flag_category } ; utilise { $sub_clear } pour retirer toutes les autorisations
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command } : erreur : indique { $flag_preset }, au moins un { $flag_category } ou { $flag_tiles }
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command } : erreur : argument attendu après { $flag }
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command } : erreur : le préréglage doit être non vide et en { $term } valide
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command } : erreur : { $flag } ne peut être indiqué qu'une fois

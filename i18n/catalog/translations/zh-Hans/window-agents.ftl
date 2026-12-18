@@ -4509,3 +4509,29 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label }（
 journal.window.agents.permission.summary.audio = 音频
 
 journal.window.agents.permission.summary.screenshots = 截图
+
+journal.window.agents.tiles.permission.heading = 卡片
+
+journal.window.agents.tiles.permission.label = 读取和建议卡片
+
+journal.window.agents.tiles.permission.description = 读取任意卡片中的文件，并建议新卡片或更新，供你在卡片视图中审阅。无法读取卡片保存的内容，只有你能添加或更新卡片。
+
+journal.window.agents.tiles.permission.summary = 读取和建议卡片
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = 目前无法读取卡片权限。在你的 journal 重新读取到该权限之前，卡片访问将保持关闭。
+
+journal.window.agents.connection.permissions.heading.all = { $agent_name } 的权限
+
+journal.window.agents.visible.text.access = 访问权限
+
+journal.window.agents.button.label.change.permissions = 更改权限
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = 每个已连接的智能体都能保存并找回自己的笔记。这些选项控制 journal 读取和卡片。
+
+journal.window.oauth.receipt.tiles.note = 建议会在卡片视图中等待你审阅
+
+journal.window.oauth.scope.required.after.code.tiles = 请至少选择一种内容，或选择读取和建议卡片。如果你选择了内容类型，请保持你的 journal 的所有分面处于勾选状态，或至少勾选一个分面。
+
+journal.window.oauth.reconnect.edit.heading.all = 更改 { $agent_name } 的权限

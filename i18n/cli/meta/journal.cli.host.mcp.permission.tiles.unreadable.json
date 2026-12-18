@@ -1,0 +1,16 @@
+{
+  "description": "Journal host output line in single-connection mcp permission show when tiles permission state cannot be read.",
+  "context": "Structured status-field line indicating fail-closed state.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "073bc9de921077207523ef887d87743052233f073f94024dfb8169408b70c045",
+  "max_length": 120,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

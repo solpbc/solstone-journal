@@ -1043,6 +1043,7 @@ pub async fn run_lan_door_hosted_async(
     let state = Arc::new(DoorStateWriter::new(Arc::new(
         JournalRoot::open(&journal_root).map_err(|_| McpServiceError::Bootstrap)?,
     )));
+    let _ = crate::agent_state::ensure_tile_permission_migrated(&journal_root, false);
     let (shutdown_send, shutdown_receive) = watch::channel(false);
     let signal_task = tokio::spawn(wait_for_shutdown_signal(shutdown_send.clone()));
     let (parent_loss_send, mut parent_loss_receive) = tokio::sync::oneshot::channel();

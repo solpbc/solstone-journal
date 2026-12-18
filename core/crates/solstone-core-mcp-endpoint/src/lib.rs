@@ -164,6 +164,101 @@ pub use permissions::{
     PermissionStoreError, PermissionsFile, ReadPermission, ReadScope, evaluate_connection_read,
     resolve_permission_facet_names, resolve_permission_facet_names_for,
 };
+
+/// Ensure pre-upgrade MCP connections have their tile access recorded once in `agent-state.json`.
+pub fn ensure_tile_permission_migrated(journal_root: &std::path::Path) -> Result<(), String> {
+    agent_state::ensure_tile_permission_migrated(journal_root, false).map_err(|e| e.to_string())
+}
+
+/// Read one connection's tile permission (`true` = allowed, `false` = off).
+/// Strictly read-only on disk; returns `Err` when the store is unreadable or unmigrated.
+pub fn read_tile_permission(
+    journal_root: &std::path::Path,
+    connection: &str,
+) -> Result<bool, String> {
+    agent_state::tile_suggestions_enabled(journal_root, connection).map_err(|e| e.to_string())
+}
+
+/// Persist one connection's tile permission (migrating pre-upgrade connections first).
+pub fn set_tile_permission(
+    journal_root: &std::path::Path,
+    connection: &str,
+    enabled: bool,
+) -> Result<(), String> {
+    agent_state::set_tile_suggestions_enabled(journal_root, connection, enabled)
+        .map_err(|e| e.to_string())
+}
+
+/// Shared rollback-safe helper for replacing one connection's read permission (`Some` to set,
+/// `None` to clear) and tile permission under `agent-state.json.lock`.
+///
+/// Both `previous` and `after_rev` are captured strictly under `permissions.json.lock`.
+pub(crate) fn replace_connection_permissions_with_tiles(
+    journal_root: &std::path::Path,
+    connection: &str,
+    read: Option<ReadPermission>,
+    tiles: bool,
+) -> Result<
+    Option<ConnectionPermissionRecord>,
+    agent_state::TileLockedUpdateError<PermissionStoreError>,
+> {
+    let perm_store = PermissionStore::open(journal_root);
+    perm_store
+        .read()
+        .map_err(agent_state::TileLockedUpdateError::Inner)?;
+    let mut rollback: Option<(Option<ConnectionPermissionRecord>, String)> = None;
+    let res = agent_state::with_tile_suggestions_update_locked(
+        journal_root,
+        connection,
+        None,
+        tiles,
+        |paused| {
+            let (previous, record, mutated) = match read.clone() {
+                Some(r) => {
+                    let (prev, rec) =
+                        perm_store.set_permission_with_pause_status(connection, r, Ok(paused))?;
+                    (prev, Some(rec), true)
+                }
+                None => perm_store.clear_permission_with_pause_status(connection, Ok(paused))?,
+            };
+            if mutated {
+                rollback = Some((previous, permissions::read_revision(record.as_ref())));
+            }
+            Ok::<_, PermissionStoreError>(record)
+        },
+    );
+    if matches!(
+        res,
+        Err(agent_state::TileLockedUpdateError::WriteAfterInner(_))
+    ) && let Some((previous, rev)) = rollback
+    {
+        let _ = perm_store.restore_permission_if_revision(connection, previous, &rev);
+    }
+    res
+}
+
+/// Atomically replace one connection's read permission (`Some(read)` to set, `None` to clear)
+/// and tile permission under `agent-state.json.lock`, rolling back `permissions.json` on
+/// revision match if persisting `agent-state.json` fails.
+pub fn set_connection_permissions_with_tiles(
+    journal_root: &std::path::Path,
+    connection: &str,
+    read: Option<ReadPermission>,
+    tiles: bool,
+) -> Result<Option<ConnectionPermissionRecord>, String> {
+    match replace_connection_permissions_with_tiles(journal_root, connection, read, tiles) {
+        Ok(record) => Ok(record),
+        Err(agent_state::TileLockedUpdateError::Inner(err)) => Err(err.to_string()),
+        Err(agent_state::TileLockedUpdateError::Migration(err)) => {
+            Err(agent_state::AgentStateError::from(err).to_string())
+        }
+        Err(agent_state::TileLockedUpdateError::State(err)) => Err(err.to_string()),
+        Err(agent_state::TileLockedUpdateError::WriteAfterInner(err)) => Err(err.to_string()),
+        Err(agent_state::TileLockedUpdateError::Conflict) => {
+            Err("permission changed concurrently".to_owned())
+        }
+    }
+}
 pub use service_process::{
     McpServiceError, run_embedded_service, run_native_service_with_hosted_parent,
 };

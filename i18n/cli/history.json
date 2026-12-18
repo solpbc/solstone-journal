@@ -38132,6 +38132,94 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.mcp.permission.list.tiles.off",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666",
+      "namespace": "journal.cli.host.mcp.permission.list.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.list.tiles.on",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e",
+      "namespace": "journal.cli.host.mcp.permission.list.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.list.tiles.only",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c79",
+      "namespace": "journal.cli.host.mcp.permission.list.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "connection",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "tab",
+          "kind": "whitespace",
+          "value": "\t"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.list.tiles.only.unreadable",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c792e756e7265616461626c65",
+      "namespace": "journal.cli.host.mcp.permission.list.tiles.only",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "connection",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "tab",
+          "kind": "whitespace",
+          "value": "\t"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.list.tiles.unreadable",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e756e7265616461626c65",
+      "namespace": "journal.cli.host.mcp.permission.list.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.mcp.permission.list.whole",
       "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c65",
       "namespace": "journal.cli.host.mcp.permission.list",
@@ -38479,6 +38567,39 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.mcp.permission.set.facet.requires.category",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e66616365742e72657175697265732e63617465676f7279",
+      "namespace": "journal.cli.host.mcp.permission.set.facet.requires",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command_solstone_journal_mcp_permission_set",
+          "kind": "command",
+          "value": "solstone journal mcp permission set"
+        },
+        {
+          "name": "flag_facet",
+          "kind": "flag",
+          "value": "--facet"
+        },
+        {
+          "name": "flag_preset",
+          "kind": "flag",
+          "value": "--preset"
+        },
+        {
+          "name": "flag_category",
+          "kind": "flag",
+          "value": "--category"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.mcp.permission.set.help",
       "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c70",
       "namespace": "journal.cli.host.mcp.permission.set",
@@ -38620,6 +38741,89 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.mcp.permission.set.help.tiles",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e74696c6573",
+      "namespace": "journal.cli.host.mcp.permission.set.help",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "spaces_2",
+          "kind": "whitespace",
+          "value": "  "
+        },
+        {
+          "name": "spaces_5",
+          "kind": "whitespace",
+          "value": "     "
+        },
+        {
+          "name": "spaces_10",
+          "kind": "whitespace",
+          "value": "          "
+        },
+        {
+          "name": "spaces_13",
+          "kind": "whitespace",
+          "value": "             "
+        },
+        {
+          "name": "opt_preset",
+          "kind": "command",
+          "value": "--preset PRESET"
+        },
+        {
+          "name": "opt_tiles",
+          "kind": "flag",
+          "value": "--tiles"
+        },
+        {
+          "name": "opt_no_tiles",
+          "kind": "flag",
+          "value": "--no-tiles"
+        },
+        {
+          "name": "flag_preset",
+          "kind": "flag",
+          "value": "--preset"
+        },
+        {
+          "name": "flag_category",
+          "kind": "flag",
+          "value": "--category"
+        },
+        {
+          "name": "val_everyday",
+          "kind": "accepted-input",
+          "value": "everyday"
+        },
+        {
+          "name": "val_everything",
+          "kind": "accepted-input",
+          "value": "everything"
+        },
+        {
+          "name": "sub_set",
+          "kind": "command",
+          "value": "set"
+        },
+        {
+          "name": "sub_clear",
+          "kind": "command",
+          "value": "clear"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.mcp.permission.set.help.v2",
       "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e7632",
       "namespace": "journal.cli.host.mcp.permission.set.help",
@@ -38751,6 +38955,106 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.mcp.permission.set.preset.conflict",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e636f6e666c696374",
+      "namespace": "journal.cli.host.mcp.permission.set.preset",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command_solstone_journal_mcp_permission_set",
+          "kind": "command",
+          "value": "solstone journal mcp permission set"
+        },
+        {
+          "name": "flag_preset",
+          "kind": "flag",
+          "value": "--preset"
+        },
+        {
+          "name": "flag_category",
+          "kind": "flag",
+          "value": "--category"
+        },
+        {
+          "name": "flag_places_precision",
+          "kind": "flag",
+          "value": "--places-precision"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.set.preset.invalid",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e696e76616c6964",
+      "namespace": "journal.cli.host.mcp.permission.set.preset",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command_solstone_journal_mcp_permission_set",
+          "kind": "command",
+          "value": "solstone journal mcp permission set"
+        },
+        {
+          "name": "values",
+          "kind": "accepted-input",
+          "value": "everyday, everything"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.set.tiles.only",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e6f6e6c79",
+      "namespace": "journal.cli.host.mcp.permission.set.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "connection",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "literal_mcp",
+          "kind": "accepted-input",
+          "value": "MCP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.set.tiles.unavailable",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e756e617661696c61626c65",
+      "namespace": "journal.cli.host.mcp.permission.set.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command_solstone_journal_mcp_permission_set",
+          "kind": "command",
+          "value": "solstone journal mcp permission set"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.mcp.permission.show.help",
       "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73686f772e68656c70",
       "namespace": "journal.cli.host.mcp.permission.show",
@@ -38821,6 +39125,42 @@
           "value": "--oauth"
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.tiles.off",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666",
+      "namespace": "journal.cli.host.mcp.permission.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.tiles.on",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6e",
+      "namespace": "journal.cli.host.mcp.permission.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.tiles.unreadable",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e756e7265616461626c65",
+      "namespace": "journal.cli.host.mcp.permission.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {
@@ -41100,6 +41440,42 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.parser.mcp.permission.set.choice.required",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e63686f6963652e7265717569726564",
+      "namespace": "journal.cli.host.parser.mcp.permission.set.choice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "flag_preset",
+          "kind": "flag",
+          "value": "--preset"
+        },
+        {
+          "name": "flag_category",
+          "kind": "flag",
+          "value": "--category"
+        },
+        {
+          "name": "flag_tiles",
+          "kind": "flag",
+          "value": "--tiles"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.parser.mcp.permission.set.expected.argument.after.category",
       "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e63617465676f7279",
       "namespace": "journal.cli.host.parser.mcp.permission.set.expected.argument.after",
@@ -41178,6 +41554,32 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e707265736574",
+      "namespace": "journal.cli.host.parser.mcp.permission.set.expected.argument.after",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "flag",
+          "kind": "flag",
+          "value": "--preset"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.parser.mcp.permission.set.facet.name.must.be.nonempty",
       "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e66616365742e6e616d652e6d7573742e62652e6e6f6e656d707479",
       "namespace": "journal.cli.host.parser.mcp.permission.set.facet.name.must.be",
@@ -41219,6 +41621,47 @@
           "name": "term",
           "kind": "mark-word",
           "value": "UTF-8"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.parser.mcp.permission.set.notiles.alone",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e6e6f74696c65732e616c6f6e65",
+      "namespace": "journal.cli.host.parser.mcp.permission.set.notiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "flag_no_tiles",
+          "kind": "flag",
+          "value": "--no-tiles"
+        },
+        {
+          "name": "flag_preset",
+          "kind": "flag",
+          "value": "--preset"
+        },
+        {
+          "name": "flag_category",
+          "kind": "flag",
+          "value": "--category"
+        },
+        {
+          "name": "sub_clear",
+          "kind": "command",
+          "value": "clear"
         }
       ],
       "selector": null
@@ -41291,6 +41734,89 @@
           "name": "flag",
           "kind": "flag",
           "value": "--places-precision"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.parser.mcp.permission.set.preset.nonempty",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e6e6f6e656d707479",
+      "namespace": "journal.cli.host.parser.mcp.permission.set.preset",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "term",
+          "kind": "accepted-input",
+          "value": "UTF-8"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.parser.mcp.permission.set.preset.repeated",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e7265706561746564",
+      "namespace": "journal.cli.host.parser.mcp.permission.set.preset",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "flag",
+          "kind": "flag",
+          "value": "--preset"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.parser.mcp.permission.set.tiles.conflict",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e74696c65732e636f6e666c696374",
+      "namespace": "journal.cli.host.parser.mcp.permission.set.tiles",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "flag_tiles",
+          "kind": "flag",
+          "value": "--tiles"
+        },
+        {
+          "name": "flag_no_tiles",
+          "kind": "flag",
+          "value": "--no-tiles"
         }
       ],
       "selector": null

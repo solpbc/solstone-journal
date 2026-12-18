@@ -4603,3 +4603,29 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label } (�
 journal.window.agents.permission.summary.audio = ऑडियो
 
 journal.window.agents.permission.summary.screenshots = स्क्रीनशॉट
+
+journal.window.agents.tiles.permission.heading = टाइलें
+
+journal.window.agents.tiles.permission.label = टाइलें पढ़ना और सुझाना
+
+journal.window.agents.tiles.permission.description = किसी भी टाइल की फ़ाइलें पढ़ सकता है और "टाइलें" के व्यू में आपकी समीक्षा के लिए नई टाइलें या अपडेट सुझा सकता है। कोई टाइल जो सहेजती है उसे नहीं पढ़ सकता, और सिर्फ़ आप ही टाइलें जोड़ या अपडेट कर सकते हैं।
+
+journal.window.agents.tiles.permission.summary = टाइलें पढ़ना और सुझाना
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = अभी टाइलों की अनुमति पढ़ी नहीं जा सकी। जब तक आपका जर्नल इसे फिर से नहीं पढ़ पाता, टाइलों की पहुँच बंद रहेगी।
+
+journal.window.agents.connection.permissions.heading.all = { $agent_name } के लिए अनुमतियाँ
+
+journal.window.agents.visible.text.access = पहुँच
+
+journal.window.agents.button.label.change.permissions = अनुमतियाँ बदलें
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = जिस भी एजेंट का कनेक्शन है, वह अपने नोट सहेज और फिर ढूँढ सकता है। ये विकल्प जर्नल पढ़ने और टाइलों को नियंत्रित करते हैं।
+
+journal.window.oauth.receipt.tiles.note = सुझाव "टाइलें" के व्यू में आपकी समीक्षा की प्रतीक्षा करते हैं
+
+journal.window.oauth.scope.required.after.code.tiles = कम से कम एक प्रकार की सामग्री चुनें, या टाइलें पढ़ना और सुझाना चुनें। यदि आप सामग्री के प्रकार चुनते हैं, तो अपने जर्नल के सभी पहलू चुने रहने दें या कम से कम एक पहलू चुनें।
+
+journal.window.oauth.reconnect.edit.heading.all = { $agent_name } के लिए अनुमतियाँ बदलें

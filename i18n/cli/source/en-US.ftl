@@ -14131,3 +14131,43 @@ journal.cli.client.error.unreachable.v2 = couldn't reach your journal over { $ht
 journal.cli.sol.link.join.code.insecure = this link uses a relay address without HTTPS. get a new pairing link from your journal.
 
 journal.cli.sol.link.join.scope = { $join } and { $confirm } use the older connection only. use a pairing link for an older app from your journal.
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }apply { $val_everyday } or { $val_everything } (includes tiles when available){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }allow reading tile files and suggesting tiles (off unless you pass { $flag_preset } or { $opt_tiles }; every { $sub_set } replaces existing permissions){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }set tiles off when using { $flag_preset } or { $flag_category } (use { $sub_clear } to remove all permissions){ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = set { $literal_mcp } tile permission for connection { $connection }.
+
+journal.cli.host.mcp.permission.tiles.on = Tiles: on (read and suggest)
+
+journal.cli.host.mcp.permission.tiles.off = Tiles: off
+
+journal.cli.host.mcp.permission.tiles.unreadable = Tiles: unreadable (treated as off)
+
+journal.cli.host.mcp.permission.list.tiles.on = tiles: on
+
+journal.cli.host.mcp.permission.list.tiles.off = tiles: off
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = tiles: unreadable
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }tiles: on (read and suggest)
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }tiles: unreadable
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: tile permissions are not compiled into this build
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: choose a preset from { $values }
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } cannot be combined with { $flag_category } or { $flag_places_precision }
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } requires { $flag_preset } or at least one { $flag_category }
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: error: { $flag_tiles } and { $flag_no_tiles } cannot be combined
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: error: { $flag_no_tiles } requires { $flag_preset } or at least one { $flag_category }; use { $sub_clear } to remove all permissions
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: error: pass { $flag_preset }, at least one { $flag_category }, or { $flag_tiles }
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: error: expected argument after { $flag }
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error: preset must be valid { $term } and nonempty
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } may only be given once

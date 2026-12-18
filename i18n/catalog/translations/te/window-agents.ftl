@@ -3867,3 +3867,29 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label } (�
 journal.window.agents.permission.summary.audio = ఆడియో
 
 journal.window.agents.permission.summary.screenshots = స్క్రీన్‌షాట్‌లు
+
+journal.window.agents.tiles.permission.heading = టైల్‌లు
+
+journal.window.agents.tiles.permission.label = టైల్‌లను చదవడం మరియు సూచించడం
+
+journal.window.agents.tiles.permission.description = ఏ టైల్‌లోని ఫైళ్లనైనా చదివి, టైల్‌ల వ్యూలో మీరు సమీక్షించడానికి కొత్త టైల్‌లు లేదా అప్‌డేట్‌లను సూచించగలదు. ఒక టైల్ సేవ్ చేసిన దానిని చదవలేదు, మరియు మీరు మాత్రమే టైల్‌లను చేర్చగలరు లేదా అప్‌డేట్ చేయగలరు.
+
+journal.window.agents.tiles.permission.summary = టైల్‌లను చదవడం మరియు సూచించడం
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = ప్రస్తుతం టైల్‌ల అనుమతిని చదవడం సాధ్యం కాలేదు. మీ జర్నల్ దానిని మళ్లీ చదవగలిగే వరకు టైల్‌ల యాక్సెస్ ఆఫ్‌లోనే ఉంటుంది.
+
+journal.window.agents.connection.permissions.heading.all = { $agent_name } కోసం అనుమతులు
+
+journal.window.agents.visible.text.access = యాక్సెస్
+
+journal.window.agents.button.label.change.permissions = అనుమతులు మార్చండి
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = కనెక్ట్ అయిన ప్రతి ఏజెంట్ తన సొంత నోట్‌లను సేవ్ చేసి తిరిగి పొందగలదు. ఈ ఎంపికలు జర్నల్ చదవడం మరియు టైల్‌లను నియంత్రిస్తాయి.
+
+journal.window.oauth.receipt.tiles.note = సూచనలు టైల్‌ల వ్యూలో మీ సమీక్ష కోసం వేచి ఉంటాయి
+
+journal.window.oauth.scope.required.after.code.tiles = కనీసం ఒక రకం సమాచారాన్ని ఎంచుకోండి, లేదా టైల్‌లను చదవడం మరియు సూచించడం ఎంచుకోండి. మీరు సమాచార రకాలను ఎంచుకుంటే, మీ జర్నల్‌లోని అన్ని ఫాసెట్‌లను ఎంచుకున్నట్టే ఉంచండి లేదా కనీసం ఒక ఫాసెట్‌ను ఎంచుకోండి.
+
+journal.window.oauth.reconnect.edit.heading.all = { $agent_name } కోసం అనుమతులు మార్చండి

@@ -1,0 +1,28 @@
+{
+  "description": "Journal host error when an unknown --preset value is given to mcp permission set.",
+  "context": "Journal host output for mcp permission set.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f6d6007cb4406eee9b35cf54a37ef276e2cdab560bf4f8090f217aa6ed59ed4a",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command_solstone_journal_mcp_permission_set",
+      "kind": "command",
+      "value": "solstone journal mcp permission set"
+    },
+    {
+      "name": "values",
+      "kind": "accepted-input",
+      "value": "everyday, everything"
+    }
+  ]
+}

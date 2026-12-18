@@ -1,0 +1,28 @@
+{
+  "description": "Terminal diagnostic when --preset is empty or not valid UTF-8.",
+  "context": "Terminal diagnostic for parser mcp permission set preset nonempty.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d7dcae62bcb6de5bf4275a6deaed2be4c062fc6ef8507b37c7b2ce326d695844",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "term",
+      "kind": "accepted-input",
+      "value": "UTF-8"
+    }
+  ]
+}

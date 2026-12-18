@@ -17,7 +17,8 @@ use super::dcr::{CimdRegistrationError, resolve_or_register_cimd_client};
 use super::rate_limit::PairingFailureRecord;
 use super::redirect::{RedirectHost, parse_redirect_uri, redirect_uri_is_allowed};
 use super::store::{
-    CodeClassification, IssuedAuthorization, OAuthStore, OAuthStoreError, RegisteredClient,
+    CodeClassification, ConsentChoice, IssuedAuthorization, OAuthStore, OAuthStoreError,
+    RegisteredClient,
 };
 use super::urlparse::{query_value_encode, validate_cimd_url};
 use super::{
@@ -154,6 +155,7 @@ struct ConsentSelection {
     facets: Vec<String>,
     categories: Vec<String>,
     places_precision: solstone_core_format::content::kinds::PlacesPrecision,
+    tiles: bool,
 }
 
 impl ConsentSelection {
@@ -166,8 +168,13 @@ impl ConsentSelection {
                 .map(str::to_owned)
                 .collect(),
             places_precision: solstone_core_format::content::kinds::PlacesPrecision::Full,
+            tiles: false,
         }
     }
+}
+
+fn has_pair(pairs: &[(String, String)], key: &str, value: &str) -> bool {
+    pairs.iter().any(|(k, v)| k == key && v == value)
 }
 
 /// Which half of the consent flow a page serves. Step 1 asks for the pairing
@@ -491,6 +498,16 @@ fn post_verified_choice(
     {
         return local_error(locale, "journal.window.oauth.error.agent.code");
     }
+    if !cfg!(feature = "tiles-dev")
+        && (pairs.iter().any(|(key, _)| key == "tiles")
+            || has_pair(pairs, "grant_version", "tiles"))
+    {
+        return local_error(locale, "journal.window.oauth.error.agent.code");
+    }
+    let _ = crate::agent_state::ensure_tile_permission_migrated(&oauth.journal_root, false);
+    let has_tiles_version =
+        cfg!(feature = "tiles-dev") && has_pair(pairs, "grant_version", "tiles");
+    let has_glows_version = has_pair(pairs, "grant_version", "glows");
     let reconnect_to = oauth
         .store
         .pending_reconnect_to(transaction_id, &oauth.binding())
@@ -512,14 +529,22 @@ fn post_verified_choice(
     if let Some(target) = reconnect_to {
         let places_precision = chosen_places_precision(pairs);
         let categories = chosen_categories(pairs, places_precision);
+        let tiles_choice = if has_tiles_version {
+            Some(has_pair(pairs, "tiles", "1"))
+        } else {
+            None
+        };
+        let tiles_selected = tiles_choice.unwrap_or(false);
         let selection = ConsentSelection {
             preset: ConsentPreset::Custom,
             scope: custom_scope,
             facets: names.clone(),
             categories: categories.clone(),
             places_precision,
+            tiles: tiles_selected,
         };
-        let incomplete = categories.is_empty() || (custom_scope == "facets" && names.is_empty());
+        let incomplete = (!tiles_selected && categories.is_empty())
+            || (!categories.is_empty() && custom_scope == "facets" && names.is_empty());
         if incomplete {
             return match oauth.store.complete_confirm_pairing(
                 transaction_id,
@@ -540,20 +565,27 @@ fn post_verified_choice(
                 ),
             };
         }
-        let scope = if custom_scope == "whole_journal" {
-            ReadScope::WholeJournal
+        let read = if categories.is_empty() {
+            None
         } else {
-            match resolve_permission_facet_names(&oauth.journal_root, &names) {
-                Ok(ids) => ReadScope::Facets { ids },
-                Err(_) => {
-                    return local_error(locale, "journal.window.oauth.error.facets");
+            let scope = if custom_scope == "whole_journal" {
+                ReadScope::WholeJournal
+            } else {
+                match resolve_permission_facet_names(&oauth.journal_root, &names) {
+                    Ok(ids) => ReadScope::Facets { ids },
+                    Err(_) => {
+                        return local_error(locale, "journal.window.oauth.error.facets");
+                    }
                 }
-            }
+            };
+            Some(ReadPermission { categories, scope })
         };
-        let permission = ReadPermission { categories, scope };
         match oauth.store.complete_confirm_pairing(
             transaction_id,
-            Some(permission),
+            Some(ConsentChoice {
+                read,
+                tiles: tiles_choice,
+            }),
             &oauth.binding(),
         ) {
             Ok(Some(issued)) => success_redirect(&issued),
@@ -576,29 +608,43 @@ fn post_verified_choice(
             Some("everything") => ConsentPreset::Everything,
             _ => ConsentPreset::Custom,
         };
-        let permission = match preset {
-            ConsentPreset::Everyday => ReadPermission::default_whole_journal(),
-            ConsentPreset::Everything => ReadPermission {
-                categories: solstone_core_format::content::kinds::everything_permission_words()
-                    .into_iter()
-                    .filter(|word| {
-                        word != "glows" || field(pairs, "grant_version") == Some("glows")
-                    })
-                    .collect(),
-                scope: ReadScope::WholeJournal,
-            },
+        let (permission, tiles_choice) = match preset {
+            ConsentPreset::Everyday => (
+                Some(ReadPermission::default_whole_journal()),
+                if cfg!(feature = "tiles-dev") {
+                    Some(has_tiles_version)
+                } else {
+                    None
+                },
+            ),
+            ConsentPreset::Everything => (
+                Some(ReadPermission {
+                    categories: solstone_core_format::content::kinds::everything_permission_words()
+                        .into_iter()
+                        .filter(|word| word != "glows" || has_glows_version)
+                        .collect(),
+                    scope: ReadScope::WholeJournal,
+                }),
+                if cfg!(feature = "tiles-dev") {
+                    Some(has_tiles_version)
+                } else {
+                    None
+                },
+            ),
             ConsentPreset::Custom => {
                 let places_precision = chosen_places_precision(pairs);
                 let categories = chosen_categories(pairs, places_precision);
+                let tiles_selected = has_tiles_version && has_pair(pairs, "tiles", "1");
                 let selection = ConsentSelection {
                     preset: ConsentPreset::Custom,
                     scope: custom_scope,
                     facets: names.clone(),
                     categories: categories.clone(),
                     places_precision,
+                    tiles: tiles_selected,
                 };
-                let incomplete =
-                    categories.is_empty() || (custom_scope == "facets" && names.is_empty());
+                let incomplete = (!tiles_selected && categories.is_empty())
+                    || (!categories.is_empty() && custom_scope == "facets" && names.is_empty());
                 if incomplete {
                     return pending_page(
                         locale,
@@ -608,23 +654,35 @@ fn post_verified_choice(
                         &selection,
                     );
                 }
-                let scope = if custom_scope == "whole_journal" {
-                    ReadScope::WholeJournal
+                let read = if categories.is_empty() {
+                    None
                 } else {
-                    match resolve_permission_facet_names(&oauth.journal_root, &names) {
-                        Ok(ids) => ReadScope::Facets { ids },
-                        Err(_) => {
-                            return local_error(locale, "journal.window.oauth.error.facets");
+                    let scope = if custom_scope == "whole_journal" {
+                        ReadScope::WholeJournal
+                    } else {
+                        match resolve_permission_facet_names(&oauth.journal_root, &names) {
+                            Ok(ids) => ReadScope::Facets { ids },
+                            Err(_) => {
+                                return local_error(locale, "journal.window.oauth.error.facets");
+                            }
                         }
-                    }
+                    };
+                    Some(ReadPermission { categories, scope })
                 };
-                ReadPermission { categories, scope }
+                let tiles_choice = if cfg!(feature = "tiles-dev") {
+                    Some(tiles_selected)
+                } else {
+                    None
+                };
+                (read, tiles_choice)
             }
         };
-        match oauth
-            .store
-            .complete_verified_pairing(transaction_id, permission, &oauth.binding())
-        {
+        match oauth.store.complete_verified_pairing(
+            transaction_id,
+            permission,
+            tiles_choice,
+            &oauth.binding(),
+        ) {
             Ok(issued) => success_redirect(&issued),
             Err(error) => pairing_error(locale, error),
         }
@@ -701,52 +759,83 @@ fn resolve_confirm_target(
         )
     });
 
-    let (selection, has_existing_read) = if let Some(id) = target_grant_id {
+    let (selection, has_existing_access) = if let Some(id) = target_grant_id {
         let perm_store = PermissionStore::open(root);
         let key = format!("oauth:{id}");
-        match perm_store.get_permission(&key) {
-            Ok(Some(record)) => match record.read {
-                Some(read_perm) => {
-                    let (scope, facets) = match read_perm.scope {
-                        ReadScope::WholeJournal => ("whole_journal", Vec::new()),
-                        ReadScope::Facets { ids } => {
-                            let mut names = Vec::new();
-                            if let Ok(declared) =
-                                solstone_core_facets::list_declared_facet_names(root)
-                            {
-                                for d_name in declared {
-                                    if let Ok(Some(decl)) =
-                                        solstone_core_facets::read_facet_declaration(root, &d_name)
-                                        && let Some(fid) =
-                                            decl.value().get("id").and_then(|v| v.as_str())
-                                        && ids.iter().any(|target_id| target_id == fid)
-                                    {
-                                        names.push(d_name);
-                                    }
+        let existing_tiles = if cfg!(feature = "tiles-dev") {
+            match crate::agent_state::tile_suggestions_enabled(root, &key) {
+                Ok(enabled) => enabled,
+                Err(_) => {
+                    return Err(local_error(
+                        locale,
+                        "journal.window.oauth.error.unavailable",
+                    ));
+                }
+            }
+        } else {
+            false
+        };
+        let existing_read = match perm_store.get_permission(&key) {
+            Ok(Some(record)) => record.read,
+            Ok(None) => None,
+            Err(_) => {
+                return Err(local_error(
+                    locale,
+                    "journal.window.oauth.error.unavailable",
+                ));
+            }
+        };
+        match existing_read {
+            Some(read_perm) => {
+                let (scope, facets) = match read_perm.scope {
+                    ReadScope::WholeJournal => ("whole_journal", Vec::new()),
+                    ReadScope::Facets { ids } => {
+                        let mut names = Vec::new();
+                        if let Ok(declared) = solstone_core_facets::list_declared_facet_names(root)
+                        {
+                            for d_name in declared {
+                                if let Ok(Some(decl)) =
+                                    solstone_core_facets::read_facet_declaration(root, &d_name)
+                                    && let Some(fid) =
+                                        decl.value().get("id").and_then(|v| v.as_str())
+                                    && ids.iter().any(|target_id| target_id == fid)
+                                {
+                                    names.push(d_name);
                                 }
                             }
-                            ("facets", names)
                         }
-                    };
-                    let places_precision =
-                        solstone_core_format::content::kinds::places_precision_admitted(
-                            &read_perm.categories,
-                        )
-                        .unwrap_or(solstone_core_format::content::kinds::PlacesPrecision::Full);
-                    (
-                        ConsentSelection {
-                            preset: ConsentPreset::Custom,
-                            scope,
-                            facets,
-                            categories: read_perm.categories,
-                            places_precision,
-                        },
-                        true,
+                        ("facets", names)
+                    }
+                };
+                let places_precision =
+                    solstone_core_format::content::kinds::places_precision_admitted(
+                        &read_perm.categories,
                     )
-                }
-                None => (ConsentSelection::initial(), false),
-            },
-            _ => (ConsentSelection::initial(), false),
+                    .unwrap_or(solstone_core_format::content::kinds::PlacesPrecision::Full);
+                (
+                    ConsentSelection {
+                        preset: ConsentPreset::Custom,
+                        scope,
+                        facets,
+                        categories: read_perm.categories,
+                        places_precision,
+                        tiles: existing_tiles,
+                    },
+                    true,
+                )
+            }
+            None if existing_tiles => (
+                ConsentSelection {
+                    preset: ConsentPreset::Custom,
+                    scope: "whole_journal",
+                    facets: Vec::new(),
+                    categories: Vec::new(),
+                    places_precision: solstone_core_format::content::kinds::PlacesPrecision::Full,
+                    tiles: true,
+                },
+                true,
+            ),
+            None => (ConsentSelection::initial(), false),
         }
     } else {
         (ConsentSelection::initial(), false)
@@ -758,7 +847,7 @@ fn resolve_confirm_target(
             short_key,
             memory_count,
             live_holder,
-            has_existing_read,
+            has_existing_read: has_existing_access,
         },
         selection,
     ))
@@ -772,6 +861,7 @@ fn render_confirm_page(
     override_selection: Option<&ConsentSelection>,
     incomplete: bool,
 ) -> HttpResponse {
+    let _ = crate::agent_state::ensure_tile_permission_migrated(&oauth.journal_root, false);
     let (info, default_selection) =
         match resolve_confirm_target(locale, &oauth.journal_root, target) {
             Ok(res) => res,
@@ -3463,5 +3553,359 @@ mod tests {
             !after.categories.iter().any(|w| w == "glows"),
             "reconnect confirmation must not silently add glows"
         );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn consent_tiles_permission_presets_custom_tiles_only_confirm_and_feature_gate() {
+        use crate::agent_state::tile_suggestions_enabled;
+        use crate::permissions::PermissionStore;
+
+        let dir = tempfile::TempDir::new_in(crate::test_scratch()).unwrap();
+        let oauth = runtime(&dir);
+        let pairing = oauth
+            .store
+            .generate_pairing_code_with_door("relay")
+            .unwrap();
+        let get = get_with(&oauth, FakeIo::ok("TileAgent"), &authorize_query(&[])).await;
+        assert_eq!(get.status, 200);
+        let tx = hidden_transaction_id(&body_text(&get));
+        let step2 = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&pairing_code={}",
+                query_value_encode(&tx),
+                query_value_encode(&pairing.code),
+            )),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(step2.status, 200);
+        let csp = header(&step2, "Content-Security-Policy").expect("csp header");
+        assert!(
+            csp.contains("default-src 'none'") && !csp.contains("script-src"),
+            "zero-JS CSP: {csp}"
+        );
+        let page = body_text(&step2);
+        let vtx = hidden_transaction_id(&page);
+
+        if cfg!(feature = "tiles-dev") {
+            assert!(page.contains(r#"name="grant_version" value="tiles""#));
+            if cfg!(feature = "glow-dev") {
+                assert!(page.contains(r#"name="grant_version" value="glows""#));
+            }
+            assert!(page.contains(r#"name="tiles" value="1""#));
+            assert!(
+                !page.contains(r#"name="tiles" value="1" checked"#),
+                "custom tiles checkbox starts unchecked"
+            );
+
+            // Empty custom submit is rejected (200 re-render with validation error).
+            let empty = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&preset=custom&grant_version=tiles&all_facets=1",
+                    query_value_encode(&vtx),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(empty.status, 200);
+
+            // Stale everyday form without grant_version=tiles does NOT silently grant tiles.
+            let stale_p = oauth
+                .store
+                .generate_pairing_code_with_door("relay")
+                .unwrap();
+            let stale_get = get_with(&oauth, FakeIo::ok("StaleAgent"), &authorize_query(&[])).await;
+            let stale_tx = hidden_transaction_id(&body_text(&stale_get));
+            let stale_s2 = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&pairing_code={}",
+                    query_value_encode(&stale_tx),
+                    query_value_encode(&stale_p.code),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            let stale_vtx = hidden_transaction_id(&body_text(&stale_s2));
+            let stale_post = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&preset=everyday",
+                    query_value_encode(&stale_vtx),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(stale_post.status, 302);
+            let stale_loc = header(&stale_post, "Location").unwrap();
+            let stale_pairs =
+                super::parse_urlencoded_pairs(super::query_from_target(stale_loc)).unwrap();
+            let stale_code = super::field(&stale_pairs, "code").unwrap().to_owned();
+            let client_id = oauth.store.list_clients().unwrap()[0].client_id.clone();
+            let stale_tok = oauth
+                .store
+                .redeem_authorization_code(
+                    &stale_code,
+                    &client_id,
+                    REDIRECT,
+                    oauth.binding().canonical(),
+                    "pkce-verifier",
+                    &oauth.binding(),
+                )
+                .unwrap();
+            assert!(
+                !tile_suggestions_enabled(
+                    &oauth.journal_root,
+                    &format!("oauth:{}", stale_tok.token_id)
+                )
+                .unwrap(),
+                "stale everyday form without grant_version=tiles must not enable tiles"
+            );
+
+            // Tiles-only custom submit succeeds without granting any journal read categories.
+            let tiles_only = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&preset=custom&grant_version=tiles&tiles=1",
+                    query_value_encode(&vtx),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(tiles_only.status, 302);
+            let loc = header(&tiles_only, "Location").unwrap();
+            let pairs = super::parse_urlencoded_pairs(super::query_from_target(loc)).unwrap();
+            let code = super::field(&pairs, "code").unwrap().to_owned();
+            let tok = oauth
+                .store
+                .redeem_authorization_code(
+                    &code,
+                    &client_id,
+                    REDIRECT,
+                    oauth.binding().canonical(),
+                    "pkce-verifier",
+                    &oauth.binding(),
+                )
+                .unwrap();
+            let key = format!("oauth:{}", tok.token_id);
+            assert!(tile_suggestions_enabled(&oauth.journal_root, &key).unwrap());
+            assert!(
+                PermissionStore::open(&oauth.journal_root)
+                    .get_permission(&key)
+                    .unwrap()
+                    .and_then(|r| r.read)
+                    .is_none(),
+                "tiles-only grant has no journal read permission"
+            );
+
+            // Reconnect Confirm preserves tiles-only without widening to journal reads.
+            let rp = oauth
+                .store
+                .generate_pairing_code_with_door_and_reconnect("relay", Some(key.clone()))
+                .unwrap();
+            let rg = get_with(&oauth, FakeIo::ok("TileAgent"), &authorize_query(&[])).await;
+            let rtx = hidden_transaction_id(&body_text(&rg));
+            let rs2 = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&pairing_code={}&reconnect=1",
+                    query_value_encode(&rtx),
+                    query_value_encode(&rp.code),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(rs2.status, 200);
+            let rhtml = body_text(&rs2);
+            assert!(rhtml.contains(r#"name="tiles" value="1" checked"#));
+            assert!(rhtml.contains(r#"name="grant_version" value="tiles""#));
+            let rvtx = hidden_transaction_id(&rhtml);
+            // Submit current Confirm form (with grant_version=tiles&tiles=1) -> preserves tiles-only without widening.
+            let rpost = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&grant_version=tiles&tiles=1&all_facets=1",
+                    query_value_encode(&rvtx),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(rpost.status, 302);
+            let rloc = header(&rpost, "Location").unwrap();
+            let rpairs = super::parse_urlencoded_pairs(super::query_from_target(rloc)).unwrap();
+            let rcode = super::field(&rpairs, "code").unwrap().to_owned();
+            let rtok = oauth
+                .store
+                .redeem_authorization_code(
+                    &rcode,
+                    &client_id,
+                    REDIRECT,
+                    oauth.binding().canonical(),
+                    "pkce-verifier",
+                    &oauth.binding(),
+                )
+                .unwrap();
+            let rkey = format!("oauth:{}", rtok.token_id);
+            assert!(tile_suggestions_enabled(&oauth.journal_root, &rkey).unwrap());
+            assert!(
+                PermissionStore::open(&oauth.journal_root)
+                    .get_permission(&rkey)
+                    .unwrap()
+                    .and_then(|r| r.read)
+                    .is_none()
+            );
+
+            // Stale pre-upgrade Confirm form (without grant_version=tiles, with category) leaves tiles=true unchanged.
+            let srp = oauth
+                .store
+                .generate_pairing_code_with_door_and_reconnect("relay", Some(rkey.clone()))
+                .unwrap();
+            let srg = get_with(&oauth, FakeIo::ok("TileAgent"), &authorize_query(&[])).await;
+            let srtx = hidden_transaction_id(&body_text(&srg));
+            let srs2 = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&pairing_code={}&reconnect=1",
+                    query_value_encode(&srtx),
+                    query_value_encode(&srp.code),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(srs2.status, 200);
+            let srvtx = hidden_transaction_id(&body_text(&srs2));
+            let srpost = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&all_facets=1&category=transcripts",
+                    query_value_encode(&srvtx),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(srpost.status, 302);
+            let srloc = header(&srpost, "Location").unwrap();
+            let srpairs = super::parse_urlencoded_pairs(super::query_from_target(srloc)).unwrap();
+            let srcode = super::field(&srpairs, "code").unwrap().to_owned();
+            let srtok = oauth
+                .store
+                .redeem_authorization_code(
+                    &srcode,
+                    &client_id,
+                    REDIRECT,
+                    oauth.binding().canonical(),
+                    "pkce-verifier",
+                    &oauth.binding(),
+                )
+                .unwrap();
+            let srkey = format!("oauth:{}", srtok.token_id);
+            assert!(
+                tile_suggestions_enabled(&oauth.journal_root, &srkey).unwrap(),
+                "stale Confirm form without grant_version=tiles must preserve existing tiles=true"
+            );
+
+            // Toggling tiles off via Confirm with grant_version=tiles (no tiles=1) turns tiles off.
+            let off_p = oauth
+                .store
+                .generate_pairing_code_with_door_and_reconnect("relay", Some(srkey.clone()))
+                .unwrap();
+            let off_g = get_with(&oauth, FakeIo::ok("TileAgent"), &authorize_query(&[])).await;
+            let off_tx = hidden_transaction_id(&body_text(&off_g));
+            let off_s2 = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&pairing_code={}&reconnect=1",
+                    query_value_encode(&off_tx),
+                    query_value_encode(&off_p.code),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(off_s2.status, 200);
+            let off_vtx = hidden_transaction_id(&body_text(&off_s2));
+            let off_post = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&grant_version=tiles&all_facets=1&category=transcripts",
+                    query_value_encode(&off_vtx),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(off_post.status, 302);
+            let off_loc = header(&off_post, "Location").unwrap();
+            let off_pairs =
+                super::parse_urlencoded_pairs(super::query_from_target(off_loc)).unwrap();
+            let off_code = super::field(&off_pairs, "code").unwrap().to_owned();
+            let off_tok = oauth
+                .store
+                .redeem_authorization_code(
+                    &off_code,
+                    &client_id,
+                    REDIRECT,
+                    oauth.binding().canonical(),
+                    "pkce-verifier",
+                    &oauth.binding(),
+                )
+                .unwrap();
+            assert!(
+                !tile_suggestions_enabled(
+                    &oauth.journal_root,
+                    &format!("oauth:{}", off_tok.token_id)
+                )
+                .unwrap(),
+                "Confirm with grant_version=tiles and unchecked tiles must turn tiles off"
+            );
+
+            // Everyday with grant_version=tiles + grant_version=glows grants tiles=true.
+            let ep = oauth
+                .store
+                .generate_pairing_code_with_door("relay")
+                .unwrap();
+            let eg = get_with(&oauth, FakeIo::ok("EverydayAgent"), &authorize_query(&[])).await;
+            let etx = hidden_transaction_id(&body_text(&eg));
+            let es2 = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&pairing_code={}",
+                    query_value_encode(&etx),
+                    query_value_encode(&ep.code),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            let evtx = hidden_transaction_id(&body_text(&es2));
+            let epost = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&preset=everyday&grant_version=glows&grant_version=tiles",
+                    query_value_encode(&evtx),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_eq!(epost.status, 302);
+            let eloc = header(&epost, "Location").unwrap();
+            let epairs = super::parse_urlencoded_pairs(super::query_from_target(eloc)).unwrap();
+            let ecode = super::field(&epairs, "code").unwrap().to_owned();
+            let eclient = client_id.clone();
+            let etok = oauth
+                .store
+                .redeem_authorization_code(
+                    &ecode,
+                    &eclient,
+                    REDIRECT,
+                    oauth.binding().canonical(),
+                    "pkce-verifier",
+                    &oauth.binding(),
+                )
+                .unwrap();
+            assert!(
+                tile_suggestions_enabled(&oauth.journal_root, &format!("oauth:{}", etok.token_id))
+                    .unwrap()
+            );
+        } else {
+            assert!(!page.contains(r#"name="tiles""#));
+            assert!(!page.contains(r#"name="grant_version" value="tiles""#));
+            // Submitting tiles=1 or grant_version=tiles in a build without tiles-dev is rejected.
+            let rejected = post_authorize(
+                &post_request(&format!(
+                    "transaction_id={}&preset=custom&tiles=1&category=transcripts&all_facets=1",
+                    query_value_encode(&vtx),
+                )),
+                SOURCE,
+                &oauth,
+            );
+            assert_ne!(rejected.status, 302);
+        }
     }
 }

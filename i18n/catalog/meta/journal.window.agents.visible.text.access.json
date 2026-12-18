@@ -1,0 +1,16 @@
+{
+  "description": "Agents view. Definition-list label for a connection's permission summary in the connect dialog.",
+  "context": "Journal window. Replaces 'can see' when tiles permissions are available, since tiles is not journal reading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ce9f126b30bfe966fcfa7d792b51d1ff2bfd699f84746fcd0499c8e7dbe3485b",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

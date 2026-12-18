@@ -218,8 +218,23 @@ fn render_preset_receipt(locale: &str, is_everything: bool) -> String {
     let sensitive_status = band_status(&sensitive_specs);
     let extras_status = band_status(&extra_specs);
 
+    let tiles_row = if cfg!(feature = "tiles-dev") {
+        format!(
+            r#"<div class="receipt-row"><span class="receipt-k">{tiles_k}</span><span class="receipt-v">{tiles_item}<span class="receipt-note">{tiles_note}</span></span></div>"#,
+            tiles_k = html(locale, "journal.window.agents.tiles.permission.heading"),
+            tiles_item = render_diff_item(
+                locale,
+                &html(locale, "journal.window.agents.tiles.permission.label"),
+                true,
+            ),
+            tiles_note = html(locale, "journal.window.oauth.receipt.tiles.note"),
+        )
+    } else {
+        String::new()
+    };
+
     format!(
-        r#"<div class="receipt-box"><div class="receipt-row"><span class="receipt-k">{facets_k}</span><span class="receipt-v">{facets_all}<span class="receipt-note">{facets_note}</span></span></div><div class="receipt-row is-stacked"><div class="diff-head"><span class="receipt-k">{kinds_k}</span><span class="diff-count">{count_text}</span></div><div class="diff-band"><p class="diff-band-label"><span>{band_everyday}</span></p><div class="diff-grid">{everyday_items}</div></div><div class="diff-band"><p class="diff-band-label"><span>{band_sensitive}</span><span>{sensitive_status}</span></p><div class="diff-grid">{sensitive_items}</div></div><div class="diff-band"><p class="diff-band-label"><span>{band_extras}</span><span>{extras_status}</span></p><div class="diff-grid is-extras">{extra_items}</div></div></div><div class="receipt-row"><span class="receipt-k">{can_save_k}</span><span class="receipt-v">{own_notes}</span></div></div>"#,
+        r#"<div class="receipt-box"><div class="receipt-row"><span class="receipt-k">{facets_k}</span><span class="receipt-v">{facets_all}<span class="receipt-note">{facets_note}</span></span></div><div class="receipt-row is-stacked"><div class="diff-head"><span class="receipt-k">{kinds_k}</span><span class="diff-count">{count_text}</span></div><div class="diff-band"><p class="diff-band-label"><span>{band_everyday}</span></p><div class="diff-grid">{everyday_items}</div></div><div class="diff-band"><p class="diff-band-label"><span>{band_sensitive}</span><span>{sensitive_status}</span></p><div class="diff-grid">{sensitive_items}</div></div><div class="diff-band"><p class="diff-band-label"><span>{band_extras}</span><span>{extras_status}</span></p><div class="diff-grid is-extras">{extra_items}</div></div></div>{tiles_row}<div class="receipt-row"><span class="receipt-k">{can_save_k}</span><span class="receipt-v">{own_notes}</span></div></div>"#,
         facets_k = html(locale, "journal.window.agents.visible.text.facets"),
         facets_all = html(locale, "journal.window.oauth.receipt.facets.all"),
         facets_note = html(locale, "journal.window.oauth.receipt.facets.note"),
@@ -229,6 +244,19 @@ fn render_preset_receipt(locale: &str, is_everything: bool) -> String {
         band_extras = html(locale, "journal.window.oauth.receipt.band.extras"),
         can_save_k = html(locale, "journal.window.oauth.receipt.can.save"),
         own_notes = html(locale, "journal.window.oauth.receipt.own.notes"),
+    )
+}
+
+fn render_tiles_checkbox(locale: &str, selection: &ConsentSelection) -> String {
+    if !cfg!(feature = "tiles-dev") {
+        return String::new();
+    }
+    format!(
+        r#"<h2>{heading}</h2><div class="facets-card" data-tiles-permission-card><label class="check-row"><input type="checkbox" name="tiles" value="1"{chk}><span class="check-main"><span class="check-label">{label}</span><span class="check-desc">{desc}</span></span></label></div>"#,
+        heading = html(locale, "journal.window.agents.tiles.permission.heading"),
+        chk = checked(selection.tiles),
+        label = html(locale, "journal.window.agents.tiles.permission.label"),
+        desc = html(locale, "journal.window.agents.tiles.permission.description"),
     )
 }
 
@@ -494,20 +522,26 @@ pub(super) fn consent_page(
             )
         }
         ConsentStage::Choose { incomplete } => {
+            let required_key = if cfg!(feature = "tiles-dev") {
+                "journal.window.oauth.scope.required.after.code.tiles"
+            } else {
+                "journal.window.oauth.scope.required.after.code"
+            };
             let notice = if incomplete {
                 format!(
                     r#"<p class="error" role="alert">{}</p>"#,
-                    html(locale, "journal.window.oauth.scope.required.after.code")
+                    html(locale, required_key)
                 )
             } else {
                 String::new()
             };
             let facets_block = render_facets_checkbox(locale, oauth, selection, &client);
             let kinds_block = render_grouped_kinds(locale, selection);
+            let tiles_block = render_tiles_checkbox(locale, selection);
             let receipt_everyday = render_preset_receipt(locale, false);
             let receipt_everything = render_preset_receipt(locale, true);
             format!(
-                r#"<div class="step-row"><span class="matched">{CHECK_ICON} {matched}</span><span class="step-label">{step_two}</span></div><h1>{choose_heading}</h1><p class="sub">{return_to} {choose_detail}</p>{notice}<form method="post" action="/authorize" class="mode-wrap">{grant_version}<input type="hidden" name="transaction_id" value="{transaction}"><div class="tabs-3" role="radiogroup" aria-label="{preset_label}"><label class="tab-radio"><input type="radio" name="preset" value="everyday"{ev_chk}><span>{preset_everyday}</span></label><label class="tab-radio"><input type="radio" name="preset" value="everything"{all_chk}><span>{preset_everything}</span></label><label class="tab-radio"><input type="radio" name="preset" value="custom"{cust_chk}><span>{preset_custom}</span></label></div><div class="panel-everyday">{receipt_everyday}</div><div class="panel-everything">{receipt_everything}</div><div class="panel-custom">{facets_block}<h2>{kinds_heading}</h2>{kinds_block}</div><div class="cta-row"><button type="submit" class="btn primary"><span class="cta-everyday">{connect_ev}</span><span class="cta-everything">{connect_all}</span><span class="cta-custom">{connect_cust}</span></button></div><p class="muted foot-note">{cancel}</p></form>"#,
+                r#"<div class="step-row"><span class="matched">{CHECK_ICON} {matched}</span><span class="step-label">{step_two}</span></div><h1>{choose_heading}</h1><p class="sub">{return_to} {choose_detail}</p>{notice}<form method="post" action="/authorize" class="mode-wrap">{grant_version}<input type="hidden" name="transaction_id" value="{transaction}"><div class="tabs-3" role="radiogroup" aria-label="{preset_label}"><label class="tab-radio"><input type="radio" name="preset" value="everyday"{ev_chk}><span>{preset_everyday}</span></label><label class="tab-radio"><input type="radio" name="preset" value="everything"{all_chk}><span>{preset_everything}</span></label><label class="tab-radio"><input type="radio" name="preset" value="custom"{cust_chk}><span>{preset_custom}</span></label></div><div class="panel-everyday">{receipt_everyday}</div><div class="panel-everything">{receipt_everything}</div><div class="panel-custom">{facets_block}<h2>{kinds_heading}</h2>{kinds_block}{tiles_block}</div><div class="cta-row"><button type="submit" class="btn primary"><span class="cta-everyday">{connect_ev}</span><span class="cta-everything">{connect_all}</span><span class="cta-custom">{connect_cust}</span></button></div><p class="muted foot-note">{cancel}</p></form>"#,
                 matched = html(locale, "journal.window.oauth.code.matched"),
                 step_two = html(locale, "journal.window.oauth.step.two"),
                 choose_heading = inline_html(
@@ -533,11 +567,19 @@ pub(super) fn consent_page(
                 all_chk = checked(selection.preset == ConsentPreset::Everything),
                 cust_chk = checked(selection.preset == ConsentPreset::Custom),
                 preset_everyday = html(locale, "journal.window.oauth.preset.everyday"),
-                grant_version = if cfg!(feature = "glow-dev") {
-                    r#"<input type="hidden" name="grant_version" value="glows">"#
-                } else {
-                    ""
-                },
+                grant_version = format_args!(
+                    "{}{}",
+                    if cfg!(feature = "glow-dev") {
+                        r#"<input type="hidden" name="grant_version" value="glows">"#
+                    } else {
+                        ""
+                    },
+                    if cfg!(feature = "tiles-dev") {
+                        r#"<input type="hidden" name="grant_version" value="tiles">"#
+                    } else {
+                        ""
+                    },
+                ),
                 preset_everything = html(locale, "journal.window.oauth.preset.everything"),
                 preset_custom = html(locale, "journal.window.oauth.preset.custom"),
                 kinds_heading = html(locale, "journal.window.oauth.scope.kinds"),
@@ -599,30 +641,57 @@ pub(super) fn consent_page(
                 );
                 insert_inline(&words, &agent)
             };
+            let required_key = if cfg!(feature = "tiles-dev") {
+                "journal.window.oauth.scope.required.after.code.tiles"
+            } else {
+                "journal.window.oauth.scope.required.after.code"
+            };
             let notice = if incomplete {
                 format!(
                     r#"<p class="error" role="alert">{}</p>"#,
-                    html(locale, "journal.window.oauth.scope.required.after.code")
+                    html(locale, required_key)
                 )
             } else {
                 String::new()
             };
             let current_facets = reconnect_facets_summary(locale, oauth, selection);
             let current_kinds = reconnect_kinds_summary(locale, selection);
-            let receipt = if current_kinds.is_empty() {
-                String::new()
-            } else {
-                format!(
-                    r#"<div class="receipt-box"><div class="receipt-row"><span class="receipt-k">{facets_k}</span><span class="receipt-v">{current_facets}</span></div><div class="receipt-row"><span class="receipt-k">{access_k}</span><span class="receipt-v">{current_kinds}</span></div></div>"#,
+            let mut receipt_rows = String::new();
+            if !current_kinds.is_empty() {
+                receipt_rows.push_str(&format!(
+                    r#"<div class="receipt-row"><span class="receipt-k">{facets_k}</span><span class="receipt-v">{current_facets}</span></div><div class="receipt-row"><span class="receipt-k">{access_k}</span><span class="receipt-v">{current_kinds}</span></div>"#,
                     facets_k = html(locale, "journal.window.agents.visible.text.facets"),
                     access_k = html(locale, "journal.window.oauth.reconnect.current.access"),
-                )
+                ));
+            }
+            if cfg!(feature = "tiles-dev") && selection.tiles {
+                receipt_rows.push_str(&format!(
+                    r#"<div class="receipt-row"><span class="receipt-k">{tiles_k}</span><span class="receipt-v">{tiles_v}</span></div>"#,
+                    tiles_k = html(locale, "journal.window.agents.tiles.permission.heading"),
+                    tiles_v = html(locale, "journal.window.agents.tiles.permission.summary"),
+                ));
+            }
+            let receipt = if receipt_rows.is_empty() {
+                String::new()
+            } else {
+                format!(r#"<div class="receipt-box">{receipt_rows}</div>"#)
             };
             let facets_block = render_facets_checkbox(locale, oauth, selection, &agent);
             let kinds_block = render_grouped_kinds(locale, selection);
+            let tiles_block = render_tiles_checkbox(locale, selection);
+            let confirm_grant_version = if cfg!(feature = "tiles-dev") {
+                r#"<input type="hidden" name="grant_version" value="tiles">"#
+            } else {
+                ""
+            };
+            let edit_heading_key = if cfg!(feature = "tiles-dev") {
+                "journal.window.oauth.reconnect.edit.heading.all"
+            } else {
+                "journal.window.oauth.reconnect.edit.heading"
+            };
             let open_attr = if edit_open || incomplete { " open" } else { "" };
             format!(
-                r#"<div class="step-row"><span class="matched">{CHECK_ICON} {matched}</span><span class="step-label">{step_reconnect}</span></div><h1>{heading}</h1><p class="sub">{effect}</p>{notice}{receipt}<form method="post" action="/authorize"><input type="hidden" name="transaction_id" value="{transaction}"><div class="cta-row"><button type="submit" class="btn primary">{again}</button></div><details class="edit-fold"{open_attr}><summary><span>{edit_heading}</span><span class="sum-link">{edit_action}</span></summary><div class="edit-body">{facets_block}<h2>{kinds_heading}</h2>{kinds_block}</div></details><p class="muted foot-note">{cancel}</p></form>"#,
+                r#"<div class="step-row"><span class="matched">{CHECK_ICON} {matched}</span><span class="step-label">{step_reconnect}</span></div><h1>{heading}</h1><p class="sub">{effect}</p>{notice}{receipt}<form method="post" action="/authorize">{confirm_grant_version}<input type="hidden" name="transaction_id" value="{transaction}"><div class="cta-row"><button type="submit" class="btn primary">{again}</button></div><details class="edit-fold"{open_attr}><summary><span>{edit_heading}</span><span class="sum-link">{edit_action}</span></summary><div class="edit-body">{facets_block}<h2>{kinds_heading}</h2>{kinds_block}{tiles_block}</div></details><p class="muted foot-note">{cancel}</p></form>"#,
                 matched = html(locale, "journal.window.oauth.code.matched"),
                 step_reconnect = html(locale, "journal.window.oauth.step.two.reconnect"),
                 heading = inline_html(
@@ -637,12 +706,7 @@ pub(super) fn consent_page(
                     "agent_name",
                     &agent
                 ),
-                edit_heading = inline_html(
-                    locale,
-                    "journal.window.oauth.reconnect.edit.heading",
-                    "agent_name",
-                    &agent
-                ),
+                edit_heading = inline_html(locale, edit_heading_key, "agent_name", &agent),
                 edit_action = html(locale, "journal.window.oauth.reconnect.edit.action"),
                 kinds_heading = html(locale, "journal.window.oauth.scope.kinds"),
                 cancel = html(locale, "journal.window.oauth.cancel.reconnect"),

@@ -1,0 +1,33 @@
+{
+  "description": "Terminal diagnostic when both --tiles and --no-tiles are passed to mcp permission set.",
+  "context": "Terminal diagnostic for parser mcp permission set tiles conflict.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1b2f88dcef63d87c668576a8616f871969fb7c0a305b2b6e1a896e2f121d74f5",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "flag_tiles",
+      "kind": "flag",
+      "value": "--tiles"
+    },
+    {
+      "name": "flag_no_tiles",
+      "kind": "flag",
+      "value": "--no-tiles"
+    }
+  ]
+}

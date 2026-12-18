@@ -54,9 +54,9 @@ own-memory access is described below.
 
 ### Tile access
 
-In builds with `tiles-mcp-dev`, each active connection can use two more tools by default, even without a journal read grant. `read_tiles` reads the files in any tile, including tiles you upload. It does not read the tile's saved preferences or journal entries. `edit_tile` can suggest a new tile, propose an update to one the same connection made, or copy another tile into a new suggestion. You decide which suggestions to add or apply in the tiles view.
+in builds with `tiles-mcp-dev` (included in released journals), tiles is a single agent permission separate from journal read kinds. it allows `read_tiles` and `edit_tile` without giving access to any journal content. `read_tiles` reads the files in any tile, including tiles you upload; it does not read what a tile saves or any journal entries. `edit_tile` can suggest a new tile, propose an update to one the same connection made, or copy another tile into a new suggestion. you decide which suggestions to add or apply in the tiles view.
 
-Turn off tile suggestions for a connection in the agents view to disable both tools. Calls stop working immediately, even if the agent still shows the old tool list.
+tiles is included in the `everyday` and `everything` presets, starts unchecked in `custom` on `/authorize` and when opening a new connection with no permission chosen in the agents view, and is turned off by `solstone journal mcp permission set` unless you use a preset (without `--no-tiles`) or pass `--tiles` (each `set` replaces existing permissions). a new connection with no permission chosen gets neither tool until you allow tiles. existing connections keep their current tile access on upgrade. turning tiles off for a connection stops both tools immediately, even if the agent still holds the old tool list.
 
 ### Resources
 

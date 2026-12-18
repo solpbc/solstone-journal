@@ -3512,3 +3512,43 @@ journal.cli.host.windows.service.switch.check.folder = { $previous } မှ { $t
 journal.cli.host.windows.service.switch.changed = ဖိုင်တွဲပြောင်းနေစဉ် သင့်ဂျာနယ်၏ ဖိုင်တွဲဆက်တင်များ ပြောင်းသွားသည်။ ထပ်မကြိုးစားမီ မည်သည့်ဖိုင်တွဲကို သုံးလိုသည်ကို စစ်ဆေးပါ။
 
 journal.cli.host.windows.service.task.profile.unconfirmed = သိမ်းထားသည့် ဝန်ဆောင်မှု အလုပ်ပရိုဖိုင်ကို အတည်မပြုနိုင်ပါ။
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }{ $val_everyday } သို့မဟုတ် { $val_everything } ကို အသုံးပြုပါ (ရရှိနိုင်ပါက tiles ပါဝင်သည်){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }tile ဖိုင်များ ဖတ်ခွင့်နှင့် tiles အကြံပြုခွင့် ပြုပါ ({ $flag_preset } သို့မဟုတ် { $opt_tiles } မပေးပါက ပိတ်ထားသည်; { $sub_set } တိုင်းက လက်ရှိခွင့်ပြုချက်များကို အစားထိုးသည်){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }{ $flag_preset } သို့မဟုတ် { $flag_category } သုံးချိန် tiles ကို ပိတ်ထားပါ (ခွင့်ပြုချက်အားလုံး ဖယ်ရှားရန် { $sub_clear } ကို သုံးပါ){ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = ချိတ်ဆက်မှု { $connection } အတွက် { $literal_mcp } tile ခွင့်ပြုချက် သတ်မှတ်ပြီး။
+
+journal.cli.host.mcp.permission.tiles.on = Tiles: ဖွင့်ထားသည် (ဖတ်ခြင်းနှင့် အကြံပြုခြင်း)
+
+journal.cli.host.mcp.permission.tiles.off = Tiles: ပိတ်ထားသည်
+
+journal.cli.host.mcp.permission.tiles.unreadable = Tiles: မဖတ်နိုင်ပါ (ပိတ်ထားသကဲ့သို့ သတ်မှတ်သည်)
+
+journal.cli.host.mcp.permission.list.tiles.on = tiles: ဖွင့်
+
+journal.cli.host.mcp.permission.list.tiles.off = tiles: ပိတ်
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = tiles: မဖတ်နိုင်
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }tiles: ဖွင့်ထားသည် (ဖတ်ခြင်းနှင့် အကြံပြုခြင်း)
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }tiles: မဖတ်နိုင်
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: ဤ build တွင် tile ခွင့်ပြုချက်များ ထည့်သွင်းတည်ဆောက်ထားခြင်း မရှိပါ
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: { $values } ထဲမှ ကြိုတင်သတ်မှတ်ချက်တစ်ခု ရွေးပါ
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } ကို { $flag_category } သို့မဟုတ် { $flag_places_precision } နှင့် တွဲသုံး၍မရပါ
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } အတွက် { $flag_preset } သို့မဟုတ် အနည်းဆုံး { $flag_category } တစ်ခု လိုသည်
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: အမှား။ { $flag_tiles } နှင့် { $flag_no_tiles } ကို တွဲသုံး၍မရပါ။
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: အမှား။ { $flag_no_tiles } အတွက် { $flag_preset } သို့မဟုတ် အနည်းဆုံး { $flag_category } တစ်ခု လိုသည်; ခွင့်ပြုချက်အားလုံး ဖယ်ရှားရန် { $sub_clear } ကို သုံးပါ။
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: အမှား။ { $flag_preset }၊ အနည်းဆုံး { $flag_category } တစ်ခု သို့မဟုတ် { $flag_tiles } ပေးပါ။
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: အမှား။ { $flag } နောက်တွင် ပေးသွင်းတန်ဖိုး လိုသည်။
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: အမှား။ ကြိုတင်သတ်မှတ်ချက်သည် မှန်ကန်သော { $term } ဖြစ်ရပြီး ဗလာ မဖြစ်ရပါ။
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: အမှား။ { $flag } ကို တစ်ကြိမ်သာ ပေးနိုင်သည်။

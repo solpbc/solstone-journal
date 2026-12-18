@@ -1,0 +1,88 @@
+{
+  "description": "Terminal help option lines for --preset, --tiles, and --no-tiles on mcp permission set.",
+  "context": "Terminal help and usage for mcp permission set preset and tiles options.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "48a163f8f476660a5aa1549a9c039765d308902844ed6082d65eeb155c55be62",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "spaces_2",
+      "kind": "whitespace",
+      "value": "  "
+    },
+    {
+      "name": "spaces_5",
+      "kind": "whitespace",
+      "value": "     "
+    },
+    {
+      "name": "spaces_10",
+      "kind": "whitespace",
+      "value": "          "
+    },
+    {
+      "name": "spaces_13",
+      "kind": "whitespace",
+      "value": "             "
+    },
+    {
+      "name": "opt_preset",
+      "kind": "command",
+      "value": "--preset PRESET"
+    },
+    {
+      "name": "opt_tiles",
+      "kind": "flag",
+      "value": "--tiles"
+    },
+    {
+      "name": "opt_no_tiles",
+      "kind": "flag",
+      "value": "--no-tiles"
+    },
+    {
+      "name": "flag_preset",
+      "kind": "flag",
+      "value": "--preset"
+    },
+    {
+      "name": "flag_category",
+      "kind": "flag",
+      "value": "--category"
+    },
+    {
+      "name": "val_everyday",
+      "kind": "accepted-input",
+      "value": "everyday"
+    },
+    {
+      "name": "val_everything",
+      "kind": "accepted-input",
+      "value": "everything"
+    },
+    {
+      "name": "sub_set",
+      "kind": "command",
+      "value": "set"
+    },
+    {
+      "name": "sub_clear",
+      "kind": "command",
+      "value": "clear"
+    },
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Agents view. Joins the journal read permission summary and the tiles permission summary.",
+  "context": "Journal window. Used in the agents list, connect dialog, and agent view when a connection has both journal read access and tiles permission.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "read",
+      "type": "string"
+    },
+    {
+      "name": "tiles",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "11dba372f930c94731b6528489f91bba91a2e3b2c24b251c7aa54f4289ba6fd0",
+  "max_length": 200,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -317,10 +317,10 @@ pub(crate) fn execute(
         let response = JsonRpcResponse::custom_error(
             request.id.as_ref(),
             -32001,
-            "tile suggestions are turned off for this connection. ask the owner to enable them in their journal's agents settings.",
+            "tile access is off for this connection. ask the owner to turn on read and suggest tiles for this connection in the agents view (/app/agents/) before retrying.",
             json!({
                 "reason": "tile_suggestions_disabled",
-                "owner_next_step": "Ask the owner to enable tile suggestions for this connection in their journal.",
+                "owner_next_step": "turn on read and suggest tiles for this connection in the agents view (/app/agents/).",
             }),
         );
         return json_http(maybe_changed(

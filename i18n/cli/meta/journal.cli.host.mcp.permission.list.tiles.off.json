@@ -1,0 +1,16 @@
+{
+  "description": "Journal host tab-separated column tag in mcp permission show list when tiles is off.",
+  "context": "Appended after a tab on each row of mcp permission show.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f7a84ed7a856ca33eae982f06dc82733c948bdea8ea30fe1066cc6d81680db1a",
+  "max_length": 50,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

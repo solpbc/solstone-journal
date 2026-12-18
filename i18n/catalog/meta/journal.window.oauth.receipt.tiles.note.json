@@ -1,0 +1,16 @@
+{
+  "description": "Connect page. Short note next to 'read and suggest tiles' inside preset receipts.",
+  "context": "Journal window, OAuth connect page. Shown inside the everyday and everything preset summary rows for tiles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "de87d981c632eff22dcfd34f398c9ea15302abb43d10acc006e0645baf1968bb",
+  "max_length": 140,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

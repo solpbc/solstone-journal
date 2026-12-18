@@ -4008,6 +4008,16 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e66616
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e65 = { $connection }{ "\u0009" }génération : { $generation }{ "\u0009" }évaluation : { $evaluation }{ "\u0009" }aucune autorisation de lecture
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666 = tuiles : désactivées
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e = tuiles : activées
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c79 = { $connection }{ "\u0009" }tuiles : activées (lire et proposer)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c792e756e7265616461626c65 = { $connection }{ "\u0009" }tuiles : illisibles
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e756e7265616461626c65 = tuiles : illisibles
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c65 = { $connection }{ "\u0009" }génération : { $generation }{ "\u0009" }évaluation : { $evaluation }{ "\u0009" }lecture : { "whole_journal" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6e6f2e6d63702e636f6e6e656374696f6e2e7065726d697373696f6e732e636f6e66696775726564 = Aucune autorisation configurée pour les connexions { "MCP" }.
@@ -4038,13 +4048,31 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73636f70652e666
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73636f70652e77686f6c65 = Portée de lecture : { "whole_journal" }
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e66616365742e72657175697265732e63617465676f7279 = { "solstone journal mcp permission set" } : { "--facet" } exige { "--preset" } ou au moins un { "--category" }
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e706c616365732e707265636973696f6e = { "  " }{ "--places-precision LEVEL" }{ "  " }niveau de détail de la localisation avec { "--category places" } : { "full, approx, names" } (par défaut : { "full" }){ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e74696c6573 = { "  " }{ "--preset PRESET" }{ "     " }appliquer { "everyday" } ou { "everything" } (inclut les tuiles lorsqu'elles sont disponibles){ "\u000a" }{ "  " }{ "--tiles" }{ "             " }autoriser la lecture des fichiers de tuiles et la proposition de tuiles (désactivé sauf si tu passes { "--preset" } ou { "--tiles" } ; chaque { "set" } remplace les autorisations existantes){ "\u000a" }{ "  " }{ "--no-tiles" }{ "          " }désactiver les tuiles avec { "--preset" } ou { "--category" } (utilise { "clear" } pour retirer toutes les autorisations){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e7632 = usage: { "solstone journal mcp permission set [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                           " }{ "--category CATEGORY [--category CATEGORY ...]" }{ "\u000a" }{ "                                           " }{ "[--facet FACET ...] [--places-precision LEVEL]" }{ "\u000a" }{ "\u000a" }Définir ce qu’une connexion peut lire.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }afficher cette aide et quitter{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }connexion par jeton porteur, désignée par son nom{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }connexion { "OAuth" }, désignée par son identifiant client{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }avec { "--oauth" }, précise l’autorisation si le client en a plusieurs{ "\u000a" }{ "  " }{ "--category CATEGORY" }{ "  " }type de données que la connexion peut lire (répéter pour chaque type){ "\u000a" }{ "  " }{ "--facet FACET" }{ "        " }cette facette seulement, désignée par son nom ; répéter pour en ajouter (par défaut : le journal entier){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e6d63702e726561642e7065726d697373696f6e2e666f722e636f6e6e656374696f6e2e67656e65726174696f6e = Autorisation de lecture { "MCP" } définie pour la connexion { $connection } (génération { $generation }).
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e636f6e666c696374 = { "solstone journal mcp permission set" } : { "--preset" } ne peut pas être combiné avec { "--category" } ou { "--places-precision" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e696e76616c6964 = { "solstone journal mcp permission set" } : choisis un préréglage parmi { "everyday, everything" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e6f6e6c79 = autorisation de tuiles { "MCP" } définie pour la connexion { $connection }.
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e756e617661696c61626c65 = { "solstone journal mcp permission set" } : les autorisations de tuiles ne sont pas compilées dans cette version
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73686f772e68656c70 = usage: { "solstone journal mcp permission show [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "\u000a" }Afficher les autorisations de lecture de toutes les connexions ou d’une seule.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }afficher cette aide et quitter{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }connexion par jeton porteur, désignée par son nom{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }connexion { "OAuth" }, désignée par son identifiant client{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }avec { "--oauth" }, précise l’autorisation si le client en a plusieurs{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Tuiles : désactivées
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6e = Tuiles : activées (lire et proposer)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e756e7265616461626c65 = Tuiles : illisibles (traitées comme désactivées)
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70726f62652e68656c70 = usage: { "solstone journal mcp probe [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                  " }{ "--tool" } { "TOOL" } { "--arguments" } { "JSON" }{ "\u000a" }{ "\u000a" }Effectuer une lecture { "MCP" } en tant que connexion, sans ouvrir de port.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }afficher cette aide et quitter{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }connexion par jeton porteur, désignée par son nom{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }connexion { "OAuth" }, désignée par son identifiant client{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }avec { "--oauth" }, précise l’autorisation si le client en a plusieurs{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }outil à appeler{ "\u000a" }{ "  " }{ "--arguments JSON" }{ "     " }arguments de l’outil sous forme d’objet { "JSON" }{ "\u000a" }
 
@@ -4214,21 +4242,33 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e63617465676f72792e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command } : erreur : la catégorie doit être non vide et en { "UTF-8" } valide
 
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e63686f6963652e7265717569726564 = { $command } : erreur : indique { "--preset" }, au moins un { "--category" } ou { "--tiles" }
+
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e63617465676f7279 = { $command } : erreur : argument attendu après { "--category" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e6661636574 = { $command } : erreur : argument attendu après { "--facet" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e706c616365732e707265636973696f6e = { $command } : erreur : argument attendu après { "--places-precision" }
 
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e707265736574 = { $command } : erreur : argument attendu après { "--preset" }
+
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e66616365742e6e616d652e6d7573742e62652e6e6f6e656d707479 = { $command } : erreur : le nom de facette ne peut pas être vide
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e66616365742e6e616d652e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command } : erreur : le nom de facette doit être non vide et en { "UTF-8" } valide
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e6e6f74696c65732e616c6f6e65 = { $command } : erreur : { "--no-tiles" } exige { "--preset" } ou au moins un { "--category" } ; utilise { "clear" } pour retirer toutes les autorisations
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e6d7573742e62652e6e6f6e656d707479 = { $command } : erreur : le niveau de détail des lieux ne peut pas être vide
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command } : erreur : le niveau de détail des lieux doit être non vide et en { "UTF-8" } valide
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e7265706561746564 = { $command } : erreur : { "--places-precision" } ne peut être indiqué qu’une fois
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e6e6f6e656d707479 = { $command } : erreur : le préréglage doit être non vide et en { "UTF-8" } valide
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e7265706561746564 = { $command } : erreur : { "--preset" } ne peut être indiqué qu'une fois
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e74696c65732e636f6e666c696374 = { $command } : erreur : { "--tiles" } et { "--no-tiles" } ne peuvent pas être combinés
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7468652e666f6c6c6f77696e672e617267756d656e74732e6172652e72657175697265642e73686f772e7365742e636c656172 = { $command } : erreur : arguments requis : { "show" }, { "set" }, { "clear" }
 

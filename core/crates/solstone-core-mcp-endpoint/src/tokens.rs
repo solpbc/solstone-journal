@@ -238,6 +238,32 @@ impl TokenStore {
         random: &dyn RandomSource,
     ) -> Result<CreatedToken, TokenStoreError> {
         let label = normalize_label(label).map_err(TokenStoreError::InvalidLabel)?;
+        // Reject duplicates and draw random bytes before migrating so invalid,
+        // duplicate, or RNG-failing calls never create agent-state.json.
+        if self
+            .read_store()?
+            .tokens
+            .iter()
+            .any(|entry| entry.label.eq_ignore_ascii_case(&label))
+        {
+            return Err(TokenStoreError::DuplicateLabel { label });
+        }
+        let token_bytes = complete_random_bytes(random)?;
+        let id_bytes = complete_random_bytes(random)?;
+        crate::agent_state::ensure_tile_permission_migrated_with_path(&self.root, true).map_err(
+            |err| match err {
+                crate::agent_state::TileMigrationError::Unreadable(path) => {
+                    TokenStoreError::Malformed { path }
+                }
+                crate::agent_state::TileMigrationError::Lock(lock) => TokenStoreError::Lock(lock),
+                crate::agent_state::TileMigrationError::Write(write) => {
+                    TokenStoreError::Write(write)
+                }
+                crate::agent_state::TileMigrationError::Directory(dir) => {
+                    TokenStoreError::Directory(dir)
+                }
+            },
+        )?;
         self.ensure_directory()?;
         let path = self.tokens_path();
         let _lock = hold_lock(
@@ -257,8 +283,6 @@ impl TokenStore {
             return Err(TokenStoreError::DuplicateLabel { label });
         }
 
-        let token_bytes = complete_random_bytes(random)?;
-        let id_bytes = complete_random_bytes(random)?;
         let token = URL_SAFE_NO_PAD.encode(token_bytes);
         let verifier = URL_SAFE_NO_PAD.encode(Sha256::digest(token_bytes));
         store.tokens.push(StoredToken {
@@ -346,8 +370,9 @@ impl TokenStore {
         };
         let removed = store.tokens.remove(index);
         self.write_store(&path, &store)?;
-        let _ = crate::permissions::PermissionStore::open(&self.root)
-            .remove_connection(&format!("bearer:{}", removed.id));
+        let conn_key = format!("bearer:{}", removed.id);
+        let _ = crate::permissions::PermissionStore::open(&self.root).remove_connection(&conn_key);
+        let _ = crate::agent_state::remove_tile_suggestions(&self.root, &conn_key);
         Ok(true)
     }
 
@@ -374,8 +399,9 @@ impl TokenStore {
         };
         let removed = store.tokens.remove(index);
         self.write_store(&path, &store)?;
-        let _ = crate::permissions::PermissionStore::open(&self.root)
-            .remove_connection(&format!("bearer:{}", removed.id));
+        let conn_key = format!("bearer:{}", removed.id);
+        let _ = crate::permissions::PermissionStore::open(&self.root).remove_connection(&conn_key);
+        let _ = crate::agent_state::remove_tile_suggestions(&self.root, &conn_key);
         Ok(())
     }
 

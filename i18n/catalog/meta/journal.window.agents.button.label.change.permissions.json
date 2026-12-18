@@ -1,0 +1,16 @@
+{
+  "description": "Agents view. Button in the connect dialog to jump to the connection's permissions.",
+  "context": "Journal window. Replaces 'change what it sees' when tiles permissions are available.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bfe10b7e4df7f7c07133e7764177e2a340a1b48df0054750fca0c5483c17bdf8",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

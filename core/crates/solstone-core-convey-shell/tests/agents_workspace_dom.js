@@ -1931,7 +1931,7 @@ async function test(name, body) {
     lacks(dialogWithReq.view, 'data-agent-ideas=');
   });
 
-  await test('tiles-dev gates the Tiles (tiles.run) relabel and per-connection tile-suggestions switch without breaking reconnect lookup', async () => {
+  await test('tiles-dev gates the Tiles (tiles.run) relabel and single tiles permission control without breaking reconnect lookup', async () => {
     const conn = {
       kind: 'oauth',
       id: 'g-tiles-1',
@@ -1950,10 +1950,11 @@ async function test(name, body) {
     await offBoot.click({closeModal: ''});
     await offBoot.click({connection: 'oauth:g-tiles-1'});
     lacks(offBoot.view, 'data-tile-suggestions-card');
+    lacks(offBoot.view, 'data-tiles-permission-group');
 
     for (const flag of [{}, {tiles_enabled: false}]) {
       const viewer = await boot(baseState({...door({listening: true}), ...flag,
-        connections: [{...conn, pending_tile_suggestions: 2}]}), {apps: [{name: 'tiles'}]});
+        connections: [{...conn, pending_tile_suggestions: 2, tiles: true}]}), {apps: [{name: 'tiles'}]});
       lacks(viewer.view, 'data-tile-suggestions-link');
       await viewer.click({action: 'connect'});
       has(viewer.view, 'data-agent="tiles">Tiles (tiles.run)<');
@@ -1961,12 +1962,13 @@ async function test(name, body) {
       await viewer.click({connection: 'oauth:g-tiles-1'});
       lacks(viewer.view, 'data-tile-suggestions-card');
       lacks(viewer.view, 'data-tile-suggestions-switch');
+      lacks(viewer.view, 'data-tiles-permission-group');
       assert(!viewer.calls.some(c => c.url.endsWith('/tile-suggestions')));
     }
     const onBoot = await boot(baseState({
       ...door({listening: true}),
       tiles_enabled: true,
-      connections: [{...conn, tile_suggestions_enabled: true, pending_tile_suggestions: 2}],
+      connections: [{...conn, tiles: true, pending_tile_suggestions: 2}],
     }));
     has(onBoot.view, 'data-tile-suggestions-link="oauth:g-tiles-1"');
     await onBoot.click({action: 'connect'});
@@ -1975,17 +1977,57 @@ async function test(name, body) {
     has(onBoot.view, 'tiles.run');
     await onBoot.click({closeModal: ''});
     await onBoot.click({connection: 'oauth:g-tiles-1'});
+    // Single tiles permission checkbox replaces the old per-connection switch;
+    // the suggestions card appears only to link to pending suggestions.
+    has(onBoot.view, 'data-tiles-permission-group');
     has(onBoot.view, 'data-tile-suggestions-card');
-    has(onBoot.view, 'data-tile-suggestions-switch="oauth:g-tiles-1"');
+    lacks(onBoot.view, 'data-tile-suggestions-switch');
     // Existing OAuth connection named "Tiles" still matches the "tiles" radio on reconnect.
     await onBoot.click({again: 'oauth:g-tiles-1'});
     has(onBoot.view, 'aria-checked="true" data-agent="tiles"');
     await onBoot.click({closeModal: ''});
-    // Flipping the per-connection switch sends PUT /tile-suggestions.
-    await onBoot.click({tileSuggestionsSwitch: 'oauth:g-tiles-1', 'aria-checked': 'true'});
-    const putCall = onBoot.calls.find(c => c.url === '/app/agents/api/connections/oauth/g-tiles-1/tile-suggestions');
-    assert.ok(putCall && putCall.method === 'PUT');
-    assert.deepStrictEqual(putCall.body, {enabled: false});
+    assert(!onBoot.calls.some(c => c.url.endsWith('/tile-suggestions')));
+
+    // Connect dialog treats a tiles-only connection as ready, uses "access" framing,
+    // and updates when tiles flips in the watch poll.
+    const renderKey = key => journalContext({}).JournalI18n.renderEnglish(key);
+    const tilesConn = {
+      kind: 'oauth',
+      id: 'g-tiles-only',
+      key: 'oauth:g-tiles-only',
+      name: 'Tile Helper',
+      door: 'local',
+      created_at: '2026-09-24T12:02:00Z',
+      permission: null,
+      tiles: true,
+      pending_tile_suggestions: 0,
+    };
+    const watchDlg = await boot(baseState({
+      ...door({listening: true}),
+      tiles_enabled: true,
+      connections: [],
+    }), {journal: {now: '2026-09-24T12:01:00Z', today: '20260924', pairing: null, connections: []}});
+    await watchDlg.click({action: 'connect'});
+    await watchDlg.click({agent: 'codex'});
+    watchDlg.journal.pairing = null;
+    watchDlg.journal.connections = [tilesConn];
+    await watchDlg.tick();
+    has(watchDlg.view, 'data-connect-phase="connected"');
+    has(watchDlg.view, renderKey('journal.window.agents.tiles.permission.summary'));
+    has(watchDlg.view, renderKey('journal.window.agents.visible.text.access'));
+    lacks(watchDlg.view, renderKey('journal.window.agents.window.explanation.nothing.until.you.choose'));
+    // Flipping tiles to false in watch triggers a rerender (watchKey tracks tiles).
+    watchDlg.journal.connections = [{...tilesConn, tiles: false}];
+    await watchDlg.tick();
+    lacks(watchDlg.view, renderKey('journal.window.agents.tiles.permission.summary'));
+    has(watchDlg.view, renderKey('journal.window.agents.status.text.checking'));
+    // Adding a read permission with tiles: true shows both; dropping tiles drops only the tiles fragment.
+    watchDlg.journal.connections = [{...tilesConn, permission: {read: {categories: ['transcripts'], scope: {kind: 'whole_journal'}}}, tiles: true}];
+    await watchDlg.tick();
+    has(watchDlg.view, renderKey('journal.window.agents.tiles.permission.summary'));
+    watchDlg.journal.connections = [{...tilesConn, permission: {read: {categories: ['transcripts'], scope: {kind: 'whole_journal'}}}, tiles: false}];
+    await watchDlg.tick();
+    lacks(watchDlg.view, renderKey('journal.window.agents.tiles.permission.summary'));
   });
 
   await test('agents-on-top hierarchy, solstone.me short address + pairing cue, remote-viewer locality, and inline setup prompts', async () => {

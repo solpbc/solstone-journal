@@ -1,0 +1,38 @@
+{
+  "description": "Terminal diagnostic when mcp permission set is called without --preset, --category, or --tiles.",
+  "context": "Terminal diagnostic for parser mcp permission set choice required.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f17f5d0c3b1ac6fa077811124cf2ecc56618d173e55c10d4cf1ef90157f9757e",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "flag_preset",
+      "kind": "flag",
+      "value": "--preset"
+    },
+    {
+      "name": "flag_category",
+      "kind": "flag",
+      "value": "--category"
+    },
+    {
+      "name": "flag_tiles",
+      "kind": "flag",
+      "value": "--tiles"
+    }
+  ]
+}

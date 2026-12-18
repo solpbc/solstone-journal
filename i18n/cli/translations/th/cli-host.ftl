@@ -3512,3 +3512,43 @@ journal.cli.path.create = สร้างไดเรกทอรี journal ไ
 journal.cli.path.home = journal-path ไม่สำเร็จ: ระบุโฮมไดเรกทอรีไม่ได้
 
 journal.cli.path.utf8 = journal-path ไม่สำเร็จ: การกำหนดค่าไม่ใช่ { $encoding } ที่ถูกต้อง
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }ใช้ { $val_everyday } หรือ { $val_everything } (รวมไทล์เมื่อพร้อมใช้งาน){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }อนุญาตให้อ่านไฟล์ไทล์และแนะนำไทล์ (ปิดอยู่เว้นแต่จะระบุ { $flag_preset } หรือ { $opt_tiles }; การใช้ { $sub_set } ทุกครั้งจะแทนที่สิทธิ์ที่มีอยู่){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }ปิดไทล์เมื่อใช้ { $flag_preset } หรือ { $flag_category } (ใช้ { $sub_clear } เพื่อลบสิทธิ์ทั้งหมด){ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = กำหนดสิทธิ์ไทล์ { $literal_mcp } ให้การเชื่อมต่อ { $connection } แล้ว
+
+journal.cli.host.mcp.permission.tiles.on = ไทล์: เปิด (อ่านและแนะนำ)
+
+journal.cli.host.mcp.permission.tiles.off = ไทล์: ปิด
+
+journal.cli.host.mcp.permission.tiles.unreadable = ไทล์: อ่านไม่ได้ (ถือว่าปิดอยู่)
+
+journal.cli.host.mcp.permission.list.tiles.on = ไทล์: เปิด
+
+journal.cli.host.mcp.permission.list.tiles.off = ไทล์: ปิด
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = ไทล์: อ่านไม่ได้
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }ไทล์: เปิด (อ่านและแนะนำ)
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }ไทล์: อ่านไม่ได้
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: บิลด์นี้ไม่ได้คอมไพล์สิทธิ์ไทล์ไว้
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: เลือกค่าที่ตั้งไว้ล่วงหน้าจาก { $values }
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: ไม่สามารถใช้ { $flag_preset } ร่วมกับ { $flag_category } หรือ { $flag_places_precision } ได้
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } ต้องใช้ { $flag_preset } หรือ { $flag_category } อย่างน้อย 1 ครั้ง
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: ข้อผิดพลาด: ไม่สามารถใช้ { $flag_tiles } ร่วมกับ { $flag_no_tiles } ได้
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: ข้อผิดพลาด: { $flag_no_tiles } ต้องใช้ { $flag_preset } หรือ { $flag_category } อย่างน้อย 1 ครั้ง ใช้ { $sub_clear } เพื่อลบสิทธิ์ทั้งหมด
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: ข้อผิดพลาด: ระบุ { $flag_preset }, { $flag_category } อย่างน้อย 1 ครั้ง หรือ { $flag_tiles }
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: ข้อผิดพลาด: ต้องระบุอาร์กิวเมนต์หลัง { $flag }
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: ข้อผิดพลาด: ค่าที่ตั้งไว้ล่วงหน้าต้องเป็น { $term } ที่ถูกต้องและไม่ว่าง
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: ข้อผิดพลาด: ระบุ { $flag } ได้เพียง 1 ครั้ง
