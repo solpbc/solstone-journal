@@ -5167,17 +5167,15 @@ mod tests {
             );
             call_upload(&app,json!({"day":"20260804","segment":"120000_300","source":"claude_code","files":[{"submitted":name}]}),&name,&bytes).await
         };
-        let mut batch: Value =
-            serde_json::from_str(include_str!("router/agent-session.json")).unwrap();
-        batch["source"] = json!("claude_code");
-        batch["import"] = Value::Null;
+        // The bytes the desktop reader stages for a session's last reply.
+        let batch: Value =
+            serde_json::from_str(include_str!("router/agent-session-final.json")).unwrap();
         for (input, reply) in [(" ", json!("answer")), ("", Value::Null), ("", json!(" "))] {
-            batch["turns"][0]["input"] = json!(input);
-            batch["turns"][0]["reply"] = reply;
-            assert!(send(&batch).await.0.is_client_error(), "{input:?}");
+            let mut bad = batch.clone();
+            bad["turns"][0]["input"] = json!(input);
+            bad["turns"][0]["reply"] = reply;
+            assert!(send(&bad).await.0.is_client_error(), "{input:?}");
         }
-        batch["turns"][0]["input"] = json!("");
-        batch["turns"][0]["reply"] = json!("The last unit fails: beep.h is missing.");
         let (status, body) = send(&batch).await;
         assert_eq!(status, StatusCode::OK, "{body}");
         let stream = solstone_core_segment::lookup_stream(dir.path(), CID_A, "claude_code")

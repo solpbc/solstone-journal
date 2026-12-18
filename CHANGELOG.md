@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- your journal now takes in the last reply of a Claude Code or Codex session from the solstone app on your computer, at the time it was written. it comes in with the matching update to the solstone app.
+
 ### Fixed
 
 - in 2.0.113, some journals stopped letting any paired device connect. this could happen if one of your devices was paired in june 2026 or earlier, if your journal was first set up on linux before 2.0.66, or if it's kept on a drive that doesn't store file permissions, as some external and network drives don't. your devices can connect again without being paired again, though on some of those drives they still can't.
