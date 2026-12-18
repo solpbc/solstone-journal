@@ -4029,6 +4029,30 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
     }
 
     #[test]
+    fn camera_retries_readiness_only() {
+        let t = tempfile::tempdir().unwrap();
+        let file = t.path().join("photo.jpg");
+        let job = test_job("depict", &file, "1:20261015120000".parse().unwrap());
+        for (code, expected) in [
+            ("local_model_loading", true),
+            ("local_model_not_ready", true),
+            ("local_endpoint_contract_failed", false),
+            ("analysis_failed", false),
+        ] {
+            let h = json!({"_solstone_processing":{"schema":"solstone.processing.v1","handler":"depict","state":"failed","reason_code":code,"attempts":1}});
+            std::fs::write(
+                file.with_extension("jsonl"),
+                format!(
+                    "{h}
+"
+                ),
+            )
+            .unwrap();
+            assert_eq!(job.should_retry(1, None), expected, "{code}");
+        }
+    }
+
+    #[test]
     fn photo_batch_reserves_only_consecutive_admitted_stills_and_restores_each_job() {
         let queue = Mutex::new(HandlerQueue::new(1));
         let raw = Path::new("photos/120000_0/library_photo.jpg");

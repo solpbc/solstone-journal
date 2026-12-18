@@ -1215,7 +1215,7 @@ fn accumulate_sense_from_dir(
     activity: &str,
     type_held: bool,
     is_record_facet: &impl Fn(&str) -> bool,
-    declared: &impl Fn(&str) -> bool,
+    declared: &impl Fn(&str) -> Option<bool>,
     acc: &mut SenseAccum,
 ) {
     let sense = match solstone_core_journal_io::durability::read_json_durable::<Value>(
@@ -1256,14 +1256,24 @@ fn accumulate_sense_from_dir(
     }
     // A weak sibling can contribute to an activity, but cannot keep it
     // alive after the only qualifying segment is removed.
-    acc.qualifies |= !sibling
-        || (!is_idle_sense(&sense)
-            && (entry.is_some()
-                || sense["facets"].as_array().is_some_and(|facets| {
-                    facets
-                        .iter()
-                        .any(|f| f["level"] != "low" && f["facet"].as_str().is_some_and(declared))
-                })));
+    if !sibling {
+        acc.qualifies = true;
+    } else if !acc.qualifies && !is_idle_sense(&sense) {
+        for f in sense["facets"].as_array().into_iter().flatten() {
+            if f["level"] != "low"
+                && let Some(name) = f["facet"].as_str()
+            {
+                match declared(name) {
+                    Some(true) => {
+                        acc.qualifies = true;
+                        break;
+                    }
+                    Some(false) => {}
+                    None => acc.unread = true,
+                }
+            }
+        }
+    }
 
     let summary = sense
         .get("activity_summary")
@@ -1384,10 +1394,25 @@ pub fn rederive_with_facet(
                 .and_then(|facets| facets.live_name_for_reference(name))
                 .is_some_and(|live| live == facet)
     };
+    // Use the same declarations as live routing, including legacy facets
+    // without IDs. Only look them up when a surviving Glow needs a decision.
+    let inventory = std::cell::OnceCell::new();
     let declared = |name: &str| {
-        declarations
-            .as_ref()
-            .is_none_or(|facets| facets.live_name_for_reference(name).is_some())
+        let inventory = inventory
+            .get_or_init(|| solstone_core_facets::observe_declared_facet_inventory(journal).ok())
+            .as_ref()?;
+        let resolved = declarations.as_ref()?.live_name_for_reference(name);
+        let name = resolved.as_deref().unwrap_or(name);
+        if inventory.unreadable.iter().any(|f| f == name) {
+            return None;
+        }
+        Some(
+            inventory
+                .enabled
+                .iter()
+                .chain(&inventory.muted)
+                .any(|f| f == name),
+        )
     };
     let mut acc = SenseAccum {
         qualifies: false,
@@ -2074,11 +2099,21 @@ mod tests {
                 m.snapshot()["active"]["work"]["active_entities"],
                 json!(["Opening", "Second"])
             );
-            assert!(m.join_late_with_scope(&low, "100000_300", day, &a));
+            let late = typed_sense("planning", "work", "low", "earlier", &["Late"]);
+            for _ in 0..2 {
+                assert!(m.join_late_with_scope(&late, "095500_300", day, &a));
+            }
+            assert_eq!(
+                m.snapshot()["active"]["work"]["active_entities"],
+                json!(["Opening", "Second", "Late"])
+            );
             m.close_active("100500_40", 2);
             let rows = m.completed_activities();
             assert_eq!(rows.len(), 1);
-            assert_eq!(rows[0]["segments"], json!(["100000_300", "100500_40"]));
+            assert_eq!(
+                rows[0]["segments"],
+                json!(["095500_300", "100000_300", "100500_40"])
+            );
         }
         for (scope, next) in [(&b, day), (&a, "20261218")] {
             let mut m = ActivityStateMachine::default();

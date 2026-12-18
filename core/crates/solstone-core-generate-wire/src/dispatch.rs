@@ -1385,6 +1385,9 @@ mod tests {
                 }
             }
             fn read_request(stream: &mut std::net::TcpStream) {
+                // Windows inherits nonblocking mode from the listener. The
+                // fixture reads a whole request with bounded blocking I/O.
+                stream.set_nonblocking(false).unwrap();
                 stream
                     .set_read_timeout(Some(std::time::Duration::from_secs(10)))
                     .unwrap();

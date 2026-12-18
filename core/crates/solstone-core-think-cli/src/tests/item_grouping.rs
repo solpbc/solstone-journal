@@ -300,6 +300,25 @@ fn check_glow_grouping(refresh_first: bool, weak_edges: bool) {
             rederive(&context.journal, DAY, &record),
             Rederived::Removed
         ));
+        // A different, legacy facet can keep the published row alive even
+        // without an ID. An undeclared name cannot.
+        let declaration = context.journal.join("facets/personal/facet.json");
+        fs::write(&declaration, "{}").unwrap();
+        let path = first.join("talents/sense.json");
+        let original = fs::read(&path).unwrap();
+        let mut sense: serde_json::Value = serde_json::from_slice(&original).unwrap();
+        sense["facets"][0]["level"] = json!("high");
+        fs::write(&path, sense.to_string()).unwrap();
+        assert!(
+            matches!(rederive(&context.journal, DAY, &record),Rederived::Changed(row) if row["facet"]=="work")
+        );
+        sense["facets"][0]["facet"] = json!("undeclared");
+        fs::write(&path, sense.to_string()).unwrap();
+        assert!(matches!(
+            rederive(&context.journal, DAY, &record),
+            Rederived::Removed
+        ));
+        fs::write(&path, original).unwrap();
         fs::rename(&away, &middle).unwrap();
         assert!(
             matches!(rederive_with(&context.journal,DAY,&record,true),Rederived::Changed(row) if row["segments"]==record["segments"])

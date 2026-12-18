@@ -302,6 +302,12 @@ mod tests {
                 },
                 "local_model_not_ready",
             ),
+            (
+                ConnectOutcome::Failed {
+                    reason: "props response missing total_slots".into(),
+                },
+                "local_endpoint_contract_failed",
+            ),
         ] {
             let GenerateResult::Failure(failure) =
                 generate_with(input.clone(), &mut transport, |_| outcome)
@@ -314,7 +320,11 @@ mod tests {
                 None,
             );
             assert_eq!(refusal.reason_code.unwrap().as_wire(), expected);
-            assert!(refusal.retryable && refusal.blocking);
+            assert!(refusal.retryable);
+            assert_eq!(
+                refusal.blocking,
+                expected != "local_endpoint_contract_failed"
+            );
             assert!(transport.posts.is_empty());
         }
     }

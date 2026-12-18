@@ -255,7 +255,7 @@ where
     let contract = local_generate();
     if input.schema != contract.schema_identifiers.input {
         return failure(
-            "model_not_ready",
+            "local_endpoint_contract_failed",
             "unsupported local generate input schema".into(),
             None,
         );
@@ -270,8 +270,10 @@ where
     let server = match connector(connect_input) {
         ConnectOutcome::Ready { server } => server,
         ConnectOutcome::Loading { reason } => return failure("model_loading", reason, None),
-        ConnectOutcome::NotReady { reason } => return connect_failure("not_ready", reason),
-        ConnectOutcome::Failed { reason } => return connect_failure("failed", reason),
+        ConnectOutcome::NotReady { reason } => return connect_failure("model_not_ready", reason),
+        ConnectOutcome::Failed { reason } => {
+            return connect_failure("local_endpoint_contract_failed", reason);
+        }
     };
     generate_with_connected_server_at(input, transport, server, None, started, None)
 }
@@ -297,7 +299,7 @@ fn generate_with_transport_and_control<T: GenerateTransport>(
     let contract = local_generate();
     if input.schema != contract.schema_identifiers.input {
         return failure(
-            "model_not_ready",
+            "local_endpoint_contract_failed",
             "unsupported local generate input schema".into(),
             None,
         );
@@ -316,8 +318,10 @@ fn generate_with_transport_and_control<T: GenerateTransport>(
     ) {
         ConnectOutcome::Ready { server } => server,
         ConnectOutcome::Loading { reason } => return failure("model_loading", reason, None),
-        ConnectOutcome::NotReady { reason } => return connect_failure("not_ready", reason),
-        ConnectOutcome::Failed { reason } => return connect_failure("failed", reason),
+        ConnectOutcome::NotReady { reason } => return connect_failure("model_not_ready", reason),
+        ConnectOutcome::Failed { reason } => {
+            return connect_failure("local_endpoint_contract_failed", reason);
+        }
     };
     generate_with_connected_server_at(input, transport, server, authority, started, control)
 }
@@ -413,7 +417,7 @@ fn generate_with_connected_server_at<T: GenerateTransport>(
             .is_none_or(|a| a.token.is_empty() || a.port != server.port)
     {
         return failure(
-            "model_not_ready",
+            "local_endpoint_contract_failed",
             "local provider credentials unavailable".into(),
             None,
         );
@@ -468,7 +472,11 @@ fn generate_with_connected_server_at<T: GenerateTransport>(
             started.elapsed().as_millis()
         );
         return failure(
-            "model_not_ready",
+            if preflight.failed {
+                "local_endpoint_contract_failed"
+            } else {
+                "local_request_timeout"
+            },
             "local authenticated preflight failed".into(),
             None,
         );
@@ -2162,9 +2170,9 @@ fn number(value: Option<&Value>) -> Option<f64> {
     })
 }
 
-fn connect_failure(status: &str, detail: String) -> GenerateResult {
-    log::warn!("local generation unavailable stage=connect status={status}");
-    failure("model_not_ready", detail, None)
+fn connect_failure(code: &str, detail: String) -> GenerateResult {
+    log::warn!("local generation unavailable stage=connect code={code}");
+    failure(code, detail, None)
 }
 
 fn failure(reason_code: &str, detail: String, inference: Option<Inference>) -> GenerateResult {
@@ -4447,7 +4455,15 @@ mod tests {
                     server,
                     Some(&mut authority),
                 );
-                assert!(matches!(result, GenerateResult::Failure(_)));
+                let GenerateResult::Failure(failure) = result else {
+                    panic!("expected rejected preflight or empty completion")
+                };
+                if reject.is_some() {
+                    assert_eq!(
+                        failure.reason_code.as_deref(),
+                        Some("local_endpoint_contract_failed")
+                    );
+                }
                 assert_eq!(
                     transport.completions,
                     usize::from(reject.is_none()),
