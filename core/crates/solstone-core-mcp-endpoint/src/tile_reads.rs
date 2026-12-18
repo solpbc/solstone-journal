@@ -36,6 +36,8 @@ pub const OPS: &[&str] = &[
     "journal.v1.coPresence",
     "journal.v1.search",
     "journal.v1.transcriptLines",
+    #[cfg(feature = "glow-dev")]
+    "journal.v1.glows",
 ];
 
 type Read<T> = Result<T, Error>;
@@ -278,6 +280,8 @@ fn collect(ctx: &Context<'_>, q: &Query) -> Read<Batch> {
     check(ctx)?;
     let policy = policy();
     match q.op.as_str() {
+        #[cfg(feature = "glow-dev")]
+        "glows" => timeline::glows(ctx, q, policy),
         "speakers" | "bodyDays" | "places" | "transcriptLines" => timeline::read(ctx, q, &policy),
         "facets" | "entities" | "entity" | "activities" | "activityRollup" | "coPresence" => {
             directory::read(ctx, q, &policy)

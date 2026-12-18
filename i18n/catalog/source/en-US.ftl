@@ -29544,7 +29544,7 @@ journal.window.more.tiles.state.updates = { $quantity ->
 
 journal.window.tiles.heading = tiles
 
-journal.window.tiles.lede = views you or your agent made. open any tile or pin favorites on home in the solstone app.
+journal.window.tiles.lede = open a tile from your journal or pin it on home in the solstone app.
 
 journal.window.tiles.standard.note = tiles are built on Web Tiles, an open standard.
 
@@ -29600,6 +29600,11 @@ journal.window.tiles.load.error.heading = couldn't load your tiles
 
 journal.window.tiles.load.error.fallback = couldn't reach your journal right now. try again in a moment.
 
+journal.window.tiles.offers.heading = tiles to try
+journal.window.tiles.offers.note = choose a tile to add to your journal. it runs only when you open it.
+journal.window.tiles.offers.public = your journal downloads this public tile when you add it.
+journal.window.tiles.offers.dismissed = suggestion dismissed.
+journal.window.tiles.offers.unavailable = couldn't load tiles to try.
 journal.window.tiles.suggested.heading = suggested by your agents
 
 journal.window.tiles.suggested.note = nothing runs until you add and open it. agents can't add or pin tiles on their own.

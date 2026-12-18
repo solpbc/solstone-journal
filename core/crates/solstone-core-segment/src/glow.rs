@@ -338,6 +338,33 @@ pub fn output(path: impl AsRef<Path>) -> PathBuf {
     path.with_extension(if is_input(path) { "gtext" } else { "jsonl" })
 }
 
+/// Coordinates are only a lookup hint. Readers must still load the published
+/// manifest and check that the source is visible before returning any words.
+fn receipt_coordinates(path: &Path) -> Option<[String; 3]> {
+    let r: Value = serde_json::from_slice(&read(path)?).ok()?;
+    let part = |key: &str| {
+        let s = r[key].as_str()?;
+        (Path::new(s).file_name()?.to_str()? == s && !s.contains(['/', '\\', ':']))
+            .then(|| s.to_owned())
+    };
+    Some([part("day")?, part("stream")?, part("key")?])
+}
+
+/// Stream day, stream and segment keys without scanning non-glow recordings.
+/// A malformed receipt is distinguishable from a journal without glows.
+pub fn received(root: &Path) -> std::io::Result<impl Iterator<Item = Option<[String; 3]>>> {
+    let entries = match fs::read_dir(root.join("config/glow/received")) {
+        Ok(entries) if ENABLED => Some(entries),
+        Ok(_) => None,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(error) => return Err(error),
+    };
+    Ok(entries
+        .into_iter()
+        .flatten()
+        .map(|entry| receipt_coordinates(&entry.ok()?.path())))
+}
+
 /// Enumerate by durable receipt. Never follow a receipt outside this journal.
 /// The live manifest, not an acknowledgement, determines membership.
 pub fn live(root: &Path) -> impl Iterator<Item = (PathBuf, Glow)> + '_ {
@@ -353,15 +380,8 @@ pub fn live(root: &Path) -> impl Iterator<Item = (PathBuf, Glow)> + '_ {
     };
     receipts.sort();
     receipts.into_iter().filter_map(move |p| {
-        let r: Value = serde_json::from_slice(&read(&p)?).ok()?;
-        let mut dir = root.join("chronicle");
-        for key in ["day", "stream", "key"] {
-            let s = r[key].as_str()?;
-            if Path::new(s).file_name()?.to_str()? != s || s.contains(['/', '\\', ':']) {
-                return None;
-            }
-            dir.push(s);
-        }
+        let [day, stream, key] = receipt_coordinates(&p)?;
+        let dir = root.join("chronicle").join(day).join(stream).join(key);
         let glow = load(&dir)?;
         (glow.id == p.file_name()?.to_str()?).then_some((dir, glow))
     })
@@ -410,6 +430,22 @@ impl Line {
 }
 
 pub fn lines(dir: &Path) -> Option<Vec<Line>> {
+    Some(read_lines(dir, true)?.lines)
+}
+
+pub struct Reading {
+    pub lines: Vec<Line>,
+    pub incomplete_voice: bool,
+}
+
+/// Share the verified line reader, without reading camera descriptions.
+/// A recording awaiting transcription or with a failed reading is distinct
+/// from one that finished without speech.
+pub fn owner_lines(dir: &Path) -> Option<Reading> {
+    read_lines(dir, false)
+}
+
+fn read_lines(dir: &Path, include_frames: bool) -> Option<Reading> {
     let g = load(dir)?;
     let start = g
         .opened_at
@@ -420,7 +456,7 @@ pub fn lines(dir: &Path) -> Option<Vec<Line>> {
     let mut add =
         |at: u64, channel: &'static str, mut text: &str, frame: Option<&FrameEvidence>| {
             if at > g.duration_ms || text.trim().is_empty() {
-                return;
+                return false;
             }
             let Some(clock) = dir.file_name().and_then(|s| s.to_str()).and_then(|key| {
                 solstone_core_format::content::screen_text::screen_text_clock(
@@ -428,7 +464,7 @@ pub fn lines(dir: &Path) -> Option<Vec<Line>> {
                     start.rem_euclid(1000) + at as i64,
                 )
             }) else {
-                return;
+                return false;
             };
             while !text.is_empty() {
                 let split = text.floor_char_boundary(8192);
@@ -443,31 +479,39 @@ pub fn lines(dir: &Path) -> Option<Vec<Line>> {
                     clock: clock.clone(),
                 });
             }
+            true
         };
     if let Some(at) = g.text_at_ms {
-        add(at, "owner typed", &g.text, None)
+        add(at, "owner typed", &g.text, None);
     }
     let mut covered = std::collections::HashSet::new();
     let mut replacements = std::collections::HashMap::new();
     for run in g.voice_runs().into_iter().filter(|r| r.len() > 1) {
         let leader = &run[0].file;
         let path = dir.join(runs::run_name(leader)?);
-        if runs::accepted(dir, &run) == Some(true) {
-            covered.extend(run.iter().skip(1).map(|m| m.file.as_str()));
-            replacements.insert(leader.as_str(), path);
+        match runs::accepted(dir, &run) {
+            Some(true) => {
+                covered.extend(run.iter().skip(1).map(|m| m.file.as_str()));
+                replacements.insert(leader.as_str(), path);
+            }
+            Some(false) if !include_frames => {
+                // A completed, silent run supersedes its individual inputs.
+                covered.extend(run.iter().map(|m| m.file.as_str()));
+            }
+            _ => {}
         }
     }
+    let mut incomplete_voice = false;
     for m in &g.media {
-        if covered.contains(m.file.as_str()) {
+        let voice = m.kind == "voice";
+        if (!include_frames && !voice) || covered.contains(m.file.as_str()) {
             continue;
         }
         let path = replacements
             .remove(m.file.as_str())
             .unwrap_or_else(|| dir.join(&m.file).with_extension("gtext"));
-        if !fs::symlink_metadata(&path).is_ok_and(|s| s.is_file()) {
-            continue;
-        };
         let Some(data) = read(&path) else {
+            incomplete_voice |= voice;
             continue;
         };
         let mut rows = data.split(|b| *b == b'\n');
@@ -475,38 +519,59 @@ pub fn lines(dir: &Path) -> Option<Vec<Line>> {
             .next()
             .and_then(|b| serde_json::from_slice::<Value>(b).ok())
         else {
+            incomplete_voice |= voice;
             continue;
         };
         let proof = &header["_solstone_processing"];
+        if voice
+            && header["raw"] == m.file
+            && proof["handler"] == "transcribe"
+            && proof["state"] == "empty"
+        {
+            continue;
+        }
         if proof["state"] != "analyzed" || header["raw"] != m.file {
+            incomplete_voice |= voice;
             continue;
         }
         let channel = match m.kind.as_str() {
             "voice" if proof["handler"] == "transcribe" => "owner spoke",
             "front" if proof["handler"] == "depict" => "front",
             "rear" if proof["handler"] == "depict" => "rear",
-            _ => continue,
+            _ => {
+                incomplete_voice |= voice;
+                continue;
+            }
         };
-        for row in rows.filter_map(|b| serde_json::from_slice::<Value>(b).ok()) {
+        let mut heard = false;
+        for bytes in rows.filter(|b| !b.is_empty()) {
+            let Ok(row) = serde_json::from_slice::<Value>(bytes) else {
+                incomplete_voice |= voice;
+                continue;
+            };
             if let Some(text) = row["text"].as_str() {
-                let offset = if m.kind == "voice" { seek_ms(&row) } else { 0 };
-                let frame = (m.kind != "voice").then(|| FrameEvidence {
+                let offset = if voice { seek_ms(&row) } else { 0 };
+                let frame = (!voice).then(|| FrameEvidence {
                     path: path.clone(),
                     digest: format!("{:x}", Sha256::digest(&data)),
                     header: header.as_object().expect("validated header").clone(),
                     row: row.as_object().expect("text row").clone(),
                 });
-                add(
+                heard |= add(
                     m.at_ms.saturating_add(offset),
                     channel,
                     text,
                     frame.as_ref(),
-                )
+                );
             }
         }
+        incomplete_voice |= voice && !heard;
     }
     result.sort_by_key(|c| c.at_ms);
-    Some(result)
+    Some(Reading {
+        lines: result,
+        incomplete_voice,
+    })
 }
 
 pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChunk>> {

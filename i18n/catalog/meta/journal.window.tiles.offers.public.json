@@ -1,0 +1,16 @@
+{
+  "description": "Shown beside a public tile that requires a download to add.",
+  "context": "Journal window. Shown beside a public tile that requires a download to add.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "deeb4519fc209e8481475576846560afbcf8b930fac77a61af23ea6986ca357a",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

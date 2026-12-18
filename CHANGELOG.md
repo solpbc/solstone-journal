@@ -6,6 +6,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- tiles you open can now read the words you typed or spoke in glows. they get the text and date only.
+- in the tiles view, you can add a tile to see speakers in this month's transcripts, your sleep and steps, places you visited in the last seven days or photos from one facet. you can also add Minesweeper or pet gib the cat to see words from your glows.
+
 ### Changed
 
 - tiles is now a standard agent permission covering reading tile files and suggesting new tiles or updates, and suggestions still wait for your review in the tiles view. it is included in the everyday and everything presets, unchecked in custom on the connect page, and off for new keys until you turn it on in the agents view. from the command line, `solstone journal mcp permission set` replaces existing permissions: `--preset everyday` and `--preset everything` include tiles (add `--no-tiles` to leave tiles off), `--tiles` allows tiles, and `--category` without `--tiles` turns tiles off. new connections with no permission chosen no longer get tile access, and the separate tile-suggestions switch in the agents view has moved into each connection's permissions. existing connections keep their current tile access on upgrade. the agents list, connect dialog, and connection details now include tiles in the permission summary when it is on.

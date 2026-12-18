@@ -1,0 +1,16 @@
+{
+  "description": "Explains how to try one of the suggested tiles.",
+  "context": "Journal window. Explains how to try one of the suggested tiles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7e4094bcf346143c7ae08de86cd82e6bd0a8619c33ef3010113024e988f3aed9",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

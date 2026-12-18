@@ -168,6 +168,7 @@ pub(crate) fn router(
             get(get_tile).delete(delete_tile),
         )
         .route("/app/tiles/api/import/atproto", post(import_atproto))
+        .route("/app/tiles/api/offers/{id}", post(choose_offer))
         .route("/app/tiles/api/tiles/{id}/approve", post(approve_tile))
         .route("/app/tiles/api/tiles/{id}/dismiss", post(dismiss_tile))
         .route("/app/tiles/api/tiles/{id}/pin", put(set_pin))
@@ -312,6 +313,14 @@ async fn list_tiles(
             };
         }
         let snap = solstone_core_tiles::pins::snapshot_from_registry(&reg);
+        // A problem with dismissals must not hide the owner's library.
+        let offers = match store.list_offers(&reg) {
+            Ok(offers) => Some(offers),
+            Err(err) => {
+                log::warn!("could not load tile offers: {err}");
+                None
+            }
+        };
         let mut suggested = Vec::new();
         let mut installed = Vec::new();
         for tile in reg.tiles {
@@ -325,6 +334,7 @@ async fn list_tiles(
             "pins_rev": snap.pins_rev,
             "authoring": READER.get().is_some_and(|r|r.1),
             "suggested": suggested,
+            "offers": offers,
             "installed": installed,
         }))
         .into_response()
@@ -522,6 +532,60 @@ async fn import_atproto(
             axum::Json(json!({ "tile": res.record })),
         )
             .into_response()
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
+enum OfferAction {
+    Add { manifest_cid: String, pin: bool },
+    Dismiss { manifest_cid: String },
+}
+
+async fn choose_offer(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+    body: Bytes,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    let action = match serde_json::from_slice(&body) {
+        Ok(action) => action,
+        Err(err) => {
+            return tile_error_response(
+                &locale,
+                TileError::new(TileReasonCode::InvalidState, err.to_string()),
+            );
+        }
+    };
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        match action {
+            OfferAction::Dismiss { manifest_cid } => {
+                match store.dismiss_offer(&id, &manifest_cid) {
+                    Ok(()) => axum::Json(json!({"ok": true})).into_response(),
+                    Err(err) => tile_error_response(&locale, err),
+                }
+            }
+            OfferAction::Add { manifest_cid, pin } => {
+                match store.add_offer(&id, &manifest_cid, pin, Timestamp::now().as_millisecond()) {
+                    Ok(import) => {
+                        state.invalidate_pins();
+                        (
+                            StatusCode::CREATED,
+                            axum::Json(json!({"tile": import.record})),
+                        )
+                            .into_response()
+                    }
+                    Err(err) => tile_error_response(&locale, err),
+                }
+            }
+        }
     })
     .await
 }
@@ -1791,6 +1855,104 @@ mod tests {
     fn with_localhost(mut req: Request<Body>) -> Request<Body> {
         req.extensions_mut().insert(AccessBasis::Localhost);
         req
+    }
+
+    #[tokio::test]
+    async fn offers_are_distinct_owner_choices() {
+        let tmp = setup_journal();
+        let app = crate::router(tmp.path().to_path_buf());
+        let list = || async {
+            let res = app
+                .clone()
+                .oneshot(with_localhost(
+                    Request::get("/app/tiles/api/list")
+                        .body(Body::empty())
+                        .unwrap(),
+                ))
+                .await
+                .unwrap();
+            assert_eq!(res.status(), StatusCode::OK);
+            serde_json::from_slice::<Value>(&to_bytes(res.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap()
+        };
+        let first = list().await;
+        assert_eq!(first["suggested"], json!([]));
+        let offers = first["offers"].as_array().unwrap();
+        let gib = offers.iter().find(|o| o["id"] == "gib").unwrap();
+        let game = offers.iter().find(|o| o["id"] == "minesweeper").unwrap();
+        assert!(
+            offers
+                .iter()
+                .all(|o| o.get("tile_id").is_none() && o.get("package").is_none())
+        );
+        let post = |offer: &Value, action: &str| {
+            let mut body = json!({"action":action, "manifest_cid":offer["manifest_cid"]});
+            if action == "add" {
+                body["pin"] = json!(true);
+            }
+            Request::post(format!(
+                "/app/tiles/api/offers/{}",
+                offer["id"].as_str().unwrap()
+            ))
+            .header(header::HOST, "localhost")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap()
+        };
+        let ro = crate::read_only_router(tmp.path().to_path_buf(), None, Vec::new());
+        for action in ["dismiss", "add"] {
+            assert_eq!(
+                ro.clone()
+                    .oneshot(with_localhost(post(gib, action)))
+                    .await
+                    .unwrap()
+                    .status(),
+                StatusCode::METHOD_NOT_ALLOWED
+            );
+            let mut req = post(gib, action);
+            req.extensions_mut().insert(AccessBasis::PairingPeer {
+                carrier: Carrier::Direct,
+            });
+            assert_eq!(
+                app.clone().oneshot(req).await.unwrap().status(),
+                StatusCode::FORBIDDEN
+            );
+        }
+        assert_eq!(
+            app.clone()
+                .oneshot(with_localhost(post(game, "dismiss")))
+                .await
+                .unwrap()
+                .status(),
+            StatusCode::OK
+        );
+        let after = list().await;
+        assert_eq!(after["installed"], first["installed"]);
+        assert_eq!(after["pins_rev"], first["pins_rev"]);
+        assert!(!after["offers"].as_array().unwrap().contains(game));
+
+        let added = app
+            .clone()
+            .oneshot(with_localhost(post(gib, "add")))
+            .await
+            .unwrap();
+        assert_eq!(added.status(), StatusCode::CREATED);
+        let after = list().await;
+        assert_ne!(first["pins_rev"], after["pins_rev"]);
+        assert!(!after["offers"].as_array().unwrap().contains(gib));
+        let added = after["installed"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["active"]["manifest_cid"] == gib["manifest_cid"])
+            .unwrap();
+        assert_eq!(added["state"]["pinned"], true);
+        assert_eq!(added["origin"]["kind"], "bundled");
+
+        std::fs::write(tmp.path().join("tiles/dismissed.json"), b"{").unwrap();
+        let degraded = list().await;
+        assert!(degraded["offers"].is_null());
+        assert_eq!(degraded["installed"], after["installed"]);
     }
 
     #[tokio::test]

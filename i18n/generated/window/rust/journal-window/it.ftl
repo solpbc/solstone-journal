@@ -32942,13 +32942,23 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6572722e7761736d68696e74 = questo riq
 
 m6a6f75726e616c2e77696e646f772e74696c65732e68656164696e67 = riquadri
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6c656465 = viste create da te o dal tuo agente. apri un riquadro qualsiasi o fissa i preferiti in inizio nell'app di solstone.
+m6a6f75726e616c2e77696e646f772e74696c65732e6c656465 = open a tile from your journal or pin it on home in the solstone app.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f61642e6572726f722e66616c6c6261636b = non è stato possibile connettersi al tuo diario in questo momento. riprova tra un momento.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f61642e6572726f722e68656164696e67 = non è stato possibile caricare i tuoi riquadri
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f6164696e67 = caricamento dei riquadri…
+
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = suggestion dismissed.
+
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = tiles to try
+
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = choose a tile to add to your journal. it runs only when you open it.
+
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = your journal downloads this public tile when you add it.
+
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = couldn't load tiles to try.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f726967696e2e6167656e74 = creato da { $agent }
 

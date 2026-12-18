@@ -1,0 +1,19 @@
+{
+  "name": "sleep and walking rhythm",
+  "short_name": "rhythm",
+  "description": "see a week of sleep and steps and set a daily step goal.",
+  "theme_color": "#f6f2ea",
+  "background_color": "#f6f2ea",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "128x128",
+      "purpose": "any"
+    }
+  ],
+  "protocols": {
+    "solstone.journal": {
+      "version": 1
+    }
+  }
+}

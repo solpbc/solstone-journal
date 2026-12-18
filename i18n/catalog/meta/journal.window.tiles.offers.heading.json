@@ -1,0 +1,16 @@
+{
+  "description": "Heading for optional tiles offered in the tiles view.",
+  "context": "Journal window. Heading for optional tiles offered in the tiles view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "db20a26c41188a07fb14e10bff57dcf8b4966a57fc2087c8652823e0a48d001d",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

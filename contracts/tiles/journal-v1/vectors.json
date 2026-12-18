@@ -323,5 +323,27 @@
       "has_more": false,
       "coverage": "exact"
     }
+  },
+  {
+    "op": "journal.v1.glows",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10"
+    },
+    "result": {
+      "items": [
+        {
+          "day": "2026-10-10",
+          "text": "I heard a skylark."
+        },
+        {
+          "day": "2026-10-10",
+          "text": "Bring the sketchbook."
+        }
+      ],
+      "returned": 2,
+      "has_more": false,
+      "coverage": "exact"
+    }
   }
 ]

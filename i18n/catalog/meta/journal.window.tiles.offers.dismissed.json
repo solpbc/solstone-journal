@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation after the owner dismisses a tile suggestion.",
+  "context": "Journal window. Confirmation after the owner dismisses a tile suggestion.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "961e74c65e2ce8c62d3479bca29e2be3264dfd46090fab0e21a8d56bc4679dfb",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -156,6 +156,10 @@
     },
     {
       "method": "POST",
+      "path": "/app/tiles/api/offers/{id}"
+    },
+    {
+      "method": "POST",
       "path": "/app/tiles/api/tiles/{id}/approve"
     },
     {

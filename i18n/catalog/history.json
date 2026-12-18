@@ -238940,6 +238940,66 @@
       "selector": null
     },
     {
+      "id": "journal.window.tiles.offers.dismissed",
+      "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564",
+      "namespace": "journal.window.tiles.offers",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.tiles.offers.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67",
+      "namespace": "journal.window.tiles.offers",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.tiles.offers.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465",
+      "namespace": "journal.window.tiles.offers",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.tiles.offers.public",
+      "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963",
+      "namespace": "journal.window.tiles.offers",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.tiles.offers.unavailable",
+      "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65",
+      "namespace": "journal.window.tiles.offers",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.tiles.origin.agent",
       "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f726967696e2e6167656e74",
       "namespace": "journal.window.tiles.origin",

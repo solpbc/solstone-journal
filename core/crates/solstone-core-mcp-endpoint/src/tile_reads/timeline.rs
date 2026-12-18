@@ -8,6 +8,82 @@ use solstone_core_location::{
 };
 use solstone_core_transcripts::{SegmentTranscriptReadError, read_spoken_segment_lines};
 
+#[cfg(feature = "glow-dev")]
+pub(super) fn glows(ctx: &Context<'_>, q: &Query, mut p: Policy) -> Read<Batch> {
+    use solstone_core_journal_io::paths::Segment;
+    use std::cmp::Reverse;
+
+    let root = ctx.journal_root;
+    p.categories = [AdmittedCategory::Glows].into_iter().collect();
+    let boundary = dispatch::segment_boundary(&p, None).ok_or_else(missing)?;
+    let declarations =
+        solstone_core_indexer_store::classification::FacetDeclarationSet::from_journal(root)
+            .map_err(failed)?;
+    let hides = crate::body_source::BodyHides::read(root);
+    let mut batch = Batch::default();
+    // Keep the newest days and break ties by start and stream. The durable
+    // receipts narrow the search. They do not authorize access to a segment.
+    let mut candidates = std::collections::BTreeSet::new();
+    for receipt in solstone_core_segment::glow::received(root).map_err(failed)? {
+        check(ctx)?;
+        let Some([day, stream, key]) = receipt else {
+            batch.partial = true;
+            continue;
+        };
+        if day >= q.from && day <= q.to {
+            candidates.insert((Reverse(day), key, stream));
+            if candidates.len() > 4096 {
+                candidates.pop_last();
+                batch.partial = true;
+            }
+        }
+    }
+    for (Reverse(day), key, stream) in candidates {
+        check(ctx)?;
+        let Some(segment) = Segment::resolve_exact(root, &day, &stream, &key).map_err(failed)?
+        else {
+            continue;
+        };
+        let dir = segment.path();
+        let id = segment.record_identity().map_err(failed)?;
+        let live = || {
+            crate::source_release::check_segment_transcript_release(root, &day, id.stream, id.name)
+        };
+        if !live()
+            || crate::may_see::segment_shown_within(
+                root,
+                &boundary,
+                &declarations,
+                &hides,
+                &day,
+                id.stream,
+                id.name,
+                &segment,
+            )
+            .is_none()
+        {
+            continue;
+        }
+        let Some(reading) = solstone_core_segment::glow::owner_lines(dir) else {
+            batch.partial = true;
+            continue;
+        };
+        check(ctx)?;
+        if !live() {
+            continue;
+        }
+        batch.partial |= reading.incomplete_voice;
+        for line in reading.lines {
+            if batch.rows.len() == 10_000 {
+                batch.partial = true;
+                return Ok(batch);
+            }
+            batch.push(Row::new(json!({"day":iso(&day)?, "text":line.text})));
+        }
+    }
+    Ok(batch)
+}
+
 pub(super) fn read(ctx: &Context<'_>, q: &Query, p: &Policy) -> Read<Batch> {
     let mut batch = Batch::default();
     match q.op.as_str() {

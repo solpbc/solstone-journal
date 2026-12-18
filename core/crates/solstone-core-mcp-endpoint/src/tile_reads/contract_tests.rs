@@ -9,6 +9,9 @@ use solstone_core_tiles::{
     manifest::*,
 };
 
+#[cfg(feature = "glow-dev")]
+mod glow_tests;
+
 fn with_journal(f: impl FnOnce(&Context<'_>)) {
     let journal = crate::may_see_tests::journal();
     let root = journal.path();
@@ -70,10 +73,18 @@ fn live_vectors() {
             "../../../../../contracts/tiles/journal-v1/vectors.json"
         ))
         .unwrap();
+        let golden: Vec<_> = golden
+            .into_iter()
+            .filter(|row| cfg!(feature = "glow-dev") || row["op"] != "journal.v1.glows")
+            .collect();
         assert_eq!(golden.len(), OPS.len());
         let d = json!({"from":"2026-10-10","to":"2026-10-10"});
         for (op, expected) in OPS.iter().zip(golden) {
             let name = op.strip_prefix("journal.v1.").unwrap();
+            #[cfg(feature = "glow-dev")]
+            if name == "glows" {
+                glow_tests::seed(ctx.journal_root, "Bring the sketchbook.", true);
+            }
             let mut p = match name {
                 "facets" | "entities" => json!({}),
                 "entity" | "media" => {
@@ -100,6 +111,30 @@ fn live_vectors() {
             assert!(!validator.is_valid(&invalid));
             replace_tokens(&mut actual);
             assert_eq!(actual, expected);
+        }
+    });
+}
+
+#[test]
+fn glows_discovery_matches_dispatch() {
+    with_journal(|ctx| {
+        let name = "journal.v1.glows";
+        let ready = call(ctx, "sys.discover", json!({}));
+        let capabilities = &ready["result"]["capabilities"];
+        assert_eq!(
+            capabilities["ops"]
+                .as_array()
+                .unwrap()
+                .contains(&json!(name)),
+            cfg!(feature = "glow-dev")
+        );
+        let reply = call(ctx, name, json!({"from":"2026-10-10","to":"2026-10-10"}));
+        if cfg!(feature = "glow-dev") {
+            assert_eq!(capabilities["features"][name], "available");
+            assert_eq!(reply["result"]["coverage"], "no_data");
+        } else {
+            assert!(capabilities["features"].get(name).is_none());
+            assert_eq!(reply["error"]["code"], "not_available");
         }
     });
 }

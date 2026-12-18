@@ -1,0 +1,16 @@
+{
+  "description": "Shown with a retry button when suggestions could not be loaded.",
+  "context": "Journal window. Shown with a retry button when suggestions could not be loaded.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "65e80424fab4ebaed07cfe05f63dff8a223ff12e1de895fda030000b42b070b2",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
