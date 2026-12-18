@@ -221,13 +221,15 @@ impl Carriers {
         } else {
             *step = "journal or link folder owner, permissions or identity";
             let files = HomeFiles::open(root.canonical_path(), id).map_err(|_| ())?;
-            *step = "device key record, paired devices or unfinished device changes";
-            let view = crate::door::removal::recover(&files, &usage, &live).map_err(|_| ())?;
+            let view =
+                crate::door::removal::recover(&files, &usage, &live, step).map_err(|_| ())?;
+            *step = "journal unchanged during startup";
             if !live() {
                 return Err(());
             }
             crate::door::removal::service(files, view)
         };
+        *step = "door still starting";
         let mut state = self.state.lock().map_err(|_| ())?;
         if state.stopped || (previous.is_none() && !state.tasks.is_empty()) {
             return Err(());

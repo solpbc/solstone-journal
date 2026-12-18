@@ -10,6 +10,7 @@ use io::whole_journal_restore::TargetUse;
 
 /// The caller holds exclusive startup and restore exclusion with no active
 /// carriers. Keep the view private until all other startup checks succeed.
+/// `step` names what is being checked, so a refusal can be logged.
 pub fn recover_retirements(
     files: &HomeFiles,
     target: &TargetUse,
@@ -21,7 +22,9 @@ pub fn recover_retirements(
         &mut dyn FnMut(&mut ContinuityPublisher<'_>) -> Result<(), MigrationError>,
     ) -> Result<(), MigrationError>,
     cleanup: impl FnMut(&str) -> Result<(), MigrationError>,
+    step: &mut &'static str,
 ) -> Result<ProofView, MigrationError> {
+    *step = "paired devices file lock";
     let root = target.root();
     let open_link = || crate::ledger::authorization_guard::open_link(&root).map_err(|_| OFF);
     let original = open_link()?;
@@ -39,6 +42,7 @@ pub fn recover_retirements(
     if !current() {
         return Err(OFF);
     }
+    *step = "device key record";
     let now = time()?;
     let view = files
         .with_lock(|s| publication::start_view(s, now))
@@ -56,11 +60,13 @@ pub fn recover_retirements(
         live: &live,
         drain: Default::default(),
     };
+    *step = "paired devices file";
     // The file must be readable as a whole. A row from before the journal took
     // its current id is not a reason to refuse the rest: see `ledger::listed`.
     if let Some(file) = access.snapshot(&guard)? {
         guard.entries(&file.bytes).map_err(|_| OFF)?;
     }
+    *step = "unfinished device changes";
     // Discard any Prepared legacy decision whose target is already SPL/2-enforced
     // or was already replaced by an SPL/2 move.
     let records = decision_records(journal, Some(&access))?;
@@ -97,13 +103,16 @@ pub fn recover_retirements(
         .map_err(|_| OFF)?
         .map_err(|_| OFF)?;
     if !removed.certificates.is_empty() {
+        *step = "unfinished device removals";
         let job = access.retire(journal, &guard, &removed, RetirementGate::Startup(&current))?;
         drop(guard);
         job.finish(boundary, cleanup)?;
     }
+    *step = "journal unchanged during startup";
     if !current() {
         return Err(OFF);
     }
+    *step = "device key record after startup";
     files
         .with_lock(|s| publication::inspect_legacy(s, &view, now, |_| ()))
         .map_err(|_| OFF)?

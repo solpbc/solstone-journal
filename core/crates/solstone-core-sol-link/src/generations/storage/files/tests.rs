@@ -199,6 +199,54 @@ fn fail_closed_on_corruption_and_oversized_state_without_modifying_file() {
 
 #[cfg(unix)]
 #[test]
+fn only_an_accepted_change_that_is_not_stored_excuses_the_modes() {
+    let failed = || std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+    // Stored, with the file type bits a real read carries.
+    assert!(!accepted_but_not_stored(Ok(()), Ok(0o100_600)));
+    for shown in [0o100_644, 0o100_700, 0o100_755, 0o100_777] {
+        assert!(accepted_but_not_stored(Ok(()), Ok(shown)));
+        assert!(!accepted_but_not_stored(Err(failed()), Ok(shown)));
+    }
+    assert!(!accepted_but_not_stored(Ok(()), Err(failed())));
+}
+
+#[cfg(unix)]
+#[test]
+fn another_accounts_folder_is_refused_on_any_drive() {
+    let other = File::open("/").unwrap();
+    if other.metadata().unwrap().uid() == geteuid().as_raw() {
+        return;
+    }
+    for fixed_modes in [false, true] {
+        assert!(check_directory(&other, fixed_modes).is_err());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn links_are_refused_on_a_drive_that_stores_no_modes() {
+    use std::os::unix::fs::symlink;
+    let f = Fixture::new();
+    let _ = f.initialized();
+    FIXED_MODES.set(true);
+    let refused = || {
+        f.home()
+            .with_lock(|s| tx::start_view(s, 5))
+            .unwrap()
+            .is_err()
+    };
+    assert!(!refused());
+    let other = f.journal.join("link/other.json");
+    fs::hard_link(f.state_path(), &other).unwrap();
+    assert!(refused());
+    fs::remove_file(f.state_path()).unwrap();
+    symlink(&other, f.state_path()).unwrap();
+    assert!(refused());
+    FIXED_MODES.set(false);
+}
+
+#[cfg(unix)]
+#[test]
 fn fail_closed_on_loose_mode_hardlink_symlink_or_directory() {
     use std::os::unix::fs::{PermissionsExt, symlink};
     let f = Fixture::new();

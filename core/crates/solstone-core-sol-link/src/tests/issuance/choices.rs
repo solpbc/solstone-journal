@@ -1123,8 +1123,16 @@ fn dangling_activity_metadata_requires_repair_after_revocation() {
 }
 
 fn reopen(h: &Home) -> Result<ProofView, MigrationError> {
+    reopen_at(h, &h.files, &mut "")
+}
+
+fn reopen_at(
+    h: &Home,
+    files: &HomeFiles,
+    step: &mut &'static str,
+) -> Result<ProofView, MigrationError> {
     recover_retirements(
-        &h.files,
+        files,
         &h.target,
         &|| true,
         |_, _, stored, resume| {
@@ -1134,6 +1142,7 @@ fn reopen(h: &Home) -> Result<ProofView, MigrationError> {
             })
         },
         |_| Ok(()),
+        step,
     )
 }
 
@@ -1231,7 +1240,15 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
     fs::write(&ledger, &bytes).unwrap();
     let never = |_: &str| panic!("unexpected cleanup");
     assert!(
-        recover_retirements(&h.files, &h.target, &|| false, |_, _, _, _| panic!(), never).is_err()
+        recover_retirements(
+            &h.files,
+            &h.target,
+            &|| false,
+            |_, _, _, _| panic!(),
+            never,
+            &mut ""
+        )
+        .is_err()
     );
     assert!(
         recover_retirements(
@@ -1239,7 +1256,8 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
             &h.target,
             &|| true,
             |_, _, _, _| panic!(),
-            never
+            never,
+            &mut ""
         )
         .is_err()
     );
@@ -1255,7 +1273,8 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
             |_| {
                 drop(h.view());
                 Ok(())
-            }
+            },
+            &mut ""
         )
         .is_err()
     );
@@ -1356,6 +1375,104 @@ fn a_row_from_an_earlier_journal_id_never_blocks_another_devices_choice() {
     assert_eq!(h.rows(), 1);
 }
 
+#[cfg(unix)]
+#[test]
+fn a_drive_that_stores_no_modes_opens_on_first_start_and_restart() {
+    use crate::generations::FIXED_MODES;
+    let h = Home::new();
+    let root = h.target.root();
+    let journal = root.canonical_path();
+    let id = crate::committed::load_committed_identity(journal)
+        .unwrap()
+        .instance_id()
+        .replace('-', "");
+    let jid = std::array::from_fn(|i| u8::from_str_radix(&id[2 * i..2 * i + 2], 16).unwrap());
+    let link = journal.join("link");
+    let state = link.join("spl2.json");
+    let mode = |path: &std::path::Path, mode| {
+        fs::set_permissions(path, fs::Permissions::from_mode(mode)).unwrap();
+    };
+    for (folders, files) in [(0o755, 0o755), (0o777, 0o777), (0o700, 0o700)] {
+        if state.exists() {
+            fs::remove_file(&state).unwrap();
+        }
+        for restarted in [false, true] {
+            assert_eq!(state.exists(), restarted);
+            // What such a drive shows, whatever mode was asked for.
+            for path in [journal, &link] {
+                mode(path, folders);
+            }
+            for name in ["authorized_clients.json", "spl2.json"] {
+                if link.join(name).exists() {
+                    mode(&link.join(name), files);
+                }
+            }
+            FIXED_MODES.set(true);
+            let home = HomeFiles::open(journal, jid).unwrap();
+            reopen_at(&h, &home, &mut "").unwrap();
+            let guard = home
+                .admission_ledger(begin_target_use(journal).unwrap())
+                .unwrap();
+            assert!(guard.permits(dig(&h.issuer)).unwrap());
+            assert!(!guard.permits(dig(OTHER)).unwrap());
+            FIXED_MODES.set(false);
+        }
+    }
+
+    // A drive that stores modes is asked, and then held to private ones.
+    for path in [journal, &link] {
+        mode(path, 0o700);
+    }
+    let ledger = link.join("authorized_clients.json");
+    let before = fs::read_dir(&link).unwrap().count();
+    mode(&state, 0o644);
+    mode(&ledger, 0o600);
+    let home = HomeFiles::open(journal, jid).unwrap();
+    let mut step = "";
+    assert!(reopen_at(&h, &home, &mut step).is_err());
+    assert_eq!(step, "device key record");
+    assert_eq!(
+        fs::metadata(&state).unwrap().permissions().mode() & 0o777,
+        0o644
+    );
+    mode(&state, 0o600);
+    reopen_at(&h, &home, &mut step).unwrap();
+    mode(&ledger, 0o644);
+    let guard = home
+        .admission_ledger(begin_target_use(journal).unwrap())
+        .unwrap();
+    assert!(guard.permits(dig(&h.issuer)).is_err());
+    drop(guard);
+    assert_eq!(fs::read_dir(&link).unwrap().count(), before);
+    mode(journal, 0o770);
+    assert!(HomeFiles::open(journal, jid).is_err());
+}
+
+#[test]
+fn each_startup_refusal_names_what_was_being_checked() {
+    let h = Home::new();
+    let root = h.target.root();
+    let link = root.canonical_path().join("link");
+    let operations = link.join("device-migrations/operations");
+    h.run(Some(&h.view())).unwrap();
+    for (path, step) in [
+        (link.join("spl2.json"), "device key record"),
+        (link.join("authorized_clients.json"), "paired devices file"),
+        (operations.join("notes.txt"), "unfinished device changes"),
+    ] {
+        let before = fs::read(&path).ok();
+        fs::write(&path, b"{").unwrap();
+        let mut named = "";
+        assert!(reopen_at(&h, &h.files, &mut named).is_err());
+        assert_eq!(named, step);
+        match before {
+            Some(bytes) => fs::write(&path, bytes).unwrap(),
+            None => fs::remove_file(&path).unwrap(),
+        }
+    }
+    reopen(&h).unwrap();
+}
+
 #[test]
 fn restart_keeps_pre_upgrade_retirements_separate_and_never_rebuilds_a_chain() {
     for installed in [true, false] {
@@ -1430,6 +1547,7 @@ fn offline_cleanup_stops_before_another_device_after_losing_authority() {
             active.set(false);
             Ok(())
         },
+        &mut "",
     );
     assert!(attempt.is_err());
     assert_eq!(cleaned.len(), 1);
@@ -1443,6 +1561,7 @@ fn offline_cleanup_stops_before_another_device_after_losing_authority() {
             cleaned.push(dig(cid));
             Ok(())
         },
+        &mut "",
     )
     .unwrap();
     assert_eq!(
@@ -1471,6 +1590,7 @@ fn offline_cleanup_never_creates_a_sidecar_in_a_replacement_link() {
             fs::create_dir(&dir).unwrap();
             Ok(())
         },
+        &mut "",
     );
     assert!(attempt.is_err());
     assert!(saved.exists());
