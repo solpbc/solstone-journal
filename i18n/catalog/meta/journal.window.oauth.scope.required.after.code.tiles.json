@@ -1,0 +1,16 @@
+{
+  "description": "Connect page. Validation error when submitting an empty custom permission selection or journal kinds with no facet.",
+  "context": "Journal window, OAuth connect page, when tiles permissions are available.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3d8b3d8e440dde6c705554340b86130db407140e123201a82a8737065daa1e99",
+  "max_length": 360,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

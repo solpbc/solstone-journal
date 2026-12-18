@@ -413,8 +413,18 @@ struct StoredPending {
     code_expires_at: Option<jiff::Timestamp>,
     #[serde(default)]
     permission: Option<ReadPermission>,
+    /// Transient tile permission choice carried between Step 2 consent and
+    /// authorization-code redemption. Absent once redeemed or expired, and
+    /// omitted when `tiles-dev` is disabled. An older binary rejects the oauth
+    /// file while a pending row carrying this field is live.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tiles: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     confirmed_revision: Option<String>,
+    /// Target connection's tile permission observed when confirming a reconnect.
+    /// Absent once redeemed or expired.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    confirmed_tiles: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     generation: Option<u64>,
     /// Set while a transaction's pairing code has been checked and its
@@ -452,16 +462,37 @@ struct StoredPairing {
     pub(crate) reconnect_to: Option<String>,
 }
 
+/// Owner's submitted permission choice on Step 2 consent or reconnect confirm.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ConsentChoice {
+    pub(crate) read: Option<ReadPermission>,
+    pub(crate) tiles: Option<bool>,
+}
+
+#[cfg(test)]
+#[allow(dead_code)]
+impl ConsentChoice {
+    pub(crate) fn read(read: ReadPermission) -> Self {
+        Self {
+            read: Some(read),
+            tiles: None,
+        }
+    }
+}
+
 enum TakeoverFirstEditResult {
     ExistingGrant {
         grant_id: String,
         is_paused: bool,
         pending_permission: Option<ReadPermission>,
+        pending_tiles: Option<bool>,
         confirmed_revision: Option<String>,
+        confirmed_tiles: Option<bool>,
     },
     EarlierSource {
         grant_id: String,
         permission: Option<ReadPermission>,
+        tiles: Option<bool>,
         access_notice: Option<AccessNotice>,
     },
 }
@@ -886,7 +917,9 @@ impl OAuthStore {
                 authorization_code_verifier: None,
                 code_expires_at: None,
                 permission: None,
+                tiles: None,
                 confirmed_revision: None,
+                confirmed_tiles: None,
                 generation,
                 pairing_verified: false,
                 pairing_window: Some(pairing_window),
@@ -953,6 +986,7 @@ impl OAuthStore {
             Ok(issue_authorization(
                 &mut store.pending[index],
                 permission,
+                None,
                 &code_bytes,
                 now,
             ))
@@ -1001,7 +1035,8 @@ impl OAuthStore {
     pub(crate) fn complete_verified_pairing(
         &self,
         transaction_id: &str,
-        permission: ReadPermission,
+        permission: Option<ReadPermission>,
+        tiles: Option<bool>,
         binding: &super::RuntimeBinding,
     ) -> Result<IssuedAuthorization, OAuthStoreError> {
         let code_bytes = random_bytes(&SystemRandomSource)?;
@@ -1015,7 +1050,8 @@ impl OAuthStore {
             }
             Ok(issue_authorization(
                 &mut store.pending[index],
-                Some(permission),
+                permission,
+                tiles,
                 &code_bytes,
                 now,
             ))
@@ -1023,13 +1059,21 @@ impl OAuthStore {
     }
 
     /// Re-check target and complete a verified transaction that carries a reconnect target.
+    ///
+    /// Pass `choice = None` to probe whether the target is still live without issuing a code.
     pub(crate) fn complete_confirm_pairing(
         &self,
         transaction_id: &str,
-        permission: Option<ReadPermission>,
+        choice: Option<ConsentChoice>,
         binding: &super::RuntimeBinding,
     ) -> Result<Option<IssuedAuthorization>, OAuthStoreError> {
         let code_bytes = random_bytes(&SystemRandomSource)?;
+        let wants_tiles = choice.as_ref().is_some_and(|c| c.tiles.is_some());
+        if let Err(_) = crate::agent_state::ensure_tile_permission_migrated(&self.root, false)
+            && wants_tiles
+        {
+            return Err(OAuthStoreError::Permission);
+        }
         self.edit(
             |store, now| {
                 let index = match open_pending_index(store, transaction_id, binding, now) {
@@ -1065,7 +1109,7 @@ impl OAuthStore {
                     return (EditPersistence::Persist, Err(OAuthStoreError::InvalidGrant));
                 }
 
-                let Some(permission) = permission else {
+                let Some(choice) = choice else {
                     return (EditPersistence::Drop, Ok(None));
                 };
 
@@ -1077,10 +1121,24 @@ impl OAuthStore {
                     };
                     store.pending[index].confirmed_revision =
                         Some(crate::permissions::read_revision(previous.as_ref()));
+                    if cfg!(feature = "tiles-dev") && choice.tiles.is_some() {
+                        match crate::agent_state::tile_suggestions_enabled(
+                            &self.root,
+                            &reconnect_target,
+                        ) {
+                            Ok(current_tiles) => {
+                                store.pending[index].confirmed_tiles = Some(current_tiles);
+                            }
+                            Err(_) => {
+                                return (EditPersistence::Drop, Err(OAuthStoreError::Permission));
+                            }
+                        }
+                    }
                 }
                 let issued = issue_authorization(
                     &mut store.pending[index],
-                    Some(permission),
+                    choice.read,
+                    choice.tiles,
                     &code_bytes,
                     now,
                 );
@@ -1172,19 +1230,27 @@ impl OAuthStore {
         random: &dyn RandomSource,
     ) -> Result<IssuedTokens, OAuthStoreError> {
         let presented = decode_sha256(code).ok_or(OAuthStoreError::InvalidToken)?;
-        let has_reconnect = {
+        let pkce_digest = sha256_digest(pkce_verifier.as_bytes());
+        let precheck = {
             let store = self.read_store()?;
-            store.pending.iter().any(|pending| {
-                pending.reconnect_to.is_some()
-                    && pending
-                        .authorization_code_verifier
-                        .as_ref()
-                        .is_some_and(|verifier| {
-                            decode_b64_32(verifier).is_some_and(|d| bool::from(presented.ct_eq(&d)))
-                        })
+            let now = current_time();
+            find_matching_pending(&store, &presented)?.map(|index| {
+                let pending = &store.pending[index];
+                let valid = validate_pending_redemption(
+                    &store,
+                    pending,
+                    client_id,
+                    redirect_uri,
+                    resource,
+                    &pkce_digest,
+                    binding,
+                    now,
+                )
+                .is_ok();
+                (pending.reconnect_to.is_some(), pending.tiles, valid)
             })
         };
-        if has_reconnect {
+        if let Some((true, _, _)) = precheck {
             return self.redeem_authorization_code_takeover(
                 code,
                 client_id,
@@ -1195,54 +1261,43 @@ impl OAuthStore {
                 random,
             );
         }
+        if let Some((false, pending_tiles, true)) = precheck {
+            if !cfg!(feature = "tiles-dev") && pending_tiles.is_some() {
+                return Err(OAuthStoreError::Permission);
+            }
+            if crate::agent_state::ensure_tile_permission_migrated(&self.root, true).is_err()
+                && pending_tiles.is_some()
+            {
+                return Err(OAuthStoreError::Permission);
+            }
+        }
         let access_bytes = random_bytes(random)?;
         let refresh_bytes = random_bytes(random)?;
         let id_bytes = random_bytes(random)?;
-        let pkce_digest = sha256_digest(pkce_verifier.as_bytes());
         let mut granted_permission = None;
+        let mut granted_tiles = None;
         let issued = self.mutate(|store, now| {
-            let mut matched = None;
-            for (index, pending) in store.pending.iter().enumerate() {
-                let Some(verifier) = pending.authorization_code_verifier.as_ref() else {
-                    continue;
-                };
-                let verifier =
-                    decode_b64_32(verifier).ok_or_else(|| OAuthStoreError::Malformed {
-                        path: PathBuf::from(OAUTH_FILE),
-                    })?;
-                if bool::from(presented.ct_eq(&verifier)) && matched.is_none() {
-                    matched = Some(index);
-                }
-            }
-            let index = matched.ok_or(OAuthStoreError::InvalidToken)?;
+            let index =
+                find_matching_pending(store, &presented)?.ok_or(OAuthStoreError::InvalidToken)?;
             if store.pending[index].reconnect_to.is_some() {
                 return Err(OAuthStoreError::InvalidGrant);
             }
+            if !cfg!(feature = "tiles-dev") && store.pending[index].tiles.is_some() {
+                return Err(OAuthStoreError::Permission);
+            }
             let pending = store.pending.remove(index);
             granted_permission = pending.permission.clone();
-            let code_expires_at = pending
-                .code_expires_at
-                .ok_or(OAuthStoreError::CodeExpired)?;
-            if code_expires_at <= now {
-                return Err(OAuthStoreError::CodeExpired);
-            }
-            let client = store
-                .clients
-                .iter()
-                .find(|client| client.id == pending.client_record_id)
-                .ok_or(OAuthStoreError::BindingMismatch)?;
-            let stored_challenge = decode_b64_32(&pending.pkce_s256);
-            if client.client_id != client_id
-                || pending.redirect_uri != redirect_uri
-                || pending.resource != resource
-                || pending.resource != binding.canonical()
-                || pending.generation != binding.stored_grant_generation()
-                || pending.pkce_method != "S256"
-                || stored_challenge
-                    .is_none_or(|challenge| !bool::from(pkce_digest.ct_eq(&challenge)))
-            {
-                return Err(OAuthStoreError::BindingMismatch);
-            }
+            granted_tiles = pending.tiles;
+            let client = validate_pending_redemption(
+                store,
+                &pending,
+                client_id,
+                redirect_uri,
+                resource,
+                &pkce_digest,
+                binding,
+                now,
+            )?;
             if store.grants.len() >= MAX_GRANTS {
                 return Err(OAuthStoreError::Quota);
             }
@@ -1285,10 +1340,19 @@ impl OAuthStore {
                 access_notice,
             })
         })?;
+        let conn_key = format!("oauth:{}", issued.token_id);
         if let Some(permission) = granted_permission
             && crate::permissions::PermissionStore::open(&self.root)
-                .set_permission(&format!("oauth:{}", issued.token_id), permission)
+                .set_permission(&conn_key, permission)
                 .is_err()
+        {
+            let _ = self.revoke_grant_by_id(&issued.token_id);
+            return Err(OAuthStoreError::Permission);
+        }
+        if let Some(tiles) = granted_tiles
+            && (!cfg!(feature = "tiles-dev")
+                || crate::agent_state::set_tile_suggestions_enabled(&self.root, &conn_key, tiles)
+                    .is_err())
         {
             let _ = self.revoke_grant_by_id(&issued.token_id);
             return Err(OAuthStoreError::Permission);
@@ -1308,10 +1372,39 @@ impl OAuthStore {
         random: &dyn RandomSource,
     ) -> Result<IssuedTokens, OAuthStoreError> {
         let presented = decode_sha256(code).ok_or(OAuthStoreError::InvalidToken)?;
+        let pkce_digest = sha256_digest(pkce_verifier.as_bytes());
+        let takeover_precheck = {
+            let store = self.read_store()?;
+            let now = current_time();
+            find_matching_pending(&store, &presented)?.and_then(|index| {
+                let pending = &store.pending[index];
+                validate_pending_redemption(
+                    &store,
+                    pending,
+                    client_id,
+                    redirect_uri,
+                    resource,
+                    &pkce_digest,
+                    binding,
+                    now,
+                )
+                .ok()?;
+                Some(pending.tiles)
+            })
+        };
+        if let Some(pending_tiles) = takeover_precheck {
+            if !cfg!(feature = "tiles-dev") && pending_tiles.is_some() {
+                return Err(OAuthStoreError::Permission);
+            }
+            if crate::agent_state::ensure_tile_permission_migrated(&self.root, false).is_err()
+                && pending_tiles.is_some()
+            {
+                return Err(OAuthStoreError::Permission);
+            }
+        }
         let access_bytes = random_bytes(random)?;
         let refresh_bytes = random_bytes(random)?;
         let id_bytes = random_bytes(random)?;
-        let pkce_digest = sha256_digest(pkce_verifier.as_bytes());
 
         let edit_res = self.edit(
             |store, now| {
@@ -1373,6 +1466,9 @@ impl OAuthStore {
                     Some(t) => t.clone(),
                     None => return (EditPersistence::Drop, Err(OAuthStoreError::InvalidGrant)),
                 };
+                if !cfg!(feature = "tiles-dev") && pending.tiles.is_some() {
+                    return (EditPersistence::Drop, Err(OAuthStoreError::Permission));
+                }
 
                 if let Some(target_grant_id) = target.strip_prefix("oauth:") {
                     let target_grant_id = target_grant_id.to_string();
@@ -1394,6 +1490,21 @@ impl OAuthStore {
                     {
                         store.pending.remove(index);
                         return (EditPersistence::Persist, Err(OAuthStoreError::InvalidGrant));
+                    }
+                    if let Some(expected_tiles) = pending.confirmed_tiles {
+                        match crate::agent_state::tile_suggestions_enabled(&self.root, &conn_key) {
+                            Ok(actual) if actual == expected_tiles => {}
+                            Ok(_) => {
+                                store.pending.remove(index);
+                                return (
+                                    EditPersistence::Persist,
+                                    Err(OAuthStoreError::InvalidGrant),
+                                );
+                            }
+                            Err(_) => {
+                                return (EditPersistence::Drop, Err(OAuthStoreError::Permission));
+                            }
+                        }
                     }
                     let current_source =
                         match crate::agent_state::memory_source(&self.root, &conn_key) {
@@ -1450,7 +1561,9 @@ impl OAuthStore {
                         c.last_used_at = Some(now);
                     }
                     let pending_permission = pending.permission.clone();
+                    let pending_tiles = pending.tiles;
                     let confirmed_revision = pending.confirmed_revision.clone();
+                    let confirmed_tiles = pending.confirmed_tiles;
 
                     (
                         EditPersistence::Persist,
@@ -1458,7 +1571,9 @@ impl OAuthStore {
                             grant_id: target_grant_id,
                             is_paused,
                             pending_permission,
+                            pending_tiles,
                             confirmed_revision,
+                            confirmed_tiles,
                         }),
                     )
                 } else if let Some(hex) = target.strip_prefix("source:") {
@@ -1527,6 +1642,7 @@ impl OAuthStore {
                         Ok(TakeoverFirstEditResult::EarlierSource {
                             grant_id,
                             permission: pending.permission,
+                            tiles: pending.tiles,
                             access_notice,
                         }),
                     )
@@ -1544,29 +1660,80 @@ impl OAuthStore {
                 grant_id,
                 is_paused,
                 pending_permission,
+                pending_tiles,
                 confirmed_revision,
+                confirmed_tiles,
             } => {
                 let conn_key = format!("oauth:{grant_id}");
                 // Step 3: Permission row, same oauth:<id> key.
                 let is_paused_now =
                     crate::agent_state::is_owner_paused_locked(&self.root, &conn_key)
                         .map_err(OAuthStoreError::from)?;
-                let eval = if is_paused_now { "hold" } else { "enforce" };
                 // A confirmed takeover always carries the owner's choice. Without one,
                 // stop here, in an allowed state: taken over and still paused.
-                let Some(perm) = pending_permission else {
+                if pending_permission.is_none() && pending_tiles != Some(true) {
                     return Err(OAuthStoreError::InvalidGrant);
-                };
-                crate::permissions::PermissionStore::open(&self.root)
-                    .update_permission_preserving_generation(
+                }
+                let confirmed_rev = confirmed_revision
+                    .as_deref()
+                    .ok_or(OAuthStoreError::InvalidGrant)?;
+                let perm_store = crate::permissions::PermissionStore::open(&self.root);
+                if let Some(want_tiles) = pending_tiles {
+                    if !cfg!(feature = "tiles-dev") {
+                        return Err(OAuthStoreError::Permission);
+                    }
+                    let mut rollback: Option<(
+                        Option<crate::permissions::ConnectionPermissionRecord>,
+                        String,
+                    )> = None;
+                    let update_res = crate::agent_state::with_tile_suggestions_update_locked(
+                        &self.root,
                         &conn_key,
-                        perm,
-                        eval,
-                        confirmed_revision
-                            .as_deref()
-                            .ok_or(OAuthStoreError::InvalidGrant)?,
-                    )
-                    .map_err(|_| OAuthStoreError::Permission)?;
+                        confirmed_tiles,
+                        want_tiles,
+                        |paused_locked| {
+                            let eval = if paused_locked { "hold" } else { "enforce" };
+                            let (previous, updated) = perm_store
+                                .update_permission_preserving_generation_transition(
+                                    &conn_key,
+                                    pending_permission.clone(),
+                                    eval,
+                                    confirmed_rev,
+                                )?;
+                            if previous.is_some() || updated.is_some() {
+                                rollback = Some((
+                                    previous,
+                                    crate::permissions::read_revision(updated.as_ref()),
+                                ));
+                            }
+                            Ok::<_, crate::permissions::PermissionStoreError>(())
+                        },
+                    );
+                    match update_res {
+                        Ok(()) => {}
+                        Err(crate::agent_state::TileLockedUpdateError::Conflict) => {
+                            return Err(OAuthStoreError::InvalidGrant);
+                        }
+                        Err(crate::agent_state::TileLockedUpdateError::WriteAfterInner(_)) => {
+                            if let Some((previous, rev)) = rollback {
+                                let _ = perm_store
+                                    .restore_permission_if_revision(&conn_key, previous, &rev);
+                            }
+                            return Err(OAuthStoreError::Permission);
+                        }
+                        Err(_) => return Err(OAuthStoreError::Permission),
+                    }
+                } else {
+                    let eval = if is_paused_now { "hold" } else { "enforce" };
+                    perm_store
+                        .update_permission_preserving_generation(
+                            &conn_key,
+                            pending_permission,
+                            eval,
+                            confirmed_rev,
+                        )
+                        .map_err(|_| OAuthStoreError::Permission)?;
+                }
                 check_takeover_stop(3)?;
 
                 // Step 4: A second edit sets refresh_expires_at = now + REFRESH_TTL_SECS only.
@@ -1622,6 +1789,7 @@ impl OAuthStore {
             TakeoverFirstEditResult::EarlierSource {
                 grant_id,
                 permission,
+                tiles,
                 access_notice,
             } => {
                 let conn_key = format!("oauth:{grant_id}");
@@ -1629,6 +1797,16 @@ impl OAuthStore {
                     && crate::permissions::PermissionStore::open(&self.root)
                         .set_permission(&conn_key, perm)
                         .is_err()
+                {
+                    let _ = self.revoke_grant_by_id(&grant_id);
+                    return Err(OAuthStoreError::Permission);
+                }
+                if let Some(want_tiles) = tiles
+                    && (!cfg!(feature = "tiles-dev")
+                        || crate::agent_state::set_tile_suggestions_enabled(
+                            &self.root, &conn_key, want_tiles,
+                        )
+                        .is_err())
                 {
                     let _ = self.revoke_grant_by_id(&grant_id);
                     return Err(OAuthStoreError::Permission);
@@ -1679,10 +1857,35 @@ impl OAuthStore {
         random: &dyn RandomSource,
     ) -> Result<IssuedTokens, OAuthStoreError> {
         let presented = decode_sha256(code).ok_or(OAuthStoreError::InvalidToken)?;
+        let pkce_digest = sha256_digest(pkce_verifier.as_bytes());
+        let takeover_precheck = {
+            let store = self.read_store()?;
+            let now = current_time();
+            find_matching_pending(&store, &presented)?.and_then(|index| {
+                let pending = &store.pending[index];
+                validate_pending_redemption(
+                    &store,
+                    pending,
+                    client_id,
+                    redirect_uri,
+                    resource,
+                    &pkce_digest,
+                    binding,
+                    now,
+                )
+                .ok()?;
+                Some(pending.tiles)
+            })
+        };
+        if let Some(pending_tiles) = takeover_precheck
+            && !cfg!(feature = "tiles-dev")
+            && pending_tiles.is_some()
+        {
+            return Err(OAuthStoreError::Permission);
+        }
         let access_bytes = random_bytes(random)?;
         let refresh_bytes = random_bytes(random)?;
         let id_bytes = random_bytes(random)?;
-        let pkce_digest = sha256_digest(pkce_verifier.as_bytes());
 
         let mut store = self.read_store()?;
         let now = current_time();
@@ -1836,6 +2039,13 @@ impl OAuthStore {
             if let Some(perm) = pending.permission {
                 let _ = crate::permissions::PermissionStore::open(&self.root)
                     .set_permission(&conn_key, perm);
+            }
+            if let Some(want_tiles) = pending.tiles
+                && cfg!(feature = "tiles-dev")
+            {
+                let _ = crate::agent_state::set_tile_suggestions_enabled_without_migration(
+                    &self.root, &conn_key, want_tiles,
+                );
             }
             Ok(IssuedTokens {
                 access_token: URL_SAFE_NO_PAD.encode(access_bytes),
@@ -2020,8 +2230,7 @@ impl OAuthStore {
         if oauth_written.get()
             && let Some(grant_id) = revoked_grant_id.borrow_mut().take()
         {
-            let _ = crate::permissions::PermissionStore::open(&self.root)
-                .remove_connection(&format!("oauth:{grant_id}"));
+            remove_connection_state(&self.root, &grant_id);
         }
         result
     }
@@ -2167,9 +2376,8 @@ impl OAuthStore {
             ))
         })?;
 
-        let perm_store = crate::permissions::PermissionStore::open(&self.root);
         for gid in evicted_grant_ids {
-            let _ = perm_store.remove_connection(&format!("oauth:{gid}"));
+            remove_connection_state(&self.root, &gid);
         }
 
         Ok(registered)
@@ -2251,9 +2459,8 @@ impl OAuthStore {
                 .retain(|g| g.client_record_id != client_record_id);
             Ok(())
         })?;
-        let perm_store = crate::permissions::PermissionStore::open(&self.root);
         for gid in grant_ids {
-            let _ = perm_store.remove_connection(&format!("oauth:{gid}"));
+            remove_connection_state(&self.root, &gid);
         }
         Ok(())
     }
@@ -2304,9 +2511,8 @@ impl OAuthStore {
                 .retain(|g| !record_ids.contains(&g.client_record_id));
             Ok(())
         })?;
-        let perm_store = crate::permissions::PermissionStore::open(&self.root);
         for gid in grant_ids {
-            let _ = perm_store.remove_connection(&format!("oauth:{gid}"));
+            remove_connection_state(&self.root, &gid);
         }
         Ok(())
     }
@@ -2385,9 +2591,8 @@ impl OAuthStore {
                 .retain(|grant| grant.generation.is_none() || grant.generation == current);
             Ok(())
         })?;
-        let permissions = crate::permissions::PermissionStore::open(&self.root);
         for grant_id in &retired {
-            let _ = permissions.remove_connection(&format!("oauth:{grant_id}"));
+            remove_connection_state(&self.root, grant_id);
         }
         Ok(retired.len())
     }
@@ -2405,8 +2610,7 @@ impl OAuthStore {
             Ok(true)
         })?;
         if removed {
-            let _ = crate::permissions::PermissionStore::open(&self.root)
-                .remove_connection(&format!("oauth:{grant_id}"));
+            remove_connection_state(&self.root, &grant_id);
         }
         Ok(removed)
     }
@@ -2468,9 +2672,8 @@ impl OAuthStore {
         // A lapsed grant's read permission goes with it, as on every other way a
         // grant ends, so no row outlives the connection it described.
         if !lapsed.is_empty() {
-            let permissions = crate::permissions::PermissionStore::open(&self.root);
             for grant_id in lapsed {
-                let _ = permissions.remove_connection(&format!("oauth:{grant_id}"));
+                remove_connection_state(&self.root, &grant_id);
             }
         }
         result
@@ -2690,15 +2893,78 @@ fn pairing_door_matches(pairing: &StoredPairing, binding: &super::RuntimeBinding
     }
 }
 
+fn remove_connection_state(root: &Path, grant_id: &str) {
+    let key = format!("oauth:{grant_id}");
+    let _ = crate::permissions::PermissionStore::open(root).remove_connection(&key);
+    let _ = crate::agent_state::remove_tile_suggestions(root, &key);
+}
+
+fn find_matching_pending(
+    store: &OAuthStoreFile,
+    presented: &[u8; TOKEN_BYTES],
+) -> Result<Option<usize>, OAuthStoreError> {
+    let mut matched = None;
+    for (index, pending) in store.pending.iter().enumerate() {
+        let Some(verifier) = pending.authorization_code_verifier.as_ref() else {
+            continue;
+        };
+        let verifier = decode_b64_32(verifier).ok_or_else(|| OAuthStoreError::Malformed {
+            path: PathBuf::from(OAUTH_FILE),
+        })?;
+        if bool::from(presented.ct_eq(&verifier)) && matched.is_none() {
+            matched = Some(index);
+        }
+    }
+    Ok(matched)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn validate_pending_redemption<'a>(
+    store: &'a OAuthStoreFile,
+    pending: &StoredPending,
+    client_id: &str,
+    redirect_uri: &str,
+    resource: &str,
+    pkce_digest: &[u8; TOKEN_BYTES],
+    binding: &super::RuntimeBinding,
+    now: jiff::Timestamp,
+) -> Result<&'a StoredClient, OAuthStoreError> {
+    let code_expires_at = pending
+        .code_expires_at
+        .ok_or(OAuthStoreError::CodeExpired)?;
+    if code_expires_at <= now {
+        return Err(OAuthStoreError::CodeExpired);
+    }
+    let client = store
+        .clients
+        .iter()
+        .find(|client| client.id == pending.client_record_id)
+        .ok_or(OAuthStoreError::BindingMismatch)?;
+    let stored_challenge = decode_b64_32(&pending.pkce_s256);
+    if client.client_id != client_id
+        || pending.redirect_uri != redirect_uri
+        || pending.resource != resource
+        || pending.resource != binding.canonical()
+        || pending.generation != binding.stored_grant_generation()
+        || pending.pkce_method != "S256"
+        || stored_challenge.is_none_or(|challenge| !bool::from(pkce_digest.ct_eq(&challenge)))
+    {
+        return Err(OAuthStoreError::BindingMismatch);
+    }
+    Ok(client)
+}
+
 fn issue_authorization(
     pending: &mut StoredPending,
     permission: Option<ReadPermission>,
+    tiles: Option<bool>,
     code_bytes: &[u8; TOKEN_BYTES],
     now: jiff::Timestamp,
 ) -> IssuedAuthorization {
     pending.authorization_code_verifier = Some(sha256_b64(code_bytes));
     pending.code_expires_at = Some(now + SignedDuration::from_secs(AUTH_CODE_TTL_SECS));
     pending.permission = permission;
+    pending.tiles = tiles;
     IssuedAuthorization {
         code: URL_SAFE_NO_PAD.encode(code_bytes),
         redirect_uri: pending.redirect_uri.clone(),
@@ -3052,11 +3318,11 @@ mod tests {
     use sha2::Digest;
 
     use super::{
-        AUTH_CODE_TTL_SECS, CLIENT_UNUSED_TTL_SECS, MAX_CLIENTS, MAX_CLIENTS_PER_SOURCE,
-        MAX_GRANTS, MAX_OAUTH_ENTRY_BYTES, MAX_PENDING_PER_SOURCE, MAX_REPLAY_NOTICES,
-        OAUTH_SCHEMA, OAuthStore, OAuthStoreError, OAuthStoreFile, PENDING_TRANSACTION_TTL_SECS,
-        REFRESH_HISTORY_LIMIT, StoredClient, StoredGrant, TEST_MAX_STATE_BYTES, TEST_NOW,
-        current_time, sha256_b64,
+        AUTH_CODE_TTL_SECS, CLIENT_UNUSED_TTL_SECS, ConsentChoice, MAX_CLIENTS,
+        MAX_CLIENTS_PER_SOURCE, MAX_GRANTS, MAX_OAUTH_ENTRY_BYTES, MAX_PENDING_PER_SOURCE,
+        MAX_REPLAY_NOTICES, OAUTH_SCHEMA, OAuthStore, OAuthStoreError, OAuthStoreFile,
+        PENDING_TRANSACTION_TTL_SECS, REFRESH_HISTORY_LIMIT, StoredClient, StoredGrant,
+        TEST_MAX_STATE_BYTES, TEST_NOW, current_time, sha256_b64,
     };
     use crate::http1::{HttpMethod, HttpRequest};
     use crate::oauth::{OAuthRuntime, RuntimeBinding};
@@ -3718,7 +3984,7 @@ mod tests {
             let authorization = store
                 .complete_confirm_pairing(
                     &verified,
-                    Some(ReadPermission::default_whole_journal()),
+                    Some(ConsentChoice::read(ReadPermission::default_whole_journal())),
                     &binding,
                 )
                 .unwrap()
@@ -3771,7 +4037,7 @@ mod tests {
         let authorization = store
             .complete_confirm_pairing(
                 &verified,
-                Some(ReadPermission::default_whole_journal()),
+                Some(ConsentChoice::read(ReadPermission::default_whole_journal())),
                 &binding,
             )
             .unwrap()
@@ -7048,11 +7314,13 @@ mod tests {
                 .unwrap(),
             Some(start + SignedDuration::from_hours(24 * 30))
         );
+        let state_after_b = crate::agent_state::read_store(journal_b.path()).unwrap();
         assert!(
-            !journal_b
-                .path()
-                .join("mcp-endpoint/agent-state.json")
-                .exists()
+            state_after_b.entries.iter().all(|e| matches!(
+                e,
+                crate::agent_state::AgentStateEntry::TilePermissionMigrated
+            )),
+            "idle refresh must not write owner_pause or attempt entries: {state_after_b:?}"
         );
 
         // A second refresh at start+60 days still returns Ok and leaves refresh_expires_at at start+30 days.
@@ -7465,12 +7733,12 @@ mod tests {
                     .store
                     .complete_confirm_pairing(
                         &verified_b,
-                        Some(ReadPermission {
+                        Some(ConsentChoice::read(ReadPermission {
                             categories: vec!["facets".to_owned()],
                             scope: crate::permissions::ReadScope::Facets {
                                 ids: vec!["f2".to_owned()],
                             },
-                        }),
+                        })),
                         &oauth.binding(),
                     )
                     .unwrap()
@@ -7700,12 +7968,12 @@ mod tests {
                     .store
                     .complete_confirm_pairing(
                         &verified_c,
-                        Some(ReadPermission {
+                        Some(ConsentChoice::read(ReadPermission {
                             categories: vec!["facets".to_owned()],
                             scope: crate::permissions::ReadScope::Facets {
                                 ids: vec!["f3".to_owned()],
                             },
-                        }),
+                        })),
                         &oauth.binding(),
                     )
                     .unwrap()
@@ -7885,7 +8153,7 @@ mod tests {
             .store
             .complete_confirm_pairing(
                 &verified1,
-                Some(ReadPermission::default_whole_journal()),
+                Some(ConsentChoice::read(ReadPermission::default_whole_journal())),
                 &oauth.binding(),
             )
             .unwrap()
@@ -7919,7 +8187,7 @@ mod tests {
             .store
             .complete_confirm_pairing(
                 &verified2,
-                Some(ReadPermission::default_whole_journal()),
+                Some(ConsentChoice::read(ReadPermission::default_whole_journal())),
                 &oauth.binding(),
             )
             .unwrap()
@@ -8071,7 +8339,7 @@ mod tests {
             .store
             .complete_confirm_pairing(
                 &verified1,
-                Some(ReadPermission::default_whole_journal()),
+                Some(ConsentChoice::read(ReadPermission::default_whole_journal())),
                 &oauth.binding(),
             )
             .unwrap()
@@ -8105,7 +8373,7 @@ mod tests {
             .store
             .complete_confirm_pairing(
                 &verified2,
-                Some(ReadPermission::default_whole_journal()),
+                Some(ConsentChoice::read(ReadPermission::default_whole_journal())),
                 &oauth.binding(),
             )
             .unwrap()
@@ -8169,6 +8437,564 @@ mod tests {
 
         if let Ok(mut g) = super::I4_TEST_HOLD.lock() {
             *g = None;
+        }
+    }
+
+    #[test]
+    #[allow(unused_variables)]
+    fn oauth_tile_permission_migration_cleanup_and_confirm_conflict() {
+        let _guard = NowGuard;
+        set_now(1_800_000_000);
+        let journal = journal_root();
+        let root = journal.path();
+        let oauth = OAuthRuntime::new(root, "https://mcp.test".to_owned());
+        let source = "192.0.2.10";
+
+        let make_grant = |uri: &str, name: &str, verifier: &str, choice: Option<ConsentChoice>| {
+            let client = oauth
+                .store
+                .register_client(
+                    uri,
+                    vec!["http://127.0.0.1/callback".to_owned()],
+                    Some(name.to_owned()),
+                    source,
+                )
+                .unwrap();
+            let pairing = oauth
+                .store
+                .generate_pairing_code_with_door("relay")
+                .unwrap();
+            let challenge = URL_SAFE_NO_PAD.encode(sha2::Sha256::digest(verifier.as_bytes()));
+            let tx = oauth
+                .store
+                .create_transaction_with_generation(
+                    &client.id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "https://mcp.test",
+                    &challenge,
+                    "S256",
+                    None,
+                    source,
+                    oauth.binding().stored_grant_generation(),
+                )
+                .unwrap();
+            let verified = oauth
+                .store
+                .verify_pairing(&tx, &pairing.code, &oauth.binding())
+                .unwrap();
+            let (read_choice, tiles_choice) = match choice {
+                Some(c) => (c.read, c.tiles),
+                None => (None, None),
+            };
+            let auth = oauth
+                .store
+                .complete_verified_pairing(&verified, read_choice, tiles_choice, &oauth.binding())
+                .unwrap();
+            let tok = oauth
+                .store
+                .redeem_authorization_code(
+                    &auth.code,
+                    &client.client_id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    verifier,
+                    &oauth.binding(),
+                )
+                .unwrap();
+            (client, tok)
+        };
+
+        let has_tile_entry = |conn: &str| {
+            crate::agent_state::read_store(root)
+                .unwrap()
+                .entries
+                .iter()
+                .any(|e| matches!(e, crate::agent_state::AgentStateEntry::TileSuggestions(r) if r.connection == conn))
+        };
+
+        // 1. Without tiles-dev, attempting to redeem a grant with tiles=Some(true) fails closed.
+        #[cfg(not(feature = "tiles-dev"))]
+        {
+            let client = oauth
+                .store
+                .register_client(
+                    "https://notiles.example/cimd.json",
+                    vec!["http://127.0.0.1/callback".to_owned()],
+                    Some("NoTiles".to_owned()),
+                    source,
+                )
+                .unwrap();
+            let pairing = oauth
+                .store
+                .generate_pairing_code_with_door("relay")
+                .unwrap();
+            let challenge = URL_SAFE_NO_PAD.encode(sha2::Sha256::digest(b"ver-nt"));
+            let tx = oauth
+                .store
+                .create_transaction_with_generation(
+                    &client.id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "https://mcp.test",
+                    &challenge,
+                    "S256",
+                    None,
+                    source,
+                    oauth.binding().stored_grant_generation(),
+                )
+                .unwrap();
+            let verified = oauth
+                .store
+                .verify_pairing(&tx, &pairing.code, &oauth.binding())
+                .unwrap();
+            let auth = oauth
+                .store
+                .complete_verified_pairing(&verified, None, Some(true), &oauth.binding())
+                .unwrap();
+            let err = oauth
+                .store
+                .redeem_authorization_code(
+                    &auth.code,
+                    &client.client_id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "ver-nt",
+                    &oauth.binding(),
+                )
+                .err()
+                .expect("expected Permission when tiles-dev disabled");
+            assert!(matches!(err, OAuthStoreError::Permission), "{err:?}");
+        }
+
+        #[cfg(feature = "tiles-dev")]
+        {
+            // 1. revoke_grant_by_id removes tile_suggestions entry.
+            let (_, t1) = make_grant(
+                "https://c1.example/cimd.json",
+                "C1",
+                "ver-1",
+                Some(ConsentChoice {
+                    read: None,
+                    tiles: Some(true),
+                }),
+            );
+            let k1 = format!("oauth:{}", t1.token_id);
+            assert!(has_tile_entry(&k1));
+            assert!(oauth.store.revoke_grant_by_id(&t1.token_id).unwrap());
+            assert!(!has_tile_entry(&k1));
+
+            // 2. revoke_client removes tile_suggestions entry.
+            let (c2, t2) = make_grant(
+                "https://c2.example/cimd.json",
+                "C2",
+                "ver-2",
+                Some(ConsentChoice {
+                    read: None,
+                    tiles: Some(true),
+                }),
+            );
+            let k2 = format!("oauth:{}", t2.token_id);
+            assert!(has_tile_entry(&k2));
+            oauth.store.revoke_client(&c2.id).unwrap();
+            assert!(!has_tile_entry(&k2));
+
+            // 3. revoke_client_by_client_id removes tile_suggestions entry.
+            let (c3, t3) = make_grant(
+                "https://c3.example/cimd.json",
+                "C3",
+                "ver-3",
+                Some(ConsentChoice {
+                    read: None,
+                    tiles: Some(true),
+                }),
+            );
+            let k3 = format!("oauth:{}", t3.token_id);
+            assert!(has_tile_entry(&k3));
+            oauth
+                .store
+                .revoke_client_by_client_id(&c3.client_id)
+                .unwrap();
+            assert!(!has_tile_entry(&k3));
+
+            // 4. ExistingGrant confirm: Unreadable agent-state preserves pending (Permission),
+            //    whereas drifted tiles removes pending (InvalidGrant) without altering permissions.json.
+            let (c4, t4) = make_grant(
+                "https://c4.example/cimd.json",
+                "C4",
+                "ver-4",
+                Some(ConsentChoice {
+                    read: Some(ReadPermission::default_whole_journal()),
+                    tiles: Some(true),
+                }),
+            );
+            let k4 = format!("oauth:{}", t4.token_id);
+            let rp = oauth
+                .store
+                .generate_pairing_code_with_door_and_reconnect("relay", Some(k4.clone()))
+                .unwrap();
+            let ch = URL_SAFE_NO_PAD.encode(sha2::Sha256::digest(b"ver-4b"));
+            let tx = oauth
+                .store
+                .create_transaction_with_generation(
+                    &c4.id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "https://mcp.test",
+                    &ch,
+                    "S256",
+                    None,
+                    source,
+                    oauth.binding().stored_grant_generation(),
+                )
+                .unwrap();
+            let ver = oauth
+                .store
+                .verify_pairing(&tx, &rp.code, &oauth.binding())
+                .unwrap();
+            let auth = oauth
+                .store
+                .complete_confirm_pairing(
+                    &ver,
+                    Some(ConsentChoice {
+                        read: Some(ReadPermission {
+                            categories: vec!["notes".to_owned()],
+                            scope: crate::permissions::ReadScope::WholeJournal,
+                        }),
+                        tiles: Some(false),
+                    }),
+                    &oauth.binding(),
+                )
+                .unwrap()
+                .unwrap();
+            // Temporarily corrupt agent-state.json -> returns Permission and keeps pending intact.
+            let state_path = crate::agent_state::agent_state_path(root);
+            let saved_state = fs::read(&state_path).unwrap();
+            fs::write(&state_path, b"{corrupt").unwrap();
+            let perm_err = oauth
+                .store
+                .redeem_authorization_code(
+                    &auth.code,
+                    &c4.client_id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "ver-4b",
+                    &oauth.binding(),
+                )
+                .err()
+                .expect("expected Permission error");
+            assert!(
+                matches!(perm_err, OAuthStoreError::Permission),
+                "{perm_err:?}"
+            );
+            // Restore agent-state.json and flip tiles out-of-band (true -> false) to simulate drift.
+            fs::write(&state_path, saved_state).unwrap();
+            crate::agent_state::set_tile_suggestions_enabled(root, &k4, false).unwrap();
+            let perm_before = PermissionStore::open(root).get_permission(&k4).unwrap();
+            let drift_err = oauth
+                .store
+                .redeem_authorization_code(
+                    &auth.code,
+                    &c4.client_id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "ver-4b",
+                    &oauth.binding(),
+                )
+                .err()
+                .expect("expected InvalidGrant error");
+            assert!(
+                matches!(drift_err, OAuthStoreError::InvalidGrant),
+                "{drift_err:?}"
+            );
+            assert_eq!(
+                PermissionStore::open(root).get_permission(&k4).unwrap(),
+                perm_before
+            );
+
+            // 5. Bogus authorization code on an unmigrated journal does not trigger migration.
+            fs::remove_file(&state_path).unwrap();
+            assert!(
+                oauth
+                    .store
+                    .redeem_authorization_code(
+                        "bogus-code",
+                        &c4.client_id,
+                        "http://127.0.0.1/callback",
+                        oauth.binding().canonical(),
+                        "ver-bogus",
+                        &oauth.binding(),
+                    )
+                    .is_err()
+            );
+            assert!(!state_path.exists());
+
+            // 6. Absent agent-state.json: lazy migration via redeem_authorization_code preserves
+            //    existing OAuth grant `k4` (including when idle-paused) and leaves the newly
+            //    redeemed grant (no tiles choice) off.
+            let k4_expiry = oauth
+                .store
+                .grant_refresh_expires_at(&t4.token_id)
+                .unwrap()
+                .unwrap();
+            set_now(k4_expiry.as_second() + 10);
+            let (_, t_post) = make_grant(
+                "https://cpost.example/cimd.json",
+                "CPost",
+                "ver-post",
+                Some(ConsentChoice {
+                    read: Some(ReadPermission::default_whole_journal()),
+                    tiles: None,
+                }),
+            );
+            assert!(
+                crate::agent_state::tile_suggestions_enabled(root, &k4).unwrap(),
+                "existing idle-paused OAuth grant keeps tiles after absent-agent-state migration"
+            );
+            let k_post = format!("oauth:{}", t_post.token_id);
+            assert!(
+                !crate::agent_state::tile_suggestions_enabled(root, &k_post).unwrap(),
+                "post-upgrade OAuth grant without tiles choice defaults off"
+            );
+
+            // 7. Refresh token replay reuse removes tile_suggestions entry.
+            let (c_rep, t_rep) = make_grant(
+                "https://crep.example/cimd.json",
+                "CRep",
+                "ver-rep",
+                Some(ConsentChoice {
+                    read: None,
+                    tiles: Some(true),
+                }),
+            );
+            let k_rep = format!("oauth:{}", t_rep.token_id);
+            assert!(has_tile_entry(&k_rep));
+            let now_rep = current_time().as_second();
+            set_now(now_rep + 1);
+            let _rotated = oauth
+                .store
+                .refresh_grant(&t_rep.refresh_token, &c_rep.client_id, &oauth.binding())
+                .unwrap();
+            set_now(now_rep + 1 + super::REFRESH_GRACE_SECS + 1);
+            let rep_err = oauth
+                .store
+                .refresh_grant(&t_rep.refresh_token, &c_rep.client_id, &oauth.binding())
+                .err()
+                .expect("expected RefreshReused");
+            assert!(
+                matches!(rep_err, OAuthStoreError::RefreshReused { .. }),
+                "{rep_err:?}"
+            );
+            assert!(!has_tile_entry(&k_rep));
+
+            // 8. retire_byo_grants_outside removes tile_suggestions for retired generation grants.
+            let (c_byo, t_byo) = make_grant(
+                "https://cbyo.example/cimd.json",
+                "CByo",
+                "ver-byo",
+                Some(ConsentChoice {
+                    read: None,
+                    tiles: Some(true),
+                }),
+            );
+            let _ = c_byo;
+            let k_byo = format!("oauth:{}", t_byo.token_id);
+            assert!(has_tile_entry(&k_byo));
+            let oauth_path = root.join("mcp-endpoint/oauth.json");
+            let mut raw_oauth: serde_json::Value =
+                serde_json::from_slice(&fs::read(&oauth_path).unwrap()).unwrap();
+            for g in raw_oauth["grants"].as_array_mut().unwrap() {
+                if g["id"] == t_byo.token_id {
+                    g["generation"] = serde_json::json!(7);
+                }
+            }
+            fs::write(&oauth_path, serde_json::to_vec(&raw_oauth).unwrap()).unwrap();
+            assert_eq!(oauth.store.retire_byo_grants_outside(Some(8)).unwrap(), 1);
+            assert!(!has_tile_entry(&k_byo));
+
+            // 9. Healthy TokenStore::revoke and revoke_by_id remove tile_suggestions entries.
+            let tstore = crate::tokens::TokenStore::open(root);
+            let _ = tstore.create("rev-label").unwrap();
+            let _ = tstore.create("rev-id").unwrap();
+            let listed = tstore.list().unwrap();
+            let id_lbl = listed
+                .iter()
+                .find(|t| t.label == "rev-label")
+                .unwrap()
+                .id
+                .clone();
+            let id_by = listed
+                .iter()
+                .find(|t| t.label == "rev-id")
+                .unwrap()
+                .id
+                .clone();
+            let k_lbl = format!("bearer:{id_lbl}");
+            let k_by = format!("bearer:{id_by}");
+            crate::agent_state::set_tile_suggestions_enabled(root, &k_lbl, true).unwrap();
+            crate::agent_state::set_tile_suggestions_enabled(root, &k_by, true).unwrap();
+            assert!(has_tile_entry(&k_lbl) && has_tile_entry(&k_by));
+            tstore.revoke("rev-label").unwrap();
+            tstore.revoke_by_id(&id_by).unwrap();
+            assert!(!has_tile_entry(&k_lbl) && !has_tile_entry(&k_by));
+
+            // 10. Unmigrated EarlierSource redemption runs migration before inserting the grant:
+            //     (a) tiles: None stays off after subsequent migration, and
+            //     (b) tiles: Some(_) with corrupt tokens.json returns Permission without
+            //         consuming pending, inserting a grant, or creating agent-state.json.
+            let c_src = oauth
+                .store
+                .register_client(
+                    "https://csrc.example/cimd.json",
+                    vec!["http://127.0.0.1/callback".to_owned()],
+                    Some("CSrc".to_owned()),
+                    source,
+                )
+                .unwrap();
+            let hex_a = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+            let sp_a = oauth
+                .store
+                .generate_pairing_code_with_door_and_reconnect(
+                    "relay",
+                    Some(format!("source:{hex_a}")),
+                )
+                .unwrap();
+            let ch_a = URL_SAFE_NO_PAD.encode(sha2::Sha256::digest(b"ver-src-a"));
+            let tx_a = oauth
+                .store
+                .create_transaction_with_generation(
+                    &c_src.id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "https://mcp.test",
+                    &ch_a,
+                    "S256",
+                    None,
+                    source,
+                    oauth.binding().stored_grant_generation(),
+                )
+                .unwrap();
+            let ver_a = oauth
+                .store
+                .verify_pairing(&tx_a, &sp_a.code, &oauth.binding())
+                .unwrap();
+            let auth_a = oauth
+                .store
+                .complete_confirm_pairing(
+                    &ver_a,
+                    Some(ConsentChoice {
+                        read: Some(ReadPermission::default_whole_journal()),
+                        tiles: None,
+                    }),
+                    &oauth.binding(),
+                )
+                .unwrap()
+                .unwrap();
+            fs::remove_file(&state_path).unwrap();
+            let t_src_a = oauth
+                .store
+                .redeem_authorization_code(
+                    &auth_a.code,
+                    &c_src.client_id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "ver-src-a",
+                    &oauth.binding(),
+                )
+                .unwrap();
+            let k_src_a = format!("oauth:{}", t_src_a.token_id);
+            assert!(
+                !crate::agent_state::tile_suggestions_enabled(root, &k_src_a).unwrap(),
+                "unmigrated EarlierSource with tiles: None must not be treated as pre-upgrade"
+            );
+            crate::agent_state::ensure_tile_permission_migrated(root, false).unwrap();
+            assert!(
+                !crate::agent_state::tile_suggestions_enabled(root, &k_src_a).unwrap(),
+                "EarlierSource with tiles: None stays off after subsequent migration"
+            );
+            assert!(
+                crate::agent_state::tile_suggestions_enabled(root, &k4).unwrap(),
+                "pre-existing grant still migrated to tiles: true"
+            );
+
+            let hex_b = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+            let sp_b = oauth
+                .store
+                .generate_pairing_code_with_door_and_reconnect(
+                    "relay",
+                    Some(format!("source:{hex_b}")),
+                )
+                .unwrap();
+            let ch_b = URL_SAFE_NO_PAD.encode(sha2::Sha256::digest(b"ver-src-b"));
+            let tx_b = oauth
+                .store
+                .create_transaction_with_generation(
+                    &c_src.id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "https://mcp.test",
+                    &ch_b,
+                    "S256",
+                    None,
+                    source,
+                    oauth.binding().stored_grant_generation(),
+                )
+                .unwrap();
+            let ver_b = oauth
+                .store
+                .verify_pairing(&tx_b, &sp_b.code, &oauth.binding())
+                .unwrap();
+            let auth_b = oauth
+                .store
+                .complete_confirm_pairing(
+                    &ver_b,
+                    Some(ConsentChoice {
+                        read: Some(ReadPermission::default_whole_journal()),
+                        tiles: Some(true),
+                    }),
+                    &oauth.binding(),
+                )
+                .unwrap()
+                .unwrap();
+            fs::remove_file(&state_path).unwrap();
+            let tokens_path = root.join("mcp-endpoint/tokens.json");
+            let saved_tokens = fs::read(&tokens_path).unwrap();
+            fs::write(&tokens_path, b"{corrupt").unwrap();
+            let grants_before = oauth.store.list_grants().unwrap().len();
+            let err_b = oauth
+                .store
+                .redeem_authorization_code(
+                    &auth_b.code,
+                    &c_src.client_id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "ver-src-b",
+                    &oauth.binding(),
+                )
+                .err()
+                .expect("expected Permission when unmigrated tokens.json is corrupt");
+            assert!(matches!(err_b, OAuthStoreError::Permission), "{err_b:?}");
+            assert!(!state_path.exists());
+            assert_eq!(oauth.store.list_grants().unwrap().len(), grants_before);
+            fs::write(&tokens_path, saved_tokens).unwrap();
+            let t_src_b = oauth
+                .store
+                .redeem_authorization_code(
+                    &auth_b.code,
+                    &c_src.client_id,
+                    "http://127.0.0.1/callback",
+                    oauth.binding().canonical(),
+                    "ver-src-b",
+                    &oauth.binding(),
+                )
+                .unwrap();
+            assert!(
+                crate::agent_state::tile_suggestions_enabled(
+                    root,
+                    &format!("oauth:{}", t_src_b.token_id)
+                )
+                .unwrap()
+            );
         }
     }
 }

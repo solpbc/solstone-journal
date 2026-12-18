@@ -1,0 +1,21 @@
+{
+  "description": "Agents view. Section heading for an agent connection's permissions when tiles permissions are available.",
+  "context": "Journal window. Replaces 'what {agent} may see' at the section level because tiles is not journal reading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "agent_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ae42c2c51e0eb94cebaf631d0e4e6d51149edf4cc506ef935583fcf81b039d5d",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

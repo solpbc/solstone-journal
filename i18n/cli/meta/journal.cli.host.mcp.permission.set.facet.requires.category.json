@@ -1,0 +1,38 @@
+{
+  "description": "Journal host error when --facet is passed without --preset or --category (for example with --tiles alone).",
+  "context": "Journal host output for mcp permission set.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "27ca48a539a432008da4c4c6e667265d15bbefbd6c778c0e5923105a0c7825a4",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command_solstone_journal_mcp_permission_set",
+      "kind": "command",
+      "value": "solstone journal mcp permission set"
+    },
+    {
+      "name": "flag_facet",
+      "kind": "flag",
+      "value": "--facet"
+    },
+    {
+      "name": "flag_preset",
+      "kind": "flag",
+      "value": "--preset"
+    },
+    {
+      "name": "flag_category",
+      "kind": "flag",
+      "value": "--category"
+    }
+  ]
+}

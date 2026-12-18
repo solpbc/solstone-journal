@@ -4509,3 +4509,29 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label } (�
 journal.window.agents.permission.summary.audio = เสียง
 
 journal.window.agents.permission.summary.screenshots = ภาพหน้าจอ
+
+journal.window.agents.tiles.permission.heading = ไทล์
+
+journal.window.agents.tiles.permission.label = อ่านและแนะนำไทล์
+
+journal.window.agents.tiles.permission.description = อ่านไฟล์ในไทล์ใดก็ได้ และแนะนำไทล์ใหม่หรือการอัปเดตให้คุณตรวจสอบในมุมมอง "ไทล์" ไม่สามารถอ่านสิ่งที่ไทล์บันทึกไว้ได้ และมีเพียงคุณเท่านั้นที่เพิ่มหรืออัปเดตไทล์ได้
+
+journal.window.agents.tiles.permission.summary = อ่านและแนะนำไทล์
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = ไม่สามารถอ่านสิทธิ์ของไทล์ได้ในขณะนี้ การเข้าถึงไทล์จะยังคงปิดอยู่จนกว่า journal ของคุณจะอ่านได้อีกครั้ง
+
+journal.window.agents.connection.permissions.heading.all = สิทธิ์สำหรับ { $agent_name }
+
+journal.window.agents.visible.text.access = การเข้าถึง
+
+journal.window.agents.button.label.change.permissions = เปลี่ยนสิทธิ์
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = เอเจนต์ทุกตัวที่เชื่อมต่อแล้วบันทึกและย้อนดูโน้ตของตัวเองได้ ตัวเลือกเหล่านี้ควบคุมการอ่าน journal และไทล์
+
+journal.window.oauth.receipt.tiles.note = คำแนะนำจะรอให้คุณตรวจสอบในมุมมอง "ไทล์"
+
+journal.window.oauth.scope.required.after.code.tiles = เลือกเนื้อหาอย่างน้อย 1 ประเภท หรือเลือกอ่านและแนะนำไทล์ หากคุณเลือกประเภทเนื้อหา ให้คงการเลือก facet ทั้งหมดใน journal ของคุณไว้ หรือเลือก facet อย่างน้อย 1 รายการ
+
+journal.window.oauth.reconnect.edit.heading.all = เปลี่ยนสิทธิ์สำหรับ { $agent_name }

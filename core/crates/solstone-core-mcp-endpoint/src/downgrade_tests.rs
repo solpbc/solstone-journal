@@ -559,12 +559,14 @@ fn downgrade_owner_pause_idle_pause_resume_takeover_and_source_redemption() {
         .store
         .complete_confirm_pairing(
             &verified_tx,
-            Some(crate::permissions::ReadPermission {
-                categories: vec!["facets".to_owned()],
-                scope: crate::permissions::ReadScope::Facets {
-                    ids: vec!["f3".to_owned()],
+            Some(crate::oauth::store::ConsentChoice::read(
+                crate::permissions::ReadPermission {
+                    categories: vec!["facets".to_owned()],
+                    scope: crate::permissions::ReadScope::Facets {
+                        ids: vec!["f3".to_owned()],
+                    },
                 },
-            }),
+            )),
             &oauth.binding(),
         )
         .unwrap()
@@ -642,12 +644,14 @@ fn downgrade_owner_pause_idle_pause_resume_takeover_and_source_redemption() {
         .store
         .complete_confirm_pairing(
             &verified_source_tx,
-            Some(crate::permissions::ReadPermission {
-                categories: vec!["facets".to_owned()],
-                scope: crate::permissions::ReadScope::Facets {
-                    ids: vec!["f4".to_owned()],
+            Some(crate::oauth::store::ConsentChoice::read(
+                crate::permissions::ReadPermission {
+                    categories: vec!["facets".to_owned()],
+                    scope: crate::permissions::ReadScope::Facets {
+                        ids: vec!["f4".to_owned()],
+                    },
                 },
-            }),
+            )),
             &oauth.binding(),
         )
         .unwrap()
@@ -786,12 +790,14 @@ fn downgrade_targeted_endings_leave_no_reconnect_to() {
     oauth.store.revoke_grant_by_id(&target_grant_id).unwrap();
     let consent_res = oauth.store.complete_confirm_pairing(
         &verified1,
-        Some(crate::permissions::ReadPermission {
-            categories: vec!["facets".to_owned()],
-            scope: crate::permissions::ReadScope::Facets {
-                ids: vec!["f1".to_owned()],
+        Some(crate::oauth::store::ConsentChoice::read(
+            crate::permissions::ReadPermission {
+                categories: vec!["facets".to_owned()],
+                scope: crate::permissions::ReadScope::Facets {
+                    ids: vec!["f1".to_owned()],
+                },
             },
-        }),
+        )),
         &oauth.binding(),
     );
     assert!(matches!(
@@ -880,12 +886,14 @@ fn downgrade_targeted_endings_leave_no_reconnect_to() {
         .store
         .complete_confirm_pairing(
             &verified2,
-            Some(crate::permissions::ReadPermission {
-                categories: vec!["facets".to_owned()],
-                scope: crate::permissions::ReadScope::Facets {
-                    ids: vec!["f2".to_owned()],
+            Some(crate::oauth::store::ConsentChoice::read(
+                crate::permissions::ReadPermission {
+                    categories: vec!["facets".to_owned()],
+                    scope: crate::permissions::ReadScope::Facets {
+                        ids: vec!["f2".to_owned()],
+                    },
                 },
-            }),
+            )),
             &oauth.binding(),
         )
         .unwrap()
@@ -1105,4 +1113,104 @@ fn places_precision_modifiers_deserialize_and_evaluate_cleanly_under_older_runti
             other => panic!("older runtime refused {modifier}: {other:?}"),
         }
     }
+}
+
+#[test]
+fn tile_permission_migrated_marker_survives_pre_change_agent_state_parser() {
+    // Verbatim pre-change agent_state parser/serializer (before tile_permission_migrated existed).
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    enum OldEntry {
+        TileSuggestions { connection: String, enabled: bool },
+        Unknown(serde_json::Value),
+    }
+
+    fn old_parse(bytes: &[u8]) -> Vec<OldEntry> {
+        let value: serde_json::Value = serde_json::from_slice(bytes).expect("valid json");
+        let obj = value.as_object().expect("json object");
+        assert_eq!(
+            obj.get("schema").and_then(serde_json::Value::as_u64),
+            Some(1)
+        );
+        let arr = obj
+            .get("entries")
+            .and_then(serde_json::Value::as_array)
+            .expect("entries array");
+        let mut out = Vec::new();
+        for item in arr {
+            let Some(item_obj) = item.as_object() else {
+                out.push(OldEntry::Unknown(item.clone()));
+                continue;
+            };
+            match item_obj.get("kind").and_then(serde_json::Value::as_str) {
+                Some("tile_suggestions") => {
+                    let connection = item_obj
+                        .get("connection")
+                        .and_then(serde_json::Value::as_str)
+                        .expect("connection")
+                        .to_owned();
+                    let enabled = item_obj
+                        .get("enabled")
+                        .and_then(serde_json::Value::as_bool)
+                        .expect("enabled");
+                    out.push(OldEntry::TileSuggestions {
+                        connection,
+                        enabled,
+                    });
+                }
+                _ => out.push(OldEntry::Unknown(item.clone())),
+            }
+        }
+        out
+    }
+
+    fn old_serialize(entries: &[OldEntry]) -> serde_json::Value {
+        let arr: Vec<serde_json::Value> = entries
+            .iter()
+            .map(|e| match e {
+                OldEntry::TileSuggestions {
+                    connection,
+                    enabled,
+                } => serde_json::json!({
+                    "kind": "tile_suggestions",
+                    "connection": connection,
+                    "enabled": enabled,
+                }),
+                OldEntry::Unknown(v) => v.clone(),
+            })
+            .collect();
+        serde_json::json!({ "schema": 1, "entries": arr })
+    }
+
+    let temp = tempfile::TempDir::new_in(crate::test_scratch()).expect("temp dir");
+    let root = temp.path();
+    crate::agent_state::ensure_tile_permission_migrated(root, true).expect("migrate");
+    crate::agent_state::set_tile_suggestions_enabled(root, "bearer:k-off", false)
+        .expect("write explicit off");
+    crate::agent_state::set_tile_suggestions_enabled(root, "bearer:k-on", true)
+        .expect("write explicit on");
+
+    let path = crate::agent_state::agent_state_path(root);
+    let raw = std::fs::read(&path).expect("read agent-state.json");
+    let parsed = old_parse(&raw);
+    assert!(
+        parsed.contains(&OldEntry::Unknown(
+            serde_json::json!({ "kind": "tile_permission_migrated" })
+        )),
+        "older runtime preserves marker as Unknown: {parsed:?}"
+    );
+    assert!(parsed.contains(&OldEntry::TileSuggestions {
+        connection: "bearer:k-off".to_owned(),
+        enabled: false,
+    }));
+    assert!(parsed.contains(&OldEntry::TileSuggestions {
+        connection: "bearer:k-on".to_owned(),
+        enabled: true,
+    }));
+
+    // Older runtime writes back untouched and the new runtime still reads marker + entries.
+    let rewritten = serde_json::to_vec(&old_serialize(&parsed)).expect("serialize");
+    std::fs::write(&path, rewritten).expect("rewrite");
+    assert!(!crate::agent_state::tile_suggestions_enabled(root, "bearer:k-off").unwrap());
+    assert!(crate::agent_state::tile_suggestions_enabled(root, "bearer:k-on").unwrap());
+    assert!(!crate::agent_state::tile_suggestions_enabled(root, "bearer:k-new").unwrap());
 }

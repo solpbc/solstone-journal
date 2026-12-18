@@ -1,0 +1,21 @@
+{
+  "description": "Connect page. Summary toggle heading on reconnect when editing permissions and tiles permissions are available.",
+  "context": "Journal window, OAuth reconnect confirmation screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "agent_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "79aa9cf2725a47c29e3b2c3d5030e0474385e77d85992704022e31fb7623bb07",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

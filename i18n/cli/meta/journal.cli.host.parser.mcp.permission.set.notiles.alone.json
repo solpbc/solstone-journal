@@ -1,0 +1,43 @@
+{
+  "description": "Terminal diagnostic when --no-tiles is passed without --preset or --category.",
+  "context": "Terminal diagnostic for parser mcp permission set --no-tiles alone.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0b9729ad0330c09e047446e48ad17c0c8c6e556f7d58546a39fc8f6eded1cc32",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "flag_no_tiles",
+      "kind": "flag",
+      "value": "--no-tiles"
+    },
+    {
+      "name": "flag_preset",
+      "kind": "flag",
+      "value": "--preset"
+    },
+    {
+      "name": "flag_category",
+      "kind": "flag",
+      "value": "--category"
+    },
+    {
+      "name": "sub_clear",
+      "kind": "command",
+      "value": "clear"
+    }
+  ]
+}

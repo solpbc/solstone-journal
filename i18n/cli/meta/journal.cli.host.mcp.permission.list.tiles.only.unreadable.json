@@ -1,0 +1,28 @@
+{
+  "description": "Journal host row in mcp permission show list for a live connection with no journal read row when tiles state cannot be read.",
+  "context": "Tab-separated row indicating unreadable tiles state for a connection outside permissions.json.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "connection",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f5fe293e41eecf0b112421a79659edfd6a01999528e1cc67867d692f729b2805",
+  "max_length": 160,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "tab",
+      "kind": "whitespace",
+      "value": "\t"
+    }
+  ]
+}

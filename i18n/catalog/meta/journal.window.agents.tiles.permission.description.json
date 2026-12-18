@@ -1,0 +1,16 @@
+{
+  "description": "Agents and connect views. Helper text under the read and suggest tiles checkbox explaining scope and owner review.",
+  "context": "Journal window. Explains that tile files can be read and suggestions wait for owner approval in the tiles view, while saved tile state stays private.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fab916860103f222fd71590fa6f068e00c3b02539958f2b34efb8aad8576e3d4",
+  "max_length": 360,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

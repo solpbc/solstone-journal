@@ -4008,6 +4008,16 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e66616
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e65 = { $connection }{ "\u0009" }generación: { $generation }{ "\u0009" }evaluación: { $evaluation }{ "\u0009" }sin permiso de lectura
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666 = mosaicos: desactivado
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e = mosaicos: activado
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c79 = { $connection }{ "\u0009" }mosaicos: activado (leer y sugerir)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c792e756e7265616461626c65 = { $connection }{ "\u0009" }mosaicos: ilegible
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e756e7265616461626c65 = mosaicos: ilegible
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c65 = { $connection }{ "\u0009" }generación: { $generation }{ "\u0009" }evaluación: { $evaluation }{ "\u0009" }lectura: { "whole_journal" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6e6f2e6d63702e636f6e6e656374696f6e2e7065726d697373696f6e732e636f6e66696775726564 = No hay permisos de conexión de { "MCP" } configurados.
@@ -4038,13 +4048,31 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73636f70652e666
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73636f70652e77686f6c65 = Alcance de lectura: { "whole_journal" }
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e66616365742e72657175697265732e63617465676f7279 = { "solstone journal mcp permission set" }: { "--facet" } requiere { "--preset" } o al menos un { "--category" }
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e706c616365732e707265636973696f6e = { "  " }{ "--places-precision LEVEL" }{ "  " }detalle de la ubicación cuando se usa { "--category places" }: { "full, approx, names" } (predeterminado: { "full" }){ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e74696c6573 = { "  " }{ "--preset PRESET" }{ "     " }aplicar { "everyday" } o { "everything" } (incluye mosaicos cuando está disponible){ "\u000a" }{ "  " }{ "--tiles" }{ "             " }permitir leer archivos de mosaicos y sugerir mosaicos (desactivado a menos que pases { "--preset" } o { "--tiles" }; cada { "set" } reemplaza los permisos existentes){ "\u000a" }{ "  " }{ "--no-tiles" }{ "          " }desactivar mosaicos al usar { "--preset" } o { "--category" } (usa { "clear" } para quitar todos los permisos){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e7632 = uso: { "solstone journal mcp permission set [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                           " }{ "--category CATEGORY [--category CATEGORY ...]" }{ "\u000a" }{ "                                           " }{ "[--facet FACET ...] [--places-precision LEVEL]" }{ "\u000a" }{ "\u000a" }Establece qué puede leer una conexión.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }una conexión con token de portador, por su etiqueta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }una conexión de { "OAuth" }, por su id de cliente{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, indica la concesión si un id de cliente tiene varias{ "\u000a" }{ "  " }{ "--category CATEGORY" }{ "  " }un tipo que esta conexión puede leer (repite para cada tipo){ "\u000a" }{ "  " }{ "--facet FACET" }{ "        " }solo esta faceta, por nombre; repite para más (predeterminado: el diario completo){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e6d63702e726561642e7065726d697373696f6e2e666f722e636f6e6e656374696f6e2e67656e65726174696f6e = Se estableció el permiso de lectura de { "MCP" } para la conexión { $connection } (generación { $generation }).
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e636f6e666c696374 = { "solstone journal mcp permission set" }: { "--preset" } no se puede combinar con { "--category" } ni { "--places-precision" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e696e76616c6964 = { "solstone journal mcp permission set" }: elige un ajuste preestablecido de { "everyday, everything" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e6f6e6c79 = se estableció el permiso de mosaicos de { "MCP" } para la conexión { $connection }.
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e756e617661696c61626c65 = { "solstone journal mcp permission set" }: los permisos de mosaicos no están compilados en esta versión
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73686f772e68656c70 = uso: { "solstone journal mcp permission show [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "\u000a" }Muestra los permisos de lectura, de todas las conexiones o de una.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }una conexión con token de portador, por su etiqueta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }una conexión de { "OAuth" }, por su id de cliente{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, indica la concesión si un id de cliente tiene varias{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Mosaicos: desactivado
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6e = Mosaicos: activado (leer y sugerir)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e756e7265616461626c65 = Mosaicos: ilegible (tratado como desactivado)
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70726f62652e68656c70 = uso: { "solstone journal mcp probe [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                  " }{ "--tool" } { "TOOL" } { "--arguments" } { "JSON" }{ "\u000a" }{ "\u000a" }Invoca una lectura de { "MCP" } con la identidad de una conexión, sin abrir un puerto.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }una conexión con token de portador, por su etiqueta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }una conexión de { "OAuth" }, por su id de cliente{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, indica la concesión si un id de cliente tiene varias{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }la herramienta que se llama{ "\u000a" }{ "  " }{ "--arguments JSON" }{ "     " }los argumentos de la herramienta, como un objeto de { "JSON" }{ "\u000a" }
 
@@ -4214,21 +4242,33 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e63617465676f72792e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: error: la categoría debe estar codificada en { "UTF-8" } válido y no puede estar vacía
 
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e63686f6963652e7265717569726564 = { $command }: error: pasa { "--preset" }, al menos un { "--category" } o { "--tiles" }
+
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e63617465676f7279 = { $command }: error: se esperaba un argumento después de { "--category" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e6661636574 = { $command }: error: se esperaba un argumento después de { "--facet" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e706c616365732e707265636973696f6e = { $command }: error: se esperaba un argumento después de { "--places-precision" }
 
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e707265736574 = { $command }: error: se esperaba un argumento después de { "--preset" }
+
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e66616365742e6e616d652e6d7573742e62652e6e6f6e656d707479 = { $command }: error: el nombre de la faceta no puede estar vacío
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e66616365742e6e616d652e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: error: el nombre de la faceta debe ser { "UTF-8" } válido y no estar vacío
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e6e6f74696c65732e616c6f6e65 = { $command }: error: { "--no-tiles" } requiere { "--preset" } o al menos un { "--category" }; usa { "clear" } para quitar todos los permisos
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e6d7573742e62652e6e6f6e656d707479 = { $command }: error: la precisión de lugares no puede estar vacía
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: error: la precisión de lugares debe estar en { "UTF-8" } válido y no estar vacía
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e7265706561746564 = { $command }: error: { "--places-precision" } solo se puede indicar una vez
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e6e6f6e656d707479 = { $command }: error: el ajuste preestablecido debe estar codificado en { "UTF-8" } válido y no puede estar vacío
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e7265706561746564 = { $command }: error: { "--preset" } solo se puede indicar una vez
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e74696c65732e636f6e666c696374 = { $command }: error: { "--tiles" } y { "--no-tiles" } no se pueden combinar
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7468652e666f6c6c6f77696e672e617267756d656e74732e6172652e72657175697265642e73686f772e7365742e636c656172 = { $command }: error: los siguientes argumentos son obligatorios: { "show" }, { "set" }, { "clear" }
 

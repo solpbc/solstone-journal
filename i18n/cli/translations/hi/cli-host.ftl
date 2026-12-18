@@ -3623,3 +3623,43 @@ journal.cli.host.windows.service.switch.check.folder = यह पक्का �
 journal.cli.host.windows.service.switch.changed = फ़ोल्डर बदलते समय आपके जर्नल के फ़ोल्डर की सेटिंग्स बदल गईं। दोबारा कोशिश करने से पहले जाँचें कि आपको कौन-सा फ़ोल्डर इस्तेमाल करना है।
 
 journal.cli.host.windows.service.task.profile.unconfirmed = सेवा के शेड्यूल किए गए काम की सहेजी गई प्रोफ़ाइल की पुष्टि नहीं हो सकी
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }{ $val_everyday } या { $val_everything } लागू करें (उपलब्ध होने पर टाइलें शामिल){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }टाइल फ़ाइलें पढ़ने और टाइलें सुझाने की अनुमति दें (जब तक आप { $flag_preset } या { $opt_tiles } न दें तब तक बंद; हर { $sub_set } मौजूदा अनुमतियों को बदल देता है){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }{ $flag_preset } या { $flag_category } के साथ टाइलें बंद रखें (सभी अनुमतियाँ हटाने के लिए { $sub_clear } का उपयोग करें){ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = कनेक्शन { $connection } के लिए { $literal_mcp } टाइल अनुमति सेट हुई।
+
+journal.cli.host.mcp.permission.tiles.on = टाइलें: चालू (पढ़ना और सुझाना)
+
+journal.cli.host.mcp.permission.tiles.off = टाइलें: बंद
+
+journal.cli.host.mcp.permission.tiles.unreadable = टाइलें: पढ़ी नहीं जा सकीं (बंद माना गया)
+
+journal.cli.host.mcp.permission.list.tiles.on = टाइलें: चालू
+
+journal.cli.host.mcp.permission.list.tiles.off = टाइलें: बंद
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = टाइलें: अपठनीय
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }टाइलें: चालू (पढ़ना और सुझाना)
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }टाइलें: अपठनीय
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: इस बिल्ड में टाइल अनुमतियाँ संकलित नहीं हैं
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: { $values } में से एक प्रीसेट चुनें
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } को { $flag_category } या { $flag_places_precision } के साथ नहीं मिलाया जा सकता
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } के लिए { $flag_preset } या कम से कम एक { $flag_category } चाहिए
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: त्रुटि: { $flag_tiles } और { $flag_no_tiles } को एक साथ नहीं दिया जा सकता
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: त्रुटि: { $flag_no_tiles } के लिए { $flag_preset } या कम से कम एक { $flag_category } चाहिए; सभी अनुमतियाँ हटाने के लिए { $sub_clear } का उपयोग करें
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: त्रुटि: { $flag_preset }, कम से कम एक { $flag_category }, या { $flag_tiles } दें
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: त्रुटि: { $flag } के बाद एक आर्ग्युमेंट चाहिए
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: त्रुटि: प्रीसेट खाली नहीं होना चाहिए और मान्य { $term } होना चाहिए
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: त्रुटि: { $flag } सिर्फ़ एक बार दे सकते हैं

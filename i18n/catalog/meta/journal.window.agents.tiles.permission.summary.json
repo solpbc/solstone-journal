@@ -1,0 +1,16 @@
+{
+  "description": "Agents view. Summary fragment shown when a connection has tiles permission enabled.",
+  "context": "Journal window. Shown alone for tiles-only connections or joined via journal.window.agents.permission.summary.with.tiles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "82d2e73a60b340a1bed06fa7dbe95b489248ab0fdc21f07e35bc5b9e4b6f2743",
+  "max_length": 80,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

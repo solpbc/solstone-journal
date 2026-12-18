@@ -3864,6 +3864,16 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e66616
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e65 = { $connection }{ "\u0009" }generation: { $generation }{ "\u0009" }evaluation: { $evaluation }{ "\u0009" }no read permission
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666 = tiles: off
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e = tiles: on
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c79 = { $connection }{ "\u0009" }tiles: on (read and suggest)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c792e756e7265616461626c65 = { $connection }{ "\u0009" }tiles: unreadable
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e756e7265616461626c65 = tiles: unreadable
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c65 = { $connection }{ "\u0009" }generation: { $generation }{ "\u0009" }evaluation: { $evaluation }{ "\u0009" }read: { "whole_journal" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6e6f2e6d63702e636f6e6e656374696f6e2e7065726d697373696f6e732e636f6e66696775726564 = No { "MCP" } connection permissions configured.
@@ -3894,13 +3904,31 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73636f70652e666
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73636f70652e77686f6c65 = Read scope: { "whole_journal" }
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e66616365742e72657175697265732e63617465676f7279 = { "solstone journal mcp permission set" }: { "--facet" } requires { "--preset" } or at least one { "--category" }
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e706c616365732e707265636973696f6e = { "  " }{ "--places-precision LEVEL" }{ "  " }location detail when { "--category places" } is set: { "full, approx, names" } (default: { "full" }){ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e74696c6573 = { "  " }{ "--preset PRESET" }{ "     " }apply { "everyday" } or { "everything" } (includes tiles when available){ "\u000a" }{ "  " }{ "--tiles" }{ "             " }allow reading tile files and suggesting tiles (off unless you pass { "--preset" } or { "--tiles" }; every { "set" } replaces existing permissions){ "\u000a" }{ "  " }{ "--no-tiles" }{ "          " }set tiles off when using { "--preset" } or { "--category" } (use { "clear" } to remove all permissions){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e7632 = usage: { "solstone journal mcp permission set [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                           " }{ "--category CATEGORY [--category CATEGORY ...]" }{ "\u000a" }{ "                                           " }{ "[--facet FACET ...] [--places-precision LEVEL]" }{ "\u000a" }{ "\u000a" }Set what one connection may read.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }show this help message and exit{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }a bearer-token connection, by its label{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }an { "OAuth" } connection, by its client id{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }with { "--oauth" }, which grant, when one client id has several{ "\u000a" }{ "  " }{ "--category CATEGORY" }{ "  " }a kind this connection may read (repeat for each kind){ "\u000a" }{ "  " }{ "--facet FACET" }{ "        " }only this facet, by name; repeat for more (default: the whole journal){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e6d63702e726561642e7065726d697373696f6e2e666f722e636f6e6e656374696f6e2e67656e65726174696f6e = Set { "MCP" } read permission for connection { $connection } (generation { $generation }).
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e636f6e666c696374 = { "solstone journal mcp permission set" }: { "--preset" } cannot be combined with { "--category" } or { "--places-precision" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e696e76616c6964 = { "solstone journal mcp permission set" }: choose a preset from { "everyday, everything" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e6f6e6c79 = set { "MCP" } tile permission for connection { $connection }.
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e756e617661696c61626c65 = { "solstone journal mcp permission set" }: tile permissions are not compiled into this build
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73686f772e68656c70 = usage: { "solstone journal mcp permission show [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "\u000a" }Show read permissions, for every connection or for one.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }show this help message and exit{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }a bearer-token connection, by its label{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }an { "OAuth" } connection, by its client id{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }with { "--oauth" }, which grant, when one client id has several{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Tiles: off
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6e = Tiles: on (read and suggest)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e756e7265616461626c65 = Tiles: unreadable (treated as off)
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70726f62652e68656c70 = usage: { "solstone journal mcp probe [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                  " }{ "--tool" } { "TOOL" } { "--arguments" } { "JSON" }{ "\u000a" }{ "\u000a" }Invoke one { "MCP" } read as a connection, without opening a port.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }show this help message and exit{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }a bearer-token connection, by its label{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }an { "OAuth" } connection, by its client id{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }with { "--oauth" }, which grant, when one client id has several{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }the tool to call{ "\u000a" }{ "  " }{ "--arguments JSON" }{ "     " }the tool's arguments, as a { "JSON" } object{ "\u000a" }
 
@@ -4070,21 +4098,33 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e63617465676f72792e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: error: category must be valid { "UTF-8" } and nonempty
 
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e63686f6963652e7265717569726564 = { $command }: error: pass { "--preset" }, at least one { "--category" }, or { "--tiles" }
+
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e63617465676f7279 = { $command }: error: expected argument after { "--category" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e6661636574 = { $command }: error: expected argument after { "--facet" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e706c616365732e707265636973696f6e = { $command }: error: expected argument after { "--places-precision" }
 
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e707265736574 = { $command }: error: expected argument after { "--preset" }
+
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e66616365742e6e616d652e6d7573742e62652e6e6f6e656d707479 = { $command }: error: facet name must be nonempty
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e66616365742e6e616d652e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: error: facet name must be valid { "UTF-8" } and nonempty
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e6e6f74696c65732e616c6f6e65 = { $command }: error: { "--no-tiles" } requires { "--preset" } or at least one { "--category" }; use { "clear" } to remove all permissions
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e6d7573742e62652e6e6f6e656d707479 = { $command }: error: places precision must be nonempty
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: error: places precision must be valid { "UTF-8" } and nonempty
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e7265706561746564 = { $command }: error: { "--places-precision" } may only be given once
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e6e6f6e656d707479 = { $command }: error: preset must be valid { "UTF-8" } and nonempty
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e7265706561746564 = { $command }: error: { "--preset" } may only be given once
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e74696c65732e636f6e666c696374 = { $command }: error: { "--tiles" } and { "--no-tiles" } cannot be combined
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7468652e666f6c6c6f77696e672e617267756d656e74732e6172652e72657175697265642e73686f772e7365742e636c656172 = { $command }: error: the following arguments are required: { "show" }, { "set" }, { "clear" }
 

@@ -3989,3 +3989,29 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label } (c
 journal.window.agents.permission.summary.audio = audio
 
 journal.window.agents.permission.summary.screenshots = screenshot
+
+journal.window.agents.tiles.permission.heading = riquadri
+
+journal.window.agents.tiles.permission.label = leggi e suggerisci riquadri
+
+journal.window.agents.tiles.permission.description = legge i file di qualsiasi riquadro e suggerisce nuovi riquadri o aggiornamenti da rivedere nella vista dei riquadri. non può leggere ciò che un riquadro salva, e solo tu puoi aggiungere o aggiornare i riquadri.
+
+journal.window.agents.tiles.permission.summary = leggi e suggerisci riquadri
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = impossibile leggere il permesso per i riquadri in questo momento. l'accesso ai riquadri resta disattivato finché il tuo diario non potrà leggerlo di nuovo.
+
+journal.window.agents.connection.permissions.heading.all = permessi per { $agent_name }
+
+journal.window.agents.visible.text.access = accesso
+
+journal.window.agents.button.label.change.permissions = cambia i permessi
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = ogni agente connesso può salvare e richiamare le proprie note. queste scelte controllano le letture del diario e i riquadri.
+
+journal.window.oauth.receipt.tiles.note = i suggerimenti attendono la tua revisione nella vista dei riquadri
+
+journal.window.oauth.scope.required.after.code.tiles = scegli almeno un tipo di materiale, oppure scegli leggi e suggerisci riquadri. se scegli tipi di materiale, lascia selezionate tutte le faccette del tuo diario o scegline almeno una.
+
+journal.window.oauth.reconnect.edit.heading.all = cambia i permessi per { $agent_name }

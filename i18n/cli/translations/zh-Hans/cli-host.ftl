@@ -3554,3 +3554,43 @@ journal.cli.host.windows.service.switch.check.folder = 无法确认是否已从 
 journal.cli.host.windows.service.switch.changed = 切换过程中，你的 journal 的文件夹设置发生了变化。先确认你要用哪个文件夹，再重试。
 
 journal.cli.host.windows.service.task.profile.unconfirmed = 无法确认已保存的服务计划任务配置
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }应用 { $val_everyday } 或 { $val_everything }（可用时包含卡片）{ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }允许读取卡片文件并建议卡片（除非传入 { $flag_preset } 或 { $opt_tiles }，否则关闭；每次 { $sub_set } 都会替换现有权限）{ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }在使用 { $flag_preset } 或 { $flag_category } 时关闭卡片（使用 { $sub_clear } 移除所有权限）{ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = 已为连接 { $connection } 设置 { $literal_mcp } 卡片权限。
+
+journal.cli.host.mcp.permission.tiles.on = 卡片：开启（读取和建议）
+
+journal.cli.host.mcp.permission.tiles.off = 卡片：关闭
+
+journal.cli.host.mcp.permission.tiles.unreadable = 卡片：无法读取（按关闭处理）
+
+journal.cli.host.mcp.permission.list.tiles.on = 卡片：开启
+
+journal.cli.host.mcp.permission.list.tiles.off = 卡片：关闭
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = 卡片：无法读取
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }卡片：开启（读取和建议）
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }卡片：无法读取
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: 此构建未编译卡片权限
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: 请从 { $values } 中选择一个预设
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } 不能与 { $flag_category } 或 { $flag_places_precision } 同时使用
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } 需要 { $flag_preset } 或至少一个 { $flag_category }
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: error: { $flag_tiles } 和 { $flag_no_tiles } 不能同时使用
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: error: { $flag_no_tiles } 需要 { $flag_preset } 或至少一个 { $flag_category }；使用 { $sub_clear } 移除所有权限
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: error: 请传入 { $flag_preset }、至少一个 { $flag_category } 或 { $flag_tiles }
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: error: { $flag } 后需要参数
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error: 预设必须是有效的 { $term }，且不能为空
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } 只能给出一次

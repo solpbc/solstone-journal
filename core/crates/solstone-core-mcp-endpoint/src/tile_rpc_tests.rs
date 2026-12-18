@@ -12,7 +12,9 @@ use std::path::Path;
 const ALICE: &str = "bearer:alice";
 const BOB: &str = "bearer:bob";
 fn journal() -> tempfile::TempDir {
-    tempfile::tempdir().unwrap()
+    let tmp = tempfile::tempdir().unwrap();
+    set_tile_suggestions_enabled(tmp.path(), ALICE, true).unwrap();
+    tmp
 }
 fn dispatch(dir: &Path, conn: &str, request: HttpRequest) -> Value {
     let verified = VerifiedToken {
@@ -84,6 +86,16 @@ fn discovery_and_authority_are_connection_bound() {
         assert_eq!(hints["openWorldHint"], false);
         assert_eq!(tool["inputSchema"]["additionalProperties"], false);
     }
+    // Post-upgrade connections with no tile choice get no tile tools until granted.
+    assert!(names(BOB).is_empty());
+    assert_eq!(names(ALICE), tools);
+    for tool in ["read_tiles", "edit_tile"] {
+        assert_eq!(
+            call(dir, BOB, tool, json!({}))["error"]["data"]["reason"],
+            "tile_suggestions_disabled"
+        );
+    }
+    set_tile_suggestions_enabled(dir, BOB, true).unwrap();
     assert_eq!(names(BOB), tools);
     set_tile_suggestions_enabled(dir, BOB, false).unwrap();
     assert!(names(BOB).is_empty());
@@ -426,6 +438,7 @@ fn all_sources_are_readable_but_only_the_maker_can_edit() {
             .import_owner_package(pkg, origin, false, false, 1)
             .unwrap();
     }
+    set_tile_suggestions_enabled(dir, BOB, true).unwrap();
     success(call(dir, BOB, "edit_tile", create("bob", "bob")));
     let all = read(dir, json!({}));
     assert_eq!(all["tiles"].as_array().unwrap().len(), 4);
@@ -844,4 +857,83 @@ fn edit_tile_enforces_unified_limits_ascii_paths_and_read_tiles_omits_filename_h
         }),
     );
     assert_eq!(size_err["error"]["data"]["reason"], "package_too_large");
+}
+
+#[test]
+fn tiles_only_exposes_only_memory_and_tile_tools_and_ping_does_not_migrate() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+
+    // Unmigrated journal with an existing bearer token.
+    let token_store = crate::tokens::TokenStore::open(dir);
+    let _ = token_store.create("pre").unwrap();
+    let token_id = token_store.list().unwrap().remove(0).id;
+    let key = format!("bearer:{token_id}");
+    std::fs::remove_file(crate::agent_state::agent_state_path(dir)).unwrap();
+
+    // ping and notifications must NOT create agent-state.json or trigger migration.
+    let ping = rpc(dir, &key, "ping", json!({}));
+    assert!(ping.get("error").is_none(), "{ping}");
+    assert!(!crate::agent_state::agent_state_path(dir).exists());
+
+    // Notification (no id) must also not create agent-state.json.
+    let verified = VerifiedToken {
+        id: key.clone(),
+        agent_identity: key.clone(),
+    };
+    let notif = HttpRequest::from_test_parts(
+        HttpMethod::Post,
+        vec![("content-type".into(), "application/json".into())],
+        serde_json::to_vec(&json!({"jsonrpc":"2.0","method":"notifications/initialized"})).unwrap(),
+    );
+    let notif_resp = post_json_rpc(&notif, &SessionTable::new(), &verified, dir);
+    assert_eq!(notif_resp.status, 202);
+    assert!(!crate::agent_state::agent_state_path(dir).exists());
+
+    // tools/list triggers migration -> pre-upgrade key keeps tiles (no permissions.json row).
+    let list_names = |conn: &str| -> Vec<String> {
+        let mut v: Vec<String> = rpc(dir, conn, "tools/list", json!({}))["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row["name"].as_str().unwrap().to_owned())
+            .collect();
+        v.sort();
+        v
+    };
+    assert_eq!(
+        list_names(&key),
+        vec!["edit_tile", "read_tiles", "recall_memory", "save_memory"]
+    );
+    // A read grant evaluation for a tiles-only connection is still Denied.
+    assert!(matches!(
+        crate::permissions::evaluate_connection_read(dir, &key),
+        crate::permissions::PermissionDecision::Denied { .. }
+    ));
+
+    // Explicit read: None row with tiles enabled also advertises only memory + tile tools.
+    let rec = crate::permissions::PermissionStore::open(dir)
+        .set_permission(
+            &key,
+            crate::permissions::ReadPermission::default_whole_journal(),
+        )
+        .unwrap();
+    let rev = crate::permissions::read_revision(Some(&rec));
+    crate::permissions::PermissionStore::open(dir)
+        .update_permission_preserving_generation(&key, None, &rec.evaluation, &rev)
+        .unwrap();
+    assert_eq!(
+        list_names(&key),
+        vec!["edit_tile", "read_tiles", "recall_memory", "save_memory"]
+    );
+
+    // Turning tiles off removes both tools and refuses cached calls immediately.
+    set_tile_suggestions_enabled(dir, &key, false).unwrap();
+    assert_eq!(list_names(&key), vec!["recall_memory", "save_memory"]);
+    let refused = call(dir, &key, "read_tiles", json!({}));
+    assert_eq!(refused["error"]["code"], -32001);
+    assert_eq!(
+        refused["error"]["data"]["reason"],
+        "tile_suggestions_disabled"
+    );
 }

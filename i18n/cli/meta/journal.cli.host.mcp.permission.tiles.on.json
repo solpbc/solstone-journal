@@ -1,0 +1,16 @@
+{
+  "description": "Journal host output line in single-connection mcp permission show when tiles permission is on.",
+  "context": "Structured status-field line printed alongside Read: and Categories:.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "10476ba1a581b1134a74b2139a71c9ab4d41166be011926214fec452b60c59ea",
+  "max_length": 100,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

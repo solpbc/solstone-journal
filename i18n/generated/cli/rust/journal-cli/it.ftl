@@ -4008,6 +4008,16 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e66616
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e65 = { $connection }{ "\u0009" }generazione: { $generation }{ "\u0009" }valutazione: { $evaluation }{ "\u0009" }nessun permesso di lettura
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666 = riquadri: disattivato
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e = riquadri: attivo
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c79 = { $connection }{ "\u0009" }riquadri: attivo (leggi e suggerisci)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c792e756e7265616461626c65 = { $connection }{ "\u0009" }riquadri: illeggibile
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e756e7265616461626c65 = riquadri: illeggibile
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c65 = { $connection }{ "\u0009" }generazione: { $generation }{ "\u0009" }valutazione: { $evaluation }{ "\u0009" }lettura: { "whole_journal" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6e6f2e6d63702e636f6e6e656374696f6e2e7065726d697373696f6e732e636f6e66696775726564 = Nessun permesso di connessione { "MCP" } configurato.
@@ -4038,13 +4048,31 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73636f70652e666
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73636f70652e77686f6c65 = Ambito di lettura: { "whole_journal" }
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e66616365742e72657175697265732e63617465676f7279 = { "solstone journal mcp permission set" }: { "--facet" } richiede { "--preset" } o almeno un { "--category" }
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e706c616365732e707265636973696f6e = { "  " }{ "--places-precision LEVEL" }{ "  " }dettaglio della posizione quando { "--category places" } è impostato: { "full, approx, names" } (predefinito: { "full" }){ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e74696c6573 = { "  " }{ "--preset PRESET" }{ "     " }applica { "everyday" } o { "everything" } (include i riquadri quando disponibili){ "\u000a" }{ "  " }{ "--tiles" }{ "             " }consente di leggere i file dei riquadri e suggerire riquadri (disattivato se non passi { "--preset" } o { "--tiles" }; ogni { "set" } sostituisce i permessi esistenti){ "\u000a" }{ "  " }{ "--no-tiles" }{ "          " }disattiva i riquadri quando usi { "--preset" } o { "--category" } (usa { "clear" } per rimuovere tutti i permessi){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e7632 = uso: { "solstone journal mcp permission set [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                           " }{ "--category CATEGORY [--category CATEGORY ...]" }{ "\u000a" }{ "                                           " }{ "[--facet FACET ...] [--places-precision LEVEL]" }{ "\u000a" }{ "\u000a" }Imposta che cosa può leggere una connessione.{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }una connessione con token bearer, per la sua etichetta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }una connessione { "OAuth" }, per il suo id client{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, quale concessione, quando un id client ne ha diverse{ "\u000a" }{ "  " }{ "--category CATEGORY" }{ "  " }un tipo che questa connessione può leggere (ripeti per ogni tipo){ "\u000a" }{ "  " }{ "--facet FACET" }{ "        " }solo questa faccetta, per nome; ripeti per altre (predefinito: il diario intero){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e6d63702e726561642e7065726d697373696f6e2e666f722e636f6e6e656374696f6e2e67656e65726174696f6e = Permesso di lettura { "MCP" } impostato per la connessione { $connection } (generazione { $generation }).
 
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e636f6e666c696374 = { "solstone journal mcp permission set" }: { "--preset" } non può essere combinato con { "--category" } o { "--places-precision" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e7072657365742e696e76616c6964 = { "solstone journal mcp permission set" }: scegli una preimpostazione tra { "everyday, everything" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e6f6e6c79 = permesso riquadri { "MCP" } impostato per la connessione { $connection }.
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e756e617661696c61626c65 = { "solstone journal mcp permission set" }: i permessi per i riquadri non sono compilati in questa build
+
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73686f772e68656c70 = uso: { "solstone journal mcp permission show [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "\u000a" }Mostra i permessi di lettura, per ogni connessione o per una.{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }una connessione con token bearer, per la sua etichetta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }una connessione { "OAuth" }, per il suo id client{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, quale concessione, quando un id client ne ha diverse{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Riquadri: disattivato
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6e = Riquadri: attivo (leggi e suggerisci)
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e756e7265616461626c65 = Riquadri: illeggibile (trattato come disattivato)
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70726f62652e68656c70 = uso: { "solstone journal mcp probe [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                  " }{ "--tool" } { "TOOL" } { "--arguments" } { "JSON" }{ "\u000a" }{ "\u000a" }Invoca una lettura { "MCP" } come connessione, senza aprire una porta.{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }una connessione con token bearer, per la sua etichetta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }una connessione { "OAuth" }, per il suo id client{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, quale concessione, quando un id client ne ha diverse{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }lo strumento da chiamare{ "\u000a" }{ "  " }{ "--arguments JSON" }{ "     " }gli argomenti dello strumento, come oggetto { "JSON" }{ "\u000a" }
 
@@ -4214,21 +4242,33 @@ m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e63617465676f72792e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: errore: la categoria deve essere { "UTF-8" } valido e non vuota
 
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e63686f6963652e7265717569726564 = { $command }: errore: passa { "--preset" }, almeno un { "--category" } o { "--tiles" }
+
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e63617465676f7279 = { $command }: errore: argomento atteso dopo { "--category" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e6661636574 = { $command }: errore: argomento atteso dopo { "--facet" }
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e706c616365732e707265636973696f6e = { $command }: errore: argomento atteso dopo { "--places-precision" }
 
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e65787065637465642e617267756d656e742e61667465722e707265736574 = { $command }: errore: argomento atteso dopo { "--preset" }
+
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e66616365742e6e616d652e6d7573742e62652e6e6f6e656d707479 = { $command }: errore: il nome della faccetta non può essere vuoto
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e66616365742e6e616d652e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: errore: il nome della faccetta deve essere { "UTF-8" } valido e non vuoto
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e6e6f74696c65732e616c6f6e65 = { $command }: errore: { "--no-tiles" } richiede { "--preset" } o almeno un { "--category" }; usa { "clear" } per rimuovere tutti i permessi
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e6d7573742e62652e6e6f6e656d707479 = { $command }: errore: la precisione dei luoghi deve essere non vuota
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e6d7573742e62652e76616c69642e7574662e6e382e616e642e6e6f6e656d707479 = { $command }: errore: la precisione dei luoghi va indicata in { "UTF-8" } valido e non può essere vuota
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e706c616365732e707265636973696f6e2e7265706561746564 = { $command }: errore: { "--places-precision" } può essere indicato una sola volta
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e6e6f6e656d707479 = { $command }: errore: la preimpostazione deve essere { "UTF-8" } valido e non vuota
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e7072657365742e7265706561746564 = { $command }: errore: { "--preset" } può essere indicato una sola volta
+
+m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7365742e74696c65732e636f6e666c696374 = { $command }: errore: { "--tiles" } e { "--no-tiles" } non possono essere combinati
 
 m6a6f75726e616c2e636c692e686f73742e7061727365722e6d63702e7065726d697373696f6e2e7468652e666f6c6c6f77696e672e617267756d656e74732e6172652e72657175697265642e73686f772e7365742e636c656172 = { $command }: errore: i seguenti argomenti sono obbligatori: { "show" }, { "set" }, { "clear" }
 

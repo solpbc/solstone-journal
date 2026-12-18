@@ -3967,3 +3967,29 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label } (c
 journal.window.agents.permission.summary.audio = audio
 
 journal.window.agents.permission.summary.screenshots = capturas de pantalla
+
+journal.window.agents.tiles.permission.heading = mosaicos
+
+journal.window.agents.tiles.permission.label = leer y sugerir mosaicos
+
+journal.window.agents.tiles.permission.description = lee los archivos de cualquier mosaico y sugiere mosaicos nuevos o actualizaciones para que los revises en la vista de mosaicos. no puede leer lo que guarda un mosaico, y solo tú puedes agregar o actualizar mosaicos.
+
+journal.window.agents.tiles.permission.summary = leer y sugerir mosaicos
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = no se pudo leer el permiso de mosaicos en este momento. el acceso a los mosaicos sigue desactivado hasta que tu diario pueda leerlo de nuevo.
+
+journal.window.agents.connection.permissions.heading.all = permisos para { $agent_name }
+
+journal.window.agents.visible.text.access = acceso
+
+journal.window.agents.button.label.change.permissions = cambiar permisos
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = cada agente conectado puede guardar y recuperar sus propias notas. estas opciones controlan las lecturas del diario y los mosaicos.
+
+journal.window.oauth.receipt.tiles.note = las sugerencias esperan tu revisión en la vista de mosaicos
+
+journal.window.oauth.scope.required.after.code.tiles = elige al menos un tipo de material o elige leer y sugerir mosaicos. si eliges tipos de material, mantén marcadas todas las facetas de tu diario o elige al menos una faceta.
+
+journal.window.oauth.reconnect.edit.heading.all = cambiar permisos para { $agent_name }

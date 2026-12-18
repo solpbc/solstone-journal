@@ -3760,3 +3760,43 @@ journal.cli.host.mcp.permission.read.no.read.permission.configured = Lectura:{ $
 journal.cli.host.mcp.permission.scope.facets = Alcance de lectura: facetas ({ $facets })
 
 journal.cli.host.mcp.permission.scope.whole = Alcance de lectura: { $literal_whole_journal }
+
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }aplicar { $val_everyday } o { $val_everything } (incluye mosaicos cuando está disponible){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }permitir leer archivos de mosaicos y sugerir mosaicos (desactivado a menos que pases { $flag_preset } o { $opt_tiles }; cada { $sub_set } reemplaza los permisos existentes){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }desactivar mosaicos al usar { $flag_preset } o { $flag_category } (usa { $sub_clear } para quitar todos los permisos){ $line_break }
+
+journal.cli.host.mcp.permission.set.tiles.only = se estableció el permiso de mosaicos de { $literal_mcp } para la conexión { $connection }.
+
+journal.cli.host.mcp.permission.tiles.on = Mosaicos: activado (leer y sugerir)
+
+journal.cli.host.mcp.permission.tiles.off = Mosaicos: desactivado
+
+journal.cli.host.mcp.permission.tiles.unreadable = Mosaicos: ilegible (tratado como desactivado)
+
+journal.cli.host.mcp.permission.list.tiles.on = mosaicos: activado
+
+journal.cli.host.mcp.permission.list.tiles.off = mosaicos: desactivado
+
+journal.cli.host.mcp.permission.list.tiles.unreadable = mosaicos: ilegible
+
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }mosaicos: activado (leer y sugerir)
+
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }mosaicos: ilegible
+
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: los permisos de mosaicos no están compilados en esta versión
+
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: elige un ajuste preestablecido de { $values }
+
+journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } no se puede combinar con { $flag_category } ni { $flag_places_precision }
+
+journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } requiere { $flag_preset } o al menos un { $flag_category }
+
+journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: error: { $flag_tiles } y { $flag_no_tiles } no se pueden combinar
+
+journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: error: { $flag_no_tiles } requiere { $flag_preset } o al menos un { $flag_category }; usa { $sub_clear } para quitar todos los permisos
+
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: error: pasa { $flag_preset }, al menos un { $flag_category } o { $flag_tiles }
+
+journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: error: se esperaba un argumento después de { $flag }
+
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error: el ajuste preestablecido debe estar codificado en { $term } válido y no puede estar vacío
+
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } solo se puede indicar una vez

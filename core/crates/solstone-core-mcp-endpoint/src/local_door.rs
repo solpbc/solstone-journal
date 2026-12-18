@@ -182,6 +182,7 @@ async fn run_direct_doors(
         .map_err(|_| McpServiceError::Bootstrap)?;
     let state = Arc::new(DoorStateWriter::new(root));
     let journal_root = state.root().canonical_path().to_path_buf();
+    let _ = crate::agent_state::ensure_tile_permission_migrated(&journal_root, false);
     let (stop, stopped) = watch::channel(false);
     let lan_oauth = Arc::new(OAuthRuntime::new_lan_door(&journal_root));
     let lan_root = Arc::clone(&state);

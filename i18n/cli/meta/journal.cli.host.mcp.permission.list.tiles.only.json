@@ -1,0 +1,28 @@
+{
+  "description": "Journal host row in mcp permission show list for a live connection with tiles permission and no journal read row.",
+  "context": "Tab-separated row for a tiles-only connection.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "connection",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9a56817731e0210b9d65b8c5d7d99af169e9123d3e4e4b928349e9bdf5aea1b9",
+  "max_length": 180,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "tab",
+      "kind": "whitespace",
+      "value": "\t"
+    }
+  ]
+}

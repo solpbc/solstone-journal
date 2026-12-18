@@ -1,0 +1,38 @@
+{
+  "description": "Journal host error when --preset is combined with --category or --places-precision.",
+  "context": "Journal host output for mcp permission set.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "314bb8188452353898594b392185a7ab6eb2d4ca0d6719af2bbe180766b7ae2d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command_solstone_journal_mcp_permission_set",
+      "kind": "command",
+      "value": "solstone journal mcp permission set"
+    },
+    {
+      "name": "flag_preset",
+      "kind": "flag",
+      "value": "--preset"
+    },
+    {
+      "name": "flag_category",
+      "kind": "flag",
+      "value": "--category"
+    },
+    {
+      "name": "flag_places_precision",
+      "kind": "flag",
+      "value": "--places-precision"
+    }
+  ]
+}

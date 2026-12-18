@@ -5856,11 +5856,8 @@ fn run_mcp_token(command: McpTokenCommand) -> ExitCode {
                         "journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this"
                     )
                 );
-                let categories = solstone_core_format::content::kinds::default_permission_words()
-                    .map(|word| format!(" --category {word}"))
-                    .collect::<String>();
                 println!(
-                    "  solstone journal mcp permission set --token {:?}{categories}",
+                    "  solstone journal mcp permission set --token {:?} --preset everyday",
                     created.label
                 );
                 println!(
@@ -6298,171 +6295,158 @@ fn run_mcp_permission(command: McpPermissionCommand) -> ExitCode {
             return ExitCode::from(EXIT_TEMPFAIL);
         }
     };
-    let store = solstone_core::PermissionStore::open(&journal.path);
+    run_mcp_permission_at(&journal.path, command)
+}
+
+#[cfg(feature = "journal-mcp-endpoint")]
+fn run_mcp_permission_at(journal_path: &Path, command: McpPermissionCommand) -> ExitCode {
+    let store = solstone_core::PermissionStore::open(journal_path);
     match command {
-        McpPermissionCommand::Show { target } => match target {
-            None => match store.read() {
-                Ok(file) => {
-                    if file.permissions.is_empty() {
-                        println!(
-                            "{}",
-                            host_text(
-                                "journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured"
-                            )
-                        );
-                        return ExitCode::SUCCESS;
-                    }
-                    for perm in file.permissions {
-                        let row = match perm.read.as_ref().map(|read| &read.scope) {
-                            Some(solstone_core::ReadScope::WholeJournal) => host_display(
-                                "journal.cli.host.mcp.permission.list.whole",
-                                [
-                                    ("connection", &(perm.connection)),
-                                    ("generation", &(perm.generation)),
-                                    ("evaluation", &(perm.evaluation)),
-                                ],
-                            ),
-                            Some(solstone_core::ReadScope::Facets { ids }) => host_display(
-                                "journal.cli.host.mcp.permission.list.facets",
-                                [
-                                    ("connection", &(perm.connection)),
-                                    ("generation", &(perm.generation)),
-                                    ("evaluation", &(perm.evaluation)),
-                                    ("facets", &(permission_facet_names(&journal.path, ids))),
-                                ],
-                            ),
-                            None => host_display(
-                                "journal.cli.host.mcp.permission.list.none",
-                                [
-                                    ("connection", &(perm.connection)),
-                                    ("generation", &(perm.generation)),
-                                    ("evaluation", &(perm.evaluation)),
-                                ],
-                            ),
-                        };
-                        println!("{row}");
-                    }
-                    ExitCode::SUCCESS
-                }
-                Err(error) => {
-                    eprintln!(
-                        "{}",
-                        host_display(
-                            "journal.cli.host.mcp.permission.permission.show",
-                            [("error", &error.message_for(host_locale()))]
-                        )
-                    );
-                    ExitCode::from(EXIT_TEMPFAIL)
-                }
-            },
-            Some(target) => {
-                let key = match resolve_connection_key(&journal.path, &target) {
-                    Ok(k) => k,
-                    Err(code) => return code,
-                };
-                match store.get_permission(&key) {
-                    Ok(Some(perm)) => {
-                        println!(
-                            "{}",
-                            host_display(
-                                "journal.cli.host.mcp.permission.connection",
-                                [("connection", &(perm.connection))]
-                            )
-                        );
-                        println!(
-                            "{}",
-                            host_display(
-                                "journal.cli.host.mcp.permission.generation",
-                                [("generation", &(perm.generation))]
-                            )
-                        );
-                        println!(
-                            "{}",
-                            host_display(
-                                "journal.cli.host.mcp.permission.evaluation",
-                                [("evaluation", &(perm.evaluation))]
-                            )
-                        );
-                        match perm.read {
-                            Some(read) => {
-                                let scope = match &read.scope {
-                                    solstone_core::ReadScope::WholeJournal => {
-                                        host_text("journal.cli.host.mcp.permission.scope.whole")
-                                    }
-                                    solstone_core::ReadScope::Facets { ids } => host_display(
-                                        "journal.cli.host.mcp.permission.scope.facets",
-                                        [("facets", &(permission_facet_names(&journal.path, ids)))],
-                                    ),
-                                };
-                                println!("{scope}");
-                                let kinds = read
-                                    .categories
-                                    .iter()
-                                    .filter(|word| {
-                                        !solstone_core_format::content::kinds::is_places_precision_word(
-                                            word,
-                                        )
-                                    })
-                                    .map(|word| {
-                                        solstone_core_format::content::AdmittedCategory::from_stored_word(word)
-                                            .map_or_else(
-                                                || word.clone(),
-                                                |category| {
-                                                    solstone_core_cli::permission_kind_label_for(
-                                                        host_locale(),
-                                                        category.kind_spec(),
-                                                    )
-                                                },
-                                            )
-                                    })
-                                    .collect::<Vec<_>>();
-                                println!(
-                                    "{}",
-                                    host_display(
-                                        "journal.cli.host.mcp.permission.categories",
-                                        [("categories", &(kinds.join(", ")))]
-                                    )
-                                );
-                                if let Some(precision) =
-                                    solstone_core_format::content::kinds::places_precision_admitted(
-                                        &read.categories,
-                                    )
-                                {
-                                    println!(
+        McpPermissionCommand::Show { target } => {
+            #[cfg(feature = "tiles-mcp-dev")]
+            let _ = solstone_core::ensure_tile_permission_migrated(journal_path);
+            match target {
+                None => match store.read() {
+                    Ok(file) => {
+                        #[cfg(feature = "tiles-mcp-dev")]
+                        let mut had_unreadable = false;
+                        #[cfg(not(feature = "tiles-mcp-dev"))]
+                        let had_unreadable = false;
+                        #[cfg(feature = "tiles-mcp-dev")]
+                        let mut extra_rows: Vec<String> = Vec::new();
+                        #[cfg(feature = "tiles-mcp-dev")]
+                        {
+                            let listed_keys: std::collections::BTreeSet<&str> = file
+                                .permissions
+                                .iter()
+                                .map(|perm| perm.connection.as_str())
+                                .collect();
+                            let tokens = match TokenStore::open(journal_path).list() {
+                                Ok(tokens) => tokens,
+                                Err(error) => {
+                                    eprintln!(
                                         "{}",
                                         host_display(
-                                            "journal.cli.host.mcp.permission.places.precision",
-                                            [("precision", &precision.wire_value())]
+                                            "journal.cli.host.mcp.permission.permission.show",
+                                            [("error", &error.message_for(host_locale()))]
                                         )
                                     );
+                                    return ExitCode::from(EXIT_TEMPFAIL);
+                                }
+                            };
+                            let grants = match OAuthStore::open(journal_path).list_grants() {
+                                Ok(grants) => grants,
+                                Err(error) => {
+                                    eprintln!(
+                                        "{}",
+                                        host_display(
+                                            "journal.cli.host.mcp.permission.permission.show",
+                                            [("error", &error.message_for(host_locale()))]
+                                        )
+                                    );
+                                    return ExitCode::from(EXIT_TEMPFAIL);
+                                }
+                            };
+                            let live_keys = tokens
+                                .into_iter()
+                                .map(|t| format!("bearer:{}", t.id))
+                                .chain(grants.into_iter().map(|g| format!("oauth:{}", g.id)));
+                            for key in live_keys {
+                                if listed_keys.contains(key.as_str()) {
+                                    continue;
+                                }
+                                match solstone_core::read_tile_permission(journal_path, &key) {
+                                    Ok(true) => {
+                                        extra_rows.push(host_display(
+                                            "journal.cli.host.mcp.permission.list.tiles.only",
+                                            [("connection", &key)],
+                                        ));
+                                    }
+                                    Ok(false) => {}
+                                    Err(_) => {
+                                        had_unreadable = true;
+                                        extra_rows.push(host_display(
+                                            "journal.cli.host.mcp.permission.list.tiles.only.unreadable",
+                                            [("connection", &key)],
+                                        ));
+                                    }
                                 }
                             }
-                            None => {
-                                println!(
-                                    "{}",
-                                    host_text(
-                                        "journal.cli.host.mcp.permission.read.no.read.permission.configured"
-                                    )
-                                );
-                            }
                         }
-                        ExitCode::SUCCESS
-                    }
-                    Ok(None) => {
-                        println!(
-                            "{}",
-                            host_display(
-                                "journal.cli.host.mcp.permission.connection",
-                                [("connection", &(key))]
-                            )
-                        );
-                        println!(
-                            "{}",
-                            host_text(
-                                "journal.cli.host.mcp.permission.permission.no.permission.configured"
-                            )
-                        );
-                        ExitCode::SUCCESS
+                        #[cfg(feature = "tiles-mcp-dev")]
+                        let has_extra = !extra_rows.is_empty();
+                        #[cfg(not(feature = "tiles-mcp-dev"))]
+                        let has_extra = false;
+                        if file.permissions.is_empty() && !has_extra {
+                            println!(
+                                "{}",
+                                host_text(
+                                    "journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured"
+                                )
+                            );
+                            return ExitCode::SUCCESS;
+                        }
+                        for perm in file.permissions {
+                            let row = match perm.read.as_ref().map(|read| &read.scope) {
+                                Some(solstone_core::ReadScope::WholeJournal) => host_display(
+                                    "journal.cli.host.mcp.permission.list.whole",
+                                    [
+                                        ("connection", &(perm.connection)),
+                                        ("generation", &(perm.generation)),
+                                        ("evaluation", &(perm.evaluation)),
+                                    ],
+                                ),
+                                Some(solstone_core::ReadScope::Facets { ids }) => host_display(
+                                    "journal.cli.host.mcp.permission.list.facets",
+                                    [
+                                        ("connection", &(perm.connection)),
+                                        ("generation", &(perm.generation)),
+                                        ("evaluation", &(perm.evaluation)),
+                                        ("facets", &(permission_facet_names(journal_path, ids))),
+                                    ],
+                                ),
+                                None => host_display(
+                                    "journal.cli.host.mcp.permission.list.none",
+                                    [
+                                        ("connection", &(perm.connection)),
+                                        ("generation", &(perm.generation)),
+                                        ("evaluation", &(perm.evaluation)),
+                                    ],
+                                ),
+                            };
+                            #[cfg(feature = "tiles-mcp-dev")]
+                            {
+                                let tiles_tag = match solstone_core::read_tile_permission(
+                                    journal_path,
+                                    &perm.connection,
+                                ) {
+                                    Ok(true) => {
+                                        host_text("journal.cli.host.mcp.permission.list.tiles.on")
+                                    }
+                                    Ok(false) => {
+                                        host_text("journal.cli.host.mcp.permission.list.tiles.off")
+                                    }
+                                    Err(_) => {
+                                        had_unreadable = true;
+                                        host_text(
+                                            "journal.cli.host.mcp.permission.list.tiles.unreadable",
+                                        )
+                                    }
+                                };
+                                println!("{row}\t{tiles_tag}");
+                            }
+                            #[cfg(not(feature = "tiles-mcp-dev"))]
+                            println!("{row}");
+                        }
+                        #[cfg(feature = "tiles-mcp-dev")]
+                        for row in extra_rows {
+                            println!("{row}");
+                        }
+                        if had_unreadable {
+                            ExitCode::from(EXIT_TEMPFAIL)
+                        } else {
+                            ExitCode::SUCCESS
+                        }
                     }
                     Err(error) => {
                         eprintln!(
@@ -6474,22 +6458,221 @@ fn run_mcp_permission(command: McpPermissionCommand) -> ExitCode {
                         );
                         ExitCode::from(EXIT_TEMPFAIL)
                     }
+                },
+                Some(target) => {
+                    let key = match resolve_connection_key(journal_path, &target) {
+                        Ok(k) => k,
+                        Err(code) => return code,
+                    };
+                    #[cfg(feature = "tiles-mcp-dev")]
+                    let tiles_state = solstone_core::read_tile_permission(journal_path, &key);
+                    match store.get_permission(&key) {
+                        Ok(Some(perm)) => {
+                            println!(
+                                "{}",
+                                host_display(
+                                    "journal.cli.host.mcp.permission.connection",
+                                    [("connection", &(perm.connection))]
+                                )
+                            );
+                            println!(
+                                "{}",
+                                host_display(
+                                    "journal.cli.host.mcp.permission.generation",
+                                    [("generation", &(perm.generation))]
+                                )
+                            );
+                            println!(
+                                "{}",
+                                host_display(
+                                    "journal.cli.host.mcp.permission.evaluation",
+                                    [("evaluation", &(perm.evaluation))]
+                                )
+                            );
+                            match perm.read {
+                                Some(read) => {
+                                    let scope = match &read.scope {
+                                        solstone_core::ReadScope::WholeJournal => {
+                                            host_text("journal.cli.host.mcp.permission.scope.whole")
+                                        }
+                                        solstone_core::ReadScope::Facets { ids } => host_display(
+                                            "journal.cli.host.mcp.permission.scope.facets",
+                                            [(
+                                                "facets",
+                                                &(permission_facet_names(journal_path, ids)),
+                                            )],
+                                        ),
+                                    };
+                                    println!("{scope}");
+                                    let kinds = read
+                                        .categories
+                                        .iter()
+                                        .filter(|word| {
+                                            !solstone_core_format::content::kinds::is_places_precision_word(
+                                                word,
+                                            )
+                                        })
+                                        .map(|word| {
+                                            solstone_core_format::content::AdmittedCategory::from_stored_word(word)
+                                                .map_or_else(
+                                                    || word.clone(),
+                                                    |category| {
+                                                        solstone_core_cli::permission_kind_label_for(
+                                                            host_locale(),
+                                                            category.kind_spec(),
+                                                        )
+                                                    },
+                                                )
+                                        })
+                                        .collect::<Vec<_>>();
+                                    println!(
+                                        "{}",
+                                        host_display(
+                                            "journal.cli.host.mcp.permission.categories",
+                                            [("categories", &(kinds.join(", ")))]
+                                        )
+                                    );
+                                    if let Some(precision) =
+                                        solstone_core_format::content::kinds::places_precision_admitted(
+                                            &read.categories,
+                                        )
+                                    {
+                                        println!(
+                                            "{}",
+                                            host_display(
+                                                "journal.cli.host.mcp.permission.places.precision",
+                                                [("precision", &precision.wire_value())]
+                                            )
+                                        );
+                                    }
+                                }
+                                None => {
+                                    println!(
+                                        "{}",
+                                        host_text(
+                                            "journal.cli.host.mcp.permission.read.no.read.permission.configured"
+                                        )
+                                    );
+                                }
+                            }
+                            #[cfg(feature = "tiles-mcp-dev")]
+                            {
+                                print_cli_tiles_state(&tiles_state);
+                                if tiles_state.is_err() {
+                                    return ExitCode::from(EXIT_TEMPFAIL);
+                                }
+                            }
+                            ExitCode::SUCCESS
+                        }
+                        Ok(None) => {
+                            println!(
+                                "{}",
+                                host_display(
+                                    "journal.cli.host.mcp.permission.connection",
+                                    [("connection", &(key))]
+                                )
+                            );
+                            #[cfg(feature = "tiles-mcp-dev")]
+                            match &tiles_state {
+                                Ok(true) => {
+                                    println!(
+                                        "{}",
+                                        host_text(
+                                            "journal.cli.host.mcp.permission.read.no.read.permission.configured"
+                                        )
+                                    );
+                                    print_cli_tiles_state(&tiles_state);
+                                    ExitCode::SUCCESS
+                                }
+                                Err(_) => {
+                                    println!(
+                                        "{}",
+                                        host_text(
+                                            "journal.cli.host.mcp.permission.read.no.read.permission.configured"
+                                        )
+                                    );
+                                    print_cli_tiles_state(&tiles_state);
+                                    ExitCode::from(EXIT_TEMPFAIL)
+                                }
+                                Ok(false) => {
+                                    println!(
+                                        "{}",
+                                        host_text(
+                                            "journal.cli.host.mcp.permission.permission.no.permission.configured"
+                                        )
+                                    );
+                                    print_cli_tiles_state(&tiles_state);
+                                    ExitCode::SUCCESS
+                                }
+                            }
+                            #[cfg(not(feature = "tiles-mcp-dev"))]
+                            {
+                                println!(
+                                    "{}",
+                                    host_text(
+                                        "journal.cli.host.mcp.permission.permission.no.permission.configured"
+                                    )
+                                );
+                                ExitCode::SUCCESS
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!(
+                                "{}",
+                                host_display(
+                                    "journal.cli.host.mcp.permission.permission.show",
+                                    [("error", &error.message_for(host_locale()))]
+                                )
+                            );
+                            ExitCode::from(EXIT_TEMPFAIL)
+                        }
+                    }
                 }
             }
-        },
+        }
         McpPermissionCommand::Set {
             target,
+            preset,
             categories,
             facets,
             places_precision,
+            tiles,
         } => {
-            let key = match resolve_connection_key(&journal.path, &target) {
-                Ok(k) => k,
-                Err(code) => return code,
-            };
+            if !cfg!(feature = "tiles-mcp-dev") && tiles.is_some() {
+                eprintln!(
+                    "{}",
+                    host_text("journal.cli.host.mcp.permission.set.tiles.unavailable")
+                );
+                return ExitCode::from(EXIT_UNAVAILABLE);
+            }
+            if preset.is_some() && (!categories.is_empty() || places_precision.is_some()) {
+                eprintln!(
+                    "{}",
+                    host_text("journal.cli.host.mcp.permission.set.preset.conflict")
+                );
+                return ExitCode::from(EXIT_DATAERR);
+            }
+            if preset.is_none() && categories.is_empty() && !facets.is_empty() {
+                eprintln!(
+                    "{}",
+                    host_text("journal.cli.host.mcp.permission.set.facet.requires.category")
+                );
+                return ExitCode::from(EXIT_DATAERR);
+            }
+            if preset.is_none() && categories.is_empty() && places_precision.is_some() {
+                eprintln!(
+                    "{}",
+                    host_text(
+                        "journal.cli.host.mcp.permission.permission.set.places.precision.requires.places"
+                    )
+                );
+                return ExitCode::from(EXIT_DATAERR);
+            }
+            // Validate user-supplied categories before expanding --preset (everything_permission_words
+            // includes precision modifiers such as "places_full").
             if categories.iter().any(|category| {
-                !solstone_core_format::content::AdmittedCategory::from_stored_word(category)
-                    .is_some()
+                solstone_core_format::content::AdmittedCategory::from_stored_word(category)
+                    .is_none()
             }) {
                 eprintln!(
                     "{}",
@@ -6532,89 +6715,169 @@ fn run_mcp_permission(command: McpPermissionCommand) -> ExitCode {
                 }
                 None => None,
             };
-            let ids = match solstone_core::resolve_permission_facet_names_for(
-                host_locale(),
-                &journal.path,
-                &facets,
-            ) {
-                Ok(ids) => ids,
-                Err(message) => {
+            let expanded_categories = match preset.as_deref() {
+                Some("everyday") => {
+                    solstone_core_format::content::kinds::default_permission_words()
+                        .map(str::to_owned)
+                        .collect()
+                }
+                Some("everything") => {
+                    solstone_core_format::content::kinds::everything_permission_words()
+                }
+                Some(_) => {
                     eprintln!(
                         "{}",
-                        host_display(
-                            "journal.cli.host.mcp.permission.permission.set",
-                            [("error", &(message))]
-                        )
+                        host_text("journal.cli.host.mcp.permission.set.preset.invalid")
                     );
                     return ExitCode::from(EXIT_DATAERR);
                 }
-            };
-            let mut categories = categories;
-            solstone_core_format::content::kinds::record_profile_pics_choice(&mut categories);
-            solstone_core_format::content::kinds::record_places_precision_choice(
-                &mut categories,
-                parsed_places_precision,
-            );
-            let perm = solstone_core::ReadPermission {
-                categories,
-                scope: if ids.is_empty() {
-                    solstone_core::ReadScope::WholeJournal
-                } else {
-                    solstone_core::ReadScope::Facets { ids }
-                },
-            };
-            match store.set_permission(&key, perm) {
-                Ok(record) => {
-                    println!(
-                        "{}",
-                        host_display(
-                            "journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation",
-                            [
-                                ("connection", &(record.connection)),
-                                ("generation", &(record.generation))
-                            ]
-                        )
-                    );
-                    ExitCode::SUCCESS
+                None => {
+                    let mut categories = categories;
+                    if !categories.is_empty() {
+                        solstone_core_format::content::kinds::record_profile_pics_choice(
+                            &mut categories,
+                        );
+                        solstone_core_format::content::kinds::record_places_precision_choice(
+                            &mut categories,
+                            parsed_places_precision,
+                        );
+                    }
+                    categories
                 }
-                Err(error) => {
+            };
+            let key = match resolve_connection_key(journal_path, &target) {
+                Ok(k) => k,
+                Err(code) => return code,
+            };
+            let read_perm = if expanded_categories.is_empty() {
+                None
+            } else {
+                let ids = match solstone_core::resolve_permission_facet_names_for(
+                    host_locale(),
+                    journal_path,
+                    &facets,
+                ) {
+                    Ok(ids) => ids,
+                    Err(message) => {
+                        eprintln!(
+                            "{}",
+                            host_display(
+                                "journal.cli.host.mcp.permission.permission.set",
+                                [("error", &(message))]
+                            )
+                        );
+                        return ExitCode::from(EXIT_DATAERR);
+                    }
+                };
+                Some(solstone_core::ReadPermission {
+                    categories: expanded_categories,
+                    scope: if ids.is_empty() {
+                        solstone_core::ReadScope::WholeJournal
+                    } else {
+                        solstone_core::ReadScope::Facets { ids }
+                    },
+                })
+            };
+            #[cfg(feature = "tiles-mcp-dev")]
+            {
+                let want_tiles = match (preset.is_some(), tiles) {
+                    (_, Some(explicit)) => explicit,
+                    (true, None) => true,
+                    (false, None) => false,
+                };
+                let had_read = read_perm.is_some();
+                match solstone_core::set_connection_permissions_with_tiles(
+                    journal_path,
+                    &key,
+                    read_perm,
+                    want_tiles,
+                ) {
+                    Ok(Some(record)) if had_read => {
+                        println!(
+                            "{}",
+                            host_display(
+                                "journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation",
+                                [
+                                    ("connection", &(record.connection)),
+                                    ("generation", &(record.generation))
+                                ]
+                            )
+                        );
+                        print_cli_tiles_state(&Ok(want_tiles));
+                        ExitCode::SUCCESS
+                    }
+                    Ok(_) => {
+                        println!(
+                            "{}",
+                            host_display(
+                                "journal.cli.host.mcp.permission.set.tiles.only",
+                                [("connection", &key)]
+                            )
+                        );
+                        print_cli_tiles_state(&Ok(want_tiles));
+                        ExitCode::SUCCESS
+                    }
+                    Err(error) => {
+                        eprintln!(
+                            "{}",
+                            host_display(
+                                "journal.cli.host.mcp.permission.permission.set",
+                                [("error", &error)]
+                            )
+                        );
+                        ExitCode::from(EXIT_TEMPFAIL)
+                    }
+                }
+            }
+            #[cfg(not(feature = "tiles-mcp-dev"))]
+            {
+                let Some(perm) = read_perm else {
                     eprintln!(
                         "{}",
-                        host_display(
-                            "journal.cli.host.mcp.permission.permission.set",
-                            [("error", &error.message_for(host_locale()))]
-                        )
+                        host_text("journal.cli.host.mcp.permission.set.tiles.unavailable")
                     );
-                    ExitCode::from(EXIT_TEMPFAIL)
+                    return ExitCode::from(EXIT_UNAVAILABLE);
+                };
+                match store.set_permission(&key, perm) {
+                    Ok(record) => {
+                        println!(
+                            "{}",
+                            host_display(
+                                "journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation",
+                                [
+                                    ("connection", &(record.connection)),
+                                    ("generation", &(record.generation))
+                                ]
+                            )
+                        );
+                        ExitCode::SUCCESS
+                    }
+                    Err(error) => {
+                        eprintln!(
+                            "{}",
+                            host_display(
+                                "journal.cli.host.mcp.permission.permission.set",
+                                [("error", &error.message_for(host_locale()))]
+                            )
+                        );
+                        ExitCode::from(EXIT_TEMPFAIL)
+                    }
                 }
             }
         }
         McpPermissionCommand::Clear { target } => {
-            let key = match resolve_connection_key(&journal.path, &target) {
+            let key = match resolve_connection_key(journal_path, &target) {
                 Ok(k) => k,
                 Err(code) => return code,
             };
-            match store.clear_permission(&key) {
-                Ok(cleared) => {
-                    if cleared {
-                        println!(
-                            "{}",
-                            host_display(
-                                "journal.cli.host.mcp.permission.cleared.permission.for.connection",
-                                [("connection", &(key))]
-                            )
-                        );
-                    } else {
-                        println!(
-                            "{}",
-                            host_display(
-                                "journal.cli.host.mcp.permission.no.permission.was.configured.for.connection",
-                                [("connection", &(key))]
-                            )
-                        );
-                    }
-                    ExitCode::SUCCESS
-                }
+            #[cfg(feature = "tiles-mcp-dev")]
+            let _ = solstone_core::ensure_tile_permission_migrated(journal_path);
+            #[cfg(feature = "tiles-mcp-dev")]
+            let tiles_before = solstone_core::read_tile_permission(journal_path, &key);
+            // Clear permissions.json first so corrupt agent-state.json never blocks
+            // revoking a connection's journal read grant.
+            let read_cleared = match store.clear_permission(&key) {
+                Ok(cleared) => cleared,
                 Err(error) => {
                     eprintln!(
                         "{}",
@@ -6623,10 +6886,56 @@ fn run_mcp_permission(command: McpPermissionCommand) -> ExitCode {
                             [("error", &error.message_for(host_locale()))]
                         )
                     );
-                    ExitCode::from(EXIT_TEMPFAIL)
+                    return ExitCode::from(EXIT_TEMPFAIL);
                 }
+            };
+            #[cfg(feature = "tiles-mcp-dev")]
+            let tiles_cleared = {
+                if let Err(error) = solstone_core::set_tile_permission(journal_path, &key, false) {
+                    eprintln!(
+                        "{}",
+                        host_display(
+                            "journal.cli.host.mcp.permission.permission.clear",
+                            [("error", &error)]
+                        )
+                    );
+                    return ExitCode::from(EXIT_TEMPFAIL);
+                }
+                matches!(tiles_before, Ok(true))
+            };
+            #[cfg(not(feature = "tiles-mcp-dev"))]
+            let tiles_cleared = false;
+            if read_cleared || tiles_cleared {
+                println!(
+                    "{}",
+                    host_display(
+                        "journal.cli.host.mcp.permission.cleared.permission.for.connection",
+                        [("connection", &(key))]
+                    )
+                );
+            } else {
+                println!(
+                    "{}",
+                    host_display(
+                        "journal.cli.host.mcp.permission.no.permission.was.configured.for.connection",
+                        [("connection", &(key))]
+                    )
+                );
             }
+            ExitCode::SUCCESS
         }
+    }
+}
+
+#[cfg(all(feature = "journal-mcp-endpoint", feature = "tiles-mcp-dev"))]
+fn print_cli_tiles_state(state: &Result<bool, String>) {
+    match state {
+        Ok(true) => println!("{}", host_text("journal.cli.host.mcp.permission.tiles.on")),
+        Ok(false) => println!("{}", host_text("journal.cli.host.mcp.permission.tiles.off")),
+        Err(_) => println!(
+            "{}",
+            host_text("journal.cli.host.mcp.permission.tiles.unreadable")
+        ),
     }
 }
 
@@ -8830,5 +9139,265 @@ mod mcp_pairing_cli_tests {
         );
         assert_eq!(code, ExitCode::from(EXIT_NOINPUT));
         assert_eq!(fs::read(&oauth_path).unwrap(), before_bytes);
+    }
+
+    #[cfg(feature = "journal-mcp-endpoint")]
+    #[test]
+    fn run_mcp_permission_at_tiles_presets_show_and_clear() {
+        use solstone_core_cli::McpTarget;
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+        let tokens = TokenStore::open(root);
+        let _ = tokens.create("agent-a").unwrap();
+        #[cfg(feature = "tiles-mcp-dev")]
+        let key_a = format!("bearer:{}", tokens.list().unwrap().remove(0).id);
+        let target_a = || McpTarget::Token {
+            label: "agent-a".to_owned(),
+        };
+
+        // Invalid preset, --preset conflict, and --facet without category/preset fail with EXIT_DATAERR.
+        assert_eq!(
+            run_mcp_permission_at(
+                root,
+                McpPermissionCommand::Set {
+                    target: target_a(),
+                    preset: Some("bogus".to_owned()),
+                    categories: Vec::new(),
+                    facets: Vec::new(),
+                    places_precision: None,
+                    tiles: None,
+                }
+            ),
+            ExitCode::from(EXIT_DATAERR)
+        );
+        assert_eq!(
+            run_mcp_permission_at(
+                root,
+                McpPermissionCommand::Set {
+                    target: target_a(),
+                    preset: Some("everyday".to_owned()),
+                    categories: vec!["notes".to_owned()],
+                    facets: Vec::new(),
+                    places_precision: None,
+                    tiles: None,
+                }
+            ),
+            ExitCode::from(EXIT_DATAERR)
+        );
+
+        #[cfg(feature = "tiles-mcp-dev")]
+        {
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: None,
+                        categories: Vec::new(),
+                        facets: vec!["work".to_owned()],
+                        places_precision: None,
+                        tiles: Some(true),
+                    }
+                ),
+                ExitCode::from(EXIT_DATAERR)
+            );
+            // --preset everyday & everything (including places_full modifier) both turn tiles on.
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: Some("everyday".to_owned()),
+                        categories: Vec::new(),
+                        facets: Vec::new(),
+                        places_precision: None,
+                        tiles: None,
+                    }
+                ),
+                ExitCode::SUCCESS
+            );
+            assert!(solstone_core::read_tile_permission(root, &key_a).unwrap());
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: Some("everything".to_owned()),
+                        categories: Vec::new(),
+                        facets: Vec::new(),
+                        places_precision: None,
+                        tiles: None,
+                    }
+                ),
+                ExitCode::SUCCESS
+            );
+            assert!(solstone_core::read_tile_permission(root, &key_a).unwrap());
+
+            // --category without --tiles replaces permissions and turns prior tiles off.
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: None,
+                        categories: vec!["transcripts".to_owned()],
+                        facets: Vec::new(),
+                        places_precision: None,
+                        tiles: None,
+                    }
+                ),
+                ExitCode::SUCCESS
+            );
+            assert!(!solstone_core::read_tile_permission(root, &key_a).unwrap());
+
+            // --preset everyday --no-tiles leaves tiles off.
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: Some("everyday".to_owned()),
+                        categories: Vec::new(),
+                        facets: Vec::new(),
+                        places_precision: None,
+                        tiles: Some(false),
+                    }
+                ),
+                ExitCode::SUCCESS
+            );
+            assert!(!solstone_core::read_tile_permission(root, &key_a).unwrap());
+
+            // --tiles alone sets tiles on and clears read permission.
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: None,
+                        categories: Vec::new(),
+                        facets: Vec::new(),
+                        places_precision: None,
+                        tiles: Some(true),
+                    }
+                ),
+                ExitCode::SUCCESS
+            );
+            assert!(solstone_core::read_tile_permission(root, &key_a).unwrap());
+            assert!(
+                solstone_core::PermissionStore::open(root)
+                    .get_permission(&key_a)
+                    .unwrap()
+                    .and_then(|r| r.read)
+                    .is_none()
+            );
+
+            // Corrupt agent-state.json: Show (all) returns EXIT_TEMPFAIL; Clear still clears
+            // permissions.json first and returns EXIT_TEMPFAIL.
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: None,
+                        categories: vec!["notes".to_owned()],
+                        facets: Vec::new(),
+                        places_precision: None,
+                        tiles: Some(true),
+                    }
+                ),
+                ExitCode::SUCCESS
+            );
+            let state_path = root.join("mcp-endpoint/agent-state.json");
+            let saved = fs::read(&state_path).unwrap();
+            fs::write(&state_path, b"{corrupt").unwrap();
+            assert_eq!(
+                run_mcp_permission_at(root, McpPermissionCommand::Show { target: None }),
+                ExitCode::from(EXIT_TEMPFAIL)
+            );
+            assert_eq!(
+                run_mcp_permission_at(root, McpPermissionCommand::Clear { target: target_a() }),
+                ExitCode::from(EXIT_TEMPFAIL)
+            );
+            assert!(
+                solstone_core::PermissionStore::open(root)
+                    .get_permission(&key_a)
+                    .unwrap()
+                    .and_then(|r| r.read)
+                    .is_none(),
+                "clear must revoke read grant even when agent-state.json is corrupt"
+            );
+            fs::write(&state_path, saved).unwrap();
+
+            // Clear on an unmigrated pre-upgrade key (no agent-state.json, no read row) succeeds
+            // and leaves tiles explicitly off.
+            let _ = tokens.create("pre-unmig").unwrap();
+            let id_pre = tokens
+                .list()
+                .unwrap()
+                .into_iter()
+                .find(|t| t.label == "pre-unmig")
+                .unwrap()
+                .id;
+            let key_pre = format!("bearer:{id_pre}");
+            fs::remove_file(&state_path).unwrap();
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Clear {
+                        target: McpTarget::Token {
+                            label: "pre-unmig".to_owned(),
+                        },
+                    }
+                ),
+                ExitCode::SUCCESS
+            );
+            assert!(!solstone_core::read_tile_permission(root, &key_pre).unwrap());
+        }
+
+        #[cfg(not(feature = "tiles-mcp-dev"))]
+        {
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: None,
+                        categories: Vec::new(),
+                        facets: Vec::new(),
+                        places_precision: None,
+                        tiles: Some(true),
+                    }
+                ),
+                ExitCode::from(EXIT_UNAVAILABLE)
+            );
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: Some("everyday".to_owned()),
+                        categories: Vec::new(),
+                        facets: Vec::new(),
+                        places_precision: None,
+                        tiles: Some(false),
+                    }
+                ),
+                ExitCode::from(EXIT_UNAVAILABLE)
+            );
+            assert_eq!(
+                run_mcp_permission_at(
+                    root,
+                    McpPermissionCommand::Set {
+                        target: target_a(),
+                        preset: Some("everyday".to_owned()),
+                        categories: Vec::new(),
+                        facets: Vec::new(),
+                        places_precision: None,
+                        tiles: None,
+                    }
+                ),
+                ExitCode::SUCCESS
+            );
+        }
     }
 }

@@ -165,6 +165,7 @@ async fn run_endpoint_topology(
     shutdown_send: watch::Sender<bool>,
     mut shutdown_receive: watch::Receiver<bool>,
 ) -> Result<(), McpServiceError> {
+    let _ = crate::agent_state::ensure_tile_permission_migrated(&journal_root, false);
     while !capability_enabled(&journal_root) {
         tokio::select! {
             changed = shutdown_receive.changed() => {

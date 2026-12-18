@@ -1075,6 +1075,7 @@ pub(crate) async fn run_byo_door_at_root(
 ) -> Result<(), ()> {
     let root = state.root();
     let journal_root = root.canonical_path().to_path_buf();
+    let _ = crate::agent_state::ensure_tile_permission_migrated(&journal_root, false);
     let byo_dir = unix::open_byo_directory(root).map_err(|_| ())?;
     let ingress_address = ingress_address(&journal_root);
 

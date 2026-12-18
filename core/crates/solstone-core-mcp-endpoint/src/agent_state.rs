@@ -21,6 +21,8 @@ use crate::tokens::RandomSource;
 
 const ENDPOINT_DIRECTORY: &str = "mcp-endpoint";
 const AGENT_STATE_FILE: &str = "agent-state.json";
+const TOKENS_FILE: &str = "tokens.json";
+const OAUTH_FILE: &str = "oauth.json";
 const SCHEMA_VERSION: u64 = 1;
 
 #[derive(Debug)]
@@ -29,6 +31,34 @@ pub(crate) enum AgentStateError {
     Lock(LockError),
     Write(AtomicWriteError),
     Directory(PathError),
+}
+
+#[derive(Debug)]
+pub(crate) enum TileMigrationError {
+    Unreadable(PathBuf),
+    Lock(LockError),
+    Write(AtomicWriteError),
+    Directory(PathError),
+}
+
+impl From<TileMigrationError> for AgentStateError {
+    fn from(err: TileMigrationError) -> Self {
+        match err {
+            TileMigrationError::Unreadable(_) => Self::Unreadable,
+            TileMigrationError::Lock(l) => Self::Lock(l),
+            TileMigrationError::Write(w) => Self::Write(w),
+            TileMigrationError::Directory(d) => Self::Directory(d),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub(crate) enum TileLockedUpdateError<E> {
+    Conflict,
+    Migration(TileMigrationError),
+    State(AgentStateError),
+    Inner(E),
+    WriteAfterInner(AgentStateError),
 }
 
 fn format_message(formatter: &mut fmt::Formatter<'_>, message: fmt::Arguments<'_>) -> fmt::Result {
@@ -90,6 +120,7 @@ pub(crate) enum AgentStateEntry {
     Attempts(AttemptsRecord),
     MemorySource(MemorySourceRecord),
     TileSuggestions(TileSuggestionsRecord),
+    TilePermissionMigrated,
     /// An entry this binary doesn't know, kept as it was so a write here
     /// never erases what a newer binary stored.
     Unknown(Value),
@@ -236,6 +267,9 @@ fn parse_store(bytes: &[u8]) -> Result<AgentStateStore, AgentStateError> {
                     enabled,
                 }));
             }
+            "tile_permission_migrated" => {
+                entries.push(AgentStateEntry::TilePermissionMigrated);
+            }
             _ => entries.push(AgentStateEntry::Unknown(item.clone())),
         }
     }
@@ -275,6 +309,11 @@ fn serialize_store(store: &AgentStateStore) -> Value {
                     "kind": "tile_suggestions",
                     "connection": r.connection,
                     "enabled": r.enabled,
+                }));
+            }
+            AgentStateEntry::TilePermissionMigrated => {
+                entries_json.push(json!({
+                    "kind": "tile_permission_migrated",
                 }));
             }
             AgentStateEntry::Unknown(value) => entries_json.push(value.clone()),
@@ -331,36 +370,21 @@ pub(crate) fn read_store(journal_root: &Path) -> Result<AgentStateStore, AgentSt
     read_store_from_path(&path)
 }
 
-/// Whether `connection` may advertise and invoke MCP tile suggestion tools.
-/// Package reads and suggestions are on unless the owner turned them off.
-/// Fails closed (`Err(AgentStateError::Unreadable)`) if `agent-state.json` is corrupt.
-#[cfg_attr(not(feature = "tiles-dev"), allow(dead_code))]
-pub(crate) fn tile_suggestions_enabled(
-    journal_root: &Path,
-    connection: &str,
-) -> Result<bool, AgentStateError> {
-    let store = read_store(journal_root)?;
-    for entry in store.entries.iter().rev() {
-        if let AgentStateEntry::TileSuggestions(record) = entry
-            && record.connection == connection
-        {
-            return Ok(record.enabled);
-        }
-    }
-    Ok(true)
+fn has_tile_permission_migrated(store: &AgentStateStore) -> bool {
+    store
+        .entries
+        .iter()
+        .any(|entry| matches!(entry, AgentStateEntry::TilePermissionMigrated))
 }
 
-/// Persist an explicit per-connection `tile_suggestions` toggle in `agent-state.json`.
-#[cfg(feature = "tiles-dev")]
-pub(crate) fn set_tile_suggestions_enabled(
-    journal_root: &Path,
-    connection: &str,
-    enabled: bool,
-) -> Result<(), AgentStateError> {
-    ensure_directory(journal_root)?;
-    let path = agent_state_path(journal_root);
-    let _lock = hold_lock(&path, default_lock_options()).map_err(AgentStateError::Lock)?;
-    let mut store = read_store_from_path(&path)?;
+fn is_owner_paused_in_store(store: &AgentStateStore, connection: &str) -> bool {
+    store
+        .entries
+        .iter()
+        .any(|entry| matches!(entry, AgentStateEntry::OwnerPause(r) if r.connection == connection))
+}
+
+fn set_tile_entry(store: &mut AgentStateStore, connection: &str, enabled: bool) {
     store.entries.retain(|entry| {
         !matches!(
             entry,
@@ -373,7 +397,226 @@ pub(crate) fn set_tile_suggestions_enabled(
             connection: connection.to_owned(),
             enabled,
         }));
+}
+
+fn eval_tile_suggestions(
+    store: &AgentStateStore,
+    journal_root: &Path,
+    connection: &str,
+) -> Result<bool, AgentStateError> {
+    for entry in store.entries.iter().rev() {
+        if let AgentStateEntry::TileSuggestions(record) = entry
+            && record.connection == connection
+        {
+            return Ok(record.enabled);
+        }
+    }
+    if has_tile_permission_migrated(store) {
+        return Ok(false);
+    }
+    let tokens_path = journal_root.join(ENDPOINT_DIRECTORY).join(TOKENS_FILE);
+    let oauth_path = journal_root.join(ENDPOINT_DIRECTORY).join(OAUTH_FILE);
+    let has_tokens = tokens_path
+        .try_exists()
+        .map_err(|_| AgentStateError::Unreadable)?;
+    let has_oauth = oauth_path
+        .try_exists()
+        .map_err(|_| AgentStateError::Unreadable)?;
+    if has_tokens || has_oauth {
+        Err(AgentStateError::Unreadable)
+    } else {
+        Ok(false)
+    }
+}
+
+/// One-time, idempotent, fail-closed migration preserving pre-upgrade tile access.
+///
+/// Global lock order: `oauth.json` -> `tokens.json` -> `agent-state.json` -> `permissions.json`.
+/// Never call while holding any of those locks.
+pub(crate) fn ensure_tile_permission_migrated_with_path(
+    journal_root: &Path,
+    write_marker_if_empty: bool,
+) -> Result<(), TileMigrationError> {
+    let path = agent_state_path(journal_root);
+    let store =
+        read_store_from_path(&path).map_err(|_| TileMigrationError::Unreadable(path.clone()))?;
+    if has_tile_permission_migrated(&store) {
+        return Ok(());
+    }
+    let tokens_path = journal_root.join(ENDPOINT_DIRECTORY).join(TOKENS_FILE);
+    let oauth_path = journal_root.join(ENDPOINT_DIRECTORY).join(OAUTH_FILE);
+    let has_tokens = tokens_path
+        .try_exists()
+        .map_err(|_| TileMigrationError::Unreadable(tokens_path.clone()))?;
+    let has_oauth = oauth_path
+        .try_exists()
+        .map_err(|_| TileMigrationError::Unreadable(oauth_path.clone()))?;
+    if !write_marker_if_empty && !has_tokens && !has_oauth {
+        return Ok(());
+    }
+    ensure_directory(journal_root).map_err(|err| match err {
+        AgentStateError::Directory(d) => TileMigrationError::Directory(d),
+        AgentStateError::Lock(l) => TileMigrationError::Lock(l),
+        AgentStateError::Write(w) => TileMigrationError::Write(w),
+        AgentStateError::Unreadable => TileMigrationError::Unreadable(path.clone()),
+    })?;
+    let _oauth_lock =
+        hold_lock(&oauth_path, default_lock_options()).map_err(TileMigrationError::Lock)?;
+    let _tokens_lock =
+        hold_lock(&tokens_path, default_lock_options()).map_err(TileMigrationError::Lock)?;
+    let _state_lock = hold_lock(&path, default_lock_options()).map_err(TileMigrationError::Lock)?;
+    let mut store =
+        read_store_from_path(&path).map_err(|_| TileMigrationError::Unreadable(path.clone()))?;
+    if has_tile_permission_migrated(&store) {
+        return Ok(());
+    }
+    let tokens = crate::tokens::TokenStore::open(journal_root)
+        .list()
+        .map_err(|err| match err {
+            crate::tokens::TokenStoreError::Lock(l) => TileMigrationError::Lock(l),
+            _ => TileMigrationError::Unreadable(tokens_path.clone()),
+        })?;
+    let grants = crate::oauth::store::OAuthStore::open(journal_root)
+        .list_grants()
+        .map_err(|err| match err {
+            crate::oauth::store::OAuthStoreError::Lock(l) => TileMigrationError::Lock(l),
+            _ => TileMigrationError::Unreadable(oauth_path.clone()),
+        })?;
+    let live_keys = tokens
+        .into_iter()
+        .map(|token| format!("bearer:{}", token.id))
+        .chain(
+            grants
+                .into_iter()
+                .map(|grant| format!("oauth:{}", grant.id)),
+        );
+    for key in live_keys {
+        let already_recorded = store.entries.iter().any(
+            |entry| matches!(entry, AgentStateEntry::TileSuggestions(r) if r.connection == key),
+        );
+        if !already_recorded {
+            store
+                .entries
+                .push(AgentStateEntry::TileSuggestions(TileSuggestionsRecord {
+                    connection: key,
+                    enabled: true,
+                }));
+        }
+    }
+    store.entries.push(AgentStateEntry::TilePermissionMigrated);
+    write_store_to_path(&path, &store).map_err(|err| match err {
+        AgentStateError::Write(w) => TileMigrationError::Write(w),
+        AgentStateError::Lock(l) => TileMigrationError::Lock(l),
+        AgentStateError::Directory(d) => TileMigrationError::Directory(d),
+        AgentStateError::Unreadable => TileMigrationError::Unreadable(path),
+    })
+}
+
+pub(crate) fn ensure_tile_permission_migrated(
+    journal_root: &Path,
+    write_marker_if_empty: bool,
+) -> Result<(), AgentStateError> {
+    ensure_tile_permission_migrated_with_path(journal_root, write_marker_if_empty)
+        .map_err(AgentStateError::from)
+}
+
+/// Whether `connection` may advertise and invoke MCP tile tools.
+///
+/// Strictly read-only on disk (safe while holding `oauth.json` lock).
+/// Returns an explicit per-connection entry when present; otherwise returns `false`
+/// after migration (or on an empty journal) and `Err(AgentStateError::Unreadable)`
+/// if the store is unreadable or unmigrated while `tokens.json`/`oauth.json` exists.
+pub(crate) fn tile_suggestions_enabled(
+    journal_root: &Path,
+    connection: &str,
+) -> Result<bool, AgentStateError> {
+    let store = read_store(journal_root)?;
+    eval_tile_suggestions(&store, journal_root, connection)
+}
+
+/// Persist an explicit per-connection `tile_suggestions` setting in `agent-state.json`.
+pub(crate) fn set_tile_suggestions_enabled(
+    journal_root: &Path,
+    connection: &str,
+    enabled: bool,
+) -> Result<(), AgentStateError> {
+    ensure_tile_permission_migrated(journal_root, true)?;
+    set_tile_suggestions_enabled_without_migration(journal_root, connection, enabled)
+}
+
+/// Persist `tile_suggestions` without invoking migration (caller guarantees no
+/// pre-upgrade migration is needed and must not hold locks violating lock order).
+pub(crate) fn set_tile_suggestions_enabled_without_migration(
+    journal_root: &Path,
+    connection: &str,
+    enabled: bool,
+) -> Result<(), AgentStateError> {
+    ensure_directory(journal_root)?;
+    let path = agent_state_path(journal_root);
+    let _lock = hold_lock(&path, default_lock_options()).map_err(AgentStateError::Lock)?;
+    let mut store = read_store_from_path(&path)?;
+    set_tile_entry(&mut store, connection, enabled);
     write_store_to_path(&path, &store)
+}
+
+/// Remove any stored `tile_suggestions` entry for `connection` (used on revocation).
+/// No-op when `agent-state.json` does not exist.
+pub(crate) fn remove_tile_suggestions(
+    journal_root: &Path,
+    connection: &str,
+) -> Result<(), AgentStateError> {
+    let path = agent_state_path(journal_root);
+    if !path.try_exists().map_err(|_| AgentStateError::Unreadable)? {
+        return Ok(());
+    }
+    let _lock = hold_lock(&path, default_lock_options()).map_err(AgentStateError::Lock)?;
+    let mut store = read_store_from_path(&path)?;
+    let before = store.entries.len();
+    store.entries.retain(|entry| {
+        !matches!(
+            entry,
+            AgentStateEntry::TileSuggestions(record) if record.connection == connection
+        )
+    });
+    if store.entries.len() != before {
+        write_store_to_path(&path, &store)?;
+    }
+    Ok(())
+}
+
+/// Run `op` (which receives the connection's owner-paused flag read from the locked
+/// `agent-state.json` store and must NOT re-lock `agent-state.json`) while holding
+/// `agent-state.json.lock`, verifying `expected` (when `Some`) before running `op`,
+/// then atomically writing `enabled`.
+///
+/// Global lock order: `oauth.json` -> `tokens.json` -> `agent-state.json` -> `permissions.json`.
+pub(crate) fn with_tile_suggestions_update_locked<T, E>(
+    journal_root: &Path,
+    connection: &str,
+    expected: Option<bool>,
+    enabled: bool,
+    op: impl FnOnce(bool) -> Result<T, E>,
+) -> Result<T, TileLockedUpdateError<E>> {
+    ensure_tile_permission_migrated_with_path(journal_root, true)
+        .map_err(TileLockedUpdateError::Migration)?;
+    ensure_directory(journal_root).map_err(TileLockedUpdateError::State)?;
+    let path = agent_state_path(journal_root);
+    let _lock = hold_lock(&path, default_lock_options())
+        .map_err(AgentStateError::Lock)
+        .map_err(TileLockedUpdateError::State)?;
+    let mut store = read_store_from_path(&path).map_err(TileLockedUpdateError::State)?;
+    if let Some(exp) = expected {
+        let current = eval_tile_suggestions(&store, journal_root, connection)
+            .map_err(TileLockedUpdateError::State)?;
+        if current != exp {
+            return Err(TileLockedUpdateError::Conflict);
+        }
+    }
+    let owner_paused = is_owner_paused_in_store(&store, connection);
+    let value = op(owner_paused).map_err(TileLockedUpdateError::Inner)?;
+    set_tile_entry(&mut store, connection, enabled);
+    write_store_to_path(&path, &store).map_err(TileLockedUpdateError::WriteAfterInner)?;
+    Ok(value)
 }
 
 pub(crate) fn is_owner_paused(
@@ -904,5 +1147,210 @@ mod tests {
         }
         let attempts_6 = get_attempts_for_stamp(dir.path(), conn, Some(stamp)).unwrap();
         assert_eq!(attempts_6.count, 6);
+    }
+
+    #[test]
+    fn tile_permission_migration_preserves_existing_and_defaults_new_off() {
+        let dir = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root = dir.path();
+
+        // Reading on a brand-new empty journal does not create mcp-endpoint/.
+        assert!(!tile_suggestions_enabled(root, "bearer:absent").unwrap());
+        assert!(!root.join(ENDPOINT_DIRECTORY).exists());
+
+        // Seed pre-upgrade state directly on disk (no migration marker):
+        // - bearer:k-on: explicit on
+        // - bearer:k-off: explicit off
+        // - bearer:k-fallback-with-read: absent from agent-state, has permissions.json row
+        // - bearer:k-fallback-no-read: absent from agent-state, NO permissions.json row
+        // - bearer:k-paused: owner-paused, absent from agent-state
+        // - unknown entry preserved
+        ensure_directory(root).unwrap();
+        let tokens = crate::tokens::TokenStore::open(root);
+        let mk = |label: &str| {
+            let _ = tokens.create(label).unwrap();
+            tokens
+                .list()
+                .unwrap()
+                .into_iter()
+                .find(|t| t.label == label)
+                .unwrap()
+                .id
+        };
+        let k_on = mk("on");
+        let k_off = mk("off");
+        let k_fb_read = mk("fb-read");
+        let k_fb_none = mk("fb-none");
+        let k_paused = mk("paused");
+        // Reset agent-state.json to simulate pre-upgrade state without tile_permission_migrated.
+        let pre_doc = json!({
+            "schema": 1,
+            "entries": [
+                { "kind": "tile_suggestions", "connection": format!("bearer:{k_on}"), "enabled": true },
+                { "kind": "tile_suggestions", "connection": format!("bearer:{k_off}"), "enabled": false },
+                { "kind": "owner_pause", "connection": format!("bearer:{k_paused}"), "pause_id": "0123456789abcdef0123456789abcdef", "since": "2026-11-01T00:00:00Z" },
+                { "kind": "future_custom", "keep": 42 }
+            ]
+        });
+        fs::write(
+            agent_state_path(root),
+            serde_json::to_vec(&pre_doc).unwrap(),
+        )
+        .unwrap();
+        let perm_store = crate::permissions::PermissionStore::open(root);
+        perm_store
+            .set_permission(
+                &format!("bearer:{k_fb_read}"),
+                crate::permissions::ReadPermission::default_whole_journal(),
+            )
+            .unwrap();
+        let perm_path = root.join(ENDPOINT_DIRECTORY).join("permissions.json");
+        let perm_bytes_before = fs::read(&perm_path).unwrap();
+
+        // Duplicate-label TokenStore::create fails before migrating.
+        assert!(tokens.create("on").is_err());
+        assert!(
+            !read_store(root)
+                .unwrap()
+                .entries
+                .iter()
+                .any(|e| matches!(e, AgentStateEntry::TilePermissionMigrated))
+        );
+
+        // Creating a post-upgrade token lazily triggers migration first:
+        // existing keys keep their effective state; the new key starts off.
+        let k_new = mk("post-upgrade");
+        assert!(tile_suggestions_enabled(root, &format!("bearer:{k_on}")).unwrap());
+        assert!(!tile_suggestions_enabled(root, &format!("bearer:{k_off}")).unwrap());
+        assert!(tile_suggestions_enabled(root, &format!("bearer:{k_fb_read}")).unwrap());
+        assert!(tile_suggestions_enabled(root, &format!("bearer:{k_fb_none}")).unwrap());
+        assert!(tile_suggestions_enabled(root, &format!("bearer:{k_paused}")).unwrap());
+        assert!(
+            is_owner_paused(root, &format!("bearer:{k_paused}"))
+                .unwrap()
+                .is_some(),
+            "paused connection stays paused"
+        );
+        assert!(
+            !tile_suggestions_enabled(root, &format!("bearer:{k_new}")).unwrap(),
+            "post-upgrade key defaults to tiles off"
+        );
+        assert!(
+            perm_store
+                .get_permission(&format!("bearer:{k_fb_none}"))
+                .unwrap()
+                .is_none(),
+            "migration must not synthesize a permissions.json row"
+        );
+        assert_eq!(
+            fs::read(&perm_path).unwrap(),
+            perm_bytes_before,
+            "migration must not alter permissions.json bytes"
+        );
+        // Unknown entry preserved and migration is idempotent.
+        let after_first = fs::read(agent_state_path(root)).unwrap();
+        ensure_tile_permission_migrated(root, false).unwrap();
+        assert_eq!(fs::read(agent_state_path(root)).unwrap(), after_first);
+        let store = read_store(root).unwrap();
+        assert!(
+            store
+                .entries
+                .iter()
+                .any(|e| matches!(e, AgentStateEntry::Unknown(v) if v["keep"] == 42))
+        );
+    }
+
+    #[test]
+    fn tile_permission_fails_closed_on_corrupt_stores_and_revoke_stays_isolated() {
+        // 1. Corrupt agent-state.json without tokens.json/oauth.json fails closed.
+        let dir = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root = dir.path();
+        ensure_directory(root).unwrap();
+        fs::write(agent_state_path(root), b"{not json").unwrap();
+        assert!(matches!(
+            ensure_tile_permission_migrated(root, false),
+            Err(AgentStateError::Unreadable)
+        ));
+        assert!(matches!(
+            tile_suggestions_enabled(root, "bearer:x"),
+            Err(AgentStateError::Unreadable)
+        ));
+
+        // 2. Unmigrated valid tokens.json + corrupt oauth.json -> Err(Unreadable), never silent off.
+        let dir2 = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root2 = dir2.path();
+        let tokens = crate::tokens::TokenStore::open(root2);
+        let _ = tokens.create("existing").unwrap();
+        let k_id = tokens.list().unwrap().remove(0).id;
+        fs::remove_file(agent_state_path(root2)).unwrap();
+        let oauth_path = root2.join(ENDPOINT_DIRECTORY).join("oauth.json");
+        fs::write(&oauth_path, b"corrupt").unwrap();
+        let err = ensure_tile_permission_migrated_with_path(root2, false).unwrap_err();
+        assert!(matches!(err, TileMigrationError::Unreadable(ref p) if p == &oauth_path));
+        assert!(matches!(
+            tile_suggestions_enabled(root2, &format!("bearer:{k_id}")),
+            Err(AgentStateError::Unreadable)
+        ));
+        // TokenStore::revoke must still succeed when oauth.json and agent-state.json are corrupt.
+        fs::write(agent_state_path(root2), b"corrupt").unwrap();
+        assert!(tokens.revoke_by_id(&k_id).is_ok());
+
+        // 3. Corrupt tokens.json reports tokens.json path.
+        let dir3 = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root3 = dir3.path();
+        ensure_directory(root3).unwrap();
+        let tokens_path = root3.join(ENDPOINT_DIRECTORY).join("tokens.json");
+        fs::write(&tokens_path, b"corrupt").unwrap();
+        let err3 = ensure_tile_permission_migrated_with_path(root3, true).unwrap_err();
+        assert!(matches!(err3, TileMigrationError::Unreadable(ref p) if p == &tokens_path));
+    }
+
+    #[test]
+    fn with_tile_suggestions_update_locked_checks_expected_and_surfaces_inner_error() {
+        let dir = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root = dir.path();
+        set_tile_suggestions_enabled(root, "bearer:c", true).unwrap();
+
+        // Mismatched expected returns Conflict without invoking op or changing stored value.
+        let mut called = false;
+        let res: Result<(), TileLockedUpdateError<&str>> =
+            with_tile_suggestions_update_locked(root, "bearer:c", Some(false), false, |_| {
+                called = true;
+                Ok(())
+            });
+        assert!(matches!(res, Err(TileLockedUpdateError::Conflict)));
+        assert!(!called);
+        assert!(tile_suggestions_enabled(root, "bearer:c").unwrap());
+
+        // Inner error leaves agent-state.json untouched.
+        let res_err: Result<(), TileLockedUpdateError<&str>> =
+            with_tile_suggestions_update_locked(root, "bearer:c", Some(true), false, |_| {
+                Err("boom")
+            });
+        assert!(matches!(res_err, Err(TileLockedUpdateError::Inner("boom"))));
+        assert!(tile_suggestions_enabled(root, "bearer:c").unwrap());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn unreadable_directory_returns_err_instead_of_absent() {
+        use std::os::unix::fs::PermissionsExt;
+        // Skip if running as root (chmod 000 does not block root).
+        if std::fs::metadata("/proc/self")
+            .map(|m| {
+                use std::os::unix::fs::MetadataExt;
+                m.uid() == 0
+            })
+            .unwrap_or(false)
+        {
+            return;
+        }
+        let dir = TempDir::new_in(crate::test_scratch()).unwrap();
+        let ep = dir.path().join(ENDPOINT_DIRECTORY);
+        fs::create_dir_all(&ep).unwrap();
+        fs::set_permissions(&ep, fs::Permissions::from_mode(0o000)).unwrap();
+        let res = tile_suggestions_enabled(dir.path(), "bearer:x");
+        fs::set_permissions(&ep, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(matches!(res, Err(AgentStateError::Unreadable)));
     }
 }

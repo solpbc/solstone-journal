@@ -4509,3 +4509,29 @@ journal.window.agents.permission.summary.screen.with.screenshots = { $label } (�
 journal.window.agents.permission.summary.audio = အသံ
 
 journal.window.agents.permission.summary.screenshots = မျက်နှာပြင်ပုံများ
+
+journal.window.agents.tiles.permission.heading = tiles
+
+journal.window.agents.tiles.permission.label = tiles ဖတ်ခြင်းနှင့် အကြံပြုခြင်း
+
+journal.window.agents.tiles.permission.description = မည်သည့် tile ၏ ဖိုင်များကိုမဆို ဖတ်နိုင်ပြီး tiles မြင်ကွင်းတွင် သင်စစ်ဆေးနိုင်ရန် tile အသစ်များ သို့မဟုတ် အပ်ဒိတ်များကို အကြံပြုနိုင်သည်။ tile တစ်ခုက သိမ်းထားသည်များကို မဖတ်နိုင်ဘဲ သင်တစ်ဦးတည်းသာ tiles ကို ထည့်နိုင် သို့မဟုတ် အပ်ဒိတ်လုပ်နိုင်သည်။
+
+journal.window.agents.tiles.permission.summary = tiles ဖတ်ခြင်းနှင့် အကြံပြုခြင်း
+
+journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
+
+journal.window.agents.tiles.permission.unreadable = tiles ခွင့်ပြုချက်ကို ယခု မဖတ်နိုင်ပါ။ သင့်ဂျာနယ်က ပြန်ဖတ်နိုင်သည်အထိ tiles အသုံးပြုခွင့်ကို ပိတ်ထားမည်။
+
+journal.window.agents.connection.permissions.heading.all = { $agent_name } အတွက် ခွင့်ပြုချက်များ
+
+journal.window.agents.visible.text.access = အသုံးပြုခွင့်
+
+journal.window.agents.button.label.change.permissions = ခွင့်ပြုချက်များ ပြောင်း
+
+journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = ချိတ်ဆက်ထားသည့် အေးဂျင့်တိုင်း ကိုယ်ပိုင်မှတ်စု သိမ်းနိုင်၊ ပြန်ရှာနိုင်သည်။ ဤရွေးချယ်မှုများက ဂျာနယ်ဖတ်ခွင့်နှင့် tiles ကို ထိန်းချုပ်သည်။
+
+journal.window.oauth.receipt.tiles.note = အကြံပြုချက်များသည် tiles မြင်ကွင်းတွင် သင့်စစ်ဆေးမှုကို စောင့်ဆိုင်းနေသည်
+
+journal.window.oauth.scope.required.after.code.tiles = အချက်အလက်အမျိုးအစား အနည်းဆုံး တစ်မျိုး ရွေးပါ သို့မဟုတ် tiles ဖတ်ခြင်းနှင့် အကြံပြုခြင်းကို ရွေးပါ။ အချက်အလက်အမျိုးအစားများ ရွေးပါက သင့်ဂျာနယ်၏ ကဏ္ဍအားလုံးကို ဆက်ရွေးထားပါ သို့မဟုတ် အနည်းဆုံး ကဏ္ဍတစ်ခု ရွေးပါ။
+
+journal.window.oauth.reconnect.edit.heading.all = { $agent_name } အတွက် ခွင့်ပြုချက်များ ပြောင်း

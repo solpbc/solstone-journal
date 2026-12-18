@@ -1145,6 +1145,8 @@ fn post_json_rpc_with_origin(
             };
             // Non-mutating staleness check: leave `listed_while_paused` intact
             // for the next `tools/call` so a resource read never eats its signal.
+            #[cfg(feature = "tiles-dev")]
+            let _ = crate::agent_state::ensure_tile_permission_migrated(journal_root, false);
             let tools_list_changed = session_id.is_some_and(|session_id| {
                 sessions.tools_list_is_stale(
                     session_id,
@@ -1164,6 +1166,8 @@ fn post_json_rpc_with_origin(
             )
         }
         Ok(McpMethod::ToolsList) => {
+            #[cfg(feature = "tiles-dev")]
+            let _ = crate::agent_state::ensure_tile_permission_migrated(journal_root, false);
             let pause = match check_connection_pause(journal_root, verified) {
                 Ok(p) => p,
                 Err(_) => {
@@ -1204,6 +1208,8 @@ fn post_json_rpc_with_origin(
             json_rpc_response(JsonRpcResponse::success(json_request.id.as_ref(), tools))
         }
         Ok(McpMethod::ToolsCall(tool_name)) => {
+            #[cfg(feature = "tiles-dev")]
+            let _ = crate::agent_state::ensure_tile_permission_migrated(journal_root, false);
             let pause = match check_connection_pause(journal_root, verified) {
                 Ok(p) => p,
                 Err(_) => {
@@ -2652,17 +2658,7 @@ mod tests {
             .iter()
             .map(|tool| tool["name"].as_str().unwrap())
             .collect::<Vec<_>>();
-        assert_eq!(
-            names,
-            [
-                "save_memory",
-                "recall_memory",
-                #[cfg(feature = "tiles-dev")]
-                "read_tiles",
-                #[cfg(feature = "tiles-dev")]
-                "edit_tile",
-            ]
-        );
+        assert_eq!(names, ["save_memory", "recall_memory"]);
     }
 
     fn advertised_facets(list: &Value, tool: &str) -> Vec<String> {
@@ -2744,10 +2740,6 @@ mod tests {
                 "fetch",
                 "list_transcripts",
                 "get_transcript",
-                #[cfg(feature = "tiles-dev")]
-                "read_tiles",
-                #[cfg(feature = "tiles-dev")]
-                "edit_tile",
             ]
         );
         assert_eq!(
@@ -2796,10 +2788,7 @@ mod tests {
         )
         .await
         .0;
-        assert_eq!(
-            list["result"]["tools"].as_array().unwrap().len(),
-            if cfg!(feature = "tiles-dev") { 14 } else { 12 }
-        );
+        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 12);
 
         // Control: while the grant has not moved, nothing is flagged.
         let fresh = post_json_with_headers(
@@ -2980,10 +2969,7 @@ mod tests {
         )
         .await
         .0;
-        assert_eq!(
-            list["result"]["tools"].as_array().unwrap().len(),
-            if cfg!(feature = "tiles-dev") { 14 } else { 12 }
-        );
+        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 12);
         let search = post_json_with_headers(
             &mut client,
             &token.token,
@@ -7082,7 +7068,9 @@ mod unit_tests {
             .store
             .complete_confirm_pairing(
                 &verified_id,
-                Some(crate::permissions::ReadPermission::default_whole_journal()),
+                Some(crate::oauth::store::ConsentChoice::read(
+                    crate::permissions::ReadPermission::default_whole_journal(),
+                )),
                 &binding,
             )
             .unwrap()
