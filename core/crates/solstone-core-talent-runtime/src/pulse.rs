@@ -442,7 +442,8 @@ fn read_sense_evidence(segment_dir: &Path, segment: &str, gaps: &mut Vec<Copy>) 
         }
     };
     solstone_core_transcripts::ground_glow_quotes(segment_dir, &mut sense);
-    let quotes: Vec<_> = sense
+    let glow = segment_dir.join("glow.json").try_exists().unwrap_or(true);
+    let mut quotes: Vec<_> = sense
         .get("quotes")
         .and_then(Value::as_array)
         .into_iter()
@@ -451,8 +452,24 @@ fn read_sense_evidence(segment_dir: &Path, segment: &str, gaps: &mut Vec<Copy>) 
             let text = bounded_evidence_text(quote.get("text")?, 240)?;
             Some(json!({"text": text, "speaker": quote.get("speaker").and_then(|value| bounded_evidence_text(value, 80))}))
         })
-        .take(4)
+        .take(if glow {8} else {4})
         .collect();
+    // Keep the four-quote text budget. Resample from the full selection
+    // each time so a long preview never pushes out the closing words.
+    if glow && quotes.len() > 4 {
+        for limit in (4..=quotes.len()).rev() {
+            let sample = solstone_core_transcripts::sample_glow_quotes(&quotes, limit);
+            if sample
+                .iter()
+                .map(|q| q["text"].as_str().unwrap_or_default().chars().count())
+                .sum::<usize>()
+                <= 4 * 240
+            {
+                quotes = sample;
+                break;
+            }
+        }
+    }
     let entities: Vec<_> = sense
         .get("entities")
         .and_then(Value::as_array)
@@ -782,6 +799,53 @@ mod tests {
         assert!(!evidence.to_string().contains("unrelated_field"));
         assert_eq!(window.segments, 1);
         assert!(gaps.is_empty());
+    }
+
+    #[cfg(feature = "glow-dev")]
+    #[test]
+    fn glow_samples_the_recording_and_pulse_rechecks_every_word() {
+        let root = tempfile::tempdir().unwrap();
+        let dir =
+            solstone_core_segment::glow::fixture_frames(root.path(), &[("voice", 0, b"voice")]);
+        let talents = dir.join("talents");
+        fs::create_dir(&talents).unwrap();
+        for (len, expected) in [
+            (1, vec![0, 4, 7, 11, 15, 19, 22, 26]),
+            (205, vec![0, 7, 19, 26]),
+        ] {
+            let phrase = |i| format!("{} spoken phrase {i}.", "a".repeat(len));
+            let header = json!({"raw":"glow-0.gwav","_solstone_processing":{"state":"analyzed","handler":"transcribe"}});
+            let lines = (0..27)
+                .map(|i| json!({"text":phrase(i)}).to_string())
+                .collect::<Vec<_>>()
+                .join("\n");
+            let source = dir.join("glow-0.gtext");
+            fs::write(&source, format!("{header}\n{lines}\n")).unwrap();
+            let quotes = (0..27)
+                .rev()
+                .chain([22, 22])
+                .map(|i| json!({"text":phrase(i)}))
+                .collect::<Vec<_>>();
+            let mut sense = json!({"quotes":quotes});
+            solstone_core_transcripts::ground_glow_quotes(&dir, sense.as_object_mut().unwrap());
+            assert_eq!(sense["quotes"].as_array().unwrap().len(), 8);
+            fs::write(talents.join("sense.json"), sense.to_string()).unwrap();
+            let packet = read_sense_evidence(&dir, "segment", &mut vec![]);
+            assert_eq!(
+                packet["quotes"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|q| q["text"].as_str().unwrap())
+                    .collect::<Vec<_>>(),
+                expected.into_iter().map(phrase).collect::<Vec<_>>()
+            );
+            fs::remove_file(source).unwrap();
+            assert_eq!(
+                read_sense_evidence(&dir, "segment", &mut vec![])["quotes"],
+                json!([])
+            );
+        }
     }
 
     #[test]

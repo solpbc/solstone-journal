@@ -116,12 +116,38 @@ pub fn ground_glow_quotes(dir: &Path, sense: &mut Map<String, Value>) {
             (words, tokens)
         })
         .collect::<Vec<_>>();
-    *quotes=quotes.iter().filter_map(|q|{
-        let quoted=q.get("text")?.as_str()?.split_whitespace().map(normalize).collect::<Vec<_>>();
-        if !(3..=30).contains(&quoted.len()) || quoted.iter().all(String::is_empty){return None;}
-        let (words,index)=speech.iter().find_map(|(words,tokens)|tokens.windows(quoted.len()).position(|w|w==quoted).map(|i|(words,i)))?;
-        Some(serde_json::json!({"speaker":OWNER_VOICE,"text":words[index..index+quoted.len()].join(" ")}))
-    }).take(8).collect();
+    // A model can list quotes out of order or repeat a passage. Use its
+    // position in the source as the identity and order for sampling.
+    let mut grounded = BTreeMap::new();
+    for quote in quotes.iter() {
+        let Some(text) = quote.get("text").and_then(Value::as_str) else {
+            continue;
+        };
+        let quoted = text.split_whitespace().map(normalize).collect::<Vec<_>>();
+        if !(3..=30).contains(&quoted.len()) || quoted.iter().all(String::is_empty) {
+            continue;
+        }
+        for (line, (words, tokens)) in speech.iter().enumerate() {
+            if let Some(start) = tokens.windows(quoted.len()).position(|w| w == quoted) {
+                let end = start + quoted.len();
+                grounded.entry((line,start,end)).or_insert_with(||serde_json::json!({"speaker":OWNER_VOICE,"text":words[start..end].join(" ")}));
+                break;
+            }
+        }
+    }
+    *quotes = sample_glow_quotes(&grounded.into_values().collect::<Vec<_>>(), 8);
+}
+
+/// Include both ends and the nearest evenly spaced interior passages.
+pub fn sample_glow_quotes(quotes: &[Value], limit: usize) -> Vec<Value> {
+    let count = limit.min(quotes.len());
+    if count < 2 {
+        return quotes[..count].to_vec();
+    }
+    let steps = count - 1;
+    (0..count)
+        .map(|i| quotes[(i * (quotes.len() - 1) + steps / 2) / steps].clone())
+        .collect()
 }
 
 /// Who a voice-identified transcript line is attributed to. Only acoustic

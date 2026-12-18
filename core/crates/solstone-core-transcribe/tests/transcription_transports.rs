@@ -1307,6 +1307,19 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
 
     let pcm = vec![0.25_f32; 320];
     let mut session = ParakeetIpcSession::new();
+    // A live call owns the helper. A short-budget repair must not send
+    // even a health request or consume the server's first transcription.
+    let turn = solstone_core_journal_io::locking::hold_lock(
+        journal.path().join("health/parakeet-inference"),
+        Default::default(),
+    )
+    .unwrap();
+    assert!(
+        matches!(session.transcribe_pcm(journal.path(),&pcm,Duration::from_millis(80)),
+        ParakeetTranscribe::Deferred {ref reason} if reason=="server_not_ready")
+    );
+    assert!(recorded_ids.lock().unwrap().is_empty());
+    drop(turn);
     match session.transcribe_pcm(journal.path(), &pcm, IO_TIMEOUT) {
         ParakeetTranscribe::Ok { words, text } => {
             assert_eq!(text, "hello world");

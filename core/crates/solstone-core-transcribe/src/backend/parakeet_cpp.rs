@@ -45,8 +45,24 @@ pub(crate) struct ParakeetConnection;
 /// require `HealthStatus::Ready`. Retryable failures use `reason = "server_not_ready"`
 /// so `solstone_core_processing_record::predicate::is_failure_exhausted` keeps
 /// deferrals exhaustion-exempt.
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(all(feature = "test-hooks", any(target_os = "linux", windows)))]
 pub(crate) fn connect_ipc(journal_path: &Path) -> Result<ParakeetConnection, TranscribeError> {
+    connect_before(journal_path, std::time::Instant::now() + HEALTH_TIMEOUT)
+}
+
+#[cfg(any(target_os = "linux", windows))]
+fn remaining(deadline: std::time::Instant) -> Result<Duration, ClientError> {
+    deadline
+        .checked_duration_since(std::time::Instant::now())
+        .filter(|d| !d.is_zero())
+        .ok_or_else(|| ClientError::Io(io::ErrorKind::TimedOut.into()))
+}
+
+#[cfg(any(target_os = "linux", windows))]
+fn connect_before(
+    journal_path: &Path,
+    deadline: std::time::Instant,
+) -> Result<ParakeetConnection, TranscribeError> {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_io()
         .enable_time()
@@ -54,8 +70,11 @@ pub(crate) fn connect_ipc(journal_path: &Path) -> Result<ParakeetConnection, Tra
         .map_err(|error| failure("local_protocol_error", error.to_string()))?;
     let client = runtime
         .block_on(async {
-            let mut client = connect_journal(journal_path, HEALTH_TIMEOUT).await?;
-            let health = client.health(HEALTH_TIMEOUT).await?;
+            let mut client =
+                connect_journal(journal_path, HEALTH_TIMEOUT.min(remaining(deadline)?)).await?;
+            let health = client
+                .health(HEALTH_TIMEOUT.min(remaining(deadline)?))
+                .await?;
             if health.status != HealthStatus::Ready {
                 return Err(ClientError::Remote(
                     solstone_core_parakeet_wire::ErrorResponse::new(
@@ -133,31 +152,58 @@ fn send_chunk_with_reconnect(
     samples: &[f32],
     timeout: Duration,
 ) -> Result<NormalizedTranscript, TranscribeError> {
-    if slot.is_none() {
-        *slot = Some(connect_ipc(journal_path)?);
-    }
-    let was_used = slot
-        .as_ref()
-        .is_some_and(|connection| connection.requests_sent > 0);
-    match send_single_chunk(slot.as_mut().expect("connection opened"), samples, timeout) {
-        Ok(transcript) => Ok(transcript),
-        Err(error) => {
-            let can_reconnect = was_used && is_clean_disconnect(&error);
-            if should_drop_connection(&error) {
-                *slot = None;
-            }
-            if !can_reconnect {
-                return Err(map_client_error(error));
-            }
-            *slot = Some(connect_ipc(journal_path)?);
-            match send_single_chunk(slot.as_mut().expect("reconnected"), samples, timeout) {
-                Ok(transcript) => Ok(transcript),
-                Err(retry_error) => {
-                    if should_drop_connection(&retry_error) {
-                        *slot = None;
-                    }
-                    Err(map_client_error(retry_error))
+    use solstone_core_journal_io::{
+        LockError,
+        locking::{LockOptions, hold_lock},
+    };
+    use std::time::Instant;
+
+    // One helper per journal, one outstanding inference. Live, batch and
+    // separate processes may still decode, detect speech and label speakers
+    // concurrently. A supervised child exiting also releases its turn.
+    let start = Instant::now();
+    let deadline = start + timeout;
+    let _turn = hold_lock(
+        journal_path.join("health/parakeet-inference"),
+        LockOptions {
+            timeout,
+            ..Default::default()
+        },
+    )
+    .map_err(|err| match err {
+        LockError::Timeout(_) => {
+            log::warn!(
+                "parakeet admission timed out after {} ms",
+                start.elapsed().as_millis()
+            );
+            map_client_error(ClientError::Io(io::ErrorKind::TimedOut.into()))
+        }
+        LockError::Io { source, .. } => map_client_error(ClientError::Io(source)),
+    })?;
+    let wait_ms = start.elapsed().as_millis();
+    let started = Instant::now();
+    let mut reused = slot.as_ref().is_some_and(|conn| conn.requests_sent > 0);
+    loop {
+        if slot.is_none() {
+            *slot = Some(connect_before(journal_path, deadline)?);
+        }
+        let budget = remaining(deadline).map_err(map_client_error)?;
+        let result = send_single_chunk(slot.as_mut().expect("connection opened"), samples, budget);
+        log::debug!(
+            "parakeet inference wait_ms={wait_ms} request_ms={}",
+            started.elapsed().as_millis()
+        );
+        match result {
+            Ok(transcript) => return Ok(transcript),
+            Err(error) => {
+                let reconnect = reused && is_clean_disconnect(&error);
+                if reconnect || should_drop_connection(&error) {
+                    *slot = None;
                 }
+                if !reconnect {
+                    return Err(map_client_error(error));
+                }
+                reused = false;
             }
         }
     }
@@ -309,6 +355,20 @@ fn convert_normalized_transcript(
 #[cfg(any(target_os = "linux", windows))]
 fn map_client_error(error: ClientError) -> TranscribeError {
     if error.is_retryable() {
+        use solstone_core_parakeet_wire::ErrorCode;
+        let cause = match &error {
+            ClientError::Remote(e) if e.code == ErrorCode::Busy => "busy",
+            ClientError::Remote(e) if e.code == ErrorCode::NotReady => "loading",
+            ClientError::Remote(e) if e.code == ErrorCode::DeadlineExceeded => "deadline",
+            ClientError::Io(e) | ClientError::Frame(FrameError::Io(e))
+                if e.kind() == io::ErrorKind::TimedOut =>
+            {
+                "timeout"
+            }
+            ClientError::Remote(_) => "remote",
+            _ => "transport",
+        };
+        log::warn!("parakeet deferred cause={cause}");
         return deferred(
             "server_not_ready",
             crate::TranscribeDetail::message(

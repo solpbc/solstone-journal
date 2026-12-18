@@ -82,6 +82,9 @@ pub trait SenseExecutor: Send + Sync {
 }
 
 struct Job {
+    // A deferred live file stays pending in this segment until one retry
+    // finishes. Waiting occupies neither a handler nor a memory permit.
+    retry_at: Option<Instant>,
     camera: Option<Arc<solstone_core_depict::glow_frames::Plan>>,
     item: WorkItem,
     spec: HandlerSpec,
@@ -866,6 +869,7 @@ impl SenseDispatcher {
             let queued = if let Some(queue) = self.queues.get(handler) {
                 let mut queue = queue.lock().expect("sense handler queue");
                 queue.enqueue(Job {
+                    retry_at: None,
                     camera: (handler == "depict"
                         && path.extension().is_some_and(|e| e == "gframe"))
                     .then(|| Arc::clone(camera.get_or_insert_with(Arc::default))),
@@ -1161,6 +1165,48 @@ fn resolve_program_from_current_exe() -> Result<PathBuf, DispatcherResolveError>
     resolve_dispatcher_in(executable.parent().unwrap_or_else(|| Path::new(".")))
 }
 
+impl Job {
+    fn ready(&self, now: Instant) -> bool {
+        self.retry_at.is_none_or(|due| now >= due)
+    }
+
+    fn retryable(&self) -> bool {
+        let file = &self.item.file_path;
+        if self.item.context.batch
+            || crate::registry::is_library_photo_raw(file)
+            || crate::registry::is_email_attachment_raw(file)
+        {
+            return false;
+        }
+        let Some(record) = record_before(file) else {
+            return false;
+        };
+        if record["state"] != "failed"
+            || record["handler"] != self.item.handler
+            || solstone_core_processing_record::is_failure_exhausted(&record)
+        {
+            return false;
+        }
+        let Some(reason) = record["reason_code"].as_str() else {
+            return false;
+        };
+        match self.item.handler.as_str() {
+            "transcribe" => matches!(reason, "server_not_ready" | "no_port"),
+            "depict" => solstone_core_depict::local_model_starting(reason),
+            _ => false,
+        }
+    }
+
+    fn should_retry(&self, exit: i32) -> bool {
+        self.retry_at.is_none() && matches!(exit, PROVIDER_BLOCKED | 1) && self.retryable()
+    }
+
+    fn requeue(mut self, queue: &Mutex<HandlerQueue>) {
+        self.retry_at = Some(Instant::now() + Duration::from_secs(5));
+        queue.lock().expect("sense handler queue").jobs.push(self);
+    }
+}
+
 struct HandlerQueue {
     jobs: Vec<Job>,
     worker_count: usize,
@@ -1185,10 +1231,12 @@ impl HandlerQueue {
     }
 
     fn pop_best(&mut self) -> Option<Job> {
+        let now = Instant::now();
         let best_index = self
             .jobs
             .iter()
             .enumerate()
+            .filter(|(_, job)| job.ready(now))
             .min_by_key(|(_, job)| job.priority.sort_key())
             .map(|(index, _)| index)?;
         Some(self.jobs.remove(best_index))
@@ -1198,10 +1246,10 @@ impl HandlerQueue {
         let Some(current) = job.as_ref() else {
             return false;
         };
-        let strictly_better = self
-            .jobs
-            .iter()
-            .any(|queued| queued.priority.sort_key() < current.priority.sort_key());
+        let now = Instant::now();
+        let strictly_better = self.jobs.iter().any(|queued| {
+            queued.ready(now) && queued.priority.sort_key() < current.priority.sort_key()
+        });
         if strictly_better {
             self.jobs.push(job.take().unwrap());
             true
@@ -1405,8 +1453,11 @@ fn run_job(
 ) {
     let locale = worker_context.batch.terminal_locale.unwrap_or(ENGLISH);
     let admission_stopping = || {
-        let state = state.lock().expect("sense state");
-        state.stopping
+        worker_context
+            .executor
+            .as_ref()
+            .is_some_and(|executor| executor.cancelled())
+            || state.lock().expect("sense state").stopping
     };
     let stage = job.item.handler.clone();
     let segment_context = job.item.context.clone();
@@ -1439,55 +1490,94 @@ fn run_job(
         finish();
         return;
     }
+    let admitted = worker_context.admission.wait(
+        &stage,
+        &job.config,
+        admission_stopping,
+        |available, floor| {
+            if let Some(scope) = scope {
+                scope.checkpoint(true);
+            }
+            let _ = outbound.send(Outbound {
+                tract: "observe",
+                event: "memory_throttle_started",
+                fields: events::throttle_started(
+                    &stage,
+                    available / (1024 * 1024),
+                    floor / (1024 * 1024),
+                ),
+            });
+        },
+        |waited| {
+            let _ = outbound.send(Outbound {
+                tract: "observe",
+                event: "memory_throttle_completed",
+                fields: events::throttle_completed(&stage, waited),
+            });
+        },
+    );
+    if !admitted || admission_stopping() {
+        return;
+    }
+    let mut job_slot = Some(job);
+    {
+        let mut q = queue.lock().expect("sense handler queue");
+        if q.requeue_if_preempted(&mut job_slot) {
+            return;
+        }
+    }
+    let job = job_slot.expect("job was not preempted");
+    if job.retry_at.is_some() {
+        if unfinished_output(&file, &stage).is_none() {
+            finish();
+            return;
+        }
+        let config = read_config_in(locale, &worker_context.journal);
+        let paused = solstone_core_system::processing::paused_on_battery(&config);
+        if !job.retryable()
+            || !std::fs::symlink_metadata(&file).is_ok_and(|m| m.is_file())
+            || file
+                .parent()
+                .is_none_or(|dir| dir.join("tombstone.json").try_exists().unwrap_or(true))
+            || processing_deferred(&config)
+            || should_hold_admitted_file(
+                &file,
+                &stage,
+                paused || no_thinking_engine(&config),
+                paused,
+            )
+        {
+            if let Some(segment) = state.lock().expect("sense state").segments.get_mut(&key) {
+                segment.hold_note = Some("handler_deferred");
+            }
+            complete(
+                state,
+                outbound,
+                &worker_context.journal,
+                &key,
+                Some(&file),
+                None,
+                Some("handler_deferred"),
+                worker_context.batch.marker_policy,
+            );
+            worker_context.tally.defer();
+            return;
+        }
+    }
     let email_att_was_blocking = crate::registry::is_email_attachment_raw(&file)
         && file.parent().is_some_and(
             solstone_core_format::content::segment_items::has_unread_blocking_attachments,
         );
+    if job
+        .camera
+        .as_ref()
+        .is_some_and(|plan| plan.finish_if_skipped(&file, &admission_stopping))
+    {
+        finish();
+        return;
+    }
+    let before = record_before(&file);
     if let Some(executor) = &worker_context.executor {
-        let admitted = worker_context.admission.wait(
-            &stage,
-            &job.config,
-            || admission_stopping() || executor.cancelled(),
-            |available, floor| {
-                if let Some(scope) = scope {
-                    scope.checkpoint(true);
-                }
-                let _ = outbound.send(Outbound {
-                    tract: "observe",
-                    event: "memory_throttle_started",
-                    fields: events::throttle_started(
-                        &stage,
-                        available / (1024 * 1024),
-                        floor / (1024 * 1024),
-                    ),
-                });
-            },
-            |waited| {
-                let _ = outbound.send(Outbound {
-                    tract: "observe",
-                    event: "memory_throttle_completed",
-                    fields: events::throttle_completed(&stage, waited),
-                });
-            },
-        );
-        if !admitted {
-            return;
-        }
-        let mut job_slot = Some(job);
-        {
-            let mut q = queue.lock().expect("sense handler queue");
-            if q.requeue_if_preempted(&mut job_slot) {
-                return;
-            }
-        }
-        let job = job_slot.expect("job was not preempted");
-        if job.camera.as_ref().is_some_and(|plan| {
-            plan.finish_if_skipped(&file, &|| admission_stopping() || executor.cancelled())
-        }) {
-            finish();
-            return;
-        }
-        let before = record_before(&file);
         let cancel =
             std::sync::atomic::AtomicBool::new(state.lock().expect("sense state").stopping);
         let result = if executor.cancelled() {
@@ -1505,6 +1595,10 @@ fn run_job(
             result
         };
         match result {
+            SenseJobResult::Finished(code) if job.should_retry(code) && !admission_stopping() => {
+                job.requeue(queue);
+                return;
+            }
             SenseJobResult::Finished(0) => {
                 state.lock().expect("sense state").health.success();
                 let marker_succeeded = complete_checked(
@@ -1686,49 +1780,6 @@ fn run_job(
             return;
         }
     };
-    let admitted = worker_context.admission.wait(
-        &stage,
-        &job.config,
-        admission_stopping,
-        |available, floor| {
-            let _ = outbound.send(Outbound {
-                tract: "observe",
-                event: "memory_throttle_started",
-                fields: events::throttle_started(
-                    &stage,
-                    available / (1024 * 1024),
-                    floor / (1024 * 1024),
-                ),
-            });
-        },
-        |waited| {
-            let _ = outbound.send(Outbound {
-                tract: "observe",
-                event: "memory_throttle_completed",
-                fields: events::throttle_completed(&stage, waited),
-            });
-        },
-    );
-    if !admitted {
-        return;
-    }
-    let mut job_slot = Some(job);
-    {
-        let mut q = queue.lock().expect("sense handler queue");
-        if q.requeue_if_preempted(&mut job_slot) {
-            return;
-        }
-    }
-    let job = job_slot.expect("job was not preempted");
-    if job
-        .camera
-        .as_ref()
-        .is_some_and(|plan| plan.finish_if_skipped(&file, &admission_stopping))
-    {
-        finish();
-        return;
-    }
-    let before = record_before(&file);
     let mut companions = PhotoCompanions::reserve(queue, &job);
     // The child only reads the grant. Unlinking it asks the child to return at
     // the next revision boundary while preserving a reading already in flight.
@@ -1954,6 +2005,11 @@ fn run_job(
         // its companions; live work wins the next ordinary queue pick.
         queue.lock().expect("sense handler queue").jobs.push(job);
         cleanup_async(locale, process, &worker_context.cleanups, false);
+        return;
+    }
+    if exit.is_some_and(|code| job.should_retry(code)) && !admission_stopping() {
+        cleanup_async(locale, process, &worker_context.cleanups, true);
+        job.requeue(queue);
         return;
     }
     if exit == Some(0)
@@ -3018,6 +3074,77 @@ mod tests {
         );
     }
 
+    #[cfg(all(feature = "full-tests", unix))]
+    #[test]
+    fn live_media_retries_only_the_deferred_file_before_one_observed_event() {
+        use std::fs;
+        use std::os::unix::fs::PermissionsExt;
+        for outage in [false, true] {
+            let temp = tempfile::tempdir().unwrap();
+            let dir = temp.path().join("chronicle/20260812/one/120000_1");
+            fs::create_dir_all(&dir).unwrap();
+            for file in ["audio.flac", "audio2.flac"] {
+                fs::write(dir.join(file), b"audio").unwrap();
+            }
+            if outage {
+                fs::write(dir.join("outage"), b"").unwrap();
+            }
+            let fixture = temp.path().join("transcriber");
+            fs::write(&fixture,r#"#!/bin/sh
+output="${2%.*}.jsonl"
+echo x >> "$2.calls"
+if [ "$(basename "$2")" = audio.flac ] && { [ ! -f "$output" ] || [ -f "$(dirname "$2")/outage" ]; }; then
+  printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processing.v1","state":"failed","reason_code":"server_not_ready","handler":"transcribe","input_size":5,"attempts":1}}\n' > "$output"
+  exit 69
+fi
+printf '{"raw":"%s","_solstone_processing":{"schema":"solstone.processing.v1","state":"empty","reason_code":"no_speech","handler":"transcribe","input_size":5}}\n' "$(basename "$2")" > "$output"
+"#).unwrap();
+            fs::set_permissions(&fixture, fs::Permissions::from_mode(0o755)).unwrap();
+            let (outbound, rx) = mpsc::channel();
+            let dispatcher = SenseDispatcher::new_with_fixture_program(
+                temp.path().to_path_buf(),
+                false,
+                false,
+                outbound,
+                fixture,
+            );
+            let mut msg = observing("one", "120000_1");
+            msg.extra
+                .insert("files".into(), json!(["audio.flac", "audio2.flac"]));
+            dispatcher.handle(&msg);
+            let event = loop {
+                let e = rx.recv_timeout(Duration::from_secs(15)).unwrap();
+                if e.event == "observed" {
+                    break e;
+                }
+            };
+            assert!(dispatcher.stop_and_wait());
+            assert_eq!(
+                fs::read_to_string(dir.join("audio.flac.calls"))
+                    .unwrap()
+                    .lines()
+                    .count(),
+                2
+            );
+            assert_eq!(
+                fs::read_to_string(dir.join("audio2.flac.calls"))
+                    .unwrap()
+                    .lines()
+                    .count(),
+                1
+            );
+            assert_eq!(
+                event.fields.get("note").and_then(Value::as_str),
+                outage.then_some("handler_deferred")
+            );
+            assert!(!rx.try_iter().any(|e| e.event == "observed"));
+            assert_eq!(
+                unfinished_output(&dir.join("audio.flac"), "transcribe").is_some(),
+                outage
+            );
+        }
+    }
+
     #[cfg(all(test, feature = "full-tests"))]
     #[cfg(unix)]
     #[test]
@@ -3809,6 +3936,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
 
     fn test_job(handler: &'static str, file: &Path, priority: WorkPriority) -> Job {
         Job {
+            retry_at: None,
             camera: None,
             item: WorkItem {
                 context: SegmentContext {

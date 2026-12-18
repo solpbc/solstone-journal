@@ -138,6 +138,11 @@ impl DepictError {
     }
 }
 
+/// Temporary local startup failures can be retried without owner action.
+pub fn local_model_starting(code: &str) -> bool {
+    matches!(code, "local_model_loading" | "local_model_not_ready")
+}
+
 pub fn error_json_line(error: &DepictError) -> String {
     json!({
         "schema": ERROR_SCHEMA,
@@ -846,10 +851,17 @@ fn run_depict(
         Ok(Description::Generated(description)) => description.trim().to_owned(),
         Ok(Description::NoEngine) => return Ok(RunOutcome::NoEngine),
         Err(error) => {
+            // Preserve only the contract's readiness codes. A provider's
+            // detail may contain private input and is never a retry signal.
+            let reason = error
+                .reason_code()
+                .filter(|code| local_model_starting(code))
+                .unwrap_or(vocab::REASON_ANALYSIS_FAILED)
+                .to_owned();
             return publish_failed_analysis(
                 &publication,
                 error,
-                vocab::REASON_ANALYSIS_FAILED,
+                &reason,
                 redo,
                 hooks,
                 checkpoint,
@@ -2030,6 +2042,32 @@ mod tests {
         let header: Value = serde_json::from_str(&lines[0]).unwrap();
         assert!(header.get("text").is_none());
         header["_solstone_processing"].clone()
+    }
+
+    #[test]
+    fn local_readiness_failure_keeps_a_distinct_retry_reason() {
+        struct Cold;
+        impl WireClient for Cold {
+            fn execute(&self, _: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+                Ok(refused(
+                    RefusalReason::ProviderResponseInvalid,
+                    Some("local_model_loading"),
+                    true,
+                ))
+            }
+        }
+        let _env = lock_depict_env();
+        let (_root, image) = fixture_image();
+        let failure = run_with_clients(&image, false, &Cold, &NoDetector).unwrap_err();
+        assert_eq!(failure.exit_code(), 1);
+        let record = processing_record(&image.with_extension("jsonl"));
+        assert_eq!(record["reason_code"], "local_model_loading");
+        assert_eq!(record["attempts"], 1);
+        run_with_clients(&image, false, &SuccessWire, &NoDetector).unwrap();
+        assert_eq!(
+            read_processing_record_header(&image.with_extension("jsonl")).unwrap()["state"],
+            "analyzed"
+        );
     }
 
     #[test]

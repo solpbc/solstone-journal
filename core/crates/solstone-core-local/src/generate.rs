@@ -270,9 +270,8 @@ where
     let server = match connector(connect_input) {
         ConnectOutcome::Ready { server } => server,
         ConnectOutcome::Loading { reason } => return failure("model_loading", reason, None),
-        ConnectOutcome::NotReady { reason } | ConnectOutcome::Failed { reason } => {
-            return failure("model_not_ready", reason, None);
-        }
+        ConnectOutcome::NotReady { reason } => return connect_failure("not_ready", reason),
+        ConnectOutcome::Failed { reason } => return connect_failure("failed", reason),
     };
     generate_with_connected_server_at(input, transport, server, None, started, None)
 }
@@ -317,9 +316,8 @@ fn generate_with_transport_and_control<T: GenerateTransport>(
     ) {
         ConnectOutcome::Ready { server } => server,
         ConnectOutcome::Loading { reason } => return failure("model_loading", reason, None),
-        ConnectOutcome::NotReady { reason } | ConnectOutcome::Failed { reason } => {
-            return failure("model_not_ready", reason, None);
-        }
+        ConnectOutcome::NotReady { reason } => return connect_failure("not_ready", reason),
+        ConnectOutcome::Failed { reason } => return connect_failure("failed", reason),
     };
     generate_with_connected_server_at(input, transport, server, authority, started, control)
 }
@@ -464,6 +462,11 @@ fn generate_with_connected_server_at<T: GenerateTransport>(
         }
     };
     if preflight.failed || Instant::now() >= preflight.deadline {
+        log::warn!(
+            "local generation unavailable stage=preflight failed={} elapsed_ms={}",
+            preflight.failed,
+            started.elapsed().as_millis()
+        );
         return failure(
             "model_not_ready",
             "local authenticated preflight failed".into(),
@@ -2157,6 +2160,11 @@ fn number(value: Option<&Value>) -> Option<f64> {
         Value::Number(number) => number.as_f64(),
         _ => None,
     })
+}
+
+fn connect_failure(status: &str, detail: String) -> GenerateResult {
+    log::warn!("local generation unavailable stage=connect status={status}");
+    failure("model_not_ready", detail, None)
 }
 
 fn failure(reason_code: &str, detail: String, inference: Option<Inference>) -> GenerateResult {

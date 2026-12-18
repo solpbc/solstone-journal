@@ -160,12 +160,13 @@ fn filling_in_one_day_leaves_reading_all_of_history_to_the_end_of_the_walk() {
 #[cfg(feature = "glow-dev")]
 fn glow_siblings_settle_together_without_absorbing_the_next_send_or_ordinary_input() {
     for refresh_first in [false, true] {
-        check_glow_grouping(refresh_first);
+        check_glow_grouping(refresh_first, false);
+        check_glow_grouping(refresh_first, true);
     }
 }
 
 #[cfg(feature = "glow-dev")]
-fn check_glow_grouping(refresh_first: bool) {
+fn check_glow_grouping(refresh_first: bool, weak_edges: bool) {
     use serde_json::json;
     use sha2::{Digest, Sha256};
     let (_journal, _roots, context) = shots();
@@ -196,7 +197,12 @@ fn check_glow_grouping(refresh_first: bool) {
         .unwrap();
         fs::write(dir.join("events.jsonl"),json!({"record_type":"device_ingest","source":"glow","day":DAY,"stream":"shots","segment":key,"cid":"test","files":[{"written":"glow.json","size":bytes.len(),"sha256":digest}]}).to_string()).unwrap();
         let facet = if i == 0 { "personal" } else { "work" };
-        let sense = json!({"density":"active","content_type":(["planning","writing","work","work"][i]),"activity_summary":key,"facets":[{"facet":facet,"level":"high","activity":key}]});
+        let level = if weak_edges && matches!(i, 0 | 2) {
+            "low"
+        } else {
+            "high"
+        };
+        let sense = json!({"density":"active","content_type":(["planning","writing","work","work"][i]),"activity_summary":key,"entities":[{"name":key}],"facets":[{"facet":facet,"level":level,"activity":key}]});
         fs::write(dir.join("talents/sense.json"), sense.to_string()).unwrap();
         assert!(solstone_core_segment::glow::load(&dir).is_some());
     }
@@ -286,4 +292,17 @@ fn check_glow_grouping(refresh_first: bool) {
         panic!("lost restored session");
     };
     assert_eq!(restored["segments"], record["segments"]);
+    if weak_edges {
+        assert_eq!(restored["active_entities"], record["segments"]);
+        let middle = root.join("095800_1");
+        fs::rename(&middle, &away).unwrap();
+        assert!(matches!(
+            rederive(&context.journal, DAY, &record),
+            Rederived::Removed
+        ));
+        fs::rename(&away, &middle).unwrap();
+        assert!(
+            matches!(rederive_with(&context.journal,DAY,&record,true),Rederived::Changed(row) if row["segments"]==record["segments"])
+        );
+    }
 }

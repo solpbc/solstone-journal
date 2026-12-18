@@ -354,6 +354,8 @@ pub struct ActivityStateMachine {
     last_segment_key: Option<String>,
     last_segment_day: Option<String>,
     last_scope: Option<CoalesceScope>,
+    // Unassigned segments of the current session, in capture order.
+    opening: BTreeMap<String, Vec<String>>,
     completed: Vec<Value>,
     adopted_shared: bool,
 }
@@ -411,6 +413,11 @@ impl ActivityStateMachine {
                 .get("session_id")
                 .and_then(Value::as_str)
                 .map(|id| CoalesceScope::Session(id.to_owned()));
+            if machine.last_scope.is_some()
+                && let Some(opening) = object.get("session_opening")
+            {
+                machine.opening = serde_json::from_value(opening.clone()).unwrap_or_default();
+            }
             machine.last_segment_key = object
                 .get("last_segment_key")
                 .and_then(Value::as_str)
@@ -525,13 +532,16 @@ impl ActivityStateMachine {
         } else if !same_session && self.should_reset(segment, day, previous) {
             changes.extend(self.end_all(segment, "ended_gap", created_at));
         }
+        if !same_session {
+            self.opening.clear();
+        }
         self.last_scope = Some(scope.clone());
         let content = sense
             .get("content_type")
             .and_then(Value::as_str)
             .unwrap_or_default();
         let continuing = same_session && !self.state.is_empty();
-        if !continuing && is_idle_sense(sense) {
+        if !session && is_idle_sense(sense) {
             changes.extend(self.end_all(segment, "ended_idle", created_at));
             self.last_segment_key = Some(segment.to_owned());
             self.last_segment_day = Some(day.to_owned());
@@ -541,18 +551,7 @@ impl ActivityStateMachine {
             .get("activity_summary")
             .and_then(Value::as_str)
             .unwrap_or_default();
-        let entities = sense
-            .get("entities")
-            .and_then(Value::as_array)
-            .map(|values| {
-                values
-                    .iter()
-                    .filter_map(|entry| {
-                        entry.get("name").and_then(Value::as_str).map(str::to_owned)
-                    })
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
+        let entities = sense_entities(sense);
         let mut primary = None;
         let mut high = false;
         let mut facets = sense
@@ -596,6 +595,12 @@ impl ActivityStateMachine {
                 changes.push(Value::Object(entry.clone()));
             }
             self.last_segment_key = Some(segment.to_owned());
+            return changes;
+        }
+        if session && (primary.is_none() || is_idle_sense(sense)) {
+            self.opening.insert(segment.to_owned(), entities);
+            self.last_segment_key = Some(segment.to_owned());
+            self.last_segment_day = Some(day.to_owned());
             return changes;
         }
         if let Some(primary) = primary {
@@ -727,7 +732,20 @@ impl ActivityStateMachine {
                     changes.push(Value::Object(prior.clone()));
                 }
             } else {
-                let entry = active(content, segment, &description, level, &entities, &facet);
+                let mut entry = active(content, segment, &description, level, &entities, &facet);
+                if let Some((first, _)) = self.opening.first_key_value() {
+                    entry.insert("since".into(), json!(first));
+                    entry.insert(
+                        "segments".into(),
+                        json!(self.opening.keys().collect::<Vec<_>>()),
+                    );
+                    entry.insert("active_entities".into(), json!([]));
+                    for names in std::mem::take(&mut self.opening).into_values() {
+                        merge_entities(&mut entry, &names);
+                    }
+                    merge_entities(&mut entry, &entities);
+                    append_segment(&mut entry, segment);
+                }
                 self.state.insert(facet, entry.clone());
                 changes.push(Value::Object(entry));
             }
@@ -780,6 +798,7 @@ impl ActivityStateMachine {
                 // Preserve the open activity's identity and chosen facet even
                 // when the beginning of the recording arrives last.
                 insert_segment_sorted(entry, segment);
+                merge_entities(entry, &sense_entities(sense));
                 if !started_before {
                     entry.insert("since".to_owned(), json!(segment));
                 }
@@ -859,6 +878,9 @@ impl ActivityStateMachine {
         ]);
         if let Some(CoalesceScope::Session(id)) = &self.last_scope {
             snapshot.insert("session_id".into(), json!(id));
+            if !self.opening.is_empty() {
+                snapshot.insert("session_opening".into(), json!(self.opening));
+            }
         }
         Value::Object(snapshot)
     }
@@ -995,6 +1017,19 @@ fn active_from_pending(
         entry.insert("segment".to_owned(), json!(segment));
     }
     entry
+}
+
+fn sense_entities(sense: &Value) -> Vec<String> {
+    sense
+        .get("entities")
+        .and_then(Value::as_array)
+        .map(|values| {
+            values
+                .iter()
+                .filter_map(|entry| entry.get("name").and_then(Value::as_str).map(str::to_owned))
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default()
 }
 
 fn insert_segment_sorted(entry: &mut Map<String, Value>, segment: &str) {
@@ -1168,6 +1203,7 @@ pub fn rederive_with(
 }
 
 struct SenseAccum {
+    qualifies: bool,
     last: Option<(String, String)>,
     unread: bool,
     names: Vec<String>,
@@ -1179,6 +1215,7 @@ fn accumulate_sense_from_dir(
     activity: &str,
     type_held: bool,
     is_record_facet: &impl Fn(&str) -> bool,
+    declared: &impl Fn(&str) -> bool,
     acc: &mut SenseAccum,
 ) {
     let sense = match solstone_core_journal_io::durability::read_json_durable::<Value>(
@@ -1217,6 +1254,17 @@ fn accumulate_sense_from_dir(
     if entry.is_none() && !sibling {
         return;
     }
+    // A weak sibling can contribute to an activity, but cannot keep it
+    // alive after the only qualifying segment is removed.
+    acc.qualifies |= !sibling
+        || (!is_idle_sense(&sense)
+            && (entry.is_some()
+                || sense["facets"].as_array().is_some_and(|facets| {
+                    facets
+                        .iter()
+                        .any(|f| f["level"] != "low" && f["facet"].as_str().is_some_and(declared))
+                })));
+
     let summary = sense
         .get("activity_summary")
         .and_then(Value::as_str)
@@ -1336,7 +1384,13 @@ pub fn rederive_with_facet(
                 .and_then(|facets| facets.live_name_for_reference(name))
                 .is_some_and(|live| live == facet)
     };
+    let declared = |name: &str| {
+        declarations
+            .as_ref()
+            .is_none_or(|facets| facets.live_name_for_reference(name).is_some())
+    };
     let mut acc = SenseAccum {
+        qualifies: false,
         last: None,
         unread: named
             .as_ref()
@@ -1349,7 +1403,14 @@ pub fn rederive_with_facet(
             for key in &live {
                 let dir = live_segment_dir(journal, day, stream, key)
                     .unwrap_or_else(|| segment_dir(journal, day, stream, key));
-                accumulate_sense_from_dir(&dir, activity, type_held, &is_record_facet, &mut acc);
+                accumulate_sense_from_dir(
+                    &dir,
+                    activity,
+                    type_held,
+                    &is_record_facet,
+                    &declared,
+                    &mut acc,
+                );
             }
         }
         (None, Some(scanned)) => {
@@ -1362,7 +1423,14 @@ pub fn rederive_with_facet(
                     acc.unread = true;
                 }
                 for dir in &entry.live {
-                    accumulate_sense_from_dir(dir, activity, type_held, &is_record_facet, &mut acc);
+                    accumulate_sense_from_dir(
+                        dir,
+                        activity,
+                        type_held,
+                        &is_record_facet,
+                        &declared,
+                        &mut acc,
+                    );
                 }
             }
         }
@@ -1373,7 +1441,7 @@ pub fn rederive_with_facet(
             next.remove(field);
         }
     }
-    let Some((description, level)) = acc.last else {
+    let Some((description, level)) = acc.last.filter(|_| acc.qualifies) else {
         // A Sense it couldn't read might have continued it: it stays, never
         // removed on a failed read. When at least one segment was removed, drop
         // unheld description and set explicit empty active_entities so words
@@ -1979,6 +2047,47 @@ mod tests {
             let rows = machine.completed_activities();
             assert_eq!(rows.len(), 1);
             assert_eq!(rows[0]["facet"], a);
+        }
+    }
+
+    #[test]
+    fn glow_waits_for_a_destination_without_losing_its_opening() {
+        use super::CoalesceScope::Session;
+        let (a, b, day) = (Session("a".into()), Session("b".into()), "20261217");
+        let low = typed_sense("planning", "personal", "low", "weak", &["Opening"]);
+        let high = typed_sense("planning", "work", "high", "strong", &["Second"]);
+        for opening in [
+            low.clone(),
+            json!({"density":"idle","entities":[{"name":"Opening"}]}),
+            json!({"facets":[],"entities":[{"name":"Opening"}]}),
+        ] {
+            let mut m = ActivityStateMachine::default();
+            m.update_with_scope(&opening, "100000_300", day, None, 0, &a);
+            assert!(m.snapshot()["active"].as_object().unwrap().is_empty());
+            let mut m = ActivityStateMachine::from_snapshot(&m.snapshot());
+            m.update_with_scope(&high, "100500_40", day, None, 1, &a);
+            assert_eq!(
+                m.snapshot()["active"]["work"]["segments"],
+                json!(["100000_300", "100500_40"])
+            );
+            assert_eq!(
+                m.snapshot()["active"]["work"]["active_entities"],
+                json!(["Opening", "Second"])
+            );
+            assert!(m.join_late_with_scope(&low, "100000_300", day, &a));
+            m.close_active("100500_40", 2);
+            let rows = m.completed_activities();
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0]["segments"], json!(["100000_300", "100500_40"]));
+        }
+        for (scope, next) in [(&b, day), (&a, "20261218")] {
+            let mut m = ActivityStateMachine::default();
+            m.update_with_scope(&low, "235800_300", day, None, 0, &a);
+            m.update_with_scope(&high, "000300_40", next, None, 1, scope);
+            m.close_active("000300_40", 2);
+            let rows = m.completed_activities();
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0]["segments"], json!(["000300_40"]));
         }
     }
 

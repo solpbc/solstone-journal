@@ -12,6 +12,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when several recordings arrive together, they take turns using local speech recognition on linux and windows. if the speech model is still starting, your journal tries again after a few seconds.
+- pulse can now use quotes from later in a glow. if it takes a few minutes to tell which part of your journal a glow belongs in, the activity includes the beginning too.
 - in the journal app on windows, the location pane now explains when setup is blocking a change of journals. if setup hasn't started in the solstone app, you can skip that step and start a new journal or switch to another one.
 - in the journal app on windows, you can now select and copy the error message with Ctrl+C when starting a new journal, switching journals, loading your devices, removing a device, or changing local-network access fails.
 - when you open a location in the map view from the transcripts view, the map view scrolls to the matching record and highlights it. if more than one record matches or none does, you see the whole day. visits and device summaries that cross midnight show both dates.
