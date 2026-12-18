@@ -14,7 +14,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- agents you've allowed to read messages can now search your imported AI chats and your Claude Code and Codex sessions, not just open them. before, a word you typed to an AI only turned up in an agent's search if a summary happened to repeat it. a journal you already have catches up on its own shortly after it updates.
+- agents you've allowed to read messages can now search your imported AI chats and your Claude Code and Codex sessions, not just open them. before, a word you typed to an AI only turned up in an agent's search if a summary happened to repeat it. a journal you already have catches up on its own shortly after it updates. thanks @dvanduzer for the report (#437).
 - tiles is now a standard agent permission covering reading tile files and suggesting new tiles or updates, and suggestions still wait for your review in the tiles view. it is included in the everyday and everything presets, unchecked in custom on the connect page, and off for new keys until you turn it on in the agents view. from the command line, `solstone journal mcp permission set` replaces existing permissions: `--preset everyday` and `--preset everything` include tiles (add `--no-tiles` to leave tiles off), `--tiles` allows tiles, and `--category` without `--tiles` turns tiles off. new connections with no permission chosen no longer get tile access, and the separate tile-suggestions switch in the agents view has moved into each connection's permissions. existing connections keep their current tile access on upgrade. the agents list, connect dialog, and connection details now include tiles in the permission summary when it is on.
 
 ### Fixed
