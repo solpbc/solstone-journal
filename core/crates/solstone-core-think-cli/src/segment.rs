@@ -5332,6 +5332,45 @@ fn publish_ended_activities(
         let Some(facet) = change.get("facet").and_then(Value::as_str) else {
             continue;
         };
+        let Some(mut record) = completed.iter().rev().find_map(|record| {
+            (record.get("id").and_then(Value::as_str) == Some(id)
+                && record.get("facet").and_then(Value::as_str) == Some(facet))
+            .then(|| record.as_object().cloned())
+            .flatten()
+        }) else {
+            continue;
+        };
+        let coordinate = stream.unwrap_or(DEFAULT_STREAM);
+        if crate::settle::keep_session_destination(
+            &context.journal,
+            routing_day,
+            coordinate,
+            &mut record,
+        )? {
+            let day_context = activity_context(context, routing_day)?;
+            let last = record["segments"]
+                .as_array()
+                .and_then(|keys| keys.last())
+                .and_then(Value::as_str)
+                .unwrap_or(segment)
+                .to_owned();
+            crate::settle::publish(
+                &day_context,
+                log,
+                coordinate,
+                &last,
+                &Value::Object(record),
+                skip_activity_prompts,
+                talents,
+            )?;
+            continue;
+        }
+        let destination = record
+            .get("facet")
+            .and_then(Value::as_str)
+            .unwrap_or(facet)
+            .to_owned();
+        let facet = destination.as_str();
         log.log(
             "activity.detected",
             context.now_ms,
@@ -5346,14 +5385,6 @@ fn publish_ended_activities(
                 ]),
             ),
         );
-        let Some(mut record) = completed.iter().rev().find_map(|record| {
-            (record.get("id").and_then(Value::as_str) == Some(id)
-                && record.get("facet").and_then(Value::as_str) == Some(facet))
-            .then(|| record.as_object().cloned())
-            .flatten()
-        }) else {
-            continue;
-        };
         // The record names the stream its segments sit in, so whatever reads
         // them later finds this stream's and never another's with the same key.
         if let Some(stream) = stream {

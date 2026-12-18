@@ -664,7 +664,6 @@ fn settle_day(
     let inventory =
         observe_declared_facet_inventory(&context.journal).map_err(|error| error.to_string())?;
     let mut machine = ActivityStateMachine::default();
-    let mut session_keys = BTreeSet::new();
     for segment in &segments {
         let Some(sense) = segment.sense.as_ref() else {
             continue;
@@ -687,12 +686,6 @@ fn settle_day(
         // activity whichever of the two writes it.
         let scope =
             crate::segment::segment_coalesce_scope(&context.journal, &segment.dir, Some(stream));
-        if matches!(
-            scope,
-            solstone_core_system::activity_state::CoalesceScope::Session(_)
-        ) {
-            session_keys.insert(segment.key.as_str());
-        }
         machine.update_with_scope(&filtered, &segment.key, day, None, now, &scope);
     }
     let ended = machine.completed_activities().len();
@@ -718,38 +711,9 @@ fn settle_day(
     let mut keep = BTreeSet::new();
     let mut failures = Vec::new();
     let mut held_by_facet: BTreeMap<String, Vec<Map<String, Value>>> = BTreeMap::new();
-    let load_held = |facet: &str| -> Result<Vec<_>, String> {
-        Ok(load_activity_records(&context.journal, facet, day, true)
-            .map_err(|error| error.to_string())?
-            .into_iter()
-            .filter(|row| same_stream(row, stream))
-            .collect())
-    };
-    // An earlier sibling can arrive after publication under a different
-    // facet. Grow/fold in the original destination, preserving owner edits.
-    let mut published = BTreeMap::new();
-    if !session_keys.is_empty() {
-        for facet in inventory.enabled.iter().chain(&inventory.muted) {
-            let held = load_held(facet)?;
-            for row in &held {
-                if row.contains_key("settled_at")
-                    && exact_stream(row) == stream
-                    && !is_retired_plan(row)
-                {
-                    for key in segments_of_map(row) {
-                        if session_keys.contains(key.as_str()) {
-                            published.insert(key, facet);
-                        }
-                    }
-                }
-            }
-            held_by_facet.insert(facet.clone(), held);
-        }
-    }
     for (index, record) in completed.iter_mut().enumerate() {
-        let record_segments = segments_of(record);
-        if let Some(facet) = record_segments.iter().find_map(|key| published.get(key)) {
-            record["facet"] = Value::String((*facet).clone());
+        if let Some(row) = record.as_object_mut() {
+            keep_session_destination(&context.journal, day, stream, row)?;
         }
         let (Some(facet), Some(id)) = (
             record.get("facet").and_then(Value::as_str),
@@ -757,6 +721,7 @@ fn settle_day(
         ) else {
             continue;
         };
+        let record_segments = segments_of(record);
         let (Some(first), Some(last)) = (
             record_segments.iter().next().cloned(),
             record_segments.iter().max().cloned(),
@@ -781,7 +746,12 @@ fn settle_day(
             continue;
         }
         if !held_by_facet.contains_key(facet) {
-            held_by_facet.insert(facet.to_owned(), load_held(facet)?);
+            let held = load_activity_records(&context.journal, facet, day, true)
+                .map_err(|error| error.to_string())?
+                .into_iter()
+                .filter(|held| same_stream(held, stream))
+                .collect();
+            held_by_facet.insert(facet.to_owned(), held);
         }
         let held = &held_by_facet[facet];
         let written = held
@@ -917,6 +887,50 @@ fn interior_gap_moving(segments: &[Segment], first: &str, last: &str, now: i64) 
     None
 }
 
+/// A late opening or a refreshed Sense can nominate a different facet.
+/// Grow or revisit the existing session row in place, preserving owner edits.
+/// Return true when the normal settlement publisher should create or
+/// extend this row, including on a refresh that beats the live publisher.
+pub(super) fn keep_session_destination(
+    journal: &Path,
+    day: &str,
+    stream: &str,
+    record: &mut ActivityRecord,
+) -> Result<bool, String> {
+    let Some(first) = record
+        .get("segments")
+        .and_then(Value::as_array)
+        .and_then(|keys| keys.first())
+        .and_then(Value::as_str)
+    else {
+        return Ok(false);
+    };
+    let dir = solstone_core_segment::stream_segment_dir(journal, day, stream, first);
+    if solstone_core_segment::glow::load(&dir).is_none_or(|glow| glow.session_id.is_none()) {
+        return Ok(false);
+    }
+    let keys = segments_of_map(record);
+    let inventory = observe_declared_facet_inventory(journal).map_err(|error| error.to_string())?;
+    for facet in inventory.enabled.iter().chain(&inventory.muted) {
+        let held =
+            load_activity_records(journal, facet, day, true).map_err(|error| error.to_string())?;
+        if let Some(row) = held.iter().find(|row| {
+            exact_stream(row) == stream
+                && !is_retired_plan(row)
+                && !is_body_record(row)
+                && !has_non_null_source(row)
+                && !row_id(row).is_empty()
+                && !segments_of_map(row).is_disjoint(&keys)
+        }) {
+            record.insert("facet".to_owned(), Value::String(facet.clone()));
+            record.insert("id".to_owned(), Value::String(row_id(row).to_owned()));
+            let held_keys = segments_of_map(row);
+            return Ok(held_keys.len() < keys.len() && held_keys.is_subset(&keys));
+        }
+    }
+    Ok(true)
+}
+
 fn segments_of(record: &Value) -> BTreeSet<String> {
     record.as_object().map(segments_of_map).unwrap_or_default()
 }
@@ -982,7 +996,7 @@ fn is_absorbable_subset(
         && segments.is_subset(target_segments)
 }
 
-enum Published {
+pub(super) enum Published {
     Written,
     Grown,
     Refused,
@@ -1157,7 +1171,7 @@ fn carry_forward_owner_edits(target: &mut ActivityRecord, absorbed: &[&ActivityR
     }
 }
 
-fn publish(
+pub(super) fn publish(
     context: &ThinkContext,
     log: &mut RunLogWriter,
     stream: &str,

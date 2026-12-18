@@ -159,6 +159,13 @@ fn filling_in_one_day_leaves_reading_all_of_history_to_the_end_of_the_walk() {
 #[test]
 #[cfg(feature = "glow-dev")]
 fn glow_siblings_settle_together_without_absorbing_the_next_send_or_ordinary_input() {
+    for refresh_first in [false, true] {
+        check_glow_grouping(refresh_first);
+    }
+}
+
+#[cfg(feature = "glow-dev")]
+fn check_glow_grouping(refresh_first: bool) {
     use serde_json::json;
     use sha2::{Digest, Sha256};
     let (_journal, _roots, context) = shots();
@@ -196,7 +203,22 @@ fn glow_siblings_settle_together_without_absorbing_the_next_send_or_ordinary_inp
     let first = root.join("095700_1");
     let away = context.journal.join("away");
     fs::rename(&first, &away).unwrap();
-    settle(&context, NOW + 86_400_000);
+    if refresh_first {
+        let keys = ["095800_1", "095900_1", "100000_1", "100100_1"]
+            .map(|key| (key.to_owned(), Some("shots".to_owned())));
+        segment::replay_activity_state(
+            &context,
+            &mut test_log(&context, "refresh"),
+            &keys,
+            true,
+            1,
+            true,
+            false,
+        )
+        .unwrap();
+    } else {
+        settle(&context, NOW + 86_400_000);
+    }
     assert_eq!(
         rows(&context),
         [
@@ -222,6 +244,28 @@ fn glow_siblings_settle_together_without_absorbing_the_next_send_or_ordinary_inp
     assert_eq!(rows(&context), expected);
     fill_in(&context);
     assert_eq!(rows(&context), expected);
+
+    let keys = expected
+        .iter()
+        .flatten()
+        .map(|key| (key.to_string(), Some("shots".to_owned())))
+        .collect::<Vec<_>>();
+    segment::replay_activity_state(
+        &then,
+        &mut test_log(&then, "refresh"),
+        &keys,
+        true,
+        1,
+        true,
+        false,
+    )
+    .unwrap();
+    assert_eq!(rows(&context), expected);
+    assert!(
+        solstone_core_facets::load_activity_records(&context.journal, "personal", DAY, true)
+            .unwrap()
+            .is_empty()
+    );
 
     use solstone_core_system::activity_state::{Rederived, rederive, rederive_with};
     let record = solstone_core_facets::load_activity_records(&context.journal, "work", DAY, true)
