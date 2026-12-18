@@ -6721,6 +6721,8 @@ fn connection_index_reader_caches_coverage_and_observes_live_writes() {
         ActivityObservationRead::NonActivity(ref text) if text == "Updated nebula recap"
     ));
 
+    // Windows refuses to remove the directory while the reader holds the index open.
+    drop(reader);
     fs::remove_dir_all(root).unwrap();
 }
 
