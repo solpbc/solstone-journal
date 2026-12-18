@@ -3073,6 +3073,27 @@ mod full_tests {
         }
     }
 
+    async fn wait_for_closed_lan_door(journal: &Path, reason: &str) {
+        tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                if let Some(state) = read_lan_door_state(journal)
+                    && state.reason.as_deref() == Some(reason)
+                {
+                    assert!(!state.listening, "{state:?}");
+                    return;
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| {
+            panic!(
+                "expected closed LAN door with reason {reason}, last state was {:?}",
+                read_lan_door_state(journal)
+            )
+        });
+    }
+
     #[tokio::test]
     async fn lan_door_control_loop_config_and_enumeration_transitions() {
         let temp = tempfile::Builder::new()
@@ -3099,40 +3120,26 @@ mod full_tests {
         let mock_clone = mock_ifaces.clone();
 
         let loop_handle = tokio::spawn(async move {
-            let _ = run_lan_door_loop_with_sources(&root_buf, run, shutdown_rx, oauth, &mock_clone)
-                .await;
+            run_lan_door_loop_with_sources(&root_buf, run, shutdown_rx, oauth, &mock_clone).await
         });
 
-        // Wait for disabled state
-        tokio::time::sleep(Duration::from_millis(150)).await;
-        let state = read_lan_door_state(journal).unwrap();
-        assert!(!state.listening);
-        assert_eq!(state.reason.as_deref(), Some("disabled"));
+        wait_for_closed_lan_door(journal, "disabled").await;
 
         // 2. Switch to invalid config
         write_config(journal, None);
-        tokio::time::sleep(Duration::from_millis(150)).await;
-        let state = read_lan_door_state(journal).unwrap();
-        assert!(!state.listening);
-        assert_eq!(state.reason.as_deref(), Some("config_invalid"));
+        wait_for_closed_lan_door(journal, "config_invalid").await;
 
         // 3. Switch to no address
         write_config(journal, Some(true));
         mock_ifaces.set_addresses(vec![]);
-        tokio::time::sleep(Duration::from_millis(150)).await;
-        let state = read_lan_door_state(journal).unwrap();
-        assert!(!state.listening);
-        assert_eq!(state.reason.as_deref(), Some("no_address"));
+        wait_for_closed_lan_door(journal, "no_address").await;
 
         // 4. Enumeration failure with 0 listeners
         mock_ifaces.set_error("simulated interface failure");
-        tokio::time::sleep(Duration::from_millis(150)).await;
-        let state = read_lan_door_state(journal).unwrap();
-        assert!(!state.listening);
-        assert_eq!(state.reason.as_deref(), Some("enumeration_failed"));
+        wait_for_closed_lan_door(journal, "enumeration_failed").await;
 
-        let _ = shutdown_tx.send(true);
-        let _ = loop_handle.await;
+        shutdown_tx.send(true).unwrap();
+        loop_handle.await.unwrap().unwrap();
     }
 
     #[tokio::test]
@@ -3158,18 +3165,17 @@ mod full_tests {
         let mock_clone = mock_ifaces.clone();
 
         let loop_handle = tokio::spawn(async move {
-            let _ = run_lan_door_loop_with_sources(&root_buf, run, shutdown_rx, oauth, &mock_clone)
-                .await;
+            run_lan_door_loop_with_sources(&root_buf, run, shutdown_rx, oauth, &mock_clone).await
         });
 
-        // Wait for loop to panic, recover, and process subsequent pass
-        tokio::time::sleep(Duration::from_millis(250)).await;
-        let state = read_lan_door_state(journal).unwrap();
-        assert!(!state.listening);
-        assert_eq!(state.reason.as_deref(), Some("disabled"));
+        wait_for_closed_lan_door(journal, "disabled").await;
+        assert!(
+            !panic_flag.load(std::sync::atomic::Ordering::SeqCst),
+            "the control loop skipped the injected panic"
+        );
 
-        let _ = shutdown_tx.send(true);
-        let _ = loop_handle.await;
+        shutdown_tx.send(true).unwrap();
+        loop_handle.await.unwrap().unwrap();
     }
 
     #[tokio::test]
