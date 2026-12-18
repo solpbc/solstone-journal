@@ -1050,11 +1050,16 @@ async fn start_with_carriers(
             let home = options.journal_root.clone();
             let jid = identity.instance_id().to_owned();
             let population = loopback_carriers.clone();
-            if !matches!(
-                tokio::task::spawn_blocking(move || population.reopen(&home, &jid)).await,
-                Ok(Ok(()))
-            ) {
-                log::error!("paired-device door withheld: installed journal unavailable");
+            let opened = tokio::task::spawn_blocking(move || {
+                let mut step = "door startup";
+                population.reopen(&home, &jid, &mut step).map_err(|()| step)
+            })
+            .await
+            .unwrap_or(Err("door startup stopped early"));
+            if let Err(step) = opened {
+                log::error!(
+                    "paired-device door withheld: installed journal unavailable (check: {step})"
+                );
                 return DoorStart {
                     outcome: DoorOutcome::Withheld(DoorWithheldReason::JournalUnavailable),
                     refresh_task: None,

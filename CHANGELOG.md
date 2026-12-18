@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- in 2.0.113, your paired devices could all stop connecting if you paired one of them in june 2026 or earlier, or if your journal was set up by an older version on linux. your devices can now connect without being paired again.
+
 ## [2.0.113] - 2026-12-18
 
 we've stopped offering 2.0.113 as an update, because it can stop every paired device from connecting to your journal. the fix will be in 2.0.114. on linux, apt and rpm still install 2.0.113 until then.
