@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- you can now pair a device with your journal from the network view on a newer connection, confirming your journal's mark before pairing finishes. existing pairings keep working without changes.
+
 ### Changed
 
 - when a paired device connects through the relay, the log you see with `solstone journal health logs` now records the local address and port that connection uses. if a later line says the connection ended abnormally and shows the same address and port, it came through the relay. when your journal's link to the relay drops, the log now gives a reason.

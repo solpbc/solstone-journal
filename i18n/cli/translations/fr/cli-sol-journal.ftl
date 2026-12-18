@@ -4226,3 +4226,7 @@ journal.cli.sol.update.summary.route = mode d’installation : { $value }
 journal.cli.sol.update.summary.target = disponible : { $available } (journal { $journal })
 
 journal.cli.sol.usage = Utilisation : { $syntax }
+
+journal.cli.sol.link.join.code.insecure = ce lien utilise une adresse de relais sans HTTPS. obtiens un nouveau lien d’association dans ton journal.
+
+journal.cli.sol.link.join.scope = { $join } et { $confirm } utilisent uniquement l’ancienne connexion. utilise un lien d’association de ton journal pour une ancienne app.

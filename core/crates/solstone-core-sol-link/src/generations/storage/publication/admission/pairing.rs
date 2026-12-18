@@ -21,23 +21,34 @@ pub(in crate::generations::storage::publication) mod persist;
 mod wire;
 pub use persist::Stored;
 
+/// A transport claim can consume its code even if the acknowledgement fails.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowOutcome {
+    Stored(Cid),
+    Uncertain,
+}
+type Outcome = Arc<std::sync::OnceLock<WindowOutcome>>;
+
 type Service = Weak<Mutex<Option<Generations>>>;
 
 /// Created for the listener's installed proof view. The transport enforces the chosen route.
 pub struct PairWindow {
     service: Service,
+    outcome: Outcome,
     window: Window,
 }
 impl PairWindow {
     pub fn open(view: &ProofView, window: Id, secret: WindowSecret) -> Self {
         Self {
             service: Arc::downgrade(&view.rows),
+            outcome: Outcome::default(),
             window: Window::open(Version::Direct, window, secret),
         }
     }
     pub fn hosted(view: &ProofView, window: Id, secret: WindowSecret) -> Self {
         Self {
             service: Arc::downgrade(&view.rows),
+            outcome: Outcome::default(),
             window: Window::open(Version::Relay, window, secret),
         }
     }
@@ -46,8 +57,13 @@ impl PairWindow {
         Some(Registration {
             lease: self.window.register()?,
             service: self.service.clone(),
+            outcome: self.outcome.clone(),
             access,
         })
+    }
+
+    pub fn outcome(&self) -> Option<WindowOutcome> {
+        self.outcome.get().copied()
     }
 
     pub fn deadline(&self) -> Instant {
@@ -64,6 +80,7 @@ impl PairWindow {
             leg: self.window.direct(leg)?,
             access: None,
             service: self.service.clone(),
+            outcome: self.outcome.clone(),
             deadline: self.deadline(),
         })
     }
@@ -74,6 +91,7 @@ impl PairWindow {
 pub struct Registration {
     lease: spl_home::Registration,
     service: Service,
+    outcome: Outcome,
     access: Arc<RelayBundle>,
 }
 impl Registration {
@@ -85,6 +103,7 @@ impl Registration {
         Some(Claim {
             leg: self.lease.claim(leg)?,
             service: self.service,
+            outcome: self.outcome,
             deadline,
             access: Some(self.access),
         })
@@ -95,11 +114,13 @@ pub struct Claim<S> {
     access: Option<Arc<RelayBundle>>,
     leg: Claimed<S>,
     service: Service,
+    outcome: Outcome,
     deadline: Instant,
 }
 
 struct Binding {
     service: Service,
+    outcome: Outcome,
     deadline: Instant,
     id: Id,
     ca: Vec<u8>,
@@ -201,6 +222,7 @@ impl AdmissionLedger<'_> {
             access,
             leg,
             service,
+            outcome,
             deadline,
         } = claim;
         let (files, identity) = self.move_context()?;
@@ -208,6 +230,7 @@ impl AdmissionLedger<'_> {
         SystemRandom::new().fill(&mut id).map_err(|_| BAD)?;
         let binding = Binding {
             service,
+            outcome,
             deadline,
             id,
             ca: identity.certificate_der().to_vec(),

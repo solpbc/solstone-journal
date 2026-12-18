@@ -18326,7 +18326,17 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f6666657265642e62757379 = La ope
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f7065726174696f6e2e62757379 = la operación ya está en curso
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73656661696c6564 = no se pudo cerrar este enlace. puede seguir funcionando hasta que venza. vuelve a intentarlo.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73657761726e696e67 = no se pudo cerrar el enlace de vinculación. puede seguir funcionando hasta que venza.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636f6d70617265 = revisa que las marcas coincidan y luego confirma en tu otro dispositivo.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e64657669636573 = revisar dispositivos
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6572726f722e626f6479 = no se puede iniciar la vinculación. todavía no se puede conectar con tu diario por ninguna dirección de red.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e68656c70 = ¿usas una app anterior?
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c696e6b2e6164647265737365732e6c696e65 = este enlace dirige tus dispositivos a:
 
@@ -18344,11 +18354,23 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f7
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f726b2e636c6f7365642e776974686f75742e6c6f63616c2e626f6479 = tu diario está cerrado a los dispositivos de tu red. ábrelo para vincular dispositivos en el mismo wifi o VPN, o configura el servidor de retransmisión que { "sol pbc" } opera para vincular desde cualquier lugar.
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564 = la vinculación se movió a un nuevo dispositivo
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564626f6479 = la vinculación anterior de { $device } ya no puede conectarse.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766568656c70 = si no fuiste tú quien movió la vinculación, revisa tus dispositivos vinculados.
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6574776f726b2e657870697279 = este dispositivo debe estar en tu red o tu VPN para vincularse. vence en { $remaining_time }.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6f7465 = este enlace permite vincular una app anterior. actualízala lo antes posible.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6f6c646572 = vincular una app anterior
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e7075626c69632e616464726573732e657870697279 = este enlace de vinculación usa tu dirección pública. vence en { $remaining_time }.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e72656c61792e657870697279 = este enlace permite vincular por tu red privada, así que el dispositivo puede estar en cualquier lugar. vence en { $remaining_time }.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e72656d6f76616c756e6b6e6f776e = no se pudo confirmar si se quitó este dispositivo. actualiza la lista antes de volver a intentarlo.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e73746172742e6661696c2e626f6479 = no se pudo empezar a vincular. vuelve a intentarlo.
 
@@ -18365,6 +18387,10 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e636f6d7075746
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e70686f6e65 = un teléfono
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e70726f6d7074 = ¿qué dispositivo quieres vincular?
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e757064617465 = actualiza la app de solstone en el dispositivo que vas a vincular y abre un enlace nuevo.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e75706461746564 = obtener un enlace para la app más reciente
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e7061697265642e646179 = vinculado{ " " }{ $date }
 

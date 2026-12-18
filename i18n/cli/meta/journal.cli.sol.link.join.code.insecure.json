@@ -1,0 +1,17 @@
+{
+  "description": "Reject a relay address before pairing",
+  "context": "The device needs a secure pairing link",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "95d1409e64da4029402b76efc9a3e1089c7871f8ba96846f70df41a6e9f44461",
+  "max_length": 288,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": []
+}

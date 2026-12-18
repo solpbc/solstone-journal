@@ -1,0 +1,16 @@
+{
+  "description": "Recommend updating a pairing device",
+  "context": "Network pairing dialog. Recommend updating a pairing device",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "13da0d6577d4cd1ecfbe256f4d0e4f8fc46b30161f3acc29ca90d2c45e5d522c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

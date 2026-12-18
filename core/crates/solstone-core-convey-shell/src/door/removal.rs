@@ -176,8 +176,15 @@ impl RemovalContext {
         locale: &str,
         check: impl FnOnce(&Path, &str, &str, &[ClientEntry]) -> Option<Response> + Send + 'static,
     ) -> Result<bool, Response> {
+        let message =
+            crate::window_catalog::text(locale, "journal.window.network.pair.removalunknown");
+        let unavailable = move |error: MigrationError| {
+            let status = axum::http::StatusCode::from_u16(error.status_code())
+                .unwrap_or(axum::http::StatusCode::SERVICE_UNAVAILABLE);
+            crate::network::refusal(error.reason_code(), &message, status)
+        };
         let Some(Extension(context)) = context else {
-            return Err(crate::clients::migration_error(OFF));
+            return Err(unavailable(OFF));
         };
         #[cfg(test)]
         if matches!(context.0, Source::Fixture) {
@@ -192,7 +199,9 @@ impl RemovalContext {
         let locale = locale.to_owned();
         // Keep restore exclusion and finish local cleanup even when retirement
         // cancels this same request. Wait for writers off the runtime thread.
+        let worker_error = unavailable.clone();
         let (result, drain, failure) = tokio::task::spawn_blocking(move || {
+            let unavailable = worker_error;
             let uninstalled = || {
                 crate::paired_device::remove_paired_device(&journal, &cid)
                     .map(|outcome| (Ok(outcome.authorized_removed), None, None))
@@ -202,17 +211,17 @@ impl RemovalContext {
             };
             let population = context
                 .population()
-                .map_err(|error| Box::new(crate::clients::migration_error(error)))?;
+                .map_err(|error| Box::new(unavailable(error)))?;
             let _stability = population
                 .installation
                 .read()
-                .map_err(|_| Box::new(crate::clients::migration_error(OFF)))?;
+                .map_err(|_| Box::new(unavailable(OFF)))?;
             let target = context
                 .bind(&journal, &population)
-                .map_err(|error| Box::new(crate::clients::migration_error(error)))?;
+                .map_err(|error| Box::new(unavailable(error)))?;
             let Some(service) = population.proofs() else {
                 if population.managed() {
-                    return Err(Box::new(crate::clients::migration_error(OFF)));
+                    return Err(Box::new(unavailable(OFF)));
                 }
                 return uninstalled();
             };
@@ -237,12 +246,16 @@ impl RemovalContext {
             ))
         })
         .await
-        .map_err(|_| crate::clients::migration_error(OFF))?
+        .map_err(|_| unavailable(OFF))?
         .map_err(|response| *response)?;
-        if let Some((drain, drain_limit)) = drain {
-            tokio::time::timeout(drain_limit, drain.wait())
+        if let Some((drain, drain_limit)) = drain
+            && tokio::time::timeout(drain_limit, drain.wait())
                 .await
-                .map_err(|_| crate::clients::migration_error(OFF))?;
+                .is_err()
+        {
+            // Admission is already fenced. Preserve the mutation result,
+            // including any cleanup error, when a prior writer is slow.
+            log::warn!("device removal is still draining prior writes");
         }
         if let Some(response) = failure {
             return Err(response);
@@ -251,7 +264,7 @@ impl RemovalContext {
             Err(MigrationError {
                 reason: Code::PairedDeviceNotFound,
             }) => Ok(false),
-            result => result.map_err(crate::clients::migration_error),
+            result => result.map_err(unavailable),
         }
     }
 }

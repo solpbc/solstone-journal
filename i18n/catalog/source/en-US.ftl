@@ -32150,3 +32150,29 @@ journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity
            *[other] { $remaining } left in this group.
         }
     }
+
+journal.window.network.pair.updated = get a link for the latest app
+
+journal.window.network.pair.older = pair an older app
+
+journal.window.network.pair.compare = check that the marks match, then confirm on your other device.
+
+journal.window.network.pair.help = using an older app?
+
+journal.window.network.pair.update = update the solstone app on the device you're pairing, then open a new link.
+
+journal.window.network.pair.note = this link lets an older app pair. update the app as soon as you can.
+
+journal.window.network.pair.closefailed = couldn't close this link. it may still work until it expires. try again.
+
+journal.window.network.pair.removalunknown = couldn't confirm whether this device was removed. refresh the list before trying again.
+
+journal.window.network.pair.closewarning = couldn't close the pairing link. it may still work until it expires.
+
+journal.window.network.pair.moved = pairing moved to a new device
+
+journal.window.network.pair.movedbody = the old pairing for { $device } can no longer connect.
+
+journal.window.network.pair.movehelp = if you didn't make this move, review your paired devices.
+
+journal.window.network.pair.devices = review devices

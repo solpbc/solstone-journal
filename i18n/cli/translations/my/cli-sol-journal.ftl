@@ -3772,3 +3772,7 @@ journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }�
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 
 journal.cli.sol.usage = အသုံးပြုပုံ: { $syntax }
+
+journal.cli.sol.link.join.code.insecure = ဤလင့်ခ်သည် HTTPS မပါသည့် ရီလေးလိပ်စာကို အသုံးပြုထားသည်။ သင့်ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပါ။
+
+journal.cli.sol.link.join.scope = { $join } နှင့် { $confirm } တို့သည် ချိတ်ဆက်မှုအဟောင်းကိုသာ အသုံးပြုသည်။ အက်ပ်အဟောင်းအတွက် သင့်ဂျာနယ်မှ ရရှိသည့် တွဲချိတ်လင့်ခ်ကို အသုံးပြုပါ။

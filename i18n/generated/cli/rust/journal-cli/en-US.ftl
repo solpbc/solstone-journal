@@ -10782,6 +10782,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e75736167652e6572726f7
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e68656c64 = waiting for you to confirm your journal's mark. nothing waiting goes into your journal until you do.{ "\u000a" }when you're ready, run: { "solstone link confirm" } { "--label" } { $label }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e736563757265 = this link uses a relay address without HTTPS. get a new pairing link from your journal.
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e76616c6964 = Pair code did not match an accepted form. Use a pair-link like { "https://go.solstone.app/p#" }... from '{ "solstone call link pair" }'.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d6564 = Malformed pair-link. Use the full { "https://go.solstone.app/p#" }... value from the pairing output.
@@ -10801,6 +10803,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e70616972696e672e756e6176616
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e72657175697265642e636f6465 = the following arguments are required: { "--code" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e726573706f6e73652e6c61726765 = Pair response { "local_endpoints" } is too large.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e73636f7065 = { "link join" } and { "link confirm" } use the older connection only. use a pairing link for an older app from your journal.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e7461726765742e686f7374 = Pair-link target missing host.
 

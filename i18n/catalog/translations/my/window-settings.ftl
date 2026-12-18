@@ -7034,3 +7034,29 @@ journal.window.sources.email.microsoft.steady.check.started = စာအသစ်
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
        *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ Outlook တွင် မည်သည့်အရာမျှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲတွင် ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
     }
+
+journal.window.network.pair.updated = နောက်ဆုံးထွက်အက်ပ်အတွက် လင့်ခ် ရယူ
+
+journal.window.network.pair.older = အက်ပ်အဟောင်း တွဲချိတ်
+
+journal.window.network.pair.compare = အမှတ်အသားများ ကိုက်ညီကြောင်း စစ်ဆေးပြီး သင့်အခြားစက်တွင် အတည်ပြုပါ။
+
+journal.window.network.pair.help = အက်ပ်အဟောင်းကို သုံးနေပါသလား။
+
+journal.window.network.pair.update = တွဲချိတ်နေသည့် စက်တွင် solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပြီး လင့်ခ်အသစ် ဖွင့်ပါ။
+
+journal.window.network.pair.note = အက်ပ်အဟောင်းသည် ဤလင့်ခ်ဖြင့် တွဲချိတ်နိုင်သည်။ အက်ပ်ကို တတ်နိုင်သမျှ အမြန်ဆုံး အပ်ဒိတ်လုပ်ပါ။
+
+journal.window.network.pair.closefailed = ဤလင့်ခ်ကို ပိတ်မရပါ။ သက်တမ်းကုန်သည်အထိ အလုပ်လုပ်နေဆဲ ဖြစ်နိုင်သည်။ ထပ်စမ်းပါ။
+
+journal.window.network.pair.removalunknown = ဤစက်ကို ဖယ်ရှားခဲ့ခြင်း ရှိမရှိ အတည်ပြုမရပါ။ ထပ်မစမ်းမီ စာရင်းကို အသစ်ပြန်တင်ပါ။
+
+journal.window.network.pair.closewarning = တွဲချိတ်လင့်ခ်ကို ပိတ်မရပါ။ သက်တမ်းကုန်သည်အထိ အလုပ်လုပ်နေဆဲ ဖြစ်နိုင်သည်။
+
+journal.window.network.pair.moved = တွဲချိတ်မှု စက်အသစ်သို့ ရွှေ့ပြောင်းသွားပြီ
+
+journal.window.network.pair.movedbody = { $device } အတွက် တွဲချိတ်မှုအဟောင်းသည် မချိတ်ဆက်နိုင်တော့ပါ။
+
+journal.window.network.pair.movehelp = ဤရွှေ့ပြောင်းမှုကို ကိုယ်တိုင် မပြုလုပ်ခဲ့ပါက တွဲချိတ်ထားသည့် သင့်စက်များကို ပြန်စစ်ပါ။
+
+journal.window.network.pair.devices = စက်များ ပြန်စစ်

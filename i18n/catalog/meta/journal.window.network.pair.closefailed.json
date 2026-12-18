@@ -1,0 +1,16 @@
+{
+  "description": "Indeterminate link closure",
+  "context": "Network pairing dialog. Indeterminate link closure",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "512d4f1d0914f5c87536c7829407567fb6f4f47c6eb22c4b4a9b3a9e129a38f2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

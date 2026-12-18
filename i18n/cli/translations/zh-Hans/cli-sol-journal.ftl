@@ -3769,3 +3769,7 @@ journal.cli.sol.update.summary.route = 途径：{ $value }
 journal.cli.sol.update.summary.target = 可用：{ $available }（journal { $journal }）
 
 journal.cli.sol.usage = 用法：{ $syntax }
+
+journal.cli.sol.link.join.code.insecure = 此链接的中继地址未使用 HTTPS。从你的 journal 获取新的配对链接。
+
+journal.cli.sol.link.join.scope = { $join } 和 { $confirm } 仅使用较旧的连接。使用来自你的 journal 的旧版应用配对链接。

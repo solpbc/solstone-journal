@@ -3954,3 +3954,7 @@ journal.cli.journal.recovery.error.creds.field = నిల్వ క్రెడ
 journal.cli.journal.recovery.error.creds.read = నిల్వ క్రెడెన్షియల్స్ ఫైల్ చదవలేకపోయింది ({ $reason }).
 
 journal.cli.journal.recovery.error.request = రికవరీ అభ్యర్థన విఫలమైంది: { $message }
+
+journal.cli.sol.link.join.code.insecure = ఈ లింక్‌లోని రిలే చిరునామా HTTPS వాడడం లేదు. మీ జర్నల్ నుండి కొత్త పెయిరింగ్ లింక్ పొందండి.
+
+journal.cli.sol.link.join.scope = { $join } మరియు { $confirm } పాత కనెక్షన్‌ను మాత్రమే వాడతాయి. మీ జర్నల్ నుండి పాత యాప్ కోసం ఉన్న పెయిరింగ్ లింక్‌ను వాడండి.

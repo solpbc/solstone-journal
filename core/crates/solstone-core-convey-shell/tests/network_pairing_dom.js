@@ -361,6 +361,11 @@ function createEnvironment(manifestDir, options = {}) {
 
   const starting = make('link-pairing-starting');
   const material = make('link-pairing-material');
+  for (const name of ['compare', 'code', 'older', 'updated', 'confirm', 'close-failed', 'older-note']) {
+    const control = make('link-pairing-' + name);
+    control.dataset.pairingAction = name;
+    material.appendChild(control);
+  }
   const expired = make('link-pairing-expired');
   const unavailable = make('link-pairing-unavailable');
   const windowClosed = make('link-pairing-window-closed');
@@ -545,6 +550,7 @@ function createEnvironment(manifestDir, options = {}) {
     canChangeLocalNetwork: () => options.canChangeLocalNetwork !== false,
     deviceType: options.deviceType,
     now: () => clock,
+    renderInvitationMark: spec => Boolean(spec),
     ...(options.ceremony || {}),
   });
 
@@ -740,6 +746,124 @@ async function main() {
   });
   const activeAsset = path.join(manifestDir, 'assets/network/network.js');
   const retiredAsset = path.join(manifestDir, '../solstone-core-sol-link/assets/init.html');
+
+  async function openCompatibleLink() {
+    const env = createEnvironment(manifestDir, { ceremony: { keyedPairing: true } });
+    env.fetchQueue.push(response(material()));
+    env.click(env.opener);
+    await settle();
+    assert.deepStrictEqual(JSON.parse(env.requests[0].request.body), {});
+    assert.strictEqual(env.nodes.get('link-pairing-updated').hidden, false);
+    assert.strictEqual(env.nodes.get('link-pairing-older-note').hidden, true);
+    assert.strictEqual(env.nodes.get('link-pairing-older').hidden, true);
+    return env;
+  }
+
+  await testCase('an invitation waits for approval, retires its code and reports the authorized device', async () => {
+    for (const relay of [false, true]) {
+      const env = await openCompatibleLink();
+      const id = 'a'.repeat(32);
+      env.fetchQueue.push(response(material({ nonce: undefined, mark: {}, window: id, relay })));
+      env.click(env.nodes.get('link-pairing-updated'));
+      await settle();
+      assert.deepStrictEqual(JSON.parse(env.requests[1].request.body), { invitation: 'open' });
+      assert.strictEqual(env.nodes.get('link-pairing-older').hidden, false);
+      const tick = [...env.intervals.values()][0].callback;
+      env.fetchQueue.push(response({ present: true, pending: true, used: false }));
+      tick();
+      tick();
+      await settle();
+      assert.strictEqual(env.requests.length, 3);
+      assert.deepStrictEqual(JSON.parse(env.requests[2].request.body), { invitation: 'check', window: id });
+      assert.strictEqual(env.nodes.get('link-pairing-code').hidden, true);
+      assert.strictEqual(env.nodes.get('link-pairing-link-value').textContent, '');
+      assert.strictEqual(env.nodes.get('link-pairing-compare').hidden, false);
+      assert.strictEqual(env.nodes.get('link-pairing-complete').hidden, true);
+      env.fetchQueue.push(response({ present: true, used: true, device: { cid: 'sha256:ab', display_label: 'phone' } }));
+      tick();
+      await settle();
+      assert.strictEqual(env.nodes.get('link-pairing-complete').hidden, false);
+      assert.strictEqual(env.nodes.get('link-pairing-success-verify').hidden, true);
+      env.fetchQueue.push(response({}, 503));
+      env.click(env.nodes.get('link-pairing-remove'));
+      await settle();
+      assert.strictEqual(env.nodes.get('link-pairing-success-verify').hidden, true);
+      env.controller.close();
+      assert.strictEqual(env.dialog.hidden, true);
+      assert.strictEqual(env.requests.length, 5);
+    }
+  });
+
+  await testCase('a retired invitation can be dismissed offline', async () => {
+    const env = await openCompatibleLink();
+    env.fetchQueue.push(response(material({ nonce: undefined, window: 'e'.repeat(32), mark: {} })));
+    env.click(env.nodes.get('link-pairing-updated'));
+    await settle();
+    env.fetchQueue.push(response({ present: false, used: false }));
+    [...env.intervals.values()][0].callback();
+    await settle();
+    env.controller.close();
+    assert.strictEqual(env.dialog.hidden, true);
+    assert.strictEqual(env.requests.length, 3);
+  });
+
+  await testCase('returning to older pairing first closes the explicit new invitation', async () => {
+    const env = await openCompatibleLink();
+    const id = 'b'.repeat(32);
+    env.fetchQueue.push(response(material({ nonce: undefined, mark: {}, window: id })), response({ present: false }), response(material()));
+    env.click(env.nodes.get('link-pairing-updated'));
+    await settle();
+    env.click(env.nodes.get('link-pairing-older'));
+    await settle();
+    assert.deepStrictEqual(JSON.parse(env.requests[2].request.body), { invitation: 'close', window: id });
+    assert.deepStrictEqual(JSON.parse(env.requests[3].request.body), {});
+    assert.strictEqual(env.nodes.get('link-pairing-updated').hidden, false);
+    assert.strictEqual(env.nodes.get('link-pairing-confirm').hidden, true);
+    env.fetchQueue.push(response(material()));
+    env.click(env.nodes.get('link-pairing-updated'));
+    await settle();
+    assert.strictEqual(env.nodes.get('link-pairing-unavailable').hidden, false);
+  });
+
+  await testCase('an unacknowledged close cannot mint an older link and retry uses the same window', async () => {
+    const env = await openCompatibleLink();
+    const id = 'c'.repeat(32);
+    env.fetchQueue.push(response(material({ nonce: undefined, window: id, mark: {} })), response({}, 503));
+    env.click(env.nodes.get('link-pairing-updated'));
+    await settle();
+    env.click(env.nodes.get('link-pairing-older'));
+    await settle();
+    assert.strictEqual(env.requests.length, 3);
+    assert.strictEqual(env.nodes.get('link-pairing-close-failed').hidden, false);
+    env.fetchQueue.push(response({ present: false }));
+    env.controller.close();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(env.requests[3].request.body), { invitation: 'close', window: id });
+    assert.strictEqual(env.dialog.hidden, true);
+  });
+
+  await testCase('retrying a failed close dismisses the dialog without opening another link', async () => {
+    const env = await openCompatibleLink();
+    env.fetchQueue.push(response(material({ nonce: undefined, window: 'f'.repeat(32), mark: {} })), response({}, 503));
+    env.click(env.nodes.get('link-pairing-updated'));
+    await settle();
+    env.controller.close();
+    await settle();
+    env.fetchQueue.push(response({ present: false }));
+    env.click(env.nodes.get('link-pairing-retry'));
+    await settle();
+    assert.strictEqual(env.requests.length, 4);
+    assert.strictEqual(env.dialog.hidden, true);
+  });
+
+  await testCase('an invitation without a displayable bound mark is not shown', async () => {
+    const env = await openCompatibleLink();
+    env.fetchQueue.push(response(material({ nonce: undefined, window: 'd'.repeat(32) })));
+    env.click(env.nodes.get('link-pairing-updated'));
+    await settle();
+    assert.strictEqual(env.nodes.get('link-pairing-unavailable').hidden, false);
+    assert.strictEqual(env.nodes.get('link-pairing-link-value').textContent, '');
+  });
 
   await testCase('successful start renders QR, link, read-only label, and fingerprint', async () => {
     const env = createEnvironment(manifestDir);

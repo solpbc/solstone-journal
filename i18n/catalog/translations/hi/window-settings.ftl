@@ -7493,3 +7493,29 @@ journal.window.sources.email.microsoft.runs.modal.body =
         [one] इससे { $date } के सिंक का { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाता है। Outlook में कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
        *[other] इससे { $date } के सिंक के { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाते हैं। Outlook में कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
     }
+
+journal.window.network.pair.updated = सबसे नए ऐप के लिए लिंक लें
+
+journal.window.network.pair.older = पुराने ऐप की जोड़ी बनाएँ
+
+journal.window.network.pair.compare = जाँचें कि दोनों निशान मेल खाते हैं, फिर अपने दूसरे डिवाइस पर पुष्टि करें।
+
+journal.window.network.pair.help = पुराना ऐप इस्तेमाल कर रहे हैं?
+
+journal.window.network.pair.update = जिस डिवाइस की जोड़ी बना रहे हैं, उस पर solstone ऐप अपडेट करें, फिर नया लिंक खोलें।
+
+journal.window.network.pair.note = इस लिंक से पुराना ऐप जोड़ी बना सकता है। जल्द से जल्द ऐप अपडेट करें।
+
+journal.window.network.pair.closefailed = यह लिंक बंद नहीं हो सका। इसकी समय सीमा खत्म होने तक यह अब भी काम कर सकता है। फिर कोशिश करें।
+
+journal.window.network.pair.removalunknown = यह डिवाइस हटाया गया या नहीं, इसकी पुष्टि नहीं हो सकी। फिर कोशिश करने से पहले सूची रीफ़्रेश करें।
+
+journal.window.network.pair.closewarning = जोड़ी बनाने का लिंक बंद नहीं हो सका। इसकी समय सीमा खत्म होने तक यह अब भी काम कर सकता है।
+
+journal.window.network.pair.moved = जोड़ी नए डिवाइस पर ले जाई गई
+
+journal.window.network.pair.movedbody = डिवाइस ({ $device }) की पुरानी जोड़ी अब कनेक्ट नहीं हो सकती।
+
+journal.window.network.pair.movehelp = अगर आपने यह बदलाव नहीं किया है, तो अपने जोड़ी बने डिवाइसों की समीक्षा करें।
+
+journal.window.network.pair.devices = डिवाइसों की समीक्षा करें

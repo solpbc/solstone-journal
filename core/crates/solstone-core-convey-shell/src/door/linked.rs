@@ -117,6 +117,7 @@ struct Effects {
     predecessor: Option<(Cid, Drain)>,
     signer: Option<spl_home::JournalSigner>,
     registered: Option<(Lease, LinkedDeviceCid)>,
+    moved: Option<LinkedDeviceCid>,
 }
 
 struct Policy<'a> {
@@ -207,11 +208,14 @@ impl AdmissionGuard for Policy<'_> {
         {
             return Err(Refusal::Unavailable);
         }
-        if c.predecessor.is_some() {
-            self.guard
+        if c.predecessor.is_some()
+            && self
+                .guard
                 .ledger
                 .project_successor(decision)
-                .map_err(|_| Refusal::Unavailable)?;
+                .map_err(|_| Refusal::Unavailable)?
+        {
+            self.effects.moved = Some(text(c.identity.cid)?);
         }
         self.guard.authorize(c.identity.cid)?;
         if !self.still_current() {
@@ -352,6 +356,15 @@ pub(super) async fn proof<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
                 })
             })
             .ok()?;
+        // No admission or ledger lock crosses notice I/O. An ordinary
+        // reconnect has no new projection and cannot repeat the event.
+        if let Some(cid) = effects.moved.take()
+            && let Ok(_target) = admission.dual.target.begin()
+            && let Ok(root) = io::JournalRoot::open(&admission.journal_root)
+            && service.files.owns_journal(&root)
+        {
+            crate::network::emit_move(&admission.journal_root, cid.as_str());
+        }
         Some((reply, effects))
     })
     .await?;

@@ -7212,3 +7212,29 @@ journal.window.sources.email.microsoft.steady.check.started = 正在检查 Outlo
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
     *[other] 这会将 { $date } 同步中的 { $count } 封电子邮件移到你的 journal 回收站中。Outlook 中不会有任何更改。这些邮件会在回收站里保留至被抹掉，在此之前你可以恢复它们。已删除的邮件不会在后续同步中再次出现。
 }
+
+journal.window.network.pair.updated = 获取最新版应用的链接
+
+journal.window.network.pair.older = 配对旧版应用
+
+journal.window.network.pair.compare = 检查标记是否一致，然后在另一台设备上确认。
+
+journal.window.network.pair.help = 使用旧版应用？
+
+journal.window.network.pair.update = 更新要配对的设备上的 solstone 应用，然后打开新链接。
+
+journal.window.network.pair.note = 此链接可让旧版应用配对。尽快更新应用。
+
+journal.window.network.pair.closefailed = 无法关闭此链接。它可能在过期前仍然有效。重试。
+
+journal.window.network.pair.removalunknown = 无法确认是否已移除此设备。刷新列表后重试。
+
+journal.window.network.pair.closewarning = 无法关闭配对链接。它可能在过期前仍然有效。
+
+journal.window.network.pair.moved = 配对已迁移到新设备
+
+journal.window.network.pair.movedbody = { $device } 的旧配对无法再连接。
+
+journal.window.network.pair.movehelp = 如果这次迁移不是你操作的，检查你已配对的设备。
+
+journal.window.network.pair.devices = 检查设备

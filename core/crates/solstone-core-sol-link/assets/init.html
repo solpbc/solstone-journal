@@ -701,10 +701,13 @@
       }
       const icons = [spec.icon1, spec.icon2];
       const words = spec.words;
-      display.innerHTML = '<div class="mark-card pop" role="img"><div class="mark-chips"><div class="mark-chip"></div><div class="mark-chip"></div></div><div class="mark-words"><span></span><span class="mark-sep">·</span><span></span></div></div>';
+      display.innerHTML = '<div class="mark-card pop" role="group"><div class="mark-chips" aria-hidden="true"><div class="mark-chip"></div><div class="mark-chip"></div></div><div class="mark-words" aria-hidden="true"><span></span><span class="mark-sep">·</span><span></span></div></div>';
       const card = display.querySelector('.mark-card');
       if (card && icons[0].color && icons[1].color) {
-        card.setAttribute('aria-label', `${icons[0].color.name}, ${icons[1].color.name} · ${words[0]} ${words[1]}`);
+        const label = [...icons.map(icon => `${icon.color.name} ${icon.name} ${icon.rot}°`), ...words].join(' · ');
+        const details = document.createElement('small');
+        details.textContent = label;
+        card.appendChild(details);
       }
       const chips = display.querySelectorAll('.mark-chip');
       chips.forEach((chip, index) => {

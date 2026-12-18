@@ -8106,3 +8106,29 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
         [one] dadurch kommt 1 E-Mail aus dem Abgleich vom { $date } in den Papierkorb deines Journals. in Outlook ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
        *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. in Outlook ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
     }
+
+journal.window.network.pair.updated = Link für die neueste App anfordern
+
+journal.window.network.pair.older = ältere App koppeln
+
+journal.window.network.pair.compare = prüfe, ob die marks übereinstimmen, und bestätige dann auf deinem anderen Gerät.
+
+journal.window.network.pair.help = verwendest du eine ältere App?
+
+journal.window.network.pair.update = aktualisiere die solstone-App auf dem Gerät, das du koppelst, und öffne dann einen neuen Link.
+
+journal.window.network.pair.note = mit diesem Link kannst du eine ältere App koppeln. aktualisiere sie so bald wie möglich.
+
+journal.window.network.pair.closefailed = dieser Link konnte nicht geschlossen werden. er kann noch funktionieren, bis er abläuft. versuch es noch einmal.
+
+journal.window.network.pair.removalunknown = es konnte nicht bestätigt werden, ob dieses Gerät entfernt wurde. aktualisiere die Liste, bevor du es noch einmal versuchst.
+
+journal.window.network.pair.closewarning = der Kopplungslink konnte nicht geschlossen werden. er kann noch funktionieren, bis er abläuft.
+
+journal.window.network.pair.moved = die Kopplung wurde auf ein neues Gerät übertragen
+
+journal.window.network.pair.movedbody = die alte Kopplung für { $device } kann sich nicht mehr verbinden.
+
+journal.window.network.pair.movehelp = wenn du diese Übertragung nicht vorgenommen hast, prüfe deine gekoppelten Geräte.
+
+journal.window.network.pair.devices = Geräte prüfen

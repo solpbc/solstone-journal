@@ -592,7 +592,7 @@ final class JournalDevicesModel {
         guard case .server(let envelope) = error as? JournalDevicesClientError else {
             return false
         }
-        return envelope.reasonCode == JournalDevicesErrorEnvelope.pairedDeviceNotFound
+        return envelope.reasonCode?.lowercased() == JournalDevicesErrorEnvelope.pairedDeviceNotFound
     }
 
     private func isLocalNetworkClosed(_ error: Error) -> Bool {

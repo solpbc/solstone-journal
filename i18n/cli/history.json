@@ -104871,6 +104871,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.link.join.code.insecure",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e736563757265",
+      "namespace": "journal.cli.sol.link.join.code",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.link.join.code.invalid",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e76616c6964",
       "namespace": "journal.cli.sol.link.join.code",
@@ -105151,6 +105163,29 @@
           "name": "line_break",
           "kind": "whitespace",
           "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.join.scope",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e73636f7065",
+      "namespace": "journal.cli.sol.link.join",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "join",
+          "kind": "accepted-input",
+          "value": "link join"
+        },
+        {
+          "name": "confirm",
+          "kind": "accepted-input",
+          "value": "link confirm"
         }
       ],
       "selector": null

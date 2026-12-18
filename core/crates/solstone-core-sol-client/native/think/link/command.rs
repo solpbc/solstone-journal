@@ -43,6 +43,12 @@ const BUNDLE_FILES: &[&str] = &[
     "peer.json",
 ];
 
+fn observer_help(locale: &str, key: &str) -> CommandOutput {
+    let help = render_for(locale, key, &[]);
+    let scope = render_for(locale, "journal.cli.sol.link.join.scope", &[]);
+    CommandOutput::success(format!("{help}\n{scope}\n"))
+}
+
 #[must_use]
 pub fn link_join(ctx: CommandContext<'_>) -> CommandOutput {
     let locale = ctx.human_locale_with_options(&["--home", "--code", "--as", "--label", "--mark"]);
@@ -51,7 +57,7 @@ pub fn link_join(ctx: CommandContext<'_>) -> CommandOutput {
         Err(error) => return argparse_error(locale, error),
     };
     if parsed.help {
-        return CommandOutput::success(render_for(locale, "journal.cli.sol.link.join.help", &[]));
+        return observer_help(locale, "journal.cli.sol.link.join.help");
     }
     if parsed.code.is_none() {
         return argparse_error(
@@ -202,7 +208,7 @@ pub fn link_join(ctx: CommandContext<'_>) -> CommandOutput {
                     render_for(locale, "journal.cli.sol.link.mark.join.mismatch", &[]),
                     1,
                 )),
-                MarkAnswer::Cancelled | MarkAnswer::WalkedAway => Err(CommandOutput::failure(
+                MarkAnswer::Unavailable | MarkAnswer::WalkedAway => Err(CommandOutput::failure(
                     render_for(locale, "journal.cli.sol.link.mark.join.cancel", &[]),
                     1,
                 )),
@@ -308,54 +314,39 @@ pub fn link_join(ctx: CommandContext<'_>) -> CommandOutput {
 enum MarkAnswer {
     Yes,
     No,
-    /// Cancelled at the couldn't-verify question.
-    Cancelled,
+    Unavailable,
     /// Nobody left at the terminal to answer.
     WalkedAway,
 }
 
 /// Ask on the owner's terminal.
 fn answer_at_terminal(locale: &str, terminal: &mut dyn LinkJoinTerminal, jid: &str) -> MarkAnswer {
-    let spec = crate::mark_text::mark_from_jid(jid)
-        .ok()
-        .map(|mark| mark.to_render_spec());
-    let ask = if let Some(spec) = &spec {
-        let spoken = format_spoken_mark(spec);
-        terminal.write_text(&display_for(
-            locale,
-            "journal.cli.sol.link.mark.prompt.identified",
-            [("spoken", &spoken)],
+    let Ok(mark) = crate::mark_text::mark_from_jid(jid) else {
+        terminal.write_text(&format!(
+            "{}\n",
+            render_for(locale, "journal.cli.client.network.mark.unavailable", &[])
         ));
-        render_for(locale, "journal.cli.sol.link.mark.ask.identified", &[])
-    } else {
-        terminal.write_text(&render_for(
-            locale,
-            "journal.cli.sol.link.mark.prompt.unavailable",
-            &[],
-        ));
-        render_for(locale, "journal.cli.sol.link.mark.ask.unavailable", &[])
+        return MarkAnswer::Unavailable;
     };
-    let (go_ahead, stop): (&[&str], &[&str]) = if spec.is_some() {
-        (&["yes", "y"], &["no", "n"])
-    } else {
-        (&["continue"], &["cancel"])
-    };
+    let spec = mark.to_render_spec();
+    let spoken = format_spoken_mark(&spec);
+    terminal.write_text(&display_for(
+        locale,
+        "journal.cli.sol.link.mark.prompt.identified",
+        [("spoken", &spoken)],
+    ));
     loop {
         let Some(line) = terminal.read_answer() else {
             return MarkAnswer::WalkedAway;
         };
-        let answer = line.trim().to_ascii_lowercase();
-        if go_ahead.contains(&answer.as_str()) {
-            return MarkAnswer::Yes;
+        match line.trim().to_ascii_lowercase().as_str() {
+            "yes" | "y" => return MarkAnswer::Yes,
+            "no" | "n" => return MarkAnswer::No,
+            _ => terminal.write_text(&format!(
+                "{}\n",
+                render_for(locale, "journal.cli.sol.link.mark.ask.identified", &[])
+            )),
         }
-        if stop.contains(&answer.as_str()) {
-            return if spec.is_some() {
-                MarkAnswer::No
-            } else {
-                MarkAnswer::Cancelled
-            };
-        }
-        terminal.write_text(&format!("{ask}\n"));
     }
 }
 
@@ -416,11 +407,7 @@ pub fn link_confirm(ctx: CommandContext<'_>) -> CommandOutput {
         Err(error) => return confirm_usage_error(locale, &error),
     };
     if parsed.help {
-        return CommandOutput::success(render_for(
-            locale,
-            "journal.cli.sol.link.confirm.help",
-            &[],
-        ));
+        return observer_help(locale, "journal.cli.sol.link.confirm.help");
     }
     if let Some(unknown) = parsed.unknown {
         return confirm_usage_error(
@@ -505,14 +492,7 @@ pub fn link_confirm(ctx: CommandContext<'_>) -> CommandOutput {
                     1,
                 ))
             }
-            MarkAnswer::Cancelled => {
-                retire_bundle(seam, &selection);
-                Err(CommandOutput::failure(
-                    render_for(locale, "journal.cli.sol.link.mark.confirm.cancel", &[]),
-                    1,
-                ))
-            }
-            MarkAnswer::WalkedAway => {
+            MarkAnswer::Unavailable | MarkAnswer::WalkedAway => {
                 return CommandOutput::failure(held_lines(locale, &selection.label), 5);
             }
         }
@@ -523,7 +503,10 @@ pub fn link_confirm(ctx: CommandContext<'_>) -> CommandOutput {
             Err(error) => CommandOutput::failure(format!("{error}\n"), 1),
         };
     }
-    match store_link_answer(&selection.bundle_dir, ca_jid.as_deref()) {
+    let Some(jid) = ca_jid.as_deref() else {
+        return CommandOutput::failure(held_lines(locale, &selection.label), 5);
+    };
+    match store_link_answer(&selection.bundle_dir, jid) {
         Ok(()) => CommandOutput::success(render_for(
             locale,
             "journal.cli.sol.link.confirm.success",
@@ -563,16 +546,8 @@ fn retire_bundle(seam: &dyn crate::seam::LinkJoinPairingSeam, selection: &ServeB
     });
 }
 
-/// The owner went ahead: the id the link stores becomes the CA's, or, with no CA
-/// to read, the link notes that they went on without one.
-fn store_link_answer(bundle_dir: &Path, ca_jid: Option<&str>) -> io::Result<()> {
-    let Some(jid) = ca_jid else {
-        return rewrite_bundle_json(bundle_dir, "peer.json", |peer| {
-            if let Some(fields) = peer.as_object_mut() {
-                fields.insert(UNVERIFIED_KEY.to_owned(), Value::Bool(true));
-            }
-        });
-    };
+/// A new confirmation always stores the verified CA id.
+fn store_link_answer(bundle_dir: &Path, jid: &str) -> io::Result<()> {
     rewrite_bundle_json(bundle_dir, "peer.json", |peer| {
         if let Some(slot) = peer.pointer_mut("/instance_id") {
             *slot = Value::String(jid.to_owned());
@@ -1761,10 +1736,14 @@ fn parse_pair_request(locale: &str, code: &str, home: Option<&str>) -> Result<Pa
             }))
         }
         Ok(ParsedPairLink::Relay(link)) => Ok(PairRequest::Relay(RelayPairRequest {
-            relay_origin: link.relay_origin,
+            relay_origin: spl_core::pairlink::canonicalize_strict_https_origin(&link.relay_origin)
+                .map_err(|_| render_for(locale, "journal.cli.sol.link.join.code.insecure", &[]))?,
             secret: link.s.to_vec(),
             ca_fp_spki: link.ca_fp_spki,
         })),
+        Err(PairLinkError::UnsupportedVersion(7 | 8)) => {
+            Err(render_for(locale, "journal.cli.sol.link.join.scope", &[]))
+        }
         Err(PairLinkError::DisallowedDirectIpv4 { address: _ }) => Err(render_for(
             locale,
             "journal.cli.sol.link.join.code.nonlocal",
@@ -2470,7 +2449,7 @@ mod tests {
     const ASK_UNAVAILABLE: &str = "type continue to pair anyway, or cancel to stop:";
     const COULDNT_VERIFY: &str = "couldn't verify.";
     const ASK_IDENTIFIED: &str = "does this match your journal? type yes or no:";
-    const MARK_UNAVAILABLE: &str = "  your journal's mark: unavailable right now";
+    const MARK_UNAVAILABLE: &str = "your journal's mark: unavailable right now";
     const STATUS_USAGE: &str = "usage: solstone link status [-h] [--label LABEL]\n";
     const STATUS_HELP: &str = "usage: solstone link status [-h] [--label LABEL]\n\nShow link status and observed remote journal version.\n\noptions:\n  -h, --help     show this help message and exit\n  --label LABEL  Link bundle label (defaults to the only paired link)\n";
     const SERVE_USAGE: &str = "usage: solstone link serve [-h] [--label LABEL] [--port PORT]\n                      [--relay-url RELAY_URL] [--direct | --relay-only]\n";
@@ -2623,10 +2602,9 @@ mod tests {
         })
     }
 
-    /// The owner goes ahead on whichever question the credential raises; these
-    /// fixtures' id derives no mark, so the question is `continue`.
+    /// Successful fixtures need a real, derivable journal mark.
     fn answering_seam(calls: Vec<ExpectedLinkJoinPairingCall>) -> ScriptedLinkJoinPairingSeam {
-        ScriptedLinkJoinPairingSeam::new(calls).with_terminal(&["continue"])
+        ScriptedLinkJoinPairingSeam::new(calls).with_terminal(&["yes"])
     }
 
     fn credential(local_endpoints: Value) -> LinkJoinCredential {
@@ -2635,7 +2613,7 @@ mod tests {
             client_cert_pem: "CERT\n".to_string(),
             ca_chain_pem: vec!["CA".to_string()],
             ca_fingerprint: "sha256:abc".to_string(),
-            instance_id: "receiver-instance".to_string(),
+            instance_id: GATE_JID.to_string(),
             home_label: "Home".to_string(),
             home_attestation: Some("header.payload.signature".to_string()),
             local_endpoints,
@@ -2845,7 +2823,9 @@ mod tests {
         let seam = answering_seam(vec![]);
         let clock = FakeClock::at_unix(0);
         let output = run(&["--help"], &env, &root, &seam, &clock);
-        assert_eq!(output, CommandOutput::success(HELP));
+        assert_eq!(output.exit, 0);
+        assert!(output.stdout.starts_with(HELP));
+        assert!(output.stdout.contains("use the older connection only"));
         assert_eq!(HELP.len(), 509);
         seam.assert_done();
     }
@@ -3385,6 +3365,45 @@ mod tests {
     }
 
     #[test]
+    fn join_refuses_insecure_custom_relay_before_dial_and_preserves_pairing() {
+        let temp = temp_dir("insecure-relay");
+        let config = temp.join("config");
+        let env = base_env(&config, &temp.join("home"));
+        let existing = config.join("solstone-observer/spl/laptop");
+        fs::create_dir_all(&existing).unwrap();
+        let peer = existing.join("peer.json");
+        fs::write(&peer, b"prior").unwrap();
+        for origin in ["http://relay.example", "https://relay.example"] {
+            let mut bytes = vec![6];
+            bytes.extend_from_slice(&[0x33; 8]);
+            bytes.push(1);
+            bytes.extend_from_slice(&[0x44; 16]);
+            bytes.push(u8::try_from(origin.len()).unwrap());
+            bytes.extend_from_slice(origin.as_bytes());
+            let link = format!("{PAIR_LINK_PREFIX}{}", crockford::encode(&bytes));
+            if origin.starts_with("https:") {
+                assert!(matches!(
+                    parse_pair_request("en-US", &link, None),
+                    Ok(PairRequest::Relay(_))
+                ));
+                continue;
+            }
+            let seam = answering_seam(vec![]);
+            let output = run(
+                &["--code", &link, "--label", "laptop"],
+                &env,
+                &temp.join("journal"),
+                &seam,
+                &FakeClock::at_unix(0),
+            );
+            assert_eq!(output.exit, 1);
+            assert!(output.stderr.contains("without HTTPS"));
+            assert_eq!(fs::read(&peer).unwrap(), b"prior");
+            seam.assert_done();
+        }
+    }
+
+    #[test]
     fn observer_existing_path_is_checked_before_relay_pairing() {
         let temp = temp_dir("observer-relay-precheck");
         let config = temp.join("config");
@@ -3544,16 +3563,17 @@ mod tests {
     }
 
     #[test]
-    fn a_mark_that_cannot_be_worked_out_takes_whole_word_answers() {
+    fn an_unavailable_mark_cannot_be_accepted_even_with_continue() {
         let seam = ScriptedLinkJoinPairingSeam::new(pairing_calls("receiver-instance"))
-            .with_terminal(&["yes", "c", "cancel"]);
+            .with_terminal(&["continue", "yes"]);
         let run = gate_run(&seam, &[]);
         assert_eq!(run.output.exit, 1);
         assert_eq!(run.output.stderr, format!("{CANCEL}\n"));
         assert!(!path_lexists(&run.bundle));
         let shown = seam.terminal_shown();
         assert!(shown.contains(MARK_UNAVAILABLE));
-        assert_eq!(shown.matches(ASK_UNAVAILABLE).count(), 3);
+        assert!(!shown.contains(ASK_UNAVAILABLE));
+        assert_eq!(seam.retired(), vec!["receiver-instance".to_string()]);
     }
 
     #[test]

@@ -382,6 +382,7 @@ struct JournalFirstRunView: View {
                             if let mark = model.validatedMark {
                                 JournalMarkView(mark: mark, isConfirmed: isLockedResume)
                                     .frame(maxWidth: .infinity, alignment: .center)
+                                JournalMarkDetails(mark: mark)
                             } else if model.lockedMarkIsUnreadable {
                                 JournalMarkUnavailableView()
                                     .frame(maxWidth: .infinity, alignment: .center)

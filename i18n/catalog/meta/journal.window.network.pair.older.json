@@ -1,0 +1,16 @@
+{
+  "description": "Pair with an older app during the transition",
+  "context": "Network pairing dialog. Pair with an older app during the transition",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "239d67dd6dd00536adf8f6018d862b57a3f054cc0bd60aab583da4de5b21c141",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

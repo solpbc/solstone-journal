@@ -873,7 +873,9 @@ async fn bind_embedded_router(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos", windows)
     ))]
-    let owner_router = owner_router.layer(Extension(door::RemovalContext::owner(&door)));
+    let owner_router = owner_router
+        .layer(Extension(Arc::downgrade(&door)))
+        .layer(Extension(door::RemovalContext::owner(&door)));
     // Only the private owner rail receives the retained prefix. Paired device
     // routes above retain their existing ordinary event behavior and admission.
     let owner_router = match startup
@@ -1180,7 +1182,9 @@ pub async fn bind_with_authorization(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos", windows)
     ))]
-    let loopback_router = loopback_router.layer(Extension(door::RemovalContext::owner(&door)));
+    let loopback_router = loopback_router
+        .layer(Extension(Arc::downgrade(&door)))
+        .layer(Extension(door::RemovalContext::owner(&door)));
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let (loopback_router, owner_socket) = {
         let programs = local_endpoint::TcpPrograms::default();
@@ -1208,7 +1212,7 @@ pub async fn bind_with_authorization(
             .clone()
             .merge(browser_access::socket_routes(access.clone()));
         #[cfg(all(
-            target_os = "linux",
+            any(target_os = "linux", target_os = "macos"),
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
         ))]
         let socket_router = socket_router.merge(door.local_invitation_routes());

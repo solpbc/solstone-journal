@@ -42,6 +42,12 @@ use solstone_core_thinking::confidential::OperationRegistry;
 
 use crate::{JournalRoot, asset_response, assets};
 
+#[cfg(all(
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+mod invitations;
+
 /// Exact network-device response vocabulary retained from the retired Python
 /// `_entry_to_json` route.
 pub(crate) const NETWORK_DEVICE_FIELDS: [&str; 14] = [
@@ -140,6 +146,11 @@ async fn state(
     if network_writes::resolve_free_private_network(free_override.map(|Extension(value)| value)) {
         body.insert("free_private_network".to_owned(), Value::Bool(true));
     }
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    body.insert("keyed_pairing".into(), Value::Bool(true));
     Json(Value::Object(body)).into_response()
 }
 
@@ -167,6 +178,11 @@ pub(crate) async fn pair_start(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
     pair_windows: Option<Extension<Arc<PairWindowManager>>>,
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    door: Option<Extension<std::sync::Weak<crate::door::DoorLifecycle>>>,
     headers: HeaderMap,
     Json(body): Json<Value>,
 ) -> Response {
@@ -191,6 +207,38 @@ pub(crate) async fn pair_start(
             StatusCode::BAD_REQUEST,
         );
     };
+    let invitation = object.get("invitation");
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    let door = door
+        .and_then(|Extension(weak)| weak.upgrade())
+        .filter(|door| door.journal_root() == root.0);
+    if let Some(action) = invitation {
+        #[cfg(all(
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+            any(target_os = "linux", target_os = "macos", windows)
+        ))]
+        if let Some(door) = &door
+            && matches!(action.as_str(), Some("check" | "close"))
+            && let Some(id) = object.get("window").and_then(Value::as_str)
+        {
+            return invitations::status(door, id, action == "close");
+        }
+        if action != "open"
+            || object.len() != 1
+            || !cfg!(all(
+                any(
+                    all(test, feature = "full-tests"),
+                    all(not(test), feature = "spl2")
+                ),
+                any(target_os = "linux", target_os = "macos", windows)
+            ))
+        {
+            return pairing_refusal(PairingError::OperationNoLongerAvailable, locale);
+        }
+    }
     // Python treats a missing or blank label as empty and still mints. The
     // owner workspace posts `{}`; requiring the field made that path a 400.
     let device_label = object
@@ -240,6 +288,23 @@ pub(crate) async fn pair_start(
             ),
             StatusCode::CONFLICT,
         );
+    }
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    if invitation.is_some() {
+        let Some(door) = door else {
+            return pairing_refusal(PairingError::OperationNoLongerAvailable, locale);
+        };
+        return match invitations::open(&door, &request, relay).await {
+            Ok(material) => (
+                [(axum::http::header::CACHE_CONTROL, "no-store")],
+                Json(material),
+            )
+                .into_response(),
+            Err(error) => pairing_refusal(error, locale),
+        };
     }
     let minted = if relay {
         let Some(Extension(pair_windows)) = pair_windows else {
@@ -940,6 +1005,24 @@ pub(crate) fn response_local_endpoints(
 /// Pair-complete is an owner-facing notification only: losing the local
 /// Callosum socket must never undo an already persisted ceremony.
 fn emit_pair_complete(journal_root: &std::path::Path, fingerprint: &str) {
+    emit_device_event(journal_root, fingerprint, false);
+}
+
+#[cfg(all(
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+pub(crate) fn emit_move(journal_root: &std::path::Path, fingerprint: &str) {
+    emit_device_event(journal_root, fingerprint, true);
+}
+
+fn emit_device_event(journal_root: &std::path::Path, fingerprint: &str, moved: bool) {
+    use solstone_core_journal_io::access_facts::{record_device, record_device_move};
+    let record = if moved {
+        record_device_move
+    } else {
+        record_device
+    };
     let mut ledger = AuthorizationLedger::new(journal_root);
     let read = ledger.read_state();
     let entry = match read {
@@ -952,11 +1035,7 @@ fn emit_pair_complete(journal_root: &std::path::Path, fingerprint: &str) {
         | AuthorizedClientsRead::DuplicateCid => {
             // The ceremony fingerprint is the grant. Record it without a label
             // and leave the lines unsent until a later recover can read a row.
-            let _ = solstone_core_journal_io::access_facts::record_device(
-                journal_root,
-                fingerprint,
-                "",
-            );
+            let _ = record(journal_root, fingerprint, "");
             return;
         }
     };
@@ -965,11 +1044,7 @@ fn emit_pair_complete(journal_root: &std::path::Path, fingerprint: &str) {
         return;
     };
     let display = entry.display_label();
-    let recorded = match solstone_core_journal_io::access_facts::record_device(
-        journal_root,
-        fingerprint,
-        entry.base_label(),
-    ) {
+    let recorded = match record(journal_root, fingerprint, entry.base_label()) {
         Ok(recorded) => recorded,
         Err(_) => {
             send_pair_complete(journal_root, &entry);
@@ -977,7 +1052,12 @@ fn emit_pair_complete(journal_root: &std::path::Path, fingerprint: &str) {
         }
     };
     send_pair_complete(journal_root, &entry);
-    let notice = format!("{}\n", device_access_notice(&recorded.occurrence, &display));
+    let event = if moved {
+        moved_notice(&recorded.occurrence, &display)
+    } else {
+        device_access_notice(&recorded.occurrence, &display)
+    };
+    let notice = format!("{event}\n");
     let sender = CallosumOneShotSender::new(
         journal_root.join("health/callosum.sock"),
         Duration::from_secs(1),
@@ -1047,6 +1127,31 @@ fn device_access_notice(occurrence: &str, label: &str) -> Value {
         "history_target": format!("/app/network?highlight={occurrence}"),
         "record": "event",
     })
+}
+
+fn moved_notice(occurrence: &str, label: &str) -> Value {
+    let mut notice = device_access_notice(occurrence, label);
+    let (title, message) = moved_copy(label);
+    notice["title"] = json!(title);
+    notice["message"] = json!(message);
+    notice
+}
+
+pub(crate) fn moved_copy(label: &str) -> (String, String) {
+    use crate::window_catalog::{ENGLISH, strings, text};
+    let fallback = text(
+        ENGLISH,
+        "journal.window.network.window.state.text.this.device",
+    );
+    let device = notice_name(label).unwrap_or(&fallback);
+    let title = text(ENGLISH, "journal.window.network.pair.moved");
+    let body = strings(
+        ENGLISH,
+        "journal.window.network.pair.movedbody",
+        [("device", device)],
+    );
+    let help = text(ENGLISH, "journal.window.network.pair.movehelp");
+    (title, format!("{body} {help}"))
 }
 
 /// A device names itself, so a name too long or odd to read as a name is
@@ -2876,6 +2981,21 @@ mod tests {
 
     fn notice_envelope(notice: Value) -> CallosumEnvelope {
         serde_json::from_value(notice).expect("owner notice is a Callosum envelope")
+    }
+
+    #[test]
+    fn moved_pairing_records_one_reviewable_event_without_untrusted_control_text() {
+        let journal = TempDir::new();
+        let now = time::OffsetDateTime::UNIX_EPOCH;
+        let event = notice_envelope(moved_notice(&"b".repeat(32), "phone\nforged"));
+        let card = crate::owner_notices::handle(journal.path(), "", &event, now).unwrap();
+        assert_eq!(card["title"], "pairing moved to a new device");
+        assert_eq!(card["action"], "/app/network");
+        let body = card["message"].as_str().unwrap();
+        assert!(body.contains("review your paired devices") && !body.contains("forged"));
+        assert!(crate::owner_notices::handle(journal.path(), "", &event, now).is_none());
+        let history = fs::read_to_string(journal.path().join("health/notifications.json")).unwrap();
+        assert!(history.contains("pairing moved to a new device"));
     }
 
     #[test]

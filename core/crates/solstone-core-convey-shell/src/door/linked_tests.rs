@@ -867,7 +867,14 @@ async fn held_replacement(expire: bool, remove: bool) {
         );
     }
     ping(&mut control).await;
-    if expire {
+    if expire && remove {
+        assert_eq!(choice_response(&mut first, 200).await["unpaired"], target);
+        assert_eq!(
+            choice_response(&mut second, 404).await["reason_code"],
+            "paired_device_not_found"
+        );
+        ping(&mut control).await;
+    } else if expire {
         for leg in [&mut first, &mut second] {
             assert_eq!(
                 choice_response(leg, 503).await["reason_code"],

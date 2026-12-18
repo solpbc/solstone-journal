@@ -127,7 +127,7 @@ where
     };
     for fact in pending {
         let open = match fact.kind.as_str() {
-            "device" => "/app/network",
+            "device" | "device_move" => "/app/network",
             "agent" => "/app/agents",
             _ => continue,
         };
@@ -154,6 +154,16 @@ where
 
 fn recovered_text(kind: &str, label: &str, occurrence: &str, open: &str) -> NoticeText {
     use crate::window_catalog::{ENGLISH, strings, text};
+    if kind == "device_move" {
+        let (title, body) = crate::network::moved_copy(label);
+        return NoticeText {
+            title,
+            body,
+            open: Some(open.to_owned()),
+            history_target: Some(highlight_target("network", occurrence)),
+            record_as_event: true,
+        };
+    }
     let (named, unnamed, body) = if kind == "device" {
         (
             "journal.window.network.pair.success.named.device",
@@ -932,6 +942,39 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::NOT_FOUND);
         assert!(!body.contains("phone"), "{body}");
+    }
+
+    #[test]
+    fn recovering_a_move_preserves_the_warning_and_device_target() {
+        use solstone_core_journal_io::access_facts;
+        let journal = journal();
+        let saved =
+            access_facts::record_device_move(journal.path(), "sha256:local", "tablet").unwrap();
+        let now = OffsetDateTime::UNIX_EPOCH;
+        recover_access_notices(journal.path(), "", now);
+        assert!(
+            access_facts::unpublished(journal.path())
+                .unwrap()
+                .is_empty()
+        );
+        let history: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(journal.path().join("health/notifications.json")).unwrap(),
+        )
+        .unwrap();
+        let target = highlight_target("network", &saved.occurrence);
+        let item = history["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["target"] == target)
+            .expect("recovered notice opens the device");
+        let (title, body) = crate::network::moved_copy("tablet");
+        assert_eq!(item["title"], title);
+        assert_eq!(item["body"], body);
+        let access_facts::FactsRead::Ready(rows) = access_facts::read_facts(journal.path()) else {
+            panic!()
+        };
+        assert_eq!(rows[0].kind, "device");
     }
 
     #[test]

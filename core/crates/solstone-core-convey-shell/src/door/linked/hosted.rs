@@ -193,7 +193,7 @@ impl Relay for Hosted {
     }
 }
 
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 impl DoorLifecycle {
     // Only merge into an account-checked socket or pipe. The application
     // supplies the identity it showed, never an address or a port.
@@ -270,10 +270,20 @@ impl DoorLifecycle {
 }
 
 impl DoorLifecycle {
-    pub(in crate::door) async fn invitation(
-        &self,
-        direct: Option<Vec<Ipv4Addr>>,
-    ) -> Option<Fragment> {
+    pub(crate) fn invitation_identity_matches(&self, jid: &str) -> bool {
+        let Ok(root) = io::JournalRoot::open(self.journal_root()) else {
+            return false;
+        };
+        self.loopback_carriers
+            .proofs()
+            .is_some_and(|service| service.matches(&root, jid))
+    }
+
+    pub(crate) fn invitation_status(&self, id: &str, close: bool) -> Option<(u64, Option<String>)> {
+        self.loopback_carriers.proofs()?.direct.inspect(id, close)
+    }
+
+    pub(crate) async fn invitation(&self, direct: Option<Vec<Ipv4Addr>>) -> Option<Fragment> {
         self.invitation_using(direct, Hosted).await
     }
 
@@ -323,7 +333,7 @@ impl DoorLifecycle {
         let window = Arc::new(PairWindow::hosted(&service.view, id, Secret::new(*secret)));
         let fragment = encode(&Route::Relay(ORIGIN.to_owned()), id, &secret)?;
         drop(secret);
-        let mut closed = service.install_window(window.clone())?;
+        let mut closed = service.install_window(id, window.clone())?;
         let mut opening = Opening(&service, Some(window.clone()));
         let access = tokio::select! {
             _ = closed.changed()=>return None,
@@ -361,12 +371,17 @@ impl DoorLifecycle {
         let until = window.deadline();
         let task_window = window.clone();
         let task_grant = grant.clone();
+        let owner = Arc::downgrade(&service);
         population.spawn(move |scope| {
             Box::pin(async move {
                 tokio::select! {
                     _ = closed.changed() => {},
                     _ = tokio::time::sleep_until(until)=>{},
-                    _ = registrations(scope, task_grant, task_window, ready,relay)=>{},
+                    _ = registrations(scope, task_grant, task_window.clone(), ready,relay)=>{
+                        if task_window.outcome().is_none() && let Some(service) = owner.upgrade() {
+                            service.direct.close_if_current(&task_window);
+                        }
+                    },
                 }
             })
         });
@@ -385,7 +400,7 @@ impl DoorLifecycle {
 }
 
 impl crate::ConveyServeHandle {
-    /// Local control only. No HTTP route publishes these invitations.
+    /// Open a direct invitation from the local control surface.
     pub async fn open_network_invitation(&self, addresses: Vec<Ipv4Addr>) -> Option<Fragment> {
         self.door.invitation(Some(addresses)).await
     }

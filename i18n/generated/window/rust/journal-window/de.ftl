@@ -17215,7 +17215,17 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f6666657265642e62757379 = Der Di
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f7065726174696f6e2e62757379 = Vorgang läuft schon
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73656661696c6564 = dieser Link konnte nicht geschlossen werden. er kann noch funktionieren, bis er abläuft. versuch es noch einmal.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73657761726e696e67 = der Kopplungslink konnte nicht geschlossen werden. er kann noch funktionieren, bis er abläuft.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636f6d70617265 = prüfe, ob die marks übereinstimmen, und bestätige dann auf deinem anderen Gerät.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e64657669636573 = Geräte prüfen
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6572726f722e626f6479 = die Kopplung kann nicht gestartet werden. dein Journal ist noch unter keiner Netzwerkadresse erreichbar.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e68656c70 = verwendest du eine ältere App?
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c696e6b2e6164647265737365732e6c696e65 = dieser Link zeigt deinen Geräten diese Adressen:
 
@@ -17233,11 +17243,23 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f7
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f726b2e636c6f7365642e776974686f75742e6c6f63616c2e626f6479 = dein Journal ist für Geräte in deinem Netzwerk geschlossen. öffne es, um Geräte im selben WLAN oder VPN zu koppeln, oder richte das Relay ein, das { "sol pbc" } betreibt, um von überall zu koppeln.
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564 = die Kopplung wurde auf ein neues Gerät übertragen
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564626f6479 = die alte Kopplung für { $device } kann sich nicht mehr verbinden.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766568656c70 = wenn du diese Übertragung nicht vorgenommen hast, prüfe deine gekoppelten Geräte.
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6574776f726b2e657870697279 = dieses Gerät muss zum Koppeln in deinem Netzwerk (oder deinem VPN) sein. läuft in { $remaining_time } ab.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6f7465 = mit diesem Link kannst du eine ältere App koppeln. aktualisiere sie so bald wie möglich.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6f6c646572 = ältere App koppeln
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e7075626c69632e616464726573732e657870697279 = dieser Kopplungslink nutzt deine öffentliche Adresse. läuft in { $remaining_time } ab.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e72656c61792e657870697279 = dieser Link koppelt über dein privates Netzwerk, deshalb kann das Gerät überall sein. läuft in { $remaining_time } ab.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e72656d6f76616c756e6b6e6f776e = es konnte nicht bestätigt werden, ob dieses Gerät entfernt wurde. aktualisiere die Liste, bevor du es noch einmal versuchst.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e73746172742e6661696c2e626f6479 = die Kopplung konnte nicht gestartet werden. versuch es noch einmal.
 
@@ -17254,6 +17276,10 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e636f6d7075746
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e70686f6e65 = ein Telefon
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e70726f6d7074 = welches Gerät möchtest du koppeln?
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e757064617465 = aktualisiere die solstone-App auf dem Gerät, das du koppelst, und öffne dann einen neuen Link.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e75706461746564 = Link für die neueste App anfordern
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e7061697265642e646179 = gekoppelt{ " " }{ $date }
 

@@ -4040,3 +4040,7 @@ journal.cli.sol.update.summary.route = रास्ता: { $value }
 journal.cli.sol.update.summary.target = उपलब्ध: { $available } (जर्नल { $journal })
 
 journal.cli.sol.usage = इस्तेमाल: { $syntax }
+
+journal.cli.sol.link.join.code.insecure = यह लिंक बिना HTTPS वाला रिले पता इस्तेमाल करता है। अपने जर्नल से जोड़ी बनाने का नया लिंक लें।
+
+journal.cli.sol.link.join.scope = { $join } और { $confirm } सिर्फ़ पुराने कनेक्शन का इस्तेमाल करते हैं। पुराने ऐप के लिए अपने जर्नल से जोड़ी बनाने का लिंक इस्तेमाल करें।

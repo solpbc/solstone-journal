@@ -813,12 +813,52 @@ async fn real_port_and_registered_tunnel_select_distinct_ceremonies() {
     let addresses = vec![Ipv4Addr::new(192, 168, 1, 9)];
     assert!(d.invitation(Some(addresses.clone())).await.is_none());
     assert!(d.ensure_started().await);
-    let direct = d.invitation(Some(addresses)).await.unwrap();
-    let link = parse(direct.expose()).unwrap();
+    use tower::ServiceExt;
+    let app = crate::router(f.root.clone())
+        .layer(Extension(Arc::downgrade(&d)))
+        .layer(Extension(AccessBasis::Localhost));
+    let post = |prefix: &str, value: serde_json::Value| {
+        let request = axum::http::Request::post(format!("/app/{prefix}/pair-start"))
+            .header("content-type", "application/json")
+            .body(axum::body::Body::from(value.to_string()))
+            .unwrap();
+        let app = app.clone();
+        async move {
+            let response = app.oneshot(request).await.unwrap();
+            let status = response.status();
+            let bytes = axum::body::to_bytes(response.into_body(), 8192)
+                .await
+                .unwrap();
+            let body = serde_json::from_slice::<serde_json::Value>(&bytes).unwrap();
+            assert!(status.is_success(), "{status} {}", body["reason_code"]);
+            body
+        }
+    };
+    std::fs::write(f.root.join("config/journal.json"),
+        br#"{"setup":{"completed_at":1},"pairing":{"home_address":"192.168.1.9:7657","local_network":true}}"#).unwrap();
+    let first = post("link", json!({"invitation":"open"})).await;
+    let second = post("network", json!({"invitation":"open"})).await;
+    let id = &second["window"];
+    assert_ne!(first["window"], *id);
+    post(
+        "link",
+        json!({"invitation":"close","window":first["window"]}),
+    )
+    .await;
+    let direct = second["pair_link"]
+        .as_str()
+        .unwrap()
+        .strip_prefix("https://go.solstone.app/p#")
+        .unwrap();
+    let link = parse(direct).unwrap();
     assert!(matches!(link.route(),Route::Direct{port,..} if *port==local(&d).port()));
     routed_client(local(&d), &f, "one-ack", Some(&link))
         .await
         .unwrap();
+    let status = post("network", json!({"invitation":"check","window":id})).await;
+    assert_eq!(status["present"], true);
+    assert_eq!(status["pending"], true);
+    assert_eq!(status["used"], false);
     let c = active_config(&d);
     let service = c.dual.proofs.as_ref().unwrap();
     std::fs::write(
@@ -845,7 +885,7 @@ async fn real_port_and_registered_tunnel_select_distinct_ceremonies() {
     // A known matching W and secret still cannot claim the registered
     // route through the ordinary listener, even with no competing lease.
     let hosted = Arc::new(Direct::hosted(&service.view, W, Secret::new(KEY)));
-    let _closed = service.install_window(hosted).unwrap();
+    let _closed = service.install_window(W, hosted).unwrap();
     refused_hello(&d).await;
     let snapshot = solstone_core_sol_link::pairing::RelayAccessSnapshot {
         protocol_version: 2,
@@ -967,6 +1007,14 @@ async fn real_port_and_registered_tunnel_select_distinct_ceremonies() {
             ping(&mut device.connect(&d).await).await;
         }
         assert!(timeout(LIMIT, rx.recv()).await.unwrap().is_none());
+        let key = format!("{:032x}", u128::from_be_bytes(invitation.window()));
+        let answer = post("link", json!({"invitation":"check","window":key})).await;
+        if action == "commit" {
+            assert_eq!(answer["used"], true);
+            assert_eq!(answer["pending"], false);
+        } else {
+            assert_eq!(answer["present"], false);
+        }
     }
     std::fs::write(
         f.root.join("config/journal.json"),
@@ -998,7 +1046,7 @@ async fn over_tunnel(
         .unwrap()
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn local_invitation_requires_current_identity_and_keeps_network_closed() {
     use spl_core::pairlink::v2::{Route, parse};

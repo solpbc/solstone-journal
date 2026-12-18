@@ -18326,7 +18326,17 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f6666657265642e62757379 = L'oper
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f7065726174696f6e2e62757379 = operazione già in esecuzione
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73656661696c6564 = non è stato possibile chiudere questo link. potrebbe ancora funzionare fino alla scadenza. riprova.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73657761726e696e67 = non è stato possibile chiudere il link di abbinamento. potrebbe ancora funzionare fino alla scadenza.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636f6d70617265 = controlla che le marche corrispondano, poi conferma sull'altro tuo dispositivo.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e64657669636573 = rivedi i dispositivi
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6572726f722e626f6479 = non è possibile avviare l'abbinamento. il tuo diario non è ancora raggiungibile su un indirizzo di rete.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e68656c70 = usi una versione precedente dell'app?
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c696e6b2e6164647265737365732e6c696e65 = questo link indirizza i tuoi dispositivi a:
 
@@ -18344,11 +18354,23 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f7
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f726b2e636c6f7365642e776974686f75742e6c6f63616c2e626f6479 = il tuo diario è chiuso ai dispositivi sulla tua rete. aprilo per abbinare i dispositivi sulla stessa rete wifi o VPN, oppure configura il relay gestito da { "sol pbc" } per abbinarli da qualsiasi luogo.
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564 = abbinamento spostato su un nuovo dispositivo
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564626f6479 = l'abbinamento precedente per { $device } non può più connettersi.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766568656c70 = se non hai fatto tu questo spostamento, rivedi i tuoi dispositivi abbinati.
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6574776f726b2e657870697279 = questo dispositivo deve essere sulla tua rete (o sulla tua VPN) per abbinarsi. scade tra { $remaining_time }.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6f7465 = questo link permette a una versione precedente dell'app di abbinarsi. aggiorna l'app appena possibile.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6f6c646572 = abbina una versione precedente dell'app
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e7075626c69632e616464726573732e657870697279 = questo link di abbinamento usa il tuo indirizzo pubblico. scade tra { $remaining_time }.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e72656c61792e657870697279 = questo link consente l'abbinamento tramite la tua rete privata, quindi il dispositivo può essere ovunque. scade tra { $remaining_time }.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e72656d6f76616c756e6b6e6f776e = non è stato possibile confermare se questo dispositivo sia stato rimosso. aggiorna l'elenco prima di riprovare.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e73746172742e6661696c2e626f6479 = non è stato possibile avviare l'abbinamento. riprova.
 
@@ -18365,6 +18387,10 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e636f6d7075746
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e70686f6e65 = un telefono
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e70726f6d7074 = quale dispositivo vuoi abbinare?
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e757064617465 = aggiorna l'app di solstone sul dispositivo che stai abbinando, poi apri un nuovo link.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e75706461746564 = ottieni un link per l'ultima versione dell'app
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e7061697265642e646179 = abbinato{ " " }{ $date }
 

@@ -101,6 +101,21 @@ pub fn record_device(
     )
 }
 
+/// Preserve the reason for a device grant until the notice is delivered.
+pub fn record_device_move(
+    journal: &Path,
+    fingerprint: &str,
+    label: &str,
+) -> Result<RecordedAccess, RecordError> {
+    record(
+        journal,
+        "device_move",
+        &sha256_hex(fingerprint.as_bytes()),
+        None,
+        label,
+    )
+}
+
 pub fn record_agent(
     journal: &Path,
     grant_id: &str,
@@ -285,7 +300,12 @@ fn publish(journal: &Path, document: &Document) -> Result<(), RecordError> {
 fn into_fact(row: FactRow) -> AccessFact {
     AccessFact {
         occurrence: row.occurrence,
-        kind: row.kind,
+        // The history target is the same device row for either kind of grant.
+        kind: if row.kind == "device_move" {
+            "device".to_owned()
+        } else {
+            row.kind
+        },
         lookup: row.lookup,
         subject: row.subject,
         label: row.label,

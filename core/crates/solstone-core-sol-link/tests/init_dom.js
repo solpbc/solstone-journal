@@ -638,6 +638,10 @@ async function runTests(manifestDir) {
 
     const display = env.doc.getElementById('journal-mark-display');
     assert.ok(display.textContent.includes('alpha') && display.textContent.includes('beta'));
+    const card = display.querySelector('.mark-card');
+    assert.strictEqual(card.getAttribute('role'), 'group');
+    assert.strictEqual(card.querySelector('small').textContent, 'c1 icon1 0° · c2 icon2 0° · alpha · beta');
+    assert.strictEqual(card.querySelector('.mark-words').getAttribute('aria-hidden'), 'true');
 
     const tryAnother = env.doc.getElementById('mark-try-another');
     tryAnother.click();

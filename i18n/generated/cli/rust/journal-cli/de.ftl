@@ -10782,6 +10782,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e75736167652e6572726f7
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e68656c64 = die Bestätigung der mark deines Journals steht noch aus. nichts aus der Warteschlange gelangt in dein Journal, bis du die mark bestätigst.{ "\u000a" }wenn du bereit bist, führe diesen Befehl aus: { "solstone link confirm" } { "--label" } { $label }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e736563757265 = dieser Link verwendet eine Relay-Adresse ohne HTTPS. rufe in deinem Journal einen neuen Kopplungslink ab.
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e76616c6964 = Der Kopplungscode entsprach keiner akzeptierten Form. Verwende einen Kopplungs-Link wie { "https://go.solstone.app/p#" }... aus '{ "solstone call link pair" }'.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d6564 = Fehlerhafter Kopplungs-Link. Verwende den vollständigen Wert { "https://go.solstone.app/p#" }... aus der Kopplungsausgabe.
@@ -10801,6 +10803,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e70616972696e672e756e6176616
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e72657175697265642e636f6465 = die folgenden Argumente sind erforderlich: { "--code" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e726573706f6e73652e6c61726765 = Die Kopplungsantwort { "local_endpoints" } ist zu groß.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e73636f7065 = { "link join" } und { "link confirm" } nutzen nur die ältere Verbindung. verwende einen Kopplungslink für eine ältere App aus deinem Journal.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e7461726765742e686f7374 = Ziel des Kopplungs-Links ohne Host.
 

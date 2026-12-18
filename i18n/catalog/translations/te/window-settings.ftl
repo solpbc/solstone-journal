@@ -8119,3 +8119,29 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
         [one] ఇది { $date } నాటి సింక్ నుండి 1 ఈమెయిల్ సందేశాన్ని మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Outlookలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
        *[other] ఇది { $date } నాటి సింక్ నుండి { $count } ఈమెయిల్ సందేశాలను మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Outlookలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
     }
+
+journal.window.network.pair.updated = తాజా యాప్ కోసం లింక్ పొందండి
+
+journal.window.network.pair.older = పాత యాప్‌ను పెయిరింగ్ చేయండి
+
+journal.window.network.pair.compare = మార్క్‌లు ఒకదానితో ఒకటి సరిపోతున్నాయో లేదో సరిచూసి, మీ మరో పరికరంలో నిర్ధారించండి.
+
+journal.window.network.pair.help = పాత యాప్ వాడుతున్నారా?
+
+journal.window.network.pair.update = మీరు పెయిరింగ్ చేస్తున్న పరికరంలో solstone యాప్‌ను అప్‌డేట్ చేసి, కొత్త లింక్ తెరవండి.
+
+journal.window.network.pair.note = ఈ లింక్‌తో పాత యాప్ పెయిరింగ్ చేయగలదు. వీలైనంత త్వరగా యాప్‌ను అప్‌డేట్ చేయండి.
+
+journal.window.network.pair.closefailed = ఈ లింక్‌ను మూసివేయలేకపోయింది. గడువు అయ్యే వరకు ఇది ఇంకా పని చేయవచ్చు. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.network.pair.removalunknown = ఈ పరికరం తీసివేయబడిందో లేదో నిర్ధారించలేకపోయింది. మళ్ళీ ప్రయత్నించే ముందు జాబితాను రిఫ్రెష్ చేయండి.
+
+journal.window.network.pair.closewarning = పెయిరింగ్ లింక్‌ను మూసివేయలేకపోయింది. గడువు అయ్యే వరకు ఇది ఇంకా పని చేయవచ్చు.
+
+journal.window.network.pair.moved = పెయిరింగ్ కొత్త పరికరానికి తరలింది
+
+journal.window.network.pair.movedbody = { $device } కోసం ఉన్న పాత పెయిరింగ్‌తో ఇకపై కనెక్ట్ అవ్వడం సాధ్యం కాదు.
+
+journal.window.network.pair.movehelp = ఈ తరలింపును మీరు చేయకపోతే, పెయిర్ అయిన మీ పరికరాలను సమీక్షించండి.
+
+journal.window.network.pair.devices = పరికరాలను సమీక్షించండి

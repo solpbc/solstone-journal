@@ -1,0 +1,16 @@
+{
+  "description": "Start pairing with the updated app",
+  "context": "Network pairing dialog. Start pairing with the updated app",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "550833dc3368c6a79d04c29c1886a466bb4d9491c4f91fac1e79b43298ef6935",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

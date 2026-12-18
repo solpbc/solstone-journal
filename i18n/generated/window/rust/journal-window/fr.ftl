@@ -18326,7 +18326,17 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f6666657265642e62757379 = L’op
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f7065726174696f6e2e62757379 = opération déjà en cours
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73656661696c6564 = impossible de fermer ce lien. il peut encore fonctionner jusqu’à son expiration. réessaie.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73657761726e696e67 = impossible de fermer le lien d’association. il peut encore fonctionner jusqu’à son expiration.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636f6d70617265 = vérifie que les marques correspondent, puis confirme sur ton autre appareil.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e64657669636573 = vérifier les appareils
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6572726f722e626f6479 = impossible de lancer l’association. ton journal n’est pas encore joignable à une adresse réseau.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e68656c70 = tu utilises une ancienne app ?
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c696e6b2e6164647265737365732e6c696e65 = ce lien dirige tes appareils vers :
 
@@ -18344,11 +18354,23 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f7
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f726b2e636c6f7365642e776974686f75742e6c6f63616c2e626f6479 = ton journal est fermé aux appareils sur ton réseau. ouvre-le pour associer des appareils sur le même Wi-Fi ou VPN, ou configure le relais qu’exploite { "sol pbc" } pour les associer de n’importe où.
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564 = association déplacée vers un nouvel appareil
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564626f6479 = l’ancienne association avec { $device } ne permet plus d’établir une connexion.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766568656c70 = si tu n’as pas effectué ce déplacement, vérifie tes appareils associés.
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6574776f726b2e657870697279 = cet appareil doit être sur ton réseau ou ton VPN pour s’associer. expire dans { $remaining_time }.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6f7465 = ce lien permet à une ancienne app de s’associer. mets-la à jour dès que possible.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6f6c646572 = associer une ancienne app
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e7075626c69632e616464726573732e657870697279 = ce lien d’association utilise ton adresse publique. expire dans { $remaining_time }.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e72656c61792e657870697279 = ce lien permet l’association via ton réseau privé. l’appareil peut donc se trouver n’importe où. expire dans { $remaining_time }.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e72656d6f76616c756e6b6e6f776e = impossible de confirmer si cet appareil a été retiré. actualise la liste avant de réessayer.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e73746172742e6661696c2e626f6479 = impossible de lancer l’association. réessaie.
 
@@ -18365,6 +18387,10 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e636f6d7075746
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e70686f6e65 = un téléphone
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e70726f6d7074 = quel appareil veux-tu associer ?
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e757064617465 = mets à jour l’app solstone sur l’appareil à associer, puis ouvre un nouveau lien.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e75706461746564 = obtenir un lien pour l’app la plus récente
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e7061697265642e646179 = associé le{ " " }{ $date }
 

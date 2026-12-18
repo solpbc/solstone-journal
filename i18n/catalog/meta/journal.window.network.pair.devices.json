@@ -1,0 +1,16 @@
+{
+  "description": "Guidance during device pairing",
+  "context": "journal.window.network.pair.devices",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "47946c09c538421af6f64d851f15d73dff4f5b22d7326bacd29455778f272d4e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

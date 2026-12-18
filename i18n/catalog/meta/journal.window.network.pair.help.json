@@ -1,0 +1,16 @@
+{
+  "description": "Older app disclosure",
+  "context": "Network pairing dialog. Older app disclosure",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "478e8ef5ffef48563ba4949dbba98251760fd1050ea7570ab29fcaf3bb31b334",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

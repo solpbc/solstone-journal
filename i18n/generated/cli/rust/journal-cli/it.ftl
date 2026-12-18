@@ -11284,6 +11284,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e75736167652e6572726f7
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e68656c64 = in attesa che tu confermi la marca del tuo diario. niente di ciò che è in attesa entra nel tuo diario finché non lo fai.{ "\u000a" }per confermare, esegui: { "solstone link confirm" } { "--label" } { $label }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e736563757265 = questo link usa un indirizzo relay senza HTTPS. ottieni un nuovo link di abbinamento dal tuo diario.
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e76616c6964 = Il codice di abbinamento non corrispondeva a una forma accettata. Usa un link di abbinamento come { "https://go.solstone.app/p#" }... da '{ "solstone call link pair" }'.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d6564 = Link di abbinamento malformato. Usa il valore completo { "https://go.solstone.app/p#" }... dall'output di abbinamento.
@@ -11303,6 +11305,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e70616972696e672e756e6176616
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e72657175697265642e636f6465 = i seguenti argomenti sono obbligatori: { "--code" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e726573706f6e73652e6c61726765 = Risposta di abbinamento: { "local_endpoints" } è troppo grande.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e73636f7065 = { "link join" } e { "link confirm" } usano solo la precedente modalità di connessione. usa un link di abbinamento fornito dal tuo diario per una versione precedente dell'app.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e7461726765742e686f7374 = Alla destinazione del link di abbinamento manca l'host.
 

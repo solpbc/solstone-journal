@@ -115,6 +115,9 @@
       // A link for the solstone app on this computer, asked for when the
       // journal is closed to devices on the network.
       sameMachine: false,
+      // Default to an invitation older apps can open during store rollout.
+      linkChoice: 'default',
+      checking: null,
     };
 
     function copy(key) {
@@ -145,11 +148,72 @@
       ceremony.unsubscribe = null;
     }
 
+    function invitation(action, id) {
+      return fetchFn(`${prefix()}/pair-start`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ invitation: action, window: id }),
+      });
+    }
+
+    function clearCode() {
+      elements.linkValue.textContent = '';
+      elements.qr.innerHTML = '';
+      if (ceremony.material) ceremony.material.pair_link = '';
+    }
+
+    async function endInvitation(id) {
+      try {
+        const response = await invitation('close', id);
+        const body = await responseBody(response);
+        if (response.ok && body?.present === false) return true;
+      } catch (_error) {
+        // The link might still be usable. Do not start another ceremony.
+      }
+      return false;
+    }
+
+    async function finishWindow(next) {
+      const generation = ceremony.generation;
+      const id = ceremony.material?.window;
+      if (!id || ceremony.closing) return;
+      ceremony.closing = true;
+      clearTimer();
+      clearCode();
+      displayState('starting');
+      const closed = await endInvitation(id);
+      ceremony.closing = false;
+      if (generation !== ceremony.generation) return;
+      if (closed) {
+        ceremony.material = null;
+        next();
+      } else {
+        ceremony.retryClose = next;
+        renderUnavailable(null, null);
+        displayState('unavailable');
+        showPart('close-failed', true);
+        const failure = elements.unavailable.querySelector("p");
+        if (failure) failure.hidden = true;
+      }
+    }
+
+    function discardMaterial() {
+      clearCode();
+      ceremony.material = null;
+      ceremony.retryClose = null;
+      showPart('close-failed', false);
+    }
+
+    function showPart(name, visible) {
+      const part = findById(documentRef, `link-pairing-${name}`);
+      if (part) part.hidden = !visible;
+    }
+
     function startGeneration() {
       ceremony.generation += 1;
       clearTimer();
       clearSubscription();
-      ceremony.material = null;
+      discardMaterial();
       ceremony.pairedDevice = null;
       ceremony.localNetworkClosedRecovery = false;
       return ceremony.generation;
@@ -225,13 +289,14 @@
       elements.qr.querySelector('svg')?.setAttribute('data-module-count', qr.getModuleCount());
     }
 
-    function validMaterial(body) {
+    function validMaterial(body, keyed) {
       return Boolean(
         body
         && typeof body === 'object'
         && !Array.isArray(body)
-        && typeof body.nonce === 'string'
-        && body.nonce.trim()
+        && (keyed
+          ? typeof body.window === 'string' && /^[0-9a-f]{32}$/.test(body.window)
+          : typeof body.nonce === 'string' && body.nonce.trim())
         && typeof body.pair_link === 'string'
         && body.pair_link
         && typeof body.ca_fingerprint === 'string'
@@ -292,14 +357,14 @@
       elements.successHeading.textContent = label
         ? global.JournalI18n.render('journal.window.network.pair.success.named.device', [['device_name', label]])
         : copy('SUCCESS_HEADING_UNNAMED');
-      // The journal can't see the device's answer. On this computer only some
+      // Older apps do not report the device’s answer. On this computer only some
       // solstone apps ask at all, so that note is conditional.
       let verifyNote = 'SUCCESS_VERIFY_NOTE';
       if (ceremony.sameMachine) verifyNote = 'SUCCESS_VERIFY_NOTE_THIS_COMPUTER';
       else if (ceremony.material?.relay === true) verifyNote = 'SUCCESS_VERIFY_NOTE_ANYWHERE';
+      elements.successVerify.hidden = ceremony.keyedCompletion;
       elements.successVerify.textContent = copy(verifyNote);
       elements.successHeading.hidden = false;
-      elements.successVerify.hidden = false;
       elements.remove.hidden = !ceremony.pairedDevice?.cid;
       setBusy(elements.remove, false);
       elements.removeResult.hidden = true;
@@ -330,7 +395,7 @@
       setBusy(elements.remove, false);
       // Unpaired: the heading and the note describe a device that can no longer reach it.
       elements.successHeading.hidden = removed;
-      elements.successVerify.hidden = removed;
+      elements.successVerify.hidden = removed || ceremony.keyedCompletion;
       elements.removeResult.textContent = copy(removed ? 'SUCCESS_REMOVED' : 'SUCCESS_REMOVE_FAIL');
       elements.removeResult.hidden = false;
       // Unpaired, the button goes: the line saying so takes focus.
@@ -340,6 +405,7 @@
 
     function renderUnavailable(response, body) {
       const p = elements.unavailable.querySelector('p');
+      if (p) p.hidden = false;
       const regenBtn = elements.unavailable.querySelector('[data-pairing-action="regenerate"]');
       const repairBtn = elements.unavailable.querySelector('[data-pairing-action="private-link-repair"]');
       const disableBtn = elements.unavailable.querySelector('[data-pairing-action="private-link-disable"]');
@@ -451,7 +517,8 @@
     function openRecovery(kind, response = null, body = null) {
       clearTimer();
       clearSubscription();
-      ceremony.material = null;
+      if (ceremony.material?.window) clearCode();
+      else discardMaterial();
       let shouldRefreshLocalNetwork = false;
       if (kind === 'unavailable') {
         shouldRefreshLocalNetwork = renderUnavailable(response, body);
@@ -477,13 +544,15 @@
       if (timers.setInterval) {
         ceremony.tick = timers.setInterval(() => {
           if (generation !== ceremony.generation || ceremony.state !== 'material') return;
+          if (ceremony.material?.window) checkCurrentNonce(generation);
           renderNetworkLine(Math.max(0, (ceremony.deadline - now()) / 1000));
         }, 1000);
       }
       ceremony.timer = timers.setTimeout(() => {
         if (generation !== ceremony.generation || ceremony.state !== 'material') return;
+        clearTimer();
         clearSubscription();
-        ceremony.material = null;
+        discardMaterial();
         displayState('expired');
       }, seconds * 1000);
     }
@@ -499,25 +568,29 @@
 
     async function checkCurrentNonce(generation = ceremony.generation, reportBusy = false) {
       const nonce = ceremony.material?.nonce;
-      if (!nonce || generation !== ceremony.generation || ceremony.state !== 'material') return;
+      const id = ceremony.material?.window;
+      if ((!nonce && !id) || generation !== ceremony.generation || ceremony.state !== 'material') return;
+      if (id && ceremony.checking === generation) return;
+      if (id) ceremony.checking = generation;
       if (reportBusy) setCheckBusy(true);
       let response;
       let body;
       try {
-        response = await fetchFn(`${prefix()}/api/pair/nonce-status?nonce=${encodeURIComponent(nonce)}`, {
+        response = id ? await invitation('check', id) : await fetchFn(`${prefix()}/api/pair/nonce-status?nonce=${encodeURIComponent(nonce)}`, {
           headers: { accept: 'application/json' },
         });
         body = await responseBody(response);
       } catch (_error) {
-        if (generation !== ceremony.generation) return;
+        if (generation !== ceremony.generation || ceremony.state !== 'material') return;
         openRecovery('unavailable');
         return;
       } finally {
+        if (ceremony.checking === generation) ceremony.checking = null;
         if (reportBusy && generation === ceremony.generation && ceremony.state === 'material') {
           setCheckBusy(false);
         }
       }
-      if (generation !== ceremony.generation) return;
+      if (generation !== ceremony.generation || ceremony.state !== 'material') return;
       if (!response.ok || !body || typeof body.present !== 'boolean' || typeof body.used !== 'boolean') {
         openRecovery('unavailable', response, body);
         return;
@@ -525,23 +598,32 @@
       if (body.used) {
         clearTimer();
         clearSubscription();
+        ceremony.keyedCompletion = Boolean(id);
+        if (id) delete ceremony.material.window;
         ceremony.pairedDevice = pairedDeviceFrom(body);
+        clearCode();
         renderCompletion();
         displayState('complete');
       } else if (!body.present) {
         clearTimer();
         clearSubscription();
-        ceremony.material = null;
+        discardMaterial();
         openRecovery('window-closed');
+      } else if (id && body.pending) {
+        clearCode();
+        showPart('code', false);
+        showPart('compare', true);
       }
     }
 
     async function requestMaterial(generation) {
       displayState('starting');
+      const choice = options.keyedPairing && !ceremony.sameMachine;
+      const keyed = choice && ceremony.linkChoice === 'updated';
       let response;
       let body;
       try {
-        response = await fetchFn(`${prefix()}/pair-start`, {
+        response = keyed ? await invitation('open') : await fetchFn(`${prefix()}/pair-start`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', accept: 'application/json' },
           body: JSON.stringify(ceremony.sameMachine ? { same_machine: true } : {}),
@@ -552,20 +634,34 @@
         openRecovery('unavailable');
         return;
       }
-      if (generation !== ceremony.generation) return;
+      if (generation !== ceremony.generation) {
+        if (keyed && body?.window && !await endInvitation(body.window)) {
+          options.showToast?.(global.JournalI18n.render('journal.window.network.pair.closewarning'));
+        }
+        return;
+      }
       if (response.status === 410) {
         openRecovery('window-closed');
         return;
       }
-      if (!response.ok || !validMaterial(body)) {
+      if (keyed && body?.window) ceremony.material = body;
+      if (!response.ok || !validMaterial(body, keyed) || (keyed && !options.renderInvitationMark(body.mark))) {
         openRecovery('unavailable', response, body);
         return;
       }
       ceremony.material = body;
+      showPart('code', true);
+      showPart('compare', false);
+      showPart('older', keyed);
+      showPart('confirm', keyed);
+      showPart('updated', choice && !keyed);
+      showPart('older-note', choice && ceremony.linkChoice === 'older');
+      const help = findById(documentRef, 'link-pairing-older');
+      if (help) help.open = false;
       renderMaterial(body);
       displayState('material');
       armExpiry(generation, body.expires_in);
-      listenForCompletion(generation);
+      if (!keyed) listenForCompletion(generation);
     }
 
     function setSameMachine(active) {
@@ -586,6 +682,8 @@
 
     function open(type) {
       options.beforeOpen?.();
+      if (!dialog.hidden) return;
+      ceremony.linkChoice = 'default';
       setSameMachine(false);
       const targetType = DEVICE_TYPES.includes(type)
         ? type
@@ -600,6 +698,7 @@
 
     function regenerate() {
       if (dialog.hidden) return;
+      if (ceremony.material?.window) return finishWindow(regenerate);
       const generation = startGeneration();
       requestMaterial(generation);
     }
@@ -617,6 +716,7 @@
     }
 
     function close({ restoreFocus = true } = {}) {
+      if (ceremony.material?.window) return finishWindow(() => close({ restoreFocus }));
       startGeneration();
       displayState('idle');
       dialog.hidden = true;
@@ -650,8 +750,12 @@
         open();
       } else if (action === 'close') {
         close();
-      } else if (action === 'regenerate') {
+      } else if (options.keyedPairing && (action === 'older' || action === 'updated')) {
+        ceremony.linkChoice = action;
         regenerate();
+      } else if (action === 'regenerate') {
+        if (ceremony.retryClose) finishWindow(ceremony.retryClose);
+        else regenerate();
       } else if (action === 'check') {
         if (!isBusy(control)) checkCurrentNonce(ceremony.generation, true);
       } else if (action === 'copy') {
@@ -704,6 +808,7 @@
     // its stream subscription end with it. Focus is the next view's.
     function dispose() {
       disposed = true;
+      if (ceremony.material?.window) endInvitation(ceremony.material.window);
       startGeneration();
       ceremony.state = 'idle';
       dialog.hidden = true;

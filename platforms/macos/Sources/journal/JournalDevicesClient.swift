@@ -166,7 +166,7 @@ struct UnpairResponse: Decodable, Equatable, Sendable {
 }
 
 struct JournalDevicesErrorEnvelope: Decodable, Equatable, Sendable {
-    static let pairedDeviceNotFound = "PAIRED_DEVICE_NOT_FOUND"
+    static let pairedDeviceNotFound = "paired_device_not_found"
     static let localNetworkClosed = "local_network_closed"
 
     var error: String?
@@ -286,7 +286,7 @@ struct JournalDevicesClient: Sendable, JournalDevicesClientProtocol {
         let request = try buildJSONRequest(
             path: Route.unpair,
             body: UnpairRequest(fingerprint: fingerprint),
-            timeout: 5
+            timeout: 20
         )
         return try await perform(request, expectedPath: Route.unpair, as: UnpairResponse.self)
     }

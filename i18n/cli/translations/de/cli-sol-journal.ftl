@@ -3954,3 +3954,7 @@ journal.cli.sol.update.summary.route = Installationsmethode: { $value }
 journal.cli.sol.update.summary.target = verfügbar: { $available } (journal { $journal })
 
 journal.cli.sol.usage = Verwendung: { $syntax }
+
+journal.cli.sol.link.join.code.insecure = dieser Link verwendet eine Relay-Adresse ohne HTTPS. rufe in deinem Journal einen neuen Kopplungslink ab.
+
+journal.cli.sol.link.join.scope = { $join } und { $confirm } nutzen nur die ältere Verbindung. verwende einen Kopplungslink für eine ältere App aus deinem Journal.

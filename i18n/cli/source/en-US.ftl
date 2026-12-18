@@ -14127,3 +14127,7 @@ journal.cli.journal.help.desc.doctor = check journal status and local prerequisi
 journal.cli.client.error.target.unavailable.v2 = couldn't reach the selected journal. make sure your journal is running (run { $up_cmd }, open the journal app, or check { $doctor_cmd }), or set { $variable } to select a TCP port. to connect a coding agent, run { $mcp_cmd }.
 
 journal.cli.client.error.unreachable.v2 = couldn't reach your journal over { $http }. make sure your journal is running (run { $up_cmd }, open the journal app, or check { $doctor_cmd }). to connect a coding agent, run { $mcp_cmd }.
+
+journal.cli.sol.link.join.code.insecure = this link uses a relay address without HTTPS. get a new pairing link from your journal.
+
+journal.cli.sol.link.join.scope = { $join } and { $confirm } use the older connection only. use a pairing link for an older app from your journal.

@@ -1,0 +1,28 @@
+{
+  "description": "Guidance during device pairing",
+  "context": "journal.cli.sol.link.join.scope",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c84260728ff3d363edc584a2062d8808e2d7cca73a9ed2123868821e4e9dbad1",
+  "max_length": 288,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "join",
+      "kind": "accepted-input",
+      "value": "link join"
+    },
+    {
+      "name": "confirm",
+      "kind": "accepted-input",
+      "value": "link confirm"
+    }
+  ]
+}

@@ -243,11 +243,13 @@
     <div class="modal-content link-pairing-content">
       <button type="button" class="modal-close" data-pairing-action="close" aria-label="{{journal.window.network.accessible.name.close}}">&times;</button>
       <h3 id="link-pairing-dialog-title" data-copy="MODAL_TITLE" tabindex="-1"></h3>
-      <div id="link-pairing-starting" role="status" aria-busy="true">
+      <div id="link-pairing-starting" role="status" aria-label="{{journal.window.shell.loading}}" aria-busy="true">
         <span class="surface-state-spinner" aria-hidden="true"></span>
       </div>
       <div id="link-pairing-material" hidden>
         <div id="link-pairing-identity-mark" class="link-mark-display"></div>
+        <p id="link-pairing-compare" role="status" hidden>{{journal.window.network.pair.compare}}</p>
+        <div id="link-pairing-code">
         <p id="link-pairing-label-row" hidden><span id="link-device-label" aria-labelledby="link-pairing-dialog-title"></span></p>
         <div class="link-pairing-type" role="group" aria-labelledby="link-pairing-type-label">
           <span id="link-pairing-type-label" class="credential-label" data-copy="PAIR_TYPE_PROMPT"></span>
@@ -273,7 +275,8 @@
             <p class="modal-warning" data-copy="COMPUTER_LINUX_NOTE"></p>
             <div class="command-box"><code>systemctl --user stop solstone-linux
 solstone-linux setup &lt; pairing-link.txt
-systemctl --user start solstone-linux</code></div>
+<span id="link-pairing-confirm" hidden>solstone-linux confirm
+</span>systemctl --user start solstone-linux</code></div>
           </div>
         </div>
         <div id="link-pairing-addresses" class="link-pairing-addresses" hidden>
@@ -290,6 +293,16 @@ systemctl --user start solstone-linux</code></div>
           <p><span data-copy="CA_FP_LABEL"></span>: <code id="link-pairing-fingerprint"></code></p>
           <p class="modal-warning" data-copy="CA_FP_NOTE"></p>
         </details>
+        <details id="link-pairing-older" hidden>
+          <summary>{{journal.window.network.pair.help}}</summary>
+          <p>{{journal.window.network.pair.update}}</p>
+          <button type="button" data-pairing-action="older">{{journal.window.network.pair.older}}</button>
+        </details>
+        <div id="link-pairing-updated" hidden>
+          <p id="link-pairing-older-note" hidden>{{journal.window.network.pair.note}}</p>
+          <button type="button" data-pairing-action="updated">{{journal.window.network.pair.updated}}</button>
+        </div>
+        </div>
         <div class="modal-actions">
           <button type="button" id="link-pairing-check" class="modal-primary-btn" data-pairing-action="check" data-copy="CHECK_PAIRING_CTA" hidden></button>
           <button type="button" data-pairing-action="close" data-copy="SUCCESS_DONE"></button>
@@ -299,6 +312,7 @@ systemctl --user start solstone-linux</code></div>
         <div class="modal-actions"><button type="button" class="modal-primary-btn" data-pairing-action="regenerate" data-copy="EXPIRED_BUTTON"></button></div>
       </div>
       <div id="link-pairing-unavailable" hidden>
+        <div id="link-pairing-close-failed" role="alert" hidden>{{journal.window.network.pair.closefailed}}</div>
         <p data-copy="PAIR_START_FAIL_BODY" tabindex="-1"></p>
         <div class="modal-actions">
           <button type="button" class="modal-primary-btn" data-pairing-action="regenerate" data-copy="PRIVATE_LINK_RETRY_CTA"></button>
@@ -1191,6 +1205,7 @@ systemctl --user start solstone-linux</code></div>
     const privateLinkOperationCancel = document.getElementById('link-private-link-operation-cancel');
     let latestStatus = null;
     let latestPrivateLink = null;
+    let keyedPairing = false;
     let freePrivateNetwork = false;
     let hasPairedDevices = false;
     let isFirstRun = false;
@@ -1252,8 +1267,14 @@ systemctl --user start solstone-linux</code></div>
       const icons = [spec.icon1, spec.icon2];
       const words = spec.words;
       container.innerHTML = '<div class="link-mark-chips"><div class="link-mark-chip"></div><div class="link-mark-chip"></div></div><div class="link-mark-words"><span></span><span class="link-mark-sep">·</span><span></span></div>';
-      container.setAttribute('role', 'img');
-      container.setAttribute('aria-label', `${icons[0].color.name}, ${icons[1].color.name} · ${words[0]} ${words[1]}`);
+      container.removeAttribute('role');
+      container.removeAttribute('aria-label');
+      container.querySelector('.link-mark-chips').setAttribute('aria-hidden', 'true');
+      container.querySelector('.link-mark-words').setAttribute('aria-hidden', 'true');
+      const description = [...icons.map(icon => `${icon.color.name} ${icon.name} ${icon.rot}°`), ...words].join(' · ');
+      const full = document.createElement('small');
+      full.textContent = description;
+      container.appendChild(full);
       const chips = container.querySelectorAll('.link-mark-chip');
       chips.forEach((chip, index) => {
         const icon = icons[index];
@@ -1300,6 +1321,7 @@ systemctl --user start solstone-linux</code></div>
         document.getElementById('link-pairing-success-mark'),
       ].filter(Boolean);
       for (const container of containers) {
+        if (container.dataset?.invitation === 'bound') continue;
         if (type === 'ready') renderIdentityMark(container, spec);
         else if (type === 'unavailable') renderUnavailableIdentityMark(container);
         else renderGenericIdentityMark(container);
@@ -2362,6 +2384,7 @@ systemctl --user start solstone-linux</code></div>
         throw new Error('network renderer unavailable');
       }
       linkCopy = data.link_copy;
+      keyedPairing = data.keyed_pairing === true;
       freePrivateNetwork = data.free_private_network === true;
       window.NetworkRender.applyCopy(workspaceRoot, linkCopy);
       applyFreePrivateNetworkCopy();
@@ -2391,6 +2414,16 @@ systemctl --user start solstone-linux</code></div>
       if (linkInitialized) return;
       linkInitialized = true;
       pairing = window.NetworkRender?.initPairingCeremony?.({
+        keyedPairing,
+        renderInvitationMark(spec) {
+          if (!validMarkSpec(spec)) return false;
+          for (const id of ['link-pairing-identity-mark', 'link-pairing-success-mark']) {
+            const slot = document.getElementById(id);
+            if (!renderIdentityMark(slot, spec)) return false;
+            slot.dataset.invitation = 'bound';
+          }
+          return true;
+        },
         copy: () => linkCopy,
         on: ctx.on,
         setTimeout: ctx.setTimeout,

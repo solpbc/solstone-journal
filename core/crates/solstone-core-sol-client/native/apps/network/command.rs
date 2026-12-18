@@ -1464,6 +1464,22 @@ fn shell_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', "'\"'\"'"))
 }
 
+fn mark_detail(value: &Value) -> Option<String> {
+    let picture = |icon: &Value| -> Option<String> {
+        let angle = icon["rot"].as_u64()?;
+        let color = icon["color"]["name"].as_str()?;
+        let name = icon["name"].as_str()?;
+        Some(format!("{color} {name} {angle}°"))
+    };
+    Some(format!(
+        "{} · {} · {} · {}",
+        picture(&value["icon1"])?,
+        picture(&value["icon2"])?,
+        value["words"][0].as_str()?,
+        value["words"][1].as_str()?
+    ))
+}
+
 /// Best-effort canonical spoken mark for an active pairing session.
 ///
 /// Never hides an already-minted `pair-link:` when identity lookup fails or is malformed;
@@ -1483,11 +1499,15 @@ fn pair_identity_mark_line(locale: &str, ctx: CommandContext<'_>) -> String {
         .get("mark")
         .and_then(crate::mark_text::spoken_mark_from_render_value)
     {
-        return display_for(
+        let line = display_for(
             locale,
             "journal.cli.client.network.pair.mark",
             [("mark", &spoken)],
         );
+        return match mark_detail(&body["mark"]) {
+            Some(details) => format!("{line}\n{details}"),
+            None => line,
+        };
     }
     let availability = body.get("availability").and_then(Value::as_str);
     if availability == Some("none") {
@@ -1677,6 +1697,8 @@ mod pair_and_status_tests {
         assert_eq!(first_line, format!("pair-link: {SAMPLE_LINK}"));
         assert!(!first_line.contains('\x1b'));
         assert!(out.stdout.contains(&spoken), "{}", out.stdout);
+        assert!(out.stdout.contains(&format!("{}° ·", spec.icon1.rot)));
+        assert!(out.stdout.contains(&spec.icon2.name));
         assert!(
             out.stdout.contains('█') || out.stdout.contains('▀'),
             "{}",

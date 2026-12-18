@@ -487,13 +487,30 @@ struct JournalSettingsWindow: View {
     }
 }
 
+struct JournalMarkDetails: View {
+    let mark: JournalMark
+
+    var body: some View {
+        let icons = [mark.icon1, mark.icon2].map { icon in
+            "\(icon.color.name ?? icon.color.hex) \(icon.name) \(icon.rot)°"
+        }
+        Text(verbatim: (icons + mark.words).joined(separator: " · "))
+            .font(.callout)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
+    }
+}
+
 struct JournalMarkPresentationView: View {
     let presentation: JournalMarkPresentation
 
     var body: some View {
         switch presentation {
         case .mark(let mark):
-            JournalMarkView(mark: mark, isConfirmed: true)
+            VStack(spacing: 6) {
+                JournalMarkView(mark: mark, isConfirmed: true)
+                JournalMarkDetails(mark: mark)
+            }
         case .generic:
             JournalMarkView(mark: nil, isConfirmed: true)
         case .loading:

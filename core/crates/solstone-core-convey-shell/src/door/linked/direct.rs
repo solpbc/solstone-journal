@@ -6,6 +6,7 @@ use solstone_core_sol_link::generations::publication::admission::pairing::PairWi
 use spl_core::pairing::Secret;
 
 struct Window {
+    id: [u8; 16],
     direct: Arc<Direct>,
     expiry: tokio::task::JoinHandle<()>,
     _closed: watch::Sender<()>,
@@ -74,6 +75,29 @@ impl Windows {
         Some(self.slot.lock().ok()?.as_ref()?.direct.clone())
     }
 
+    pub(super) fn inspect(&self, id: &str, close: bool) -> Option<(u64, Option<String>)> {
+        let mut held = self.slot.lock().ok()?;
+        let entry = held.as_ref()?;
+        if format!("{:032x}", u128::from_be_bytes(entry.id)) != id {
+            return None;
+        }
+        if close {
+            held.take();
+            return None;
+        }
+        let remaining = entry
+            .direct
+            .deadline()
+            .saturating_duration_since(tokio::time::Instant::now());
+        use solstone_core_sol_link::generations::publication::admission::pairing::WindowOutcome;
+        let cid = match entry.direct.outcome() {
+            Some(WindowOutcome::Uncertain) => return None,
+            Some(WindowOutcome::Stored(cid)) => Some(text(cid).ok()?.as_str().to_owned()),
+            None => None,
+        };
+        Some((remaining.as_secs(), cid))
+    }
+
     fn decide<T>(
         &self,
         expected: &Arc<Direct>,
@@ -119,12 +143,13 @@ impl Service {
         id: [u8; 16],
         secret: Secret,
     ) -> Option<()> {
-        self.install_window(Arc::new(Direct::open(&self.view, id, secret)))
+        self.install_window(id, Arc::new(Direct::open(&self.view, id, secret)))
             .map(|_| ())
     }
 
     pub(in crate::door) fn install_window(
         self: &Arc<Self>,
+        id: [u8; 16],
         direct: Arc<Direct>,
     ) -> Option<watch::Receiver<()>> {
         let mut held = self.direct.slot.lock().ok()?;
@@ -147,6 +172,7 @@ impl Service {
         });
         let (tx, rx) = watch::channel(());
         *held = Some(Window {
+            id,
             direct,
             expiry,
             _closed: tx,

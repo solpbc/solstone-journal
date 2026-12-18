@@ -7007,3 +7007,29 @@ journal.window.sources.email.microsoft.steady.check.started = กำลังต
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
        *[other] ระบบจะย้ายอีเมล { $count } ฉบับจากรอบซิงก์วันที่ { $date } ไปยังถังขยะใน journal ของคุณ ไม่มีอะไรเปลี่ยนแปลงใน Outlook ข้อความจะอยู่ในถังขยะจนถูกลบถาวร คุณกู้คืนได้ก่อนถึงตอนนั้น ข้อความที่ลบจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
     }
+
+journal.window.network.pair.updated = รับลิงก์สำหรับแอปเวอร์ชันล่าสุด
+
+journal.window.network.pair.older = จับคู่แอปเวอร์ชันเก่า
+
+journal.window.network.pair.compare = ตรวจสอบว่าเครื่องหมายตรงกัน แล้วยืนยันบนอุปกรณ์อีกเครื่องของคุณ
+
+journal.window.network.pair.help = ใช้แอปเวอร์ชันเก่าอยู่ไหม?
+
+journal.window.network.pair.update = อัปเดตแอป solstone บนอุปกรณ์ที่จะจับคู่ แล้วเปิดลิงก์ใหม่
+
+journal.window.network.pair.note = ลิงก์นี้ใช้จับคู่แอปเวอร์ชันเก่าได้ อัปเดตแอปโดยเร็วที่สุด
+
+journal.window.network.pair.closefailed = ปิดลิงก์นี้ไม่ได้ ลิงก์อาจยังใช้ได้จนกว่าจะหมดอายุ ลองอีกครั้ง
+
+journal.window.network.pair.removalunknown = ยืนยันไม่ได้ว่านำอุปกรณ์นี้ออกแล้วหรือไม่ รีเฟรชรายการก่อนลองอีกครั้ง
+
+journal.window.network.pair.closewarning = ปิดลิงก์จับคู่ไม่ได้ ลิงก์อาจยังใช้ได้จนกว่าจะหมดอายุ
+
+journal.window.network.pair.moved = ย้ายการจับคู่ไปยังอุปกรณ์ใหม่แล้ว
+
+journal.window.network.pair.movedbody = การจับคู่เดิมสำหรับ { $device } เชื่อมต่อไม่ได้อีกต่อไป
+
+journal.window.network.pair.movehelp = หากคุณไม่ได้ทำการย้ายนี้ ให้ตรวจทานอุปกรณ์ที่จับคู่แล้วของคุณ
+
+journal.window.network.pair.devices = ตรวจทานอุปกรณ์

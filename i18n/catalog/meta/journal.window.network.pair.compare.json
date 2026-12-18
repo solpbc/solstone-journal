@@ -1,0 +1,16 @@
+{
+  "description": "Prompt while the other device awaits mark confirmation",
+  "context": "Network pairing dialog. Prompt while the other device awaits mark confirmation",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6fba1561238199ca38eb1a2ca8dececa4e1544cf47c182e239e96906f4f4211c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

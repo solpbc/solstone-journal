@@ -4226,3 +4226,7 @@ journal.cli.sol.update.summary.route = metodo di installazione: { $value }
 journal.cli.sol.update.summary.target = disponibile: { $available } (diario { $journal })
 
 journal.cli.sol.usage = Uso: { $syntax }
+
+journal.cli.sol.link.join.code.insecure = questo link usa un indirizzo relay senza HTTPS. ottieni un nuovo link di abbinamento dal tuo diario.
+
+journal.cli.sol.link.join.scope = { $join } e { $confirm } usano solo la precedente modalità di connessione. usa un link di abbinamento fornito dal tuo diario per una versione precedente dell'app.

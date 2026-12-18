@@ -7751,3 +7751,29 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
         [many] cela met { $count } d’e-mails de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change dans Outlook. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
        *[other] cela met { $count } e-mails de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change dans Outlook. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
     }
+
+journal.window.network.pair.updated = obtenir un lien pour l’app la plus récente
+
+journal.window.network.pair.older = associer une ancienne app
+
+journal.window.network.pair.compare = vérifie que les marques correspondent, puis confirme sur ton autre appareil.
+
+journal.window.network.pair.help = tu utilises une ancienne app ?
+
+journal.window.network.pair.update = mets à jour l’app solstone sur l’appareil à associer, puis ouvre un nouveau lien.
+
+journal.window.network.pair.note = ce lien permet à une ancienne app de s’associer. mets-la à jour dès que possible.
+
+journal.window.network.pair.closefailed = impossible de fermer ce lien. il peut encore fonctionner jusqu’à son expiration. réessaie.
+
+journal.window.network.pair.removalunknown = impossible de confirmer si cet appareil a été retiré. actualise la liste avant de réessayer.
+
+journal.window.network.pair.closewarning = impossible de fermer le lien d’association. il peut encore fonctionner jusqu’à son expiration.
+
+journal.window.network.pair.moved = association déplacée vers un nouvel appareil
+
+journal.window.network.pair.movedbody = l’ancienne association avec { $device } ne permet plus d’établir une connexion.
+
+journal.window.network.pair.movehelp = si tu n’as pas effectué ce déplacement, vérifie tes appareils associés.
+
+journal.window.network.pair.devices = vérifier les appareils

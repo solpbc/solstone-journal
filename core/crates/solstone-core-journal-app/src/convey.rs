@@ -29,6 +29,9 @@ const SETUP_ANSWER_BOUND: Duration = Duration::from_secs(30);
 fn answer_bound(path: &str) -> Duration {
     if path.starts_with("/init/") {
         SETUP_ANSWER_BOUND
+    } else if path == "/app/network/unpair" {
+        // Prior writes can take ten seconds to drain after removal commits.
+        Duration::from_secs(20)
     } else {
         ANSWER_BOUND
     }
@@ -439,6 +442,12 @@ mod tests {
     use serde_json::json;
 
     use super::{is_nonce, mint_link_header, refusal};
+
+    #[test]
+    fn unpair_waits_past_the_writer_drain_limit() {
+        assert_eq!(super::answer_bound("/app/network/unpair").as_secs(), 20);
+        assert_eq!(super::answer_bound("/app/network/devices").as_secs(), 5);
+    }
 
     #[test]
     fn a_refusal_keeps_its_reason_code_for_the_page() {

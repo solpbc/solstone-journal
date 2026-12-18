@@ -11284,6 +11284,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e75736167652e6572726f7
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e68656c64 = en attente de ta confirmation de la marque de ton journal. Rien de ce qui est en attente n’ira dans ton journal d’ici là.{ "\u000a" }quand tu veux, lance : { "solstone link confirm" } { "--label" } { $label }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e736563757265 = ce lien utilise une adresse de relais sans HTTPS. obtiens un nouveau lien d’association dans ton journal.
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e76616c6964 = Le code d’association n’a pas un format reconnu. Utilise un lien d’association comme { "https://go.solstone.app/p#" }..., fourni par "{ "solstone call link pair" }".
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d6564 = Lien d’association mal formé. Utilise la valeur { "https://go.solstone.app/p#" }... complète affichée lors de l’association.
@@ -11303,6 +11305,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e70616972696e672e756e6176616
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e72657175697265642e636f6465 = arguments obligatoires : { "--code" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e726573706f6e73652e6c61726765 = Le champ { "local_endpoints" } de la réponse d’association est trop volumineux.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e73636f7065 = { "link join" } et { "link confirm" } utilisent uniquement l’ancienne connexion. utilise un lien d’association de ton journal pour une ancienne app.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e7461726765742e686f7374 = Il manque l’hôte dans la cible du lien d’association.
 

@@ -187,6 +187,12 @@ async fn active_retry_repairs_committed_move_without_manual_inspection() {
         ));
         ping(&mut next.connect(&d).await).await;
         assert_eq!(std::fs::metadata(&path).unwrap().ino(), inode);
+        let facts = solstone_core_journal_io::access_facts::unpublished(&f.root).unwrap();
+        assert_eq!(
+            facts.len(),
+            1,
+            "a repaired move and reconnect owe one event"
+        );
         rows.as_array_mut()
             .unwrap()
             .iter_mut()

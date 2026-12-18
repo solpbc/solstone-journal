@@ -10418,6 +10418,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e75736167652e6572726f7
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e68656c64 = 正在等待你确认你的 journal 的标记。在你确认之前，等待中的内容不会进入你的 journal。{ "\u000a" }准备好后，运行：{ "solstone link confirm" } { "--label" } { $label }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e736563757265 = 此链接的中继地址未使用 HTTPS。从你的 journal 获取新的配对链接。
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e76616c6964 = 配对码不符合可接受的形式。使用类似 { "https://go.solstone.app/p#" }… 的配对链接，取自 '{ "solstone call link pair" }'。
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d6564 = 配对链接格式错误。使用配对输出中的完整 { "https://go.solstone.app/p#" }… 值。
@@ -10437,6 +10439,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e70616972696e672e756e6176616
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e72657175697265642e636f6465 = 以下参数必须提供：{ "--code" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e726573706f6e73652e6c61726765 = 配对响应 { "local_endpoints" } 过大。{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e73636f7065 = { "link join" } 和 { "link confirm" } 仅使用较旧的连接。使用来自你的 journal 的旧版应用配对链接。
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e7461726765742e686f7374 = 配对链接的目标缺少主机。
 

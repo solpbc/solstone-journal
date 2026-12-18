@@ -1,0 +1,16 @@
+{
+  "description": "Indeterminate removal status",
+  "context": "Network pairing dialog. Indeterminate removal status",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04426cc4ed16e8a33be75b3c39ca43037c00d6100c49a80195b3f9ce39d5c3ed",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

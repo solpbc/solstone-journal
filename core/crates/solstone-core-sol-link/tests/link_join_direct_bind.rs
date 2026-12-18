@@ -547,33 +547,22 @@ fn a_stored_link_with_no_readable_ca_is_held_and_shows_no_mark_from_its_id() {
         );
         assert!(bundle_in(temp.path()).exists(), "{name}");
 
-        // At the terminal it's the couldn't-verify question, with no mark from the id.
-        let seam = TerminalOnSplCheck(
-            ScriptedLinkJoinPairingSeam::new(vec![]).with_terminal(&["continue"]),
-        );
-        assert_eq!(confirm_at_terminal(temp.path(), &seam).exit, 0, "{name}");
-        let shown = seam.0.terminal_shown();
-        assert!(
-            !shown.contains(&format!("{owner1}\u{b7}{owner2}")),
-            "{name}: {shown}"
-        );
-
-        // Going on is remembered.
-        assert_eq!(confirm(temp.path(), "any words").exit, 0, "{name}");
-
-        // Cancelling instead takes the link away.
+        // No terminal response can confirm a link without a verified mark.
         let peer_path = bundle_in(temp.path()).join("peer.json");
-        store_other_id(temp.path(), &owner_jid);
-        let mut peer: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(&peer_path).expect("peer")).expect("peer json");
-        peer.as_object_mut()
-            .expect("object")
-            .remove("unverified_ca_accepted");
-        std::fs::write(&peer_path, peer.to_string()).expect("peer");
-        let seam =
-            TerminalOnSplCheck(ScriptedLinkJoinPairingSeam::new(vec![]).with_terminal(&["cancel"]));
-        assert_eq!(confirm_at_terminal(temp.path(), &seam).exit, 1, "{name}");
-        assert!(!bundle_in(temp.path()).exists(), "{name}");
+        let before = std::fs::read(&peer_path).expect("peer");
+        for response in ["continue", "yes", "cancel"] {
+            let seam = TerminalOnSplCheck(
+                ScriptedLinkJoinPairingSeam::new(vec![]).with_terminal(&[response]),
+            );
+            assert_eq!(confirm_at_terminal(temp.path(), &seam).exit, 5, "{name}");
+            let shown = seam.0.terminal_shown();
+            assert!(
+                !shown.contains(&format!("{owner1}\u{b7}{owner2}")),
+                "{name}: {shown}"
+            );
+            assert_eq!(std::fs::read(&peer_path).expect("peer"), before, "{name}");
+            assert_eq!(serve_with_real_check(temp.path()).exit, 5, "{name}");
+        }
         door.runtime.shutdown_background();
     }
 }

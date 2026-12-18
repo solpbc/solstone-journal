@@ -1,0 +1,16 @@
+{
+  "description": "Older link reminder",
+  "context": "Network pairing dialog. Older link reminder",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "597b6041b1e4913011094b97a354dd01287d3e4f456c5e53a537b3725f265e9e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

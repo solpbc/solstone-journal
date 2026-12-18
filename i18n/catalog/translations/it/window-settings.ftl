@@ -8316,3 +8316,29 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
     [many] sposta { $count } di messaggi della sincronizzazione del { $date } nel cestino del diario. in Outlook non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
    *[other] sposta { $count } messaggi della sincronizzazione del { $date } nel cestino del diario. in Outlook non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
     }
+
+journal.window.network.pair.updated = ottieni un link per l'ultima versione dell'app
+
+journal.window.network.pair.older = abbina una versione precedente dell'app
+
+journal.window.network.pair.compare = controlla che le marche corrispondano, poi conferma sull'altro tuo dispositivo.
+
+journal.window.network.pair.help = usi una versione precedente dell'app?
+
+journal.window.network.pair.update = aggiorna l'app di solstone sul dispositivo che stai abbinando, poi apri un nuovo link.
+
+journal.window.network.pair.note = questo link permette a una versione precedente dell'app di abbinarsi. aggiorna l'app appena possibile.
+
+journal.window.network.pair.closefailed = non è stato possibile chiudere questo link. potrebbe ancora funzionare fino alla scadenza. riprova.
+
+journal.window.network.pair.removalunknown = non è stato possibile confermare se questo dispositivo sia stato rimosso. aggiorna l'elenco prima di riprovare.
+
+journal.window.network.pair.closewarning = non è stato possibile chiudere il link di abbinamento. potrebbe ancora funzionare fino alla scadenza.
+
+journal.window.network.pair.moved = abbinamento spostato su un nuovo dispositivo
+
+journal.window.network.pair.movedbody = l'abbinamento precedente per { $device } non può più connettersi.
+
+journal.window.network.pair.movehelp = se non hai fatto tu questo spostamento, rivedi i tuoi dispositivi abbinati.
+
+journal.window.network.pair.devices = rivedi i dispositivi

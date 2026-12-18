@@ -3768,3 +3768,7 @@ journal.cli.sol.update.summary.route = วิธีติดตั้ง: { $val
 journal.cli.sol.update.summary.target = รุ่นที่มีให้ใช้: { $available } (journal { $journal })
 
 journal.cli.sol.usage = Usage: { $syntax }
+
+journal.cli.sol.link.join.code.insecure = ลิงก์นี้ใช้ที่อยู่รีเลย์ที่ไม่มี HTTPS รับลิงก์จับคู่ใหม่จาก journal ของคุณ
+
+journal.cli.sol.link.join.scope = { $join } และ { $confirm } ใช้การเชื่อมต่อแบบเก่าเท่านั้น ใช้ลิงก์จับคู่สำหรับแอปเวอร์ชันเก่าจาก journal ของคุณ

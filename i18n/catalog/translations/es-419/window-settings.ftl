@@ -8321,3 +8321,29 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
     [many] esto mueve { $count } mensajes de correo de la sincronización del { $date } a la papelera de tu diario. no cambia nada en Outlook. los mensajes se quedan en la papelera hasta que se borren y puedes recuperarlos hasta entonces. los mensajes eliminados no vuelven en una sincronización posterior.
    *[other] esto mueve { $count } mensajes de correo de la sincronización del { $date } a la papelera de tu diario. no cambia nada en Outlook. los mensajes se quedan en la papelera hasta que se borren y puedes recuperarlos hasta entonces. los mensajes eliminados no vuelven en una sincronización posterior.
 }
+
+journal.window.network.pair.updated = obtener un enlace para la app más reciente
+
+journal.window.network.pair.older = vincular una app anterior
+
+journal.window.network.pair.compare = revisa que las marcas coincidan y luego confirma en tu otro dispositivo.
+
+journal.window.network.pair.help = ¿usas una app anterior?
+
+journal.window.network.pair.update = actualiza la app de solstone en el dispositivo que vas a vincular y abre un enlace nuevo.
+
+journal.window.network.pair.note = este enlace permite vincular una app anterior. actualízala lo antes posible.
+
+journal.window.network.pair.closefailed = no se pudo cerrar este enlace. puede seguir funcionando hasta que venza. vuelve a intentarlo.
+
+journal.window.network.pair.removalunknown = no se pudo confirmar si se quitó este dispositivo. actualiza la lista antes de volver a intentarlo.
+
+journal.window.network.pair.closewarning = no se pudo cerrar el enlace de vinculación. puede seguir funcionando hasta que venza.
+
+journal.window.network.pair.moved = la vinculación se movió a un nuevo dispositivo
+
+journal.window.network.pair.movedbody = la vinculación anterior de { $device } ya no puede conectarse.
+
+journal.window.network.pair.movehelp = si no fuiste tú quien movió la vinculación, revisa tus dispositivos vinculados.
+
+journal.window.network.pair.devices = revisar dispositivos

@@ -57,16 +57,24 @@ impl AdmissionLedger<'_> {
                 store.clock().refresh(ready.0);
                 return Err(BAD);
             }
+            let cid = ticket.cid;
             let mut pending = Some(ready);
             let result = verified.persist(|parents| {
-                stage_pair(
+                let result = stage_pair(
                     store,
                     pending.take().expect("one callback"),
                     ticket,
                     parents,
                     stage,
                     wall_clock(),
-                )
+                );
+                let outcome = match result {
+                    Persistence::NoWrite => return result,
+                    Persistence::Stored => WindowOutcome::Stored(cid),
+                    Persistence::Uncertain => WindowOutcome::Uncertain,
+                };
+                let _ = binding.outcome.set(outcome);
+                result
             });
             if let Some((home, _)) = pending {
                 store.clock().refresh(home);

@@ -11284,6 +11284,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e75736167652e6572726f7
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e68656c64 = falta que confirmes la marca de tu diario. nada de lo que está en espera entrará a tu diario hasta que la confirmes.{ "\u000a" }cuando quieras hacerlo, ejecuta: { "solstone link confirm" } { "--label" } { $label }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e736563757265 = este enlace usa una dirección de servidor de retransmisión sin HTTPS. obtén un nuevo enlace de vinculación en tu diario.
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e696e76616c6964 = El formato del código de vinculación no es válido. Usa un enlace como { "https://go.solstone.app/p#" }... que te da '{ "solstone call link pair" }'.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d6564 = Enlace de vinculación mal formado. Usa el valor completo { "https://go.solstone.app/p#" }... de la salida de la vinculación.
@@ -11303,6 +11305,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e70616972696e672e756e6176616
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e72657175697265642e636f6465 = los siguientes argumentos son obligatorios: { "--code" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e726573706f6e73652e6c61726765 = La respuesta de vinculación { "local_endpoints" } es demasiado grande.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e73636f7065 = { "link join" } y { "link confirm" } solo usan la conexión anterior. usa un enlace de vinculación de tu diario para una app anterior.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e7461726765742e686f7374 = Al enlace de vinculación le falta el host.
 

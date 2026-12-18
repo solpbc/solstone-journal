@@ -86,7 +86,7 @@ struct JournalDevicesClientTests {
         #expect(response.unpaired == "abc")
         #expect(request.url?.absoluteString == "http://127.0.0.1:5015/app/network/unpair")
         #expect(request.httpMethod == "POST")
-        #expect(request.timeoutInterval == 5)
+        #expect(request.timeoutInterval == 20)
         #expect(object?["fingerprint"] as? String == "abc")
     }
 
@@ -108,7 +108,7 @@ struct JournalDevicesClientTests {
     }
 
     @Test func pairedDeviceNotFoundLiteralIsCaptured() async throws {
-        #expect(JournalDevicesErrorEnvelope.pairedDeviceNotFound == "PAIRED_DEVICE_NOT_FOUND")
+        #expect(JournalDevicesErrorEnvelope.pairedDeviceNotFound == "paired_device_not_found")
         #expect(JournalDevicesErrorEnvelope.localNetworkClosed == "local_network_closed")
     }
 

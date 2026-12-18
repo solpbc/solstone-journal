@@ -576,12 +576,15 @@ mod desktop {
         }
 
         /// Called only under the still-held admission guards after publication.
-        pub fn project_successor(&self, committed: &Committed) -> Result<()> {
+        pub fn project_successor(&self, committed: &Committed) -> Result<bool> {
             if !committed.bound_to(self.files.root.identity()) {
                 return Err(BAD);
             }
             let (link, held, replace) = self.successor_row(committed.candidate)?;
-            self.publish_ledger(link, held, replace)
+            // Active retry can be the first successful projection of a committed move.
+            let changed = replace.is_some();
+            self.publish_ledger(link, held, replace)?;
+            Ok(changed)
         }
 
         pub fn pairing(&self, pair: PairProjection<'_>) -> Result<()> {

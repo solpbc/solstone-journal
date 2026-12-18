@@ -143416,9 +143416,69 @@
       "selector": null
     },
     {
+      "id": "journal.window.network.pair.closefailed",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73656661696c6564",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.closewarning",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636c6f73657761726e696e67",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.compare",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e636f6d70617265",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.devices",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e64657669636573",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.network.pair.error.body",
       "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6572726f722e626f6479",
       "namespace": "journal.window.network.pair.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.help",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e68656c70",
+      "namespace": "journal.window.network.pair",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -143542,6 +143602,50 @@
       "selector": null
     },
     {
+      "id": "journal.window.network.pair.moved",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.movedbody",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766564626f6479",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.movehelp",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6d6f766568656c70",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.network.pair.network.expiry",
       "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6574776f726b2e657870697279",
       "namespace": "journal.window.network.pair.network",
@@ -143578,6 +143682,30 @@
           "max": null
         }
       ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6e6f7465",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.older",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6f6c646572",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
       "protected_slots": [],
       "selector": null
     },
@@ -143658,6 +143786,18 @@
           "max": null
         }
       ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.removalunknown",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e72656d6f76616c756e6b6e6f776e",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
       "protected_slots": [],
       "selector": null
     },
@@ -143785,6 +143925,30 @@
       "id": "journal.window.network.pair.type.prompt",
       "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e747970652e70726f6d7074",
       "namespace": "journal.window.network.pair.type",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.update",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e757064617465",
+      "namespace": "journal.window.network.pair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.updated",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e75706461746564",
+      "namespace": "journal.window.network.pair",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
