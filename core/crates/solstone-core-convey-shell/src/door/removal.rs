@@ -306,7 +306,7 @@ pub(super) fn reopen(
     files: solstone_core_sol_link::generations::HomeFiles,
     target: &TargetUse,
 ) -> Result<Arc<linked::Service>, MigrationError> {
-    let view = recover(&files, target, &|| true)?;
+    let view = recover(&files, target, &|| true, &mut "")?;
     Ok(service(files, view))
 }
 
@@ -314,6 +314,7 @@ pub(super) fn recover(
     files: &solstone_core_sol_link::generations::HomeFiles,
     target: &TargetUse,
     current: &dyn Fn() -> bool,
+    step: &mut &'static str,
 ) -> Result<solstone_core_sol_link::generations::publication::ProofView, MigrationError> {
     let root = target.root();
     let journal = root.canonical_path();
@@ -323,6 +324,7 @@ pub(super) fn recover(
         current,
         |child, old, stored, resume| resume_transfer(journal, child, old, stored, resume),
         |gone| cleanup(journal, gone, current),
+        step,
     )
 }
 

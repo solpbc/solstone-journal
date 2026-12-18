@@ -51,6 +51,8 @@ pub struct HomeFiles {
     #[cfg(any(test, feature = "test-hooks"))]
     pub(crate) fail_write: std::sync::atomic::AtomicBool,
     root: JournalRoot,
+    #[cfg(unix)]
+    fixed_modes: bool,
     jid: Id,
     name: String,
     watermark: Watermark,
@@ -63,11 +65,77 @@ impl fmt::Debug for HomeFiles {
     }
 }
 
+/// The bound `link` folder, with what its drive does with file modes.
 #[cfg(unix)]
-fn check_directory(dir: &impl AsFd) -> Result<()> {
+struct Link {
+    dir: Directory,
+    fixed_modes: bool,
+}
+
+#[cfg(windows)]
+type Link = Directory;
+
+#[cfg(unix)]
+impl std::ops::Deref for Link {
+    type Target = Directory;
+
+    fn deref(&self) -> &Directory {
+        &self.dir
+    }
+}
+
+#[cfg(unix)]
+impl AsFd for Link {
+    fn as_fd(&self) -> std::os::fd::BorrowedFd<'_> {
+        self.dir.as_fd()
+    }
+}
+
+/// Whether the drive takes a mode change and does not store it, as FAT, exFAT
+/// and some network drives do. Nothing there can be made private: the journal
+/// and its authority key are already as readable as the drive makes them, so
+/// the mode of a file beside them says nothing. A drive that stores modes,
+/// refuses the change or cannot be asked is held to the private modes.
+#[cfg(unix)]
+fn ignores_modes(link: &Directory) -> bool {
+    let Ok(since) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) else {
+        return false;
+    };
+    // Named as a temporary file so backups and copies of the journal omit it.
+    let name = format!(".tmp_mode_{}_{}.tmp", std::process::id(), since.as_nanos());
+    let name = OsStr::new(&name);
+    let Ok(file) = link.create_file(name, 0o600) else {
+        return false;
+    };
+    let change = file.set_permissions(std::fs::Permissions::from_mode(0o600));
+    let shown = file.metadata().map(|meta| meta.mode());
+    #[cfg(test)]
+    let shown = if FIXED_MODES.get() { Ok(0o755) } else { shown };
+    drop(file);
+    let _ = nix::unistd::unlinkat(link, name, nix::unistd::UnlinkatFlags::NoRemoveDir);
+    accepted_but_not_stored(change, shown)
+}
+
+#[cfg(unix)]
+fn accepted_but_not_stored(change: std::io::Result<()>, shown: std::io::Result<u32>) -> bool {
+    change.is_ok() && shown.is_ok_and(|mode| mode & 0o7777 != 0o600)
+}
+
+#[cfg(all(test, unix))]
+thread_local! {
+    /// Stands in for the mode such a drive shows after the change. The modes on
+    /// disk are still the test's.
+    pub(crate) static FIXED_MODES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(unix)]
+fn check_directory(dir: &impl AsFd, fixed_modes: bool) -> Result<()> {
     let file = File::from(dir.as_fd().try_clone_to_owned().map_err(|_| BAD)?);
     let meta = file.metadata().map_err(|_| BAD)?;
-    if !meta.is_dir() || meta.uid() != geteuid().as_raw() || meta.mode() & 0o022 != 0 {
+    if !meta.is_dir()
+        || meta.uid() != geteuid().as_raw()
+        || (!fixed_modes && meta.mode() & 0o022 != 0)
+    {
         return Err(BAD);
     }
     Ok(())
@@ -75,39 +143,35 @@ fn check_directory(dir: &impl AsFd) -> Result<()> {
 
 // Earlier versions made `link` under the owner's umask, which can leave it
 // writable by a group. Take that away before `check_directory` refuses it.
-// Never touch a folder another account owns.
+// The caller has checked that this account owns the folder.
 #[cfg(unix)]
-fn close_link(root: &JournalRoot) -> Result<()> {
-    let link = Directory::open(root, Path::new("link")).map_err(|_| BAD)?;
+fn close_link(link: &Directory) -> Result<()> {
     let file = File::from(link.as_fd().try_clone_to_owned().map_err(|_| BAD)?);
-    let meta = file.metadata().map_err(|_| BAD)?;
-    if meta.uid() == geteuid().as_raw() && meta.mode() & 0o022 != 0 {
-        file.set_permissions(std::fs::Permissions::from_mode(
-            meta.mode() & 0o7777 & !0o022,
-        ))
-        .map_err(|_| BAD)?;
+    let mode = file.metadata().map_err(|_| BAD)?.mode();
+    if mode & 0o022 != 0 {
+        file.set_permissions(std::fs::Permissions::from_mode(mode & 0o7777 & !0o022))
+            .map_err(|_| BAD)?;
     }
     Ok(())
 }
 
-fn open_link(root: &JournalRoot) -> Result<Directory> {
-    #[cfg(unix)]
-    {
-        check_directory(root)?;
-        let link = Directory::open(root, Path::new("link")).map_err(|_| BAD)?;
-        check_directory(&link)?;
-        Ok(link)
-    }
-    #[cfg(windows)]
-    {
-        io::open_windows_flat_directory_bound(root, OsStr::new("link"), root.canonical_path())
-            .map_err(|_| BAD)?
-            .ok_or(BAD)
-    }
+#[cfg(unix)]
+fn open_link(root: &JournalRoot, fixed_modes: bool) -> Result<Link> {
+    check_directory(root, fixed_modes)?;
+    let dir = Directory::open(root, Path::new("link")).map_err(|_| BAD)?;
+    check_directory(&dir, fixed_modes)?;
+    Ok(Link { dir, fixed_modes })
+}
+
+#[cfg(windows)]
+fn open_link(root: &JournalRoot) -> Result<Link> {
+    io::open_windows_flat_directory_bound(root, OsStr::new("link"), root.canonical_path())
+        .map_err(|_| BAD)?
+        .ok_or(BAD)
 }
 
 #[cfg(unix)]
-fn check_file(dir: &Directory, name: &str) -> Result<Option<File>> {
+fn check_file(dir: &Link, name: &str) -> Result<Option<File>> {
     let Some(entry) = dir.observe(OsStr::new(name)).map_err(|_| BAD)? else {
         return Ok(None);
     };
@@ -116,7 +180,7 @@ fn check_file(dir: &Directory, name: &str) -> Result<Option<File>> {
     if !metadata.is_file()
         || metadata.uid() != geteuid().as_raw()
         || metadata.nlink() != 1
-        || metadata.mode() & 0o7777 != 0o600
+        || (!dir.fixed_modes && metadata.mode() & 0o7777 != 0o600)
     {
         return Err(BAD);
     }
@@ -137,7 +201,7 @@ struct Held {
 
 #[cfg(unix)]
 impl Held {
-    fn capture(dir: &Directory, name: &str) -> Result<Option<Self>> {
+    fn capture(dir: &Link, name: &str) -> Result<Option<Self>> {
         let Some(file) = check_file(dir, name)? else {
             return Ok(None);
         };
@@ -149,7 +213,7 @@ impl Held {
         Ok(Some(Self { file, observed }))
     }
 
-    fn verify(held: &Option<Self>, dir: &Directory, name: &str) -> Result<()> {
+    fn verify(held: &Option<Self>, dir: &Link, name: &str) -> Result<()> {
         match (held, Self::capture(dir, name)?) {
             (None, None) => Ok(()),
             (Some(saved), Some(current)) if saved.observed == current.observed => dir
@@ -171,7 +235,7 @@ struct Held {
 
 #[cfg(windows)]
 impl Held {
-    fn capture(dir: &Directory, name: &str) -> Result<Option<(Self, Vec<u8>)>> {
+    fn capture(dir: &Link, name: &str) -> Result<Option<(Self, Vec<u8>)>> {
         let Some(read) = io::windows_sync_dir::read_single_link_file_bounded(
             dir,
             OsStr::new(name),
@@ -189,7 +253,7 @@ impl Held {
         Ok(Some((held, bytes)))
     }
 
-    fn verify(held: &Option<Self>, dir: &Directory, name: &str) -> Result<()> {
+    fn verify(held: &Option<Self>, dir: &Link, name: &str) -> Result<()> {
         let current = Self::capture(dir, name)?.map(|(h, _)| h);
         if current == *held { Ok(()) } else { Err(BAD) }
     }
@@ -226,15 +290,22 @@ impl HomeFiles {
     /// Open a bound handle to `<journal>/link/spl2.json`.
     pub fn open(journal: &Path, jid: Id) -> Result<Self> {
         #[cfg(unix)]
-        let root = {
+        let (root, fixed_modes) = {
             let root = JournalRoot::open_no_follow(journal).map_err(|_| BAD)?;
             if !journal.is_absolute() || root.canonical_path() != journal {
                 return Err(BAD);
             }
             root.revalidate_canonical_binding().map_err(|_| BAD)?;
-            check_directory(&root)?;
-            close_link(&root)?;
-            root
+            let link = Directory::open(&root, Path::new("link")).map_err(|_| BAD)?;
+            // Both folders must be ours before anything is written in them.
+            check_directory(&root, true)?;
+            check_directory(&link, true)?;
+            let fixed_modes = ignores_modes(&link);
+            check_directory(&root, fixed_modes)?;
+            if !fixed_modes {
+                close_link(&link)?;
+            }
+            (root, fixed_modes)
         };
         #[cfg(windows)]
         let root = {
@@ -250,6 +321,8 @@ impl HomeFiles {
             #[cfg(any(test, feature = "test-hooks"))]
             fail_write: Default::default(),
             root,
+            #[cfg(unix)]
+            fixed_modes,
             jid,
             name,
             watermark,
@@ -259,12 +332,19 @@ impl HomeFiles {
         Ok(home)
     }
 
-    fn check_identity(&self) -> Result<Directory> {
+    fn open_link(&self) -> Result<Link> {
+        #[cfg(unix)]
+        return open_link(&self.root, self.fixed_modes);
+        #[cfg(windows)]
+        open_link(&self.root)
+    }
+
+    fn check_identity(&self) -> Result<Link> {
         self.root.revalidate_canonical_binding().map_err(|_| BAD)?;
-        let link = open_link(&self.root)?;
+        let link = self.open_link()?;
         let identity = load_committed_identity_bound(&self.root).map_err(|_| BAD)?;
         if identity.instance_id().replace('-', "") != self.name
-            || open_link(&self.root)?.identity() != link.identity()
+            || self.open_link()?.identity() != link.identity()
         {
             return Err(BAD);
         }
@@ -326,7 +406,7 @@ impl HomeFiles {
 pub struct LockedFile<'a> {
     home: &'a HomeFiles,
     guard: BoundParentLock,
-    link: Directory,
+    link: Link,
     read: Option<Option<Held>>,
     clock: &'a mut HomeClock,
 }
@@ -534,7 +614,7 @@ mod desktop {
             self.files.owns_journal(&self.target.root()) && self.lock.check().is_ok()
         }
 
-        fn read_ledger(&self, link: &Directory) -> Result<(Option<Held>, Option<Vec<u8>>)> {
+        fn read_ledger(&self, link: &Link) -> Result<(Option<Held>, Option<Vec<u8>>)> {
             #[cfg(unix)]
             {
                 let held = Held::capture(link, LEDGER)?;
@@ -580,10 +660,7 @@ mod desktop {
             Ok(authorized)
         }
 
-        fn successor_row(
-            &self,
-            c: Candidate,
-        ) -> Result<(Directory, Option<Held>, Option<Vec<u8>>)> {
+        fn successor_row(&self, c: Candidate) -> Result<(Link, Option<Held>, Option<Vec<u8>>)> {
             if !self.current() || io::read_only_locks_enabled() {
                 return Err(BAD);
             }
@@ -644,7 +721,7 @@ mod desktop {
 
         fn publish_ledger(
             &self,
-            link: Directory,
+            link: Link,
             #[cfg_attr(windows, allow(unused_mut))] mut held: Option<Held>,
             replace: Option<Vec<u8>>,
         ) -> Result<()> {

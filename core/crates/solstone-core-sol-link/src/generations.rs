@@ -14,6 +14,8 @@ mod storage;
 mod succession;
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub use storage::files::AdmissionLedger;
+#[cfg(all(test, unix))]
+pub(crate) use storage::files::FIXED_MODES;
 #[cfg(any(unix, windows))]
 pub use storage::files::HomeFiles;
 pub use storage::publication;

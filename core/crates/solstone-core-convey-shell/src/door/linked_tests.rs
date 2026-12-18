@@ -1882,7 +1882,7 @@ pub(super) mod desktop {
             };
             let usage = begin_target_use_bound(Arc::clone(&self.root)).map_err(|_| off)?;
             let files = HomeFiles::open(self.root.canonical_path(), self.jid).map_err(|_| off)?;
-            let view = removal::recover(&files, &usage, &|| true)?;
+            let view = removal::recover(&files, &usage, &|| true, &mut "")?;
             Ok(removal::service(files, view))
         }
     }

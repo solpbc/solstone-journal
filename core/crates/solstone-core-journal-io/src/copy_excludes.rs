@@ -391,6 +391,7 @@ mod tests {
             "config/.tmp_123_4.tmp",
             "config/_stage_123_4.tmp",
             "link/ca/.tmp_123_4.tmp",
+            "link/.tmp_mode_123_4.tmp",
             "backup/hosted/.tmp_123_4.tmp",
             "chronicle/20260101/source/.removing_120000_60/tombstone.json",
             ".removing_old/file",
