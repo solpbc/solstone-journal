@@ -664,6 +664,7 @@ fn settle_day(
     let inventory =
         observe_declared_facet_inventory(&context.journal).map_err(|error| error.to_string())?;
     let mut machine = ActivityStateMachine::default();
+    let mut session_keys = BTreeSet::new();
     for segment in &segments {
         let Some(sense) = segment.sense.as_ref() else {
             continue;
@@ -686,6 +687,12 @@ fn settle_day(
         // activity whichever of the two writes it.
         let scope =
             crate::segment::segment_coalesce_scope(&context.journal, &segment.dir, Some(stream));
+        if matches!(
+            scope,
+            solstone_core_system::activity_state::CoalesceScope::Session(_)
+        ) {
+            session_keys.insert(segment.key.as_str());
+        }
         machine.update_with_scope(&filtered, &segment.key, day, None, now, &scope);
     }
     let ended = machine.completed_activities().len();
@@ -697,12 +704,10 @@ fn settle_day(
             open = !machine.close_active(&last, now).is_empty();
         }
     }
-    let completed = machine.completed_activities();
-    let candidates = if close_tail {
-        &completed[..]
-    } else {
-        &completed[..ended]
-    };
+    let mut completed = machine.completed_activities();
+    if !close_tail {
+        completed.truncate(ended);
+    }
 
     let mut due: Option<i64> = open.then_some(latest + QUIET_CLOSE_MS);
     // A finished day's last activity is written as soon as its last segment
@@ -713,14 +718,45 @@ fn settle_day(
     let mut keep = BTreeSet::new();
     let mut failures = Vec::new();
     let mut held_by_facet: BTreeMap<String, Vec<Map<String, Value>>> = BTreeMap::new();
-    for (index, record) in candidates.iter().enumerate() {
+    let load_held = |facet: &str| -> Result<Vec<_>, String> {
+        Ok(load_activity_records(&context.journal, facet, day, true)
+            .map_err(|error| error.to_string())?
+            .into_iter()
+            .filter(|row| same_stream(row, stream))
+            .collect())
+    };
+    // An earlier sibling can arrive after publication under a different
+    // facet. Grow/fold in the original destination, preserving owner edits.
+    let mut published = BTreeMap::new();
+    if !session_keys.is_empty() {
+        for facet in inventory.enabled.iter().chain(&inventory.muted) {
+            let held = load_held(facet)?;
+            for row in &held {
+                if row.contains_key("settled_at")
+                    && exact_stream(row) == stream
+                    && !is_retired_plan(row)
+                {
+                    for key in segments_of_map(row) {
+                        if session_keys.contains(key.as_str()) {
+                            published.insert(key, facet);
+                        }
+                    }
+                }
+            }
+            held_by_facet.insert(facet.clone(), held);
+        }
+    }
+    for (index, record) in completed.iter_mut().enumerate() {
+        let record_segments = segments_of(record);
+        if let Some(facet) = record_segments.iter().find_map(|key| published.get(key)) {
+            record["facet"] = Value::String((*facet).clone());
+        }
         let (Some(facet), Some(id)) = (
             record.get("facet").and_then(Value::as_str),
             record.get("id").and_then(Value::as_str),
         ) else {
             continue;
         };
-        let record_segments = segments_of(record);
         let (Some(first), Some(last)) = (
             record_segments.iter().next().cloned(),
             record_segments.iter().max().cloned(),
@@ -745,12 +781,7 @@ fn settle_day(
             continue;
         }
         if !held_by_facet.contains_key(facet) {
-            let held = load_activity_records(&context.journal, facet, day, true)
-                .map_err(|error| error.to_string())?
-                .into_iter()
-                .filter(|held| same_stream(held, stream))
-                .collect();
-            held_by_facet.insert(facet.to_owned(), held);
+            held_by_facet.insert(facet.to_owned(), load_held(facet)?);
         }
         let held = &held_by_facet[facet];
         let written = held

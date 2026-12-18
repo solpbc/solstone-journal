@@ -162,6 +162,8 @@ fn glow_siblings_settle_together_without_absorbing_the_next_send_or_ordinary_inp
     use serde_json::json;
     use sha2::{Digest, Sha256};
     let (_journal, _roots, context) = shots();
+    solstone_core_facets::create_facet(&context.journal, "personal", "personal", "", "", "", None)
+        .unwrap();
     let root = context.journal.join("chronicle").join(DAY).join("shots");
     let receipts = context.journal.join("config/glow/received");
     fs::create_dir_all(&receipts).unwrap();
@@ -186,11 +188,32 @@ fn glow_siblings_settle_together_without_absorbing_the_next_send_or_ordinary_inp
         )
         .unwrap();
         fs::write(dir.join("events.jsonl"),json!({"record_type":"device_ingest","source":"glow","day":DAY,"stream":"shots","segment":key,"cid":"test","files":[{"written":"glow.json","size":bytes.len(),"sha256":digest}]}).to_string()).unwrap();
-        let sense = json!({"density":"active","content_type":(["planning","writing","work","work"][i]),"activity_summary":"work","facets":[{"facet":"work","level":"high","activity":"work"}]});
+        let facet = if i == 0 { "personal" } else { "work" };
+        let sense = json!({"density":"active","content_type":(["planning","writing","work","work"][i]),"activity_summary":key,"facets":[{"facet":facet,"level":"high","activity":key}]});
         fs::write(dir.join("talents/sense.json"), sense.to_string()).unwrap();
         assert!(solstone_core_segment::glow::load(&dir).is_some());
     }
+    let first = root.join("095700_1");
+    let away = context.journal.join("away");
+    fs::rename(&first, &away).unwrap();
     settle(&context, NOW + 86_400_000);
+    assert_eq!(
+        rows(&context),
+        [
+            vec!["095800_1", "095900_1"],
+            vec!["100000_1"],
+            vec!["100100_1"]
+        ]
+    );
+    fs::rename(&away, &first).unwrap();
+    let then = later(&context, NOW + 86_500_000);
+    crate::settle::note(&then, "shots", &[DAY]).unwrap();
+    settle(&context, then.now_ms);
+    assert!(
+        solstone_core_facets::load_activity_records(&context.journal, "personal", DAY, true)
+            .unwrap()
+            .is_empty()
+    );
     let expected = [
         vec!["095700_1", "095800_1", "095900_1"],
         vec!["100000_1"],
@@ -199,4 +222,24 @@ fn glow_siblings_settle_together_without_absorbing_the_next_send_or_ordinary_inp
     assert_eq!(rows(&context), expected);
     fill_in(&context);
     assert_eq!(rows(&context), expected);
+
+    use solstone_core_system::activity_state::{Rederived, rederive, rederive_with};
+    let record = solstone_core_facets::load_activity_records(&context.journal, "work", DAY, true)
+        .unwrap()
+        .into_iter()
+        .find(|r| r["segments"].as_array().unwrap().len() == 3)
+        .unwrap();
+    // The opening segment supplies the type. Removing it must leave the
+    // surviving siblings in the established activity without its evidence.
+    fs::rename(&first, &away).unwrap();
+    let Rederived::Changed(narrow) = rederive(&context.journal, DAY, &record) else {
+        panic!("lost siblings");
+    };
+    assert_eq!(narrow["segments"], json!(["095800_1", "095900_1"]));
+    assert_eq!(narrow["description"], "095900_1");
+    fs::rename(&away, &first).unwrap();
+    let Rederived::Changed(restored) = rederive_with(&context.journal, DAY, &record, true) else {
+        panic!("lost restored session");
+    };
+    assert_eq!(restored["segments"], record["segments"]);
 }

@@ -776,7 +776,17 @@ impl ActivityStateMachine {
                 .get("since")
                 .and_then(Value::as_str)
                 .is_some_and(|since| since < segment);
-            if !started_before || (!session && !facets.contains(facet.as_str())) {
+            if session {
+                // Preserve the open activity's identity and chosen facet even
+                // when the beginning of the recording arrives last.
+                insert_segment_sorted(entry, segment);
+                if !started_before {
+                    entry.insert("since".to_owned(), json!(segment));
+                }
+                joined = true;
+                continue;
+            }
+            if !started_before || !facets.contains(facet.as_str()) {
                 continue;
             }
             let pending = read_pending_type_segments(entry);
@@ -1181,12 +1191,17 @@ fn accumulate_sense_from_dir(
             return;
         }
     };
-    if is_idle_sense(&sense)
-        || (!type_held && sense.get("content_type").and_then(Value::as_str) != Some(activity))
+    // A verified sibling contributed even when its type or topic changed.
+    // Rebuild the existing row from surviving evidence only.
+    let sibling =
+        solstone_core_segment::glow::load(dir).is_some_and(|glow| glow.session_id.is_some());
+    if !sibling
+        && (is_idle_sense(&sense)
+            || (!type_held && sense.get("content_type").and_then(Value::as_str) != Some(activity)))
     {
         return;
     }
-    let Some(entry) = sense
+    let entry = sense
         .get("facets")
         .and_then(Value::as_array)
         .into_iter()
@@ -1198,22 +1213,22 @@ fn accumulate_sense_from_dir(
                 .and_then(Value::as_str)
                 .is_some_and(is_record_facet)
                 && entry.get("level").and_then(Value::as_str) != Some("low")
-        })
-    else {
+        });
+    if entry.is_none() && !sibling {
         return;
-    };
+    }
     let summary = sense
         .get("activity_summary")
         .and_then(Value::as_str)
         .unwrap_or_default();
     let description = normalize_activity_description(
         entry
-            .get("activity")
+            .and_then(|e| e.get("activity"))
             .and_then(Value::as_str)
             .unwrap_or(summary),
     );
     let level = entry
-        .get("level")
+        .and_then(|e| e.get("level"))
         .and_then(Value::as_str)
         .filter(|level| *level == "high")
         .unwrap_or("medium");
@@ -1980,6 +1995,11 @@ mod tests {
         let mut machine = ActivityStateMachine::from_snapshot(&machine.snapshot());
         machine.update_with_scope(&writing, "101000_300", day, None, 1, &a);
         assert!(!machine.join_late_with_scope(&planning, "100500_300", day, &b));
+        assert!(machine.join_late_with_scope(&writing, "095500_300", day, &a));
+        assert_eq!(
+            machine.snapshot()["active"]["personal"]["since"],
+            "095500_300"
+        );
         assert!(machine.join_late_with_scope(&writing, "100500_300", day, &a));
         machine.update_with_scope(&writing, "101500_10", day, None, 2, &a);
         machine.update_with_scope(&writing, "101510_15", day, None, 3, &b);
@@ -1989,7 +2009,13 @@ mod tests {
         assert_eq!(rows[0]["facet"], "personal");
         assert_eq!(
             rows[0]["segments"],
-            json!(["100000_300", "100500_300", "101000_300", "101500_10"])
+            json!([
+                "095500_300",
+                "100000_300",
+                "100500_300",
+                "101000_300",
+                "101500_10"
+            ])
         );
         assert_eq!(rows[1]["segments"], json!(["101510_15"]));
     }
