@@ -8,7 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- your journal now takes in the last reply of a Claude Code or Codex session from the solstone app on your computer, at the time it was written. it comes in with the matching update to the solstone app.
+- your journal now takes the last reply of a Claude Code or Codex session from the solstone app on your computer, at the time it was written. it comes in with the matching update to the solstone app.
 
 ### Fixed
 
