@@ -1170,7 +1170,7 @@ impl Job {
         self.retry_at.is_none_or(|due| now >= due)
     }
 
-    fn retryable(&self) -> bool {
+    fn retryable(&self, before: Option<&Value>) -> bool {
         let file = &self.item.file_path;
         if self.item.context.batch
             || crate::registry::is_library_photo_raw(file)
@@ -1181,7 +1181,8 @@ impl Job {
         let Some(record) = record_before(file) else {
             return false;
         };
-        if record["state"] != "failed"
+        if Some(&record) == before
+            || record["state"] != "failed"
             || record["handler"] != self.item.handler
             || solstone_core_processing_record::is_failure_exhausted(&record)
         {
@@ -1197,8 +1198,29 @@ impl Job {
         }
     }
 
-    fn should_retry(&self, exit: i32) -> bool {
-        self.retry_at.is_none() && matches!(exit, PROVIDER_BLOCKED | 1) && self.retryable()
+    fn should_retry(&self, exit: i32, before: Option<&Value>) -> bool {
+        self.retry_at.is_none() && matches!(exit, PROVIDER_BLOCKED | 1) && self.retryable(before)
+    }
+
+    fn retry_allowed(&self, journal: &Path) -> bool {
+        let Ok(read) = solstone_core_journal_config::read_journal_config(journal) else {
+            return false;
+        };
+        let config = read.config.unwrap_or_default();
+        let file = &self.item.file_path;
+        let paused = solstone_core_system::processing::paused_on_battery(&config);
+        !processing_deferred(&config)
+            && !should_hold_admitted_file(
+                file,
+                &self.item.handler,
+                paused || no_thinking_engine(&config),
+                paused,
+            )
+            && std::fs::symlink_metadata(file).is_ok_and(|m| m.is_file())
+            && file
+                .parent()
+                .is_some_and(|dir| !dir.join("tombstone.json").try_exists().unwrap_or(true))
+            && self.retryable(None)
     }
 
     fn requeue(mut self, queue: &Mutex<HandlerQueue>) {
@@ -1228,6 +1250,12 @@ impl HandlerQueue {
         }
         self.jobs.push(job);
         true
+    }
+
+    fn urgent_before(&self, band: WorkBand, now: Instant) -> bool {
+        self.jobs
+            .iter()
+            .any(|other| other.ready(now) && other.priority.band < band)
     }
 
     fn pop_best(&mut self) -> Option<Job> {
@@ -1532,21 +1560,7 @@ fn run_job(
             finish();
             return;
         }
-        let config = read_config_in(locale, &worker_context.journal);
-        let paused = solstone_core_system::processing::paused_on_battery(&config);
-        if !job.retryable()
-            || !std::fs::symlink_metadata(&file).is_ok_and(|m| m.is_file())
-            || file
-                .parent()
-                .is_none_or(|dir| dir.join("tombstone.json").try_exists().unwrap_or(true))
-            || processing_deferred(&config)
-            || should_hold_admitted_file(
-                &file,
-                &stage,
-                paused || no_thinking_engine(&config),
-                paused,
-            )
-        {
+        if !job.retry_allowed(&worker_context.journal) {
             if let Some(segment) = state.lock().expect("sense state").segments.get_mut(&key) {
                 segment.hold_note = Some("handler_deferred");
             }
@@ -1595,7 +1609,9 @@ fn run_job(
             result
         };
         match result {
-            SenseJobResult::Finished(code) if job.should_retry(code) && !admission_stopping() => {
+            SenseJobResult::Finished(code)
+                if job.should_retry(code, before.as_ref()) && !admission_stopping() =>
+            {
                 job.requeue(queue);
                 return;
             }
@@ -1970,9 +1986,7 @@ fn run_job(
             let urgent = queue
                 .lock()
                 .expect("sense handler queue")
-                .jobs
-                .iter()
-                .any(|other| other.priority.band < job.priority.band);
+                .urgent_before(job.priority.band, Instant::now());
             if urgent {
                 drop(photo_grant.take());
                 deadline = std::time::Instant::now() + cap;
@@ -2007,7 +2021,7 @@ fn run_job(
         cleanup_async(locale, process, &worker_context.cleanups, false);
         return;
     }
-    if exit.is_some_and(|code| job.should_retry(code)) && !admission_stopping() {
+    if exit.is_some_and(|code| job.should_retry(code, before.as_ref())) && !admission_stopping() {
         cleanup_async(locale, process, &worker_context.cleanups, true);
         job.requeue(queue);
         return;
@@ -3097,7 +3111,7 @@ if [ "$(basename "$2")" = audio.flac ] && { [ ! -f "$output" ] || [ -f "$(dirnam
   printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processing.v1","state":"failed","reason_code":"server_not_ready","handler":"transcribe","input_size":5,"attempts":1}}\n' > "$output"
   exit 69
 fi
-printf '{"raw":"%s","_solstone_processing":{"schema":"solstone.processing.v1","state":"empty","reason_code":"no_speech","handler":"transcribe","input_size":5}}\n' "$(basename "$2")" > "$output"
+printf '{"raw":"%s","_solstone_processing":{"schema":"solstone.processing.v1","state":"analyzed","reason_code":"ok","handler":"transcribe","input_size":5}}\n{"start":"12:00:00","text":"%s is ready."}\n' "$(basename "$2")" "$(basename "$2")" > "$output"
 "#).unwrap();
             fs::set_permissions(&fixture, fs::Permissions::from_mode(0o755)).unwrap();
             let (outbound, rx) = mpsc::channel();
@@ -3142,6 +3156,18 @@ printf '{"raw":"%s","_solstone_processing":{"schema":"solstone.processing.v1","s
                 unfinished_output(&dir.join("audio.flac"), "transcribe").is_some(),
                 outage
             );
+            let remaining = crate::batch::scan_unprocessed(
+                temp.path(),
+                &temp.path().join("chronicle/20260812"),
+                Some("120000_1"),
+                None,
+                None,
+            )
+            .unwrap();
+            assert_eq!(remaining.len(), usize::from(outage), "{remaining:?}");
+            if outage {
+                assert_eq!(remaining[0].path, dir.join("audio.flac"));
+            }
         }
     }
 
@@ -3958,6 +3984,48 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
             config: Map::new(),
             priority,
         }
+    }
+
+    #[test]
+    fn retry_uses_current_policy_and_a_fresh_failure_without_preempting_early() {
+        use std::fs;
+        let t = tempfile::tempdir().unwrap();
+        let file = t.path().join("audio.wav");
+        fs::write(&file, b"audio").unwrap();
+        let mut job = test_job("transcribe", &file, "1:20261015120000".parse().unwrap());
+        let output = file.with_extension("jsonl");
+        let write = |code: &str| {
+            let h = json!({"_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"failed","reason_code":code,"attempts":1,"input_size":5}});
+            fs::write(&output, format!("{h}\n")).unwrap();
+        };
+        write("server_not_ready");
+        assert!(job.should_retry(69, None));
+        assert!(!job.should_retry(1, record_before(&file).as_ref()));
+        job.item.context.batch = true;
+        assert!(!job.should_retry(69, None));
+        job.item.context.batch = false;
+        let config = t.path().join("config/journal.json");
+        fs::create_dir(config.parent().unwrap()).unwrap();
+        fs::write(&config, "{").unwrap();
+        assert!(!job.retry_allowed(t.path()));
+        fs::write(&config, r#"{"processing":{"mode":"deferred"}}"#).unwrap();
+        assert!(!job.retry_allowed(t.path()));
+        fs::write(&config, "{}").unwrap();
+        assert!(job.retry_allowed(t.path()));
+        fs::write(t.path().join("tombstone.json"), "{}").unwrap();
+        assert!(!job.retry_allowed(t.path()));
+        fs::remove_file(t.path().join("tombstone.json")).unwrap();
+        write("corrupt_input");
+        assert!(!job.should_retry(1, None));
+        write("server_not_ready");
+        let now = Instant::now();
+        let due = now + Duration::from_secs(5);
+        job.retry_at = Some(due);
+        assert!(!job.should_retry(69, None));
+        let mut queue = HandlerQueue::new(1);
+        queue.enqueue(job);
+        assert!(!queue.urgent_before(WorkBand::Import, now));
+        assert!(queue.urgent_before(WorkBand::Import, due));
     }
 
     #[test]

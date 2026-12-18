@@ -1131,6 +1131,8 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
     let (ready_tx, ready_rx) = mpsc::sync_channel::<()>(1);
     let recorded_ids = Arc::new(Mutex::new(Vec::<(usize, u64)>::new()));
     let ids_out = Arc::clone(&recorded_ids);
+    let (busy_tx, busy_rx) = mpsc::sync_channel(1);
+    let (resume_tx, resume_rx) = mpsc::sync_channel(1);
     let server = thread::spawn(move || {
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_io()
@@ -1232,6 +1234,10 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
                         .unwrap();
                     let hdr: TranscribePcmRequest = f.decode_header().unwrap();
                     ids_out.lock().unwrap().push((1, hdr.request_id));
+                    if hdr.request_id == 1 {
+                        busy_tx.send(()).unwrap();
+                        resume_rx.recv_timeout(IO_TIMEOUT).unwrap();
+                    }
                     write_frame(&mut s, &ok_reply(&hdr, &f.body), DEFAULT_MAX_OUTPUT_BYTES)
                         .await
                         .unwrap();
@@ -1307,19 +1313,22 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
 
     let pcm = vec![0.25_f32; 320];
     let mut session = ParakeetIpcSession::new();
-    // A live call owns the helper. A short-budget repair must not send
-    // even a health request or consume the server's first transcription.
-    let turn = solstone_core_journal_io::locking::hold_lock(
-        journal.path().join("health/parakeet-inference"),
-        Default::default(),
-    )
-    .unwrap();
-    assert!(
-        matches!(session.transcribe_pcm(journal.path(),&pcm,Duration::from_millis(80)),
-        ParakeetTranscribe::Deferred {ref reason} if reason=="server_not_ready")
-    );
-    assert!(recorded_ids.lock().unwrap().is_empty());
-    drop(turn);
+    // While the first request is in flight, a competing session must
+    // defer without queuing another connection on the helper.
+    let other = journal.path().to_owned();
+    let repair = thread::spawn(move || {
+        busy_rx.recv_timeout(IO_TIMEOUT).unwrap();
+        let result = ParakeetIpcSession::new().transcribe_pcm(
+            &other,
+            &[0.25_f32; 320],
+            Duration::from_millis(80),
+        );
+        resume_tx.send(()).unwrap();
+        assert!(matches!(
+            result,
+            ParakeetTranscribe::Deferred { ref reason } if reason == "server_not_ready"
+        ));
+    });
     match session.transcribe_pcm(journal.path(), &pcm, IO_TIMEOUT) {
         ParakeetTranscribe::Ok { words, text } => {
             assert_eq!(text, "hello world");
@@ -1330,6 +1339,7 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
         }
         _ => panic!("expected Ok on call 1"),
     }
+    repair.join().unwrap();
     assert!(matches!(
         session.transcribe_pcm(journal.path(), &pcm, IO_TIMEOUT),
         ParakeetTranscribe::Ok { .. }
