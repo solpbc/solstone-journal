@@ -867,7 +867,9 @@ pub fn queue_build_if_absent(journal: &Path) -> Result<bool, StoreError> {
 
 /// Queue an upgrade pass when an existing search index predates speech
 /// transcript indexing, holds facet-owned classifications missing facet
-/// memberships that can now be resolved, or predates connection edge cleanup.
+/// memberships that can now be resolved, holds imported AI chats or coding
+/// sessions stored as excluded that are now admitted, or predates connection
+/// edge cleanup.
 ///
 /// Opens the index read-only and takes no writer lease. Steady-state healthy
 /// indexes return `Ok(false)` without touching facet declarations on disk.
@@ -909,8 +911,9 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
             Ok(false)
         );
     let need_reclassify = !reclassify_listed
-        && crate::reconcile::has_healable_missing_facet_owned_memberships(&conn, journal)
-            .unwrap_or(false);
+        && (crate::reconcile::has_healable_missing_facet_owned_memberships(&conn, journal)
+            .unwrap_or(false)
+            || crate::reconcile::has_healable_excluded_chats(&conn, journal).unwrap_or(false));
     let need_edge_upgrade = !scan_full_listed
         && !need_scan_full
         && !entity_search_listed
@@ -929,7 +932,7 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
         enqueue_token(journal, Token::Reclassify)?;
         log::info!(
             target: "solstone::indexer",
-            "search index has facet-owned classifications missing facet memberships; queued reclassification to heal them"
+            "search index has classifications that now classify differently; queued reclassification to heal them"
         );
         queued = true;
     }

@@ -650,6 +650,20 @@ fn kinds_keep_old_grants_strict_across_segment_search_and_fetch() {
         ),
         ("20260308/location.md", "placeneedle", "places", false, true),
         (
+            "20260914/laptop/100000_300/claude_code_transcript.jsonl",
+            "codingneedle",
+            "messages",
+            true,
+            true,
+        ),
+        (
+            "20260308/import.chatgpt/170000_300/conversation_transcript.jsonl",
+            "chatgptneedle",
+            "messages",
+            true,
+            true,
+        ),
+        (
             "20260914/default/090000_300/talents/screen.md",
             "screenneedle",
             "screen_text",
@@ -690,6 +704,12 @@ fn kinds_keep_old_grants_strict_across_segment_search_and_fetch() {
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         let bytes = if path.ends_with("audio.jsonl") {
             format!("{}\n", json!({"start":"09:00:00", "text":token}))
+        } else if path.to_string_lossy().ends_with("_transcript.jsonl") {
+            format!(
+                "{}\n{}\n",
+                json!({"source":"fixture"}),
+                json!({"start":"09:00:00", "speaker":"You", "text":token})
+            )
         } else {
             format!("{token}\n")
         };
@@ -727,6 +747,7 @@ fn kinds_keep_old_grants_strict_across_segment_search_and_fetch() {
             &["transcripts", "entities", "facets", "screen_text", "body"][..],
         ),
         ("notes-only", &["notes"][..]),
+        ("messages-only", &["messages"][..]),
         ("documents-only", &["documents"][..]),
         ("calendar-only", &["calendar"][..]),
         ("places-only", &["places"][..]),
@@ -19204,10 +19225,15 @@ fn conversation_grants_agree_across_listing_direct_batch_and_search() {
                 visible.contains(&word),
                 "{kinds:?}: {word}"
             );
+            // Imported AI chats search under Messages; text imports stay
+            // readable but never searchable, whatever their triage.
+            let searchable = (kinds.contains(&"notes") && word == "adjacentnote")
+                || (kinds.contains(&"messages") && ["amberchat", "legacychat"].contains(&word));
             let hits = probe(&journal, "search", json!({"query":word})).unwrap();
             assert_eq!(
                 !hits["results"].as_array().unwrap().is_empty(),
-                kinds.contains(&"notes") && word == "adjacentnote"
+                searchable,
+                "{kinds:?}: {word}"
             );
         }
     }

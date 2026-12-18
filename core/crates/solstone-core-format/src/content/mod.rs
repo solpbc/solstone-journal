@@ -1263,7 +1263,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
         condition: FileCondition::Path,
         root: PatternRoot::DayRooted,
-        disposition: IndexDisposition::Excluded,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
         segment: None,
     },
     FilePattern {
@@ -1275,7 +1278,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
         condition: FileCondition::Path,
         root: PatternRoot::DayRooted,
-        disposition: IndexDisposition::Excluded,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
         segment: None,
     },
     FilePattern {
@@ -1287,7 +1293,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
         condition: FileCondition::Path,
         root: PatternRoot::DayRooted,
-        disposition: IndexDisposition::Excluded,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
         segment: None,
     },
     FilePattern {
@@ -1299,7 +1308,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
         condition: FileCondition::Path,
         root: PatternRoot::DayRooted,
-        disposition: IndexDisposition::Excluded,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
         segment: None,
     },
     FilePattern {
@@ -1311,7 +1323,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
         condition: FileCondition::Path,
         root: PatternRoot::DayRooted,
-        disposition: IndexDisposition::Excluded,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
         segment: None,
     },
     FilePattern {
@@ -1350,7 +1365,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
         condition: FileCondition::Path,
         root: PatternRoot::DayRooted,
-        disposition: IndexDisposition::Excluded,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
         segment: None,
     },
     FilePattern {
@@ -1362,7 +1380,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
         condition: FileCondition::Path,
         root: PatternRoot::DayRooted,
-        disposition: IndexDisposition::Excluded,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
         segment: None,
     },
     FilePattern {
@@ -1374,7 +1395,10 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
         condition: FileCondition::Path,
         root: PatternRoot::DayRooted,
-        disposition: IndexDisposition::Excluded,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
         segment: None,
     },
     FilePattern {

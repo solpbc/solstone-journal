@@ -421,3 +421,83 @@ fn apply(
     tx.commit()?;
     Ok(result)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solstone_core_indexer_query::{
+        ConnectionBoundary, ConnectionScope, ConnectionSearchRequest, search_connection,
+    };
+
+    fn hits(root: &Path, kinds: &[&str], word: &str) -> Vec<String> {
+        let boundary =
+            ConnectionBoundary::from_category_tokens(kinds, ConnectionScope::WholeJournal)
+                .expect("boundary");
+        let request = ConnectionSearchRequest {
+            query: word.to_owned(),
+            limit: 50,
+            ..ConnectionSearchRequest::default()
+        };
+        search_connection(root, &boundary, &request, jiff::civil::date(2025, 8, 5))
+            .expect("connection search")
+            .results
+            .into_iter()
+            .map(|hit| hit.text)
+            .collect()
+    }
+
+    /// The bytes this module writes are what an agent searches: the owner's
+    /// prompt and each reply, under their own speaker, for a connection that
+    /// may read messages and for no other.
+    #[test]
+    fn rendered_coding_session_is_searchable_under_messages_only() {
+        let root = tempfile::tempdir().expect("journal");
+        let batch = Batch {
+            v: 1,
+            source: "claude_code".to_owned(),
+            import: None,
+            turns: vec![
+                Turn {
+                    id: "t1".to_owned(),
+                    thread: "s1".to_owned(),
+                    ms: 1_754_330_400_000,
+                    input: "rename the zyzzogeton module".to_owned(),
+                    reply: Some("Here is the plan for quillwort.".to_owned()),
+                },
+                Turn {
+                    id: "t2".to_owned(),
+                    thread: "s1".to_owned(),
+                    ms: 1_754_330_460_000,
+                    input: String::new(),
+                    reply: Some("Done with periwinkle.".to_owned()),
+                },
+            ],
+        };
+        let bytes = render(&batch, None, root.path()).expect("render");
+        let file = root
+            .path()
+            .join("chronicle/20250804/laptop/180000_300/claude_code_transcript.jsonl");
+        std::fs::create_dir_all(file.parent().expect("segment")).expect("segment dir");
+        std::fs::write(&file, bytes).expect("write transcript");
+        solstone_core_indexer_store::scan::scan_journal(root.path(), true).expect("scan");
+
+        for (word, speaker) in [
+            ("zyzzogeton", "You"),
+            ("quillwort", "Assistant"),
+            ("periwinkle", "Assistant"),
+        ] {
+            let found = hits(root.path(), &["messages"], word);
+            assert_eq!(found.len(), 1, "{word}: {found:?}");
+            assert!(
+                found[0].contains(word) && found[0].contains(speaker),
+                "{word}: {found:?}"
+            );
+            for kinds in [&["transcripts"][..], &["facets", "entities"][..]] {
+                assert!(
+                    hits(root.path(), kinds, word).is_empty(),
+                    "{kinds:?} {word}"
+                );
+            }
+        }
+    }
+}

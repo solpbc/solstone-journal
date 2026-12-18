@@ -6868,3 +6868,120 @@ fn activity_records_only_relevance_pushdown_with_and_without_chunk_keys() {
 
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn imported_ai_chats_and_coding_sessions_search_under_messages_only() {
+    const WORK: &str = "22222222-2222-4222-8222-222222222222";
+    let root = temp_root("ai-chat-messages-search");
+    write_rel(
+        &root,
+        "facets/work/facet.json",
+        &format!(r#"{{"id":"{WORK}","title":"Work"}}"#),
+    );
+    // The importer's coding-session shape: the reply has no clock of its own.
+    let coding = concat!(
+        "{\"source\":\"claude_code\",\"first_sent_at\":\"2025-06-18T17:00:00Z\",\"last_sent_at\":\"2025-06-18T17:00:00Z\"}\n",
+        "{\"start\":null,\"text\":\"Here is the plan for quillwort.\",\"speaker\":\"Assistant\",\"is_owner\":false,\"source\":\"claude_code\",\"sent_at\":null}\n",
+        "{\"start\":\"10:00:00\",\"text\":\"rename the zyzzogeton module\",\"speaker\":\"You\",\"is_owner\":true,\"source\":\"claude_code\",\"sent_at\":\"2025-06-18T17:00:00Z\"}\n",
+    );
+    write_rel(
+        &root,
+        "chronicle/20250618/laptop/100000_300/claude_code_transcript.jsonl",
+        coding,
+    );
+    write_rel(
+        &root,
+        "chronicle/20250618/laptop/100000_300/talents/facets.json",
+        r#"[{"facet":"work"}]"#,
+    );
+    // Unassigned coding session: never reaches a chosen-facet connection.
+    write_rel(
+        &root,
+        "chronicle/20250618/laptop/110000_300/codex_transcript.jsonl",
+        "{\"source\":\"codex\"}\n{\"start\":\"11:00:00\",\"text\":\"tune the marblewing parser\",\"speaker\":\"You\",\"is_owner\":true}\n",
+    );
+    write_rel(
+        &root,
+        "chronicle/20250618/import.claude/120000_300/conversation_transcript.jsonl",
+        "{\"source\":\"claude\"}\n{\"start\":\"12:00:00\",\"text\":\"what about the bellflower route\",\"speaker\":\"You\"}\n",
+    );
+    write_rel(
+        &root,
+        "chronicle/20250618/import.chatgpt/130000_300/imported_audio.jsonl",
+        "{\"start\":\"13:00:00\",\"text\":\"draft the saltmarsh letter\",\"speaker\":\"You\"}\n",
+    );
+    // A generic text conversation stays out of agent search.
+    write_rel(
+        &root,
+        "chronicle/20250618/import.text/140000_300/conversation_transcript.jsonl",
+        "{\"start\":\"14:00:00\",\"text\":\"the duskberry note\",\"speaker\":\"You\"}\n",
+    );
+    scan_journal(&root, true).expect("scan");
+
+    let messages = connection_boundary(&["messages"], ConnectionScope::WholeJournal);
+    for word in [
+        "zyzzogeton",
+        "quillwort",
+        "marblewing",
+        "bellflower",
+        "saltmarsh",
+    ] {
+        assert_eq!(
+            connection_search(&root, &messages, word).results.len(),
+            1,
+            "{word}"
+        );
+    }
+    assert!(
+        connection_search(&root, &messages, "duskberry")
+            .results
+            .is_empty()
+    );
+
+    for categories in [&["transcripts"][..], &["facets", "entities"][..]] {
+        let without = connection_boundary(categories, ConnectionScope::WholeJournal);
+        for word in [
+            "zyzzogeton",
+            "quillwort",
+            "marblewing",
+            "bellflower",
+            "saltmarsh",
+        ] {
+            assert!(
+                connection_search(&root, &without, word).results.is_empty(),
+                "{categories:?} {word}"
+            );
+        }
+    }
+
+    let chosen = connection_boundary(
+        &["messages"],
+        ConnectionScope::ChosenFacets {
+            ids: [WORK.to_string()].into_iter().collect(),
+        },
+    );
+    assert_eq!(
+        connection_search(&root, &chosen, "zyzzogeton")
+            .results
+            .len(),
+        1
+    );
+    assert!(
+        connection_search(&root, &chosen, "marblewing")
+            .results
+            .is_empty()
+    );
+
+    // Owner search is unchanged: it always covered these chats.
+    for word in ["zyzzogeton", "duskberry"] {
+        assert!(
+            !search(&root, &request(word), reference_date())
+                .expect("owner search")
+                .results
+                .is_empty(),
+            "{word}"
+        );
+    }
+
+    fs::remove_dir_all(root).unwrap();
+}

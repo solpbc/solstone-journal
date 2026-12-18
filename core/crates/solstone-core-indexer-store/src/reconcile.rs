@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Bring stored connection classifications up to date after facet names change.
+//! Bring stored connection classifications up to date after facet names
+//! change or a source family becomes admissible.
 //!
 //! A classification row is written when its source is indexed, and a source
 //! whose bytes never change is never indexed again. When a facet is merged
@@ -197,6 +198,55 @@ fn lookup_stream(conn: &Connection, journal: &Path, path: &str) -> Option<String
         return stream;
     }
     extract_stream(journal, path).stream
+}
+
+/// Written chats an older journal stored as excluded from connection search.
+/// Imported AI chats and coding sessions became admissible under Messages;
+/// an index built before then holds their rows with no basis, and a source
+/// whose bytes never change is never classified again. The patterns are the
+/// registry's admitted chat rows only, so a generic text import, which stays
+/// excluded, is never a candidate and a healthy index selects nothing.
+fn excluded_chat_paths(conn: &Connection) -> Result<Vec<String>, StoreError> {
+    if !sqlite_table_exists(conn, "chunk_classification")? {
+        return Ok(Vec::new());
+    }
+    let mut stmt = conn.prepare(
+        "SELECT path FROM chunk_classification \
+         WHERE basis IS NULL AND eligible = 0 AND unclassified = 0 \
+         AND (path GLOB '*/claude_code_transcript.jsonl' \
+              OR path GLOB '*/codex_transcript.jsonl' \
+              OR path GLOB '*/import.chatgpt/*/conversation_transcript.jsonl' \
+              OR path GLOB '*/import.claude/*/conversation_transcript.jsonl' \
+              OR path GLOB '*/import.gemini/*/conversation_transcript.jsonl' \
+              OR path GLOB '*/import.chatgpt/*/imported_audio.jsonl' \
+              OR path GLOB '*/import.claude/*/imported_audio.jsonl' \
+              OR path GLOB '*/import.gemini/*/imported_audio.jsonl') \
+         ORDER BY path",
+    )?;
+    let paths = stmt
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(paths)
+}
+
+/// Whether any stored-excluded written chat would now be admitted. A row that
+/// still classifies as excluded (a duplicate facet, a generic text import)
+/// never makes this true, so reclassification is not queued again for it.
+pub(crate) fn has_healable_excluded_chats(
+    conn: &Connection,
+    journal: &Path,
+) -> Result<bool, StoreError> {
+    let paths = excluded_chat_paths(conn)?;
+    if paths.is_empty() {
+        return Ok(false);
+    }
+    let Ok(declarations) = FacetDeclarationSet::from_journal(journal) else {
+        return Ok(false);
+    };
+    Ok(paths.iter().any(|path| {
+        let stream = lookup_stream(conn, journal, path);
+        classify_source(journal, path, stream.as_deref(), &declarations).eligible
+    }))
 }
 
 fn missing_facet_owned_paths(conn: &Connection) -> Result<Vec<String>, StoreError> {

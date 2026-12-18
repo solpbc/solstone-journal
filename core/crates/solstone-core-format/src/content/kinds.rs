@@ -960,7 +960,7 @@ mod tests {
     }
 
     #[test]
-    fn selected_email_admits_messages_only_while_ai_chats_stay_excluded() {
+    fn email_ai_chats_and_coding_sessions_search_under_messages_while_text_imports_stay_excluded() {
         let email_path = "20261118/import.email/101600_300/conversation_transcript.jsonl";
         assert_eq!(
             agent_indexed_permission(None, email_path),
@@ -970,8 +970,9 @@ mod tests {
             segment_file_permission(email_path),
             AdmittedCategory::Messages
         );
-        let chat_path = "20261118/import.chatgpt/101600_300/conversation_transcript.jsonl";
-        assert_eq!(agent_indexed_permission(None, chat_path), None);
+        // A generic text conversation's medium is unresolved; it stays out of agent search.
+        let text_path = "20261118/import.text/101600_300/conversation_transcript.jsonl";
+        assert_eq!(agent_indexed_permission(None, text_path), None);
         for stream in ["import.chatgpt", "import.claude", "import.gemini", "laptop"] {
             let files = if stream == "laptop" {
                 ["claude_code_transcript.jsonl", "codex_transcript.jsonl"]
@@ -985,7 +986,11 @@ mod tests {
                     segment_file_permission(&format!("chronicle/{path}")),
                     AdmittedCategory::Messages
                 );
-                assert_eq!(agent_indexed_permission(None, &path), None);
+                assert_eq!(
+                    agent_indexed_permission(None, &path),
+                    Some(AdmittedCategory::Messages),
+                    "{path}"
+                );
             }
         }
     }

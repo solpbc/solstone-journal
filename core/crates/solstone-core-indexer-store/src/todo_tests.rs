@@ -2086,3 +2086,77 @@ fn upgrade_queue_purges_legacy_mentions_and_refreshes_legacy_me_screen_edges_wit
     assert!(!queue_upgrade_if_needed(root).unwrap());
     assert!(listed(root).is_empty());
 }
+
+#[test]
+fn excluded_written_chats_from_an_older_index_heal_via_upgrade_queue_without_looping() {
+    let journal = Journal::new();
+    let root = journal.path();
+    let chat = root.join("chronicle/20260804/laptop/120000_300/claude_code_transcript.jsonl");
+    fs::create_dir_all(chat.parent().unwrap()).unwrap();
+    fs::write(
+        &chat,
+        concat!(
+            "{\"source\":\"claude_code\",\"first_sent_at\":\"2026-08-04T18:00:00Z\",\"last_sent_at\":\"2026-08-04T18:00:00Z\"}\n",
+            "{\"start\":null,\"text\":\"Here is the plan.\",\"speaker\":\"Assistant\",\"is_owner\":false,\"source\":\"claude_code\",\"sent_at\":null}\n",
+            "{\"start\":\"12:00:00\",\"text\":\"rename the zyzzogeton module\",\"speaker\":\"You\",\"is_owner\":true,\"source\":\"claude_code\",\"sent_at\":\"2026-08-04T18:00:00Z\"}\n",
+        ),
+    )
+    .unwrap();
+    // A generic text conversation stays excluded; it must never make the check loop.
+    let text = root.join("chronicle/20260804/import.text/130000_300/conversation_transcript.jsonl");
+    fs::create_dir_all(text.parent().unwrap()).unwrap();
+    fs::write(
+        &text,
+        "{\"start\":\"13:00:00\",\"text\":\"a pasted note\",\"speaker\":\"You\"}\n",
+    )
+    .unwrap();
+
+    scan_journal(root, true).unwrap();
+
+    let row = |glob: &str| -> (String, Option<String>, i64, i64) {
+        let conn = open_index(root).unwrap();
+        conn.query_row(
+            "SELECT path, basis, eligible, (SELECT COUNT(*) FROM chunks WHERE chunks.path = c.path) \
+             FROM chunk_classification c WHERE path GLOB ?",
+            [glob],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )
+        .unwrap()
+    };
+    let (chat_rel, basis, eligible, chunks_before) = row("*claude_code_transcript.jsonl");
+    assert_eq!((basis.as_deref(), eligible), (Some("segment_assigned"), 1));
+    assert!(chunks_before > 0);
+    let (_, text_basis, text_eligible, _) = row("*import.text/*conversation_transcript.jsonl");
+    assert_eq!((text_basis, text_eligible), (None, 0));
+
+    // Simulate an index built before chats were admissible: the literal stored shape.
+    {
+        let conn = open_index(root).unwrap();
+        conn.execute(
+            "DELETE FROM chunk_classification_facets WHERE path = ?",
+            [&chat_rel],
+        )
+        .unwrap();
+        conn.execute(
+            "UPDATE chunk_classification SET category = NULL, basis = NULL, eligible = 0, unclassified = 0 WHERE path = ?",
+            [&chat_rel],
+        )
+        .unwrap();
+    }
+
+    assert!(queue_upgrade_if_needed(root).unwrap());
+    assert_eq!(inspect(root).unwrap().keys, [Token::Reclassify.key()]);
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+
+    let report = drain_now(root).unwrap();
+    assert_eq!(report.failed, 0, "{report:?}");
+    let (_, basis, eligible, chunks_after) = row("*claude_code_transcript.jsonl");
+    assert_eq!((basis.as_deref(), eligible), (Some("segment_assigned"), 1));
+    assert_eq!(chunks_after, chunks_before, "reclassifying never re-chunks");
+
+    // Healed, and the still-excluded text import does not re-queue anything.
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    assert!(listed(root).is_empty());
+    let (_, text_basis, text_eligible, _) = row("*import.text/*conversation_transcript.jsonl");
+    assert_eq!((text_basis, text_eligible), (None, 0));
+}

@@ -640,8 +640,7 @@ mod tests {
             "20260107/talents/morning_briefing.json",
             "20260107/default/123456_300/browser_tab.jsonl",
             "20260107/import.chatgpt/imported.jsonl",
-            "20260107/import.chatgpt/thread/conversation_transcript.jsonl",
-            "20260107/import.claude/thread/imported_audio.jsonl",
+            "20260107/import.text/thread/conversation_transcript.jsonl",
             "entity_search:alice",
         ] {
             assert!(
