@@ -18,6 +18,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you use both cameras in a glow, your journal now asks the model for a separate description of each view.
 - in a large journal, connected-agent searches with recording links or a person filter could be slow, and searching with a person filter could miss a matching activity behind many matches outside activities. both kinds of searches now run faster, and person-filtered searches check activities directly so those matches don't hide them.
 - when several recordings arrive together, they take turns using local speech recognition on linux and windows. if the speech model is still starting, your journal tries again after a few seconds.
 - pulse can now use quotes from later in a glow. if it takes a few minutes to tell which part of your journal a glow belongs in, the activity includes the beginning too.

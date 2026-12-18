@@ -363,7 +363,17 @@ pub(crate) fn prepare_in(
                 if !voice && !typed {
                     instructions.push("This recording consists entirely of camera observations. Use visible items for topics.");
                 }
-                instructions.push("Include the cameras in activity_summary. Describe concrete objects and settings in order, naming the front or rear view for each. These views may occur together. Mention any brief change and return. Never infer travel, possession, purpose, identity, appearance or emotion from a picture.");
+                if glow_channels.contains("front") {
+                    instructions.push(
+                        "Give the front camera its own sentence about visible objects and changes.",
+                    );
+                }
+                if glow_channels.contains("rear") {
+                    instructions.push(
+                        "Give the rear camera its own sentence about visible objects and changes.",
+                    );
+                }
+                instructions.push("Include each view in activity_summary by name. These views may occur together. Mention any brief change and return. Never infer travel, possession, purpose, identity, appearance or emotion from a picture.");
             }
             prompt_context.insert("glow_summary".into(), instructions.join("\n\n"));
             prompt_context.insert("glow_quotes".into(),if voice {
@@ -2044,7 +2054,11 @@ mod tests {
         let journal = root.path().join("journal");
         let dir = glow::fixture_frames(
             &journal,
-            &[("rear", 500, b"camera"), ("voice", 0, b"voice")],
+            &[
+                ("rear", 500, b"camera"),
+                ("voice", 0, b"voice"),
+                ("front", 500, b"camera"),
+            ],
         );
         let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
         let templates_dir = root.path().join("templates");
@@ -2058,9 +2072,9 @@ mod tests {
         )
         .unwrap();
         fs::write(talent_root.join("sense.md"),"{\n\"type\":\"generate\",\"output\":\"json\",\"schema\":\"sense.schema.json\",\"load\":{\"transcripts\":true,\"percepts\":true,\"talents\":false}\n}\nRegular.").unwrap();
-        fs::write(
+        fs::copy(
+            payload.join("think/templates/sense_glow.md"),
             templates_dir.join("sense_glow.md"),
-            "Specialized. $glow_summary",
         )
         .unwrap();
         let paths = RuntimePaths {
@@ -2087,14 +2101,23 @@ mod tests {
             .unwrap();
         };
         write(0, "depict", "Buy more umbrellas");
-        let camera = request();
-        assert!(
-            camera.config["user_instruction"]
+        // The same caption from two lenses needs distinct attribution.
+        // A missing description must not elicit a view of its own.
+        let check_views = |front, rear| {
+            let prepared = request();
+            let instruction = prepared.config["user_instruction"]
                 .as_str()
                 .unwrap()
-                .contains("Specialized.")
-        );
-        let camera_only = camera.config["user_instruction"].clone();
+                .to_lowercase();
+            assert_eq!(instruction.contains("front"), front);
+            assert_eq!(instruction.contains("rear"), rear);
+        };
+        check_views(false, true);
+        write(2, "depict", "Buy more umbrellas");
+        check_views(true, true);
+        fs::remove_file(dir.join("glow-0.gtext")).unwrap();
+        check_views(true, false);
+        let camera_only = request().config["user_instruction"].clone();
         write(1, "transcribe", "Order the blue chairs.");
         use std::io::Write;
         let mut second = fs::OpenOptions::new()
@@ -2109,12 +2132,7 @@ mod tests {
         .unwrap();
         let mut prepared = request();
         assert_ne!(prepared.config["user_instruction"], camera_only);
-        assert!(
-            prepared.config["user_instruction"]
-                .as_str()
-                .unwrap()
-                .contains("Specialized.")
-        );
+        check_views(true, false);
         let transcript = prepared.config["transcript"].as_str().unwrap();
         assert!(
             transcript.contains("Buy more umbrellas")
