@@ -82,7 +82,9 @@ pub(super) fn validate(
             !key(&t.id)
                 || !key(&t.thread)
                 || !ids.insert(&t.id)
-                || t.input.trim().is_empty()
+                || (t.input.trim().is_empty()
+                    && (!t.input.is_empty()
+                        || t.reply.as_deref().is_none_or(|r| r.trim().is_empty())))
                 || t.ms < 0
                 || t.ms > now_ms() + 86_400_000
         })
@@ -108,15 +110,20 @@ fn render(batch: &Batch, import_id: Option<&str>, root: &Path) -> ResultOf<Vec<u
             .to_zoned_datetime(solstone_core_journal_config::owner_zone(root))
             .strftime("%H:%M:%S")
             .to_string();
-        for (owner, text) in [(false, t.reply.as_ref()), (true, Some(&t.input))] {
+        // A session's last reply has no prompt after it and arrives alone,
+        // at its own time.
+        let alone = t.input.is_empty();
+        let prompt = (!alone).then_some(&t.input);
+        for (owner, text) in [(false, t.reply.as_ref()), (true, prompt)] {
             let Some(text) = text else { continue };
             let speaker = if owner { "You" } else { "Assistant" };
-            let mut row = json!({"start":if owner {json!(clock)}else{Value::Null},
+            let timed = owner || alone;
+            let mut row = json!({"start":if timed {json!(clock)}else{Value::Null},
                 "text":text,"speaker":speaker,"is_owner":owner,"source":batch.source,
                 "conversation_id":t.thread,"message_id":format!("{}-{speaker}",t.id),
                 "source_ms":t.ms});
             // Context is attached to the prompt. The answer's own send time is unknown.
-            if owner {
+            if timed {
                 row["sent_at"] = json!(at)
             } else {
                 row["sent_at"] = Value::Null;

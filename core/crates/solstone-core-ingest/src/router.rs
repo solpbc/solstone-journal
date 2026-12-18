@@ -5155,6 +5155,50 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_sessions_last_reply_arrives_alone_at_its_own_time() {
+        use sha2::{Digest, Sha256};
+        let dir = root();
+        let app = router(dir.path());
+        let send = async |batch: &Value| {
+            let bytes = serde_json::to_vec(batch).unwrap();
+            let name = format!(
+                "agent_20260804-120000_300-{:x}.json",
+                Sha256::digest(&bytes)
+            );
+            call_upload(&app,json!({"day":"20260804","segment":"120000_300","source":"claude_code","files":[{"submitted":name}]}),&name,&bytes).await
+        };
+        let mut batch: Value =
+            serde_json::from_str(include_str!("router/agent-session.json")).unwrap();
+        batch["source"] = json!("claude_code");
+        batch["import"] = Value::Null;
+        for (input, reply) in [(" ", json!("answer")), ("", Value::Null), ("", json!(" "))] {
+            batch["turns"][0]["input"] = json!(input);
+            batch["turns"][0]["reply"] = reply;
+            assert!(send(&batch).await.0.is_client_error(), "{input:?}");
+        }
+        batch["turns"][0]["input"] = json!("");
+        batch["turns"][0]["reply"] = json!("The last unit fails: beep.h is missing.");
+        let (status, body) = send(&batch).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let stream = solstone_core_segment::lookup_stream(dir.path(), CID_A, "claude_code")
+            .unwrap()
+            .unwrap();
+        let saved: Vec<Value> = std::fs::read_to_string(dir.path().join(format!(
+            "chronicle/20260804/{stream}/{}/claude_code_transcript.jsonl",
+            body["segment"].as_str().unwrap()
+        )))
+        .unwrap()
+        .lines()
+        .map(|s| serde_json::from_str(s).unwrap())
+        .collect();
+        assert_eq!(saved.len(), 2);
+        assert_eq!(saved[1]["text"], "The last unit fails: beep.h is missing.");
+        assert_eq!(saved[1]["is_owner"], false);
+        assert!(saved[1]["start"].is_string());
+        assert_eq!(saved[1]["sent_at"], saved[0]["first_sent_at"]);
+    }
+
+    #[tokio::test]
     async fn overlapping_agent_batch_completes_old_receipt_on_original_device() {
         use sha2::{Digest, Sha256};
         let dir = root();

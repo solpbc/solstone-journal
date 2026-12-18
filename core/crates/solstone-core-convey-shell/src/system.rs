@@ -17,6 +17,8 @@ const CAPABILITIES: &[&str] = &[
     "attached_note_import",
     "calendar_notes",
     "agent_sessions_v1",
+    // A coding session's last reply, sent alone with no prompt.
+    "agent_sessions_v2",
     "folder",
     "obsidian_notes",
     // Library photos through the ordinary upload. Listed even while the photos
@@ -1028,6 +1030,7 @@ mod tests {
                 "attached_note_import",
                 "calendar_notes",
                 "agent_sessions_v1",
+                "agent_sessions_v2",
                 "obsidian_notes",
                 "photos_library_ingest",
                 "resumable_import_uploads",
