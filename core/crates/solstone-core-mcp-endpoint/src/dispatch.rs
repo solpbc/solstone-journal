@@ -96,9 +96,13 @@ the journal matches this. this is a complete answer, not an error, and spoken tr
 indexed yet. if the owner named a day and transcripts are allowed, call list_transcripts for \
 that day, narrowed to any time they mention, then get_transcript. otherwise tell the owner a \
 search of the journal found nothing on this, rather than reading transcripts one by one.";
-const SEARCH_EMPTY_INCOMPLETE: &str = "No results, but this search did not check the whole \
+pub(crate) const SEARCH_EMPTY_INCOMPLETE: &str = "No results, but this search did not check the whole \
 index, so it does not show the journal has nothing on this. Tell the owner the search came back \
 empty and may be incomplete.";
+// An empty page that carries a cursor is a stopping point, not an answer.
+pub(crate) const SEARCH_EMPTY_PAGE: &str = "No results on this page, but the search stopped before \
+reaching the end of what could match. Call search again with next_cursor as cursor to keep \
+looking. Don't tell the owner it found nothing yet.";
 const SEARCH_OUTSIDE_FACETS: &str = "This connection sees only some facets. Calendar events \
 and the rest of the journal that belongs to no facet are not in these results.";
 const LIST_FACETS_EMPTY: &str = "No facets. This connection can see none.";
@@ -2824,8 +2828,10 @@ fn search(
                 kinds.len() == 1 && kinds.contains(&AdmittedCategory::Places)
             }));
     // A sparse person filter applies to live activity records after SQL
-    // admission. Fetch its existing examination budget and one lookahead in
-    // one pass. Day grouping must still exclude each newly answered day.
+    // admission, so a person last seen weeks ago can sit behind thousands of
+    // newer activities. Give it the summary budget: the first batch is the
+    // usual one-pass page, later batches are summary-sized. Day grouping must
+    // still exclude each newly answered day.
     let browse_person = !day_dedup && request.person.is_some();
     let fallback_declarations = if segment_links.is_none() {
         FacetDeclarationSet::from_journal(journal_root).ok()
@@ -2843,7 +2849,7 @@ fn search(
         Some(possible_names.admission()),
         speech_admission.clone(),
     );
-    let max_examined = if request.summary {
+    let max_examined = if request.summary || browse_person {
         MAX_SEARCH_SUMMARY_EXAMINED_ROWS
     } else {
         MAX_SEARCH_EXAMINED_ROWS
@@ -2863,7 +2869,15 @@ fn search(
         let (batch, process_limit) = if request.summary {
             let process_limit = (max_examined - examined).min(SEARCH_SUMMARY_BATCH_SIZE);
             (process_limit + 1, process_limit)
-        } else if browse_places || browse_person {
+        } else if browse_person {
+            let step = if examined == 0 {
+                MAX_SEARCH_EXAMINED_ROWS
+            } else {
+                SEARCH_SUMMARY_BATCH_SIZE
+            };
+            let process_limit = (max_examined - examined).min(step);
+            (process_limit + 1, process_limit)
+        } else if browse_places {
             let remaining = max_examined - examined;
             (remaining + 1, remaining)
         } else {
@@ -3932,8 +3946,7 @@ fn search(
         }
         return Ok(prepared);
     }
-    let hit_examination_cap =
-        !found_more_admitted && examined >= MAX_SEARCH_EXAMINED_ROWS && raw_more_rows;
+    let hit_examination_cap = !found_more_admitted && examined >= max_examined && raw_more_rows;
     // Replay stopped short of the cursor: another page would only replay again.
     let replay_capped = replay_anchor.is_some() && replayed >= MAX_SEARCH_SUMMARY_EXAMINED_ROWS;
     let anchor_day = anchor.as_ref().map(|a| a.day.clone());
@@ -4118,7 +4131,9 @@ fn search(
     // Each snippet is made literal where it is cut.
     let mut prepared =
         Prepared::new(response_val, count, targets).served_as_is(&["snippet", "query"]);
-    if count == 0 && body_withheld {
+    if count == 0 && page_has_more {
+        prepared = prepared.when_empty(SEARCH_EMPTY_PAGE);
+    } else if count == 0 && body_withheld {
         prepared = prepared.when_empty(crate::body_source::BODY_NOT_GRANTED);
     } else if count == 0 && resolution.status != EntityResolutionStatus::Incomplete {
         prepared = prepared.when_empty(if !complete {

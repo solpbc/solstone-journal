@@ -6804,7 +6804,9 @@ fn activity_records_only_relevance_pushdown_with_and_without_chunk_keys() {
         ConnectionScope::WholeJournal,
     )
     .unwrap();
-    let run = |limit: usize| {
+    // A blank query is how a person browse arrives: it takes the browse
+    // branch, whose activity-only narrowing must hold on its own.
+    let run = |query: &str, limit: usize| {
         let mut reader = crate::ConnectionIndexReader::new(
             &root,
             boundary.clone(),
@@ -6814,7 +6816,7 @@ fn activity_records_only_relevance_pushdown_with_and_without_chunk_keys() {
         let resp = reader
             .search_connection(
                 &ConnectionSearchRequest {
-                    query: "Quasar".to_owned(),
+                    query: query.to_owned(),
                     limit,
                     activity_records_only: true,
                     ..ConnectionSearchRequest::default()
@@ -6829,23 +6831,23 @@ fn activity_records_only_relevance_pushdown_with_and_without_chunk_keys() {
     };
 
     // With chunk_keys_ready = true (both default and >256 limit skipping first_relevance_page).
-    for limit in [20, 300] {
-        let paths = run(limit);
+    for (query, limit) in [("Quasar", 20), ("Quasar", 300), ("", 20)] {
+        let paths = run(query, limit);
         assert!(
             paths.iter().any(|p| p.ends_with("20260105.jsonl")),
-            "missing real activity (limit={limit}): {paths:?}"
+            "missing real activity (query={query:?}, limit={limit}): {paths:?}"
         );
         assert!(
             paths.iter().any(|p| p.contains("20260104")),
-            "missing legacy activity row (limit={limit}): {paths:?}"
+            "missing legacy activity row (query={query:?}, limit={limit}): {paths:?}"
         );
         assert!(
             !paths.iter().any(|p| p.contains("20260105/desk")),
-            "transcript leaked (limit={limit}): {paths:?}"
+            "transcript leaked (query={query:?}, limit={limit}): {paths:?}"
         );
         assert!(
             !paths.iter().any(|p| p.ends_with("20260106.jsonl")),
-            "is_activity=0 row leaked (limit={limit}): {paths:?}"
+            "is_activity=0 row leaked (query={query:?}, limit={limit}): {paths:?}"
         );
     }
 
@@ -6856,11 +6858,13 @@ fn activity_records_only_relevance_pushdown_with_and_without_chunk_keys() {
     assert!(!solstone_core_indexer_store::chunk_sources::chunk_keys_ready(&conn));
     assert!(solstone_core_indexer_store::chunk_sources::path_lookup_ready(&conn));
     drop(conn);
-    let paths_fallback = run(300);
-    assert!(paths_fallback.iter().any(|p| p.ends_with("20260105.jsonl")));
-    assert!(paths_fallback.iter().any(|p| p.contains("20260104")));
-    assert!(!paths_fallback.iter().any(|p| p.contains("20260105/desk")));
-    assert!(!paths_fallback.iter().any(|p| p.ends_with("20260106.jsonl")));
+    for query in ["Quasar", ""] {
+        let paths_fallback = run(query, 300);
+        assert!(paths_fallback.iter().any(|p| p.ends_with("20260105.jsonl")));
+        assert!(paths_fallback.iter().any(|p| p.contains("20260104")));
+        assert!(!paths_fallback.iter().any(|p| p.contains("20260105/desk")));
+        assert!(!paths_fallback.iter().any(|p| p.ends_with("20260106.jsonl")));
+    }
 
     fs::remove_dir_all(root).unwrap();
 }

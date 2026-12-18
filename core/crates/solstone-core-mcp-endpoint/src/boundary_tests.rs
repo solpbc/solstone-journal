@@ -1609,6 +1609,14 @@ fn ac15_ac16_exam_bound_is_unquantified_when_live_drops_cannot_fill_the_page() {
 
     let result = probe(&journal, "search", json!({"query": "indexed", "limit": 1})).unwrap();
     assert_eq!(result["coverage"]["live_examination_complete"], false);
+    // Incomplete with nowhere to page: the agent reports it as possibly incomplete.
+    let out = dispatch_output(&journal, "search", json!({"query": "indexed", "limit": 1}));
+    assert_eq!(out.value["returned"], 0, "{}", out.value);
+    assert!(out.value["next_cursor"].is_null(), "{}", out.value);
+    assert_eq!(
+        out.empty_note.as_deref(),
+        Some(crate::dispatch::SEARCH_EMPTY_INCOMPLETE)
+    );
     let serialized = result.to_string();
     for forbidden in ["count", "percent", "range", "remaining", "dropped"] {
         assert!(
@@ -22034,9 +22042,11 @@ fn places_browse_keeps_the_examination_boundary_and_resumes_on_the_older_day() {
     assert_eq!(second["coverage"]["live_examination_complete"], true);
     assert!(second["next_cursor"].is_null());
 
-    // A person browse pushes `activity_records_only` down into SQL, so the 1,000
-    // unrelated non-activity rows do not exhaust its examination budget: the older
+    // A person browse pushes `activity_records_only` down into SQL, so the older
     // matching activity appears directly on the first page with complete coverage.
+    // Its budget (MAX_SEARCH_SUMMARY_EXAMINED_ROWS) would outlast these filler rows
+    // anyway; the indexer's activity-only pushdown test is what fails if the
+    // narrowing goes.
     PermissionStore::open(root)
         .set_permission(
             CONNECTION,
@@ -22063,6 +22073,93 @@ fn places_browse_keeps_the_examination_boundary_and_resumes_on_the_older_day() {
     assert_eq!(first["coverage"]["live_examination_complete"], true);
     assert_eq!(first["has_more"], false);
     assert!(first["next_cursor"].is_null());
+}
+
+/// A journal where one older activity names Alice and `newer` visible
+/// activities on later days name only Bob.
+fn person_behind_newer_activities(newer: usize) -> tempfile::TempDir {
+    let journal = fixture();
+    let root = journal.path();
+    write_activity_line(
+        root,
+        "alpha",
+        "20260301",
+        "act_alice",
+        "Lunch with Alice",
+        1,
+        Some("meeting"),
+        None,
+        None,
+        Some(&[("Alice", "attendee")]),
+        None,
+        None,
+        None,
+    );
+    for i in 0..newer {
+        let day = format!("202603{:02}", 10 + i / 500);
+        write_activity_line(
+            root,
+            "alpha",
+            &day,
+            &format!("act_bob_{i}"),
+            &format!("Call {i}"),
+            i as i64 + 2,
+            Some("meeting"),
+            None,
+            None,
+            Some(&[("Bob", "attendee")]),
+            None,
+            None,
+            None,
+        );
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    journal
+}
+
+#[test]
+fn a_person_search_reaches_a_person_behind_thousands_of_newer_activities() {
+    let journal = person_behind_newer_activities(2_500);
+    let page = probe(&journal, "search", json!({"person": "Alice", "limit": 5})).unwrap();
+    assert_eq!(page["returned"], 1, "{page}");
+    assert_eq!(page["results"][0]["date"], "20260301");
+    assert_eq!(page["coverage"]["live_examination_complete"], true);
+    assert!(page["next_cursor"].is_null());
+}
+
+#[test]
+fn an_empty_page_with_a_cursor_says_to_keep_paging_and_paging_reaches_the_match() {
+    let journal = person_behind_newer_activities(2_500);
+    // Day grouping keeps the usual per-page budget, so its first page stops
+    // short of Alice with a cursor.
+    let mut args = json!({"person": "Alice", "dedup": "day", "limit": 5});
+    let mut pages = 0;
+    loop {
+        let out = dispatch_output(&journal, "search", args.clone());
+        pages += 1;
+        assert!(pages <= 10, "paging never reached the match");
+        if out.value["returned"] == 1 {
+            assert_eq!(out.value["results"][0]["date"], "20260301");
+            assert!(pages > 1, "the fixture should need more than one page");
+            break;
+        }
+        assert_eq!(out.value["returned"], 0, "{}", out.value);
+        assert!(!out.value["next_cursor"].is_null(), "{}", out.value);
+        assert_eq!(
+            out.empty_note.as_deref(),
+            Some(crate::dispatch::SEARCH_EMPTY_PAGE)
+        );
+        args["cursor"] = out.value["next_cursor"].clone();
+    }
 }
 
 #[test]
@@ -31484,8 +31581,9 @@ fn mcp_search_person_pushdown_list_entities_query_and_whole_journal_aka() {
 
     solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
 
-    // Insert 1,050 non-activity chunks matching "zephyr" with high term frequency so
-    // an un-pushed relevance query would exhaust MAX_SEARCH_EXAMINED_ROWS (1,000).
+    // Insert 1,050 non-activity chunks matching "zephyr" with high term frequency.
+    // A person search's budget would outlast them even without the pushdown; the
+    // indexer's activity-only pushdown test is what fails if the narrowing goes.
     let conn = rusqlite::Connection::open(solstone_core_indexer_store::db::db_path(root)).unwrap();
     let tx = conn.unchecked_transaction().unwrap();
     for i in 0..1_050_i64 {
@@ -31609,7 +31707,7 @@ fn mcp_search_person_pushdown_list_entities_query_and_whole_journal_aka() {
         "ambiguous bare-name activity must not qualify alex-1 for day_to: {lex_day}"
     );
 
-    // 2. WholeJournal + Entities: keyword + person= pushdown via alias past 1,000 non-activity hits.
+    // 2. WholeJournal + Entities: keyword + person= via alias past 1,050 non-activity hits.
     let pushed = probe(
         &journal,
         "search",
