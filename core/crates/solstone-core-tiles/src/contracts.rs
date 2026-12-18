@@ -74,6 +74,7 @@ pub fn app_api_schema_json() -> Value {
             { "method": "GET", "path": "/app/tiles/api/tiles/{id}" },
             { "method": "POST", "path": "/app/tiles/api/import/file", "raw_car_body": true, "accepted_content_types": ["application/vnd.ipld.car", "application/octet-stream"] },
             { "method": "POST", "path": "/app/tiles/api/import/atproto" },
+            { "method": "POST", "path": "/app/tiles/api/offers/{id}" },
             { "method": "POST", "path": "/app/tiles/api/tiles/{id}/approve" },
             { "method": "POST", "path": "/app/tiles/api/tiles/{id}/dismiss" },
             { "method": "PUT", "path": "/app/tiles/api/tiles/{id}/pin" },

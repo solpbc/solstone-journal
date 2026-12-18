@@ -1,0 +1,19 @@
+{
+  "name": "speakers in this month's transcripts",
+  "short_name": "speakers",
+  "description": "compare line counts and open a transcript.",
+  "theme_color": "#f6f2ea",
+  "background_color": "#f6f2ea",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "128x128",
+      "purpose": "any"
+    }
+  ],
+  "protocols": {
+    "solstone.journal": {
+      "version": 1
+    }
+  }
+}

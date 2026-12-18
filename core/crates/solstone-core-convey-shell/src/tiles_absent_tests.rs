@@ -36,6 +36,7 @@ async fn default_build_serves_no_tile_routes_or_status_fields() {
         ("GET", "/app/tiles/api/tiles/tl_000000000000000000000001"),
         ("POST", "/app/tiles/api/import/file"),
         ("POST", "/app/tiles/api/import/atproto"),
+        ("POST", "/app/tiles/api/offers/gib"),
         (
             "POST",
             "/app/tiles/api/tiles/tl_000000000000000000000001/approve",

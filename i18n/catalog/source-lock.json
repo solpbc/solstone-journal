@@ -768159,7 +768159,7 @@
     },
     {
       "id": "journal.window.tiles.lede",
-      "source": "13e9eeb53e18699e763e83fa286fe645f3e9c6d2d29d11ff17a3ca35d8bfcd39",
+      "source": "3222968e568ad113164d93f3c612dd08cf725689770c2ea6b7421bf3daa827cc",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -768404,6 +768404,41 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.tiles.offers.dismissed",
+      "source": "961e74c65e2ce8c62d3479bca29e2be3264dfd46090fab0e21a8d56bc4679dfb",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.tiles.offers.heading",
+      "source": "db20a26c41188a07fb14e10bff57dcf8b4966a57fc2087c8652823e0a48d001d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.tiles.offers.note",
+      "source": "7e4094bcf346143c7ae08de86cd82e6bd0a8619c33ef3010113024e988f3aed9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.tiles.offers.public",
+      "source": "deeb4519fc209e8481475576846560afbcf8b930fac77a61af23ea6986ca357a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.tiles.offers.unavailable",
+      "source": "65e80424fab4ebaed07cfe05f63dff8a223ff12e1de895fda030000b42b070b2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.tiles.origin.agent",

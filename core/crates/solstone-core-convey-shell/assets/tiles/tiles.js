@@ -329,6 +329,7 @@
       loadError: null,
       readOnly: false,
       suggested: [],
+      offers: [],
       installed: [],
       expandedId: null,
       highlightId: null,
@@ -416,6 +417,7 @@
         } else {
           state.loadError = null;
           state.suggested = res.body.suggested;
+          state.offers = res.body.offers === undefined ? [] : res.body.offers;
           state.installed = res.body.installed;
           state.authoring = res.body.authoring === true;
           if (state.expandedId && !findInstalled(state.expandedId)) {
@@ -449,58 +451,40 @@
       }
     }
 
-    async function handleApprove(tile, pin) {
-      const name = tileName(tile);
-      await runBusy(`approve:${tile.tile_id}`, async () => {
+    async function chooseSuggestion(item, isOffer, action, pin) {
+      const id = isOffer ? item.id : item.tile_id;
+      const pkg = isOffer ? item : item.active;
+      const path = isOffer
+        ? `/app/tiles/api/offers/${encodeURIComponent(id)}`
+        : `/app/tiles/api/tiles/${encodeURIComponent(id)}/${action === 'add' ? 'approve' : 'dismiss'}`;
+      const body = { manifest_cid: pkg.manifest_cid };
+      if (isOffer) body.action = action;
+      if (action === 'add') body.pin = pin;
+      await runBusy(`choose:${id}`, async () => {
         try {
-          const res = await requestEnvelope(
-            `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/approve`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ pin: Boolean(pin), manifest_cid: tile.active.manifest_cid }),
-            },
-          );
-          if (!alive()) return;
-          if (applyReadOnlyIfNeeded(res)) return;
+          const res = await requestEnvelope(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          if (!alive() || applyReadOnlyIfNeeded(res)) return;
           if (!res.ok) {
             if (res.body?.reason_code === 'invalid_state') await loadList();
-            setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
+            setReceipt('err', res.body?.reason_code || '', null, errorTextFrom(res));
             return;
           }
-          const key = pin
-            ? 'journal.window.tiles.suggested.receipt.added.pinned'
-            : 'journal.window.tiles.suggested.receipt.added';
-          setReceipt('ok', key, [['name', name]]);
-          await loadList();
-          notifyBadgesRefresh();
-        } catch (_err) {
-          if (alive()) setReceipt('err', 'journal.window.tiles.load.error.fallback');
-        }
-      });
-    }
-
-    async function handleDismissSuggested(tile) {
-      await runBusy(`dismiss:${tile.tile_id}`, async () => {
-        try {
-          const res = await requestEnvelope(
-            `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/dismiss`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ manifest_cid: tile.active.manifest_cid }),
-            },
-          );
-          if (!alive()) return;
-          if (applyReadOnlyIfNeeded(res)) return;
-          if (!res.ok) {
-            if (res.body?.reason_code === 'invalid_state') await loadList();
-            setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
-            return;
+          if (action === 'dismiss') {
+            setCommittedReceipt(res, 'calm', isOffer
+              ? 'journal.window.tiles.offers.dismissed'
+              : 'journal.window.tiles.suggested.receipt.dismissed');
+          } else {
+            const key = pin
+              ? 'journal.window.tiles.suggested.receipt.added.pinned'
+              : 'journal.window.tiles.suggested.receipt.added';
+            setReceipt('ok', key, [['name', pkg.name]]);
           }
-          setCommittedReceipt(res, 'calm', 'journal.window.tiles.suggested.receipt.dismissed');
           await loadList();
-          notifyBadgesRefresh();
+          if (!isOffer || action === 'add') notifyBadgesRefresh();
         } catch (_err) {
           if (alive()) setReceipt('err', 'journal.window.tiles.load.error.fallback');
         }
@@ -930,43 +914,53 @@
       return btn;
     }
 
-    function renderSuggestedBand() {
-      const sec = el(doc, 'section', 'tiles-suggested');
-      sec.setAttribute('data-tiles-suggested', '');
-      sec.setAttribute('aria-labelledby', 'tiles-suggested-heading');
+    function renderSuggestedBand(isOffer = false) {
+      const items = isOffer ? state.offers : state.suggested;
+      const section = isOffer ? 'offers' : 'suggested';
+      const headingKey = isOffer ? 'journal.window.tiles.offers.heading' : 'journal.window.tiles.suggested.heading';
+      const noteKey = isOffer ? 'journal.window.tiles.offers.note' : 'journal.window.tiles.suggested.note';
+      const sec = el(doc, 'section', isOffer ? 'tiles-section' : 'tiles-suggested');
+      sec.setAttribute(`data-tiles-${section}`, '');
+      sec.setAttribute('aria-labelledby', `tiles-${section}-heading`);
 
       const head = el(doc, 'div', 'tiles-section-head');
-      const h2 = el(doc, 'h2', null, t('journal.window.tiles.suggested.heading'));
-      h2.setAttribute('id', 'tiles-suggested-heading');
-      h2.setAttribute('data-i18n-key', 'journal.window.tiles.suggested.heading');
-      const count = state.suggested.length;
-      const countEl = el(doc, 'span', 'tiles-section-count', t('journal.window.tiles.suggested.count', [
-        ['quantity', cardinal(count)],
-        ['count', String(count)],
-      ]));
+      const h2 = el(doc, 'h2', null, t(headingKey));
+      h2.setAttribute('id', `tiles-${section}-heading`);
+      h2.setAttribute('data-i18n-key', headingKey);
       head.appendChild(h2);
-      head.appendChild(countEl);
+      if (!isOffer) {
+        const count = items.length;
+        head.appendChild(el(doc, 'span', 'tiles-section-count', t('journal.window.tiles.suggested.count', [
+          ['quantity', cardinal(count)],
+          ['count', String(count)],
+        ])));
+      }
       sec.appendChild(head);
 
-      const note = el(doc, 'p', 'tiles-section-note', t('journal.window.tiles.suggested.note'));
-      note.setAttribute('data-i18n-key', 'journal.window.tiles.suggested.note');
+      const note = el(doc, 'p', 'tiles-section-note', t(noteKey));
+      note.setAttribute('data-i18n-key', noteKey);
       sec.appendChild(note);
 
       const list = el(doc, 'div', 'tiles-suggested-list');
-      state.suggested.forEach((tile) => {
-        const pkg = tile.active || {};
+      items.forEach((tile) => {
+        const id = isOffer ? tile.id : tile.tile_id;
+        const idAttr = isOffer ? 'data-offer-id' : 'data-tile-id';
+        const pkg = isOffer ? tile : tile.active;
         const item = el(doc, 'article', 'tiles-suggested-item');
-        item.setAttribute('data-tile-id', tile.tile_id);
-        item.setAttribute('data-tile-state', 'suggested');
+        item.setAttribute(idAttr, id);
+        item.setAttribute('data-tile-state', isOffer ? 'offer' : 'suggested');
 
         const left = el(doc, 'div', 'tiles-row-left');
         left.appendChild(makeChip(doc, pkg, false));
         const meta = el(doc, 'div', 'tiles-meta');
         meta.appendChild(el(doc, 'strong', 'tiles-title', pkg.name || ''));
-        const agentLabel = (tile.origin && tile.origin.label) || '';
-        const originLine = el(doc, 'span', 'tiles-origin', t('journal.window.tiles.suggested.meta', [['agent', String(agentLabel)]]));
-        originLine.setAttribute('data-i18n-key', 'journal.window.tiles.suggested.meta');
-        meta.appendChild(originLine);
+        if (!isOffer || tile.uri) {
+          const originKey = isOffer ? 'journal.window.tiles.offers.public' : 'journal.window.tiles.suggested.meta';
+          const args = isOffer ? [] : [['agent', String(tile.origin?.label || '')]];
+          const originLine = el(doc, 'span', 'tiles-origin', t(originKey, args));
+          originLine.setAttribute('data-i18n-key', originKey);
+          meta.appendChild(originLine);
+        }
         if (pkg.description) {
           meta.appendChild(el(doc, 'span', 'tiles-desc', pkg.description));
         }
@@ -976,33 +970,33 @@
         left.appendChild(meta);
         item.appendChild(left);
 
-        const busy = state.readOnly
-          || state.busyKeys.has(`approve:${tile.tile_id}`)
-          || state.busyKeys.has(`dismiss:${tile.tile_id}`);
+        const busy = state.readOnly || state.busyKeys.has(`choose:${id}`);
         const actions = el(doc, 'div', 'tiles-actions');
+        actions.setAttribute('role', 'group');
+        actions.setAttribute('aria-label', pkg.name);
         actions.appendChild(renderButton({
           variant: 'is-primary is-compact is-grow',
           label: t('journal.window.tiles.suggested.action.add'),
           key: 'journal.window.tiles.suggested.action.add',
-          dataAttr: { 'data-action': 'approve', 'data-tile-id': tile.tile_id },
+          dataAttr: { 'data-action': 'approve', [idAttr]: id },
           disabled: busy,
-          onClick: () => handleApprove(tile, false),
+          onClick: () => chooseSuggestion(tile, isOffer, 'add', false),
         }));
         actions.appendChild(renderButton({
           variant: 'is-compact',
           label: t('journal.window.tiles.suggested.action.add.pin'),
           key: 'journal.window.tiles.suggested.action.add.pin',
-          dataAttr: { 'data-action': 'approve-pin', 'data-tile-id': tile.tile_id },
+          dataAttr: { 'data-action': 'approve-pin', [idAttr]: id },
           disabled: busy,
-          onClick: () => handleApprove(tile, true),
+          onClick: () => chooseSuggestion(tile, isOffer, 'add', true),
         }));
         actions.appendChild(renderButton({
           variant: 'is-quiet is-compact',
           label: t('journal.window.tiles.suggested.action.dismiss'),
           key: 'journal.window.tiles.suggested.action.dismiss',
-          dataAttr: { 'data-action': 'dismiss-suggested', 'data-tile-id': tile.tile_id },
+          dataAttr: { 'data-action': 'dismiss-suggested', [idAttr]: id },
           disabled: busy,
-          onClick: () => handleDismissSuggested(tile),
+          onClick: () => chooseSuggestion(tile, isOffer, 'dismiss'),
         }));
         item.appendChild(actions);
         list.appendChild(item);
@@ -1704,7 +1698,7 @@
 
       const showSuggested = !state.loading && !state.loadError && state.suggested.length > 0;
       const showInstalled = !state.loading && !state.loadError && state.installed.length > 0;
-      const isEmpty = !state.loading && !state.loadError && !showSuggested && !showInstalled;
+      const isEmpty = !state.loading && !state.loadError && !showSuggested && !showInstalled && state.offers?.length === 0;
 
       const head = el(doc, 'header', 'tiles-head');
       const headText = el(doc, 'div');
@@ -1787,6 +1781,20 @@
       } else {
         if (showSuggested) root.appendChild(renderSuggestedBand());
         if (showInstalled) root.appendChild(renderInstalledList());
+        if (state.offers === null) {
+          const error = el(doc, 'div', 'tiles-band is-err');
+          error.setAttribute('role', 'alert');
+          error.appendChild(el(doc, 'span', null, t('journal.window.tiles.offers.unavailable')));
+          error.appendChild(renderButton({
+            label: t('journal.window.tiles.action.retry'),
+            key: 'journal.window.tiles.action.retry',
+            dataAttr: { 'data-action': 'retry-offers' },
+            onClick: () => loadList({ initial: true }),
+          }));
+          root.appendChild(error);
+        } else if (state.offers.length) {
+          root.appendChild(renderSuggestedBand(true));
+        }
       }
 
       const foot = el(doc, 'p', 'tiles-foot', t('journal.window.tiles.standard.note'));

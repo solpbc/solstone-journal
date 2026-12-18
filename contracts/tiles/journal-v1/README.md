@@ -30,6 +30,7 @@ Use inclusive dates in the journal's time zone, from one to 366 days through `to
 | entity | ref from entities | One entity with a notes_page |
 | speakers | dates, optional facet | Counts of spoken lines by speaker ID, including owner and unknown |
 | transcriptLines | dates, optional facet | Spoken text with separate fields for time, speaker and screen_ref. A candidate is a suggestion only. |
+| glows | dates | The owner's typed or transcribed words, with `day` and `text` only. No camera descriptions, media or handles. |
 | bodyDays | dates | Movement, readings and nights by source and recorder. Sleep belongs to the morning of waking. A missing value differs from zero. |
 | places | dates | Stays and visits, plus ranked places |
 | photos | dates, optional facet, q, entity | Photos with thumbnail availability |
@@ -42,6 +43,8 @@ Use inclusive dates in the journal's time zone, from one to 366 days through `to
 Lists use `items`, except `groups` and `edges` above. Pass `limit` from 1 to 100 (default 50). When `has_more` is true, repeat the same query with `cursor: page.next_cursor`. Read the paging fields inside `notes_page` for entity notes. Check `coverage` on every page. Treat `partial` or `lower_bound` as incomplete. `no_data` means the paged list is empty. A row marked `truncated` omits some content. Allow extra response fields and unknown values.
 
 Use `await api.thumbnail(ref)` for a photo, entity or transcript screen_ref. It returns an image source or null. For dimensions, total_bytes and the difference between unavailable and unsupported, use `await api.read('media', {ref})`. Media fits one message, up to 45,056 JPEG bytes. Audio and full resolution are unsupported. Use `api.openRecord(handle)` only on a person's action. Pass an open_handle or latest_open_handle. References, handles and cursors expire with the session. Fetch fresh ones after reopening. IDs are for matching rows.
+
+Check discovery for `journal.v1.glows` before calling `api.read('glows', {from, to})`. The newest day comes first. Within each day, recordings and their lines follow time order. Long lines split into rows of up to 8,192 UTF-8 bytes at character boundaries. A split keeps all the text. The 49,152-byte page limit includes JSON escaping and the reply envelope. If a row must be shortened to fit, it carries `truncated: true`. Coverage is `partial` if text was shortened, the scan reached its limit or some speech is pending or failed. Show available words and offer a refresh. An empty date range or a glow with only camera images can return `no_data`.
 
 ## Preferences and errors
 

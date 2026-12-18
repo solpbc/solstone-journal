@@ -1,0 +1,19 @@
+{
+  "name": "gib the cat",
+  "short_name": "gib",
+  "description": "pet gib to see a few words from your glows.",
+  "theme_color": "#f6f2ea",
+  "background_color": "#f6f2ea",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "128x128",
+      "purpose": "any"
+    }
+  ],
+  "protocols": {
+    "solstone.journal": {
+      "version": 1
+    }
+  }
+}

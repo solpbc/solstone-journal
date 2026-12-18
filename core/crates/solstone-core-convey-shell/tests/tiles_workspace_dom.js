@@ -384,6 +384,60 @@ test('populated view attributes suggested tiles, renders pending update, WASM hi
   assert.strictEqual(env.root.querySelector('[data-grant-sheet]'), null);
 });
 
+test('offers stay separate and use the reviewed version on owner action', async () => {
+  const calls = [];
+  const offers = [
+    { id: 'gib', name: 'cat', manifest_cid: 'local' },
+    { id: 'minesweeper', name: 'game', uri: 'at://test', manifest_cid: 'public' },
+  ];
+  let fail = true;
+  const env = makeEnv({
+    fetchImpl: (url, opts) => {
+      if (url === '/app/tiles/api/list') return jsonResp(200, { offers, suggested: [sampleSuggested()], installed: [] });
+      calls.push({ url, body: JSON.parse(opts.body) });
+      if (fail) return jsonResp(503, { reason_code: 'pds_fetch_failed', error: 'offline' });
+      offers.splice(offers.findIndex(item => url.endsWith('/' + item.id)), 1);
+      return jsonResp(200, { ok: true });
+    },
+  });
+  await env.mount();
+  assert.strictEqual(calls.length, 0);
+  const section = env.root.querySelector('[data-tiles-offers]');
+  assert(section.querySelector('[data-i18n-key="journal.window.tiles.offers.public"]'));
+  assert(!section.querySelector('[data-tile-id]'));
+  assert(!section.querySelector('[data-i18n-key="journal.window.tiles.suggested.meta"]'));
+  const game = () => env.root.querySelector('[data-action="approve-pin"][data-offer-id="minesweeper"]');
+  game().click();
+  await flush();
+  assert(env.root.querySelector('[data-tiles-receipt="pds_fetch_failed"]'));
+  fail = false;
+  game().click();
+  await flush();
+  assert.strictEqual(game(), null);
+  assert.deepStrictEqual(calls[1], { url: '/app/tiles/api/offers/minesweeper',
+    body: { action: 'add', manifest_cid: 'public', pin: true } });
+  env.root.querySelector('[data-action="dismiss-suggested"][data-offer-id="gib"]').click();
+  await flush();
+  assert.deepStrictEqual(calls[2], { url: '/app/tiles/api/offers/gib',
+    body: { action: 'dismiss', manifest_cid: 'local' } });
+  assert(!env.root.querySelector('[data-tiles-offers]'));
+  assert(env.root.querySelector('[data-tiles-suggested]'));
+});
+
+test('offer load failure preserves installed tiles and retries independently', async () => {
+  let offers = null;
+  const env = makeEnv({
+    fetchImpl: () => jsonResp(200, { offers, suggested: [], installed: [sampleInstalledFile()] }),
+  });
+  await env.mount();
+  assert(env.root.querySelector('[data-action="open"]'));
+  offers = [{ id: 'gib', name: 'cat', manifest_cid: 'local' }];
+  env.root.querySelector('[data-action="retry-offers"]').click();
+  await flush();
+  assert(env.root.querySelector('[data-tiles-offers]'));
+  assert(!env.root.querySelector('[data-action="retry-offers"]'));
+});
+
 test('approve, approve-pin, dismiss suggested, pin toggle, update approve/dismiss call journal tile endpoints', async () => {
   const calls = [];
   let suggested = [sampleSuggested()];

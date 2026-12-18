@@ -4,7 +4,9 @@
 //! Durable, content-addressed storage for `<journal_root>/tiles/**`.
 //!
 //! Single lock: `tiles/registry.json.lock` serializes `registry.json`,
-//! `manifests/`, `blobs/`, and `stores/` (no per-tile lock files).
+//! `dismissed.json`, `manifests/`, `blobs/`, and `stores/` (no per-tile lock files).
+
+pub mod offers;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;

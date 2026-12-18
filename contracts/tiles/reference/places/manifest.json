@@ -1,0 +1,19 @@
+{
+  "name": "where my week took me",
+  "short_name": "places",
+  "description": "see where you went over the last seven days.",
+  "theme_color": "#f6f2ea",
+  "background_color": "#f6f2ea",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "128x128",
+      "purpose": "any"
+    }
+  ],
+  "protocols": {
+    "solstone.journal": {
+      "version": 1
+    }
+  }
+}
