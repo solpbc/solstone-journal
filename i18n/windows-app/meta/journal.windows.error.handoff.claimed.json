@@ -1,0 +1,16 @@
+{
+  "description": "The desktop app has accepted setup. The journal cannot skip it.",
+  "context": "Shown in the journal app for windows.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 256,
+  "source_revision": "5506c86c3d3e409e90aca9d18b57d0f82e68348785b63d32565ed73ab463d996",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -12381,6 +12381,134 @@
         }
       }
     },
+    "m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup has already started in the solstone app. open it to finish."
+          }
+        }
+      }
+    },
     "m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570": {
       "localizations": {
         "de": {
@@ -12445,6 +12573,134 @@
         }
       }
     },
+    "m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skip app setup"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+          }
+        }
+      }
+    },
     "m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67": {
       "localizations": {
         "de": {
@@ -12505,6 +12761,134 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone 应用已经连接到一个 journal。打开 solstone 应用以更改这个连接，或在这里打开这个 journal。"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you can pair the solstone app later in devices."
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finish setup in the solstone app before changing journals."
           }
         }
       }

@@ -381,10 +381,22 @@
 	<string>ఈ ఫోల్డర్ ఈ mac లోని మరో జర్నల్ ఉన్న చోటుతో అతివ్యాప్తి చెందుతోంది. వేరే ఫోల్డర్‌ను ఎంచుకోండి.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e</key>
 	<string>⁨%1$@⁩ లోని జర్నల్‌కు వెనక్కి వెళ్ళండి</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365</key>
+	<string>to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564</key>
+	<string>setup has already started in the solstone app. open it to finish.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570</key>
 	<string>solstone యాప్ ఇప్పటికే మరో సెటప్ ముగిస్తోంది. దాన్ని అక్కడ ముగించండి, లేదా ఈ జర్నల్‌ను ఇక్కడ తెరవండి.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373</key>
+	<string>skip app setup</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564</key>
+	<string>couldn't skip app setup. quit and reopen the journal app to check setup.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67</key>
 	<string>solstone యాప్ ఇప్పటికే ఒక జర్నల్‌కు కనెక్ట్ అయి ఉంది. ఆ కనెక్షన్ మార్చడానికి solstone యాప్‌ను తెరవండి, లేదా ఈ జర్నల్‌ను ఇక్కడ తెరవండి.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572</key>
+	<string>you can pair the solstone app later in devices.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564</key>
+	<string>finish setup in the solstone app before changing journals.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6e6f742e64656c697665726564</key>
 	<string>solstone యాప్‌లో సెటప్ కొనసాగించలేకపోయింది.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>

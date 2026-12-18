@@ -156,14 +156,29 @@ struct JournalFirstRunView: View {
         SetupStep(headline: "", explanations: []) {
             SetupCard {
                 VStack(alignment: .leading, spacing: 14) {
-                    SetupErrorText(message)
+                    let error = model.dismissHandoffError ?? message
+                    SetupErrorText(error)
                         .fixedSize(horizontal: false, vertical: true)
-                    AXStateCompanion(id: AXID.Journal.Ritual.handoffErrorState, value: message)
-                    Button(model.setupCopy?.downloads.retry ?? "") {
+                    AXStateCompanion(id: AXID.Journal.Ritual.handoffErrorState, value: error)
+                    Button(model.setupCopy?.downloads.retry ?? JournalFirstRunCopy.tryAgain) {
                         Task { await model.retryHandoff() }
                     }
                     .buttonStyle(SetupSecondaryButtonStyle())
+                    .disabled(model.userOperationInFlight)
                     .accessibilityIdentifier(AXID.Journal.Ritual.handoffRetry)
+
+                    if !model.handoffClaimed, let id = model.dismissibleHandoffID {
+                        Text(JournalCopy.setupHandoffLater())
+                            .font(.system(size: 14))
+                            .foregroundStyle(SetupChromeColor.ink(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(JournalCopy.setupHandoffDismiss()) {
+                            Task { await model.dismissHandoff(id) }
+                        }
+                        .buttonStyle(SetupSecondaryButtonStyle())
+                        .accessibilityHint(JournalCopy.setupHandoffLater())
+                        .accessibilityIdentifier(AXID.Journal.Ritual.handoffDismiss)
+                    }
                 }
             }
             .accessibilityElement(children: .contain)

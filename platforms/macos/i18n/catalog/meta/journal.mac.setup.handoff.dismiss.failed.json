@@ -1,0 +1,16 @@
+{
+  "description": "The pending setup could not be verified or cleared.",
+  "context": "Shown in the journal app for mac.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 256,
+  "source_revision": "d4fddff2a0bdb8d84c3996ad7108bdb807bbcbc91c29354ae6c43cc459e59f55",
+  "risk": "routine",
+  "auto_merge": true
+}

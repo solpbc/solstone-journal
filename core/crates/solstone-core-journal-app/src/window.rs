@@ -48,6 +48,12 @@ pub enum UserEvent {
         target: String,
         result: Result<serde_json::Value, (String, Option<serde_json::Value>)>,
     },
+    HandoffDismissed {
+        id: serde_json::Value,
+        generation: u64,
+        result: Result<(), crate::setup_handoff::DismissError>,
+        guard: crate::folders::OpGuard,
+    },
     /// Another start asked this window to come forward.
     Show,
     /// Quit the app.

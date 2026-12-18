@@ -1,0 +1,23 @@
+{
+  "description": "The desktop app has accepted setup. The journal cannot skip it.",
+  "context": "Shown in the journal app for mac.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 256,
+  "source_revision": "ff4c516a2b8b2329facbc15931cacbef8af67cbf17116f074634a2c5072a6b12",
+  "risk": "routine",
+  "auto_merge": true,
+  "protected_slots": [
+    {
+      "name": "product",
+      "kind": "mark-word",
+      "value": "solstone"
+    }
+  ]
+}

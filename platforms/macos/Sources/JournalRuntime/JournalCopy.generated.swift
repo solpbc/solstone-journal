@@ -762,12 +762,36 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e", [path])
     }
 
+    public static func setupHandoffChoice() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365", [])
+    }
+
+    public static func setupHandoffClaimed() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564", [])
+    }
+
     public static func setupHandoffCompetingSetup() -> String {
         render("m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570", [])
     }
 
+    public static func setupHandoffDismiss() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373", [])
+    }
+
+    public static func setupHandoffDismissFailed() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564", [])
+    }
+
     public static func setupHandoffHeldPairing() -> String {
         render("m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67", [])
+    }
+
+    public static func setupHandoffLater() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572", [])
+    }
+
+    public static func setupHandoffLocked() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564", [])
     }
 
     public static func setupHandoffNotDelivered() -> String {

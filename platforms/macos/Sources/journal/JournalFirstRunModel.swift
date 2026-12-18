@@ -155,7 +155,7 @@ final class JournalFirstRunModel {
     @ObservationIgnored private var wholeOperationDepth = 0
     @ObservationIgnored private var actionEpoch: UInt64?
     @ObservationIgnored private var activationDrainScheduled = false
-    @ObservationIgnored private var activationRunning = false
+    private var activationRunning = false
     @ObservationIgnored private var activationFollowUp = false
     @ObservationIgnored private var activationWaiters: [CheckedContinuation<Void, Never>] = []
     @ObservationIgnored var onBeforeStep1Commit: (@MainActor () -> Void)?
@@ -336,6 +336,7 @@ final class JournalFirstRunModel {
     }
 
     private func reconcileActivationBody() async {
+        completedHandoff = nil
         refreshOtherJournals()
         epoch &+= 1
         let captured = epoch
@@ -487,6 +488,85 @@ final class JournalFirstRunModel {
 
     /// The journal setup goes back to: the one most recently left, while setup is for a new journal.
     var returnJournalRoot: URL? { otherJournalRoots.first }
+
+    private var completedHandoff: JournalSetupActiveContinuation?
+    private(set) var dismissHandoffError: String?
+    private(set) var handoffClaimed = false
+
+    private func rememberCompletedHandoff() {
+        let active = try? continuation.loadActive()
+        if completedHandoff != active {
+            dismissHandoffError = nil
+            handoffClaimed = false
+        }
+        completedHandoff = active
+    }
+
+    var hasPendingHandoff: Bool {
+        guard let active = completedHandoff else { return false }
+        return active.rootPath == config.journalRoot?.standardizedFileURL.path
+            && active.rootPath == journalRoot.standardizedFileURL.path
+    }
+
+    var dismissibleHandoffID: UUID? {
+        guard !activationRunning, !userOperationInFlight, !isTerminating,
+              pendingOperation == .none, setupTask == nil, hasPendingHandoff,
+              route == .home || handoffError != nil, let active = completedHandoff else { return nil }
+        // Delivery can fail before the first step 5 ID is minted.
+        return active.pending ?? active.owner
+    }
+
+    func dismissHandoff(_ id: UUID) async {
+        guard dismissibleHandoffID == id, let selected = completedHandoff,
+              beginUserAction(.none) else { return }
+        let captured = epoch
+        defer {
+            endUserAction(captured)
+            finishWholeOperation()
+        }
+        dismissHandoffError = nil
+        let root = journalRoot.standardizedFileURL
+        do {
+            guard await journalIsKept(root), stillCurrent(captured),
+                  try await initClient.probeSetupComplete() == .complete,
+                  stillCurrent(captured) else { throw JournalSetupContinuationError.failedRecord }
+            var expected: SetupHandoff?
+            if let pending = selected.pending, case .ready = mailbox.loadStep5() {
+                let network = try await setupClient.networkStatus()
+                expected = SetupHandoff(handoffID: pending, stepIndex: 5, journalRootPath: root.path,
+                    expectedInstanceID: network.instanceID, expectedCAFingerprint: network.caFingerprint)
+            }
+            guard stillCurrent(captured), hasPendingHandoff, completedHandoff == selected else {
+                throw JournalSetupContinuationError.failedRecord
+            }
+            try continuation.assertMailboxAllowed()
+            let result = try mailbox.withdrawStep5(pending: selected.pending, expected: expected,
+                validate: { try self.continuation.checkDismissal(selected) },
+                retire: { try self.continuation.checkDismissal(selected, retire: true) })
+            switch result {
+            case .claimed:
+                handoffClaimed = true
+                dismissHandoffError = JournalCopy.setupHandoffClaimed()
+                return
+            case .accepted:
+                if let pending = selected.pending { try continuation.retire(matchingPendingStep5: pending) }
+            case .refused(let refusal):
+                try continuation.resolveRefusal(refusal)
+                completedHandoff = nil
+                await reconcileQualified(captured: captured)
+                return
+            case .withdrawn: break
+            }
+            guard try continuation.loadActive() == nil else { throw JournalSetupContinuationError.failedRecord }
+            completedHandoff = nil
+            handoffClaimed = false
+            outbound = .none
+            operationError = .none
+            if route != .home { await landHomeIfCurrent(captured) }
+        } catch {
+            if stillCurrent(captured) { dismissHandoffError = JournalCopy.setupHandoffDismissFailed() }
+        }
+    }
 
     /// Setup that is continuing with the solstone app keeps its journal until it finishes there.
     var canChangeJournal: Bool {
@@ -849,6 +929,7 @@ final class JournalFirstRunModel {
     }
 
     private func landHome() async {
+        rememberCompletedHandoff()
         stopRefresh()
         actionInFlight = false
         handoffError = nil
@@ -1610,6 +1691,7 @@ final class JournalFirstRunModel {
                 return
             }
             if pending != nil {
+                rememberCompletedHandoff()
                 handoffError = JournalFirstRunCopy.handoffPending
                 route = .ritual(.setupProgress)
                 return
@@ -1808,6 +1890,7 @@ final class JournalFirstRunModel {
 
     private func deliverStep5(root: URL, step1: UUID, captured: UInt64, mintIfNeeded: Bool) async {
         guard stillCurrent(captured) else { return }
+        rememberCompletedHandoff()
         outbound = .delivering
         pendingOperation = .outbound
         guard let selected = peer.resolve() else {
@@ -1876,7 +1959,12 @@ final class JournalFirstRunModel {
                 journalRootPath: root.standardizedFileURL.path,
                 expectedInstanceID: instanceID,
                 expectedCAFingerprint: fingerprint
-            ))
+            ), validate: {
+                guard let active = try self.continuation.loadActive(), active.owner == step1,
+                      active.pending == pending, active.rootPath == root.standardizedFileURL.path else {
+                    throw JournalSetupContinuationError.failedRecord
+                }
+            })
         } catch {
             guard stillCurrent(captured) else { return }
             presentOutboundFailure()
@@ -2079,6 +2167,7 @@ final class JournalFirstRunModel {
     }
 
     private func presentOutboundFailure() {
+        rememberCompletedHandoff()
         outbound = .failed
         if pendingOperation == .outbound { pendingOperation = .none }
         operationError = .outbound

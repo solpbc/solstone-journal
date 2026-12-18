@@ -91,8 +91,6 @@ pub struct LimitsContract {
     pub receipt_max_bytes: usize,
     pub capability_resource_max_bytes: usize,
     pub lock_acquire_ms: u64,
-    // Part of the pinned contract; in this crate only the contract test reads it.
-    #[cfg(test)]
     pub unpaired_draft_max_age_secs: u64,
 }
 
@@ -540,7 +538,7 @@ where
         return ContinueOutcome::Superseded;
     }
 
-    // 2. lock and advance pending ID
+    // Keep a retry attached to its queued payload even if preparation fails.
     let lock_path = solstone_dir.join(&contract.files.lock);
     let handoff_id = {
         let _lock = match HandoffLock::acquire(
@@ -551,17 +549,21 @@ where
             Ok(l) => l,
             Err(_) => return ContinueOutcome::Failed,
         };
-        let id = (collaborators.new_id)();
-        if write_pending(&collaborators.paths.state_dir, &id).is_err() {
-            return ContinueOutcome::Failed;
+        if !(collaborators.still_current)() {
+            return ContinueOutcome::Superseded;
         }
-        id
+        match read_pending(&collaborators.paths.state_dir) {
+            Ok(Some(pending)) => pending.handoff_id,
+            Ok(None) => {
+                let id = (collaborators.new_id)();
+                if write_pending(&collaborators.paths.state_dir, &id).is_err() {
+                    return ContinueOutcome::Failed;
+                }
+                id
+            }
+            Err(_) => return ContinueOutcome::Failed,
+        }
     };
-
-    // 3. check still_current
-    if !(collaborators.still_current)() {
-        return ContinueOutcome::Superseded;
-    }
 
     // 4. fetch identity
     let identity_val = match collaborators.endpoints.get(&contract.identity.path) {
@@ -714,9 +716,29 @@ where
             None => return ContinueOutcome::Failed,
         };
 
+        // An expired claim needs a new ID. Replaying its ID only repairs
+        // the old receipt, leaving the receiver with an unusable link.
+        let now = collaborators.clock.now_ms();
+        let expired_claim = match receiver_progress(&solstone_dir, &contract) {
+            Ok(Some(p)) if p["handoff_id"] == handoff_id => {
+                now >= p["expires_at_unix_ms"].as_u64().unwrap_or_default()
+                    || now.saturating_sub(p["accepted_unix_ms"].as_u64().unwrap_or_default())
+                        >= contract
+                            .limits
+                            .unpaired_draft_max_age_secs
+                            .saturating_mul(1000)
+            }
+            Ok(_) => false,
+            Err(_) => return ContinueOutcome::Failed,
+        };
+        let publish_id = if expired_claim {
+            (collaborators.new_id)()
+        } else {
+            handoff_id.clone()
+        };
         let mailbox_val = json!({
             "schema": contract.schemas.mailbox,
-            "handoff_id": handoff_id,
+            "handoff_id": publish_id,
             "step": step_const,
             "expected_instance_id": instance_id,
             "expected_ca_fingerprint": ca_fp,
@@ -743,6 +765,19 @@ where
         };
 
         let target_mailbox = solstone_dir.join(&contract.files.mailbox);
+        if expired_claim {
+            let queued =
+                match matching_mailbox(&target_mailbox, &contract, &handoff_id, &instance_id) {
+                    Ok(value) => value,
+                    Err(_) => return ContinueOutcome::Failed,
+                };
+            if collaborators.clock.now_ms() >= deadline
+                || (queued && fs::remove_file(&target_mailbox).is_err())
+                || write_pending(&collaborators.paths.state_dir, &publish_id).is_err()
+            {
+                return ContinueOutcome::Failed;
+            }
+        }
         if collaborators.clock.now_ms() >= deadline
             || publish_record(&target_mailbox, &mailbox_bytes).is_err()
         {
@@ -765,6 +800,172 @@ where
     }
 }
 
+// All three records are flat. Decoding directly into Value would silently
+// keep the last of two conflicting IDs, unlike the receiver's typed decoder.
+struct RecordFields;
+
+impl<'de> serde::de::Visitor<'de> for RecordFields {
+    type Value = Value;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a setup record with unique fields")
+    }
+
+    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<Value, A::Error> {
+        let mut fields = serde_json::Map::new();
+        while let Some((key, value)) = map.next_entry::<String, Value>()? {
+            if fields.insert(key, value).is_some() {
+                return Err(serde::de::Error::custom("duplicate setup field"));
+            }
+        }
+        Ok(Value::Object(fields))
+    }
+}
+
+fn optional_record(path: &Path, limit: usize) -> Result<Option<Value>, String> {
+    match read_bounded(path, limit) {
+        Ok(bytes) => {
+            let mut decoder = serde_json::Deserializer::from_slice(&bytes);
+            let record = serde::Deserializer::deserialize_map(&mut decoder, RecordFields)
+                .map_err(|e| e.to_string())?;
+            decoder.end().map_err(|e| e.to_string())?;
+            Ok(Some(record))
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+// Keep the semantic checks aligned with the desktop receiver. The generated
+// mailbox schema alone accepts values the receiver cannot use.
+fn valid_transfer(value: &Value, contract: &HandoffContract) -> bool {
+    let Some(link) = value["pairing_link"].as_str() else {
+        return false;
+    };
+    let Some(fragment) = link.strip_prefix(&contract.desktop.canonical_prefix) else {
+        return false;
+    };
+    !fragment.is_empty()
+        && !fragment.contains(['#', '/', '?'])
+        && !fragment.chars().any(char::is_whitespace)
+        && spl_core::pairlink::parse(link).is_ok()
+        && value["expires_at_unix_ms"]
+            .as_u64()
+            .is_some_and(|ms| ms > 0)
+        && value["handoff_id"].as_str().is_some_and(is_valid_uuid)
+        && value["expected_instance_id"].as_str().is_some_and(|id| {
+            !id.is_empty() && id.len() <= 128 && !id.chars().any(char::is_whitespace)
+        })
+        && value["expected_ca_fingerprint"].as_str().is_some_and(|fp| {
+            fp.len() == 64 && fp.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        })
+}
+
+fn receiver_progress(dir: &Path, contract: &HandoffContract) -> Result<Option<Value>, String> {
+    let Some(value) = optional_record(&dir.join("setup-handoff-progress.json"), 4096)? else {
+        return Ok(None);
+    };
+    if value["schema"] != "solstone.setup-handoff-progress.v1"
+        || !value["accepted_unix_ms"].is_u64()
+        || !value.as_object().is_some_and(|fields| fields.len() == 7)
+        || !valid_transfer(&value, contract)
+    {
+        return Err("invalid desktop setup progress".into());
+    }
+    Ok(Some(value))
+}
+
+fn matching_mailbox(
+    path: &Path,
+    c: &HandoffContract,
+    selected: &str,
+    instance: &str,
+) -> Result<bool, String> {
+    let Some(payload) = optional_record(path, c.limits.mailbox_max_bytes)? else {
+        return Ok(false);
+    };
+    let schema = build_json_schema(&c.fields.mailbox, &c.schemas.mailbox)?;
+    if !compile_validator(&schema)?.is_valid(&payload)
+        || !payload["step"].is_u64()
+        || !valid_transfer(&payload, c)
+        || payload["handoff_id"] != selected
+        || payload["expected_instance_id"] != instance
+    {
+        return Err("unexpected setup mailbox".into());
+    }
+    Ok(true)
+}
+
+fn read_receipt(dir: &Path, contract: &HandoffContract) -> Result<Option<String>, String> {
+    let Some(value) = optional_record(
+        &dir.join(&contract.files.receipt),
+        contract.limits.receipt_max_bytes,
+    )?
+    else {
+        return Ok(None);
+    };
+    let schema = build_json_schema(&contract.fields.receipt, &contract.schemas.receipt)?;
+    if !compile_validator(&schema)?.is_valid(&value) {
+        return Err("invalid setup receipt".into());
+    }
+    Ok(value["handoff_id"].as_str().map(str::to_owned))
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DismissError {
+    Claimed,
+    Unavailable,
+}
+
+impl From<String> for DismissError {
+    fn from(_: String) -> Self {
+        Self::Unavailable
+    }
+}
+
+pub fn same_journal(displayed: &str, configured: Option<&str>) -> bool {
+    !displayed.is_empty() && configured == Some(displayed)
+}
+
+/// The receiver saves this record before acknowledging and checks the mailbox
+/// again under the same lock. Never remove its progress, receipt or lock file.
+pub fn dismiss_handoff(
+    paths: &HandoffPaths,
+    selected: &str,
+    instance: &str,
+    current: impl Fn() -> bool,
+    clock: &mut impl WaitClock,
+) -> Result<(), DismissError> {
+    use DismissError::Unavailable;
+    let c = get_contract();
+    let dir = paths.solstone_dir();
+    let _lock = HandoffLock::acquire(&dir.join(&c.files.lock), c.limits.lock_acquire_ms, clock)
+        .map_err(|_| Unavailable)?;
+    if !current() || !read_pending(&paths.state_dir)?.is_some_and(|p| p.handoff_id == selected) {
+        return Err(Unavailable);
+    }
+    if read_receipt(&dir, &c)?.as_deref() != Some(selected) {
+        if receiver_progress(&dir, &c)?.is_some_and(|p| p["handoff_id"] == selected) {
+            return Err(DismissError::Claimed);
+        }
+        let mailbox = dir.join(&c.files.mailbox);
+        if matching_mailbox(&mailbox, &c, selected, instance)? {
+            if !current() {
+                return Err(Unavailable);
+            }
+            fs::remove_file(&mailbox).map_err(|_| Unavailable)?;
+        }
+    }
+    if !current() {
+        return Err(Unavailable);
+    }
+    delete_pending(&paths.state_dir)?;
+    if read_pending(&paths.state_dir)?.is_some() {
+        return Err(Unavailable);
+    }
+    Ok(())
+}
+
 pub fn observe_receipt<C: WaitClock>(paths: &HandoffPaths, clock: &mut C) -> Result<bool, String> {
     let contract = get_contract();
     let solstone_dir = paths.solstone_dir();
@@ -778,44 +979,7 @@ pub fn observe_receipt<C: WaitClock>(paths: &HandoffPaths, clock: &mut C) -> Res
         None => return Ok(false),
     };
 
-    let receipt_path = solstone_dir.join(&contract.files.receipt);
-    if !receipt_path.exists() {
-        return Ok(true);
-    }
-
-    let receipt_bytes = match read_bounded(&receipt_path, contract.limits.receipt_max_bytes) {
-        Ok(b) => b,
-        Err(_) => return Ok(true),
-    };
-
-    if receipt_bytes.len() > contract.limits.receipt_max_bytes {
-        return Ok(true);
-    }
-
-    let receipt_val: Value = match serde_json::from_slice(&receipt_bytes) {
-        Ok(v) => v,
-        Err(_) => return Ok(true),
-    };
-
-    let receipt_schema =
-        match build_json_schema(&contract.fields.receipt, &contract.schemas.receipt) {
-            Ok(s) => s,
-            Err(_) => return Ok(true),
-        };
-    let validator = match compile_validator(&receipt_schema) {
-        Ok(v) => v,
-        Err(_) => return Ok(true),
-    };
-    if !validator.is_valid(&receipt_val) {
-        return Ok(true);
-    }
-
-    let receipt_id = match receipt_val.get("handoff_id").and_then(Value::as_str) {
-        Some(id) => id,
-        None => return Ok(true),
-    };
-
-    if receipt_id == pending.handoff_id {
+    if matches!(read_receipt(&solstone_dir, &contract), Ok(Some(id)) if id == pending.handoff_id) {
         delete_pending(&paths.state_dir)?;
         Ok(false)
     } else {
@@ -1087,6 +1251,147 @@ mod tests {
         v05.extend_from_slice(fp_prefix);
         let fragment = spl_core::crockford::encode(&v05);
         format!("https://go.solstone.app/p#{fragment}")
+    }
+
+    #[test]
+    fn dismissal_preserves_claims_and_newer_work() {
+        let root = tempdir().unwrap();
+        let paths = HandoffPaths {
+            local_appdata: root.path().into(),
+            state_dir: root.path().join("state"),
+        };
+        let dir = paths.solstone_dir();
+        let contract = get_contract();
+        let mailbox = dir.join(&contract.files.mailbox);
+        let progress = dir.join("setup-handoff-progress.json");
+        let selected = generate_uuid();
+        let other = generate_uuid();
+        write_pending(&paths.state_dir, &selected).unwrap();
+        let endpoints = MockEndpoints {
+            authority_current: true,
+            identity_after_mint: None,
+            identity: Ok(sample_identity()),
+            pair_start: Ok(
+                json!({"pair_link":sample_v04_link(&[0xa0;16]),"ca_fingerprint":"a0".repeat(32),"expires_in":60}),
+            ),
+            pair_start_called: std::cell::Cell::new(false),
+            on_pair_start: None,
+        };
+        let send = |available| {
+            continue_in_solstone(HandoffCollaborators {
+                paths: paths.clone(),
+                endpoints: &endpoints,
+                prepare: |_| {
+                    if available {
+                        Ok(())
+                    } else {
+                        Err(CapabilityResult::Unknown)
+                    }
+                },
+                launch: |_, _, _| Ok(()),
+                still_current: || true,
+                clock: VirtualClock::new(1000),
+                new_id: || other.clone(),
+            })
+        };
+        assert_eq!(send(true), ContinueOutcome::Published);
+        assert_ne!(send(false), ContinueOutcome::Published);
+        let payload: Value = serde_json::from_slice(&fs::read(&mailbox).unwrap()).unwrap();
+        assert_eq!(payload["handoff_id"], selected);
+        let dismiss = |id: &str, instance| {
+            dismiss_handoff(&paths, id, instance, || true, &mut VirtualClock::default())
+        };
+        assert!(dismiss(&other, "inst-test").is_err());
+        assert!(dismiss(&selected, "different").is_err());
+        for (key, invalid) in [
+            ("step", json!(5.0)),
+            ("expires_at_unix_ms", json!(0)),
+            ("pairing_link", json!("invalid")),
+        ] {
+            let mut malformed = payload.clone();
+            malformed[key] = invalid;
+            fs::write(&mailbox, malformed.to_string()).unwrap();
+            assert!(dismiss(&selected, "inst-test").is_err());
+            assert!(mailbox.exists());
+        }
+        fs::write(&mailbox, payload.to_string()).unwrap();
+        let duplicate = format!(r#"{{"handoff_id":"{other}",{}"#, &payload.to_string()[1..]);
+        fs::write(&mailbox, duplicate).unwrap();
+        assert!(dismiss(&selected, "inst-test").is_err());
+        assert!(mailbox.exists());
+        assert!(read_pending(&paths.state_dir).unwrap().is_some());
+        fs::write(&mailbox, payload.to_string()).unwrap();
+        let claim = json!({
+            "schema":"solstone.setup-handoff-progress.v1","handoff_id":selected,
+            "expected_instance_id":payload["expected_instance_id"],
+            "expected_ca_fingerprint":payload["expected_ca_fingerprint"],
+            "pairing_link":payload["pairing_link"],"accepted_unix_ms":1100,
+            "expires_at_unix_ms":payload["expires_at_unix_ms"]
+        });
+        fs::write(&progress, claim.to_string()).unwrap();
+        assert_eq!(dismiss(&selected, "inst-test"), Err(DismissError::Claimed));
+        let mut bad = claim.clone();
+        bad["handoff_id"] = json!(other);
+        bad["expected_ca_fingerprint"] = json!("broken");
+        fs::write(&progress, bad.to_string()).unwrap();
+        assert!(dismiss(&selected, "inst-test").is_err());
+        fs::write(&progress, b"{").unwrap();
+        assert!(dismiss(&selected, "inst-test").is_err());
+        fs::remove_file(&progress).unwrap();
+        assert!(mailbox.exists());
+        write_pending(&paths.state_dir, &other).unwrap();
+        assert!(dismiss(&other, "inst-test").is_err());
+        write_pending(&paths.state_dir, &selected).unwrap();
+        let checks = std::cell::Cell::new(0);
+        assert!(
+            dismiss_handoff(
+                &paths,
+                &selected,
+                "inst-test",
+                || {
+                    checks.set(checks.get() + 1);
+                    checks.get() < 3
+                },
+                &mut VirtualClock::default()
+            )
+            .is_err()
+        );
+        assert!(!mailbox.exists());
+        assert!(read_pending(&paths.state_dir).unwrap().is_some());
+        // A different live journal must not authorize cleanup, even without a mailbox.
+        assert!(
+            dismiss_handoff(
+                &paths,
+                &selected,
+                "inst-test",
+                || same_journal(r"C:\journal-a", Some(r"C:\journal-b")),
+                &mut VirtualClock::default()
+            )
+            .is_err()
+        );
+        assert!(read_pending(&paths.state_dir).unwrap().is_some());
+        dismiss(&selected, "inst-test").unwrap();
+        assert_eq!(read_pending(&paths.state_dir).unwrap(), None);
+        write_pending(&paths.state_dir, &other).unwrap();
+        assert!(dismiss(&selected, "inst-test").is_err());
+        assert_eq!(
+            read_pending(&paths.state_dir).unwrap().unwrap().handoff_id,
+            other
+        );
+
+        // A crash after progress but before receipt, followed by expiry.
+        write_pending(&paths.state_dir, &selected).unwrap();
+        let mut expired = claim;
+        expired["accepted_unix_ms"] = json!(50);
+        expired["expires_at_unix_ms"] = json!(900);
+        fs::write(&progress, expired.to_string()).unwrap();
+        assert_eq!(send(true), ContinueOutcome::Published);
+        assert_eq!(
+            read_pending(&paths.state_dir).unwrap().unwrap().handoff_id,
+            other
+        );
+        assert!(matching_mailbox(&mailbox, &contract, &other, "inst-test").unwrap());
+        assert_eq!(receiver_progress(&dir, &contract).unwrap(), Some(expired));
     }
 
     #[test]

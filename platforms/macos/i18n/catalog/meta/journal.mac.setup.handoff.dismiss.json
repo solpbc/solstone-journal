@@ -1,0 +1,16 @@
+{
+  "description": "End only the pending setup step in the desktop app. The journal is already set up.",
+  "context": "Shown in the journal app for mac.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 256,
+  "source_revision": "23fbb9ab71b3b1e0fd04658eee4ec8ce0e9661d473556dde771c8b1d3b6ffe69",
+  "risk": "routine",
+  "auto_merge": true
+}

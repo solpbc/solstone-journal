@@ -381,10 +381,22 @@
 	<string>dieser Ordner überschneidet sich mit einem anderen Journal auf diesem Mac. wähle einen anderen Ordner.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e</key>
 	<string>zum Journal in ⁨%1$@⁩ zurückgehen</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365</key>
+	<string>to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564</key>
+	<string>setup has already started in the solstone app. open it to finish.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570</key>
 	<string>die solstone-App schließt schon eine andere Ersteinrichtung ab. schließ sie dort ab, oder öffne dieses Journal hier.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373</key>
+	<string>skip app setup</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564</key>
+	<string>couldn't skip app setup. quit and reopen the journal app to check setup.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67</key>
 	<string>die solstone-App ist schon mit einem Journal verbunden. öffne die solstone-App, um diese Verbindung zu ändern, oder öffne dieses Journal hier.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572</key>
+	<string>you can pair the solstone app later in devices.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564</key>
+	<string>finish setup in the solstone app before changing journals.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6e6f742e64656c697665726564</key>
 	<string>in der solstone-App konnte nicht mit der Ersteinrichtung fortgefahren werden.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>

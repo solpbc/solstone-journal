@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- if setup hasn't started in the solstone app, you can now skip that step and keep using your journal. you can pair the app later in devices.
+
 ## [2.0.112 (build 165)] - 2026-12-17
 
 ### Changed

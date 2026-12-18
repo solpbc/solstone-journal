@@ -376,6 +376,18 @@ journal.mac.setup.handoff.held.pairing = the { $product } app is already connect
 
 journal.mac.setup.handoff.not.delivered = couldn't continue setup in the { $product } app.
 
+journal.mac.setup.handoff.dismiss = skip app setup
+
+journal.mac.setup.handoff.choice = to change journals, finish setup in the { $product } app or skip that step. you can pair the app later in devices.
+
+journal.mac.setup.handoff.dismiss.failed = couldn't skip app setup. quit and reopen the journal app to check setup.
+
+journal.mac.setup.handoff.claimed = setup has already started in the { $product } app. open it to finish.
+
+journal.mac.setup.handoff.locked = finish setup in the { $product } app before changing journals.
+
+journal.mac.setup.handoff.later = you can pair the { $product } app later in devices.
+
 journal.mac.setup.handoff.pending = setup hasn't continued in the { $product } app. open it to continue, or try again here.
 
 journal.mac.setup.journal.folder = journal folder

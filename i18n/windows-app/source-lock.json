@@ -2792,6 +2792,20 @@
       ]
     },
     {
+      "id": "journal.windows.error.handoff.claimed",
+      "source": "5506c86c3d3e409e90aca9d18b57d0f82e68348785b63d32565ed73ab463d996",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.windows.error.handoff.dismiss",
+      "source": "d4fddff2a0bdb8d84c3996ad7108bdb807bbcbc91c29354ae6c43cc459e59f55",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.windows.error.handoff.failed",
       "source": "637d0f5f84a2006cbd8556b867f266814d5f94fa49171d60060ffd33de9331bc",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -6076,6 +6090,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.windows.location.handoff.choice",
+      "source": "10d70d3ceb4f8f708dae97807ccece897284692cbaf5d86484bbeaa0a739ae99",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.windows.location.handoff.dismiss",
+      "source": "23fbb9ab71b3b1e0fd04658eee4ec8ce0e9661d473556dde771c8b1d3b6ffe69",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.windows.location.leave.setup.confirm",

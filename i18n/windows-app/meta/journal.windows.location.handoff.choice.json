@@ -1,0 +1,16 @@
+{
+  "description": "Why starting or switching journals is disabled. Devices is the name of a pane.",
+  "context": "Shown in the journal app for windows.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 256,
+  "source_revision": "10d70d3ceb4f8f708dae97807ccece897284692cbaf5d86484bbeaa0a739ae99",
+  "risk": "routine",
+  "auto_merge": true
+}

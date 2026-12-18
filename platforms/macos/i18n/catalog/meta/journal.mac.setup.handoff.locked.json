@@ -1,0 +1,23 @@
+{
+  "description": "The app setup step is still pending and cannot be skipped here.",
+  "context": "Shown in the journal app for mac.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 256,
+  "source_revision": "2074fea7a9ce07ad6d155386708fcaa59530e2a25791f04e34af2b4970e666f0",
+  "risk": "routine",
+  "auto_merge": true,
+  "protected_slots": [
+    {
+      "name": "product",
+      "kind": "mark-word",
+      "value": "solstone"
+    }
+  ]
+}

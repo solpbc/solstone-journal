@@ -3199,6 +3199,79 @@ pass('flow can_change_journal sync across switch, stale-status epoch guard, focu
   pushStatus({ can_change_journal: false, can_change_journal_reason: 'continuation', other_journals: [] }, '');
   assertNoNote('empty-journal-no-others');
 
+  // Offer dismissal only for the selection native verified. Replacing that
+  // selection must invalidate the old button and any reply already in flight.
+  pushStatus();
+  const skip = () => $('pane').querySelector('#dismiss-handoff');
+  const lockFor = (id, extra = {}) => pushFlow({
+    can_change_journal: false,
+    can_change_journal_reason: 'continuation',
+    view: homeView({ continuation_pending: true, dismiss_handoff_id: id, ...extra }),
+  });
+  const unlock = { can_change_journal: true, can_change_journal_reason: null, value: homeView() };
+  lockFor(null);
+  if (skip()) throw new Error('pending flag alone offered dismissal');
+  lockFor('a');
+  const oldButton = skip();
+  if (!oldButton || oldButton.disabled || oldButton.getAttribute('aria-describedby') !== lockNotes()[0]?.id) {
+    throw new Error('missing dismissal or accessible explanation');
+  }
+  lockFor('a', { busy: true });
+  if (!skip()?.disabled) throw new Error('busy setup allowed dismissal');
+  lockFor('b');
+  inbox.length = 0;
+  oldButton.click();
+  if (inbox.length) throw new Error('retired button sent a dismissal');
+  skip().click();
+  if (!skip()?.disabled || !startBtn()?.disabled || !switchBtn()?.disabled) {
+    throw new Error('folder controls enabled while dismissing');
+  }
+  const pending = inbox.shift();
+  if (pending?.cmd !== 'dismissHandoff' || pending.args.handoff_id !== 'b'
+      || pending.args.journal_root !== 'C:\\journal-main') {
+    throw new Error('dismissal lost the selection that was shown');
+  }
+  lockFor('c');
+  send(pending.id, true, unlock);
+  await flush();
+  if (!skip() || !startBtn()?.disabled || !switchBtn()?.disabled) {
+    throw new Error('late success unlocked another setup');
+  }
+  skip().click();
+  lockFor(undefined); // activation while the native command holds the busy gate
+  send(inbox.shift().id, false, { error: 'in progress', code: 'handoff_claimed' });
+  await flush();
+  if (skip() || !startBtn()?.disabled || !switchBtn()?.disabled || lockNotes()[0]?.getAttribute('role') !== 'alert') {
+    throw new Error('claimed handoff still offered dismissal');
+  }
+  lockFor('d');
+  skip().click();
+  fail('unverified');
+  await flush();
+  if ($('pane').querySelector('p.error')?.getAttribute('role') !== 'alert'
+    || !startBtn()?.disabled || !switchBtn()?.disabled || !skip() || skip().disabled) {
+    throw new Error('failed dismissal must explain the refusal and keep the lock');
+  }
+  skip().focus();
+  pressEnter();
+  let delayedBusy = null;
+  statusPlan.push(id => { delayedBusy = id; });
+  window.journalApp.receive({ type: 'shown' });
+  await flush();
+  if (delayedBusy == null) throw new Error('expected a refresh during dismissal');
+  lockFor(undefined);
+  send(inbox.shift().id, true, unlock);
+  await flush();
+  if (skip() || $('pane').querySelector('p.error') || startBtn()?.disabled || switchBtn()?.disabled || inbox.length) {
+    throw new Error('dismissal did not restore folder actions in place');
+  }
+  if (document.activeElement !== startBtn()) throw new Error('dismissal lost keyboard focus');
+  send(delayedBusy, true, { value: makeStatus({ can_change_journal: false, can_change_journal_reason: 'busy' }) });
+  await flush();
+  if (startBtn()?.disabled || switchBtn()?.disabled) throw new Error('delayed busy status relocked folders');
+  assertNoNote('handoff dismissed');
+  pass('explicit handoff dismissal guards, stale selections, refusal and refresh');
+
   // Leave shared state clean and unlocked for subsequent tests.
   pushStatus({ can_change_journal: true, can_change_journal_reason: null });
   pushFlow({ can_change_journal: true, can_change_journal_reason: null });

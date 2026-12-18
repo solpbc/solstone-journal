@@ -13,6 +13,84 @@ import Testing
 
 @MainActor
 extension JournalFirstRunModelTests {
+    @Test(arguments: [false, true])
+    func endUnclaimedHandoff(local: Bool) async throws {
+        let world = try makeSetupWorld(configureRoot: true, done: true, supervisorLive: true, probes: [.complete])
+        defer { world.refresh.release() }
+        let store = world.fixture.continuation
+        let model = world.fixture.model
+        if local { _ = try store.storeLocal(root: world.root) }
+        else { try seedContinuation(store, root: world.root) }
+        let alias = UUID()
+        try store.storeProgress(step1: alias, journalRootPath: world.root.standardizedFileURL.path)
+        await model.reconcileActivation()
+        let pending = try #require(model.dismissibleHandoffID)
+        #expect(!model.canChangeJournal)
+        await model.dismissHandoff(UUID())
+        #expect(!model.canChangeJournal)
+        await model.dismissHandoff(pending)
+        #expect(model.route == .home)
+        #expect(model.canChangeJournal)
+        #expect(model.dismissibleHandoffID == nil)
+        #expect(world.fixture.mailbox.loadStep5() == .missing)
+        #expect(store.acceptance(of: alias) == .accepted)
+        #expect(try store.loadActive() == nil)
+        let next = try store.storeLocal(root: world.root)
+        _ = try store.mintPending(step1: next)
+        try writeAcceptedReceipt(world.fixture.mailbox, id: pending, step: 5)
+        await model.reconcileActivation()
+        await model.dismissHandoff(pending)
+        #expect(try store.loadActive()?.owner == next)
+        #expect(!model.canChangeJournal)
+    }
+
+    @Test func dismissAfterFailureBeforeMint() async throws {
+        let peer = ScriptedPeer()
+        peer.queue = [setupPeerURL]
+        peer.verifyQueue = [true, false]
+        let world = try makeSetupWorld(configureRoot: true, done: true, supervisorLive: true,
+                                       probes: [.complete], peer: peer)
+        defer { world.refresh.release() }
+        let id = try writeStep1(world.fixture.mailbox)
+        let model = world.fixture.model
+        await model.reconcileActivation()
+        #expect(model.handoffError != nil)
+        #expect(model.dismissibleHandoffID == id)
+        await model.dismissHandoff(id)
+        #expect(model.route == .home)
+        #expect(model.canChangeJournal)
+        #expect(peer.launched.isEmpty)
+    }
+
+    @Test func endStandaloneSetupAfterPeerDisappears() async throws {
+        let world = try makeSetupWorld(capability: false, configureRoot: true, done: true,
+            supervisorLive: true, startResults: [true], probes: [.complete, .complete])
+        defer { world.refresh.release() }
+        let owner = try seedContinuation(world.fixture.continuation, root: world.root)
+        let model = world.fixture.model
+        await model.reconcileActivation()
+        #expect(model.route == .home)
+        #expect(model.dismissibleHandoffID == owner)
+        await model.dismissHandoff(owner)
+        #expect(model.canChangeJournal)
+        #expect(world.peer.launched.isEmpty)
+        #expect(world.fixture.continuation.acceptance(of: owner) == .accepted)
+    }
+
+    @Test func freshCompletionRequiredForDismissal() async throws {
+        let world = try makeSetupWorld(configureRoot: true, done: true, supervisorLive: true,
+                                       probes: [.complete, .incomplete])
+        defer { world.refresh.release() }
+        let model = world.fixture.model
+        let pending = UUID()
+        try seedContinuation(world.fixture.continuation, root: world.root, pending: pending)
+        await model.reconcileActivation()
+        await model.dismissHandoff(pending)
+        #expect(model.dismissHandoffError != nil)
+        #expect(!model.canChangeJournal)
+        #expect(try world.fixture.continuation.loadActive()?.pending == pending)
+    }
+
     @Test func unansweredInitialDeliveryStaysVisibleUntilExplicitRetry() async throws {
         let world = try makeSetupWorld(configureRoot: true, done: true, supervisorLive: true, probes: [.complete])
         defer { world.refresh.release() }

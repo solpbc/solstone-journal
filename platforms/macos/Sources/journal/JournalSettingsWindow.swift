@@ -264,6 +264,28 @@ struct JournalSettingsWindow: View {
     @ViewBuilder
     private func anotherJournalSection(_ firstRun: JournalFirstRunModel, current: URL) -> some View {
         let canChange = firstRun.canChangeJournal
+        if !canChange && firstRun.hasPendingHandoff {
+            VStack(alignment: .leading, spacing: 8) {
+                let handoffID = firstRun.dismissibleHandoffID
+                if firstRun.dismissHandoffError == nil {
+                    Text(handoffID == nil ? JournalCopy.setupHandoffLocked() : JournalCopy.setupHandoffChoice())
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !firstRun.handoffClaimed, let id = handoffID {
+                    Button(JournalCopy.setupHandoffDismiss()) {
+                        Task { await firstRun.dismissHandoff(id) }
+                    }
+                    .disabled(pinResetPending)
+                    .accessibilityHint(JournalCopy.setupHandoffLater())
+                    .accessibilityIdentifier(AXID.Journal.Pane.handoffDismiss)
+                }
+                if let error = firstRun.dismissHandoffError {
+                    Text(error)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
+            }
+        }
         VStack(alignment: .leading, spacing: 8) {
             Button(JournalLocationCopy.startNewJournal) {
                 confirmingNewJournal = true

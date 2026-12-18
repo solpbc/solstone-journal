@@ -357,6 +357,7 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
         } => {
             let proxy = context.proxy.clone();
             let expected_gen = *generation;
+            let active = context.generation.clone();
             let tz = timezone.clone();
             std::thread::spawn(move || {
                 let local_appdata = match std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
@@ -383,6 +384,9 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
                         &mut clock,
                     )
                     .map_err(|_| crate::i18n::text("error.step.save"))?;
+                    if active.load(std::sync::atomic::Ordering::SeqCst) != expected_gen {
+                        return Err(crate::i18n::text("error.step.save"));
+                    }
                     let id = crate::setup_handoff::generate_uuid();
                     crate::setup_handoff::write_pending(&state_dir, &id)
                         .map_err(|_| crate::i18n::text("error.step.save"))?;
@@ -556,11 +560,82 @@ fn open_journal_page(base: &str, path: &str) -> Result<(), String> {
     }
 }
 
+fn dismissible_id(session: &crate::setup_flow::Session) -> Option<String> {
+    if session.phase != crate::setup_flow::Phase::Home
+        || !session.authoritative
+        || folders::session_is_busy(session)
+        || session.snapshot.as_ref()?["done"] != true
+    {
+        return None;
+    }
+    Some(
+        crate::setup_handoff::read_pending(&prefs::state_dir())
+            .ok()??
+            .handoff_id,
+    )
+}
+
+fn flow_view(session: &crate::setup_flow::Session) -> Value {
+    let mut view = crate::setup_flow::view(session);
+    if let Some(id) = dismissible_id(session) {
+        view["dismiss_handoff_id"] = json!(id);
+    }
+    view
+}
+
+fn withdraw_selected(
+    selected: &str,
+    displayed_root: &str,
+    current: impl Fn() -> bool,
+) -> Result<(), crate::setup_handoff::DismissError> {
+    use crate::setup_handoff::{self, DismissError::Unavailable};
+    let paths = setup_handoff::HandoffPaths {
+        local_appdata: std::env::var_os("LOCALAPPDATA")
+            .map(PathBuf::from)
+            .ok_or(Unavailable)?,
+        state_dir: prefs::state_dir(),
+    };
+    let binding = journal::status()?;
+    let port = binding.port.ok_or(Unavailable)?;
+    if !setup_handoff::same_journal(displayed_root, binding.journal.as_deref())
+        || !crate::convey::is_own_journal(displayed_root)
+    {
+        return Err(Unavailable);
+    }
+    let convey = Convey::new(Some(port));
+    let state = convey.setup_state()?;
+    if crate::setup_flow::admit_setup_state(&state).is_err() || state["done"] != true {
+        return Err(Unavailable);
+    }
+    let identity = convey
+        .get(&setup_handoff::get_contract().identity.path)
+        .map_err(|_| Unavailable)?;
+    let instance = identity["instance_id"]
+        .as_str()
+        .filter(|id| !id.is_empty() && identity["committed"] == true)
+        .ok_or(Unavailable)?;
+    let binding_current = || {
+        current()
+            && journal::status().is_ok_and(|latest| {
+                latest.port == Some(port)
+                    && setup_handoff::same_journal(displayed_root, latest.journal.as_deref())
+            })
+            && crate::convey::is_own_journal(displayed_root)
+    };
+    setup_handoff::dismiss_handoff(
+        &paths,
+        selected,
+        instance,
+        binding_current,
+        &mut setup_handoff::WallClock,
+    )
+}
+
 fn run_turn(context: &Context, step: crate::setup_flow::Step, reply: impl FnOnce(Value)) {
     let mut step = step;
     let bound =
         crate::setup_flow::withhold_remote(&mut step.session, &mut step.effects, journal_port);
-    let rendered = crate::setup_flow::view(&step.session);
+    let rendered = flow_view(&step.session);
     *context.session.borrow_mut() = step.session;
     context.sync_continuation_pending();
     context.generation.store(
@@ -673,7 +748,7 @@ fn handle(context: &Context, window: &Window, message: &str) {
                 // stopped journal still shows its own mark.
                 "mark": prefs::load().icon_mark,
                 "setup_sequence_enabled": crate::setup_flow::SETUP_SEQUENCE_ENABLED,
-                "flow": crate::setup_flow::view(&context.session.borrow()),
+                "flow": flow_view(&context.session.borrow()),
                 "folders": context.folders_payload(None),
             })),
         ),
@@ -1061,6 +1136,42 @@ fn handle(context: &Context, window: &Window, message: &str) {
             };
             context.reply(&id, result.map(|()| Value::Null));
         }
+        "dismissHandoff" if crate::setup_flow::SETUP_SEQUENCE_ENABLED => {
+            let Some(guard) = context.op_gate.try_acquire() else {
+                context.reply(&id, Err(crate::i18n::text("error.operation.busy")));
+                return;
+            };
+            let Some(selected) = dismissible_id(&context.session.borrow())
+                .filter(|value| Some(value) == text("handoff_id").as_ref())
+            else {
+                context.reply(&id, Err(crate::i18n::text("error.handoff.dismiss")));
+                return;
+            };
+            let Some(displayed_root) = text("journal_root") else {
+                context.reply(&id, Err(crate::i18n::text("error.handoff.dismiss")));
+                return;
+            };
+            let generation = {
+                let mut session = context.session.borrow_mut();
+                session.generation += 1;
+                session.inflight = Some(session.generation);
+                session.generation
+            };
+            let active = context.generation.clone();
+            active.store(generation, std::sync::atomic::Ordering::SeqCst);
+            let proxy = context.proxy.clone();
+            std::thread::spawn(move || {
+                let result = withdraw_selected(&selected, &displayed_root, || {
+                    active.load(std::sync::atomic::Ordering::SeqCst) == generation
+                });
+                proxy.send_event(UserEvent::HandoffDismissed {
+                    id,
+                    generation,
+                    result,
+                    guard,
+                });
+            });
+        }
         "flow" if !crate::setup_flow::SETUP_SEQUENCE_ENABLED => {
             context.reply(&id, Err(crate::i18n::text("error.setup.sequence")));
         }
@@ -1339,6 +1450,36 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
                 let message = context.flow_envelope(view);
                 page.run_script(&format!("window.journalApp.receive({message});"));
             });
+        }
+        WindowEvent::User(UserEvent::HandoffDismissed {
+            id,
+            generation,
+            result,
+            guard,
+        }) => {
+            drop(guard);
+            let mut session = context.session.borrow_mut();
+            if session.inflight != Some(generation) {
+                context.reply(&id, Err(crate::i18n::text("error.handoff.dismiss")));
+                return;
+            }
+            session.inflight = None;
+            match result {
+                Ok(()) => {
+                    session.continuation_pending = false;
+                    session.solstone_download = false;
+                    session.error = None;
+                    let view = flow_view(&session);
+                    drop(session);
+                    context.sync_continuation_pending();
+                    context.reply_flow(&id, view);
+                }
+                Err(crate::setup_handoff::DismissError::Claimed) => context.push(json!({
+                    "type":"reply", "id":id, "ok":false, "code":"handoff_claimed",
+                    "error":crate::i18n::text("error.handoff.claimed")
+                })),
+                Err(_) => context.reply(&id, Err(crate::i18n::text("error.handoff.dismiss"))),
+            }
         }
         WindowEvent::User(UserEvent::StartNewFinished {
             id,

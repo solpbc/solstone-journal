@@ -373,6 +373,27 @@ struct JournalSetupContinuationStore: Sendable {
         }
     }
 
+    /// Called under the step 5 mailbox lock. Check once before withdrawal and
+    /// again before removal so a replacement or an uncovered alias survives.
+    func checkDismissal(_ selected: JournalSetupActiveContinuation, retire: Bool = false) throws {
+        try withContinuationLock {
+            let ledger = try ledgerUnlocked()
+            guard try activeUnlocked() == selected,
+                  selected.acceptedInputs.allSatisfy({ ledger.contains($0) }) else {
+                throw JournalSetupContinuationError.failedRecord
+            }
+            if let refusal = try loadRefusal(), refusal.handoffID == selected.pending {
+                throw JournalSetupContinuationError.failedRecord
+            }
+            guard retire else { return }
+            switch selected {
+            case .incoming: try remove(continuationURL)
+            case .local: try remove(localURL)
+            }
+            guard try activeUnlocked() == nil else { throw JournalSetupContinuationError.failedRecord }
+        }
+    }
+
     func retire(matchingPendingStep5 pending: UUID) throws {
         try withContinuationLock {
             guard let first = try activeUnlocked(), first.pending == pending else { return }

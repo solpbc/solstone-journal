@@ -1895,7 +1895,7 @@ fn admit_download(value: &Value) -> Result<(), ()> {
     Ok(())
 }
 
-fn admit_setup_state(state: &Value) -> Result<(), ()> {
+pub(crate) fn admit_setup_state(state: &Value) -> Result<(), ()> {
     let Some(body) = state.as_object() else {
         return Err(());
     };

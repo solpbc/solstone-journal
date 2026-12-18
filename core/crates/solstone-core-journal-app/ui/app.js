@@ -44,6 +44,8 @@ const COPY = {
     startNewJournal: t('location.start.new.journal'),
     startNewJournalHelp: t('location.start.new.journal.help'),
     continuationLock: t('error.setup.continuation'),
+    handoffChoice: t('location.handoff.choice'),
+    dismissHandoff: t('location.handoff.dismiss'),
     startNewJournalConfirmTitle: t('location.start.new.journal.confirm.title'),
     startNewJournalConfirm: path => t('location.start.new.journal.confirm', { path }),
     otherJournals: t('location.other.journals'),
@@ -254,7 +256,8 @@ window.journalApp = {
         }
       }
       if (message.ok) {
-        entry.resolve(message.value);
+        // Dismissal also needs the folder guards from this exact reply.
+        entry.resolve(entry.cmd === 'dismissHandoff' ? message : message.value);
       } else {
         // A journal refusal keeps its status and reason code.
         const error = new Error(message.error);
@@ -330,15 +333,18 @@ const state = {
   folders: null,
   folderBusy: false,
   folderError: null,
+  dismissHandoffError: null,
   confirmNewJournal: false,
   switchConfirmPath: null,
   setupReturnConfirm: false,
   switchingJournal: false,
   journalEpoch: 0,
+  folderStatusEpoch: 0,
 };
 
 function clearJournalCaches() {
   state.journalEpoch += 1;
+  state.dismissHandoffError = null;
   setupHomeCheck = null;
   state.mark = null;
   state.markUnavailable = false;
@@ -389,6 +395,54 @@ function continuationLocked(flow = state.flow) {
       || state.folders?.can_change_journal_reason === 'continuation');
 }
 
+function dismissibleHandoffID() {
+  const id = state.flow?.dismiss_handoff_id;
+  return typeof id === 'string' && id && state.status?.service?.journal && continuationLocked()
+    && state.folders?.can_change_journal_reason === 'continuation' ? id : null;
+}
+
+function handoffBusy() {
+  return Boolean(state.folderBusy || state.pending || state.pinResetBusy || state.flow?.busy || state.flow?.setup_running);
+}
+
+async function dismissHandoff(id, root) {
+  if (!root || root !== state.status?.service?.journal) return;
+  if (id !== dismissibleHandoffID() || handoffBusy() || state.dismissHandoffError?.claimed) return;
+  const epoch = state.journalEpoch;
+  const hadFocus = document.activeElement?.id === 'dismiss-handoff';
+  state.folderBusy = true;
+  state.dismissHandoffError = null;
+  state.folderError = null;
+  state.confirmNewJournal = false;
+  state.switchConfirmPath = null;
+  render();
+  try {
+    const reply = await call('dismissHandoff', { handoff_id: id, journal_root: root });
+    if (epoch === state.journalEpoch && state.flow?.dismiss_handoff_id === id) {
+      state.folderStatusEpoch += 1;
+      applyFlowUpdate(reply, reply.value);
+    }
+  } catch (error) {
+    if (epoch === state.journalEpoch && dismissibleHandoffID() === id) {
+      state.dismissHandoffError = {
+        message: error.message || t('error.handoff.dismiss'),
+        claimed: error.code === 'handoff_claimed',
+      };
+    }
+  } finally {
+    state.folderBusy = false;
+    if (state.pane === 'journal' && !$('main').hidden) {
+      render();
+      if (hadFocus && epoch === state.journalEpoch && document.activeElement === document.body) {
+        const target = canChangeJournal()
+          ? $('start-new-journal') ?? $('pane').querySelector('[data-switch-journal]')
+          : $('dismiss-handoff');
+        target?.focus();
+      }
+    }
+  }
+}
+
 // `error.setup.continuation` takes zero Fluent arguments, so JS `useIsolating`
 // and Rust's RTL-only isolating render identical strings for exact equality.
 function clearStaleContinuationError(wasLocked, flow = state.flow) {
@@ -415,12 +469,21 @@ function syncCanChangeJournal(value, reason) {
 function applyFlowUpdate(message, view) {
   const prevAllowed = canChangeJournal();
   const prevContinuation = continuationLocked();
+  const prevHandoff = dismissibleHandoffID();
+  const prevBusy = handoffBusy();
+  // Reactivation during dismissal can repaint Home without the selected ID
+  // while native is busy. Keep the disabled selection until its reply, but
+  // always accept a replacement ID or an actual change to the folder guard.
+  if (state.folderBusy && prevHandoff && view?.phase === 'home' && !view.dismiss_handoff_id
+    && message.can_change_journal_reason === 'continuation') return;
   const changed = syncCanChangeJournal(message.can_change_journal, message.can_change_journal_reason);
   // Clear before `renderFlow` so `#firstrun` and `resting` renders never paint
   // a stale continuation refusal, without mutating `state.flow` early.
   clearStaleContinuationError(prevContinuation, view || state.flow);
+  if (view?.dismiss_handoff_id !== state.flow?.dismiss_handoff_id) state.dismissHandoffError = null;
   renderFlow(view);
-  if ((changed || prevAllowed !== canChangeJournal() || prevContinuation !== continuationLocked())
+  if ((changed || prevAllowed !== canChangeJournal() || prevContinuation !== continuationLocked()
+    || prevHandoff !== dismissibleHandoffID() || prevBusy !== handoffBusy())
     && !$('main').hidden && state.pane === 'journal') {
     render(false);
   }
@@ -617,12 +680,13 @@ function syncSetupGround() {
 
 async function refreshStatus(throwOnError = false) {
   const epoch = state.journalEpoch;
+  const folderEpoch = state.folderStatusEpoch;
   try {
     const next = await call('status');
-    if (epoch !== state.journalEpoch) return state.status;
+    if (epoch !== state.journalEpoch || folderEpoch !== state.folderStatusEpoch) return state.status;
     applyStatus(next);
   } catch (error) {
-    if (epoch !== state.journalEpoch) return null;
+    if (epoch !== state.journalEpoch || folderEpoch !== state.folderStatusEpoch) return null;
     state.message = error.message;
     if (state.flow?.creating_new_journal === true) {
       if (throwOnError) throw error;
@@ -2204,6 +2268,8 @@ const panes = {
     const journalPath = state.status?.service?.journal ?? '';
     const allowed = canChangeJournal();
     const lockedByContinuation = continuationLocked();
+    const handoffID = dismissibleHandoffID();
+    const refusal = handoffID && state.dismissHandoffError;
     const newConfirm = state.folders?.new_journal_confirm ?? (journalPath ? {
       title: COPY.locationCopy.startNewJournalConfirmTitle,
       body: COPY.locationCopy.startNewJournalConfirm(journalPath),
@@ -2216,9 +2282,19 @@ const panes = {
     const lockNote = lockNoteId
       ? el('p', {
           id: lockNoteId,
-          class: 'muted',
+          class: refusal ? 'error' : 'muted',
+          role: refusal ? 'alert' : null,
           'data-folder-lock': 'continuation',
-        }, document.createTextNode(COPY.locationCopy.continuationLock))
+        }, document.createTextNode(refusal?.message ?? (handoffID ? COPY.locationCopy.handoffChoice : COPY.locationCopy.continuationLock)))
+      : null;
+    const skip = handoffID && !refusal?.claimed ? el('div', { class: 'actions tight' },
+      el('button', {
+        type: 'button',
+        id: 'dismiss-handoff',
+        disabled: handoffBusy(),
+        'aria-describedby': lockNoteId,
+        on: { click: () => dismissHandoff(handoffID, journalPath) },
+      }, COPY.locationCopy.dismissHandoff))
       : null;
     const showFolderError = Boolean(state.folderError)
       && !(lockedByContinuation && state.folderError === COPY.locationCopy.continuationLock);
@@ -2240,6 +2316,7 @@ const panes = {
       journalPath && journalPinRecovery(journalPath),
       journalPath && el('section', { class: 'another-journal' },
         lockNote,
+        skip,
         el('button', {
           type: 'button',
           id: 'start-new-journal',
@@ -2282,6 +2359,7 @@ const panes = {
       others.length > 0 ? el('section', { class: 'other-journals-section' },
         el('h2', {}, document.createTextNode(COPY.locationCopy.otherJournals)),
         !journalPath ? lockNote : null,
+        !journalPath ? skip : null,
         el('ul', { class: 'other-journals' }, ...others.map(entry => {
           const confirming = state.switchConfirmPath === entry.path;
           return el('li', { 'data-journal-path': entry.path },

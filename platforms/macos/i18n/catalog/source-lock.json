@@ -11782,6 +11782,20 @@
       ]
     },
     {
+      "id": "journal.mac.setup.handoff.choice",
+      "source": "07bcd975956367ac98b4bd9eec2c6ed2baac67d8657837635dfbdc9e3ac52009",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "fe7947bfdf3a2519cae52f325aa99c5a07966ee5a0f3c2daa7a98c6a86405280",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.setup.handoff.claimed",
+      "source": "ff4c516a2b8b2329facbc15931cacbef8af67cbf17116f074634a2c5072a6b12",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "fe7947bfdf3a2519cae52f325aa99c5a07966ee5a0f3c2daa7a98c6a86405280",
+      "locales": []
+    },
+    {
       "id": "journal.mac.setup.handoff.competing.setup",
       "source": "b81a858a0fe25bef4019808ff092fc117e2583d212e64eee16a1044436f3c076",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -11844,6 +11858,20 @@
       ]
     },
     {
+      "id": "journal.mac.setup.handoff.dismiss",
+      "source": "23fbb9ab71b3b1e0fd04658eee4ec8ce0e9661d473556dde771c8b1d3b6ffe69",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.setup.handoff.dismiss.failed",
+      "source": "d4fddff2a0bdb8d84c3996ad7108bdb807bbcbc91c29354ae6c43cc459e59f55",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.mac.setup.handoff.held.pairing",
       "source": "633ecd0eef69e6820cda8c5f4ef8a609ae831f1e7c6118b6360c31d93cbcfea3",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -11904,6 +11932,20 @@
           "protected": "fe7947bfdf3a2519cae52f325aa99c5a07966ee5a0f3c2daa7a98c6a86405280"
         }
       ]
+    },
+    {
+      "id": "journal.mac.setup.handoff.later",
+      "source": "a86eebd0ad320dc92a654155442059bd7d5730e4d3a2ee53710fb781013c6415",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "fe7947bfdf3a2519cae52f325aa99c5a07966ee5a0f3c2daa7a98c6a86405280",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.setup.handoff.locked",
+      "source": "2074fea7a9ce07ad6d155386708fcaa59530e2a25791f04e34af2b4970e666f0",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "fe7947bfdf3a2519cae52f325aa99c5a07966ee5a0f3c2daa7a98c6a86405280",
+      "locales": []
     },
     {
       "id": "journal.mac.setup.handoff.not.delivered",

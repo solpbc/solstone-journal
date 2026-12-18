@@ -1,0 +1,23 @@
+{
+  "description": "Why starting or switching journals is disabled. Devices is the name of a pane.",
+  "context": "Shown in the journal app for mac.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 256,
+  "source_revision": "07bcd975956367ac98b4bd9eec2c6ed2baac67d8657837635dfbdc9e3ac52009",
+  "risk": "routine",
+  "auto_merge": true,
+  "protected_slots": [
+    {
+      "name": "product",
+      "kind": "mark-word",
+      "value": "solstone"
+    }
+  ]
+}

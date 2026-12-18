@@ -587,6 +587,30 @@
       "selector": null
     },
     {
+      "id": "journal.windows.error.handoff.claimed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e636c61696d6564",
+      "namespace": "journal.windows.error.handoff",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.error.handoff.dismiss",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6469736d697373",
+      "namespace": "journal.windows.error.handoff",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.error.handoff.failed",
       "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6661696c6564",
       "namespace": "journal.windows.error.handoff",
@@ -1378,6 +1402,30 @@
       "id": "journal.windows.location",
       "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e",
       "namespace": "journal.windows",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.handoff.choice",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e63686f696365",
+      "namespace": "journal.windows.location.handoff",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.handoff.dismiss",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e6469736d697373",
+      "namespace": "journal.windows.location.handoff",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
