@@ -449,20 +449,29 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                     )
                     .ok()
                     .flatten();
-                    let has_uncommitted_started = record
+                    let ambiguous_started = record
                         .as_ref()
                         .is_some_and(|r| r.has_uncommitted_started_receipt());
-                    let conflicting = record.as_ref().is_some_and(|r| {
-                        r.status == solstone_core_journal_io::DailyUnitStatus::Conflicting
+                    let changed = record.as_ref().is_some_and(|r| {
+                        solstone_core_system::daily_coverage::observation_inputs_changed(
+                            r,
+                            &unit.evidence_revision,
+                            &unit.contract_digest,
+                        )
                     });
-                    let ambiguous_started = has_uncommitted_started;
-                    if !ambiguous_started && unit.reason_code.is_none() {
+                    let conflicting = changed
+                        || record.as_ref().is_some_and(|r| {
+                            r.status == solstone_core_journal_io::DailyUnitStatus::Conflicting
+                        });
+                    if !ambiguous_started && !changed && unit.reason_code.is_none() {
                         continue;
                     }
                     let owner_conflict_kind =
                         record.as_ref().and_then(|r| r.owner_conflict_kind.clone());
                     let lifecycle_state = if ambiguous_started {
                         Some("ambiguous_started".to_owned())
+                    } else if changed {
+                        Some("exhausted".to_owned())
                     } else if conflicting {
                         if let Some(r) = record.as_ref() {
                             match solstone_core_system::daily_coverage::conflict_recovery(

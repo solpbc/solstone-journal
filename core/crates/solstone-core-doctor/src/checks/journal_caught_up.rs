@@ -683,7 +683,8 @@ fn evaluate(
 
                 let is_candidate = record.status
                     == solstone_core_journal_io::DailyUnitStatus::Conflicting
-                    || record.has_uncommitted_started_receipt();
+                    || record.has_uncommitted_started_receipt()
+                    || solstone_core_system::daily_coverage::partial_observations(&record);
                 if !is_candidate {
                     continue;
                 }
@@ -763,6 +764,14 @@ fn evaluate(
 
                 let lifecycle_state = if record.has_uncommitted_started_receipt() {
                     "ambiguous_started"
+                } else if solstone_core_system::daily_coverage::observation_inputs_changed(
+                    &record,
+                    &coverage.evidence_revision,
+                    &coverage.contract_digest,
+                ) {
+                    "exhausted"
+                } else if record.status != solstone_core_journal_io::DailyUnitStatus::Conflicting {
+                    continue;
                 } else if !same_revision && !has_committed {
                     // The planner starts a new budget when evidence or contract changes.
                     "retrying"

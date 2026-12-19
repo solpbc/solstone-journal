@@ -1330,6 +1330,29 @@ fn backlog_view_review_unit_lifecycle_states() {
         );
         assert_eq!(day_entry.state, BACKLOG_STATE_STUCK, "{status:?}");
     }
+
+    // A confirmed prefix cannot resume on different inputs. It needs
+    // attention even though there is no uncertain write or current failure.
+    super::configure_daily_work(root, Some("entities:entity_observer"));
+    let mut observer = record;
+    observer.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+    observer.accepted = None;
+    observer.identity.name = "entities:entity_observer".into();
+    observer.evidence_revision = "earlier".into();
+    observer.receipts[0]["state"] = json!("committed");
+    solstone_core_journal_io::save_daily_unit_record(root, &observer).unwrap();
+    let blocked = view(root, 30);
+    let partial = blocked
+        .days
+        .iter()
+        .find(|d| d.day == day)
+        .unwrap()
+        .why
+        .iter()
+        .find(|u| u.name == "entities:entity_observer")
+        .unwrap();
+    assert!(partial.stuck);
+    assert_eq!(partial.lifecycle_state.as_deref(), Some("exhausted"));
 }
 
 #[test]

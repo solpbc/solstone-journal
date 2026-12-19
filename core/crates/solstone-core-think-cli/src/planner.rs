@@ -7599,6 +7599,12 @@ mod tests {
                 u.identity.name == "entities:entity_observer" && !u.evidence_revision.is_empty()
             })
             .unwrap();
+        let retry = Unit::Daily {
+            day: day.into(),
+            talent: unit.identity.name.clone(),
+            facet: unit.identity.facet.clone(),
+        };
+        let id = retry.id().unwrap();
         for (evidence, contract, resumes) in [
             ("earlier", unit.contract_digest.as_str(), false),
             (unit.evidence_revision.as_str(), "earlier", false),
@@ -7628,6 +7634,24 @@ mod tests {
                 daily_coverage::automatic_run_owes(journal, &only, "19990112").unwrap(),
                 resumes
             );
+            let before = work_retry::read(journal, &id).unwrap();
+            assert_eq!(work_retry::daily::request(journal, &retry).is_ok(), resumes);
+            if !resumes {
+                assert_eq!(
+                    work_retry::read(journal, &id).unwrap().is_some(),
+                    before.is_some()
+                );
+                // A grant from before the input change cannot bypass discovery.
+                work_retry::observe_held(journal, &retry, "talent_stage_failed", "old").unwrap();
+                work_retry::request(journal, &retry).unwrap();
+            }
+            let queue = queue(journal);
+            reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
+            assert_eq!(
+                queue.contains_reference(&format!("supervisor-retry-daily-{day}-{id}")),
+                resumes
+            );
+            queue.shutdown();
             let reservation = crate::daily::reserve_daily_attempt(
                 journal,
                 &unit.identity,

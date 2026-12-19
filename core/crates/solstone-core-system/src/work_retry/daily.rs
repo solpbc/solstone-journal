@@ -184,6 +184,11 @@ fn observe_using_checked(
             )
     };
     if record.has_uncommitted_started_receipt()
+        || crate::daily_coverage::observation_inputs_changed(
+            &record,
+            &evidence.revision,
+            &evidence.contract,
+        )
         || (record.status != DailyUnitStatus::Capped && held.is_none() && !declined())
     {
         return Ok(None);
@@ -261,6 +266,17 @@ fn request_using(
         ));
     }
     let evidence = read_evidence()?;
+    if crate::daily_coverage::observation_inputs_changed(
+        &record,
+        &evidence.revision,
+        &evidence.contract,
+    ) {
+        return Err(solstone_core_cli_copy::render_for(
+            locale,
+            "journal.cli.reprocess.retry.state",
+            &[],
+        ));
+    }
     if crate::daily_coverage::accepted_reuse(
         journal,
         &record,

@@ -831,7 +831,7 @@ fn historical_backfill_daily_applies_with_context(
 
 // A partial observation plan must remain visible on historical days too.
 // Reservation can resume its committed prefix only under the original inputs.
-fn partial_observations(record: &solstone_core_journal_io::DailyUnitRecord) -> bool {
+pub fn partial_observations(record: &solstone_core_journal_io::DailyUnitRecord) -> bool {
     record.identity.name == "entities:entity_observer"
         && !record.status.is_terminal_success()
         && record
