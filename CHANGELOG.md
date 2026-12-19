@@ -8,7 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- the notes on agents that can reach your journal, the journal computer label, the steps for connecting Claude, the import view, nearby moments, the tiles view, and the year chart were in English. they show in your language.
+- the notes on agents that can reach your journal, the journal computer label, the steps for connecting Claude, the imports view, nearby moments, the tiles view, and the year chart were in English. they show in your language.
 - if your journal times out waiting to add a note about someone, it no longer tells you the change may have started when it never got to write the note.
 - on the backup view, when your backup holds the only copy of older originals, turning off and deleting your backup no longer offers a "delete backup anyway" step that the journal immediately refuses; instead, it explains why your backup isn't deleted yet and guides you to restore those originals first. recordings you already deleted no longer count as older originals held only in your backup, so they don't block turning off and deleting it.
 
