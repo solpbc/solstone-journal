@@ -7571,6 +7571,88 @@ mod tests {
         assert!(still_owed(journal, &candidate, None, &|| Ok(())).unwrap());
     }
 
+    #[test]
+    fn committed_observations_resume_only_with_the_original_inputs() {
+        let root = fixture("local");
+        let journal = root.path();
+        let day = "19990110";
+        solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+        thought_without_receipt(journal, day, &["120000_60"]);
+        let recording = journal.join("chronicle").join(day).join("notes/120000_60");
+        std::fs::create_dir_all(recording.join("talents")).unwrap();
+        std::fs::write(
+            recording.join("talents/facets.json"),
+            r#"[{"facet":"work"}]"#,
+        )
+        .unwrap();
+        // Its recording is thought and published, so a retry is ready to run.
+        let input = solstone_core_system_health::newest_segment_input_ms(&recording).unwrap();
+        solstone_core_system::segment_publication::publish(journal, &recording, input, |_, _| {
+            Ok(())
+        })
+        .unwrap();
+        let coverage = daily_coverage::read_daily_coverage(journal, day).unwrap();
+        let unit = coverage
+            .units
+            .iter()
+            .find(|u| {
+                u.identity.name == "entities:entity_observer" && !u.evidence_revision.is_empty()
+            })
+            .unwrap();
+        for (evidence, contract, resumes) in [
+            ("earlier", unit.contract_digest.as_str(), false),
+            (unit.evidence_revision.as_str(), "earlier", false),
+            (
+                unit.evidence_revision.as_str(),
+                unit.contract_digest.as_str(),
+                true,
+            ),
+        ] {
+            let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+                unit.identity.clone(),
+                evidence,
+                contract,
+            );
+            record.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+            record.receipts.push(serde_json::json!({"kind":"owner_action","state":"committed","action_id":"0:abc","token":"first"}));
+            solstone_core_journal_io::save_daily_unit_record(journal, &record).unwrap();
+            let mut only = daily_coverage::read_daily_coverage(journal, day).unwrap();
+            only.units.retain(|u| u.identity == unit.identity);
+            assert_eq!(only.units.len(), 1);
+            assert!(only.units[0].state.is_owed());
+            assert_eq!(
+                left_by_run(journal, day, &only).unwrap().is_empty(),
+                resumes
+            );
+            assert_eq!(
+                daily_coverage::automatic_run_owes(journal, &only, "19990112").unwrap(),
+                resumes
+            );
+            let reservation = crate::daily::reserve_daily_attempt(
+                journal,
+                &unit.identity,
+                &unit.evidence_revision,
+                &unit.contract_digest,
+                &serde_json::json!({}),
+                "19990112",
+                "second",
+                false,
+                false,
+                2,
+                &|| Ok(()),
+            );
+            assert_eq!(reservation.is_ok(), resumes, "{reservation:?}");
+            let after =
+                solstone_core_journal_io::observe_daily_unit_record(journal, &unit.identity)
+                    .unwrap()
+                    .unwrap();
+            assert_eq!(after.receipts, record.receipts);
+            if !resumes {
+                assert_eq!(after, record);
+            }
+        }
+    }
+
     /// An entity review whose spent conflict a fresh preparation can clear is
     /// held as its own step, so the owner's retry on the health page reaches
     /// it; the day is not run, and the retry is.

@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- if your journal times out waiting to add a note about someone, it no longer tells you the change may have started when it never got to write the note.
+
 ## [2.0.115] - 2026-12-19
 
 ### Added

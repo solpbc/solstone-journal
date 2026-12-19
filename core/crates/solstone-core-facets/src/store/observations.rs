@@ -142,7 +142,7 @@ pub fn publish_observation_batch(
     allow_before: bool,
     receipt: impl FnOnce() -> Result<(), String>,
 ) -> Result<(), String> {
-    publish_observation_batch_checked(root, batch, allow_before, || Ok(()), receipt)
+    publish_observation_batch_checked(root, batch, allow_before, || Ok(()), || Ok(()), receipt)
 }
 
 /// Publish prepared observations after rechecking the caller at the owner lock.
@@ -151,6 +151,7 @@ pub fn publish_observation_batch_checked(
     batch: &PreparedObservationBatch,
     allow_before: bool,
     checkpoint: impl Fn() -> Result<(), String>,
+    start: impl FnOnce() -> Result<(), String>,
     receipt: impl FnOnce() -> Result<(), String>,
 ) -> Result<(), String> {
     let _trust = hold_facet_trust_lock(root).map_err(|e| e.to_string())?;
@@ -176,6 +177,9 @@ pub fn publish_observation_batch_checked(
         let parsed = parse_observation_file(&batch.after, ObservationParseSource::CapturedSnapshot)
             .map_err(|e| e.to_string())?;
         checkpoint()?;
+        // The outer trust guard also holds entity trust through the write.
+        // A refusal before this point cannot leave an ambiguous start.
+        start()?;
         apply_observation_change(
             root,
             &batch.facet,

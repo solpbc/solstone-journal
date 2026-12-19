@@ -498,8 +498,14 @@ fn queue_daily(
             .as_ref()
             .is_some_and(solstone_core_system::daily_coverage::review_conflict_reprepares);
     if let Some(record) = &existing_record {
-        if record.has_uncommitted_started_receipt() {
-            // An in-doubt started write cannot be automatically retried, reset, or wiped.
+        if record.has_uncommitted_started_receipt()
+            || solstone_core_system::daily_coverage::observation_inputs_changed(
+                record,
+                &evidence_rev,
+                &contract_dig,
+            )
+        {
+            // Reservation cannot replay an uncertain write or replace a partial plan.
             return Ok(());
         }
         if !from_scratch && plan.is_none() {

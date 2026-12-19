@@ -824,8 +824,29 @@ fn historical_backfill_daily_applies_with_context(
         Ok(Some(record))
             if record.status == DailyUnitStatus::Conflicting
                 || record.has_uncommitted_started_receipt()
+                || partial_observations(&record)
                 || (facet_historical_only && record.accepted.is_some())
     )
+}
+
+// A partial observation plan must remain visible on historical days too.
+// Reservation can resume its committed prefix only under the original inputs.
+fn partial_observations(record: &solstone_core_journal_io::DailyUnitRecord) -> bool {
+    record.identity.name == "entities:entity_observer"
+        && !record.status.is_terminal_success()
+        && record
+            .receipts
+            .iter()
+            .any(|receipt| receipt["kind"] == "owner_action")
+}
+
+pub fn observation_inputs_changed(
+    record: &solstone_core_journal_io::DailyUnitRecord,
+    evidence_revision: &str,
+    contract_digest: &str,
+) -> bool {
+    (record.evidence_revision != evidence_revision || record.contract_digest != contract_digest)
+        && partial_observations(record)
 }
 
 pub fn read_unit_coverage(
@@ -1020,6 +1041,9 @@ fn owed_cause(
     if record.has_uncommitted_started_receipt() {
         return "unconfirmed_write";
     }
+    if observation_inputs_changed(record, &evidence.revision, &evidence.contract) {
+        return "conflict";
+    }
     let Some(accepted) = record.accepted.as_ref() else {
         return "never_made";
     };
@@ -1174,6 +1198,7 @@ pub fn left_by_automatic_run(
     journal: &Path,
 ) -> bool {
     record.has_uncommitted_started_receipt()
+        || observation_inputs_changed(record, evidence_revision, contract_digest)
         || conflict_declined(record, evidence_revision, contract_digest, today, journal)
 }
 

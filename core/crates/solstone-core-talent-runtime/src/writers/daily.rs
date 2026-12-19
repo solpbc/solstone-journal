@@ -532,6 +532,43 @@ pub fn publish_daily_publication(
     )
 }
 
+fn checkpoint_start(
+    auth: &mut DailyUnitAuthority,
+    action_id: &str,
+    token: &str,
+) -> Result<bool, String> {
+    let receipts = &mut auth
+        .record_mut()
+        .as_mut()
+        .ok_or_else(|| {
+            MessageDetail::message("journal.cli.talent.daily.publication.record", []).to_string()
+        })?
+        .receipts;
+    if receipts
+        .iter()
+        .any(|item| item["kind"] == "owner_action" && item["action_id"] == action_id)
+    {
+        return Ok(false);
+    }
+    receipts.push(json!({
+        "kind": "owner_action",
+        "action_id": action_id,
+        "token": token,
+        "state": "started"
+    }));
+    if let Err(error) = auth.checkpoint() {
+        // Publication failed before the write. The outer failure
+        // checkpoint must not persist this tentative start.
+        auth.record_mut()
+            .as_mut()
+            .expect("held record")
+            .receipts
+            .pop();
+        return Err(error.to_string());
+    }
+    Ok(true)
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn publish_daily_publication_cancellable(
     authority: &mut DailyUnitAuthority,
@@ -599,46 +636,12 @@ pub(crate) fn publish_daily_publication_cancellable(
             continue;
         }
         let allow_before = prior.is_none();
-        let is_review_action = matches!(
-            action,
-            PreparedDailyAction::Identity { .. }
-                | PreparedDailyAction::Attachment { .. }
-                | PreparedDailyAction::Aliases { .. }
-                | PreparedDailyAction::MergeProposals { .. }
-        ) || (matches!(action, PreparedDailyAction::Output { .. })
-            && is_review);
-
-        if !is_review_action && allow_before {
-            authority.record_mut().as_mut().unwrap().receipts.push(json!({"kind":"owner_action","action_id":action_id,"token":token,"state":"started"}));
-            authority
-                .checkpoint()
-                .map_err(|e| make_error(e.to_string().into()))?;
-            drop(admission.borrow_mut().take());
-        }
         let auth_cell = std::cell::RefCell::new(&mut *authority);
         let start = || -> Result<(), String> {
             super::check_cancellation(cancellation)?;
             let mut auth = auth_cell.borrow_mut();
             auth.require_token(token).map_err(|e| e.to_string())?;
-            let receipts = &mut auth
-                .record_mut()
-                .as_mut()
-                .ok_or_else(|| {
-                    MessageDetail::message("journal.cli.talent.daily.publication.record", [])
-                        .to_string()
-                })?
-                .receipts;
-            if !receipts
-                .iter()
-                .any(|item| item["kind"] == "owner_action" && item["action_id"] == action_id)
-            {
-                receipts.push(json!({
-                    "kind": "owner_action",
-                    "action_id": action_id,
-                    "token": token,
-                    "state": "started"
-                }));
-                auth.checkpoint().map_err(|e| e.to_string())?;
+            if checkpoint_start(&mut auth, &action_id, token)? {
                 drop(admission.borrow_mut().take());
             }
             super::check_cancellation(cancellation)
@@ -669,6 +672,17 @@ pub(crate) fn publish_daily_publication_cancellable(
             }
             auth.checkpoint().map_err(|e| e.to_string())
         };
+        // An output can update its display receipt even when the body
+        // matches. Experiences can write several files in a single action.
+        if allow_before
+            && !is_review
+            && matches!(
+                action,
+                PreparedDailyAction::Output { .. } | PreparedDailyAction::ExperiencesCommit { .. }
+            )
+        {
+            start().map_err(|e| make_error(e.into()))?;
+        }
         let _facet_guard = if let Some((facet, id)) = action_facet(action) {
             let guard = solstone_core_facets::hold_facet_trust_lock(&context.journal)
                 .map_err(|e| make_error(e.to_string().into()))?;
@@ -695,6 +709,7 @@ pub(crate) fn publish_daily_publication_cancellable(
                     batch,
                     allow_before,
                     || super::check_cancellation(cancellation),
+                    start,
                     receipt,
                 )
                 .map_err(|e| make_error(e.into()))?
@@ -1236,6 +1251,176 @@ mod tests {
         for name in ["Jordan Rivera", "Jo", "Jordy"] {
             assert_eq!(resolved.actor(name), crate::NamedActor::Owner);
         }
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn failed_start_cannot_leak_into_the_failure_checkpoint() {
+        let root = fixture();
+        let journal = root.path();
+        let identity =
+            DailyUnitIdentity::new("20260910", "entities:entity_observer", Some("work".into()));
+        let path = solstone_core_journal_io::daily_unit_record_path(journal, &identity);
+        let read = || {
+            solstone_core_journal_io::observe_daily_unit_record(journal, &identity)
+                .unwrap()
+                .unwrap()
+        };
+        with_daily_unit_authority(journal, &identity, |authority| {
+            let mut record = DailyUnitRecord::new(identity.clone(), "E", "C");
+            record.lock_token = Some("attempt".into());
+            *authority.record_mut() = Some(record);
+            // Block the atomic rename, then let the caller save the failure.
+            std::fs::create_dir(&path).unwrap();
+            assert!(checkpoint_start(authority, "0:abc", "attempt").is_err());
+            std::fs::remove_dir(&path).unwrap();
+            authority.checkpoint()?;
+            assert!(read().receipts.is_empty());
+            assert!(checkpoint_start(authority, "0:abc", "attempt").unwrap());
+            assert!(read().has_uncommitted_started_receipt());
+            assert!(!checkpoint_start(authority, "0:abc", "attempt").unwrap());
+            assert_eq!(read().receipts.len(), 1);
+            Ok(())
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn observation_start_is_required_only_for_a_real_write() {
+        let root = fixture();
+        let batch = solstone_core_facets::prepare_observation_batch(
+            root.path(),
+            "work",
+            "ada",
+            &[json!({"op":"add", "content":"A note"})],
+            Some("20260910"),
+        )
+        .unwrap();
+        let commits = std::cell::Cell::new(0);
+        let attempt = || {
+            solstone_core_facets::publish_observation_batch_checked(
+                root.path(),
+                &batch,
+                true,
+                || Ok(()),
+                || Err("start failed".into()),
+                || {
+                    commits.set(commits.get() + 1);
+                    Ok(())
+                },
+            )
+        };
+        assert_eq!(attempt(), Err("start failed".into()));
+        assert_eq!(commits.get(), 0);
+        let path = root
+            .path()
+            .join("facets/work/entities/ada/observations.jsonl");
+        assert!(!path.exists());
+        solstone_core_facets::publish_observation_batch(root.path(), &batch, true, || Ok(()))
+            .unwrap();
+        let written = std::fs::read(&path).unwrap();
+        attempt().unwrap();
+        assert_eq!(commits.get(), 1);
+        assert_eq!(std::fs::read(path).unwrap(), written);
+    }
+
+    #[test]
+    fn refused_observation_does_not_leave_a_false_start_or_replay_the_prefix() {
+        let root = fixture();
+        let journal = root.path();
+        let batch = solstone_core_facets::prepare_observation_batch(
+            journal,
+            "work",
+            "ada",
+            &[json!({"op":"add", "content":"First note"})],
+            Some("20260910"),
+        )
+        .unwrap();
+        let mut next = batch.clone();
+        next.after = batch.after.replace("First note", "Second note");
+        // Both batches expect absence. Once the first lands, the second must refuse.
+        let plan = PreparedDailyPublication {
+            actions: vec![
+                PreparedDailyAction::Observation { batch },
+                PreparedDailyAction::Observation { batch: next },
+                PreparedDailyAction::Output {
+                    path: "outcome.json".into(),
+                    facet_identity: None,
+                    before: None,
+                    after: b"{}".to_vec(),
+                },
+            ],
+            no_output: false,
+        };
+        let identity =
+            DailyUnitIdentity::new("20260910", "entities:entity_observer", Some("work".into()));
+        let context = ExecutionContext {
+            journal: journal.into(),
+        };
+        with_daily_unit_authority(journal, &identity, |authority| {
+            let mut record = DailyUnitRecord::new(identity.clone(), "E", "C");
+            record.lock_token = Some("attempt".into());
+            record.generated_result = Some(json!({"output":"retained"}));
+            record.action_plan = Some(serde_json::to_value(&plan).unwrap());
+            *authority.record_mut() = Some(record);
+            let err = publish_daily_publication(
+                authority,
+                "attempt",
+                &plan,
+                &context,
+                &mut Vec::new(),
+                None,
+            )
+            .unwrap_err();
+            assert_eq!(err.phase, "conflict");
+            authority.checkpoint()
+        })
+        .unwrap();
+        let saved = solstone_core_journal_io::observe_daily_unit_record(journal, &identity)
+            .unwrap()
+            .unwrap();
+        assert_eq!(saved.receipts.len(), 1);
+        assert_eq!(saved.receipts[0]["state"], "committed");
+        let path = journal.join("facets/work/entities/ada/observations.jsonl");
+        assert!(
+            std::fs::read_to_string(&path)
+                .unwrap()
+                .contains("First note")
+        );
+        assert!(!journal.join("outcome.json").exists());
+        // Stop as soon as a new start is durable. The committed first
+        // action must stay deleted and the second must not yet have written.
+        std::fs::remove_file(&path).unwrap();
+        let started = || {
+            solstone_core_journal_io::observe_daily_unit_record(journal, &identity)
+                .unwrap()
+                .unwrap()
+                .has_uncommitted_started_receipt()
+        };
+        with_daily_unit_authority(journal, &identity, |authority| {
+            publish_daily_publication_cancellable(
+                authority,
+                "attempt",
+                &plan,
+                &context,
+                &mut Vec::new(),
+                None,
+                &solstone_core_generate::Cancellation::from_fn(&started),
+                None,
+            )
+            .unwrap_err();
+            Ok(())
+        })
+        .unwrap();
+        assert!(started());
+        assert!(!path.exists());
+        assert!(!journal.join("outcome.json").exists());
+        let saved = solstone_core_journal_io::observe_daily_unit_record(journal, &identity)
+            .unwrap()
+            .unwrap();
+        assert_eq!(saved.receipts.len(), 2);
+        assert_eq!(saved.receipts[0]["state"], "committed");
+        assert_eq!(saved.receipts[1]["state"], "started");
     }
 
     #[test]
