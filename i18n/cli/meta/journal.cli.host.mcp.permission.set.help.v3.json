@@ -6,7 +6,7 @@
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "6ebb979662e5f6df22a6601f713e0dc6cf5c5ff00096f3941c3b1220df21e569",
+  "source_revision": "9604789eed3f354dfb6a20852aa922cd0a3cc06bca4fa9208d264c88107702ff",
   "max_length": 2517,
   "risk": "routine",
   "auto_merge": true,
@@ -31,12 +31,12 @@
     },
     {
       "name": "syntax_4",
-      "value": "--category CATEGORY [--category CATEGORY ...]",
+      "value": "((--preset PRESET | --category CATEGORY [--category CATEGORY ...] [--places-precision LEVEL])",
       "kind": "command"
     },
     {
       "name": "syntax_5",
-      "value": "[--facet FACET ...] [--places-precision LEVEL]",
+      "value": "[--tiles | --no-tiles] [--facet FACET ...] | --tiles)",
       "kind": "command"
     },
     {

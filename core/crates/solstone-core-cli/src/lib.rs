@@ -677,7 +677,7 @@ pub const MCP_HELP: &str = concat!(
     "  token                 manage MCP bearer tokens\n",
     "  pairing               manage the agent pairing code\n",
     "  oauth                 manage registered OAuth clients\n",
-    "  permission            manage connection read permissions\n",
+    "  permission            manage connection permissions\n",
     "  activity              show what connections asked for and how each request ended\n",
     "  probe                 invoke one MCP read without opening a port\n",
 );
@@ -759,7 +759,7 @@ fn mcp_subcommand_help(locale: &str, words: &[&str]) -> String {
         ["permission", "set", ..] => {
             let mut help = solstone_core_cli_copy::render_for(
                 locale,
-                "journal.cli.host.mcp.permission.set.help.v2",
+                "journal.cli.host.mcp.permission.set.help.v3",
                 &[],
             );
             help.push_str(&solstone_core_cli_copy::render_for(
@@ -11432,15 +11432,28 @@ mod tests {
     fn mcp_permission_set_help_synopsis_includes_places_precision() {
         let help = mcp_subcommand_help(solstone_core_cli_copy::ENGLISH, &["permission", "set"]);
         let (synopsis, rest) = help
-            .split_once("\n\nSet what one connection may read.")
+            .split_once("\n\n")
             .expect("mcp permission set help splits into synopsis and body");
         assert!(
-            synopsis.contains("[--places-precision LEVEL]"),
-            "synopsis omitted --places-precision: {synopsis}"
+            synopsis.contains("(--preset PRESET | --category CATEGORY [--category CATEGORY ...] [--places-precision LEVEL])"),
+            "synopsis omitted preset/category alternative group: {synopsis}"
+        );
+        assert!(
+            synopsis.contains("[--tiles | --no-tiles] [--facet FACET ...] | --tiles)"),
+            "synopsis omitted tiles flags or standalone --tiles alternative: {synopsis}"
         );
         assert!(
             rest.contains("--places-precision LEVEL"),
             "options omitted --places-precision: {rest}"
+        );
+        assert!(
+            rest.contains("--preset PRESET"),
+            "options omitted --preset: {rest}"
+        );
+        assert!(rest.contains("--tiles"), "options omitted --tiles: {rest}");
+        assert!(
+            rest.contains("--no-tiles"),
+            "options omitted --no-tiles: {rest}"
         );
     }
 }

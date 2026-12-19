@@ -102,7 +102,7 @@ function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false }) {
+function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false, nowImpl }) {
   const root = makeNode('main');
   root.setAttribute('id', 'tiles-root');
   const modalRoot = makeNode('div');
@@ -125,6 +125,7 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false }) {
 
   let registered = null;
   const dispatchedEvents = [];
+  const winListeners = {};
   const win = journalContext({
     document: doc,
     navigator: navigatorImpl || { platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', maxTouchPoints: 0 },
@@ -133,6 +134,15 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false }) {
     solWindowRequest: (_url, opts) => Object.assign({}, opts, { headers: Object.assign({ 'X-Solstone-Locale': 'en-US' }, (opts && opts.headers) || {}) }),
     CustomEvent: function CustomEvent(name, init) { this.type = name; this.detail = init && init.detail; },
     dispatchEvent: (ev) => { dispatchedEvents.push(ev.type); },
+    addEventListener: (type, fn) => { (winListeners[type] = winListeners[type] || []).push(fn); },
+    removeEventListener: (type, fn) => {
+      if (!winListeners[type]) return;
+      winListeners[type] = winListeners[type].filter((item) => item !== fn);
+    },
+    fire: (type, ev) => {
+      const e = Object.assign({ preventDefault() {} }, ev || {});
+      (winListeners[type] || []).slice().forEach((fn) => fn(e));
+    },
     setTimeout,
     clearTimeout,
     Date,
@@ -164,6 +174,7 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false }) {
     signal: controller.signal,
     ready: (phase) => readyPhases.push(phase),
     on: (target, type, fn) => target.addEventListener(type, fn),
+    now: nowImpl,
   };
 
   async function mount() {
@@ -872,6 +883,149 @@ test('more.js keeps MORE_STATE_FIELDS dark-clean and summarizes tiles only when 
   assert(moreJs.includes('journal.window.more.tiles.state.suggested'));
   assert(moreJs.includes('journal.window.more.tiles.state.updates'));
   assert(moreJs.includes('journal.window.more.tiles.state.empty'));
+});
+
+test('tiles.js refreshes on visibility/focus/pageshow when idle and protects modals, errors, throttle, and ordering', async () => {
+  let clock = 5000;
+  let installed = [sampleInstalledFile()];
+  let listCalls = 0;
+  let nextMode = 'ok';
+  let deferredResolvers = [];
+
+  const env = makeEnv({
+    nowImpl: () => clock,
+    fetchImpl: async (url, opts) => {
+      if (url === '/app/tiles/api/tiles/tl_b20000000000000000000003' && opts && opts.method === 'DELETE') {
+        installed = [];
+        return jsonResp(200, { ok: true, tile_id: 'tl_b20000000000000000000003' });
+      }
+      if (url === '/app/tiles/api/list') {
+        listCalls += 1;
+        if (nextMode === 'defer') {
+          return new Promise((resolve) => { deferredResolvers.push(resolve); });
+        }
+        if (nextMode === '500') {
+          return jsonResp(500, { error: 'boom', reason_code: 'internal' });
+        }
+        if (nextMode === 'throw') {
+          throw new Error('offline');
+        }
+        return jsonResp(200, { suggested: [], offers: [], installed, authoring: false });
+      }
+      throw new Error(`unexpected url ${url}`);
+    },
+  });
+
+  await env.mount();
+  assert.strictEqual(listCalls, 1);
+  assert(env.root.querySelector('[data-tile-id="tl_b20000000000000000000003"]'));
+
+  // Hidden visibilitychange does not fetch.
+  clock += 2000;
+  env.doc.hidden = true;
+  env.doc.fire('visibilitychange');
+  await flush();
+  assert.strictEqual(listCalls, 1);
+
+  // Visible visibilitychange within 1000 ms throttle does not fetch.
+  clock = 5500;
+  env.doc.hidden = false;
+  env.doc.fire('visibilitychange');
+  await flush();
+  assert.strictEqual(listCalls, 1);
+
+  // Visible visibilitychange after 1000 ms refreshes and drops removed tile.
+  installed = [];
+  clock = 6100;
+  env.doc.fire('visibilitychange');
+  await flush(); await flush();
+  assert.strictEqual(listCalls, 2);
+  assert.strictEqual(env.root.querySelector('[data-tile-id="tl_b20000000000000000000003"]'), null);
+
+  // focus triggers refresh after throttle.
+  installed = [sampleInstalledFile()];
+  clock += 1500;
+  env.win.fire('focus');
+  await flush(); await flush();
+  assert.strictEqual(listCalls, 3);
+  assert(env.root.querySelector('[data-tile-id="tl_b20000000000000000000003"]'));
+
+  // pageshow with persisted=false skips; persisted=true refreshes.
+  clock += 1500;
+  env.win.fire('pageshow', { persisted: false });
+  await flush();
+  assert.strictEqual(listCalls, 3);
+  env.win.fire('pageshow', { persisted: true });
+  await flush(); await flush();
+  assert.strictEqual(listCalls, 4);
+
+  // Background 500 and network error preserve the existing rendered list without showing loadError.
+  for (const mode of ['500', 'throw']) {
+    nextMode = mode;
+    clock += 1500;
+    env.win.fire('focus');
+    await flush(); await flush();
+    assert(env.root.querySelector('[data-tile-id="tl_b20000000000000000000003"]'));
+    assert.strictEqual(env.root.querySelector('[data-action="retry-load"]'), null);
+  }
+  assert.strictEqual(listCalls, 6);
+
+  // Slow background refresh arriving while Add modal is open does not wipe modal DOM or input.
+  nextMode = 'defer';
+  clock += 1500;
+  env.win.fire('focus');
+  await flush();
+  assert.strictEqual(listCalls, 7);
+  assert.strictEqual(deferredResolvers.length, 1);
+
+  env.root.querySelector('[data-action="open-add"]').click();
+  const modalBefore = env.modalRoot.querySelector('[data-modal-kind="add"]');
+  assert(modalBefore);
+  const fileInput = env.modalRoot.querySelector('#tiles-file-input');
+  assert(fileInput);
+  fileInput.value = 'draft.tile';
+
+  // Resolving the deferred background refresh leaves modal intact and skips render.
+  deferredResolvers.shift()(await jsonResp(200, { suggested: [], offers: [], installed: [], authoring: false }));
+  await flush(); await flush();
+  assert.strictEqual(env.modalRoot.querySelector('[data-modal-kind="add"]'), modalBefore);
+  assert.strictEqual(fileInput.value, 'draft.tile');
+
+  // Focus while modal is open does not fetch.
+  clock += 1500;
+  env.win.fire('focus');
+  await flush();
+  assert.strictEqual(listCalls, 7);
+
+  // Close modal with Escape, start a slow background refresh, remove the tile (explicit loadList),
+  // then resolve the stale background refresh containing the deleted tile: it must be discarded.
+  env.doc.fire('keydown', { key: 'Escape' });
+  assert.strictEqual(env.modalRoot.querySelector('[data-modal-kind="add"]'), null);
+  nextMode = 'defer';
+  clock += 1500;
+  env.win.fire('focus');
+  await flush();
+  assert.strictEqual(listCalls, 8);
+  const staleResolve = deferredResolvers.shift();
+  // While request 8 is in flight, another focus is skipped (dedup).
+  clock += 1500;
+  env.win.fire('focus');
+  await flush();
+  assert.strictEqual(listCalls, 8);
+  // Explicit remove succeeds and triggers a newer loadList() (call 9) returning empty list.
+  nextMode = 'ok';
+  env.root.querySelector('[data-action="details"][data-tile-id="tl_b20000000000000000000003"]').click();
+  env.root.querySelector('[data-action="remove"][data-tile-id="tl_b20000000000000000000003"]').click();
+  const confirmRemove = env.modalRoot.querySelector('[data-action="confirm-remove"]');
+  assert(confirmRemove);
+  confirmRemove.click();
+  await flush(); await flush();
+  assert.strictEqual(listCalls, 9);
+  assert.strictEqual(env.root.querySelector('[data-tile-id="tl_b20000000000000000000003"]'), null);
+  // Late stale response 8 with the deleted tile is discarded.
+  staleResolve(await jsonResp(200, { suggested: [], offers: [], installed: [sampleInstalledFile()], authoring: false }));
+  await flush(); await flush();
+  assert.strictEqual(env.root.querySelector('[data-tile-id="tl_b20000000000000000000003"]'), null);
 });
 
 (async () => {

@@ -395,8 +395,17 @@
       state.receipt.cleanupPending = res.body?.cleanup_pending === true;
     }
 
+    let listSeq = 0;
+    let inFlightCount = 0;
+    let lastListFinishedAt = 0;
+    const REFRESH_THROTTLE_MS = 1000;
+    const now = () => (typeof ctx.now === 'function' ? ctx.now() : Date.now());
+
     async function loadList(options) {
       const showSpinner = Boolean(options && options.initial);
+      const background = Boolean(options && options.background);
+      const seq = ++listSeq;
+      inFlightCount += 1;
       if (showSpinner) {
         state.loading = true;
         state.loadError = null;
@@ -407,14 +416,18 @@
           method: 'GET',
           signal: ctx.signal,
         });
-        if (!alive()) return;
+        if (!alive() || seq !== listSeq) return;
         state.loading = false;
         if (!res.ok || !res.body || !Array.isArray(res.body.suggested) || !Array.isArray(res.body.installed)) {
+          if (background) return;
           state.loadError = {
             reasonCode: (res.body && res.body.reason_code) || 'load_failed',
             message: errorTextFrom(res, 'journal.window.tiles.load.error.fallback'),
           };
         } else {
+          if (background && (state.modal !== null || state.busyKeys.size > 0)) {
+            return;
+          }
           state.loadError = null;
           state.suggested = res.body.suggested;
           state.offers = res.body.offers === undefined ? [] : res.body.offers;
@@ -428,15 +441,32 @@
           }
         }
       } catch (_err) {
-        if (!alive()) return;
+        if (!alive() || seq !== listSeq) return;
         state.loading = false;
+        if (background) return;
         state.loadError = {
           reasonCode: 'network_error',
           message: t('journal.window.tiles.load.error.fallback'),
         };
+      } finally {
+        inFlightCount = Math.max(0, inFlightCount - 1);
+        if (seq === listSeq) {
+          lastListFinishedAt = now();
+        }
       }
+      if (!alive() || seq !== listSeq) return;
       render();
       markReady();
+    }
+
+    function refreshIfIdle() {
+      if (!alive() || state.loading || inFlightCount > 0 || state.modal !== null || state.busyKeys.size > 0) {
+        return;
+      }
+      if (now() - lastListFinishedAt < REFRESH_THROTTLE_MS) {
+        return;
+      }
+      loadList({ background: true });
     }
 
     async function runBusy(key, fn) {
@@ -1820,6 +1850,23 @@
         renderModal();
       }
     });
+
+    ctx.on(doc, 'visibilitychange', () => {
+      if (!doc.hidden) {
+        refreshIfIdle();
+      }
+    });
+
+    if (typeof global.addEventListener === 'function') {
+      ctx.on(global, 'focus', () => {
+        refreshIfIdle();
+      });
+      ctx.on(global, 'pageshow', (event) => {
+        if (event && event.persisted) {
+          refreshIfIdle();
+        }
+      });
+    }
 
     if (ctx.signal && typeof ctx.on === 'function') {
       ctx.on(ctx.signal, 'abort', () => {

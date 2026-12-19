@@ -21,6 +21,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the tiles view now refreshes its list when you return to it after switching away, so a tile you removed elsewhere disappears without reloading the dashboard.
+- the `solstone journal mcp` and `permission` command help now say permissions instead of read permissions, `permission set` help and the new-token hint cover both journal reads and tiles, and `permission set` usage lists `--preset`, `--category`, `--tiles`, and `--no-tiles`.
 - in the agents view, the Claude setup note for solstone.me now points directly to solstone in Claude's connector directory, keeping the custom-connector fallback if you don't see it there.
 - on windows, your journal now tries a little longer to restart if it stops unexpectedly. sometimes it gave up just before it could start again.
 - the history count and the note on programs that reach your journal, the Apple Health step for export.zip, and the tile size limit were in English. they show in your language.
