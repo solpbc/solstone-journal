@@ -180,6 +180,9 @@ fn runtime_response(
         }
         if header.name.eq_ignore_ascii_case("Content-Length") {
             let value = std::str::from_utf8(header.value).map_err(|_| Unverified)?;
+            if conflict && !value.bytes().all(|byte| byte.is_ascii_digit()) {
+                return Err(Unverified);
+            }
             let value = value.trim().parse::<usize>().map_err(|_| Unverified)?;
             if length.replace(value).is_some() {
                 return Err(Unverified);
@@ -196,6 +199,10 @@ fn runtime_response(
     }
     if conflict {
         // A refusal can explain the failure but never identifies the journal.
+        // Serde also accepts positional arrays for named structs.
+        if !body.trim_ascii_start().starts_with(b"{") {
+            return Err(Unverified);
+        }
         #[derive(serde::Deserialize)]
         struct Refusal {
             reason_code: String,
@@ -300,6 +307,19 @@ mod tests {
                 })),
             }
         }
+    }
+
+    #[test]
+    fn malformed_conflict_does_not_identify_a_closed_port() {
+        let body = r#"{"reason_code":"local_access_closed"}"#;
+        let response = format!(
+            "HTTP/1.1 409 Conflict\r\nContent-Length: +{}\r\n\r\n{body}",
+            body.len()
+        );
+        assert!(matches!(
+            runtime_response(response.as_bytes(), true),
+            Err(Unverified)
+        ));
     }
 
     fn run_stub(

@@ -232,6 +232,7 @@ fn only_explicit_tcp_reports_closed_access_from_a_complete_probe() {
         (false, 409, closed, false),
         (true, 403, closed, false),
         (true, 409, br#"{"reason_code":"other"}"#, false),
+        (true, 409, br#"["local_access_closed"]"#, false),
         (true, 409, &closed[..closed.len() - 1], false),
     ] {
         let selected = tempfile::tempdir().unwrap();

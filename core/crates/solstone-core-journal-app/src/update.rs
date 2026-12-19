@@ -4449,7 +4449,9 @@ fn main() {
                 let unrelated = root.join(".Update.exe.tmp.42.123.33");
                 fs::write(&unrelated, b"other").unwrap();
                 let linked = root.join(".Update.exe.tmp.42.123.2");
-                fs::hard_link(&unrelated, &linked).unwrap();
+                let last_attempt = root.join(".Update.exe.tmp.42.123.32");
+                fs::write(&last_attempt, b"abandoned").unwrap();
+                fs::hard_link(&loc.UpdateExePath, &linked).unwrap();
                 let directory = root.join(".Update.exe.tmp.42.123.3");
                 fs::create_dir(&directory).unwrap();
                 let updater =
@@ -4477,7 +4479,8 @@ fn main() {
                 drop(writer);
                 assert_eq!(fs::read(&busy).unwrap(), b"in progress");
                 assert_eq!(fs::read(unrelated).unwrap(), b"other");
-                assert_eq!(fs::read(linked).unwrap(), b"other");
+                assert_eq!(fs::read(linked).unwrap(), b"old helper");
+                assert!(!last_attempt.exists());
                 assert!(directory.is_dir());
 
                 fs::remove_file(feed.join(&name)).unwrap();
