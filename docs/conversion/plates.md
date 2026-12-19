@@ -704,7 +704,7 @@ The logic that decides what raw media is retained, and what logs are retained fo
 
 🔴 **The source-delete affordance resolves a source name to a SET of whole segments and hands that set to the door.** There is still no partial owner-directed delete of any kind. The legacy-mixed problem was a *disposition* (keep vs drop part of a segment); that disposition stays gone. `DELETE /app/devices/source/{source}` names a source (`location`); selection lives with that surface.
 
-✅ **Two selection surfaces exist** — the per-segment delete route under the transcripts app, with containment via `commonpath` and a **10-second undo window**, and the source-delete route which expands a source name to a set. ⛔ Retention never resolves anything; it receives owner-chosen targets. Selection lives with the surface.
+✅ **Two selection surfaces exist** — the per-segment delete route under the transcripts app, with containment via `commonpath` and a **10-second undo window**, and the source-delete route which expands a source name to a set. ⚠ **Since superseded:** per-segment delete now moves the segment to the trash, erased after 7 days by default (1 to 30) instead of a 10-second undo, and the source-delete route is retired. ⛔ Retention never resolves anything; it receives owner-chosen targets. Selection lives with the surface.
 
 🔴 **The whole-segment verb therefore takes a SET.** One receipt covers it, and per-target failures are receipt rows. ⛔ It is not all-or-nothing: an owner deleting forty segments must not lose the thirty-nine that succeeded because the fortieth was unreadable.
 

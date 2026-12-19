@@ -195,7 +195,7 @@ Everything above reads and writes one directory, `~/journal` by default. No data
 |------|-------|
 | `chronicle/YYYYMMDD/` | one directory per day. Inside, one directory per segment (`HHMMSS_LEN/`): the audio and screen frames as they arrived, their `.jsonl` transcripts and descriptions, and that segment's talent outputs |
 | `chronicle/YYYYMMDD/talents/` | the day's synthesized outputs: briefing, stories, reflections |
-| `entities/<id>/entity.json` | canonical identity for every person, company, project and tool the journal knows. Per-facet history and voiceprints sit under `facets/<name>/entities/` |
+| `entities/<id>/entity.json` | canonical identity for every person, company, project and tool the journal knows. Its edit history and voiceprints sit beside it in `entities/<id>/`; each facet's link to it, with that facet's notes, sits under `facets/<name>/entities/` |
 | `facets/<name>/` | per-facet activities, relationships, events, news and action logs |
 | `talents/` | run logs for every talent execution |
 | `imports/` | imported files and their processing artifacts |

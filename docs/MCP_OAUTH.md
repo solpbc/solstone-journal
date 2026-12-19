@@ -209,7 +209,7 @@ the pair that rotation issued.
 
 Accepted residuals:
 
-- Abandoned grants still count toward the 16-client and 1024-grant caps. A new pairing gets today's quota error until the owner disconnects one.
+- Abandoned grants still count toward the caps: 16 clients from any one network address (1024 across all addresses), 1024 clients through the owner-operated hostname, and 1024 grants. A new pairing gets today's quota error until the owner disconnects one.
 - A stolen refresh credential stays refreshable while paused and serves nothing until resume.
 - On an older binary, memory tools for an owner-paused connection stay open, idle-paused grants and their permission rows are pruned at the expiry, and notes saved under a freshly derived source show as an earlier agent after re-upgrade.
 - A guard an older binary reset stays reset until the next pause, resume, or permission save on that connection, so a second downgrade before then serves its reads.

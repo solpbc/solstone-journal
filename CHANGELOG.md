@@ -21,6 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the agents view, the Claude setup note for solstone.me now points directly to solstone in Claude's connector directory, keeping the custom-connector fallback if you don't see it there.
 - on windows, your journal now tries a little longer to restart if it stops unexpectedly. sometimes it gave up just before it could start again.
 - the history count and the note on programs that reach your journal, the Apple Health step for export.zip, and the tile size limit were in English. they show in your language.
 - on linux, adding a new source could fail if you kept your journal on certain drives. your journal now has another way to save the new source without replacing an existing one.

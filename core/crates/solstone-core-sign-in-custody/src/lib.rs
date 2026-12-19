@@ -4,8 +4,10 @@
 //! Where the journal keeps a provider sign-in.
 //!
 //! In order: under a key bound to this computer's hardware; otherwise in the
-//! operating system's own protected store; otherwise in memory only. A plain
-//! file is not a tier.
+//! operating system's own protected store. On a host with neither, a **mail**
+//! sign-in lives only in the memory of the process that holds sign-ins (the
+//! running journal's web process), and every other sign-in stays a `0600` file
+//! as before.
 //!
 //! One 32-byte data key per journal is kept only wrapped by the host
 //! mechanism, in `config/custody-sign-in.json`. Every sign-in file is sealed
@@ -13,10 +15,6 @@
 //! the path it always had. The key and the sealed files share the journal's
 //! `*-sign-in.json*` backup exclusion: a restored or copied journal asks for a
 //! fresh sign-in and loses nothing already synced. There is no recovery key.
-//!
-//! On a host with no usable mechanism a **mail** sign-in lives only in the
-//! memory of the process that holds sign-ins (the running journal's web
-//! process), and every other sign-in stays a `0600` file as before.
 
 #![deny(unsafe_code)]
 
