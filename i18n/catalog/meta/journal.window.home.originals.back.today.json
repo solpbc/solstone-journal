@@ -1,0 +1,16 @@
+{
+  "description": "Today originals sub-page. Back link returning to Today.",
+  "context": "Journal window. Today originals sub-page header.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b73221d88d79e6ea72ce09ba61df07d4fb2feb4e6756e857b03bbc030f8f7e7e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

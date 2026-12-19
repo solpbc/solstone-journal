@@ -335,7 +335,8 @@
       highlightId: null,
       checkingId: null,
       busyKeys: new Set(),
-      receipt: null, // { tone: 'ok'|'calm'|'err', key, text }
+      receipt: null,
+      cardReceipts: new Map(), // { tone: 'ok'|'calm'|'err', key, text }
       copiedPrompt: -1,
       modal: null, // null | { kind: 'placeholder', tileId, variant } | { kind: 'add', tab, pin, address, file, busy, error, duplicateId } | { kind: 'remove', tileId, busy }
       pendingUpdateFileTileId: null,
@@ -491,6 +492,7 @@
       if (isOffer) body.action = action;
       if (action === 'add') body.pin = pin;
       await runBusy(`choose:${id}`, async () => {
+        state.cardReceipts.delete(id);
         try {
           const res = await requestEnvelope(path, {
             method: 'POST',
@@ -500,7 +502,9 @@
           if (!alive() || applyReadOnlyIfNeeded(res)) return;
           if (!res.ok) {
             if (res.body?.reason_code === 'invalid_state') await loadList();
-            setReceipt('err', res.body?.reason_code || '', null, errorTextFrom(res));
+            const msg = errorTextFrom(res);
+            state.cardReceipts.set(id, msg);
+            setReceipt('err', res.body?.reason_code || '', null, msg);
             return;
           }
           if (action === 'dismiss') {
@@ -516,7 +520,11 @@
           await loadList();
           if (!isOffer || action === 'add') notifyBadgesRefresh();
         } catch (_err) {
-          if (alive()) setReceipt('err', 'journal.window.tiles.load.error.fallback');
+          if (alive()) {
+            const msg = t('journal.window.tiles.load.error.fallback');
+            state.cardReceipts.set(id, msg);
+            setReceipt('err', 'journal.window.tiles.load.error.fallback');
+          }
         }
       });
     }
@@ -1029,6 +1037,12 @@
           onClick: () => chooseSuggestion(tile, isOffer, 'dismiss'),
         }));
         item.appendChild(actions);
+        const cardErr = state.cardReceipts.get(id);
+        if (cardErr) {
+          const errEl = el(doc, 'p', 'tiles-card-receipt', cardErr);
+          errEl.setAttribute('data-tiles-card-receipt', id);
+          item.appendChild(errEl);
+        }
         list.appendChild(item);
       });
       sec.appendChild(list);
@@ -1778,6 +1792,7 @@
         dismissBtn.appendChild(iconEl(doc, 'x', 16));
         dismissBtn.addEventListener('click', () => {
           state.receipt = null;
+          state.cardReceipts.clear();
           render();
         });
         band.appendChild(dismissBtn);

@@ -450,9 +450,11 @@ window.whenShellReady(() => {
 		        return;
 		      }
 
+		      const allClients = Array.isArray(capture.clients) ? capture.clients : [];
+		      const nameCounts = captureClientNameCounts(allClients);
 		      const first = degraded[0];
 		      const rej = first.ingest_rejection;
-		      const name = (first.name || '').trim();
+		      const name = captureClientDisplayName(first, nameCounts);
 		      const title = name ? window.JournalI18n.render('journal.window.shared.status.pane.capture.device.attention', [['device', String(name)]]) : window.JournalI18n.render('journal.window.shared.status.pane.window.explanation.a.device.needs.attention');
 		      const firstMs = typeof rej.first === 'string' ? Date.parse(rej.first) : NaN;
 		      const latestMs = typeof rej.latest === 'string' ? Date.parse(rej.latest) : NaN;
@@ -507,13 +509,32 @@ window.whenShellReady(() => {
     }
   }
 
+  function captureClientNameCounts(clients) {
+    const counts = new Map();
+    for (const client of (Array.isArray(clients) ? clients : [])) {
+      const key = String(client?.name || '').trim().toLowerCase();
+      if (key) counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return counts;
+  }
+
+  function captureClientDisplayName(client, nameCounts) {
+    const primary = String(client?.name || '').trim();
+    if (!primary) return '';
+    if ((nameCounts.get(primary.toLowerCase()) || 0) <= 1) return primary;
+    const cue = String(client.cid_short || client.cid || '').trim().replace(/^sha256:/i, '').slice(0, 6);
+    return cue ? `${primary} (${cue})` : primary;
+  }
+
   // Name the device and how long it has been quiet. "a device" gave the owner
   // nothing to act on, and the health glance now carries the same rollup.
   function silentDeviceSentence(capture) {
-    const named = (capture && capture.clients ? capture.clients : [])
+    const allClients = (capture && Array.isArray(capture.clients)) ? capture.clients : [];
+    const nameCounts = captureClientNameCounts(allClients);
+    const named = allClients
       .filter(client => (client.status === 'offline' || client.status === 'stale') && !isBrieflyQuietClient(client))
       .map(client => ({
-        name: String(client.name || '').trim(),
+        name: captureClientDisplayName(client, nameCounts),
         ageMs: captureAgeMs(client.last_accepted_ingest_at)
       }))
       .filter(client => client.name)

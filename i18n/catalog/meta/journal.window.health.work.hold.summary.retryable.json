@@ -1,0 +1,34 @@
+{
+  "description": "Status view, set-aside work. Summary count showing total items on hold and how many can be tried again.",
+  "context": "Journal window. Status view, set-aside work. Total items on hold across the journal and retryable count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "retryable",
+      "type": "string"
+    },
+    {
+      "name": "total_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "90e6d223b494af750020ddb86c6e25b452554921d8442b18b5696fd4b9da2468",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "total_quantity",
+    "type": "cardinal"
+  }
+}

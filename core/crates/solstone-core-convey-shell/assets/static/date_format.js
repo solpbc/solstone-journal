@@ -177,6 +177,7 @@
 
   function dottedFallback(raw, render) {
     if (!raw || raw === '_default') return render('journal.window.shared.date.format.source.unknown');
+    if (raw === 'photos') return 'photos';
     // Three-part per-item source streams (`import.bluesky.<hash>`, `import.granola.<id>`)
     // share one source label in provenance.rs.
     if (raw.startsWith('import.bluesky.') && raw.length > 'import.bluesky.'.length) {
@@ -247,6 +248,9 @@
       return says ? { what: says.what || null, imported: Boolean(says.imported) } : none;
     }
     if (!streamLabelsTable || fallbackStreams.has(raw)) {
+      if (raw === 'photos') {
+        return { what: 'photos', imported: false };
+      }
       if (raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length) {
         return { what: null, imported: true };
       }

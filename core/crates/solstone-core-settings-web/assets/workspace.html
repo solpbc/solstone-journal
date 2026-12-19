@@ -2283,11 +2283,12 @@ button:focus:not(:focus-visible) {
 .facet-detail-back {
   align-items: center;
   display: inline-flex;
+  min-height: 44px;
   gap: 0.35rem;
   color: var(--orange-text-aa);
   font-size: 0.9rem;
   font-weight: 500;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -3022,13 +3023,8 @@ button:focus:not(:focus-visible) {
     width: 100%;
   }
 
-  .settings-wrap.facet-detail-open .settings-nav-mobile,
-  .settings-wrap.facets-section-open .settings-nav-mobile {
+  .settings-wrap.facet-detail-open .settings-nav-mobile {
     display: none;
-  }
-
-  .facet-mobile-back {
-    display: inline-flex;
   }
 
   .settings-content {
@@ -3669,7 +3665,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
 
       <div class="settings-field">
         <label for="field-bio">{{journal.window.settings.field.label.bio}}</label>
-        <textarea id="field-bio" data-section="identity" data-key="bio" rows="2" placeholder="{{journal.window.settings.field.placeholder.e.g.a.software.engineer.interested}}"></textarea>
+        <textarea id="field-bio" data-section="identity" data-key="bio" rows="4" placeholder="{{journal.window.settings.field.placeholder.e.g.a.software.engineer.interested}}"></textarea>
         <small>{{journal.window.settings.visible.text.brief.description.of.yourself.used.in}}</small>
       </div>
 
@@ -5592,10 +5588,6 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
     lastSettingsErrorToastId = null;
   }
 
-  if (settingsIndexView) {
-    settingsIndexView.classList.toggle('facets-section-open', sectionId === 'facets');
-  }
-
   // Update nav items
   document.querySelectorAll('.settings-nav-item').forEach(btn => {
     const isActive = btn.dataset.section === sectionId;
@@ -5611,6 +5603,7 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
   document.querySelectorAll('.settings-section').forEach(section => {
     section.classList.toggle('active', section.id === 'section-' + sectionId);
   });
+  if (sectionId === 'profile') autoSizeBio();
 
   if (changed && typeof window.scrollTo === 'function') {
     window.scrollTo(0, 0);
@@ -5957,11 +5950,10 @@ document.getElementById('settingsNav').addEventListener('keydown', (e) => {
   switchSection(visibleTabs[newIndex].dataset.section);
 });
 
-// Mobile select change. The facets section hides the select (it has its own
-// way back), so focus goes to the section's heading: where the owner chose
-// to go. Every other section keeps the select, and focus stays on it, a
-// phone's late blur as its menu closes included (SolFocus.keepAfterPick).
-// Support leaves the page, so it keeps nothing.
+// Mobile select change. Every section keeps the select visible (only facet
+// detail hides it), so focus stays on the select, a phone's late blur as its
+// menu closes included (SolFocus.keepAfterPick). Support leaves the page, so
+// it keeps nothing.
 document.getElementById('navSelect').addEventListener('change', (e) => {
   const select = e.target;
   const held = settingsHeld(select);
@@ -6047,12 +6039,27 @@ async function loadConfig() {
   }
 }
 
+function autoSizeBio() {
+  const el = document.getElementById('field-bio');
+  if (!el || !el.style) return;
+  el.style.height = 'auto';
+  if (el.scrollHeight > 0) {
+    el.style.height = `${Math.max(el.scrollHeight + 2, 88)}px`;
+  }
+}
+
 function populateFields(config) {
   // Identity fields
   const identity = config.identity || {};
   setValue('field-name', identity.name || '');
   setValue('field-preferred', identity.preferred || '');
   setValue('field-bio', identity.bio || '');
+  autoSizeBio();
+  const bioEl = document.getElementById('field-bio');
+  if (bioEl && !bioEl.dataset.autosizeBound) {
+    bioEl.dataset.autosizeBound = '1';
+    bioEl.addEventListener('input', autoSizeBio);
+  }
   setValue('field-aliases', Array.isArray(identity.aliases) ? identity.aliases.join(', ') : '');
   setValue('field-emails', Array.isArray(identity.email_addresses) ? identity.email_addresses.join(', ') : '');
 

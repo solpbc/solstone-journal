@@ -1,0 +1,16 @@
+{
+  "description": "Today originals sub-page. Main page heading.",
+  "context": "Journal window. Today originals sub-page header.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "341ae30ec1337319c9cf5d5b20d09c9ceddf580bf53e3cf316928b087f5f162a",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

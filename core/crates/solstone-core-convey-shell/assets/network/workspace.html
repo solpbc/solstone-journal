@@ -2570,8 +2570,33 @@ solstone-linux setup &lt; pairing-link.txt
     // that never delivered is offered 'forget' and nothing else; a device that has
     // delivered keeps 'unpair' in its disclosure and is never offered 'forget'. Both
     // refusals on the forget route stay as they are.
+    let currentClientNameCounts = new Map();
+
+    function clientPrimaryName(client) {
+      return client.role === 'peer'
+        ? window.JournalI18n.render('journal.window.network.window.state.text.another.journal')
+        : (client.display_label || client.device_label || client.client_label || client.cid_short || '');
+    }
+
+    function clientNameCounts(clients) {
+      const counts = new Map();
+      for (const c of (Array.isArray(clients) ? clients : [])) {
+        const key = String(clientPrimaryName(c) || '').trim().toLowerCase();
+        if (key) counts.set(key, (counts.get(key) || 0) + 1);
+      }
+      return counts;
+    }
+
+    function clientDisplayName(client, counts = currentClientNameCounts) {
+      const primary = clientPrimaryName(client);
+      if (!primary || client.role === 'peer') return primary;
+      if ((counts.get(primary.trim().toLowerCase()) || 0) <= 1) return primary;
+      const shortId = String(client.cid_short || client.cid || '').trim().replace(/^sha256:/i, '').slice(0, 6);
+      return shortId ? `${primary} (${shortId})` : primary;
+    }
+
     function forgetActionHTML(client) {
-      const name = client.role === 'peer' ? window.JournalI18n.render('journal.window.network.window.state.text.another.journal') : (client.display_label || client.device_label || client.client_label || client.cid_short);
+      const name = clientDisplayName(client);
       return `
         <div class="client-forget" data-forget-cid="${escapeHtml(client.cid)}">
           <button type="button" class="client-forget-open" data-forget-action="ask">${window.JournalI18n.renderHtml('journal.window.network.button.label.forget.this.device')}</button>
@@ -2612,7 +2637,7 @@ solstone-linux setup &lt; pairing-link.txt
         const selection = active === 'input' ? [activeElement.selectionStart, activeElement.selectionEnd, activeElement.selectionDirection] : null;
         if (section) section.outerHTML = clientLabelHTML(state.row);
         if (card) {
-          const displayName = state.row.role === 'peer' ? window.JournalI18n.render('journal.window.network.window.state.text.another.journal') : state.row.display_label;
+          const displayName = state.row.role === 'peer' ? window.JournalI18n.render('journal.window.network.window.state.text.another.journal') : clientDisplayName(state.row);
           card.querySelector('.client-name').textContent = displayName;
           const render = window.NetworkRender;
           const connection = render.deliveryGroupFor(state.row) === 'adding' ? '' : render.connectionLineLabel(state.row);
@@ -2743,7 +2768,7 @@ solstone-linux setup &lt; pairing-link.txt
     }
     function cardFacts(client) {
       const render = window.NetworkRender;
-      const displayName = client.role === 'peer' ? window.JournalI18n.render('journal.window.network.window.state.text.another.journal') : (client.display_label || client.device_label || client.client_label || client.cid_short);
+      const displayName = clientDisplayName(client);
       const deliveryLabel = chipLabel(client);
       const deliveryGroup = render.deliveryGroupFor(client);
       // A device that is actively adding says so in the chip already; a stale
@@ -2800,8 +2825,10 @@ solstone-linux setup &lt; pairing-link.txt
 
     function renderClients(clients) {
       if (!clients || clients.length === 0) {
+        currentClientNameCounts = new Map();
         return emptyStateHTML();
       }
+      currentClientNameCounts = clientNameCounts(clients);
 
       const html = window.NetworkRender.groupClientsByDelivery(clients)
         .map((section) => (

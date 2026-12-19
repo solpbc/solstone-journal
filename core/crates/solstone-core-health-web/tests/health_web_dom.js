@@ -76,9 +76,20 @@ function matchesSelector(element, selector) {
 function queryAll(root, selector) {
   const pieces = selector.trim().split(/\s+/);
   let candidates = [root];
+  let directChild = false;
   for (const piece of pieces) {
+    if (piece === '>') {
+      directChild = true;
+      continue;
+    }
     const next = [];
     for (const candidate of candidates) {
+      if (directChild) {
+        for (const kid of candidate.children) {
+          if (matchesSelector(kid, piece)) next.push(kid);
+        }
+        continue;
+      }
       // A loop, not a closure: a closure over `next` keeps the matches, and
       // through `parentNode` their tree, while the engine compiles it.
       const pending = [candidate];
@@ -89,6 +100,7 @@ function queryAll(root, selector) {
         for (let i = kids.length - 1; i >= 0; i -= 1) pending.push(kids[i]);
       }
     }
+    directChild = false;
     candidates = next;
   }
   return candidates;
@@ -3003,6 +3015,7 @@ function createSetAsideEnvironment(work = {}) {
   const source = loadHealthSource();
   const doc = new Document();
   const section = doc.createElement('section'); section.id = 'processingHolds';
+  const summary = doc.createElement('p'); summary.setAttribute('data-held-work-summary', ''); summary.hidden = true;
   const notice = doc.createElement('p'); notice.setAttribute('data-held-work-notice', '');
   const list = doc.createElement('details'); list.setAttribute('data-held-work-list', '');
   const rows = doc.createElement('div'); rows.setAttribute('data-held-work-rows', '');
@@ -3017,7 +3030,7 @@ function createSetAsideEnvironment(work = {}) {
   retryConfirm.append(retryBody, retryGo, retryCancel);
   retryAll.append(retryOpen, retryConfirm);
   const retryResult = doc.createElement('p'); retryResult.setAttribute('data-held-retry-all-result', ''); retryResult.hidden = true;
-  section.append(notice, list, retryAll, retryResult, support);
+  section.append(summary, notice, list, retryAll, retryResult, support);
   const progress = doc.createElement('section'); progress.id = 'workProgress';
   for (const key of ['allow', 'allow-confirm', 'allow-confirm-btn', 'allow-cancel-btn']) {
     const child = doc.createElement(key === 'allow-confirm' ? 'div' : 'button');
@@ -3107,7 +3120,9 @@ test('a stuck day names its failing step and links to that run', async () => {
   env.context.state.legacyHolds = [{ day: '20261201', reason: 'a processing step keeps failing. try again', talent: 'entities:detection' }];
   env.render();
   const row = env.doc.querySelector('.held-work-row');
-  assert.ok(row.querySelector('p').textContent.includes('20261201 · entities:detection'));
+  assert.ok(!row.querySelector('p').textContent.includes('20261201'), 'raw YYYYMMDD stays out of owner-facing hold line');
+  assert.ok(row.querySelector('p').textContent.includes('entities:detection'));
+  assert.ok(row.querySelector('pre').textContent.includes('20261201'), 'raw day stays in technical details');
   const link = row.querySelector('[data-hold-guidance] a');
   assert.strictEqual(link.getAttribute('href'), '/app/thinking/#runs/20261201/entities%3Adetection');
   assert.strictEqual(link.textContent, env.text('journal.window.health.work.hold.see.what.went.wrong'));
@@ -3744,4 +3759,246 @@ test('service log export returns empty string when empty and strips trailing LF,
   env.context.state.serviceLogs.clear();
   env.context.renderLogs();
   assert.strictEqual(env.exportNow().blob.text, '', 'cleared viewport exports empty string');
+});
+
+test('thinking vital stays loading across supervisor ticks, times out to unavailable, and clears on cortex crash', () => {
+  const source = loadHealthSource();
+  const doc = new Document();
+  const vitalsContent = doc.createElement('div');
+  vitalsContent.className = 'vitals-content';
+  const sections = [];
+  for (let i = 0; i < 6; i += 1) {
+    const s = doc.createElement('div');
+    s.className = 'vitals-section';
+    vitalsContent.append(s);
+    sections.push(s);
+  }
+  doc.body.append(vitalsContent);
+  const makeVital = () => {
+    const el = doc.createElement('span');
+    const sk = doc.createElement('span');
+    sk.className = 'skeleton';
+    el.append(sk);
+    return el;
+  };
+  const elements = {
+    vitalsStatus: doc.createElement('span'),
+    serviceDots: makeVital(),
+    healthValue: makeVital(),
+    agentsValue: makeVital(),
+    tasksValue: makeVital(),
+    queuesValue: makeVital(),
+    schedulesValue: makeVital(),
+    vitalsDot: doc.createElement('span'),
+  };
+  const context = vm.createContext({
+    document: doc,
+    window: {},
+    elements,
+    state: {
+      connected: true,
+      supervisorSeen: false,
+      supervisorStatusAt: null,
+      cortexSeen: false,
+      cortexStatusAt: null,
+      agentCount: 0,
+      agents: new Map(),
+      services: new Map(),
+      crashed: new Map(),
+      tasks: [],
+      health: null,
+      queues: {},
+      schedules: [],
+      heldWorkSnapshot: null,
+      heldWorkCurrent: false,
+      queuedWorkAuthoritySeen: false,
+      thinkingRetryAt: null,
+    },
+    cortexGridUpdates: 0,
+    connectError: false,
+    timeoutFired: false,
+    serviceName: (n) => n,
+    scheduleName: (n) => n,
+    renderCount: (id, n) => context.window.JournalI18n.render(id, [
+      ['count', String(n)],
+      ['quantity', context.window.JournalI18n.cardinalQuantity(n)],
+    ]),
+    updateVitalsStatus: () => {},
+    updateStatusSummary: () => {},
+    updateCortexGrid: () => { context.cortexGridUpdates += 1; },
+    renderBrainHealth: () => {},
+    invalidateRealtime: () => {},
+    armSkeletonTimeout: () => {},
+    updateAllQuiet: () => {},
+    Date, JSON, Array, Set, Map, Number, String, Math, Object,
+  });
+  loadHealthCatalog(context);
+  vm.runInContext([
+    sourceBlock(source, 'function vitalPending(', '// The supervisor reports status every 5 s'),
+    sourceBlock(source, 'function updateVitalsA11y(', 'function updateVitalsStatus('),
+    sourceBlock(source, 'function handleSupervisorEvent(', 'function handleCortexEvent('),
+  ].join('\n'), context);
+
+  // Supervisor sees cortex running, before cortex emits its first status tick:
+  // repeated supervisor ticks must keep "loading" rather than flipping to "unavailable".
+  vm.runInContext(`handleSupervisorEvent({ event: 'status', services: [{ name: 'cortex' }], crashed: [], tasks: [], queues: {}, schedules: [] });`, context);
+  const loadingText = context.window.JournalI18n.render('journal.window.health.status.loading');
+  const unavailableText = context.window.JournalI18n.render('journal.window.health.visible.text.unavailable');
+  assert.strictEqual(elements.agentsValue.textContent, loadingText, 'first supervisor tick shows loading');
+  vm.runInContext(`handleSupervisorEvent({ event: 'status', services: [{ name: 'cortex' }], crashed: [], tasks: [], queues: {}, schedules: [] });`, context);
+  assert.strictEqual(elements.agentsValue.textContent, loadingText, 'second supervisor tick keeps loading before timeout');
+  assert.ok(sections[1].getAttribute('aria-label').includes(loadingText), 'a11y announces loading while awaiting cortex');
+
+  // 7 s timeout fires while still loading -> must transition to unavailable even though .skeleton was replaced.
+  vm.runInContext('sweepUnresolvedSkeletons();', context);
+  assert.strictEqual(elements.agentsValue.textContent, unavailableText, '7 s sweep transitions loading to unavailable');
+  assert.ok(elements.agentsValue.classList.contains('unavailable'));
+  assert.ok(sections[1].getAttribute('aria-label').includes(unavailableText), 'a11y announces unavailable after timeout');
+
+  // Cortex reports live count + active agent -> resolves cleanly.
+  context.timeoutFired = false;
+  context.state.cortexSeen = true;
+  context.state.agentCount = 2;
+  context.state.agents.set('use-1', { use_id: 'use-1', name: 'summary' });
+  vm.runInContext('updateVitals();', context);
+  assert.ok(elements.agentsValue.textContent.includes('2'), `live count rendered: ${elements.agentsValue.textContent}`);
+  assert.strictEqual(elements.agentsValue.classList.contains('unavailable'), false);
+
+  // Cortex crashes in a later supervisor status -> immediately drops stale count,
+  // clears stale agent cards, refreshes the grid, and announces unavailable.
+  context.cortexGridUpdates = 0;
+  vm.runInContext(`handleSupervisorEvent({ event: 'status', services: [], crashed: [{ name: 'cortex', phase: 'crashed' }], tasks: [], queues: {}, schedules: [] });`, context);
+  assert.strictEqual(context.state.cortexSeen, false, 'cortex crash clears cortexSeen');
+  assert.strictEqual(context.state.agents.size, 0, 'cortex crash clears active agents');
+  assert.strictEqual(context.cortexGridUpdates, 1, 'cortex crash refreshes cortex grid');
+  assert.strictEqual(elements.agentsValue.textContent, unavailableText, 'cortex crash immediately shows unavailable');
+  assert.ok(sections[1].getAttribute('aria-label').includes(unavailableText), 'a11y announces unavailable when cortex crashes');
+
+  // ReadOnlyLive sequence: supervisor emits only supervisor (no cortex, nothing crashed),
+  // followed by cortex:status running_uses=0 and repeat supervisor ticks -> keeps 0 running.
+  context.state.services.clear();
+  context.state.crashed.clear();
+  context.state.cortexSeen = false;
+  context.state.supervisorSeen = false;
+  context.timeoutFired = false;
+  vm.runInContext(`handleSupervisorEvent({ event: 'status', services: [{ name: 'supervisor' }], crashed: [], tasks: [], queues: {}, schedules: [] });`, context);
+  context.state.cortexSeen = true;
+  context.state.agentCount = 0;
+  vm.runInContext('updateVitals();', context);
+  assert.ok(elements.agentsValue.textContent.includes('0'), `ReadOnlyLive renders 0 running: ${elements.agentsValue.textContent}`);
+  assert.strictEqual(elements.agentsValue.classList.contains('unavailable'), false);
+  vm.runInContext(`handleSupervisorEvent({ event: 'status', services: [{ name: 'supervisor' }], crashed: [], tasks: [], queues: {}, schedules: [] });`, context);
+  assert.strictEqual(context.state.cortexSeen, true, 'repeat ReadOnlyLive supervisor tick keeps cortexSeen');
+  assert.ok(elements.agentsValue.textContent.includes('0'), `repeat ReadOnlyLive tick keeps 0 running: ${elements.agentsValue.textContent}`);
+  assert.ok(sections[1].getAttribute('aria-label').includes('0'), 'ReadOnlyLive a11y announces 0 running');
+});
+
+test('SPA initHealthRealtime refuses to replay cached cortex when supervisor reports cortex down', () => {
+  const source = loadHealthSource();
+  for (const cachedCortex of [
+    { tract: 'cortex', event: 'status', running_uses: 0, uses: [] },
+    { tract: 'cortex', event: 'status', running_uses: 2, uses: [{ use_id: 'stale-1' }] },
+  ]) {
+    const received = [];
+    const context = vm.createContext({
+      window: {
+        appEvents: {
+          listen() {},
+          onConnectionState() {},
+          latestStatus(tract) {
+            if (tract === 'supervisor') {
+              return { tract: 'supervisor', event: 'status', services: [], crashed: [{ name: 'cortex', phase: 'crashed' }] };
+            }
+            if (tract === 'cortex') return cachedCortex;
+            return null;
+          },
+        },
+      },
+      state: {
+        supervisorSeen: false,
+        cortexSeen: false,
+        services: new Map(),
+        crashed: new Map(),
+        agents: new Map(),
+      },
+      wireBacklogReprocessActions() {},
+      armSkeletonTimeout() {},
+      invalidateRealtime() {},
+      sweepUnresolvedSkeletons() {},
+      handleEvent(msg) {
+        received.push(msg);
+        if (msg.tract === 'supervisor' && msg.event === 'status') {
+          context.state.supervisorSeen = true;
+          context.state.services.clear();
+          context.state.crashed.clear();
+          (msg.services || []).forEach((s) => context.state.services.set(s.name, s));
+          (msg.crashed || []).forEach((s) => context.state.crashed.set(s.name, s));
+        } else if (msg.tract === 'cortex' && msg.event === 'status') {
+          context.state.cortexSeen = true;
+          (msg.uses || []).forEach((u) => context.state.agents.set(u.use_id, u));
+        }
+      },
+    });
+    vm.runInContext(sourceBlock(source, 'function initHealthRealtime() {', 'function initHealth() {'), context);
+    vm.runInContext('initHealthRealtime();', context);
+    assert.strictEqual(received.length, 1, 'only supervisor status replayed when cortex is crashed');
+    assert.strictEqual(received[0].tract, 'supervisor');
+    assert.strictEqual(context.state.cortexSeen, false, 'stale cached cortex never resurrects cortexSeen');
+    assert.strictEqual(context.state.agents.size, 0, 'stale cached cortex never resurrects dead agents');
+  }
+});
+
+test('held work summary includes retryable queued holds and verdict routing respects single-day vs multi-day scope', () => {
+  const env = createSetAsideEnvironment();
+  // One retryable queued hold + one unretryable set-aside hold: 2 total, 1 can be tried again.
+  env.context.state.heldWorkSnapshot = {
+    queues: { daily_pass: 1 },
+    held: [{ partition: 'daily_pass', reason: 'safety_paused', detail: 'paused' }],
+    queueHold: null,
+    observedAt: Date.now(),
+  };
+  env.context.state.work.inventory.holds = [
+    { day: '20261110', reason: 'corrupt_input', count: 1 },
+  ];
+  env.render();
+  const summaryEl = env.section.querySelector('[data-held-work-summary]');
+  assert.strictEqual(summaryEl.hidden, false);
+  assert.ok(summaryEl.textContent.includes('2') && summaryEl.textContent.includes('1'), `expected total=2 and retryable=1, got: ${summaryEl.textContent}`);
+
+  // Simultaneous queueHold + partition holds must not double-count queued items in summary.
+  env.context.state.heldWorkSnapshot = {
+    queues: { daily: 2, activity: 1 },
+    held: [
+      { partition: 'daily', reason: 'safety_paused', detail: 'paused' },
+      { partition: 'activity', reason: 'safety_paused', detail: 'paused' },
+    ],
+    queueHold: { reason: 'safety_paused', detail: 'queue paused' },
+    observedAt: Date.now(),
+  };
+  env.context.state.work.inventory.holds = [];
+  env.render();
+  assert.ok(summaryEl.textContent.includes('3') && !summaryEl.textContent.includes('6'),
+    `expected aggregate count 3 without double counting, got: ${summaryEl.textContent}`);
+
+  // Single pending day with no hold for that day and no queued hold -> jumps to #workProgress.
+  env.context.state.heldWorkSnapshot = null;
+  env.context.state.work.inventory.holds = [
+    { day: '20261110', reason: 'thinking_unavailable', count: 2 },
+  ];
+  env.render();
+  env.context.data = { verdict: '1 day is still catching up.', oldest_pending_day: '20261219', pending_days: 1 };
+  vm.runInContext('renderBacklogVerdict(verdictLine, data, 0)', env.context);
+  env.progress.scrolledIntoView = false;
+  env.list.open = false;
+  env.click(env.verdictLine.querySelector('a'));
+  assert.strictEqual(env.progress.scrolledIntoView, true, 'single non-held pending day scrolls to workProgress');
+  assert.strictEqual(env.list.open, false);
+
+  // Multi-day backlog where a different pending day (or backfill_consolidation_failed) is held -> opens #processingHolds.
+  env.context.data = { verdict: '2 days are still catching up.', oldest_pending_day: '20261217', pending_days: 2 };
+  vm.runInContext('renderBacklogVerdict(verdictLine, data, 0)', env.context);
+  env.progress.scrolledIntoView = false;
+  env.list.open = false;
+  env.click(env.verdictLine.querySelector('a'));
+  assert.strictEqual(env.list.open, true, 'multi-day backlog with set-aside holds opens processingHolds');
 });

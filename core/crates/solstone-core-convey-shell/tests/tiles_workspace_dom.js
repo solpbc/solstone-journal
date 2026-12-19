@@ -1028,6 +1028,31 @@ test('tiles.js refreshes on visibility/focus/pageshow when idle and protects mod
   assert.strictEqual(env.root.querySelector('[data-tile-id="tl_b20000000000000000000003"]'), null);
 });
 
+test('failed suggested tile action shows inline card receipt without duplicate alert and clears on dismiss', async () => {
+  const suggested = [sampleSuggested()];
+  const env = makeEnv({
+    fetchImpl: (url) => {
+      if (url === '/app/tiles/api/list') return jsonResp(200, { pins_rev: 'r1', suggested, offers: [], installed: [] });
+      if (url.endsWith('/approve')) return jsonResp(500, { error: 'could not install right now' });
+      return jsonResp(200, {});
+    },
+  });
+  await env.mount();
+
+  env.root.querySelector('[data-action="approve"][data-tile-id="tl_a10000000000000000000001"]').click();
+  await flush(); await flush();
+
+  const cardReceipt = env.root.querySelector('[data-tiles-card-receipt="tl_a10000000000000000000001"]');
+  assert.ok(cardReceipt, 'inline card receipt renders on the failed suggestion card');
+  assert.strictEqual(cardReceipt.textContent, 'could not install right now');
+  assert.strictEqual(cardReceipt.getAttribute('role'), null, 'inline card receipt does not duplicate top alert role');
+  const topReceipt = env.root.querySelector('[data-tiles-receipt]');
+  assert.ok(topReceipt && topReceipt.getAttribute('role') === 'alert');
+
+  topReceipt.querySelector('.tiles-band-close').click();
+  assert.strictEqual(env.root.querySelector('[data-tiles-card-receipt="tl_a10000000000000000000001"]'), null, 'dismissing top receipt clears inline card receipts');
+});
+
 (async () => {
   let passed = 0;
   for (const tc of cases) {

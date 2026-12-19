@@ -298,6 +298,9 @@ function testDegradedDeviceDetail() {
     functionSource(staticSource('status_pane.js'), 'captureAgeMs'),
     functionSource(staticSource('status_pane.js'), 'isBrieflyQuietClient'),
     functionSource(staticSource('status_pane.js'), 'effectiveCaptureStatus'),
+    functionSource(staticSource('status_pane.js'), 'captureClientNameCounts'),
+    functionSource(staticSource('status_pane.js'), 'captureClientDisplayName'),
+    functionSource(staticSource('status_pane.js'), 'silentDeviceSentence'),
     functionSource(staticSource('status_pane.js'), 'uploadsTurnedAway'),
     functionSource(staticSource('status_pane.js'), 'renderCaptureSection'),
   ].join('\n'), context);
@@ -314,6 +317,18 @@ function testDegradedDeviceDetail() {
   assert.ok(lines.includes('3 uploads turned away'), 'and how many uploads were turned away');
   assert.ok(lines.includes('last rejected 5 minutes ago'), 'and when the latest one was');
   assert.ok(lines.includes('reason: bad_segment'), 'and why');
+
+  // Duplicate paired device names get a short ID suffix in both degraded and quiet copy.
+  text.children = [];
+  const dupClients = [
+    { cid: 'sha256:a1b2c3d4e5f6', name: 'iPhone', status: 'degraded', ingest_rejection: { reason_code: 'bad_segment', first, latest, active_count: 1 } },
+    { cid: 'sha256:f9e8d7c6b5a4', name: 'iPhone', status: 'offline', last_accepted_ingest_at: first },
+  ];
+  context.renderCaptureSection({ status: 'degraded', clients: dupClients });
+  const dupLines = text.children.map((child) => child.textContent).join('\n');
+  assert.ok(dupLines.includes('iPhone (a1b2c3)'), `degraded duplicate device shows short id: ${dupLines}`);
+  const quietLine = context.silentDeviceSentence({ status: 'offline', clients: dupClients });
+  assert.ok(quietLine.includes('iPhone (f9e8d7)'), `quiet duplicate device shows short id: ${quietLine}`);
 }
 
 function statusMarkHarness() {

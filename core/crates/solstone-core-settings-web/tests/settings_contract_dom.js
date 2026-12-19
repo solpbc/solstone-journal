@@ -2662,22 +2662,14 @@ module.exports = async function settingsContractCases(crateDir) {
       assert.ok(ctxListeners(p) === base, 'support: no wait');
     }
     {
-      // The narrow layout's one rule the page model needs: the facets section hides the select.
+      // Narrow layout keeps the mobile select visible on #section-facets (only
+      // facet-detail-open hides it), so picking facets keeps focus on #navSelect.
       const p = await boot(env, '/app/settings/#profile');
-      const wrap = p.byId('settings-index-view');
-      const nav = p.q('.settings-nav-mobile');
-      const toggle = wrap.classList.toggle.bind(wrap.classList);
-      wrap.classList.toggle = (name, force) => {
-        const on = toggle(name, force);
-        if (name === 'facets-section-open') nav.style.display = on ? 'none' : '';
-        return on;
-      };
-      const base = ctxListeners(p);
-      pickSection(p, 'facets');
+      const select = pickSection(p, 'facets');
       await settle();
-      const heading = p.q('#section-facets h2');
-      assert.ok(p.doc.activeElement === heading, `facets: its heading: ${at(p)}`);
-      assert.ok(ctxListeners(p) === base, 'facets: no wait');
+      assert.ok(p.doc.activeElement === select, `facets keeps select focused: ${at(p)}`);
+      const wrap = p.byId('settings-index-view');
+      assert.ok(!wrap.classList.contains('facets-section-open'), 'dead facets-section-open class is not toggled');
     }
   });
 
@@ -3167,40 +3159,20 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(p.doc.activeElement === picked, `focus on it: ${at(p)}`);
   });
 
-  await test("a pick of facets after an earlier pick: the select's blur as the heading takes focus lands nothing back on it", async () => {
+  await test("a pick of facets after an earlier pick keeps the visible mobile select focused through a phone's late blur", async () => {
     const p = await boot(env, '/app/settings/#profile');
-    // The narrow layout's one rule the page model needs: the facets section hides the select.
-    const wrap = p.byId('settings-index-view');
-    const nav = p.q('.settings-nav-mobile');
-    const toggle = wrap.classList.toggle.bind(wrap.classList);
-    wrap.classList.toggle = (name, force) => {
-      const on = toggle(name, force);
-      if (name === 'facets-section-open') nav.style.display = on ? 'none' : '';
-      return on;
-    };
-    const heading = p.q('#section-facets h2');
     const select = p.byId('navSelect');
     const base = ctxListeners(p);
     pickSection(p, 'transcription');
     await settle();
     assert.ok(ctxListeners(p) > base, 'the earlier pick waits');
-    // As a browser does, focus moving to the heading blurs the select at once,
-    // inside the pick's change.
-    const own = heading.focus;
-    let blurred = 0;
-    heading.focus = function () {
-      own.call(this);
-      if (p.doc.activeElement === this && !blurred) { blurred += 1; p.doc.dispatch(select, { type: 'focusout', relatedTarget: this }); }
-    };
     pickSection(p, 'facets');
-    assert.ok(blurred === 1, 'the select blurred inside the change');
     await settle();
-    assert.ok(p.doc.activeElement === heading, `the heading: ${at(p)}`);
-    p.clock.advance(0);
-    assert.ok(p.doc.activeElement === heading, `still the heading: ${at(p)}`);
+    assert.ok(p.doc.activeElement === select, `the select stays focused: ${at(p)}`);
     menuBlur(p, select);
+    p.clock.advance(0);
+    assert.ok(p.doc.activeElement === select, `focus returns to the visible select after late blur: ${at(p)}`);
     p.clock.advance(NAV_WINDOW);
-    assert.ok(p.doc.activeElement === heading, `the heading after the window: ${at(p)}`);
     assert.ok(ctxListeners(p) === base, 'no wait left');
   });
 

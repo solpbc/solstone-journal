@@ -833,6 +833,9 @@
   }
 
   function linkLost() {
+    busConnected = false;
+    supervisorHadCortex = false;
+    latestStatusByTract.clear();
     connectedAt = null;
     lastMessageAt = null;
     manualProbeConnecting = false;
@@ -1107,6 +1110,8 @@
     probeTimer = null;
     reconnectNextProbeAt = 0;
     busConnected = false;
+    supervisorHadCortex = false;
+    latestStatusByTract.clear();
     lastEventAt = Date.now();
     updateStatusIcon('connecting');
     const source = new EventSource('/sse/events');
@@ -1183,6 +1188,8 @@
         connected();
       } else {
         busConnected = false;
+        supervisorHadCortex = false;
+        latestStatusByTract.clear();
         connectedAt = null;
         lastMessageAt = null;
         updateStatusIcon(continuity.state === 'connecting' ? 'connecting' : 'disconnected');
@@ -1212,6 +1219,8 @@
     source.onerror = err => {
       if (source !== eventSource) return;
       busConnected = false;
+      supervisorHadCortex = false;
+      latestStatusByTract.clear();
       if (source.readyState !== 2) {
         source.close();
       }
@@ -1250,12 +1259,33 @@
       connected();
       lastMessageAt = Date.now();
       const tract = msg.tract;
+      if (tract === 'supervisor' && msg.event === 'status-error') {
+        supervisorHadCortex = false;
+        latestStatusByTract.clear();
+      } else if (tract === 'supervisor' && msg.event === 'status') {
+        latestStatusByTract.set('supervisor', { msg, at: lastMessageAt });
+        const hasServices = Array.isArray(msg.services);
+        const hasCortex = hasServices && msg.services.some(svc => svc && svc.name === 'cortex');
+        const crashedCortex = Array.isArray(msg.crashed) && msg.crashed.some(svc => svc && svc.name === 'cortex');
+        if (crashedCortex || (supervisorHadCortex && hasServices && !hasCortex)) {
+          latestStatusByTract.delete('cortex');
+        }
+        if (hasServices) {
+          supervisorHadCortex = hasCortex;
+        }
+      } else if (tract === 'cortex' && msg.event === 'status') {
+        latestStatusByTract.set('cortex', { msg, at: lastMessageAt });
+      }
       if (tract) {
         dispatchToRecords(tract, msg);
       }
       dispatchToRecords('*', msg);
     };
   }
+
+  let supervisorHadCortex = false;
+  const LATEST_STATUS_TTL_MS = 7000;
+  const latestStatusByTract = new Map();
 
   function reconnectNow() {
     if (probing || connectionState === 'connected' || stoppedForExit) return;
@@ -1280,6 +1310,13 @@
 
     serverBuild() {
       return serverBuild;
+    },
+
+    latestStatus(tract) {
+      if (!busConnected) return null;
+      const entry = latestStatusByTract.get(tract);
+      if (!entry || Date.now() - entry.at > LATEST_STATUS_TTL_MS) return null;
+      return entry.msg;
     },
 
     setCaptureStatus(status) {

@@ -11,10 +11,39 @@
   max-width: 1200px;
 }
 
+.map-shell[data-map-empty] .map-day-head,
+.map-shell[data-map-page] .map-day-head,
 .map-shell[data-map-empty] [data-date-nav],
 .map-shell[data-map-page] [data-date-nav],
 .map-shell[data-map-page] [data-date-nav-heading] {
   display: none;
+}
+
+.map-day-head-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.map-day-head .map-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.map-day-head [data-date-nav] {
+  margin: 0;
+}
+
+.map-canvas .leaflet-bar a {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  line-height: var(--touch-min);
+  font-size: 20px;
 }
 
 .map-page-head {
@@ -143,6 +172,39 @@
   grid-template-columns: 7.5rem minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-1) 0;
+  align-items: baseline;
+}
+
+.map-week-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.map-week-entry-title {
+  overflow-wrap: anywhere;
+}
+
+.map-week-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+}
+
+.map-week-entry-meta .map-muted {
+  margin: 0;
+}
+
+.map-week-place-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  margin: -10px -6px;
+  padding: 0 6px;
 }
 
 .map-places {
@@ -181,14 +243,34 @@
   border-radius: var(--radius-sm);
   background: var(--paper);
   color: var(--ink);
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 400;
 }
 
 .map-edit .map-check {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: var(--touch-min);
   font-weight: 400;
+  cursor: pointer;
+}
+
+.map-edit .map-check input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--orange-ink);
+  cursor: pointer;
+}
+
+.map-muted.map-status-error,
+.map-status-error {
+  color: var(--danger);
+  font-weight: 600;
 }
 
 .map-title {
@@ -566,7 +648,8 @@
 .map-month-zoom { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px; }
 .map-month-zoom button { width: var(--touch-min); height: var(--touch-min); border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); background: var(--paper); font-size: 20px; font-weight: 600; line-height: 1; box-shadow: 0 1px 4px rgba(55, 38, 18, .08); color: var(--ink); }
 .map-month-zoom button.fit { font-size: 13px; }
-.map-month-outside { position: absolute; top: 8px; left: 8px; min-height: 36px; padding: 0 10px; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); background: var(--paper); font-size: 13px; font-weight: 600; box-shadow: 0 1px 4px rgba(55, 38, 18, .08); color: var(--ink); }
+.map-month-outside { display: inline-flex; align-items: center; margin: 10px 16px 0; min-height: var(--touch-min); padding: 0 12px; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); background: var(--paper); font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.map-month-outside[hidden] { display: none; }
 .map-month-outside:hover, .map-month-zoom button:hover { background: var(--orange-wash); }
 .map-month-cell { stroke: var(--cell-edge); stroke-width: .75; cursor: pointer; transition: opacity .12s; }
 .map-month-cell:hover { stroke: var(--ink); stroke-width: 1.5; }
@@ -661,8 +744,13 @@ button.map-month-row:hover { background: var(--cream); }
 </style>
 
 <div class="workspace-content map-shell" id="map-shell">
-  <div data-date-nav></div>
-  <h1 class="map-title" data-date-nav-heading></h1>
+  <header class="map-page-head map-day-head">
+    <div class="map-day-head-top">
+      <h1 class="map-title" data-date-nav-heading></h1>
+      <div data-date-nav></div>
+    </div>
+    <div id="map-day-nav"></div>
+  </header>
   <div id="map-pin-offer" hidden></div>
   <div id="map-state-gate"></div>
   <div id="map-view-root" hidden></div>
@@ -980,6 +1068,8 @@ button.map-month-row:hover { background: var(--cream); }
   }
 
   function renderDayEmpty(data, day) {
+    const dayNavEl = document.getElementById("map-day-nav");
+    if (dayNavEl) dayNavEl.innerHTML = mapTabsNav("day", { day });
     const nearby = data.nearby || {};
     const links = [nearby.previous, nearby.next]
       .filter((value) => DAY_RE.test(String(value || "")))
@@ -1411,7 +1501,10 @@ button.map-month-row:hover { background: var(--cream); }
         </section>`
       : "";
     const accuracy = accuracyCard(data.accuracy) || "<div data-accuracy-card hidden></div>";
-    reveal(`${mapTabsNav("day", { day: data.day })}
+    const dayNavEl = document.getElementById("map-day-nav");
+    const tabsMarkup = mapTabsNav("day", { day: data.day });
+    if (dayNavEl) dayNavEl.innerHTML = tabsMarkup;
+    reveal(`${dayNavEl ? "" : tabsMarkup}
       ${devices.map((device) => renderDevice(device, data.day)).join("")}
       <div class="map-columns">
         <section class="map-card" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.the.day.in.order')}">
@@ -1511,15 +1604,18 @@ button.map-month-row:hover { background: var(--cream); }
     // Only towns that carry a name are drawn: an unnamed dot says nothing.
     // Keep town markers/labels out of the zoom (top-left) and scale (bottom-right) control boxes.
     const mapSize = map.getSize?.();
-    drawnTowns.forEach((town) => {
+    const renderedTowns = [];
+    const addTownMarker = (town) => {
       const pt = mapSize ? map.latLngToContainerPoint?.([town.lat, town.lon]) : null;
-      const hitsZoom = pt && pt.x < 68 && pt.y < 96;
+      const hitsZoom = pt && pt.x < 72 && pt.y < 112;
       const hitsScale = pt && mapSize && pt.x > mapSize.x - 160 && pt.y > mapSize.y - 54;
       if (hitsZoom || hitsScale) return;
       const dir = pt && mapSize && pt.x > mapSize.x - 180 ? "left" : "right";
       const dot = L.circleMarker([town.lat, town.lon], { radius: 2.5, color: ink, weight: 1, fillColor: ink, fillOpacity: 0.9, interactive: false }).addTo(map);
       dot.bindTooltip(tooltipNode(town.name), { permanent: true, direction: dir, className: "map-town-label", offset: dir === "left" ? [-4, 0] : [4, 0] });
-    });
+      renderedTowns.push(town);
+    };
+    drawnTowns.forEach(addTownMarker);
     const layers = [];
     asArray(data.entries).forEach((entry, index) => {
       const group = L.featureGroup();
@@ -1551,7 +1647,7 @@ button.map-month-row:hover { background: var(--cream); }
       if (points.length) group.addTo(map);
       layers[index] = points.length ? group : null;
     });
-    mapState = { map, layers };
+    mapState = { map, layers, allTowns, drawnTowns, renderedTowns, hasBackdrop, ink };
   }
 
   function focusEntry(index, onMap, scroll = { block: "nearest", behavior: "smooth" }) {
@@ -1567,7 +1663,34 @@ button.map-month-row:hover { background: var(--cream); }
     }
     const layer = mapState?.layers?.[index];
     if (layer && mapState.map) {
-      mapState.map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 15 });
+      const rawBounds = layer.getBounds();
+      let fitTarget = rawBounds;
+      const allTowns = asArray(mapState.allTowns);
+      if (rawBounds && typeof rawBounds.getCenter === "function" && typeof rawBounds.extend === "function" && !mapState.hasBackdrop && allTowns.length > 0) {
+        const hasTownInside = asArray(mapState.renderedTowns).some((t) => rawBounds.contains?.([t.lat, t.lon]));
+        if (!hasTownInside) {
+          const center = rawBounds.getCenter();
+          let nearest = null;
+          let nearestDist = Infinity;
+          for (const town of allTowns) {
+            const d = ptDist([center.lat, center.lng], [town.lat, town.lon]);
+            if (d < nearestDist) {
+              nearestDist = d;
+              nearest = town;
+            }
+          }
+          if (nearest && nearestDist <= 30000) {
+            fitTarget = window.L.latLngBounds(rawBounds.getSouthWest(), rawBounds.getNorthEast()).extend([nearest.lat, nearest.lon]);
+            if (!mapState.renderedTowns.includes(nearest)) {
+              mapState.renderedTowns.push(nearest);
+              const dir = nearest.lon > center.lng ? "left" : "right";
+              const dot = window.L.circleMarker([nearest.lat, nearest.lon], { radius: 2.5, color: mapState.ink, weight: 1, fillColor: mapState.ink, fillOpacity: 0.9, interactive: false }).addTo(mapState.map);
+              dot.bindTooltip(tooltipNode(nearest.name), { permanent: true, direction: dir, className: "map-town-label", offset: dir === "left" ? [-4, 0] : [4, 0] });
+            }
+          }
+        }
+      }
+      mapState.map.fitBounds(fitTarget, { paddingTopLeft: [56, 54], paddingBottomRight: [48, 56], maxZoom: 14 });
       document.getElementById("map-canvas")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
     }
   }
@@ -1818,11 +1941,17 @@ button.map-month-row:hover { background: var(--cream); }
         if (mine !== epoch || !alive() || here.page !== "place" || here.id !== placeId) return;
         renderPlace(next);
         const saved = root.querySelector("[data-place-status]");
-        if (saved) saved.textContent = window.JournalI18n.render('journal.window.map.visible.text.saved');
+        if (saved) {
+          saved.classList.remove("map-status-error");
+          saved.textContent = window.JournalI18n.render('journal.window.map.visible.text.saved');
+        }
       } catch (err) {
         if (mine !== epoch || !alive()) return;
         if (window.logError) window.logError(err, { context: "map:place" });
-        if (status && status.isConnected) status.textContent = window.JournalI18n.render('journal.window.map.visible.text.that.change.couldn.t.be.saved');
+        if (status && status.isConnected) {
+          status.classList.add("map-status-error");
+          status.textContent = window.JournalI18n.render('journal.window.map.visible.text.that.change.couldn.t.be.saved');
+        }
       }
     });
   }
@@ -1852,9 +1981,14 @@ button.map-month-row:hover { background: var(--cream); }
         const devLabel = rawDev === "photo"
           ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
           : (manyDevices && rawDev ? rawDev : null);
-        const devSuffix = devLabel ? ` · <span class="map-muted">${escapeHtml(devLabel)}</span>` : "";
+        const metaParts = [];
+        if (devLabel) metaParts.push(`<span class="map-muted">${escapeHtml(devLabel)}</span>`);
+        if (item.place_ref?.id) {
+          metaParts.push(`<a class="map-link map-week-place-link" href="/app/map/place/${encodeURIComponent(item.place_ref.id)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.place')}</a>`);
+        }
+        const metaHtml = metaParts.length ? `<span class="map-week-entry-meta">${metaParts.join("")}</span>` : "";
         return `<li><span class="map-muted">${escapeHtml(entryTime(item, day.day))}</span>
-        <span>${escapeHtml(entryTitle(item))}${devSuffix}${item.place_ref?.id ? ` · <a class="map-link" href="/app/map/place/${encodeURIComponent(item.place_ref.id)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.place')}</a>` : ""}</span></li>`;
+        <span class="map-week-entry"><span class="map-week-entry-title">${escapeHtml(entryTitle(item))}</span>${metaHtml}</span></li>`;
       }).join("");
       const quiet = day.readings
         ? window.JournalI18n.render('journal.window.map.week.readings.without.stops', [...quantityArgs(day.readings)])
@@ -2775,9 +2909,9 @@ button.map-month-row:hover { background: var(--cream); }
               <div class="map-month-seg" data-map-month-choices></div>
             </fieldset>
           </div>
+          <button type="button" class="map-month-outside" data-map-month-outside hidden></button>
           <div class="map-month-wrap" data-map-month-map>
             <div data-map-month-svg></div>
-            <button type="button" class="map-month-outside" data-map-month-outside hidden></button>
             <div class="map-month-zoom" role="group" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.zoom')}">
               <button type="button" data-map-month-zoom="in" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.zoom.in')}">+</button>
               <button type="button" data-map-month-zoom="out" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.zoom.out')}">−</button>
@@ -2918,7 +3052,7 @@ button.map-month-row:hover { background: var(--cream); }
       lastK = k;
       const px = (x) => W / 2 + (x - mx) * k;
       const py = (y) => (H - 60) / 2 + 6 - (y - my) * k;
-      const inView = (x, y) => px(x) > 6 && px(x) < W - 6 && py(y) > 10 && py(y) < H - 6;
+      const inView = (x, y) => px(x) > 6 && px(x) < W - 6 && py(y) > 20 && py(y) < H - 8;
 
       const screenOf = (ring) => ring.map(([x, y]) => `${px(x).toFixed(1)},${py(y).toFixed(1)}`).join(" ");
       const { res, groups } = drawnAt(list, k);
@@ -2944,10 +3078,6 @@ button.map-month-row:hover { background: var(--cream); }
         x: px(t.x),
         y: py(t.y),
       }));
-      const towns = visibleTowns.map((t) => {
-        const anchor = t.x > W - 90 ? "end" : "start";
-        return `<g class="map-month-town" aria-hidden="true"><circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="2.5"/><text x="${(t.x + (anchor === "end" ? -6 : 6)).toFixed(1)}" y="${(t.y - 6).toFixed(1)}" text-anchor="${anchor}">${escapeHtml(t.name)}</text></g>`;
-      });
 
       const target = 110 / k;
       const nice = [100, 200, 500, 1000, 2000, 5000, 10000].find((n) => n >= target * 0.6) || 10000;
@@ -2956,6 +3086,24 @@ button.map-month-row:hover { background: var(--cream); }
       const collidesBottomLeft = visibleTowns.some((t) => t.x < 14 + scaleBoxW + 36 && t.y > H - 52);
       const sx = collidesBottomLeft ? Math.max(14, W - 14 - bl - 6) : 14;
       const sy = collidesBottomLeft ? 30 : H - 16;
+      const scaleBox = [sx - 10, sy - 24, sx - 8 + scaleBoxW + 4, sy + 10];
+      const zoomBox = [W - 156, H - 60, W, H];
+      const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+      const placedBoxes = [scaleBox, zoomBox];
+      const towns = [];
+      for (const t of visibleTowns) {
+        const labelW = Math.max(36, t.name.length * 6.8 + 8);
+        const anchor = (t.x > W - 96 || t.x + 6 + labelW > W - 2) ? "end" : "start";
+        const lx0 = anchor === "end" ? t.x - 6 - labelW : t.x + 6;
+        const lx1 = anchor === "end" ? t.x - 6 : t.x + 6 + labelW;
+        const ly0 = t.y - 18;
+        const ly1 = t.y + 4;
+        if (lx0 < 2 || lx1 > W - 2 || ly0 < 2 || ly1 > H - 2) continue;
+        const box = [Math.min(t.x - 4, lx0) - 2, ly0 - 2, Math.max(t.x + 4, lx1) + 2, ly1 + 2];
+        if (placedBoxes.some((other) => overlaps(box, other))) continue;
+        placedBoxes.push(box);
+        towns.push(`<g class="map-month-town" aria-hidden="true"><circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="2.5"/><text x="${(t.x + (anchor === "end" ? -6 : 6)).toFixed(1)}" y="${(t.y - 6).toFixed(1)}" text-anchor="${anchor}">${escapeHtml(t.name)}</text></g>`);
+      }
       const scale = `<g class="map-month-scale" aria-hidden="true"><rect x="${(sx - 8).toFixed(1)}" y="${(sy - 22).toFixed(1)}" width="${scaleBoxW.toFixed(1)}" height="30" rx="6"/><line x1="${sx.toFixed(1)}" y1="${sy}" x2="${(sx + bl).toFixed(1)}" y2="${sy}"/><line x1="${sx.toFixed(1)}" y1="${sy - 5}" x2="${sx.toFixed(1)}" y2="${sy + 5}"/><line x1="${(sx + bl).toFixed(1)}" y1="${sy - 5}" x2="${(sx + bl).toFixed(1)}" y2="${sy + 5}"/><text x="${sx.toFixed(1)}" y="${sy - 9}">${nice >= 1000 ? `${nice / 1000} km` : `${nice} m`}</text></g>`;
 
       const home = activeChoice?.id === 'home';

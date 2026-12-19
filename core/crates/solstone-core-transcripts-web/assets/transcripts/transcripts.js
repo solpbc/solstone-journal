@@ -1809,9 +1809,18 @@
           toMs: new Date(parts.year, parts.month, parts.date, 0, endMin, 0, 0).getTime(),
         };
       }
+      if (!Number.isFinite(windowSpan.fromMs) || !Number.isFinite(windowSpan.toMs)) {
+        return Promise.resolve({ has_data: false });
+      }
+      // Point-in-time segments (such as synced photos) have identical start
+      // and end minutes; query the 1-minute span covering that instant instead
+      // of sending an empty window that /app/body/api/window rejects with 400.
+      const toMs = windowSpan.toMs <= windowSpan.fromMs
+        ? windowSpan.fromMs + 60_000
+        : windowSpan.toMs;
       return fetchBodyWindow(
         new Date(windowSpan.fromMs).toISOString(),
-        new Date(windowSpan.toMs).toISOString(),
+        new Date(toMs).toISOString(),
         signal
       );
     }

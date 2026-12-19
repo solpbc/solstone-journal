@@ -68,17 +68,17 @@
 
   function formatBytes(bytes) {
     const value = Number(bytes) || 0;
-    if (value < 1024) return value + ' B';
-    const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+    if (value < 1000) return value + ' B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
     let amount = value;
-    let unit = 'KiB';
+    let unit = 'KB';
     for (let index = 1; index < units.length; index += 1) {
-      if (amount < 1024) break;
-      amount /= 1024;
+      if (amount < 1000) break;
+      amount /= 1000;
       unit = units[index];
     }
-    return amount >= 1024 && unit === 'TiB'
-      ? (amount / 1024).toFixed(1) + ' PiB'
+    return amount >= 1000 && unit === 'TB'
+      ? (amount / 1000).toFixed(1) + ' PB'
       : amount.toFixed(1) + ' ' + unit;
   }
 
@@ -159,10 +159,13 @@
   function markedRow(row) {
     const count = rowCount(row);
     const checked = selected.has(row.id);
+    const rowSize = typeof row.bytes === 'number' && Number.isFinite(row.bytes)
+      ? formatBytes(row.bytes)
+      : String(row.size ?? '');
     return '<article class="removals-card-row" data-removal-row data-mark-id="' + escapeHtml(row.id) + '">'
       + identity(identityText(row), row)
       + '<label class="removals-select">' + selectionLabel(row.id, checked) + '</label>'
-      + '<p class="removals-card-what">' + renderHtml('journal.window.home.originals.row.contents.count', [quantity(count), originalCount(count), ['size', String(row.size ?? '')]]) + '</p>'
+      + '<p class="removals-card-what">' + renderHtml('journal.window.home.originals.row.contents.count', [quantity(count), originalCount(count), ['size', rowSize]]) + '</p>'
       + '<button type="button" data-removal-action="approve" data-mark-id="' + escapeHtml(row.id) + '">'
       + renderHtml('journal.window.home.originals.copy.row.delete')
       + '</button>'
@@ -393,30 +396,43 @@
   function render() {
     if (!card || retired || mountedRoot !== document.querySelector('[data-home-root]')) return;
     renderGeneration += 1;
+    const pageHead = '<header class="removals-page-head">'
+      + '<a class="removals-back-link" href="/app/home/"><span aria-hidden="true">←</span> ' + renderHtml('journal.window.home.originals.back.today') + '</a>'
+      + '<h1 class="removals-page-title">' + renderHtml('journal.window.home.originals.page.title') + '</h1>'
+      + '</header>';
     const heading = '<h2 class="pulse-section-header">' + renderHtml('journal.window.home.originals.copy.card.heading') + '</h2><p>' + renderHtml('journal.window.home.originals.copy.card.subhead') + '</p>';
     if (listState === 'list.empty') {
-      card.innerHTML = '<section class="removals-card">' + heading
+      card.innerHTML = pageHead + '<section class="removals-card">' + heading
         + '<p>' + renderHtml('journal.window.home.originals.copy.card.empty') + '</p>' + outcomeHtml + operationHtml() + '</section>';
     } else if (listState === 'list.ready') {
       const totals = total();
-      card.innerHTML = '<section class="removals-card">' + heading
-        + '<p class="removals-card-total">'
-        + renderHtml('journal.window.home.originals.card.page.total', [quantity(totals.count), originalCount(totals.count), ['size', formatBytes(totals.bytes)]])
+      const totalItemsText = totalRows > 0
+        ? renderHtml('journal.window.home.originals.card.items.total', [
+            quantity(totalRows),
+            ['total_count', Number(totalRows).toLocaleString(window.JournalI18n.formatLocale)],
+          ])
+        : '';
+      const pageTotalText = totals.count > 0 || !totalItemsText
+        ? renderHtml('journal.window.home.originals.card.page.total', [quantity(totals.count), originalCount(totals.count), ['size', formatBytes(totals.bytes)]])
+        : '';
+      const summaryLine = [totalItemsText, pageTotalText].filter(Boolean).join(' · ');
+      card.innerHTML = pageHead + '<section class="removals-card">' + heading
+        + '<p class="removals-card-total">' + summaryLine
         + '</p><details class="removals-review"' + (expanded ? ' open' : '') + `><summary>${window.JournalI18n.renderHtml(rows.some(row => row.state === 'failed') ? 'journal.window.home.originals.review.unfinished' : 'journal.window.home.disclosure.label.review.originals')}</summary>`
         + listNoteHtml() + toolbarHtml() + '<p class="removals-card-scope">' + renderHtml('journal.window.home.originals.copy.page.selection') + '</p>' + cardRows()
         + pagesHtml()
         + finishHtml() + '</details>' + confirmationHtml() + outcomeHtml + operationHtml() + '</section>';
     } else if (listState === 'list.review_too_large') {
-      card.innerHTML = '<section class="removals-card">' + heading
+      card.innerHTML = pageHead + '<section class="removals-card">' + heading
         + rows.map(row => identity(identityText(row), row)).join('')
         + '<p data-removals-list-unavailable>' + renderHtml('journal.window.home.originals.copy.card.too.large') + '</p>'
         + '<p><a href="/app/support/">' + renderHtml('journal.window.home.originals.copy.card.support') + '</a></p>'
         + pagesHtml() + outcomeHtml + operationHtml() + '</section>';
     } else if (listState === 'list.loading') {
-      card.innerHTML = '<section class="removals-card">' + heading
+      card.innerHTML = pageHead + '<section class="removals-card">' + heading
         + '<p role="status">' + renderHtml('journal.window.home.originals.copy.card.loading') + '</p>' + operationHtml() + '</section>';
     } else {
-      card.innerHTML = '<section class="removals-card">' + heading
+      card.innerHTML = pageHead + '<section class="removals-card">' + heading
         + '<p data-removals-list-unavailable>' + renderHtml('journal.window.home.originals.copy.card.unavailable') + '</p>' + outcomeHtml + operationHtml() + '</section>';
     }
     wire();

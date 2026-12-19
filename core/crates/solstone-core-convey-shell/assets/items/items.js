@@ -13,6 +13,7 @@
   const SOURCES_PATH = '/app/sources/';
   const IMPORT_PATH = '/app/import/';
   const PAGE_LIMIT = 200;
+  const PHONE_PAGE_LIMIT = 50;
   const GALLERY_PAGE_LIMIT = 48;
 
   const KINDS = ['documents', 'notes', 'transcripts', 'photos', 'screenshots'];
@@ -79,7 +80,11 @@
     if (state.kind) params.set('kind', state.kind);
     if (state.sub && state.sub !== 'all') params.set('sub', state.sub);
     if (state.q) params.set('q', state.q);
-    const limit = (state.kind === 'photos' || state.kind === 'screenshots') ? GALLERY_PAGE_LIMIT : PAGE_LIMIT;
+    const narrowViewport = typeof global.matchMedia === 'function'
+      && global.matchMedia('(max-width: 640px)').matches;
+    const limit = (state.kind === 'photos' || state.kind === 'screenshots')
+      ? GALLERY_PAGE_LIMIT
+      : (narrowViewport ? PHONE_PAGE_LIMIT : PAGE_LIMIT);
     params.set('limit', String(limit));
     if (offset > 0) params.set('offset', String(offset));
     return `${LIST_API}?${params.toString()}`;

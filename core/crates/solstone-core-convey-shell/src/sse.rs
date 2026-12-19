@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::collections::HashMap;
 use std::convert::Infallible;
 use std::future::Future;
 use std::path::PathBuf;
 use std::pin::Pin;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::task::{Context, Poll};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use axum::response::IntoResponse;
 use axum::response::sse::{Event, KeepAlive, Sse};
@@ -26,6 +27,8 @@ type NextEvent = Pin<
                     Option<StartupReader>,
                     Option<Event>,
                     bool,
+                    bool,
+                    bool,
                 ),
             > + Send,
     >,
@@ -40,20 +43,85 @@ enum Received {
     Startup(Option<solstone_core_callosum::BrainStartupEvent>),
 }
 
+// Cache the latest live cortex status per journal root within the same 7 s
+// retention window supervisor uses (5 s tick + 2 s slack), so a newly opened
+// status page receives the live count immediately once supervisor confirms
+// cortex is running instead of waiting up to 5 s for the next cortex tick.
+// Cleared on bus loss, supervisor status-error, or supervisor reporting cortex down.
+const CORTEX_STATUS_TTL: Duration = Duration::from_secs(7);
+
+fn cortex_status_cache() -> &'static Mutex<HashMap<PathBuf, (Instant, serde_json::Value)>> {
+    static CACHE: OnceLock<Mutex<HashMap<PathBuf, (Instant, serde_json::Value)>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn remember_cortex_status(journal: &Option<PathBuf>, value: serde_json::Value) {
+    let Some(root) = journal.as_ref() else {
+        return;
+    };
+    if let Ok(mut map) = cortex_status_cache().lock() {
+        map.insert(root.clone(), (Instant::now(), value));
+    }
+}
+
+fn clear_cortex_status(journal: &Option<PathBuf>) {
+    let Some(root) = journal.as_ref() else {
+        return;
+    };
+    if let Ok(mut map) = cortex_status_cache().lock() {
+        map.remove(root);
+    }
+}
+
+fn recent_cortex_status(journal: &Option<PathBuf>) -> Option<Event> {
+    let root = journal.as_ref()?;
+    let map = cortex_status_cache().lock().ok()?;
+    let (at, value) = map.get(root)?;
+    if at.elapsed() > CORTEX_STATUS_TTL {
+        return None;
+    }
+    Event::default().json_data(value).ok()
+}
+
 // The response body owns the connection, including while waiting for a message.
 // Dropping the body drops the connection and signals its transport task to stop.
 struct LiveEvents {
     next: Option<NextEvent>,
     journal: Option<PathBuf>,
+    pending_cortex: Option<Event>,
+    cortex_replayed: bool,
+}
+
+fn supervisor_confirms_cortex_up(value: &serde_json::Value) -> bool {
+    let crashed_has_cortex = value
+        .get("crashed")
+        .and_then(|v| v.as_array())
+        .is_some_and(|arr| {
+            arr.iter()
+                .any(|item| item.get("name").and_then(|n| n.as_str()) == Some("cortex"))
+        });
+    if crashed_has_cortex {
+        return false;
+    }
+    value
+        .get("services")
+        .and_then(|v| v.as_array())
+        .is_some_and(|arr| {
+            arr.iter()
+                .any(|item| item.get("name").and_then(|n| n.as_str()) == Some("cortex"))
+        })
 }
 
 fn next_event(
     mut connection: CallosumSocketConnection,
     mut startup: Option<StartupReader>,
     journal: Option<PathBuf>,
+    cortex_replayed: bool,
 ) -> NextEvent {
     Box::pin(async move {
         let mut terminal = false;
+        let mut replay_cortex = false;
+        let mut saw_cortex = cortex_replayed;
         let event = loop {
             let received = if let Some(reader) = &mut startup {
                 tokio::select! {
@@ -84,6 +152,27 @@ fn next_event(
                             }
                             continue;
                         }
+                        if envelope.tract == "cortex"
+                            && envelope.event == "status"
+                            && let Ok(val) = serde_json::to_value(&envelope)
+                        {
+                            saw_cortex = true;
+                            remember_cortex_status(&journal, val);
+                        } else if envelope.tract == "supervisor" && envelope.event == "status-error"
+                        {
+                            clear_cortex_status(&journal);
+                        } else if envelope.tract == "supervisor" && envelope.event == "status" {
+                            if let Ok(val) = serde_json::to_value(&envelope)
+                                && supervisor_confirms_cortex_up(&val)
+                            {
+                                if !saw_cortex {
+                                    replay_cortex = true;
+                                    saw_cortex = true;
+                                }
+                            } else {
+                                clear_cortex_status(&journal);
+                            }
+                        }
                         break Some(Event::default().json_data(envelope).expect("JSON envelope"));
                     }
                     Some(CallosumReceiveEvent::Continuity {
@@ -92,11 +181,27 @@ fn next_event(
                         phase,
                     }) => {
                         let state = match phase {
-                            CallosumConnectionPhase::Connecting { .. } => "connecting",
-                            CallosumConnectionPhase::Unavailable { .. } => "unavailable",
+                            CallosumConnectionPhase::Connecting { attempt } => {
+                                if attempt > 1 {
+                                    clear_cortex_status(&journal);
+                                    saw_cortex = false;
+                                }
+                                "connecting"
+                            }
+                            CallosumConnectionPhase::Unavailable { .. } => {
+                                clear_cortex_status(&journal);
+                                saw_cortex = false;
+                                "unavailable"
+                            }
                             CallosumConnectionPhase::Connected => "connected",
-                            CallosumConnectionPhase::Gapped { .. } => "gapped",
+                            CallosumConnectionPhase::Gapped { .. } => {
+                                clear_cortex_status(&journal);
+                                saw_cortex = false;
+                                "gapped"
+                            }
                             CallosumConnectionPhase::Stopped { .. } => {
+                                clear_cortex_status(&journal);
+                                saw_cortex = false;
                                 terminal = true;
                                 "stopped"
                             }
@@ -114,7 +219,14 @@ fn next_event(
                 },
             }
         };
-        (connection, startup, event, terminal)
+        (
+            connection,
+            startup,
+            event,
+            terminal,
+            replay_cortex,
+            saw_cortex,
+        )
     })
 }
 
@@ -133,8 +245,10 @@ impl LiveEvents {
             cursor: BrainStartupCursor::default(),
         });
         Self {
-            next: Some(next_event(connection, startup, journal.clone())),
+            next: Some(next_event(connection, startup, journal.clone(), false)),
             journal,
+            pending_cortex: None,
+            cortex_replayed: false,
         }
     }
 }
@@ -151,18 +265,32 @@ impl Stream for LiveEvents {
     type Item = Result<Event, Infallible>;
 
     fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        if let Some(event) = self.pending_cortex.take() {
+            return Poll::Ready(Some(Ok(event)));
+        }
         let Some(next) = self.next.as_mut() else {
             return Poll::Ready(None);
         };
-        let Poll::Ready((connection, startup, event, terminal)) = next.as_mut().poll(cx) else {
+        let Poll::Ready((connection, startup, event, terminal, replay_cortex, saw_cortex)) =
+            next.as_mut().poll(cx)
+        else {
             return Poll::Pending;
         };
+        self.cortex_replayed = saw_cortex;
+        if replay_cortex && !terminal {
+            self.pending_cortex = recent_cortex_status(&self.journal);
+        }
         self.next = if terminal {
             None
         } else {
-            event
-                .as_ref()
-                .map(|_| next_event(connection, startup, self.journal.clone()))
+            event.as_ref().map(|_| {
+                next_event(
+                    connection,
+                    startup,
+                    self.journal.clone(),
+                    self.cortex_replayed,
+                )
+            })
         };
         Poll::Ready(event.map(Ok))
     }
@@ -1144,5 +1272,208 @@ mod tests {
 
         let _ = stop_tx.send(true);
         let _ = tokio::time::timeout(Duration::from_secs(2), bg).await;
+    }
+
+    #[tokio::test]
+    async fn cached_cortex_status_replays_only_after_supervisor_confirms_cortex_up() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path().to_path_buf();
+        let socket = journal.join("health/callosum.sock");
+        std::fs::create_dir_all(socket.parent().unwrap()).unwrap();
+        #[cfg(windows)]
+        let _namespace =
+            solstone_core_callosum::test_fixture::WindowsPipeNamespace::register(&socket);
+        let bus = solstone_core_callosum::CallosumSocketServer::bind(&socket)
+            .await
+            .unwrap();
+
+        // Stream 1 observes a live cortex:status envelope and populates the per-journal cache.
+        let response1 = events(journal.clone(), None, Arc::new(tokio::sync::Notify::new())).await;
+        let mut body1 = response1.into_body().into_data_stream();
+        let _hello1 = read_wire(&mut body1, "\n\n").await;
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while bus.client_count() < 1 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("stream 1 connected to Callosum");
+
+        let send_line = |sock: PathBuf, line: &'static str| async move {
+            tokio::task::spawn_blocking(move || {
+                let sender = solstone_core_callosum::CallosumOneShotSender::new(
+                    &sock,
+                    Duration::from_secs(2),
+                );
+                sender.send_line(line).unwrap();
+            })
+            .await
+            .unwrap();
+        };
+
+        send_line(
+            socket.clone(),
+            "{\"tract\":\"cortex\",\"event\":\"status\",\"running_uses\":3,\"uses\":[]}\n",
+        )
+        .await;
+        let _seen = tokio::time::timeout(
+            Duration::from_secs(3),
+            read_wire(&mut body1, "\"running_uses\":3"),
+        )
+        .await
+        .expect("stream 1 observed cortex status");
+
+        // Stream 2 opens cold: initial Connecting(attempt=1) must NOT clear the cache,
+        // and the cached cortex status must wait until supervisor confirms cortex is up.
+        let response2 = events(journal.clone(), None, Arc::new(tokio::sync::Notify::new())).await;
+        let mut body2 = response2.into_body().into_data_stream();
+        let hello2 = read_wire(&mut body2, "\n\n").await;
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while bus.client_count() < 2 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("stream 2 connected to Callosum");
+
+        send_line(
+            socket.clone(),
+            "{\"tract\":\"supervisor\",\"event\":\"status\",\"services\":[{\"name\":\"convey\"},{\"name\":\"cortex\"}],\"crashed\":[]}\n",
+        )
+        .await;
+        let rest2 = tokio::time::timeout(
+            Duration::from_secs(3),
+            read_wire(&mut body2, "\"running_uses\":3"),
+        )
+        .await
+        .expect("stream 2 received cached cortex status after supervisor confirmed cortex up");
+        let wire2 = format!("{hello2}{rest2}");
+
+        let parsed = frames(&wire2);
+        let hello_idx = parsed
+            .iter()
+            .position(|(ev, _)| *ev == Some("hello"))
+            .expect("hello frame");
+        let connecting_idx = parsed
+            .iter()
+            .position(|(ev, d)| *ev == Some("continuity") && d["state"] == "connecting");
+        let connected_idx = parsed
+            .iter()
+            .position(|(ev, d)| *ev == Some("continuity") && d["state"] == "connected")
+            .expect("continuity connected frame");
+        let sup_idx = parsed
+            .iter()
+            .position(|(ev, d)| {
+                ev.is_none() && d["tract"] == "supervisor" && d["event"] == "status"
+            })
+            .expect("supervisor status frame");
+        let cortex_idx = parsed
+            .iter()
+            .position(|(ev, d)| ev.is_none() && d["tract"] == "cortex" && d["event"] == "status")
+            .expect("replayed cortex status frame");
+        if let Some(connecting_idx) = connecting_idx {
+            assert!(
+                hello_idx < connecting_idx && connecting_idx < connected_idx,
+                "expected hello < connecting < connected, got: {wire2}"
+            );
+        }
+        assert!(
+            hello_idx < connected_idx && connected_idx < sup_idx && sup_idx < cortex_idx,
+            "expected hello < connected < supervisor < cortex status, got: {wire2}"
+        );
+        assert_eq!(parsed[cortex_idx].1["running_uses"], 3);
+
+        // Stream 3 opens while cache is still warm, but receives supervisor status
+        // reporting cortex crashed/absent: must clear cache and emit ZERO stale cortex status.
+        let response3 = events(journal.clone(), None, Arc::new(tokio::sync::Notify::new())).await;
+        let mut body3 = response3.into_body().into_data_stream();
+        let _hello3 = read_wire(&mut body3, "\n\n").await;
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while bus.client_count() < 3 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("stream 3 connected to Callosum");
+
+        send_line(
+            socket.clone(),
+            "{\"tract\":\"supervisor\",\"event\":\"status\",\"services\":[{\"name\":\"convey\"}],\"crashed\":[{\"name\":\"cortex\",\"phase\":\"crashed\"}]}\n",
+        )
+        .await;
+        send_line(
+            socket.clone(),
+            "{\"tract\":\"test\",\"event\":\"after-crash\"}\n",
+        )
+        .await;
+        let wire3 = tokio::time::timeout(
+            Duration::from_secs(3),
+            read_wire(&mut body3, "\"after-crash\""),
+        )
+        .await
+        .expect("stream 3 observed post-crash marker");
+        assert!(
+            !wire3.contains("\"tract\":\"cortex\""),
+            "crashed cortex must never replay stale cached status: {wire3}"
+        );
+        assert!(
+            recent_cortex_status(&Some(journal.clone())).is_none(),
+            "supervisor status reporting cortex down must clear cache"
+        );
+
+        // supervisor:status-error must also clear any cached cortex status.
+        remember_cortex_status(
+            &Some(journal.clone()),
+            json!({"tract": "cortex", "event": "status", "running_uses": 1, "uses": []}),
+        );
+        send_line(
+            socket.clone(),
+            "{\"tract\":\"supervisor\",\"event\":\"status-error\",\"error\":\"stalled\"}\n",
+        )
+        .await;
+        let _err = tokio::time::timeout(
+            Duration::from_secs(3),
+            read_wire(&mut body1, "\"status-error\""),
+        )
+        .await
+        .expect("stream 1 observed supervisor status-error");
+        assert!(
+            recent_cortex_status(&Some(journal.clone())).is_none(),
+            "supervisor:status-error must clear cached cortex status"
+        );
+    }
+
+    #[tokio::test]
+    async fn cached_cortex_status_not_replayed_when_bus_unavailable() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = Some(dir.path().to_path_buf());
+        remember_cortex_status(
+            &journal,
+            json!({"tract": "cortex", "event": "status", "running_uses": 2, "uses": []}),
+        );
+
+        let connection = CallosumSocketConnection::with_retry_source(
+            "unused.sock",
+            Map::new(),
+            1,
+            Box::new(ClosedRetries),
+        );
+        let response = Sse::new(LiveEvents::new(connection, None, journal.clone())).into_response();
+        let mut body = response.into_body().into_data_stream();
+        let wire = tokio::time::timeout(Duration::from_secs(1), async {
+            let mut wire = String::new();
+            while let Some(chunk) = body.next().await {
+                wire.push_str(std::str::from_utf8(&chunk.unwrap()).unwrap());
+            }
+            wire
+        })
+        .await
+        .expect("stopped stream closes");
+        assert!(
+            !wire.contains("\"tract\":\"cortex\""),
+            "must not replay cached status when bus is unavailable: {wire}"
+        );
+        assert!(wire.contains("\"state\":\"stopped\""), "{wire}");
+        assert!(recent_cortex_status(&journal).is_none());
     }
 }

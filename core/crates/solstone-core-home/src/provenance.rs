@@ -542,7 +542,13 @@ pub fn resolve_stream_label(table: &StreamLabelTable, name: &str) -> ProvenanceP
         .iter()
         .find(|row| row.name == name)
         .map(|row| row.part.clone())
-        .unwrap_or(ProvenancePart::Unknown)
+        .unwrap_or_else(|| {
+            if name == solstone_core_segment::PHOTOS_SOURCE {
+                ProvenancePart::Photos
+            } else {
+                ProvenancePart::Unknown
+            }
+        })
 }
 
 pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> String {
@@ -719,6 +725,12 @@ pub fn rendered_stream_labels(table: &StreamLabelTable) -> Option<BTreeMap<Strin
         result.insert(row.name.clone(), rendered);
     }
 
+    // The built-in photo-library stream writes segments under `photos/` without
+    // requiring a separate `streams/photos.json` registry file.
+    result
+        .entry(solstone_core_segment::PHOTOS_SOURCE.to_owned())
+        .or_insert_with(|| provenance_label(&ProvenancePart::Photos, None));
+
     Some(result)
 }
 
@@ -863,6 +875,9 @@ pub fn agent_stream_labels(table: &StreamLabelTable) -> BTreeMap<String, String>
         result.insert(name, label);
     }
     result
+        .entry(solstone_core_segment::PHOTOS_SOURCE.to_owned())
+        .or_insert_with(|| "photos".to_owned());
+    result
 }
 
 /// What a label says, as parts a page can compare without reading its words:
@@ -877,33 +892,38 @@ pub fn rendered_stream_says(table: &StreamLabelTable) -> Option<BTreeMap<String,
     if table.status == LabelTableStatus::Failed {
         return None;
     }
-    Some(
-        table
-            .rows
-            .iter()
-            .map(|row| {
-                let says = match &row.part {
-                    ProvenancePart::Import { .. } => StreamLabelSays {
-                        what: None,
-                        imported: true,
-                    },
-                    ProvenancePart::Photos => StreamLabelSays {
-                        what: Some("photos"),
-                        imported: false,
-                    },
-                    ProvenancePart::Bound { what, .. } => StreamLabelSays {
-                        what: what.map(|what| what.as_str()),
-                        imported: false,
-                    },
-                    _ => StreamLabelSays {
-                        what: None,
-                        imported: false,
-                    },
-                };
-                (row.name.clone(), says)
-            })
-            .collect(),
-    )
+    let mut result: BTreeMap<String, StreamLabelSays> = table
+        .rows
+        .iter()
+        .map(|row| {
+            let says = match &row.part {
+                ProvenancePart::Import { .. } => StreamLabelSays {
+                    what: None,
+                    imported: true,
+                },
+                ProvenancePart::Photos => StreamLabelSays {
+                    what: Some("photos"),
+                    imported: false,
+                },
+                ProvenancePart::Bound { what, .. } => StreamLabelSays {
+                    what: what.map(|what| what.as_str()),
+                    imported: false,
+                },
+                _ => StreamLabelSays {
+                    what: None,
+                    imported: false,
+                },
+            };
+            (row.name.clone(), says)
+        })
+        .collect();
+    result
+        .entry(solstone_core_segment::PHOTOS_SOURCE.to_owned())
+        .or_insert(StreamLabelSays {
+            what: Some("photos"),
+            imported: false,
+        });
+    Some(result)
 }
 
 /// Guard against leaking FQDNs/hostnames (`.`) or filesystem paths (`/`, `\`).
@@ -3390,5 +3410,28 @@ mod tests {
             assert!(!after.contains_key("glow_alpha"));
             assert!(!after.contains_key("mac_glow"));
         }
+    }
+
+    #[test]
+    fn builtin_photos_stream_renders_without_stream_record_file() {
+        let root = make_journal();
+        let table = load_stream_labels(root.path());
+        assert_eq!(table.status, LabelTableStatus::Complete);
+        assert_eq!(
+            resolve_stream_label(&table, solstone_core_segment::PHOTOS_SOURCE),
+            ProvenancePart::Photos
+        );
+        let labels = rendered_stream_labels(&table).expect("labels");
+        assert_eq!(labels.get("photos").map(String::as_str), Some("photos"));
+        let agent = agent_stream_labels(&table);
+        assert_eq!(agent.get("photos").map(String::as_str), Some("photos"));
+        let says = rendered_stream_says(&table).expect("says");
+        assert_eq!(
+            says.get("photos"),
+            Some(&StreamLabelSays {
+                what: Some("photos"),
+                imported: false,
+            })
+        );
     }
 }

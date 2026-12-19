@@ -287,12 +287,14 @@
     </div>
     <div id="version-section" style="margin-top: 12px;">
       <h4 style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600;">{{journal.window.shell.version}}</h4>
-      <span id="version-text" style="font-size: 13px; color: var(--ink-faint);">{{journal.window.shell.version.unknown}}</span>
-      <a href="https://solstone.app/install#updating" target="_blank" rel="noreferrer" referrerpolicy="no-referrer" style="margin-left: 8px; font-size: 13px;">{{journal.window.shell.update.link}}</a>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px;">
+        <span id="version-text" style="font-size: 13px; color: var(--ink-faint);">{{journal.window.shell.version.unknown}}</span>
+        <a href="https://solstone.app/install#updating" target="_blank" rel="noreferrer" referrerpolicy="no-referrer" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 13px;">{{journal.window.shell.update.link}}</a>
+      </div>
       <div id="security-text" style="margin-top: 4px; font-size: 13px; display: none;"></div>
       <div id="automatic-update-text" style="margin-top: 4px; font-size: 13px; display: none;"></div>
     </div>
-    <p style="margin-top: 16px;"><a id="notice-history-link" href="/app/notifications/">{{journal.window.notifications.door.cta}}</a> <span id="notice-history-count"></span></p>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; padding: 4px 0 12px; border-bottom: 1px solid var(--hairline);"><a id="notice-history-link" href="/app/notifications/" style="display: inline-flex; align-items: center; min-height: 44px;">{{journal.window.notifications.door.cta}}</a> <span id="notice-history-count" style="font-size: 13px; color: var(--ink-soft);"></span></div>
     <div id="quiet-notifs-section" style="margin-top: 16px; scroll-margin-top: 72px;">
       <h3 id="quiet-notifs-heading" style="margin-bottom: 4px;"><span id="quiet-notifs-label">{{journal.window.shell.notifications.quiet}}</span></h3>
       <p id="quiet-notifs-explainer" style="margin: 0 0 8px; font-size: 13px; color: var(--ink-faint-paper);">{{journal.window.shell.notifications.quiet.explanation}}</p>

@@ -283814,6 +283814,20 @@
       ]
     },
     {
+      "id": "journal.window.health.work.hold.summary.all",
+      "source": "7c3eae89eb3fa8f19d6412c10336d2ef0ce7f06b7af67d45c4dfd82a9052b80e",
+      "contract": "b61be15ccbd958a2e66f7059bd459946c6dc36a5563fe6e9a7f008ac4203974a",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.hold.summary.retryable",
+      "source": "90e6d223b494af750020ddb86c6e25b452554921d8442b18b5696fd4b9da2468",
+      "contract": "89edec02ee3216bdad7bf3ed2a00508b044c6695a63022affc829de93033df84",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.health.work.hold.tasks.current",
       "source": "263b107219644697d4b2f02c1dc899dd7df0ae1eab6b6bf08f5a9ec13159ebb6",
       "contract": "7653c9c10584815277fee00d18a6850d906e11424400ae5ed2e5f496e00a3195",
@@ -295353,6 +295367,13 @@
       ]
     },
     {
+      "id": "journal.window.home.originals.back.today",
+      "source": "b73221d88d79e6ea72ce09ba61df07d4fb2feb4e6756e857b03bbc030f8f7e7e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.home.originals.bulk.limit",
       "source": "2d1a8511d5812f39c03bb0a9bd8497532569aa4f204cb8df241dba0d3ede32d8",
       "contract": "3dd80975d8d9c79022a6617158b3244397460aa7018d520309e5fcbb1e987774",
@@ -295537,6 +295558,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.home.originals.card.items.total",
+      "source": "9931b0fc4c5ba18b0122edcc84bbaf59a5dde343ea23e995a12790403f0cd7fa",
+      "contract": "30c33a38de9a3d2b221cfd86e1f5ec7098251943121bf8cb7a3a88991aa37568",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.home.originals.card.page.total",
@@ -300001,6 +300029,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.home.originals.page.title",
+      "source": "341ae30ec1337319c9cf5d5b20d09c9ceddf580bf53e3cf316928b087f5f162a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.home.originals.receipt.deleted",
@@ -334972,7 +335007,7 @@
     },
     {
       "id": "journal.window.import.guide.day.one.review",
-      "source": "fa223fc3dc3bce67d635698324a3d72b07a5654805267eccd332dc5729a0c290",
+      "source": "e6a718dd826fadb692a619e251633fe80fb27cf3f0d94da9c20f0e08bedb5b9c",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "baf2636fb03e8735d6d612e919d39456e8165f20ce65ba085e87af3788c977e9",
       "locales": [
@@ -358036,7 +358071,7 @@
     },
     {
       "id": "journal.window.import.scope.desktop.export.zip",
-      "source": "65c7c7e875e8ffb7216df3e047fd2dda4399598f1ea25f02522c25d142ce36ae",
+      "source": "472c4d1cc6f27ae9e4504017daef494859f18b6cf1fda1e18d6bf4ec43a6ad00",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -412169,7 +412204,7 @@
     },
     {
       "id": "journal.window.map.visible.text.to.remove.a.visit.or.stay",
-      "source": "5fec51e8003162bf33f0cacd6f93f2beef02e55dd66a04e4964ca88745e31185",
+      "source": "634ee26c20f47665b5d592bd6a7a863447f67b2de2c9a75b644199ef1e66729d",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [

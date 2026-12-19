@@ -1304,6 +1304,12 @@
   .import-table td.import-at-cell { grid-column: 1 / -1; font-size: .85em; color: var(--ink-soft); }
   .import-table td.import-at-cell::before { content: 'imported at '; }
   .import-table td.source-cell { overflow-wrap: anywhere; }
+  .import-table tr[data-no-file="1"] td.import-file-cell,
+  .import-table tr[data-no-day="1"] td.import-day-cell,
+  .import-table tr[data-no-source="1"] td.source-cell,
+  .import-table tr[data-no-stats="1"] td.stats-cell { display: none; }
+  .import-table tr[data-no-file="1"]:not([data-no-source="1"]) td.source-cell { grid-column: 1 / -1; grid-row: 1; }
+  .import-table tr[data-no-file="1"]:not([data-no-source="1"]) td.source-cell .import-source-label { font-weight: 600; }
   .import-table--picking tbody tr { position: relative; padding-left: 2.5em; grid-template-columns: minmax(min-content, 1fr) auto; }
   .import-table--picking td.source-cell { overflow-wrap: normal; }
   .import-table--picking td.import-pick-col { position: absolute; left: 4px; top: 12px; width: auto; }
@@ -1722,13 +1728,22 @@
 }
 .import-catalog-facets {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.import-catalog-facets::-webkit-scrollbar {
+  display: none;
 }
 .import-catalog-facets[data-search-active="true"] .import-facet-pill {
   opacity: 0.72;
 }
 .import-facet-pill {
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-height: 44px;
   padding: 6px 14px;
   border-radius: 999px;
@@ -1807,6 +1822,7 @@
 @media (max-width: 720px) {
   .import-dropzone { padding: 16px; }
   .import-catalog-search-wrap { max-width: none; width: 100%; }
+  .import-catalog-facets[data-search-active="true"] { display: none; }
   .import-blog-guides a { min-height: 44px; }
 }
 </style>
@@ -2745,7 +2761,11 @@ function renderCatalogFacets() {
   const hadSearch = host.getAttribute('data-search-active') === 'true';
   if (hasSearch && !hadSearch) host.setAttribute('data-search-active', 'true');
   else if (!hasSearch && hadSearch) host.removeAttribute('data-search-active');
-  drawMarkup(host, cachedCategories.map(cat => {
+  const orderedCategories = [
+    ...cachedCategories.filter(cat => cat.slug === 'all'),
+    ...cachedCategories.filter(cat => cat.slug !== 'all'),
+  ];
+  drawMarkup(host, orderedCategories.map(cat => {
     const pressed = activeCatalogFacet === cat.slug ? 'true' : 'false';
     return `<button type="button" class="import-facet-pill" data-import-facet="${escapeHtml(cat.slug)}" aria-pressed="${pressed}">${escapeHtml(cat.label)}</button>`;
   }).join(''));
@@ -3836,7 +3856,8 @@ function renderImportRow(imp, picking = false) {
   const recordedDisplay = typeof imp.source_display === 'string' ? imp.source_display.trim() : '';
   const recordedIsFilename = /\.[a-z0-9]{2,5}$/i.test(recordedDisplay);
   const sourceDisplayText = sourceLabel(imp);
-  const fileDisplay = imp.original_filename || (recordedIsFilename ? recordedDisplay : '') || '—';
+  const hasFilename = Boolean(imp.original_filename || (recordedIsFilename ? recordedDisplay : ''));
+  const fileDisplay = hasFilename ? (imp.original_filename || recordedDisplay) : '—';
   const sourceCell = sourceDisplayText
     ? renderSourceDisplay(imp.source_type || '', sourceDisplayText, sourceDisplayText)
     : '—';
@@ -3860,12 +3881,26 @@ function renderImportRow(imp, picking = false) {
   }
   const encodedId = encodeURIComponent(imp.timestamp);
 
+  const origins = { browser:'browser', cli:'cli', linux:'linux', macos:'macos', windows:'windows', ios:'ios', android:'android', desktop:'desktop', mobile:'mobile', mobile_share:'mobile', mobile_photos:'mobile' };
+  const originKey = Object.hasOwn(origins, imp.imported_via) ? origins[imp.imported_via] : null;
+  const rawHandle = typeof imp.observer_handle === 'string' ? imp.observer_handle.trim() : '';
+  const looksOpaqueKey = rawHandle.length >= 24 && /^[A-Za-z0-9_-]+$/.test(rawHandle);
+  const origin = rawHandle && !looksOpaqueKey
+    ? handoffText('device', [['device', rawHandle]])
+    : originKey ? handoffText('origin.' + originKey) : '';
+  const sourceEmpty = !sourceDisplayText && !origin;
+  const statsEmpty = !statsText || statsText === '—';
+
   const picked = picking && importPick.ids.has(imp.timestamp);
   const note = picking ? importPick.notes.get(imp.timestamp) : null;
   const rowClasses = [];
   if (picked) rowClasses.push('import-row--picked');
   if (needsReview) rowClasses.push('import-row--review');
   let html = `<tr${rowClasses.length ? ` class="${rowClasses.join(' ')}"` : ''} data-import-id="${escapeHtml(imp.timestamp)}" data-source-type="${escapeHtml(imp.source_type || '')}" data-deletable="${imp.deletable === true}"`;
+  if (!hasFilename) html += ' data-no-file="1"';
+  if (!imp.target_day) html += ' data-no-day="1"';
+  if (sourceEmpty) html += ' data-no-source="1"';
+  if (statsEmpty) html += ' data-no-stats="1"';
   if (isArchive) {
     html += ` data-saved="${imp.saved ?? 0}" data-remaining="${imp.remaining ?? 0}" data-left-out="${imp.left_out ?? 0}" data-processing="${imp.processing ?? 0}" data-unavailable="${imp.unavailable_parts ?? 0}"`;
   }
@@ -3881,19 +3916,15 @@ function renderImportRow(imp, picking = false) {
     html += '—';
   }
   html += '</td>';
-  html += `<td class="import-file-cell">${escapeHtml(fileDisplay)}${note ? `<div class="import-row-note">${escapeHtml(IMPORT_DELETE_COPY.notes[note] || IMPORT_DELETE_COPY.notes.other)}</div>` : ''}</td>`;
-  const origins = { browser:'browser', cli:'cli', linux:'linux', macos:'macos', windows:'windows', ios:'ios', android:'android', desktop:'desktop', mobile:'mobile', mobile_share:'mobile', mobile_photos:'mobile' };
-  const originKey = Object.hasOwn(origins, imp.imported_via) ? origins[imp.imported_via] : null;
-  const rawHandle = typeof imp.observer_handle === 'string' ? imp.observer_handle.trim() : '';
-  const looksOpaqueKey = rawHandle.length >= 24 && /^[A-Za-z0-9_-]+$/.test(rawHandle);
-  const origin = rawHandle && !looksOpaqueKey
-    ? handoffText('device', [['device', rawHandle]])
-    : originKey ? handoffText('origin.' + originKey) : '';
-  html += `<td class="source-cell"><div class="import-source-label">${sourceCell}</div>${origin ? '<div>' + escapeHtml(origin) + '</div>' : ''}</td>`;
+  const noteHtml = note ? `<div class="import-row-note">${escapeHtml(IMPORT_DELETE_COPY.notes[note] || IMPORT_DELETE_COPY.notes.other)}</div>` : '';
+  const noteInSource = !hasFilename && !sourceEmpty;
+  const noteInStatus = !hasFilename && sourceEmpty;
+  html += `<td class="import-file-cell">${escapeHtml(fileDisplay)}${hasFilename ? noteHtml : ''}</td>`;
+  html += `<td class="source-cell"><div class="import-source-label">${sourceCell}</div>${origin ? '<div>' + escapeHtml(origin) + '</div>' : ''}${noteInSource ? noteHtml : ''}</td>`;
   if (needsReview) {
     statusDetail += `<div><a class="import-review-link" href="/app/import/${encodedId}">${window.JournalI18n.renderHtml('journal.window.import.ox.history.review.link')}</a></div>`;
   }
-  html += `<td class="status-cell"><span class="import-status ${statusClass}">${statusText}</span>${statusDetail}</td>`;
+  html += `<td class="status-cell"><span class="import-status ${statusClass}">${statusText}</span>${statusDetail}${noteInStatus ? noteHtml : ''}</td>`;
   html += `<td class="stats-cell import-stats-cell">${statsText}</td>`;
   html += `<td class="nowrap import-at-cell">${importedAt}</td>`;
   html += '</tr>';
@@ -4466,8 +4497,10 @@ function paintImportPick() {
     const shown = row.querySelector('.import-row-note');
     if (shown && shown.textContent === words) return;
     shown?.remove();
-    const fileCell = row.querySelector('.import-file-cell');
-    if (words && fileCell) fileCell.append(importDeleteEl('div', 'import-row-note', words));
+    const noteHost = row.getAttribute('data-no-file') === '1'
+      ? (row.getAttribute('data-no-source') === '1' ? row.querySelector('.status-cell') : row.querySelector('.source-cell'))
+      : row.querySelector('.import-file-cell');
+    if (words && noteHost) noteHost.append(importDeleteEl('div', 'import-row-note', words));
   });
 }
 

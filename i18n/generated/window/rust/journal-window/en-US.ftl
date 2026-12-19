@@ -11282,6 +11282,16 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e7768617
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7374616c65 = set-aside work was last checked { $checked_at }. checking its status again.
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e616c6c = { $i18nCategory ->
+    [one] { $total } item on hold across your journal.
+   *[other] { $total } items on hold across your journal.
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e726574727961626c65 = { $i18nCategory ->
+    [one] { $total } item on hold across your journal · { $retryable } can be tried again.
+   *[other] { $total } items on hold across your journal · { $retryable } can be tried again.
+}
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7461736b732e63757272656e74 = { $i18nCategory ->
     [one] { $scope }: { $count } task on hold for a safety check.
    *[other] { $scope }: { $count } tasks on hold for a safety check.
@@ -11897,6 +11907,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e7374617475732e756e617661696
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e776f726b2e6469642e6e6f742e66696e697368 = some overnight work didn't finish.
 
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e6261636b2e746f646179 = back to today
+
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e6c696d6974 = choose up to { $selection_limit } items at a time. nothing was deleted.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e73656c656374696f6e2e636f756e74 = { $i18nCategory ->
@@ -11905,6 +11917,11 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e73656c656
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e73656c656374696f6e2e6f7665722e636170 = { $selected_count } selected. one action covers up to { $selection_limit }.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636172642e6974656d732e746f74616c = { $i18nCategory ->
+    [one] { $total_count } item waiting
+   *[other] { $total_count } items waiting
+}
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636172642e706167652e746f74616c = { $i18nCategory ->
     [one] on this page: 1 original · { $size }
@@ -12112,6 +12129,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e68656164696e672e636
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e706167652e6974656d2e72616e6765 = items { $first_item }–{ $last_item } of { $total_items }
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e706167652e7469746c65 = originals to review
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726563656970742e64656c65746564 = { $i18nCategory ->
     [one] deleted 1 original.
@@ -13463,7 +13482,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e6578706f7274 = in { "Day One" }, export your journal as { "JSON" } and include the media you want to bring in. keep the export zipped.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577 = open the { "ZIP" } in the solstone app. once your journal has checked it, choose a date range to see how many days the import will change and about how many thoughts it will take.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577 = upload the { "ZIP" } below. once your journal has checked it, choose a date range to see how many days the import will change.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274 = in { "Daylio" }, open { "More" }, then { "Export Entries" }, and choose { "CSV" }.
 
@@ -14480,7 +14499,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e626c6f672e6578706f7274 
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e63616c656e6461722e66696c65 = calendar file
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e6465736b746f702e6578706f72742e7a6970 = export ZIP · computer only
+m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e6465736b746f702e6578706f72742e7a6970 = export ZIP · best on computer
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e646f63756d656e742e66696c65 = document
 
@@ -16534,7 +16553,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e74686572652e732
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e74686572652e732e6e6f2e7374726565742e6d61702e746865 = there's no street map. the names are the ones that came with your journal or that you downloaded, and no map service is asked for anything.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e746f2e72656d6f76652e612e76697369742e6f722e73746179 = to remove a visit or stay, open its day and delete its segments in transcripts. a place lasts as long as a segment it came from does.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e746f2e72656d6f76652e612e76697369742e6f722e73746179 = to remove a visit or stay, open its day and delete its entries in transcripts. a place lasts as long as a visit or stay at it does.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776861742e796f752e63616c6c2e612e706c6163652e61 = what you call a place, a name or home or work, is used in search and by your journal's own thinking, and an agent that may see transcripts across your whole journal can read it.
 

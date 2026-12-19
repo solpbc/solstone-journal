@@ -1,0 +1,30 @@
+{
+  "description": "Today originals sub-page. Whole-list count of items waiting for review.",
+  "context": "Journal window. Today originals sub-page summary showing total items across all pages.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "total_count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "9931b0fc4c5ba18b0122edcc84bbaf59a5dde343ea23e995a12790403f0cd7fa",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -3442,6 +3442,15 @@ journal.window.home.originals.card.page.total = { $quantity ->
    *[other] on this page: { $original_count } originals · { $size }
     }
 
+journal.window.home.originals.back.today = back to today
+
+journal.window.home.originals.page.title = originals to review
+
+journal.window.home.originals.card.items.total = { $quantity ->
+    [one] { $total_count } item waiting
+   *[other] { $total_count } items waiting
+    }
+
 journal.window.home.originals.confirm.bulk.delete.first = this deletes { $original_count } originals.
 
 journal.window.home.originals.confirm.bulk.delete.third = nothing else goes with them.
@@ -12409,7 +12418,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = there's no street map.
 
 journal.window.map.visible.text.there.s.no.street.map.the = there's no street map. the names are the ones that came with your journal or that you downloaded, and no map service is asked for anything.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = to remove a visit or stay, open its day and delete its segments in transcripts. a place lasts as long as a segment it came from does.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = to remove a visit or stay, open its day and delete its entries in transcripts. a place lasts as long as a visit or stay at it does.
 
 journal.window.map.visible.text.what.you.call.a.place.a = what you call a place, a name or home or work, is used in search and by your journal's own thinking, and an agent that may see transcripts across your whole journal can read it.
 
@@ -24529,6 +24538,16 @@ journal.window.health.work.hold.retry.all.open = { $quantity ->
        *[other] try all { $count } again
     }
 
+journal.window.health.work.hold.summary.all = { $quantity ->
+        [one] { $total } item on hold across your journal.
+       *[other] { $total } items on hold across your journal.
+    }
+
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+        [one] { $total } item on hold across your journal · { $retryable } can be tried again.
+       *[other] { $total } items on hold across your journal · { $retryable } can be tried again.
+    }
+
 journal.window.health.work.hold.retry.all.body = { $quantity ->
         [one] { $count } set-aside item will be tried again. if it still can't run, it stays set aside.
        *[other] { $count } set-aside items will be tried again. any that still can't run stay set aside.
@@ -28904,7 +28923,7 @@ journal.window.import.source.day.one.upload.prompt = choose the { $slot3 } from 
 
 journal.window.import.guide.day.one.export = in { $slot1 }, export your journal as { $slot2 } and include the media you want to bring in. keep the export zipped.
 
-journal.window.import.guide.day.one.review = open the { $slot1 } in the solstone app. once your journal has checked it, choose a date range to see how many days the import will change and about how many thoughts it will take.
+journal.window.import.guide.day.one.review = upload the { $slot1 } below. once your journal has checked it, choose a date range to see how many days the import will change.
 
 journal.window.import.guide.day.one.copy = keeping the original saves the whole { $slot1 }, including entries outside the dates you choose.
 
@@ -29275,7 +29294,7 @@ journal.window.import.scope.export.csv = export CSV
 
 journal.window.import.scope.blog.export = blog export
 
-journal.window.import.scope.desktop.export.zip = export ZIP · computer only
+journal.window.import.scope.desktop.export.zip = export ZIP · best on computer
 
 journal.window.import.scope.notebook.file = notebook file
 

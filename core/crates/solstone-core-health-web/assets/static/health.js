@@ -1133,6 +1133,8 @@
   function renderBacklogVerdict(line, data, stuckCount) {
     const day = typeof data.oldest_pending_day === 'string' ? data.oldest_pending_day : '';
     const pending = Number(data.pending_days) || 0;
+    state.backlogPendingDay = day;
+    state.backlogPendingDays = pending;
     const label = day ? window.JournalFormat.day(day) : '';
     if (!day || !label) {
       line.textContent = data.scope ? window.JournalI18n.render('journal.window.health.backlog.verdict.scoped', [['scope', data.scope], ['verdict', data.verdict || '']]) : data.verdict || '';
@@ -1156,7 +1158,14 @@
   function goToWaitingWork(event) {
     event?.preventDefault?.();
     const held = document.getElementById('processingHolds');
-    if (held && !held.hidden) {
+    const setAside = setAsideHolds();
+    const pendingDay = state.backlogPendingDay || '';
+    const pendingDays = Number(state.backlogPendingDays) || 0;
+    const hasRelevantHold = queuedWorkHolds(state.heldWorkSnapshot).length > 0
+      || (pendingDays === 1
+        ? Boolean(pendingDay && setAside.some(hold => hold.day === pendingDay))
+        : setAside.length > 0);
+    if (held && !held.hidden && hasRelevantHold) {
       openHeldWork();
       return;
     }
@@ -2924,6 +2933,10 @@
         el.classList.add('unavailable');
       }
     }
+    if (elements.agentsValue && !state.cortexSeen) {
+      elements.agentsValue.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
+      elements.agentsValue.classList.add('unavailable');
+    }
     updateVitalsA11y();
     // The brain card narrates its own pending state, so it has to hear the
     // same timeout the vitals do (F-16).
@@ -3186,6 +3199,21 @@
     return holds;
   }
 
+  function formatHoldItemLabel(day, segment, talent) {
+    const dayLabel = (typeof day === 'string' && /^\d{8}$/.test(day))
+      ? (typeof window.JournalFormat?.dayFull === 'function'
+          ? window.JournalFormat.dayFull(day)
+          : (typeof window.JournalFormat?.day === 'function' ? window.JournalFormat.day(day) : day))
+      : day;
+    const timeLabel = (typeof segment === 'string' && segment.trim())
+      ? (typeof window.JournalFormat?.segmentTimeOfDay === 'function'
+          ? window.JournalFormat.segmentTimeOfDay(segment, { omitMissing: true })
+          : null)
+      : null;
+    const when = [dayLabel, timeLabel].filter(Boolean).join(' · ');
+    return [when || day, talent].filter(Boolean).join(' · ');
+  }
+
   function setAsideHolds() {
     const inventory = state.work?.inventory;
     const records = new Map((state.work?.retry_records || []).map(record => [record.id, record]));
@@ -3193,14 +3221,14 @@
     const holds = (inventory?.holds || []).filter(hold => hold.reason !== 'backfill_paused').map((hold, index) => ({
       key: hold.retry_unit ? 'unit:' + hold.retry_unit : 'work:' + [hold.day, hold.stream, hold.segment, hold.reason].join(':'),
       unit: hold.retry_unit, day: hold.day, reason: hold.reason, count: hold.count || 1,
-      label: [hold.day, hold.segment, talentName(records.get(hold.retry_unit)?.unit?.talent)].filter(Boolean).join(' · '),
+      label: formatHoldItemLabel(hold.day, hold.segment, talentName(records.get(hold.retry_unit)?.unit?.talent)),
       evidence: records.get(hold.retry_unit) || hold,
     }));
     const days = new Set(holds.map(hold => hold.day));
     for (const row of state.legacyHolds || []) {
       if (!days.has(row.day)) holds.push({ key: 'day:' + row.day, day: row.day,
         displayReason: row.reason, talent: typeof row.talent === 'string' ? row.talent : '',
-        label: [row.day, row.talent && talentName(row.talent)].filter(Boolean).join(' · '), evidence: row });
+        label: formatHoldItemLabel(row.day, '', row.talent && talentName(row.talent)), evidence: row });
     }
     const backfillError = state.work?.backfill?.consolidation_error;
     if (typeof backfillError === 'string' && backfillError.trim()) {
@@ -3268,13 +3296,41 @@
   function renderHeldWork() {
     const section = document.getElementById('processingHolds');
     if (!section) return;
-    const holds = [...queuedWorkHolds(state.heldWorkSnapshot), ...setAsideHolds()];
+    const setAside = setAsideHolds();
+    const queuedHolds = queuedWorkHolds(state.heldWorkSnapshot);
+    const holds = [...queuedHolds, ...setAside];
     const inventory = state.work?.inventory;
     const workStale = inventory && !(Date.now() >= inventory.as_of_ms
         && Date.now() - Math.max(inventory.as_of_ms, inventory.next_pass_ms ?? inventory.as_of_ms) < 180000);
     const current = state.heldWorkCurrent && !workStale && !state.work?.error;
     section.hidden = current && holds.length === 0;
     section.dataset.current = String(current);
+    const summaryEl = section.querySelector('[data-held-work-summary]');
+    if (summaryEl) {
+      const queueAggregate = queuedHolds.find(hold => hold.key === 'queue');
+      const countedHolds = [...(queueAggregate ? [queueAggregate] : queuedHolds), ...setAside];
+      const totalItems = countedHolds.reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
+      const retryableItems = countedHolds
+        .filter(hold => !unretryableHold(hold))
+        .reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
+      const fmtInt = (value) => Number(value || 0).toLocaleString(window.JournalI18n.formatLocale);
+      if (totalItems > 0) {
+        summaryEl.hidden = false;
+        summaryEl.textContent = (retryableItems > 0 && retryableItems < totalItems)
+          ? window.JournalI18n.render('journal.window.health.work.hold.summary.retryable', [
+              ['total', fmtInt(totalItems)],
+              ['retryable', fmtInt(retryableItems)],
+              ['total_quantity', window.JournalI18n.cardinalQuantity(totalItems)],
+            ])
+          : window.JournalI18n.render('journal.window.health.work.hold.summary.all', [
+              ['total', fmtInt(totalItems)],
+              ['quantity', window.JournalI18n.cardinalQuantity(totalItems)],
+            ]);
+      } else {
+        summaryEl.hidden = true;
+        summaryEl.textContent = '';
+      }
+    }
     const notice = section.querySelector('[data-held-work-notice]');
     const fmtTs = (ms) => window.JournalFormat?.relativeTimestamp ? window.JournalFormat.relativeTimestamp(ms) : new Date(ms).toLocaleString();
     notice.textContent = workStale ? window.JournalI18n.render('journal.window.health.work.hold.stale', [['checked_at', fmtTs(inventory.as_of_ms)]]) : current ? '' : state.heldWorkSnapshot
@@ -4347,7 +4403,14 @@
     if (crashedCount > 0) serviceParts.push(renderCount('journal.window.health.vitals.services.attention', crashedCount));
     const services = state.supervisorSeen ? serviceParts.join(', ') || window.JournalI18n.render('journal.window.health.accessible.label.none') : pendingVitalLabel();
     sections[0]?.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.vitals.services.accessible', [['status', services]]));
-    const thinking = state.cortexSeen ? renderCount('journal.window.health.vitals.thinking.running', state.agentCount) : pendingVitalLabel();
+    const cortexUp = state.services.has('cortex') && !state.crashed.has('cortex');
+    const thinking = state.crashed.has('cortex')
+      ? window.JournalI18n.render('journal.window.health.status.unavailable')
+      : state.cortexSeen
+        ? renderCount('journal.window.health.vitals.thinking.running', state.agentCount)
+        : (state.supervisorSeen && !cortexUp)
+          ? window.JournalI18n.render('journal.window.health.status.unavailable')
+          : pendingVitalLabel();
     sections[1]?.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.vitals.thinking.accessible', [['status', thinking]]));
     const tasks = state.supervisorSeen ? renderCount('journal.window.health.vitals.tasks.active', state.tasks.length) : pendingVitalLabel();
     sections[2]?.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.vitals.tasks.accessible', [['status', tasks]]));
@@ -4442,8 +4505,31 @@
     // when the vitals do, or when the sweep gives up on them.
 
 
-    // Agents count
-    writeVital(elements.agentsValue, state.cortexSeen, renderCount('journal.window.health.vitals.thinking.running', state.agentCount));
+    // Agents count: crashed cortex resolves to unavailable immediately; a live
+    // cortex report (including ReadOnlyLive's 0 running at rest) renders its
+    // count; otherwise a live supervisor without cortex resolves to unavailable,
+    // while a running cortex awaiting its first tick shows calm loading until
+    // it reports or the 7 s sweep marks it unavailable.
+    const cortexUp = state.services.has('cortex') && !state.crashed.has('cortex');
+    if (state.crashed.has('cortex')) {
+      if (elements.agentsValue) {
+        elements.agentsValue.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
+        elements.agentsValue.classList.add('unavailable');
+      }
+    } else if (state.cortexSeen) {
+      elements.agentsValue?.classList.remove('unavailable');
+      writeVital(elements.agentsValue, true, renderCount('journal.window.health.vitals.thinking.running', state.agentCount));
+    } else if (timeoutFired || (state.supervisorSeen && !cortexUp)) {
+      if (elements.agentsValue) {
+        elements.agentsValue.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
+        elements.agentsValue.classList.add('unavailable');
+      }
+    } else if (state.supervisorSeen && elements.agentsValue) {
+      elements.agentsValue.textContent = window.JournalI18n.render('journal.window.health.status.loading');
+      elements.agentsValue.classList.add('unavailable');
+    } else {
+      writeVital(elements.agentsValue, false, renderCount('journal.window.health.vitals.thinking.running', state.agentCount));
+    }
 
     // Tasks
     const taskCount = state.tasks.length;
@@ -5800,6 +5886,7 @@
       }
 
       // Update running services
+      const cortexWasRunning = state.services.has('cortex');
       if (msg.services) {
         state.services.clear();
         msg.services.forEach(svc => {
@@ -5817,6 +5904,16 @@
         state.crashed.clear();
       }
 
+      const cortexDownInSnapshot = state.crashed.has('cortex')
+        || (cortexWasRunning && Array.isArray(msg.services) && !state.services.has('cortex'));
+      if (cortexDownInSnapshot) {
+        state.cortexSeen = false;
+        state.cortexStatusAt = null;
+        state.agentCount = 0;
+        if (state.agents) state.agents.clear();
+        if (typeof updateCortexGrid === 'function') updateCortexGrid();
+      }
+
       // Update tasks
       state.tasks = msg.tasks || [];
 
@@ -5829,6 +5926,7 @@
       state.queues = msg.queues || {};
       state.schedules = msg.schedules || [];
 
+      if (typeof armSkeletonTimeout === 'function') armSkeletonTimeout();
       updateVitals();
       updateAllQuiet();
     }
@@ -6234,6 +6332,11 @@
 	    wireBacklogReprocessActions();
 	    if (window.appEvents) {
 	      window.appEvents.listen('*', handleEvent);
+          const cachedSupervisor = window.appEvents.latestStatus?.('supervisor');
+          if (cachedSupervisor) handleEvent(cachedSupervisor);
+          const cortexCrashed = typeof state !== 'undefined' && state.crashed.has('cortex');
+          const cachedCortex = cortexCrashed ? null : window.appEvents.latestStatus?.('cortex');
+          if (cachedCortex) handleEvent(cachedCortex);
           let streamAttempted = false;
           window.appEvents.onConnectionState?.(({ connected, state: streamState }) => {
             if (connected) {
