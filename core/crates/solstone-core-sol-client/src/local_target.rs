@@ -200,14 +200,15 @@ fn runtime_response(
     if conflict {
         // A refusal can explain the failure but never identifies the journal.
         // Serde also accepts positional arrays for named structs.
-        if !body.trim_ascii_start().starts_with(b"{") {
+        let body = std::str::from_utf8(body).map_err(|_| Unverified)?;
+        if !body.trim_ascii_start().starts_with('{') {
             return Err(Unverified);
         }
         #[derive(serde::Deserialize)]
         struct Refusal {
             reason_code: String,
         }
-        return match serde_json::from_slice::<Refusal>(body) {
+        return match serde_json::from_str::<Refusal>(body) {
             Ok(reason) if reason.reason_code == "local_access_closed" => {
                 Err(ProbeError::ClosedPort)
             }
