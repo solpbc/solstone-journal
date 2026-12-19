@@ -1719,6 +1719,11 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (section === 'pace') pace?.show().catch(() => {});
     if (section === 'runs') {
       if (route.kind === 'runs') loadThinkingRuns(route);
+      if (route.kind === 'run-id') {
+        // The previous day's list cannot identify an unresolved direct link.
+        $('thinkingRunsContent')?.replaceChildren();
+        $('thinkingRunsSummary')?.replaceChildren();
+      }
       if (route.useId) loadThinkingRun(route);
     }
   }

@@ -1111,6 +1111,30 @@ async function main() {
   await settle();
   assert.strictEqual(thinking.state.runsDetail.id, 'run-b', 'new run detail renders after the prior prompt closes');
 
+  // An ID-only link has no day until its detail resolves. It must not
+  // leave the old day indicating that a different log is current.
+  const oldRun = { id: 'previous', name: 'summary', day: '20260115', events: [] };
+  thinking.state.runsCache.day.set('day:20260115:facet:', {uses: [oldRun]});
+  thinking.state.runsCache.run.set('run:en-US:previous', oldRun);
+  for (const outcome of ['pending', 'failed']) {
+    window.location.hash = '#runs/20260115/summary/previous';
+    thinking.routeThinkingHash('history');
+    await settle();
+    const content = nodes.get('thinkingRunsContent');
+    const current = () => runGroups(content).flatMap(group => runControls(groupTable(group)))
+      .filter(control => control.attributes['aria-current'] === 'true');
+    assert.strictEqual(current().length, 1);
+    const nextRun = deferred();
+    runResponses.push(nextRun.promise);
+    window.location.hash = '#runs/run/' + outcome;
+    thinking.routeThinkingHash('history');
+    assert.strictEqual(current().length, 0, 'a direct link clears the previous selection immediately');
+    if (outcome === 'pending') nextRun.resolve({reason_code: 'talent_run_pending'});
+    else nextRun.reject(new Error('unavailable'));
+    await settle();
+    assert.strictEqual(current().length, 0, 'an unresolved link cannot restore a previous selection');
+  }
+
   const identityRequestsBefore = requests.filter((url) => url === '/app/thinking/api/identity').length;
   window.location.hash = '#identity';
   thinking.routeThinkingHash('history');
