@@ -496,6 +496,12 @@ pub fn lines(dir: &Path) -> Option<Vec<Line>> {
     Some(read_lines(dir, true)?.lines)
 }
 
+/// A frame alone cannot show that the same name was never spoken.
+pub fn complete_lines(dir: &Path) -> Option<Vec<Line>> {
+    let reading = read_lines(dir, true)?;
+    (!reading.incomplete_voice).then_some(reading.lines)
+}
+
 pub struct Reading {
     pub lines: Vec<Line>,
     pub incomplete_voice: bool,
@@ -557,7 +563,7 @@ fn read_lines(dir: &Path, include_frames: bool) -> Option<Reading> {
                 covered.extend(run.iter().skip(1).map(|m| m.file.as_str()));
                 replacements.insert(leader.as_str(), path);
             }
-            Some(false) if !include_frames => {
+            Some(false) => {
                 // A completed, silent run supersedes its individual inputs.
                 covered.extend(run.iter().map(|m| m.file.as_str()));
             }

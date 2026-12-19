@@ -1278,6 +1278,8 @@ journal.window.content.activity.role.mentioned = - Personnes mentionnées : { $
 journal.window.content.activity.role.other = - Participation : { $names }
 
 journal.window.content.activity.role.visible = - À l’écran : { $names }
+journal.window.content.activity.role.photo = - Sur une photo : { $names }
+journal.window.content.activity.role.camera = - D'après les images de la caméra : { $names }
 
 journal.window.content.activity.saved.relation = Relation enregistrée : { $value }
 

@@ -1221,6 +1221,8 @@ journal.window.content.activity.role.mentioned = - Erwähnt: { $names }
 journal.window.content.activity.role.other = - Teilnahme: { $names }
 
 journal.window.content.activity.role.visible = - Auf dem Bildschirm: { $names }
+journal.window.content.activity.role.photo = - Aus einem Foto: { $names }
+journal.window.content.activity.role.camera = - Von der Kamera: { $names }
 
 journal.window.content.activity.saved.relation = Gespeicherte Beziehung: { $value }
 

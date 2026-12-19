@@ -18,6 +18,7 @@
 
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
+pub mod activity_images;
 mod body_only;
 pub mod face_backfill;
 pub mod glow;

@@ -5623,6 +5623,7 @@ fn append_own_activity_with_photo_sync(
             return Ok(OwnAppend::Skipped);
         }
     }
+    solstone_core_talent_runtime::participation::mark_visual_input(journal, day, record);
     let outcome = if let Some(pending) = pending_photo_sync.as_deref_mut() {
         append_activity_record_checked_deferring_photo_sync(
             journal,
@@ -8840,6 +8841,196 @@ fn backfill_defaults_cache_is_lazy_single_scan_and_matches_principal_semantics()
         .filter_map(|p| p.get("name").and_then(Value::as_str))
         .collect();
     assert!(names_two.contains(&"Alex Owner"));
+}
+
+#[cfg(feature = "glow-dev")]
+#[test]
+fn visual_origins_camera_requires_a_verified_name_and_complete_voice() {
+    use serde_json::json;
+    use sha2::{Digest, Sha256};
+    use solstone_core_format::content::{VISUAL_ORIGIN, ordinary_entries};
+    let root = tempfile::tempdir().unwrap();
+    let journal = root.path();
+    let day = "20260101";
+    let dir = solstone_core_segment::glow::fixture_frames(
+        journal,
+        &[
+            ("rear", 10, b"book"),
+            ("front", 30, b"sign"),
+            ("voice", 50, b"clip"),
+        ],
+    );
+    let read = |file: &str| {
+        serde_json::from_str::<Value>(&std::fs::read_to_string(dir.join(file)).unwrap()).unwrap()
+    };
+    let mut manifest = read("glow.json");
+    manifest["text"] = json!("Tessa");
+    manifest["text_at_ms"] = json!(100);
+    let bytes = manifest.to_string();
+    let mut event = read("events.jsonl");
+    let proof = event["files"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|p| p["written"] == "glow.json")
+        .unwrap();
+    proof["size"] = json!(bytes.len());
+    proof["sha256"] = json!(format!("{:x}", Sha256::digest(bytes.as_bytes())));
+    std::fs::write(dir.join("glow.json"), bytes).unwrap();
+    std::fs::write(dir.join("events.jsonl"), event.to_string()).unwrap();
+    let depict = |n: usize, state: &str, text: &str| {
+        let header = json!({"raw":format!("glow-{n}.gframe"),"_solstone_processing":{"handler":"depict","state":state}});
+        std::fs::write(
+            dir.join(format!("glow-{n}.gtext")),
+            format!("{header}\n{}\n", json!({"text":text})),
+        )
+        .unwrap();
+    };
+    depict(
+        0,
+        "analyzed",
+        "A book by Mira Ellis, Suda, Tessa and Annette",
+    );
+    depict(1, "analyzed", "A sign for Hana");
+    std::fs::create_dir_all(dir.join("talents")).unwrap();
+    let names = ["Mira Ellis", "Suda", "Tessa", "Ann", "Hana", "Invented"];
+    let entities = names.map(|name| json!({"name":name,"role":"mentioned","source":"screen"}));
+    std::fs::write(
+        dir.join("talents/sense.json"),
+        json!({"entities":entities}).to_string(),
+    )
+    .unwrap();
+    solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+    let context = ThinkContext::new(
+        journal,
+        day.to_owned(),
+        journal.join("chronicle").join(day),
+        1788758400000,
+    )
+    .unwrap();
+    let mut row=json!({"id":"reading_120000_60","activity":"reading","stream":"phone_glow_2","segments":["120000_60"]}).as_object().unwrap().clone();
+    assert_eq!(
+        append_own_activity(&context, "work", day, &mut row).unwrap(),
+        OwnAppend::Written
+    );
+    let target = solstone_core_facets::observe_facet_write_identity(journal, "work").unwrap();
+    let entries = names.map(
+        |name| json!({"name":name,"role":"mentioned","source":"other","_visual_origin":"camera"}),
+    );
+    let apply = || {
+        solstone_core_talent_runtime::participation::apply_result(
+            journal,
+            &json!({"participation":entries}).to_string(),
+            "work",
+            &target,
+            day,
+            &row,
+        )
+        .unwrap();
+        let saved = get_activity_record(journal, "work", day, "reading_120000_60")
+            .unwrap()
+            .unwrap();
+        let mut camera = Vec::new();
+        for entry in saved["participation"].as_array().unwrap() {
+            assert_eq!(entry["role"], "visible");
+            assert_eq!(entry["source"], "screen");
+            if entry[VISUAL_ORIGIN] == "camera" {
+                camera.push(entry["name"].as_str().unwrap().to_owned())
+            }
+        }
+        let entries = ordinary_entries("facets/work/activities/20260101.jsonl", &[saved]);
+        (camera, entries)
+    };
+    let (pending, old) = apply();
+    assert!(pending.is_empty());
+    let voice = json!({"raw":"glow-2.gwav","_solstone_processing":{"handler":"transcribe","state":"analyzed"}});
+    std::fs::write(
+        dir.join("glow-2.gtext"),
+        format!("{voice}\n{}\n", json!({"text":"Ask Suda"})),
+    )
+    .unwrap();
+    let (camera, indexed) = apply();
+    assert_eq!(camera, ["Mira Ellis", "Hana"]);
+    assert_ne!(old, indexed);
+    std::fs::remove_file(dir.join("glow-0.gframe")).unwrap();
+    assert_eq!(apply().1, indexed);
+    depict(1, "failed_final", "A sign for Hana");
+    assert_eq!(apply().0, ["Mira Ellis"]);
+    std::fs::write(dir.join("tmux_1_screen.jsonl"), "{}\n").unwrap();
+    assert!(apply().0.is_empty());
+}
+
+#[test]
+fn visual_origins_new_photos_require_every_segment_and_leave_existing_rows_alone() {
+    use solstone_core_format::content::{
+        Family, VISUAL_INPUT, VISUAL_ORIGIN, produce_chunks_by_shape,
+    };
+    let root = tempfile::tempdir().unwrap();
+    let journal = root.path();
+    let day = "20220423";
+    let dir = journal.join("chronicle").join(day).join("import.image");
+    for (key, file) in [
+        ("120000_0", "image_transcript.md"),
+        ("120001_0", "screenshot_transcript.md"),
+    ] {
+        let seg = dir.join(key);
+        std::fs::create_dir_all(seg.join("talents")).unwrap();
+        std::fs::write(seg.join(file), "A book").unwrap();
+        std::fs::write(
+            seg.join("talents/sense.json"),
+            r#"{"entities":[{"name":"Mira Ellis","type":"Person","level":"high"}]}"#,
+        )
+        .unwrap();
+    }
+    solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+    let context = ThinkContext::new(
+        journal,
+        day.to_owned(),
+        journal.join("chronicle").join(day),
+        1788758400000,
+    )
+    .unwrap();
+    let mut row = serde_json::json!({"id":"photo_120000_0","activity":"photo","stream":"import.image","segments":["120000_0"]}).as_object().unwrap().clone();
+    populate_backfill_activity_defaults(journal, day, "work", "import.image", &mut row);
+    let render = |record| {
+        produce_chunks_by_shape(Family::Activity, None, &[record]).chunks[0]
+            .content
+            .clone()
+    };
+    let old_text = render(row.clone());
+    let mut old = row.clone();
+    old.insert("id".into(), serde_json::json!("legacy"));
+    let _ =
+        solstone_core_facets::append_activity_record(journal, "work", day, old.clone()).unwrap();
+    assert_eq!(
+        append_own_activity(&context, "work", day, &mut old).unwrap(),
+        OwnAppend::AlreadyExists
+    );
+    assert!(
+        !get_activity_record(journal, "work", day, "legacy")
+            .unwrap()
+            .unwrap()
+            .contains_key(VISUAL_INPUT)
+    );
+    assert_eq!(
+        append_own_activity(&context, "work", day, &mut row).unwrap(),
+        OwnAppend::Written
+    );
+    let saved = get_activity_record(journal, "work", day, "photo_120000_0")
+        .unwrap()
+        .unwrap();
+    assert_eq!(saved["participation"][0][VISUAL_ORIGIN], "photo");
+    assert_ne!(render(saved), old_text);
+    for segments in [
+        serde_json::json!(["120001_0"]),
+        serde_json::json!(["120000_0", "120001_0"]),
+        serde_json::json!(["120000_0", "missing"]),
+    ] {
+        row.insert("segments".into(), segments);
+        solstone_core_talent_runtime::participation::mark_visual_input(journal, day, &mut row);
+        assert!(!row.contains_key(VISUAL_INPUT));
+        assert!(row["participation"][0].get(VISUAL_ORIGIN).is_none());
+    }
 }
 
 #[test]

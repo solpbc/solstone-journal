@@ -1,0 +1,21 @@
+{
+  "description": "Names from a camera frame in a glow in an activity search entry.",
+  "context": "The names came from a camera frame in a glow. They could be printed on a book or sign. Do not imply attendance or face recognition.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "17da6965249b58bd186dda6bc46d987087e12d7a5949f79d4ae440e9eb069877",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

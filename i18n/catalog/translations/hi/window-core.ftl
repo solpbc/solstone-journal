@@ -1204,6 +1204,8 @@ journal.window.content.activity.role.mentioned = - ज़िक्र हुआ:
 journal.window.content.activity.role.other = - भागीदारी: { $names }
 
 journal.window.content.activity.role.visible = - स्क्रीन पर: { $names }
+journal.window.content.activity.role.photo = - फ़ोटो से: { $names }
+journal.window.content.activity.role.camera = - कैमरे से: { $names }
 
 journal.window.content.activity.saved.relation = सहेजा गया संबंध: { $value }
 

@@ -908,7 +908,22 @@ fn merge_participation_objects(
 ) {
     let surviving_rank = participation_role_rank(surviving.get("role").and_then(Value::as_str));
     let incoming_rank = participation_role_rank(incoming.get("role").and_then(Value::as_str));
+    // A camera-only claim must still hold for both names, in either
+    // order. A spoken alias, a rename or an unverified row invalidates it.
+    // Photo origin applies to the entire activity when the visible role wins.
+    if surviving.get("_visual_origin").and_then(Value::as_str) == Some("camera")
+        && (incoming.get("_visual_origin") != surviving.get("_visual_origin")
+            || incoming.get("name") != surviving.get("name")
+            || (!target_name.is_empty()
+                && surviving.get("name").and_then(Value::as_str) != Some(target_name)))
+    {
+        surviving.remove("_visual_origin");
+    }
     if incoming_rank > surviving_rank {
+        surviving.remove("_visual_origin");
+        if incoming.get("_visual_origin").and_then(Value::as_str) == Some("photo") {
+            surviving.insert("_visual_origin".into(), json!("photo"));
+        }
         if let Some(role) = incoming.get("role").cloned() {
             surviving.insert("role".to_owned(), role);
         }
@@ -951,6 +966,37 @@ fn merge_participation_objects(
     }
 }
 
+#[test]
+fn visual_origins_merging_a_spoken_alias_drops_camera_proof_in_both_orders() {
+    let names = ActivityNames {
+        source_id: "alias",
+        source_names: &[],
+        target_name: "Mira Ellis",
+    };
+    let camera =
+        json!({"name":"Mira","role":"visible","entity_id":"alias","_visual_origin":"camera"});
+    let mention = json!({"name":"Mira Ellis","role":"mentioned","entity_id":"author"});
+    for rows in [
+        json!([camera, mention]),
+        json!([mention, camera]),
+        json!([camera]),
+    ] {
+        let mut activity = json!({"participation":rows});
+        assert!(rewrite_activity(&mut activity, &names, "author").0);
+        let participants = activity["participation"].as_array().unwrap();
+        assert_eq!(participants.len(), 1);
+        assert_eq!(participants[0]["role"], "visible");
+        assert_eq!(participants[0]["name"], "Mira Ellis");
+        assert!(participants[0].get("_visual_origin").is_none());
+    }
+    let mut both = json!({"participation":[
+        {"name":"Mira Ellis","role":"visible","entity_id":"alias","_visual_origin":"camera"},
+        {"name":"Mira Ellis","role":"visible","entity_id":"author","_visual_origin":"camera"}
+    ]});
+    assert!(rewrite_activity(&mut both, &names, "author").0);
+    assert_eq!(both["participation"][0]["_visual_origin"], "camera");
+}
+
 fn rewrite_activity(row: &mut Value, names: &ActivityNames, target_id: &str) -> (bool, usize) {
     let source_id = names.source_id;
     let mut fields = 0;
@@ -982,6 +1028,9 @@ fn rewrite_activity(row: &mut Value, names: &ActivityNames, target_id: &str) -> 
                             .and_then(Value::as_str)
                             .is_some_and(|current| current != names.target_name)
                     {
+                        if item.get("_visual_origin").and_then(Value::as_str) == Some("camera") {
+                            item.remove("_visual_origin");
+                        }
                         item.insert(
                             "name".to_owned(),
                             Value::String(names.target_name.to_owned()),

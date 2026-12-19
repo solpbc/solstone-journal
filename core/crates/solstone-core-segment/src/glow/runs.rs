@@ -434,6 +434,48 @@ mod tests {
     }
 
     #[test]
+    fn visual_origins_completed_silent_run_leaves_the_frame_readable() {
+        let root = TempDir::new();
+        let pcm = [0; 3200];
+        let dir = fixture(root.path(), &[(0, &pcm), (100, &pcm)], &[]);
+        let load = |name: &str| {
+            serde_json::from_slice::<Value>(&fs::read(dir.join(name)).unwrap()).unwrap()
+        };
+        let mut manifest = load("glow.json");
+        manifest["media"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"file":"glow-2.gframe","kind":"rear","at_ms":50}));
+        let bytes = manifest.to_string();
+        let mut event = load("events.jsonl");
+        let proof = event["files"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|p| p["written"] == "glow.json")
+            .unwrap();
+        proof["sha256"] = json!(hash(bytes.as_bytes()));
+        proof["size"] = json!(bytes.len());
+        fs::write(dir.join("glow.json"), bytes).unwrap();
+        fs::write(dir.join("events.jsonl"), event.to_string()).unwrap();
+        let frame = json!({"raw":"glow-2.gframe","_solstone_processing":{"handler":"depict","state":"analyzed"}});
+        fs::write(
+            dir.join("glow-2.gtext"),
+            format!("{frame}\n{}\n", json!({"text":"Mira Ellis"})),
+        )
+        .unwrap();
+        assert!(glow::complete_lines(&dir).is_none());
+        let leader = dir.join("glow-0.gwav");
+        let run = voice_run(&leader).unwrap();
+        let header = json!({"raw":"glow-0.gwav","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"empty","input_size":3244,RUN:run.proof}});
+        fs::write(glow::output(&leader), header.to_string()).unwrap();
+        let lines = glow::complete_lines(&dir).unwrap();
+        assert_eq!(lines.len(), 1);
+        assert!(lines[0].frame.is_some());
+        assert_eq!(lines[0].text, "Mira Ellis");
+    }
+
+    #[test]
     fn glow_runs_recover_once_and_survive_expiry() {
         let root = TempDir::new();
         let pcm = vec![2; 3200];

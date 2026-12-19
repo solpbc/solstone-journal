@@ -4074,6 +4074,8 @@ journal.window.content.activity.role.heard = - En conversación: { $names }
 journal.window.content.activity.role.mentioned = - Mencionados: { $names }
 
 journal.window.content.activity.role.visible = - En pantalla: { $names }
+journal.window.content.activity.role.photo = - En una foto: { $names }
+journal.window.content.activity.role.camera = - De la cámara: { $names }
 
 journal.window.content.activity.role.other = - Participación: { $names }
 

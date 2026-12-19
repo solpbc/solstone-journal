@@ -1132,6 +1132,8 @@ journal.window.content.activity.role.mentioned = - ဖော်ပြခံရ�
 journal.window.content.activity.role.other = - ပါဝင်မှု — { $names }
 
 journal.window.content.activity.role.visible = - မျက်နှာပြင်ပေါ်တွင် — { $names }
+journal.window.content.activity.role.photo = - ဓာတ်ပုံမှ — { $names }
+journal.window.content.activity.role.camera = - ကင်မရာမှ — { $names }
 
 journal.window.content.activity.saved.relation = သိမ်းထားသည့် ဆက်စပ်မှု — { $value }
 

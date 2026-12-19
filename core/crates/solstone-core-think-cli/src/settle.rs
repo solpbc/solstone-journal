@@ -1358,6 +1358,13 @@ fn publish_or_grow_and_fold(
                         updated.insert("description".to_owned(), description.clone());
                         patch_fields.push("description".to_owned());
                     }
+                    if held.contains_key(solstone_core_format::content::VISUAL_INPUT) {
+                        solstone_core_talent_runtime::participation::mark_visual_input(
+                            &context.journal,
+                            day,
+                            &mut updated,
+                        );
+                    }
                     updated.insert("destination_id".to_owned(), Value::String(facet_id.clone()));
                     updated = append_edit(
                         updated,
@@ -1390,6 +1397,11 @@ fn publish_or_grow_and_fold(
                 (None, Ok(FoldOutcome::AppendOnly { target_id }))
             } else {
                 let mut new_row = record.clone();
+                solstone_core_talent_runtime::participation::mark_visual_input(
+                    &context.journal,
+                    day,
+                    &mut new_row,
+                );
                 new_row.insert("id".to_owned(), Value::String(target_id));
                 new_row.insert("destination_id".to_owned(), Value::String(facet_id.clone()));
                 carry_forward_owner_edits(&mut new_row, &absorbed_rows);

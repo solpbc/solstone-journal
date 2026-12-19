@@ -1224,6 +1224,8 @@ journal.window.content.activity.role.mentioned = - పేర్కొన్న�
 journal.window.content.activity.role.other = - పాల్గొనడం: { $names }
 
 journal.window.content.activity.role.visible = - స్క్రీన్‌పై: { $names }
+journal.window.content.activity.role.photo = - ఫోటో నుండి: { $names }
+journal.window.content.activity.role.camera = - కెమెరా నుండి: { $names }
 
 journal.window.content.activity.saved.relation = సేవ్ అయిన సంబంధం: { $value }
 

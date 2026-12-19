@@ -1,0 +1,21 @@
+{
+  "description": "Names from a saved photo in an activity search entry.",
+  "context": "The names came from a saved photo. They could be printed on a book or sign. Do not imply attendance or face recognition.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "080f664a71e04b98de191cce9f136413a623c37486acc1a5ccb1a6742d0e27e7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

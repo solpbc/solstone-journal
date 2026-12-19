@@ -1192,6 +1192,8 @@ journal.window.content.activity.role.mentioned = - 被提及：{ $names }
 journal.window.content.activity.role.other = - 参与情况：{ $names }
 
 journal.window.content.activity.role.visible = - 屏幕上：{ $names }
+journal.window.content.activity.role.photo = - 来自照片：{ $names }
+journal.window.content.activity.role.camera = - 来自相机：{ $names }
 
 journal.window.content.activity.saved.relation = 已保存的关系：{ $value }
 

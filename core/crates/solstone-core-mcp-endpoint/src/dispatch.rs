@@ -6169,7 +6169,7 @@ fn summarize_entity_activities(
         for moment in merged {
             let mut best_rank: BTreeMap<String, u8> = BTreeMap::new();
             for copy in std::iter::once(&moment.primary).chain(moment.copies.iter()) {
-                let photo_rec = crate::tools::activities::is_real_photo_record(
+                let photo_rec = solstone_core_segment::activity_images::is_real_photo_record(
                     journal_root,
                     &day,
                     &copy.record,

@@ -9,6 +9,29 @@ use super::{
     stripped_truthy_display, titleize,
 };
 
+/// The inputs of a newly recorded visual activity and the origin verified
+/// for an individual visible name. Neither changes participation semantics.
+pub const VISUAL_INPUT: &str = "_visual_input";
+pub const VISUAL_ORIGIN: &str = "_visual_origin";
+
+/// Growing or trimming an activity invalidates the original evidence.
+pub fn visual_input(record: &JsonObject) -> Option<&str> {
+    let input = record.get(VISUAL_INPUT)?;
+    (input.get("stream")? == record.get("stream")?
+        && input.get("segments")? == record.get("segments")?)
+    .then(|| input.get("kind")?.as_str())?
+}
+
+/// Only the formatted text carries the labels outside the journal.
+pub fn strip_visual_origins(record: &mut JsonObject) {
+    record.remove(VISUAL_INPUT);
+    if let Some(Value::Array(entries)) = record.get_mut("participation") {
+        for entry in entries.iter_mut().filter_map(Value::as_object_mut) {
+            entry.remove(VISUAL_ORIGIN);
+        }
+    }
+}
+
 /// Plan records the retired `schedule` talent inferred stay in their files but
 /// are not indexed. An agent's read of an indexed entry skips them the same way.
 pub fn is_retired_plan(record: &JsonObject) -> bool {
@@ -238,9 +261,8 @@ pub(super) fn render_for_locale(
                 [("value", details.as_str())],
             ));
         }
-        // Who attended, whose names were said, and which names were only on
-        // screen are different claims; a row without a known role keeps the
-        // plain list.
+        // Keep the plain list for unfamiliar roles. Split visible names
+        // only where the writer verified their origin.
         for (id, role) in [
             (
                 "journal.window.content.activity.role.attendee",
@@ -254,6 +276,11 @@ pub(super) fn render_for_locale(
             (
                 "journal.window.content.activity.role.visible",
                 Some("visible"),
+            ),
+            ("journal.window.content.activity.role.photo", Some("photo")),
+            (
+                "journal.window.content.activity.role.camera",
+                Some("camera"),
             ),
             ("journal.window.content.activity.role.other", None),
         ] {
@@ -438,6 +465,7 @@ fn with_stored_details(mut content: String, record: &JsonObject, locale: &str) -
 
 fn normalize_record(record: &JsonObject) -> JsonObject {
     let mut normalized = record.clone();
+    strip_visual_origins(&mut normalized);
     normalized.insert("title".to_string(), Value::String(source_title(record)));
     normalized.insert(
         "details".to_string(),
@@ -524,7 +552,7 @@ fn activity_type(record: &JsonObject) -> Option<String> {
 }
 
 fn participation(record: &JsonObject, role: Option<&str>) -> Option<String> {
-    const ROLES: [&str; 4] = ["attendee", "heard", "mentioned", "visible"];
+    let proof = visual_input(record);
     let Value::Array(entries) = record.get("participation")? else {
         return None;
     };
@@ -532,11 +560,18 @@ fn participation(record: &JsonObject, role: Option<&str>) -> Option<String> {
         .iter()
         .filter_map(Value::as_object)
         .filter(|entry| {
-            let held = entry.get("role").and_then(Value::as_str);
-            match role {
-                Some(role) => held == Some(role),
-                None => !held.is_some_and(|held| ROLES.contains(&held)),
-            }
+            let group = match entry.get("role").and_then(Value::as_str) {
+                Some("visible") => {
+                    match (proof, entry.get(VISUAL_ORIGIN).and_then(Value::as_str)) {
+                        (Some("photo"), Some("photo")) => Some("photo"),
+                        (Some("glow"), Some("camera")) => Some("camera"),
+                        _ => Some("visible"),
+                    }
+                }
+                held @ Some("attendee" | "heard" | "mentioned") => held,
+                _ => None,
+            };
+            group == role
         })
         .filter_map(|entry| {
             stripped_truthy_display(entry, "name")
@@ -589,7 +624,10 @@ fn parse_segment(segment: &str) -> Option<(u32, u32, u32, u32)> {
 mod tests {
     use serde_json::{Value, json};
 
-    use super::{JsonObject, OMITTED, normalize_record, render};
+    use super::{
+        ENGLISH, JsonObject, OMITTED, VISUAL_INPUT, VISUAL_ORIGIN, normalize_record, participation,
+        render, render_for_locale, strings,
+    };
     const PARTIAL: &str = "\n\nThis story, and anything saved with it, was written from part of the activity, not all of it.";
 
     fn object(value: Value) -> JsonObject {
@@ -666,6 +704,46 @@ mod tests {
             .find(|l| l.starts_with("- Participation:"))
             .unwrap();
         assert!(!part_line.contains("Iris"));
+    }
+
+    #[test]
+    fn visual_origins_partition_only_visible_names_with_matching_inputs() {
+        for (kind, origin) in [("photo", "photo"), ("glow", "camera")] {
+            let mut record = object(json!({
+                "stream":"mobile","segments":["120000_60"],
+                VISUAL_INPUT:{"kind":kind,"stream":"mobile","segments":["120000_60"]},
+                "participation":[
+                    {"role":"visible","name":"Mira",VISUAL_ORIGIN:origin},
+                    {"role":"visible","name":"Lee"},
+                    {"role":"visible","entity_id":"Jo",VISUAL_ORIGIN:origin},
+                    {"role":"mentioned","name":"Oak",VISUAL_ORIGIN:origin},
+                    {"role":"visible","name":"Ren",VISUAL_ORIGIN:"unknown"},
+                    {"role":"camera","name":"Eli"}
+                ]
+            }));
+            for locale in [ENGLISH, "fr"] {
+                let content = &render_for_locale(None, std::slice::from_ref(&record), locale)
+                    .chunks[0]
+                    .content;
+                for (group, names) in [
+                    (origin, "Mira, Jo"),
+                    ("visible", "Lee, Ren"),
+                    ("mentioned", "Oak"),
+                    ("other", "Eli"),
+                ] {
+                    let key = format!("journal.window.content.activity.role.{group}");
+                    let expected = strings(locale, &key, [("names", names)]);
+                    assert!(content.lines().any(|line| line == expected), "{content}");
+                }
+                assert_eq!(content.matches("Mira").count(), 1);
+            }
+            record.insert("segments".into(), json!(["120000_60", "120100_60"]));
+            assert_eq!(participation(&record, Some(origin)), None);
+            assert_eq!(
+                participation(&record, Some("visible")).as_deref(),
+                Some("Mira, Lee, Jo, Ren")
+            );
+        }
     }
 
     #[test]

@@ -28,6 +28,7 @@ use crate::references::{
 use crate::segment_links::{
     LinkSubject, LiveTranscriptPages, activity_segment_candidates, issue_segment_links,
 };
+use solstone_core_segment::activity_images::{ImageSegmentKind, is_real_photo_record};
 
 pub(crate) const MAX_ACTIVITY_FILTER_ITEMS: usize = 20;
 pub(crate) const MAX_ACTIVITY_TYPE_BYTES: usize = 128;
@@ -553,97 +554,6 @@ pub(crate) fn activity_times_and_duration(
         _ => None,
     };
     (start, end, duration)
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum ImageSegmentKind {
-    Photo,
-    Screenshot,
-    Other,
-}
-
-fn classify_image_segment(
-    journal_root: &Path,
-    day: &str,
-    stream: &str,
-    segment: &str,
-) -> ImageSegmentKind {
-    if !solstone_core_journal_io::is_day_key(day)
-        || segment.is_empty()
-        || segment.contains('/')
-        || segment.contains('\\')
-        || segment == "."
-        || segment == ".."
-    {
-        return ImageSegmentKind::Other;
-    }
-    for prefix in ["chronicle/", ""] {
-        let rel = format!("{prefix}{day}/{stream}/{segment}");
-        let Ok(dir) = solstone_core_journal_io::contained_path(journal_root, &rel) else {
-            continue;
-        };
-        let Ok(Some(entries)) = solstone_core_journal_io::list_dir_entries_bounded(&dir, 64) else {
-            continue;
-        };
-        let mut has_photo = false;
-        let mut has_screenshot = false;
-        for entry in entries {
-            if entry.kind != solstone_core_journal_io::DirEntryKind::File {
-                continue;
-            }
-            if entry.name == "image_transcript.md" {
-                has_photo = true;
-            } else if entry.name == "screenshot_transcript.md" {
-                has_screenshot = true;
-            }
-        }
-        if has_screenshot {
-            return ImageSegmentKind::Screenshot;
-        }
-        if has_photo {
-            return ImageSegmentKind::Photo;
-        }
-    }
-    ImageSegmentKind::Other
-}
-
-/// True when `record` comes from `import.image` or `photos` and every segment
-/// it names on `day` is a real photo segment (`image_transcript.md` present and
-/// no `screenshot_transcript.md`). Never infers from activity IDs.
-pub(crate) fn is_real_photo_record(
-    journal_root: &Path,
-    day: &str,
-    record: &Map<String, Value>,
-    cache: &mut BTreeMap<(String, String), ImageSegmentKind>,
-) -> bool {
-    let Some(stream) = record.get("stream").and_then(Value::as_str) else {
-        return false;
-    };
-    if stream != "import.image"
-        && stream != "photos"
-        && !solstone_core_segment::is_photos_stream(journal_root, stream)
-    {
-        return false;
-    }
-    let Some(segments) = record.get("segments").and_then(Value::as_array) else {
-        return false;
-    };
-    let seg_names: Vec<&str> = segments
-        .iter()
-        .filter_map(Value::as_str)
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .collect();
-    if seg_names.is_empty() {
-        return false;
-    }
-    seg_names.into_iter().all(|seg| {
-        let key = (day.to_owned(), format!("{stream}/{seg}"));
-        let kind = *cache
-            .entry(key)
-            .or_insert_with(|| classify_image_segment(journal_root, day, stream, seg));
-        kind == ImageSegmentKind::Photo
-    })
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -1242,6 +1152,7 @@ pub(crate) fn clean_activity_record_for_wire_with_owner(
     mut record: Map<String, Value>,
     owner: Option<&crate::people_view::OwnerIdentity>,
 ) -> Map<String, Value> {
+    solstone_core_format::content::strip_visual_origins(&mut record);
     record.remove("stream");
     // Bookkeeping keys an earlier build saved beside the words.
     solstone_core_transcripts::derived_speech::strip_bookkeeping(&mut record);
@@ -3622,6 +3533,19 @@ mod tests {
         assert_eq!(
             Value::Object(cleaned),
             json!({"id":"a","title":"Call with Ada","participation":[{"name":"Ada","role":"attendee"}]})
+        );
+    }
+
+    #[test]
+    fn visual_origins_leave_agent_fields_and_screen_group_alone() {
+        let raw = json!({"id":"a","stream":"phone","segments":["120000_60"],
+            "_visual_input":{"kind":"glow","stream":"phone","segments":["120000_60"]},
+            "participation":[{"name":"Mira","role":"visible","source":"screen","_visual_origin":"camera"}]});
+        let row = raw.as_object().unwrap();
+        assert_eq!(activity_people(row).on_screen, vec!["Mira"]);
+        assert_eq!(
+            Value::Object(clean_activity_record_for_wire(row.clone())),
+            json!({"id":"a","segments":["120000_60"],"participation":[{"name":"Mira","role":"visible","source":"screen"}]})
         );
     }
 

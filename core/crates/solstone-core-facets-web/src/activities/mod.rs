@@ -1122,6 +1122,7 @@ fn payload(mut record: ActivityRecord) -> Value {
         .next()
         .map(|chunk| chunk.content)
         .unwrap_or_default();
+    solstone_core_format::content::strip_visual_origins(&mut record);
     json!({"record":record,"markdown":markdown})
 }
 
@@ -1424,6 +1425,22 @@ mod tests {
 
     use super::*;
     use crate::test_support::{fixed_clock, later_clock, phase_root, write};
+
+    #[test]
+    fn visual_origins_change_cli_markdown_only() {
+        let raw = json!({"id":"a","stream":"photos","segments":["120000_0"],
+            "_visual_input":{"kind":"photo","stream":"photos","segments":["120000_0"]},
+            "participation":[{"name":"Mira","role":"visible","source":"screen","_visual_origin":"photo"}]});
+        let result = payload(raw.as_object().unwrap().clone());
+        let plain = payload(result["record"].as_object().unwrap().clone());
+        assert_eq!(
+            result["record"],
+            json!({"id":"a","stream":"photos","segments":["120000_0"],
+            "participation":[{"name":"Mira","role":"visible","source":"screen"}]})
+        );
+        assert_ne!(result["markdown"], plain["markdown"]);
+        assert!(result["markdown"].as_str().unwrap().contains("Mira"));
+    }
 
     fn gated(root: &Path, clock: Clock) -> Router {
         solstone_core_convey_shell::session_gate::apply_layer(

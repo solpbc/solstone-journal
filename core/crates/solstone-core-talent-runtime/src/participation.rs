@@ -7,12 +7,68 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
 use serde_json::{Map, Value, json};
+use solstone_core_format::content::{VISUAL_INPUT, VISUAL_ORIGIN, visual_input};
 use solstone_core_system_health::find_segment_dir;
 use solstone_core_time::Precision;
 
 use crate::contract::{CommitPlan, ParsedOutput, PrePostState};
 use crate::writers::WriteIntent;
 use crate::{PreparedTalent, StageError, stage_error};
+
+/// Opt in only when thinking first publishes an activity. Enriching a row
+/// already on disk never opts it in, even when its inputs still exist.
+pub fn mark_visual_input(journal: &std::path::Path, day: &str, record: &mut Map<String, Value>) {
+    solstone_core_format::content::strip_visual_origins(record);
+    let Some(stream) = record
+        .get("stream")
+        .and_then(Value::as_str)
+        .filter(|s| solstone_core_segment::is_safe_stream_component(s))
+    else {
+        return;
+    };
+    let Some(keys) = record.get("segments").and_then(Value::as_array) else {
+        return;
+    };
+    if keys.is_empty()
+        || !keys.iter().all(|key| {
+            key.as_str()
+                .is_some_and(|s| !s.trim().is_empty() && s.trim() == s)
+        })
+    {
+        return;
+    }
+    let kind = if solstone_core_segment::activity_images::is_real_photo_record(
+        journal,
+        day,
+        record,
+        &mut BTreeMap::new(),
+    ) {
+        "photo"
+    } else if keys.iter().filter_map(Value::as_str).all(|key| {
+        find_segment_dir(journal, day, key, Some(stream))
+            .is_some_and(|dir| dir.join("glow.json").is_file())
+    }) {
+        "glow"
+    } else {
+        return;
+    };
+    let input = json!({"stream":stream,"segments":keys,"kind":kind});
+    record.insert(VISUAL_INPUT.into(), input);
+    // Historical imports already have their participation at publication.
+    if kind == "photo"
+        && let Some(Value::Array(entries)) = record.get_mut("participation")
+    {
+        for entry in entries.iter_mut().filter_map(Value::as_object_mut) {
+            mark_photo(entry);
+        }
+    }
+}
+
+fn mark_photo(entry: &mut Map<String, Value>) {
+    if entry.get("role").and_then(Value::as_str) == Some("visible") {
+        entry.insert(VISUAL_ORIGIN.into(), json!("photo"));
+    }
+}
 
 /// Matched lines that show a voice was heard in an activity.
 const HEARD_LINES: usize = 2;
@@ -146,6 +202,7 @@ pub(crate) fn apply_result_cancellable(
     let mut resolved = Vec::new();
     for entry in entries.iter().filter_map(Value::as_object) {
         let mut entry = entry.clone();
+        entry.remove(VISUAL_ORIGIN);
         let name = entry
             .get("name")
             .and_then(Value::as_str)
@@ -557,7 +614,38 @@ pub(crate) fn apply_result_cancellable(
             }
         }
     }
-    let resolved = dedupe_participation(resolved);
+    let mut resolved = dedupe_participation(resolved);
+    match visual_input(&stored) {
+        Some("photo") => resolved.iter_mut().for_each(mark_photo),
+        Some("glow")
+            if !shown
+                && glow_shown
+                && stored.get("stream") == activity.get("stream")
+                && resolved
+                    .iter()
+                    .any(|e| e.get("role").and_then(Value::as_str) == Some("visible"))
+                && let Some(evidence) =
+                    CameraEvidence::read(journal, day, &segments, stream, sentences) =>
+        {
+            for entry in &mut resolved {
+                if entry.get("role").and_then(Value::as_str) != Some("visible") {
+                    continue;
+                }
+                let id = entry_entity_id(entry);
+                if id.is_some_and(|id| attributed.contains(id)) {
+                    continue;
+                }
+                let person = id.and_then(|id| admitted_people_by_id.get(id));
+                let Some(name) = entry.get("name").and_then(Value::as_str) else {
+                    continue;
+                };
+                if evidence.only_in_frame(name, person) {
+                    entry.insert(VISUAL_ORIGIN.into(), json!("camera"));
+                }
+            }
+        }
+        _ => {}
+    }
     let mut patch = Map::from_iter([(
         "participation".to_owned(),
         Value::Array(resolved.into_iter().map(Value::Object).collect()),
@@ -1371,6 +1459,64 @@ fn has_visual_files(
                 .filter_map(|entry| entry.file_name().into_string().ok())
                 .any(|name| solstone_core_transcripts::is_seen_input(&name))
         })
+}
+
+/// Keep each description separate. Neither a lens prefix nor the end of
+/// one frame followed by the start of another can supply a person's name.
+struct CameraEvidence {
+    frames: Vec<Vec<String>>,
+    other: crate::sense_grounding::Heard,
+}
+
+impl CameraEvidence {
+    fn read(
+        journal: &std::path::Path,
+        day: &str,
+        segments: &[&str],
+        stream: Option<&str>,
+        sentences: &[String],
+    ) -> Option<Self> {
+        let mut frames = Vec::new();
+        let mut other = sentences.join("\n");
+        for key in segments {
+            let dir = find_segment_dir(journal, day, key, Some(stream?))?;
+            for line in solstone_core_segment::glow::complete_lines(&dir)? {
+                if line.frame.is_some() {
+                    frames.push(crate::sense_grounding::words(&line.text));
+                } else {
+                    other.push('\n');
+                    other.push_str(&line.text);
+                }
+            }
+        }
+        Some(Self {
+            frames,
+            other: crate::sense_grounding::Heard::new(&other),
+        })
+    }
+
+    fn only_in_frame(
+        &self,
+        name: &str,
+        person: Option<&solstone_core_entity::EntityResolutionEntity>,
+    ) -> bool {
+        if crate::sense_grounding::unnamed_person(name) || self.other.said(name) {
+            return false;
+        }
+        if let Some(person) = person
+            && std::iter::once(&person.name)
+                .chain(&person.aka)
+                .any(|alias| !alias.trim().is_empty() && self.other.said(alias))
+        {
+            return false;
+        }
+        let words = crate::sense_grounding::words(name);
+        !words.is_empty()
+            && self
+                .frames
+                .iter()
+                .any(|frame| frame.windows(words.len()).any(|run| run == words))
+    }
 }
 
 /// Whether a segment holds glow camera frames: the frame itself, or the

@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the text of a new activity can now show whether a name came from a photo or the camera in a glow. older activities keep their wording.
 - the notes on agents that can reach your journal, the journal computer label, the steps for connecting Claude, the imports view, nearby moments, the tiles view, and the year chart were in English. they show in your language.
 - if a port you set refuses local access, `solstone journal init` now explains how to try again without setting that port.
 - on windows, if an update stops while your journal is unpacking it, you no longer have to check twice to download it again.

@@ -22760,6 +22760,8 @@ journal.window.content.activity.role.heard = - In conversation: { $names }
 journal.window.content.activity.role.mentioned = - Mentioned: { $names }
 
 journal.window.content.activity.role.visible = - On screen: { $names }
+journal.window.content.activity.role.photo = - From a photo: { $names }
+journal.window.content.activity.role.camera = - From the camera: { $names }
 
 journal.window.content.activity.role.other = - Participation: { $names }
 

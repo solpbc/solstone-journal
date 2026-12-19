@@ -1132,6 +1132,8 @@ journal.window.content.activity.role.mentioned = - ถูกกล่าวถ�
 journal.window.content.activity.role.other = - การมีส่วนร่วม: { $names }
 
 journal.window.content.activity.role.visible = - อยู่บนหน้าจอ: { $names }
+journal.window.content.activity.role.photo = - จากภาพถ่าย: { $names }
+journal.window.content.activity.role.camera = - จากกล้อง: { $names }
 
 journal.window.content.activity.saved.relation = ความสัมพันธ์ที่บันทึกไว้: { $value }
 

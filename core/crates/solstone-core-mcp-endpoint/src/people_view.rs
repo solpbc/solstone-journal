@@ -26,9 +26,8 @@ use crate::dispatch::{DispatchPrincipal, entity_name, entity_reference, fold_lit
 use crate::permissions::ConnectionReadSnapshot;
 use crate::references::EntityReference;
 use crate::tools::ToolError;
-use crate::tools::activities::{
-    ImageSegmentKind, is_real_photo_record, is_unnamed_voice, sort_activity_key,
-};
+use crate::tools::activities::{is_unnamed_voice, sort_activity_key};
+use solstone_core_segment::activity_images::{ImageSegmentKind, is_real_photo_record};
 
 /// Maximum people names returned per day in `get_week(include=["entities"])`.
 pub(crate) const MAX_WEEK_DAY_ENTITIES: usize = 50;

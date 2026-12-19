@@ -560,7 +560,7 @@ fn dedup_facets_keep_highest(output: &mut Value) -> bool {
 /// A Person label for someone the input never named: the journal's own
 /// placeholders ("Speaker 2", "Unknown"), plus the ones a model writes for
 /// someone it only described ("Unknown Person 1", "Person 2").
-fn unnamed_person(name: &str) -> bool {
+pub(crate) fn unnamed_person(name: &str) -> bool {
     if solstone_core_entity::is_placeholder_name_or_slug(name) {
         return true;
     }
@@ -788,7 +788,7 @@ fn folded(text: &str) -> String {
 }
 
 /// Lowercase words with accents folded, so "José" and "Jose" are one word.
-fn words(text: &str) -> Vec<String> {
+pub(crate) fn words(text: &str) -> Vec<String> {
     folded(text)
         .to_lowercase()
         .split(|c: char| !c.is_alphanumeric())
