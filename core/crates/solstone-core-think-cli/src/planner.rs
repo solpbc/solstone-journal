@@ -7758,7 +7758,7 @@ mod tests {
         let sibling = coverage
             .units
             .iter()
-            .find(|u| u.identity.name == "entities:entities_review")
+            .find(|u| u.identity.name == "entities:entity_suggest")
             .unwrap();
         let broken = io::daily_unit_record_path(journal, &sibling.identity);
         std::fs::write(&broken, b"{").unwrap();
@@ -7827,8 +7827,15 @@ mod tests {
         let other = coverage
             .units
             .iter()
-            .find(|u| u.identity.name == "entities:entity_suggest")
+            .find(|u| u.identity.name == "entities:entities_review")
             .unwrap();
+        assert!(
+            coverage
+                .units
+                .iter()
+                .take_while(|u| u.identity != unit.identity)
+                .any(|u| u.identity == other.identity)
+        );
         let mut failed = io::DailyUnitRecord::new(other.identity.clone(), "old", "old");
         failed.status = io::DailyUnitStatus::Failed;
         io::save_daily_unit_record(journal, &failed).unwrap();
