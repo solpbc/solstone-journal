@@ -48,7 +48,7 @@ journal.window.body.date.clock.range = { $first_clock } – { $last_clock }
 
 journal.window.body.day.nearby.with.data = días cercanos con datos: { $nearby_days }
 
-journal.window.body.empty.workouts.import = todavía no hay nada aquí. importa tus entrenamientos desde una descarga de Strava en la { $import_link_start }página de importación{ $import_link_end }.
+journal.window.body.empty.workouts.import = todavía no hay nada aquí. importa tus entrenamientos desde una descarga de Strava en la { $import_link_start }vista de importación{ $import_link_end }.
 
 journal.window.body.empty.workouts.import.resources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la página de importación o datos de Oura desde la línea de comandos de esa computadora. { $docs_link_start }leer sobre la importación de datos del cuerpo{ $docs_link_end }.
 
@@ -3115,7 +3115,7 @@ journal.window.year.copy.step.label.other.years = otros años
 
 journal.window.year.copy.switch.label.how.to.see.this.year = cómo ver este año
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = cada fila muestra un lugar o nombre que encontró tu diario. cada cuadrado es una semana. su color indica cuántos días apareció el lugar o nombre. las filas siguen el orden de la primera aparición.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = cada fila muestra un lugar o nombre que encontró tu diario. cada barra es una semana. su color indica cuántos días apareció el lugar o nombre. las filas siguen el orden de la primera aparición.
 
 journal.window.year.copy.threads.threads = hilos
 

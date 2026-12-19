@@ -678,7 +678,7 @@ journal.window.body.document.words.owner = जर्नल के मालि�
 
 journal.window.body.document.words.source = डेटा स्रोत के शब्दों में: { $words }
 
-journal.window.body.empty.workouts.import = यहाँ अभी कुछ नहीं है। Strava से डाउनलोड की गई अपनी कसरतें { $import_link_start }इंपोर्ट पेज{ $import_link_end } से यहाँ लाएँ।
+journal.window.body.empty.workouts.import = यहाँ अभी कुछ नहीं है। Strava से डाउनलोड की गई अपनी कसरतें { $import_link_start }इंपोर्ट व्यू{ $import_link_end } से यहाँ लाएँ।
 
 journal.window.body.empty.workouts.import.resources = अगर आपका जर्नल कंप्यूटर पर चलता है, तो इंपोर्ट पेज से Apple Health की एक्सपोर्ट फ़ाइल या उस कंप्यूटर की कमांड लाइन से Oura का डेटा भी ला सकते हैं। { $docs_link_start }शरीर का डेटा इंपोर्ट करने के बारे में पढ़ें{ $docs_link_end }।
 
@@ -4542,7 +4542,7 @@ journal.window.year.copy.step.label.other.years = दूसरे साल
 
 journal.window.year.copy.switch.label.how.to.see.this.year = यह साल कैसे देखें
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = हर पंक्ति आपके जर्नल में मिली कोई जगह या नाम है। हर चौकोर एक हफ़्ता है। उसका रंग बताता है कि उस हफ़्ते कितने दिनों में वह जगह या नाम आया। पंक्तियाँ पहली बार दिखने के क्रम में हैं।
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = हर पंक्ति आपके जर्नल में मिली कोई जगह या नाम है। हर पट्टी एक हफ़्ता है। उसका रंग बताता है कि उस हफ़्ते कितने दिनों में वह जगह या नाम आया। पंक्तियाँ पहली बार दिखने के क्रम में हैं।
 
 journal.window.year.copy.threads.threads = सिलसिले
 

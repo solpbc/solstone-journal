@@ -4335,7 +4335,7 @@ journal.window.year.copy.step.label.other.years = ปีอื่น ๆ
 
 journal.window.year.copy.switch.label.how.to.see.this.year = วิธีดูข้อมูลปีนี้
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = แต่ละแถวคือสถานที่หรือชื่อที่ journal ของคุณพบ แต่ละช่องคือหนึ่งสัปดาห์ สีขึ้นอยู่กับจำนวนวันที่พบสถานที่หรือชื่อนั้นในสัปดาห์นั้น แต่ละแถวเรียงตามวันที่พบครั้งแรก
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = แต่ละแถวคือสถานที่หรือชื่อที่ journal ของคุณพบ แต่ละแท่งคือหนึ่งสัปดาห์ สีขึ้นอยู่กับจำนวนวันที่พบสถานที่หรือชื่อนั้นในสัปดาห์นั้น แต่ละแถวเรียงตามวันที่พบครั้งแรก
 
 journal.window.year.copy.threads.threads = สถานที่และชื่อรายสัปดาห์
 

@@ -140,7 +140,7 @@ journal.window.tiles.empty.heading = aún no hay mosaicos
 
 journal.window.tiles.heading = mosaicos
 
-journal.window.tiles.lede = vistas que hiciste tú o tu agente. abre cualquier mosaico o ancla favoritos en inicio en la app de solstone.
+journal.window.tiles.lede = abre un mosaico de tu diario, o ancla ese mosaico en inicio en la app de solstone.
 
 journal.window.tiles.load.error.fallback = no se pudo conectar con tu diario ahora mismo. vuelve a intentarlo en un momento.
 

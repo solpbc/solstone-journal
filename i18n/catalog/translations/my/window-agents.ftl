@@ -2,7 +2,7 @@ journal.window.agents.access.disconnect = ချိတ်ဆက်မှု ဖ�
 
 journal.window.agents.access.revoke = ရုပ်သိမ်း
 
-journal.window.agents.access.this.device = ဤစက်ပေါ်ရှိ အေးဂျင့်များ
+journal.window.agents.access.this.device = ဂျာနယ်နှင့် စက်တူပေါ်ရှိ အေးဂျင့်များ
 
 journal.window.agents.access.your.network = သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များ
 
@@ -1269,15 +1269,15 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = အေးဂျင့်များက solstone.me မှတစ်ဆင့် ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = ဤစက်ပေါ်ရှိ အေးဂျင့်များနှင့် မည်သည့်နေရာမဆို solstone.me မှတစ်ဆင့် အေးဂျင့်များက ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များက ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ အေးဂျင့်များသည် solstone.me မှတစ်ဆင့်လည်း မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach = ဤစက်ပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
+journal.window.agents.window.explanation.agents.on.this.device.can.reach = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = ဤစက်ပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ solstone.me ဤဂျာနယ်တွင် အလုပ်မလုပ်ပါ။
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ solstone.me ဤဂျာနယ်တွင် အလုပ်မလုပ်ပါ။
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = ဤစက်ပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ solstone.me က ၎င်းကို ယခု မချိတ်ဆက်နိုင်ပါ။
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ solstone.me က ၎င်းကို ယခု မချိတ်ဆက်နိုင်ပါ။
 
-journal.window.agents.window.explanation.agents.on.this.device.can.t = ဤစက်ပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ယခု မချိတ်ဆက်နိုင်ပါ။
+journal.window.agents.window.explanation.agents.on.this.device.can.t = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ယခု မချိတ်ဆက်နိုင်ပါ။
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
 
@@ -1307,7 +1307,7 @@ journal.window.agents.window.explanation.getting.your.journal.its.address = ဂ�
 
 journal.window.agents.window.explanation.in.claude.add.the.address.as = Claude တွင် လိပ်စာကို စိတ်ကြိုက် ချိတ်ဆက်ကိရိယာအဖြစ် ထည့်ပြီး ချိတ်ဆက်ပါ။
 
-journal.window.agents.window.explanation.in.claude.if.solstone.is.in = Claude ၏ ချိတ်ဆက်ကိရိယာ စာရင်းတွင် solstone ရှိလျှင် ရွေးပြီး ချိတ်ဆက်ပါ။ မရှိသေးလျှင် လိပ်စာကို စိတ်ကြိုက် ချိတ်ဆက်ကိရိယာအဖြစ် ထည့်ပြီး ချိတ်ဆက်ပါ။
+journal.window.agents.window.explanation.in.claude.if.solstone.is.in = Claude တွင် ချိတ်ဆက်ကိရိယာ စာရင်းမှ solstone ကို ရွေးပြီး ချိတ်ဆက်ပါ။ ထိုနေရာတွင် မတွေ့လျှင် လိပ်စာကို စိတ်ကြိုက် ချိတ်ဆက်ကိရိယာအဖြစ် ထည့်ပြီး ချိတ်ဆက်ပါ။
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = ယခု နည်းလမ်းနှစ်ခုလုံး ပိတ်ထားသည်။
 

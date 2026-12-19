@@ -1413,7 +1413,7 @@ journal.window.settings.group.label.notices = सूचनाएँ
 
 journal.window.settings.group.label.overview = एक नज़र में
 
-journal.window.settings.group.label.this.computer = यह कंप्यूटर
+journal.window.settings.group.label.this.computer = जर्नल कंप्यूटर
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = पहलू में गतिविधि नहीं मिली
 
@@ -4119,7 +4119,7 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = आप 
 
 journal.window.settings.visible.text.thinking = विश्लेषण
 
-journal.window.settings.visible.text.this.computer = यह कंप्यूटर
+journal.window.settings.visible.text.this.computer = जर्नल कंप्यूटर
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = इस डिवाइस ने वर्शन की जानकारी नहीं भेजी है।
 

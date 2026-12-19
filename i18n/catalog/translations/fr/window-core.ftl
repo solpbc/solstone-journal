@@ -732,7 +732,7 @@ journal.window.body.document.words.owner = selon les mots du propriétaire : { 
 
 journal.window.body.document.words.source = selon les mots de la source : { $words }
 
-journal.window.body.empty.workouts.import = rien pour l’instant. importe tes entraînements depuis un téléchargement Strava sur la { $import_link_start }page d’importation{ $import_link_end }.
+journal.window.body.empty.workouts.import = rien pour l’instant. importe tes entraînements depuis un téléchargement Strava sur la { $import_link_start }vue d’importation{ $import_link_end }.
 
 journal.window.body.empty.workouts.import.resources = si ton journal fonctionne sur un ordinateur, tu peux aussi importer un export d’Apple Health sur la page d’importation, ou des données Oura depuis la ligne de commande de cet ordinateur. { $docs_link_start }en savoir plus sur l’importation de données du corps{ $docs_link_end }.
 
@@ -4696,7 +4696,7 @@ journal.window.year.copy.step.label.other.years = autres années
 
 journal.window.year.copy.switch.label.how.to.see.this.year = comment afficher cette année
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = chaque ligne est un lieu ou un nom trouvé par ton journal. chaque case est une semaine, colorée selon le nombre de jours où le lieu ou le nom y apparaît. les lignes suivent l’ordre de première apparition.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = chaque ligne est un lieu ou un nom trouvé par ton journal. chaque barre est une semaine, colorée selon le nombre de jours où le lieu ou le nom y apparaît. les lignes suivent l’ordre de première apparition.
 
 journal.window.year.copy.threads.threads = fils
 
@@ -4940,7 +4940,7 @@ journal.window.tiles.empty.heading = pas encore de tuiles
 
 journal.window.tiles.heading = tuiles
 
-journal.window.tiles.lede = vues créées par toi ou par ton agent. ouvre une tuile, ou épingle tes préférées sur l’accueil dans l’app solstone.
+journal.window.tiles.lede = ouvre une tuile de ton journal, ou épingle-la sur l’accueil dans l’app solstone.
 
 journal.window.tiles.load.error.fallback = impossible de joindre ton journal pour l’instant. réessaie dans un moment.
 

@@ -2,7 +2,7 @@ journal.window.agents.access.disconnect = 断开连接
 
 journal.window.agents.access.revoke = 撤销
 
-journal.window.agents.access.this.device = 这台设备上的智能体
+journal.window.agents.access.this.device = 与你的 journal 在同一台设备上的智能体
 
 journal.window.agents.access.your.network = 你的网络上的智能体
 
@@ -1269,15 +1269,15 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = 智能体可以通过 solstone.me 访问你的 journal。
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = 这台设备上的智能体，以及任何地方经由 solstone.me 的智能体，都可以访问你的 journal。
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = 你的 journal 所在电脑上的智能体能连上你的 journal。智能体也能从任何地方通过 solstone.me 连上它。
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach = 这台设备上的智能体可以访问你的 journal。
+journal.window.agents.window.explanation.agents.on.this.device.can.reach = 你的 journal 所在电脑上的智能体能连上你的 journal。
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = 这台设备上的智能体可以访问你的 journal。这个 journal 的 solstone.me 连接当前不可用。
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = 你的 journal 所在电脑上的智能体能连上你的 journal。这个 journal 的 solstone.me 连接当前不可用。
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = 这台设备上的智能体可以访问你的 journal。solstone.me 现在连不上它。
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = 你的 journal 所在电脑上的智能体能连上你的 journal。solstone.me 现在连不上它。
 
-journal.window.agents.window.explanation.agents.on.this.device.can.t = 这台设备上的智能体现在无法访问你的 journal。
+journal.window.agents.window.explanation.agents.on.this.device.can.t = 你的 journal 所在电脑上的智能体现在连不上你的 journal。
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = 你网络上的智能体可以访问你的 journal。
 
@@ -1307,7 +1307,7 @@ journal.window.agents.window.explanation.getting.your.journal.its.address = 正�
 
 journal.window.agents.window.explanation.in.claude.add.the.address.as = 在 Claude 里，把这个地址添加为自定义连接器，然后连接它。
 
-journal.window.agents.window.explanation.in.claude.if.solstone.is.in = 在 Claude 里，如果 solstone 已在 Claude 的连接器目录中，就在那里选择它并连接。如果还没有，就把这个地址添加为自定义连接器，然后连接它。
+journal.window.agents.window.explanation.in.claude.if.solstone.is.in = 在 Claude 里，在连接器目录中选择 solstone 并连接。如果在那里没看到，就把这个地址添加为自定义连接器，然后连接它。
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = 两种方式现在都没有打开。
 

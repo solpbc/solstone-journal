@@ -140,7 +140,7 @@ journal.window.tiles.empty.heading = अभी कोई टाइल नही�
 
 journal.window.tiles.heading = टाइलें
 
-journal.window.tiles.lede = व्यू जो आपने या आपके एजेंट ने बनाए। कोई भी टाइल खोलें, या पसंदीदा को solstone ऐप में होम पर पिन करें।
+journal.window.tiles.lede = अपने जर्नल से कोई टाइल खोलें, या उसे solstone ऐप में होम पर पिन करें।
 
 journal.window.tiles.load.error.fallback = अभी आपके जर्नल से कनेक्शन नहीं बन सका। थोड़ी देर बाद फिर कोशिश करें।
 

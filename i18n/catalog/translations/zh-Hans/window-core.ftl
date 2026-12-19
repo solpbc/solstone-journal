@@ -675,7 +675,7 @@ journal.window.body.document.words.owner = 拥有者原话：{ $words }
 
 journal.window.body.document.words.source = 来源原话：{ $words }
 
-journal.window.body.empty.workouts.import = 这里还没有体能训练。从 Strava 下载文件，在{ $import_link_start }导入页{ $import_link_end }导入你的体能训练。
+journal.window.body.empty.workouts.import = 这里还没有体能训练。从 Strava 下载文件，在{ $import_link_start }导入视图{ $import_link_end }导入你的体能训练。
 
 journal.window.body.empty.workouts.import.resources = 如果你的 journal 在电脑上运行，你也可以在导入页导入 Apple Health 导出文件，或从那台电脑的命令行导入 Oura 数据。{ $docs_link_start }了解身体数据导入{ $docs_link_end }。
 
@@ -4515,7 +4515,7 @@ journal.window.year.copy.step.label.other.years = 其他年份
 
 journal.window.year.copy.switch.label.how.to.see.this.year = 如何查看这一年
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = 每一行是你的 journal 找到的一个地点或一个名称。每一格是一周，颜色表示这个地点或名称在那一周出现了多少天。各行按它们首次出现的顺序排列。
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = 每一行是你的 journal 找到的一个地点或一个名称。每一条是一周，颜色表示这个地点或名称在那一周出现了多少天。各行按它们首次出现的顺序排列。
 
 journal.window.year.copy.threads.threads = 脉络
 

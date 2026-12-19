@@ -397,7 +397,7 @@ journal.window.agents.access.disconnect = desconectar
 
 journal.window.agents.access.revoke = revocar
 
-journal.window.agents.access.this.device = agentes en este dispositivo
+journal.window.agents.access.this.device = agentes en el mismo dispositivo que tu diario
 
 journal.window.agents.access.your.network = agentes en tu red
 
@@ -1131,15 +1131,15 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = los agentes pueden conectar con tu diario a través de solstone.me.
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = los agentes en este dispositivo, y en cualquier lugar a través de solstone.me, pueden conectar con tu diario.
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = los agentes en la computadora de tu diario, y en cualquier lugar a través de solstone.me, pueden conectar con tu diario.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach = los agentes en este dispositivo pueden conectar con tu diario.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach = los agentes en la computadora de tu diario pueden conectar con tu diario.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = los agentes en este dispositivo pueden conectar con tu diario. solstone.me no está funcionando en él.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = los agentes en la computadora de tu diario pueden conectar con tu diario. solstone.me no funciona en esa computadora.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = los agentes en este dispositivo pueden conectar con tu diario. solstone.me no conecta con tu diario ahora mismo.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = los agentes en la computadora de tu diario pueden conectar con tu diario. solstone.me no conecta con tu diario ahora mismo.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.t = los agentes en este dispositivo no pueden conectar con tu diario ahora mismo.
+journal.window.agents.window.explanation.agents.on.this.device.can.t = los agentes en la computadora de tu diario no pueden conectar con tu diario ahora mismo.
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = los agentes en tu red pueden conectar con tu diario.
 
@@ -1169,7 +1169,7 @@ journal.window.agents.window.explanation.getting.your.journal.its.address = obte
 
 journal.window.agents.window.explanation.in.claude.add.the.address.as = en Claude, agrega la dirección como un conector personalizado y luego conéctalo.
 
-journal.window.agents.window.explanation.in.claude.if.solstone.is.in = en Claude, si solstone está en el directorio de conectores de Claude, elígelo ahí y conéctalo. si todavía no está ahí, agrega la dirección como un conector personalizado y luego conéctalo.
+journal.window.agents.window.explanation.in.claude.if.solstone.is.in = en Claude, elige solstone en el directorio de conectores y conéctalo. si no lo ves ahí, agrega la dirección como un conector personalizado y luego conéctalo.
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = ninguna de las dos está activada ahora mismo.
 

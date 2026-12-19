@@ -135,7 +135,7 @@ journal.window.tiles.empty.heading = ఇంకా టైల్‌లు లే�
 
 journal.window.tiles.heading = టైల్‌లు
 
-journal.window.tiles.lede = మీరు లేదా మీ ఏజెంట్ చేసిన వ్యూలు. ఏ టైల్ అయినా తెరవండి, లేదా ఇష్టమైనవాటిని solstone యాప్ హోమ్‌లో పిన్ చేయండి.
+journal.window.tiles.lede = మీ జర్నల్ నుండి ఒక టైల్ తెరవండి, లేదా దాన్ని solstone యాప్ హోమ్‌లో పిన్ చేయండి.
 
 journal.window.tiles.load.error.fallback = మీ జర్నల్‌ను ఇప్పుడు చేరలేకపోయాం. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 

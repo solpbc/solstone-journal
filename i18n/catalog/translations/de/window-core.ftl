@@ -696,7 +696,7 @@ journal.window.body.document.words.owner = in deinen Worten: { $words }
 
 journal.window.body.document.words.source = in den Worten der Quelle: { $words }
 
-journal.window.body.empty.workouts.import = hier ist noch nichts. hol deine Trainings aus einem Strava-Download auf der { $import_link_start }Seite Import{ $import_link_end } herein.
+journal.window.body.empty.workouts.import = hier ist noch nichts. hol deine Trainings aus einem Strava-Download auf der { $import_link_start }Ansicht Import{ $import_link_end } herein.
 
 journal.window.body.empty.workouts.import.resources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health auf der Seite Import oder Daten von Oura über die Befehlszeile dieses Computers hereinholen. { $docs_link_start }über Körper-Importe lesen{ $docs_link_end }.
 
@@ -4632,7 +4632,7 @@ journal.window.year.copy.step.label.other.years = andere Jahre
 
 journal.window.year.copy.switch.label.how.to.see.this.year = Ansicht für dieses Jahr
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = jede Zeile zeigt einen Ort oder Namen aus deinem Journal, jedes Quadrat eine Woche. die Farbe zeigt, an wie vielen Tagen der Ort oder Name vorkam. die Zeilen sind nach dem ersten Vorkommen sortiert.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = jede Zeile zeigt einen Ort oder Namen aus deinem Journal, jeder Balken eine Woche. die Farbe zeigt, an wie vielen Tagen der Ort oder Name vorkam. die Zeilen sind nach dem ersten Vorkommen sortiert.
 
 journal.window.year.copy.threads.threads = Verläufe
 

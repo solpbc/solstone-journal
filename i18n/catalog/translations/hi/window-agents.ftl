@@ -2,7 +2,7 @@ journal.window.agents.access.disconnect = कनेक्शन तोड़े�
 
 journal.window.agents.access.revoke = वापस लें
 
-journal.window.agents.access.this.device = इस डिवाइस पर एजेंट
+journal.window.agents.access.this.device = आपके जर्नल वाले डिवाइस पर एजेंट
 
 journal.window.agents.access.your.network = आपके नेटवर्क पर एजेंट
 
@@ -1293,15 +1293,15 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = एजेंट solstone.me के ज़रिए आपके जर्नल तक पहुँच सकते हैं।
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = इस डिवाइस के एजेंट और solstone.me के ज़रिए कहीं भी मौजूद एजेंट आपके जर्नल तक पहुँच सकते हैं।
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट आपके जर्नल से कनेक्ट हो सकते हैं। solstone.me के ज़रिए एजेंट कहीं से भी कनेक्ट हो सकते हैं।
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach = इस डिवाइस पर एजेंट आपके जर्नल तक पहुँच सकते हैं।
+journal.window.agents.window.explanation.agents.on.this.device.can.reach = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट आपके जर्नल से कनेक्ट हो सकते हैं।
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = इस डिवाइस पर एजेंट आपके जर्नल तक पहुँच सकते हैं। इस जर्नल पर solstone.me काम नहीं कर रहा।
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट आपके जर्नल से कनेक्ट हो सकते हैं। इस जर्नल पर solstone.me काम नहीं कर रहा।
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = इस डिवाइस पर एजेंट आपके जर्नल तक पहुँच सकते हैं। solstone.me अभी उस तक नहीं पहुँच पा रहा।
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट आपके जर्नल से कनेक्ट हो सकते हैं। solstone.me अभी आपके जर्नल से कनेक्ट नहीं हो पा रहा है।
 
-journal.window.agents.window.explanation.agents.on.this.device.can.t = इस डिवाइस पर एजेंट अभी आपके जर्नल तक नहीं पहुँच सकते।
+journal.window.agents.window.explanation.agents.on.this.device.can.t = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट अभी आपके जर्नल से कनेक्ट नहीं हो सकते।
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = आपके नेटवर्क पर एजेंट आपके जर्नल तक पहुँच सकते हैं।
 
@@ -1331,7 +1331,7 @@ journal.window.agents.window.explanation.getting.your.journal.its.address = आ�
 
 journal.window.agents.window.explanation.in.claude.add.the.address.as = Claude में पता कस्टम कनेक्टर के रूप में जोड़ें, फिर उससे कनेक्ट करें।
 
-journal.window.agents.window.explanation.in.claude.if.solstone.is.in = अगर Claude की कनेक्टर सूची में solstone है, तो उसे वहाँ चुनकर कनेक्ट करें। अगर अभी सूची में नहीं है, तो पता कस्टम कनेक्टर के रूप में जोड़ें, फिर उससे कनेक्ट करें।
+journal.window.agents.window.explanation.in.claude.if.solstone.is.in = Claude में कनेक्टर सूची से solstone चुनकर कनेक्ट करें। अगर आपको वहाँ न दिखे, तो पता कस्टम कनेक्टर के रूप में जोड़ें, फिर उसे कनेक्ट करें।
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = अभी दोनों में से कोई भी तरीका चालू नहीं है।
 

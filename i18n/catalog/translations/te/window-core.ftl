@@ -698,7 +698,7 @@ journal.window.body.document.words.owner = మీ మాటల్లో: { $word
 
 journal.window.body.document.words.source = మూలం మాటల్లో: { $words }
 
-journal.window.body.empty.workouts.import = ఇక్కడ ఇంకా ఏమీ లేదు. Strava డౌన్‌లోడ్ నుండి మీ వ్యాయామాలు { $import_link_start }దిగుమతి పేజీ{ $import_link_end } లో తీసుకురండి.
+journal.window.body.empty.workouts.import = ఇక్కడ ఇంకా ఏమీ లేదు. Strava డౌన్‌లోడ్ నుండి మీ వ్యాయామాలు { $import_link_start }దిగుమతి వ్యూ{ $import_link_end } లో తీసుకురండి.
 
 journal.window.body.empty.workouts.import.resources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతి పేజీలో Apple Health ఎగుమతిని లేదా ఆ కంప్యూటర్ కమాండ్ లైన్ నుండి Oura డేటాను కూడా తీసుకురావచ్చు. { $docs_link_start }శరీరం దిగుమతుల గురించి చదవండి{ $docs_link_end }.
 
@@ -4574,7 +4574,7 @@ journal.window.year.copy.step.label.other.years = ఇతర సంవత్స�
 
 journal.window.year.copy.switch.label.how.to.see.this.year = ఈ సంవత్సరాన్ని ఎలా చూడాలి
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = ప్రతి వరుస మీ జర్నల్ కనుగొన్న ప్రదేశం లేదా పేరు. ప్రతి చదరం ఒక వారం. ఆ వారం అది ఎన్ని రోజులు కనిపించిందో రంగు చెబుతుంది. వరుసలు మొదట కనిపించిన క్రమంలో ఉంటాయి.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = ప్రతి వరుస మీ జర్నల్ కనుగొన్న ప్రదేశం లేదా పేరు. ప్రతి బార్ ఒక వారం. ఆ వారం అది ఎన్ని రోజులు కనిపించిందో రంగు చెబుతుంది. వరుసలు మొదట కనిపించిన క్రమంలో ఉంటాయి.
 
 journal.window.year.copy.threads.threads = వారాల వారీగా
 

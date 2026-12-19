@@ -2084,7 +2084,7 @@ journal.window.settings.group.label.notices = నోటిఫికేషన్�
 
 journal.window.settings.group.label.overview = అవలోకనం
 
-journal.window.settings.group.label.this.computer = ఈ కంప్యూటర్
+journal.window.settings.group.label.this.computer = జర్నల్ కంప్యూటర్
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = ఫాసెట్‌లో కార్యకలాపం కనబడలేదు
 
@@ -4701,7 +4701,7 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = మీ�
 
 journal.window.settings.visible.text.thinking = ఆలోచన
 
-journal.window.settings.visible.text.this.computer = ఈ కంప్యూటర్
+journal.window.settings.visible.text.this.computer = జర్నల్ కంప్యూటర్
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = ఈ పరికరం వెర్షన్‌లను నివేదించలేదు.
 

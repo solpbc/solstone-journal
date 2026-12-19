@@ -96,9 +96,9 @@ journal.window.entities.connections.you.latest.attended.with =
 
 journal.window.entities.connections.you.latest.co.present =
     { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: en el mismo lugar ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: en el mismo lugar ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: en el mismo lugar ({ $day })
+        [one] 1 momento en común · lo más reciente cerca ({ $day })
+        [many] { $moments } momentos en común · lo más reciente cerca ({ $day })
+       *[other] { $moments } momentos en común · lo más reciente cerca ({ $day })
     }
 
 journal.window.entities.connections.you.latest.created =

@@ -93,8 +93,8 @@ journal.window.entities.connections.you.latest.attended.with = { $moments_quanti
 }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: ఒకే చోట ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: ఒకే చోట ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవల దగ్గర ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవల దగ్గర ({ $day })
 }
 
 journal.window.entities.connections.you.latest.created = { $moments_quantity ->

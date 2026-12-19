@@ -71,7 +71,7 @@ journal.window.entities.connections.you.latest.attended.with = { $moments_quanti
 }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近同处一地（{ $day }）
+    *[other] { $moments } 个一起的时刻 · 最近在附近（{ $day }）
 }
 
 journal.window.entities.connections.you.latest.created = { $moments_quantity ->

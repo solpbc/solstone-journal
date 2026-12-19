@@ -624,7 +624,7 @@ journal.window.body.document.words.owner = nelle tue parole: { $words }
 
 journal.window.body.document.words.source = nelle parole della fonte: { $words }
 
-journal.window.body.empty.workouts.import = qui non c'è ancora niente. importa gli allenamenti scaricati da Strava dalla { $import_link_start }pagina di importazione{ $import_link_end }.
+journal.window.body.empty.workouts.import = qui non c'è ancora niente. importa gli allenamenti scaricati da Strava dalla { $import_link_start }vista di importazione{ $import_link_end }.
 
 journal.window.body.empty.workouts.import.resources = se il tuo diario funziona su un computer, puoi anche importare un'esportazione di Apple Health dalla pagina di importazione o dati Oura dalla riga di comando di quel computer. { $docs_link_start }leggi come importare i dati del corpo{ $docs_link_end }.
 
@@ -4152,7 +4152,7 @@ journal.window.year.copy.step.label.other.years = altri anni
 
 journal.window.year.copy.switch.label.how.to.see.this.year = come vedere quest'anno
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = ogni riga mostra un luogo o nome trovato dal diario. ogni casella è una settimana. il colore indica in quanti giorni è comparso il luogo o nome. le righe seguono l'ordine di prima comparsa.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = ogni riga mostra un luogo o nome trovato dal diario. ogni barra è una settimana. il colore indica in quanti giorni è comparso il luogo o nome. le righe seguono l'ordine di prima comparsa.
 
 journal.window.year.copy.threads.threads = tracce
 
@@ -5115,7 +5115,7 @@ journal.window.tiles.empty.heading = ancora nessun riquadro
 
 journal.window.tiles.heading = riquadri
 
-journal.window.tiles.lede = viste create da te o dal tuo agente. apri un riquadro qualsiasi o fissa i preferiti in inizio nell'app di solstone.
+journal.window.tiles.lede = apri un riquadro del tuo diario, o fissalo in inizio nell'app di solstone.
 
 journal.window.tiles.load.error.fallback = non è stato possibile connettersi al tuo diario in questo momento. riprova tra un momento.
 

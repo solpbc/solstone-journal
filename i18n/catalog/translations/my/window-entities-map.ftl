@@ -71,7 +71,7 @@ journal.window.entities.connections.you.latest.attended.with = { $moments_quanti
     }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အတူရှိမှု ({ $day })
+    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အနီးအနား ({ $day })
     }
 
 journal.window.entities.connections.you.latest.created = { $moments_quantity ->

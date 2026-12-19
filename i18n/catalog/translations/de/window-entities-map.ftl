@@ -93,8 +93,8 @@ journal.window.entities.connections.you.latest.attended.with = { $moments_quanti
 }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: am selben Ort ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: am selben Ort ({ $day })
+    [one] 1 gemeinsamer Moment · zuletzt in der Nähe ({ $day })
+   *[other] { $moments } gemeinsame Momente · zuletzt in der Nähe ({ $day })
 }
 
 journal.window.entities.connections.you.latest.created = { $moments_quantity ->

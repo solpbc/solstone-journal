@@ -3458,7 +3458,7 @@ journal.window.settings.group.label.identity = identidad
 
 journal.window.settings.group.label.overview = resumen
 
-journal.window.settings.group.label.this.computer = esta computadora
+journal.window.settings.group.label.this.computer = computadora del diario
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = Actividad no encontrada en la faceta
 
@@ -4306,7 +4306,7 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = las cos
 
 journal.window.settings.visible.text.thinking = razonamiento
 
-journal.window.settings.visible.text.this.computer = esta computadora
+journal.window.settings.visible.text.this.computer = computadora del diario
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = este dispositivo no ha reportado versiones.
 

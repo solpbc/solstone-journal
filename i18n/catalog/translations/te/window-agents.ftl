@@ -2,7 +2,7 @@ journal.window.agents.access.disconnect = డిస్‌కనెక్ట్ �
 
 journal.window.agents.access.revoke = రివోక్ చేయండి
 
-journal.window.agents.access.this.device = ఈ పరికరంలోని ఏజెంట్‌లు
+journal.window.agents.access.this.device = మీ జర్నల్ ఉన్న అదే పరికరంలోని ఏజెంట్‌లు
 
 journal.window.agents.access.your.network = మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు
 
@@ -1293,15 +1293,15 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = ఏజెంట్‌లు solstone.me ద్వారా మీ జర్నల్‌కు చేరగలవు.
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = ఈ పరికరంలోని ఏజెంట్‌లు, solstone.me ద్వారా ఎక్కడినుంచైనా, మీ జర్నల్‌కు చేరగలవు.
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = ఏజెంట్‌లు మీ జర్నల్ కంప్యూటర్‌లోనూ, solstone.me ద్వారా ఎక్కడి నుండైనా మీ జర్నల్‌తో కనెక్ట్ అవ్వగలవు.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach = ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు చేరగలవు.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలవు.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు చేరగలవు. solstone.me దానిపై పని చేయడం లేదు.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలవు. solstone.me ఆ కంప్యూటర్‌లో పని చేయడం లేదు.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు చేరగలవు. solstone.me ఇప్పుడు దాని వద్దకు చేరడం లేదు.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలవు. solstone.me ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.t = ఈ పరికరంలోని ఏజెంట్‌లు ఇప్పుడు మీ జర్నల్‌కు చేరలేవు.
+journal.window.agents.window.explanation.agents.on.this.device.can.t = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ కాలేవు.
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు మీ జర్నల్‌కు చేరగలవు.
 
@@ -1331,7 +1331,7 @@ journal.window.agents.window.explanation.getting.your.journal.its.address = మ�
 
 journal.window.agents.window.explanation.in.claude.add.the.address.as = Claude లో, చిరునామాను కస్టమ్ కనెక్టర్‌గా చేర్చండి, తర్వాత దాన్ని కనెక్ట్ చేయండి.
 
-journal.window.agents.window.explanation.in.claude.if.solstone.is.in = Claude లో, solstone Claude కనెక్టర్ డైరెక్టరీలో ఉంటే, అక్కడ దాన్ని ఎంచుకుని కనెక్ట్ చేయండి. ఇంకా అక్కడ లేకపోతే, చిరునామాను కస్టమ్ కనెక్టర్‌గా చేర్చి, తర్వాత కనెక్ట్ చేయండి.
+journal.window.agents.window.explanation.in.claude.if.solstone.is.in = Claude లో, కనెక్టర్ డైరెక్టరీలో solstone ను ఎంచుకుని కనెక్ట్ చేయండి. అక్కడ కనిపించకపోతే, చిరునామాను కస్టమ్ కనెక్టర్‌గా చేర్చి, తర్వాత దాన్ని కనెక్ట్ చేయండి.
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = ఇప్పుడు రెండు మార్గాలూ ఆన్‌లో లేవు.
 

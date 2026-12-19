@@ -93,8 +93,8 @@ journal.window.entities.connections.you.latest.attended.with = { $moments_quanti
     }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    [one] साथ का 1 पल · पिछली बार एक ही जगह पर ({ $day })
-    *[other] साथ के { $moments } पल · पिछली बार एक ही जगह पर ({ $day })
+    [one] साथ का 1 पल · पिछली बार पास में ({ $day })
+    *[other] साथ के { $moments } पल · पिछली बार पास में ({ $day })
     }
 
 journal.window.entities.connections.you.latest.created = { $moments_quantity ->

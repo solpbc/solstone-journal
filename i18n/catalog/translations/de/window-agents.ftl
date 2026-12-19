@@ -2,7 +2,7 @@ journal.window.agents.access.disconnect = trennen
 
 journal.window.agents.access.revoke = widerrufen
 
-journal.window.agents.access.this.device = Agenten auf diesem Gerät
+journal.window.agents.access.this.device = Agenten auf demselben Gerät wie dein Journal
 
 journal.window.agents.access.your.network = Agenten in deinem Netzwerk
 
@@ -1293,15 +1293,15 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = Agenten können dein Journal über solstone.me erreichen.
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = Agenten auf diesem Gerät und überall über solstone.me können dein Journal erreichen.
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = Agenten auf dem Computer deines Journals und überall über solstone.me können dein Journal erreichen.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach = Agenten auf diesem Gerät können dein Journal erreichen.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach = Agenten auf dem Computer deines Journals können dein Journal erreichen.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = Agenten auf diesem Gerät können dein Journal erreichen. solstone.me funktioniert auf diesem Gerät nicht.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = Agenten auf dem Computer deines Journals können dein Journal erreichen. solstone.me funktioniert dort nicht.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = Agenten auf diesem Gerät können dein Journal erreichen. solstone.me erreicht es gerade nicht.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = Agenten auf dem Computer deines Journals können dein Journal erreichen. solstone.me erreicht es gerade nicht.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.t = Agenten auf diesem Gerät können dein Journal gerade nicht erreichen.
+journal.window.agents.window.explanation.agents.on.this.device.can.t = Agenten auf dem Computer deines Journals können dein Journal gerade nicht erreichen.
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = Agenten in deinem Netzwerk können dein Journal erreichen.
 
@@ -1331,7 +1331,7 @@ journal.window.agents.window.explanation.getting.your.journal.its.address = holt
 
 journal.window.agents.window.explanation.in.claude.add.the.address.as = in Claude füg die Adresse als eigenen Connector hinzu, dann verbind ihn.
 
-journal.window.agents.window.explanation.in.claude.if.solstone.is.in = in Claude, wenn solstone im Connector-Verzeichnis von Claude ist, wähl es dort und verbind es. wenn es dort noch nicht ist, füg die Adresse als eigenen Connector hinzu, dann verbind ihn.
+journal.window.agents.window.explanation.in.claude.if.solstone.is.in = in Claude wähl solstone im Connector-Verzeichnis und verbind es. wenn du es dort nicht siehst, füg die Adresse als eigenen Connector hinzu, dann verbind ihn.
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = gerade ist keiner der Wege an.
 

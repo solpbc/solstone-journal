@@ -71,7 +71,7 @@ journal.window.entities.connections.you.latest.attended.with = { $moments_quanti
 }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · อยู่ที่เดียวกันล่าสุด ({ $day })
+    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ล่าสุดในบริเวณใกล้เคียง ({ $day })
 }
 
 journal.window.entities.connections.you.latest.created = { $moments_quantity ->

@@ -130,7 +130,7 @@ journal.window.tiles.empty.heading = tiles မရှိသေးပါ
 
 journal.window.tiles.heading = tiles
 
-journal.window.tiles.lede = ပိုင်ရှင် သို့မဟုတ် အေးဂျင့် ပြုလုပ်ထားသော မြင်ကွင်းများ။ tile တစ်ခုခုကို ဖွင့်ပါ၊ သို့မဟုတ် နှစ်သက်ရာများကို solstone အက်ပ်၏ ပင်မတွင် တွယ်ထားပါ။
+journal.window.tiles.lede = သင့်ဂျာနယ်မှ tile တစ်ခုကို ဖွင့်ပါ၊ သို့မဟုတ် ၎င်းကို solstone အက်ပ်၏ ပင်မတွင် တွယ်ထားပါ။
 
 journal.window.tiles.load.error.fallback = ဂျာနယ်ကို ယခု မရောက်နိုင်ပါ။ ခဏနေ ထပ်စမ်းပါ။
 

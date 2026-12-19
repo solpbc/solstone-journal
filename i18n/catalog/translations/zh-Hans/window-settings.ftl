@@ -1383,7 +1383,7 @@ journal.window.settings.group.label.notices = 通知
 
 journal.window.settings.group.label.overview = 概览
 
-journal.window.settings.group.label.this.computer = 这台电脑
+journal.window.settings.group.label.this.computer = journal 电脑
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = 分面中未找到活动
 
@@ -3947,7 +3947,7 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = 你删�
 
 journal.window.settings.visible.text.thinking = 思考
 
-journal.window.settings.visible.text.this.computer = 这台电脑
+journal.window.settings.visible.text.this.computer = journal 电脑
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = 这台设备尚未报告版本。
 

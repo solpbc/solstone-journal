@@ -1587,7 +1587,7 @@ journal.window.settings.group.label.notices = notifiche
 
 journal.window.settings.group.label.overview = panoramica
 
-journal.window.settings.group.label.this.computer = questo computer
+journal.window.settings.group.label.this.computer = computer del diario
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = Attività non trovata nella faccetta
 
@@ -4047,7 +4047,7 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = ciò ch
 
 journal.window.settings.visible.text.thinking = ragionamento
 
-journal.window.settings.visible.text.this.computer = questo computer
+journal.window.settings.visible.text.this.computer = computer del diario
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = questo dispositivo non ha comunicato le versioni.
 

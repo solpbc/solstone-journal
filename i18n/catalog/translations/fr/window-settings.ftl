@@ -1589,7 +1589,7 @@ journal.window.settings.group.label.notices = notifications
 
 journal.window.settings.group.label.overview = vue d’ensemble
 
-journal.window.settings.group.label.this.computer = cet ordinateur
+journal.window.settings.group.label.this.computer = ordinateur du journal
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = Activité introuvable dans la facette
 
@@ -4339,7 +4339,7 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = ce que 
 
 journal.window.settings.visible.text.thinking = réflexion
 
-journal.window.settings.visible.text.this.computer = cet ordinateur
+journal.window.settings.visible.text.this.computer = ordinateur du journal
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = cet appareil n’a communiqué aucune version.
 

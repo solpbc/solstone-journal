@@ -1353,7 +1353,7 @@ journal.window.settings.group.label.notices = การแจ้งเตือ�
 
 journal.window.settings.group.label.overview = ภาพรวม
 
-journal.window.settings.group.label.this.computer = คอมพิวเตอร์เครื่องนี้
+journal.window.settings.group.label.this.computer = คอมพิวเตอร์ของ journal
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = ไม่พบกิจกรรมใน facet
 
@@ -3801,7 +3801,7 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = สิ�
 
 journal.window.settings.visible.text.thinking = การคิด
 
-journal.window.settings.visible.text.this.computer = คอมพิวเตอร์เครื่องนี้
+journal.window.settings.visible.text.this.computer = คอมพิวเตอร์ของ journal
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = อุปกรณ์นี้ยังไม่ได้รายงานเวอร์ชัน
 

@@ -2,7 +2,7 @@ journal.window.agents.access.disconnect = ยกเลิกการเชื�
 
 journal.window.agents.access.revoke = เพิกถอนสิทธิ์
 
-journal.window.agents.access.this.device = เอเจนต์บนอุปกรณ์นี้
+journal.window.agents.access.this.device = เอเจนต์บนอุปกรณ์เดียวกับ journal ของคุณ
 
 journal.window.agents.access.your.network = เอเจนต์บนเครือข่ายของคุณ
 
@@ -1269,15 +1269,15 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = เอเจนต์เข้าถึง journal ของคุณได้ผ่าน solstone.me
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = เอเจนต์บนอุปกรณ์นี้และจากที่ไหนก็ได้ผ่าน solstone.me เข้าถึง journal ได้
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ และจากที่ไหนก็ได้ผ่าน solstone.me เชื่อมต่อกับ journal ได้
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach = เอเจนต์บนอุปกรณ์นี้เข้าถึง journal ของคุณได้
+journal.window.agents.window.explanation.agents.on.this.device.can.reach = เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เชื่อมต่อกับ journal ได้
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = เอเจนต์บนอุปกรณ์นี้เข้าถึง journal ได้ แต่ solstone.me ใช้กับ journal นี้ไม่ได้
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เชื่อมต่อกับ journal ได้ แต่ solstone.me ใช้กับ journal นี้ไม่ได้
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = เอเจนต์บนอุปกรณ์นี้เข้าถึง journal ได้ แต่ตอนนี้ solstone.me ติดต่อไม่ได้
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เชื่อมต่อกับ journal ได้ แต่ตอนนี้ solstone.me ติดต่อ journal นี้ไม่ได้
 
-journal.window.agents.window.explanation.agents.on.this.device.can.t = ตอนนี้เอเจนต์บนอุปกรณ์นี้เข้าถึง journal ของคุณไม่ได้
+journal.window.agents.window.explanation.agents.on.this.device.can.t = ตอนนี้เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เชื่อมต่อกับ journal ไม่ได้
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = เอเจนต์บนเครือข่ายของคุณเชื่อมต่อกับ journal ของคุณได้
 
@@ -1307,7 +1307,7 @@ journal.window.agents.window.explanation.getting.your.journal.its.address = ก�
 
 journal.window.agents.window.explanation.in.claude.add.the.address.as = ใน Claude ให้เพิ่มที่อยู่เป็นตัวเชื่อมต่อแบบกำหนดเอง แล้วเชื่อมต่อ
 
-journal.window.agents.window.explanation.in.claude.if.solstone.is.in = ใน Claude หากมี solstone ในรายการตัวเชื่อมต่อ ให้เลือกจากรายการแล้วเชื่อมต่อ หากยังไม่มี ให้เพิ่มที่อยู่เป็นตัวเชื่อมต่อแบบกำหนดเอง แล้วเชื่อมต่อ
+journal.window.agents.window.explanation.in.claude.if.solstone.is.in = ใน Claude เลือก solstone ในรายการตัวเชื่อมต่อแล้วเชื่อมต่อ หากไม่เห็นในรายการ ให้เพิ่มที่อยู่เป็นตัวเชื่อมต่อแบบกำหนดเอง แล้วเชื่อมต่อ
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = ตอนนี้ทั้งสองช่องทางปิดอยู่
 

@@ -1357,7 +1357,7 @@ journal.window.settings.group.label.notices = အသိပေးချက်မ�
 
 journal.window.settings.group.label.overview = အကျဉ်းမြင်ကွင်း
 
-journal.window.settings.group.label.this.computer = ဤကွန်ပျူတာ
+journal.window.settings.group.label.this.computer = ဂျာနယ်ကွန်ပျူတာ
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = ကဏ္ဍထဲတွင် လုပ်ဆောင်ချက် ရှာမတွေ့ပါ
 
@@ -3824,7 +3824,7 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = ဖျ�
 
 journal.window.settings.visible.text.thinking = စဉ်းစားမှု
 
-journal.window.settings.visible.text.this.computer = ဤကွန်ပျူတာ
+journal.window.settings.visible.text.this.computer = ဂျာနယ်ကွန်ပျူတာ
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = ဤစက်က ဗားရှင်းများကို မပေးပို့ရသေးပါ။
 

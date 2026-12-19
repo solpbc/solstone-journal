@@ -130,7 +130,7 @@ journal.window.tiles.empty.heading = 还没有卡片
 
 journal.window.tiles.heading = 卡片
 
-journal.window.tiles.lede = 你或你的智能体制作的视图。打开任意卡片，或在 solstone 应用中把常用的固定到主页。
+journal.window.tiles.lede = 从你的 journal 打开一张卡片，或在 solstone 应用里把它固定到主页。
 
 journal.window.tiles.load.error.fallback = 现在无法连接到你的 journal。过一会儿重试。
 

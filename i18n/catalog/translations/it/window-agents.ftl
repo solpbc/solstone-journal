@@ -2,7 +2,7 @@ journal.window.agents.access.disconnect = disconnetti
 
 journal.window.agents.access.revoke = revoca
 
-journal.window.agents.access.this.device = agenti su questo dispositivo
+journal.window.agents.access.this.device = agenti sullo stesso dispositivo del tuo diario
 
 journal.window.agents.access.your.network = agenti sulla tua rete
 
@@ -1243,15 +1243,15 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = gli agenti possono connettersi al tuo diario tramite solstone.me.
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = gli agenti su questo dispositivo, e ovunque tramite solstone.me, possono connettersi al tuo diario.
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = gli agenti sul computer del tuo diario, e ovunque tramite solstone.me, possono connettersi al tuo diario.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach = gli agenti su questo dispositivo possono connettersi al tuo diario.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach = gli agenti sul computer del tuo diario possono connettersi al tuo diario.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = gli agenti su questo dispositivo possono connettersi al tuo diario. solstone.me qui non funziona.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = gli agenti sul computer del tuo diario possono connettersi al tuo diario. solstone.me non funziona su quel computer.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = gli agenti su questo dispositivo possono connettersi al tuo diario. al momento solstone.me non può farlo.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = gli agenti sul computer del tuo diario possono connettersi al tuo diario. al momento solstone.me non riesce a connettersi.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.t = gli agenti su questo dispositivo non possono connettersi al tuo diario ora.
+journal.window.agents.window.explanation.agents.on.this.device.can.t = gli agenti sul computer del tuo diario non possono connettersi al tuo diario ora.
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = gli agenti sulla tua rete possono connettersi al tuo diario.
 
@@ -1281,7 +1281,7 @@ journal.window.agents.window.explanation.getting.your.journal.its.address = il t
 
 journal.window.agents.window.explanation.in.claude.add.the.address.as = in Claude, aggiungi l'indirizzo come connettore personalizzato, poi connettilo.
 
-journal.window.agents.window.explanation.in.claude.if.solstone.is.in = in Claude, se solstone è nella directory dei connettori di Claude, sceglilo lì e connettilo. se non c'è ancora, aggiungi l'indirizzo come connettore personalizzato, poi connettilo.
+journal.window.agents.window.explanation.in.claude.if.solstone.is.in = in Claude, scegli solstone nella directory dei connettori e connettilo. se non lo vedi, aggiungi l'indirizzo come connettore personalizzato, poi connettilo.
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = nessuno dei due modi è attivo ora.
 

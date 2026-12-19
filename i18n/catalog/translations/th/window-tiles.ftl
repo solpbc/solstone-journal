@@ -130,7 +130,7 @@ journal.window.tiles.empty.heading = ยังไม่มีไทล์
 
 journal.window.tiles.heading = ไทล์
 
-journal.window.tiles.lede = มุมมองที่คุณหรือเอเจนต์ของคุณสร้าง เปิดไทล์ใดก็ได้ หรือปักหมุดรายการโปรดที่หน้าหลักในแอป solstone
+journal.window.tiles.lede = เปิดไทล์จาก journal ของคุณ หรือปักหมุดไทล์นั้นที่หน้าหลักในแอป solstone
 
 journal.window.tiles.load.error.fallback = ตอนนี้เชื่อมต่อกับ journal ของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่
 

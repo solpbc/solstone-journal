@@ -135,7 +135,7 @@ journal.window.tiles.empty.heading = noch keine Kacheln
 
 journal.window.tiles.heading = Kacheln
 
-journal.window.tiles.lede = Ansichten von dir oder deinem Agenten. öffne eine Kachel, oder hefte Favoriten auf Start in der solstone-App an.
+journal.window.tiles.lede = öffne eine Kachel aus deinem Journal, oder hefte sie auf Start in der solstone-App an.
 
 journal.window.tiles.load.error.fallback = dein Journal konnte gerade nicht erreicht werden. versuch es gleich noch einmal.
 
