@@ -1012,6 +1012,8 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6d616c666f726d6564 = no se pu
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6e6f742e7365742e7570 = tu diario todavía no está configurado. termina la configuración inicial y vuelve a intentarlo.
 
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e706f72742e636c6f736564 = el acceso local por este puerto está cerrado. usa la cuenta en la que se ejecuta tu diario, comprueba que hayas seleccionado el diario correcto y vuelve a intentarlo sin { "SOLSTONE_CONVEY_PORT" }.
+
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c65 = no se pudo conectar con el diario seleccionado. revisa que esté en ejecución y que el socket o puerto le pertenezca. para elegir un puerto TCP, define { "SOLSTONE_CONVEY_PORT" }.
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632 = no se pudo conectar con el diario seleccionado. asegúrate de que tu diario esté en ejecución (ejecuta { "'solstone journal up'" }, abre la app del diario o revisa { "'solstone journal doctor'" }), o define { "SOLSTONE_CONVEY_PORT" } para elegir un puerto TCP. para conectar un agente de programación, ejecuta { "'solstone mcp'" }.

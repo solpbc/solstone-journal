@@ -1786,6 +1786,13 @@ fn client_error_outcome(
 ) -> Outcome {
     let mut msg = match &error {
         ClientError::Unreachable { .. } => service_down_for(locale),
+        ClientError::LocalAccessClosed => error.message_for(locale),
+        // With no selected root, the first reply is to the setup request itself.
+        ClientError::ReasonRejected {
+            status: 409,
+            reason_code: Some(code),
+            ..
+        } if code == "local_access_closed" => ClientError::LocalAccessClosed.message_for(locale),
         ClientError::ReasonRejected { detail, .. } => {
             let base = error.message_for(locale);
             match detail.as_deref().filter(|s| !s.trim().is_empty()) {
@@ -2039,6 +2046,42 @@ mod tests {
             outcome,
             String::from_utf8(streamed).expect("utf-8 streamed stdout"),
         )
+    }
+
+    #[test]
+    fn closed_port_stops_setup_without_repeating_the_responder_message() {
+        let transport = ScriptedHttpTransport::new(vec![http_get(
+            "/init/api/state",
+            409,
+            json!({"reason_code": "local_access_closed", "error": "untrusted error", "detail": "untrusted detail"}),
+        )]);
+        let (outcome, streamed) = run_args(
+            &[
+                "--name",
+                "Synthetic",
+                "--accept-mark",
+                "--thinking",
+                "later",
+            ],
+            &transport,
+            "",
+            false,
+        );
+        let Outcome::LocalFailure {
+            stdout,
+            stderr,
+            exit,
+        } = outcome
+        else {
+            panic!("expected refusal, got {outcome:?}");
+        };
+        assert_eq!(exit, 1);
+        assert!(streamed.is_empty() && stdout.is_empty());
+        assert_eq!(
+            stderr.trim(),
+            ClientError::LocalAccessClosed.message_for(ENGLISH)
+        );
+        transport.assert_done();
     }
 
     #[test]

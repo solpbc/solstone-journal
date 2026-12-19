@@ -3463,3 +3463,5 @@ journal.cli.transcribe.summary.deferred.failed = { $processed } elaborati, { $sk
 journal.cli.transcribe.summary.failed = { $processed } elaborati, { $skipped } saltati (già trascritti), { $failed } falliti
 
 journal.cli.transcribe.usage.error = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: errore: { $message }
+
+journal.cli.client.error.port.closed = l’accesso locale tramite questa porta è chiuso. usa l’account su cui è in esecuzione il tuo diario, verifica che sia selezionato il diario giusto e riprova senza { $variable }.

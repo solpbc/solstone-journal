@@ -1012,6 +1012,8 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6d616c666f726d6564 = impossib
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6e6f742e7365742e7570 = ton journal n’est pas encore configuré. termine la configuration, puis réessaie.
 
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e706f72742e636c6f736564 = l’accès local par ce port est fermé. utilise le compte qui fait tourner ton journal, vérifie que le bon journal est sélectionné et réessaie sans { "SOLSTONE_CONVEY_PORT" }.
+
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c65 = impossible de joindre le journal sélectionné. vérifie qu’il est en cours d’exécution et que le socket ou le port lui appartient. pour choisir un port TCP, définis { "SOLSTONE_CONVEY_PORT" }.
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632 = impossible de joindre le journal sélectionné. assure-toi que ton journal est en cours d’exécution (lance { "'solstone journal up'" }, ouvre l’app journal ou vérifie avec { "'solstone journal doctor'" }), ou définis { "SOLSTONE_CONVEY_PORT" } pour choisir un port TCP. pour connecter un agent de programmation, lance { "'solstone mcp'" }.

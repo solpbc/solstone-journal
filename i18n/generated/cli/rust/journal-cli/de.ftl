@@ -1008,6 +1008,8 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6d616c666f726d6564 = die Antw
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6e6f742e7365742e7570 = dein Journal ist noch nicht eingerichtet. schließe die Ersteinrichtung ab und versuch es dann erneut.
 
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e706f72742e636c6f736564 = der lokale Zugriff über diesen Port ist gesperrt. verwende das Konto, unter dem dein Journal läuft. prüfe, ob das richtige Journal ausgewählt ist, und versuche es ohne { "SOLSTONE_CONVEY_PORT" } erneut.
+
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c65 = das ausgewählte Journal war nicht erreichbar. prüfe, ob es läuft und ob der Socket oder Port zu ihm gehört. um einen TCP-Port auszuwählen, setze { "SOLSTONE_CONVEY_PORT" }.
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632 = das ausgewählte Journal war nicht erreichbar. stelle sicher, dass dein Journal läuft (führe { "'solstone journal up'" } aus, öffne die Journal-App oder prüfe das mit { "'solstone journal doctor'" }), oder setze { "SOLSTONE_CONVEY_PORT" }, um einen TCP-Port auszuwählen. führe { "'solstone mcp'" } aus, um einen Coding-Agenten zu verbinden.

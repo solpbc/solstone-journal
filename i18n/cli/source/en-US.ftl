@@ -14171,3 +14171,5 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error: preset must be valid { $term } and nonempty
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } may only be given once
+
+journal.cli.client.error.port.closed = local access through this port is closed. use the account that runs your journal, check that the right journal is selected and try again without { $variable }.

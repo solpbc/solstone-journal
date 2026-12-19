@@ -3367,3 +3367,5 @@ journal.cli.backup.restore.hosted.usage.positive.int = { $flag } విలువ
 
 journal.cli.setup.retarget.config.unreadable = సేవ్ అయిన జర్నల్ సెట్టింగ్‌లను చదవలేకపోయాం: { $error }
 journal.cli.setup.retarget.rollback.failed = సెటప్ విఫలమైంది, మునుపటి సేవ్ అయిన జర్నల్ బైండింగ్‌ను రీస్టోర్ చేయలేకపోయాం: { $error }
+
+journal.cli.client.error.port.closed = ఈ పోర్ట్ ద్వారా స్థానిక యాక్సెస్ మూసివేశారు. మీ జర్నల్ నడుస్తున్న ఖాతాను ఉపయోగించండి. సరైన జర్నల్ ఎంచుకున్నారో చూసుకుని, { $variable } లేకుండా మళ్లీ ప్రయత్నించండి.

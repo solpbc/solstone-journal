@@ -1004,6 +1004,8 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6d616c666f726d6564 = 无法�
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6e6f742e7365742e7570 = 你的 journal 还没有设置。完成首次设置，然后重试。
 
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e706f72742e636c6f736564 = 此端口的本地访问已关闭。请使用运行 journal 的账户，确认选中了正确的 journal，然后取消设置 { "SOLSTONE_CONVEY_PORT" } 并重试。
+
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c65 = 无法连接到选定的 journal。检查它是否正在运行，以及套接字或端口是否属于它。要选择 TCP 端口，设置 { "SOLSTONE_CONVEY_PORT" }。
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c652e7632 = 无法连接到选定的 journal。确保你的 journal 正在运行（运行 { "'solstone journal up'" }、打开 journal 应用或用 { "'solstone journal doctor'" } 检查），或设置 { "SOLSTONE_CONVEY_PORT" } 来选择 TCP 端口。要连接编程智能体，运行 { "'solstone mcp'" }。

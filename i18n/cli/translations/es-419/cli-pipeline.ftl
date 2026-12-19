@@ -3512,3 +3512,5 @@ journal.cli.importer.list.desc.day.one = entradas y archivos adjuntos de una exp
 journal.cli.importer.list.desc.daylio = estados de ánimo, actividades y notas de una exportación { $slot2 } de { $slot1 }
 
 journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
+
+journal.cli.client.error.port.closed = el acceso local por este puerto está cerrado. usa la cuenta en la que se ejecuta tu diario, comprueba que hayas seleccionado el diario correcto y vuelve a intentarlo sin { $variable }.
