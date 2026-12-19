@@ -10,15 +10,13 @@ use crate::{
     snp::{PcrMode, Policy, TcbFloor},
 };
 
-// Image 6 was reboot-qualified on 2026-11-16 in the post-roll state only.
-// Image 5 is no longer admitted: it runs a kernel without the fix for
-// CVE-2026-98432 and loads media by URL. Image 4 lacks image 5's measured
-// partition table. An unqualified prediction never enters this set.
+// Image 7 (conf-proc 8bd8173) was reboot-qualified in the post-roll state only.
+// Image 6 is no longer admitted by new builds. Image 5 runs a kernel without
+// the fix for CVE-2026-98432 and loads media by URL. Image 4 lacks image 5's
+// measured partition table. An unqualified prediction never enters this set.
 // Each pin's authenticated manifests and status mode live in nvgpu/rims.rs.
-pub const PRODUCTION_PCR_SHA256_PINS: &[&str] = &[IMAGE_6_PCR, IMAGE_7_PCR];
+pub const PRODUCTION_PCR_SHA256_PINS: &[&str] = &[IMAGE_7_PCR];
 
-pub(crate) const IMAGE_6_PCR: &str =
-    "8391a8217575b2c33f063565a2c60fae9c7b5a7d54c852e4bc4223eac3a6dfb9";
 pub(crate) const IMAGE_7_PCR: &str =
     "094b1a540815e2d6d6f4705d276dbf82bd8a3b9ae5cd050aed5031245630133b";
 
@@ -42,34 +40,8 @@ pub const PUBLISHED_QUOTE_PCR_SELECTION: [u32; 14] =
 // values pcr_appraisal checks.
 pub type ApplicationPcrValues = [(u32, [u8; 32]); 8];
 
-// Complete application registers for conf-proc 1630bf4. The qualified
+// Complete application registers for conf-proc 8bd8173. The qualified
 // post-roll fingerprint selects this vector as one indivisible policy.
-pub const IMAGE_6_APPLICATION_PCRS: ApplicationPcrValues = [
-    (
-        4,
-        decode_hex("b0d2d3940c2615c47b6b263ab9ae9ff13f71f5be57db7b445ba887fd1cf2a749"),
-    ),
-    (
-        7,
-        decode_hex("6ea866422436b46a50e6f2313be40c782a57aee0c71833f9f3c0b6ccfb67c73d"),
-    ),
-    (
-        9,
-        decode_hex("99c49cb4fa664bc262f1125327cad5dd5b88f687d63ee2f9c5b78bd187171a7e"),
-    ),
-    (
-        11,
-        decode_hex("82faceec9967f5b56c64d6e25fae7a7420e454b6471478fa68da252fef99a46d"),
-    ),
-    (12, [0u8; 32]),
-    (13, [0u8; 32]),
-    (14, [0u8; 32]),
-    (
-        15,
-        decode_hex("ee22ecf6651b12ade6fd7ab54a8743ea2606e8ce130446ff86792fdb55d3f0e6"),
-    ),
-];
-
 pub const IMAGE_7_APPLICATION_PCRS: ApplicationPcrValues = [
     (
         4,
@@ -97,10 +69,8 @@ pub const IMAGE_7_APPLICATION_PCRS: ApplicationPcrValues = [
 ];
 
 /// Each admitted fingerprint and its complete published register values.
-pub const PUBLISHED_APPLICATION_PCR_PROFILES: &[(&str, &ApplicationPcrValues)] = &[
-    (IMAGE_6_PCR, &IMAGE_6_APPLICATION_PCRS),
-    (IMAGE_7_PCR, &IMAGE_7_APPLICATION_PCRS),
-];
+pub const PUBLISHED_APPLICATION_PCR_PROFILES: &[(&str, &ApplicationPcrValues)] =
+    &[(IMAGE_7_PCR, &IMAGE_7_APPLICATION_PCRS)];
 
 /// Complete register policies for the admitted published builds.
 pub fn published_application_pcr_profiles() -> ApplicationPcrProfiles {
@@ -184,15 +154,15 @@ mod tests {
         test_support::fixture_bytes,
     };
 
-    const PUBLISHED_BUILD_QUOTES: &[&str] =
-        &["image6-post-roll-quote.pcrs", "image7-post-roll-quote.pcrs"];
+    const PUBLISHED_BUILD_QUOTES: &[&str] = &["image7-post-roll-quote.pcrs"];
 
-    /// Image 4's two reboot-qualified states, admitted until image 5 replaced
-    /// it, and image 5's post-roll state, admitted until image 6 replaced it.
+    /// Prior reboot-qualified quote fixtures no longer admitted by new builds
+    /// (image 4 pre/post-roll, image 5 post-roll, and image 6 post-roll).
     const RETIRED_BUILD_QUOTES: &[&str] = &[
         "sealed-pre-roll-quote.pcrs",
         "sealed-post-roll-quote.pcrs",
         "image5-post-roll-quote.pcrs",
+        "image6-post-roll-quote.pcrs",
     ];
 
     /// Where register `position` of the selection keeps its digest in a
@@ -241,8 +211,8 @@ mod tests {
     fn a_register_from_another_build_is_refused_by_both_layers() {
         let policy = production_policy();
         let profiles = policy.application_pcrs.as_ref().unwrap();
-        let old = fixture_bytes("image7-post-roll-quote.pcrs");
-        let new = fixture_bytes("image6-post-roll-quote.pcrs");
+        let old = fixture_bytes("image6-post-roll-quote.pcrs");
+        let new = fixture_bytes("image7-post-roll-quote.pcrs");
         let new_pin = check_pcr_fingerprint(&new, &policy).unwrap();
         let mut mixed = new.clone();
         let offset = digest_offset(5); // PCR 9
@@ -262,8 +232,8 @@ mod tests {
             .as_ref()
             .expect("production appraises registers")
             .select(super::PRODUCTION_PCR_SHA256_PINS[0])
-            .expect("image-6 profile");
-        let published = fixture_bytes("image6-post-roll-quote.pcrs");
+            .expect("image-7 profile");
+        let published = fixture_bytes("image7-post-roll-quote.pcrs");
         let mut reasons = BTreeSet::new();
         for (position, pcr) in PUBLISHED_QUOTE_PCR_SELECTION.into_iter().enumerate() {
             let mut quote = published.clone();
@@ -290,7 +260,7 @@ mod tests {
             .as_ref()
             .expect("production appraises registers")
             .select(super::PRODUCTION_PCR_SHA256_PINS[0])
-            .expect("image-6 profile");
+            .expect("image-7 profile");
         // The retired engine's quote carries ten registers, not the published
         // fourteen. Both admission layers refuse it independently.
         let overlap = fixture_bytes("quote.pcrs");

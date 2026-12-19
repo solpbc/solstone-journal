@@ -9,7 +9,7 @@ is needed on linux or macos.
 
 ## qualified profiles
 
-each admitted production pcr fingerprint is mapped to one document set. image 6's
+each admitted production pcr fingerprint is mapped to one document set. image 7's
 set is these h100 firmware variants plus driver `595.91.07`. the `595.71.05` driver
 document of the retired image 5 stays here for tests; it is not admitted or packaged.
 
