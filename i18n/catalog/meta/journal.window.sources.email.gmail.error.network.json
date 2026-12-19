@@ -1,12 +1,12 @@
 {
-  "description": "Error when the journal could not reach Google.",
+  "description": "Temporary failure while signing in, reconnecting or switching to Google.",
   "context": "Journal window, /app/sources/email, Sign in with Google connect or reconnect.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "3a855eff35d48645b34e8564dcf3a5d6025ea24f606a6d43781d730aaefc72d7",
+  "source_revision": "ca5df8aca28abf69712829ffab61d20729f40bfbe13d5ae0e64eb8f80bfdf2ae",
   "max_length": 200,
   "risk": "routine",
   "auto_merge": true,

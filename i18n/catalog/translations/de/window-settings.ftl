@@ -5468,15 +5468,11 @@ journal.window.sources.email.gmail.sign.in = mit Google anmelden
 
 journal.window.sources.email.gmail.signin.starting = Google-Anmeldung wird geöffnet...
 
-journal.window.sources.email.gmail.signin.warning = wenn Google deinem Journal Zugriff gibt, dein Journal die Anmeldung aber nicht verwenden kann, bittet es Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du Mit Google anmelden für das Konto verwendet hast, das du auswählst.
-
 journal.window.sources.email.gmail.signout.warning = wenn möglich, bittet dein Journal Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du Mit Google anmelden für dieses Konto verwendet hast.
 
 journal.window.sources.email.gmail.stopped.alert = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Das kann passieren, wenn du dieses Google-Konto in einem anderen Journal getrennt, dein Google-Passwort geändert oder den Zugriff bei Google entfernt hast oder wenn Google die Anmeldung für solstone nicht mehr zulässt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort, um den Abgleich fortzusetzen.
-
-journal.window.sources.email.gmail.stopped.hint = versuch das zuerst, wenn du dieses Konto in einem anderen Journal getrennt, dein Google-Passwort geändert oder den Zugriff bei Google entfernt hast.
 
 journal.window.sources.email.gmail.stopped.row = diese Google-Anmeldung funktioniert nicht mehr. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
 

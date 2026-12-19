@@ -4193,8 +4193,6 @@ journal.window.sources.email.error.storage = il tuo diario non ha potuto salvare
 
 journal.window.sources.email.gmail.recover.warning = il passaggio a una password per le app rimuove il tuo accesso con Google salvato.
 
-journal.window.sources.email.gmail.signin.warning = se Google concede al tuo diario l'accesso ma il tuo diario non può usare l'accesso, chiede a Google di rimuovere l'accesso. se Google lo fa, disconnette anche gli altri tuoi diari in cui hai usato Accedi con Google per l'account che scegli.
-
 journal.window.sources.email.gmail.signout.warning = quando può, il tuo diario chiede a Google di rimuovere l'accesso. se Google lo fa, disconnette anche gli altri tuoi diari in cui hai usato Accedi con Google per questo account.
 
 journal.window.sources.email.row.attention.storage = non è stato possibile salvare nuove email. controlla che il tuo diario abbia spazio libero.
@@ -5133,8 +5131,6 @@ journal.window.sources.email.gmail.stopped.alert = questo accesso Google non fun
 journal.window.sources.email.gmail.stopped.alert.nooffer = questo accesso Google non funziona più, quindi non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password Google per le app qui sotto per riprendere la sincronizzazione.
 
 journal.window.sources.email.gmail.stopped.signin = accedi di nuovo con Google
-
-journal.window.sources.email.gmail.stopped.hint = prova prima questo se hai disconnesso questo account in un altro diario, cambiato la password Google o rimosso l'accesso in Google.
 
 journal.window.sources.email.gmail.reconnect.error.account = hai effettuato l'accesso con { $actual } invece di { $expected }. accedi con { $expected } per riprendere questa casella o disconnetti prima per connetterne un'altra.
 

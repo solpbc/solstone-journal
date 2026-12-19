@@ -5030,6 +5030,31 @@ fn an_open_provider_mailbox_without_its_sign_in_asks_for_a_fresh_one() {
 }
 
 #[test]
+fn temporary_gmail_failures_allow_the_next_scheduled_sync() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    scan_api(root, parity_mail().api);
+    keep_gmail_sign_in(root);
+    for err in [
+        crate::error::EmailError::Unreachable("temporary".into()),
+        crate::error::EmailError::RateLimited("quota".into()),
+    ] {
+        sync::record_sync_failure(root, &err).unwrap();
+        assert_eq!(store::read_state(root).unwrap().attention_reason, None);
+        assert!(matches!(
+            sync::live_start(
+                root,
+                true,
+                solstone_core_sign_in_custody::Tier::Hardware,
+                false
+            )
+            .unwrap(),
+            sync::LiveStart::Open(_)
+        ));
+    }
+}
+
+#[test]
 fn a_memory_only_computer_leaves_a_sign_in_mailbox_to_the_running_journal() {
     use solstone_core_sign_in_custody::Tier;
     let dir = TempDir::new().unwrap();

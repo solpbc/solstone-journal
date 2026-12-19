@@ -4902,15 +4902,11 @@ journal.window.sources.email.gmail.sign.in = Google से साइन इन �
 
 journal.window.sources.email.gmail.signin.starting = Google साइन-इन खुल रहा है…
 
-journal.window.sources.email.gmail.signin.warning = अगर Google आपके जर्नल को पहुँच देता है लेकिन आपका जर्नल उस साइन-इन का इस्तेमाल नहीं कर पाता, तो वह Google से पहुँच हटाने का अनुरोध करता है। अगर Google ऐसा करता है, तो इससे आपके वे दूसरे जर्नल भी साइन आउट हो जाते हैं जहाँ आपने अपने चुने हुए खाते के लिए Sign in with Google का इस्तेमाल किया था।
-
 journal.window.sources.email.gmail.signout.warning = जब संभव हो, आपका जर्नल Google से पहुँच हटाने का अनुरोध करता है। अगर Google ऐसा करता है, तो इससे आपके वे दूसरे जर्नल भी साइन आउट हो जाते हैं जहाँ आपने इस खाते के लिए Sign in with Google का इस्तेमाल किया था।
 
 journal.window.sources.email.gmail.stopped.alert = यह Google साइन-इन अब काम नहीं कर रहा, इसलिए अब कुछ नया नहीं आ रहा है। ऐसा हो सकता है अगर आपने किसी दूसरे जर्नल में इस Google खाते का कनेक्शन हटाया हो, Google पासवर्ड बदला हो या Google में पहुँच हटाई हो, या Google ने solstone को साइन इन करने देना बंद किया हो। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = यह Google साइन-इन अब काम नहीं कर रहा, इसलिए अब कुछ नया नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। सिंक फिर शुरू करने के लिए नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
-
-journal.window.sources.email.gmail.stopped.hint = अगर आपने किसी दूसरे जर्नल में इस खाते का कनेक्शन हटाया, Google का पासवर्ड बदला या Google में पहुँच हटाई, तो पहले यह आज़माएँ।
 
 journal.window.sources.email.gmail.stopped.row = यह Google साइन-इन अब काम नहीं कर रहा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें या ऐप पासवर्ड इस्तेमाल करें।
 

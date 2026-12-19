@@ -564,6 +564,12 @@ impl<S: Write> Write for AuditedStream<S> {
 /// Abstract read-only mail source used by scan and sync engines (backed by
 /// [`ImapClient`] in production and an in-memory IMAP server in tests).
 pub trait ImapSource {
+    /// A stateless HTTP reader can retry each request without reopening
+    /// and replaying the whole page or batch.
+    fn retries_requests(&self) -> bool {
+        false
+    }
+
     /// Discover and return the ordered list of selectable mailboxes to scan.
     fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>>;
 
@@ -766,7 +772,10 @@ where
                 },
                 Err(err) => err,
             };
-            if !err.is_transient() || retries >= self.max_retries {
+            if !err.is_transient()
+                || retries >= self.max_retries
+                || self.inner.as_ref().is_some_and(|s| s.retries_requests())
+            {
                 return Err(err);
             }
             retries += 1;

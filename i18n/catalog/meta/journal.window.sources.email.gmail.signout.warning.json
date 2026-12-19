@@ -1,12 +1,12 @@
 {
-  "description": "Effect on other journals before disconnecting or switching mailboxes or sign-in methods.",
+  "description": "What the journal asks Google to do on disconnect or replacement.",
   "context": "Journal window, /app/sources/email, Sign in with Google.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "8f4cbb0f002dbc6adcce3f5dc1a3dc00185233aaf89f04684221267f014029d9",
+  "source_revision": "13172ed22a7bb0a47ba13e3617dae31f7edd5b00c7c5e38d9b6e77eef7db0e06",
   "max_length": 320,
   "risk": "routine",
   "auto_merge": true,

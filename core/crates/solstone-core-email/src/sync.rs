@@ -484,6 +484,11 @@ pub fn connect_and_verify_config_locked(
     } else {
         Some(store::hold_choice_lock(root)?)
     };
+    let prior_choice = if same_account {
+        None
+    } else {
+        store::read_choice(root)?
+    };
     if !same_account {
         // Switching accounts resets the rebuildable header cache, decisions,
         // and choice, while leaving previously landed exchanges intact. It runs
@@ -491,6 +496,9 @@ pub fn connect_and_verify_config_locked(
         // removed leaves the previous mailbox connected with its choice and
         // decisions; if its index went, it scans again on its next run.
         if let Err(err) = store::drop_mailbox_scan(root, false) {
+            if let Some(choice) = &prior_choice {
+                store::write_choice(root, choice)?;
+            }
             if !store::header_cache_path(root).is_file()
                 && let Ok(mut prior) = store::read_state(root)
                 && prior.scan_complete
@@ -503,7 +511,12 @@ pub fn connect_and_verify_config_locked(
             return Err(err);
         }
     }
-    store::write_credentials(root, Some(&config.to_credentials()))?;
+    if let Err(err) = store::write_credentials(root, Some(&config.to_credentials())) {
+        if let Some(choice) = prior_choice {
+            store::write_choice(root, &choice)?;
+        }
+        return Err(err);
+    }
     on_saved();
     drop(choice_lock);
 

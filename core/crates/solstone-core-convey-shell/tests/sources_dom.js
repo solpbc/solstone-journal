@@ -2366,6 +2366,21 @@ test('sources email row renders Microsoft stopped, needed, and unreachable atten
   }
 });
 
+test('stopped Google mail row offers only available recovery routes', () => {
+  const copy = journalContext({}).JournalI18n;
+  for (const offered of [true, false]) {
+    const body = {
+      source: 'email', state: 'needs_attention', phase: 'needs_attention',
+      provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+      attention_reason: 'gmail_sign_in_stopped', connected: true, gmail_sign_in_offered: offered,
+    };
+    const root = render({ clients: ok([]), email: { status: 200, body } });
+    const row = root.querySelector('[data-sync="email"]');
+    const key = 'journal.window.sources.email.gmail.stopped.row' + (offered ? '' : '.nooffer');
+    assert.ok(row.textContent.includes(copy.render(key)));
+  }
+});
+
 test('steady email row shows syncing instead of last checked when data.syncing is true', () => {
   const i18n = journalContext({}).JournalI18n;
   const t = (key, args) => i18n.render(key, args || []);

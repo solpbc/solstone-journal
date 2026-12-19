@@ -24905,7 +24905,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73756d6d617279 = wie das funktioniert und wie du den Zugriff widerrufst
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = ein Google-App-Passwort gibt vollen Zugriff auf dein Google-Konto, auch zum Senden und Löschen von E-Mails. Dein Journal liest nur. Es sendet, verschiebt und löscht nie E-Mails, markiert sie nie als gelesen und versieht sie nie mit Labels. Es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = a Google app password can also let an app send and delete mail. your journal only reads and never sends, marks read, labels, moves, or deletes mail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = dein Journal nutzt die E-Mails, die du übernimmst, für die Suche und ordnet und fasst sie mit dem Modell zusammen, das du gewählt hast. Agenten können sie nur dort lesen, wo du ihnen Zugriff gibst. Optionale Dienste, die du für dein ganzes Journal einschaltest, behandeln E-Mails wie alles andere darin.
 
@@ -25165,23 +25165,23 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = Nachrichten, die schon in deinem Journal sind, bleiben dort. wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = die Anmeldung wurde bei Google abgebrochen. Versuch es erneut oder verwende unten ein Google-App-Passwort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = couldn't finish signing in with Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65786368616e6765 = die Anmeldung mit Google konnte nicht abgeschlossen werden. Versuch es erneut oder verwende unten ein Google-App-Passwort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65786368616e6765 = couldn't finish signing in with Google. try again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65787069726564 = dieser Versuch, dich bei Google anzumelden, ist abgelaufen. Versuch, dich erneut anzumelden.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e6e6574776f726b = Google war gerade nicht erreichbar. Prüfe die Internetverbindung deines Journals und versuch es erneut.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e6e6574776f726b = your journal couldn't finish checking with Google. try again later.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e73636f7065 = Google hat eine andere Berechtigung als reinen Lesezugriff auf E-Mails erteilt. Deshalb hat dein Journal die Anmeldung nicht behalten. Versuchs erneut und erlaube nur Lesezugriff oder verwende unten ein Google-App-Passwort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = dieses Journal behält keine Google-Anmeldung. Verbinde es stattdessen unten mit einem Google-App-Passwort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = Google sign-in isn't available here. you can use a Google app password instead.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt. wenn möglich, bittet dein Journal Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du für dieses Konto die Anmeldung mit Google verwendet hast. du kannst solstone auch in den Einstellungen für Drittanbieterzugriff deines Google-Kontos entfernen.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting stops email sync and removes your saved Google sign-in. when it can, your journal asks Google to remove access to your mail. you can also remove solstone's access in your Google account.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = dein Journal prüft dein Postfach über die Mail-Schnittstelle von Google und indiziert zuerst die Kopfzeilen. Es speichert nur die Nachrichten, die du auswählst. Vor deiner Auswahl gelangt nichts in dein Journal.
 
@@ -25237,7 +25237,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7361766564 = mit einem App-Passwort verbunden.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e73636f7065 = ein Google-App-Passwort gibt vollen Zugriff auf dein Google-Konto, auch zum Senden und Löschen von E-Mails. Dein Journal liest nur.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e73636f7065 = a Google app password can also let an app send and delete mail. your journal only reads.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = mit App-Passwort verbinden
 
@@ -25247,15 +25247,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = Google-Anmeldung wird geöffnet...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7761726e696e67 = wenn Google deinem Journal Zugriff gibt, dein Journal die Anmeldung aber nicht verwenden kann, bittet es Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du Mit Google anmelden für das Konto verwendet hast, das du auswählst.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove solstone's access to this mailbox.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = wenn möglich, bittet dein Journal Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du Mit Google anmelden für dieses Konto verwendet hast.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Das kann passieren, wenn du dieses Google-Konto in einem anderen Journal getrennt, dein Google-Passwort geändert oder den Zugriff bei Google entfernt hast oder wenn Google die Anmeldung für solstone nicht mehr zulässt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = this Google sign-in stopped working. messages already in your journal stay. sign in again to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c6572742e6e6f6f66666572 = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort, um den Abgleich fortzusetzen.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e68696e74 = versuch das zuerst, wenn du dieses Konto in einem anderen Journal getrennt, dein Google-Passwort geändert oder den Zugriff bei Google entfernt hast.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f77 = diese Google-Anmeldung funktioniert nicht mehr. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
 
@@ -25267,13 +25263,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e737769746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e626f6479 = stelle { $account } von einem App-Passwort auf eine Google-Anmeldung mit reinem Lesezugriff um. Dein Journal entfernt das gespeicherte App-Passwort. Nachrichten, die schon in deinem Journal sind, und deine aktuelle Auswahl bleiben unverändert.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = du hast dich bei { $actual } statt bei { $expected } angemeldet. Dein App-Passwort ist noch aktiv. Melde dich mit { $expected } an, um dieses Postfach umzustellen, oder trenne zuerst die Verbindung, um ein anderes Postfach zu verbinden.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = you signed in to { $actual }. sign in with { $expected } to switch this mailbox.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e64656e696564 = die Anmeldung wurde bei Google abgebrochen. Dein App-Passwort ist noch aktiv.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e64656e696564 = couldn't finish signing in with Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6661696c6564 = der Wechsel zur Google-Anmeldung konnte nicht abgeschlossen werden. Dein App-Passwort ist noch aktiv. Versuch es erneut.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6661696c6564 = couldn't finish the switch. check how your mailbox is connected before trying again.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e73636f7065 = Google hat eine andere Berechtigung als reinen Lesezugriff auf E-Mails erteilt. Deshalb hat dein Journal dein App-Passwort behalten. Versuchs erneut und erlaube nur Lesezugriff.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e73636f7065 = your journal needs view-only mail access. try again and allow just that permission.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e68656164696e67 = zu "mit Google anmelden" wechseln
 
@@ -25667,7 +25663,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f7264 = App-Passwort
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f72642e737562 = voller Zugriff auf das Google-Konto (dein Journal liest nur)
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f72642e737562 = your journal only reads, though the app password also allows sending and deleting mail
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e64656c65746564 = von dir gelöscht
 

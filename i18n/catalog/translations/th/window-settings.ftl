@@ -4569,15 +4569,11 @@ journal.window.sources.email.gmail.sign.in = ลงชื่อเข้าใ�
 
 journal.window.sources.email.gmail.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้ Google…
 
-journal.window.sources.email.gmail.signin.warning = หาก Google ให้สิทธิ์ journal ของคุณเข้าถึง แต่ journal ใช้การลงชื่อเข้าใช้นั้นไม่ได้ journal จะขอให้ Google นำสิทธิ์การเข้าถึงออก หาก Google นำสิทธิ์ออก จะเป็นการลงชื่อออกจาก journal อื่นของคุณที่ใช้การลงชื่อเข้าใช้ด้วย Google สำหรับบัญชีที่คุณเลือกด้วย
-
 journal.window.sources.email.gmail.signout.warning = เมื่อทำได้ journal ของคุณจะขอให้ Google นำสิทธิ์การเข้าถึงออก หาก Google นำสิทธิ์ออก จะเป็นการลงชื่อออกจาก journal อื่นของคุณที่ใช้การลงชื่อเข้าใช้ด้วย Google สำหรับบัญชีนี้ด้วย
 
 journal.window.sources.email.gmail.stopped.alert = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว จึงไม่มีข้อความใหม่เข้ามา อาจเกิดขึ้นหากคุณตัดการเชื่อมต่อบัญชี Google นี้ใน journal อื่น เปลี่ยนรหัสผ่าน Google หรือนำสิทธิ์เข้าถึงออกใน Google หรือหาก Google หยุดอนุญาตให้ solstone ลงชื่อเข้าใช้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว จึงไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่างเพื่อซิงก์ต่อ
-
-journal.window.sources.email.gmail.stopped.hint = ลองวิธีนี้ก่อนหากคุณตัดการเชื่อมต่อบัญชีนี้ใน journal อื่น เปลี่ยนรหัสผ่าน Google หรือนำสิทธิ์เข้าถึงออกใน Google
 
 journal.window.sources.email.gmail.stopped.row = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งหรือใช้รหัสผ่านแอป
 

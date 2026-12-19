@@ -26306,7 +26306,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73756d6d617279 = cómo funciona y cómo revocarla
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = una contraseña de aplicación de Google da acceso completo a tu cuenta de Google, incluso para enviar y eliminar correo. tu diario solo lee el correo. nunca lo envía ni lo marca como leído, etiqueta, mueve o elimina. tu diario se conecta directamente con Google. sol pbc no interviene en el inicio de sesión ni en la sincronización.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = a Google app password can also let an app send and delete mail. your journal only reads and never sends, marks read, labels, moves, or deletes mail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = tu diario usa el correo que agregas para la búsqueda, y lo organiza y resume con el modelo que elegiste. los agentes solo pueden leerlo donde les des acceso. los servicios opcionales que activas para todo tu diario tratan el correo como todo lo demás que contiene.
 
@@ -26570,23 +26570,23 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = los mensajes que ya están en tu diario se quedan. al desconectar, se detiene la sincronización de correo aquí y se quita tu acceso guardado a Google. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = se canceló el inicio de sesión en Google. vuelve a intentarlo o usa una contraseña de aplicación de Google abajo.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = couldn't finish signing in with Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65786368616e6765 = no se pudo terminar de iniciar sesión con Google. vuelve a intentarlo o usa una contraseña de aplicación de Google abajo.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65786368616e6765 = couldn't finish signing in with Google. try again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65787069726564 = venció ese intento de iniciar sesión con Google. vuelve a intentar iniciar sesión.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e6e6574776f726b = no se pudo conectar con Google en este momento. revisa la conexión a internet de tu diario y vuelve a intentarlo.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e6e6574776f726b = your journal couldn't finish checking with Google. try again later.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e73636f7065 = Google devolvió un permiso distinto al de solo lectura del correo, así que tu diario no guardó el acceso. vuelve a intentarlo y permite solo la lectura del correo, o usa una contraseña de aplicación de Google abajo.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = este diario no guarda el acceso a Google. conéctate con una contraseña de aplicación de Google abajo.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = Google sign-in isn't available here. you can use a Google app password instead.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Gmail, se quita de tu diario al sincronizar el buzón. si desconectas el correo o el acceso deja de funcionar, los mensajes que ya están en tu diario se quedan. al desconectar, también se quita el índice de encabezados.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = si elegiste un proveedor de modelos externo para tu diario, sus términos se aplican a lo que tu diario le envía.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = al desconectar, se detiene la sincronización de correo aquí y se quita tu acceso guardado a Google. cuando puede, tu diario le pide a Google que quite el acceso. si Google lo hace, también se cierra la sesión en tus otros diarios donde usaste Iniciar sesión con Google para esta cuenta. también puedes quitar solstone desde la configuración de acceso de terceros de tu cuenta de Google.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting stops email sync and removes your saved Google sign-in. when it can, your journal asks Google to remove access to your mail. you can also remove solstone's access in your Google account.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = tu diario revisa tu buzón mediante la interfaz de correo de Google. primero indexa los encabezados y guarda solo los mensajes que elijas. no se agrega nada a tu diario hasta que elijas.
 
@@ -26642,7 +26642,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7361766564 = se conectó con una contraseña de aplicación.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e73636f7065 = una contraseña de aplicación de Google da acceso completo a tu cuenta de Google, incluso para enviar y eliminar correo, aunque tu diario solo lee.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e73636f7065 = a Google app password can also let an app send and delete mail. your journal only reads.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = conectar con contraseña de aplicación
 
@@ -26652,15 +26652,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = abriendo la página de inicio de sesión de Google…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7761726e696e67 = si Google le da acceso a tu diario pero tu diario no puede usar el inicio de sesión, le pide a Google que quite el acceso. si Google lo hace, también se cierra la sesión en tus otros diarios donde usaste Iniciar sesión con Google para la cuenta que elijas.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove solstone's access to this mailbox.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = cuando puede, tu diario le pide a Google que quite el acceso. si Google lo hace, también se cierra la sesión en tus otros diarios donde usaste Iniciar sesión con Google para esta cuenta.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = este inicio de sesión de Google dejó de funcionar, así que no se recibe nada nuevo. puede ocurrir si desconectaste esta cuenta de Google en otro diario, cambiaste tu contraseña de Google o quitaste el acceso en Google, o si Google dejó de permitir que solstone iniciara sesión. los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = this Google sign-in stopped working. messages already in your journal stay. sign in again to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c6572742e6e6f6f66666572 = este inicio de sesión de Google dejó de funcionar, así que no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación de Google abajo para reanudar la sincronización.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e68696e74 = prueba esto primero si desconectaste esta cuenta en otro diario, cambiaste tu contraseña de Google o quitaste el acceso en Google.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f77 = este inicio de sesión de Google dejó de funcionar. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. vuelve a iniciar sesión o usa una contraseña de aplicación.
 
@@ -26672,13 +26668,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e737769746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e626f6479 = cambia { $account } de una contraseña de aplicación al inicio de sesión con Google de solo lectura. tu diario quita la contraseña de aplicación guardada. los mensajes que ya están en tu diario y tu selección se quedan como están.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = iniciaste sesión con { $actual } en lugar de { $expected }. tu contraseña de aplicación sigue activa. inicia sesión con { $expected } para cambiar este buzón o desconéctalo primero para conectar uno distinto.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = you signed in to { $actual }. sign in with { $expected } to switch this mailbox.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e64656e696564 = se canceló el inicio de sesión en Google. tu contraseña de aplicación sigue activa.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e64656e696564 = couldn't finish signing in with Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6661696c6564 = no se pudo completar el cambio al inicio de sesión con Google. tu contraseña de aplicación sigue activa. vuelve a intentarlo.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6661696c6564 = couldn't finish the switch. check how your mailbox is connected before trying again.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e73636f7065 = Google devolvió un permiso distinto al de solo lectura del correo, así que tu diario conservó la contraseña de aplicación. vuelve a intentarlo y permite solo la lectura del correo.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e73636f7065 = your journal needs view-only mail access. try again and allow just that permission.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e68656164696e67 = cambiar al inicio de sesión con Google
 
@@ -27082,7 +27078,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f7264 = contraseña de aplicación
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f72642e737562 = acceso completo a la cuenta de Google (tu diario solo lee)
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f72642e737562 = your journal only reads, though the app password also allows sending and deleting mail
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e64656c65746564 = mensajes que eliminaste
 

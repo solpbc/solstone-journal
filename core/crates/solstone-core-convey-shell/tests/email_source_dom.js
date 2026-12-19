@@ -277,7 +277,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     await settle();
 
     // Check Trust Claim Disclosure, link to Google app passwords, help fold, show/hide toggle
-    assert.ok(h.root.textContent.includes('a Google app password gives full access to your Google account'), 'surface trust claim');
+    assert.ok(h.root.textContent.includes(journalContext({}).JournalI18n.render('journal.window.sources.email.connect.trust.surface')));
     assert.ok(h.root.textContent.includes('how this works and how to revoke it'), 'trust disclosure fold');
     assert.ok(h.root.textContent.includes("don't see app passwords in Google?"), 'help fold');
     const googleLink = h.root.querySelectorAll('a').find((a) => a.getAttribute('href') === 'https://myaccount.google.com/apppasswords');
@@ -1355,7 +1355,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       throw new Error('unexpected ' + method + ' ' + url);
     });
     await settle();
-    assert.ok(connect.root.textContent.includes(copy.render('journal.window.sources.email.gmail.signin.warning')));
+    assert.ok(connect.root.querySelector('[data-email-action="gmail-connect"]'));
     const googleFold = connect.root.querySelector('[data-gmail-trust-fold]');
     assert.notStrictEqual(googleFold, null, 'Google trust fold rendered');
     assert.ok(
@@ -1423,8 +1423,8 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     switchable.handle.dispose();
   });
 
-  await test('pollEmailOAuthStatus stops polling on HTTP 403 and 404 without scheduling another timer', async () => {
-    for (const errStatus of [403, 404]) {
+  await test('Gmail polling reports temporary verification failure and stops on terminal errors', async () => {
+    for (const errStatus of [403, 404, 200]) {
       let statusCalls = 0;
       const h = harness(manifestDir, async ({ url, method }) => {
         if (url === '/app/sources/api/email' && method === 'GET') {
@@ -1453,7 +1453,9 @@ module.exports = async function emailSourceDomCases(manifestDir) {
           statusCalls += 1;
           return {
             status: errStatus,
-            body: { code: errStatus === 403 ? 'attempt_owner_mismatch' : 'not_found' },
+            body: errStatus === 200
+              ? { state: 'failed', reason: 'verify_failed', error_code: 'unreachable' }
+              : { code: errStatus === 403 ? 'attempt_owner_mismatch' : 'not_found' },
           };
         }
         if (url === '/app/sources/api/email/gmail/cancel' && method === 'POST') {
@@ -1467,6 +1469,10 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       btn.fire({ type: 'click', preventDefault() {} });
       await settle();
       await settle();
+      if (errStatus === 200) {
+        const copy = journalContext({}).JournalI18n;
+        assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.gmail.error.network')));
+      }
       assert.strictEqual(statusCalls, 1, 'status polled exactly once on HTTP ' + errStatus);
       assert.strictEqual(h.timers.size, 0, 'no follow-up poll timer scheduled on HTTP ' + errStatus);
       h.handle.dispose();

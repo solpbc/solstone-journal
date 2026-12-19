@@ -1,12 +1,12 @@
 {
-  "description": "Alert when the owner's Google sign-in stopped working, naming possible causes. The journal cannot tell which; the first cause is the owner disconnecting the same Google account in another of their journals, which ends this one's sign-in too.",
+  "description": "Sign-in stopped working. Give the recovery step without guessing why.",
   "context": "Journal window, /app/sources/email needs attention, Sign in with Google offered.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "5ca4a0a8856f14c0b98b62f71e06bccc8c55f66417ff7ed846c5baa131a15680",
+  "source_revision": "03c9868a0b917e24c7a4808ff1d495a3881098188e2c77aac416c3cad40bf628",
   "max_length": 340,
   "risk": "routine",
   "auto_merge": true,

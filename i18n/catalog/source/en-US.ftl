@@ -25985,21 +25985,21 @@ journal.window.sources.email.gmail.fold.storage.memory = on the computer running
 
 journal.window.sources.email.gmail.fold.provider = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
 
-journal.window.sources.email.gmail.fold.revoke = disconnecting stops email sync here and removes your saved Google sign-in. when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account. you can also remove solstone in your Google account's third-party access settings.
+journal.window.sources.email.gmail.fold.revoke = disconnecting stops email sync and removes your saved Google sign-in. when it can, your journal asks Google to remove access to your mail. you can also remove solstone's access in your Google account.
 
 journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
-journal.window.sources.email.gmail.error.denied = sign-in was cancelled in Google. try again, or use a Google app password below.
+journal.window.sources.email.gmail.error.denied = couldn't finish signing in with Google.
 
 journal.window.sources.email.gmail.error.expired = that Google sign-in attempt expired. try signing in again.
 
 journal.window.sources.email.gmail.error.scope = Google returned a different permission than view-only mail, so your journal didn't keep the sign-in. try again and allow view-only mail, or use a Google app password below.
 
-journal.window.sources.email.gmail.error.exchange = couldn't finish signing in with Google. try again, or use a Google app password below.
+journal.window.sources.email.gmail.error.exchange = couldn't finish signing in with Google. try again.
 
-journal.window.sources.email.gmail.error.network = couldn't reach Google right now. check your journal's internet connection and try again.
+journal.window.sources.email.gmail.error.network = your journal couldn't finish checking with Google. try again later.
 
-journal.window.sources.email.gmail.error.unavailable = this journal isn't keeping a Google sign-in. connect with a Google app password below instead.
+journal.window.sources.email.gmail.error.unavailable = Google sign-in isn't available here. you can use a Google app password instead.
 
 journal.window.sources.email.gmail.password.route = use a Google app password instead
 
@@ -26015,7 +26015,7 @@ journal.window.sources.email.steady.fact.connected = connected with
 
 journal.window.sources.email.steady.fact.connected.password = app password
 
-journal.window.sources.email.steady.fact.connected.password.sub = full Google account access (your journal only reads)
+journal.window.sources.email.steady.fact.connected.password.sub = your journal only reads, though the app password also allows sending and deleting mail
 
 journal.window.sources.email.steady.fact.connected.google = sign in with Google
 
@@ -26027,32 +26027,29 @@ journal.window.sources.email.gmail.switch.body = switch { $account } from an app
 
 journal.window.sources.email.gmail.switch.action = switch to sign in with Google
 
-journal.window.sources.email.gmail.switch.error.account = you signed in to { $actual } instead of { $expected }. your app password is still active. sign in with { $expected } to switch this mailbox, or disconnect first to connect a different mailbox.
+journal.window.sources.email.gmail.switch.error.account = you signed in to { $actual }. sign in with { $expected } to switch this mailbox.
 
-journal.window.sources.email.gmail.switch.error.denied = sign-in was cancelled in Google. your app password is still active.
+journal.window.sources.email.gmail.switch.error.denied = couldn't finish signing in with Google.
 
-journal.window.sources.email.gmail.switch.error.scope = Google returned a different permission than view-only mail, so your journal kept your app password. try again and allow view-only mail.
+journal.window.sources.email.gmail.switch.error.scope = your journal needs view-only mail access. try again and allow just that permission.
 
-journal.window.sources.email.gmail.switch.error.failed = couldn't finish switching to Google sign-in. your app password is still active. try again.
+journal.window.sources.email.gmail.switch.error.failed = couldn't finish the switch. check how your mailbox is connected before trying again.
 
 journal.window.sources.email.gmail.switch.receipt = switched to sign in with Google. your app password was removed from your journal, and your mail and choice stayed as they were. you can delete the old app password in Google if you no longer need it.
 
-journal.window.sources.email.gmail.signout.warning = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
+journal.window.sources.email.gmail.signout.warning = when it can, your journal asks Google to remove solstone's access to this mailbox.
 journal.window.sources.email.gmail.recover.warning = switching to an app password removes your saved Google sign-in.
-journal.window.sources.email.gmail.signin.warning = if Google gives your journal access but your journal can't use the sign-in, it asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for the account you choose.
 journal.window.sources.email.gmail.disconnect.modal.body = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in.
 
 journal.window.sources.email.gmail.stopped.row = this Google sign-in stopped working. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
 
 journal.window.sources.email.gmail.stopped.row.nooffer = this Google sign-in stopped working. nothing new is coming in; messages already in your journal stay. connect with an app password.
 
-journal.window.sources.email.gmail.stopped.alert = this Google sign-in stopped working, so nothing new is coming in. this can happen if you disconnected this Google account in another journal, changed your Google password, or removed access in Google, or if Google stopped allowing sign-in for solstone. messages already in your journal stay.
+journal.window.sources.email.gmail.stopped.alert = this Google sign-in stopped working. messages already in your journal stay. sign in again to resume syncing.
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = this Google sign-in stopped working, so nothing new is coming in. messages already in your journal stay. connect with a Google app password below to resume syncing.
 
 journal.window.sources.email.gmail.stopped.signin = sign in with Google again
-
-journal.window.sources.email.gmail.stopped.hint = try this first if you disconnected this account in another journal, changed your Google password, or removed access in Google.
 
 journal.window.sources.email.gmail.reconnect.error.account = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or disconnect first to connect a different mailbox.
 
@@ -26064,7 +26061,7 @@ journal.window.sources.email.gmail.recover.intro = if Google won't let you sign 
 
 journal.window.sources.email.gmail.recover.intro.nooffer = your messages and choice stay as they are.
 
-journal.window.sources.email.gmail.recover.scope = a Google app password gives full access to your Google account, including sending and deleting mail, though your journal only reads.
+journal.window.sources.email.gmail.recover.scope = a Google app password can also let an app send and delete mail. your journal only reads.
 
 journal.window.sources.email.gmail.recover.submit = connect with app password
 
@@ -26321,7 +26318,7 @@ journal.window.sources.email.connect.provider.label = mail provider
 
 journal.window.sources.email.connect.provider.note = choose Gmail for guided Google setup, or IMAP for any provider that supports IMAP with a password or app password.
 
-journal.window.sources.email.connect.trust.surface = a Google app password gives full access to your Google account, including sending and deleting mail. your journal only reads and never sends, marks read, labels, moves, or deletes mail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
+journal.window.sources.email.connect.trust.surface = a Google app password can also let an app send and delete mail. your journal only reads and never sends, marks read, labels, moves, or deletes mail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
 
 journal.window.sources.email.connect.use.surface = your journal uses the mail you bring in for search, and organizes and summarizes it with the model you chose. agents can read it only where you give them access. optional services you turn on for your whole journal treat email like everything else in it.
 

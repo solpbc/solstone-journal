@@ -4722,15 +4722,11 @@ journal.window.sources.email.gmail.sign.in = 使用 Google 登录
 
 journal.window.sources.email.gmail.signin.starting = 正在打开 Google 登录…
 
-journal.window.sources.email.gmail.signin.warning = 如果 Google 向你的 journal 授予了访问权限，但你的 journal 无法使用这项登录，journal 会请求 Google 移除访问权限。如果 Google 移除了访问权限，你的其他对你所选账户采用“使用 Google 登录”的 journal 也会退出登录。
-
 journal.window.sources.email.gmail.signout.warning = 可行时，你的 journal 会请求 Google 移除访问权限。如果 Google 移除了访问权限，你的其他对这个账户采用“使用 Google 登录”的 journal 也会退出登录。
 
 journal.window.sources.email.gmail.stopped.alert = 此 Google 登录已失效，因此目前没有新邮件进来。如果你在另一个 journal 中断开了这个 Google 账户、更改了 Google 密码、在 Google 中移除了访问权限，或 Google 停止允许 solstone 登录，都可能出现此情况。已在你的 journal 中的邮件会保留。
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = 此 Google 登录已失效，因此目前没有新邮件进来。已在你的 journal 中的邮件会保留。在下方使用 Google 应用专用密码连接以恢复同步。
-
-journal.window.sources.email.gmail.stopped.hint = 如果你在另一个 journal 中断开了这个账户、更改了 Google 密码或在 Google 中移除了访问权限，先尝试此项。
 
 journal.window.sources.email.gmail.stopped.row = 此 Google 登录已失效。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录或使用应用专用密码。
 

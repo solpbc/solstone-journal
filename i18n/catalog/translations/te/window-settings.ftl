@@ -5459,15 +5459,11 @@ journal.window.sources.email.gmail.sign.in = Googleతో సైన్ ఇన్
 
 journal.window.sources.email.gmail.signin.starting = Google సైన్-ఇన్ తెరుచుకుంటోంది...
 
-journal.window.sources.email.gmail.signin.warning = Google మీ జర్నల్‌కు యాక్సెస్ ఇచ్చినా మీ జర్నల్ ఆ సైన్-ఇన్‌ను ఉపయోగించలేకపోతే, అది యాక్సెస్ తీసివేయమని Googleను అడుగుతుంది. Google అలా చేస్తే, మీరు ఎంచుకునే ఖాతా కోసం Sign in with Google ఉపయోగించిన మీ ఇతర జర్నల్‌లను కూడా సైన్ అవుట్ చేస్తుంది.
-
 journal.window.sources.email.gmail.signout.warning = సాధ్యమైనప్పుడు, యాక్సెస్ తీసివేయమని మీ జర్నల్ Googleను అడుగుతుంది. Google అలా చేస్తే, ఈ ఖాతా కోసం Sign in with Google ఉపయోగించిన మీ ఇతర జర్నల్‌లను కూడా సైన్ అవుట్ చేస్తుంది.
 
 journal.window.sources.email.gmail.stopped.alert = ఈ Google సైన్-ఇన్ పని చేయడం ఆగిపోయింది. కొత్తవి ఏవీ రావడం లేదు. మీరు మరో జర్నల్‌లో ఈ Google ఖాతాను డిస్‌కనెక్ట్ చేసినా, Google పాస్‌వర్డ్ మార్చినా, Googleలో యాక్సెస్ తీసివేసినా, లేదా Google solstoneకు సైన్-ఇన్ అనుమతించడం ఆపినా ఇది జరగవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = ఈ Google సైన్-ఇన్ పని చేయడం ఆగిపోయింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. సింక్ కొనసాగించడానికి కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
-
-journal.window.sources.email.gmail.stopped.hint = మీరు మరో జర్నల్‌లో ఈ ఖాతాను డిస్‌కనెక్ట్ చేసి ఉంటే, మీ Google పాస్‌వర్డ్ మార్చి ఉంటే లేదా Googleలో యాక్సెస్ తీసివేసి ఉంటే ముందు ఇది ప్రయత్నించండి.
 
 journal.window.sources.email.gmail.stopped.row = ఈ Google సైన్-ఇన్ పని చేయడం ఆగిపోయింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి లేదా యాప్ పాస్‌వర్డ్ వాడండి.
 

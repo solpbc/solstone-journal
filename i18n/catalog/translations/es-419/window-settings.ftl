@@ -2336,8 +2336,6 @@ journal.window.sources.email.error.storage = tu diario no pudo guardar lo que ll
 
 journal.window.sources.email.gmail.recover.warning = cambiar a una contraseña de aplicación quita tu inicio de sesión de Google guardado.
 
-journal.window.sources.email.gmail.signin.warning = si Google le da acceso a tu diario pero tu diario no puede usar el inicio de sesión, le pide a Google que quite el acceso. si Google lo hace, también se cierra la sesión en tus otros diarios donde usaste Iniciar sesión con Google para la cuenta que elijas.
-
 journal.window.sources.email.gmail.signout.warning = cuando puede, tu diario le pide a Google que quite el acceso. si Google lo hace, también se cierra la sesión en tus otros diarios donde usaste Iniciar sesión con Google para esta cuenta.
 
 journal.window.sources.email.row.attention.storage = no se pudo guardar el correo nuevo. revisa que tu diario tenga espacio libre.
@@ -5133,8 +5131,6 @@ journal.window.sources.email.gmail.stopped.alert = este inicio de sesión de Goo
 journal.window.sources.email.gmail.stopped.alert.nooffer = este inicio de sesión de Google dejó de funcionar, así que no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación de Google abajo para reanudar la sincronización.
 
 journal.window.sources.email.gmail.stopped.signin = volver a iniciar sesión con Google
-
-journal.window.sources.email.gmail.stopped.hint = prueba esto primero si desconectaste esta cuenta en otro diario, cambiaste tu contraseña de Google o quitaste el acceso en Google.
 
 journal.window.sources.email.gmail.reconnect.error.account = iniciaste sesión con { $actual } en lugar de { $expected }. inicia sesión con { $expected } para reanudar la sincronización de este buzón o desconéctalo primero para conectar uno distinto.
 

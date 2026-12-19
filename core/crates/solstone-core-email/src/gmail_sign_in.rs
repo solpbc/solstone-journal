@@ -29,7 +29,6 @@ use solstone_core_oauth::{code_challenge_s256, random_token};
 
 use crate::error::{EmailError, Result};
 use crate::gmail::{GoogleClient, StoredGmailTokens, authorization_url, exchange_code};
-use crate::imap::WireAudit;
 use crate::oauth::EmailOAuthAttemptState;
 
 pub const GMAIL_LOOPBACK_PATH: &str = "/callback";
@@ -81,6 +80,7 @@ pub struct GmailSignInAttempt {
     pub expected_state: String,
     pub redirect_uri: String,
     code_verifier: String,
+    installing: bool,
     pub created_at_unix: u64,
     pub gate: AttemptGate,
     pub listener: Option<Arc<LoopbackListener>>,
@@ -319,7 +319,9 @@ fn evict_expired_active(
     active: &mut Option<GmailSignInAttempt>,
     finished: &mut BTreeMap<String, FinishedAttempt>,
 ) {
-    if active.as_ref().is_some_and(is_attempt_expired)
+    if active
+        .as_ref()
+        .is_some_and(|a| !a.installing && is_attempt_expired(a))
         && let Some(expired) = active.take()
     {
         expired.gate.cancel();
@@ -331,11 +333,37 @@ fn evict_expired_active(
     }
 }
 
+/// Reserve the final installation after network verification. No mutex is
+/// held over disk or network work. Polling remains pending until the
+/// installer records its actual outcome, including any late failure.
+pub fn begin_install(
+    attempt: &GmailSignInAttempt,
+) -> std::result::Result<GmailSignInAttempt, GmailSignInFailure> {
+    let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let current = active
+        .as_mut()
+        .filter(|a| {
+            a.attempt_id == attempt.attempt_id && a.owner_id == attempt.owner_id && !a.installing
+        })
+        .ok_or_else(|| GmailSignInFailure::new(GmailSignInOutcome::Cancelled))?;
+    if is_attempt_expired(current) {
+        return Err(GmailSignInFailure::new(GmailSignInOutcome::Expired));
+    }
+    current.installing = true;
+    Ok(current.clone())
+}
+
 /// Record how `attempt` ended and retire it. The first record wins.
 /// Always locks `ACTIVE_ATTEMPT` before `FINISHED_ATTEMPTS`.
 pub fn finish_and_clear_attempt(attempt: &GmailSignInAttempt, result: &GmailSignInFailure) {
     let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
     let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+    if active
+        .as_ref()
+        .is_some_and(|a| a.attempt_id == attempt.attempt_id && a.installing && !attempt.installing)
+    {
+        return;
+    }
     record_finished_in(&mut finished, attempt, result.clone());
     if active
         .as_ref()
@@ -360,7 +388,7 @@ fn set_active_attempt_for_owner(
     let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
     evict_expired_active(&mut active, &mut finished);
     if let Some(existing) = active.as_ref()
-        && existing.owner_id != attempt.owner_id
+        && (existing.installing || existing.owner_id != attempt.owner_id)
     {
         return Err(GmailBeginError::Busy);
     }
@@ -381,6 +409,9 @@ pub fn cancel_active_attempt() {
     let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
     let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
     evict_expired_active(&mut active, &mut finished);
+    if active.as_ref().is_some_and(|a| a.installing) {
+        return;
+    }
     if let Some(previous) = active.take() {
         previous.gate.cancel();
         record_finished_in(
@@ -392,9 +423,10 @@ pub fn cancel_active_attempt() {
 }
 
 /// Cancel the active Google sign-in attempt if held by `caller_owner` (or none is active).
+/// Returns false once installation has started.
 pub fn cancel_active_attempt_for_owner(
     caller_owner: Option<&str>,
-) -> std::result::Result<(), GmailOwnerMismatch> {
+) -> std::result::Result<bool, GmailOwnerMismatch> {
     let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
     let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
     evict_expired_active(&mut active, &mut finished);
@@ -402,6 +434,9 @@ pub fn cancel_active_attempt_for_owner(
         && existing.owner_id.as_deref() != caller_owner
     {
         return Err(GmailOwnerMismatch);
+    }
+    if active.as_ref().is_some_and(|a| a.installing) {
+        return Ok(false);
     }
     if let Some(previous) = active.take() {
         previous.gate.cancel();
@@ -411,7 +446,7 @@ pub fn cancel_active_attempt_for_owner(
             GmailSignInFailure::new(GmailSignInOutcome::Cancelled),
         );
     }
-    Ok(())
+    Ok(true)
 }
 
 /// The active attempt named `attempt_id`, or how it ended, enforcing `caller_owner`
@@ -426,6 +461,9 @@ pub fn active_attempt_named_for_owner(
     if let Some(attempt) = active.as_ref().filter(|a| a.attempt_id == attempt_id) {
         if attempt.owner_id.as_deref() != caller_owner {
             return Err(GmailAttemptLookupError::OwnerMismatch);
+        }
+        if attempt.installing {
+            return Err(GmailAttemptLookupError::Ended(GmailSignInOutcome::Busy));
         }
         return Ok(attempt.clone());
     }
@@ -652,6 +690,7 @@ fn prepare_for_owner_at(
         expected_state,
         redirect_uri: redirect_uri.to_owned(),
         code_verifier,
+        installing: false,
         created_at_unix,
         gate: AttemptGate::new(created_at_unix, ATTEMPT_EXPIRATION_SECS),
         listener,
@@ -678,6 +717,7 @@ pub fn receive_and_exchange<H: OAuthHttpClient + ?Sized>(
     callback_input: Option<&str>,
     timeout: Duration,
     copy: &CallbackCopy,
+    discard: impl Fn(Option<&str>, Option<&str>, &str),
 ) -> std::result::Result<GrantedGmailSignIn, GmailSignInFailure> {
     let policy = CallbackPolicy::new(&attempt.expected_state, &attempt.redirect_uri)
         .with_expected_issuer(GOOGLE_ISSUER, false);
@@ -747,24 +787,14 @@ pub fn receive_and_exchange<H: OAuthHttpClient + ?Sized>(
         }
     }
 
-    let mut audit = WireAudit::default();
-    let exchanged = match exchange_code(
+    let tokens = match exchange_code(
         http,
-        &mut audit,
         client,
         &attempt.redirect_uri,
         &validated.code,
         &attempt.code_verifier,
+        &discard,
     ) {
-        Ok(exchanged) => exchanged,
-        Err(err) => {
-            return refuse(GmailSignInFailure::with_code(
-                GmailSignInOutcome::ExchangeFailed,
-                err.code(),
-            ));
-        }
-    };
-    let tokens = match exchanged.check(http, &mut audit) {
         Ok(tokens) => tokens,
         Err(EmailError::ReadOnlyGuard(_)) => {
             return refuse(GmailSignInFailure::with_code(
@@ -783,7 +813,11 @@ pub fn receive_and_exchange<H: OAuthHttpClient + ?Sized>(
         && let Some(expected) = attempt.expected_account.as_deref()
         && !expected.eq_ignore_ascii_case(&tokens.account)
     {
-        tokens.withdraw(http);
+        discard(
+            Some(&tokens.account),
+            tokens.refresh_token.as_deref(),
+            &tokens.access_token,
+        );
         return refuse(GmailSignInFailure::account_mismatch(
             expected,
             &tokens.account,
@@ -808,6 +842,7 @@ mod tests {
         pub account: String,
         pub requests: StdMutex<Vec<String>>,
         pub token_bodies: StdMutex<Vec<String>>,
+        profile_failures: StdMutex<usize>,
     }
 
     impl OAuthHttpClient for ScriptedGoogle {
@@ -817,6 +852,17 @@ mod tests {
                 request.method.as_str(),
                 request.url
             ));
+            if request.url.ends_with("/profile") {
+                let mut failures = self.profile_failures.lock().unwrap();
+                if *failures > 0 {
+                    *failures -= 1;
+                    return Ok(HttpResponse {
+                        status: 503,
+                        headers: vec![],
+                        body: vec![],
+                    });
+                }
+            }
             let body = if request.url.starts_with(crate::gmail::TOKEN_URL) {
                 if let Some(raw) = request.body.as_deref() {
                     self.token_bodies
@@ -839,6 +885,18 @@ mod tests {
                 headers: Vec::new(),
                 body: body.to_string().into_bytes(),
             })
+        }
+    }
+
+    fn discard(http: &ScriptedGoogle) -> impl Fn(Option<&str>, Option<&str>, &str) {
+        |account, refresh, access| {
+            crate::gmail::withdraw_unused(
+                http,
+                &crate::gmail::MemoryGmailTokenStore::default(),
+                account,
+                refresh,
+                access,
+            )
         }
     }
 
@@ -878,6 +936,7 @@ mod tests {
             account: account.into(),
             requests: StdMutex::new(Vec::new()),
             token_bodies: StdMutex::new(Vec::new()),
+            profile_failures: StdMutex::new(0),
         }
     }
 
@@ -890,6 +949,48 @@ mod tests {
             prev.gate.cancel();
         }
         finished.clear();
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn gmail_pasted_callback_retries_profile_and_only_releases_unused_access() {
+        for (failures, prior) in [(1, false), (3, false), (3, true)] {
+            let attempt = attempt(None);
+            let http = google(crate::gmail::GMAIL_READONLY_SCOPE, "maya@example.com");
+            *http.profile_failures.lock().unwrap() = failures;
+            let store =
+                crate::gmail::MemoryGmailTokenStore::new(prior.then(|| StoredGmailTokens {
+                    account: "maya@example.com".into(),
+                    access_token: "prior".into(),
+                    refresh_token: Some("prior-refresh".into()),
+                    expires_at_ms: None,
+                }));
+            let result = receive_and_exchange(
+                &http,
+                &client(),
+                &attempt,
+                Some(&pasted(&attempt)),
+                Duration::from_secs(1),
+                &CallbackCopy::english(),
+                |account, refresh, access| {
+                    crate::gmail::withdraw_unused(&http, &store, account, refresh, access);
+                },
+            );
+            assert_eq!(result.is_ok(), failures == 1);
+            assert_eq!(http.token_bodies.lock().unwrap().len(), 1);
+            let requests = http.requests.lock().unwrap();
+            assert_eq!(
+                requests.iter().filter(|r| r.ends_with("/profile")).count(),
+                (failures + 1).min(3)
+            );
+            assert_eq!(
+                requests
+                    .iter()
+                    .filter(|r| r.ends_with(crate::gmail::REVOKE_URL))
+                    .count(),
+                usize::from(failures == 3 && !prior)
+            );
+        }
     }
 
     #[test]
@@ -910,6 +1011,7 @@ mod tests {
             Some(&pasted(&attempt)),
             Duration::from_secs(1),
             &CallbackCopy::english(),
+            discard(&http),
         )
         .unwrap();
         assert_eq!(granted.tokens.refresh_token.as_deref(), Some("refresh-1"));
@@ -928,6 +1030,7 @@ mod tests {
             Some(&pasted(&attempt)),
             Duration::from_secs(1),
             &CallbackCopy::english(),
+            discard(&http),
         )
         .unwrap_err();
         assert_eq!(failure.outcome, GmailSignInOutcome::AccountMismatch);
@@ -956,7 +1059,8 @@ mod tests {
                 &attempt,
                 Some(&pasted(&attempt)),
                 Duration::from_secs(1),
-                &CallbackCopy::english()
+                &CallbackCopy::english(),
+                discard(&http),
             )
             .is_err()
         );
@@ -980,6 +1084,7 @@ mod tests {
             Some(&pasted(&attempt)),
             Duration::from_secs(1),
             &CallbackCopy::english(),
+            discard(&http),
         )
         .unwrap_err();
         assert_eq!(failure.outcome, GmailSignInOutcome::ScopeRefused);
@@ -1006,6 +1111,7 @@ mod tests {
             Some(wrong),
             Duration::from_secs(1),
             &CallbackCopy::english(),
+            discard(&http),
         )
         .unwrap_err();
         assert_eq!(failure.outcome, GmailSignInOutcome::CallbackInvalid);
@@ -1075,6 +1181,34 @@ mod tests {
     }
 
     #[test]
+    fn cancellation_during_gmail_commit_cannot_record_a_cancelled_install() {
+        let _guard = ATTEMPT_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        reset_attempts_for_test();
+        let attempt = attempt(None);
+        set_active_attempt_for_owner(attempt.clone()).unwrap();
+        let installer = begin_install(&attempt).unwrap();
+        cancel_active_attempt();
+        assert!(!cancel_active_attempt_for_owner(None).unwrap());
+        assert!(matches!(
+            set_active_attempt_for_owner(attempt.clone()),
+            Err(GmailBeginError::Busy)
+        ));
+        finish_and_clear_attempt(
+            &attempt,
+            &GmailSignInFailure::new(GmailSignInOutcome::Expired),
+        );
+        assert_eq!(
+            attempt_status(&attempt.attempt_id).state,
+            EmailOAuthAttemptState::Pending
+        );
+        finish_signed_in(&installer);
+        assert_eq!(
+            attempt_status(&attempt.attempt_id).state,
+            EmailOAuthAttemptState::SignedIn
+        );
+    }
+
+    #[test]
     fn begin_brokered_for_owner_wires_redirect_uri_without_listener_and_preserves_state_rules() {
         let _guard = ATTEMPT_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         reset_attempts_for_test();
@@ -1133,6 +1267,7 @@ mod tests {
                 Some(&stray),
                 Duration::from_secs(1),
                 &CallbackCopy::english(),
+                discard(&http),
             )
             .unwrap_err();
             assert_eq!(failure.outcome, GmailSignInOutcome::CallbackInvalid);
@@ -1148,6 +1283,7 @@ mod tests {
             Some(&pasted(&first)),
             Duration::from_secs(1),
             &CallbackCopy::english(),
+            discard(&http),
         )
         .unwrap();
         assert_eq!(granted.account, "maya@example.com");
@@ -1176,6 +1312,7 @@ mod tests {
             Some(&denied_url),
             Duration::from_secs(1),
             &CallbackCopy::english(),
+            discard(&http),
         )
         .unwrap_err();
         assert_eq!(denied.outcome, GmailSignInOutcome::Denied);
@@ -1187,6 +1324,7 @@ mod tests {
             Some(&pasted(&second)),
             Duration::from_secs(1),
             &CallbackCopy::english(),
+            discard(&http),
         )
         .unwrap_err();
         assert_eq!(replay.outcome, GmailSignInOutcome::Expired);

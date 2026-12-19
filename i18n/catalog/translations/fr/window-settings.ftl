@@ -5123,15 +5123,11 @@ journal.window.sources.email.gmail.sign.in = se connecter avec Google
 
 journal.window.sources.email.gmail.signin.starting = ouverture de la connexion Google...
 
-journal.window.sources.email.gmail.signin.warning = si Google accorde l’accès à ton journal mais que ton journal ne peut pas utiliser la connexion, il demande à Google de retirer l’accès. si Google le fait, cela déconnecte aussi tes autres journaux où tu as utilisé Se connecter avec Google pour le compte que tu choisis.
-
 journal.window.sources.email.gmail.signout.warning = quand il le peut, ton journal demande à Google de retirer l’accès. si Google le fait, cela déconnecte aussi tes autres journaux où tu as utilisé Se connecter avec Google pour ce compte.
 
 journal.window.sources.email.gmail.stopped.alert = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. cela peut arriver si tu as déconnecté ce compte Google dans un autre journal, changé ton mot de passe Google ou retiré l’accès dans Google, ou si Google a cessé d’autoriser la connexion pour solstone. les messages déjà dans ton journal y restent.
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà dans ton journal y restent. connecte-toi ci-dessous avec un mot de passe d’application Google pour reprendre la synchronisation.
-
-journal.window.sources.email.gmail.stopped.hint = essaie d’abord cette option si tu as déconnecté ce compte dans un autre journal, changé ton mot de passe Google ou retiré l’accès dans Google.
 
 journal.window.sources.email.gmail.stopped.row = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà présents restent. reconnecte-toi ou utilise un mot de passe d’application.
 

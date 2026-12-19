@@ -389,6 +389,9 @@
     if (code === 'cancelled') return '';
     const expected = detail && typeof detail.expected === 'string' ? detail.expected : '';
     const actual = detail && typeof detail.actual === 'string' ? detail.actual : '';
+    if (code === 'unreachable' || code === 'rate_limited') {
+      return t('journal.window.sources.email.gmail.error.network');
+    }
     if (purpose === 'switch') {
       switch (code) {
         case 'account_mismatch':
@@ -420,8 +423,6 @@
         return t('journal.window.sources.email.gmail.error.scope');
       case 'gmail_sign_in_unavailable':
         return t('journal.window.sources.email.gmail.error.unavailable');
-      case 'unreachable':
-        return t('journal.window.sources.email.gmail.error.network');
       default:
         return t('journal.window.sources.email.gmail.error.exchange');
     }
@@ -1146,7 +1147,8 @@
             if (res.body.state === 'failed' || res.body.state === 'expired') {
               resolve({
                 ok: false,
-                reason: res.body.reason_code || res.body.reason || res.body.code || res.body.state,
+                reason: (state.oauthKind === 'gmail' && res.body.error_code)
+                  || res.body.reason_code || res.body.reason || res.body.code || res.body.state,
                 detail: res.body,
               });
               return;
@@ -1239,7 +1241,8 @@
       }
       state.oauthBusy = false;
       const code = (res.body && (res.body.reason_code || res.body.code)) || 'callback_invalid';
-      if (isTerminalSignInCode(code)) {
+      if (isTerminalSignInCode(code) || (state.oauthKind === 'gmail'
+          && res.body && res.body.reason && res.body.reason !== 'callback_invalid')) {
         state.oauthSeq += 1;
         resetOAuthUi(true);
       }
@@ -2869,10 +2872,6 @@
         btn.disabled = true;
         btn.setAttribute('disabled', 'disabled');
       }
-      const hintId = 'gmail-signin-warning-' + purpose;
-      parent.appendChild(frame.text(doc, 'p', 'ss-act-hint',
-        t('journal.window.sources.email.gmail.signin.warning'), { id: hintId }));
-      btn.setAttribute('aria-describedby', hintId);
       btn.addEventListener('click', () => { startGmailSignIn(purpose); });
       act.appendChild(btn);
       parent.appendChild(act);
@@ -3059,15 +3058,12 @@
             text: t('journal.window.sources.email.gmail.error.unavailable'),
           }));
         }
-        const waiting = renderGmailSignInAction(
+        renderGmailSignInAction(
           body,
           'reconnect',
           needed ? 'journal.window.sources.email.gmail.sign.in' : 'journal.window.sources.email.gmail.stopped.signin',
           true
         );
-        if (!needed && !waiting) {
-          body.appendChild(frame.text(doc, 'p', 'ss-act-hint', t('journal.window.sources.email.gmail.stopped.hint')));
-        }
       }
 
       const band = frame.el(doc, 'section', 'ss-disc-card', { 'data-gmail-password-recovery': 'true' });
