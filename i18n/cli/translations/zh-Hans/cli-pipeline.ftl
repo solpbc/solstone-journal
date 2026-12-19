@@ -3282,3 +3282,5 @@ journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_
 
 journal.cli.setup.retarget.config.unreadable = 无法读取已保存的 journal 设置：{ $error }
 journal.cli.setup.retarget.rollback.failed = 首次设置失败，且无法还原之前保存的 journal 绑定：{ $error }
+
+journal.cli.client.error.port.closed = 此端口的本地访问已关闭。请使用运行 journal 的账户，确认选中了正确的 journal，然后取消设置 { $variable } 并重试。

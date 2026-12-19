@@ -224,6 +224,61 @@ fn supervised_tcp_only_uploads_on_a_matching_connection() {
 }
 
 #[test]
+fn only_explicit_tcp_reports_closed_access_from_a_complete_probe() {
+    let closed =
+        br#"{"reason_code":"local_access_closed","error":"untrusted","detail":"untrusted"}"#;
+    for (explicit, status, body, reports_closed) in [
+        (true, 409, closed.as_slice(), true),
+        (false, 409, closed, false),
+        (true, 403, closed, false),
+        (true, 409, br#"{"reason_code":"other"}"#, false),
+        (true, 409, br#"["local_access_closed"]"#, false),
+        (
+            true,
+            409,
+            b"{\"reason_code\":\"local_access_closed\",\"detail\":\"\xff\"}",
+            false,
+        ),
+        (true, 409, &closed[..closed.len() - 1], false),
+    ] {
+        let selected = tempfile::tempdir().unwrap();
+        let listener = tcp_listener();
+        let port = listener.local_addr().unwrap().port();
+        let transport = if explicit {
+            UreqHttpTransport::for_environment_with(
+                port.into(),
+                true,
+                |name| (name == "SOLSTONE_JOURNAL").then(|| selected.path().into()),
+                || panic!("unexpected socket lookup"),
+                |_| panic!("unexpected socket lookup"),
+            )
+        } else {
+            supervised_tcp(port, selected.path())
+        };
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                let (mut stream, _) = accept(|| listener.accept());
+                stream.set_nonblocking(false).unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(4)))
+                    .unwrap();
+                probe(&mut stream, status, body);
+                assert_no_request(&mut stream);
+            });
+            let error = get_status(&transport).unwrap_err();
+            assert_eq!(
+                error,
+                if reports_closed {
+                    ClientError::LocalAccessClosed
+                } else {
+                    ClientError::LocalTargetUnavailable
+                }
+            );
+        });
+    }
+}
+
+#[test]
 fn explicit_tcp_without_a_root_works_with_a_legacy_listener() {
     let listener = tcp_listener();
     let port = i64::from(listener.local_addr().unwrap().port());

@@ -1,0 +1,23 @@
+{
+  "description": "An explicitly selected port refused local access. The account socket may reach a different journal.",
+  "context": "Terminal error. Confirm the intended journal and retry as its owner without the port override. Preserve the variable name.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f0b37003bb86174b8f66cefcd186b615e1212e9ecaf441ad204d62f113a969e2",
+  "max_length": 420,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "variable",
+      "kind": "accepted-input",
+      "value": "SOLSTONE_CONVEY_PORT"
+    }
+  ]
+}

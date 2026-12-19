@@ -3283,3 +3283,5 @@ journal.cli.transcribe.summary.deferred.failed = ประมวลผล { $pro
 journal.cli.transcribe.summary.failed = ประมวลผล { $processed } รายการ ข้าม { $skipped } รายการ (ถอดเสียงแล้ว) ไม่สำเร็จ { $failed } รายการ
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: ข้อผิดพลาด: { $message }
+
+journal.cli.client.error.port.closed = ปิดการเข้าถึงภายในเครื่องผ่านพอร์ตนี้อยู่ ใช้บัญชีที่เรียกใช้ journal ของคุณ ตรวจสอบว่าเลือก journal ถูกต้องแล้วลองอีกครั้งโดยไม่ตั้งค่า { $variable }

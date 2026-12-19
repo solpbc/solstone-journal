@@ -14,21 +14,27 @@ const MAX_RUNTIME_RESPONSE: usize = 16 * 1024;
 
 // Kept as a distinct I/O cause so commands can show the target diagnostic.
 #[derive(Debug)]
-pub(super) struct UnverifiedJournal;
+pub(super) enum ProbeError {
+    Unverified,
+    ClosedPort,
+}
 
-impl std::fmt::Display for UnverifiedJournal {
+use ProbeError::Unverified;
+
+impl std::fmt::Display for ProbeError {
     fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         out.write_str("the local runtime did not confirm the selected journal")
     }
 }
 
-impl std::error::Error for UnverifiedJournal {}
+impl std::error::Error for ProbeError {}
 
 #[derive(Debug)]
 pub(super) struct JournalConnector<C> {
     pub(super) connector: C,
     pub(super) root: Option<PathBuf>,
     pub(super) allow_stopped_on_refused: bool,
+    pub(super) explicit_port: bool,
 }
 
 fn is_stopped_connect_error(error: &ureq::Error) -> bool {
@@ -60,12 +66,12 @@ impl<C: Connector> Connector for JournalConnector<C> {
     ) -> Result<Option<Self::Out>, ureq::Error> {
         let mut stream = match self.connector.connect(details, None) {
             Ok(Some(stream)) => stream,
-            Ok(None) => return Err(io::Error::other(UnverifiedJournal).into()),
+            Ok(None) => return Err(io::Error::other(Unverified).into()),
             Err(error) if self.allow_stopped_on_refused && is_stopped_connect_error(&error) => {
                 return Err(error);
             }
             Err(error) if is_timeout_connect_error(&error) => return Err(error),
-            Err(_) => return Err(io::Error::other(UnverifiedJournal).into()),
+            Err(_) => return Err(io::Error::other(Unverified).into()),
         };
         let Some(root) = &self.root else {
             return Ok(Some(stream));
@@ -73,10 +79,15 @@ impl<C: Connector> Connector for JournalConnector<C> {
         let authority = details
             .uri
             .authority()
-            .ok_or_else(|| io::Error::other(UnverifiedJournal))?;
-        if !verify(&mut stream, authority.as_str(), root, details.timeout) {
-            return Err(io::Error::other(UnverifiedJournal).into());
-        }
+            .ok_or_else(|| io::Error::other(Unverified))?;
+        verify(
+            &mut stream,
+            authority.as_str(),
+            root,
+            details.timeout,
+            self.explicit_port,
+        )
+        .map_err(io::Error::other)?;
         Ok(Some(stream))
     }
 }
@@ -86,7 +97,8 @@ fn verify(
     authority: &str,
     expected: &Path,
     timeout: NextTimeout,
-) -> bool {
+    explicit_port: bool,
+) -> Result<(), ProbeError> {
     // One short deadline covers all probe I/O, even if the peer dribbles bytes.
     let deadline = Instant::now()
         + timeout
@@ -103,55 +115,55 @@ fn verify(
         "GET {RUNTIME_ROUTE} HTTP/1.1\r\nHost: {authority}\r\nUser-Agent: solstone-internal\r\n\r\n"
     );
     let Some(out) = stream.buffers().output().get_mut(..request.len()) else {
-        return false;
+        return Err(Unverified);
     };
     out.copy_from_slice(request.as_bytes());
     let Some(write_timeout) = remaining() else {
-        return false;
+        return Err(Unverified);
     };
     if stream
         .transmit_output(request.len(), write_timeout)
         .is_err()
     {
-        return false;
+        return Err(Unverified);
     }
 
     loop {
         let input = stream.buffers().input();
         if input.len() >= MAX_RUNTIME_RESPONSE {
-            return false;
+            return Err(Unverified);
         }
-        match runtime_response(input) {
-            Ok(Some(record)) => {
-                let matches = record.journal_root == expected;
-                let count = input.len();
-                stream.buffers().input_consume(count);
-                return matches;
-            }
-            Ok(None) => {}
-            Err(()) => return false,
+        if let Some(record) = runtime_response(input, explicit_port)? {
+            let matches = record.journal_root == expected;
+            let count = input.len();
+            stream.buffers().input_consume(count);
+            return matches.then_some(()).ok_or(Unverified);
         }
         let Some(read_timeout) = remaining() else {
-            return false;
+            return Err(Unverified);
         };
         // No progress with a full transport buffer means the response is too large.
         let previous = input.len();
         if !stream.await_input(read_timeout).unwrap_or(false)
             || stream.buffers().input().len() <= previous
         {
-            return false;
+            return Err(Unverified);
         }
     }
 }
 
-fn runtime_response(bytes: &[u8]) -> Result<Option<RuntimeRecord>, ()> {
+fn runtime_response(
+    bytes: &[u8],
+    explicit_port: bool,
+) -> Result<Option<RuntimeRecord>, ProbeError> {
     let mut headers = [httparse::EMPTY_HEADER; 32];
     let mut response = httparse::Response::new(&mut headers);
-    let httparse::Status::Complete(offset) = response.parse(bytes).map_err(|_| ())? else {
+    let httparse::Status::Complete(offset) = response.parse(bytes).map_err(|_| Unverified)? else {
         return Ok(None);
     };
-    if response.code != Some(200) || response.version != Some(1) {
-        return Err(());
+    let conflict = explicit_port && response.code == Some(409);
+    if (response.code != Some(200) && !conflict) || response.version != Some(1) {
+        return Err(Unverified);
     }
     // The local runtime route serves a small, fixed-length JSON response.
     // Reject framing that cannot leave this connection ready for a request.
@@ -164,25 +176,48 @@ fn runtime_response(bytes: &[u8]) -> Result<Option<RuntimeRecord>, ()> {
                     .split(|&byte| byte == b',')
                     .any(|token| token.trim_ascii().eq_ignore_ascii_case(b"close"))
         {
-            return Err(());
+            return Err(Unverified);
         }
         if header.name.eq_ignore_ascii_case("Content-Length") {
-            let value = std::str::from_utf8(header.value).map_err(|_| ())?;
-            let value = value.trim().parse::<usize>().map_err(|_| ())?;
+            let value = std::str::from_utf8(header.value).map_err(|_| Unverified)?;
+            if conflict && !value.bytes().all(|byte| byte.is_ascii_digit()) {
+                return Err(Unverified);
+            }
+            let value = value.trim().parse::<usize>().map_err(|_| Unverified)?;
             if length.replace(value).is_some() {
-                return Err(());
+                return Err(Unverified);
             }
         }
     }
-    let length = length.ok_or(())?;
+    let length = length.ok_or(Unverified)?;
     let body = &bytes[offset..];
     if length > MAX_RUNTIME_RESPONSE - offset || body.len() > length {
-        return Err(());
+        return Err(Unverified);
     }
     if body.len() < length {
         return Ok(None);
     }
-    serde_json::from_slice(body).map(Some).map_err(|_| ())
+    if conflict {
+        // A refusal can explain the failure but never identifies the journal.
+        // Serde also accepts positional arrays for named structs.
+        let body = std::str::from_utf8(body).map_err(|_| Unverified)?;
+        if !body.trim_ascii_start().starts_with('{') {
+            return Err(Unverified);
+        }
+        #[derive(serde::Deserialize)]
+        struct Refusal {
+            reason_code: String,
+        }
+        return match serde_json::from_str::<Refusal>(body) {
+            Ok(reason) if reason.reason_code == "local_access_closed" => {
+                Err(ProbeError::ClosedPort)
+            }
+            _ => Err(Unverified),
+        };
+    }
+    serde_json::from_slice(body)
+        .map(Some)
+        .map_err(|_| Unverified)
 }
 
 #[cfg(test)]
@@ -275,6 +310,19 @@ mod tests {
         }
     }
 
+    #[test]
+    fn malformed_conflict_does_not_identify_a_closed_port() {
+        let body = r#"{"reason_code":"local_access_closed"}"#;
+        let response = format!(
+            "HTTP/1.1 409 Conflict\r\nContent-Length: +{}\r\n\r\n{body}",
+            body.len()
+        );
+        assert!(matches!(
+            runtime_response(response.as_bytes(), true),
+            Err(Unverified)
+        ));
+    }
+
     fn run_stub(
         outcome: StubOutcome,
         root: Option<PathBuf>,
@@ -294,6 +342,7 @@ mod tests {
                 connector: StubConnector(outcome),
                 root,
                 allow_stopped_on_refused,
+                explicit_port: false,
             },
             ureq::unversioned::resolver::DefaultResolver::default(),
         );

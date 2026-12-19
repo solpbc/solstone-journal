@@ -3368,3 +3368,5 @@ journal.cli.transcribe.usage.error = इस्तेमाल: { $syntax }{ $lin
 journal.cli.setup.retarget.config.unreadable = सहेजी गई जर्नल सेटिंग्स पढ़ी नहीं जा सकीं: { $error }
 
 journal.cli.setup.retarget.rollback.failed = सेटअप विफल रहा और पहले सहेजी गई जर्नल बाइंडिंग वापस नहीं लाई जा सकी: { $error }
+
+journal.cli.client.error.port.closed = इस पोर्ट से स्थानीय ऐक्सेस बंद है। जिस खाते में आपका जर्नल चल रहा है, उसी का इस्तेमाल करें। जाँच लें कि सही जर्नल चुना है और { $variable } के बिना फिर कोशिश करें।

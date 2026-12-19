@@ -345,6 +345,7 @@ impl UreqHttpTransport {
                 TcpConnector::default,
                 root,
                 true,
+                explicit_port,
             );
         }
 
@@ -371,6 +372,7 @@ impl UreqHttpTransport {
                                 || endpoint::transport::UnixConnector(path.clone()),
                                 root,
                                 allow_stopped,
+                                false,
                             );
                         }
                         Ok(_) => return Self::unavailable_local_target(),
@@ -388,6 +390,7 @@ impl UreqHttpTransport {
                             || endpoint::transport::NamedPipeConnector(path.clone()),
                             root,
                             allow_stopped,
+                            false,
                         );
                     }
                     let valid_pipe_name = path
@@ -414,6 +417,7 @@ impl UreqHttpTransport {
                 TcpConnector::default,
                 root,
                 true,
+                explicit_port,
             );
         }
         if stopped_target {
@@ -455,6 +459,7 @@ impl UreqHttpTransport {
             || solstone_core_local_endpoint::transport::NamedPipeConnector(path.to_owned()),
             None,
             true,
+            false,
         )
     }
 
@@ -466,6 +471,7 @@ impl UreqHttpTransport {
             || solstone_core_local_endpoint::transport::UnixConnector(path.to_owned()),
             None,
             true,
+            false,
         )
     }
 
@@ -475,6 +481,7 @@ impl UreqHttpTransport {
         connector: impl Fn() -> C,
         root: Option<std::path::PathBuf>,
         allow_stopped_on_refused: bool,
+        explicit_port: bool,
     ) -> Self {
         let make_agent = |policy: TimeoutPolicy| {
             let spec = policy.spec();
@@ -494,6 +501,7 @@ impl UreqHttpTransport {
                     connector: connector(),
                     root: root.clone(),
                     allow_stopped_on_refused,
+                    explicit_port,
                 },
                 ureq::unversioned::resolver::DefaultResolver::default(),
             )
@@ -897,15 +905,18 @@ pub(crate) fn map_ureq_error(
     method: HttpMethod,
     path: &str,
 ) -> ClientError {
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    if let ureq::Error::Io(io) = &error
+        && let Some(reason) = io
+            .get_ref()
+            .and_then(|cause| cause.downcast_ref::<local_target::ProbeError>())
+    {
+        return match reason {
+            local_target::ProbeError::ClosedPort => ClientError::LocalAccessClosed,
+            local_target::ProbeError::Unverified => ClientError::LocalTargetUnavailable,
+        };
+    }
     match error {
-        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-        ureq::Error::Io(error)
-            if error
-                .get_ref()
-                .is_some_and(|cause| cause.is::<local_target::UnverifiedJournal>()) =>
-        {
-            ClientError::LocalTargetUnavailable
-        }
         ureq::Error::Timeout(_) => request_timeout(policy, method, path),
         ureq::Error::Io(error) if error.kind() == std::io::ErrorKind::TimedOut => {
             request_timeout(policy, method, path)

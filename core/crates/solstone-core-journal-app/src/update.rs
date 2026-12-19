@@ -756,10 +756,7 @@ impl UpdateSource for SignedFeed {
                 true,
             ),
         };
-        if let Err(err) = dl_result {
-            let _ = auth::remove_staged_offer(&self.state_dir, &asset.FileName);
-            return Err(err);
-        }
+        dl_result?;
         // Re-verify the bound offer under current persisted trust before exposing
         // the staged offer so a revocation committed mid-download aborts promotion.
         let post_result: Result<(), Error> = (|| {
@@ -772,9 +769,6 @@ impl UpdateSource for SignedFeed {
             let _ = std::fs::remove_file(local_file);
             if let Some(parent) = local_file.parent() {
                 let _ = std::fs::remove_file(parent.join(format!("{}.minisig", asset.FileName)));
-                let _ = std::fs::remove_file(
-                    parent.join(format!("{}.minisig.partial", asset.FileName)),
-                );
             }
             let _ = auth::remove_staged_offer(&self.state_dir, &asset.FileName);
             return Err(err);
@@ -2363,6 +2357,15 @@ impl Updater {
                 return;
             }
         };
+        // Only the locked updater owns these two names. A killed transfer
+        // cannot run its error cleanup, and the next create must stay exclusive.
+        #[cfg(windows)]
+        for path in [&temp_nupkg, &temp_sidecar] {
+            if let Err(error) = remove_abandoned_file(path) {
+                self.fail_download(error.to_string());
+                return;
+            }
+        }
         self.push();
         let (sender, receiver) = channel::<i16>();
         let progress = self.clone();
@@ -2405,9 +2408,7 @@ impl Updater {
         let _ = reporter.join();
 
         if let Err(e) = dl_result {
-            let _ = std::fs::remove_file(&temp_nupkg);
-            let _ = std::fs::remove_file(&temp_sidecar);
-            let _ = auth::remove_staged_offer(&state_dir, &asset.FileName);
+            // Admission cleans just the files it created. Nothing is staged yet.
             if package_admission::is_deferral_error(&e) {
                 let probe = self.probe();
                 let mut inner = self.inner.lock().expect("update state");
@@ -2819,12 +2820,100 @@ fn prepare_verified_helper(
     Ok(())
 }
 
+// Hold the same exclusive handle through deletion. A writer may allow
+// FILE_SHARE_DELETE, so removing by name would also unlink a live transfer.
+#[cfg(windows)]
+fn remove_abandoned_file(path: &Path) -> std::io::Result<()> {
+    use std::io;
+    use std::os::windows::{fs::OpenOptionsExt, io::AsRawHandle};
+    use windows_sys::Win32::Storage::FileSystem::{
+        BY_HANDLE_FILE_INFORMATION, DELETE, FILE_ATTRIBUTE_REPARSE_POINT, FILE_DISPOSITION_INFO,
+        FILE_FLAG_OPEN_REPARSE_POINT, FILE_READ_ATTRIBUTES, FileDispositionInfo,
+        GetFileInformationByHandle, SetFileInformationByHandle,
+    };
+
+    let file = match std::fs::OpenOptions::new()
+        .access_mode(DELETE | FILE_READ_ATTRIBUTES)
+        .share_mode(0)
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(path)
+    {
+        Ok(file) => file,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e),
+    };
+    let mut info = BY_HANDLE_FILE_INFORMATION::default();
+    // SAFETY: the handle stays open and the output is a writable file information structure.
+    if unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) } == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    // Opening without backup semantics excludes directories.
+    if info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT != 0 || info.nNumberOfLinks != 1 {
+        return Err(io::Error::other("linked update temporary file"));
+    }
+    let disposition = FILE_DISPOSITION_INFO { DeleteFile: true };
+    // SAFETY: the handle has DELETE access and the buffer matches the class and size.
+    if unsafe {
+        SetFileInformationByHandle(
+            file.as_raw_handle(),
+            FileDispositionInfo,
+            (&raw const disposition).cast(),
+            size_of::<FILE_DISPOSITION_INFO>() as u32,
+        )
+    } == 0
+    {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn remove_abandoned_helpers(helper: &Path) -> std::io::Result<()> {
+    let Some(parent) = helper.parent() else {
+        return Ok(());
+    };
+    // Velopack's bundle extractor writes .<name>.tmp.<pid>.<nanos>.<attempt>
+    // beside the destination, then renames it. Both callers hold the cache lock.
+    let Some(name) = helper.file_name().and_then(|s| s.to_str()) else {
+        return Ok(());
+    };
+    let prefix = format!(".{name}.tmp.");
+    for entry in std::fs::read_dir(parent)? {
+        let entry = entry?;
+        let filename = entry.file_name();
+        let Some(suffix) = filename.to_str().and_then(|s| s.strip_prefix(&prefix)) else {
+            continue;
+        };
+        let mut parts = suffix.split('.');
+        let (Some(pid), Some(nanos), Some(attempt), None) = (
+            parts.next().and_then(|s| s.parse::<u32>().ok()),
+            parts.next().and_then(|s| s.parse::<u128>().ok()),
+            parts.next().and_then(|s| s.parse::<u32>().ok()),
+            parts.next(),
+        ) else {
+            continue;
+        };
+        if pid != 0
+            && attempt <= 32
+            && suffix == format!("{pid}.{nanos}.{attempt}")
+            && let Err(error) = remove_abandoned_file(&entry.path())
+        {
+            log::warn!("leaving update helper temporary file in place: {error}");
+        }
+    }
+    Ok(())
+}
+
 #[cfg(any(windows, test))]
 fn extract_helper_to_path(
     update_exe_path: &Path,
     temp_nupkg: &Path,
 ) -> Result<(), velopack::Error> {
     let bundle = velopack::bundle::load_bundle_from_file(temp_nupkg)?;
+    #[cfg(windows)]
+    if let Err(error) = remove_abandoned_helpers(update_exe_path) {
+        log::warn!("could not check for interrupted helper extraction: {error}");
+    }
     bundle.extract_zip_predicate_to_path(
         velopack::bundle::is_squirrel_helper_entry,
         update_exe_path,
@@ -4018,7 +4107,11 @@ fn main() {
 
             let server = std::thread::spawn(move || {
                 let deadline = Instant::now() + Duration::from_secs(5);
-                for expected_path in [&expected_sig_req, &expected_pkg_req] {
+                for expected_path in [&expected_sig_req, &expected_pkg_req]
+                    .into_iter()
+                    .cycle()
+                    .take(6)
+                {
                     let mut stream = loop {
                         match listener.accept() {
                             Ok((stream, _)) => break stream,
@@ -4046,7 +4139,8 @@ fn main() {
                         body.len()
                     )
                     .unwrap();
-                    stream.write_all(body).unwrap();
+                    // An exclusive-create collision can close the body early.
+                    let _ = stream.write_all(body);
                 }
             });
 
@@ -4062,6 +4156,14 @@ fn main() {
                 let path = temp.path().join(format!("{name}.partial"));
                 let asset = make_asset("2.0.28", &pkg_bytes);
 
+                let sig_partial = temp.path().join(format!("{name}.minisig.partial"));
+                for collision in [&path, &sig_partial] {
+                    std::fs::write(collision, b"other transfer").unwrap();
+                    assert!(feed.download_release_entry(&asset, &path, None).is_err());
+                    assert_eq!(std::fs::read(collision).unwrap(), b"other transfer");
+                    std::fs::remove_file(collision).unwrap();
+                    assert!(!path.exists());
+                }
                 let (sender, receiver) = std::sync::mpsc::channel();
                 let result = feed.download_release_entry(&asset, &path, Some(sender));
                 server.join().unwrap();
@@ -4285,6 +4387,111 @@ fn main() {
             }
         }
 
+        #[cfg(windows)]
+        #[test]
+        fn interrupted_extraction_recovers_on_first_check() {
+            use std::fs;
+            use std::process::Command;
+            const CHILD: &str = "TEST_INTERRUPT_EXTRACTION";
+            if let Some(package) = std::env::var_os(CHILD) {
+                let path = Path::new(&package);
+                let _guard = super::super::cache_operation_lock(path.parent().unwrap()).unwrap();
+                let bundle = velopack::bundle::load_bundle_from_file(path).unwrap();
+                bundle
+                    .extract_zip_predicate_to_path_with_progress(
+                        velopack::bundle::is_squirrel_helper_entry,
+                        path.parent().unwrap().parent().unwrap().join("Update.exe"),
+                        |_| std::process::exit(71),
+                    )
+                    .unwrap();
+                panic!("extraction never reported progress");
+            }
+
+            let temp = tempfile::tempdir().unwrap();
+            let root = temp.path();
+            with_test_env(root, || {
+                let loc = create_test_locator(root);
+                let feed = root.join("feed");
+                fs::create_dir(&feed).unwrap();
+                let pkg = make_valid_nupkg("SolstoneJournal", "2.0.28", "bin/journal-app.exe");
+                let name = write_dir_release(&feed, get_test_keys(), 1, "2.0.28", &pkg).FileName;
+                let final_pkg = loc.PackagesDir.join(&name);
+                let partial = final_pkg.with_extension("partial");
+                let sig_name = format!("{name}.minisig");
+                let sig_partial = loc.PackagesDir.join(format!("{sig_name}.partial"));
+                fs::copy(feed.join(&name), &partial).unwrap();
+                fs::copy(feed.join(&sig_name), &sig_partial).unwrap();
+                fs::write(&loc.UpdateExePath, b"old helper").unwrap();
+                let status = Command::new(std::env::current_exe().unwrap())
+                    .args(["--exact", std::thread::current().name().unwrap()])
+                    .env(CHILD, &partial)
+                    .status()
+                    .unwrap();
+                assert_eq!(status.code(), Some(71));
+                let abandoned = fs::read_dir(root)
+                    .unwrap()
+                    .map(|entry| entry.unwrap().path())
+                    .find(|path| {
+                        path.file_name()
+                            .unwrap()
+                            .to_string_lossy()
+                            .starts_with(".Update.exe.tmp.")
+                    })
+                    .unwrap();
+                assert!(abandoned.metadata().unwrap().len() > 0);
+                assert!(partial.exists() && sig_partial.exists());
+                assert!(!final_pkg.exists() && read_pending_record().is_none());
+                assert_eq!(fs::read(&loc.UpdateExePath).unwrap(), b"old helper");
+
+                let busy = root.join(".Update.exe.tmp.42.123.0");
+                let mut writer = fs::File::create(&busy).unwrap();
+                writer.write_all(b"in progress").unwrap();
+                let unrelated = root.join(".Update.exe.tmp.42.123.33");
+                fs::write(&unrelated, b"other").unwrap();
+                let linked = root.join(".Update.exe.tmp.42.123.2");
+                let last_attempt = root.join(".Update.exe.tmp.42.123.32");
+                fs::write(&last_attempt, b"abandoned").unwrap();
+                fs::hard_link(&loc.UpdateExePath, &linked).unwrap();
+                let directory = root.join(".Update.exe.tmp.42.123.3");
+                fs::create_dir(&directory).unwrap();
+                let updater =
+                    Updater::new_with_locator(Some(feed.to_str().unwrap()), loc.clone(), |_| {});
+                updater.set_prefs(true, true, CheckInterval::Day);
+                updater.set_probe(Arc::new(|| ConnectionReport {
+                    known: true,
+                    unrestricted: true,
+                    roaming: false,
+                    over_data_limit: false,
+                    background_restricted: false,
+                }));
+                updater.check();
+                assert_eq!(updater.view()["phase"], "ready");
+                assert_eq!(read_pending_record().unwrap().file, name);
+                assert!(auth::read_staged_offer(root, &name).unwrap().is_some());
+                assert_eq!(fs::read(&final_pkg).unwrap(), pkg);
+                assert_eq!(
+                    fs::read(loc.PackagesDir.join(&sig_name)).unwrap(),
+                    fs::read(feed.join(&sig_name)).unwrap()
+                );
+                let helper = fs::read(get_test_recorder_binary()).unwrap();
+                assert_eq!(fs::read(&loc.UpdateExePath).unwrap(), helper);
+                assert!(!partial.exists() && !sig_partial.exists() && !abandoned.exists());
+                drop(writer);
+                assert_eq!(fs::read(&busy).unwrap(), b"in progress");
+                assert_eq!(fs::read(unrelated).unwrap(), b"other");
+                assert_eq!(fs::read(linked).unwrap(), b"old helper");
+                assert!(!last_attempt.exists());
+                assert!(directory.is_dir());
+
+                fs::remove_file(feed.join(&name)).unwrap();
+                fs::write(&loc.UpdateExePath, b"damaged").unwrap();
+                updater.check();
+                assert_eq!(updater.view()["phase"], "ready");
+                assert_eq!(fs::read(&loc.UpdateExePath).unwrap(), helper);
+                assert!(!busy.exists());
+            });
+        }
+
         #[test]
         fn partial_links_and_sidecar_failure_preserve_prior_pending() {
             let keys = get_test_keys();
@@ -4314,13 +4521,15 @@ fn main() {
                     std::fs::hard_link(&locator.UpdateExePath, path).unwrap();
                     assert!(feed.download_release_entry(&asset, &partial, None).is_err());
                     assert_eq!(std::fs::read(&locator.UpdateExePath).unwrap(), helper);
-                    assert!(!path.exists());
+                    assert!(path.exists());
+                    std::fs::remove_file(path).unwrap();
                 }
                 #[cfg(unix)]
                 {
                     std::os::unix::fs::symlink(&locator.UpdateExePath, &partial).unwrap();
                     assert!(feed.download_release_entry(&asset, &partial, None).is_err());
                     assert_eq!(std::fs::read(&locator.UpdateExePath).unwrap(), helper);
+                    std::fs::remove_file(&partial).unwrap();
                 }
                 let blocked = locator.PackagesDir.join(format!("{name}.minisig"));
                 std::fs::create_dir(&blocked).unwrap();
@@ -5050,6 +5259,54 @@ fn main() {
                 let name_b = asset_b.FileName.clone();
 
                 updater.check();
+                #[cfg(windows)]
+                {
+                    let partial = locator.PackagesDir.join(&name_b).with_extension("partial");
+                    let mut writer = std::fs::File::create(&partial).unwrap();
+                    writer.write_all(b"active").unwrap();
+                    updater.download();
+                    assert_eq!(updater.view()["phase"], "failed");
+                    drop(writer);
+                    assert_eq!(std::fs::read(partial).unwrap(), b"active");
+                    let guard = super::super::cache_operation_lock(&locator.PackagesDir).unwrap();
+                    let sidecar = locator
+                        .PackagesDir
+                        .join(format!("{name_b}.minisig.partial"));
+                    std::fs::write(&sidecar, b"locked").unwrap();
+                    updater.download();
+                    assert_eq!(updater.view()["phase"], "failed");
+                    assert_eq!(std::fs::read(sidecar).unwrap(), b"locked");
+                    drop(guard);
+                }
+                let prior_offer = auth::read_staged_offer(temp.path(), &name_a).unwrap();
+                let prior_helper = std::fs::read(&locator.UpdateExePath).unwrap();
+                std::fs::write(feed_dir.join(&name_b), b"short").unwrap();
+                updater.download();
+                assert_eq!(updater.view()["phase"], "failed");
+                assert_eq!(read_pending_record().unwrap().file, name_a);
+                assert_eq!(
+                    auth::read_staged_offer(temp.path(), &name_a).unwrap(),
+                    prior_offer
+                );
+                assert_eq!(std::fs::read(&locator.UpdateExePath).unwrap(), prior_helper);
+                assert_eq!(
+                    std::fs::read(locator.PackagesDir.join(&name_a)).unwrap(),
+                    pkg_a
+                );
+                let sig_a = format!("{name_a}.minisig");
+                assert_eq!(
+                    std::fs::read(locator.PackagesDir.join(&sig_a)).unwrap(),
+                    std::fs::read(feed_dir.join(sig_a)).unwrap()
+                );
+                assert!(!locator.PackagesDir.join(&name_b).exists());
+                assert!(
+                    !locator
+                        .PackagesDir
+                        .join(&name_b)
+                        .with_extension("partial")
+                        .exists()
+                );
+                std::fs::write(feed_dir.join(&name_b), &pkg_b).unwrap();
                 updater.download();
                 assert_eq!(updater.view()["phase"], "ready");
                 assert_eq!(updater.view()["downloaded_version"], "2.0.29");

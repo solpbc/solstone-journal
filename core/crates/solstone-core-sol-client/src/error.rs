@@ -16,6 +16,7 @@ pub const LOCAL_CONVEY_TIMEOUT_REASON: &str = "local_convey_timeout";
 #[derive(Debug, Clone, PartialEq)]
 pub enum ClientError {
     LocalTargetUnavailable,
+    LocalAccessClosed,
     Unreachable {
         detail: Option<String>,
     },
@@ -50,6 +51,7 @@ impl ClientError {
     #[must_use]
     pub fn message_for(&self, locale: &str) -> String {
         let id = match self {
+            ClientError::LocalAccessClosed => "journal.cli.client.error.port.closed",
             ClientError::LocalTargetUnavailable => "journal.cli.client.error.target.unavailable.v2",
             ClientError::Unreachable { .. } => "journal.cli.client.error.unreachable.v2",
             ClientError::Timeout { .. } => "journal.cli.client.error.timeout",
@@ -79,6 +81,10 @@ impl ClientError {
     #[must_use]
     pub fn message(&self) -> &str {
         match self {
+            ClientError::LocalAccessClosed => {
+                static ENGLISH: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+                ENGLISH.get_or_init(|| self.message_for("en-US"))
+            }
             ClientError::LocalTargetUnavailable => LOCAL_TARGET_UNAVAILABLE_MESSAGE,
             ClientError::Unreachable { .. } => UNREACHABLE_MESSAGE,
             ClientError::Timeout { .. } => TIMEOUT_MESSAGE,
@@ -105,6 +111,7 @@ impl ClientError {
             | ClientError::Timeout { detail, .. }
             | ClientError::ReasonRejected { detail, .. } => detail.as_deref(),
             ClientError::LocalTargetUnavailable
+            | ClientError::LocalAccessClosed
             | ClientError::MalformedSuccess { .. }
             | ClientError::UnreadableServerError { .. }
             | ClientError::NotSetUp { .. } => None,
@@ -131,6 +138,7 @@ impl ClientError {
                 Some(*status)
             }
             ClientError::LocalTargetUnavailable
+            | ClientError::LocalAccessClosed
             | ClientError::Unreachable { .. }
             | ClientError::Timeout { .. } => None,
         }

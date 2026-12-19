@@ -3368,3 +3368,5 @@ journal.cli.transcribe.summary.deferred.failed = { $processed } verarbeitet, { $
 journal.cli.transcribe.summary.failed = { $processed } verarbeitet, { $skipped } übersprungen (bereits transkribiert), { $failed } fehlgeschlagen
 
 journal.cli.transcribe.usage.error = Aufruf: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: Fehler: { $message }
+
+journal.cli.client.error.port.closed = der lokale Zugriff über diesen Port ist gesperrt. verwende das Konto, unter dem dein Journal läuft. prüfe, ob das richtige Journal ausgewählt ist, und versuche es ohne { $variable } erneut.

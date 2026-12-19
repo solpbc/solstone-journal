@@ -3283,3 +3283,5 @@ journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms
 journal.cli.setup.retarget.rollback.failed = ကနဦး စီစဉ်သတ်မှတ်မှု မအောင်မြင်ပါ။ ယခင် သိမ်းထားသော ဂျာနယ် တွဲချိတ်သတ်မှတ်ချက်ကို ပြန်မထားနိုင်ပါ: { $error }
 
 journal.cli.setup.retarget.config.unreadable = သိမ်းထားသည့် ဂျာနယ် ဆက်တင်များကို ဖတ်၍မရပါ: { $error }
+
+journal.cli.client.error.port.closed = ဒီပေါ့တ်ကနေ စက်တွင်း ဝင်သုံးခွင့် ပိတ်ထားပါတယ်။ သင့်ဂျာနယ် လည်ပတ်နေတဲ့ အကောင့်ကို သုံးပါ။ မှန်ကန်တဲ့ ဂျာနယ်ကို ရွေးထားကြောင်း စစ်ဆေးပြီး { $variable } မပါဘဲ ထပ်ကြိုးစားပါ။
