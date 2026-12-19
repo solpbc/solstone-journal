@@ -27,7 +27,7 @@ pub struct Named<'a> {
 }
 
 static NAME: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)soulstone|soul[ \t]+pbc|soul[ \t]+pb[ \t]+c|sol[ \t]+p[ \t]+bc")
+    Regex::new(r"(?i)soulstone|soul[ \t]+pbc|soul[ \t]+pb[ \t]+c|sol[ \t]+p[ \t]+bc|sole[ \t]+pbc")
         .expect("fixed product spellings")
 });
 // L/N plus underscore is Python's Unicode word class; Rust regex's \w also
@@ -171,6 +171,18 @@ mod tests {
             normalize("soul stone; sol stone").0,
             "soul stone; sol stone"
         );
+    }
+    #[test]
+    fn sole_pbc_reads_as_the_company() {
+        let raw = "made by sole PBC. Sole\t pbc too";
+        let (view, edits) = normalize(raw);
+        assert_eq!(view, "made by sol pbc. sol pbc too");
+        for e in edits {
+            assert_eq!(&raw[e.start..e.end], e.original);
+        }
+        for kept in ["console pbc", "solepbc", "`sole pbc`", "sole pbcs"] {
+            assert_eq!(normalize(kept).0, kept);
+        }
     }
     #[test]
     fn quotes_map_only_at_complete_edit_boundaries() {
