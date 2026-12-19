@@ -1,0 +1,16 @@
+{
+  "description": "Opens the limits of a historical backup result.",
+  "context": "Journal window. Opens the limits of a historical backup result.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3dd6c7a36f519cef1e464395a98c32b569a9d6c3859410862985bf0198182deb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

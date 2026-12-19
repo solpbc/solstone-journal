@@ -57,7 +57,7 @@
 
 .spk-segments-list {
   flex: 1;
-  max-height: 70vh;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -1226,6 +1226,13 @@ summary.spk-discovery-title {
   margin-right: 6px;
 }
 
+@media (min-width: 769px) {
+  /* Let the detail pane size the row even for days with many segments. */
+  .spk-segments-list {
+    contain: size;
+  }
+}
+
 @media (max-width: 768px) {
   .spk-wrap {
     padding: 12px 16px;
@@ -1451,6 +1458,12 @@ summary.spk-discovery-title {
   box-sizing: border-box;
   block-size: calc(var(--space-5) + 18px + var(--space-1) + 7 * var(--daygrid-cell) + 6 * var(--daygrid-gap) + var(--space-4) + 18px);
   overflow-y: auto;
+  /* The local covers hide the fixed shadows at either scroll boundary. */
+  background:
+    linear-gradient(var(--paper) 50%, transparent) top / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--paper) 50%) bottom / 100% 28px no-repeat local,
+    linear-gradient(color-mix(in srgb, var(--ink) 18%, transparent), transparent) top / 100% 14px no-repeat scroll,
+    linear-gradient(transparent, color-mix(in srgb, var(--ink) 18%, transparent)) bottom / 100% 14px no-repeat scroll;
 }
 
 .spk-day-grid-host [role="status"] {

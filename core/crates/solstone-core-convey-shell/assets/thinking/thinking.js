@@ -1891,22 +1891,12 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
   }
 
-  function thinkingRunControl(run) {
+  function thinkingRunControl(run, currentId) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'thinking-runs-run-control';
-    // G2-38: thinking_count and tool_count are the only two things a run log
-    // can ever hold. When both are zero, the log will be empty every time —
-    // dim the control so that's visible before the click, not after.
-    // B14: the reads layer emits null for either count whenever the source
-    // entry lacks it, and null > 0 is false. An absent count is unknown, not
-    // zero, so it gets neither the dimming nor the claim that nothing was
-    // recorded.
-    const counted = run.thinking_count != null && run.tool_count != null;
-    if (counted && !(run.thinking_count > 0) && !(run.tool_count > 0)) {
-      button.classList.add('thinking-runs-run-control-empty');
-      button.title = window.JournalI18n.render('journal.window.thinking.tooltip.this.run.left.no.log');
-    }
+    // An error can be the only event, even when both summary counts are zero.
+    if (currentId && run.id === currentId) button.setAttribute('aria-current', 'true');
     button.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.run.log');
     button.addEventListener('click', () => navigateThinkingRun(run));
     return button;
@@ -2055,7 +2045,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return {text: window.JournalI18n.render(id, args), spokenFor};
   }
 
-  function renderThinkingRunList(host, runs, hiddenColumns = new Set()) {
+  function renderThinkingRunList(host, runs, hiddenColumns = new Set(), currentId = '') {
     const visibleColumns = thinkingRunColumns.filter((column) => !hiddenColumns.has(column.key));
     const table = document.createElement('table');
     table.className = 'thinking-runs-table';
@@ -2085,7 +2075,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         row.appendChild(cell);
       }
       const runLog = document.createElement('td');
-      runLog.appendChild(thinkingRunControl(run));
+      runLog.appendChild(thinkingRunControl(run, currentId));
       row.appendChild(runLog);
       body.appendChild(row);
     });
@@ -2100,7 +2090,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       heading.textContent = talentLabel(run.name);
       card.appendChild(heading);
       appendThinkingRunFacts(card, run);
-      card.appendChild(thinkingRunControl(run));
+      card.appendChild(thinkingRunControl(run, currentId));
       cards.appendChild(card);
     });
     host.appendChild(cards);
@@ -2270,7 +2260,12 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         const exact = document.createElement('p');
         exact.className = 'thinking-runs-group-id';
         exact.textContent = window.JournalI18n.render('journal.window.thinking.runs.talent.exact.id', [['talent_id', String(name)]]);
-        details.appendChild(exact);
+        const ids = document.createElement('details');
+        ids.className = 'thinking-runs-ids';
+        const trigger = document.createElement('summary');
+        trigger.textContent = window.JournalI18n.render('journal.window.thinking.disclosure.label.exact.ids');
+        ids.append(trigger, exact);
+        details.appendChild(ids);
       }
       // Computed from the whole group, not just the shown page, so the
       // note and the set of hidden columns don't change shape as more rows
@@ -2283,8 +2278,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         details.appendChild(note);
       }
       const hiddenColumns = thinkingRunHiddenColumns(group, groupNote ? groupNote.spokenFor : new Set());
-      const shown = state.runsGroupShown.get(name) || thinkingRunsPageSize;
-      renderThinkingRunList(details, group.slice(0, shown), hiddenColumns);
+      const currentIndex = route.useId ? group.findIndex(run => run.id === route.useId) : -1;
+      const shown = Math.max(state.runsGroupShown.get(name) || thinkingRunsPageSize, currentIndex + 1);
+      renderThinkingRunList(details, group.slice(0, shown), hiddenColumns, route.useId);
       if (group.length > shown) {
         const remaining = group.length - shown;
         const next = Math.min(thinkingRunsPageSize, remaining);
@@ -2456,6 +2452,28 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       panel.append(progress, check);
       return;
     }
+    const events = Array.isArray(run.events) ? run.events : [];
+    if (Array.isArray(run.events) && !events.length) {
+      const empty = document.createElement('p');
+      empty.textContent = window.JournalI18n.render('journal.window.thinking.tooltip.this.run.left.no.log');
+      panel.appendChild(empty);
+      return;
+    }
+    // Match only the generate wire's incomplete structured answer. Keep the
+    // original sequence, including repeat counts and the complete error.
+    let log = panel;
+    const lastError = events.findLast(event => event.event === 'error' || event.event === 'finish')?.error;
+    if (run.failed && typeof lastError === 'string'
+        && lastError.endsWith('the model reached its output ceiling before its JSON answer was complete')) {
+      const reason = document.createElement('p');
+      reason.textContent = window.JournalI18n.render('journal.window.thinking.runs.answer.truncated');
+      log = document.createElement('details');
+      log.className = 'thinking-runs-ids';
+      const trigger = document.createElement('summary');
+      trigger.textContent = window.JournalI18n.render('journal.window.shell.technical.details');
+      log.appendChild(trigger);
+      panel.append(reason, log);
+    }
     // The run-level outcome is run.status; a step with no recorded detail only
     // means "nothing was written for this step", never that the run failed.
     const runFinished = run.failed !== true && run.status === 'completed';
@@ -2467,7 +2485,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     // identical steps read as one.
     let lastEmptyNoteElement = null;
     let lastEmptyNoteCount = 0;
-    (Array.isArray(run.events) ? run.events : []).forEach((event) => {
+    events.forEach((event) => {
       const item = document.createElement('div');
       const fields = [['thinking', event.thinking], ['tools', event.tools], ['args', event.args], ['result', event.result], ['error', event.error]];
       fields.forEach(([label, value]) => {
@@ -2498,7 +2516,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         lastEmptyNoteElement = null;
         lastEmptyNoteCount = 0;
       }
-      panel.appendChild(item);
+      log.appendChild(item);
     });
   }
 
@@ -3869,13 +3887,24 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return false;
   }
 
+  function byoKeyCheckResult(providerName, timestamp) {
+    const args = [['provider_name', String(providerName)]];
+    if (typeof timestamp !== 'string' || !Number.isFinite(Date.parse(timestamp))) {
+      return window.JournalI18n.render('journal.window.thinking.keys.worked.undated', args);
+    }
+    const options = {year: 'numeric', month: 'short', day: 'numeric'};
+    const checked = window.JournalClock?.formatInstant
+      ? window.JournalClock.formatInstant(timestamp, options)
+      : new Date(timestamp).toLocaleDateString(window.JournalI18n.formatLocale, options);
+    return window.JournalI18n.render('journal.window.thinking.keys.worked.date', [...args, ['checked_at', checked]]);
+  }
+
   function renderByoModelPanel(provider, validation, byoText) {
     const providerName = providerLabel(provider);
-    const checked = relativeTime(validation?.timestamp) || relativeTime(new Date().toISOString());
 
     const checkstripText = byoKeyQuotaExhausted(provider, validation)
       ? window.JournalI18n.render('journal.window.thinking.keys.reason.quota', [['provider_name', String(providerName)]])
-      : window.JournalI18n.render('journal.window.thinking.keys.verified.provider', [['provider_name', String(providerName)], ['checked_at', String(checked)]]);
+      : byoKeyCheckResult(providerName, validation?.timestamp);
     setText('byoKeyCheckstripText', checkstripText);
     setButtonText('byoCheckAgain', byoText.check_again || '');
     setText('byoModelHeading', byoText.model_heading || '');
@@ -4146,7 +4175,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       } else {
         setMessage(
           'byoKeyStatus',
-          window.JournalI18n.render('journal.window.thinking.keys.verified.provider', [['provider_name', String(providerLabel(provider))], ['checked_at', String(relativeTime(validation.timestamp) || relativeTime(new Date().toISOString()))]]),
+          byoKeyCheckResult(providerLabel(provider), validation.timestamp),
           'ok',
         );
       }

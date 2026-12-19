@@ -334,11 +334,14 @@ function fixture(document) {
   const destinationEdit = add(byoLocation, 'button', { 'data-action': 'destination-edit' });
   add(byoLocation, 'p', { 'data-byo-location-status': '', hidden: '' });
   const managementGrid = add(management, 'div', { class: 'backup-management-grid' });
-  const lastBackup = add(managementGrid, 'p', { 'data-last-backup': '' });
+  const attempt = add(managementGrid, 'section', { 'data-backup-attempt': '' });
+  const lastBackup = add(attempt, 'p', { 'data-last-backup': '' });
   add(managementGrid, 'p', { 'data-last-successful-backup': '' });
   add(managementGrid, 'p', { 'data-last-successful-backup-reason': '', hidden: '' });
   add(managementGrid, 'p', { 'data-last-successful-backup-setup': '', hidden: '' });
-  add(managementGrid, 'p', { 'data-backup-history-note': '', hidden: '', 'data-copy': 'management.status_labels.backup_history_note' });
+  const history = add(managementGrid, 'details', { 'data-backup-history-details': '', hidden: '' });
+  add(history, 'summary', { 'data-copy': 'management.status_labels.backup_history_details' });
+  add(history, 'p', { 'data-backup-history-note': '', hidden: '', 'data-copy': 'management.status_labels.backup_history_note' });
   const backupNow = add(management, 'button', { 'data-action': 'backup-now' });
   const viewKey = add(management, 'button', { 'data-action': 'view-key' });
   const rotateKey = add(management, 'button', { 'data-action': 'rotate-key', disabled: '' });
@@ -1647,14 +1650,35 @@ asyncCase('the verification scope reports one slice of the data, never a snapsho
   assert.ok(!/snapshot/.test(subset.textContent), 'the scope line never counts snapshots');
 });
 
+asyncCase('a failed or skipped check replaces prior coverage even without a backup attempt', async () => {
+  for (const next of ['skipped', 'error', null]) {
+    const state = { ...status(restoreOperation('restoring')), enabled: true, last_backup: null };
+    const check = { status: 'ok', time: 1769990000, checked_subset: '52/52' };
+    const harness = createHarness({ statusQueue: [
+      { ...state, last_verification: check },
+      { ...state, last_verification: { ...check, status: next } },
+    ] });
+    await settle();
+    const scope = harness.root.querySelector('[data-last-verification-subset]');
+    const outcome = harness.root.querySelector('[data-last-verification]');
+    const first = outcome.textContent;
+    assert.ok(first && !scope.hidden);
+    await harness.runTimer(800);
+    await settle();
+    assert.notStrictEqual(outcome.textContent, first);
+    assert.ok(scope.hidden && !scope.textContent);
+  }
+});
+
 async function lastBackupReason(lastBackup) {
   const payload = Object.assign(status(), { enabled: true, last_backup: lastBackup });
   const harness = createHarness({ respond(call) {
     if (call.url === '/app/backup/status') return response(payload);
   } });
   await settle();
-  const reason = harness.root.querySelector('[data-last-backup-reason]')
-    || harness.document.querySelector('[data-last-backup-reason]');
+  const reason = harness.root.querySelector('[data-backup-attempt]').hidden
+    ? harness.root.querySelector('[data-last-successful-backup-reason]')
+    : harness.root.querySelector('[data-last-backup-reason]');
   return reason && !reason.hidden ? reason.textContent : '';
 }
 
@@ -1687,7 +1711,9 @@ asyncCase('a failed attempt shows its own time and preserves an incomplete succe
   assert.strictEqual(success.title, new Date(earlier * 1000).toLocaleString());
   assert.ok(!latestReason.hidden && latestReason.textContent);
   assert.ok(!caveat.hidden && caveat.textContent);
-  const note = harness.root.querySelector('[data-backup-history-note]');
+  const details = harness.root.querySelector('[data-backup-history-details]');
+  assert.ok(!details.hidden && details.querySelector('summary').textContent);
+  const note = details.querySelector('[data-backup-history-note]');
   assert.ok(!note.hidden && note.textContent, 'history has a visible coverage/destination qualification');
 });
 
@@ -1731,6 +1757,8 @@ asyncCase('refresh advances attempt history without presenting retained evidence
   const schedule = harness.root.querySelector('[data-backup-schedule-note]');
   assert.ok(!setup.hidden && setup.textContent);
   assert.ok(!schedule.hidden && schedule.textContent);
+  const attempt = harness.root.querySelector('[data-backup-attempt]');
+  assert.ok(attempt.hidden, 'the latest attempt is the same successful copy');
   const initialSetup = setup.textContent;
   const initialSchedule = schedule.textContent;
   const initialTitle = history.title;
@@ -1740,6 +1768,7 @@ asyncCase('refresh advances attempt history without presenting retained evidence
   assert.notStrictEqual(setup.textContent, initialSetup);
   assert.notStrictEqual(schedule.textContent, initialSchedule);
   assert.notStrictEqual(harness.lastBackup.title, initialTitle);
+  assert.ok(!attempt.hidden, 'a newer failed attempt has its own time');
   assert.ok(!harness.root.querySelector('[data-backup-history-note]').hidden);
   await harness.runTimer(800);
   await settle();

@@ -8,6 +8,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the thinking view, the open run is marked even when several runs started at the same time. a run with an error no longer looks like it left no log. if the model ran out of room for its answer, you can see why and open the technical details. the key check shows when your key worked, if the date is known.
+- on the backup view, the latest attempt and the last successful backup share one card when they refer to the same save. when a check passes, you can see how much of your backup it covered.
+- on the speakers view, a shadow shows where you can scroll for more dates. the list of voice clips fills its panel on larger screens.
+- on the activities view, times stay on one line in the stacked list.
+
 - on computers without protected storage, your journal now saves Microsoft and other mail sign-ins in an unencrypted file so they work after a restart. Google sign-ins stay in memory until your journal can save them securely. if a locked keyring pauses email sync, your journal tells you how to unlock it.
 - on the transcripts view, photo entries opened from the map view now display as "photos" instead of "source unknown" and no longer log an error in system messages. on phones, the day and detail timelines stack instead of squeezing columns into slivers, and the "now" label sits above its line.
 - on the map view, the "areas outside the map" button now sits above the monthly map instead of covering the scale bar, overlapping town labels stay clear of each other, and "show on the map" keeps the nearest town in view instead of zooming into a blank box. the day view header now matches the other map tabs, and week rows no longer wrap stray dots at line edges. the place edit form uses plain text instead of bold in its fields, a larger tap area for "hide this place", and a more visible error when a save fails.

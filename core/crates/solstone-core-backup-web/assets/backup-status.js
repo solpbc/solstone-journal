@@ -292,6 +292,7 @@
     lastSuccessfulCopy,
     copySetupNote,
     scheduleNote,
+    resultText,
     verificationSubsetLine,
     errorReasons: BACKUP_ERROR_REASONS,
     operationActive,

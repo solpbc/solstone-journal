@@ -561,6 +561,14 @@
   gap: 0.75rem;
 }
 
+.backup-management-grid section:has([data-last-verification]) {
+  order: 1;
+}
+
+.backup-management-grid section:has([data-last-prune]) {
+  order: 2;
+}
+
 .backup-management-grid section {
   min-height: 4.5rem;
   padding: 0.75rem;

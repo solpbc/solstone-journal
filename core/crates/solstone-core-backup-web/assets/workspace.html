@@ -220,7 +220,7 @@
       <button type="button" data-hosted-reconnect data-action="reconnect-hosted" data-copy="destination.modes.hosted.cta" hidden></button>
 
       <div class="backup-management-grid">
-        <section>
+        <section data-backup-attempt>
           <h2 data-copy="management.status_labels.last_backup"></h2>
           <p data-last-backup data-copy="management.status_labels.not_yet"></p>
         </section>
@@ -229,7 +229,10 @@
           <p data-last-successful-backup></p>
           <p data-last-successful-backup-reason hidden></p>
           <p class="backup-note" data-last-successful-backup-setup hidden></p>
-          <p class="backup-note" data-backup-history-note data-copy="management.status_labels.backup_history_note" hidden></p>
+          <details class="backup-disclose" data-backup-history-details hidden>
+            <summary data-copy="management.status_labels.backup_history_details"></summary>
+            <p class="backup-note" data-backup-history-note data-copy="management.status_labels.backup_history_note" hidden></p>
+          </details>
         </section>
         <section>
           <h2 data-copy="management.status_labels.last_prune"></h2>

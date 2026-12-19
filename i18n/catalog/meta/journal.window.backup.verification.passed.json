@@ -1,0 +1,16 @@
+{
+  "description": "Successful verification. Only part of the backup may have been checked.",
+  "context": "Journal window. Successful verification. Only part of the backup may have been checked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aeea77aed9704e82611ad259b7b37ac6d4c0fd77aa7c597a0d3a61f53c86b95c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

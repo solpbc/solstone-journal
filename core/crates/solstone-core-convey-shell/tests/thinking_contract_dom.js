@@ -757,7 +757,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     day: (key) => `day ${key}`, duration: (s) => `${s} s`, timestamp: () => 'at a time', processingLane: (lane) => String(lane || ''),
     stream: (s) => String(s), compactTokens: (n) => String(n), segmentTime: () => 'a time',
   };
-  window.JournalClock = { today: () => TODAY, now: () => new Date('2026-11-14T12:00:00Z'), formatInstant: () => 'nov 14', placeNote() {} };
+  window.JournalClock = { today: () => TODAY, now: () => new Date('2026-11-14T12:00:00Z'), formatInstant: (at, options) => options?.year ? new Date(at).toLocaleDateString('en-US', options) : 'nov 14', placeNote() {} };
   window.SurfaceState = {
     loading: ({ text }) => `<div class="surface-state" role="status"><span>${text}</span></div>`,
     error: ({ heading, retry }) => `<div class="surface-state"><h2>${heading}</h2>${retry ? '<button type="button" class="surface-state-retry">try again</button>' : ''}</div>`,
@@ -2738,6 +2738,23 @@ module.exports = async function thinkingContractCases(crateDir) {
     await pressFrom(p, 'byoDifferentKey', 500);
     assert.strictEqual(p.byId('byoKeyStatus').textContent, quotaText, 'paste mode status reports quota exhaustion');
     assert.strictEqual(p.byId('byoKeyStatus').getAttribute('data-tone'), 'error', 'paste mode quota status uses error tone');
+
+    for (const timestamp of ['2023-05-02T13:00:00Z', null, 'bad date']) {
+      const fixture = googleFixture({ keyValidation: { google: { valid: true, timestamp } } });
+      const checked = await bootByoModel({
+        'GET /app/thinking/api/providers': fixture.providers,
+        'GET /app/thinking/api/keys': fixture.keys,
+      });
+      const strip = checked.byId('byoKeyCheckstripText').textContent;
+      if (Number.isFinite(Date.parse(timestamp))) {
+        assert.ok(strip.includes('2023'));
+      } else {
+        assert.strictEqual(strip, checked.context.window.JournalI18n.render(
+          'journal.window.thinking.keys.worked.undated', [['provider_name', 'Gemini']]));
+      }
+      await pressFrom(checked, 'byoDifferentKey', 500);
+      assert.strictEqual(checked.byId('byoKeyStatus').textContent, strip);
+    }
 
     // Negative twin: model_not_found from key probe still renders verified key in both modes.
     const ok = googleFixture({

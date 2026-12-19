@@ -137,6 +137,7 @@
         "last_successful_backup": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.last.successful.backup'),
         "backup_attempt_unknown": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.backup.attempt.unknown'),
         "backup_history_unknown": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.backup.history.unknown'),
+        "backup_history_details": window.JournalI18n.render('journal.window.backup.history.details'),
         "backup_history_note": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.backup.history.note'),
         "last_prune": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.last.prune'),
         "last_verification": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.last.verification'),
@@ -2105,6 +2106,13 @@
     // An absent history field can still have an intact successful attempt.
     // Explicit null means success history is unknown, not "never backed up".
     const success = window.BackupStatus.lastSuccessfulCopy(lastBackup);
+    const attempt = root.querySelector('[data-backup-attempt]');
+    if (attempt) {
+      attempt.hidden = Boolean(success && lastBackup.status === 'ok'
+        && lastBackup.time === success.time
+        && (lastBackup.error_reason ?? null) === (success.error_reason ?? null)
+        && (lastBackup.snapshot_id ?? null) === (success.snapshot_id ?? null));
+    }
     setTextWithTitle('[data-last-successful-backup]', success
       ? timestampDisplay(success.time)
       : { text: statusLabels.backup_history_unknown || '', title: '' });
@@ -2121,19 +2129,27 @@
       successReason.textContent = reason || '';
       successReason.hidden = !reason;
     }
-    const historyNote = root.querySelector('[data-backup-history-note]');
-    if (historyNote) historyNote.hidden = success?.status !== 'ok';
-    if (nodes.verification && selection) {
-      const display = statusSelectionDisplay(selection.verification);
-      nodes.verification.textContent = display.text;
-      if (display.title) {
-        nodes.verification.title = display.title;
+    for (const selector of ['[data-backup-history-details]', '[data-backup-history-note]']) {
+      const history = root.querySelector(selector);
+      if (history) history.hidden = !success;
+    }
+    // A check has its own outcome even if the latest attempt is missing.
+    if (nodes.verification) {
+      if (lastVerification.status === 'ok') {
+        const passed = window.JournalI18n.render('journal.window.backup.verification.passed');
+        const at = validTimestamp(lastVerification.time) ? timestampDisplay(lastVerification.time) : {};
+        nodes.verification.textContent = [passed, at.text].filter(Boolean).join(' · ');
+        nodes.verification.title = at.title || '';
       } else {
+        nodes.verification.textContent = lastVerification.status == null
+          ? statusLabels.not_yet
+          : window.BackupStatus.resultText(lastVerification, true);
         nodes.verification.removeAttribute('title');
       }
     }
     if (nodes.subset) {
-      const line = window.BackupStatus.verificationSubsetLine(lastVerification.checked_subset);
+      const line = lastVerification.status === 'ok'
+        ? window.BackupStatus.verificationSubsetLine(lastVerification.checked_subset) : '';
       nodes.subset.textContent = line;
       nodes.subset.hidden = !line;
     }

@@ -1,0 +1,25 @@
+{
+  "description": "Successful key check with the date of that test in the journal time zone.",
+  "context": "Journal window. Successful key check with the date of that test in the journal time zone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider_name",
+      "type": "string"
+    },
+    {
+      "name": "checked_at",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2092d9b70b8d0fee48cbcee0896e43d939acd3607a923b622159fa6618af3360",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

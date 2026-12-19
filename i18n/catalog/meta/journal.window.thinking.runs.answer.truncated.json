@@ -1,0 +1,16 @@
+{
+  "description": "Reason a model answer stopped at its output limit.",
+  "context": "Journal window. Reason a model answer stopped at its output limit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6ca60980e1beaf94004b0dfcce70cfcf579a845bf5e93eaa32dc6887af586df7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

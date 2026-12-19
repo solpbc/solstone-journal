@@ -199,7 +199,7 @@ const runGroups = (host) => byClass(host, 'thinking-runs-group');
 const groupTitle = (section) => oneByTag(section, 'h3').textContent;
 const groupBody = (section) => oneByClass(section, 'thinking-runs-group-detail');
 const groupSummary = (section) => oneByTag(groupBody(section), 'summary').textContent;
-const groupExactId = (section) => oneByClass(groupBody(section), 'thinking-runs-group-id').textContent;
+const groupExactId = (section) => oneByClass(oneByClass(groupBody(section), 'thinking-runs-ids'), 'thinking-runs-group-id').textContent;
 const groupNote = (section) => oneByClass(groupBody(section), 'thinking-runs-group-note');
 const groupNoteText = (section) => {
   const note = groupNote(section);
@@ -262,6 +262,8 @@ async function main() {
     activateThinkingSectionTab,
     runContextFromRecord,
     renderThinkingRunList,
+    renderThinkingRunLog,
+    byoKeyCheckResult,
     renderThinkingUpdatedDays,
     loadThinkingRuns,
     loadThinkingRun,
@@ -812,22 +814,37 @@ async function main() {
     assert.ok(card.children[card.children.length - 1].classList.contains('thinking-runs-run-control'), 'every run card exposes an explicit control');
   });
 
-  // G2-38: a run whose log can only ever be empty is dimmed before the click.
-  const eventCountRuns = make('eventCountRuns');
-  thinking.renderThinkingRunList(eventCountRuns, [
-    {id: 'silent-run', name: 'silent run', thinking_count: 0, tool_count: 0},
-    {id: 'thinking-run', name: 'thinking run', thinking_count: 3, tool_count: 0},
-    {id: 'tool-run', name: 'tool run', thinking_count: 0, tool_count: 2},
-  ]);
-  const eventCountControls = runControls(oneByClass(eventCountRuns, 'thinking-runs-table'));
-  assert.ok(eventCountControls[0].classList.contains('thinking-runs-run-control-empty'), 'a run with no thinking events and no tool calls is dimmed');
-  // X-06: "recorded" is a never-list verb aimed at the owner's own material.
-  assert.strictEqual(eventCountControls[0].title, 'this run left no log', 'the dimmed control explains itself');
-  assert.strictEqual(eventCountControls[1].classList.contains('thinking-runs-run-control-empty'), false, 'a run with thinking events is not dimmed');
-  assert.strictEqual(eventCountControls[2].classList.contains('thinking-runs-run-control-empty'), false, 'a run with tool calls is not dimmed');
-  eventCountControls.forEach((control) => {
-    assert.ok(control.classList.contains('thinking-runs-run-control'), 'the base control class survives the empty-run marker');
-  });
+  const sameTime = ['first', 'second'].map(id => ({
+    id, name: 'summary', start: 1770000000, thinking_count: 0, tool_count: 0, failed: true,
+  }));
+  for (const selected of ['second', 'first', '']) {
+    const host = make('runs-' + selected);
+    thinking.renderThinkingRunList(host, sameTime, new Set(), selected);
+    for (const list of ['thinking-runs-table', 'thinking-runs-cards']) {
+      const container = oneByClass(host, list);
+      const controls = list === 'thinking-runs-table' ? runControls(container)
+        : kids(container).map(card => oneByClass(card, 'thinking-runs-run-control'));
+      assert.strictEqual(controls.length, 2);
+      controls.forEach((control, index) => {
+        assert.ok(!control.title, 'counts alone cannot rule out a useful error');
+        assert.strictEqual(control.attributes['aria-current'] === 'true', sameTime[index].id === selected);
+      });
+    }
+  }
+  const logPanel = nodes.get('thinkingRunsLogPanel');
+  const error = 'generate: the model reached its output ceiling before its JSON answer was complete';
+  thinking.renderThinkingRunLog({failed: true, events: [{}, {}, {event: 'error', error}]});
+  const technical = oneByTag(logPanel, 'details');
+  assert.ok(oneByTag(logPanel, 'p').textContent);
+  assert.ok(!technical.open && oneByTag(byTag(technical, 'div')[0], 'p').textContent.includes('2'));
+  assert.ok(oneByTag(byTag(technical, 'div')[1], 'p').textContent.includes(error));
+  thinking.renderThinkingRunLog({failed: true, events: [{event: 'error', error: 'invalid JSON'}]});
+  assert.ok(logPanel.children[0].children[0].textContent.includes('invalid JSON'));
+  thinking.renderThinkingRunLog({events: []});
+  assert.ok(logPanel.children[0].textContent);
+  const undated = thinking.byoKeyCheckResult('example', null);
+  assert.strictEqual(thinking.byoKeyCheckResult('example', 'bad date'), undated);
+  assert.ok(thinking.byoKeyCheckResult('example', '2023-03-20T17:00:00Z').includes('2023'));
 
   const setupHashes = ['#main', '#byo-setup', '#confidential-setup', '#local-setup', '#lane-switch'];
   for (const hash of setupHashes) {

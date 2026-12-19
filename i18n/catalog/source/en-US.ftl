@@ -32233,3 +32233,13 @@ journal.window.loading.threads = loading threads…
 journal.window.entities.observation.none.with.entity.shared = no direct moments with { $entity_name } here yet. the connections above come from shared events.
 
 journal.window.settings.trash.erase.after.autosave = saves automatically
+
+journal.window.thinking.keys.worked.date = your { $provider_name } key worked on { $checked_at }
+
+journal.window.thinking.keys.worked.undated = your { $provider_name } key worked at the last check. the date is unknown.
+
+journal.window.thinking.runs.answer.truncated = the model reached its limit before it finished the answer.
+
+journal.window.backup.history.details = about this backup
+
+journal.window.backup.verification.passed = no problems found in the data checked

@@ -1,0 +1,21 @@
+{
+  "description": "Successful key check with no usable check date.",
+  "context": "Journal window. Successful key check with no usable check date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "17de331f798405cd89069669b4eaa46a2b9ba1eb5af2908cdd5f78f29a16adae",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

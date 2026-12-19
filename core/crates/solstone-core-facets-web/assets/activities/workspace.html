@@ -1018,8 +1018,8 @@
   .act-timeline-wrap--stacked {
     .act-blocks {
       display: grid;
-      grid-template-columns: 50px minmax(0, 1fr);
-      column-gap: 0;
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: var(--space-2);
     }
 
     .act-block,
@@ -1032,6 +1032,7 @@
 
     .act-stack-time {
       display: block;
+      white-space: nowrap;
       grid-column: 1;
       position: static;
       transform: none;
