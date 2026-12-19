@@ -1832,6 +1832,11 @@ fn inspect_day_with_capabilities(
         {
             // A prior pass may have stopped after acceptance but before
             // clearing the hold. Do not let a different unit prevent that.
+            let mut errors = vec![
+                bad.reason_code
+                    .clone()
+                    .unwrap_or_else(|| "daily coverage is unreadable".into()),
+            ];
             for covered in coverage
                 .units
                 .iter()
@@ -1842,14 +1847,19 @@ fn inspect_day_with_capabilities(
                     talent: covered.identity.name.clone(),
                     facet: covered.identity.facet.clone(),
                 };
-                if work_retry::read(journal, &retry.id()?)?.is_some_and(|r| r.held) {
-                    observe_daily_retry(journal, &retry, sources.roots, checkpoint)?;
+                checkpoint()?;
+                let settle = || -> Result<(), String> {
+                    if work_retry::read(journal, &retry.id()?)?.is_some_and(|r| r.held) {
+                        observe_daily_retry(journal, &retry, sources.roots, checkpoint)?;
+                    }
+                    Ok(())
+                };
+                if let Err(error) = settle() {
+                    checkpoint()?;
+                    errors.push(error);
                 }
             }
-            return Err(bad
-                .reason_code
-                .clone()
-                .unwrap_or_else(|| "daily coverage is unreadable".into()));
+            return Err(errors.join(", "));
         }
         let mut permanently_held_daily = BTreeSet::new();
         work.candidates.extend(daily_retries(
@@ -7814,6 +7824,21 @@ mod tests {
 
         // A completed older generation can still owe fresh work. Its
         // previous retry permission must retire even on an unreadable day.
+        let other = coverage
+            .units
+            .iter()
+            .find(|u| u.identity.name == "entities:entity_suggest")
+            .unwrap();
+        let mut failed = io::DailyUnitRecord::new(other.identity.clone(), "old", "old");
+        failed.status = io::DailyUnitStatus::Failed;
+        io::save_daily_unit_record(journal, &failed).unwrap();
+        let busy = Unit::Daily {
+            day: day.into(),
+            talent: other.identity.name.clone(),
+            facet: other.identity.facet.clone(),
+        };
+        work_retry::observe_held(journal, &busy, "talent_stage_failed", "old").unwrap();
+        let _busy_claim = io::claim_daily_execution(journal, &other.identity).unwrap();
         let mut older = legacy.clone();
         older["evidence_revision"] = json!("older");
         std::fs::write(&file, serde_json::to_vec(&older).unwrap()).unwrap();

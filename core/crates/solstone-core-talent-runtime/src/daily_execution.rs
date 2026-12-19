@@ -672,6 +672,17 @@ pub(crate) fn publish(
     // This branch is the configured writer, as in preparation above. Derive
     // ownership from the stage contract rather than adding it to retained plans.
     let output_changed = if configured_output {
+        // Confirming a previous save must also close the crash window
+        // between its atomic rename and its search hint. The retained
+        // configured plan is a single output and the enqueue deduplicates.
+        if recover.is_some()
+            && publication_result.is_ok()
+            && changed_paths.is_empty()
+            && let [crate::writers::PreparedDailyAction::Output { path, .. }] =
+                publication.actions.as_slice()
+        {
+            changed_paths.push(path.clone());
+        }
         for rel in &changed_paths {
             let full = context.journal.join(rel);
             let attempt = solstone_core_indexer_store::attempt_saved_publication(
@@ -681,6 +692,11 @@ pub(crate) fn publish(
                     solstone_core_indexer_store::todo::enqueue_path(j, p).map_err(|e| e.to_string())
                 },
             );
+            if recover.is_some()
+                && attempt.outcome == solstone_core_indexer_store::SavedPublicationOutcome::Failed
+            {
+                return Err(failure(name, attempt.cause.unwrap_or_default()));
+            }
             crate::emit_index_enqueue(writer, &attempt);
         }
         Some(!changed_paths.is_empty())
@@ -955,8 +971,16 @@ mod tests {
         let mut record = io::observe_daily_unit_record(journal, &id)
             .unwrap()
             .unwrap();
-        let target = journal.join("chronicle/20260101/talents/morning_briefing.md");
-        let after = b"retained evidence result";
+        let relative = "chronicle/20260101/talents/morning_briefing.json";
+        let target = journal.join(relative);
+        let after = br#"{"yesterday":["Searchable blueberry breakfast"],"needs_attention":[]}"#;
+        let packet = record.frozen_packet.as_mut().unwrap();
+        packet["prepared"]["config"]["output_path"] = json!(target);
+        packet["prepared"]["config"]["output"] = json!("json");
+        packet["prepared"]["config"]["_daily_artifact_before"] = json!({(relative):null});
+        record.packet_digest = Some(crate::daily_prepare::packet_digest(packet));
+        record.generated_result.as_mut().unwrap()["response"] =
+            json!(std::str::from_utf8(after).unwrap());
         let action = daily::bind_output_action(journal, &target, after.to_vec(), true).unwrap();
         record.receipts.push(json!({"kind":"owner_action","action_id":daily::action_key(0,&action).unwrap(),"token":"attempt-1","state":"started"}));
         record.action_plan = Some(json!({"actions":[action],"no_output":false}));
@@ -985,7 +1009,31 @@ mod tests {
         assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
         assert_eq!(fs::read_to_string(&file).unwrap(), raw.to_string());
         fs::write(&file, &original).unwrap();
+        assert!(
+            solstone_core_indexer_store::todo::inspect(journal)
+                .unwrap()
+                .keys
+                .is_empty()
+        );
         assert!(finish_interrupted(journal, &unit, &|| Ok(())));
+        assert_eq!(
+            solstone_core_indexer_store::todo::inspect(journal)
+                .unwrap()
+                .keys,
+            ["20260101/talents/morning_briefing.json"]
+        );
+        #[cfg(feature = "full-tests")]
+        {
+            solstone_core_indexer_store::todo::drain(journal, Default::default()).unwrap();
+            let hits = solstone_core_indexer_query::search(
+                journal,
+                solstone_core_indexer_query::OwnerBoundary,
+                &solstone_core_indexer_query::SearchRequest::new("blueberry", Default::default()),
+                jiff::civil::date(2026, 1, 1),
+            )
+            .unwrap();
+            assert!(hits.results.iter().any(|r| r.text.contains("blueberry")));
+        }
         let recovered = io::observe_daily_unit_record(journal, &id)
             .unwrap()
             .unwrap();
