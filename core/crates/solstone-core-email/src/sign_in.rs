@@ -65,6 +65,14 @@ pub fn presence(root: &Path, mode: AuthMode) -> Option<Presence> {
     {
         return Some(Presence::HeldByJournal);
     }
+    if mode.is_gmail_api() {
+        use crate::gmail::{CustodyGmailTokenStore, GmailTokenStore};
+        return Some(match CustodyGmailTokenStore::new(root).load() {
+            Ok(Some(_)) => Presence::Held,
+            Ok(None) | Err(EmailError::GmailSignInNeeded) => Presence::Needed,
+            Err(_) => Presence::StoreUnavailable,
+        });
+    }
     Some(match custody::load(root, rel) {
         Ok(loaded) => presence_of(&loaded),
         Err(err) => {

@@ -4996,6 +4996,12 @@ fn a_gmail_api_mailbox_without_its_sign_in_asks_for_a_fresh_one() {
     assert_eq!(snap.sign_in_custody.tier, "hardware");
     assert!(!snap.gmail_switch_receipt);
 
+    solstone_core_sign_in_custody::store(root, crate::sign_in::GMAIL_SIGN_IN_REL, b"{}").unwrap();
+    let malformed = sync::status_snapshot(root, &zone).unwrap();
+    assert_eq!(
+        malformed.attention_reason.as_deref(),
+        Some("gmail_sign_in_needed")
+    );
     keep_gmail_sign_in(root);
     let snap = sync::status_snapshot(root, &zone).unwrap();
     assert_eq!(snap.attention_reason, None);

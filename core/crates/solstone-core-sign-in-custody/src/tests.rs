@@ -443,3 +443,22 @@ fn a_locked_key_cannot_help_an_orphaned_malformed_or_foreign_file() {
         assert!(!needs_unlock(root, rel));
     });
 }
+
+#[test]
+fn a_refresh_can_handoff_changed_bytes_and_reopen_them_after_restart() {
+    with_host(bare_host, true, || {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let rel = "config/gmail-sign-in.json";
+        store(root, rel, b"old").unwrap();
+        *HOST_SOURCE.lock().unwrap() = Some(hardware_host);
+        *HOST.get().unwrap().lock().unwrap() = None;
+        store(root, rel, b"refreshed").unwrap();
+        assert!(!in_memory(root, rel));
+        set_host_source_for_tests(Some(hardware_host));
+        assert_eq!(
+            load(root, rel).unwrap(),
+            Loaded::Present(b"refreshed".to_vec())
+        );
+    });
+}

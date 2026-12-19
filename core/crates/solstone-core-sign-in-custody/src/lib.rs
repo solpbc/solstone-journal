@@ -624,17 +624,19 @@ fn store_locked(journal: &Path, rel: &str, path: &Path, bytes: &[u8]) -> io::Res
             let sealed = seal::Envelope::seal(&key, &key_id, rel, bytes)?;
             // Check a replacement before publication. An unsuccessful change
             // of account must never publish the rejected account on restart.
-            let previous = memory::get(journal, rel);
-            if previous.is_some() {
+            let from_memory = in_memory(journal, rel);
+            if from_memory {
                 verify_candidate(journal, rel, bytes, &sealed)?;
             }
             ensure_config_dir(journal)?;
             atomic_replace(path, &sealed, AtomicWriteOptions { mode: Some(0o600) })
                 .map_err(|err| io::Error::other(err.to_string()))?;
-            if let Some(previous) = previous {
-                // On promotion also verify the durable bytes before handing
-                // scheduled work back to the child.
-                if previous == bytes && fs::read(path)? != sealed {
+            if from_memory {
+                // A refresh can change the bytes at precisely this handoff.
+                // Require a byte-for-byte match to the independently opened
+                // candidate, including when replacing a different account.
+                if !fs::read(path).is_ok_and(|saved| saved == sealed) {
+                    remove_file_if_present(path)?;
                     return Err(io::Error::other("could not verify saved sign-in"));
                 }
                 memory::remove(journal, rel);
