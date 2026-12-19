@@ -26592,27 +26592,19 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6861726477617265 = l'accesso Google viene protetto con una chiave integrata nel computer del diario. si apre solo lì ed è escluso dai backup. se sposti o ripristini il diario, accedi di nuovo senza perdere le email che hai già.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = sul computer del diario, l'accesso Google resta in memoria solo mentre il diario è in esecuzione e non viene mai scritto su disco. accedi di nuovo a ogni riavvio, anche dopo gli aggiornamenti. le email già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = Google requires protected storage. your journal keeps this sign-in in memory until it can save it securely or your journal restarts.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6f7373746f7265 = l'accesso Google viene salvato con la protezione che il sistema operativo applica al tuo account ed è escluso dai backup. se sposti o ripristini il diario, potresti dover accedere di nuovo. le email già nel diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = questo diario richiede un nuovo accesso con Google. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo. i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = sign in with Google again to resume syncing. mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = questo diario richiede una nuova connessione a Gmail. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo. i messaggi già nel diario restano. usa una password Google per le app qui sotto.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e616c657274 = il diario richiede un nuovo accesso Google. sul suo computer conserva l'accesso solo mentre è in esecuzione. accedi di nuovo dopo ogni riavvio, anche dopo gli aggiornamenti. non arriva nulla di nuovo. i messaggi già nel diario restano.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = il diario richiede una nuova connessione a Gmail. sul suo computer conservava l'accesso Google solo mentre era in esecuzione. l'accesso è terminato al riavvio. non arriva nulla di nuovo. i messaggi già nel diario restano. usa una password Google per le app qui sotto.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = connect with a Google app password to resume syncing. mail already in your journal stays.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e70617373776f72642e696e74726f = la password per le app è salvata nelle impostazioni del diario, quindi funziona anche dopo il riavvio. i messaggi e la tua scelta restano come sono.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e726f77 = il diario richiede un nuovo accesso Google dopo ogni riavvio. non arriva nulla di nuovo. i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = sign in with Google again to resume syncing.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = il diario richiede una nuova connessione a Gmail. non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password per le app.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = il diario richiede un nuovo accesso Google. non arriva nulla di nuovo. i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = il diario richiede una nuova connessione a Gmail. non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password per le app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = connect with a Google app password to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o la password per le app smette di funzionare, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
@@ -26627,8 +26619,6 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e706173737
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617374652e706c616365686f6c646572 = http://127.0.0.1:...
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265617373757265 = apre Google nel browser. non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e72656173737572652e6d656d6f7279 = apre Google nel browser. non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare. accedi di nuovo dopo ogni riavvio del diario.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f6e6e6563742e6572726f722e6163636f756e74 = hai effettuato l'accesso con { $actual } invece di { $expected }. accedi con { $expected } per riprendere questa casella o disconnetti prima per connetterne un'altra.
 
@@ -26706,9 +26696,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e696d6170 = il server di posta al momento non consente l'accesso IMAP. non arriva nulla di nuovo.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = il diario richiede un nuovo accesso alla posta. non arriva nulla di nuovo.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e65656465642e6d656d6f7279 = serve un nuovo accesso alla posta dopo ogni riavvio del diario. non arriva nulla di nuovo.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = sign in again to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6f61757468 = l'accesso alla posta va rinnovato. non arriva nulla di nuovo.
 
@@ -26725,6 +26713,16 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = se elimini dal server di posta una mail già nel diario, viene rimossa alla sincronizzazione della casella, senza passare dal cestino del diario. per farla tornare, ripristinala sul server finché è ancora lì.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = controllo della casella per cercare nuovi messaggi.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e64657461696c = unlock the keyring on the { $system } computer running your journal. your journal will use your saved sign-in to resume syncing automatically.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e68656c70 = how to unlock the keyring
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e626f6479 = open your journal to see what needs your help.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e7469746c65 = sync paused
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e726f77 = unlock the keyring on { $system } to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = copiato
 
@@ -26800,31 +26798,19 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = l'accesso Microsoft viene protetto con una chiave integrata nel computer del diario. si apre solo lì ed è escluso dai backup. se sposti o ripristini il diario, accedi di nuovo senza perdere le email già nel diario.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = sul computer del diario, l'accesso Microsoft resta in memoria solo mentre il diario è in esecuzione e non viene mai scritto su disco. accedi di nuovo a ogni riavvio, anche dopo gli aggiornamenti. le email già nel diario restano.
-
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = l'accesso Microsoft viene salvato con la protezione che il sistema operativo applica al tuo account ed è escluso dai backup. se sposti o ripristini il diario, potresti dover accedere di nuovo. le email già nel diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = questo diario richiede un nuovo accesso Microsoft. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo; i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = sign in with Microsoft again to resume syncing. mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = questo diario richiede un nuovo accesso Microsoft. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo; i messaggi già nel diario restano. l'accesso con Microsoft non è disponibile in questa versione del diario; puoi conservare ciò che è nel diario o disconnettere per connettere un'altra casella di posta.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal. mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = questo diario richiede un nuovo accesso Microsoft. sul computer del diario conserva l'accesso solo mentre è in esecuzione, quindi accedi di nuovo dopo ogni riavvio, anche dopo gli aggiornamenti. non arriva nulla di nuovo; i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = sign in with Microsoft again to resume syncing.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = questo diario conservava l'accesso Microsoft solo mentre era in esecuzione, e l'accesso è terminato al riavvio del diario. non arriva nulla di nuovo; i messaggi già nel diario restano. l'accesso con Microsoft non è disponibile in questa versione del diario; puoi conservare ciò che è nel diario o disconnettere per connettere un'altra casella di posta.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = questo diario richiede un nuovo accesso Microsoft dopo ogni riavvio. non arriva nulla di nuovo; i messaggi già nel diario restano. accedi di nuovo.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = questo diario richiede un nuovo accesso Microsoft dopo ogni riavvio. non arriva nulla di nuovo; i messaggi già nel diario restano.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = questo diario richiede un nuovo accesso Microsoft. non arriva nulla di nuovo; i messaggi già nel diario restano. accedi di nuovo.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = questo diario richiede un nuovo accesso Microsoft. non arriva nulla di nuovo; i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e70617374652e706c616365686f6c646572 = http://localhost:.../auth/callback?...
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = per caselle personali Outlook.com, Hotmail, Live e MSN. apre Microsoft nel browser; non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = per caselle personali Outlook.com, Hotmail, Live e MSN. apre Microsoft nel browser; non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare. accedi di nuovo dopo ogni riavvio del diario.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = hai effettuato l'accesso con { $actual } invece di { $expected }. accedi con { $expected } per riprendere questa casella o cambia casella di posta per connetterne un'altra.
 
@@ -26894,9 +26880,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e756e617661696c61626c65 = al momento non è stato possibile avviare l'accesso con questo fornitore di posta. riprova.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = il diario richiede un nuovo accesso alla posta. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. accedi di nuovo per riprendere la sincronizzazione. i messaggi già nel diario restano.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e6d656d6f72792e616c657274 = il diario richiede un nuovo accesso alla posta. sul suo computer conserva l'accesso solo mentre è in esecuzione, quindi accedi di nuovo dopo ogni riavvio, anche dopo gli aggiornamenti. i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = sign in again to resume syncing. mail already in your journal stays.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6f70656e2e616761696e = riapri la pagina di accesso
 
@@ -27115,6 +27099,26 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e73656e74 = messaggi inviati trovati
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e73656e742e7370616e = da { $earliest } a oggi
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e63757272656e74 = your journal is keeping your Google sign-in in memory. if your journal restarts before it can save the sign-in securely, you'll need to sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e64657461696c73 = how your sign-in is kept
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e66696c65 = your journal saves this sign-in in an unencrypted file on { $system }. administrators and programs running under your journal's account can read it. your journal leaves it out of backups.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e676f6f676c65 = protected storage isn't available on { $system }. if your journal restarts before it can save your Google sign-in securely, you'll need to sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e68656c70 = how to keep your sign-in after a restart
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f636b6564 = unlock the keyring on { $system } to keep your Google sign-in. if it stays locked until your journal restarts, you'll need to sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f7374 = your Google sign-in ended when your journal restarted. your journal couldn't save it securely. mail already in your journal stays.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f73742e726f77 = your Google sign-in ended when your journal restarted. sign in again to resume syncing.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e756e6c6f636b = unlock the keyring on { $system } before signing in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e77616974 = your journal can't save a sign-in on { $system } right now. try again later.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7377697463682e62616e6e6572 = casella di posta attuale: { $account }. il cambio la sostituisce solo dopo che hai finito di connettere una nuova casella di posta.
 

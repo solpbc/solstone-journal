@@ -1,0 +1,16 @@
+{
+  "description": "Live Google sign-in still in memory.",
+  "context": "Journal email source.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "22c4126446f6befe2724af8a821d1ffbc57523e925e750ffe20bc41a7dbec975",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

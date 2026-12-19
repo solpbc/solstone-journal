@@ -5052,7 +5052,6 @@ journal.window.sources.email.gmail.signin.starting = apertura dell'accesso con G
 
 journal.window.sources.email.gmail.reassure = apre Google nel browser. non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare.
 
-journal.window.sources.email.gmail.reassure.memory = apre Google nel browser. non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare. accedi di nuovo dopo ogni riavvio del diario.
 
 journal.window.sources.email.gmail.trust.surface = il diario chiede a Google solo di vedere messaggi e impostazioni della posta. non invia, modifica né elimina mai nulla in Gmail. il diario si connette direttamente a Google, senza sol pbc nell'accesso o nella sincronizzazione.
 
@@ -5156,23 +5155,17 @@ journal.window.sources.email.gmail.needed.alert = questo diario richiede un nuov
 
 journal.window.sources.email.gmail.needed.alert.nooffer = questo diario richiede una nuova connessione a Gmail. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo. i messaggi già nel diario restano. usa una password Google per le app qui sotto.
 
-journal.window.sources.email.gmail.needed.memory.row = il diario richiede un nuovo accesso Google dopo ogni riavvio. non arriva nulla di nuovo. i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = il diario richiede una nuova connessione a Gmail. non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password per le app.
 
-journal.window.sources.email.gmail.needed.memory.alert = il diario richiede un nuovo accesso Google. sul suo computer conserva l'accesso solo mentre è in esecuzione. accedi di nuovo dopo ogni riavvio, anche dopo gli aggiornamenti. non arriva nulla di nuovo. i messaggi già nel diario restano.
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = il diario richiede una nuova connessione a Gmail. sul suo computer conservava l'accesso Google solo mentre era in esecuzione. l'accesso è terminato al riavvio. non arriva nulla di nuovo. i messaggi già nel diario restano. usa una password Google per le app qui sotto.
 
 journal.window.sources.email.gmail.needed.memory.password.intro = la password per le app è salvata nelle impostazioni del diario, quindi funziona anche dopo il riavvio. i messaggi e la tua scelta restano come sono.
 
 journal.window.sources.email.imap.row.attention.needed = il diario richiede un nuovo accesso alla posta. non arriva nulla di nuovo.
 
-journal.window.sources.email.imap.row.attention.needed.memory = serve un nuovo accesso alla posta dopo ogni riavvio del diario. non arriva nulla di nuovo.
 
 journal.window.sources.email.oauth.needed.alert = il diario richiede un nuovo accesso alla posta. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. accedi di nuovo per riprendere la sincronizzazione. i messaggi già nel diario restano.
 
-journal.window.sources.email.oauth.needed.memory.alert = il diario richiede un nuovo accesso alla posta. sul suo computer conserva l'accesso solo mentre è in esecuzione, quindi accedi di nuovo dopo ogni riavvio, anche dopo gli aggiornamenti. i messaggi già nel diario restano.
 
 journal.window.sources.email.provider.auth.kind = password per le app
 
@@ -8177,7 +8170,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = l'accesso Microso
 
 journal.window.sources.email.microsoft.fold.storage.osstore = l'accesso Microsoft viene salvato con la protezione che il sistema operativo applica al tuo account ed è escluso dai backup. se sposti o ripristini il diario, potresti dover accedere di nuovo. le email già nel diario restano.
 
-journal.window.sources.email.microsoft.fold.storage.memory = sul computer del diario, l'accesso Microsoft resta in memoria solo mentre il diario è in esecuzione e non viene mai scritto su disco. accedi di nuovo a ogni riavvio, anche dopo gli aggiornamenti. le email già nel diario restano.
 
 journal.window.sources.email.microsoft.fold.revoke = disconnettere rimuove l'accesso Microsoft salvato e ferma la sincronizzazione. puoi anche rimuovere solstone in qualsiasi momento nei permessi delle app del tuo account Microsoft (account.live.com/consent/Manage).
 
@@ -8187,7 +8179,6 @@ journal.window.sources.email.microsoft.signin.starting = apertura dell'accesso c
 
 journal.window.sources.email.microsoft.reassure = per caselle personali Outlook.com, Hotmail, Live e MSN. apre Microsoft nel browser; non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare.
 
-journal.window.sources.email.microsoft.reassure.memory = per caselle personali Outlook.com, Hotmail, Live e MSN. apre Microsoft nel browser; non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare. accedi di nuovo dopo ogni riavvio del diario.
 
 journal.window.sources.email.microsoft.code.entry = vuoi accedere da un altro dispositivo? usa un codice breve
 
@@ -8239,9 +8230,7 @@ journal.window.sources.email.microsoft.needed.row = questo diario richiede un nu
 
 journal.window.sources.email.microsoft.needed.row.nooffer = questo diario richiede un nuovo accesso Microsoft. non arriva nulla di nuovo; i messaggi già nel diario restano.
 
-journal.window.sources.email.microsoft.needed.memory.row = questo diario richiede un nuovo accesso Microsoft dopo ogni riavvio. non arriva nulla di nuovo; i messaggi già nel diario restano. accedi di nuovo.
 
-journal.window.sources.email.microsoft.needed.memory.row.nooffer = questo diario richiede un nuovo accesso Microsoft dopo ogni riavvio. non arriva nulla di nuovo; i messaggi già nel diario restano.
 
 journal.window.sources.email.microsoft.row.attention.unreachable = al momento non è stato possibile connettersi a Outlook. non arriva nulla di nuovo.
 
@@ -8255,9 +8244,7 @@ journal.window.sources.email.microsoft.needed.alert = questo diario richiede un 
 
 journal.window.sources.email.microsoft.needed.alert.nooffer = questo diario richiede un nuovo accesso Microsoft. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo; i messaggi già nel diario restano. l'accesso con Microsoft non è disponibile in questa versione del diario; puoi conservare ciò che è nel diario o disconnettere per connettere un'altra casella di posta.
 
-journal.window.sources.email.microsoft.needed.memory.alert = questo diario richiede un nuovo accesso Microsoft. sul computer del diario conserva l'accesso solo mentre è in esecuzione, quindi accedi di nuovo dopo ogni riavvio, anche dopo gli aggiornamenti. non arriva nulla di nuovo; i messaggi già nel diario restano.
 
-journal.window.sources.email.microsoft.needed.memory.alert.nooffer = questo diario conservava l'accesso Microsoft solo mentre era in esecuzione, e l'accesso è terminato al riavvio del diario. non arriva nulla di nuovo; i messaggi già nel diario restano. l'accesso con Microsoft non è disponibile in questa versione del diario; puoi conservare ciò che è nel diario o disconnettere per connettere un'altra casella di posta.
 
 journal.window.sources.email.microsoft.stopped.signin = accedi di nuovo con Microsoft
 

@@ -16,9 +16,8 @@
 //!   never request or accept `body`, `bodyPreview`, `uniqueBody`, `contentBytes`,
 //!   or `/$value`.
 //! - Tokens stay strictly in sign-in custody (`config/microsoft-sign-in.json`),
-//!   never in `journal.json`. Persistent tiers serialize rotating refreshes with
-//!   a 45-second `flock` and sealed `.renewal` sidecar; desktop memory-only hosts
-//!   serialize in memory and write zero files to disk.
+//!   never in `journal.json`. Rotating refreshes use a file lock and crash-recovery
+//!   sidecar with the same protection as the primary sign-in.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
@@ -39,7 +38,7 @@ use solstone_core_oauth::ssrf::{
     HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError, SsrfHttpsClient, validate_https_url,
 };
 use solstone_core_oauth::{encode_form, extract_oauth_error_code, percent_decode, percent_encode};
-use solstone_core_sign_in_custody::{self as custody, Loaded, MemoryTierPolicy, Tier};
+use solstone_core_sign_in_custody::{self as custody, Loaded};
 
 use crate::cache::HeaderCache;
 use crate::error::{EmailError, Result};
@@ -220,9 +219,7 @@ pub trait MicrosoftTokenStore: Send {
     fn store(&self, tokens: &StoredMicrosoftTokens) -> Result<()>;
     fn clear(&self) -> Result<()>;
 
-    /// Acquire the store's refresh lock (persistent `flock` on hardware/OS-store
-    /// tiers; in-process `Mutex` with zero disk writes on desktop memory-only
-    /// hosts), recover/clean any `.renewal` sidecar, invoke `refresh` if needed,
+    /// Acquire the store's refresh lock, recover any renewal, refresh if needed,
     /// and commit rotated tokens crash-durably.
     fn locked_refresh(
         &self,
@@ -233,15 +230,19 @@ pub trait MicrosoftTokenStore: Send {
     ) -> Result<StoredMicrosoftTokens>;
 }
 
-fn memory_refresh_mutex(root: &Path) -> Arc<Mutex<()>> {
-    static LOCKS: OnceLock<Mutex<HashMap<PathBuf, Arc<Mutex<()>>>>> = OnceLock::new();
-    let canonical = fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
-    let map = LOCKS.get_or_init(|| Mutex::new(HashMap::new()));
-    let mut guard = map.lock().unwrap_or_else(|e| e.into_inner());
-    guard
-        .entry(canonical)
-        .or_insert_with(|| Arc::new(Mutex::new(())))
-        .clone()
+pub(crate) fn refresh_lock(root: &Path) -> Result<solstone_core_journal_io::FileLock> {
+    let path = root.join(MICROSOFT_SIGN_IN_REL);
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir).map_err(|e| EmailError::Storage(e.to_string()))?;
+    }
+    hold_lock(
+        &path,
+        LockOptions {
+            timeout: REFRESH_LOCK_TIMEOUT,
+            ..LockOptions::default()
+        },
+    )
+    .map_err(|e| EmailError::Storage(e.to_string()))
 }
 
 /// Journal's Microsoft sign-in kept by `solstone-core-sign-in-custody` at
@@ -257,15 +258,6 @@ impl CustodyMicrosoftTokenStore {
         Self {
             root: root.to_path_buf(),
         }
-    }
-
-    /// Gate the in-memory `Mutex` vs persistent `flock` + `.renewal` path on
-    /// `custody::status(root).tier` (matching `custody::store()`'s exact key-state
-    /// path rather than `host_tier()`).
-    #[must_use]
-    pub fn is_memory_only_tier(&self) -> bool {
-        custody::status(&self.root).tier == Tier::MemoryOnly
-            && custody::memory_tier_policy(MICROSOFT_SIGN_IN_REL) == MemoryTierPolicy::Memory
     }
 
     fn recover_or_clean_renewal(&self, primary: &mut StoredMicrosoftTokens) -> Result<()> {
@@ -299,12 +291,8 @@ impl CustodyMicrosoftTokenStore {
         &self,
         spent_refresh: &str,
         updated: &StoredMicrosoftTokens,
-        memory_only: bool,
     ) -> Result<()> {
-        if memory_only {
-            return self.store(updated);
-        }
-        // Phase 1: write sealed `.renewal` sidecar before replacing primary.
+        // Phase 1: write the `.renewal` sidecar before replacing primary.
         let held = HeldMicrosoftRenewal {
             version: 1,
             spent_refresh_token: spent_refresh.to_owned(),
@@ -359,37 +347,12 @@ impl MicrosoftTokenStore for CustodyMicrosoftTokenStore {
         now_ms: i64,
         refresh: &mut dyn FnMut(&StoredMicrosoftTokens) -> Result<StoredMicrosoftTokens>,
     ) -> Result<StoredMicrosoftTokens> {
-        let memory_only = self.is_memory_only_tier();
-        let mem_arc = memory_only.then(|| memory_refresh_mutex(&self.root));
-        let _mem_guard = mem_arc
-            .as_ref()
-            .map(|m| m.lock().unwrap_or_else(|e| e.into_inner()));
-        let _file_lock = if memory_only {
-            None
-        } else {
-            let lock_target = self.root.join(MICROSOFT_SIGN_IN_REL);
-            if let Some(parent) = lock_target.parent() {
-                fs::create_dir_all(parent).map_err(|err| EmailError::Storage(err.to_string()))?;
-            }
-            Some(
-                hold_lock(
-                    &lock_target,
-                    LockOptions {
-                        timeout: REFRESH_LOCK_TIMEOUT,
-                        ..LockOptions::default()
-                    },
-                )
-                .map_err(|err| EmailError::Storage(err.to_string()))?,
-            )
-        };
-
+        let _file_lock = refresh_lock(&self.root)?;
         let mut current = self.load()?.ok_or(EmailError::MicrosoftSignInNeeded)?;
         if current.subject != expected_subject {
             return Err(EmailError::MicrosoftSignInNeeded);
         }
-        if !memory_only {
-            self.recover_or_clean_renewal(&mut current)?;
-        }
+        self.recover_or_clean_renewal(&mut current)?;
         if !force
             && current
                 .expires_at_ms
@@ -407,7 +370,7 @@ impl MicrosoftTokenStore for CustodyMicrosoftTokenStore {
         if updated.subject != expected_subject {
             return Err(EmailError::MicrosoftSignInStopped);
         }
-        self.commit_rotated_tokens(&spent, &updated, memory_only)?;
+        self.commit_rotated_tokens(&spent, &updated)?;
         Ok(updated)
     }
 }
@@ -4958,7 +4921,7 @@ mod tests {
             custody::load(root, MICROSOFT_SIGN_IN_RENEWAL_REL).unwrap(),
             Loaded::Absent
         ));
-        if !custody_store.is_memory_only_tier() {
+        {
             assert!(
                 lock_path.exists(),
                 "disconnect must never unlink microsoft-sign-in.json.lock"

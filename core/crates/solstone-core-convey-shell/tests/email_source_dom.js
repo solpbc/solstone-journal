@@ -1285,7 +1285,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
           source: 'email', state: 'needs_attention', phase: 'needs_attention',
           provider: 'gmail', auth_mode: 'gmail_api', gmail_sign_in_offered: false,
           account: 'maya.chen@gmail.com', attention_reason: 'gmail_sign_in_needed',
-          sign_in_custody: { tier: 'memory_only', mechanism: 'memory_only' },
+          sign_in_custody: { tier: 'memory_only', mechanism: 'memory_only', temporary_ended: true },
           connected: true, syncing: false,
         },
         headingKey: 'journal.window.sources.email.gmail.recover.heading.nooffer',
@@ -1569,6 +1569,77 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
+  await test('Google storage help follows the journal OS and disappears on unlock', async () => {
+    for (const [platform, slug] of [['linux', 'mail-sign-ins-on-linux'], ['macos', 'mail-sign-ins-on-a-mac'],
+      ['windows', 'mail-sign-ins-on-windows'], ['linux', 'unlock-the-keyring-your-journal-uses']]) {
+      let locked = slug.startsWith('unlock');
+      const h = harness(manifestDir, async () => ({ status: 200, body: {
+        source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+        provider: 'gmail', gmail_sign_in_offered: true,
+        sign_in_custody: { tier: !locked && slug.startsWith('unlock') ? 'os_store' : 'memory_only',
+          system: platform, platform, keyring_locked: locked },
+      } }));
+      await settle();
+      const notice = h.root.querySelector('[data-storage-notice]');
+      assert.ok(notice.textContent.includes(platform));
+      assert.strictEqual(notice.querySelector('a').getAttribute('href'), 'https://support.solstone.app/kb/' + slug);
+      if (locked) {
+        locked = false;
+        await h.firePollTimer();
+        assert.strictEqual(h.root.querySelector('[data-storage-notice]'), null);
+      }
+      h.handle.dispose();
+    }
+  });
+
+  await test('a temporary sign-in ended only with prior evidence, never on host tier alone', async () => {
+    const copy = journalContext({}).JournalI18n;
+    for (const ended of [false, true]) {
+      const h = harness(manifestDir, async () => ({ status: 200, body: {
+        source: 'email', state: 'needs_attention', phase: 'needs_attention', attention_reason: 'gmail_sign_in_needed',
+        provider: 'gmail', auth_mode: 'gmail_api', account: 'maya@example.com', gmail_sign_in_offered: true,
+        sign_in_custody: { tier: 'memory_only', system: 'ubuntu 24.04', platform: 'linux', temporary_ended: ended },
+      } }));
+      await settle();
+      assert.strictEqual(h.root.textContent.includes(copy.render('journal.window.sources.email.storage.lost')), ended);
+      assert.strictEqual(h.root.querySelectorAll('[data-storage-notice]').length, 1);
+      assert.ok(h.root.querySelector('[data-email-action="gmail-reconnect"]'));
+      h.handle.dispose();
+    }
+  });
+
+  await test('a saved locked sign-in acknowledges only visible help and recovers in place', async () => {
+    let locked = true;
+    let seen = 0;
+    const h = harness(manifestDir, async ({ url, method }) => {
+      if (method === 'POST' && url.endsWith('/keyring-seen')) {
+        seen++;
+        return { status: 200, body: {} };
+      }
+      return { status: 200, body: {
+        source: 'email', state: locked ? 'needs_attention' : 'on', phase: locked ? 'needs_attention' : 'steady',
+        provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya@example.com',
+        connected: true, attention_reason: locked ? 'keyring_locked' : null,
+        sign_in_custody: { tier: 'os_store', system: 'ubuntu 24.04', platform: 'linux', keyring_locked: locked },
+      } };
+    });
+    h.doc.visibilityState = 'hidden';
+    await settle();
+    assert.strictEqual(seen, 0);
+    h.doc.visibilityState = 'visible';
+    h.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.strictEqual(seen, 1);
+    assert.ok(h.root.querySelector('[data-storage-notice]').textContent.includes('ubuntu 24.04'));
+    assert.strictEqual(h.root.querySelector('[data-email-action="microsoft-reconnect"]'), null);
+    await h.firePollTimer();
+    assert.strictEqual(seen, 1);
+    locked = false;
+    await h.firePollTimer();
+    assert.strictEqual(h.root.querySelector('[data-storage-notice]'), null);
+    h.handle.dispose();
+  });
+
   await test('Sign in with Microsoft connect surface, custody tiers, no password route, and personal vs work discovery', async () => {
     const copy = journalContext({}).JournalI18n;
     let discoverKind = 'microsoft_personal';
@@ -1580,7 +1651,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
             source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
             provider: 'gmail', connected: false, syncing: false,
             microsoft_sign_in_offered: true,
-            sign_in_custody: { tier: 'memory_only', mechanism: 'ram' },
+            sign_in_custody: { tier: 'memory_only', mechanism: 'ram', system: 'ubuntu 24.04', platform: 'linux' },
           },
         };
       }
@@ -1620,8 +1691,8 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.notStrictEqual(msTrust.querySelector('[data-email-use]'), null,
       'statement of use sits inside the Microsoft trust block');
     assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.fold.services')));
-    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.fold.storage.memory')));
-    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.reassure.memory')));
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.storage.file', [['system', 'ubuntu 24.04']])));
+    assert.strictEqual(h.root.querySelector('[data-storage-notice]'), null);
     assert.notStrictEqual(h.root.querySelector('[data-email-action="microsoft-connect"]'), null);
     assert.notStrictEqual(h.root.querySelector('[data-email-action="microsoft-code-connect"]'), null);
     assert.strictEqual(h.root.querySelector('#email-app-password'), null, 'no password input on Outlook connect');
@@ -1995,7 +2066,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     ])));
     hStop.handle.dispose();
 
-    // 2. microsoft_sign_in_needed on memory_only host uses memory alert (never blames Microsoft).
+    // 2. microsoft_sign_in_needed on a fallback host uses ordinary reconnect (never blames Microsoft).
     const hNeed = harness(manifestDir, async ({ url, method }) => {
       if (url === '/app/sources/api/email' && method === 'GET') {
         return {
@@ -2005,14 +2076,14 @@ module.exports = async function emailSourceDomCases(manifestDir) {
             provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
             connected: true, syncing: false, attention_reason: 'microsoft_sign_in_needed',
             microsoft_sign_in_offered: true,
-            sign_in_custody: { tier: 'memory_only', mechanism: 'ram' },
+            sign_in_custody: { tier: 'memory_only', mechanism: 'ram', system: 'ubuntu 24.04', platform: 'linux' },
           },
         };
       }
       throw new Error('unexpected ' + method + ' ' + url);
     });
     await settle();
-    assert.ok(hNeed.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.needed.memory.alert')));
+    assert.ok(hNeed.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.needed.alert')));
     hNeed.handle.dispose();
 
     // 3. Steady Outlook -> disconnect modal carries Microsoft consent link -> disconnected card carries consent link.

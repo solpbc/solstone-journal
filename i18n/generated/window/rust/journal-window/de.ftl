@@ -25187,27 +25187,19 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6861726477617265 = deine Google-Anmeldung ist mit einem Schlüssel versiegelt, der im Computer deines Journals eingebaut ist. Sie lässt sich nur dort öffnen und wird nicht in Sicherungen aufgenommen. Wenn du dein Journal umziehst oder wiederherstellst, meldest du dich erneut an. E-Mails, die schon in deinem Journal sind, gehen dabei nicht verloren.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = auf dem Computer, auf dem dein Journal läuft, behält es deine Google-Anmeldung nur, solange es läuft, und schreibt sie nie auf das Laufwerk. Deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. E-Mails, die schon in deinem Journal sind, bleiben dort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = Google requires protected storage. your journal keeps this sign-in in memory until it can save it securely or your journal restarts.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6f7373746f7265 = deine Google-Anmeldung wird mit dem Kontoschutz deines Betriebssystems gespeichert und nicht in Sicherungen aufgenommen. Wenn du dein Journal umziehst oder wiederherstellst, musst du dich möglicherweise erneut anmelden. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = dieses Journal braucht eine neue Google-Anmeldung. Das kann nach einem Umzug oder einer Wiederherstellung passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem die Anmeldung gespeichert war. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = sign in with Google again to resume syncing. mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = dieses Journal braucht eine neue Verbindung zu Gmail. Das kann nach einem Umzug oder einer Wiederherstellung passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem die Anmeldung gespeichert war. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e616c657274 = dieses Journal braucht eine neue Google-Anmeldung. Auf dem Computer, auf dem es läuft, behält es deine Google-Anmeldung nur, solange es läuft. Deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = dieses Journal braucht eine neue Verbindung zu Gmail. Auf dem Computer, auf dem es läuft, hat es deine Google-Anmeldung nur behalten, solange es lief. Mit dem Neustart des Journals endete die Anmeldung. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = connect with a Google app password to resume syncing. mail already in your journal stays.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e70617373776f72642e696e74726f = ein App-Passwort wird in den Einstellungen deines Journals gespeichert und funktioniert auch nach einem Neustart. Deine Nachrichten und deine Auswahl bleiben unverändert.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e726f77 = dieses Journal braucht nach jedem Neustart eine neue Google-Anmeldung. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = sign in with Google again to resume syncing.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = dieses Journal braucht eine neue Verbindung zu Gmail. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach mit einem App-Passwort.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = dieses Journal braucht eine neue Google-Anmeldung. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = dieses Journal braucht eine neue Verbindung zu Gmail. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach mit einem App-Passwort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = connect with a Google app password to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder das App-Passwort nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
@@ -25222,8 +25214,6 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e706173737
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617374652e706c616365686f6c646572 = http://127.0.0.1:...
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265617373757265 = öffnet Google in deinem Browser. Es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e72656173737572652e6d656d6f7279 = öffnet Google in deinem Browser. Es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird. Nach jedem Neustart deines Journals meldest du dich erneut an.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f6e6e6563742e6572726f722e6163636f756e74 = du hast dich bei { $actual } statt bei { $expected } angemeldet. Melde dich mit { $expected } an, um dieses Postfach weiter abzugleichen, oder trenne zuerst die Verbindung, um ein anderes Postfach zu verbinden.
 
@@ -25300,9 +25290,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e696d6170 = dein E-Mail-Server lässt gerade keinen IMAP-Zugriff zu. es werden keine neuen Nachrichten übernommen.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = dieses Journal braucht eine neue E-Mail-Anmeldung. Es kommt nichts Neues hinzu.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e65656465642e6d656d6f7279 = dieses Journal braucht nach jedem Neustart eine neue E-Mail-Anmeldung. Es kommt nichts Neues hinzu.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = sign in again to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6f61757468 = deine E-Mail-Anmeldung muss erneuert werden. es werden keine neuen Nachrichten übernommen.
 
@@ -25318,6 +25306,16 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = wenn du eine E-Mail auf deinem E-Mail-Server löschst, die schon in deinem Journal ist, verschwindet sie beim Abgleich aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie auf deinem Server noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = dein Postfach wird auf neue Nachrichten geprüft.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e64657461696c = unlock the keyring on the { $system } computer running your journal. your journal will use your saved sign-in to resume syncing automatically.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e68656c70 = how to unlock the keyring
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e626f6479 = open your journal to see what needs your help.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e7469746c65 = sync paused
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e726f77 = unlock the keyring on { $system } to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = kopiert
 
@@ -25391,31 +25389,19 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = deine Microsoft-Anmeldung ist mit einem Schlüssel versiegelt, der im Computer deines Journals eingebaut ist. sie lässt sich nur dort öffnen und wird nicht in Sicherungen aufgenommen. wenn du dein Journal umziehst oder wiederherstellst, meldest du dich erneut an. E-Mails, die schon in deinem Journal sind, gehen dabei nicht verloren.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = auf dem Computer, auf dem dein Journal läuft, behält es deine Microsoft-Anmeldung nur, solange es läuft, und schreibt sie nie auf das Laufwerk. deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. E-Mails, die schon in deinem Journal sind, bleiben dort.
-
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = deine Microsoft-Anmeldung wird mit dem Kontoschutz deines Betriebssystems gespeichert und nicht in Sicherungen aufgenommen. wenn du dein Journal umziehst oder wiederherstellst, musst du dich möglicherweise erneut anmelden; E-Mails, die schon in deinem Journal sind, bleiben dort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = dieses Journal braucht eine neue Microsoft-Anmeldung. das kann nach einem Umzug oder einer Wiederherstellung deines Journals passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem deine Anmeldung gespeichert war. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = sign in with Microsoft again to resume syncing. mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = dieses Journal braucht eine neue Microsoft-Anmeldung. das kann nach einem Umzug oder einer Wiederherstellung deines Journals passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem deine Anmeldung gespeichert war. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal. mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = dieses Journal braucht eine neue Microsoft-Anmeldung. auf dem Computer, auf dem dein Journal läuft, behält es deine Microsoft-Anmeldung nur, solange es läuft. deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = sign in with Microsoft again to resume syncing.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = dieses Journal hat deine Microsoft-Anmeldung nur behalten, solange es lief, und mit dem Neustart deines Journals endete die Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = dieses Journal braucht nach jedem Neustart deines Journals eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = dieses Journal braucht nach jedem Neustart deines Journals eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = dieses Journal braucht eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = dieses Journal braucht eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e70617374652e706c616365686f6c646572 = http://localhost:.../auth/callback?...
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = für persönliche Outlook.com-, Hotmail-, Live- und MSN-Postfächer. öffnet Microsoft in deinem Browser; es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = für persönliche Outlook.com-, Hotmail-, Live- und MSN-Postfächer. öffnet Microsoft in deinem Browser; es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird. nach jedem Neustart deines Journals meldest du dich erneut an.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = du hast dich bei { $actual } statt bei { $expected } angemeldet. melde dich mit { $expected } an, um dieses Postfach weiter abzugleichen, oder wechsle das Postfach, um ein anderes zu verbinden.
 
@@ -25484,9 +25470,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e756e617661696c61626c65 = die Anmeldung bei diesem E-Mail-Anbieter konnte gerade nicht gestartet werden. versuche es erneut.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = dieses Journal braucht eine neue E-Mail-Anmeldung. Das kann nach einem Umzug oder einer Wiederherstellung passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem die Anmeldung gespeichert war. Melde dich erneut an, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben dort.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e6d656d6f72792e616c657274 = dieses Journal braucht eine neue E-Mail-Anmeldung. Auf dem Computer, auf dem es läuft, behält es die E-Mail-Anmeldung nur, solange es läuft. Deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = sign in again to resume syncing. mail already in your journal stays.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6f70656e2e616761696e = Anmeldeseite erneut öffnen
 
@@ -25700,6 +25684,26 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e73656e74 = gesendete Nachrichten gefunden
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e73656e742e7370616e = { $earliest } bis heute
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e63757272656e74 = your journal is keeping your Google sign-in in memory. if your journal restarts before it can save the sign-in securely, you'll need to sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e64657461696c73 = how your sign-in is kept
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e66696c65 = your journal saves this sign-in in an unencrypted file on { $system }. administrators and programs running under your journal's account can read it. your journal leaves it out of backups.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e676f6f676c65 = protected storage isn't available on { $system }. if your journal restarts before it can save your Google sign-in securely, you'll need to sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e68656c70 = how to keep your sign-in after a restart
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f636b6564 = unlock the keyring on { $system } to keep your Google sign-in. if it stays locked until your journal restarts, you'll need to sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f7374 = your Google sign-in ended when your journal restarted. your journal couldn't save it securely. mail already in your journal stays.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f73742e726f77 = your Google sign-in ended when your journal restarted. sign in again to resume syncing.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e756e6c6f636b = unlock the keyring on { $system } before signing in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e77616974 = your journal can't save a sign-in on { $system } right now. try again later.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7377697463682e62616e6e6572 = aktuelles Postfach: { $account }. beim Wechsel wird es erst ersetzt, nachdem du die Verbindung mit einem neuen Postfach abgeschlossen hast.
 

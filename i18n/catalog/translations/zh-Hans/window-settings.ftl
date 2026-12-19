@@ -4670,15 +4670,11 @@ journal.window.sources.email.gmail.needed.alert = 需要重新使用 Google 登�
 
 journal.window.sources.email.gmail.needed.alert.nooffer = 需要重新连接 Gmail。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。暂时不会有新邮件进入，已有邮件会保留。在下方使用 Google 应用专用密码连接。
 
-journal.window.sources.email.gmail.needed.memory.alert = 需要重新使用 Google 登录。journal 只在运行期间在本机保留这项登录，所以每次重启后都需重新登录，更新后的重启也一样。暂时不会有新邮件进入，已有邮件会保留。
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = 需要重新连接 Gmail。journal 只在运行期间在本机保留 Google 登录，重启时该登录已结束。暂时不会有新邮件进入，已有邮件会保留。在下方使用 Google 应用专用密码连接。
 
 journal.window.sources.email.gmail.needed.memory.password.intro = 应用专用密码保存在你的 journal 设置中，因此在重启后仍可继续使用。你已有的邮件和选择保持不变。
 
-journal.window.sources.email.gmail.needed.memory.row = 此 journal 每次重启后都需要重新进行 Google 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录或使用应用专用密码。
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = 此 journal 需要重新建立 Gmail 连接。目前没有新邮件进来；已在你的 journal 中的邮件会保留。使用应用专用密码连接。
 
 journal.window.sources.email.gmail.needed.row = 此 journal 需要重新进行 Google 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录或使用应用专用密码。
 
@@ -4698,7 +4694,6 @@ journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
 journal.window.sources.email.gmail.reassure = 将在你的浏览器中打开 Google。在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。
 
-journal.window.sources.email.gmail.reassure.memory = 将在你的浏览器中打开 Google。在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。你的 journal 每次重启后，你都需要重新登录。
 
 journal.window.sources.email.gmail.reconnect.error.account = 你登录的是 { $actual }，而不是 { $expected }。使用 { $expected } 登录以恢复此邮箱，或先断开连接再连接另一个邮箱。
 
@@ -4777,7 +4772,6 @@ journal.window.sources.email.imap.row.attention.imap = 你的邮件服务器当�
 
 journal.window.sources.email.imap.row.attention.needed = 此 journal 需要重新进行邮箱登录。目前没有新邮件进来。
 
-journal.window.sources.email.imap.row.attention.needed.memory = 此 journal 每次重启后都需要重新进行邮箱登录。目前没有新邮件进来。
 
 journal.window.sources.email.imap.row.attention.oauth = 需要重新登录邮箱。目前没有新邮件进来。
 
@@ -4816,7 +4810,6 @@ journal.window.sources.email.oauth.error.unavailable = 现在无法向此邮件�
 
 journal.window.sources.email.oauth.needed.alert = 需要重新登录邮箱。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。重新登录即可恢复同步，已有邮件会保留。
 
-journal.window.sources.email.oauth.needed.memory.alert = 需要重新登录邮箱。journal 只在运行期间在本机保留邮箱登录，因此每次重启后都需要重新登录，更新后的重启也一样。已有邮件会保留。
 
 journal.window.sources.email.oauth.open.again = 再次打开登录页面
 
@@ -7079,7 +7072,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = 你的 Microsoft 
 
 journal.window.sources.email.microsoft.fold.storage.osstore = 你的 Microsoft 登录由操作系统按你的账户提供保护，不包含在备份中。移动或恢复 journal 后，你可能需要重新登录；已有邮件会保留。
 
-journal.window.sources.email.microsoft.fold.storage.memory = 在运行 journal 的电脑上，journal 只在运行期间保留你的 Microsoft 登录，从不写入磁盘。因此每次重启后都需要重新登录，更新后的重启也一样。已有邮件会保留。
 
 journal.window.sources.email.microsoft.fold.revoke = 断开连接会移除你保存的 Microsoft 登录并停止同步。你也可以随时在 Microsoft 账户的应用权限中移除 solstone（account.live.com/consent/Manage）。
 
@@ -7089,7 +7081,6 @@ journal.window.sources.email.microsoft.signin.starting = 正在打开 Microsoft 
 
 journal.window.sources.email.microsoft.reassure = 适用于个人 Outlook.com、Hotmail、Live 和 MSN 邮箱。将在你的浏览器中打开 Microsoft；在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。
 
-journal.window.sources.email.microsoft.reassure.memory = 适用于个人 Outlook.com、Hotmail、Live 和 MSN 邮箱。将在你的浏览器中打开 Microsoft；在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。你的 journal 每次重启后，你都需要重新登录。
 
 journal.window.sources.email.microsoft.code.entry = 在另一台设备上登录？使用登录码
 
@@ -7139,9 +7130,7 @@ journal.window.sources.email.microsoft.needed.row = 此 journal 需要重新进�
 
 journal.window.sources.email.microsoft.needed.row.nooffer = 此 journal 需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
 
-journal.window.sources.email.microsoft.needed.memory.row = 此 journal 每次重启后都需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录。
 
-journal.window.sources.email.microsoft.needed.memory.row.nooffer = 此 journal 每次重启后都需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
 
 journal.window.sources.email.microsoft.row.attention.unreachable = 现在连不上 Outlook。目前没有新邮件进来。
 
@@ -7155,9 +7144,7 @@ journal.window.sources.email.microsoft.needed.alert = 此 journal 需要重新�
 
 journal.window.sources.email.microsoft.needed.alert.nooffer = 此 journal 需要重新进行 Microsoft 登录。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。目前没有新邮件进来；已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
 
-journal.window.sources.email.microsoft.needed.memory.alert = 此 journal 需要重新进行 Microsoft 登录。在运行 journal 的电脑上，journal 只在运行期间保留你的 Microsoft 登录，因此每次重启后都需要重新登录，更新后的重启也一样。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
 
-journal.window.sources.email.microsoft.needed.memory.alert.nooffer = 此 journal 只在运行期间保留你的 Microsoft 登录，journal 重启时该登录已结束。目前没有新邮件进来；已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
 
 journal.window.sources.email.microsoft.stopped.signin = 再次使用 Microsoft 登录
 

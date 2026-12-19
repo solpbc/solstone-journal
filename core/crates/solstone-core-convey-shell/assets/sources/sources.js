@@ -494,18 +494,16 @@
         || reason === 'password_expired');
     const gmailOffered = Boolean(data && data.gmail_sign_in_offered === true);
     const microsoftOffered = Boolean(data && data.microsoft_sign_in_offered === true);
-    const memoryOnly = Boolean(data && data.sign_in_custody && data.sign_in_custody.tier === 'memory_only');
+    const custody = (data && data.sign_in_custody) || {};
+    if (reason === 'keyring_locked') {
+      return t('journal.window.sources.email.keyring.row', [['system', custody.system]]);
+    }
     if (reason === 'microsoft_sign_in_stopped') {
       return microsoftOffered
         ? t('journal.window.sources.email.microsoft.stopped.row')
         : t('journal.window.sources.email.microsoft.stopped.row.nooffer');
     }
     if (reason === 'microsoft_sign_in_needed') {
-      if (memoryOnly) {
-        return microsoftOffered
-          ? t('journal.window.sources.email.microsoft.needed.memory.row')
-          : t('journal.window.sources.email.microsoft.needed.memory.row.nooffer');
-      }
       return microsoftOffered
         ? t('journal.window.sources.email.microsoft.needed.row')
         : t('journal.window.sources.email.microsoft.needed.row.nooffer');
@@ -516,19 +514,15 @@
         : t('journal.window.sources.email.gmail.stopped.row.nooffer');
     }
     if (reason === 'gmail_sign_in_needed') {
-      if (memoryOnly) {
-        return gmailOffered
-          ? t('journal.window.sources.email.gmail.needed.memory.row')
-          : t('journal.window.sources.email.gmail.needed.memory.row.nooffer');
+      if (gmailOffered && custody.temporary_ended) {
+        return t('journal.window.sources.email.storage.lost.row');
       }
       return gmailOffered
         ? t('journal.window.sources.email.gmail.needed.row')
         : t('journal.window.sources.email.gmail.needed.row.nooffer');
     }
     if (reason === 'mail_sign_in_needed') {
-      return memoryOnly
-        ? t('journal.window.sources.email.imap.row.attention.needed.memory')
-        : t('journal.window.sources.email.imap.row.attention.needed');
+      return t('journal.window.sources.email.imap.row.attention.needed');
     }
     if (reason === 'all_mail_hidden' || reason === 'imap_disabled') {
       return isImapProvider

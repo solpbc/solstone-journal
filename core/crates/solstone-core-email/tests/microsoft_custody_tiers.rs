@@ -3,7 +3,7 @@
 
 //! Process-isolated sign-in custody tier tests for Microsoft Graph sign-in
 //! (hardware sealing, `.renewal` crash recovery, `Loaded::Unavailable` vs
-//! `Loaded::Unopenable`, and desktop Tier-3 zero-disk-write refresh).
+//! `Loaded::Unopenable`, and desktop private-file refresh).
 //!
 //! Kept in an integration test binary so mutating `set_host_source_for_tests`
 //! never races with parallel unit tests inside `solstone-core-email`.
@@ -34,6 +34,7 @@ use solstone_core_sign_in_custody::{
 
 static SERIAL: Mutex<()> = Mutex::new(());
 static MACHINE: AtomicU8 = AtomicU8::new(1);
+static LOCKED: AtomicBool = AtomicBool::new(false);
 static UNAVAILABLE: AtomicBool = AtomicBool::new(false);
 
 struct TestGuard(Tier);
@@ -48,6 +49,9 @@ impl KeyGuard for TestGuard {
     }
 
     fn wrap(&self, label: &str, key: &[u8; 32]) -> Result<Vec<u8>, GuardError> {
+        if LOCKED.load(Ordering::SeqCst) {
+            return Err(GuardError::Locked);
+        }
         if UNAVAILABLE.load(Ordering::SeqCst) {
             return Err(GuardError::Unavailable("keyring locked".into()));
         }
@@ -58,6 +62,9 @@ impl KeyGuard for TestGuard {
     }
 
     fn unwrap(&self, label: &str, blob: &[u8]) -> Result<[u8; 32], GuardError> {
+        if LOCKED.load(Ordering::SeqCst) {
+            return Err(GuardError::Locked);
+        }
         if UNAVAILABLE.load(Ordering::SeqCst) {
             return Err(GuardError::Unavailable("keyring locked".into()));
         }
@@ -84,6 +91,7 @@ fn bare_host() -> Vec<Box<dyn KeyGuard>> {
 struct ResetGuard;
 impl Drop for ResetGuard {
     fn drop(&mut self) {
+        LOCKED.store(false, Ordering::SeqCst);
         UNAVAILABLE.store(false, Ordering::SeqCst);
         MACHINE.store(1, Ordering::SeqCst);
         custody::set_host_source_for_tests(None);
@@ -175,7 +183,6 @@ fn persistent_tier_seals_tokens_recovers_renewal_and_distinguishes_unavailable_v
         now_ms + 3_600_000,
     );
     store.store(&tok).unwrap();
-    assert!(!store.is_memory_only_tier());
     let disk_bytes = fs::read(root.join(MICROSOFT_SIGN_IN_REL)).unwrap();
     assert!(root.join(custody::KEY_FILE).exists());
     assert!(!contains_bytes(&disk_bytes, b"secret-access-token-xyz"));
@@ -275,7 +282,7 @@ fn persistent_tier_seals_tokens_recovers_renewal_and_distinguishes_unavailable_v
 }
 
 #[test]
-fn desktop_tier3_memory_only_writes_zero_files_across_sign_in_and_token_refresh() {
+fn desktop_without_a_store_keeps_private_rotated_tokens_across_restart() {
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let _reset = ResetGuard;
     custody::become_memory_holder();
@@ -283,28 +290,35 @@ fn desktop_tier3_memory_only_writes_zero_files_across_sign_in_and_token_refresh(
 
     assert_eq!(
         custody::memory_tier_policy(MICROSOFT_SIGN_IN_REL),
-        MemoryTierPolicy::Memory
+        MemoryTierPolicy::PlainFile
     );
     assert_eq!(
         custody::memory_tier_policy(MICROSOFT_SIGN_IN_RENEWAL_REL),
-        MemoryTierPolicy::Memory
+        MemoryTierPolicy::PlainFile
     );
 
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     let store = CustodyMicrosoftTokenStore::new(root);
-    assert!(store.is_memory_only_tier());
 
     // Store an expired token so the first Graph call forces a real token refresh.
     let expired_ms = Timestamp::now().as_millisecond() - 60_000;
     store
         .store(&sample_tokens("at-old", "rt-old", expired_ms))
         .unwrap();
-    assert!(
-        config_entries(root).is_empty(),
-        "sign-in on Tier 3 must write zero files, found {:?}",
-        config_entries(root)
-    );
+    assert!(config_entries(root).contains(&"microsoft-sign-in.json".to_owned()));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(
+            std::fs::metadata(root.join(MICROSOFT_SIGN_IN_REL))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777,
+            0o600
+        );
+    }
 
     let http = ScriptedHttp::new(vec![
         // Refresh POST returns rotated tokens.
@@ -359,13 +373,57 @@ fn desktop_tier3_memory_only_writes_zero_files_across_sign_in_and_token_refresh(
         .unwrap();
     assert_eq!(mb.name, MICROSOFT_MAILBOX_NAME);
 
-    // Zero files written to `config/` across BOTH sign-in AND token refresh (no .json, .renewal, .lock).
-    assert!(
-        config_entries(root).is_empty(),
-        "Tier-3 refresh must write zero files to config/, found {:?}",
-        config_entries(root)
-    );
-    let loaded = store.load().unwrap().expect("tokens held in RAM");
+    custody::set_host_source_for_tests(Some(bare_host));
+    assert!(!root.join(MICROSOFT_SIGN_IN_RENEWAL_REL).exists());
+    let loaded = CustodyMicrosoftTokenStore::new(root)
+        .load()
+        .unwrap()
+        .expect("saved tokens");
     assert_eq!(loaded.access_token, "at-rotated-ram");
     assert_eq!(loaded.refresh_token.as_deref(), Some("rt-rotated-ram"));
+}
+
+#[test]
+fn only_a_confirmed_lock_with_a_saved_choice_records_a_missed_scheduled_sync() {
+    use solstone_core_email::{
+        model::{MessageType, RangePreset},
+        store, sync,
+    };
+    let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    let _reset = ResetGuard;
+    custody::set_host_source_for_tests(Some(hw_host));
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let creds = store::ImapConnectionConfig::microsoft_graph("maya@outlook.com", "sub-custody-001")
+        .unwrap()
+        .to_credentials();
+    store::write_credentials(root, Some(&creds)).unwrap();
+    custody::store(root, MICROSOFT_SIGN_IN_REL, b"fixture").unwrap();
+    custody::set_host_source_for_tests(Some(hw_host));
+    let zone = store::journal_timezone(root);
+    let reason = || sync::status_snapshot(root, &zone).unwrap().attention_reason;
+    UNAVAILABLE.store(true, Ordering::SeqCst);
+    assert_eq!(reason(), None);
+    LOCKED.store(true, Ordering::SeqCst);
+    assert_eq!(reason().as_deref(), Some("keyring_locked"));
+    sync::sync_live_email(root, true, false).unwrap();
+    assert!(!store::read_state(root).unwrap().missed_for_lock);
+    sync::save_choice(
+        root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        Timestamp::now(),
+        &zone,
+    )
+    .unwrap();
+    assert!(matches!(
+        sync::sync_live_email(root, true, false),
+        Err(EmailError::SignInStoreUnavailable)
+    ));
+    let state = store::read_state(root).unwrap();
+    assert!(state.missed_for_lock);
+    assert!(state.attention_reason.is_none());
+    LOCKED.store(false, Ordering::SeqCst);
+    UNAVAILABLE.store(false, Ordering::SeqCst);
+    assert_eq!(reason(), None);
 }

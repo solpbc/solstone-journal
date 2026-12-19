@@ -5,6 +5,7 @@
 //!
 //! Aligns with the shared `/app/sources/api/<source>` contract:
 //! - `GET    /app/sources/api/email`
+//! - `POST   /app/sources/api/email/keyring-seen`
 //! - `POST   /app/sources/api/email/discover`
 //! - `POST   /app/sources/api/email/oauth/start`
 //! - `GET    /app/sources/api/email/oauth/status/{attempt_id}`
@@ -96,7 +97,7 @@ use solstone_core_oauth::ssrf::{OAuthHttpClient, SsrfHttpsClient};
 use solstone_core_removals::{Action, Page, Surface, Unit};
 use solstone_core_retention::notify::IndexNotify;
 use solstone_core_segment::{ImportSource, Kind as SegmentKind, StreamHints};
-use solstone_core_sign_in_custody::{self as custody, Loaded, Tier};
+use solstone_core_sign_in_custody::{self as custody, Loaded};
 
 use crate::http::json_response;
 use crate::request_body::{JsonBody, json_body};
@@ -322,13 +323,14 @@ const HOLDER_SYNC_EVERY: Duration = Duration::from_secs(60 * 60);
 /// Make this process, the running journal, the holder of mail sign-ins.
 ///
 /// Seals any plain sign-in file left from before the sign-in store (or, on a
-/// computer with no key store, takes a plain mail sign-in into memory), and
+/// computer with no key store, takes a plain Google sign-in into memory), and
 /// logs each file's outcome, never its contents. On such a computer the
 /// scheduled hourly child cannot see a sign-in held here, so this process
 /// syncs a signed-in mailbox every hour itself until `stop` turns true.
 pub fn start_sign_in_holder(
     root: PathBuf,
     mut stop: Option<tokio::sync::watch::Receiver<bool>>,
+    notice: impl Fn(bool) -> bool + Send + Sync + 'static,
 ) -> tokio::task::JoinHandle<()> {
     custody::become_memory_holder();
     tokio::spawn(async move {
@@ -353,53 +355,126 @@ pub fn start_sign_in_holder(
             }
             Err(err) => log::warn!("email: disconnected-mailbox check did not finish: {err}"),
         }
-        let (tier, mechanism) = custody::host_tier();
-        log::info!("sign-ins on this computer: {} ({mechanism})", tier.as_str());
-        if tier != Tier::MemoryOnly {
-            return;
-        }
         let svc = EmailService::live(root);
+        let notice = Arc::new(notice);
+        let mut hourly = std::time::Instant::now();
+        let mut active = None;
         loop {
-            match stop.as_mut() {
-                Some(stop) => {
-                    let stopped = stop.wait_for(|stopped| *stopped);
-                    if tokio::time::timeout(HOLDER_SYNC_EVERY, stopped)
-                        .await
-                        .is_ok()
-                    {
-                        return;
-                    }
+            let interval = Duration::from_secs(60);
+            if let Some(stop) = stop.as_mut() {
+                if tokio::time::timeout(interval, stop.wait_for(|v| *v))
+                    .await
+                    .is_ok()
+                {
+                    return;
                 }
-                None => tokio::time::sleep(HOLDER_SYNC_EVERY).await,
+            } else {
+                tokio::time::sleep(interval).await;
             }
             let tick = svc.clone();
-            match tokio::task::spawn_blocking(move || holder_sync_tick(&tick, tier)).await {
-                Ok(Ok(true)) => log::info!("started the hourly email sync this journal holds"),
-                Ok(Ok(false)) => {}
-                Ok(Err(err)) => log::warn!("hourly email sync could not start: {err}"),
-                Err(err) => log::warn!("hourly email sync check did not finish: {err}"),
+            let due = hourly.elapsed() >= HOLDER_SYNC_EVERY;
+            let update = Arc::clone(&notice);
+            match tokio::task::spawn_blocking(move || {
+                let blocked = recover_sign_in(&tick, due)?;
+                let recorded = active == Some(blocked) || update(blocked);
+                Ok::<_, EmailError>(recorded.then_some(blocked))
+            })
+            .await
+            {
+                Ok(Ok(recorded)) => {
+                    active = recorded;
+                    if due {
+                        hourly = std::time::Instant::now();
+                    }
+                }
+                Ok(Err(EmailError::Busy)) => {}
+                Ok(Err(err)) => log::warn!("email sign-in check: {err}"),
+                Err(err) => log::warn!("email sign-in check did not finish: {err}"),
             }
         }
     })
 }
 
-/// One hourly turn of the running journal's own sync: only on a memory-only
-/// computer (`tier`), only for a signed-in mailbox with a saved choice and
-/// nothing needing attention, as the scheduled child would.
-fn holder_sync_tick(svc: &EmailService, tier: Tier) -> Result<bool, EmailError> {
-    if tier != Tier::MemoryOnly {
-        return Ok(false);
-    }
-    let Some(creds) = store::read_credentials(&svc.root)? else {
+/// The scheduled child records an actual missed sync. Recheck here even
+/// without a browser. Never infer a missed sync from the machine's uptime.
+fn recover_sign_in(svc: &EmailService, hourly: bool) -> Result<bool, EmailError> {
+    use solstone_core_email::sign_in;
+    let root = &svc.root;
+    let Some(creds) = store::read_credentials(root)? else {
         return Ok(false);
     };
-    if solstone_core_email::sign_in::sign_in_rel(creds.auth_mode).is_none()
-        || store::read_state(&svc.root)?.attention_reason.is_some()
-        || store::read_choice(&svc.root)?.is_none()
+    let Some(rel) = sign_in::sign_in_rel(creds.auth_mode) else {
+        return Ok(false);
+    };
+    let current = store::read_state(root)?;
+    let held = custody::in_memory(root, rel);
+    if !held
+        && !current.missed_for_lock
+        && !current.lock_seen
+        && !current.temporary_google
+        && !custody::is_plain(root, rel)
+        && !custody::is_plain(root, &format!("{rel}.renewal"))
     {
         return Ok(false);
     }
-    spawn_background_sync_with_optional_source(svc, None)
+    let lock = store::try_hold_sync_lock(root)?;
+    if store::read_credentials(root)?.as_ref() != Some(&creds) {
+        return Err(EmailError::Busy);
+    }
+    let mut state = store::read_state(root)?;
+    let enabled = state.attention_reason.is_none()
+        && !state.scan_paused
+        && store::read_choice(root)?.is_some();
+    if sign_in::blocked_by_keyring(root, creds.auth_mode) {
+        return Ok(enabled && state.missed_for_lock && !state.lock_seen);
+    }
+    for path in [rel, &format!("{rel}.renewal")] {
+        if let Err(err) = custody::promote(root, path) {
+            log::warn!("could not protect the mail sign-in yet: {err}");
+        }
+    }
+    let still_held = custody::in_memory(root, rel);
+    if state.temporary_google && !still_held && root.join(rel).is_file() {
+        state.temporary_google = false;
+        store::write_state(root, &state)?;
+    }
+    let mut resume = false;
+    if state.missed_for_lock || state.lock_seen {
+        // An unavailable store is not evidence that a lock has cleared.
+        match sign_in::presence(root, creds.auth_mode) {
+            Some(sign_in::Presence::StoreUnavailable) => {
+                return Err(EmailError::SignInStoreUnavailable);
+            }
+            Some(sign_in::Presence::Held) => resume = enabled && state.missed_for_lock,
+            _ => {}
+        }
+        // A queued worker can lose the race to another process or a restart.
+        // Keep the missed check until the mailbox is actually opened.
+        if !resume {
+            state.missed_for_lock = false;
+            state.lock_seen = false;
+            store::write_state(root, &state)?;
+        }
+    }
+    drop(lock);
+    if (resume && !svc.is_busy()) || (hourly && still_held && enabled) {
+        spawn_background_sync_with_optional_source(svc, None)?;
+    }
+    Ok(false)
+}
+
+fn mark_keyring_seen(root: &Path) -> Result<(), EmailError> {
+    let _lock = store::try_hold_sync_lock(root)?;
+    if let Some(creds) = store::read_credentials(root)?
+        && solstone_core_email::sign_in::blocked_by_keyring(root, creds.auth_mode)
+    {
+        let mut state = store::read_state(root)?;
+        if !state.lock_seen {
+            state.lock_seen = true;
+            store::write_state(root, &state)?;
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn routes_with_service(svc: EmailService) -> Router {
@@ -410,6 +485,7 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
     let s_ms_status = svc.clone();
     let s_ms_finish = svc.clone();
     let s_get = svc.clone();
+    let s_seen = svc.clone();
     let s_delete = svc.clone();
     let s_discover = svc.clone();
     let s_oauth_start = svc.clone();
@@ -427,6 +503,22 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
     let s_run_delete = svc;
 
     Router::new()
+        .route(
+            "/app/sources/api/email/keyring-seen",
+            post(move |Extension(basis): Extension<AccessBasis>| {
+                let root = s_seen.root.clone();
+                async move {
+                    if gmail_owner(basis).is_none() {
+                        return gmail_owner_required_response();
+                    }
+                    match tokio::task::spawn_blocking(move || mark_keyring_seen(&root)).await {
+                        Ok(Ok(())) => axum::Json(json!({"ok":true})).into_response(),
+                        Ok(Err(err)) => map_email_error(&err),
+                        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+                    }
+                }
+            }),
+        )
         .route(
             "/app/sources/api/email",
             get(move || get_status(s_get.clone()))
@@ -6020,9 +6112,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_running_journal_syncs_a_signed_in_mailbox_only_on_a_memory_only_computer() {
+    async fn a_recovered_mailbox_syncs_the_missed_reply_once_without_a_new_sign_in() {
         let mailbox = google_mailbox();
-        assert!(!holder_sync_tick(&mailbox.svc, Tier::MemoryOnly).unwrap());
+        let reply = mailbox.shared.lock().unwrap().messages.pop().unwrap();
+        assert!(!recover_sign_in(&mailbox.svc, true).unwrap());
         keep_gmail_sign_in(
             &mailbox.svc,
             GmailSignInPurpose::Connect,
@@ -6031,7 +6124,7 @@ mod tests {
         .unwrap();
         wait_until_idle(&mailbox.svc).await;
         // No choice yet: the hourly sync waits for one, as the scheduled child does.
-        assert!(!holder_sync_tick(&mailbox.svc, Tier::MemoryOnly).unwrap());
+        assert!(!recover_sign_in(&mailbox.svc, true).unwrap());
         sync::save_choice(
             mailbox.path(),
             RangePreset::All,
@@ -6040,18 +6133,33 @@ mod tests {
             &store::journal_timezone(mailbox.path()),
         )
         .unwrap();
-        assert!(!holder_sync_tick(&mailbox.svc, Tier::Hardware).unwrap());
-        assert!(!holder_sync_tick(&mailbox.svc, Tier::OsStore).unwrap());
-        let opened = mailbox.modes.lock().unwrap().len();
-        assert!(holder_sync_tick(&mailbox.svc, Tier::MemoryOnly).unwrap());
-        wait_until_idle(&mailbox.svc).await;
-        assert!(mailbox.modes.lock().unwrap().len() > opened);
-        sync::record_attention(mailbox.path(), "gmail_sign_in_stopped").unwrap();
-        assert!(!holder_sync_tick(&mailbox.svc, Tier::MemoryOnly).unwrap());
+        let marker = mailbox.path().join(".test-locked-keyring");
+        std::fs::write(&marker, b"").unwrap();
+        assert!(!recover_sign_in(&mailbox.svc, false).unwrap());
+        mailbox.shared.lock().unwrap().messages.push(reply);
+        assert!(matches!(
+            sync::sync_live_email(mailbox.path(), true, false),
+            Err(EmailError::SignInStoreUnavailable)
+        ));
+        assert!(recover_sign_in(&mailbox.svc, false).unwrap());
+        assert!(store::read_landed(mailbox.path()).unwrap().is_empty());
+        mark_keyring_seen(mailbox.path()).unwrap();
+        assert!(!recover_sign_in(&mailbox.svc, false).unwrap());
+        std::fs::remove_file(marker).unwrap();
+        let opens = mailbox.modes.lock().unwrap().len();
+        for _ in 0..2 {
+            assert!(!recover_sign_in(&mailbox.svc, false).unwrap());
+            wait_until_idle(&mailbox.svc).await;
+            let landed = store::read_landed(mailbox.path()).unwrap();
+            assert_eq!(landed.len(), 1);
+            assert_eq!(landed[0].key, "gmail:g-reply");
+            assert_eq!(mailbox.modes.lock().unwrap().len(), opens + 1);
+            assert!(!store::read_state(mailbox.path()).unwrap().missed_for_lock);
+        }
 
         let password = google_mailbox();
         password.connect_with_app_password().await;
-        assert!(!holder_sync_tick(&password.svc, Tier::MemoryOnly).unwrap());
+        assert!(!recover_sign_in(&password.svc, true).unwrap());
     }
 
     /// The page's whole route: start, paste Google's callback address,

@@ -36,7 +36,7 @@ pub enum EmailError {
     #[error("Microsoft stopped this sign-in")]
     MicrosoftSignInStopped,
     /// A Microsoft mailbox whose sign-in is not held here, or is held under
-    /// a key this computer cannot open (a moved or restored journal or memory-only restart).
+    /// a key this computer cannot open (a moved or restored journal).
     #[error("this journal needs a fresh Microsoft sign-in")]
     MicrosoftSignInNeeded,
     /// The signed-in Microsoft account has no Outlook.com mailbox.

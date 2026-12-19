@@ -4,7 +4,7 @@
 //! Whether a mailbox's provider sign-in is held where this process can use it.
 //!
 //! Sign-ins live in the sign-in custody store, never in `journal.json`. On a
-//! computer with no key store a mail sign-in is held only in the memory of
+//! computer with no key store a Google sign-in is held only in the memory of
 //! the running journal, so another process (the hourly scheduled child, a
 //! command line sync) cannot see it and must not treat it as missing.
 
@@ -53,14 +53,16 @@ pub fn sign_in_rel(mode: AuthMode) -> Option<&'static str> {
 /// memory-only computer, and this process is not the running journal.
 #[must_use]
 pub fn held_by_running_journal(mode: AuthMode, tier: Tier, memory_holder: bool) -> bool {
-    sign_in_rel(mode).is_some() && tier == Tier::MemoryOnly && !memory_holder
+    mode.is_gmail_api() && tier == Tier::MemoryOnly && !memory_holder
 }
 
 /// Read where a `mode` mailbox's sign-in stands. `None` for a password mailbox.
 #[must_use]
 pub fn presence(root: &Path, mode: AuthMode) -> Option<Presence> {
     let rel = sign_in_rel(mode)?;
-    if held_by_running_journal(mode, custody::host_tier().0, custody::is_memory_holder()) {
+    if held_by_running_journal(mode, custody::host_tier().0, custody::is_memory_holder())
+        && !root.join(rel).exists()
+    {
         return Some(Presence::HeldByJournal);
     }
     Some(match custody::load(root, rel) {
@@ -122,6 +124,12 @@ pub fn remove_gmail(root: &Path) -> crate::error::Result<()> {
 /// Forget the Microsoft sign-in and any crash-recovery renewal sidecar, wherever
 /// they are held. Never unlinks the sidecar `.lock` file.
 pub fn remove_microsoft(root: &Path) -> crate::error::Result<()> {
+    if !custody::exists(root, MICROSOFT_SIGN_IN_REL)
+        && !custody::exists(root, MICROSOFT_SIGN_IN_RENEWAL_REL)
+    {
+        return Ok(());
+    }
+    let _refresh = crate::microsoft::refresh_lock(root)?;
     custody::remove(root, MICROSOFT_SIGN_IN_REL)
         .map_err(|err| EmailError::Storage(err.to_string()))?;
     custody::remove(root, MICROSOFT_SIGN_IN_RENEWAL_REL)
@@ -135,16 +143,79 @@ pub struct SignInCustody {
     pub tier: String,
     /// The mechanism serving that tier (`memory` on the memory-only tier).
     pub mechanism: String,
+    #[serde(default)]
+    pub keyring_locked: bool,
+    #[serde(default)]
+    pub unavailable: bool,
+    #[serde(default)]
+    pub temporary_ended: bool,
+    #[serde(default)]
+    pub temporary_active: bool,
+    #[serde(default)]
+    pub plain_file: bool,
+    #[serde(default)]
+    pub platform: String,
+    #[serde(default)]
+    pub system: String,
 }
 
 /// How sign-ins are kept for `root` on this computer.
 #[must_use]
-pub fn custody_status(root: &Path) -> SignInCustody {
+pub fn custody_status(root: &Path, mode: Option<AuthMode>, temporary: bool) -> SignInCustody {
     let status = custody::status(root);
+    let platform = std::env::consts::OS;
+    let system = match platform {
+        "linux" => linux_release().unwrap_or_else(|| "linux".to_owned()),
+        "macos" => "macos".to_owned(),
+        "windows" => "windows".to_owned(),
+        _ => platform.to_owned(),
+    };
     SignInCustody {
         tier: status.tier.as_str().to_owned(),
         mechanism: status.mechanism.to_owned(),
+        keyring_locked: status.keyring_locked,
+        unavailable: status.saved_key_unavailable,
+        temporary_active: mode == Some(AuthMode::GmailApi)
+            && custody::in_memory(root, GMAIL_SIGN_IN_REL),
+        temporary_ended: temporary
+            && mode == Some(AuthMode::GmailApi)
+            && custody::is_memory_holder()
+            && !custody::in_memory(root, GMAIL_SIGN_IN_REL)
+            && !root.join(GMAIL_SIGN_IN_REL).exists(),
+        plain_file: mode
+            .and_then(sign_in_rel)
+            .is_some_and(|rel| custody::is_plain(root, rel)),
+        platform: platform.to_owned(),
+        system,
     }
+}
+
+fn linux_release() -> Option<String> {
+    let release = std::fs::read_to_string("/etc/os-release").ok()?;
+    let field = |key: &str| {
+        release
+            .lines()
+            .find_map(|line| line.strip_prefix(key))
+            .map(|v| v.trim_matches('"'))
+    };
+    let label = format!(
+        "{} {}",
+        field("NAME=")?,
+        field("VERSION_ID=").unwrap_or_default()
+    );
+    Some(
+        label
+            .trim()
+            .chars()
+            .take(64)
+            .collect::<String>()
+            .to_lowercase(),
+    )
+}
+
+#[must_use]
+pub fn blocked_by_keyring(root: &Path, mode: AuthMode) -> bool {
+    sign_in_rel(mode).is_some_and(|rel| custody::needs_unlock(root, rel))
 }
 
 #[cfg(test)]
@@ -192,7 +263,10 @@ mod tests {
             AuthMode::MicrosoftGraph,
             AuthMode::OAuth,
         ] {
-            assert!(held_by_running_journal(mode, Tier::MemoryOnly, false));
+            assert_eq!(
+                held_by_running_journal(mode, Tier::MemoryOnly, false),
+                mode.is_gmail_api()
+            );
             assert!(!held_by_running_journal(mode, Tier::MemoryOnly, true));
             assert!(!held_by_running_journal(mode, Tier::Hardware, false));
             assert!(!held_by_running_journal(mode, Tier::OsStore, false));

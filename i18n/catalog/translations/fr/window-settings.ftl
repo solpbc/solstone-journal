@@ -5071,15 +5071,11 @@ journal.window.sources.email.gmail.needed.alert = ce journal a besoin d’une no
 
 journal.window.sources.email.gmail.needed.alert.nooffer = ce journal a besoin d’une nouvelle connexion Gmail. cela peut arriver après un déplacement ou une restauration, ou si son ordinateur a réinitialisé la protection de ta connexion. aucun nouveau message n’arrive. les messages déjà présents restent. connecte-toi ci-dessous avec un mot de passe d’application Google.
 
-journal.window.sources.email.gmail.needed.memory.alert = ce journal a besoin d’une nouvelle connexion Google. sur son ordinateur, il garde cette connexion seulement pendant qu’il fonctionne. reconnecte-toi après chaque redémarrage, y compris après une mise à jour. aucun nouveau message n’arrive. les messages déjà présents restent.
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = ce journal a besoin d’une nouvelle connexion Gmail. sur son ordinateur, il gardait ta connexion Google seulement pendant qu’il fonctionnait. elle s’est arrêtée au redémarrage. aucun nouveau message n’arrive. les messages déjà présents restent. connecte-toi ci-dessous avec un mot de passe d’application Google.
 
 journal.window.sources.email.gmail.needed.memory.password.intro = ton journal garde le mot de passe d’application dans ses paramètres, pour qu’il fonctionne après un redémarrage. tes messages et ton choix restent tels quels.
 
-journal.window.sources.email.gmail.needed.memory.row = ce journal a besoin d’une nouvelle connexion Google après chaque redémarrage. aucun nouveau message n’arrive. les messages déjà présents restent. reconnecte-toi ou utilise un mot de passe d’application.
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = ce journal a besoin d’une nouvelle connexion Gmail. aucun nouveau message n’arrive. les messages déjà présents restent. connecte-toi avec un mot de passe d’application.
 
 journal.window.sources.email.gmail.needed.row = ce journal a besoin d’une nouvelle connexion Google. aucun nouveau message n’arrive. les messages déjà présents restent. reconnecte-toi ou utilise un mot de passe d’application.
 
@@ -5099,7 +5095,6 @@ journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
 journal.window.sources.email.gmail.reassure = ouvre Google dans ton navigateur. rien n’est synchronisé avant que tu vérifies les résultats et choisisses ce qui entre dans ton journal.
 
-journal.window.sources.email.gmail.reassure.memory = ouvre Google dans ton navigateur. rien n’est synchronisé avant que tu vérifies les résultats et choisisses ce qui entre dans ton journal. tu devras te reconnecter après chaque redémarrage du journal.
 
 journal.window.sources.email.gmail.reconnect.error.account = la connexion s’est faite avec { $actual } au lieu de { $expected }. connecte-toi avec { $expected } pour reprendre la synchronisation de cette boîte, ou déconnecte-la d’abord pour en connecter une autre.
 
@@ -5179,7 +5174,6 @@ journal.window.sources.email.imap.row.attention.imap = ton serveur de messagerie
 
 journal.window.sources.email.imap.row.attention.needed = ce journal a besoin d’une nouvelle connexion à ta messagerie. aucun nouveau message n’arrive.
 
-journal.window.sources.email.imap.row.attention.needed.memory = ce journal a besoin d’une nouvelle connexion à ta messagerie après chaque redémarrage. aucun nouveau message n’arrive.
 
 journal.window.sources.email.imap.row.attention.oauth = renouvelle la connexion à ta messagerie. aucun nouveau message n’arrive.
 
@@ -5219,7 +5213,6 @@ journal.window.sources.email.oauth.error.unavailable = impossible de lancer la c
 
 journal.window.sources.email.oauth.needed.alert = ce journal a besoin d’une nouvelle connexion à ta messagerie. cela peut arriver après un déplacement ou une restauration du journal, ou si son ordinateur a réinitialisé la protection de ta connexion. reconnecte-toi pour reprendre la synchronisation. les messages déjà dans ton journal y restent.
 
-journal.window.sources.email.oauth.needed.memory.alert = ce journal a besoin d’une nouvelle connexion à ta messagerie. il garde la connexion sur son ordinateur seulement pendant qu’il fonctionne. reconnecte-toi après chaque redémarrage, y compris après une mise à jour. les messages déjà dans ton journal y restent.
 
 journal.window.sources.email.oauth.open.again = rouvrir la page de connexion
 
@@ -7612,7 +7605,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = ta connexion Micr
 
 journal.window.sources.email.microsoft.fold.storage.osstore = ta connexion Microsoft est enregistrée avec la protection de ton compte fournie par ton système d’exploitation. elle reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu devras peut-être te reconnecter. les e-mails déjà dans ton journal y restent.
 
-journal.window.sources.email.microsoft.fold.storage.memory = ton journal garde ta connexion Microsoft sur son ordinateur seulement pendant qu’il fonctionne, sans jamais l’écrire sur le disque. tu te reconnecteras donc après chaque redémarrage, y compris après une mise à jour. les e-mails déjà dans ton journal y restent.
 
 journal.window.sources.email.microsoft.fold.revoke = la déconnexion retire ta connexion Microsoft enregistrée et arrête la synchronisation. tu peux aussi retirer solstone à tout moment dans les autorisations d’apps de ton compte Microsoft (account.live.com/consent/Manage).
 
@@ -7622,7 +7614,6 @@ journal.window.sources.email.microsoft.signin.starting = ouverture de la connexi
 
 journal.window.sources.email.microsoft.reassure = pour les boîtes personnelles Outlook.com, Hotmail, Live et MSN. ouvre Microsoft dans ton navigateur ; rien n’est synchronisé avant que tu vérifies ce qui a été trouvé et choisisses ce qui entre.
 
-journal.window.sources.email.microsoft.reassure.memory = pour les boîtes personnelles Outlook.com, Hotmail, Live et MSN. ouvre Microsoft dans ton navigateur ; rien n’est synchronisé avant que tu vérifies ce qui a été trouvé et choisisses ce qui entre. tu devras te reconnecter après chaque redémarrage de ton journal.
 
 journal.window.sources.email.microsoft.code.entry = tu te connectes sur un autre appareil ? utilise un code court
 
@@ -7674,9 +7665,7 @@ journal.window.sources.email.microsoft.needed.row = ce journal a besoin d’une 
 
 journal.window.sources.email.microsoft.needed.row.nooffer = ce journal a besoin d’une nouvelle connexion Microsoft. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
 
-journal.window.sources.email.microsoft.needed.memory.row = ce journal a besoin d’une nouvelle connexion Microsoft après chaque redémarrage de ton journal. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. reconnecte-toi.
 
-journal.window.sources.email.microsoft.needed.memory.row.nooffer = ce journal a besoin d’une nouvelle connexion Microsoft après chaque redémarrage de ton journal. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
 
 journal.window.sources.email.microsoft.row.attention.unreachable = impossible de joindre Outlook pour l’instant. aucun nouveau message n’arrive.
 
@@ -7690,9 +7679,7 @@ journal.window.sources.email.microsoft.needed.alert = ce journal a besoin d’un
 
 journal.window.sources.email.microsoft.needed.alert.nooffer = ce journal a besoin d’une nouvelle connexion Microsoft. cela peut arriver après un déplacement ou une restauration de ton journal, ou si l’ordinateur où tourne ton journal a réinitialisé la protection utilisée pour enregistrer ta connexion. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. la connexion Microsoft n’est pas disponible dans cette version de ton journal ; tu peux garder ce qui est dans ton journal ou te déconnecter pour connecter une autre boîte.
 
-journal.window.sources.email.microsoft.needed.memory.alert = ce journal a besoin d’une nouvelle connexion Microsoft. sur l’ordinateur où tourne ton journal, il garde ta connexion Microsoft seulement pendant qu’il fonctionne ; tu dois donc te reconnecter après chaque redémarrage, y compris après une mise à jour. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
 
-journal.window.sources.email.microsoft.needed.memory.alert.nooffer = ce journal gardait ta connexion Microsoft seulement pendant qu’il fonctionnait, et la connexion a pris fin au redémarrage de ton journal. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. la connexion Microsoft n’est pas disponible dans cette version de ton journal ; tu peux garder ce qui est dans ton journal ou te déconnecter pour connecter une autre boîte.
 
 journal.window.sources.email.microsoft.stopped.signin = se reconnecter avec Microsoft
 

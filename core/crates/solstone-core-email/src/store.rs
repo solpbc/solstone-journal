@@ -684,6 +684,12 @@ impl AccountIdentity {
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct SourceState {
+    /// Non-secret evidence that this connection was temporary when accepted.
+    pub temporary_google: bool,
+    /// A scheduled sync found the saved sign-in locked. Never a sticky
+    /// attention reason, since those stop subsequent scheduled checks.
+    pub missed_for_lock: bool,
+    pub lock_seen: bool,
     /// `not_connected`, `scanning`, `scan_paused`, `awaiting_choice`,
     /// `fetching`, `steady`, `needs_attention`, or `disconnected`.
     pub phase: String,

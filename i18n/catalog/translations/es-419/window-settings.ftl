@@ -5052,7 +5052,6 @@ journal.window.sources.email.gmail.signin.starting = abriendo la página de inic
 
 journal.window.sources.email.gmail.reassure = abre Google en tu navegador. no se sincroniza nada hasta que revises lo que se encontró y elijas qué agregar.
 
-journal.window.sources.email.gmail.reassure.memory = abre Google en tu navegador. no se sincroniza nada hasta que revises lo que se encontró y elijas qué agregar. tendrás que volver a iniciar sesión cada vez que tu diario se reinicie.
 
 journal.window.sources.email.gmail.trust.surface = tu diario solo le pide a Google permiso para ver tus mensajes y tu configuración de correo. nunca envía, cambia ni elimina nada en Gmail. tu diario se conecta directamente con Google. sol pbc no interviene en el inicio de sesión ni en la sincronización.
 
@@ -5156,23 +5155,17 @@ journal.window.sources.email.gmail.needed.alert = este diario necesita que vuelv
 
 journal.window.sources.email.gmail.needed.alert.nooffer = este diario necesita una nueva conexión con Gmail. esto puede ocurrir después de mover o restaurar tu diario, o si la computadora donde funciona restableció la protección con la que se guardó tu acceso. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación de Google abajo.
 
-journal.window.sources.email.gmail.needed.memory.row = este diario necesita que vuelvas a iniciar sesión con Google después de cada reinicio. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. vuelve a iniciar sesión o usa una contraseña de aplicación.
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = este diario necesita una nueva conexión con Gmail. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación.
 
-journal.window.sources.email.gmail.needed.memory.alert = este diario necesita que vuelvas a iniciar sesión con Google. en la computadora donde funciona, solo conserva tu acceso a Google mientras está en ejecución. tendrás que volver a iniciar sesión después de cada reinicio, incluidas las actualizaciones. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan.
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = este diario necesita una nueva conexión con Gmail. en la computadora donde funciona, solo conservó tu acceso a Google mientras estaba en ejecución y el acceso terminó cuando se reinició. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación de Google abajo.
 
 journal.window.sources.email.gmail.needed.memory.password.intro = la contraseña de aplicación se guarda en la configuración de tu diario y sigue funcionando después de un reinicio. tus mensajes y tu selección se quedan como están.
 
 journal.window.sources.email.imap.row.attention.needed = este diario necesita que vuelvas a iniciar sesión en tu correo. no se recibe nada nuevo.
 
-journal.window.sources.email.imap.row.attention.needed.memory = este diario necesita que vuelvas a iniciar sesión en tu correo después de cada reinicio. no se recibe nada nuevo.
 
 journal.window.sources.email.oauth.needed.alert = este diario necesita que vuelvas a iniciar sesión en tu correo. esto puede ocurrir después de mover o restaurar tu diario, o si la computadora donde funciona restableció la protección con la que se guardó tu acceso. vuelve a iniciar sesión para reanudar la sincronización. los mensajes que ya están en tu diario se quedan.
 
-journal.window.sources.email.oauth.needed.memory.alert = este diario necesita que vuelvas a iniciar sesión en tu correo. en la computadora donde funciona, solo conserva tu acceso al correo mientras está en ejecución. tendrás que volver a iniciar sesión después de cada reinicio, incluidas las actualizaciones. los mensajes que ya están en tu diario se quedan.
 
 journal.window.sources.email.provider.auth.kind = contraseña de aplicación
 
@@ -8182,7 +8175,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = tu acceso a Micro
 
 journal.window.sources.email.microsoft.fold.storage.osstore = tu acceso a Microsoft se guarda con la protección que tu sistema operativo ofrece para tu cuenta y queda fuera de las copias de seguridad. si mueves o restauras tu diario, tal vez tengas que volver a iniciar sesión. el correo que ya está en tu diario se queda.
 
-journal.window.sources.email.microsoft.fold.storage.memory = en la computadora donde funciona tu diario, este conserva tu acceso a Microsoft solo mientras está en ejecución y nunca lo escribe en el disco. tendrás que volver a iniciar sesión después de cada reinicio, incluidas las actualizaciones. el correo que ya está en tu diario se queda.
 
 journal.window.sources.email.microsoft.fold.revoke = al desconectar, se quita tu acceso guardado a Microsoft y se detiene la sincronización. también puedes quitar solstone cuando quieras en los permisos de apps de tu cuenta de Microsoft (account.live.com/consent/Manage).
 
@@ -8192,7 +8184,6 @@ journal.window.sources.email.microsoft.signin.starting = abriendo la página de 
 
 journal.window.sources.email.microsoft.reassure = para buzones personales de Outlook.com, Hotmail, Live y MSN. abre Microsoft en tu navegador. no se sincroniza nada hasta que revises lo que se encontró y elijas qué agregar.
 
-journal.window.sources.email.microsoft.reassure.memory = para buzones personales de Outlook.com, Hotmail, Live y MSN. abre Microsoft en tu navegador. no se sincroniza nada hasta que revises lo que se encontró y elijas qué agregar. tendrás que volver a iniciar sesión cada vez que tu diario se reinicie.
 
 journal.window.sources.email.microsoft.code.entry = ¿inicias sesión en otro dispositivo? usa un código corto
 
@@ -8244,9 +8235,7 @@ journal.window.sources.email.microsoft.needed.row = este diario necesita un nuev
 
 journal.window.sources.email.microsoft.needed.row.nooffer = este diario necesita un nuevo inicio de sesión con Microsoft. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan.
 
-journal.window.sources.email.microsoft.needed.memory.row = este diario necesita un nuevo inicio de sesión con Microsoft después de cada reinicio de tu diario. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. vuelve a iniciar sesión.
 
-journal.window.sources.email.microsoft.needed.memory.row.nooffer = este diario necesita un nuevo inicio de sesión con Microsoft después de cada reinicio de tu diario. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan.
 
 journal.window.sources.email.microsoft.row.attention.unreachable = no se pudo conectar con Outlook en este momento. no se recibe nada nuevo.
 
@@ -8260,9 +8249,7 @@ journal.window.sources.email.microsoft.needed.alert = este diario necesita un nu
 
 journal.window.sources.email.microsoft.needed.alert.nooffer = este diario necesita un nuevo inicio de sesión con Microsoft. esto puede ocurrir después de mover o restaurar tu diario, o si la computadora donde funciona restableció la protección con la que se guardó tu acceso. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. el inicio de sesión con Microsoft no está disponible en esta versión de tu diario; puedes conservar lo que está en tu diario o desconectar para conectar otro buzón.
 
-journal.window.sources.email.microsoft.needed.memory.alert = este diario necesita un nuevo inicio de sesión con Microsoft. en la computadora donde funciona, solo conserva tu acceso a Microsoft mientras está en ejecución, así que tendrás que volver a iniciar sesión después de cada reinicio, incluidas las actualizaciones. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan.
 
-journal.window.sources.email.microsoft.needed.memory.alert.nooffer = este diario conservó tu acceso a Microsoft solo mientras estaba en ejecución y el acceso terminó cuando tu diario se reinició. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. el inicio de sesión con Microsoft no está disponible en esta versión de tu diario; puedes conservar lo que está en tu diario o desconectar para conectar otro buzón.
 
 journal.window.sources.email.microsoft.stopped.signin = volver a iniciar sesión con Microsoft
 

@@ -119,9 +119,7 @@ impl Open {
         match reply.first() {
             Some(Value::Variant(locked)) if **locked == Value::Bool(false) => {}
             Some(Value::Variant(locked)) if **locked == Value::Bool(true) => {
-                return Err(GuardError::Unavailable(
-                    "the default keyring is locked".into(),
-                ));
+                return Err(GuardError::Locked);
             }
             _ => {
                 return Err(GuardError::Unavailable(

@@ -1,0 +1,16 @@
+{
+  "description": "Link to the guide for the journal operating system.",
+  "context": "Journal email source.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2af5ee2f0e399c289c14faaf9dd1bd7f45fd4fc2126e04f50b0f5012a7e04dc3",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -25187,27 +25187,19 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6861726477617265 = your Google sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = on the computer running your journal, it keeps your Google sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = Google requires protected storage. your journal keeps this sign-in in memory until it can save it securely or your journal restarts.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6f7373746f7265 = your Google sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = this journal needs a fresh Google sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = sign in with Google again to resume syncing. mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = this journal needs a fresh Gmail connection. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. connect with a Google app password below.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e616c657274 = this journal needs a fresh Google sign-in. on the computer running your journal, it keeps your Google sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = this journal needs a fresh Gmail connection. on the computer running your journal, it kept your Google sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. connect with a Google app password below.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = connect with a Google app password to resume syncing. mail already in your journal stays.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e70617373776f72642e696e74726f = an app password is saved in your journal's settings, so it keeps working after a restart. your messages and choice stay as they are.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e726f77 = this journal needs a fresh Google sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = sign in with Google again to resume syncing.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = this journal needs a fresh Gmail connection. nothing new is coming in; messages already in your journal stay. connect with an app password.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = this journal needs a fresh Google sign-in. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = this journal needs a fresh Gmail connection. nothing new is coming in; messages already in your journal stay. connect with an app password.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = connect with a Google app password to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or the app password stops working, messages already in your journal stay. disconnecting also removes the header index.
 
@@ -25222,8 +25214,6 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e706173737
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617374652e706c616365686f6c646572 = http://127.0.0.1:...
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265617373757265 = opens Google in your browser. nothing syncs until you review what was found and choose what comes in.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e72656173737572652e6d656d6f7279 = opens Google in your browser. nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f6e6e6563742e6572726f722e6163636f756e74 = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or disconnect first to connect a different mailbox.
 
@@ -25300,9 +25290,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e696d6170 = your mail server isn't allowing IMAP access right now. nothing new is coming in.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = this journal needs a fresh mail sign-in. nothing new is coming in.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e65656465642e6d656d6f7279 = this journal needs a fresh mail sign-in after each restart of your journal. nothing new is coming in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = sign in again to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6f61757468 = your mail sign-in needs to be renewed. nothing new is coming in.
 
@@ -25318,6 +25306,16 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e72756e732e6
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e626f756e6461727931 = deleting an email on your mail server that's already in your journal removes it as your mailbox syncs without using journal trash. restore it there while your server still has it to bring it back.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = checking your mailbox for new messages.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e64657461696c = unlock the keyring on the { $system } computer running your journal. your journal will use your saved sign-in to resume syncing automatically.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e68656c70 = how to unlock the keyring
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e626f6479 = open your journal to see what needs your help.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e7469746c65 = sync paused
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e726f77 = unlock the keyring on { $system } to resume syncing.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = copied
 
@@ -25391,31 +25389,19 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6861726477617265 = your Microsoft sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6d656d6f7279 = on the computer running your journal, it keeps your Microsoft sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
-
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = your Microsoft sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = sign in with Microsoft again to resume syncing. mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal. mail already in your journal stays.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c657274 = this journal needs a fresh Microsoft sign-in. on the computer running your journal, it keeps your Microsoft sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = sign in with Microsoft again to resume syncing.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e616c6572742e6e6f6f66666572 = this journal kept your Microsoft sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f77 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e6d656d6f72792e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e70617374652e706c616365686f6c646572 = http://localhost:.../auth/callback?...
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265617373757265 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e72656173737572652e6d656d6f7279 = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7265636f6e6e6563742e6572726f722e6163636f756e74 = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or switch mailboxes to connect a different one.
 
@@ -25484,9 +25470,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e756e617661696c61626c65 = couldn't start sign-in with this mail provider right now. try again.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = this journal needs a fresh mail sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. sign in again to resume syncing; messages already in your journal stay.
-
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e6d656d6f72792e616c657274 = this journal needs a fresh mail sign-in. on the computer running your journal, it keeps your mail sign-in only while it's running, so you sign in again after each restart, updates included. messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = sign in again to resume syncing. mail already in your journal stays.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6f70656e2e616761696e = open sign-in page again
 
@@ -25700,6 +25684,26 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e73656e74 = sent messages found
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e73656e742e7370616e = { $earliest } to today
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e63757272656e74 = your journal is keeping your Google sign-in in memory. if your journal restarts before it can save the sign-in securely, you'll need to sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e64657461696c73 = how your sign-in is kept
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e66696c65 = your journal saves this sign-in in an unencrypted file on { $system }. administrators and programs running under your journal's account can read it. your journal leaves it out of backups.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e676f6f676c65 = protected storage isn't available on { $system }. if your journal restarts before it can save your Google sign-in securely, you'll need to sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e68656c70 = how to keep your sign-in after a restart
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f636b6564 = unlock the keyring on { $system } to keep your Google sign-in. if it stays locked until your journal restarts, you'll need to sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f7374 = your Google sign-in ended when your journal restarted. your journal couldn't save it securely. mail already in your journal stays.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f73742e726f77 = your Google sign-in ended when your journal restarted. sign in again to resume syncing.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e756e6c6f636b = unlock the keyring on { $system } before signing in.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e77616974 = your journal can't save a sign-in on { $system } right now. try again later.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7377697463682e62616e6e6572 = current mailbox: { $account }. switching replaces it only after you finish connecting a new mailbox.
 

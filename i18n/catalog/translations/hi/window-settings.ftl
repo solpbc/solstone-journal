@@ -4850,15 +4850,11 @@ journal.window.sources.email.gmail.needed.alert = इस जर्नल के 
 
 journal.window.sources.email.gmail.needed.alert.nooffer = इस जर्नल को Gmail से फिर कनेक्ट करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
 
-journal.window.sources.email.gmail.needed.memory.alert = इस जर्नल के लिए Google से फिर साइन इन करना होगा। जर्नल जिस कंप्यूटर पर है, वहाँ वह आपका Google साइन-इन सिर्फ़ चलते समय रखता है। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करें। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = इस जर्नल को Gmail से फिर कनेक्ट करना होगा। जर्नल जिस कंप्यूटर पर है, वहाँ उसने आपका Google साइन-इन सिर्फ़ चलते समय रखा था। जर्नल फिर शुरू होने पर साइन-इन खत्म हो गया। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
 
 journal.window.sources.email.gmail.needed.memory.password.intro = ऐप पासवर्ड आपके जर्नल की सेटिंग्स में सहेजा जाता है, इसलिए वह रीस्टार्ट के बाद भी काम करता है। आपके संदेश और विकल्प जस के तस रहते हैं।
 
-journal.window.sources.email.gmail.needed.memory.row = इस जर्नल के हर रीस्टार्ट के बाद Google से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें या ऐप पासवर्ड इस्तेमाल करें।
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = इस जर्नल को Gmail से फिर कनेक्ट करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। ऐप पासवर्ड से कनेक्ट करें।
 
 journal.window.sources.email.gmail.needed.row = इस जर्नल के लिए Google से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें या ऐप पासवर्ड इस्तेमाल करें।
 
@@ -4878,7 +4874,6 @@ journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
 journal.window.sources.email.gmail.reassure = Google आपके ब्राउज़र में खुलता है। जो मिला है उसकी समीक्षा करके क्या लाना है यह चुनने तक कुछ भी सिंक नहीं होता।
 
-journal.window.sources.email.gmail.reassure.memory = Google आपके ब्राउज़र में खुलता है। जो मिला है उसकी समीक्षा करके क्या लाना है यह चुनने तक कुछ भी सिंक नहीं होता। जर्नल के हर रीस्टार्ट के बाद फिर साइन इन करना होगा।
 
 journal.window.sources.email.gmail.reconnect.error.account = आपने { $expected } की जगह { $actual } से साइन इन किया। इस मेलबॉक्स का सिंक फिर शुरू करने के लिए { $expected } से साइन इन करें। दूसरा मेलबॉक्स जोड़ने के लिए पहले कनेक्शन हटाएँ।
 
@@ -4958,7 +4953,6 @@ journal.window.sources.email.imap.row.attention.imap = आपका मेल �
 
 journal.window.sources.email.imap.row.attention.needed = इस जर्नल के लिए मेल में फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है।
 
-journal.window.sources.email.imap.row.attention.needed.memory = इस जर्नल के हर रीस्टार्ट के बाद मेल में फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है।
 
 journal.window.sources.email.imap.row.attention.oauth = आपके मेल साइन-इन को नया करना होगा। नया कुछ नहीं आ रहा है।
 
@@ -4998,7 +4992,6 @@ journal.window.sources.email.oauth.error.unavailable = इस मेल प्�
 
 journal.window.sources.email.oauth.needed.alert = इस जर्नल के लिए मेल में फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। सिंक फिर शुरू करने के लिए साइन इन करें। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
-journal.window.sources.email.oauth.needed.memory.alert = इस जर्नल के लिए मेल में फिर साइन इन करना होगा। जर्नल जिस कंप्यूटर पर है, वहाँ वह मेल साइन-इन सिर्फ़ चलते समय रखता है। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करें। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
 journal.window.sources.email.oauth.open.again = साइन-इन पेज फिर खोलें
 
@@ -7354,7 +7347,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = आपका Micr
 
 journal.window.sources.email.microsoft.fold.storage.osstore = आपका Microsoft साइन-इन आपके खाते के लिए ऑपरेटिंग सिस्टम की सुरक्षा के साथ सहेजा जाता है और बैकअप में शामिल नहीं होता। जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर फिर साइन इन करना पड़ सकता है। जर्नल में पहले से मौजूद ईमेल बने रहते हैं।
 
-journal.window.sources.email.microsoft.fold.storage.memory = जर्नल जिस कंप्यूटर पर है, वहाँ वह आपका Microsoft साइन-इन सिर्फ़ चलते समय रखता है और कभी डिस्क पर नहीं लिखता। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करना होगा। जर्नल में पहले से मौजूद ईमेल बने रहते हैं।
 
 journal.window.sources.email.microsoft.fold.revoke = कनेक्शन हटाने पर आपका सहेजा गया Microsoft साइन-इन हटता है और सिंक रुकता है। आप अपने Microsoft खाते की ऐप अनुमतियों (account.live.com/consent/Manage) में जाकर भी solstone को कभी भी हटा सकते हैं।
 
@@ -7364,7 +7356,6 @@ journal.window.sources.email.microsoft.signin.starting = Microsoft साइन-
 
 journal.window.sources.email.microsoft.reassure = व्यक्तिगत Outlook.com, Hotmail, Live और MSN मेलबॉक्स के लिए। Microsoft आपके ब्राउज़र में खुलता है। जो मिला है उसकी समीक्षा करके क्या लाना है यह चुनने तक कुछ भी सिंक नहीं होता।
 
-journal.window.sources.email.microsoft.reassure.memory = व्यक्तिगत Outlook.com, Hotmail, Live और MSN मेलबॉक्स के लिए। Microsoft आपके ब्राउज़र में खुलता है। जो मिला है उसकी समीक्षा करके क्या लाना है यह चुनने तक कुछ भी सिंक नहीं होता। आपके जर्नल के हर रीस्टार्ट के बाद फिर साइन इन करना होगा।
 
 journal.window.sources.email.microsoft.code.entry = दूसरे डिवाइस पर साइन इन करना है? छोटा कोड इस्तेमाल करें
 
@@ -7416,9 +7407,7 @@ journal.window.sources.email.microsoft.needed.row = इस जर्नल क�
 
 journal.window.sources.email.microsoft.needed.row.nooffer = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
-journal.window.sources.email.microsoft.needed.memory.row = इस जर्नल के हर रीस्टार्ट के बाद Microsoft से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें।
 
-journal.window.sources.email.microsoft.needed.memory.row.nooffer = इस जर्नल के हर रीस्टार्ट के बाद Microsoft से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
 journal.window.sources.email.microsoft.row.attention.unreachable = Outlook से अभी संपर्क नहीं हो सका। नया कुछ नहीं आ रहा है।
 
@@ -7432,9 +7421,7 @@ journal.window.sources.email.microsoft.needed.alert = इस जर्नल क
 
 journal.window.sources.email.microsoft.needed.alert.nooffer = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपके जर्नल के इस वर्शन में Microsoft साइन-इन उपलब्ध नहीं है। आपके जर्नल में जो है उसे रख सकते हैं, या दूसरा मेलबॉक्स कनेक्ट करने के लिए कनेक्शन हटा सकते हैं।
 
-journal.window.sources.email.microsoft.needed.memory.alert = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। जर्नल जिस कंप्यूटर पर है, वहाँ वह आपका Microsoft साइन-इन सिर्फ़ चलते समय रखता है। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करना होता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
-journal.window.sources.email.microsoft.needed.memory.alert.nooffer = इस जर्नल ने आपका Microsoft साइन-इन सिर्फ़ चलते समय रखा था, और जर्नल रीस्टार्ट होने पर साइन-इन खत्म हो गया। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपके जर्नल के इस वर्शन में Microsoft साइन-इन उपलब्ध नहीं है। आपके जर्नल में जो है उसे रख सकते हैं, या दूसरा मेलबॉक्स कनेक्ट करने के लिए कनेक्शन हटा सकते हैं।
 
 journal.window.sources.email.microsoft.stopped.signin = Microsoft से फिर साइन इन करें
 

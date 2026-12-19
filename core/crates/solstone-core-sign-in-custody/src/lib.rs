@@ -4,7 +4,7 @@
 //! Where the journal keeps a provider sign-in.
 //!
 //! In order: under a key bound to this computer's hardware; otherwise in the
-//! operating system's own protected store. On a host with neither, a **mail**
+//! operating system's own protected store. On a host with neither, a **Google mail**
 //! sign-in lives only in the memory of the process that holds sign-ins (the
 //! running journal's web process), and every other sign-in stays a `0600` file
 //! as before.
@@ -55,6 +55,9 @@ pub struct Status {
     /// A saved key exists that this host cannot open (moved, restored,
     /// another computer, a cleared key store).
     pub saved_key_unopenable: bool,
+    /// Locked keyring confirmed by the OS, not inferred from the tier.
+    pub keyring_locked: bool,
+    pub saved_key_unavailable: bool,
 }
 
 /// Result of reading one sign-in file.
@@ -77,8 +80,7 @@ pub enum MemoryTierPolicy {
     PlainFile,
 }
 
-/// Mail sign-ins (Google, Microsoft, and the open sign-in mail providers) go
-/// memory-only on a memory-only host; every other sign-in keeps its file there.
+/// Only Google mail requires protected storage on desktop journals.
 #[must_use]
 pub fn memory_tier_policy(rel: &str) -> MemoryTierPolicy {
     // Phone development journals keep their sign-ins as they always have.
@@ -86,10 +88,7 @@ pub fn memory_tier_policy(rel: &str) -> MemoryTierPolicy {
         return MemoryTierPolicy::PlainFile;
     }
     let name = rel.rsplit('/').next().unwrap_or(rel);
-    if name.starts_with("email-sign-in.json")
-        || name.starts_with("gmail-sign-in.json")
-        || name.starts_with("microsoft-sign-in.json")
-    {
+    if name.starts_with("gmail-sign-in.json") {
         MemoryTierPolicy::Memory
     } else {
         MemoryTierPolicy::PlainFile
@@ -128,9 +127,11 @@ enum KeyState {
     Missing,
     Unopenable,
     Unavailable,
+    Locked,
 }
 
 struct Host {
+    locked: bool,
     guards: Vec<Box<dyn KeyGuard>>,
     probed_at: std::time::Instant,
 }
@@ -169,11 +170,12 @@ fn host() -> std::sync::Arc<Host> {
         return host.clone();
     }
     let source = *HOST_SOURCE.lock().unwrap_or_else(|e| e.into_inner());
-    let guards = match source {
-        Some(source) => source(),
+    let (guards, locked) = match source {
+        Some(source) => (source(), false),
         None => default_guards(),
     };
     let host = std::sync::Arc::new(Host {
+        locked,
         guards,
         probed_at: std::time::Instant::now(),
     });
@@ -182,13 +184,13 @@ fn host() -> std::sync::Arc<Host> {
 }
 
 #[cfg(not(feature = "test-software-guard"))]
-fn default_guards() -> Vec<Box<dyn KeyGuard>> {
+fn default_guards() -> (Vec<Box<dyn KeyGuard>>, bool) {
     guard::probe_host()
 }
 
 #[cfg(feature = "test-software-guard")]
-fn default_guards() -> Vec<Box<dyn KeyGuard>> {
-    vec![Box::new(guard::SoftwareTestGuard)]
+fn default_guards() -> (Vec<Box<dyn KeyGuard>>, bool) {
+    (vec![Box::new(guard::SoftwareTestGuard)], false)
 }
 
 /// Probe this host's real mechanisms, whatever the build (host checks).
@@ -196,6 +198,7 @@ fn default_guards() -> Vec<Box<dyn KeyGuard>> {
 #[must_use]
 pub fn probe_host_mechanisms() -> Vec<(Tier, &'static str)> {
     guard::probe_host()
+        .0
         .iter()
         .map(|g| (g.tier(), g.mechanism()))
         .collect()
@@ -242,6 +245,16 @@ fn label_for(key_id: &str) -> String {
 }
 
 fn read_key_state(journal: &Path) -> KeyState {
+    read_key(journal, true)
+}
+
+fn read_key(journal: &Path, cached_ok: bool) -> KeyState {
+    // Per-fixture lock for concurrent mail/scheduler tests. No process-wide
+    // guard changes, and no such switch in a shipped binary.
+    #[cfg(feature = "test-software-guard")]
+    if journal.join(".test-locked-keyring").exists() {
+        return KeyState::Locked;
+    }
     let jk = journal_key(journal);
     // Copy the cached entry out first: the guard must not outlive this
     // statement, or the stale-key removal below would wait on it forever.
@@ -250,7 +263,7 @@ fn read_key_state(journal: &Path) -> KeyState {
         .unwrap_or_else(|e| e.into_inner())
         .get(&jk)
         .cloned();
-    if let Some((key, key_id, tier, mechanism)) = cached {
+    if cached_ok && let Some((key, key_id, tier, mechanism)) = cached {
         // Still the key on disk? Another process may have replaced it.
         if let Ok(Some(file)) = read_key_file(journal)
             && file.key_id == key_id
@@ -308,6 +321,7 @@ fn read_key_state(journal: &Path) -> KeyState {
                 mechanism,
             }
         }
+        Err(GuardError::Locked) => KeyState::Locked,
         Err(GuardError::Unavailable(detail)) => {
             log::warn!("sign-in key store {} unavailable: {detail}", file.mechanism);
             KeyState::Unavailable
@@ -329,24 +343,29 @@ fn read_key_file(journal: &Path) -> io::Result<Option<KeyFile>> {
     }
 }
 
-/// Open the journal's key, making one if there is none or the saved one will
-/// never open here. `None` means the host has no mechanism (memory-only tier)
-/// or the store is temporarily unavailable.
-fn ensure_key(journal: &Path) -> io::Result<Option<([u8; 32], String)>> {
+enum WriteKey {
+    Ready([u8; 32], String),
+    Unavailable,
+    Unsupported,
+}
+
+/// Carry the result of this key read all the way through the write. A second
+/// probe can disagree with it while a desktop is signing in or unlocking.
+fn ensure_key(journal: &Path) -> io::Result<WriteKey> {
     match read_key_state(journal) {
-        KeyState::Open { key, key_id, .. } => return Ok(Some((key, key_id))),
-        KeyState::Unavailable => return Ok(None),
+        KeyState::Open { key, key_id, .. } => return Ok(WriteKey::Ready(key, key_id)),
+        KeyState::Unavailable | KeyState::Locked => return Ok(WriteKey::Unavailable),
         KeyState::Missing | KeyState::Unopenable => {}
     }
     let host = host();
     let Some(guard) = host.best() else {
-        return Ok(None);
+        return Ok(WriteKey::Unsupported);
     };
     let _lock = key_lock(journal)?;
     // Re-check under the lock: another process may have just made one.
     match read_key_state(journal) {
-        KeyState::Open { key, key_id, .. } => return Ok(Some((key, key_id))),
-        KeyState::Unavailable => return Ok(None),
+        KeyState::Open { key, key_id, .. } => return Ok(WriteKey::Ready(key, key_id)),
+        KeyState::Unavailable | KeyState::Locked => return Ok(WriteKey::Unavailable),
         KeyState::Missing | KeyState::Unopenable => {}
     }
     let mut key = [0u8; 32];
@@ -385,7 +404,7 @@ fn ensure_key(journal: &Path) -> io::Result<Option<([u8; 32], String)>> {
             journal_key(journal),
             (key, key_id.clone(), guard.tier(), guard.mechanism()),
         );
-    Ok(Some((key, key_id)))
+    Ok(WriteKey::Ready(key, key_id))
 }
 
 fn ensure_config_dir(journal: &Path) -> io::Result<()> {
@@ -406,6 +425,8 @@ pub fn status(journal: &Path) -> Status {
             tier,
             mechanism,
             saved_key_unopenable: false,
+            keyring_locked: false,
+            saved_key_unavailable: false,
         },
         state => {
             let host = host();
@@ -416,6 +437,9 @@ pub fn status(journal: &Path) -> Status {
                 tier,
                 mechanism,
                 saved_key_unopenable: matches!(state, KeyState::Unopenable),
+                keyring_locked: matches!(state, KeyState::Locked)
+                    || (matches!(state, KeyState::Missing) && host.locked),
+                saved_key_unavailable: matches!(state, KeyState::Locked | KeyState::Unavailable),
             }
         }
     }
@@ -431,6 +455,51 @@ pub fn host_tier() -> (Tier, &'static str) {
 
 fn host_has_mechanism(journal: &Path) -> bool {
     journal.join(KEY_FILE).exists() || host().best().is_some()
+}
+
+/// Has the running journal retained a live, unsaved sign-in?
+#[must_use]
+pub fn in_memory(journal: &Path, rel: &str) -> bool {
+    is_memory_holder() && memory::get(journal, rel).is_some()
+}
+
+/// A file actually depends on the locked key, including a pending renewal.
+#[must_use]
+pub fn needs_unlock(journal: &Path, rel: &str) -> bool {
+    !in_memory(journal, rel)
+        && [rel.to_owned(), format!("{rel}.renewal")]
+            .iter()
+            .any(|name| fs::read(journal.join(name)).is_ok_and(|b| seal::is_sealed(&b)))
+        && matches!(read_key_state(journal), KeyState::Locked)
+}
+
+/// Serialize promotion with provider writes and removals, including refresh
+/// before the reader takes the mailbox lock. Never acquire a provider lock here.
+fn mutation_lock(
+    journal: &Path,
+    rel: &str,
+) -> io::Result<Option<solstone_core_journal_io::FileLock>> {
+    if ![
+        "config/gmail-sign-in.json",
+        "config/email-sign-in.json",
+        "config/microsoft-sign-in.json",
+    ]
+    .iter()
+    .any(|name| rel.starts_with(name))
+    {
+        return Ok(None);
+    }
+    ensure_config_dir(journal)?;
+    hold_lock(
+        journal.join("config/custody-write"),
+        LockOptions {
+            timeout: LOCK_TIMEOUT,
+            poll_interval: Duration::from_millis(50),
+            mode: Some(0o600),
+        },
+    )
+    .map(Some)
+    .map_err(|e| io::Error::other(e.to_string()))
 }
 
 /// Read the sign-in at `rel` (journal-relative, `/`-separated).
@@ -474,7 +543,7 @@ pub fn load(journal: &Path, rel: &str) -> io::Result<Loaded> {
                 None => Ok(Loaded::Unopenable),
             }
         }
-        KeyState::Unavailable => Ok(Loaded::Unavailable),
+        KeyState::Unavailable | KeyState::Locked => Ok(Loaded::Unavailable),
         KeyState::Missing | KeyState::Unopenable => Ok(Loaded::Unopenable),
     }
 }
@@ -486,7 +555,14 @@ fn load_memory_tier(journal: &Path, rel: &str, path: &Path) -> io::Result<Loaded
     if let Some(bytes) = memory::get(journal, rel) {
         return Ok(Loaded::Present(bytes));
     }
-    // Carry-over on a memory-only host: adopt a plain file, then remove it.
+    // Do not revive a sign-in concurrently forgotten or replaced.
+    if !path.try_exists()? {
+        return Ok(Loaded::Absent);
+    }
+    let _write = mutation_lock(journal, rel)?;
+    if let Some(bytes) = memory::get(journal, rel) {
+        return Ok(Loaded::Present(bytes));
+    }
     match fs::read(path) {
         Ok(bytes) if !seal::is_sealed(&bytes) => {
             memory::put(journal, rel, bytes.clone());
@@ -502,9 +578,10 @@ fn load_memory_tier(journal: &Path, rel: &str, path: &Path) -> io::Result<Loaded
 /// Seal a plain sign-in where it lies, but only while the file still holds
 /// exactly `plain`: a store writing a newer sign-in meanwhile (a refresh that
 /// rotated its token) must never be overwritten by the older plain copy.
-fn seal_plain_in_place(journal: &Path, rel: &str, plain: &[u8]) -> io::Result<()> {
-    let Some((key, key_id)) = ensure_key(journal)? else {
-        return Ok(());
+fn seal_plain_in_place(journal: &Path, rel: &str, plain: &[u8]) -> io::Result<bool> {
+    let _write = mutation_lock(journal, rel)?;
+    let WriteKey::Ready(key, key_id) = ensure_key(journal)? else {
+        return Ok(false);
     };
     let sealed = seal::Envelope::seal(&key, &key_id, rel, plain)?;
     match fs::read(journal.join(rel)) {
@@ -513,36 +590,38 @@ fn seal_plain_in_place(journal: &Path, rel: &str, plain: &[u8]) -> io::Result<()
             &sealed,
             AtomicWriteOptions { mode: Some(0o600) },
         )
+        .map(|()| true)
         .map_err(|err| io::Error::other(err.to_string())),
-        _ => Ok(()),
+        _ => Ok(false),
     }
 }
 
 /// Keep `bytes` as the sign-in at `rel`.
 pub fn store(journal: &Path, rel: &str, bytes: &[u8]) -> io::Result<()> {
     let path = journal.join(rel);
-    let key = ensure_key(journal)?;
-    match key {
-        Some((key, key_id)) => {
-            memory::remove(journal, rel);
+    let _write = mutation_lock(journal, rel)?;
+    store_locked(journal, rel, &path, bytes)
+}
+
+fn store_locked(journal: &Path, rel: &str, path: &Path, bytes: &[u8]) -> io::Result<()> {
+    match ensure_key(journal)? {
+        WriteKey::Ready(key, key_id) => {
             let sealed = seal::Envelope::seal(&key, &key_id, rel, bytes)?;
             ensure_config_dir(journal)?;
-            atomic_replace(&path, &sealed, AtomicWriteOptions { mode: Some(0o600) })
-                .map_err(|err| io::Error::other(err.to_string()))
+            atomic_replace(path, &sealed, AtomicWriteOptions { mode: Some(0o600) })
+                .map_err(|err| io::Error::other(err.to_string()))?;
+            if in_memory(journal, rel) {
+                verify_promotion(journal, rel, bytes)?;
+                memory::remove(journal, rel);
+            }
+            Ok(())
         }
-        None if host().best().is_some()
-            || matches!(read_key_state(journal), KeyState::Unavailable) =>
-        {
-            Err(io::Error::other(
-                "the sign-in key store is unavailable right now",
-            ))
-        }
-        None => {
-            // No key store on this host: a saved key from another computer
-            // will never open here, so it goes and this host's tier applies.
-            remove_file_if_present(&journal.join(KEY_FILE))?;
-            store_without_key(journal, rel, &path, bytes)
-        }
+        WriteKey::Unavailable => Err(io::Error::other(
+            "the sign-in key store is unavailable right now",
+        )),
+        // A different machine may still open the shared key. A fallback for
+        // one account must never remove it for the others.
+        WriteKey::Unsupported => store_without_key(journal, rel, path, bytes),
     }
 }
 
@@ -567,8 +646,50 @@ fn store_without_key(journal: &Path, rel: &str, path: &Path, bytes: &[u8]) -> io
     }
 }
 
+// Bypass both the token and open key caches. A failed verification must
+// leave the working sign-in available for the next recovery turn.
+fn verify_promotion(journal: &Path, rel: &str, bytes: &[u8]) -> io::Result<()> {
+    if let KeyState::Open { key, key_id, .. } = read_key(journal, false)
+        && let Some(envelope) = seal::Envelope::parse(&fs::read(journal.join(rel))?)
+        && envelope.key_id == key_id
+        && envelope.open(&key, rel).as_deref() == Some(bytes)
+    {
+        return Ok(());
+    }
+    Err(io::Error::other("could not reopen saved sign-in"))
+}
+
+/// Secure a live memory copy or an existing plain file without overwriting
+/// a concurrent rotation. The caller coordinates mailbox ownership.
+pub fn promote(journal: &Path, rel: &str) -> io::Result<()> {
+    if !host_has_mechanism(journal) {
+        return Ok(());
+    }
+    if in_memory(journal, rel) {
+        let _write = mutation_lock(journal, rel)?;
+        if let Some(bytes) = memory::get(journal, rel) {
+            store_locked(journal, rel, &journal.join(rel), &bytes)?;
+        }
+    } else if let Some(bytes) = plain_file(journal, rel) {
+        seal_plain_in_place(journal, rel, &bytes)?;
+    }
+    Ok(())
+}
+
+fn plain_file(journal: &Path, rel: &str) -> Option<Vec<u8>> {
+    fs::read(journal.join(rel))
+        .ok()
+        .filter(|b| !seal::is_sealed(b))
+}
+
+#[must_use]
+pub fn is_plain(journal: &Path, rel: &str) -> bool {
+    plain_file(journal, rel).is_some()
+}
+
 /// Forget the sign-in at `rel`, wherever it is held.
 pub fn remove(journal: &Path, rel: &str) -> io::Result<()> {
+    let _write = mutation_lock(journal, rel)?;
     memory::remove(journal, rel);
     remove_file_if_present(&journal.join(rel))
 }
@@ -576,6 +697,9 @@ pub fn remove(journal: &Path, rel: &str) -> io::Result<()> {
 /// Whether a sign-in is held at `rel` (in memory or on disk, openable or not).
 #[must_use]
 pub fn exists(journal: &Path, rel: &str) -> bool {
+    if in_memory(journal, rel) {
+        return true;
+    }
     if !host_has_mechanism(journal) && memory_tier_policy(rel) == MemoryTierPolicy::Memory {
         return is_memory_holder()
             && (memory::get(journal, rel).is_some() || journal.join(rel).exists());
@@ -645,13 +769,21 @@ pub fn seal_existing(journal: &Path) -> io::Result<Vec<SweepEntry>> {
             continue;
         }
         if mechanism {
-            store(journal, &rel, &bytes)?;
+            let sealed = seal_plain_in_place(journal, &rel, &bytes)?;
             out.push(SweepEntry {
                 file: rel,
-                outcome: "sealed now",
+                outcome: if sealed {
+                    "sealed now"
+                } else {
+                    "sealing deferred or file changed"
+                },
             });
         } else if memory_tier_policy(&rel) == MemoryTierPolicy::Memory {
             if is_memory_holder() {
+                let _write = mutation_lock(journal, &rel)?;
+                if fs::read(&path).ok().as_ref() != Some(&bytes) {
+                    continue;
+                }
                 memory::put(journal, &rel, bytes);
                 remove_file_if_present(&path)?;
                 out.push(SweepEntry {

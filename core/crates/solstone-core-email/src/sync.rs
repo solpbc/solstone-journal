@@ -351,6 +351,9 @@ fn record_sync_outcome<T>(root: &Path, outcome: &Result<T>) {
 /// store that is down, or a sign-in held by the running journal, needs none.
 fn sign_in_attention(root: &Path, mode: AuthMode) -> Option<&'static str> {
     use crate::sign_in::Presence;
+    if crate::sign_in::blocked_by_keyring(root, mode) {
+        return Some("keyring_locked");
+    }
     match crate::sign_in::presence(root, mode) {
         Some(Presence::Held) if mode.is_oauth() && !crate::oauth::has_oauth_tokens(root) => {
             Some("auth_oauth_required")
@@ -520,8 +523,8 @@ pub fn connect_and_verify_config_locked(
     on_saved();
     drop(choice_lock);
 
-    if !config.auth_mode.is_oauth() && crate::oauth::has_oauth_tokens(root) {
-        let _ = crate::oauth::sign_out(root);
+    if !config.auth_mode.is_oauth() {
+        crate::oauth::forget_if_present(root)?;
     }
     if !config.auth_mode.is_gmail_api() {
         crate::gmail::sign_out(root, google)?;
@@ -609,6 +612,10 @@ pub fn connect_and_verify_config_locked(
         state.scan_complete = false;
     }
     state.attention_reason = None;
+    state.lock_seen = false;
+    state.missed_for_lock = false;
+    state.temporary_google =
+        solstone_core_sign_in_custody::in_memory(root, crate::sign_in::GMAIL_SIGN_IN_REL);
     clear_sync_faults(&mut state);
     state.scan_paused = false;
     if !same_account || total_exists > 0 {
@@ -680,14 +687,16 @@ pub fn update_password_locked(
     creds.oauth_issuer = None;
     creds.app_password = normalized;
     store::write_credentials(root, Some(&creds))?;
-    if crate::oauth::has_oauth_tokens(root) {
-        let _ = crate::oauth::sign_out(root);
-    }
+    crate::oauth::forget_if_present(root)?;
     // A stopped Google sign-in recovered with an app password reads over IMAP from now on.
     crate::gmail::sign_out(root, google)?;
 
     let mut state = store::read_state(root)?;
     state.attention_reason = None;
+    state.lock_seen = false;
+    state.missed_for_lock = false;
+    state.temporary_google =
+        solstone_core_sign_in_custody::in_memory(root, crate::sign_in::GMAIL_SIGN_IN_REL);
     clear_sync_faults(&mut state);
     state.phase = if !state.scan_complete {
         if state.scan_paused {
@@ -721,9 +730,7 @@ pub fn disconnect_with_google(
     store::request_cancel(root)?;
     let _lock = store::hold_sync_lock(root)?;
     store::write_credentials(root, None)?;
-    if crate::oauth::has_oauth_tokens(root) {
-        let _ = crate::oauth::sign_out(root);
-    }
+    crate::oauth::forget_if_present(root)?;
     crate::gmail::sign_out(root, google)?;
     // Already under sync.lock so an in-flight token refresh that completed
     // concurrently with disconnect cannot leave tokens behind.
@@ -1335,6 +1342,12 @@ pub fn run_sync_with_hooks(
     } else {
         Some(store::hold_sync_lock(root)?)
     };
+    let mut state = store::read_state(root)?;
+    if state.missed_for_lock || state.lock_seen {
+        state.missed_for_lock = false;
+        state.lock_seen = false;
+        store::write_state(root, &state)?;
+    }
     let outcome = run_sync_locked(root, source, now, zone, opts, on_batch, on_delete);
     record_sync_outcome(root, &outcome);
     outcome
@@ -2121,7 +2134,11 @@ pub fn status_snapshot_with_activity(
             .unwrap_or(AuthMode::Password),
         gmail_sign_in_offered: crate::gmail::compiled_sign_in_offered(),
         microsoft_sign_in_offered: crate::microsoft::compiled_sign_in_offered(),
-        sign_in_custody: crate::sign_in::custody_status(root),
+        sign_in_custody: crate::sign_in::custody_status(
+            root,
+            creds.as_ref().map(|c| c.auth_mode),
+            state.temporary_google,
+        ),
         gmail_switch_receipt: false,
         oauth_provider_id: creds
             .as_ref()
@@ -2561,13 +2578,33 @@ pub(crate) fn live_start(
     let meta = store::read_account(root)?;
     let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
     let state = store::read_state(root)?;
-    let held_by_journal =
-        crate::sign_in::held_by_running_journal(cfg.auth_mode, tier, memory_holder);
+    // The scheduler can still open a disk-backed account when a new host
+    // probe fails, and cannot use a temporary one until promotion completes.
+    let held_by_journal = !memory_holder
+        && cfg.auth_mode.is_gmail_api()
+        && (state.temporary_google
+            || (tier == solstone_core_sign_in_custody::Tier::MemoryOnly
+                && !root.join(crate::sign_in::GMAIL_SIGN_IN_REL).exists()));
     if held_by_journal && !scheduled {
         return Err(EmailError::SignInHeldByJournal);
     }
     if scheduled && (state.attention_reason.is_some() || held_by_journal) {
         return Ok(LiveStart::Skip(skipped_report(&state)));
+    }
+    if scheduled && crate::sign_in::blocked_by_keyring(root, cfg.auth_mode) {
+        let _lock = store::try_hold_sync_lock(root)?;
+        let mut current = store::read_state(root)?;
+        if store::read_credentials(root)?.as_ref() == Some(&creds)
+            && current.attention_reason.is_none()
+            && !current.scan_paused
+            && store::read_choice(root)?.is_some()
+            && crate::sign_in::blocked_by_keyring(root, cfg.auth_mode)
+        {
+            current.missed_for_lock = true;
+            store::write_state(root, &current)?;
+            return Err(EmailError::SignInStoreUnavailable);
+        }
+        return Ok(LiveStart::Skip(skipped_report(&current)));
     }
     Ok(LiveStart::Open(cfg))
 }

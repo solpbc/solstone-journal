@@ -1,0 +1,16 @@
+{
+  "description": "Private lock-screen body. Do not name the mailbox, account, or provider.",
+  "context": "Journal email source.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6f42cc1ddde23735fc6195af2883801e561cf363035dcdb933e28fe79403103d",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

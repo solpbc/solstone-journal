@@ -5060,7 +5060,6 @@ fn a_memory_only_computer_leaves_a_sign_in_mailbox_to_the_running_journal() {
     let dir = TempDir::new().unwrap();
     let root = dir.path();
     scan_api(root, parity_mail().api);
-    keep_gmail_sign_in(root);
 
     let skipped = sync::live_start(root, true, Tier::MemoryOnly, false).unwrap();
     let sync::LiveStart::Skip(report) = skipped else {
@@ -5080,6 +5079,21 @@ fn a_memory_only_computer_leaves_a_sign_in_mailbox_to_the_running_journal() {
 
     assert!(matches!(
         sync::live_start(root, true, Tier::MemoryOnly, true).unwrap(),
+        sync::LiveStart::Open(_)
+    ));
+    keep_gmail_sign_in(root);
+    // A candidate file is visible but has not passed independent read-back.
+    let mut pending = store::read_state(root).unwrap();
+    pending.temporary_google = true;
+    store::write_state(root, &pending).unwrap();
+    assert!(matches!(
+        sync::live_start(root, true, Tier::Hardware, false).unwrap(),
+        sync::LiveStart::Skip(_)
+    ));
+    pending.temporary_google = false;
+    store::write_state(root, &pending).unwrap();
+    assert!(matches!(
+        sync::live_start(root, true, Tier::MemoryOnly, false).unwrap(),
         sync::LiveStart::Open(_)
     ));
     assert!(matches!(

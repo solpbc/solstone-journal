@@ -25969,7 +25969,6 @@ journal.window.sources.email.gmail.signin.starting = opening Google sign-in...
 
 journal.window.sources.email.gmail.reassure = opens Google in your browser. nothing syncs until you review what was found and choose what comes in.
 
-journal.window.sources.email.gmail.reassure.memory = opens Google in your browser. nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
 
 journal.window.sources.email.gmail.trust.surface = your journal asks Google only to view your email messages and settings, and never sends, changes, or deletes anything in Gmail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
 
@@ -25981,7 +25980,22 @@ journal.window.sources.email.gmail.fold.storage.hardware = your Google sign-in i
 
 journal.window.sources.email.gmail.fold.storage.osstore = your Google sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
 
-journal.window.sources.email.gmail.fold.storage.memory = on the computer running your journal, it keeps your Google sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
+journal.window.sources.email.storage.google = protected storage isn't available on { $system }. if your journal restarts before it can save your Google sign-in securely, you'll need to sign in again.
+journal.window.sources.email.storage.locked = unlock the keyring on { $system } to keep your Google sign-in. if it stays locked until your journal restarts, you'll need to sign in again.
+journal.window.sources.email.storage.wait = your journal can't save a sign-in on { $system } right now. try again later.
+journal.window.sources.email.storage.unlock = unlock the keyring on { $system } before signing in.
+journal.window.sources.email.storage.help = how to keep your sign-in after a restart
+journal.window.sources.email.storage.file = your journal saves this sign-in in an unencrypted file on { $system }. administrators and programs running under your journal's account can read it. your journal leaves it out of backups.
+journal.window.sources.email.storage.details = how your sign-in is kept
+journal.window.sources.email.storage.current = your journal is keeping your Google sign-in in memory. if your journal restarts before it can save the sign-in securely, you'll need to sign in again.
+journal.window.sources.email.storage.lost = your Google sign-in ended when your journal restarted. your journal couldn't save it securely. mail already in your journal stays.
+journal.window.sources.email.storage.lost.row = your Google sign-in ended when your journal restarted. sign in again to resume syncing.
+journal.window.sources.email.keyring.row = unlock the keyring on { $system } to resume syncing.
+journal.window.sources.email.keyring.detail = unlock the keyring on the { $system } computer running your journal. your journal will use your saved sign-in to resume syncing automatically.
+journal.window.sources.email.keyring.help = how to unlock the keyring
+journal.window.sources.email.keyring.push.title = sync paused
+journal.window.sources.email.keyring.push.body = open your journal to see what needs your help.
+journal.window.sources.email.gmail.fold.storage.memory = Google requires protected storage. your journal keeps this sign-in in memory until it can save it securely or your journal restarts.
 
 journal.window.sources.email.gmail.fold.provider = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
 
@@ -26067,21 +26081,17 @@ journal.window.sources.email.gmail.recover.submit = connect with app password
 
 journal.window.sources.email.gmail.recover.saved = connected with an app password.
 
-journal.window.sources.email.gmail.needed.row = this journal needs a fresh Google sign-in. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
+journal.window.sources.email.gmail.needed.row = sign in with Google again to resume syncing.
 
-journal.window.sources.email.gmail.needed.row.nooffer = this journal needs a fresh Gmail connection. nothing new is coming in; messages already in your journal stay. connect with an app password.
+journal.window.sources.email.gmail.needed.row.nooffer = connect with a Google app password to resume syncing.
 
-journal.window.sources.email.gmail.needed.alert = this journal needs a fresh Google sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+journal.window.sources.email.gmail.needed.alert = sign in with Google again to resume syncing. mail already in your journal stays.
 
-journal.window.sources.email.gmail.needed.alert.nooffer = this journal needs a fresh Gmail connection. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. connect with a Google app password below.
+journal.window.sources.email.gmail.needed.alert.nooffer = connect with a Google app password to resume syncing. mail already in your journal stays.
 
-journal.window.sources.email.gmail.needed.memory.row = this journal needs a fresh Google sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = this journal needs a fresh Gmail connection. nothing new is coming in; messages already in your journal stay. connect with an app password.
 
-journal.window.sources.email.gmail.needed.memory.alert = this journal needs a fresh Google sign-in. on the computer running your journal, it keeps your Google sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = this journal needs a fresh Gmail connection. on the computer running your journal, it kept your Google sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. connect with a Google app password below.
 
 journal.window.sources.email.gmail.needed.memory.password.intro = an app password is saved in your journal's settings, so it keeps working after a restart. your messages and choice stay as they are.
 
@@ -26111,7 +26121,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = your Microsoft si
 
 journal.window.sources.email.microsoft.fold.storage.osstore = your Microsoft sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
 
-journal.window.sources.email.microsoft.fold.storage.memory = on the computer running your journal, it keeps your Microsoft sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
 
 journal.window.sources.email.microsoft.fold.revoke = disconnecting removes your saved Microsoft sign-in and stops syncing. you can also remove solstone any time in your Microsoft account's app permissions (account.live.com/consent/Manage).
 
@@ -26121,7 +26130,6 @@ journal.window.sources.email.microsoft.signin.starting = opening Microsoft sign-
 
 journal.window.sources.email.microsoft.reassure = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in.
 
-journal.window.sources.email.microsoft.reassure.memory = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
 
 journal.window.sources.email.microsoft.code.entry = signing in on another device? use a short code
 
@@ -26174,13 +26182,11 @@ journal.window.sources.email.microsoft.stopped.row = Microsoft stopped this sign
 
 journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay.
 
-journal.window.sources.email.microsoft.needed.row = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+journal.window.sources.email.microsoft.needed.row = sign in with Microsoft again to resume syncing.
 
-journal.window.sources.email.microsoft.needed.row.nooffer = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay.
+journal.window.sources.email.microsoft.needed.row.nooffer = email sync paused. Microsoft sign-in isn't available in this version of your journal.
 
-journal.window.sources.email.microsoft.needed.memory.row = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again.
 
-journal.window.sources.email.microsoft.needed.memory.row.nooffer = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay.
 
 journal.window.sources.email.microsoft.row.attention.unreachable = couldn't reach Outlook right now. nothing new is coming in.
 
@@ -26190,13 +26196,11 @@ journal.window.sources.email.microsoft.stopped.alert = Microsoft stopped this si
 
 journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft stopped this sign-in, so nothing new is coming in. messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
 
-journal.window.sources.email.microsoft.needed.alert = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+journal.window.sources.email.microsoft.needed.alert = sign in with Microsoft again to resume syncing. mail already in your journal stays.
 
-journal.window.sources.email.microsoft.needed.alert.nooffer = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+journal.window.sources.email.microsoft.needed.alert.nooffer = email sync paused. Microsoft sign-in isn't available in this version of your journal. mail already in your journal stays.
 
-journal.window.sources.email.microsoft.needed.memory.alert = this journal needs a fresh Microsoft sign-in. on the computer running your journal, it keeps your Microsoft sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
 
-journal.window.sources.email.microsoft.needed.memory.alert.nooffer = this journal kept your Microsoft sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
 
 journal.window.sources.email.microsoft.stopped.signin = sign in with Microsoft again
 
@@ -26252,13 +26256,11 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
        *[other] this moves { $count } email messages from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
     }
 
-journal.window.sources.email.imap.row.attention.needed = this journal needs a fresh mail sign-in. nothing new is coming in.
+journal.window.sources.email.imap.row.attention.needed = sign in again to resume syncing.
 
-journal.window.sources.email.imap.row.attention.needed.memory = this journal needs a fresh mail sign-in after each restart of your journal. nothing new is coming in.
 
-journal.window.sources.email.oauth.needed.alert = this journal needs a fresh mail sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. sign in again to resume syncing; messages already in your journal stay.
+journal.window.sources.email.oauth.needed.alert = sign in again to resume syncing. mail already in your journal stays.
 
-journal.window.sources.email.oauth.needed.memory.alert = this journal needs a fresh mail sign-in. on the computer running your journal, it keeps your mail sign-in only while it's running, so you sign in again after each restart, updates included. messages already in your journal stay.
 
 journal.window.sources.email.provider.auth.kind = app password
 

@@ -1,0 +1,16 @@
+{
+  "description": "Link to keyring unlock instructions.",
+  "context": "Journal email source.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5e6ef9d7b8ba33a25b1c23fa2f213e064e07d73663c28c48054f4841f10fb123",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -5416,15 +5416,11 @@ journal.window.sources.email.gmail.needed.alert = dieses Journal braucht eine ne
 
 journal.window.sources.email.gmail.needed.alert.nooffer = dieses Journal braucht eine neue Verbindung zu Gmail. Das kann nach einem Umzug oder einer Wiederherstellung passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem die Anmeldung gespeichert war. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort.
 
-journal.window.sources.email.gmail.needed.memory.alert = dieses Journal braucht eine neue Google-Anmeldung. Auf dem Computer, auf dem es läuft, behält es deine Google-Anmeldung nur, solange es läuft. Deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = dieses Journal braucht eine neue Verbindung zu Gmail. Auf dem Computer, auf dem es läuft, hat es deine Google-Anmeldung nur behalten, solange es lief. Mit dem Neustart des Journals endete die Anmeldung. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort.
 
 journal.window.sources.email.gmail.needed.memory.password.intro = ein App-Passwort wird in den Einstellungen deines Journals gespeichert und funktioniert auch nach einem Neustart. Deine Nachrichten und deine Auswahl bleiben unverändert.
 
-journal.window.sources.email.gmail.needed.memory.row = dieses Journal braucht nach jedem Neustart eine neue Google-Anmeldung. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = dieses Journal braucht eine neue Verbindung zu Gmail. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach mit einem App-Passwort.
 
 journal.window.sources.email.gmail.needed.row = dieses Journal braucht eine neue Google-Anmeldung. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
 
@@ -5444,7 +5440,6 @@ journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
 journal.window.sources.email.gmail.reassure = öffnet Google in deinem Browser. Es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird.
 
-journal.window.sources.email.gmail.reassure.memory = öffnet Google in deinem Browser. Es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird. Nach jedem Neustart deines Journals meldest du dich erneut an.
 
 journal.window.sources.email.gmail.reconnect.error.account = du hast dich bei { $actual } statt bei { $expected } angemeldet. Melde dich mit { $expected } an, um dieses Postfach weiter abzugleichen, oder trenne zuerst die Verbindung, um ein anderes Postfach zu verbinden.
 
@@ -5524,7 +5519,6 @@ journal.window.sources.email.imap.row.attention.imap = dein E-Mail-Server lässt
 
 journal.window.sources.email.imap.row.attention.needed = dieses Journal braucht eine neue E-Mail-Anmeldung. Es kommt nichts Neues hinzu.
 
-journal.window.sources.email.imap.row.attention.needed.memory = dieses Journal braucht nach jedem Neustart eine neue E-Mail-Anmeldung. Es kommt nichts Neues hinzu.
 
 journal.window.sources.email.imap.row.attention.oauth = deine E-Mail-Anmeldung muss erneuert werden. es werden keine neuen Nachrichten übernommen.
 
@@ -5564,7 +5558,6 @@ journal.window.sources.email.oauth.error.unavailable = die Anmeldung bei diesem 
 
 journal.window.sources.email.oauth.needed.alert = dieses Journal braucht eine neue E-Mail-Anmeldung. Das kann nach einem Umzug oder einer Wiederherstellung passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem die Anmeldung gespeichert war. Melde dich erneut an, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.oauth.needed.memory.alert = dieses Journal braucht eine neue E-Mail-Anmeldung. Auf dem Computer, auf dem es läuft, behält es die E-Mail-Anmeldung nur, solange es läuft. Deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
 journal.window.sources.email.oauth.open.again = Anmeldeseite erneut öffnen
 
@@ -7970,7 +7963,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = deine Microsoft-A
 
 journal.window.sources.email.microsoft.fold.storage.osstore = deine Microsoft-Anmeldung wird mit dem Kontoschutz deines Betriebssystems gespeichert und nicht in Sicherungen aufgenommen. wenn du dein Journal umziehst oder wiederherstellst, musst du dich möglicherweise erneut anmelden; E-Mails, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.microsoft.fold.storage.memory = auf dem Computer, auf dem dein Journal läuft, behält es deine Microsoft-Anmeldung nur, solange es läuft, und schreibt sie nie auf das Laufwerk. deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
 journal.window.sources.email.microsoft.fold.revoke = wenn du die Verbindung trennst, wird deine gespeicherte Microsoft-Anmeldung entfernt und der Abgleich gestoppt. du kannst solstone auch jederzeit in den App-Berechtigungen deines Microsoft-Kontos entfernen (account.live.com/consent/Manage).
 
@@ -7980,7 +7972,6 @@ journal.window.sources.email.microsoft.signin.starting = Microsoft-Anmeldung wir
 
 journal.window.sources.email.microsoft.reassure = für persönliche Outlook.com-, Hotmail-, Live- und MSN-Postfächer. öffnet Microsoft in deinem Browser; es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird.
 
-journal.window.sources.email.microsoft.reassure.memory = für persönliche Outlook.com-, Hotmail-, Live- und MSN-Postfächer. öffnet Microsoft in deinem Browser; es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird. nach jedem Neustart deines Journals meldest du dich erneut an.
 
 journal.window.sources.email.microsoft.code.entry = du meldest dich auf einem anderen Gerät an? verwende einen kurzen Code
 
@@ -8031,9 +8022,7 @@ journal.window.sources.email.microsoft.needed.row = dieses Journal braucht eine 
 
 journal.window.sources.email.microsoft.needed.row.nooffer = dieses Journal braucht eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.microsoft.needed.memory.row = dieses Journal braucht nach jedem Neustart deines Journals eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
 
-journal.window.sources.email.microsoft.needed.memory.row.nooffer = dieses Journal braucht nach jedem Neustart deines Journals eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
 journal.window.sources.email.microsoft.row.attention.unreachable = Outlook war gerade nicht erreichbar. es kommt nichts Neues hinzu.
 
@@ -8047,9 +8036,7 @@ journal.window.sources.email.microsoft.needed.alert = dieses Journal braucht ein
 
 journal.window.sources.email.microsoft.needed.alert.nooffer = dieses Journal braucht eine neue Microsoft-Anmeldung. das kann nach einem Umzug oder einer Wiederherstellung deines Journals passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem deine Anmeldung gespeichert war. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
 
-journal.window.sources.email.microsoft.needed.memory.alert = dieses Journal braucht eine neue Microsoft-Anmeldung. auf dem Computer, auf dem dein Journal läuft, behält es deine Microsoft-Anmeldung nur, solange es läuft. deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.microsoft.needed.memory.alert.nooffer = dieses Journal hat deine Microsoft-Anmeldung nur behalten, solange es lief, und mit dem Neustart deines Journals endete die Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
 
 journal.window.sources.email.microsoft.stopped.signin = erneut mit Microsoft anmelden
 

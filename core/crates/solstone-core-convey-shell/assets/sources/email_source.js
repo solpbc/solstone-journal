@@ -260,15 +260,11 @@
     return Boolean(snap && String(snap.auth_mode || '').toLowerCase() === 'password');
   }
 
-  // Copy branches on the custody tier only, never on the mechanism behind it.
+  // The host tier describes new sign-ins. A connected account reports its own custody.
   function signInTier(snap) {
     const custody = snap && snap.sign_in_custody;
     const tier = custody && typeof custody.tier === 'string' ? custody.tier : '';
     return tier === 'hardware' || tier === 'os_store' || tier === 'memory_only' ? tier : '';
-  }
-
-  function isMemoryOnlyCustody(snap) {
-    return signInTier(snap) === 'memory_only';
   }
 
   function gmailStorageKey(snap) {
@@ -284,18 +280,12 @@
     switch (signInTier(snap)) {
       case 'hardware': return 'journal.window.sources.email.microsoft.fold.storage.hardware';
       case 'os_store': return 'journal.window.sources.email.microsoft.fold.storage.osstore';
-      case 'memory_only': return 'journal.window.sources.email.microsoft.fold.storage.memory';
       default: return '';
     }
   }
 
   function gmailNeededAlertKey(snap) {
     const offered = gmailSignInOffered(snap);
-    if (isMemoryOnlyCustody(snap)) {
-      return offered
-        ? 'journal.window.sources.email.gmail.needed.memory.alert'
-        : 'journal.window.sources.email.gmail.needed.memory.alert.nooffer';
-    }
     return offered
       ? 'journal.window.sources.email.gmail.needed.alert'
       : 'journal.window.sources.email.gmail.needed.alert.nooffer';
@@ -303,11 +293,6 @@
 
   function microsoftNeededAlertKey(snap) {
     const offered = microsoftSignInOffered(snap);
-    if (isMemoryOnlyCustody(snap)) {
-      return offered
-        ? 'journal.window.sources.email.microsoft.needed.memory.alert'
-        : 'journal.window.sources.email.microsoft.needed.memory.alert.nooffer';
-    }
     return offered
       ? 'journal.window.sources.email.microsoft.needed.alert'
       : 'journal.window.sources.email.microsoft.needed.alert.nooffer';
@@ -801,16 +786,30 @@
       }
     }
 
+    let keyringSeen = false;
+    function acknowledgeVisibleLock() {
+      if (keyringSeen || doc.visibilityState === 'hidden' || state.switchMode
+          || !state.status || state.status.attention_reason !== 'keyring_locked') return;
+      keyringSeen = true;
+      apiRequest(EMAIL_API + '/keyring-seen', 'POST', {}).then((res) => {
+        if (!res || !res.ok) keyringSeen = false;
+      });
+    }
+
     function schedulePollIfNeeded() {
       clearPoll();
       if (ended() || !state.status) return;
       if (doc && doc.visibilityState === 'hidden') return;
       const phase = state.status.phase;
-      if (phase === 'scanning' || phase === 'fetching' || isSyncing(state.status)) {
+      const recovering = state.status.attention_reason === 'keyring_locked'
+        || Boolean(state.status.sign_in_custody && (state.status.sign_in_custody.unavailable
+          || state.status.sign_in_custody.keyring_locked || state.status.sign_in_custody.temporary_active));
+      const working = phase === 'scanning' || phase === 'fetching' || isSyncing(state.status);
+      if (working || recovering) {
         state.pollTimer = ctx.setTimeout(() => {
           state.pollTimer = 0;
           fetchStatus(true);
-        }, POLL_MS);
+        }, working ? POLL_MS : 15000);
       }
     }
 
@@ -862,6 +861,7 @@
       const nextSyncing = isSyncing(snap);
       const nextKey = JSON.stringify(snap);
       const changed = nextKey !== state.lastStatusKey || state.loadFailed;
+      if (snap.attention_reason !== 'keyring_locked') keyringSeen = false;
       state.status = snap;
       state.lastStatusKey = nextKey;
       state.loadFailed = false;
@@ -939,6 +939,7 @@
       } else if (fromPoll && changed && deferPaint) {
         state.paintDeferred = true;
       }
+      if (fromPoll && !changed && !state.paintDeferred) acknowledgeVisibleLock();
       schedulePollIfNeeded();
     }
 
@@ -2829,6 +2830,58 @@
       parent.appendChild(box);
     }
 
+    function storageText(key) {
+      const custody = state.status.sign_in_custody || {};
+      return t(key, [['system', custody.system || custody.platform || '']]);
+    }
+
+    function storageNotice(parent, message, unlock) {
+      const platform = (state.status.sign_in_custody || {}).platform;
+      const slug = unlock ? 'unlock-the-keyring-your-journal-uses' : {
+        linux: 'mail-sign-ins-on-linux',
+        macos: 'mail-sign-ins-on-a-mac',
+        windows: 'mail-sign-ins-on-windows',
+      }[platform];
+      const line = frame.text(doc, 'span', null, message + (slug ? ' ' : ''));
+      if (slug) {
+        line.appendChild(frame.link(doc, 'ss-inline-link', t(unlock
+          ? 'journal.window.sources.email.keyring.help'
+          : 'journal.window.sources.email.storage.help'),
+        'https://support.solstone.app/kb/' + slug, { target: '_blank', rel: 'noopener noreferrer' }));
+      }
+      const notice = frame.renderNotice(doc, { tone: 'warn', children: [line] });
+      notice.setAttribute('data-storage-notice', 'true');
+      parent.appendChild(notice);
+    }
+
+    function storageDetails(parent, temporary) {
+      const fold = frame.el(doc, 'details', 'ss-fold', { 'data-sign-in-storage': 'true' });
+      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.storage.details')));
+      fold.appendChild(frame.text(doc, 'p', 'ss-fold-body', temporary
+        ? t('journal.window.sources.email.storage.current')
+        : storageText('journal.window.sources.email.storage.file')));
+      parent.appendChild(fold);
+    }
+
+    // A previously saved key may be temporarily inaccessible. Signing in
+    // cannot replace it or silently downgrade the encrypted sign-in.
+    function cannotSave(parent) {
+      const custody = state.status.sign_in_custody || {};
+      if (!custody.unavailable) return false;
+      if (custody.keyring_locked) {
+        storageNotice(parent, storageText('journal.window.sources.email.storage.unlock'), true);
+      } else {
+        parent.appendChild(frame.renderNotice(doc, {
+          tone: 'warn', text: storageText('journal.window.sources.email.storage.wait'),
+        }));
+      }
+      return true;
+    }
+
+    function fileDisclosure(parent) {
+      if (signInTier(state.status) === 'memory_only') storageDetails(parent, false);
+    }
+
     // `how this works and how to revoke it` for Sign in with Google. The
     // storage line follows the host's custody tier.
     function renderGoogleTrustFold(parent, snap) {
@@ -2852,6 +2905,16 @@
     // Error, sign-in button and the browser waiting box for one Google purpose.
     function renderGmailSignInAction(parent, purpose, labelKey, primary) {
       const owned = signInOwns('gmail', purpose);
+      if (!state.oauthWaiting && !state.gmailUnavailable) {
+        if (cannotSave(parent)) return true;
+        const custody = state.status.sign_in_custody || {};
+        if (signInTier(state.status) === 'memory_only'
+            && !(purpose === 'reconnect' && custody.temporary_ended)) {
+          storageNotice(parent, storageText(custody.keyring_locked
+            ? 'journal.window.sources.email.storage.locked'
+            : 'journal.window.sources.email.storage.google'), custody.keyring_locked);
+        }
+      }
       if (owned && state.oauthError) {
         parent.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.oauthError }));
       }
@@ -2894,6 +2957,9 @@
         microsoftStorageKey(snap),
         'journal.window.sources.email.microsoft.fold.revoke',
       ].filter(Boolean).forEach((k) => bullets.appendChild(frame.text(doc, 'li', null, t(k))));
+      if (signInTier(snap) === 'memory_only' && !snap.sign_in_custody.unavailable) {
+        bullets.appendChild(frame.text(doc, 'li', null, storageText('journal.window.sources.email.storage.file')));
+      }
       foldBody.appendChild(bullets);
       fold.appendChild(foldBody);
       parent.appendChild(fold);
@@ -2911,6 +2977,10 @@
     // short-code entry for Sign in with Microsoft.
     function renderMicrosoftSignInAction(parent, purpose, labelKey, primary) {
       const owned = signInOwns('microsoft', purpose);
+      if (!state.oauthWaiting && !state.microsoftUnavailable) {
+        if (cannotSave(parent)) return true;
+        if (purpose !== 'connect') fileDisclosure(parent);
+      }
       if (owned && state.oauthError) {
         parent.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.oauthError }));
       }
@@ -3040,16 +3110,20 @@
       const snap = state.status || {};
       const offered = gmailSignInOffered(snap);
       const needed = reason === 'gmail_sign_in_needed';
-      const memory = isMemoryOnlyCustody(snap);
+      const lost = needed && snap.sign_in_custody && snap.sign_in_custody.temporary_ended;
       let alertKey;
       if (needed) {
-        alertKey = gmailNeededAlertKey(snap);
+        alertKey = lost ? 'journal.window.sources.email.storage.lost' : gmailNeededAlertKey(snap);
       } else {
         alertKey = offered
           ? 'journal.window.sources.email.gmail.stopped.alert'
           : 'journal.window.sources.email.gmail.stopped.alert.nooffer';
       }
-      body.appendChild(frame.renderNotice(doc, { tone: 'err', text: t(alertKey) }));
+      if (lost) {
+        storageNotice(body, t(alertKey), snap.sign_in_custody.keyring_locked);
+      } else {
+        body.appendChild(frame.renderNotice(doc, { tone: 'warn', text: t(alertKey) }));
+      }
 
       if (offered) {
         if (state.gmailUnavailable) {
@@ -3071,7 +3145,7 @@
         ? 'journal.window.sources.email.gmail.recover.heading'
         : 'journal.window.sources.email.gmail.recover.heading.nooffer')));
       let introKey;
-      if (needed && memory) {
+      if (lost) {
         introKey = 'journal.window.sources.email.gmail.needed.memory.password.intro';
       } else if (offered) {
         introKey = 'journal.window.sources.email.gmail.recover.intro';
@@ -3291,7 +3365,8 @@
         if (hint) card.appendChild(frame.text(doc, 'p', null, hint));
 
         const oauthOwned = signInOwns('oauth');
-        if (!(state.oauthWaiting && oauthOwned)) {
+        if (!(state.oauthWaiting && oauthOwned) && !cannotSave(card)) {
+          fileDisclosure(card);
           const act = frame.el(doc, 'div', 'ss-act-row');
           const oauthBtn = frame.text(
             doc,
@@ -3473,9 +3548,7 @@
         }
         const waiting = renderMicrosoftSignInAction(body, 'connect', 'journal.window.sources.email.microsoft.sign.in', true);
         if (!waiting) {
-          body.appendChild(frame.text(doc, 'p', 'ss-act-hint', t(isMemoryOnlyCustody(snap)
-            ? 'journal.window.sources.email.microsoft.reassure.memory'
-            : 'journal.window.sources.email.microsoft.reassure')));
+          body.appendChild(frame.text(doc, 'p', 'ss-act-hint', t('journal.window.sources.email.microsoft.reassure')));
           renderMicrosoftCodeEntryLink(body, 'connect');
         }
         return;
@@ -3497,9 +3570,7 @@
         }
         const waiting = renderGmailSignInAction(body, 'connect', 'journal.window.sources.email.gmail.sign.in', true);
         if (!waiting) {
-          body.appendChild(frame.text(doc, 'p', 'ss-act-hint', t(isMemoryOnlyCustody(state.status)
-            ? 'journal.window.sources.email.gmail.reassure.memory'
-            : 'journal.window.sources.email.gmail.reassure')));
+          body.appendChild(frame.text(doc, 'p', 'ss-act-hint', t('journal.window.sources.email.gmail.reassure')));
         }
 
         // The app-password route, collapsed below, with its own disclosure
@@ -4097,6 +4168,9 @@
         }
       }
 
+      const custody = snap.sign_in_custody || {};
+      if (custody.plain_file || custody.temporary_active) storageDetails(body, custody.temporary_active);
+
       // AC 5 facts block
       const acc = snap.accounting || {};
       const scan = snap.scan || {};
@@ -4414,6 +4488,16 @@
         });
         actionsEl.appendChild(switchBtn);
       };
+      if (reason === 'keyring_locked') {
+        storageNotice(body, storageText('journal.window.sources.email.keyring.detail'), true);
+        if (state.errorMsg) body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
+        const disconnect = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
+          type: 'button', 'data-email-action': 'disconnect',
+        });
+        disconnect.addEventListener('click', askDisconnect);
+        body.appendChild(disconnect);
+        return;
+      }
       const isOAuthReconnect = oauthMode && Boolean(snap.oauth_issuer) && (
         reason === 'auth_oauth_required'
         || reason === 'oauth_required'
@@ -4424,9 +4508,7 @@
       if (isOAuthReconnect) {
         let alertKey = 'journal.window.sources.email.oauth.attention.alert';
         if (reason === 'mail_sign_in_needed') {
-          alertKey = isMemoryOnlyCustody(snap)
-            ? 'journal.window.sources.email.oauth.needed.memory.alert'
-            : 'journal.window.sources.email.oauth.needed.alert';
+          alertKey = 'journal.window.sources.email.oauth.needed.alert';
         }
         body.appendChild(frame.renderNotice(doc, {
           tone: 'err',
@@ -4438,7 +4520,8 @@
         }
         renderOAuthWaitingPanel(body, 'oauth');
         const actions = frame.el(doc, 'div', 'ss-act-row');
-        if (!(state.oauthWaiting && oauthOwned)) {
+        if (!(state.oauthWaiting && oauthOwned) && !cannotSave(body)) {
+          fileDisclosure(body);
           const signInBtn = frame.text(
             doc,
             'button',
@@ -4753,6 +4836,7 @@
       }
 
       root.appendChild(shell.card);
+      acknowledgeVisibleLock();
     }
 
     let unsubVisibility = null;

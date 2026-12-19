@@ -50,6 +50,8 @@ pub enum GuardError {
     /// The mechanism is not reachable right now (store locked, broker down).
     /// The wrapped key may open later; nothing is discarded.
     Unavailable(String),
+    /// The default keyring positively reported a lock.
+    Locked,
     /// The mechanism answered and refused this blob: another computer,
     /// another account, a cleared TPM. It will not open here again.
     Refused(String),
@@ -58,6 +60,7 @@ pub enum GuardError {
 impl fmt::Display for GuardError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Locked => f.write_str("the default keyring is locked"),
             Self::Unavailable(detail) => write!(f, "key store unavailable: {detail}"),
             Self::Refused(detail) => write!(f, "key store refused the saved key: {detail}"),
         }
@@ -95,18 +98,19 @@ pub(crate) fn key_from_slice(bytes: &[u8]) -> Result<[u8; 32], GuardError> {
 
 /// The mechanisms this host offers, strongest first. Each was proven by a
 /// silent wrap and unwrap of a throwaway key.
-pub(crate) fn probe_host() -> Vec<Box<dyn KeyGuard>> {
+pub(crate) fn probe_host() -> (Vec<Box<dyn KeyGuard>>, bool) {
+    let mut locked = false;
     let mut found: Vec<Box<dyn KeyGuard>> = Vec::new();
     for guard in crate::platform::candidates() {
-        if probe(guard.as_ref()) {
+        if probe(guard.as_ref(), &mut locked) {
             found.push(guard);
         }
     }
     found.sort_by_key(|guard| guard.tier());
-    found
+    (found, locked)
 }
 
-fn probe(guard: &dyn KeyGuard) -> bool {
+fn probe(guard: &dyn KeyGuard, locked: &mut bool) -> bool {
     let mut key = [0u8; 32];
     let mut id = [0u8; 8];
     if getrandom::fill(&mut key).is_err() || getrandom::fill(&mut id).is_err() {
@@ -132,6 +136,10 @@ fn probe(guard: &dyn KeyGuard) -> bool {
                 "sign-in key store {} returned a different key",
                 guard.mechanism()
             );
+            false
+        }
+        Err(GuardError::Locked) => {
+            *locked = true;
             false
         }
         Err(err) => {

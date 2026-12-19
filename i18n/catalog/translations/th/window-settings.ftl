@@ -4517,15 +4517,11 @@ journal.window.sources.email.gmail.needed.alert = journal นี้ต้อง�
 
 journal.window.sources.email.gmail.needed.alert.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่าง
 
-journal.window.sources.email.gmail.needed.memory.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Google ใหม่ เครื่องที่รัน journal เก็บข้อมูลการลงชื่อเข้าใช้ Google ไว้เฉพาะขณะ journal ทำงาน คุณจึงต้องลงชื่อเข้าใช้อีกครั้งเมื่อเริ่มใหม่ทุกครั้ง รวมถึงหลังอัปเดต ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ เครื่องที่รัน journal เก็บข้อมูลการลงชื่อเข้าใช้ Google ไว้เฉพาะตอนที่ journal ทำงาน การลงชื่อเข้าใช้จึงสิ้นสุดเมื่อ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่าง
 
 journal.window.sources.email.gmail.needed.memory.password.intro = รหัสผ่านแอปจะบันทึกไว้ในการตั้งค่าของ journal จึงยังใช้ได้หลังเริ่มใหม่ ข้อความและตัวเลือกของคุณจะคงเดิม
 
-journal.window.sources.email.gmail.needed.memory.row = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Google ใหม่ทุกครั้งที่ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งหรือใช้รหัสผ่านแอป
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป
 
 journal.window.sources.email.gmail.needed.row = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Google ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งหรือใช้รหัสผ่านแอป
 
@@ -4545,7 +4541,6 @@ journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
 journal.window.sources.email.gmail.reassure = เปิด Google ในเบราว์เซอร์ของคุณ ระบบจะไม่ซิงก์จนกว่าคุณจะตรวจทานสิ่งที่พบและเลือกสิ่งที่จะนำเข้า
 
-journal.window.sources.email.gmail.reassure.memory = เปิด Google ในเบราว์เซอร์ของคุณ ระบบจะไม่ซิงก์จนกว่าคุณจะตรวจทานสิ่งที่พบและเลือกสิ่งที่จะนำเข้า คุณต้องลงชื่อเข้าใช้อีกครั้งทุกครั้งที่ journal เริ่มใหม่
 
 journal.window.sources.email.gmail.reconnect.error.account = คุณลงชื่อเข้าใช้ { $actual } แทน { $expected } ลงชื่อเข้าใช้ด้วย { $expected } เพื่อใช้กล่องจดหมายนี้ต่อ หรือตัดการเชื่อมต่อก่อนหากจะเชื่อมต่อกล่องจดหมายอื่น
 
@@ -4623,7 +4618,6 @@ journal.window.sources.email.imap.row.attention.imap = ตอนนี้เซ�
 
 journal.window.sources.email.imap.row.attention.needed = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา
 
-journal.window.sources.email.imap.row.attention.needed.memory = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ทุกครั้งที่ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา
 
 journal.window.sources.email.imap.row.attention.oauth = ต้องต่ออายุการลงชื่อเข้าใช้อีเมล ตอนนี้ไม่มีข้อความใหม่เข้ามา
 
@@ -4661,7 +4655,6 @@ journal.window.sources.email.oauth.error.unavailable = ตอนนี้เร�
 
 journal.window.sources.email.oauth.needed.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ลงชื่อเข้าใช้อีกครั้งเพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal แล้วจะยังอยู่
 
-journal.window.sources.email.oauth.needed.memory.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ เครื่องที่รัน journal เก็บข้อมูลการลงชื่อเข้าใช้อีเมลไว้เฉพาะขณะ journal ทำงาน คุณจึงต้องลงชื่อเข้าใช้อีกครั้งเมื่อเริ่มใหม่ทุกครั้ง รวมถึงหลังอัปเดต ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.email.oauth.open.again = เปิดหน้าลงชื่อเข้าใช้อีกครั้ง
 
@@ -6874,7 +6867,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = ข้อมู�
 
 journal.window.sources.email.microsoft.fold.storage.osstore = ข้อมูลการลงชื่อเข้าใช้ Microsoft ถูกบันทึกโดยใช้การปกป้องบัญชีของคุณจากระบบปฏิบัติการ และไม่รวมอยู่ในข้อมูลสำรอง หากย้ายหรือกู้คืน journal คุณอาจต้องลงชื่อเข้าใช้อีกครั้ง อีเมลที่อยู่ใน journal แล้วจะยังอยู่
 
-journal.window.sources.email.microsoft.fold.storage.memory = บนคอมพิวเตอร์ที่รัน journal ระบบเก็บข้อมูลการลงชื่อเข้าใช้ Microsoft ไว้เฉพาะขณะ journal ทำงานและไม่เขียนลงดิสก์ คุณจึงต้องลงชื่อเข้าใช้อีกครั้งทุกครั้งที่เริ่มใหม่ รวมถึงหลังอัปเดต อีเมลที่อยู่ใน journal แล้วจะยังอยู่
 
 journal.window.sources.email.microsoft.fold.revoke = การตัดการเชื่อมต่อจะนำข้อมูลการลงชื่อเข้าใช้ Microsoft ที่บันทึกไว้ออกและหยุดซิงก์ คุณยังนำ solstone ออกได้ทุกเมื่อในสิทธิ์ของแอปในบัญชี Microsoft ของคุณ (account.live.com/consent/Manage)
 
@@ -6884,7 +6876,6 @@ journal.window.sources.email.microsoft.signin.starting = กำลังเป�
 
 journal.window.sources.email.microsoft.reassure = สำหรับกล่องจดหมายส่วนตัวของ Outlook.com, Hotmail, Live และ MSN เปิด Microsoft ในเบราว์เซอร์ของคุณ ระบบจะไม่ซิงก์จนกว่าคุณจะตรวจทานสิ่งที่พบและเลือกสิ่งที่จะนำเข้า
 
-journal.window.sources.email.microsoft.reassure.memory = สำหรับกล่องจดหมายส่วนตัวของ Outlook.com, Hotmail, Live และ MSN เปิด Microsoft ในเบราว์เซอร์ของคุณ ระบบจะไม่ซิงก์จนกว่าคุณจะตรวจทานสิ่งที่พบและเลือกสิ่งที่จะนำเข้า คุณต้องลงชื่อเข้าใช้อีกครั้งทุกครั้งที่ journal เริ่มใหม่
 
 journal.window.sources.email.microsoft.code.entry = ลงชื่อเข้าใช้บนอุปกรณ์อื่นหรือ? ใช้รหัสสั้น
 
@@ -6934,9 +6925,7 @@ journal.window.sources.email.microsoft.needed.row = journal นี้ต้อ�
 
 journal.window.sources.email.microsoft.needed.row.nooffer = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.email.microsoft.needed.memory.row = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ทุกครั้งที่ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้ง
 
-journal.window.sources.email.microsoft.needed.memory.row.nooffer = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ทุกครั้งที่ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.email.microsoft.row.attention.unreachable = ตอนนี้เชื่อมต่อกับ Outlook ไม่ได้ จึงไม่มีข้อความใหม่เข้ามา
 
@@ -6950,9 +6939,7 @@ journal.window.sources.email.microsoft.needed.alert = journal นี้ต้อ
 
 journal.window.sources.email.microsoft.needed.alert.nooffer = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การลงชื่อเข้าใช้ Microsoft ใช้งานไม่ได้ใน journal เวอร์ชันนี้ คุณเก็บสิ่งที่มีอยู่ใน journal ไว้ต่อได้ หรือตัดการเชื่อมต่อเพื่อเชื่อมต่อกล่องจดหมายอื่น
 
-journal.window.sources.email.microsoft.needed.memory.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ เครื่องที่รัน journal เก็บข้อมูลการลงชื่อเข้าใช้ Microsoft ไว้เฉพาะขณะ journal ทำงาน คุณจึงต้องลงชื่อเข้าใช้อีกครั้งเมื่อเริ่มใหม่ทุกครั้ง รวมถึงหลังอัปเดต ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.email.microsoft.needed.memory.alert.nooffer = journal นี้เก็บข้อมูลการลงชื่อเข้าใช้ Microsoft ของคุณไว้เฉพาะตอนที่ journal ทำงาน และการลงชื่อเข้าใช้สิ้นสุดลงเมื่อ journal เริ่มใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การลงชื่อเข้าใช้ Microsoft ใช้งานไม่ได้ใน journal เวอร์ชันนี้ คุณเก็บสิ่งที่มีอยู่ใน journal ไว้ต่อได้ หรือตัดการเชื่อมต่อเพื่อเชื่อมต่อกล่องจดหมายอื่น
 
 journal.window.sources.email.microsoft.stopped.signin = ลงชื่อเข้าใช้ด้วย Microsoft อีกครั้ง
 

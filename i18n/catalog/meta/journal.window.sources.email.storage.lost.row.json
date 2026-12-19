@@ -1,0 +1,16 @@
+{
+  "description": "Sources row after a temporary Google sign-in ended.",
+  "context": "Journal email source.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3d0162d8efe22b544dd13b19dfd6fa12b5b753aebb1715a585e98cc18fb99b5b",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "A saved sign-in needs an unlock on the computer running the journal.",
+  "context": "Journal email source. system is the operating system of the computer running the journal, e.g. ubuntu 24.04.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "system",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5d2cf06d764b93a3a5d2bac374630c52d11c83bc5995390558135817298aa61e",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

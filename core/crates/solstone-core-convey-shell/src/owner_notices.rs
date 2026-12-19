@@ -18,6 +18,41 @@ pub(crate) const TRACT: &str = "owner_notice";
 /// Card prefix, so an episode's start and end replace each other in place.
 const CARD_KEY_PREFIX: &str = "owner_notice:";
 
+/// A single episode across checks and restarts. No mailbox or system name
+/// on a lock screen. Opening a past notice always reads current mail status.
+pub(crate) fn mail_keyring(
+    root: std::path::PathBuf,
+    portal: String,
+    active: std::sync::Arc<dyn Fn() -> bool + Send + Sync>,
+) -> impl Fn(bool) -> bool + Send + Sync {
+    use crate::window_catalog::{ENGLISH, text};
+    const KEY: &str = "mail_keyring";
+    move |blocked| {
+        if !active() {
+            return false;
+        }
+        let now = OffsetDateTime::now_utc();
+        let transition = if blocked {
+            owner_notice::raise(
+                &root,
+                &portal,
+                KEY,
+                &NoticeText {
+                    title: text(ENGLISH, "journal.window.sources.email.keyring.push.title"),
+                    body: text(ENGLISH, "journal.window.sources.email.keyring.push.body"),
+                    open: Some("/app/sources/email".to_owned()),
+                    history_target: None,
+                    record_as_event: false,
+                },
+                now,
+            )
+        } else {
+            owner_notice::clear(&root, &portal, KEY, None, now)
+        };
+        !matches!(transition, Transition::Unavailable)
+    }
+}
+
 /// Apply one announcement and return the journal card to show, if any.
 pub(crate) fn handle(
     journal: &std::path::Path,
@@ -269,6 +304,36 @@ fn device_highlight(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mail_lock_is_one_private_episode_across_restart_with_a_live_target_and_silent_clear() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let producer = |active| {
+            mail_keyring(
+                root.to_owned(),
+                String::new(),
+                std::sync::Arc::new(move || active),
+            )
+        };
+        let keys = || owner_notice::active_keys(root, "mail_keyring");
+        assert!(!producer(false)(true));
+        assert!(keys().is_empty());
+        assert!(producer(true)(true));
+        assert!(producer(true)(true));
+        assert_eq!(keys(), ["mail_keyring"]);
+        assert!(solstone_core_push::has_target(root, "/app/sources/email"));
+        let path = root.join("health/owner-notices.json");
+        let saved = std::fs::read(&path).unwrap();
+        // An I/O failure must leave the clear pending until a later check.
+        std::fs::remove_file(&path).unwrap();
+        std::fs::create_dir(&path).unwrap();
+        assert!(!producer(true)(false));
+        std::fs::remove_dir(&path).unwrap();
+        std::fs::write(&path, saved).unwrap();
+        assert!(producer(true)(false));
+        assert!(keys().is_empty());
+    }
 
     fn envelope(event: &str, extra: Value) -> CallosumEnvelope {
         CallosumEnvelope {

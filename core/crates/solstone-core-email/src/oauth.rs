@@ -39,7 +39,7 @@ use solstone_core_oauth::ssrf::{OAuthHttpClient, SsrfHttpsClient, validate_https
 use solstone_core_oauth::store::{
     ClientRegistration, CredentialError, LoadResult, OAuthCredentialDoc, OAuthCredentialManager,
     OAuthTokens, ServiceId, acquire_credential_lock, load_credential_file, now_unix_secs,
-    rotate_unreadable_credential_file, save_credential_file,
+    save_credential_file,
 };
 
 use crate::error::{EmailError, Result};
@@ -426,6 +426,14 @@ fn is_cimd_compatible_redirect(uri: &str) -> bool {
 ///   of `as_meta.issuer` (refusing IP literals and single-label hosts).
 #[must_use]
 pub fn is_permitted_imap_resource(as_meta: &AuthorizationServerMetadata, imap_host: &str) -> bool {
+    // Google mail must use its own protected sign-in path, even if
+    // discovery begins advertising open registration or explicit resources.
+    let Ok(parsed_issuer) = validate_https_url(&as_meta.issuer) else {
+        return false;
+    };
+    if is_google_issuer(&parsed_issuer.host) {
+        return false;
+    }
     let norm_imap = imap_host.trim().trim_end_matches('.').to_ascii_lowercase();
     if norm_imap.is_empty() || norm_imap.parse::<std::net::IpAddr>().is_ok() {
         return false;
@@ -436,10 +444,19 @@ pub fn is_permitted_imap_resource(as_meta: &AuthorizationServerMetadata, imap_ho
             !trimmed.contains("://") && trimmed.eq_ignore_ascii_case(&norm_imap)
         });
     }
-    let Ok(parsed_issuer) = validate_https_url(&as_meta.issuer) else {
-        return false;
-    };
     same_registrable_domain(&parsed_issuer.host, &norm_imap)
+}
+
+fn is_google_issuer(host: &str) -> bool {
+    let host = host.trim_end_matches('.').to_ascii_lowercase();
+    [
+        "google.com",
+        "googleapis.com",
+        "googlemail.com",
+        "gmail.com",
+    ]
+    .iter()
+    .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")))
 }
 
 /// Extract the RFC 8707 `resource` indicator for `imap_host` when advertised in
@@ -581,8 +598,13 @@ pub fn begin_sign_in_with(
     let host = validate_imap_host(&req.host)
         .map_err(|e| EmailOAuthBeginError::InvalidInput(e.to_string()))?;
     validate_port(req.port).map_err(|e| EmailOAuthBeginError::InvalidInput(e.to_string()))?;
-    validate_https_url(&req.issuer)
+    let issuer = validate_https_url(&req.issuer)
         .map_err(|_| EmailOAuthBeginError::InvalidInput("invalid OAuth issuer URL".into()))?;
+    if is_google_issuer(&issuer.host) {
+        return Err(EmailOAuthBeginError::InvalidInput(
+            "Google requires the Gmail sign-in path".into(),
+        ));
+    }
 
     let (listener, redirect_uri) = match req.broker_redirect_uri.as_deref() {
         Some(uri) => {
@@ -799,13 +821,16 @@ pub fn exchange_and_store_tokens_with(
     let save_res = (|| -> std::result::Result<(), EmailOAuthOutcome> {
         let _lock = acquire_credential_lock(journal_root, &service, Duration::from_secs(45))
             .map_err(|_| EmailOAuthOutcome::Busy)?;
-        let prev_epoch = match load_credential_file(journal_root, &service) {
-            LoadResult::Present(existing) => existing.epoch,
-            LoadResult::Absent => 0,
-            LoadResult::Unreadable => {
-                let _ = rotate_unreadable_credential_file(journal_root, &service);
-                0
-            }
+        // Never move the working credential aside before the replacement
+        // commits. The shared reader collapses a locked key and bad JSON.
+        use solstone_core_sign_in_custody::{self as custody, Loaded};
+        let prev_epoch = match custody::load(journal_root, crate::sign_in::MAIL_SIGN_IN_REL) {
+            Ok(Loaded::Present(bytes)) => serde_json::from_slice::<OAuthCredentialDoc>(&bytes)
+                .ok()
+                .filter(|doc| doc.validate_invariants(&service))
+                .map_or(0, |doc| doc.epoch),
+            Ok(Loaded::Absent | Loaded::Unopenable) => 0,
+            Ok(Loaded::Unavailable) | Err(_) => return Err(EmailOAuthOutcome::Storage),
         };
         let mut doc = OAuthCredentialDoc::new(&service, &attempt.token_endpoint);
         doc.epoch = prev_epoch.saturating_add(1).max(1);
@@ -957,6 +982,26 @@ where
     }
 }
 
+/// A locked credential is still present. Disconnect must also remove its
+/// crash-recovery sidecar, even if no token can be read for revocation.
+pub(crate) fn forget_if_present(root: &Path) -> Result<()> {
+    use solstone_core_sign_in_custody as custody;
+    let primary = crate::sign_in::MAIL_SIGN_IN_REL;
+    let renewal = format!("{primary}.renewal");
+    if !custody::exists(root, primary) && !custody::exists(root, &renewal) {
+        return Ok(());
+    }
+    if has_oauth_tokens(root) {
+        let _ = sign_out(root);
+    }
+    let _lock = acquire_credential_lock(root, &service_id(), Duration::from_secs(45))
+        .map_err(|_| EmailError::Busy)?;
+    for path in [primary, &renewal] {
+        custody::remove(root, path).map_err(|err| EmailError::Storage(err.to_string()))?;
+    }
+    Ok(())
+}
+
 /// Revoke any held refresh token (best-effort RFC 7009) and clear `config/email-sign-in.json`.
 pub fn sign_out(journal_root: &Path) -> bool {
     let http: Arc<dyn OAuthHttpClient> = Arc::new(SsrfHttpsClient::new());
@@ -1075,6 +1120,9 @@ mod tests {
             ],
         };
         assert!(is_permitted_imap_resource(&fastmail, "imap.fastmail.com"));
+        let mut google = fastmail.clone();
+        google.issuer = "https://accounts.google.com".to_owned();
+        assert!(!is_permitted_imap_resource(&google, "imap.fastmail.com"));
         assert!(!is_permitted_imap_resource(&fastmail, "evil.fastmail.com"));
         assert_eq!(
             matched_imap_resource(&fastmail, "IMAP.FASTMAIL.COM").as_deref(),
@@ -1207,6 +1255,15 @@ mod tests {
 
     #[test]
     fn exchange_persists_oauth_tokens_and_retries_once_on_imap_auth_rejection() {
+        exchange_fixture(false);
+    }
+
+    #[test]
+    fn a_lock_after_authorization_starts_preserves_the_previous_mailbox() {
+        exchange_fixture(true);
+    }
+
+    fn exchange_fixture(lock_before_finish: bool) {
         let _guard = ACTIVE_ATTEMPT_TEST_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
@@ -1259,6 +1316,31 @@ mod tests {
             "app.solstone:/callback?code=code-123&state={}&iss=https%3A%2F%2Fapi.fastmail.com",
             attempt.expected_state
         );
+        if lock_before_finish {
+            let root = dir.path();
+            let rel = crate::sign_in::MAIL_SIGN_IN_REL;
+            let marker = root.join(".test-locked-keyring");
+            solstone_core_sign_in_custody::store(root, rel, b"previous").unwrap();
+            let before = std::fs::read(root.join(rel)).unwrap();
+            std::fs::write(&marker, b"").unwrap();
+            let outcome = exchange_and_store_tokens_with(
+                root,
+                http.as_ref(),
+                &attempt,
+                Some(&callback),
+                Duration::from_secs(5),
+                &CallbackCopy::english(),
+            );
+            assert!(matches!(outcome, Err(EmailOAuthOutcome::Storage)));
+            std::fs::remove_file(marker).unwrap();
+            assert_eq!(before, std::fs::read(root.join(rel)).unwrap());
+            assert_eq!(
+                solstone_core_sign_in_custody::load(root, rel).unwrap(),
+                solstone_core_sign_in_custody::Loaded::Present(b"previous".to_vec())
+            );
+            cancel_active_attempt();
+            return;
+        }
         let cfg = exchange_and_store_tokens_with(
             dir.path(),
             http.as_ref(),

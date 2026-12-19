@@ -927,7 +927,7 @@ async fn bind_embedded_router(
     let weekly_heads_up_task =
         tokio::spawn(weekly_heads_up::subscribe_weekly_heads_up_until_stopped(
             Arc::clone(&producer_root),
-            push_portal,
+            push_portal.clone(),
             renewal_stop.clone(),
             Arc::clone(&producer_active),
         ));
@@ -936,6 +936,7 @@ async fn bind_embedded_router(
     let sign_in_holder_task = solstone_core_settings_web::start_sign_in_holder(
         service_root.clone(),
         Some(renewal_stop.clone()),
+        owner_notices::mail_keyring(service_root.clone(), push_portal, producer_active.clone()),
     );
     let location_recovery =
         recovery_watch::RecoveryWatch::new("map-maintenance", Arc::clone(&producer_root));
@@ -1145,12 +1146,15 @@ pub async fn bind_with_authorization(
         .to_owned();
     let weekly_heads_up_task = tokio::spawn(weekly_heads_up::subscribe_weekly_heads_up(
         options.journal_root.clone(),
-        push_portal,
+        push_portal.clone(),
     ));
     // The running journal holds mail sign-ins a computer with no key store
     // keeps only in memory.
-    let sign_in_holder_task =
-        solstone_core_settings_web::start_sign_in_holder(options.journal_root.clone(), None);
+    let sign_in_holder_task = solstone_core_settings_web::start_sign_in_holder(
+        options.journal_root.clone(),
+        None,
+        owner_notices::mail_keyring(options.journal_root.clone(), push_portal, Arc::new(|| true)),
+    );
     let door = door::DoorLifecycle::new(door::DoorStartOptions {
         journal_root: options.journal_root.clone(),
         port: options.door_port,

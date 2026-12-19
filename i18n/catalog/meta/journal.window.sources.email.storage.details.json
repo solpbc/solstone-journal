@@ -1,0 +1,16 @@
+{
+  "description": "Expandable sign-in storage details.",
+  "context": "Journal email source.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d37581c8ef1ed5374fa9c2f2e3ad639011684e961e8b4e51b4652598d8de17bb",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

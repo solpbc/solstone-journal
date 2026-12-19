@@ -1,0 +1,21 @@
+{
+  "description": "Google sign-in on a computer without protected storage.",
+  "context": "Journal email source. system is the operating system of the computer running the journal, e.g. ubuntu 24.04.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "system",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "28dd58c8db767413c368e790dd9724a018c8a3c910e9c7d9ccd942ce81729776",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

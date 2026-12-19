@@ -1,0 +1,21 @@
+{
+  "description": "Disclosure in the sign-in details fold for Microsoft and other mail providers using a plain file.",
+  "context": "Journal email source. system is the operating system of the computer running the journal, e.g. ubuntu 24.04.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "system",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5524ad262815e738b6d0023e4101b5883caba77c8c58c35d767b0948ad9f6d5c",
+  "max_length": 370,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

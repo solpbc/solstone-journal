@@ -5407,15 +5407,11 @@ journal.window.sources.email.gmail.needed.alert = ఈ జర్నల్‌క�
 
 journal.window.sources.email.gmail.needed.alert.nooffer = ఈ జర్నల్‌కు కొత్త Gmail కనెక్షన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
 
-journal.window.sources.email.gmail.needed.memory.alert = ఈ జర్నల్‌కు కొత్త Google సైన్-ఇన్ కావాలి. మీ జర్నల్ నడిచే కంప్యూటర్‌లో అది నడుస్తున్నంత వరకే మీ Google సైన్-ఇన్ ఉంచబడుతుంది. అందువల్ల అప్‌డేట్‌లతో సహా ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = ఈ జర్నల్‌కు కొత్త Gmail కనెక్షన్ కావాలి. మీ జర్నల్ నడిచే కంప్యూటర్‌లో అది నడుస్తున్నంత వరకే మీ Google సైన్-ఇన్ ఉంచబడింది. మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు సైన్-ఇన్ ముగిసింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
 
 journal.window.sources.email.gmail.needed.memory.password.intro = యాప్ పాస్‌వర్డ్ మీ జర్నల్ సెట్టింగ్‌లలో సేవ్ అవుతుంది. అందువల్ల రీస్టార్ట్ తర్వాత కూడా పనిచేస్తుంది. మీ సందేశాలు, ఎంపిక అలాగే ఉంటాయి.
 
-journal.window.sources.email.gmail.needed.memory.row = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త Google సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి లేదా యాప్ పాస్‌వర్డ్ వాడండి.
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = ఈ జర్నల్‌కు కొత్త Gmail కనెక్షన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
 
 journal.window.sources.email.gmail.needed.row = ఈ జర్నల్‌కు కొత్త Google సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి లేదా యాప్ పాస్‌వర్డ్ వాడండి.
 
@@ -5435,7 +5431,6 @@ journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
 journal.window.sources.email.gmail.reassure = మీ బ్రౌజర్‌లో Google తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు.
 
-journal.window.sources.email.gmail.reassure.memory = మీ బ్రౌజర్‌లో Google తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు. మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు.
 
 journal.window.sources.email.gmail.reconnect.error.account = మీరు { $expected }కు బదులుగా { $actual }లో సైన్ ఇన్ చేశారు. ఈ మెయిల్‌బాక్స్ కొనసాగించడానికి { $expected }తో సైన్ ఇన్ చేయండి. వేరే మెయిల్‌బాక్స్ కనెక్ట్ చేయాలంటే ముందు డిస్‌కనెక్ట్ చేయండి.
 
@@ -5515,7 +5510,6 @@ journal.window.sources.email.imap.row.attention.imap = మీ మెయిల్
 
 journal.window.sources.email.imap.row.attention.needed = ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు.
 
-journal.window.sources.email.imap.row.attention.needed.memory = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు.
 
 journal.window.sources.email.imap.row.attention.oauth = మీ మెయిల్ సైన్-ఇన్‌ను పునరుద్ధరించాలి. కొత్త సందేశాలు రావడం లేదు.
 
@@ -5555,7 +5549,6 @@ journal.window.sources.email.oauth.error.unavailable = ప్రస్తుత�
 
 journal.window.sources.email.oauth.needed.alert = ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. సింక్ కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-journal.window.sources.email.oauth.needed.memory.alert = ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. మీ జర్నల్ నడిచే కంప్యూటర్‌లో అది నడుస్తున్నంత వరకే మెయిల్ సైన్-ఇన్ ఉంచబడుతుంది. అందువల్ల అప్‌డేట్‌లతో సహా ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
 journal.window.sources.email.oauth.open.again = సైన్-ఇన్ పేజీని మళ్ళీ తెరవండి
 
@@ -7983,7 +7976,6 @@ journal.window.sources.email.microsoft.fold.storage.hardware = మీ జర్�
 
 journal.window.sources.email.microsoft.fold.storage.osstore = మీ ఖాతాకు మీ ఆపరేటింగ్ సిస్టమ్ ఇచ్చే రక్షణతో మీ Microsoft సైన్-ఇన్ సేవ్ అవుతుంది. అది బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా మళ్ళీ సైన్ ఇన్ చేయాల్సి రావచ్చు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
-journal.window.sources.email.microsoft.fold.storage.memory = మీ జర్నల్ నడిచే కంప్యూటర్‌లో, అది నడుస్తున్నంత వరకే మీ Microsoft సైన్-ఇన్ ఉంచబడుతుంది. డిస్క్‌కు ఎప్పుడూ రాయబడదు. అందువల్ల అప్‌డేట్‌లతో సహా, ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
 journal.window.sources.email.microsoft.fold.revoke = డిస్‌కనెక్ట్ చేస్తే మీ సేవ్ చేసిన Microsoft సైన్-ఇన్ తీసివేయబడుతుంది, సింక్ ఆగుతుంది. మీ Microsoft ఖాతా యాప్ అనుమతులలో (account.live.com/consent/Manage) కూడా ఎప్పుడైనా solstoneను తీసివేయవచ్చు.
 
@@ -7993,7 +7985,6 @@ journal.window.sources.email.microsoft.signin.starting = Microsoft సైన్-
 
 journal.window.sources.email.microsoft.reassure = వ్యక్తిగత Outlook.com, Hotmail, Live, MSN మెయిల్‌బాక్స్‌ల కోసం. మీ బ్రౌజర్‌లో Microsoft తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు.
 
-journal.window.sources.email.microsoft.reassure.memory = వ్యక్తిగత Outlook.com, Hotmail, Live, MSN మెయిల్‌బాక్స్‌ల కోసం. మీ బ్రౌజర్‌లో Microsoft తెరుచుకుంటుంది. కనుగొన్నవి మీరు సమీక్షించి, ఏవి స్వీకరించాలో ఎంచుకునే వరకు ఏదీ సింక్ కాదు. మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు.
 
 journal.window.sources.email.microsoft.code.entry = మరో పరికరంలో సైన్ ఇన్ చేస్తున్నారా? చిన్న కోడ్ వాడండి
 
@@ -8044,9 +8035,7 @@ journal.window.sources.email.microsoft.needed.row = ఈ జర్నల్‌క
 
 journal.window.sources.email.microsoft.needed.row.nooffer = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-journal.window.sources.email.microsoft.needed.memory.row = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి.
 
-journal.window.sources.email.microsoft.needed.memory.row.nooffer = మీ జర్నల్ ప్రతి రీస్టార్ట్ తర్వాత ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
 journal.window.sources.email.microsoft.row.attention.unreachable = ప్రస్తుతం Outlookతో కనెక్ట్ కాలేదు. కొత్తవి ఏవీ రావడం లేదు.
 
@@ -8060,9 +8049,7 @@ journal.window.sources.email.microsoft.needed.alert = ఈ జర్నల్‌�
 
 journal.window.sources.email.microsoft.needed.alert.nooffer = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
 
-journal.window.sources.email.microsoft.needed.memory.alert = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్ నడిచే కంప్యూటర్‌లో అది నడుస్తున్నంత వరకే మీ Microsoft సైన్-ఇన్ ఉంచబడుతుంది. అందువల్ల అప్‌డేట్‌లతో సహా ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-journal.window.sources.email.microsoft.needed.memory.alert.nooffer = ఈ జర్నల్ నడుస్తున్నంత వరకే మీ Microsoft సైన్-ఇన్‌ను ఉంచుకుంది. మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు సైన్-ఇన్ ముగిసింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
 
 journal.window.sources.email.microsoft.stopped.signin = Microsoftతో మళ్ళీ సైన్ ఇన్ చేయండి
 

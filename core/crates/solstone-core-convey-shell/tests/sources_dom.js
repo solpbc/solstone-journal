@@ -2340,7 +2340,7 @@ test('sources email row renders Microsoft stopped, needed, and unreachable atten
         attention_reason: 'microsoft_sign_in_needed', microsoft_sign_in_offered: true,
         sign_in_custody: { tier: 'memory_only', mechanism: 'ram' },
       },
-      key: 'journal.window.sources.email.microsoft.needed.memory.row',
+      key: 'journal.window.sources.email.microsoft.needed.row',
     },
     {
       body: {
