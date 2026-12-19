@@ -558,9 +558,21 @@ pub fn launch_command(
 /// descendants that exchange data over stdio, such as Cortex talent workers.
 pub fn launch_command_hosted(
     disposition: Disposition,
+    request: CommandLaunchRequest,
+    provenance: HostedLaunchProvenance,
+    terminate_fn: BoxedTerminateFn,
+) -> Result<LaunchAuthority, LaunchError> {
+    launch_command_hosted_with_inspection(disposition, request, provenance, terminate_fn, |pid| {
+        SystemProcessInstanceSource.inspect(pid)
+    })
+}
+
+fn launch_command_hosted_with_inspection(
+    disposition: Disposition,
     mut request: CommandLaunchRequest,
     provenance: HostedLaunchProvenance,
     terminate_fn: BoxedTerminateFn,
+    inspect: impl FnOnce(u32) -> InspectResult,
 ) -> Result<LaunchAuthority, LaunchError> {
     let admitted = admit_under_lock(
         &provenance.journal,
@@ -569,6 +581,7 @@ pub fn launch_command_hosted(
     )?;
     write_launch_intent(&admitted, &hosted_intent(&provenance))?;
     inject_hosted_provenance(&mut request.environment, &provenance);
+    let grouped = request.process_group;
     let mut authority = match launch(disposition, move || spawn_command(request), terminate_fn) {
         Ok(authority) => authority,
         Err(err) => {
@@ -576,22 +589,60 @@ pub fn launch_command_hosted(
             return Err(err);
         }
     };
-    let source = SystemProcessInstanceSource;
-    let identity = match source.inspect(authority.pid()) {
+    let identity = match inspect(authority.pid()) {
         InspectResult::Present { instance, uid, .. } => LaunchedProcessIdentity { instance, uid },
-        InspectResult::Absent | InspectResult::Unverifiable => {
-            let detail = match authority.terminate(Duration::from_secs(2)) {
-                Ok(()) => "exact launch identity unavailable".to_owned(),
-                Err(error) => error.to_string(),
+        observation @ (InspectResult::Absent | InspectResult::Unverifiable) => {
+            let group = rejected_group(&authority, grouped);
+            let detail = match poll_unidentified_child(observation, || authority.poll()) {
+                Ok(Some(_)) => String::new(),
+                Ok(None) => match authority.terminate(Duration::from_secs(2)) {
+                    Ok(()) => "exact launch identity unavailable".to_owned(),
+                    Err(error) => error.to_string(),
+                },
+                Err(error) => {
+                    // Without a child handle we cannot trust even the group
+                    // census. Do not let Drop invoke a numeric callback.
+                    drop(authority.inner.take());
+                    record_unidentified_admission_result(
+                        &provenance.journal,
+                        provenance.generation,
+                        &provenance.launch_id,
+                        AdmissionResultState::RejectedUnreaped {
+                            detail: error.to_string(),
+                        },
+                    )?;
+                    return Err(LaunchError::Terminate(error));
+                }
             };
-            record_unidentified_reject(&mut authority, &admitted, &provenance.launch_id, detail)?;
+            match finish_group_cleanup(group) {
+                Ok(()) => record_unidentified_reject(
+                    &mut authority,
+                    &admitted,
+                    &provenance.launch_id,
+                    detail,
+                )?,
+                Err(error) => record_unidentified_admission_result(
+                    &provenance.journal,
+                    provenance.generation,
+                    &provenance.launch_id,
+                    AdmissionResultState::RejectedUnreaped {
+                        detail: error.to_string(),
+                    },
+                )?,
+            }
             return Err(LaunchError::Admission(
                 "exact launch identity unavailable".into(),
             ));
         }
     };
     authority.bind_exact_identity(identity)?;
-    finish_hosted_admission(&mut authority, identity, &provenance, Some(&admitted))?;
+    finish_hosted_admission(
+        &mut authority,
+        identity,
+        &provenance,
+        Some(&admitted),
+        grouped,
+    )?;
     authority.set_admission_ticket(admitted.ticket(&provenance.launch_id));
     Ok(authority)
 }
@@ -656,7 +707,13 @@ pub fn launch_managed_hosted(
         }
     };
     if let Some(identity) = authority.exact_identity() {
-        finish_hosted_admission(&mut authority, identity, &provenance, Some(&admitted))?;
+        finish_hosted_admission(
+            &mut authority,
+            identity,
+            &provenance,
+            Some(&admitted),
+            false,
+        )?;
         authority.set_admission_ticket(admitted.ticket(&provenance.launch_id));
         return Ok(authority);
     }
@@ -1070,11 +1127,58 @@ fn inject_hosted_environment(
     }
 }
 
+// Remember members before the first possible reap. An exiting leader
+// can lose its children between the acknowledgement and tree census.
+fn rejected_group(
+    authority: &LaunchAuthority,
+    grouped: bool,
+) -> Option<(u32, super::super::InstanceCensus)> {
+    grouped.then(|| {
+        let pid = authority.pid();
+        let deadline = Instant::now() + Duration::from_secs(1);
+        (
+            pid,
+            SystemProcessInstanceSource.census_group(pid as i32, Some(deadline)),
+        )
+    })
+}
+
+fn finish_group_cleanup(
+    group: Option<(u32, super::super::InstanceCensus)>,
+) -> Result<(), LaunchError> {
+    let Some((pid, census)) = group else {
+        return Ok(());
+    };
+    super::terminate::finish_rejected_group(pid, census)
+        .map_err(|error| LaunchError::Terminate(io::Error::other(error)))
+}
+
+// A hosted caller may need to observe the exit itself. WNOWAIT also
+// keeps the leader's PID reserved until we decide how to clean up its group.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[allow(unsafe_code)]
+fn child_exit_pending(pid: u32) -> bool {
+    // SAFETY: waitid writes a siginfo_t to the supplied buffer. Zeroing it
+    // also covers a no-event return that leaves the buffer unchanged.
+    unsafe {
+        let mut info: libc::siginfo_t = std::mem::zeroed();
+        let flags = libc::WEXITED | libc::WNOHANG | libc::WNOWAIT;
+        libc::waitid(libc::P_PID, pid as libc::id_t, &mut info, flags) == 0
+            && info.si_pid() == pid as libc::pid_t
+    }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+fn child_exit_pending(_pid: u32) -> bool {
+    false
+}
+
 fn finish_hosted_admission(
     authority: &mut LaunchAuthority,
     identity: LaunchedProcessIdentity,
     provenance: &HostedLaunchProvenance,
     admitted: Option<&Admitted>,
+    grouped_raw: bool,
 ) -> Result<(), LaunchError> {
     let expected = AdmissionIdentity {
         generation: provenance.generation,
@@ -1086,7 +1190,10 @@ fn finish_hosted_admission(
     write_parent_loss_admission_spawn_identity(&provenance.journal, &expected)
         .map_err(|error| LaunchError::Admission(error.to_string().into()))?;
     let deadline = Instant::now() + provenance.acknowledgement_timeout;
-    loop {
+    while Instant::now() < deadline {
+        // Read the acknowledgement after observing exit so a worker that
+        // wrote its reply just before exiting can still be admitted.
+        let exited = child_exit_pending(identity.instance.pid);
         if Instant::now() >= deadline {
             break;
         }
@@ -1095,7 +1202,7 @@ fn finish_hosted_admission(
             provenance.generation,
             &provenance.launch_id,
         ) {
-            Ok(Some(ack)) if ack.identity == expected => {
+            Ok(Some(ack)) if ack.identity == expected && Instant::now() < deadline => {
                 let result = AdmissionResult {
                     schema: 1,
                     identity: Some(expected),
@@ -1112,12 +1219,15 @@ fn finish_hosted_admission(
             }
             Ok(Some(_)) => break,
             Ok(None) | Err(ParentLossAdmissionError::Json(_)) => {
+                if exited {
+                    break;
+                }
                 thread::sleep(Duration::from_millis(10));
             }
             Err(_) => break,
         }
     }
-    let (result_state, reaped) = match terminate_rejected_hosted_child(authority) {
+    let (result_state, reaped) = match terminate_rejected_hosted_child(authority, grouped_raw) {
         Ok(exit_code) => (
             AdmissionResultState::RejectedAndReaped { exit_code },
             exit_code.is_some(),
@@ -1150,6 +1260,7 @@ fn finish_hosted_admission(
 
 fn terminate_rejected_hosted_child(
     authority: &mut LaunchAuthority,
+    grouped_raw: bool,
 ) -> Result<Option<i32>, LaunchError> {
     #[cfg(any(test, feature = "test-hooks"))]
     if hosted_admission_test_fault() == Some(HostedAdmissionTestFault::ExactReap) {
@@ -1157,7 +1268,10 @@ fn terminate_rejected_hosted_child(
             "test hook forced exact reap failure".into(),
         ));
     }
-    authority.terminate_exact(Duration::from_secs(2))?;
+    let group = rejected_group(authority, grouped_raw);
+    let termination = authority.terminate_exact(Duration::from_secs(2));
+    finish_group_cleanup(group)?;
+    termination?;
     #[cfg(any(test, feature = "test-hooks"))]
     if hosted_admission_test_fault() == Some(HostedAdmissionTestFault::ExitProof) {
         return Err(LaunchError::Admission(
@@ -2317,6 +2431,261 @@ mod tests {
 
     #[cfg(all(test, feature = "full-tests"))]
     #[test]
+    fn raw_worker_exit_before_sampling_requires_wait_proof_and_preserves_live_cleanup() {
+        for mode in ["exited", "live", "lost"] {
+            let bed = JournalBed::new(mode);
+            let (ledger, generation, _) = admitting_generation(&bed.root);
+            let mut provenance = hosted(&bed, generation, "worker", None);
+            provenance.acknowledgement_timeout = Duration::from_secs(3);
+            let called = Arc::new(AtomicBool::new(false));
+            let mark = called.clone();
+            let start = Instant::now();
+            let result = launch_command_hosted_with_inspection(
+                Disposition::InheritedParentScope,
+                CommandLaunchRequest {
+                    program: "/bin/sh".into(),
+                    arguments: vec!["-c".into(), "read line; exit 75".into()],
+                    current_dir: Some(bed.root.clone()),
+                    environment: Default::default(),
+                    process_group: true,
+                    stdin_piped: mode == "live",
+                    stdout_piped: false,
+                    stderr_piped: false,
+                },
+                provenance,
+                Box::new(move |child, timeout| {
+                    mark.store(true, Ordering::Relaxed);
+                    kill_child(child, timeout)
+                }),
+                |pid| {
+                    if mode == "live" {
+                        return InspectResult::Unverifiable;
+                    }
+                    if mode == "lost" {
+                        nix::sys::wait::waitpid(nix::unistd::Pid::from_raw(pid as i32), None)
+                            .unwrap();
+                    } else {
+                        while !child_exit_pending(pid) {
+                            assert!(start.elapsed() < Duration::from_secs(2));
+                            thread::sleep(Duration::from_millis(1));
+                        }
+                    }
+                    InspectResult::Absent
+                },
+            );
+            assert!(result.is_err());
+            drop(result);
+            drop(admit_under_lock(&bed.root, Some(generation), Duration::from_secs(1)).unwrap());
+            assert!(start.elapsed() < Duration::from_secs(2));
+            assert_eq!(called.load(Ordering::Relaxed), mode == "live");
+            if mode == "lost" {
+                assert!(
+                    matches!(admission_result(&ledger, generation, "worker").state,
+                    AdmissionResultState::RejectedUnreaped {detail} if detail.contains(&io::Error::from_raw_os_error(libc::ECHILD).to_string()))
+                );
+            } else {
+                let record: AdmissionResult = serde_json::from_slice(
+                    &fs::read(
+                        ledger
+                            .generation_path(generation)
+                            .join("discharged/worker/result.json"),
+                    )
+                    .unwrap(),
+                )
+                .unwrap();
+                assert!(record.identity.is_none());
+                assert_eq!(
+                    record.state,
+                    AdmissionResultState::RejectedAndReaped {
+                        exit_code: Some(if mode == "live" { -9 } else { 75 })
+                    }
+                );
+            }
+        }
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn raw_worker_exit_ends_admission_but_matching_ack_preserves_wait_status() {
+        use std::os::unix::process::CommandExt;
+        enum Ack {
+            Missing,
+            Stale,
+            Expired,
+            Matching,
+        }
+        for (reply, with_member) in [
+            (Ack::Missing, false),
+            (Ack::Missing, true),
+            (Ack::Stale, true),
+            (Ack::Expired, true),
+            (Ack::Matching, false),
+        ] {
+            let ack = matches!(reply, Ack::Matching);
+            let bed = JournalBed::new("raw-exit");
+            let (ledger, generation, _) = admitting_generation(&bed.root);
+            let mut provenance = hosted(&bed, generation, "worker", None);
+            if matches!(reply, Ack::Expired) {
+                provenance.acknowledgement_timeout = Duration::ZERO;
+            }
+            let admitted =
+                admit_under_lock(&bed.root, Some(generation), Duration::from_secs(1)).unwrap();
+            write_launch_intent(&admitted, &hosted_intent(&provenance)).unwrap();
+            let called = Arc::new(AtomicBool::new(false));
+            let mark = called.clone();
+            let mut authority = launch(
+                Disposition::InheritedParentScope,
+                || {
+                    Command::new("/bin/sh")
+                        .args(["-c", "read line; exit 75"])
+                        .process_group(0)
+                        .stdin(Stdio::piped())
+                        .spawn()
+                },
+                Box::new(move |child, _| {
+                    mark.store(true, Ordering::Relaxed);
+                    child.kill().map_err(LaunchError::Terminate)
+                }),
+            )
+            .unwrap();
+            let InspectResult::Present { instance, uid, .. } =
+                SystemProcessInstanceSource.inspect(authority.pid())
+            else {
+                panic!("worker identity");
+            };
+            let identity = LaunchedProcessIdentity { instance, uid };
+            authority.bind_exact_identity(identity).unwrap();
+            if !matches!(reply, Ack::Missing) {
+                acknowledge_parent_loss_admission(
+                    &bed.root,
+                    AdmissionIdentity {
+                        generation,
+                        launch_id: provenance.launch_id.clone(),
+                        instance,
+                        uid,
+                        parent_launch_id: matches!(reply, Ack::Stale).then(|| "other".to_owned()),
+                    },
+                )
+                .unwrap();
+            }
+            // Own the extra group member directly so the test can reap it.
+            let mut member = with_member.then(|| {
+                Command::new("/bin/sleep")
+                    .arg("5")
+                    .process_group(instance.pid as i32)
+                    .spawn()
+                    .unwrap()
+            });
+            drop(authority.take_stdin());
+            let deadline = Instant::now() + Duration::from_secs(2);
+            while SystemProcessInstanceSource.inspect(instance.pid) != InspectResult::Absent {
+                assert!(Instant::now() < deadline);
+                thread::sleep(Duration::from_millis(1));
+            }
+            let start = Instant::now();
+            let result = finish_hosted_admission(
+                &mut authority,
+                identity,
+                &provenance,
+                Some(&admitted),
+                true,
+            );
+            assert!(start.elapsed() < Duration::from_secs(2));
+            if let Some(member) = member.as_mut() {
+                use std::os::unix::process::ExitStatusExt;
+                assert_eq!(member.wait().unwrap().signal(), Some(15));
+            }
+            assert!(!called.load(Ordering::Relaxed));
+            assert_eq!(result.is_ok(), ack);
+            if ack {
+                assert_eq!(
+                    admission_result(&ledger, generation, "worker").state,
+                    AdmissionResultState::Admitted
+                );
+                // A speaker helper needs the OS wait status, even if
+                // std::process::Child could return a cached one.
+                let Some(Inner::Raw { child, .. }) = authority.inner.take() else {
+                    panic!("expected raw child");
+                };
+                let pid = nix::unistd::Pid::from_raw(child.id() as i32);
+                assert_eq!(
+                    nix::sys::wait::waitpid(pid, None).unwrap(),
+                    nix::sys::wait::WaitStatus::Exited(pid, 75)
+                );
+                admitted.discharge("worker");
+            } else {
+                assert_eq!(authority.wait().unwrap(), 75);
+                let record: AdmissionResult = serde_json::from_slice(
+                    &fs::read(
+                        ledger
+                            .generation_path(generation)
+                            .join("discharged/worker/result.json"),
+                    )
+                    .unwrap(),
+                )
+                .unwrap();
+                assert_eq!(record.identity.unwrap().instance, instance);
+                assert_eq!(
+                    record.state,
+                    AdmissionResultState::RejectedAndReaped {
+                        exit_code: Some(75)
+                    }
+                );
+            }
+            drop(admitted);
+            assert!(outstanding(&ledger, generation).is_empty());
+        }
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn raw_worker_exit_live_rejection_cleans_a_term_resistant_descendant() {
+        use std::os::unix::process::CommandExt;
+        let bed = JournalBed::new("live-rejection");
+        let (ledger, generation, _) = admitting_generation(&bed.root);
+        let mut provenance = hosted(&bed, generation, "worker", None);
+        provenance.acknowledgement_timeout = Duration::ZERO;
+        let admitted =
+            admit_under_lock(&bed.root, Some(generation), Duration::from_secs(1)).unwrap();
+        write_launch_intent(&admitted, &hosted_intent(&provenance)).unwrap();
+        let called = Arc::new(AtomicBool::new(false));
+        let mark = called.clone();
+        let mut authority = launch(
+            Disposition::InheritedParentScope,
+            || Command::new("/bin/sh")
+                .args(["-c", r#"/bin/sh -c "trap '' TERM; echo \$\$ > tmp; /bin/mv tmp member; exec /bin/sleep 8" & wait"#])
+                .current_dir(&bed.root)
+                .process_group(0)
+                .spawn(),
+            Box::new(move |child, _| {
+                mark.store(true, Ordering::Relaxed);
+                child.kill().map_err(LaunchError::Terminate)
+            }),
+        ).unwrap();
+        let file = bed.root.join("member");
+        wait_for_file(&file);
+        let member: u32 = fs::read_to_string(file).unwrap().trim().parse().unwrap();
+        let InspectResult::Present { instance, uid, .. } =
+            SystemProcessInstanceSource.inspect(authority.pid())
+        else {
+            panic!("worker identity");
+        };
+        let identity = LaunchedProcessIdentity { instance, uid };
+        authority.bind_exact_identity(identity).unwrap();
+        let result =
+            finish_hosted_admission(&mut authority, identity, &provenance, Some(&admitted), true);
+        assert!(matches!(result, Err(LaunchError::Admission(_))));
+        assert!(!called.load(Ordering::Relaxed));
+        assert_eq!(
+            SystemProcessInstanceSource.inspect(member),
+            InspectResult::Absent
+        );
+        drop(admitted);
+        assert!(outstanding(&ledger, generation).is_empty());
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
     fn rejected_child_is_exactly_reaped_and_stale_ack_cannot_admit_it() {
         let bed = JournalBed::new("hosted-rejected-child");
         let (ledger, generation, _) = admitting_generation(&bed.root);
@@ -2436,7 +2805,7 @@ mod tests {
             complete_acknowledgement(file, expected);
         });
 
-        let finish = finish_hosted_admission(&mut authority, identity, &provenance, None);
+        let finish = finish_hosted_admission(&mut authority, identity, &provenance, None, false);
         writer.join().expect("acknowledgement writer");
         finish.expect("partial acknowledgement admits before deadline");
         assert!(matches!(
@@ -2485,7 +2854,7 @@ mod tests {
             complete_acknowledgement(file, expected);
         });
 
-        let error = finish_hosted_admission(&mut authority, identity, &provenance, None)
+        let error = finish_hosted_admission(&mut authority, identity, &provenance, None, false)
             .expect_err("late acknowledgement rejects child");
         writer.join().expect("acknowledgement writer");
         assert!(matches!(error, LaunchError::Admission(_)));
@@ -2515,7 +2884,7 @@ mod tests {
         let (file, _) = partial_acknowledgement(&ledger, generation, launch_id);
         complete_acknowledgement(file, expected);
 
-        let error = finish_hosted_admission(&mut authority, identity, &provenance, None)
+        let error = finish_hosted_admission(&mut authority, identity, &provenance, None, false)
             .expect_err("expired acknowledgement rejects child");
         assert!(matches!(error, LaunchError::Admission(_)));
         assert!(matches!(

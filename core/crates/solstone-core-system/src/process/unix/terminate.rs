@@ -347,6 +347,63 @@ pub(crate) fn retained_snapshot(
     snapshot(parent_pid, source, deadline).ok()
 }
 
+/// Finish only members observed while the rejected leader still pinned
+/// its group. After the reap, the numeric group ID is no longer authority.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn finish_rejected_group(
+    leader: u32,
+    group: InstanceCensus,
+) -> Result<(), TerminationError> {
+    let source = &SystemProcessInstanceSource;
+    let complete = matches!(group, InstanceCensus::Complete(_));
+    let (InstanceCensus::Complete(rows) | InstanceCensus::Incomplete(rows)) = group;
+    let mut births = HashMap::new();
+    let mut members = Vec::new();
+    for row in rows {
+        if row.instance.pid != leader && row.pgid == leader as i32 {
+            let pid = row.instance.pid as i32;
+            births.insert(pid, row.instance.birth);
+            members.push(Descendant {
+                pid,
+                ppid: row.ppid as i32,
+                pgid: Some(row.pgid),
+                uid: row.uid,
+            });
+        }
+    }
+    let guard = SignalGuard::current();
+    let mut remaining = live_descendants(&members, source);
+    for kind in [SignalKind::Terminate, SignalKind::Kill] {
+        if remaining.is_empty() {
+            break;
+        }
+        let (confirmed, _) = select_confirmed_descendants(&remaining, &births, source);
+        signal_descendants(&confirmed, kind, &guard);
+        remaining = wait_for_descendants(&remaining, Instant::now() + KILL_REAP_GRACE, source);
+    }
+    // A member can fork during shutdown. Observe the numeric group again
+    // only to withhold discharge, never to authorize another signal.
+    let empty = matches!(
+        source.census_group(leader as i32, Some(Instant::now() + KILL_REAP_GRACE)),
+        InstanceCensus::Complete(rows) if rows.is_empty()
+    );
+    if !complete || !remaining.is_empty() || !empty {
+        return Err(TerminationError::ProcessTreeNotReaped {
+            reason: "cleanup_unproven",
+            survivors: remaining,
+        });
+    }
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+pub(super) fn finish_rejected_group(
+    _leader: u32,
+    _group: super::super::InstanceCensus,
+) -> Result<(), TerminationError> {
+    Err(TerminationError::DescendantCoverageUnavailable)
+}
+
 /// Terminate one birth-bound child tree without process-group fallback.
 ///
 /// Every mutation is preceded by a fresh identity observation. A caller that
@@ -508,7 +565,8 @@ fn terminate_exact_unix(
         }
         Ok(None) => {}
     }
-    let evidence_snapshot = retained_snapshot(parent_pid, source, None);
+    let deadline = Instant::now() + timeout;
+    let evidence_snapshot = retained_snapshot(parent_pid, source, Some(deadline));
     let snapshot_uncertain = evidence_snapshot.is_none();
     let tree = evidence_snapshot.clone().unwrap_or(ProcessTreeSnapshot {
         parent_pid,
@@ -524,13 +582,13 @@ fn terminate_exact_unix(
         SignalKind::Terminate,
         &guard,
         source,
+        deadline,
     ) {
         return TerminationEvidence {
             result: Err(err),
             snapshot: evidence_snapshot,
         };
     }
-    let deadline = Instant::now() + timeout;
     let parent_exit = match wait_for_child(child, deadline) {
         Ok(exit) => exit,
         Err(err) => {
@@ -541,7 +599,15 @@ fn terminate_exact_unix(
         }
     };
     let Some(parent_exit) = parent_exit else {
-        let _ = signal_tree_exact(child, &tree, expected, SignalKind::Kill, &guard, source);
+        let _ = signal_tree_exact(
+            child,
+            &tree,
+            expected,
+            SignalKind::Kill,
+            &guard,
+            source,
+            deadline,
+        );
         let _ = wait_for_child(child, Instant::now() + KILL_REAP_GRACE);
         let _ = wait_for_descendants(&tree.descendants, Instant::now() + KILL_REAP_GRACE, source);
         return TerminationEvidence {
@@ -660,6 +726,7 @@ fn terminate_exact_unix_until(
         SignalKind::Terminate,
         &guard,
         source,
+        deadline,
     ) {
         return TerminationEvidence {
             result: Err(err),
@@ -676,7 +743,15 @@ fn terminate_exact_unix_until(
         }
     };
     let Some(parent_exit) = parent_exit else {
-        let _ = signal_tree_exact(child, &tree, expected, SignalKind::Kill, &guard, source);
+        let _ = signal_tree_exact(
+            child,
+            &tree,
+            expected,
+            SignalKind::Kill,
+            &guard,
+            source,
+            deadline,
+        );
         let _ = wait_for_child(child, deadline);
         let _ = wait_for_descendants(&tree.descendants, deadline, source);
         return TerminationEvidence {
@@ -818,7 +893,9 @@ fn wait_for_child(child: &mut Child, deadline: Instant) -> io::Result<Option<Exi
         if Instant::now() >= deadline {
             return Ok(None);
         }
-        std::thread::sleep(Duration::from_millis(10));
+        std::thread::sleep(
+            Duration::from_millis(10).min(deadline.saturating_duration_since(Instant::now())),
+        );
     }
 }
 
@@ -934,8 +1011,9 @@ fn signal_tree_exact(
     kind: SignalKind,
     guard: &SignalGuard,
     source: &dyn ProcessInstanceSource,
+    deadline: Instant,
 ) -> Result<(), TerminationError> {
-    let (confirmed, unproven) =
+    let (mut confirmed, unproven) =
         select_confirmed_descendants(&tree.descendants, &tree.descendant_births, source);
     if !unproven.is_empty() {
         return Err(TerminationError::ProcessTreeNotReaped {
@@ -954,10 +1032,28 @@ fn signal_tree_exact(
                 reason: "parent_unproven",
                 ..
             }
-        ) || child.try_wait()?.is_none()
-        {
+        ) {
             return Err(error);
         }
+        let until = if source.inspect(expected.pid) == InspectResult::Absent {
+            deadline.min(Instant::now() + Duration::from_secs(1))
+        } else {
+            Instant::now()
+        };
+        if wait_for_child(child, until)?.is_none() {
+            return Err(error);
+        }
+        // The census predates the wait. Never signal a PID on that old proof.
+        let live = live_descendants(&confirmed, source);
+        let (current, unproven) =
+            select_confirmed_descendants(&live, &tree.descendant_births, source);
+        if !unproven.is_empty() {
+            return Err(TerminationError::ProcessTreeNotReaped {
+                reason: "cleanup_unproven",
+                survivors: unproven,
+            });
+        }
+        confirmed = current;
     }
     signal_descendants(&confirmed, kind, guard);
     Ok(())
@@ -1422,6 +1518,214 @@ mod tests {
         let (confirmed, unproven) = select_confirmed_descendants(&[survivor], &births, &source);
         assert_eq!(confirmed, vec![survivor]);
         assert!(unproven.is_empty());
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn rejection_with_a_new_member_during_term_cannot_claim_cleanup() {
+        use std::io::{BufRead, BufReader};
+        use std::os::unix::process::CommandExt;
+        use std::process::{Command, Stdio};
+        let mut leader = Command::new("/bin/sh")
+            .args(["-c", "read line"])
+            .stdin(Stdio::piped())
+            .process_group(0)
+            .spawn()
+            .unwrap();
+        let pid = leader.id();
+        let mut member = Command::new("/bin/sh")
+            .args([
+                "-c",
+                "trap '/bin/sleep 1 & echo $!; exit 0' TERM; echo ready; while :; do :; done",
+            ])
+            .stdout(Stdio::piped())
+            .process_group(pid as i32)
+            .spawn()
+            .unwrap();
+        let mut lines = BufReader::new(member.stdout.take().unwrap()).lines();
+        assert_eq!(lines.next().unwrap().unwrap(), "ready");
+        let group = SystemProcessInstanceSource.census_group(pid as i32, None);
+        drop(leader.stdin.take());
+        leader.wait().unwrap();
+        let result = finish_rejected_group(pid, group);
+        if member.try_wait().unwrap().is_none() {
+            let _ = member.kill();
+        }
+        member.wait().unwrap();
+        let new_pid: u32 = lines.next().unwrap().unwrap().parse().unwrap();
+        assert!(matches!(
+            result,
+            Err(TerminationError::ProcessTreeNotReaped {
+                reason: "cleanup_unproven",
+                ..
+            })
+        ));
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while SystemProcessInstanceSource.inspect(new_pid) != InspectResult::Absent {
+            assert!(Instant::now() < deadline);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn exact_termination_charges_the_tree_census_to_both_deadlines() {
+        struct SlowCensus;
+        impl ProcessInstanceSource for SlowCensus {
+            fn inspect(&self, _: u32) -> InspectResult {
+                InspectResult::Absent
+            }
+            fn census(&self) -> InstanceCensus {
+                unreachable!()
+            }
+            fn census_tree(&self, _: u32, deadline: Option<Instant>) -> InstanceCensus {
+                let deadline = deadline.expect("termination must bound the census");
+                std::thread::sleep(deadline.saturating_duration_since(Instant::now()));
+                InstanceCensus::Incomplete(Vec::new())
+            }
+        }
+        for absolute in [false, true] {
+            let mut child = std::process::Command::new("/bin/sleep")
+                .arg("5")
+                .spawn()
+                .unwrap();
+            let InspectResult::Present { instance, .. } =
+                SystemProcessInstanceSource.inspect(child.id())
+            else {
+                panic!("child");
+            };
+            let budget = Duration::from_millis(250);
+            let start = Instant::now();
+            let result = if absolute {
+                terminate_exact_instance_until(&mut child, instance, start + budget, &SlowCensus)
+            } else {
+                terminate_exact_instance(&mut child, instance, budget, &SlowCensus)
+            };
+            let elapsed = start.elapsed();
+            child.kill().unwrap();
+            child.wait().unwrap();
+            assert!(result.is_err());
+            assert!(elapsed >= budget && elapsed < budget + Duration::from_millis(150));
+        }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn parent_absent_before_wait_status_still_cleans_the_verified_descendant() {
+        use std::process::{Command, Stdio};
+
+        use std::sync::atomic::{AtomicBool, Ordering};
+
+        struct GoneParent {
+            pid: u32,
+            lose_proof: bool,
+            observed: AtomicBool,
+        }
+        impl ProcessInstanceSource for GoneParent {
+            fn inspect(&self, pid: u32) -> InspectResult {
+                if pid == self.pid {
+                    self.observed.store(true, Ordering::Relaxed);
+                    InspectResult::Absent
+                } else if self.lose_proof && self.observed.load(Ordering::Relaxed) {
+                    InspectResult::Unverifiable
+                } else {
+                    SystemProcessInstanceSource.inspect(pid)
+                }
+            }
+            fn census(&self) -> InstanceCensus {
+                InstanceCensus::Incomplete(Vec::new())
+            }
+        }
+
+        let mut parent = Command::new("/bin/sh")
+            .args(["-c", "read line; exit 75"])
+            .stdin(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut sibling = Command::new("/bin/sleep").arg("5").spawn().unwrap();
+        let InspectResult::Present { instance, .. } =
+            SystemProcessInstanceSource.inspect(parent.id())
+        else {
+            panic!("parent");
+        };
+        let InspectResult::Present {
+            instance: other,
+            uid,
+            pgid,
+            ..
+        } = SystemProcessInstanceSource.inspect(sibling.id())
+        else {
+            panic!("descendant");
+        };
+        let pid = other.pid as i32;
+        let tree = ProcessTreeSnapshot {
+            parent_pid: instance.pid as i32,
+            parent_pgid: None,
+            descendants: vec![Descendant {
+                pid,
+                ppid: instance.pid as i32,
+                pgid,
+                uid,
+            }],
+            descendant_births: HashMap::from([(pid, other.birth)]),
+        };
+        let signal = |child: &mut Child, lose_proof, deadline| {
+            signal_tree_exact(
+                child,
+                &tree,
+                instance,
+                SignalKind::Terminate,
+                &SignalGuard::current(),
+                &GoneParent {
+                    pid: instance.pid,
+                    lose_proof,
+                    observed: AtomicBool::new(false),
+                },
+                deadline,
+            )
+        };
+        let start = Instant::now();
+        assert!(matches!(
+            signal(&mut parent, false, start),
+            Err(TerminationError::ProcessTreeNotReaped {
+                reason: "parent_unproven",
+                ..
+            })
+        ));
+        assert!(start.elapsed() < Duration::from_millis(500));
+        let input = parent.stdin.take().unwrap();
+        let closer = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(80));
+            drop(input);
+        });
+        let refused = signal(&mut parent, true, Instant::now() + Duration::from_secs(1));
+        closer.join().unwrap();
+        let exit = parent.wait().unwrap();
+        let untouched = sibling.try_wait().unwrap().is_none();
+        let result = signal(&mut parent, false, Instant::now() + Duration::from_secs(1));
+        let other_exit =
+            wait_for_child(&mut sibling, Instant::now() + Duration::from_millis(500)).unwrap();
+        if other_exit.is_none() {
+            let _ = sibling.kill();
+            sibling.wait().unwrap();
+        }
+        assert!(matches!(
+            refused,
+            Err(TerminationError::ProcessTreeNotReaped {
+                reason: "cleanup_unproven",
+                ..
+            })
+        ));
+        assert!(untouched);
+        result.unwrap();
+        assert_eq!(exit.code(), Some(75));
+        assert_eq!(
+            signal_aware_exit_code(&other_exit.expect("descendant survived")),
+            -15
+        );
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]
