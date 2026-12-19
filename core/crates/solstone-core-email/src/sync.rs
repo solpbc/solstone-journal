@@ -308,6 +308,11 @@ pub fn file_history_needs_owner(root: &Path, state: &SourceState) -> bool {
 /// Record a sync that stopped on `err`: persist attention for owner-actionable faults,
 /// or record transient retry telemetry without raising red `needs_attention`.
 pub fn record_sync_failure(root: &Path, err: &EmailError) -> Result<()> {
+    // Missing Google access is derived by the holder at read time. A child
+    // cannot know if an install or promotion has just superseded its read.
+    if matches!(err, EmailError::GmailSignInNeeded) {
+        return Ok(());
+    }
     if let Some(reason) = err.attention_reason() {
         return record_attention(root, reason);
     }
@@ -2572,6 +2577,9 @@ pub(crate) fn live_start(
     tier: solstone_core_sign_in_custody::Tier,
     memory_holder: bool,
 ) -> Result<LiveStart> {
+    // Read the account and its temporary marker together with respect to
+    // install, promotion and disconnect. Release before opening the network.
+    let _lock = store::try_hold_sync_lock(root)?;
     let Some(creds) = store::read_credentials(root)? else {
         return Err(EmailError::NotConnected);
     };
@@ -2583,7 +2591,7 @@ pub(crate) fn live_start(
     let held_by_journal = !memory_holder
         && cfg.auth_mode.is_gmail_api()
         && (state.temporary_google
-            || (tier == solstone_core_sign_in_custody::Tier::MemoryOnly
+            || ((scheduled || tier == solstone_core_sign_in_custody::Tier::MemoryOnly)
                 && !root.join(crate::sign_in::GMAIL_SIGN_IN_REL).exists()));
     if held_by_journal && !scheduled {
         return Err(EmailError::SignInHeldByJournal);
@@ -2592,19 +2600,13 @@ pub(crate) fn live_start(
         return Ok(LiveStart::Skip(skipped_report(&state)));
     }
     if scheduled && crate::sign_in::blocked_by_keyring(root, cfg.auth_mode) {
-        let _lock = store::try_hold_sync_lock(root)?;
-        let mut current = store::read_state(root)?;
-        if store::read_credentials(root)?.as_ref() == Some(&creds)
-            && current.attention_reason.is_none()
-            && !current.scan_paused
-            && store::read_choice(root)?.is_some()
-            && crate::sign_in::blocked_by_keyring(root, cfg.auth_mode)
-        {
+        if !state.scan_paused && store::read_choice(root)?.is_some() {
+            let mut current = state;
             current.missed_for_lock = true;
             store::write_state(root, &current)?;
             return Err(EmailError::SignInStoreUnavailable);
         }
-        return Ok(LiveStart::Skip(skipped_report(&current)));
+        return Ok(LiveStart::Skip(skipped_report(&state)));
     }
     Ok(LiveStart::Open(cfg))
 }

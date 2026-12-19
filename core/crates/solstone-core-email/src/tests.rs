@@ -5061,6 +5061,18 @@ fn a_memory_only_computer_leaves_a_sign_in_mailbox_to_the_running_journal() {
     let root = dir.path();
     scan_api(root, parity_mail().api);
 
+    let lock = store::hold_sync_lock(root).unwrap();
+    assert!(matches!(
+        sync::live_start(root, true, Tier::Hardware, false),
+        Err(crate::error::EmailError::Busy)
+    ));
+    drop(lock);
+    // The scheduled child sees protection before the holder does.
+    assert!(matches!(
+        sync::live_start(root, true, Tier::Hardware, false).unwrap(),
+        sync::LiveStart::Skip(_)
+    ));
+    sync::record_sync_failure(root, &crate::error::EmailError::GmailSignInNeeded).unwrap();
     let skipped = sync::live_start(root, true, Tier::MemoryOnly, false).unwrap();
     let sync::LiveStart::Skip(report) = skipped else {
         panic!("the scheduled child opened a mailbox the running journal holds");

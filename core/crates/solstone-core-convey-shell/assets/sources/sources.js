@@ -3094,6 +3094,24 @@
     };
     opts.last = payload;
     render(doc, root, payload, opts);
+    if (opts.later && payload.email.body && payload.email.body.attention_reason === 'keyring_locked') {
+      // Only re-read the affected source. Keep the open list stable until
+      // there is a change, then update both the row and the waiting entry.
+      const refresh = async () => {
+        if (ended() || opts.last !== payload) return;
+        if (doc.visibilityState !== 'hidden') {
+          const entry = await fetchEndpoint(opts.fetch, EMAIL, ended);
+          if (!entry || opts.last !== payload || ended()) return;
+          if (!emailFailed(entry) && entry.body.attention_reason !== 'keyring_locked') {
+            payload.email = entry;
+            render(doc, root, payload, opts);
+            return;
+          }
+        }
+        opts.later(refresh);
+      };
+      opts.later(refresh);
+    }
     if (typeof opts.ready === 'function' && !opts.reported) {
       opts.reported = true;
       opts.ready(readiness(results[0]));
@@ -3162,6 +3180,7 @@
       }
     }
     const state = stateFor(ctx.fetch);
+    if (typeof ctx.setTimeout === 'function') state.later = (fn) => ctx.setTimeout(fn, 15000);
     state.ended = () => ctx.disposed;
     state.ready = ctx.ready;
     state.location = global.location;

@@ -466,11 +466,26 @@ pub fn in_memory(journal: &Path, rel: &str) -> bool {
 /// A file actually depends on the locked key, including a pending renewal.
 #[must_use]
 pub fn needs_unlock(journal: &Path, rel: &str) -> bool {
-    !in_memory(journal, rel)
-        && [rel.to_owned(), format!("{rel}.renewal")]
-            .iter()
-            .any(|name| fs::read(journal.join(name)).is_ok_and(|b| seal::is_sealed(&b)))
-        && matches!(read_key_state(journal), KeyState::Locked)
+    if in_memory(journal, rel) || !matches!(read_key_state(journal), KeyState::Locked) {
+        return false;
+    }
+    let Ok(Some(key)) = read_key_file(journal) else {
+        return false;
+    };
+    let Ok(primary) = fs::read(journal.join(rel)) else {
+        return false;
+    };
+    let matches_key = |bytes: &[u8]| {
+        seal::Envelope::parse(bytes).is_some_and(|e| e.key_id == key.key_id && e.well_formed())
+    };
+    if seal::is_sealed(&primary) {
+        matches_key(&primary)
+    } else {
+        // A renewal only participates when the primary is present.
+        serde_json::from_slice::<serde_json::Value>(&primary).is_ok_and(|v| v.is_object())
+            && fs::read(journal.join(format!("{rel}.renewal")))
+                .is_ok_and(|bytes| matches_key(&bytes))
+    }
 }
 
 /// Serialize promotion with provider writes and removals, including refresh
@@ -607,11 +622,21 @@ fn store_locked(journal: &Path, rel: &str, path: &Path, bytes: &[u8]) -> io::Res
     match ensure_key(journal)? {
         WriteKey::Ready(key, key_id) => {
             let sealed = seal::Envelope::seal(&key, &key_id, rel, bytes)?;
+            // Check a replacement before publication. An unsuccessful change
+            // of account must never publish the rejected account on restart.
+            let previous = memory::get(journal, rel);
+            if previous.is_some() {
+                verify_candidate(journal, rel, bytes, &sealed)?;
+            }
             ensure_config_dir(journal)?;
             atomic_replace(path, &sealed, AtomicWriteOptions { mode: Some(0o600) })
                 .map_err(|err| io::Error::other(err.to_string()))?;
-            if in_memory(journal, rel) {
-                verify_promotion(journal, rel, bytes)?;
+            if let Some(previous) = previous {
+                // On promotion also verify the durable bytes before handing
+                // scheduled work back to the child.
+                if previous == bytes && fs::read(path)? != sealed {
+                    return Err(io::Error::other("could not verify saved sign-in"));
+                }
                 memory::remove(journal, rel);
             }
             Ok(())
@@ -648,9 +673,9 @@ fn store_without_key(journal: &Path, rel: &str, path: &Path, bytes: &[u8]) -> io
 
 // Bypass both the token and open key caches. A failed verification must
 // leave the working sign-in available for the next recovery turn.
-fn verify_promotion(journal: &Path, rel: &str, bytes: &[u8]) -> io::Result<()> {
+fn verify_candidate(journal: &Path, rel: &str, bytes: &[u8], sealed: &[u8]) -> io::Result<()> {
     if let KeyState::Open { key, key_id, .. } = read_key(journal, false)
-        && let Some(envelope) = seal::Envelope::parse(&fs::read(journal.join(rel))?)
+        && let Some(envelope) = seal::Envelope::parse(sealed)
         && envelope.key_id == key_id
         && envelope.open(&key, rel).as_deref() == Some(bytes)
     {

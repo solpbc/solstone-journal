@@ -2304,6 +2304,35 @@ test('source signal honesty: Oura attention, non-photo folder repair, degraded d
   assert.ok(waitingBand.className.includes('is-active-only'), 'active-upload-only waiting strip uses neutral style');
 });
 
+test('the open Sources list refreshes only a locked email row and stops when it recovers', async () => {
+  const { doc, root } = documentFor();
+  const pending = [];
+  const calls = [];
+  let locked = true;
+  const opts = {
+    now: NOW, timeZone: ZONE, layout: 'wide',
+    later: (fn) => pending.push(fn),
+    fetch: async (url) => {
+      calls.push(url);
+      if (url !== '/app/sources/api/email') return { status: 404, json: async () => ({}) };
+      return { status: 200, json: async () => ({
+        source: 'email', state: locked ? 'needs_attention' : 'on', phase: locked ? 'needs_attention' : 'steady',
+        provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya@example.com', connected: true,
+        sign_in_custody: { system: 'ubuntu 24.04' }, attention_reason: locked ? 'keyring_locked' : null,
+      }) };
+    },
+  };
+  await sources.load(doc, root, opts);
+  const label = globalThis.JournalI18n.render('journal.window.sources.email.keyring.row', [['system', 'ubuntu 24.04']]);
+  assert.ok(root.textContent.includes(label));
+  calls.length = 0;
+  locked = false;
+  await pending.shift()();
+  assert.deepStrictEqual(calls, ['/app/sources/api/email']);
+  assert.ok(!root.textContent.includes(label));
+  assert.strictEqual(pending.length, 0);
+});
+
 test('sources email row renders Microsoft stopped, needed, and unreachable attention copy by offer and custody tier', () => {
   const i18n = journalContext({}).JournalI18n;
   const t = (key, args) => i18n.render(key, args || []);

@@ -57,6 +57,11 @@ impl Envelope {
             .filter(|e| e.solstone_sealed == 1)
     }
 
+    pub(crate) fn well_formed(&self) -> bool {
+        hex_decode(&self.nonce).is_some_and(|n| n.len() == NONCE_LEN)
+            && hex_decode(&self.ciphertext).is_some_and(|body| body.len() >= AES_256_GCM.tag_len())
+    }
+
     pub(crate) fn open(&self, key: &[u8; 32], rel: &str) -> Option<Vec<u8>> {
         let opening = LessSafeKey::new(UnboundKey::new(&AES_256_GCM, key).ok()?);
         let nonce: [u8; NONCE_LEN] = hex_decode(&self.nonce)?.try_into().ok()?;

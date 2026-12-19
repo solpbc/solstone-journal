@@ -401,3 +401,45 @@ fn a_temporary_failure_never_removes_the_shared_key_or_claims_a_plain_file_was_s
         );
     });
 }
+
+#[test]
+fn failed_account_replacement_never_publishes_the_rejected_account() {
+    with_host(bare_host, true, || {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let rel = "config/gmail-sign-in.json";
+        store(root, rel, b"first").unwrap();
+        *HOST_SOURCE.lock().unwrap() = Some(hardware_host);
+        *HOST.get().unwrap().lock().unwrap() = None;
+        MACHINE.store(0, Ordering::SeqCst);
+        assert!(store(root, rel, b"second").is_err());
+        assert_eq!(load(root, rel).unwrap(), Loaded::Present(b"first".to_vec()));
+        assert!(!root.join(rel).exists());
+        set_host_source_for_tests(Some(hardware_host));
+        MACHINE.store(1, Ordering::SeqCst);
+        assert_eq!(load(root, rel).unwrap(), Loaded::Absent);
+    });
+}
+
+#[test]
+fn a_locked_key_cannot_help_an_orphaned_malformed_or_foreign_file() {
+    with_host(hardware_host, true, || {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let rel = "config/microsoft-sign-in.json";
+        let renewal = format!("{rel}.renewal");
+        store(root, &renewal, DOC).unwrap();
+        let sealed = fs::read(root.join(&renewal)).unwrap();
+        set_host_source_for_tests(Some(hardware_host));
+        MACHINE.store(0, Ordering::SeqCst);
+        assert!(!needs_unlock(root, rel));
+        fs::write(root.join(rel), DOC).unwrap();
+        assert!(needs_unlock(root, rel));
+        fs::write(root.join(rel), br#"{"solstone_sealed":1}"#).unwrap();
+        assert!(!needs_unlock(root, rel));
+        let mut foreign: serde_json::Value = serde_json::from_slice(&sealed).unwrap();
+        foreign["key_id"] = "different".into();
+        fs::write(root.join(rel), foreign.to_string()).unwrap();
+        assert!(!needs_unlock(root, rel));
+    });
+}
