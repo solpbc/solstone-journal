@@ -76,6 +76,28 @@ pub(crate) fn discharge_if_reaped(child: &mut Child, ticket: &mut Option<Admissi
     }
 }
 
+/// How long a launch waits for the exit status of a child already seen gone.
+const EXIT_STATUS_TIMEOUT: Duration = Duration::from_secs(1);
+
+/// Poll a child whose launch could not sample its identity. An exiting process
+/// leaves the process table before its parent can reap it, so a child observed
+/// `Absent` is given a bounded wait for its exit status. A child that could not
+/// be verified may still be running and is polled once. `Ok(None)` means no
+/// exit was proven.
+pub(super) fn poll_unidentified_child<T>(
+    observation: InspectResult,
+    mut poll: impl FnMut() -> io::Result<Option<T>>,
+) -> io::Result<Option<T>> {
+    let deadline = Instant::now() + EXIT_STATUS_TIMEOUT;
+    loop {
+        let status = poll()?;
+        if status.is_some() || observation != InspectResult::Absent || Instant::now() >= deadline {
+            return Ok(status);
+        }
+        thread::sleep(Duration::from_millis(1));
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 enum TerminationMode {
     Legacy,
@@ -224,17 +246,14 @@ impl ManagedProcess {
         if exact {
             delay_exact_identity_observation_for_test(&options.environment);
             let source = SystemProcessInstanceSource;
-            let observation = if force_exact_identity_unavailable_for_test(&options.environment) {
-                InspectResult::Unverifiable
-            } else {
-                source.inspect(pid)
-            };
+            let observation = forced_exact_identity_observation_for_test(&options.environment)
+                .unwrap_or_else(|| source.inspect(pid));
             match observation {
                 InspectResult::Present { instance, uid, .. } => {
                     process.termination_mode = TerminationMode::Exact(instance);
                     process.exact_identity = Some(LaunchedProcessIdentity { instance, uid });
                 }
-                _ => match process.child.try_wait() {
+                _ => match poll_unidentified_child(observation, || process.child.try_wait()) {
                     Ok(Some(_)) => {
                         process.termination_mode = TerminationMode::ExactExited;
                     }
@@ -582,19 +601,26 @@ fn force_exact_spawn_wait_failure_for_test(environment: &BTreeMap<OsString, OsSt
     }
 }
 
-/// Force the live-but-unverifiable exact-spawn branch only for an explicitly
-/// opted-in debug test process.
-fn force_exact_identity_unavailable_for_test(environment: &BTreeMap<OsString, OsString>) -> bool {
+/// Force what an exact spawn observes of its child, only for an explicitly
+/// opted-in debug test process: `1` for unverifiable, `absent` for gone.
+fn forced_exact_identity_observation_for_test(
+    environment: &BTreeMap<OsString, OsString>,
+) -> Option<InspectResult> {
     #[cfg(debug_assertions)]
     {
-        environment
-            .get(OsStr::new("SOLSTONE_TEST_EXACT_SPAWN_FORCE_UNVERIFIABLE"))
-            .is_some_and(|value| value == "1")
+        match environment
+            .get(OsStr::new("SOLSTONE_TEST_EXACT_SPAWN_FORCE_UNVERIFIABLE"))?
+            .to_str()?
+        {
+            "1" => Some(InspectResult::Unverifiable),
+            "absent" => Some(InspectResult::Absent),
+            _ => None,
+        }
     }
     #[cfg(not(debug_assertions))]
     {
         let _ = environment;
-        false
+        None
     }
 }
 

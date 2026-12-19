@@ -19,7 +19,9 @@ use super::super::{
 };
 #[cfg(any(test, feature = "test-hooks"))]
 use super::super::{HostedAdmissionTestFault, hosted_admission_test_fault};
-use super::spawn::{ManagedProcess, discharge_if_reaped, remove_launch_only_environment};
+use super::spawn::{
+    ManagedProcess, discharge_if_reaped, poll_unidentified_child, remove_launch_only_environment,
+};
 use crate::lifecycle::{
     AdmissionIdentity, AdmissionIntent, AdmissionResult, AdmissionResultState, AdmissionTicket,
     Discharger, HOSTED_GENERATION_ENV, HOSTED_LAUNCH_ID_ENV, HOSTED_LAUNCHER_PID_ENV,
@@ -765,36 +767,39 @@ fn finish_generation_child_admission(
                 authority.bind_exact_identity(id)?;
                 id
             }
-            InspectResult::Absent | InspectResult::Unverifiable => match authority.poll() {
-                Ok(Some(exit_code)) => {
-                    record_unidentified_admission_result(
-                        journal,
-                        generation,
-                        launch_id,
-                        AdmissionResultState::RejectedAndReaped {
-                            exit_code: Some(exit_code),
-                        },
-                    )?;
-                    admitted.discharge(launch_id);
-                    return Ok(false);
-                }
-                Ok(None) => {
-                    if retire {
-                        let _ = authority.terminate_exact(Duration::from_secs(2));
+            observation @ (InspectResult::Absent | InspectResult::Unverifiable) => {
+                match poll_unidentified_child(observation, || authority.poll()) {
+                    Ok(Some(exit_code)) => {
+                        record_unidentified_admission_result(
+                            journal,
+                            generation,
+                            launch_id,
+                            AdmissionResultState::RejectedAndReaped {
+                                exit_code: Some(exit_code),
+                            },
+                        )?;
+                        admitted.discharge(launch_id);
+                        return Ok(false);
                     }
-                    return Err(LaunchError::Admission(
-                        "exact launch identity unavailable".into(),
-                    ));
-                }
-                Err(error) => {
-                    if retire {
-                        let _ = authority.terminate_exact(Duration::from_secs(2));
+                    Ok(None) => {
+                        if retire {
+                            let _ = authority.terminate_exact(Duration::from_secs(2));
+                        }
+                        return Err(LaunchError::Admission(
+                            "exact launch identity unavailable".into(),
+                        ));
                     }
-                    return Err(LaunchError::Admission(
-                        format!("failed to poll child without an exact identity: {error}").into(),
-                    ));
+                    Err(error) => {
+                        if retire {
+                            let _ = authority.terminate_exact(Duration::from_secs(2));
+                        }
+                        return Err(LaunchError::Admission(
+                            format!("failed to poll child without an exact identity: {error}")
+                                .into(),
+                        ));
+                    }
                 }
-            },
+            }
         },
     };
 
@@ -1858,6 +1863,98 @@ mod tests {
         assert_eq!(service.wait().expect("wait"), 0);
         drop(service);
         assert_eq!(outstanding(&ledger, generation), ["service-root"]);
+    }
+
+    /// Admit a scripted generation child whose pid names no process.
+    #[cfg(all(test, feature = "full-tests"))]
+    fn admit_absent_child(
+        bed: &JournalBed,
+        launch_id: &str,
+        poll: impl FnMut() -> io::Result<Option<i32>> + Send + 'static,
+    ) -> Result<bool, LaunchError> {
+        const NO_SUCH_PID: u32 = 999_999_999;
+        assert_eq!(
+            SystemProcessInstanceSource.inspect(NO_SUCH_PID),
+            InspectResult::Absent
+        );
+        let admitted = admit_under_lock(&bed.root, None, GENERATION_CHILD_LOCK_TIMEOUT)?;
+        let intent = AdmissionIntent::new(admitted.generation, launch_id.to_owned(), None, None);
+        write_launch_intent(&admitted, &intent)?;
+        let mut authority = LaunchAuthority::scripted(NO_SUCH_PID, poll, |_| Ok(()));
+        finish_generation_child_admission(&mut authority, &admitted, launch_id, true)
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn a_child_gone_before_its_exit_is_reported_is_an_exit() {
+        let bed = JournalBed::new("late-exit-status");
+        let (ledger, generation, _) = admitting_generation(&bed.root);
+        let mut polls = 0;
+        let admitted = admit_absent_child(&bed, "late-exit", move || {
+            polls += 1;
+            Ok((polls > 3).then_some(75))
+        })
+        .expect("a gone child is an exit");
+        assert!(!admitted, "there is nothing left to reap");
+        assert_eq!(outstanding(&ledger, generation), Vec::<String>::new());
+        let result: AdmissionResult = serde_json::from_slice(
+            &fs::read(
+                ledger
+                    .generation_path(generation)
+                    .join("discharged/late-exit/result.json"),
+            )
+            .expect("result"),
+        )
+        .expect("parse result");
+        assert_eq!(
+            result.state,
+            AdmissionResultState::RejectedAndReaped {
+                exit_code: Some(75)
+            }
+        );
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn a_child_that_never_reports_its_exit_is_refused_in_bounded_time() {
+        let bed = JournalBed::new("no-exit-status");
+        let (ledger, generation, _) = admitting_generation(&bed.root);
+        let began = Instant::now();
+        admit_absent_child(&bed, "no-exit", || Ok(None)).expect_err("no exit was proven");
+        assert!(began.elapsed() < GENERATION_CHILD_LOCK_TIMEOUT);
+        assert_eq!(outstanding(&ledger, generation), ["no-exit"]);
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn a_managed_child_gone_before_its_exit_is_reported_is_an_exit() {
+        let bed = JournalBed::new("managed-late-exit-status");
+        let (ledger, generation, _) = admitting_generation(&bed.root);
+        let request = || {
+            let mut request = managed_command(&bed, &["/bin/sh", "-c", "sleep 0.05; exit 75"]);
+            request.options.environment.insert(
+                OsString::from("SOLSTONE_TEST_EXACT_SPAWN_FORCE_UNVERIFIABLE"),
+                OsString::from("absent"),
+            );
+            request
+        };
+        let mut child = launch_managed_generation_child(
+            Disposition::InheritedParentScope,
+            &bed.root,
+            "managed-late-exit".to_owned(),
+            request(),
+            false,
+        )
+        .unwrap_or_else(|_| panic!("a gone generation child is an exit"));
+        assert_eq!(child.poll().expect("poll"), Some(75));
+        let mut hosted_child = launch_managed_hosted(
+            Disposition::InheritedParentScope,
+            request(),
+            hosted(&bed, generation, "hosted-late-exit", None),
+        )
+        .expect("a gone hosted child is an exit");
+        assert_eq!(hosted_child.poll().expect("poll"), Some(75));
+        assert_eq!(outstanding(&ledger, generation), Vec::<String>::new());
     }
 
     #[cfg(all(test, feature = "full-tests"))]
