@@ -498,6 +498,17 @@ impl DailyCoveragePass {
     }
 
     pub fn read_day(&self, journal: &Path, day: &str) -> Result<DailyCoverage, String> {
+        self.read_day_for_discovery(journal, day)?
+            .require_readable()
+    }
+
+    /// Keep the valid units available to finish an interrupted publication.
+    /// The ordinary readers still reject the whole day on a unit read error.
+    pub fn read_day_for_discovery(
+        &self,
+        journal: &Path,
+        day: &str,
+    ) -> Result<DailyCoverage, String> {
         read_daily_coverage_core(
             journal,
             day,
@@ -527,7 +538,24 @@ fn read_daily_coverage_with_cache(
     let configs = daily_configs_in(journal, talent, apps, locale)?;
     let facets =
         solstone_core_facets::list_declared_facet_names(journal).map_err(|e| e.to_string())?;
-    read_daily_coverage_unlocked(journal, day, &configs, &facets, cache, locale, None, None)
+    read_daily_coverage_unlocked(journal, day, &configs, &facets, cache, locale, None, None)?
+        .require_readable()
+}
+
+impl DailyCoverage {
+    fn require_readable(self) -> Result<Self, String> {
+        if let Some(unit) = self
+            .units
+            .iter()
+            .find(|u| u.state == CoverageState::Unreadable)
+        {
+            return Err(unit
+                .reason_code
+                .clone()
+                .unwrap_or_else(|| "daily coverage is unreadable".into()));
+        }
+        Ok(self)
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -579,6 +607,15 @@ fn read_daily_coverage_unlocked(
             solstone_core_segment::day_holds_only_backfill_streams(journal, day)
         })
     };
+    let unreadable = |name: &str, facet: Option<&str>, reason: String| UnitCoverage {
+        identity: DailyUnitIdentity::new(day, name, facet.map(str::to_owned)),
+        evidence_revision: String::new(),
+        contract_digest: String::new(),
+        state: CoverageState::Unreadable,
+        reason_code: Some(reason),
+        earlier_version: None,
+        owed_by: None,
+    };
     let mut units = Vec::new();
     for config in configs {
         if config.metadata.get("multi_facet") == Some(&Value::Bool(true)) {
@@ -590,18 +627,21 @@ fn read_daily_coverage_unlocked(
                 }
                 let facet_historical_only =
                     active.contains(facet) && !non_historical_active.contains(facet);
-                units.push(read_unit_coverage_cached_with_backfill(
-                    journal,
-                    day,
-                    &today,
-                    now_dt,
-                    config,
-                    Some(facet),
-                    cache,
-                    evidence_pass,
-                    &mut is_backfill_only,
-                    &mut || facet_historical_only,
-                )?);
+                units.push(
+                    read_unit_coverage_cached_with_backfill(
+                        journal,
+                        day,
+                        &today,
+                        now_dt,
+                        config,
+                        Some(facet),
+                        cache,
+                        evidence_pass,
+                        &mut is_backfill_only,
+                        &mut || facet_historical_only,
+                    )
+                    .unwrap_or_else(|e| unreadable(&config.key, Some(facet), e)),
+                );
             }
         } else {
             if config.key == "morning_briefing"
@@ -618,18 +658,21 @@ fn read_daily_coverage_unlocked(
                 continue;
             }
             let day_facets_historical_only = !active.is_empty() && non_historical_active.is_empty();
-            units.push(read_unit_coverage_cached_with_backfill(
-                journal,
-                day,
-                &today,
-                now_dt,
-                config,
-                None,
-                cache,
-                evidence_pass,
-                &mut is_backfill_only,
-                &mut || day_facets_historical_only,
-            )?);
+            units.push(
+                read_unit_coverage_cached_with_backfill(
+                    journal,
+                    day,
+                    &today,
+                    now_dt,
+                    config,
+                    None,
+                    cache,
+                    evidence_pass,
+                    &mut is_backfill_only,
+                    &mut || day_facets_historical_only,
+                )
+                .unwrap_or_else(|e| unreadable(&config.key, None, e)),
+            );
         }
     }
     let state = if units.iter().any(|u| u.state == CoverageState::Unreadable) {

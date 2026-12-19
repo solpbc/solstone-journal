@@ -193,7 +193,7 @@ fn read_coverage(
         roots.revalidate()?;
     }
     if let Some(pass) = coverage_pass {
-        return pass.read_day(journal, day);
+        return pass.read_day_for_discovery(journal, day);
     }
     match roots {
         Some(roots) => {
@@ -1824,6 +1824,16 @@ fn inspect_day_with_capabilities(
                 p = daily_priority(priority(day, None, today, explicit), &coverage);
                 p.band = sources.ask.band(p.band);
             }
+        }
+        if let Some(bad) = coverage
+            .units
+            .iter()
+            .find(|u| u.state == CoverageState::Unreadable)
+        {
+            return Err(bad
+                .reason_code
+                .clone()
+                .unwrap_or_else(|| "daily coverage is unreadable".into()));
         }
         let mut permanently_held_daily = BTreeSet::new();
         work.candidates.extend(daily_retries(
@@ -7665,7 +7675,7 @@ mod tests {
             |v: &serde_json::Value| format!("{:x}", Sha256::digest(serde_json::to_vec(v).unwrap()));
         let legacy = json!({"version":1,"identity":unit.identity,"status":"failed",
             "evidence_revision":unit.evidence_revision,"contract_digest":unit.contract_digest,"frozen_packet":packet,"packet_digest":digest(&packet),
-            "use_id":"second","lock_token":"second","generated_result":{"response":"{}"},
+            "use_id":"second","lock_token":"second","generated_result":{"response":json!({"entities":[{"entity_id":"ada","decisions":[{"op":"add","content":"First note"}]},{"entity_id":"bob","decisions":[{"op":"add","content":"First note"}]}]}).to_string()},
             "action_plan":{"actions":actions,"no_output":false},"receipts":[
                 {"kind":"owner_action","action_id":format!("0:{}",digest(&actions[0])),"token":"first","state":"committed"},
                 {"kind":"owner_action","action_id":format!("1:{}",digest(&actions[1])),"token":"second","state":"started"}
@@ -7684,7 +7694,32 @@ mod tests {
         assert_eq!(std::fs::read(&file).unwrap(), initial);
         assert_eq!(std::fs::read_to_string(&owner).unwrap(), original);
         drop(claim);
+        // The window after reservation and before worker startup also
+        // has a free execution lock. The older prefix does not authorize us.
+        let mut reserved = legacy.clone();
+        reserved["status"] = json!("unfinished");
+        reserved["evidence_revision"] = json!("old");
+        reserved["receipts"].as_array_mut().unwrap().pop();
+        let waiting = serde_json::to_vec(&reserved).unwrap();
+        std::fs::write(&file, &waiting).unwrap();
         run();
+        assert_eq!(std::fs::read(&file).unwrap(), waiting);
+        assert_eq!(std::fs::read_to_string(&owner).unwrap(), original);
+        std::fs::write(&file, &initial).unwrap();
+
+        // An unreadable sibling must remain unreadable and unmodified,
+        // while the valid publication can still finish.
+        let sibling = coverage
+            .units
+            .iter()
+            .find(|u| u.identity.name == "entities:entities_review")
+            .unwrap();
+        let broken = io::daily_unit_record_path(journal, &sibling.identity);
+        std::fs::write(&broken, b"{").unwrap();
+        assert!(daily_coverage::read_daily_coverage(journal, day).is_err());
+        run();
+        assert_eq!(std::fs::read(&broken).unwrap(), b"{");
+        std::fs::remove_file(&broken).unwrap();
         let saved = io::observe_daily_unit_record(journal, &unit.identity)
             .unwrap()
             .unwrap();

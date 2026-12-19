@@ -997,6 +997,67 @@ pub fn prepare_publication(
     Ok((batches, Value::Object(outcome)))
 }
 
+/// Recheck the pending effects against the frozen observations and the
+/// decisions actually returned for this entity. Never select new targets.
+pub(crate) fn retained_batch_matches(
+    journal: &Path,
+    day: &str,
+    state: &ObserverState,
+    entries: &[Value],
+    batch: &solstone_core_facets::PreparedObservationBatch,
+) -> Option<()> {
+    use solstone_core_entity::{
+        apply_ops_to_parsed, parse_observation_content, serialize_observation_rows,
+    };
+    let id = &batch.entity_id;
+    let entries: Vec<_> = entries
+        .iter()
+        .filter(|e| e["entity_id"].as_str() == Some(id))
+        .collect();
+    if entries.is_empty() || !state.served_ids.contains(id) {
+        return None;
+    }
+    let operations: Vec<_> = entries
+        .into_iter()
+        .filter_map(|e| e["decisions"].as_array())
+        .flatten()
+        .collect();
+    let candidates = if operations.iter().any(|op| !op["relation"].is_null()) {
+        attached_entities(journal, &batch.facet).ok()?.1
+    } else {
+        Vec::new()
+    };
+    let empty = BTreeSet::new();
+    let context = OperationContext {
+        entity_id: id,
+        candidates: &candidates,
+        shown_ids: state.shown_observation_ids.get(id).unwrap_or(&empty),
+    };
+    let mut seen = Vec::new();
+    let mut clean = Vec::new();
+    for op in operations {
+        if let (Some(value), _) = clean_operation(op, &mut seen, &context).ok()? {
+            clean.push(value);
+        }
+    }
+    let before = parse_observation_content(batch.before.as_deref().unwrap_or_default()).ok()?;
+    let (mut expected, counts, _) = apply_ops_to_parsed(&before, &clean, Some(day)).ok()?;
+    if counts != batch.counts {
+        return None;
+    }
+    let planned = parse_observation_content(&batch.after).ok()?.full_rows;
+    // Observation time is assigned during preparation. For new rows it
+    // cannot be reproduced by running the operation against the snapshot.
+    for (row, saved) in expected
+        .iter_mut()
+        .zip(&planned)
+        .skip(before.full_rows.len())
+    {
+        row.observed_at = saved.observed_at;
+    }
+    (serialize_observation_rows(&expected) == batch.after).then_some(())
+}
+
 fn attached_entities(
     journal: &Path,
     facet: &str,

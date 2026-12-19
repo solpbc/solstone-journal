@@ -1098,12 +1098,18 @@ mod tests {
             "bad_token",
             "no_op",
             "lost_acceptance",
+            "mismatch",
+            "invalid",
         ] {
             let root = tempfile::tempdir().unwrap();
             let (context, prepared, id) = observer_fixture_noted_by(root.path(), "model");
             let journal = &context.journal;
             let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
-            let response = observer_output(1, "Prefers concise updates", "Weekly notes");
+            let response = if scenario == "no_op" {
+                json!({"entities":[{"entity_id":"ada","decisions":[]}]}).to_string()
+            } else {
+                observer_output(1, "Prefers concise updates", "Weekly notes")
+            };
             let ops = if scenario == "no_op" {
                 vec![]
             } else {
@@ -1135,6 +1141,13 @@ mod tests {
             ];
             record.receipts.push(json!({"kind":"owner_action","action_id":daily::action_key(0,&actions[0]).unwrap(),"token":if scenario=="bad_token" {"other"} else {"old"},"state":"started"}));
             record.action_plan = Some(json!({"actions":actions,"no_output":false}));
+            if scenario == "mismatch" {
+                record.generated_result.as_mut().unwrap()["response"] =
+                    json!(observer_output(1, "Prefers concise updates", "Unrelated"));
+            }
+            if scenario == "invalid" {
+                record.generated_result.as_mut().unwrap()["response"] = json!("{}");
+            }
             io::save_daily_unit_record(journal, &record).unwrap();
             let mut unit = UnitCoverage {
                 identity: id.clone(),
@@ -1178,7 +1191,10 @@ mod tests {
                 .unwrap();
             }
             let original = fs::read(&path).ok();
-            if matches!(scenario, "edit" | "duplicate" | "deleted" | "bad_token") {
+            if matches!(
+                scenario,
+                "edit" | "duplicate" | "deleted" | "bad_token" | "mismatch" | "invalid"
+            ) {
                 assert!(
                     !finish_interrupted(journal, &unit, &|| Ok(())),
                     "{scenario}"

@@ -453,11 +453,12 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                         .as_ref()
                         .is_some_and(|r| r.has_uncommitted_started_receipt());
                     let changed = record.as_ref().is_some_and(|r| {
-                        solstone_core_system::daily_coverage::observation_inputs_changed(
-                            r,
-                            &unit.evidence_revision,
-                            &unit.contract_digest,
-                        )
+                        r.resuming_publication()
+                            || solstone_core_system::daily_coverage::observation_inputs_changed(
+                                r,
+                                &unit.evidence_revision,
+                                &unit.contract_digest,
+                            )
                     });
                     let conflicting = changed
                         || record.as_ref().is_some_and(|r| {

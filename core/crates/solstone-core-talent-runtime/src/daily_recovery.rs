@@ -104,6 +104,14 @@ fn validated(journal: &Path, record: &DailyUnitRecord) -> Option<daily_prepare::
     let packet = record.frozen_packet.as_ref()?;
     let identity = &record.identity;
     let token = record.lock_token.as_deref().filter(|s| !s.is_empty())?;
+    // An Unfinished reservation with only an older token's prefix can
+    // still be waiting for its worker to acquire the execution claim.
+    if record.status == DailyUnitStatus::Unfinished
+        && !record.resuming_publication()
+        && record.receipts.last()?["token"] != token
+    {
+        return None;
+    }
     if daily_prepare::packet_digest(packet) != record.packet_digest.as_deref()?
         || record.receipts.is_empty()
         || record.generated_result.is_none()
@@ -127,6 +135,21 @@ fn validated(journal: &Path, record: &DailyUnitRecord) -> Option<daily_prepare::
     {
         return None;
     }
+    let response = record
+        .generated_result
+        .as_ref()?
+        .get("response")?
+        .as_str()?;
+    let (spec, state) = stage.as_ref()?;
+    if let Some(commit) = spec.commit {
+        let parsed = (commit.parse)(response, &prepared, state).ok()?;
+        (commit.commit)(parsed, &prepared, state).ok()?;
+    }
+    let observer_response = if prepared.name == "entities:entity_observer" {
+        Some(serde_json::from_str::<Value>(response).ok()?)
+    } else {
+        None
+    };
     let mut targets = BTreeSet::new();
     for (i, action) in plan.actions.iter().enumerate() {
         if let Some(receipt) = record.receipts.get(i) {
@@ -150,8 +173,20 @@ fn validated(journal: &Path, record: &DailyUnitRecord) -> Option<daily_prepare::
         }
         match action {
             Action::Observation { batch } if prepared.name == "entities:entity_observer" => {
+                let crate::contract::PrePostState::EntityObserver(snapshot) = state else {
+                    return None;
+                };
+                let entries = observer_response.as_ref()?.get("entities")?.as_array()?;
+                if i >= record.receipts.len() || record.receipts[i]["state"] != "committed" {
+                    crate::entities::observer::retained_batch_matches(
+                        journal,
+                        &identity.day,
+                        snapshot,
+                        entries,
+                        batch,
+                    )?;
+                }
                 if !targets.insert(&batch.entity_dir)
-                    || !matches!(&stage, Some((_, crate::contract::PrePostState::EntityObserver(state))) if state.served_ids.contains(&batch.entity_id))
                     || prepared
                         .config
                         .get("_daily_observation_before")?

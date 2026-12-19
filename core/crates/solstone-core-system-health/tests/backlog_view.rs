@@ -1353,6 +1353,30 @@ fn backlog_view_review_unit_lifecycle_states() {
         .unwrap();
     assert!(partial.stuck);
     assert_eq!(partial.lifecycle_state.as_deref(), Some("exhausted"));
+    observer.status = solstone_core_journal_io::DailyUnitStatus::Unfinished;
+    observer.reason_code = Some("daily_publication_recovery".into());
+    let coverage = solstone_core_system::daily_coverage::read_daily_coverage(root, day).unwrap();
+    observer.evidence_revision = coverage
+        .units
+        .iter()
+        .find(|u| u.identity == observer.identity)
+        .unwrap()
+        .evidence_revision
+        .clone();
+    solstone_core_journal_io::save_daily_unit_record(root, &observer).unwrap();
+    let between = view(root, 30);
+    assert!(
+        between
+            .days
+            .iter()
+            .find(|d| d.day == day)
+            .unwrap()
+            .why
+            .iter()
+            .any(|u| u.name == "entities:entity_observer"
+                && u.stuck
+                && u.lifecycle_state.as_deref() == Some("exhausted"))
+    );
 }
 
 #[test]
