@@ -548,3 +548,95 @@ fn fetch_reads_an_entry_whose_file_was_indexed_again_and_says_so() {
         .unwrap();
     assert_eq!(fresh["reindexed_since_search"], Value::Null);
 }
+
+/// On a glow a possible name also needs the glows category; audio is as before.
+#[cfg(feature = "glow-dev")]
+#[test]
+fn a_glow_possible_name_needs_the_glows_category_as_well() {
+    use crate::permissions::{PermissionDecision, evaluate_connection_read};
+    use crate::possible_names::ConnectionPossibleNames;
+    use solstone_core_possible_names::possible_name_label;
+
+    let journal = Journal::new();
+    journal.entity("friar", "Friar", "alpha");
+    journal.entity("ana", "Ana Lima", "alpha");
+    // Audio: Friar. Glow: Ana Lima, on the owner's own words.
+    journal.segment("090000_300", None);
+    journal.possible_names("090000_300", &[(4, "Fryer", "friar", "Friar")]);
+    let glow = solstone_core_segment::glow::runs::voice_fixture(
+        journal.path(),
+        &[(0, &[3; 3200])],
+        &[],
+        false,
+    );
+    fs::write(
+        glow.join("glow-0.gtext"),
+        format!(
+            "{}\n{}\n",
+            json!({"raw": "glow-0.gwav", "_solstone_processing": {
+                "schema": "solstone.processing.v1", "handler": "transcribe",
+                "state": "analyzed", "input_size": 3244}}),
+            json!({"start": "00:00:01", "speaker": 1, "text": SPOKEN})
+        ),
+    )
+    .unwrap();
+    let sidecar = Sidecar::new(
+        "test-1",
+        SidecarSource {
+            file: "glow-0.gtext".to_owned(),
+            sha256: source_sha256(&glow, "glow-0.gtext").unwrap(),
+        },
+        "rev",
+        1,
+        vec![SidecarEntry {
+            sentence: 1,
+            start_byte: 18,
+            end_byte: 22,
+            heard: "anna".to_owned(),
+            entity_id: "ana".to_owned(),
+            name: "Ana Lima".to_owned(),
+        }],
+    );
+    solstone_core_possible_names::write(&glow, &sidecar).unwrap();
+    journal.index();
+
+    let audio = journal.segment_dir("090000_300");
+    let rel = |dir: &Path| {
+        format!(
+            "{}/talents/possible_names.json",
+            dir.strip_prefix(journal.path()).unwrap().display()
+        )
+    };
+    // (labels, indexed row, search hits) for the glow, then for the audio.
+    let reads = |categories: &[&str]| {
+        journal.grant_categories(categories, whole());
+        let PermissionDecision::Snapshot(snapshot) =
+            evaluate_connection_read(journal.path(), CONNECTION)
+        else {
+            panic!("no snapshot for {categories:?}");
+        };
+        let names = ConnectionPossibleNames::new(journal.path(), &snapshot);
+        let read = |dir: &Path, name: &str, query: &str| {
+            (
+                names.labels(dir).is_some(),
+                names
+                    .indexed(&rel(dir), 0, &possible_name_label(name))
+                    .is_some(),
+                possible_name_hits(&journal.search(query, 10, None)).len(),
+            )
+        };
+        (
+            read(&glow, "Ana Lima", "Lima"),
+            read(&audio, "Friar", "Friar"),
+        )
+    };
+    let none = (false, false, 0);
+    let all = (true, true, 1);
+    assert_eq!(reads(&["transcripts", "entities"]), (none, all));
+    assert_eq!(reads(&["transcripts", "entities", "glows"]), (all, all));
+    // Without transcripts nothing labels or finds either recording; the row is
+    // checked only after the transcripts category admits it.
+    let (glow_reads, audio_reads) = reads(&["glows", "entities"]);
+    assert_eq!((glow_reads.0, glow_reads.2), (false, 0));
+    assert_eq!((audio_reads.0, audio_reads.2), (false, 0));
+}

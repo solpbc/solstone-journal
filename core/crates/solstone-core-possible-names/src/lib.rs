@@ -192,7 +192,7 @@ pub fn write(segment_dir: &Path, sidecar: &Sidecar) -> Result<(), WriteError> {
 /// Lowercase hex SHA-256 of a transcript file's current bytes: the value a
 /// sidecar's `source.sha256` must hold for its entries to be shown.
 pub fn source_sha256(segment_dir: &Path, file: &str) -> io::Result<String> {
-    if !is_transcript_file_name(file) {
+    if !is_source_file_name(file) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             format!("{file:?} is not a transcript file name"),
@@ -216,11 +216,20 @@ fn is_transcript_file_name(name: &str) -> bool {
         && solstone_core_format::content::speech_transcript_name(name)
 }
 
+/// A file a sidecar may name as its source: a speech transcript, or a glow's
+/// voice transcript (`glow-N.gtext`, `glow-run-N.gtext`). Only possible names
+/// accept the glow form; other transcript readers do not.
+fn is_source_file_name(name: &str) -> bool {
+    is_transcript_file_name(name)
+        || (!name.contains(['/', '\\'])
+            && solstone_core_segment::glow::is_voice_transcript_name(name))
+}
+
 fn check_contract(sidecar: &Sidecar) -> Result<(), String> {
     if sidecar.schema != POSSIBLE_NAMES_SCHEMA {
         return Err(format!("schema must be {POSSIBLE_NAMES_SCHEMA}"));
     }
-    if !is_transcript_file_name(&sidecar.source.file) {
+    if !is_source_file_name(&sidecar.source.file) {
         return Err(format!(
             "source file {:?} is not a transcript in the segment",
             sidecar.source.file
@@ -537,12 +546,53 @@ fn merged_in(retired: &solstone_core_entity::RetiredEntities, entity_id: &str) -
     }
 }
 
+/// Why a segment has no transcript for possible names to address.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoSpeechTranscript {
+    /// No speech transcript, or no single one to choose.
+    None,
+    /// A glow with several separate voice clips; its possible names would
+    /// need one file per clip.
+    GlowVoiceClips,
+}
+
+impl NoSpeechTranscript {
+    /// The reason a skipped run records.
+    #[must_use]
+    pub fn reason(self) -> &'static str {
+        match self {
+            Self::None => "no_transcript",
+            Self::GlowVoiceClips => "glow_voice_clips",
+        }
+    }
+}
+
 /// The speech transcript a segment's possible names address: `audio.jsonl`
 /// when the segment has one, otherwise its only speech transcript. `None` when
 /// it has none, or several and no `audio.jsonl`. An imported AI chat is never
-/// speech, so it is never addressed.
+/// speech, so it is never addressed. For a glow see [`find_speech_transcript`].
 #[must_use]
 pub fn speech_transcript(segment_dir: &Path) -> Option<String> {
+    find_speech_transcript(segment_dir).ok()
+}
+
+/// [`speech_transcript`], saying why there is none. A segment with a
+/// `glow.json` is read only as a glow: its single voice transcript
+/// (`solstone_core_segment::glow::voice_transcript`), never its other files,
+/// and nothing when the glow is not published.
+pub fn find_speech_transcript(segment_dir: &Path) -> Result<String, NoSpeechTranscript> {
+    use solstone_core_segment::glow::{VoiceTranscript, voice_transcript};
+    if segment_dir.join("glow.json").try_exists().unwrap_or(true) {
+        return match voice_transcript(segment_dir) {
+            VoiceTranscript::One { file, .. } => Ok(file),
+            VoiceTranscript::Several => Err(NoSpeechTranscript::GlowVoiceClips),
+            VoiceTranscript::None => Err(NoSpeechTranscript::None),
+        };
+    }
+    audio_speech_transcript(segment_dir).ok_or(NoSpeechTranscript::None)
+}
+
+fn audio_speech_transcript(segment_dir: &Path) -> Option<String> {
     let origin = solstone_core_journal_io::segment_origin(segment_dir);
     let mut names = fs::read_dir(segment_dir)
         .ok()?
@@ -601,7 +651,18 @@ pub fn live_entries_with(
             return Vec::new();
         }
     };
-    if sidecar.entries.is_empty() || !is_transcript_file_name(&sidecar.source.file) {
+    if sidecar.entries.is_empty() || !is_source_file_name(&sidecar.source.file) {
+        return Vec::new();
+    }
+    // A glow's entries hold only while its published voice transcript is
+    // still the file they were chosen from.
+    if !is_transcript_file_name(&sidecar.source.file)
+        && !matches!(
+            solstone_core_segment::glow::voice_transcript(segment_dir),
+            solstone_core_segment::glow::VoiceTranscript::One { ref file, .. }
+                if *file == sidecar.source.file
+        )
+    {
         return Vec::new();
     }
     let Ok(bytes) = fs::read(segment_dir.join(&sidecar.source.file)) else {

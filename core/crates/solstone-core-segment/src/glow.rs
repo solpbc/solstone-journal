@@ -393,6 +393,69 @@ pub fn seek_ms(row: &Value) -> u64 {
         .map_or(0, |s| (s * 1000.).round() as u64)
 }
 
+/// A glow's voice transcript, as [`voice_transcript`] selects it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum VoiceTranscript {
+    /// The one transcript: `file` inside the segment, reading the voice input
+    /// `raw` (for parts joined into one run, its first part).
+    One { file: String, raw: String },
+    /// No transcript to read: the glow is unpublished, has no voice, or its
+    /// voice is not transcribed, was silent, or is a run not yet accepted.
+    None,
+    /// Several separate voice clips, each with its own transcript.
+    Several,
+}
+
+/// Whether `name` is the shape of a glow voice transcript file:
+/// `glow-N.gtext`, or `glow-run-N.gtext` for joined parts.
+pub fn is_voice_transcript_name(name: &str) -> bool {
+    numbered_extension(name) == Some("gtext") || runs::is_run_output(Path::new(name))
+}
+
+/// The single voice transcript file of this published glow. Its header names
+/// the `.gwav` as `raw` and carries an analyzed transcribe record; for joined
+/// parts it is the run's file, and only once the run is accepted. Every reader
+/// that labels a glow's speech uses this one selection.
+pub fn voice_transcript(dir: &Path) -> VoiceTranscript {
+    let Some(glow) = load(dir) else {
+        return VoiceTranscript::None;
+    };
+    let voice_runs = glow.voice_runs();
+    let run = match voice_runs.as_slice() {
+        [] => return VoiceTranscript::None,
+        [run] => run,
+        _ => return VoiceTranscript::Several,
+    };
+    let raw = run[0].file.as_str();
+    let path = if run.len() > 1 {
+        match (runs::accepted(dir, run), runs::run_name(raw)) {
+            (Some(true), Some(name)) => dir.join(name),
+            _ => return VoiceTranscript::None,
+        }
+    } else {
+        dir.join(raw).with_extension("gtext")
+    };
+    let Some(header) = read(&path).and_then(|bytes| {
+        serde_json::from_slice::<Value>(bytes.split(|b| *b == b'\n').next()?).ok()
+    }) else {
+        return VoiceTranscript::None;
+    };
+    let record = &header["_solstone_processing"];
+    match path.file_name().and_then(|name| name.to_str()) {
+        Some(file)
+            if header["raw"] == raw
+                && record["handler"] == "transcribe"
+                && record["state"] == "analyzed" =>
+        {
+            VoiceTranscript::One {
+                file: file.to_owned(),
+                raw: raw.to_owned(),
+            }
+        }
+        _ => VoiceTranscript::None,
+    }
+}
+
 /// Only regular, segment-local private derivatives can be evidence.
 pub fn private_file(raw: &Path, ext: &str) -> Option<PathBuf> {
     if !is_input(raw) || !matches!(ext, "gfaces" | "gnpz" | "gtext") {

@@ -11,6 +11,10 @@
 //! spelling). Each entity keeps one action per segment: its best route,
 //! preferring a capitalized mid-sentence occurrence, then the earliest. Every
 //! other entity matched on the same span is a competitor.
+//!
+//! The gate keeps capitalized mid-sentence words. A capitalized word opening a
+//! sentence is kept only as a person's recorded alias that no other entity
+//! matches and that is not an everyday word ([`SENTENCE_START_HOMOGRAPHS`]).
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::LazyLock;
@@ -108,6 +112,8 @@ pub(crate) struct Action {
     pub in_segment_derived: bool,
     /// The entity is filed under one of the segment's own facets.
     pub segment_facet: bool,
+    /// The entity's type is [`SENTENCE_START_TYPE`].
+    pub person: bool,
 }
 
 impl Action {
@@ -117,7 +123,18 @@ impl Action {
             return Some("product");
         }
         if !(self.cap && !self.sentence_start) {
-            return Some("not_capitalized_mid_sentence");
+            if !(self.cap && SENTENCE_START_ALIAS && self.route == Route::Alias) {
+                return Some("not_capitalized_mid_sentence");
+            }
+            if !self.person {
+                return Some("sentence_start_not_person");
+            }
+            if !self.competitors.is_empty() {
+                return Some("sentence_start_competitor");
+            }
+            if SENTENCE_START_HOMOGRAPHS.contains(&compact(&self.heard).as_str()) {
+                return Some("sentence_start_homograph");
+            }
         }
         if matches!(self.route, Route::Phonetic | Route::Spelling) && !self.all_words_cap {
             return Some("not_every_word_capitalized");
@@ -383,6 +400,7 @@ pub(crate) fn find_actions(
                         product: is_product(&entity.name),
                         in_segment_derived: false,
                         segment_facet: false,
+                        person: entity.entity_type == SENTENCE_START_TYPE,
                     };
                     best.insert(index, (rank, action));
                 }

@@ -9,8 +9,10 @@
 //! the connection may reach (resolved with [`available_facets`], the same
 //! resolution `list_facets` and `list_entities` use). Without the entities
 //! category it gets no label and no search hit, and refused rows never count
-//! toward a total or a cursor. One instance serves one
-//! response: every entry in it is checked against one view of the registry.
+//! toward a total or a cursor. On a glow, a possible name labels the owner's
+//! own words, so the grant must also include the glows category. One instance
+//! serves one response: every entry in it is checked against one view of the
+//! registry.
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -18,8 +20,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use solstone_core_indexer_query::{AdmittedCategory, PossibleNameAdmission};
 use solstone_core_possible_names::{
-    LiveEntry, LiveSegments, PossibleNameLabels, Viewer, possible_name_label, sidecar_path,
-    transcript_labels,
+    LiveEntry, LiveSegments, PossibleNameLabels, Viewer, possible_name_label,
+    segment_dir_for_indexed_path, sidecar_path, transcript_labels,
 };
 
 use crate::dispatch::available_facets;
@@ -67,6 +69,14 @@ impl ConnectionPossibleNames {
             .contains(&AdmittedCategory::Entities)
     }
 
+    /// Whether this connection may see a possible name on this segment
+    /// beyond the entities category: a glow's also needs the glows category.
+    /// A segment whose `glow.json` can't be checked counts as a glow.
+    fn reaches(&self, segment_dir: &Path) -> bool {
+        !segment_dir.join("glow.json").try_exists().unwrap_or(true)
+            || self.snapshot.categories.contains(&AdmittedCategory::Glows)
+    }
+
     /// Labels a transcript read shows this connection, bound into its version.
     pub(crate) fn labels(&self, segment_dir: &Path) -> Option<PossibleNameLabels> {
         if !self.entities()
@@ -75,6 +85,7 @@ impl ConnectionPossibleNames {
                 .categories
                 .contains(&AdmittedCategory::Transcripts)
             || !sidecar_path(segment_dir).exists()
+            || !self.reaches(segment_dir)
         {
             return None;
         }
@@ -84,7 +95,10 @@ impl ConnectionPossibleNames {
     /// The entry a stored search row stands for, if this connection may see
     /// it now and its segment is still live.
     pub(crate) fn indexed(&self, rel: &str, idx: i64, content: &str) -> Option<LiveEntry> {
-        if !self.entities() {
+        if !self.entities()
+            || !segment_dir_for_indexed_path(&self.journal_root, rel)
+                .is_some_and(|segment_dir| self.reaches(&segment_dir))
+        {
             return None;
         }
         let released = *self

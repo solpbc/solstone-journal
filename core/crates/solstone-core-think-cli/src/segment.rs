@@ -1307,15 +1307,10 @@ fn select_agents<'a>(
         );
     }
     let possible_names = solstone_core_talent_runtime::possible_names::TALENT;
-    if !solstone_core_talent_runtime::possible_names::has_speech_transcript(segment_dir) {
-        log_skip(
-            log,
-            context,
-            possible_names,
-            segment,
-            "no_transcript",
-            stream,
-        );
+    if let Some(reason) =
+        solstone_core_talent_runtime::possible_names::transcript_skip_reason(segment_dir)
+    {
+        log_skip(log, context, possible_names, segment, reason, stream);
     } else if let Some(config) = by_name.get(possible_names) {
         selected.push(config);
     } else {
@@ -8361,6 +8356,80 @@ fn email_owner_aliases_are_excluded_in_defaults_and_span_consolidation_including
         promoted,
         vec!["Morgan Patel".to_owned()],
         "mixed-day email correspondent promoted while live-only person and owner alias stayed out"
+    );
+}
+
+#[cfg(all(test, feature = "glow-dev"))]
+#[test]
+fn possible_names_follow_sense_for_a_published_glow_with_one_voice_clip() {
+    use solstone_core_segment::glow::runs;
+    use solstone_core_talent_runtime::possible_names::{TALENT, transcript_skip_reason};
+    let day = "20260101";
+    let (segment, stream) = ("120000_300", Some("lab_glow"));
+    let pcm = [3u8; 3200];
+    let select = |parts: &[(u64, &[u8])]| {
+        let root = tempfile::tempdir().unwrap();
+        let dir = runs::voice_fixture(root.path(), parts, &[], false);
+        let header = serde_json::json!({"raw": "glow-0.gwav", "_solstone_processing": {
+            "schema": "solstone.processing.v1", "handler": "transcribe",
+            "state": "analyzed", "input_size": 3244}});
+        let row =
+            serde_json::json!({"start": "00:00:01", "speaker": 1, "text": "Liz, can you call"});
+        for index in 0..parts.len() {
+            std::fs::write(
+                dir.join(format!("glow-{index}.gtext")),
+                format!(
+                    "{}\n{row}\n",
+                    header
+                        .to_string()
+                        .replace("glow-0", &format!("glow-{index}"))
+                ),
+            )
+            .unwrap();
+        }
+        let context = ThinkContext::new(
+            root.path(),
+            day.into(),
+            root.path().join("chronicle").join(day),
+            1,
+        )
+        .unwrap();
+        let mut by_name = BTreeMap::new();
+        by_name.insert(
+            TALENT.to_owned(),
+            TalentConfig {
+                key: TALENT.to_owned(),
+                file: root
+                    .path()
+                    .join("possible_names.md")
+                    .to_string_lossy()
+                    .into_owned(),
+                metadata: Map::new(),
+                body: String::new(),
+            },
+        );
+        let mut log = RunLogWriter::open(&context.journal, &context.day, "test");
+        let selected = select_agents(
+            &context,
+            &mut log,
+            &by_name,
+            &Map::new(),
+            &dir,
+            segment,
+            stream,
+            false,
+        )
+        .unwrap()
+        .into_iter()
+        .map(|config| config.key.clone())
+        .collect::<Vec<_>>();
+        (selected, transcript_skip_reason(&dir))
+    };
+    assert_eq!(select(&[(0, &pcm)]), (vec![TALENT.to_owned()], None));
+    // Separate clips would need one file each: skipped, and countable.
+    assert_eq!(
+        select(&[(0, &pcm), (5000, &pcm)]),
+        (vec![], Some("glow_voice_clips"))
     );
 }
 

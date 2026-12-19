@@ -4997,7 +4997,11 @@
       if (hasText) {
         const textSpan = document.createElement('span');
         textSpan.className = 'tr-glow-voice-text';
-        textSpan.textContent = item.text;
+        if (Array.isArray(item.possible_names) && item.possible_names.length) {
+          textSpan.innerHTML = renderAudioText({ markdown: item.text, possible_names: item.possible_names });
+        } else {
+          textSpan.textContent = item.text;
+        }
         content.appendChild(textSpan);
       }
       if (!hasText || item.state !== 'analyzed') {

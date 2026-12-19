@@ -14,6 +14,7 @@ build = "build.rs"
 
 [features]
 full-tests = ["solstone-core-callosum/test-fixtures"]
+glow-dev = ["solstone-core-segment/glow-dev"]
 test-hooks = []
 
 # The restore test parks a fold after its identity read. That barrier is not
@@ -81,6 +82,7 @@ solstone-core-convey-shell.workspace = true
 solstone-core-depict.workspace = true
 solstone-core-generate.workspace = true
 solstone-core-indexer-query.workspace = true
+solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 tempfile = "3.24.0"
 tokio = { workspace = true, features = ["macros"] }
 tower.workspace = true

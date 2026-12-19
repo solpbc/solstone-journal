@@ -4,6 +4,7 @@
 //! Owner view of a single recording. Only this view attaches playback links.
 use jiff::Timestamp;
 use serde_json::{Value, json};
+use solstone_core_possible_names::PossibleNameLabels;
 use solstone_core_segment::glow::{Glow, output};
 use solstone_core_system_health::DataState;
 use std::{fs, path::Path};
@@ -34,6 +35,42 @@ pub(crate) fn processing_reason_code(
         })
 }
 
+/// The owner's live possible names on this glow's voice transcript, with the
+/// voice input it reads. `None` when the glow has no single voice transcript
+/// or nothing to show.
+fn possible_names(root: &Path, dir: &Path) -> Option<(String, PossibleNameLabels)> {
+    use solstone_core_segment::glow::{VoiceTranscript, voice_transcript};
+    let VoiceTranscript::One { file, raw } = voice_transcript(dir) else {
+        return None;
+    };
+    let entries = solstone_core_possible_names::live_entries(
+        root,
+        dir,
+        &solstone_core_possible_names::Viewer::Owner,
+    );
+    let labels = solstone_core_possible_names::transcript_labels(&entries)?;
+    (labels.file == file).then_some((raw, labels))
+}
+
+/// Where each label sits in a voice item's text, as a UTF-16 offset the page
+/// slices at. The words are shown as they are; a label only follows them.
+fn marks(row: &Value, text: &str, labels: &[(usize, String)]) -> Vec<Value> {
+    let words = row
+        .as_object()
+        .and_then(solstone_core_transcripts::statement_text)
+        .map(|(_, words)| words);
+    if words != Some(text) {
+        return Vec::new();
+    }
+    let mut labels = labels.iter().collect::<Vec<_>>();
+    labels.sort_by_key(|(end, _)| *end);
+    labels
+        .into_iter()
+        .filter(|(end, _)| text.is_char_boundary(*end))
+        .map(|(end, name)| json!({"at": text[..*end].encode_utf16().count(), "name": name}))
+        .collect()
+}
+
 pub(super) fn detail(
     root: &Path,
     dir: &Path,
@@ -46,6 +83,7 @@ pub(super) fn detail(
     let original = glow;
     let glow = &original.analysis();
     let runs = original.voice_runs();
+    let names = possible_names(root, dir);
     let legacy = std::cell::OnceCell::new();
     let mut items = vec![];
     let mut item_states = Vec::with_capacity(glow.media.len());
@@ -103,17 +141,33 @@ pub(super) fn detail(
                 .filter(|m| m.file_type().is_file())
                 .and_then(|_| fs::read_to_string(&file).ok())
                 .unwrap_or_default();
-            for row in contents
-                .lines()
-                .skip(1)
-                .filter_map(|row| serde_json::from_str::<Value>(row).ok())
-            {
+            // Labels address statements as the sidecar numbers them: every
+            // row with a start counts, including one this view leaves out.
+            let labels = names
+                .as_ref()
+                .filter(|(raw, _)| voice && *raw == item.file)
+                .map(|(_, labels)| &labels.statements);
+            let mut ordinal = 0;
+            let rows = contents.lines().enumerate().filter_map(|(index, row)| {
+                let sentence = solstone_core_transcripts::next_statement_ordinal(row, &mut ordinal);
+                (index > 0).then_some(())?;
+                Some((serde_json::from_str::<Value>(row).ok()?, sentence))
+            });
+            for (row, sentence) in rows {
                 let Some(text) = row["text"].as_str().filter(|s| !s.trim().is_empty()) else {
                     continue;
                 };
                 if voice {
                     let seek = solstone_core_segment::glow::seek_ms(&row);
-                    items.push(json!({"modality":"voice","owner":true,"at_ms":at.saturating_add(seek),"text":text,"audio_url":url,"continues":continues,"seek_ms":seek,"state":status}));
+                    let mut voice_item = json!({"modality":"voice","owner":true,"at_ms":at.saturating_add(seek),"text":text,"audio_url":url,"continues":continues,"seek_ms":seek,"state":status});
+                    let placed = labels
+                        .and_then(|labels| labels.get(&sentence?))
+                        .map(|labels| marks(&row, text, labels))
+                        .unwrap_or_default();
+                    if !placed.is_empty() {
+                        voice_item["possible_names"] = Value::Array(placed);
+                    }
+                    items.push(voice_item);
                 } else {
                     items.push(json!({"modality":"frame","lens":item.kind,"at_ms":at,"description":text,"image_url":url,"state":status}));
                 }
@@ -731,6 +785,172 @@ mod tests {
             assert_eq!(sym["data_state"], json!({"glow": "failed_final"}));
             assert_eq!(sym["glow"]["items"][0]["state"], "failed");
             assert!(sym["glow"]["items"][0]["audio_url"].is_null());
+        }
+    }
+
+    /// Possible names on a published glow's voice transcript.
+    #[cfg(feature = "glow-dev")]
+    mod possible_names {
+        use super::*;
+        use solstone_core_possible_names::{Sidecar, SidecarEntry, SidecarSource};
+        use solstone_core_segment::glow::{fixture_frames, load, runs};
+
+        const PCM: [u8; 3200] = [3; 3200];
+
+        /// Lis Rivera, known by the alias Liz.
+        fn journal() -> tempfile::TempDir {
+            let temp = tempfile::tempdir().unwrap();
+            write_owner_timezone(temp.path(), "America/Denver");
+            let entity = temp.path().join("entities/lis");
+            fs::create_dir_all(&entity).unwrap();
+            fs::write(
+                entity.join("entity.json"),
+                json!({"id": "lis", "name": "Lis Rivera", "type": "Person", "aka": ["Liz"]})
+                    .to_string(),
+            )
+            .unwrap();
+            let link = temp.path().join("facets/work/entities/lis");
+            fs::create_dir_all(&link).unwrap();
+            fs::write(
+                link.join("entity.json"),
+                json!({"entity_id": "lis"}).to_string(),
+            )
+            .unwrap();
+            temp
+        }
+
+        fn transcript(dir: &Path, name: &str, raw: &str, record: Value, rows: &[Value]) {
+            let mut text = format!("{}\n", json!({"raw": raw, "_solstone_processing": record}));
+            for row in rows {
+                text.push_str(&format!("{row}\n"));
+            }
+            fs::write(dir.join(name), text).unwrap();
+        }
+
+        fn transcribed(size: usize) -> Value {
+            json!({"schema": vocab::SCHEMA, "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_ANALYZED, "input_size": size})
+        }
+
+        fn said(start: f64, text: &str) -> Value {
+            json!({"start": format!("00:00:{start:02}"), "timing": {"start": start, "end": start + 0.5}, "speaker": 1, "text": text})
+        }
+
+        /// Statement `sentence` of `file` may name Lis where it says "Liz".
+        fn label(dir: &Path, file: &str, sentence: u64) {
+            let sidecar = Sidecar::new(
+                "test-1",
+                SidecarSource {
+                    file: file.to_owned(),
+                    sha256: solstone_core_possible_names::source_sha256(dir, file).unwrap(),
+                },
+                "rev",
+                1,
+                vec![SidecarEntry {
+                    sentence,
+                    start_byte: 0,
+                    end_byte: 3,
+                    heard: "Liz".to_owned(),
+                    entity_id: "lis".to_owned(),
+                    name: "Lis Rivera".to_owned(),
+                }],
+            );
+            solstone_core_possible_names::write(dir, &sidecar).unwrap();
+        }
+
+        fn items(root: &Path, dir: &Path) -> Vec<Value> {
+            let parts: Vec<_> = dir.iter().rev().take(3).collect();
+            let (key, stream, day) = (
+                parts[0].to_str().unwrap(),
+                parts[1].to_str().unwrap(),
+                parts[2].to_str().unwrap(),
+            );
+            let glow = load(dir).expect("published glow");
+            detail(root, dir, day, stream, key, &glow, Timestamp::now())["glow"]["items"]
+                .as_array()
+                .unwrap()
+                .clone()
+        }
+
+        fn marks(item: &Value) -> &Value {
+            &item["possible_names"]
+        }
+
+        #[test]
+        fn a_label_sits_on_the_item_of_the_statement_it_names() {
+            let root = journal();
+            let dir = runs::voice_fixture(root.path(), &[(0, &PCM)], &[], false);
+            // The first statement has no words, so the view leaves it out.
+            transcript(
+                &dir,
+                "glow-0.gtext",
+                "glow-0.gwav",
+                transcribed(3244),
+                &[
+                    said(0.0, ""),
+                    said(1.0, "Liz, can you call"),
+                    said(3.0, "thanks"),
+                ],
+            );
+            label(&dir, "glow-0.gtext", 2);
+            let items = items(root.path(), &dir);
+            assert_eq!(items.len(), 2, "{items:?}");
+            assert_eq!(items[0]["text"], "Liz, can you call");
+            assert_eq!(*marks(&items[0]), json!([{"at": 3, "name": "Lis Rivera"}]));
+            assert!(items[1].get("possible_names").is_none(), "{items:?}");
+        }
+
+        #[test]
+        fn a_frame_never_carries_a_label() {
+            let root = journal();
+            let dir = fixture_frames(
+                root.path(),
+                &[("voice", 0, b"voice"), ("front", 250, b"frame")],
+            );
+            transcript(
+                &dir,
+                "glow-0.gtext",
+                "glow-0.gwav",
+                transcribed(5),
+                &[said(0.0, "Liz, look")],
+            );
+            transcript(
+                &dir,
+                "glow-1.gtext",
+                "glow-1.gframe",
+                json!({"schema": vocab::SCHEMA, "handler": vocab::HANDLER_DEPICT,
+                    "state": vocab::STATE_ANALYZED, "input_size": 5}),
+                &[json!({"start": "00:00:00", "text": "Liz at a desk"})],
+            );
+            label(&dir, "glow-0.gtext", 1);
+            let items = items(root.path(), &dir);
+            let voice: Vec<_> = items.iter().filter(|i| i["modality"] == "voice").collect();
+            let frames: Vec<_> = items.iter().filter(|i| i["modality"] == "frame").collect();
+            assert_eq!((voice.len(), frames.len()), (1, 1), "{items:?}");
+            assert_eq!(*marks(voice[0]), json!([{"at": 3, "name": "Lis Rivera"}]));
+            assert_eq!(frames[0]["description"], "Liz at a desk");
+            assert!(frames[0].get("possible_names").is_none(), "{items:?}");
+        }
+
+        #[test]
+        fn an_accepted_run_is_labelled_on_its_joined_item() {
+            let root = journal();
+            let dir = runs::voice_fixture(root.path(), &[(0, &PCM), (100, &PCM)], &[], false);
+            let mut record = transcribed(3244);
+            record[runs::RUN] = runs::voice_run(&dir.join("glow-0.gwav")).unwrap().proof;
+            transcript(
+                &dir,
+                "glow-run-0.gtext",
+                "glow-0.gwav",
+                record,
+                &[said(0.0, "hello"), said(1.0, "Liz, can you call")],
+            );
+            label(&dir, "glow-run-0.gtext", 2);
+            let items = items(root.path(), &dir);
+            assert_eq!(items.len(), 2, "{items:?}");
+            assert!(items[0].get("possible_names").is_none(), "{items:?}");
+            assert_eq!(items[1]["text"], "Liz, can you call");
+            assert_eq!(*marks(&items[1]), json!([{"at": 3, "name": "Lis Rivera"}]));
         }
     }
 }

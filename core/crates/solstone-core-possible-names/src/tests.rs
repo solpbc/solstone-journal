@@ -461,3 +461,236 @@ fn principal_entity_is_excluded_from_candidates_and_admits_but_retained_in_names
         ["0:Friar", "1:Ana Lima", "2:Friar"]
     );
 }
+
+/// Glows: one voice transcript, chosen by the glow module's selection.
+#[cfg(feature = "glow-dev")]
+mod glow {
+    use std::fs;
+    use std::path::Path;
+
+    use serde_json::{Value, json};
+    use sha2::{Digest, Sha256};
+    use solstone_core_segment::glow::{fixture_frames, runs};
+
+    use super::super::*;
+    use super::{Fixture, entry};
+
+    const PCM: [u8; 3200] = [3; 3200];
+
+    /// A transcript file: a header naming `raw`, then `rows`.
+    fn gtext(dir: &Path, name: &str, raw: &str, record: Value, rows: &[Value]) {
+        let mut text = format!("{}\n", json!({"raw": raw, "_solstone_processing": record}));
+        for row in rows {
+            text.push_str(&format!("{row}\n"));
+        }
+        fs::write(dir.join(name), text).unwrap();
+    }
+
+    fn transcribed(size: usize) -> Value {
+        json!({"schema": "solstone.processing.v1", "handler": "transcribe", "state": "analyzed", "input_size": size})
+    }
+
+    fn spoken(start: &str, sentence: u64, text: &str) -> Value {
+        json!({"start": start, "speaker": 1, "sentence_id": sentence, "text": text})
+    }
+
+    /// One clip whose first row has no words and whose second names Fryer.
+    fn single_clip(root: &Path) -> std::path::PathBuf {
+        let dir = runs::voice_fixture(root, &[(0, &PCM)], &[], false);
+        gtext(
+            &dir,
+            "glow-0.gtext",
+            "glow-0.gwav",
+            transcribed(3244),
+            &[
+                spoken("00:00:00", 1, ""),
+                spoken("00:00:01", 2, "Fryer, can you call"),
+            ],
+        );
+        dir
+    }
+
+    /// Rewrite the published manifest and the digest its event binds.
+    fn republish(dir: &Path, edit: impl FnOnce(&mut Value)) {
+        let mut manifest: Value =
+            serde_json::from_slice(&fs::read(dir.join("glow.json")).unwrap()).unwrap();
+        edit(&mut manifest);
+        let bytes = manifest.to_string();
+        let mut event: Value =
+            serde_json::from_slice(fs::read(dir.join("events.jsonl")).unwrap().trim_ascii_end())
+                .unwrap();
+        for file in event["files"].as_array_mut().unwrap() {
+            if file["written"] == "glow.json" {
+                file["size"] = json!(bytes.len());
+                file["sha256"] = json!(format!("{:x}", Sha256::digest(bytes.as_bytes())));
+            }
+        }
+        fs::write(dir.join("glow.json"), bytes).unwrap();
+        fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
+    }
+
+    #[test]
+    fn a_glow_with_one_voice_clip_addresses_its_transcript() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = single_clip(root.path());
+        assert_eq!(find_speech_transcript(&dir).as_deref(), Ok("glow-0.gtext"));
+        assert_eq!(speech_transcript(&dir).as_deref(), Some("glow-0.gtext"));
+        // Transcript pages and health still read only audio transcript names.
+        assert!(!solstone_core_format::content::speech_transcript_name(
+            "glow-0.gtext"
+        ));
+    }
+
+    #[test]
+    fn a_glow_with_a_frame_addresses_only_its_voice_transcript() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = fixture_frames(
+            root.path(),
+            &[("voice", 0, b"voice"), ("front", 250, b"frame")],
+        );
+        gtext(
+            &dir,
+            "glow-1.gtext",
+            "glow-1.gframe",
+            json!({"schema": "solstone.processing.v1", "handler": "depict", "state": "analyzed", "input_size": 5}),
+            &[json!({"text": "Ada Lovelace at a desk"})],
+        );
+        assert_eq!(find_speech_transcript(&dir), Err(NoSpeechTranscript::None));
+        gtext(
+            &dir,
+            "glow-0.gtext",
+            "glow-0.gwav",
+            transcribed(5),
+            &[spoken("00:00:00", 1, "hello")],
+        );
+        assert_eq!(find_speech_transcript(&dir).as_deref(), Ok("glow-0.gtext"));
+    }
+
+    #[test]
+    fn a_glow_with_separate_voice_clips_is_skipped_with_its_own_reason() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = runs::voice_fixture(root.path(), &[(0, &PCM), (5000, &PCM)], &[], false);
+        for index in 0..2 {
+            gtext(
+                &dir,
+                &format!("glow-{index}.gtext"),
+                &format!("glow-{index}.gwav"),
+                transcribed(3244),
+                &[spoken("00:00:00", 1, "hello")],
+            );
+        }
+        let missing = find_speech_transcript(&dir).unwrap_err();
+        assert_eq!(missing, NoSpeechTranscript::GlowVoiceClips);
+        assert_eq!(missing.reason(), "glow_voice_clips");
+        assert_eq!(NoSpeechTranscript::None.reason(), "no_transcript");
+    }
+
+    #[test]
+    fn joined_parts_address_the_run_only_once_it_is_accepted() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = runs::voice_fixture(root.path(), &[(0, &PCM), (100, &PCM)], &[], false);
+        // An earlier reading of the first part alone is not the run.
+        gtext(
+            &dir,
+            "glow-0.gtext",
+            "glow-0.gwav",
+            transcribed(3244),
+            &[spoken("00:00:00", 1, "partial")],
+        );
+        assert_eq!(find_speech_transcript(&dir), Err(NoSpeechTranscript::None));
+        let proof = runs::voice_run(&dir.join("glow-0.gwav")).unwrap().proof;
+        let mut record = transcribed(3244);
+        record[runs::RUN] = proof;
+        record["state"] = json!("failed");
+        gtext(&dir, "glow-run-0.gtext", "glow-0.gwav", record.clone(), &[]);
+        assert_eq!(find_speech_transcript(&dir), Err(NoSpeechTranscript::None));
+        record["state"] = json!("analyzed");
+        gtext(
+            &dir,
+            "glow-run-0.gtext",
+            "glow-0.gwav",
+            record,
+            &[spoken("00:00:00", 1, "the whole run")],
+        );
+        assert_eq!(
+            find_speech_transcript(&dir).as_deref(),
+            Ok("glow-run-0.gtext")
+        );
+    }
+
+    #[test]
+    fn a_typed_only_glow_has_no_transcript() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = fixture_frames(root.path(), &[]);
+        republish(&dir, |manifest| {
+            manifest["text"] = json!("call Fryer about the garden");
+            manifest["text_at_ms"] = json!(1000);
+        });
+        assert!(solstone_core_segment::glow::load(&dir).is_some());
+        assert_eq!(find_speech_transcript(&dir), Err(NoSpeechTranscript::None));
+    }
+
+    #[test]
+    fn an_unpublished_glow_never_falls_through_to_its_files() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = single_clip(root.path());
+        fs::write(dir.join("audio.jsonl"), "{\"start\":\"00:00:01\"}\n").unwrap();
+        assert_eq!(find_speech_transcript(&dir).as_deref(), Ok("glow-0.gtext"));
+        for receipt in fs::read_dir(root.path().join("config/glow/received")).unwrap() {
+            fs::remove_file(receipt.unwrap().path()).unwrap();
+        }
+        assert!(solstone_core_segment::glow::load(&dir).is_none());
+        assert_eq!(find_speech_transcript(&dir), Err(NoSpeechTranscript::None));
+    }
+
+    #[test]
+    fn a_sidecar_on_a_glow_transcript_is_written_and_read_while_it_holds() {
+        let fixture = Fixture::new();
+        let dir = single_clip(fixture.path());
+        let sidecar = Sidecar::new(
+            "test-1",
+            SidecarSource {
+                file: "glow-0.gtext".to_owned(),
+                sha256: source_sha256(&dir, "glow-0.gtext").unwrap(),
+            },
+            "rev",
+            1,
+            vec![entry(2, 0, "Fryer", "friar", "Friar")],
+        );
+        write(&dir, &sidecar).unwrap();
+        let live = live_entries(fixture.path(), &dir, &Viewer::Owner);
+        assert_eq!(live.len(), 1);
+        assert_eq!(
+            (
+                live[0].file.as_str(),
+                live[0].sentence,
+                live[0].heard.as_str()
+            ),
+            ("glow-0.gtext", 2, "Fryer")
+        );
+
+        // An unrelated file is never a source: the writer refuses it and the
+        // reader shows nothing for one written around the writer.
+        for file in ["glow-0.gframe", "glow.json", "glow-0.gfaces", "notes.gtext"] {
+            let mut wrong = sidecar.clone();
+            wrong.source.file = file.to_owned();
+            assert!(
+                matches!(write(&dir, &wrong), Err(WriteError::Invalid(_))),
+                "{file}"
+            );
+            assert!(source_sha256(&dir, file).is_err(), "{file}");
+        }
+        let mut wrong = serde_json::to_value(&sidecar).unwrap();
+        wrong["source"]["file"] = json!("glow.json");
+        fs::write(sidecar_path(&dir), wrong.to_string()).unwrap();
+        assert!(live_entries(fixture.path(), &dir, &Viewer::Owner).is_empty());
+
+        // Once the glow is no longer published its entries stop showing.
+        write(&dir, &sidecar).unwrap();
+        assert_eq!(live_entries(fixture.path(), &dir, &Viewer::Owner).len(), 1);
+        for receipt in fs::read_dir(fixture.path().join("config/glow/received")).unwrap() {
+            fs::remove_file(receipt.unwrap().path()).unwrap();
+        }
+        assert!(live_entries(fixture.path(), &dir, &Viewer::Owner).is_empty());
+    }
+}

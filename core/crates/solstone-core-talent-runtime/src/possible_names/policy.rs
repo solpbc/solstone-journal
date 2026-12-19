@@ -46,6 +46,20 @@ pub(crate) const SPELLING_MIN_RATIO: f64 = 85.0;
 /// A first name is offered only when at most this many other entities
 /// matched the same words.
 pub(crate) const FIRST_MAX_COMPETITORS: usize = 1;
+/// A capitalized word that opens a sentence is offered when it is a recorded
+/// alias of an entity of this type, matches no other entity on any route, and
+/// is not one of [`SENTENCE_START_HOMOGRAPHS`]. A mid-sentence occurrence of
+/// the same entity is still preferred.
+pub(crate) const SENTENCE_START_ALIAS: bool = true;
+pub(crate) const SENTENCE_START_TYPE: &str = "Person";
+/// Short names that are also everyday words, which open sentences on their
+/// own: never offered at the start of a sentence.
+pub(crate) const SENTENCE_START_HOMOGRAPHS: [&str; 46] = [
+    "will", "may", "mark", "bill", "grace", "hope", "frank", "rose", "june", "april", "august",
+    "faith", "joy", "art", "sky", "summer", "dawn", "rich", "jack", "pat", "sue", "guy", "ray",
+    "chase", "page", "drew", "rob", "jean", "max", "jay", "eve", "iris", "ivy", "lily", "ruby",
+    "amber", "autumn", "holly", "olive", "sage", "gene", "wade", "don", "ken", "ted", "bob",
+];
 /// The most candidates one request carries.
 pub(crate) const MAX_CANDIDATES: usize = 12;
 /// A candidate's note is cut to this many characters.
@@ -90,6 +104,11 @@ pub(crate) fn fingerprint() -> String {
         "phonetic_length_ratio": [PHONETIC_MIN_LENGTH_RATIO, PHONETIC_MAX_LENGTH_RATIO],
         "spelling": [SPELLING_MAX_LENGTH_DIFFERENCE as f64, SPELLING_MIN_RATIO],
         "first_max_competitors": FIRST_MAX_COMPETITORS,
+        "sentence_start_alias": {
+            "enabled": SENTENCE_START_ALIAS,
+            "type": SENTENCE_START_TYPE,
+            "homographs": SENTENCE_START_HOMOGRAPHS.as_slice(),
+        },
         "candidates": MAX_CANDIDATES,
         "note_chars": NOTE_CHARS,
         "aliases_shown": MAX_ALIASES_SHOWN,

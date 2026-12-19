@@ -7451,7 +7451,7 @@ test('glow unified timeline renders non-editable owner chip, typed block, inline
       duration_ms: 60000,
       items: [
         // 1. Analyzed spoken line
-        { modality: 'voice', owner: true, at_ms: 0, text: 'hello garden', audio_url: '/clip1.gwav', seek_ms: 0, state: 'analyzed' },
+        { modality: 'voice', owner: true, at_ms: 0, text: 'Liz, hello garden', audio_url: '/clip1.gwav', seek_ms: 0, state: 'analyzed', possible_names: [{ at: 3, name: 'Lis Rivera' }] },
         // 2. Pending voice clip WITH live audio_url stays playable
         { modality: 'voice', owner: true, at_ms: 2000, audio_url: '/clip1.gwav', seek_ms: 2000, state: 'pending' },
         // 3. Inline run of 2 frames (<=3 stays inline; second has failed analysis + live image_url -> still viewable!)
@@ -7481,6 +7481,10 @@ test('glow unified timeline renders non-editable owner chip, typed block, inline
   // Non-editable .tr-glow-you chip, zero speaker-picker buttons.
   assert.strictEqual(voiceEntries[0].querySelector('.tr-glow-you').textContent, i18n.render('journal.window.transcripts.glow.speaker.you'));
   assert.strictEqual(voiceEntries[0].querySelectorAll('button').length, 0);
+  // A possible name follows the words it may refer to; the words stay as said.
+  const spokenHtml = voiceEntries[0].querySelector('.tr-glow-voice-text').innerHTML;
+  assert.ok(spokenHtml.startsWith('Liz <span class="tr-possible-name">'), spokenHtml);
+  assert.ok(spokenHtml.includes('Lis Rivera') && spokenHtml.endsWith('</span>, hello garden'), spokenHtml);
   assert.ok(voiceEntries[1].classList.contains('tr-glow-playable'), 'pending voice with live audio_url stays playable');
   assert.ok(voiceEntries[1].textContent.includes(i18n.render('journal.window.transcripts.glow.voice.pending')));
 

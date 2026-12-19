@@ -5,7 +5,8 @@
 //! registry entity.
 //!
 //! After Sense, the pre-step reads the segment's speech transcript
-//! (`solstone_core_possible_names::speech_transcript`), finds facet-attached
+//! (`solstone_core_possible_names::find_speech_transcript`: an audio
+//! transcript, or a published glow's single voice transcript), finds facet-attached
 //! entities whose name, alias, first name, sound or spelling matches a span
 //! ([`retrieval`]), and renders the evaluated packet ([`packet`]). The owner's
 //! active brain answers `yes` or `no` for each candidate at temperature 0,
@@ -40,8 +41,8 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::produce_chunks;
 use solstone_core_possible_names::{
-    CandidateEntity, Sidecar, SidecarEntry, SidecarSource, read_candidate_entities,
-    speech_transcript,
+    CandidateEntity, NoSpeechTranscript, Sidecar, SidecarEntry, SidecarSource,
+    find_speech_transcript, read_candidate_entities,
 };
 use solstone_core_system_health::find_segment_dir;
 use solstone_core_transcripts::{next_statement_ordinal, statement_text};
@@ -174,15 +175,17 @@ fn read_derived_text(segment_dir: &Path) -> String {
     retrieval::casefold(&text)
 }
 
-/// The retrieval for one segment. `None` when it has no speech transcript.
+/// The retrieval for one segment. `Ok(Err(_))` says why it has no speech
+/// transcript to address.
 fn plan_segment_in(
     locale: &str,
     journal: &Path,
     segment_dir: &Path,
     system_instruction: &str,
-) -> Result<Option<Plan>, String> {
-    let Some(file) = speech_transcript(segment_dir) else {
-        return Ok(None);
+) -> Result<Result<Plan, NoSpeechTranscript>, String> {
+    let file = match find_speech_transcript(segment_dir) {
+        Ok(file) => file,
+        Err(missing) => return Ok(Err(missing)),
     };
     let bytes = fs::read(segment_dir.join(&file)).map_err(|error| {
         solstone_core_cli_copy::display_for(
@@ -272,7 +275,7 @@ fn plan_segment_in(
         ),
         Err(_) => (true, false),
     };
-    Ok(Some(Plan {
+    Ok(Ok(Plan {
         schema: packet::schema(candidates.len()),
         source,
         registry_revision,
@@ -369,8 +372,8 @@ pub fn build(
         &segment_dir,
         &system_instruction,
     ) {
-        Ok(Some(plan)) => plan,
-        Ok(None) => return Err(skipped(prepared, "no_transcript")),
+        Ok(Ok(plan)) => plan,
+        Ok(Err(missing)) => return Err(skipped(prepared, missing.reason())),
         Err(detail) => {
             return Err(RuntimeOutcome::StageFailed(stage_error(
                 "build", HOOK, prepared, detail,
@@ -478,11 +481,14 @@ pub fn commit(
     }))
 }
 
-/// Whether a segment has the speech transcript possible names address, so
-/// thinking dispatches the talent for it.
+/// Why thinking skips the talent for a segment (`no_transcript`, or
+/// `glow_voice_clips` for a glow with several separate voice clips), or `None`
+/// when it has the speech transcript possible names address.
 #[must_use]
-pub fn has_speech_transcript(segment_dir: &Path) -> bool {
-    speech_transcript(segment_dir).is_some()
+pub fn transcript_skip_reason(segment_dir: &Path) -> Option<&'static str> {
+    find_speech_transcript(segment_dir)
+        .err()
+        .map(NoSpeechTranscript::reason)
 }
 
 /// Save a segment's possible names and queue them for search.
@@ -545,14 +551,14 @@ pub fn inspect_packet(
     )
     .map_err(|error| error.to_string())?;
     let system_instruction = system_instruction(&prepared).map_err(|error| error.detail)?;
-    let Some(plan) = plan_segment_in(
+    let plan = match plan_segment_in(
         solstone_core_cli_copy::ENGLISH,
         &journal,
         &segment_dir,
         &system_instruction,
-    )?
-    else {
-        return Ok(json!({"talent": TALENT, "decision": "no_transcript"}));
+    )? {
+        Ok(plan) => plan,
+        Err(missing) => return Ok(json!({"talent": TALENT, "decision": missing.reason()})),
     };
     let decision = if plan.candidates.is_empty() {
         "no_candidates"

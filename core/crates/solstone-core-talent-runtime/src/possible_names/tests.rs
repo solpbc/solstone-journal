@@ -262,6 +262,101 @@ fn each_entity_keeps_its_best_occurrence() {
 }
 
 #[test]
+fn a_known_alias_may_open_a_sentence() {
+    let filed = &[("work", "")];
+    let lis = entity("lis", "Lis Rivera", "Person", &["Liz"], filed);
+    let pool = |texts: &[&str], entities: &[CandidateEntity]| {
+        find_actions(&statements(texts), entities, "", &["work".to_owned()])
+    };
+    let gate = |texts: &[&str], entities: &[CandidateEntity], id: &str| {
+        only(&pool(texts, entities), id).drop_reason()
+    };
+    // A person's alias, filed under the segment's facet, that nothing else matches.
+    let opening = only(&pool(&["Liz said hi."], std::slice::from_ref(&lis)), "lis");
+    assert_eq!(
+        (opening.route, opening.sentence_start),
+        (Route::Alias, true)
+    );
+    assert_eq!(opening.drop_reason(), None);
+
+    // Another entity on the same word, by any route, even a disabled one.
+    let company = entity("liz-co", "Liz", "Company", &[], filed);
+    assert_eq!(
+        gate(&["Liz said hi."], &[lis.clone(), company], "lis"),
+        Some("sentence_start_competitor")
+    );
+    let namesake = entity("kent", "Liz Kent", "Person", &[], filed);
+    let rivals = pool(&["Liz said hi."], &[lis.clone(), namesake]);
+    assert_eq!(only(&rivals, "kent").route, Route::First);
+    assert_eq!(
+        only(&rivals, "lis").drop_reason(),
+        Some("sentence_start_competitor")
+    );
+
+    // An everyday word that is also a name.
+    let will = entity("will", "William Rivera", "Person", &["Will"], filed);
+    assert_eq!(
+        gate(&["Will said hi."], std::slice::from_ref(&will), "will"),
+        Some("sentence_start_homograph")
+    );
+    assert_eq!(
+        gate(&["then Will said hi"], std::slice::from_ref(&will), "will"),
+        None
+    );
+
+    // Only a person's alias.
+    let acme = entity("acme", "Acme Corporation", "Company", &["Acme"], filed);
+    assert_eq!(
+        gate(&["Acme shipped it."], &[acme], "acme"),
+        Some("sentence_start_not_person")
+    );
+
+    // Only the alias route: a close spelling of a person's name is not enough.
+    let marg = entity("marg", "Margarethe", "Person", &[], filed);
+    let spelled = only(
+        &pool(&["Margarete said hi."], std::slice::from_ref(&marg)),
+        "marg",
+    );
+    assert_eq!(
+        (spelled.route, spelled.sentence_start),
+        (Route::Spelling, true)
+    );
+    assert_eq!(spelled.drop_reason(), Some("not_capitalized_mid_sentence"));
+    assert_eq!(
+        gate(
+            &["we met Margarete today"],
+            std::slice::from_ref(&marg),
+            "marg"
+        ),
+        None
+    );
+
+    // Mid-sentence words are gated as before, and still preferred.
+    assert_eq!(
+        gate(&["then Liz said hi"], std::slice::from_ref(&lis), "lis"),
+        None
+    );
+    assert_eq!(
+        gate(&["liz said hi."], std::slice::from_ref(&lis), "lis"),
+        Some("not_capitalized_mid_sentence")
+    );
+    let later = only(
+        &pool(
+            &["Liz said hi.", "and then Liz left"],
+            std::slice::from_ref(&lis),
+        ),
+        "lis",
+    );
+    assert_eq!((later.sentence, later.sentence_start), (2, false));
+    // The alias still needs the segment's facet.
+    let outside = find_actions(&statements(&["Liz said hi."]), &[lis], "", &[]);
+    assert_eq!(
+        only(&outside, "lis").drop_reason(),
+        Some("alias_outside_segment_facets")
+    );
+}
+
+#[test]
 fn twelve_candidates_are_kept_and_presented_in_transcript_order() {
     let names = [
         "Alder", "Birch", "Cedar", "Dogwood", "Elmwood", "Firwood", "Ginkgo", "Hazel", "Ironwood",
@@ -409,7 +504,7 @@ fn the_schema_and_parser_require_one_answer_per_candidate() {
 /// the changelog.
 #[test]
 fn golden_talent_version() {
-    assert_eq!(talent_version("prompt"), "possible-names-v1-e5368b269b35");
+    assert_eq!(talent_version("prompt"), "possible-names-v1-955fc7ba91c6");
 }
 
 #[test]

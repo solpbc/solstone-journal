@@ -167,16 +167,26 @@ they do not assert that every entity was processed.
 ## Possible names
 
 After Sense, every segment with a speech transcript (`audio.jsonl`, or its only
-speech transcript) runs `entities:possible_names`. Its pre-step finds
+speech transcript) runs `entities:possible_names`. A published glow counts when
+it has exactly one voice transcript (`glow-N.gtext`, or `glow-run-N.gtext` once a
+run of joined parts is accepted), chosen by
+`solstone_core_segment::glow::voice_transcript`, the same selection the owner's
+glow view labels; its frame descriptions and typed words are never read. A glow
+with no voice transcript is skipped as `no_transcript`, and one with several
+separate voice clips as `glow_voice_clips`. Its pre-step finds
 facet-attached registry entities whose name, alias or close spelling matches a
 span of the speech (first-name and sound matches are found but, as evaluated, not
 offered; an alias only for an entity filed under one of the segment's facets),
+keeps capitalized words mid-sentence and, at the start of a sentence, only a
+person's alias that no other entity matches and that is not an everyday word,
 keeps at most twelve, and asks the
 owner's active brain at temperature 0, with the prompt as the system instruction
 and the packet as the only text, to answer `yes` or `no` for each against a schema
 built for that request. Accepted spans are written to
 `talents/possible_names.json` by `solstone-core-possible-names` and queued for
-search; readers show an entry only while it still holds. Retrieval thresholds and
+search; readers show an entry only while it still holds. On a glow, an agent
+sees a possible name only when its grant also includes glows, and only as a
+search hit: the agent's glow page shows no labels. Retrieval thresholds and
 route switches are constants in
 `solstone-core-talent-runtime/src/possible_names/policy.rs`.
 

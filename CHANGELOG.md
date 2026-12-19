@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- names you say in a glow with one voice clip can now show as possible names, as they already do in your other recordings. a name you've given someone, said at the start of a sentence, like "Liz, can you…", can now show as a possible name too. it starts with glows and recordings your journal thinks about after you update.
 - your journal now takes the last reply of a Claude Code or Codex session from the solstone app on your computer, at the time it was written. it comes in with the matching update to the solstone app.
 - tiles you open can now read the words you typed or spoke in glows. they get the text and date only.
 - in the tiles view, you can add a tile to see speakers in this month's transcripts, your sleep and steps, places you visited in the last seven days or photos from one facet. you can also add Minesweeper or pet gib the cat to see words from your glows.

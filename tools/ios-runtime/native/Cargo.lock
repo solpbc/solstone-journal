@@ -7408,6 +7408,7 @@ dependencies = [
  "solstone-core-facets",
  "solstone-core-format",
  "solstone-core-journal-io",
+ "solstone-core-segment",
  "solstone-core-transcripts",
 ]
 
