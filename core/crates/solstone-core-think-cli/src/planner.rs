@@ -1794,7 +1794,7 @@ fn inspect_day_with_capabilities(
         false
     } else {
         let closing = day_still_closing(journal, queue, SystemTime::now()).as_deref() == Some(day);
-        let coverage = read_coverage(journal, day, sources.roots, sources.coverage_pass)?;
+        let mut coverage = read_coverage(journal, day, sources.roots, sources.coverage_pass)?;
         let in_import = sources
             .imports
             .iter()
@@ -1804,6 +1804,27 @@ fn inspect_day_with_capabilities(
             .or_else(|| imported_daily_band(day_holds_note_history, in_import, &coverage));
         let mut p = daily_priority(priority(day, None, today, explicit), &coverage);
         p.band = sources.ask.band(p.band);
+        // Finish the previous generation under its execution claim before
+        // offering another attempt. Diagnostic coverage reads never publish.
+        if day < solstone_core_time::day_key(today).as_str()
+            && prerequisites_ready
+            && !closing
+            && !sources.ask.holds
+            && policy.permits(p.band)
+        {
+            let mut recovered = false;
+            for unit in &coverage.units {
+                recovered |= solstone_core_talent_runtime::daily_recovery::finish_interrupted(
+                    journal, unit, checkpoint,
+                );
+            }
+            checkpoint()?;
+            if recovered {
+                coverage = read_coverage(journal, day, sources.roots, sources.coverage_pass)?;
+                p = daily_priority(priority(day, None, today, explicit), &coverage);
+                p.band = sources.ask.band(p.band);
+            }
+        }
         let mut permanently_held_daily = BTreeSet::new();
         work.candidates.extend(daily_retries(
             journal,
@@ -7569,6 +7590,140 @@ mod tests {
         conflict(&"0".repeat(64), 2);
         assert_eq!(pass(), (true, false));
         assert!(still_owed(journal, &candidate, None, &|| Ok(())).unwrap());
+    }
+
+    #[test]
+    fn discovery_finishes_legacy_observations_once_without_retrying_the_day() {
+        use serde_json::json;
+        use sha2::{Digest, Sha256};
+        use solstone_core_journal_io as io;
+        let root = fixture("local");
+        let journal = root.path();
+        let day = "19990110";
+        solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+        thought_without_receipt(journal, day, &["120000_60"]);
+        let recording = journal.join("chronicle").join(day).join("notes/120000_60");
+        std::fs::create_dir_all(recording.join("talents")).unwrap();
+        std::fs::write(
+            recording.join("talents/facets.json"),
+            r#"[{"facet":"work"}]"#,
+        )
+        .unwrap();
+        let input = solstone_core_system_health::newest_segment_input_ms(&recording).unwrap();
+        solstone_core_system::segment_publication::publish(journal, &recording, input, |_, _| {
+            Ok(())
+        })
+        .unwrap();
+        let coverage = daily_coverage::read_daily_coverage(journal, day).unwrap();
+        let name = "entities:entity_observer";
+        let unit = coverage
+            .units
+            .iter()
+            .find(|u| u.identity.name == name)
+            .unwrap();
+        let facet_id = solstone_core_facets::facet_write_identity(journal, "work").unwrap();
+        let path = format!("facets/work/entities/{day}_observer_outcome.json");
+        let before = json!({"ada":null,"bob":null});
+        let packet = json!({"version":1, "prepared":{"name":name, "config":{
+            "day":day,"facet":"work","hook":{"pre":name,"post":name},"type":"generate","output":"json",
+            "_daily_artifact_before":{(path.clone()):null},"_daily_observation_before":before,"_daily_facet_ids":{"work":facet_id}
+        }}, "hook":name, "state":{"EntityObserver":{"context":null,"served_ids":["ada","bob"],"shown_observation_ids":{},"observation_before":before,"resolution":null}}});
+        let mut actions = vec![];
+        for person in ["Ada", "Bob"] {
+            solstone_core_facets::attach_or_reactivate_entity(
+                journal, "work", "Person", person, "Engineer",
+            )
+            .unwrap();
+            let mut batch = solstone_core_facets::prepare_observation_batch(
+                journal,
+                "work",
+                &person.to_lowercase(),
+                &[json!({"op":"add","content":"First note"})],
+                Some(day),
+            )
+            .unwrap();
+            let mut row: serde_json::Value = serde_json::from_str(&batch.after).unwrap();
+            row["observed_at"] = json!(10);
+            batch.after = format!("{row}\n");
+            actions.push(json!({"owner":"observation","batch":batch}));
+        }
+        // A confirmed note has since been deleted. Another row now holds
+        // the pending addition's original ID. Neither is ours to overwrite.
+        solstone_core_facets::add_observation(
+            journal,
+            "work",
+            "bob",
+            "Later owner note",
+            Some("19990111"),
+            None,
+        )
+        .unwrap();
+        let owner = journal.join("facets/work/entities/bob/observations.jsonl");
+        let original = std::fs::read_to_string(&owner).unwrap();
+        actions.push(json!({"owner":"output","path":path,"facet_identity":["work",facet_id],"before":null,"after":b"{}\n".to_vec()}));
+        let digest =
+            |v: &serde_json::Value| format!("{:x}", Sha256::digest(serde_json::to_vec(v).unwrap()));
+        let legacy = json!({"version":1,"identity":unit.identity,"status":"failed",
+            "evidence_revision":unit.evidence_revision,"contract_digest":unit.contract_digest,"frozen_packet":packet,"packet_digest":digest(&packet),
+            "use_id":"second","lock_token":"second","generated_result":{"response":"{}"},
+            "action_plan":{"actions":actions,"no_output":false},"receipts":[
+                {"kind":"owner_action","action_id":format!("0:{}",digest(&actions[0])),"token":"first","state":"committed"},
+                {"kind":"owner_action","action_id":format!("1:{}",digest(&actions[1])),"token":"second","state":"started"}
+            ],"reason_code":"talent_stage_failed","attempts":2,"failure_count":1,"environmental_retry_day":null,"attempt_day":day,"updated_at_ms":1});
+        let file = io::daily_unit_record_path(journal, &unit.identity);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let initial = serde_json::to_vec(&legacy).unwrap();
+        std::fs::write(&file, &initial).unwrap();
+        let run = || {
+            let queue = queue(journal);
+            reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
+            queue.shutdown();
+        };
+        let claim = io::claim_daily_execution(journal, &unit.identity).unwrap();
+        run();
+        assert_eq!(std::fs::read(&file).unwrap(), initial);
+        assert_eq!(std::fs::read_to_string(&owner).unwrap(), original);
+        drop(claim);
+        run();
+        let saved = io::observe_daily_unit_record(journal, &unit.identity)
+            .unwrap()
+            .unwrap();
+        assert_eq!(saved.status, io::DailyUnitStatus::Committed);
+        assert!(saved.accepted.as_ref().unwrap().has_valid_proof());
+        assert_eq!(saved.receipts[0], legacy["receipts"][0]);
+        assert!(saved.use_id.is_none() && saved.lock_token.is_none());
+        assert!(
+            !journal
+                .join("facets/work/entities/ada/observations.jsonl")
+                .exists()
+        );
+        let finished = std::fs::read_to_string(&owner).unwrap();
+        assert!(finished.starts_with(&original));
+        let notes = solstone_core_facets::parse_observation_file(
+            &finished,
+            solstone_core_facets::ObservationParseSource::CapturedSnapshot,
+        )
+        .unwrap();
+        assert_eq!(notes.live_count(), 2);
+        assert_eq!(notes.full_rows[1].id, 2);
+        assert_eq!(notes.full_rows[1].content, "First note");
+        assert_eq!(std::fs::read(journal.join(&path)).unwrap(), b"{}\n");
+        let coverage = daily_coverage::read_daily_coverage(journal, day).unwrap();
+        assert!(
+            !coverage
+                .units
+                .iter()
+                .find(|u| u.identity == unit.identity)
+                .unwrap()
+                .state
+                .is_owed()
+        );
+        run();
+        assert_eq!(
+            io::observe_daily_unit_record(journal, &unit.identity).unwrap(),
+            Some(saved)
+        );
+        assert_eq!(std::fs::read_to_string(&owner).unwrap(), finished);
     }
 
     #[test]

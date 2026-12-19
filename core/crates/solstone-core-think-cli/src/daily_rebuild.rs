@@ -169,6 +169,7 @@ pub(crate) fn continuation_use(
         || record.evidence_revision != evidence
         || record.contract_digest != contract
         || record.has_uncommitted_started_receipt()
+        || record.resuming_publication()
         || record.status != solstone_core_journal_io::DailyUnitStatus::Unfinished
     {
         return Err("daily continuation has changed or held authority".into());

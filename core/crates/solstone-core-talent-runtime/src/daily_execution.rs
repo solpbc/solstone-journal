@@ -81,7 +81,9 @@ fn apply_stage_failure(record: &mut DailyUnitRecord, error: &StageError) {
     }
 }
 
-fn retained_response(value: &Value) -> Result<crate::GeneratedTalentResponse, MessageDetail> {
+pub(crate) fn retained_response(
+    value: &Value,
+) -> Result<crate::GeneratedTalentResponse, MessageDetail> {
     let response = value
         .get("response")
         .and_then(Value::as_str)
@@ -481,6 +483,7 @@ pub(crate) fn execute_with_paths(
             writer,
             admission.take(),
             cancellation,
+            None,
         );
         Ok(match outcome {
             Ok(outcome) => Ok(outcome),
@@ -561,7 +564,7 @@ pub(crate) fn execute_with_paths(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn publish(
+pub(crate) fn publish(
     authority: &mut DailyUnitAuthority,
     token: &str,
     prepared: &PreparedTalent,
@@ -572,6 +575,7 @@ fn publish(
     writer: &mut (impl Write + ?Sized),
     mut admission: Option<solstone_core_journal_io::FileLock>,
     cancellation: &solstone_core_generate::Cancellation,
+    recover: Option<&dyn Fn() -> Result<(), String>>,
 ) -> Result<RuntimeOutcome, StageError> {
     if cancellation.is_cancelled() {
         return Ok(RuntimeOutcome::Cancelled);
@@ -663,6 +667,7 @@ fn publish(
         admission.take(),
         cancellation,
         display.as_ref(),
+        recover,
     );
     // This branch is the configured writer, as in preparation above. Derive
     // ownership from the stage contract rather than adding it to retained plans.
@@ -698,7 +703,15 @@ fn publish(
     if cancellation.is_cancelled() {
         return Ok(RuntimeOutcome::Cancelled);
     }
+    if let Some(check) = recover {
+        check().map_err(|e| failure(name, e))?;
+    }
     let record = authority.record_mut().as_mut().expect("authority");
+    if recover.is_some() {
+        record.lock_token = None;
+        record.use_id = None;
+        record.owner_conflict_kind = None;
+    }
     let status = if publication.no_output {
         DailyUnitStatus::CommittedNoOutput
     } else {
@@ -827,6 +840,7 @@ mod tests {
                     &mut events,
                     None,
                     &solstone_core_generate::Cancellation::never(),
+                    None,
                 );
                 let error = result.unwrap_err();
                 if mode != "later_action" {
@@ -929,6 +943,56 @@ mod tests {
         (context, identity, json!({"name":"morning_briefing","day":"20260101","lock_token":"attempt-1","evidence_revision":"E","contract_digest":"contract"}).as_object().unwrap().clone())
     }
 
+    #[test]
+    fn interrupted_output_requires_a_matching_after_image_and_a_complete_checkpoint() {
+        use crate::daily_recovery::finish_interrupted;
+        use crate::writers::daily;
+        use solstone_core_journal_io as io;
+        use solstone_core_system::daily_coverage::{CoverageState, UnitCoverage};
+        let root = tempfile::tempdir().unwrap();
+        let (context, id, _) = fixture(root.path(), true);
+        let journal = &context.journal;
+        let mut record = io::observe_daily_unit_record(journal, &id)
+            .unwrap()
+            .unwrap();
+        let target = journal.join("chronicle/20260101/talents/morning_briefing.md");
+        let after = b"retained evidence result";
+        let action = daily::bind_output_action(journal, &target, after.to_vec(), true).unwrap();
+        record.receipts.push(json!({"kind":"owner_action","action_id":daily::action_key(0,&action).unwrap(),"token":"attempt-1","state":"started"}));
+        record.action_plan = Some(json!({"actions":[action],"no_output":false}));
+        io::save_daily_unit_record(journal, &record).unwrap();
+        let unit = UnitCoverage {
+            identity: id.clone(),
+            evidence_revision: "E".into(),
+            contract_digest: "contract".into(),
+            state: CoverageState::Outstanding,
+            reason_code: None,
+            earlier_version: None,
+            owed_by: Some("unconfirmed_write".into()),
+        };
+        assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
+        assert!(!target.exists());
+        fs::create_dir_all(target.parent().unwrap()).unwrap();
+        fs::write(&target, b"my edit").unwrap();
+        assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
+        assert_eq!(fs::read(&target).unwrap(), b"my edit");
+        fs::write(&target, after).unwrap();
+        let file = io::daily_unit_record_path(journal, &id);
+        let original = fs::read(&file).unwrap();
+        let mut raw: Value = serde_json::from_slice(&original).unwrap();
+        raw["future_field"] = json!("preserve");
+        fs::write(&file, raw.to_string()).unwrap();
+        assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
+        assert_eq!(fs::read_to_string(&file).unwrap(), raw.to_string());
+        fs::write(&file, &original).unwrap();
+        assert!(finish_interrupted(journal, &unit, &|| Ok(())));
+        let recovered = io::observe_daily_unit_record(journal, &id)
+            .unwrap()
+            .unwrap();
+        assert!(recovered.is_reusable_for("E", "contract"));
+        assert_eq!(fs::read(&target).unwrap(), after);
+    }
+
     fn observer_fixture(root: &Path) -> (ExecutionContext, PreparedTalent, DailyUnitIdentity) {
         observer_fixture_noted_by(root, "owner")
     }
@@ -1016,6 +1080,156 @@ mod tests {
 
     fn observer_request(token: &str) -> Map<String, Value> {
         json!({"name":"entities:entity_observer", "day":"20260910", "facet":"work", "lock_token":token}).as_object().unwrap().clone()
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn recovery_preserves_later_owner_rows_and_stops_on_conflict() {
+        use crate::daily_recovery::finish_interrupted;
+        use crate::writers::{PreparedDailyAction as Action, daily};
+        use solstone_core_journal_io as io;
+        use solstone_core_system::daily_coverage::{CoverageState, UnitCoverage};
+        for scenario in [
+            "sibling",
+            "duplicate",
+            "edit",
+            "deleted",
+            "already",
+            "bad_token",
+            "no_op",
+            "lost_acceptance",
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let (context, prepared, id) = observer_fixture_noted_by(root.path(), "model");
+            let journal = &context.journal;
+            let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+            let response = observer_output(1, "Prefers concise updates", "Weekly notes");
+            let ops = if scenario == "no_op" {
+                vec![]
+            } else {
+                vec![
+                    json!({"op":"replace","target_id":1,"target_quote":"Prefers concise updates","content":"Weekly notes"}),
+                ]
+            };
+            let batch = solstone_core_facets::prepare_observation_batch(
+                journal,
+                "work",
+                "ada",
+                &ops,
+                Some("20260910"),
+            )
+            .unwrap();
+            let path = journal.join("facets/work/entities/ada/observations.jsonl");
+            let output = journal.join("facets/work/entities/20260910_observer_outcome.json");
+            let mut record = DailyUnitRecord::new(id.clone(), "E", "C");
+            record.generated_result = Some(json!({"response":response}));
+            record.lock_token = Some("old".into());
+            record.use_id = Some("old".into());
+            record.packet_digest = Some(crate::daily_prepare::packet_digest(&packet));
+            record.frozen_packet = Some(packet);
+            let actions = vec![
+                Action::Observation {
+                    batch: batch.clone(),
+                },
+                daily::bind_output_action(journal, &output, b"{}\n".to_vec(), true).unwrap(),
+            ];
+            record.receipts.push(json!({"kind":"owner_action","action_id":daily::action_key(0,&actions[0]).unwrap(),"token":if scenario=="bad_token" {"other"} else {"old"},"state":"started"}));
+            record.action_plan = Some(json!({"actions":actions,"no_output":false}));
+            io::save_daily_unit_record(journal, &record).unwrap();
+            let mut unit = UnitCoverage {
+                identity: id.clone(),
+                evidence_revision: "later".into(),
+                contract_digest: "other".into(),
+                state: CoverageState::Outstanding,
+                reason_code: None,
+                earlier_version: None,
+                owed_by: Some("unconfirmed_write".into()),
+            };
+            if scenario == "already" {
+                solstone_core_facets::publish_observation_batch(journal, &batch, true, || Ok(()))
+                    .unwrap();
+            }
+            if scenario == "deleted" {
+                fs::remove_file(&path).unwrap();
+            } else if scenario == "edit" {
+                solstone_core_entity::edit_observation_by_owner(
+                    journal,
+                    "work",
+                    "ada",
+                    1,
+                    "Prefers concise updates but monthly",
+                )
+                .unwrap()
+                .unwrap();
+            } else {
+                let note = if scenario == "duplicate" {
+                    "weekly notes!"
+                } else {
+                    "Later note"
+                };
+                solstone_core_facets::add_observation(
+                    journal,
+                    "work",
+                    "ada",
+                    note,
+                    Some("20260910"),
+                    None,
+                )
+                .unwrap();
+            }
+            let original = fs::read(&path).ok();
+            if matches!(scenario, "edit" | "duplicate" | "deleted" | "bad_token") {
+                assert!(
+                    !finish_interrupted(journal, &unit, &|| Ok(())),
+                    "{scenario}"
+                );
+                assert_eq!(
+                    io::observe_daily_unit_record(journal, &id).unwrap(),
+                    Some(record)
+                );
+                assert_eq!(fs::read(&path).ok(), original);
+                assert!(!output.exists());
+                continue;
+            }
+            if scenario == "lost_acceptance" {
+                assert!(!finish_interrupted(
+                    journal,
+                    &unit,
+                    &|| if output.exists() {
+                        Err("stopped".into())
+                    } else {
+                        Ok(())
+                    }
+                ));
+                let mid = io::observe_daily_unit_record(journal, &id)
+                    .unwrap()
+                    .unwrap();
+                assert!(mid.resuming_publication() && mid.has_uncommitted_started_receipt());
+                assert!(mid.accepted.is_none() && mid.use_id.is_none());
+                assert_ne!(mid.lock_token, record.lock_token);
+                unit.owed_by = Some("conflict".into());
+            }
+            assert!(finish_interrupted(journal, &unit, &|| Ok(())), "{scenario}");
+            assert_eq!(fs::read(&output).unwrap(), b"{}\n");
+            let saved = io::observe_daily_unit_record(journal, &id)
+                .unwrap()
+                .unwrap();
+            assert!(saved.is_reusable_for("E", "C"));
+            assert!(!saved.is_reusable_for("later", "other"));
+            assert_eq!(saved.action_plan, record.action_plan);
+            let actual = fs::read_to_string(&path).unwrap();
+            let parsed = solstone_core_entity::parse_observation_content(&actual).unwrap();
+            assert_eq!(parsed.live_count(), 2);
+            assert_eq!(parsed.full_rows[1].content, "Later note");
+            if scenario == "no_op" {
+                assert_eq!(actual.as_bytes(), original.unwrap());
+            } else {
+                assert_eq!(parsed.full_rows[0].content, "Weekly notes");
+                assert_eq!(parsed.full_rows[0].history.len(), 1);
+            }
+            assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
+            assert_eq!(actual, fs::read_to_string(&path).unwrap());
+        }
     }
 
     #[cfg(all(test, feature = "full-tests"))]

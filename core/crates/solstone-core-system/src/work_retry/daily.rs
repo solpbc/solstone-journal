@@ -184,6 +184,7 @@ fn observe_using_checked(
             )
     };
     if record.has_uncommitted_started_receipt()
+        || record.resuming_publication()
         || crate::daily_coverage::observation_inputs_changed(
             &record,
             &evidence.revision,
@@ -258,7 +259,7 @@ fn request_using(
         record.status,
         DailyUnitStatus::Failed | DailyUnitStatus::Capped
     ) || crate::daily_coverage::review_conflict_reprepares(&record);
-    if !retryable || record.has_uncommitted_started_receipt() {
+    if !retryable || record.has_uncommitted_started_receipt() || record.resuming_publication() {
         return Err(solstone_core_cli_copy::render_for(
             locale,
             "journal.cli.reprocess.retry.state",

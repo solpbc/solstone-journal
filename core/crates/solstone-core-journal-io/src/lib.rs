@@ -183,7 +183,7 @@ pub use daily_unit::{
     daily_unit_record_dir, daily_unit_record_path, list_daily_unit_records, load_daily_unit_record,
     load_daily_unit_record_detailed, maintenance_unit_record_path, observe_daily_unit_record,
     read_daily_unit_record, save_daily_unit_record, with_daily_unit_authority,
-    with_locked_daily_unit_record, write_daily_unit_record,
+    with_existing_daily_unit_authority, with_locked_daily_unit_record, write_daily_unit_record,
 };
 pub use deconflict::{
     SegmentDeconflictError, find_available_segment, find_available_segment_with_occupied,

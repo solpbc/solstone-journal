@@ -281,7 +281,10 @@ pub fn accepted_reuse(
     // failed or interrupted re-run of a past briefing must not unfreeze it.
     // ⛔ But a conflict with the owner, or a write that may have landed, is
     // never kept -- it surfaces as owed.
-    if record.status == DailyUnitStatus::Conflicting || record.has_uncommitted_started_receipt() {
+    if record.status == DailyUnitStatus::Conflicting
+        || record.has_uncommitted_started_receipt()
+        || record.resuming_publication()
+    {
         return None;
     }
     let accepted = record.accepted.as_ref()?;
@@ -718,7 +721,7 @@ fn morning_briefing_applies_with_backfill(
         Ok(Some(record))
             if record.accepted.is_some()
                 || record.status == DailyUnitStatus::Conflicting
-                || record.has_uncommitted_started_receipt()
+                || record.has_uncommitted_started_receipt() || record.resuming_publication()
     )
 }
 
@@ -823,7 +826,7 @@ fn historical_backfill_daily_applies_with_context(
         observe_daily_unit_record(journal, &identity),
         Ok(Some(record))
             if record.status == DailyUnitStatus::Conflicting
-                || record.has_uncommitted_started_receipt()
+                || record.has_uncommitted_started_receipt() || record.resuming_publication()
                 || partial_observations(&record)
                 || (facet_historical_only && record.accepted.is_some())
     )
@@ -978,8 +981,8 @@ fn read_unit_coverage_cached_with_backfill(
                 reason = record.reason_code.clone();
             }
             if record.status == DailyUnitStatus::Conflicting
-                || (identity.name == "entities:entities_review"
-                    && record.has_uncommitted_started_receipt())
+                || record.has_uncommitted_started_receipt()
+                || record.resuming_publication()
             {
                 CoverageState::Outstanding
             } else if let Some(reuse) = accepted_reuse(journal, record, &evidence, now) {
@@ -1041,7 +1044,9 @@ fn owed_cause(
     if record.has_uncommitted_started_receipt() {
         return "unconfirmed_write";
     }
-    if observation_inputs_changed(record, &evidence.revision, &evidence.contract) {
+    if record.resuming_publication()
+        || observation_inputs_changed(record, &evidence.revision, &evidence.contract)
+    {
         return "conflict";
     }
     let Some(accepted) = record.accepted.as_ref() else {
@@ -1198,6 +1203,7 @@ pub fn left_by_automatic_run(
     journal: &Path,
 ) -> bool {
     record.has_uncommitted_started_receipt()
+        || record.resuming_publication()
         || observation_inputs_changed(record, evidence_revision, contract_digest)
         || conflict_declined(record, evidence_revision, contract_digest, today, journal)
 }

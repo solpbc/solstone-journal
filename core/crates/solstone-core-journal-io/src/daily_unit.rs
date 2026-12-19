@@ -247,6 +247,13 @@ impl DailyUnitRecord {
             .any(|id| !committed_actions.contains(id))
     }
 
+    /// A recovery that committed one action before being stopped must
+    /// finish the same publication, even between two start receipts.
+    pub fn resuming_publication(&self) -> bool {
+        self.status == DailyUnitStatus::Unfinished
+            && self.reason_code.as_deref() == Some("daily_publication_recovery")
+    }
+
     /// Unit reuse is strictly evidence-bound (E + contract digest).
     /// Whole-day raw input guards remain separate from semantic reuse.
     pub fn is_reusable_for(&self, evidence_rev: &str, contract_dig: &str) -> bool {
@@ -605,6 +612,41 @@ pub fn with_daily_unit_authority<F, T>(
 where
     F: FnOnce(&mut DailyUnitAuthority) -> Result<T, DailyUnitError>,
 {
+    with_authority_reader(journal, identity, load_daily_unit_record, f)
+}
+
+/// Recovery can only operate on an existing, understood record. Never
+/// quarantine an unreadable attempt or discard fields from a newer writer.
+pub fn with_existing_daily_unit_authority<T>(
+    journal: &Path,
+    identity: &DailyUnitIdentity,
+    f: impl FnOnce(&mut DailyUnitAuthority) -> Result<T, DailyUnitError>,
+) -> Result<T, DailyUnitError> {
+    with_authority_reader(
+        journal,
+        identity,
+        |root, id| {
+            let record = observe_daily_unit_record(root, id)?
+                .ok_or_else(|| DailyUnitError::Malformed("missing recovery record".into()))?;
+            let original: serde_json::Value =
+                serde_json::from_slice(&fs::read(daily_unit_record_path(root, id))?)?;
+            if serde_json::to_value(&record)? != original {
+                return Err(DailyUnitError::Malformed(
+                    "unrecognized daily record fields".into(),
+                ));
+            }
+            Ok(Some(record))
+        },
+        f,
+    )
+}
+
+fn with_authority_reader<T>(
+    journal: &Path,
+    identity: &DailyUnitIdentity,
+    read: impl FnOnce(&Path, &DailyUnitIdentity) -> Result<Option<DailyUnitRecord>, DailyUnitError>,
+    f: impl FnOnce(&mut DailyUnitAuthority) -> Result<T, DailyUnitError>,
+) -> Result<T, DailyUnitError> {
     validate_identity(identity)?;
     let path = daily_unit_record_path(journal, identity);
     if let Some(parent) = path.parent() {
@@ -618,7 +660,7 @@ where
             mode: Some(0o600),
         },
     )?;
-    let record = load_daily_unit_record(journal, identity)?;
+    let record = read(journal, identity)?;
     let mut authority = DailyUnitAuthority {
         path,
         identity: identity.clone(),

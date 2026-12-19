@@ -118,7 +118,7 @@ fn normalize_relative_output(relative: &Path) -> Result<String, MessageDetail> {
     Ok(relative.to_string_lossy().replace('\\', "/"))
 }
 
-fn relative_output(root: &Path, path: &Path) -> Result<String, MessageDetail> {
+pub(crate) fn relative_output(root: &Path, path: &Path) -> Result<String, MessageDetail> {
     if let Ok(relative) = path.strip_prefix(root) {
         return normalize_relative_output(relative);
     }
@@ -134,7 +134,7 @@ fn relative_output(root: &Path, path: &Path) -> Result<String, MessageDetail> {
     normalize_relative_output(relative)
 }
 
-fn action_facet(action: &PreparedDailyAction) -> Option<(&str, &str)> {
+pub(crate) fn action_facet(action: &PreparedDailyAction) -> Option<(&str, &str)> {
     match action {
         PreparedDailyAction::Observation { batch } => Some((&batch.facet, &batch.facet_id)),
         PreparedDailyAction::Attachment { change } => Some((&change.facet, &change.facet_id)),
@@ -154,7 +154,7 @@ fn action_facet(action: &PreparedDailyAction) -> Option<(&str, &str)> {
     }
 }
 
-fn verify_frozen_facet(
+pub(crate) fn verify_frozen_facet(
     action: &PreparedDailyAction,
     prepared: &PreparedTalent,
 ) -> Result<(), ReviewOwnerError> {
@@ -226,7 +226,7 @@ pub(crate) fn prepare_frozen_output_action(
     Ok(action)
 }
 
-fn verify_artifact_before(
+pub(crate) fn verify_artifact_before(
     prepared: &PreparedTalent,
     path: &str,
     actual: Option<&[u8]>,
@@ -529,7 +529,18 @@ pub fn publish_daily_publication(
         admission,
         &solstone_core_generate::Cancellation::never(),
         None,
+        None,
     )
+}
+
+pub(crate) fn action_key(
+    index: usize,
+    action: &PreparedDailyAction,
+) -> Result<String, serde_json::Error> {
+    Ok(format!(
+        "{index}:{:x}",
+        Sha256::digest(serde_json::to_vec(action)?)
+    ))
 }
 
 fn checkpoint_start(
@@ -579,6 +590,7 @@ pub(crate) fn publish_daily_publication_cancellable(
     admission: Option<FileLock>,
     cancellation: &solstone_core_generate::Cancellation,
     display: Option<&solstone_core_format::stored_markdown::Document>,
+    recover: Option<&dyn Fn() -> Result<(), String>>,
 ) -> Result<CommitDisposition, StageError> {
     super::check_cancellation(cancellation).map_err(error)?;
     let record = authority.record().cloned().ok_or_else(|| {
@@ -616,18 +628,20 @@ pub(crate) fn publish_daily_publication_cancellable(
     }
     // Do not trust an in-memory assignment: checkpoint is required at entry,
     // before even the first start marker or owner action.
-    authority
-        .checkpoint()
-        .map_err(|e| make_error(e.to_string().into()))?;
+    // Recovery verified the saved plan under this authority. Its rotated
+    // token should only be persisted when it actually advances the record.
+    if recover.is_none() {
+        authority
+            .checkpoint()
+            .map_err(|e| make_error(e.to_string().into()))?;
+    }
     let admission = std::cell::RefCell::new(admission);
     for (index, action) in publication.actions.iter().enumerate() {
         super::check_cancellation(cancellation).map_err(error)?;
         authority
             .require_token(token)
             .map_err(|e| make_error(e.to_string().into()))?;
-        let action_bytes =
-            serde_json::to_vec(action).map_err(|e| make_error(e.to_string().into()))?;
-        let action_id = format!("{index}:{:x}", Sha256::digest(&action_bytes));
+        let action_id = action_key(index, action).map_err(|e| make_error(e.to_string().into()))?;
         let prior =
             authority.record().unwrap().receipts.iter().find(|receipt| {
                 receipt["kind"] == "owner_action" && receipt["action_id"] == action_id
@@ -635,12 +649,18 @@ pub(crate) fn publish_daily_publication_cancellable(
         if prior.is_some_and(|receipt| receipt["state"] == "committed") {
             continue;
         }
+        if let Some(check) = recover {
+            check().map_err(|e| make_error(e.into()))?;
+        }
         let allow_before = prior.is_none();
         let auth_cell = std::cell::RefCell::new(&mut *authority);
         let start = || -> Result<(), String> {
             super::check_cancellation(cancellation)?;
             let mut auth = auth_cell.borrow_mut();
             auth.require_token(token).map_err(|e| e.to_string())?;
+            if let Some(check) = recover {
+                check()?;
+            }
             if checkpoint_start(&mut auth, &action_id, token)? {
                 drop(admission.borrow_mut().take());
             }
@@ -670,6 +690,10 @@ pub(crate) fn publish_daily_publication_cancellable(
                     "state": "committed"
                 }));
             }
+            // In recovery the final receipt and acceptance are atomic.
+            if recover.is_some() && index + 1 == publication.actions.len() {
+                return Ok(());
+            }
             auth.checkpoint().map_err(|e| e.to_string())
         };
         // An output can update its display receipt even when the body
@@ -686,7 +710,7 @@ pub(crate) fn publish_daily_publication_cancellable(
         let _facet_guard = if let Some((facet, id)) = action_facet(action) {
             let guard = solstone_core_facets::hold_facet_trust_lock(&context.journal)
                 .map_err(|e| make_error(e.to_string().into()))?;
-            if is_review {
+            if is_review || recover.is_some() {
                 solstone_core_facets::require_observed_facet_write_identity(
                     &context.journal,
                     facet,
@@ -704,11 +728,38 @@ pub(crate) fn publish_daily_publication_cancellable(
         super::check_cancellation(cancellation).map_err(error)?;
         match action {
             PreparedDailyAction::Observation { batch } => {
+                let merged;
+                let batch = if recover.is_some() {
+                    if batch.before.as_deref() == Some(&batch.after) {
+                        receipt().map_err(|e| make_error(e.into()))?;
+                        continue;
+                    }
+                    merged = crate::daily_recovery::merge_batch(
+                        &context.journal,
+                        batch,
+                        &record.identity.day,
+                        allow_before,
+                    )
+                    .ok_or_else(|| {
+                        make_error(MessageDetail::message(
+                            "journal.cli.talent.daily.observer.changed",
+                            [],
+                        ))
+                    })?;
+                    &merged
+                } else {
+                    batch
+                };
                 solstone_core_facets::publish_observation_batch_checked(
                     &context.journal,
                     batch,
-                    allow_before,
-                    || super::check_cancellation(cancellation),
+                    allow_before || recover.is_some(),
+                    || {
+                        if let Some(check) = recover {
+                            check()?;
+                        }
+                        super::check_cancellation(cancellation)
+                    },
                     start,
                     receipt,
                 )
@@ -1406,6 +1457,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 &solstone_core_generate::Cancellation::from_fn(&started),
+                None,
                 None,
             )
             .unwrap_err();

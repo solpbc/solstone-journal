@@ -499,6 +499,7 @@ fn queue_daily(
             .is_some_and(solstone_core_system::daily_coverage::review_conflict_reprepares);
     if let Some(record) = &existing_record {
         if record.has_uncommitted_started_receipt()
+            || record.resuming_publication()
             || solstone_core_system::daily_coverage::observation_inputs_changed(
                 record,
                 &evidence_rev,
@@ -876,7 +877,7 @@ fn reserve_daily_attempt_inner(
             )
         });
         let baseline = record.clone();
-        if record.has_uncommitted_started_receipt() {
+        if record.has_uncommitted_started_receipt() || record.resuming_publication() {
             return Err(solstone_core_journal_io::DailyUnitError::Malformed(
                 "unit has ambiguous uncommitted owner action".to_owned(),
             ));

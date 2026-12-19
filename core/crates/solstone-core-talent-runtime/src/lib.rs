@@ -25,6 +25,7 @@ pub mod contract;
 mod daily_execution;
 pub mod daily_location;
 pub mod daily_prepare;
+pub mod daily_recovery;
 pub mod documents;
 pub mod entities;
 pub mod experiences;
