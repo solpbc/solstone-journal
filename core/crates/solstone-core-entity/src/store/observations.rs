@@ -1736,6 +1736,22 @@ pub fn apply_ops_to_parsed(
     apply_ops_to_parsed_in_zone(parsed, operations, source_day, &TimeZone::UTC)
 }
 
+/// Recovery must use the same calendar day and owner protections as a fresh operation.
+pub fn same_observation_day(source: Option<&str>, day: &str) -> Option<bool> {
+    Some(normalize_day(source?)? == normalize_day(day)?)
+}
+
+pub fn observation_protected(rows: &[ObservationRow], planned: &ObservationRow, day: &str) -> bool {
+    let content = normalize_observation_content(&planned.content);
+    superseded_by_owner_or_history(rows, &content, Some(day))
+        || rows.iter().any(|row| {
+            (row.id != planned.id || row.retired.is_some())
+                && same_observation_day(row.source_day.as_deref(), day) == Some(true)
+                && normalize_observation_content(&row.content) == content
+                && (row.relation == planned.relation || row.retired.is_some())
+        })
+}
+
 fn superseded_by_owner_or_history(
     rows: &[ObservationRow],
     candidate_norm: &str,

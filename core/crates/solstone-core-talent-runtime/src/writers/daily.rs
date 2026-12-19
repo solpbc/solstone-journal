@@ -277,7 +277,7 @@ pub fn prepare_daily_output(
     })
 }
 
-fn validate_model_intent(intent: &WriteIntent) -> Result<(), StageError> {
+pub(crate) fn validate_model_intent(intent: &WriteIntent) -> Result<(), StageError> {
     let (output, shape) = match intent {
         WriteIntent::EntitySuggest { output, .. } => (output, "suggest"),
         WriteIntent::EntityObserver { output, .. } => (output, "observer"),
@@ -696,14 +696,17 @@ pub(crate) fn publish_daily_publication_cancellable(
             }
             auth.checkpoint().map_err(|e| e.to_string())
         };
-        // An output can update its display receipt even when the body
-        // matches. Experiences can write several files in a single action.
+        // Only a display receipt or a multi-file experience can mutate
+        // outside publish_output's locked, changed-body callback.
         if allow_before
             && !is_review
-            && matches!(
-                action,
-                PreparedDailyAction::Output { .. } | PreparedDailyAction::ExperiencesCommit { .. }
-            )
+            && match action {
+                PreparedDailyAction::Output { after, .. } => {
+                    display.is_some_and(|doc| doc.as_bytes() == after)
+                }
+                PreparedDailyAction::ExperiencesCommit { .. } => true,
+                _ => false,
+            }
         {
             start().map_err(|e| make_error(e.into()))?;
         }

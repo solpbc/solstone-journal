@@ -1100,6 +1100,9 @@ mod tests {
             "lost_acceptance",
             "mismatch",
             "invalid",
+            "bad_outcome",
+            "output_unavailable",
+            "hidden",
         ] {
             let root = tempfile::tempdir().unwrap();
             let (context, prepared, id) = observer_fixture_noted_by(root.path(), "model");
@@ -1133,17 +1136,25 @@ mod tests {
             record.use_id = Some("old".into());
             record.packet_digest = Some(crate::daily_prepare::packet_digest(&packet));
             record.frozen_packet = Some(packet);
+            let outcome = format!(
+                "{}\n",
+                json!({"add":0,"refused":0,"relation_unresolved":0,"replace":usize::from(scenario!="no_op"),"skip":0,"unselected":0,"served_ids":["ada"],"error":null,"ts":10})
+            );
             let actions = vec![
                 Action::Observation {
                     batch: batch.clone(),
                 },
-                daily::bind_output_action(journal, &output, b"{}\n".to_vec(), true).unwrap(),
+                daily::bind_output_action(journal, &output, outcome.as_bytes().to_vec(), true)
+                    .unwrap(),
             ];
             record.receipts.push(json!({"kind":"owner_action","action_id":daily::action_key(0,&actions[0]).unwrap(),"token":if scenario=="bad_token" {"other"} else {"old"},"state":"started"}));
             record.action_plan = Some(json!({"actions":actions,"no_output":false}));
             if scenario == "mismatch" {
                 record.generated_result.as_mut().unwrap()["response"] =
                     json!(observer_output(1, "Prefers concise updates", "Unrelated"));
+            }
+            if scenario == "bad_outcome" {
+                record.action_plan.as_mut().unwrap()["actions"][1]["after"] = json!(b"{}\n");
             }
             if scenario == "invalid" {
                 record.generated_result.as_mut().unwrap()["response"] = json!("{}");
@@ -1164,6 +1175,10 @@ mod tests {
             }
             if scenario == "deleted" {
                 fs::remove_file(&path).unwrap();
+            } else if scenario == "hidden" {
+                let old = fs::read_to_string(&path).unwrap();
+                let hidden = json!({"id":2,"content":"Weekly notes","observed_at":20,"source_day":"2026-09-10","by":"model","retired":{"at":21,"by":"owner"}});
+                fs::write(&path, format!("{old}{hidden}\n")).unwrap();
             } else if scenario == "edit" {
                 solstone_core_entity::edit_observation_by_owner(
                     journal,
@@ -1193,7 +1208,14 @@ mod tests {
             let original = fs::read(&path).ok();
             if matches!(
                 scenario,
-                "edit" | "duplicate" | "deleted" | "bad_token" | "mismatch" | "invalid"
+                "edit"
+                    | "duplicate"
+                    | "deleted"
+                    | "bad_token"
+                    | "mismatch"
+                    | "invalid"
+                    | "bad_outcome"
+                    | "hidden"
             ) {
                 assert!(
                     !finish_interrupted(journal, &unit, &|| Ok(())),
@@ -1206,6 +1228,17 @@ mod tests {
                 assert_eq!(fs::read(&path).ok(), original);
                 assert!(!output.exists());
                 continue;
+            }
+            if scenario == "output_unavailable" {
+                fs::create_dir(&output).unwrap();
+                assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
+                let mid = io::observe_daily_unit_record(journal, &id)
+                    .unwrap()
+                    .unwrap();
+                assert!(mid.resuming_publication());
+                assert_eq!(mid.receipts.len(), 1);
+                assert!(!mid.has_uncommitted_started_receipt());
+                fs::remove_dir(&output).unwrap();
             }
             if scenario == "lost_acceptance" {
                 assert!(!finish_interrupted(
@@ -1226,7 +1259,7 @@ mod tests {
                 unit.owed_by = Some("conflict".into());
             }
             assert!(finish_interrupted(journal, &unit, &|| Ok(())), "{scenario}");
-            assert_eq!(fs::read(&output).unwrap(), b"{}\n");
+            assert_eq!(fs::read(&output).unwrap(), outcome.as_bytes());
             let saved = io::observe_daily_unit_record(journal, &id)
                 .unwrap()
                 .unwrap();
@@ -3208,6 +3241,51 @@ mod tests {
             .filter_map(Value::as_str)
             .map(str::to_owned)
             .collect()
+    }
+
+    #[test]
+    fn recovery_refuses_an_unproven_review_even_when_the_link_matches() {
+        use solstone_core_system::daily_coverage::{CoverageState, UnitCoverage};
+        let root = tempfile::tempdir().unwrap();
+        let (context, outcome, mut record) = publish_review_batch(
+            root.path(),
+            &["Ali"],
+            json!([{"name":"Ali","description":"Designer.","promote":true,"aliases":[]}]),
+        );
+        assert_every_action_committed(&outcome, &record);
+        let plan: PreparedDailyPublication =
+            serde_json::from_value(record.action_plan.clone().unwrap()).unwrap();
+        let link = plan
+            .actions
+            .iter()
+            .position(|a| matches!(a, crate::writers::PreparedDailyAction::Attachment { .. }))
+            .unwrap();
+        record.receipts.truncate(link + 1);
+        record.receipts[link]["state"] = json!("started");
+        record.lock_token = Some("attempt".into());
+        record.accepted = None;
+        record.status = DailyUnitStatus::Unfinished;
+        record.generated_result =
+            Some(json!({"response":json!({"promotions":[],"merges":[]}).to_string()}));
+        let unit = UnitCoverage {
+            identity: record.identity.clone(),
+            evidence_revision: "E".into(),
+            contract_digest: "C".into(),
+            state: CoverageState::Outstanding,
+            reason_code: None,
+            earlier_version: None,
+            owed_by: Some("unconfirmed_write".into()),
+        };
+        save_daily_unit_record(&context.journal, &record).unwrap();
+        assert!(!crate::daily_recovery::finish_interrupted(
+            &context.journal,
+            &unit,
+            &|| Ok(())
+        ));
+        assert_eq!(
+            load_daily_unit_record(&context.journal, &unit.identity).unwrap(),
+            Some(record)
+        );
     }
 
     #[test]

@@ -92,11 +92,11 @@ pub use observations::{
     Retired, add_observation, add_observation_for_entity, append_moved_observation_locked,
     apply_observation_change, apply_ops_to_parsed, count_observations, edit_observation_by_owner,
     facet_entity_observations_path, list_facet_entity_directories, load_observations_for_query,
-    normalize_observation_content, observation_day_counts, observation_summary,
-    parse_observation_content, parse_observation_file, read_live_observations,
+    normalize_observation_content, observation_day_counts, observation_protected,
+    observation_summary, parse_observation_content, parse_observation_file, read_live_observations,
     read_parsed_observations, record_observation_ops_strict, resolve_observation_entity_dir,
     resolve_observation_entity_dir_with_resolved_ids, retire_moved_observation_locked,
-    retry_add_for_test, retry_record_for_test, serialize_observation_rows,
+    retry_add_for_test, retry_record_for_test, same_observation_day, serialize_observation_rows,
     set_observation_hidden_by_owner,
 };
 pub use reconcile::{PreparedHistoryOutcome, classify_prepared_history};

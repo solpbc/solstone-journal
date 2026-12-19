@@ -118,7 +118,13 @@ fn validated(journal: &Path, record: &DailyUnitRecord) -> Option<daily_prepare::
     {
         return None;
     }
-    let (prepared, stage) = daily_prepare::thaw(packet).ok()?;
+    let (mut prepared, stage) = daily_prepare::thaw(packet).ok()?;
+    prepared.config.remove(crate::INPUT_BUDGET_KEY);
+    if let Some(budget) = record.generated_result.as_ref()?.get("input_budget") {
+        prepared
+            .config
+            .insert(crate::INPUT_BUDGET_KEY.into(), budget.clone());
+    }
     if prepared.name != identity.name
         || prepared.config.get("day")?.as_str()? != identity.day
         || prepared.config.get("facet").and_then(Value::as_str) != identity.facet.as_deref()
@@ -140,16 +146,62 @@ fn validated(journal: &Path, record: &DailyUnitRecord) -> Option<daily_prepare::
         .as_ref()?
         .get("response")?
         .as_str()?;
-    let (spec, state) = stage.as_ref()?;
-    if let Some(commit) = spec.commit {
-        let parsed = (commit.parse)(response, &prepared, state).ok()?;
-        (commit.commit)(parsed, &prepared, state).ok()?;
-    }
-    let observer_response = if prepared.name == "entities:entity_observer" {
-        Some(serde_json::from_str::<Value>(response).ok()?)
-    } else {
-        None
+    use crate::{contract::CommitPlan, writers::WriteIntent};
+    let (Action::Output { path, after, .. }, prior) = plan.actions.split_last()? else {
+        return None;
     };
+    if let Some((spec, state)) = stage.as_ref()
+        && let Some(commit) = spec.commit
+    {
+        let parsed = (commit.parse)(response, &prepared, state).ok()?;
+        let intent = (commit.commit)(parsed, &prepared, state).ok()?;
+        let CommitPlan::Write(intent) = crate::partial_input::decorate(intent, &prepared) else {
+            return None;
+        };
+        daily::validate_model_intent(&intent).ok()?;
+        match intent {
+            WriteIntent::EntityObserver { output, .. }
+                if prepared.name == "entities:entity_observer" =>
+            {
+                let crate::contract::PrePostState::EntityObserver(snapshot) = state else {
+                    return None;
+                };
+                crate::entities::observer::retained_plan_matches(
+                    journal,
+                    &identity.day,
+                    snapshot,
+                    &output,
+                    &plan.actions,
+                )?;
+            }
+            WriteIntent::EntitySuggest { output, .. }
+                if prepared.name == "entities:entity_suggest"
+                    && prior.is_empty()
+                    && format!("{output}\n").as_bytes() == after => {}
+            WriteIntent::ExperienceCandidates {
+                output_path,
+                output,
+                ..
+            } if prior.is_empty()
+                && output.as_bytes() == after
+                && daily::relative_output(journal, Path::new(&output_path)).ok()? == *path => {}
+            // A review can adopt a folder even when its link already
+            // matches. Neither it nor a multi-file experience has a
+            // reproducible full after-image in these legacy records.
+            _ => return None,
+        }
+    } else if !prior.is_empty()
+        || prepared.name.starts_with("entities:")
+        || crate::partial_input::output(response, &prepared).as_bytes() != after
+        || daily::relative_output(
+            journal,
+            Path::new(prepared.config.get("output_path")?.as_str()?),
+        )
+        .ok()?
+            != *path
+    {
+        return None;
+    }
     let mut targets = BTreeSet::new();
     for (i, action) in plan.actions.iter().enumerate() {
         if let Some(receipt) = record.receipts.get(i) {
@@ -173,19 +225,6 @@ fn validated(journal: &Path, record: &DailyUnitRecord) -> Option<daily_prepare::
         }
         match action {
             Action::Observation { batch } if prepared.name == "entities:entity_observer" => {
-                let crate::contract::PrePostState::EntityObserver(snapshot) = state else {
-                    return None;
-                };
-                let entries = observer_response.as_ref()?.get("entities")?.as_array()?;
-                if i >= record.receipts.len() || record.receipts[i]["state"] != "committed" {
-                    crate::entities::observer::retained_batch_matches(
-                        journal,
-                        &identity.day,
-                        snapshot,
-                        entries,
-                        batch,
-                    )?;
-                }
                 if !targets.insert(&batch.entity_dir)
                     || prepared
                         .config
@@ -214,12 +253,6 @@ fn validated(journal: &Path, record: &DailyUnitRecord) -> Option<daily_prepare::
                     return None;
                 }
             }
-            Action::Identity { .. }
-            | Action::Attachment { .. }
-            | Action::Aliases { .. }
-            | Action::MergeProposals { .. }
-                if prepared.name == "entities:entities_review" => {}
-            // A multi-file experience action has no single after-image.
             _ => return None,
         }
     }
@@ -228,7 +261,6 @@ fn validated(journal: &Path, record: &DailyUnitRecord) -> Option<daily_prepare::
 
 fn expected_output(prepared: &PreparedTalent, day: &str, facet: Option<&str>, path: &str) -> bool {
     let suffix = match prepared.name.as_str() {
-        "entities:entities_review" => "review_outcome",
         "entities:entity_suggest" => "observer_suggestions",
         "entities:entity_observer" => "observer_outcome",
         _ => {
@@ -282,7 +314,7 @@ pub(crate) fn merge_batch(
             || was.retired.is_some()
             || was.by.as_deref() == Some("owner")
             || !is_model_change(was, planned, day)
-            || protected(&live, planned, day)
+            || entity::observation_protected(&live, planned, day)
         {
             return None;
         }
@@ -313,12 +345,12 @@ pub(crate) fn merge_batch(
             && !live.iter().any(|row| {
                 row.id == added.id
                     && row.observed_at > added.observed_at
-                    && row.source_day != added.source_day
+                    && entity::same_observation_day(row.source_day.as_deref(), day) == Some(false)
             })
         {
             return None;
         }
-        if protected(&live, added, day) {
+        if entity::observation_protected(&live, added, day) {
             return None;
         }
         let mut fresh = added.clone();
@@ -376,18 +408,4 @@ fn is_model_change(was: &ObservationRow, planned: &ObservationRow, day: &str) ->
                 && h.source_day == was.source_day
                 && h.relation == was.relation
         })
-}
-
-fn protected(rows: &[ObservationRow], planned: &ObservationRow, day: &str) -> bool {
-    let content = entity::normalize_observation_content(&planned.content);
-    rows.iter().any(|row| {
-        (row.id != planned.id || row.retired.is_some())
-            && row.source_day.as_deref() == Some(day)
-            && entity::normalize_observation_content(&row.content) == content
-            && (row.relation == planned.relation || row.retired.is_some())
-            || row.history.iter().any(|old| {
-                old.source_day.as_deref() == Some(day)
-                    && entity::normalize_observation_content(&old.content) == content
-            })
-    })
 }

@@ -865,35 +865,12 @@ pub fn prepare_publication(
         })?;
 
     let (attached_ids, candidates) = attached_entities(journal, facet)?;
-    let mut combined: BTreeMap<String, Vec<Value>> = BTreeMap::new();
-
-    for entry in entries {
-        let Some(entry_obj) = entry.as_object() else {
-            continue;
-        };
-        let ops = entry_obj
-            .get("decisions")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        let Some(id) = entry_obj.get("entity_id").and_then(Value::as_str) else {
-            *counts.entry("unselected").or_default() += ops.len();
-            continue;
-        };
-        if !served_ids.contains(id) {
-            *counts.entry("unselected").or_default() += ops.len();
-            continue;
-        }
-        // An entity detached or hidden since it was offered takes no notes.
-        // Its notes are passed over, as in `apply_result`, so the rest of the
-        // day's notes are still saved; a saved response replays the same way.
-        if !attached_ids.iter().any(|attached| attached == id) {
-            *counts.entry("unselected").or_default() += ops.len();
-            continue;
-        }
-        combined.entry(id.into()).or_default().extend(ops);
-    }
-
+    let combined = grouped_decisions(
+        entries,
+        served_ids,
+        |id| attached_ids.iter().any(|a| a == id),
+        &mut counts,
+    );
     let mut batches = Vec::new();
     let mut inputs = Vec::new();
 
@@ -903,26 +880,13 @@ pub fn prepare_publication(
         .and_then(Value::as_object);
 
     for (entity_id, operations) in combined {
-        let mut clean = Vec::new();
-        let mut seen = Vec::new();
-        let empty_set = BTreeSet::new();
-        let entity_shown = shown_observation_ids.get(&entity_id).unwrap_or(&empty_set);
-        let context = OperationContext {
-            entity_id: &entity_id,
-            candidates: &candidates,
-            shown_ids: entity_shown,
-        };
-
-        for raw in operations {
-            let (operation, status) = clean_operation(&raw, &mut seen, &context)?;
-            if let Some(status) = status {
-                *counts.entry(status).or_default() += 1;
-            }
-            if let Some(operation) = operation {
-                clean.push(operation);
-            }
-        }
-
+        let clean = clean_decisions(
+            &entity_id,
+            operations,
+            shown_observation_ids,
+            &candidates,
+            &mut counts,
+        )?;
         let relationship_dir =
             match solstone_core_facets::resolve_observation_entity_dir(journal, facet, &entity_id)
                 .map_err(|e| e.to_string())?
@@ -979,6 +943,91 @@ pub fn prepare_publication(
         batches.push(batch);
     }
 
+    Ok((
+        batches,
+        observer_outcome(
+            counts,
+            served_ids,
+            output,
+            jiff::Timestamp::now().as_millisecond(),
+        )?,
+    ))
+}
+
+fn grouped_decisions(
+    entries: &[Value],
+    served_ids: &BTreeSet<String>,
+    attached: impl Fn(&str) -> bool,
+    counts: &mut Counts,
+) -> BTreeMap<String, Vec<Value>> {
+    let mut combined: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+
+    for entry in entries {
+        let Some(entry_obj) = entry.as_object() else {
+            continue;
+        };
+        let ops = entry_obj
+            .get("decisions")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let Some(id) = entry_obj.get("entity_id").and_then(Value::as_str) else {
+            *counts.entry("unselected").or_default() += ops.len();
+            continue;
+        };
+        if !served_ids.contains(id) {
+            *counts.entry("unselected").or_default() += ops.len();
+            continue;
+        }
+        // An entity detached or hidden since it was offered takes no notes.
+        // Its notes are passed over, as in `apply_result`, so the rest of the
+        // day's notes are still saved; a saved response replays the same way.
+        if !attached(id) {
+            *counts.entry("unselected").or_default() += ops.len();
+            continue;
+        }
+        combined.entry(id.into()).or_default().extend(ops);
+    }
+
+    combined
+}
+
+fn clean_decisions(
+    entity_id: &str,
+    operations: Vec<Value>,
+    shown_observation_ids: &BTreeMap<String, BTreeSet<u64>>,
+    candidates: &[solstone_core_entity_matching::EntityNameCandidate],
+    counts: &mut Counts,
+) -> Result<Vec<Value>, String> {
+    let mut clean = Vec::new();
+    let mut seen = Vec::new();
+    let empty_set = BTreeSet::new();
+    let entity_shown = shown_observation_ids.get(entity_id).unwrap_or(&empty_set);
+    let context = OperationContext {
+        entity_id,
+        candidates,
+        shown_ids: entity_shown,
+    };
+
+    for raw in operations {
+        let (operation, status) = clean_operation(&raw, &mut seen, &context)?;
+        if let Some(status) = status {
+            *counts.entry(status).or_default() += 1;
+        }
+        if let Some(operation) = operation {
+            clean.push(operation);
+        }
+    }
+
+    Ok(clean)
+}
+
+fn observer_outcome(
+    counts: Counts,
+    served_ids: &BTreeSet<String>,
+    output: &str,
+    ts: i64,
+) -> Result<Value, String> {
     let mut outcome = Map::new();
     for (key, count) in counts {
         outcome.insert(key.into(), Value::from(count));
@@ -988,60 +1037,77 @@ pub fn prepare_publication(
         serde_json::to_value(served_ids).map_err(|e| e.to_string())?,
     );
     outcome.insert("error".into(), Value::Null);
-    outcome.insert(
-        "ts".into(),
-        Value::from(jiff::Timestamp::now().as_millisecond()),
-    );
+    outcome.insert("ts".into(), Value::from(ts));
 
     crate::partial_input::copy_marker(output, &mut outcome);
-    Ok((batches, Value::Object(outcome)))
+    Ok(Value::Object(outcome))
 }
 
-/// Recheck the pending effects against the frozen observations and the
-/// decisions actually returned for this entity. Never select new targets.
-pub(crate) fn retained_batch_matches(
+/// Replay the decisions on frozen rows only. Require every served target
+/// in order, including committed batches, and reproduce the final report.
+/// If an entity was already detached at preparation, its omission cannot
+/// be distinguished from a truncated plan, so leave that record alone.
+pub(crate) fn retained_plan_matches(
     journal: &Path,
     day: &str,
     state: &ObserverState,
-    entries: &[Value],
+    output: &str,
+    actions: &[crate::writers::PreparedDailyAction],
+) -> Option<()> {
+    use crate::writers::PreparedDailyAction as Action;
+    let (Action::Output { after, .. }, batches) = actions.split_last()? else {
+        return None;
+    };
+    let data: Value = serde_json::from_str(output).ok()?;
+    let mut counts = empty_counts();
+    let combined = grouped_decisions(
+        data.get("entities")?.as_array()?,
+        &state.served_ids,
+        |_| true,
+        &mut counts,
+    );
+    if combined.len() != batches.len() {
+        return None;
+    }
+    for ((id, operations), action) in combined.into_iter().zip(batches) {
+        let Action::Observation { batch } = action else {
+            return None;
+        };
+        if batch.entity_id != id {
+            return None;
+        }
+        let candidates = if operations.iter().any(|op| !op["relation"].is_null()) {
+            attached_entities(journal, &batch.facet).ok()?.1
+        } else {
+            Vec::new()
+        };
+        let clean = clean_decisions(
+            &id,
+            operations,
+            &state.shown_observation_ids,
+            &candidates,
+            &mut counts,
+        )
+        .ok()?;
+        retained_batch_matches(batch, &clean, day)?;
+        merge_counts(&mut counts, &batch.counts);
+    }
+    let saved: Value = serde_json::from_slice(after).ok()?;
+    let ts = saved.get("ts")?.as_i64()?;
+    let expected = observer_outcome(counts, &state.served_ids, output, ts).ok()?;
+    (format!("{expected}\n").as_bytes() == after).then_some(())
+}
+
+fn retained_batch_matches(
     batch: &solstone_core_facets::PreparedObservationBatch,
+    clean: &[Value],
+    day: &str,
 ) -> Option<()> {
     use solstone_core_entity::{
         apply_ops_to_parsed, parse_observation_content, serialize_observation_rows,
     };
-    let id = &batch.entity_id;
-    let entries: Vec<_> = entries
-        .iter()
-        .filter(|e| e["entity_id"].as_str() == Some(id))
-        .collect();
-    if entries.is_empty() || !state.served_ids.contains(id) {
-        return None;
-    }
-    let operations: Vec<_> = entries
-        .into_iter()
-        .filter_map(|e| e["decisions"].as_array())
-        .flatten()
-        .collect();
-    let candidates = if operations.iter().any(|op| !op["relation"].is_null()) {
-        attached_entities(journal, &batch.facet).ok()?.1
-    } else {
-        Vec::new()
-    };
-    let empty = BTreeSet::new();
-    let context = OperationContext {
-        entity_id: id,
-        candidates: &candidates,
-        shown_ids: state.shown_observation_ids.get(id).unwrap_or(&empty),
-    };
-    let mut seen = Vec::new();
-    let mut clean = Vec::new();
-    for op in operations {
-        if let (Some(value), _) = clean_operation(op, &mut seen, &context).ok()? {
-            clean.push(value);
-        }
-    }
     let before = parse_observation_content(batch.before.as_deref().unwrap_or_default()).ok()?;
-    let (mut expected, counts, _) = apply_ops_to_parsed(&before, &clean, Some(day)).ok()?;
+    let (mut expected, counts, _) = apply_ops_to_parsed(&before, clean, Some(day)).ok()?;
     if counts != batch.counts {
         return None;
     }

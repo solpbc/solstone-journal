@@ -1830,6 +1830,18 @@ fn inspect_day_with_capabilities(
             .iter()
             .find(|u| u.state == CoverageState::Unreadable)
         {
+            // A prior pass may have stopped after acceptance but before
+            // clearing the hold. Do not let a different unit prevent that.
+            for covered in coverage.units.iter().filter(|u| !u.state.is_owed()) {
+                let retry = Unit::Daily {
+                    day: day.into(),
+                    talent: covered.identity.name.clone(),
+                    facet: covered.identity.facet.clone(),
+                };
+                if work_retry::read(journal, &retry.id()?)?.is_some_and(|r| r.held) {
+                    observe_daily_retry(journal, &retry, sources.roots, checkpoint)?;
+                }
+            }
             return Err(bad
                 .reason_code
                 .clone()
@@ -7670,7 +7682,11 @@ mod tests {
         .unwrap();
         let owner = journal.join("facets/work/entities/bob/observations.jsonl");
         let original = std::fs::read_to_string(&owner).unwrap();
-        actions.push(json!({"owner":"output","path":path,"facet_identity":["work",facet_id],"before":null,"after":b"{}\n".to_vec()}));
+        let outcome = format!(
+            "{}\n",
+            json!({"add":2,"refused":0,"relation_unresolved":0,"replace":0,"skip":0,"unselected":0,"served_ids":["ada","bob"],"error":null,"ts":10})
+        );
+        actions.push(json!({"owner":"output","path":path,"facet_identity":["work",facet_id],"before":null,"after":outcome.as_bytes()}));
         let digest =
             |v: &serde_json::Value| format!("{:x}", Sha256::digest(serde_json::to_vec(v).unwrap()));
         let legacy = json!({"version":1,"identity":unit.identity,"status":"failed",
@@ -7707,6 +7723,22 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&owner).unwrap(), original);
         std::fs::write(&file, &initial).unwrap();
 
+        // A valid start and report cannot authorize a truncated plan.
+        let mut missing = legacy.clone();
+        missing["receipts"].as_array_mut().unwrap().pop();
+        missing["receipts"][0]["state"] = json!("started");
+        missing["receipts"][0]["token"] = json!("second");
+        missing["action_plan"]["actions"]
+            .as_array_mut()
+            .unwrap()
+            .remove(1);
+        let truncated = serde_json::to_vec(&missing).unwrap();
+        std::fs::write(&file, &truncated).unwrap();
+        run();
+        assert_eq!(std::fs::read(&file).unwrap(), truncated);
+        assert!(!journal.join(&path).exists());
+        std::fs::write(&file, &initial).unwrap();
+
         // An unreadable sibling must remain unreadable and unmodified,
         // while the valid publication can still finish.
         let sibling = coverage
@@ -7716,8 +7748,21 @@ mod tests {
             .unwrap();
         let broken = io::daily_unit_record_path(journal, &sibling.identity);
         std::fs::write(&broken, b"{").unwrap();
+        let retry = Unit::Daily {
+            day: day.into(),
+            talent: name.into(),
+            facet: Some("work".into()),
+        };
+        let held = || {
+            work_retry::read(journal, &retry.id().unwrap())
+                .unwrap()
+                .is_some_and(|r| r.held)
+        };
+        work_retry::observe_held(journal, &retry, "talent_stage_failed", "old").unwrap();
+        assert!(held());
         assert!(daily_coverage::read_daily_coverage(journal, day).is_err());
         run();
+        assert!(!held());
         assert_eq!(std::fs::read(&broken).unwrap(), b"{");
         std::fs::remove_file(&broken).unwrap();
         let saved = io::observe_daily_unit_record(journal, &unit.identity)
@@ -7742,7 +7787,10 @@ mod tests {
         assert_eq!(notes.live_count(), 2);
         assert_eq!(notes.full_rows[1].id, 2);
         assert_eq!(notes.full_rows[1].content, "First note");
-        assert_eq!(std::fs::read(journal.join(&path)).unwrap(), b"{}\n");
+        assert_eq!(
+            std::fs::read(journal.join(&path)).unwrap(),
+            outcome.as_bytes()
+        );
         let coverage = daily_coverage::read_daily_coverage(journal, day).unwrap();
         assert!(
             !coverage
