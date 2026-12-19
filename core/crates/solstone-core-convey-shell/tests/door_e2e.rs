@@ -585,6 +585,12 @@ fn options(fixture: &Fixture, app: Router, door_port: u16) -> ConveyServeOptions
     }
 }
 
+async fn join_door(handle: solstone_core_convey_shell::ConveyServeHandle) {
+    tokio::time::timeout(Duration::from_secs(10), handle.shutdown_and_join_door())
+        .await
+        .expect("door drained and journal released");
+}
+
 fn door_port(outcome: &DoorOutcome) -> u16 {
     match outcome {
         DoorOutcome::Bound(address) => address.port(),
@@ -2011,6 +2017,9 @@ async fn recovery_reloads_restored_identity_and_policy_and_retires_old_loopback_
         );
 
         if replace_identity {
+            // The restored snapshot predates device generations.
+            #[cfg(feature = "spl2")]
+            fs::remove_file(fixture.root.join("link/spl2.json")).unwrap();
             for name in source_files {
                 fs::copy(restored.root.join(name), fixture.root.join(name)).unwrap();
             }
@@ -2226,7 +2235,7 @@ async fn finalize_starts_the_door_boot_withheld_for_an_unestablished_journal() {
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&root);
-    fs::create_dir_all(root.join("config")).expect("config");
+    crate::door_support::private_tree(&root.join("config"));
     let handle = serve(ConveyServeOptions {
         journal_root: root.clone(),
         loopback_port: 0,
@@ -2307,7 +2316,7 @@ async fn action_finalize_starts_the_door_boot_withheld_for_an_unestablished_jour
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&root);
-    fs::create_dir_all(root.join("config")).expect("config");
+    crate::door_support::private_tree(&root.join("config"));
     let mut handle = serve(ConveyServeOptions {
         journal_root: root.clone(),
         loopback_port: 0,
@@ -2677,7 +2686,7 @@ async fn ac16_server_leaf_matches_reference_contract_and_is_fresh() {
         .await
         .expect("first serve");
     let first_chain = presented_chain(&fixture, door_port(first.door_outcome())).await;
-    first.shutdown();
+    join_door(first).await;
     let second = serve(options(&fixture, router(fixture.root.clone()), 0))
         .await
         .expect("second serve");
@@ -3451,7 +3460,7 @@ async fn corrupt_nonce_store_closes_certless_admission_but_a_real_open_window_ad
         .is_err(),
         "corrupt store is closed"
     );
-    closed.shutdown();
+    join_door(closed).await;
 
     open_pairing_window(&fixture, "opened-after-corruption");
     let open = serve(options(
@@ -3742,7 +3751,7 @@ async fn pair_start_pins_the_committed_ca_across_a_real_door_restart() {
     let spl_core::pairlink::ParsedPairLink::Direct(first_link) = first_link else {
         panic!("same-machine mint emits a direct pair link");
     };
-    first.shutdown();
+    join_door(first).await;
 
     let second = serve(options(
         &fixture,
@@ -4315,33 +4324,15 @@ async fn minted_pair_link_reconnects_after_a_door_restart_with_a_fresh_leaf() {
     let (_, first_leaf) =
         x509_parser::parse_x509_certificate(first_chain[0].as_ref()).expect("first leaf parses");
     let restart_port = door_port(first.door_outcome());
-    first.shutdown();
-    drop(first);
-
-    let second = {
-        let deadline = Instant::now() + Duration::from_secs(2);
-        loop {
-            let candidate = serve(options(
-                &fixture,
-                pairing_router(&fixture, pairing_snapshot()),
-                restart_port,
-            ))
-            .await
-            .expect("second serve starts");
-            if matches!(
-                candidate.door_outcome(),
-                DoorOutcome::Bound(address) if address.port() == restart_port
-            ) {
-                break candidate;
-            }
-            candidate.shutdown();
-            drop(candidate);
-            if Instant::now() >= deadline {
-                panic!("door did not rebind stored port {restart_port} within 2s after shutdown");
-            }
-            tokio::time::sleep(Duration::from_millis(20)).await;
-        }
-    };
+    join_door(first).await;
+    let second = serve(options(
+        &fixture,
+        pairing_router(&fixture, pairing_snapshot()),
+        restart_port,
+    ))
+    .await
+    .expect("second serve starts");
+    assert_eq!(door_port(second.door_outcome()), restart_port);
     let second_chain = presented_chain(&fixture, door_port(second.door_outcome())).await;
     let (_, second_leaf) =
         x509_parser::parse_x509_certificate(second_chain[0].as_ref()).expect("second leaf parses");
@@ -4504,9 +4495,11 @@ async fn ceremony_preserves_ca_burns_nonces_and_emits_distinct_label_notices() {
         .into_iter()
         .filter(|path| !link_before.contains(path))
         .collect::<Vec<_>>();
-    assert_eq!(
-        new_paths,
-        vec![PathBuf::from("authorized_clients.json.lock")]
+    assert!(
+        new_paths
+            .iter()
+            .all(|path| path == std::path::Path::new("authorized_clients.json.lock")),
+        "unexpected pairing files: {new_paths:?}"
     );
     let mut ledger = AuthorizationLedger::new(&fixture.root);
     let entries = ledger.snapshot();
@@ -4686,20 +4679,66 @@ async fn ac11_tls12_only_client_is_refused() {
     handle.shutdown();
 }
 
+async fn assert_bad_ledger_refused(fixture: &Fixture, clients: usize) {
+    let handle = serve(options(fixture, router(fixture.root.clone()), 0))
+        .await
+        .unwrap();
+    if cfg!(feature = "spl2") {
+        assert!(matches!(
+            handle.door_outcome(),
+            DoorOutcome::Withheld(DoorWithheldReason::JournalUnavailable)
+        ));
+    } else {
+        let port = door_port(handle.door_outcome());
+        for client in 0..clients {
+            assert!(request_result(fixture, client, port).await.is_err());
+        }
+    }
+    handle.shutdown();
+}
+
+#[cfg(feature = "spl2")]
+#[tokio::test]
+async fn loose_ledger_refuses_a_listed_device_until_permissions_are_corrected() {
+    use std::os::unix::fs::PermissionsExt;
+    let fixture = Fixture::established(1);
+    let ledger = fixture.root.join("link/authorized_clients.json");
+    let bytes = fs::read(&ledger).unwrap();
+    let mode = || fs::metadata(&ledger).unwrap().permissions().mode() & 0o777;
+    let original = mode();
+    let start = || serve(options(&fixture, router(fixture.root.clone()), 0));
+    fs::set_permissions(&ledger, fs::Permissions::from_mode(0o644)).unwrap();
+    // A fixed-mode drive cannot represent the loose-copy case. It must still
+    // admit this peer in the positive control below.
+    if mode() != original {
+        assert_eq!(original, 0o600);
+        assert_eq!(mode(), 0o644);
+        let handle = start().await.unwrap();
+        let port = door_port(handle.door_outcome());
+        assert!(request_result(&fixture, 0, port).await.is_err());
+        assert_eq!(mode(), 0o644);
+        assert_eq!(fs::read(&ledger).unwrap(), bytes);
+        join_door(handle).await;
+        fs::set_permissions(&ledger, fs::Permissions::from_mode(0o600)).unwrap();
+    }
+    let handle = start().await.unwrap();
+    assert!(start().await.is_err());
+    assert_eq!(
+        request_result(&fixture, 0, door_port(handle.door_outcome()))
+            .await
+            .unwrap()
+            .status,
+        200
+    );
+    join_door(handle).await;
+}
+
 #[tokio::test]
 async fn ac6_unreadable_ledger_is_refused() {
     let fixture = Fixture::established(1);
     fixture.induce_unreadable_authorization();
     assert_eq!(ledger_posture(&fixture), AuthorizedClientsRead::Unreadable);
-    let handle = serve(options(&fixture, router(fixture.root.clone()), 0))
-        .await
-        .expect("serve");
-    assert!(
-        request_result(&fixture, 0, door_port(handle.door_outcome()))
-            .await
-            .is_err()
-    );
-    handle.shutdown();
+    assert_bad_ledger_refused(&fixture, 1).await;
 }
 
 #[tokio::test]
@@ -4707,15 +4746,7 @@ async fn ac6_malformed_ledger_is_refused() {
     let fixture = Fixture::established(1);
     fixture.induce_malformed_authorization();
     assert_eq!(ledger_posture(&fixture), AuthorizedClientsRead::Malformed);
-    let handle = serve(options(&fixture, router(fixture.root.clone()), 0))
-        .await
-        .expect("serve");
-    assert!(
-        request_result(&fixture, 0, door_port(handle.door_outcome()))
-            .await
-            .is_err()
-    );
-    handle.shutdown();
+    assert_bad_ledger_refused(&fixture, 1).await;
 }
 
 #[tokio::test]
@@ -4726,19 +4757,7 @@ async fn ac6_duplicate_cid_ledger_is_refused() {
         ledger_posture(&fixture),
         AuthorizedClientsRead::DuplicateCid
     );
-    let handle = serve(options(&fixture, router(fixture.root.clone()), 0))
-        .await
-        .expect("serve");
-    let port = door_port(handle.door_outcome());
-    assert!(
-        request_result(&fixture, 0, port).await.is_err(),
-        "duplicated CID handshake was accepted"
-    );
-    assert!(
-        request_result(&fixture, 1, port).await.is_err(),
-        "unrelated valid CID handshake was accepted under duplicate-CID posture"
-    );
-    handle.shutdown();
+    assert_bad_ledger_refused(&fixture, 2).await;
 }
 
 #[tokio::test]

@@ -134,6 +134,27 @@ pub struct Client {
     pub private_key: PrivateKeyDer<'static>,
 }
 
+pub fn private_tree(path: &std::path::Path) {
+    let mut builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    builder.recursive(true).create(path).unwrap();
+}
+
+fn write_ledger(path: &std::path::Path, bytes: &[u8]) {
+    use std::io::Write;
+    let mut options = fs::OpenOptions::new();
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .unwrap()
+        .write_all(bytes)
+        .unwrap();
+}
+
 impl Fixture {
     pub fn established(client_count: usize) -> Self {
         let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
@@ -148,8 +169,8 @@ impl Fixture {
                     .expect("clock")
                     .as_nanos()
             ));
-        fs::create_dir_all(root.join("config")).expect("config directory");
-        fs::create_dir_all(root.join("link/ca")).expect("CA directory");
+        private_tree(&root.join("config"));
+        private_tree(&root.join("link/ca"));
         fs::write(
             root.join("config/journal.json"),
             br#"{"setup":{"completed_at":1}}"#,
@@ -191,11 +212,10 @@ impl Fixture {
             });
         }
         let established_authorized_clients = serde_json::to_vec(&entries).expect("entries JSON");
-        fs::write(
-            root.join("link/authorized_clients.json"),
+        write_ledger(
+            &root.join("link/authorized_clients.json"),
             &established_authorized_clients,
-        )
-        .expect("entries");
+        );
         Self {
             root,
             ca_der,
@@ -243,7 +263,7 @@ impl Fixture {
             Ok(_) => fs::remove_file(&path).expect("authorization file removes"),
             Err(_) => {}
         }
-        fs::write(&path, &self.established_authorized_clients).expect("authorization warms");
+        write_ledger(&path, &self.established_authorized_clients);
     }
 
     /// Inode-changing induction: `EISDIR` on read, no privilege assumption needed.
@@ -257,7 +277,7 @@ impl Fixture {
     pub fn induce_malformed_authorization(&self) {
         let path = self.authorized_clients_path();
         fs::remove_file(&path).expect("authorization file removes");
-        fs::write(&path, b"{}").expect("malformed authorization writes");
+        write_ledger(&path, b"{}");
     }
 
     /// Inode-changing induction: client 0's row is duplicated; other rows stay unique.
@@ -272,11 +292,10 @@ impl Fixture {
             .clone();
         entries.push(first);
         fs::remove_file(&path).expect("authorization file removes");
-        fs::write(
+        write_ledger(
             &path,
-            serde_json::to_vec(&entries).expect("duplicate ledger serializes"),
-        )
-        .expect("duplicate authorization writes");
+            &serde_json::to_vec(&entries).expect("duplicate ledger serializes"),
+        );
     }
 
     pub fn remove_authorization(&self, index: usize) -> RemoveOutcome {

@@ -1207,6 +1207,13 @@ SHIPPED_CORE_FEATURES = $(shell sed 's/\#.*//' core/distribution/shipped-core-fe
 build-shipped-features: BUILD_CARGO_ARGS = $(PDS_FEATURE) $(addprefix --features solstone-core/,$(SHIPPED_CORE_FEATURES))
 build-shipped-features: build
 
+.PHONY: check-shipped-authorization
+check-shipped-authorization:
+	@test -n "$(strip $(SHIPPED_CORE_FEATURES))"
+	cargo test --manifest-path $(RUST_MANIFEST) --locked --offline -p solstone-core -p solstone-core-convey-shell \
+		$(addprefix --features solstone-core/,$(SHIPPED_CORE_FEATURES)) \
+		--test convey_authorization_contracts -- --test-threads=4
+
 # Build is necessary but not sufficient: these are the binaries delivered by
 # the packaging leaves, and each must start successfully after the workspace
 # build. Run the built binaries directly rather than `cargo run -p <pkg>` so

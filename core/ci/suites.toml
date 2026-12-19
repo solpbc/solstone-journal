@@ -55,6 +55,17 @@ timeout = "android"
 default_full = false
 
 [[legs]]
+id = "shipped-authorization"
+make_target = "check-shipped-authorization"
+set = "component"
+areas = ["services"]
+packages = ["solstone-core-convey-shell"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "slow"
+default_full = true
+
+[[legs]]
 id = "fmt"
 make_target = "check-rust-fmt"
 set = "policy"

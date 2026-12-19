@@ -365,6 +365,13 @@ impl ConveyServeHandle {
         self.service_token_renewal_task.abort();
         self.sign_in_holder_task.abort();
     }
+
+    /// Signal shutdown and wait for the paired listener to release the journal.
+    pub async fn shutdown_and_join_door(self) {
+        self.shutdown();
+        self.door.shutdown_and_wait().await;
+    }
+
     pub async fn stop_authorization_refresh(&mut self) {
         self.door.stop_authorization_refresh().await;
     }

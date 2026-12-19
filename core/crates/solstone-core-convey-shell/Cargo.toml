@@ -208,7 +208,7 @@ path = "tests/read_only_convey.rs"
 workspace = true
 
 [features]
-# Managed desktop integration only. Not part of default or shipped builds.
+# Managed desktop listener, enabled by shipped journals.
 spl2 = ["host", "dep:zeroize"]
 glow-dev = ["solstone-core-ingest/glow-dev"]
 journal-pds = ["solstone-core-journal-cli/journal-pds"]
@@ -217,10 +217,9 @@ runtime-fetch-test = ["solstone-core-system/runtime-fetch-test"]
 # The experiences sharing screens. Shipped journals enable it through
 # solstone-core's `social-memory-dev`.
 social-memory-dev = ["solstone-core-facets-web/social-memory-dev"]
-# Journal tile API and status revision. Omitted from shipped-core-features.txt while dark.
+# Journal tile API and status revision.
 tiles-dev = ["dep:solstone-core-tiles"]
 # Exact `/app/notifications/{id}` sealed opens and `/changes` `sealed_notice_links: true`.
-# Omitted from core/distribution/shipped-core-features.txt while dark.
 sealed-notice-links = ["solstone-core-push/sealed-notice-links"]
 default = ["host"]
 test-hooks = [

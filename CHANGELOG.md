@@ -19,6 +19,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on linux, adding a new source could fail if you kept your journal on certain drives. your journal now has another way to save the new source without replacing an existing one.
 - on windows, opening the journal app for a journal set up from the command line, or switching to an unfinished journal, now loads a first journal mark automatically. before, it showed "your journal mark could not be loaded. try again." until you clicked "try another".
 - in glows, people your camera saw but nobody named, like "unknown person 1", no longer show up among the people in your activity. someone named only in what the camera saw is listed as on screen rather than mentioned.
 - a glow where you spoke alone now helps your journal learn your voice even when a word under a second, like a closing "bye", sounds like another voice. a glow where someone else talks still doesn't.

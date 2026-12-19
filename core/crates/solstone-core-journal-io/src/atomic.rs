@@ -1686,16 +1686,26 @@ fn map_detailed_outcome(
 
 /// Publish `contents` only when `path` does not yet exist.
 ///
-/// Contents are written and synced to an unlinked temporary inode first, then
-/// published with `link(2)`. Consequently the destination name is never visible
-/// with partial content.
+/// Sync a named sibling before linking it into place. On Linux a drive
+/// without hard links can instead publish it with a no-replace rename.
 #[cfg(all(unix, not(target_os = "android")))]
 pub fn write_bytes_exclusive(
     path: impl AsRef<Path>,
     contents: &[u8],
     options: AtomicWriteOptions,
 ) -> Result<(), AtomicWriteError> {
-    let path = path.as_ref();
+    write_exclusive_with_link(path.as_ref(), contents, options, |from, to| {
+        fs::hard_link(from, to)
+    })
+}
+
+#[cfg(all(unix, not(target_os = "android")))]
+fn write_exclusive_with_link(
+    path: &Path,
+    contents: &[u8],
+    options: AtomicWriteOptions,
+    link: impl FnOnce(&Path, &Path) -> io::Result<()>,
+) -> Result<(), AtomicWriteError> {
     let parent = parent_dir(path);
     fs::create_dir_all(parent).map_err(|source| io_error(path, source))?;
 
@@ -1709,8 +1719,21 @@ pub fn write_bytes_exclusive(
             apply_mode(&temporary_file, mode).map_err(|source| io_error(path, source))?;
         }
         drop(temporary_file);
-        fs::hard_link(&temporary_path, path).map_err(|source| io_error(path, source))?;
-        fs::remove_file(&temporary_path).map_err(|source| io_error(path, source))?;
+        match link(&temporary_path, path) {
+            Ok(()) => fs::remove_file(&temporary_path),
+            #[cfg(target_os = "linux")]
+            Err(error) if matches!(error.raw_os_error(), Some(libc::EPERM | libc::EOPNOTSUPP)) => {
+                let directory = File::open(parent).map_err(|source| io_error(path, source))?;
+                let name = path.file_name().ok_or_else(|| io_error(path, error))?;
+                crate::claim_remove::rename_no_replace(
+                    &directory,
+                    temporary_path.file_name().expect("named stage"),
+                    name,
+                )
+            }
+            Err(error) => Err(error),
+        }
+        .map_err(|source| io_error(path, source))?;
         fsync_dir(parent);
         Ok(())
     })();
@@ -2463,6 +2486,28 @@ mod tests {
         assert_eq!(fs::read(path).unwrap(), vec![b'x'; 131_073]);
     }
     use crate::test_support::TempDir;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn exclusive_bytes_on_a_drive_without_hard_links_never_replace_a_record() {
+        let temporary = TempDir::new();
+        let target = temporary.path().join("camera.json");
+        let publish = |bytes: &[u8], errno| {
+            write_exclusive_with_link(&target, bytes, AtomicWriteOptions::default(), |_, _| {
+                Err(io::Error::from_raw_os_error(errno))
+            })
+        };
+        assert!(matches!(publish(b"lost", libc::EIO),
+            Err(AtomicWriteError::Io { source, .. }) if source.raw_os_error() == Some(libc::EIO)));
+        assert_eq!(fs::read_dir(temporary.path()).unwrap().count(), 0);
+        publish(b"first", libc::EPERM).unwrap();
+        for errno in [libc::EPERM, libc::EOPNOTSUPP] {
+            assert!(matches!(publish(b"second", errno),
+                Err(AtomicWriteError::Io { source, .. }) if source.kind() == io::ErrorKind::AlreadyExists));
+        }
+        assert_eq!(fs::read(&target).unwrap(), b"first");
+        assert_eq!(fs::read_dir(temporary.path()).unwrap().count(), 1);
+    }
 
     #[test]
     fn write_bytes_exclusive_publishes_only_a_complete_temp_inode() {
