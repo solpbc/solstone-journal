@@ -98,7 +98,11 @@ pub(crate) fn key_from_slice(bytes: &[u8]) -> Result<[u8; 32], GuardError> {
 
 /// The mechanisms this host offers, strongest first. Each was proven by a
 /// silent wrap and unwrap of a throwaway key.
-pub(crate) fn probe_host() -> (Vec<Box<dyn KeyGuard>>, bool) {
+pub(crate) fn probe_host() -> Vec<Box<dyn KeyGuard>> {
+    probe_host_with_lock().0
+}
+
+pub(crate) fn probe_host_with_lock() -> (Vec<Box<dyn KeyGuard>>, bool) {
     let mut locked = false;
     let mut found: Vec<Box<dyn KeyGuard>> = Vec::new();
     for guard in crate::platform::candidates() {

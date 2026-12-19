@@ -185,7 +185,7 @@ fn host() -> std::sync::Arc<Host> {
 
 #[cfg(not(feature = "test-software-guard"))]
 fn default_guards() -> (Vec<Box<dyn KeyGuard>>, bool) {
-    guard::probe_host()
+    guard::probe_host_with_lock()
 }
 
 #[cfg(feature = "test-software-guard")]
@@ -198,7 +198,6 @@ fn default_guards() -> (Vec<Box<dyn KeyGuard>>, bool) {
 #[must_use]
 pub fn probe_host_mechanisms() -> Vec<(Tier, &'static str)> {
     guard::probe_host()
-        .0
         .iter()
         .map(|g| (g.tier(), g.mechanism()))
         .collect()
