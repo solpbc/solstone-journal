@@ -30,7 +30,7 @@ pub enum WindowsRunWait<M> {
 /// Wait for a service run to report ready or to end, whichever is first.
 ///
 /// 🔴 The installed forwarder relaunches a supervisor that dies up to ten
-/// times, five seconds apart, then exits. For about a minute that run is
+/// times, then exits. For about a minute that run is
 /// listed and will never be ready. Waiting on readiness alone kept a start
 /// going for its full bound after the run had ended, and failed a stop that
 /// only had to outlast it (measured on Windows 11).

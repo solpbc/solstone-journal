@@ -18,8 +18,8 @@ use solstone_core_setup::user_config::{
 use super::*;
 
 /// How long a target run that is not ready may take to end. Its forwarder
-/// relaunches a supervisor that dies ten times, five seconds apart, so this
-/// covers attempts of about twenty seconds each.
+/// allows ten retries over about a minute, leaving room for eleven attempts
+/// of about twenty seconds each.
 const RUN_END_TIMEOUT: Duration = Duration::from_secs(300);
 
 /// How often a record that did not move is tried again, a second apart: another
