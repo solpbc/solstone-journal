@@ -290,6 +290,8 @@ the journal MCP endpoint serves `save_memory`, `recall_memory` and
 read-only journal tools:
 `list_facets`, `list_activities`, `get_activity_sources`, `search`, `fetch`,
 `list_transcripts`, `get_transcript`, `list_entities`, `get_entity`, and `get_week`.
+a connection with [tile access](MCP_OAUTH.md#tile-access) also gets `read_tiles`
+and `edit_tile`.
 `list_activities` needs facets; `get_activity_sources` needs summaries (stored as
 `facets`) plus at least one activity source category (transcripts, messages,
 screen text, body, notes, documents or photos);

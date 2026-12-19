@@ -107,9 +107,10 @@ pub struct TombstoneBody {
     pub reason: RemovalReason,
     /// Every journal-relative path removed from this segment.
     ///
-    /// This is what lets a later pass recognise a segment restored from a backup
-    /// and remove it again — the one genuinely useful thing a receipt can promise
-    /// an owner about copies it does not control.
+    /// The owner-delete receipt checks that each path named here is gone, and
+    /// the segment readers tell from it what kind of segment was removed. It
+    /// is a record, not a block: a segment that arrives again later comes back
+    /// (`reclaim_for_arrival` in the segment crate).
     pub manifest: Vec<String>,
 }
 
