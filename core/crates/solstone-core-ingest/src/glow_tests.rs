@@ -432,6 +432,7 @@ mod enabled {
         );
     }
 
+    #[cfg(feature = "full-tests")]
     #[tokio::test]
     async fn glow_recording_bounds_whole_file_analysis() {
         use solstone_core_segment::glow;

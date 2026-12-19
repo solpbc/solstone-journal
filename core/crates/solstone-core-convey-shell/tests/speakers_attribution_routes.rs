@@ -2552,7 +2552,11 @@ async fn speaker_evidence_regression_known_and_status_follow_current_labels() {
         fs::remove_file(root.join("entities/owner-folder/owner_centroid.npz")).unwrap();
         assert_guest_status(&app, false).await;
         publish_owner_glow(root);
-        assert_guest_status(&app, solstone_core_segment::glow::ENABLED).await;
+        assert_guest_status(
+            &app,
+            cfg!(feature = "glow-dev") || solstone_core_segment::glow::ENABLED,
+        )
+        .await;
         assert!(!root.join("awareness/voiceprint_evidence.json").exists());
     }
 }

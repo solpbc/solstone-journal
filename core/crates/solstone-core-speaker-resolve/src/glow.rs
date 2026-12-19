@@ -240,7 +240,7 @@ fn glow_voice_rejects_a_change_across_parts() {
     assert!(!qualifies(&header, "a"));
 }
 
-#[cfg(all(test, feature = "full-tests"))]
+#[cfg(all(test, feature = "full-tests", feature = "glow-dev"))]
 #[test]
 #[allow(clippy::disallowed_methods)]
 fn glow_learning_requires_every_sentence_and_live_ownership() {
@@ -248,9 +248,6 @@ fn glow_learning_requires_every_sentence_and_live_ownership() {
     use serde_json::json;
     use solstone_core_segment::glow::{self, runs};
     use std::fs;
-    if !glow::ENABLED {
-        return;
-    }
     let root = tempfile::tempdir().unwrap();
     let pcm = vec![1; 3200];
     let dir = runs::fixture(root.path(), &[(0, &pcm), (100, &pcm)], &[]);
@@ -292,7 +289,7 @@ fn glow_learning_requires_every_sentence_and_live_ownership() {
     assert!(teach());
 }
 
-#[cfg(all(test, feature = "full-tests"))]
+#[cfg(all(test, feature = "full-tests", feature = "glow-dev"))]
 #[test]
 #[allow(clippy::disallowed_methods)]
 fn glow_learning_skips_short_statements_and_a_short_stray_voice() {
@@ -300,9 +297,6 @@ fn glow_learning_skips_short_statements_and_a_short_stray_voice() {
     use serde_json::{Value, json};
     use solstone_core_segment::glow::{self, runs};
     use std::fs;
-    if !glow::ENABLED {
-        return;
-    }
     let pcm = vec![1; 3200];
     let a = vec![1.; 256];
     // Another voice: orthogonal to `a`, so pooling it would fail.

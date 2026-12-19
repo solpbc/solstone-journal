@@ -61,6 +61,26 @@ mod mcp_endpoint_public_surface_tests {
         let _ = consume;
     }
 
+    #[cfg(feature = "glow-dev")]
+    #[test]
+    fn glows_alone_admit_transcript_listing_through_the_journal_endpoint() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let key = "bearer:glow";
+        let list = || super::run_mcp_probe(root, key, "list_transcripts", &serde_json::json!({}));
+        assert_eq!(list(), Err(super::McpProbeError::PermissionDenied));
+        PermissionStore::open(root)
+            .set_permission(
+                key,
+                ReadPermission {
+                    categories: vec!["glows".to_owned()],
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+        assert_eq!(list().unwrap()["transcripts"], serde_json::json!([]));
+    }
+
     #[test]
     fn owner_permission_show_set_clear_lifecycle() {
         let temp = TempDir::new_in("/var/tmp").expect("temp dir");

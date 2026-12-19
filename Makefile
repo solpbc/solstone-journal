@@ -681,7 +681,7 @@ check-rust-unit:
 	@set -eu; \
 	targets=$$($(SOLSTONE_CI_RUNNER) unit-targets $(RUST_ROUTINE_EXCLUDES)); \
 	set -x; \
-	cargo test --manifest-path $(RUST_MANIFEST) --workspace $(RUST_ROUTINE_EXCLUDES) --lib $$targets --locked --offline --no-fail-fast
+	cargo test --manifest-path $(RUST_MANIFEST) --workspace $(RUST_ROUTINE_EXCLUDES) --features glow-dev --lib $$targets --locked --offline --no-fail-fast
 	cargo test --manifest-path $(RUST_MANIFEST) $(RUST_NATIVE_ROUTINE_PACKAGES) --no-default-features --lib --locked --offline --no-fail-fast
 
 .PHONY: report-rust-code-evidence
@@ -944,7 +944,21 @@ check-rust-test:
 
 check-rust-journal-mcp-endpoint:
 	@$(REQUIRE_CARGO)
-	cargo test --manifest-path $(RUST_MANIFEST) -p solstone-core --features journal-mcp-endpoint --lib --bins --locked --offline --no-fail-fast -- --test-threads=1
+	cargo test --manifest-path $(RUST_MANIFEST) -p solstone-core --features journal-mcp-endpoint,glow-dev --lib --bins --locked --offline --no-fail-fast -- --test-threads=1
+
+.PHONY: check-rust-glow-variants
+check-rust-glow-variants:
+	@$(REQUIRE_CARGO)
+	scripts/cargo-test-floor.sh --manifest-path $(RUST_MANIFEST) --locked --offline --lib \
+		-p solstone-core-format -p solstone-core-ingest -p solstone-core-convey-shell \
+		-p solstone-core-mcp-endpoint -p solstone-core-home -p solstone-core-records-web \
+		-p solstone-core-transcripts-web -- glow
+	scripts/cargo-test-floor.sh --manifest-path $(RUST_MANIFEST) --locked --offline \
+		-p solstone-core-mcp-endpoint --features full-tests,test-hooks --lib \
+		-- tile_reads::contract_tests::glows_discovery_matches_dispatch
+	scripts/cargo-test-floor.sh --manifest-path $(RUST_MANIFEST) --locked --offline \
+		-p solstone-core-convey-shell --features glow-dev --test convey_speaker_contracts \
+		-- speaker_evidence_regression_known_and_status_follow_current_labels
 
 check-rust-embedded-speech:
 	@$(REQUIRE_CARGO)

@@ -35,6 +35,7 @@ workspace = true
 
 [features]
 full-tests = []
+glow-dev = ["solstone-core-segment/glow-dev"]
 test-hooks = []
 
 [dependencies]

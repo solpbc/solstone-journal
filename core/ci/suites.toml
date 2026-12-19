@@ -132,6 +132,17 @@ timeout = "standard"
 default_full = true
 
 [[legs]]
+id = "glow-variants"
+make_target = "check-rust-glow-variants"
+set = "component"
+areas = ["ingest", "audio", "trust"]
+packages = ["solstone-core-format", "solstone-core-ingest", "solstone-core-convey-shell", "solstone-core-mcp-endpoint", "solstone-core-home", "solstone-core-records-web", "solstone-core-transcripts-web"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "extended"
+default_full = true
+
+[[legs]]
 id = "embedded-speech"
 make_target = "check-rust-embedded-speech"
 set = "component"
@@ -987,7 +998,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-push"
@@ -1199,7 +1210,7 @@ prerequisites = ["cargo-cache"]
 timeout = "slow"
 default_full = true
 runtime = "none"
-features = ["full-tests", "test-hooks"]
+features = ["full-tests", "glow-dev", "test-hooks"]
 
 [[package_suites]]
 id = "package::solstone-core-mcp-audit"
@@ -1470,7 +1481,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-segment-cli"
@@ -1719,7 +1730,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-speakers"
@@ -1904,7 +1915,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-thinking"

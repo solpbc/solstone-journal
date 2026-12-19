@@ -440,6 +440,7 @@ mod tests {
         assert!(!words_dir(root).exists());
     }
 
+    #[cfg(feature = "full-tests")]
     #[test]
     fn glow_words_worker_holds_checkpoint_until_drop_cancels_and_joins() {
         let dir = tempfile::tempdir().unwrap();
