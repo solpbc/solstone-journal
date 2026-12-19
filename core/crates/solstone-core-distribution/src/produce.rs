@@ -3074,7 +3074,9 @@ mod tests {
         assert!(refused.contains("in use by another producer"));
         assert_eq!(fs::read(cache.join("warm-marker")).unwrap(), b"warm");
 
-        drop(first);
+        // Unlock, not drop: a child another test is starting can hold a copy of
+        // this descriptor until its exec, and the lock lasts as long as a copy.
+        first.unlock().unwrap();
         let _next = lock_work_dir(&work).unwrap();
         assert_eq!(fs::read(cache.join("warm-marker")).unwrap(), b"warm");
     }
@@ -3111,7 +3113,8 @@ mod tests {
             .open(common_dir.join("solstone-distribution-worktree.lock"))
             .unwrap();
         assert!(matches!(probe.try_lock(), Err(TryLockError::WouldBlock)));
-        drop(lock);
+        // Unlock, not drop, as in the work-lock test above.
+        lock.unlock().unwrap();
         probe.try_lock().unwrap();
     }
 
