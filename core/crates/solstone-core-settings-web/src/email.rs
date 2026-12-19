@@ -5982,12 +5982,18 @@ mod tests {
         assert!(needs_attention(mailbox.path()));
         assert!(spawn_background_sync_with_optional_source(&mailbox.svc, None).unwrap());
         wait_until_idle(&mailbox.svc).await;
+        // A missed open must still show the actionable reason, without
+        // persisting a stale child observation that prevents later recovery.
         assert_eq!(
+            snapshot_value(&mailbox.svc).unwrap()["attention_reason"],
+            "gmail_sign_in_needed"
+        );
+        assert!(needs_attention(mailbox.path()));
+        assert!(
             store::read_state(mailbox.path())
                 .unwrap()
                 .attention_reason
-                .as_deref(),
-            Some("gmail_sign_in_needed")
+                .is_none()
         );
         let (st, _) = mailbox
             .send(
