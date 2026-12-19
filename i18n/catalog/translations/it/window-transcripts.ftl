@@ -450,21 +450,22 @@ journal.window.health.history.cost.consent = per completare { $recordings } segm
 
 journal.window.health.history.counts = { $recording_quantity ->
     [one] { $recordings } segmento e { $output_quantity ->
-        [one] { $outputs } risultato del giorno rimasto
-        [many] { $outputs } di risultati del giorno rimasti
-       *[other] { $outputs } risultati del giorno rimasti
+        [one] { $outputs } risultato del giorno rimasto (esclusi gli elementi messi da parte e le importazioni)
+        [many] { $outputs } di risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
+       *[other] { $outputs } risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
     }
     [many] { $recordings } di segmenti e { $output_quantity ->
-        [one] { $outputs } risultato del giorno rimasto
-        [many] { $outputs } di risultati del giorno rimasti
-       *[other] { $outputs } risultati del giorno rimasti
+        [one] { $outputs } risultato del giorno rimasto (esclusi gli elementi messi da parte e le importazioni)
+        [many] { $outputs } di risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
+       *[other] { $outputs } risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
     }
    *[other] { $recordings } segmenti e { $output_quantity ->
-        [one] { $outputs } risultato del giorno rimasto
-        [many] { $outputs } di risultati del giorno rimasti
-       *[other] { $outputs } risultati del giorno rimasti
+        [one] { $outputs } risultato del giorno rimasto (esclusi gli elementi messi da parte e le importazioni)
+        [many] { $outputs } di risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
+       *[other] { $outputs } risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
     }
 }
+
 
 journal.window.health.history.held.count = { $quantity ->
     [one] { $count } elemento meno recente messo da parte
@@ -1036,7 +1037,8 @@ journal.window.health.visible.text.processing.details = dettagli dell'elaborazio
 
 journal.window.health.visible.text.processing.status.unavailable = stato dell'elaborazione non disponibile.
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = programmi che si connettono al tuo diario senza un browser, dall'avvio del tuo diario. questo elenco resta su questo computer.
+journal.window.health.visible.text.programs.that.reach.your.journal.without = programmi che si connettono al tuo diario senza un browser, dall'avvio del tuo diario. questo elenco resta sul computer del tuo diario.
+
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = lo stato del lavoro in coda non è disponibile.
 

@@ -9923,13 +9923,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = für { $recordings } ältere Segmente, { $day_outputs } Tagesergebnisse und { $activities } Aktivitäten wird dein gewähltes Modell verwendet. dabei können Kosten bei deinem Anbieter anfallen. die Arbeit von heute hat Vorrang.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+    [one] { $recordings } Segment und { $i18nCategory-output_quantity ->
+        [one] { $outputs } Tagesergebnis übrig (ohne zurückgestellte Elemente und Importe)
+       *[other] { $outputs } Tagesergebnisse übrig (ohne zurückgestellte Elemente und Importe)
     }
-   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+   *[other] { $recordings } Segmente und { $i18nCategory-output_quantity ->
+        [one] { $outputs } Tagesergebnis übrig (ohne zurückgestellte Elemente und Importe)
+       *[other] { $outputs } Tagesergebnisse übrig (ohne zurückgestellte Elemente und Importe)
     }
 }
 
@@ -10889,7 +10889,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f636
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f63657373696e672e7374617475732e756e617661696c61626c65 = Verarbeitungsstatus nicht verfügbar.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = Programme, die sich seit dem Journalstart ohne Browser damit verbinden. diese Liste bleibt auf dem Computer deines Journals.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e7175657565642e776f726b2e7374617475732e69732e756e617661696c61626c65 = Status der Arbeit in der Warteschlange ist nicht verfügbar.
 
@@ -13401,7 +13401,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = tippe auf { "**Export All Health Data**" }, dann auf { "**Export**" }. ein langer Verlauf kann eine Weile dauern, lass die App also offen, bis sie fertig ist
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = sende { "**export.zip**" } an das Gerät, von dem du hochlädst. du kannst { "AirDrop" } für einen Mac nutzen oder die Datei in "Dateien" sichern und dorthin kopieren
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6537 = lade es hier hoch
 
@@ -31096,7 +31096,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e6572726f722e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e627574746f6e = .tile-Datei wählen
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = oder lege hier eine .tile-Datei ab (bis 4 MB Inhalt, 6 MB Upload).
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e6d697373696e67 = wähle zuerst eine .tile-Datei.
 
@@ -31106,7 +31106,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d6974 = Kach
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d697474696e67 = wird hinzugefügt…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = that file is over the 6 MB limit. choose a smaller .tile file.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = diese Datei liegt über dem Limit von 6 MB. wähle eine kleinere .tile-Datei.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = Kachel hinzufügen
 

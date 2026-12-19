@@ -242,24 +242,24 @@ journal.window.health.history.caught.up.since = el historial se puso al día has
 
 journal.window.health.history.cost.consent = completar { $recordings } segmentos anteriores, { $day_outputs } resultados diarios y { $activities } actividades usa el modelo que elegiste. tu proveedor podría cobrarte por ello. el trabajo de hoy tiene prioridad.
 
-journal.window.health.history.counts =
-    { $recording_quantity ->
-        [one] { $recordings } segmento y { $output_quantity ->
-        [one] { $outputs } resultado diario restante
-        [many] { $outputs } resultados diarios restantes
-       *[other] { $outputs } resultados diarios restantes
-    }
-        [many] { $recordings } segmentos y { $output_quantity ->
-        [one] { $outputs } resultado diario restante
-        [many] { $outputs } resultados diarios restantes
-       *[other] { $outputs } resultados diarios restantes
-    }
-       *[other] { $recordings } segmentos y { $output_quantity ->
-        [one] { $outputs } resultado diario restante
-        [many] { $outputs } resultados diarios restantes
-       *[other] { $outputs } resultados diarios restantes
-    }
-    }
+journal.window.health.history.counts = { $recording_quantity ->
+    [one] { $recordings } segmento y { $output_quantity ->
+    [one] { $outputs } resultado diario restante (sin elementos apartados ni importaciones)
+    [many] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
+   *[other] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
+}
+    [many] { $recordings } segmentos y { $output_quantity ->
+    [one] { $outputs } resultado diario restante (sin elementos apartados ni importaciones)
+    [many] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
+   *[other] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
+}
+   *[other] { $recordings } segmentos y { $output_quantity ->
+    [one] { $outputs } resultado diario restante (sin elementos apartados ni importaciones)
+    [many] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
+   *[other] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
+}
+}
+
 
 journal.window.health.history.held.count = { $quantity ->
         [one] { $count } elemento anterior apartado
@@ -1375,7 +1375,8 @@ journal.window.health.visible.text.processing.details = detalles del procesamien
 
 journal.window.health.visible.text.processing.status.unavailable = estado del procesamiento no disponible.
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = programas que se conectan con tu diario sin navegador desde que se inició el diario. esta lista se queda en esta computadora.
+journal.window.health.visible.text.programs.that.reach.your.journal.without = programas que se conectan con tu diario sin navegador desde que se inició el diario. esta lista se queda en la computadora de tu diario.
+
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = el estado del trabajo en cola no está disponible.
 

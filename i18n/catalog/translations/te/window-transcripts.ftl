@@ -446,14 +446,15 @@ journal.window.health.history.cost.consent = పాత సెగ్మెంట�
 
 journal.window.health.history.counts = { $recording_quantity ->
         [one] { $recordings } సెగ్మెంట్, ఇంకా { $output_quantity ->
-            [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది
-           *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి
+            [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది (పక్కన పెట్టిన అంశాలు, దిగుమతులు మినహా)
+           *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి (పక్కన పెట్టిన అంశాలు, దిగుమతులు మినహా)
         }
        *[other] { $recordings } సెగ్మెంట్‌లు, ఇంకా { $output_quantity ->
-            [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది
-           *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి
+            [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది (పక్కన పెట్టిన అంశాలు, దిగుమతులు మినహా)
+           *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి (పక్కన పెట్టిన అంశాలు, దిగుమతులు మినహా)
         }
     }
+
 
 journal.window.health.history.held.count = { $quantity ->
         [one] { $count } పాత అంశం పక్కన పెట్టబడింది
@@ -1358,7 +1359,8 @@ journal.window.health.visible.text.processing.details = ప్రాసెస్
 
 journal.window.health.visible.text.processing.status.unavailable = ప్రాసెసింగ్ స్థితి అందుబాటులో లేదు.
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = మీ జర్నల్ మొదలైనప్పటి నుంచి బ్రౌజర్ లేకుండా దానికి కనెక్ట్ అయిన ప్రోగ్రామ్‌లు. ఈ జాబితా ఈ కంప్యూటర్‌లోనే ఉంటుంది.
+journal.window.health.visible.text.programs.that.reach.your.journal.without = మీ జర్నల్ మొదలైనప్పటి నుంచి బ్రౌజర్ లేకుండా దానికి కనెక్ట్ అయిన ప్రోగ్రామ్‌లు. ఈ జాబితా మీ జర్నల్ ఉన్న కంప్యూటర్‌లోనే ఉంటుంది.
+
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = వరుసలో ఉన్న పనుల స్థితి అందుబాటులో లేదు.
 

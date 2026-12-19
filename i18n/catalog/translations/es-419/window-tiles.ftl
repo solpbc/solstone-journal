@@ -90,7 +90,8 @@ journal.window.tiles.add.error.heading = no se pudo agregar este mosaico.
 
 journal.window.tiles.add.file.button = elegir archivo .tile
 
-journal.window.tiles.add.file.drop = o suelta aquí un archivo .tile (hasta 4 MiB de contenido y 6 MiB de subida).
+journal.window.tiles.add.file.drop = o suelta aquí un archivo .tile (hasta 4 MB de contenido y 6 MB de subida).
+
 
 journal.window.tiles.add.file.missing = elige primero un archivo .tile.
 
@@ -100,7 +101,8 @@ journal.window.tiles.add.file.submit = agregar mosaico
 
 journal.window.tiles.add.file.submitting = agregando…
 
-journal.window.tiles.add.file.too.large = ese archivo supera el límite de 6 MiB. elige un archivo .tile más pequeño.
+journal.window.tiles.add.file.too.large = ese archivo supera el límite de 6 MB. elige un archivo .tile más pequeño.
+
 
 journal.window.tiles.add.heading = agregar un mosaico
 

@@ -9923,13 +9923,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = { $recordings } पुराने खंडों, { $day_outputs } दैनिक नतीजों और { $activities } गतिविधियों का काम पूरा करने में आपके चुने हुए मॉडल का इस्तेमाल होगा। आपका प्रदाता इसके लिए अतिरिक्त शुल्क ले सकता है। आज का काम पहले होगा।
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+    [one] बाकी: { $recordings } खंड और { $i18nCategory-output_quantity ->
+        [one] { $outputs } दैनिक नतीजा (अलग रखे आइटम और इंपोर्ट छोड़कर)
+       *[other] { $outputs } दैनिक नतीजे (अलग रखे आइटम और इंपोर्ट छोड़कर)
     }
-   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+   *[other] बाकी: { $recordings } खंड और { $i18nCategory-output_quantity ->
+        [one] { $outputs } दैनिक नतीजा (अलग रखे आइटम और इंपोर्ट छोड़कर)
+       *[other] { $outputs } दैनिक नतीजे (अलग रखे आइटम और इंपोर्ट छोड़कर)
     }
 }
 
@@ -10889,7 +10889,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f636
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f63657373696e672e7374617475732e756e617661696c61626c65 = प्रोसेसिंग की स्थिति उपलब्ध नहीं है।
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = इस जर्नल के शुरू होने के बाद जिन प्रोग्रामों ने बिना ब्राउज़र के इस तक पहुँच बनाई, उनकी सूची। यह सूची आपके जर्नल के कंप्यूटर पर रहती है।
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e7175657565642e776f726b2e7374617475732e69732e756e617661696c61626c65 = कतार में मौजूद काम की स्थिति उपलब्ध नहीं है।
 
@@ -13401,7 +13401,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = { "**Export All Health Data**" } पर टैप करें, फिर { "**Export**" } पर। लंबे इतिहास में समय लग सकता है। पूरा होने तक ऐप खुला रखें
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = { "**export.zip**" } उस डिवाइस पर भेजें जिससे आप अपलोड कर रहे हैं। Mac पर { "AirDrop" } से भेज सकते हैं या Files में सहेजकर कॉपी कर सकते हैं
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6537 = इसे यहाँ अपलोड करें
 
@@ -31096,7 +31096,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e6572726f722e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e627574746f6e = .tile फ़ाइल चुनें
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = या यहाँ .tile फ़ाइल छोड़ें (सामग्री 4 MB तक, अपलोड 6 MB)।
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e6d697373696e67 = पहले एक .tile फ़ाइल चुनें।
 
@@ -31106,7 +31106,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d6974 = ट�
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d697474696e67 = जोड़ी जा रही है…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = that file is over the 6 MB limit. choose a smaller .tile file.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = यह फ़ाइल 6 MB की सीमा से बड़ी है। छोटी .tile फ़ाइल चुनें।
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = टाइल जोड़ें
 

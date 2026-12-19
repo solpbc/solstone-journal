@@ -2243,7 +2243,8 @@ journal.window.import.guide.apple.health.line4 = แตะ { $slot1 } แล้�
 
 journal.window.import.guide.apple.health.line5 = แตะ { $slot1 } แล้วแตะ { $slot2 } ประวัติที่ยาวอาจใช้เวลาสักพัก เปิดแอปไว้จนกว่าจะเสร็จ
 
-journal.window.import.guide.apple.health.line6 = ส่ง { $slot1 } มายังเครื่องนี้ ใช้ { $slot2 } ส่งไปยัง mac หรือบันทึกลงแอปไฟล์แล้วคัดลอกมายังเครื่องนี้ก็ได้
+journal.window.import.guide.apple.health.line6 = ส่ง { $slot1 } ไปยังอุปกรณ์ที่คุณกำลังอัปโหลด ใช้ { $slot2 } ส่งไปยัง mac หรือบันทึกลงแอปไฟล์แล้วคัดลอกข้ามมาก็ได้
+
 
 journal.window.import.guide.apple.health.line7 = อัปโหลดที่นี่
 

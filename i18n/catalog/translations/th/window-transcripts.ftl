@@ -410,9 +410,10 @@ journal.window.health.history.cost.consent = การประมวลผล�
 
 journal.window.health.history.counts = { $recording_quantity ->
        *[other] เหลือช่วงอีก { $recordings } ช่วง และ { $output_quantity ->
-           *[other] ผลลัพธ์รายวันอีก { $outputs } รายการ
+           *[other] ผลลัพธ์รายวันอีก { $outputs } รายการ (ไม่รวมรายการที่พักไว้และการนำเข้า)
         }
     }
+
 
 journal.window.health.history.held.count = { $quantity ->
        *[other] พักรายการเก่าไว้ { $count } รายการ
@@ -1216,7 +1217,8 @@ journal.window.health.visible.text.processing.details = รายละเอี
 
 journal.window.health.visible.text.processing.status.unavailable = ไม่มีข้อมูลสถานะการประมวลผล
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = โปรแกรมที่เชื่อมต่อกับ journal ของคุณโดยไม่ผ่านเบราว์เซอร์ตั้งแต่ journal ของคุณเริ่มทำงาน รายการนี้เก็บอยู่บนคอมพิวเตอร์เครื่องนี้
+journal.window.health.visible.text.programs.that.reach.your.journal.without = โปรแกรมที่เชื่อมต่อกับ journal ของคุณโดยไม่ผ่านเบราว์เซอร์ตั้งแต่ journal ของคุณเริ่มทำงาน รายการนี้เก็บอยู่บนคอมพิวเตอร์ของ journal ของคุณ
+
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = ไม่มีข้อมูลสถานะงานในคิว
 

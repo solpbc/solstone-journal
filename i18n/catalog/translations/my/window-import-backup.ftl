@@ -2252,7 +2252,8 @@ journal.window.import.guide.apple.health.line4 = { $slot1 } ကို နှိ�
 
 journal.window.import.guide.apple.health.line5 = { $slot1 } ကို နှိပ်ပြီး { $slot2 } ကို နှိပ်ပါ။ မှတ်တမ်းရှည်လျှင် အချိန်ကြာနိုင်၍ ပြီးသည်အထိ အက်ပ်ကို ဖွင့်ထားပါ
 
-journal.window.import.guide.apple.health.line6 = { $slot1 } ကို ဤကွန်ပျူတာသို့ ပို့ပါ။ mac သို့ { $slot2 } ဖြင့် ပို့နိုင်သည်၊ သို့မဟုတ် Files တွင် သိမ်းပြီး ကူးယူနိုင်သည်
+journal.window.import.guide.apple.health.line6 = { $slot1 } ကို သင်အပ်လုဒ်တင်နေသည့် စက်သို့ ပို့ပါ။ mac သို့ { $slot2 } ဖြင့် ပို့နိုင်သည်၊ သို့မဟုတ် Files တွင် သိမ်းပြီး ကူးယူနိုင်သည်
+
 
 journal.window.import.guide.apple.health.line7 = ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 

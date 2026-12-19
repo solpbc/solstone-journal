@@ -82,7 +82,8 @@ journal.window.tiles.add.error.heading = ဤ tile ကို ထည့်၍မ�
 
 journal.window.tiles.add.file.button = .tile ဖိုင် ရွေး
 
-journal.window.tiles.add.file.drop = သို့မဟုတ် .tile ဖိုင်ကို ဤနေရာသို့ ချပါ (အကြောင်းအရာ 4 MiB အထိ၊ အပ်လုဒ် 6 MiB)။
+journal.window.tiles.add.file.drop = သို့မဟုတ် .tile ဖိုင်ကို ဤနေရာသို့ ချပါ (အကြောင်းအရာ 4 MB အထိ၊ အပ်လုဒ် 6 MB)။
+
 
 journal.window.tiles.add.file.missing = .tile ဖိုင်ကို အရင် ရွေးပါ။
 
@@ -92,7 +93,8 @@ journal.window.tiles.add.file.submit = tile ထည့်
 
 journal.window.tiles.add.file.submitting = ထည့်နေသည်…
 
-journal.window.tiles.add.file.too.large = ထိုဖိုင်သည် 6 MiB ကန့်သတ်ချက်ထက် ကျော်သည်။ ပိုသေးသော .tile ဖိုင် ရွေးပါ။
+journal.window.tiles.add.file.too.large = ထိုဖိုင်သည် 6 MB ကန့်သတ်ချက်ထက် ကျော်သည်။ ပိုသေးသော .tile ဖိုင် ရွေးပါ။
+
 
 journal.window.tiles.add.heading = tile တစ်ခု ထည့်
 

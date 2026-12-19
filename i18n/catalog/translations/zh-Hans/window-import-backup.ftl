@@ -2243,7 +2243,8 @@ journal.window.import.guide.apple.health.line4 = 轻点 { $slot1 }，然后轻�
 
 journal.window.import.guide.apple.health.line5 = 轻点 { $slot1 }，然后轻点 { $slot2 }。很长的历史可能要等一会儿，所以让应用保持打开，直到它完成
 
-journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到这台电脑。用 { $slot2 } 发到 mac，或保存到“文件” 再复制过来，两种都可以
+journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到你正在上传的设备。用 { $slot2 } 发到 mac，或保存到“文件” 再复制过来，两种都可以
+
 
 journal.window.import.guide.apple.health.line7 = 在这里上传
 

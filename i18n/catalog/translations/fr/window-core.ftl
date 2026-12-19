@@ -4890,7 +4890,8 @@ journal.window.tiles.add.error.heading = impossible d’ajouter cette tuile.
 
 journal.window.tiles.add.file.button = choisir un fichier .tile
 
-journal.window.tiles.add.file.drop = ou dépose un fichier .tile ici (jusqu’à 4 MiB de contenu, envoi de 6 MiB).
+journal.window.tiles.add.file.drop = ou dépose un fichier .tile ici (jusqu’à 4 Mo de contenu, envoi de 6 Mo).
+
 
 journal.window.tiles.add.file.missing = choisis d’abord un fichier .tile.
 
@@ -4900,7 +4901,8 @@ journal.window.tiles.add.file.submit = ajouter une tuile
 
 journal.window.tiles.add.file.submitting = ajout en cours…
 
-journal.window.tiles.add.file.too.large = ce fichier dépasse la limite de 6 MiB. choisis un fichier .tile plus petit.
+journal.window.tiles.add.file.too.large = ce fichier dépasse la limite de 6 Mo. choisis un fichier .tile plus petit.
+
 
 journal.window.tiles.add.heading = ajouter une tuile
 

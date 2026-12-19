@@ -410,9 +410,10 @@ journal.window.health.history.cost.consent = 处理较早的 { $recordings } 段
 
 journal.window.health.history.counts = { $recording_quantity ->
     *[other] 还剩 { $recordings } 段和 { $output_quantity ->
-        *[other] { $outputs } 个每日产出
+        *[other] { $outputs } 个每日产出（不含暂放的项和导入）
     }
 }
+
 
 journal.window.health.history.held.count = { $quantity ->
     *[other] 较早的 { $count } 项已暂放
@@ -1216,7 +1217,8 @@ journal.window.health.visible.text.processing.details = 处理详细信息
 
 journal.window.health.visible.text.processing.status.unavailable = 处理状态不可用。
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = 自你的 journal 启动以来，不通过浏览器连接到你的 journal 的程序。这份列表只留在这台电脑上。
+journal.window.health.visible.text.programs.that.reach.your.journal.without = 自你的 journal 启动以来，不通过浏览器连接到你的 journal 的程序。这份列表只留在你的 journal 的电脑上。
+
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = 已排队工作的状态不可用。
 

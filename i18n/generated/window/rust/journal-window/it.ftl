@@ -10458,13 +10458,20 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = per completare { $recordings } segmenti meno recenti, { $day_outputs } risultati giornalieri e { $activities } attività viene usato il modello che hai scelto. il tuo fornitore potrebbe addebitarti dei costi. il lavoro di oggi ha la precedenza.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+    [one] { $recordings } segmento e { $i18nCategory-output_quantity ->
+        [one] { $outputs } risultato del giorno rimasto (esclusi gli elementi messi da parte e le importazioni)
+        [many] { $outputs } di risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
+       *[other] { $outputs } risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
     }
-   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+    [many] { $recordings } di segmenti e { $i18nCategory-output_quantity ->
+        [one] { $outputs } risultato del giorno rimasto (esclusi gli elementi messi da parte e le importazioni)
+        [many] { $outputs } di risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
+       *[other] { $outputs } risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
+    }
+   *[other] { $recordings } segmenti e { $i18nCategory-output_quantity ->
+        [one] { $outputs } risultato del giorno rimasto (esclusi gli elementi messi da parte e le importazioni)
+        [many] { $outputs } di risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
+       *[other] { $outputs } risultati del giorno rimasti (esclusi gli elementi messi da parte e le importazioni)
     }
 }
 
@@ -11528,7 +11535,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f636
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f63657373696e672e7374617475732e756e617661696c61626c65 = stato dell'elaborazione non disponibile.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programmi che si connettono al tuo diario senza un browser, dall'avvio del tuo diario. questo elenco resta sul computer del tuo diario.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e7175657565642e776f726b2e7374617475732e69732e756e617661696c61626c65 = lo stato del lavoro in coda non è disponibile.
 
@@ -14293,7 +14300,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = tocca { "**Export All Health Data**" }, poi { "**Export**" }. una cronologia lunga può metterci un po', quindi lascia l'app aperta finché non finisce
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = invia { "**export.zip**" } al dispositivo da cui stai caricando. puoi usare { "AirDrop" } verso un mac oppure salvare il file nell'app File e copiarlo
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6537 = caricalo qui
 
@@ -32837,7 +32844,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e6572726f722e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e627574746f6e = scegli file .tile
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = oppure rilascia qui un file .tile (fino a 4 MB di contenuto, 6 MB in caricamento).
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e6d697373696e67 = scegli prima un file .tile.
 
@@ -32847,7 +32854,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d6974 = aggi
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d697474696e67 = aggiunta in corso…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = that file is over the 6 MB limit. choose a smaller .tile file.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = quel file supera il limite di 6 MB. scegli un file .tile più piccolo.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = aggiungi un riquadro
 

@@ -410,9 +410,10 @@ journal.window.health.history.cost.consent = ယခင် အပိုင်း 
 
 journal.window.health.history.counts = { $recording_quantity ->
        *[other] အပိုင်း { $recordings } ပိုင်းနှင့် { $output_quantity ->
-           *[other] နေ့စဉ်ရလဒ် { $outputs } ခု ကျန်သည်
+           *[other] နေ့စဉ်ရလဒ် { $outputs } ခု ကျန်သည် (သီးသန့်ထားသည့် အရာများနှင့် ထည့်သွင်းမှုများ မပါ)
         }
     }
+
 
 journal.window.health.history.held.count = { $quantity ->
        *[other] ယခင် အရာ { $count } ခု သီးသန့်ထားသည်
@@ -1216,7 +1217,8 @@ journal.window.health.visible.text.processing.details = စီမံလုပ်
 
 journal.window.health.visible.text.processing.status.unavailable = စီမံလုပ်ဆောင်မှု အခြေအနေ မရနိုင်ပါ။
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = ဂျာနယ် စတင်ကတည်းက ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို အသုံးပြုခဲ့သည့် ပရိုဂရမ်များ။ ဤစာရင်းသည် ဤကွန်ပျူတာပေါ်တွင်သာ ရှိနေသည်။
+journal.window.health.visible.text.programs.that.reach.your.journal.without = ဂျာနယ် စတင်ကတည်းက ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို အသုံးပြုခဲ့သည့် ပရိုဂရမ်များ။ ဤစာရင်းသည် သင့်ဂျာနယ်ရှိသည့် ကွန်ပျူတာပေါ်တွင်သာ ရှိနေသည်။
+
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေ မရနိုင်ပါ။
 

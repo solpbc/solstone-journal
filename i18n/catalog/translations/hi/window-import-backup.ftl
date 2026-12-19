@@ -2333,7 +2333,8 @@ journal.window.import.guide.apple.health.line4 = { $slot1 } पर टैप क
 
 journal.window.import.guide.apple.health.line5 = { $slot1 } पर टैप करें, फिर { $slot2 } पर। लंबे इतिहास में समय लग सकता है। पूरा होने तक ऐप खुला रखें
 
-journal.window.import.guide.apple.health.line6 = { $slot1 } इस कंप्यूटर पर भेजें। Mac पर { $slot2 } से भेज सकते हैं या Files में सहेजकर कॉपी कर सकते हैं
+journal.window.import.guide.apple.health.line6 = { $slot1 } उस डिवाइस पर भेजें जिससे आप अपलोड कर रहे हैं। Mac पर { $slot2 } से भेज सकते हैं या Files में सहेजकर कॉपी कर सकते हैं
+
 
 journal.window.import.guide.apple.health.line7 = इसे यहाँ अपलोड करें
 

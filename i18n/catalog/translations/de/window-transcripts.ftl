@@ -446,14 +446,15 @@ journal.window.health.history.cost.consent = für { $recordings } ältere Segmen
 
 journal.window.health.history.counts = { $recording_quantity ->
         [one] { $recordings } Segment und { $output_quantity ->
-            [one] { $outputs } Tagesergebnis übrig
-           *[other] { $outputs } Tagesergebnisse übrig
+            [one] { $outputs } Tagesergebnis übrig (ohne zurückgestellte Elemente und Importe)
+           *[other] { $outputs } Tagesergebnisse übrig (ohne zurückgestellte Elemente und Importe)
         }
        *[other] { $recordings } Segmente und { $output_quantity ->
-            [one] { $outputs } Tagesergebnis übrig
-           *[other] { $outputs } Tagesergebnisse übrig
+            [one] { $outputs } Tagesergebnis übrig (ohne zurückgestellte Elemente und Importe)
+           *[other] { $outputs } Tagesergebnisse übrig (ohne zurückgestellte Elemente und Importe)
         }
     }
+
 
 journal.window.health.history.held.count = { $quantity ->
         [one] { $count } älteres Element zurückgestellt
@@ -1358,7 +1359,8 @@ journal.window.health.visible.text.processing.details = Details zur Verarbeitung
 
 journal.window.health.visible.text.processing.status.unavailable = Verarbeitungsstatus nicht verfügbar.
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = Programme, die sich seit dem Journalstart ohne Browser damit verbinden. diese Liste bleibt auf diesem Computer.
+journal.window.health.visible.text.programs.that.reach.your.journal.without = Programme, die sich seit dem Journalstart ohne Browser damit verbinden. diese Liste bleibt auf dem Computer deines Journals.
+
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = Status der Arbeit in der Warteschlange ist nicht verfügbar.
 

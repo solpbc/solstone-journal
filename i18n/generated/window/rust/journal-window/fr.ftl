@@ -10458,13 +10458,20 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = terminer le traitement de { $recordings } segments anciens, { $day_outputs } résultats quotidiens et { $activities } activités utilise le modèle que tu as choisi. ton fournisseur pourrait te facturer des frais. les tâches du jour passent en premier.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+    [one] il reste { $recordings } segment et { $i18nCategory-output_quantity ->
+        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
+        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
+       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
     }
-   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+    [many] il reste { $recordings } de segments et { $i18nCategory-output_quantity ->
+        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
+        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
+       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
+    }
+   *[other] il reste { $recordings } segments et { $i18nCategory-output_quantity ->
+        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
+        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
+       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
     }
 }
 
@@ -11528,7 +11535,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f636
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f63657373696e672e7374617475732e756e617661696c61626c65 = état du traitement indisponible.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programmes qui accèdent à ton journal sans navigateur, depuis le démarrage de ton journal. cette liste reste sur l’ordinateur de ton journal.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e7175657565642e776f726b2e7374617475732e69732e756e617661696c61626c65 = l’état des tâches en file d’attente est indisponible.
 
@@ -14293,7 +14300,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = appuie sur { "**Export All Health Data**" }, puis sur { "**Export**" }. un long historique peut prendre du temps. laisse l’app ouverte jusqu’à la fin
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = envoie { "**export.zip**" } à l’appareil depuis lequel tu téléverses. soit { "AirDrop" } vers un mac, soit l’enregistrer dans Fichiers et le copier jusqu’à cet appareil. les deux marchent.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6537 = téléverse-le ici
 
@@ -32837,7 +32844,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e6572726f722e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e627574746f6e = choisir un fichier .tile
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = ou dépose un fichier .tile ici (jusqu’à 4 Mo de contenu, envoi de 6 Mo).
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e6d697373696e67 = choisis d’abord un fichier .tile.
 
@@ -32847,7 +32854,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d6974 = ajou
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d697474696e67 = ajout en cours…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = that file is over the 6 MB limit. choose a smaller .tile file.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = ce fichier dépasse la limite de 6 Mo. choisis un fichier .tile plus petit.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = ajouter une tuile
 

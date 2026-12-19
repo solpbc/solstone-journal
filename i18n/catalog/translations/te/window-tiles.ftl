@@ -86,7 +86,8 @@ journal.window.tiles.add.error.heading = ఈ టైల్‌ను చేర్�
 
 journal.window.tiles.add.file.button = .tile ఫైల్ ఎంచుకోండి
 
-journal.window.tiles.add.file.drop = లేదా ఇక్కడ .tile ఫైల్‌ను డ్రాప్ చేయండి (కంటెంట్ 4 MiB వరకు, అప్‌లోడ్ 6 MiB).
+journal.window.tiles.add.file.drop = లేదా ఇక్కడ .tile ఫైల్‌ను డ్రాప్ చేయండి (కంటెంట్ 4 MB వరకు, అప్‌లోడ్ 6 MB).
+
 
 journal.window.tiles.add.file.missing = ముందు .tile ఫైల్ ఎంచుకోండి.
 
@@ -96,7 +97,8 @@ journal.window.tiles.add.file.submit = టైల్ చేర్చండి
 
 journal.window.tiles.add.file.submitting = చేర్చుతోంది…
 
-journal.window.tiles.add.file.too.large = ఆ ఫైల్ 6 MiB పరిమితిని దాటింది. చిన్న .tile ఫైల్ ఎంచుకోండి.
+journal.window.tiles.add.file.too.large = ఆ ఫైల్ 6 MB పరిమితిని దాటింది. చిన్న .tile ఫైల్ ఎంచుకోండి.
+
 
 journal.window.tiles.add.heading = టైల్ చేర్చండి
 

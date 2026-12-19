@@ -2399,7 +2399,8 @@ journal.window.import.guide.apple.health.line4 = appuie sur { $slot1 }, puis sur
 
 journal.window.import.guide.apple.health.line5 = appuie sur { $slot1 }, puis sur { $slot2 }. un long historique peut prendre du temps. laisse l’app ouverte jusqu’à la fin
 
-journal.window.import.guide.apple.health.line6 = envoie { $slot1 } à cet ordinateur. soit { $slot2 } vers un mac, soit l’enregistrer dans Fichiers et le copier jusqu’ici. les deux marchent.
+journal.window.import.guide.apple.health.line6 = envoie { $slot1 } à l’appareil depuis lequel tu téléverses. soit { $slot2 } vers un mac, soit l’enregistrer dans Fichiers et le copier jusqu’à cet appareil. les deux marchent.
+
 
 journal.window.import.guide.apple.health.line7 = téléverse-le ici
 

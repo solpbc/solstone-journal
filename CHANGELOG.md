@@ -19,6 +19,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the history count and the note on programs that reach your journal, the Apple Health step for export.zip, and the tile size limit were in English. they show in your language.
 - on linux, adding a new source could fail if you kept your journal on certain drives. your journal now has another way to save the new source without replacing an existing one.
 - on windows, opening the journal app for a journal set up from the command line, or switching to an unfinished journal, now loads a first journal mark automatically. before, it showed "your journal mark could not be loaded. try again." until you clicked "try another".
 - in glows, people your camera saw but nobody named, like "unknown person 1", no longer show up among the people in your activity. someone named only in what the camera saw is listed as on screen rather than mentioned.

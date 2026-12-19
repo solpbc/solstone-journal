@@ -2450,7 +2450,8 @@ journal.window.import.guide.apple.health.line4 = toca { $slot1 } y luego tu foto
 
 journal.window.import.guide.apple.health.line5 = toca { $slot1 } y luego { $slot2 }. un historial largo puede tardar un rato, así que deja la app abierta hasta que termine
 
-journal.window.import.guide.apple.health.line6 = envía { $slot1 } a esta computadora. { $slot2 } a una mac, o guardarlo en Archivos y copiarlo hasta aquí, las dos sirven
+journal.window.import.guide.apple.health.line6 = envía { $slot1 } al dispositivo desde el que subes. { $slot2 } a una mac, o guardarlo en Archivos y copiarlo hasta allá, las dos sirven
+
 
 journal.window.import.guide.apple.health.line7 = súbelo aquí
 

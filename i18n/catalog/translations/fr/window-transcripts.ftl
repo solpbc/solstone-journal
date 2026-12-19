@@ -484,21 +484,22 @@ journal.window.health.history.cost.consent = terminer le traitement de { $record
 
 journal.window.health.history.counts = { $recording_quantity ->
     [one] il reste { $recordings } segment et { $output_quantity ->
-        [one] { $outputs } résultat quotidien
-        [many] { $outputs } de résultats quotidiens
-       *[other] { $outputs } résultats quotidiens
+        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
+        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
+       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
     }
     [many] il reste { $recordings } de segments et { $output_quantity ->
-        [one] { $outputs } résultat quotidien
-        [many] { $outputs } de résultats quotidiens
-       *[other] { $outputs } résultats quotidiens
+        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
+        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
+       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
     }
    *[other] il reste { $recordings } segments et { $output_quantity ->
-        [one] { $outputs } résultat quotidien
-        [many] { $outputs } de résultats quotidiens
-       *[other] { $outputs } résultats quotidiens
+        [one] { $outputs } résultat quotidien (hors éléments mis de côté et importations)
+        [many] { $outputs } de résultats quotidiens (hors éléments mis de côté et importations)
+       *[other] { $outputs } résultats quotidiens (hors éléments mis de côté et importations)
     }
     }
+
 
 journal.window.health.history.held.count = { $quantity ->
         [one] { $count } élément ancien mis de côté
@@ -1486,7 +1487,8 @@ journal.window.health.visible.text.processing.details = détails du traitement
 
 journal.window.health.visible.text.processing.status.unavailable = état du traitement indisponible.
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = programmes qui accèdent à ton journal sans navigateur, depuis le démarrage de ton journal. cette liste reste sur cet ordinateur.
+journal.window.health.visible.text.programs.that.reach.your.journal.without = programmes qui accèdent à ton journal sans navigateur, depuis le démarrage de ton journal. cette liste reste sur l’ordinateur de ton journal.
+
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = l’état des tâches en file d’attente est indisponible.
 

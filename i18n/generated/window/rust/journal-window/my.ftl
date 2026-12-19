@@ -9464,13 +9464,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6361756768742e75702
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e73656e74 = ယခင် အပိုင်း { $recordings } ပိုင်း၊ နေ့စဉ်ရလဒ် { $day_outputs } ခုနှင့် လုပ်ဆောင်ချက် { $activities } ခုကို အပြီးလုပ်ရန် ရွေးထားသည့် မော်ဒယ်ကို သုံးမည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်။
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f756e7473 = { $i18nCategory ->
-    [one] { $recordings } segment and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
-    }
-   *[other] { $recordings } segments and { $i18nCategory-output_quantity ->
-        [one] { $outputs } daily output left (excluding set-aside items and imports)
-       *[other] { $outputs } daily outputs left (excluding set-aside items and imports)
+   *[other] အပိုင်း { $recordings } ပိုင်းနှင့် { $i18nCategory-output_quantity ->
+       *[other] နေ့စဉ်ရလဒ် { $outputs } ခု ကျန်သည် (သီးသန့်ထားသည့် အရာများနှင့် ထည့်သွင်းမှုများ မပါ)
     }
 }
 
@@ -10348,7 +10343,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f636
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f63657373696e672e7374617475732e756e617661696c61626c65 = စီမံလုပ်ဆောင်မှု အခြေအနေ မရနိုင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = programs that reach your journal without a browser, since your journal started. this list stays on your journal's computer.
+m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e70726f6772616d732e746861742e72656163682e796f75722e6a6f75726e616c2e776974686f7574 = ဂျာနယ် စတင်ကတည်းက ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို အသုံးပြုခဲ့သည့် ပရိုဂရမ်များ။ ဤစာရင်းသည် သင့်ဂျာနယ်ရှိသည့် ကွန်ပျူတာပေါ်တွင်သာ ရှိနေသည်။
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e76697369626c652e746578742e7175657565642e776f726b2e7374617475732e69732e756e617661696c61626c65 = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေ မရနိုင်ပါ။
 
@@ -12639,7 +12634,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6535 = { "**Export All Health Data**" } ကို နှိပ်ပြီး { "**Export**" } ကို နှိပ်ပါ။ မှတ်တမ်းရှည်လျှင် အချိန်ကြာနိုင်၍ ပြီးသည်အထိ အက်ပ်ကို ဖွင့်ထားပါ
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = send { "**export.zip**" } to the device you're uploading from. { "AirDrop" } to a mac, or saving it to Files and copying it across, both work
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6536 = { "**export.zip**" } ကို သင်အပ်လုဒ်တင်နေသည့် စက်သို့ ပို့ပါ။ mac သို့ { "AirDrop" } ဖြင့် ပို့နိုင်သည်၊ သို့မဟုတ် Files တွင် သိမ်းပြီး ကူးယူနိုင်သည်
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6537 = ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
@@ -29573,7 +29568,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e6572726f722e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e627574746f6e = .tile ဖိုင် ရွေး
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e64726f70 = သို့မဟုတ် .tile ဖိုင်ကို ဤနေရာသို့ ချပါ (အကြောင်းအရာ 4 MB အထိ၊ အပ်လုဒ် 6 MB)။
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e6d697373696e67 = .tile ဖိုင်ကို အရင် ရွေးပါ။
 
@@ -29583,7 +29578,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d6974 = tile
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e7375626d697474696e67 = ထည့်နေသည်…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = that file is over the 6 MB limit. choose a smaller .tile file.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 = ထိုဖိုင်သည် 6 MB ကန့်သတ်ချက်ထက် ကျော်သည်။ ပိုသေးသော .tile ဖိုင် ရွေးပါ။
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = tile တစ်ခု ထည့်
 

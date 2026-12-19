@@ -2334,7 +2334,8 @@ journal.window.import.guide.apple.health.line4 = tippe auf { $slot1 }, dann auf 
 
 journal.window.import.guide.apple.health.line5 = tippe auf { $slot1 }, dann auf { $slot2 }. ein langer Verlauf kann eine Weile dauern, lass die App also offen, bis sie fertig ist
 
-journal.window.import.guide.apple.health.line6 = sende { $slot1 } an diesen Computer. du kannst { $slot2 } für einen Mac nutzen oder die Datei in „Dateien“ sichern und hierher kopieren
+journal.window.import.guide.apple.health.line6 = sende { $slot1 } an das Gerät, von dem du hochlädst. du kannst { $slot2 } für einen Mac nutzen oder die Datei in "Dateien" sichern und dorthin kopieren
+
 
 journal.window.import.guide.apple.health.line7 = lade es hier hoch
 

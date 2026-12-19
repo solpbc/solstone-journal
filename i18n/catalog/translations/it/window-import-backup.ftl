@@ -1780,7 +1780,8 @@ journal.window.import.guide.apple.health.line4 = tocca { $slot1 }, poi la tua fo
 
 journal.window.import.guide.apple.health.line5 = tocca { $slot1 }, poi { $slot2 }. una cronologia lunga può metterci un po', quindi lascia l'app aperta finché non finisce
 
-journal.window.import.guide.apple.health.line6 = invia { $slot1 } a questo computer. puoi usare { $slot2 } verso un mac oppure salvare il file nell'app File e copiarlo
+journal.window.import.guide.apple.health.line6 = invia { $slot1 } al dispositivo da cui stai caricando. puoi usare { $slot2 } verso un mac oppure salvare il file nell'app File e copiarlo
+
 
 journal.window.import.guide.apple.health.line7 = caricalo qui
 
