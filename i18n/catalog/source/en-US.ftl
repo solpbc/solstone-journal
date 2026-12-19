@@ -7860,7 +7860,7 @@ journal.window.agents.window.explanation.getting.your.journal.its.address = gett
 
 journal.window.agents.window.explanation.in.claude.add.the.address.as = in Claude, add the address as a custom connector, then connect it.
 
-journal.window.agents.window.explanation.in.claude.if.solstone.is.in = in Claude, if solstone is in Claude's connector directory, choose it there and connect. if it isn't there yet, add the address as a custom connector, then connect it.
+journal.window.agents.window.explanation.in.claude.if.solstone.is.in = in Claude, choose solstone in the connector directory and connect. if you don't see it there, add the address as a custom connector, then connect it.
 
 journal.window.agents.window.explanation.neither.way.is.on.right.now = neither way is on right now.
 

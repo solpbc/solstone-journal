@@ -1826,7 +1826,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e696e2e636c617564652e6164642e7468652e616464726573732e6173 = dans Claude, ajoute l’adresse comme connecteur personnalisé, puis connecte-le.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e696e2e636c617564652e69662e736f6c73746f6e652e69732e696e = dans Claude, si solstone figure dans le répertoire des connecteurs de Claude, sélectionne-le et connecte-le. sinon, ajoute l’adresse comme connecteur personnalisé, puis connecte-le.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e696e2e636c617564652e69662e736f6c73746f6e652e69732e696e = in Claude, choose solstone in the connector directory and connect. if you don't see it there, add the address as a custom connector, then connect it.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6e6569746865722e7761792e69732e6f6e2e72696768742e6e6f77 = aucun des deux modes d’accès n’est activé pour le moment.
 
