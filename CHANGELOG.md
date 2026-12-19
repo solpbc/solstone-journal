@@ -19,6 +19,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in glows, people your camera saw but nobody named, like "unknown person 1", no longer show up among the people in your activity. someone named only in what the camera saw is listed as on screen rather than mentioned.
+- a glow where you spoke alone now helps your journal learn your voice even when a word under a second, like a closing "bye", sounds like another voice. a glow where someone else talks still doesn't.
+- when speech recognition writes "sole pbc", your journal now reads it as sol pbc, as it already did for "soul pbc".
 - when your agent searched by person with no search words and that person's newest activity wasn't recent, it could get pages with nothing on them and a note telling it to report that it found nothing. the search now looks much further back, and a page with nothing on it but more left to check tells your agent to keep going. thanks @dvanduzer for the report (#438).
 - on tablets, the lifetime summary cards on the stats view now wrap to fit instead of pushing the page wider than the screen and clipping the fifth card, the bottom of the left rail, and the bottom chart. card numbers stay on one line and line up across one- and two-line headings.
 - in settings, opening trash directly now loads removal history instead of staying on "loading…" until storage was opened first. off switches in settings use a muted track, the erase-after field notes that it saves automatically, the local-access sidebar group reads "journal computer", and copy feedback in about leaves space beside the button.
