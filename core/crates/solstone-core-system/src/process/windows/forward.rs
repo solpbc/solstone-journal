@@ -299,7 +299,9 @@ pub fn forward_windows_native_command(
 /// so a journal that crashes once a week is always restarted while a journal
 /// that cannot start at all stops after a bounded number of attempts.
 const INSTALLED_TASK_RESTART_LIMIT: u32 = 10;
-const INSTALLED_TASK_RESTART_DELAY: Duration = Duration::from_secs(5);
+// A crashed supervisor can leave a heartbeat fresh for 60 seconds inclusive.
+// Ten delays span 62 seconds even if every launch is refused immediately.
+const INSTALLED_TASK_RESTART_DELAY: Duration = Duration::from_millis(6_200);
 const RESTART_CREDIT_UPTIME: Duration = Duration::from_secs(300);
 
 /// Give up the console the Scheduler created for the installed task.
@@ -614,6 +616,32 @@ mod restart_policy_tests {
         let (outcome, calls, sleeps) = run((0..=limit).map(|_| created_late()).collect(), false);
         assert!(is_created_after_deadline(&outcome.unwrap_err()));
         assert_eq!((calls, sleeps), (limit + 1, limit));
+    }
+
+    #[test]
+    fn a_crash_just_after_a_heartbeat_can_restart_after_it_expires() {
+        let elapsed = Cell::new(Duration::ZERO);
+        let fresh = Duration::from_secs_f64(crate::lifecycle::FRESH_WINDOW_SECONDS);
+        let outcome = run_with_restarts(
+            || {
+                // Even an immediate refusal spends one retry.
+                let refused = elapsed.get() <= fresh;
+                Ok((i32::from(refused), Duration::ZERO))
+            },
+            is_created_after_deadline,
+            || false,
+            |delay| elapsed.set(elapsed.get() + delay),
+        );
+        assert_eq!(outcome.unwrap(), 0);
+        assert!(elapsed.get() > fresh && elapsed.get() < Duration::from_secs(120));
+    }
+
+    #[test]
+    fn repeated_nonzero_exits_stop_at_the_limit_with_the_last_status() {
+        let results = (0..=10).map(|i| Ok((i + 1, Duration::ZERO))).collect();
+        let (outcome, calls, sleeps) = run(results, false);
+        assert_eq!(outcome.unwrap(), 11);
+        assert_eq!((calls, sleeps), (11, 10));
     }
 
     #[test]
