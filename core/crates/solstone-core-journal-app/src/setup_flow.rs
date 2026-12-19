@@ -904,9 +904,11 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.generation += 1;
             next.inflight = Some(next.generation);
             if *task_installed {
+                next.initial_mark_pending = true;
                 next.phase = Phase::Opening;
                 effects.push(Effect::FetchState);
             } else {
+                next.initial_mark_pending = false;
                 next.phase = Phase::Welcome;
                 effects.push(Effect::FetchCopy);
             }
@@ -1636,7 +1638,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.setup_failed = false;
             next.setup_running = false;
             next.authoritative = false;
-            next.initial_mark_pending = false;
+            next.initial_mark_pending = true;
             next.pending_action = None;
             next.continue_after_name = None;
             next.continue_after_save = None;
@@ -4881,6 +4883,122 @@ mod tests {
         regen_ready.name_error = Some("enter a name".to_owned());
         let regen = reduce(&regen_ready, &Event::RegenerateMarkClicked);
         assert!(regen.session.name_error.is_none());
+    }
+
+    #[test]
+    fn boot_and_switch_request_initial_mark_once_when_unavailable() {
+        let boot = reduce(
+            &Session::default(),
+            &Event::Boot {
+                task_installed: true,
+            },
+        );
+        assert!(boot.session.initial_mark_pending);
+        let boot_loaded = reduce(
+            &boot.session,
+            &Event::StateLoaded {
+                generation: boot.session.inflight.unwrap(),
+                result: Ok(setup_state()),
+            },
+        );
+        assert_eq!(boot_loaded.session.phase, Phase::Mark);
+        assert!(!boot_loaded.session.initial_mark_pending);
+        assert_eq!(
+            boot_loaded.effects,
+            vec![Effect::PostAction(SetupAction::RegenerateMark)]
+        );
+        assert_eq!(view(&boot_loaded.session)["busy"], true);
+
+        // If that first proposal fails, the follow-up state read stays read-only (no retry loop).
+        let failed = reduce(
+            &boot_loaded.session,
+            &Event::ActionCompleted {
+                generation: boot_loaded.session.inflight.unwrap(),
+                result: Err(ActionErrorPayload {
+                    reason_code: None,
+                    message: "mark failed".to_owned(),
+                    is_transport: false,
+                }),
+            },
+        );
+        assert_eq!(failed.effects, vec![Effect::FetchState]);
+        let reread = reduce(
+            &failed.session,
+            &Event::StateLoaded {
+                generation: failed.session.inflight.unwrap(),
+                result: Ok(setup_state()),
+            },
+        );
+        assert!(reread.effects.is_empty());
+        assert!(!reread.session.initial_mark_pending);
+
+        // Switching to an unfinished journal with no proposal requests one once.
+        let switched = reduce(
+            &reread.session,
+            &Event::SwitchedJournal {
+                journal: PathBuf::from("C:/other"),
+                task_installed: true,
+            },
+        );
+        assert!(switched.session.initial_mark_pending);
+        let switched_loaded = reduce(
+            &switched.session,
+            &Event::StateLoaded {
+                generation: switched.session.inflight.unwrap(),
+                result: Ok(setup_state()),
+            },
+        );
+        assert_eq!(switched_loaded.session.phase, Phase::Mark);
+        assert!(!switched_loaded.session.initial_mark_pending);
+        assert_eq!(
+            switched_loaded.effects,
+            vec![Effect::PostAction(SetupAction::RegenerateMark)]
+        );
+
+        // Existing proposals, locked marks, and finished journals are never regenerated on boot or switch.
+        let mut proposed = setup_state();
+        proposed["mark"]["state"] = json!("proposed");
+        proposed["mark"]["proposal_id"] = json!("keep-me");
+        proposed["mark"]["render"] = sample_render();
+
+        let mut locked = setup_state();
+        locked["mark"]["state"] = json!("locked");
+        locked["mark"]["proposal_id"] = json!("locked-id");
+        locked["mark"]["render"] = sample_render();
+        locked["remaining_required_steps"] = json!(["thinking"]);
+
+        let mut done = locked.clone();
+        done["done"] = json!(true);
+        done["remaining_required_steps"] = json!([]);
+        done["redirect"] = json!(APP_HOME_PATH);
+
+        for state in [proposed, locked, done] {
+            for entry in [
+                Event::Boot {
+                    task_installed: true,
+                },
+                Event::SwitchedJournal {
+                    journal: PathBuf::from("C:/existing"),
+                    task_installed: true,
+                },
+            ] {
+                let entered = reduce(&Session::default(), &entry);
+                let loaded = reduce(
+                    &entered.session,
+                    &Event::StateLoaded {
+                        generation: entered.session.inflight.unwrap(),
+                        result: Ok(state.clone()),
+                    },
+                );
+                assert!(
+                    !loaded
+                        .effects
+                        .iter()
+                        .any(|e| matches!(e, Effect::PostAction(SetupAction::RegenerateMark)))
+                );
+                assert!(!loaded.session.initial_mark_pending);
+            }
+        }
     }
 }
 
