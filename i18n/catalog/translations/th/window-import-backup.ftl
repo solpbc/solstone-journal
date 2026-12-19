@@ -374,8 +374,6 @@ journal.window.backup.copy.management.teardown.cancel.action = เก็บข�
 
 journal.window.backup.copy.management.teardown.confirm.action = ลบข้อมูลสำรอง
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = ลบข้อมูลสำรองอยู่ดี
-
 journal.window.backup.copy.management.teardown.confirm.prompt = พิมพ์ delete เพื่อยืนยัน
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ หากมี การลบข้อมูลสำรองชุดนี้จะลบไฟล์เหล่านั้นอย่างถาวร การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
@@ -2244,7 +2242,6 @@ journal.window.import.guide.apple.health.line4 = แตะ { $slot1 } แล้�
 journal.window.import.guide.apple.health.line5 = แตะ { $slot1 } แล้วแตะ { $slot2 } ประวัติที่ยาวอาจใช้เวลาสักพัก เปิดแอปไว้จนกว่าจะเสร็จ
 
 journal.window.import.guide.apple.health.line6 = ส่ง { $slot1 } ไปยังอุปกรณ์ที่คุณกำลังอัปโหลด ใช้ { $slot2 } ส่งไปยัง mac หรือบันทึกลงแอปไฟล์แล้วคัดลอกข้ามมาก็ได้
-
 
 journal.window.import.guide.apple.health.line7 = อัปโหลดที่นี่
 

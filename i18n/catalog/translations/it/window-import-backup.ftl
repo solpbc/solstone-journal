@@ -1782,7 +1782,6 @@ journal.window.import.guide.apple.health.line5 = tocca { $slot1 }, poi { $slot2 
 
 journal.window.import.guide.apple.health.line6 = invia { $slot1 } al dispositivo da cui stai caricando. puoi usare { $slot2 } verso un mac oppure salvare il file nell'app File e copiarlo
 
-
 journal.window.import.guide.apple.health.line7 = caricalo qui
 
 journal.window.import.guide.apple.health.line9 = se l'esportazione finisce quasi subito e il file è minuscolo, non ha funzionato. esportala di nuovo.
@@ -4073,8 +4072,6 @@ journal.window.backup.copy.management.rotate.confirm.title = vuoi sostituire la 
 journal.window.backup.copy.management.teardown.cancel.action = conserva il backup
 
 journal.window.backup.copy.management.teardown.confirm.action = elimina il backup
-
-journal.window.backup.copy.management.teardown.confirm.action.anyway = elimina comunque il backup
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = il tuo diario non ha potuto controllare se nel backup si trovano gli unici esemplari di originali meno recenti. se ce ne sono, eliminando questo backup li eliminerai definitivamente. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 

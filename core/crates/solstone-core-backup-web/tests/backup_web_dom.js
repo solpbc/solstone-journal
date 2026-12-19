@@ -395,14 +395,15 @@ function fixture(document) {
   const teardownSection = add(management, 'section', { class: 'backup-teardown' });
   const teardownOpen = add(teardownSection, 'button', { 'data-action': 'teardown-open' });
   const teardownGate = add(teardownSection, 'div', { class: 'backup-teardown-gate', 'data-teardown-gate': '', hidden: '' });
-  add(teardownGate, 'p', { class: 'backup-warning', 'data-teardown-stakes': '' });
-  const teardownPrompt = add(teardownGate, 'span', { 'data-copy': 'management.teardown_confirm_prompt' });
-  const teardownInput = add(teardownGate, 'input', { 'data-teardown-input': '', name: 'teardown_confirm' });
-  add(teardownGate, 'p', { class: 'backup-status-message', 'data-teardown-status': '' });
-  add(teardownGate, 'button', { 'data-action': 'teardown-restore-first' });
+  const teardownStakes = add(teardownGate, 'p', { class: 'backup-warning', 'data-teardown-stakes': '' });
+  const teardownConfirmField = add(teardownGate, 'label', { 'data-teardown-confirm-field': '' });
+  const teardownPrompt = add(teardownConfirmField, 'span', { 'data-copy': 'management.teardown_confirm_prompt' });
+  const teardownInput = add(teardownConfirmField, 'input', { 'data-teardown-input': '', name: 'teardown_confirm' });
+  const teardownStatus = add(teardownGate, 'p', { class: 'backup-status-message', 'data-teardown-status': '' });
+  const teardownRestoreFirst = add(teardownGate, 'button', { 'data-action': 'teardown-restore-first' });
   const teardownConfirm = add(teardownGate, 'button', { 'data-action': 'teardown-confirm', disabled: '' });
   teardownConfirm.disabled = true;
-  add(teardownGate, 'button', { 'data-action': 'teardown-cancel' });
+  const teardownCancel = add(teardownGate, 'button', { 'data-action': 'teardown-cancel' });
 
   const destination = add(panels, 'article', { 'data-backup-panel': 'destination', hidden: '' });
   const destinationByo = add(destination, 'button', { class: 'backup-mode is-selected', 'data-mode': 'byo', role: 'radio', 'aria-checked': 'true' });
@@ -451,7 +452,7 @@ function fixture(document) {
   add(byo, 'form', { 'data-restore-form': '' });
   const panelCancel = add(restore, 'button', { 'data-action': 'cancel-restore' });
   panelCancel.textContent = 'cancel';
-  return { pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, showRestore, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, restore, destinationByo, destinationHosted, byoLane, operatedLane, operated, byo, heading, keyControl, key, keyReassurance, outcome, primary, attemptCancel, reopen, panelCancel, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownPrompt, teardownInput, teardownConfirm };
+  return { pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, showRestore, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, restore, destinationByo, destinationHosted, byoLane, operatedLane, operated, byo, heading, keyControl, key, keyReassurance, outcome, primary, attemptCancel, reopen, panelCancel, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownStakes, teardownConfirmField, teardownPrompt, teardownInput, teardownStatus, teardownRestoreFirst, teardownConfirm, teardownCancel };
 }
 
 function createHarness(options = {}) {
@@ -2055,6 +2056,224 @@ asyncCase('teardown confirmation gate requires exact phrase and POSTs with no bo
   await settle();
   assert.strictEqual(teardownCalled, true);
   assert.strictEqual(teardownRequestBody, undefined);
+});
+
+asyncCase('teardown gate blocks delete confirm while backup-only originals exist and manages focus', async () => {
+  const MiB = 1048576;
+  const backupJsSource = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
+  const phrase = /"teardown_confirm_phrase":\s*"([^"]+)"/.exec(backupJsSource)[1];
+  const stakesByMode = {};
+
+  for (const mode of ['byo', 'operated']) {
+    let teardownPosts = 0;
+    let restorePayloads = [];
+    const harness = createHarness({
+      statusQueue: [{ ...status(), enabled: true, mode }],
+      respond(call) {
+        if (call.url === '/app/backup/offload/status') {
+          return response({
+            success: true,
+            offload: { enabled: true },
+            backup_only: { complete: true, degraded: false, total_days: 2, total_bytes: 5 * MiB },
+            days: [{ day: '20260101', raw_media_bytes: 0, raw_media_complete: true, backup_only_bytes: 5 * MiB, backup_only_segments: 1, backup_only_complete: true }],
+          });
+        }
+        if (call.url === '/app/backup/teardown') {
+          teardownPosts += 1;
+          return response({ success: true, operation: { kind: 'teardown', phase: 'starting' } });
+        }
+        if (call.url === '/app/backup/offload/restore') {
+          restorePayloads.push(JSON.parse(call.request.body));
+          return response({ success: true, operation: { kind: 'offload_restore', phase: 'restoring' } });
+        }
+      },
+    });
+    await ready(harness);
+
+    click(harness.teardownOpen);
+    await settle();
+
+    assert.strictEqual(harness.teardownGate.hidden, false);
+    assert.strictEqual(harness.teardownGate.getAttribute('data-teardown-mode'), 'blocked');
+    assert.strictEqual(harness.document.activeElement, harness.teardownCancel);
+    assert.strictEqual(harness.teardownConfirmField.hidden, true);
+    assert.strictEqual(harness.teardownConfirm.hidden, true);
+    assert.strictEqual(harness.teardownConfirm.disabled, true);
+    assert.strictEqual(harness.teardownRestoreFirst.hidden, false);
+    assert.strictEqual(harness.teardownRestoreFirst.disabled, false);
+    assert.strictEqual(harness.teardownRestoreFirst.classList.contains('primary'), true);
+    assert.ok(harness.teardownStakes.textContent.trim().length > 0);
+    stakesByMode[mode] = harness.teardownStakes.textContent;
+
+    harness.teardownInput.value = phrase;
+    harness.teardownInput.dispatchEvent(event('input'));
+    assert.strictEqual(harness.teardownConfirm.disabled, true);
+    click(harness.teardownConfirm);
+    await settle();
+    assert.strictEqual(teardownPosts, 0);
+
+    click(harness.teardownCancel);
+    await settle();
+    assert.strictEqual(harness.teardownGate.hidden, true);
+    assert.strictEqual(harness.teardownGate.getAttribute('data-teardown-mode'), null);
+    assert.strictEqual(harness.document.activeElement, harness.teardownOpen);
+
+    click(harness.teardownOpen);
+    await settle();
+    click(harness.teardownRestoreFirst);
+    await settle();
+    assert.deepStrictEqual(restorePayloads, [{ all: true }]);
+    assert.strictEqual(harness.teardownGate.hidden, true);
+    assert.strictEqual(harness.document.activeElement, harness.teardownOpen);
+  }
+
+  assert.notStrictEqual(stakesByMode.byo, stakesByMode.operated);
+});
+
+asyncCase('teardown gate stays phrase-gated when offload status is unavailable, degraded, or incomplete', async () => {
+  const backupJsSource = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
+  const phrase = /"teardown_confirm_phrase":\s*"([^"]+)"/.exec(backupJsSource)[1];
+
+  const cases = [
+    { name: 'http-error', offload: () => response({ success: false, error: 'unavailable' }, 500) },
+    { name: 'degraded', offload: () => response({ success: true, offload: { enabled: true }, backup_only: { complete: false, degraded: true, total_days: null, total_bytes: null }, days: [] }) },
+    { name: 'incomplete', offload: () => response({ success: true, offload: { enabled: true }, backup_only: { complete: false, degraded: false, unknown_files: 1, total_days: null, total_bytes: null }, days: [] }) },
+    { name: 'incomplete-numeric', offload: () => response({ success: true, offload: { enabled: true }, backup_only: { complete: false, degraded: false, total_days: 2, total_bytes: 1024 }, days: [] }) },
+    { name: 'complete-omitted', offload: () => response({ success: true, offload: { enabled: true }, backup_only: { degraded: false, total_days: 2, total_bytes: 1024 }, days: [] }) },
+  ];
+
+  for (const scenario of cases) {
+    const stakesByMode = {};
+    for (const mode of ['byo', 'operated']) {
+      let teardownCalled = false;
+      let teardownBody = 'uncalled';
+      const harness = createHarness({
+        statusQueue: [{ ...status(), enabled: true, mode }],
+        respond(call) {
+          if (call.url === '/app/backup/offload/status') return scenario.offload();
+          if (call.url === '/app/backup/teardown') {
+            teardownCalled = true;
+            teardownBody = call.request.body;
+            return response({ success: true, operation: { kind: 'teardown', phase: 'starting' } });
+          }
+        },
+      });
+      await ready(harness);
+
+      click(harness.teardownOpen);
+      await settle();
+
+      assert.strictEqual(harness.teardownGate.hidden, false, `${scenario.name} ${mode}`);
+      assert.strictEqual(harness.teardownGate.getAttribute('data-teardown-mode'), null, `${scenario.name} ${mode}`);
+      assert.strictEqual(harness.teardownConfirmField.hidden, false, `${scenario.name} ${mode}`);
+      assert.strictEqual(harness.teardownConfirm.hidden, false, `${scenario.name} ${mode}`);
+      assert.strictEqual(harness.teardownConfirm.disabled, true, `${scenario.name} ${mode}`);
+      assert.strictEqual(harness.teardownRestoreFirst.hidden, false, `${scenario.name} ${mode}`);
+      assert.strictEqual(harness.teardownRestoreFirst.disabled, false, `${scenario.name} ${mode}`);
+      assert.strictEqual(harness.teardownRestoreFirst.classList.contains('primary'), false, `${scenario.name} ${mode}`);
+      assert.ok(harness.teardownStakes.textContent.trim().length > 0, `${scenario.name} ${mode}`);
+      stakesByMode[mode] = harness.teardownStakes.textContent;
+
+      harness.teardownInput.value = phrase;
+      harness.teardownInput.dispatchEvent(event('input'));
+      assert.strictEqual(harness.teardownConfirm.disabled, false, `${scenario.name} ${mode}`);
+      click(harness.teardownConfirm);
+      await settle();
+      assert.strictEqual(teardownCalled, true, `${scenario.name} ${mode}`);
+      assert.strictEqual(teardownBody, undefined, `${scenario.name} ${mode}`);
+    }
+    assert.notStrictEqual(stakesByMode.byo, stakesByMode.operated, scenario.name);
+  }
+});
+
+asyncCase('teardown gate updates live across blocked and zero transitions and disarms typed confirm on reverse transition', async () => {
+  const MiB = 1048576;
+  const backupJsSource = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
+  const phrase = /"teardown_confirm_phrase":\s*"([^"]+)"/.exec(backupJsSource)[1];
+
+  let offloadPayload = {
+    success: true,
+    offload: { enabled: true },
+    backup_only: { complete: true, degraded: false, total_days: 1, total_bytes: 3 * MiB },
+    days: [{ day: '20260101', raw_media_bytes: 0, raw_media_complete: true, backup_only_bytes: 3 * MiB, backup_only_segments: 1, backup_only_complete: true }],
+  };
+  let teardownPosts = 0;
+
+  const harness = createHarness({
+    realtime: true,
+    respond(call) {
+      if (call.url === '/app/backup/status') return response({ ...status(), enabled: true, mode: 'byo' });
+      if (call.url === '/app/backup/offload/status') return response(offloadPayload);
+      if (call.url === '/app/backup/offload/restore') {
+        return response({ success: false, reason_code: 'backup_busy' }, 409);
+      }
+      if (call.url === '/app/backup/teardown') {
+        teardownPosts += 1;
+        return response({ success: true, operation: { kind: 'teardown', phase: 'starting' } });
+      }
+    },
+  });
+  await ready(harness);
+
+  click(harness.teardownOpen);
+  await settle();
+  assert.strictEqual(harness.teardownGate.getAttribute('data-teardown-mode'), 'blocked');
+
+  // Trigger a status error inside blocked mode so we can verify mode change clears it.
+  click(harness.teardownRestoreFirst);
+  await settle();
+  assert.ok(harness.teardownStatus.textContent.trim().length > 0);
+  assert.strictEqual(harness.teardownGate.hidden, false);
+
+  // Transition blocked -> zero via live offload refresh.
+  offloadPayload = {
+    success: true,
+    offload: { enabled: true },
+    backup_only: { complete: true, degraded: false, total_days: 0, total_bytes: 0 },
+    days: [],
+  };
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' });
+  await settle();
+  assert.strictEqual(harness.teardownGate.getAttribute('data-teardown-mode'), null);
+  assert.strictEqual(harness.teardownConfirmField.hidden, false);
+  assert.strictEqual(harness.teardownConfirm.hidden, false);
+  assert.strictEqual(harness.teardownRestoreFirst.hidden, true);
+  assert.strictEqual(harness.teardownStatus.textContent, '');
+
+  // Identical-mode refresh preserves an in-progress typed confirm phrase.
+  harness.teardownInput.value = phrase;
+  harness.teardownInput.dispatchEvent(event('input'));
+  assert.strictEqual(harness.teardownConfirm.disabled, false);
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' });
+  await settle();
+  assert.strictEqual(harness.teardownInput.value, phrase);
+  assert.strictEqual(harness.teardownConfirm.disabled, false);
+
+  // Reverse transition zero -> blocked clears input, moves focus off the hidden input,
+  // hides/disables confirm, and blocks POST.
+  harness.teardownInput.focus();
+  assert.strictEqual(harness.document.activeElement, harness.teardownInput);
+  offloadPayload = {
+    success: true,
+    offload: { enabled: true },
+    backup_only: { complete: true, degraded: false, total_days: 1, total_bytes: 4 * MiB },
+    days: [{ day: '20260102', raw_media_bytes: 0, raw_media_complete: true, backup_only_bytes: 4 * MiB, backup_only_segments: 1, backup_only_complete: true }],
+  };
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' });
+  await settle();
+  assert.strictEqual(harness.teardownGate.getAttribute('data-teardown-mode'), 'blocked');
+  assert.strictEqual(harness.document.activeElement, harness.teardownCancel);
+  assert.strictEqual(harness.teardownInput.value, '');
+  assert.strictEqual(harness.teardownConfirmField.hidden, true);
+  assert.strictEqual(harness.teardownConfirm.hidden, true);
+  assert.strictEqual(harness.teardownConfirm.disabled, true);
+
+  harness.teardownInput.value = phrase;
+  harness.teardownInput.dispatchEvent(event('input'));
+  assert.strictEqual(harness.teardownConfirm.disabled, true);
+  click(harness.teardownConfirm);
+  await settle();
+  assert.strictEqual(teardownPosts, 0);
 });
 
 asyncCase('unsupported host hides media-offload enrollment while keeping backup controls', async () => {

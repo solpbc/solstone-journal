@@ -374,8 +374,6 @@ journal.window.backup.copy.management.teardown.cancel.action = အရန်မ�
 
 journal.window.backup.copy.management.teardown.confirm.action = အရန်မိတ္တူ ဖျက်
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = အရန်မိတ္တူကို ဆက်၍ ဖျက်
-
 journal.window.backup.copy.management.teardown.confirm.prompt = အတည်ပြုရန် delete ဟု ရိုက်ပါ။
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူတွင်သာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ ရှိပါက ဤအရန်မိတ္တူကို ဖျက်ချိန်တွင် ၎င်းတို့ပါ အပြီးပျက်မည်။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
@@ -2253,7 +2251,6 @@ journal.window.import.guide.apple.health.line4 = { $slot1 } ကို နှိ�
 journal.window.import.guide.apple.health.line5 = { $slot1 } ကို နှိပ်ပြီး { $slot2 } ကို နှိပ်ပါ။ မှတ်တမ်းရှည်လျှင် အချိန်ကြာနိုင်၍ ပြီးသည်အထိ အက်ပ်ကို ဖွင့်ထားပါ
 
 journal.window.import.guide.apple.health.line6 = { $slot1 } ကို သင်အပ်လုဒ်တင်နေသည့် စက်သို့ ပို့ပါ။ mac သို့ { $slot2 } ဖြင့် ပို့နိုင်သည်၊ သို့မဟုတ် Files တွင် သိမ်းပြီး ကူးယူနိုင်သည်
-
 
 journal.window.import.guide.apple.health.line7 = ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 

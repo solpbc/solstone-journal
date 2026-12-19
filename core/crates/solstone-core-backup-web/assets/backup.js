@@ -113,7 +113,6 @@
       "teardown_confirm_phrase": "delete",
       "teardown_confirm_prompt": window.JournalI18n.render('journal.window.backup.copy.management.teardown.confirm.prompt'),
       "teardown_confirm_action": window.JournalI18n.render('journal.window.backup.copy.management.teardown.confirm.action'),
-      "teardown_confirm_action_anyway": window.JournalI18n.render('journal.window.backup.copy.management.teardown.confirm.action.anyway'),
       "teardown_cancel_action": window.JournalI18n.render('journal.window.backup.copy.management.teardown.cancel.action'),
       "teardown_restore_first_action": window.JournalI18n.render('journal.window.backup.copy.management.teardown.restore.first.action'),
       "teardown_hosted_done": window.JournalI18n.render('journal.window.backup.copy.management.teardown.hosted.done'),
@@ -1438,6 +1437,8 @@
     return window.JournalI18n.render('journal.window.backup.offload.restore.capacity.expectation', [['restore_size', formatBytes(bytes)]]);
   }
 
+  let teardownBlocked = false;
+
   function teardownConfirmPhrase() {
     return managementCopy.teardown_confirm_phrase || '';
   }
@@ -1448,6 +1449,7 @@
   }
 
   function teardownConfirmSatisfied() {
+    if (teardownBlocked) return false;
     const phrase = teardownConfirmPhrase();
     return phrase !== '' && teardownInputValue() === phrase;
   }
@@ -1494,7 +1496,7 @@
     const payload = offloadState.payload || {};
     const backupOnly = payload.backup_only;
     if (!backupOnly || typeof backupOnly !== 'object' || Array.isArray(backupOnly)) return null;
-    if (backupOnly.degraded !== false) return null;
+    if (backupOnly.degraded !== false || backupOnly.complete !== true) return null;
     const days = backupOnly.total_days;
     const bytes = backupOnly.total_bytes;
     if (typeof days !== 'number' || !Number.isFinite(days) || days < 0) return null;
@@ -1505,9 +1507,35 @@
   function renderTeardownGate(totals) {
     const stakes = root.querySelector('[data-teardown-stakes]');
     if (!stakes) return;
+    const gate = root.querySelector('[data-teardown-gate]');
+    const confirmField = root.querySelector('[data-teardown-confirm-field]');
     const hosted = state.mode === 'operated';
     const restoreFirst = root.querySelector('[data-action="teardown-restore-first"]');
     const confirmBtn = root.querySelector('[data-action="teardown-confirm"]');
+    const blocked = Boolean(totals !== null && (totals.days > 0 || totals.bytes > 0));
+    const modeChanged = teardownBlocked !== blocked;
+    teardownBlocked = blocked;
+    if (modeChanged) showMessage('[data-teardown-status]', '');
+    if (gate) {
+      if (blocked) gate.setAttribute('data-teardown-mode', 'blocked');
+      else gate.removeAttribute('data-teardown-mode');
+    }
+    if (confirmField) confirmField.hidden = blocked;
+    if (confirmBtn) {
+      confirmBtn.hidden = blocked;
+      confirmBtn.textContent = managementCopy.teardown_confirm_action || actionLabels.teardown || '';
+    }
+    if (blocked) {
+      const input = root.querySelector('[data-teardown-input]');
+      if (input) input.value = '';
+      if (modeChanged) {
+        const active = document.activeElement;
+        if (active === input || active === confirmBtn) {
+          root.querySelector('[data-action="teardown-cancel"]')?.focus?.();
+        }
+      }
+    }
+    updateTeardownConfirmState();
     if (totals === null) {
       stakes.textContent = hosted
         ? (managementCopy.teardown_gate_hosted_unavailable_lead || managementCopy.teardown_gate_unavailable_lead || '')
@@ -1517,7 +1545,6 @@
         restoreFirst.classList?.remove('primary');
         setButtonDisabled(restoreFirst, false);
       }
-      if (confirmBtn) confirmBtn.textContent = managementCopy.teardown_confirm_action || actionLabels.teardown || '';
       return;
     }
     if (totals.days === 0 && totals.bytes === 0) {
@@ -1529,7 +1556,6 @@
         restoreFirst.classList?.remove('primary');
         setButtonDisabled(restoreFirst, true);
       }
-      if (confirmBtn) confirmBtn.textContent = managementCopy.teardown_confirm_action || actionLabels.teardown || '';
       return;
     }
     const key = hosted
@@ -1544,7 +1570,6 @@
       restoreFirst.classList?.add('primary');
       setButtonDisabled(restoreFirst, false);
     }
-    if (confirmBtn) confirmBtn.textContent = managementCopy.teardown_confirm_action_anyway || managementCopy.teardown_confirm_action || actionLabels.teardown || '';
   }
 
   function showRotateGate() {
@@ -1565,6 +1590,7 @@
     if (gate) gate.hidden = false;
     setElementHidden('[data-action="teardown-open"]', true);
     updateTeardownConfirmState();
+    root.querySelector('[data-action="teardown-cancel"]')?.focus?.();
   }
 
   function disarmTeardownConfirm() {
@@ -1575,7 +1601,11 @@
 
   function resetTeardownGate() {
     const gate = root.querySelector('[data-teardown-gate]');
-    if (gate) gate.hidden = true;
+    if (gate) {
+      gate.hidden = true;
+      gate.removeAttribute('data-teardown-mode');
+    }
+    teardownBlocked = false;
     setElementHidden('[data-action="teardown-open"]', false);
     disarmTeardownConfirm();
     showMessage('[data-teardown-status]', '');
@@ -1837,6 +1867,10 @@
 
     renderOffloadDays(showProof ? payload.days : []);
     renderPreparation();
+    const teardownGate = root.querySelector('[data-teardown-gate]');
+    if (teardownGate && !teardownGate.hidden) {
+      renderTeardownGate(backupOnlyTotalsForTeardown());
+    }
   }
 
   function preparationRequest(value) {
@@ -2728,7 +2762,10 @@
           await startOperation('/app/backup/recovery-key/rotate');
         }
         if (action === 'teardown-open') await openTeardownGate();
-        if (action === 'teardown-cancel') resetTeardownGate();
+        if (action === 'teardown-cancel') {
+          resetTeardownGate();
+          root.querySelector('[data-action="teardown-open"]')?.focus?.();
+        }
         if (action === 'teardown-confirm') {
           if (!teardownConfirmSatisfied()) return;
           lastTeardownWasHosted = state.mode === 'operated';
@@ -2755,6 +2792,7 @@
           showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
           await startOperation('/app/backup/offload/restore', { all: true });
           resetTeardownGate();
+          root.querySelector('[data-action="teardown-open"]')?.focus?.();
         }
         if (action === 'cancel-restore') {
           if (hostedRestoreAttempt.stage === 'terminal' && hostedRestoreAttempt.refusedReason) {

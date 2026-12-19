@@ -2529,15 +2529,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e64657374696e6174696
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] cela supprime définitivement ta sauvegarde, dont { $days } jour de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
-    [many] cela supprime définitivement ta sauvegarde, dont { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
-   *[other] cela supprime définitivement ta sauvegarde, dont { $days } jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
+    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
+   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e686f737465642e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] cela supprime définitivement ta sauvegarde, dont { $days } jour de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. supprimer cette sauvegarde ici ne change rien dans le portail des services.
-    [many] cela supprime définitivement ta sauvegarde, dont { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. supprimer cette sauvegarde ici ne change rien dans le portail des services.
-   *[other] cela supprime définitivement ta sauvegarde, dont { $days } jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
+   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e6261636b75702e6e6f77 = sauvegarder maintenant
@@ -2792,15 +2790,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e = supprimer la sauvegarde
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e2e616e79776179 = supprimer quand même la sauvegarde
-
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = saisis "delete" pour confirmer
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. si c’est le cas, supprimer cette sauvegarde les supprime définitivement. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. si c’est le cas, supprimer cette sauvegarde les supprime définitivement.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
 

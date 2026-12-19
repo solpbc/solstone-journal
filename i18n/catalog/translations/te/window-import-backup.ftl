@@ -420,8 +420,6 @@ journal.window.backup.copy.management.teardown.cancel.action = బ్యాక�
 
 journal.window.backup.copy.management.teardown.confirm.action = బ్యాకప్‌ను తొలగించండి
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = అయినా బ్యాకప్‌ను తొలగించండి
-
 journal.window.backup.copy.management.teardown.confirm.prompt = నిర్ధారించడానికి delete అని టైప్ చేయండి
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ సరిచూడలేకపోయింది. ఏవైనా ఉంటే, ఈ బ్యాకప్‌ను తొలగిస్తే అవీ శాశ్వతంగా పోతాయి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
@@ -2403,7 +2401,6 @@ journal.window.import.guide.apple.health.line4 = { $slot1 } నొక్కం�
 journal.window.import.guide.apple.health.line5 = { $slot1 } నొక్కండి, తర్వాత { $slot2 }. పెద్ద చరిత్రకు కొంత సేపు పట్టవచ్చు, కాబట్టి అది పూర్తయ్యే వరకు యాప్ తెరిచి ఉంచండి
 
 journal.window.import.guide.apple.health.line6 = { $slot1 }ను మీరు అప్‌లోడ్ చేస్తున్న పరికరానికి పంపండి. macకు { $slot2 } ద్వారా పంపవచ్చు లేదా Filesలో సేవ్ చేసి కాపీ చేయవచ్చు
-
 
 journal.window.import.guide.apple.health.line7 = దీన్ని ఇక్కడ అప్‌లోడ్ చేయండి
 

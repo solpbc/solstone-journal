@@ -2529,15 +2529,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e64657374696e6174696
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] se elimina tu copia de seguridad para siempre. incluye { $days } día ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
-    [many] se elimina tu copia de seguridad para siempre. incluye { $days } días ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
-   *[other] se elimina tu copia de seguridad para siempre. incluye { $days } días ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
+    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
+   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e686f737465642e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] esto elimina tu copia de seguridad de forma definitiva, incluido { $days } día ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
-    [many] esto elimina tu copia de seguridad de forma definitiva, incluidos { $days } días ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
-   *[other] esto elimina tu copia de seguridad de forma definitiva, incluidos { $days } días ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
+   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e6261636b75702e6e6f77 = hacer una copia de seguridad ahora
@@ -2792,15 +2790,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e = eliminar copia de seguridad
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e2e616e79776179 = eliminar copia de seguridad de todos modos
-
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = escribe delete para confirmar
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. si los hay, eliminar esta copia los elimina de forma definitiva. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = esto elimina tu copia de seguridad cifrada de forma definitiva y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = tu diario no pudo revisar si hay originales antiguos que solo existen en esta copia de seguridad. si los hay, eliminar esta copia los elimina para siempre.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = esto elimina tu copia de seguridad cifrada y deja de crear copias nuevas. es posible que tu proveedor de almacenamiento conserve versiones anteriores o copias bloqueadas hasta que las elimines allí. tu diario queda intacto.
 

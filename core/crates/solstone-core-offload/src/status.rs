@@ -139,7 +139,9 @@ pub fn checked_offload_status(journal: &Path) -> Result<OffloadStatus, OffloadSt
     let local = measure_local_media(journal);
     let catalog = catalog_journal(journal);
     let config = get_backup_config(journal).map_err(OffloadStatusError::Config)?;
-    let mut value = checked_media_value(&catalog, &local)?;
+    let mut observed = observe_catalog_media(&catalog, &local);
+    apply_segment_states(journal, &mut observed);
+    let mut value = checked_media_value_with_observed(&catalog, &local, observed)?;
     for key in [
         "offload",
         "last_offload",
@@ -178,14 +180,66 @@ fn add_count(total: &mut u64, value: u64) -> Result<(), OffloadStatusError> {
     Ok(())
 }
 
+/// Reconcile bound catalog observations with on-disk segment state:
+/// - Owner-deleted segments (`OwnerDeletionState::Deleted`, regular `tombstone.json`)
+///   are neither restorable nor held by teardown, so drop them from observations.
+/// - Bound `Absent` observations whose segment directory is not a live real directory
+///   (missing directory, symlink, staged removal, symlink tombstone, or stat error)
+///   cannot be cleanly restored by `restore --all`; mark them `Unknown` so callers
+///   treat coverage as incomplete and defer to the server's fresh check rather than
+///   promising a restore that cannot place them.
+fn apply_segment_states(journal: &Path, observed: &mut CatalogMediaStatus) {
+    observed.files.retain_mut(|observation| {
+        let (Some(layout), Some(segment_dir)) = (
+            observation.witness.layout,
+            observation.witness.segment_dir.as_deref(),
+        ) else {
+            return true;
+        };
+        let day_dir = journal.join("chronicle").join(&observation.day);
+        let dir = match layout {
+            solstone_core_journal_io::paths::SegmentLayout::Direct => day_dir.join(segment_dir),
+            solstone_core_journal_io::paths::SegmentLayout::Named => {
+                day_dir.join(&observation.stream).join(segment_dir)
+            }
+        };
+        match solstone_core_segment::owner_deletion_state_with_mtime(&dir) {
+            Ok(stamp) if stamp.state == solstone_core_segment::OwnerDeletionState::Deleted => false,
+            Ok(stamp)
+                if stamp.state == solstone_core_segment::OwnerDeletionState::Live
+                    && stamp.is_real_dir =>
+            {
+                true
+            }
+            _ => {
+                if matches!(observation.presence, CatalogLocalPresence::Absent) {
+                    observation.presence = CatalogLocalPresence::Unknown {
+                        known_local_bytes: None,
+                    };
+                }
+                true
+            }
+        }
+    });
+}
+
+#[cfg(test)]
 fn checked_media_value(
     catalog: &JournalCatalog,
     local: &RawMediaPopulation,
 ) -> Result<Value, OffloadStatusError> {
+    let observed = observe_catalog_media(catalog, local);
+    checked_media_value_with_observed(catalog, local, observed)
+}
+
+fn checked_media_value_with_observed(
+    catalog: &JournalCatalog,
+    local: &RawMediaPopulation,
+    observed: CatalogMediaStatus,
+) -> Result<Value, OffloadStatusError> {
     let usage = local
         .checked_known_usage()
         .map_err(OffloadStatusError::Media)?;
-    let observed = observe_catalog_media(catalog, local);
     let mut days = BTreeMap::<String, CheckedDay>::new();
     for day in &usage.per_day {
         let row = days.entry(day.day.clone()).or_default();
@@ -696,5 +750,172 @@ mod tests {
         assert_eq!(day["unbound_files"], 1);
         assert!(day["backup_only_segments"].is_null());
         assert!(day["pending_release_segments"].is_null());
+    }
+}
+
+#[cfg(test)]
+mod segment_state_tests {
+    use super::*;
+    use crate::ledger::ledger_path_for_day;
+    use std::fs;
+
+    fn write_bound_ledger(
+        journal: &Path,
+        day: &str,
+        stream: &str,
+        segment: &str,
+        segment_dir: &str,
+        layout: &str,
+        bytes: u64,
+    ) {
+        let event = json!({
+            "event_kind": "offload_archive_v2",
+            "schema_version": 2,
+            "time": 2,
+            "day": day,
+            "stream": stream,
+            "segment": segment,
+            "segment_dir": segment_dir,
+            "layout": layout,
+            "journal_id": "native-root-v1:unix:0000000000000001:0000000000000002",
+            "repository_id": "c".repeat(64),
+            "snapshot_id": "b".repeat(64),
+            "manifest_id": "manifest",
+            "files": [{
+                "witness_id": format!("witness-{layout}"),
+                "name": "clip.webm",
+                "bytes": bytes,
+                "sha256": "a".repeat(64),
+                "archive_path": "/stage/clip.webm",
+                "processing": {"record": null, "has_analysis_row": true}
+            }]
+        });
+        let ledger = ledger_path_for_day(journal, day).unwrap();
+        fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+        fs::write(ledger, format!("{event}\n")).unwrap();
+    }
+
+    #[test]
+    fn bound_segment_tombstone_excludes_direct_and_named_while_live_stays_counted() {
+        for (stream, layout, relative, bytes) in [
+            (
+                "_default",
+                "direct",
+                "chronicle/20260101/010000_001_full",
+                7,
+            ),
+            ("mic", "named", "chronicle/20260101/mic/010000_001_full", 5),
+        ] {
+            let journal = tempfile::tempdir().unwrap();
+            let segment_path = journal.path().join(relative);
+            fs::create_dir_all(&segment_path).unwrap();
+            write_bound_ledger(
+                journal.path(),
+                "20260101",
+                stream,
+                "010000_001",
+                "010000_001_full",
+                layout,
+                bytes,
+            );
+
+            let live = build_checked_offload_status(journal.path()).unwrap().value;
+            assert_eq!(live["backup_only"]["complete"], true, "{layout} live");
+            assert_eq!(live["backup_only"]["total_days"], 1, "{layout} live");
+            assert_eq!(live["backup_only"]["total_bytes"], bytes, "{layout} live");
+            assert_eq!(live["backup_only"]["unknown_files"], 0, "{layout} live");
+
+            fs::write(segment_path.join("tombstone.json"), b"{}").unwrap();
+            let deleted = build_checked_offload_status(journal.path()).unwrap().value;
+            assert_eq!(
+                deleted["backup_only"]["complete"], true,
+                "{layout} tombstoned"
+            );
+            assert_eq!(
+                deleted["backup_only"]["total_days"], 0,
+                "{layout} tombstoned"
+            );
+            assert_eq!(
+                deleted["backup_only"]["total_bytes"], 0,
+                "{layout} tombstoned"
+            );
+            assert_eq!(
+                deleted["backup_only"]["unknown_files"], 0,
+                "{layout} tombstoned"
+            );
+        }
+    }
+
+    #[test]
+    fn bound_missing_segment_directory_marks_absent_witness_unknown() {
+        for (stream, layout) in [("_default", "direct"), ("mic", "named")] {
+            let journal = tempfile::tempdir().unwrap();
+            write_bound_ledger(
+                journal.path(),
+                "20260101",
+                stream,
+                "010000_001",
+                "010000_001_full",
+                layout,
+                11,
+            );
+            let value = build_checked_offload_status(journal.path()).unwrap().value;
+            assert_eq!(value["backup_only"]["complete"], false, "{layout}");
+            assert!(value["backup_only"]["total_days"].is_null(), "{layout}");
+            assert!(value["backup_only"]["total_bytes"].is_null(), "{layout}");
+            assert_eq!(value["backup_only"]["unknown_files"], 1, "{layout}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn bound_symlink_tombstone_marks_absent_witness_unknown() {
+        let journal = tempfile::tempdir().unwrap();
+        let segment_path = journal.path().join("chronicle/20260101/010000_001_full");
+        fs::create_dir_all(&segment_path).unwrap();
+        let target = journal.path().join("target.json");
+        fs::write(&target, b"{}").unwrap();
+        std::os::unix::fs::symlink(&target, segment_path.join("tombstone.json")).unwrap();
+        write_bound_ledger(
+            journal.path(),
+            "20260101",
+            "_default",
+            "010000_001",
+            "010000_001_full",
+            "direct",
+            13,
+        );
+        let value = build_checked_offload_status(journal.path()).unwrap().value;
+        assert_eq!(value["backup_only"]["complete"], false);
+        assert!(value["backup_only"]["total_days"].is_null());
+        assert!(value["backup_only"]["total_bytes"].is_null());
+        assert_eq!(value["backup_only"]["unknown_files"], 1);
+    }
+
+    #[test]
+    fn unbound_legacy_witness_stays_unbound_even_when_segment_dir_exists() {
+        let journal = tempfile::tempdir().unwrap();
+        let segment_path = journal.path().join("chronicle/20260101/010000_001");
+        fs::create_dir_all(&segment_path).unwrap();
+        fs::write(segment_path.join("tombstone.json"), b"{}").unwrap();
+        crate::ledger::append_offload_event(
+            journal.path(),
+            "20260101",
+            "_default",
+            "010000_001",
+            "legacy-snapshot",
+            &[solstone_core_retention::archive_catalog::OffloadFile {
+                name: "clip.webm".into(),
+                bytes: 9,
+                sha256: "a".repeat(64),
+            }],
+            1,
+        )
+        .unwrap();
+        let value = build_checked_offload_status(journal.path()).unwrap().value;
+        assert_eq!(value["backup_only"]["unbound_files"], 1);
+        assert_eq!(value["backup_only"]["unknown_files"], 0);
+        assert_eq!(value["backup_only"]["complete"], false);
+        assert!(value["backup_only"]["total_bytes"].is_null());
     }
 }

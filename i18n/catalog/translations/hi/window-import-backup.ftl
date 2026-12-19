@@ -402,8 +402,6 @@ journal.window.backup.copy.management.teardown.cancel.action = बैकअप �
 
 journal.window.backup.copy.management.teardown.confirm.action = बैकअप मिटाएँ
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = फिर भी बैकअप मिटाएँ
-
 journal.window.backup.copy.management.teardown.confirm.prompt = पुष्टि करने के लिए delete टाइप करें
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। अगर है, तो यह बैकअप मिटाने से वह भी हमेशा के लिए मिट जाएगी। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
@@ -2334,7 +2332,6 @@ journal.window.import.guide.apple.health.line4 = { $slot1 } पर टैप क
 journal.window.import.guide.apple.health.line5 = { $slot1 } पर टैप करें, फिर { $slot2 } पर। लंबे इतिहास में समय लग सकता है। पूरा होने तक ऐप खुला रखें
 
 journal.window.import.guide.apple.health.line6 = { $slot1 } उस डिवाइस पर भेजें जिससे आप अपलोड कर रहे हैं। Mac पर { $slot2 } से भेज सकते हैं या Files में सहेजकर कॉपी कर सकते हैं
-
 
 journal.window.import.guide.apple.health.line7 = इसे यहाँ अपलोड करें
 

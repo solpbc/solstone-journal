@@ -2529,15 +2529,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e64657374696e6174696
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] questo elimina per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorno ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
-    [many] questo elimina per sempre il tuo backup, compresi gli originali meno recenti di { $days } di giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
-   *[other] questo elimina per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
+    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
+   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e686f737465642e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] questa operazione elimina definitivamente il tuo backup, compreso { $days } giorno ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. eliminare questo backup qui non cambia nulla nel portale dei servizi.
-    [many] questa operazione elimina definitivamente il tuo backup, compresi { $days } di giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. eliminare questo backup qui non cambia nulla nel portale dei servizi.
-   *[other] questa operazione elimina definitivamente il tuo backup, compresi { $days } giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
+   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e6261636b75702e6e6f77 = fai il backup ora
@@ -2792,15 +2790,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e = elimina il backup
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e2e616e79776179 = elimina comunque il backup
-
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = digita delete per confermare
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = il tuo diario non ha potuto controllare se nel backup si trovano gli unici esemplari di originali meno recenti. se ce ne sono, eliminando questo backup li eliminerai definitivamente. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = questa operazione elimina definitivamente il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. se ce ne sono, eliminare questo backup li elimina per sempre.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = questo elimina il tuo backup cifrato e interrompe i nuovi backup. il tuo fornitore di spazio di archiviazione può conservare le versioni precedenti o le copie bloccate finché non le rimuovi da lì. il tuo diario resta intatto.
 

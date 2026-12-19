@@ -217,8 +217,6 @@ journal.window.backup.copy.management.teardown.cancel.action = conservar copia d
 
 journal.window.backup.copy.management.teardown.confirm.action = eliminar copia de seguridad
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = eliminar copia de seguridad de todos modos
-
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. si los hay, eliminar esta copia los elimina de forma definitiva. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = esto elimina tu copia de seguridad cifrada de forma definitiva y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
@@ -2451,7 +2449,6 @@ journal.window.import.guide.apple.health.line4 = toca { $slot1 } y luego tu foto
 journal.window.import.guide.apple.health.line5 = toca { $slot1 } y luego { $slot2 }. un historial largo puede tardar un rato, así que deja la app abierta hasta que termine
 
 journal.window.import.guide.apple.health.line6 = envía { $slot1 } al dispositivo desde el que subes. { $slot2 } a una mac, o guardarlo en Archivos y copiarlo hasta allá, las dos sirven
-
 
 journal.window.import.guide.apple.health.line7 = súbelo aquí
 

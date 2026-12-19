@@ -191,6 +191,8 @@
 .backup-offload-day[hidden],
 .backup-offload-subline[hidden],
 .backup-teardown-gate[hidden],
+.backup-panel [data-teardown-confirm-field][hidden],
+.backup-teardown-gate button[hidden],
 .backup-rotate-gate[hidden],
 .backup-teardown-done[hidden],
 .backup-error[hidden],
@@ -741,6 +743,16 @@
 
 .backup-teardown-gate [data-teardown-stakes] {
   color: var(--danger);
+}
+
+/* blocked by backup-only originals: warn, not danger (nothing can be deleted here yet) */
+.backup-teardown-gate[data-teardown-mode="blocked"] {
+  border-color: var(--warn);
+  background: var(--warn-wash);
+}
+
+.backup-teardown-gate[data-teardown-mode="blocked"] [data-teardown-stakes] {
+  color: var(--warn-ink);
 }
 
 .backup-teardown-gate [data-teardown-input] {

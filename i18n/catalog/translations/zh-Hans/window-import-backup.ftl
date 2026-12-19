@@ -374,8 +374,6 @@ journal.window.backup.copy.management.teardown.cancel.action = 保留备份
 
 journal.window.backup.copy.management.teardown.confirm.action = 删除备份
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = 仍要删除备份
-
 journal.window.backup.copy.management.teardown.confirm.prompt = 输入 delete 以确认
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。如果有，删除这份备份就会把它们永久删除。在这里删除这份备份，不会改变服务门户里的任何内容。
@@ -2244,7 +2242,6 @@ journal.window.import.guide.apple.health.line4 = 轻点 { $slot1 }，然后轻�
 journal.window.import.guide.apple.health.line5 = 轻点 { $slot1 }，然后轻点 { $slot2 }。很长的历史可能要等一会儿，所以让应用保持打开，直到它完成
 
 journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到你正在上传的设备。用 { $slot2 } 发到 mac，或保存到“文件” 再复制过来，两种都可以
-
 
 journal.window.import.guide.apple.health.line7 = 在这里上传
 

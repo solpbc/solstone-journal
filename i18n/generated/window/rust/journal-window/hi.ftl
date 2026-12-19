@@ -2478,13 +2478,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e64657374696e6174696
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] इससे आपका बैकअप हमेशा के लिए मिट जाएगा। इसमें { $days } दिन ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें।
-   *[other] इससे आपका बैकअप हमेशा के लिए मिट जाएगा। इसमें { $days } दिनों ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें।
+    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
+   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e686f737465642e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] इससे आपका बैकअप हमेशा के लिए मिट जाएगा। इसमें { $days } दिन ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
-   *[other] इससे आपका बैकअप हमेशा के लिए मिट जाएगा। इसमें { $days } दिनों ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
+    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
+   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e6261636b75702e6e6f77 = अभी बैकअप लें
@@ -2739,15 +2739,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e = बैकअप मिटाएँ
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e2e616e79776179 = फिर भी बैकअप मिटाएँ
-
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = पुष्टि करने के लिए delete टाइप करें
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। अगर है, तो यह बैकअप मिटाने से वह भी हमेशा के लिए मिट जाएगी। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = इससे आपका एन्क्रिप्टेड बैकअप हमेशा के लिए मिट जाएगा और नए बैकअप लेना बंद होगा। आपका जर्नल जैसा है वैसा रहेगा। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। अगर है, तो यह बैकअप मिटाने से वह भी हमेशा के लिए मिट जाएगी।
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = इससे आपका एन्क्रिप्टेड बैकअप मिट जाएगा और नए बैकअप लेना बंद होगा। पुराने वर्शन या लॉक की गई कॉपियाँ आपके स्टोरेज प्रदाता के पास तब तक रह सकती हैं जब तक आप उन्हें वहाँ से नहीं हटाते। आपका जर्नल जैसा है वैसा रहेगा।
 

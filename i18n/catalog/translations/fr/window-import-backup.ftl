@@ -428,8 +428,6 @@ journal.window.backup.copy.management.teardown.cancel.action = conserver la sauv
 
 journal.window.backup.copy.management.teardown.confirm.action = supprimer la sauvegarde
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = supprimer quand même la sauvegarde
-
 journal.window.backup.copy.management.teardown.confirm.prompt = saisis "delete" pour confirmer
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. si c’est le cas, supprimer cette sauvegarde les supprime définitivement. supprimer cette sauvegarde ici ne change rien dans le portail des services.
@@ -2400,7 +2398,6 @@ journal.window.import.guide.apple.health.line4 = appuie sur { $slot1 }, puis sur
 journal.window.import.guide.apple.health.line5 = appuie sur { $slot1 }, puis sur { $slot2 }. un long historique peut prendre du temps. laisse l’app ouverte jusqu’à la fin
 
 journal.window.import.guide.apple.health.line6 = envoie { $slot1 } à l’appareil depuis lequel tu téléverses. soit { $slot2 } vers un mac, soit l’enregistrer dans Fichiers et le copier jusqu’à cet appareil. les deux marchent.
-
 
 journal.window.import.guide.apple.health.line7 = téléverse-le ici
 

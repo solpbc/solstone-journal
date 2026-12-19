@@ -1,6 +1,6 @@
 {
-  "description": "Teardown consequence with the days that exist only in the backup and their size.",
-  "context": "Journal window. Teardown consequence with the days that exist only in the backup and their size.",
+  "description": "Teardown blocked notice naming the days of older originals held only in the backup and their size.",
+  "context": "Journal window. Shown in the backup teardown gate when backup-only originals block deletion until restored.",
   "bundles": [
     "journal-window"
   ],
@@ -20,7 +20,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "a5c86bfbf53eef64e782dbede38b5c4ff3292f97bfc9f88954cfadb28fa875d9",
+  "source_revision": "d0e1f40cda77b21cc598715066c8ab5818e95c228ea95cbe5ee6c60d739e5d1d",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,
