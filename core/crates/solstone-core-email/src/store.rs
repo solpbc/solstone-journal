@@ -1517,9 +1517,10 @@ pub fn mailbox_scan_present(root: &Path) -> bool {
 /// What the owner brought in (`landed.jsonl`, `parent_links.jsonl`, `runs.json`,
 /// attachment bookkeeping and the landed segments) is never touched. The
 /// caller holds the sync lock and the choice lock. A file already gone counts
-/// as removed. The index files go first; if any of them cannot be removed the
-/// error is returned before the saved choice and the decisions are touched, so
-/// a mailbox that stays connected keeps them.
+/// as removed. The index files go first; on a switch, if any of them cannot be
+/// removed the error is returned before the saved choice and the decisions are
+/// touched, so the mailbox that stays connected keeps them. Any other failure
+/// is returned after trying every file.
 pub fn drop_mailbox_scan(root: &Path, keep_landed_decisions: bool) -> Result<()> {
     fn remove(path: &Path, failed: &mut Vec<String>) {
         match fs::remove_file(path) {
@@ -1546,7 +1547,11 @@ pub fn drop_mailbox_scan(root: &Path, keep_landed_decisions: bool) -> Result<()>
     for path in mailbox_scan_paths(root) {
         remove(&path, &mut failed);
     }
-    report(&failed)?;
+    // On a switch, a mailbox that stays connected keeps its choice and
+    // decisions. A disconnect removes them regardless, as the owner was told.
+    if !keep_landed_decisions {
+        report(&failed)?;
+    }
     remove(&root.join(CHOICE_REL), &mut failed);
     let decisions = root.join(DECISIONS_REL);
     if keep_landed_decisions && decisions.is_file() {

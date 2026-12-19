@@ -496,7 +496,9 @@ pub fn connect_and_verify_config_locked(
                 && prior.scan_complete
             {
                 prior.scan_complete = false;
-                let _ = store::write_state(root, &prior);
+                if let Err(state_err) = store::write_state(root, &prior) {
+                    log::warn!("email: could not mark the mailbox for a new scan: {state_err}");
+                }
             }
             return Err(err);
         }

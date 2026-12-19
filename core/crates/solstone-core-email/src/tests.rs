@@ -1201,6 +1201,9 @@ fn a_file_that_cannot_be_removed_is_reported_and_never_strands_a_switch() {
     assert_eq!(state.phase, "disconnected");
     assert!(!state.scan_complete);
     assert!(!store::header_cache_path(root).exists());
+    // The owner was told they choose again, so the choice goes even here.
+    assert!(store::read_choice(root).unwrap().is_none());
+    assert_decisions_only_for_landed(root);
     // Once it can be removed, the next journal start finishes the job.
     std::fs::remove_dir(&blocker).unwrap();
     std::fs::write(&blocker, b"{}").unwrap();
