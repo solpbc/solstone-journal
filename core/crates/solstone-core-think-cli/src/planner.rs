@@ -1832,7 +1832,11 @@ fn inspect_day_with_capabilities(
         {
             // A prior pass may have stopped after acceptance but before
             // clearing the hold. Do not let a different unit prevent that.
-            for covered in coverage.units.iter().filter(|u| !u.state.is_owed()) {
+            for covered in coverage
+                .units
+                .iter()
+                .filter(|u| u.state != CoverageState::Unreadable)
+            {
                 let retry = Unit::Daily {
                     day: day.into(),
                     talent: covered.identity.name.clone(),
@@ -7806,6 +7810,23 @@ mod tests {
             io::observe_daily_unit_record(journal, &unit.identity).unwrap(),
             Some(saved)
         );
+        assert_eq!(std::fs::read_to_string(&owner).unwrap(), finished);
+
+        // A completed older generation can still owe fresh work. Its
+        // previous retry permission must retire even on an unreadable day.
+        let mut older = legacy.clone();
+        older["evidence_revision"] = json!("older");
+        std::fs::write(&file, serde_json::to_vec(&older).unwrap()).unwrap();
+        std::fs::write(&broken, b"{").unwrap();
+        work_retry::observe_held(journal, &retry, "talent_stage_failed", "old").unwrap();
+        assert!(held());
+        run();
+        let recovered = io::observe_daily_unit_record(journal, &unit.identity)
+            .unwrap()
+            .unwrap();
+        assert_eq!(recovered.status, io::DailyUnitStatus::Committed);
+        assert_eq!(recovered.accepted.unwrap().evidence_revision, "older");
+        assert!(!held());
         assert_eq!(std::fs::read_to_string(&owner).unwrap(), finished);
     }
 

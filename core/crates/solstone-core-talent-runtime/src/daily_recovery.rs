@@ -312,7 +312,7 @@ pub(crate) fn merge_batch(
         // A quote, position or matching text alone does not prove ownership.
         if live[at] != *was
             || was.retired.is_some()
-            || was.by.as_deref() == Some("owner")
+            || was.by.as_deref() != Some("model")
             || !is_model_change(was, planned, day)
             || entity::observation_protected(&live, planned, day)
         {
@@ -350,9 +350,6 @@ pub(crate) fn merge_batch(
         {
             return None;
         }
-        if entity::observation_protected(&live, added, day) {
-            return None;
-        }
         let mut fresh = added.clone();
         fresh.id = live
             .iter()
@@ -360,6 +357,11 @@ pub(crate) fn merge_batch(
             .max()
             .unwrap_or(0)
             .checked_add(1)?;
+        // Compare against every occupied ID, including the one the
+        // original plan would have used.
+        if entity::observation_protected(&live, &fresh, day) {
+            return None;
+        }
         live.push(fresh);
     }
     let after = entity::serialize_observation_rows(&live);

@@ -764,7 +764,25 @@ pub(crate) fn publish_daily_publication_cancellable(
                         super::check_cancellation(cancellation)
                     },
                     start,
-                    receipt,
+                    || {
+                        if recover.is_some() && !allow_before {
+                            // The atomic replacement can outlive its process
+                            // before either search hint gets queued. Both
+                            // enqueues are create-only and deduplicate.
+                            use solstone_core_indexer_store::todo;
+                            let journal = &context.journal;
+                            let path = solstone_core_entity::facet_entity_observations_path(
+                                journal,
+                                &batch.facet,
+                                &batch.entity_dir,
+                            )
+                            .map_err(|e| e.to_string())?;
+                            todo::enqueue_path(journal, &path).map_err(|e| e.to_string())?;
+                            todo::enqueue_token(journal, todo::Token::EntitySearch)
+                                .map_err(|e| e.to_string())?;
+                        }
+                        receipt()
+                    },
                 )
                 .map_err(|e| make_error(e.into()))?
             }

@@ -1082,6 +1082,35 @@ mod tests {
         json!({"name":"entities:entity_observer", "day":"20260910", "facet":"work", "lock_token":token}).as_object().unwrap().clone()
     }
 
+    #[test]
+    fn recovery_does_not_duplicate_an_owner_addition_at_the_planned_id() {
+        for day in ["20260910", "2026-09-10"] {
+            let root = tempfile::tempdir().unwrap();
+            let (context, _, _) = observer_fixture(root.path());
+            let journal = &context.journal;
+            let batch = solstone_core_facets::prepare_observation_batch(
+                journal,
+                "work",
+                "ada",
+                &[json!({"op":"add","content":"Weekly notes"})],
+                Some("20260910"),
+            )
+            .unwrap();
+            solstone_core_facets::add_observation(
+                journal,
+                "work",
+                "ada",
+                "weekly notes!",
+                Some(day),
+                None,
+            )
+            .unwrap();
+            assert!(
+                crate::daily_recovery::merge_batch(journal, &batch, "20260910", true).is_none()
+            );
+        }
+    }
+
     #[cfg(feature = "full-tests")]
     #[test]
     fn recovery_preserves_later_owner_rows_and_stops_on_conflict() {
@@ -1103,9 +1132,17 @@ mod tests {
             "bad_outcome",
             "output_unavailable",
             "hidden",
+            "import",
         ] {
             let root = tempfile::tempdir().unwrap();
-            let (context, prepared, id) = observer_fixture_noted_by(root.path(), "model");
+            let (context, prepared, id) = observer_fixture_noted_by(
+                root.path(),
+                if scenario == "import" {
+                    "import"
+                } else {
+                    "model"
+                },
+            );
             let journal = &context.journal;
             let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
             let response = if scenario == "no_op" {
@@ -1205,6 +1242,14 @@ mod tests {
                 )
                 .unwrap();
             }
+            if scenario == "already" {
+                // Simulate a stop after the data rename but before search.
+                fs::rename(
+                    journal.join("indexer/todo"),
+                    journal.join("indexer/previous"),
+                )
+                .unwrap();
+            }
             let original = fs::read(&path).ok();
             if matches!(
                 scenario,
@@ -1216,6 +1261,7 @@ mod tests {
                     | "invalid"
                     | "bad_outcome"
                     | "hidden"
+                    | "import"
             ) {
                 assert!(
                     !finish_interrupted(journal, &unit, &|| Ok(())),
@@ -1259,6 +1305,25 @@ mod tests {
                 unit.owed_by = Some("conflict".into());
             }
             assert!(finish_interrupted(journal, &unit, &|| Ok(())), "{scenario}");
+            if scenario == "already" {
+                let keys = fs::read_dir(journal.join("indexer/todo"))
+                    .unwrap()
+                    .map(|item| {
+                        let bytes = fs::read(item.unwrap().path()).unwrap();
+                        serde_json::from_slice::<Value>(&bytes).unwrap()["key"]
+                            .as_str()
+                            .unwrap()
+                            .to_string()
+                    })
+                    .collect::<Vec<_>>();
+                assert!(keys.iter().any(|k| k == "@entity-search"), "{keys:?}");
+                assert!(
+                    keys.iter()
+                        .any(|k| k == "facets/work/entities/ada/observations.jsonl"),
+                    "{keys:?}"
+                );
+                assert_eq!(fs::read(&path).unwrap(), original.clone().unwrap());
+            }
             assert_eq!(fs::read(&output).unwrap(), outcome.as_bytes());
             let saved = io::observe_daily_unit_record(journal, &id)
                 .unwrap()
