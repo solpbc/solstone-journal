@@ -818,6 +818,26 @@ pub fn admit_cached_package(
     })
 }
 
+// A failed exclusive create never gives this transfer ownership of the path.
+fn write_sidecar(
+    path: &Path,
+    bytes: &[u8],
+    promote_to: Option<&Path>,
+) -> Result<(), velopack::Error> {
+    use std::io::Write;
+    let mut file = std::fs::File::create_new(path)?;
+    let result = file.write_all(bytes).and_then(|()| file.sync_all());
+    drop(file);
+    let result = result.and_then(|()| match promote_to {
+        Some(dest) => std::fs::rename(path, dest),
+        None => Ok(()),
+    });
+    if result.is_err() {
+        let _ = std::fs::remove_file(path);
+    }
+    Ok(result?)
+}
+
 /// Download an HTTP package with strict length cap, SHA-256 verification,
 /// prehashed minisign `package <FileName>` trusted-comment check, `.nuspec`
 /// verification, and unique `Squirrel.exe` check.
@@ -877,11 +897,8 @@ pub fn download_http_package(
     let sidecar_partial = parent.join(format!("{}.minisig.partial", asset.FileName));
     let sidecar_final = parent.join(&sidecar_name);
 
+    let mut file = std::fs::File::create_new(local_file)?;
     let stream_result = (|| -> Result<(), velopack::Error> {
-        let mut file = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(local_file)?;
         let mut buffer = [0_u8; 64 * 1024];
         loop {
             if !is_allowed() {
@@ -951,24 +968,15 @@ pub fn download_http_package(
 
         let _ = single_squirrel_exe_sha256(&mut regular_file)?;
 
-        {
-            use std::io::Write;
-            let mut sidecar = std::fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&sidecar_partial)?;
-            sidecar.write_all(&sidecar_bytes)?;
-            sidecar.sync_all()?;
-        }
-        if promote_sidecar {
-            std::fs::rename(&sidecar_partial, &sidecar_final)?;
-        }
-        Ok(())
+        write_sidecar(
+            &sidecar_partial,
+            &sidecar_bytes,
+            promote_sidecar.then_some(sidecar_final.as_path()),
+        )
     })();
 
     if stream_result.is_err() {
         let _ = std::fs::remove_file(local_file);
-        let _ = std::fs::remove_file(&sidecar_partial);
     }
     stream_result
 }
@@ -1029,11 +1037,8 @@ pub fn download_dir_package(
     let sidecar_partial = parent.join(format!("{}.minisig.partial", asset.FileName));
     let sidecar_final = parent.join(&sidecar_name);
 
+    let mut dest_file = std::fs::File::create_new(local_file)?;
     let copy_result = (|| -> Result<(), velopack::Error> {
-        let mut dest_file = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(local_file)?;
         let mut buffer = [0_u8; 64 * 1024];
         loop {
             if !is_allowed() {
@@ -1103,24 +1108,15 @@ pub fn download_dir_package(
 
         let _ = single_squirrel_exe_sha256(&mut regular_dest)?;
 
-        {
-            use std::io::Write;
-            let mut sidecar = std::fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&sidecar_partial)?;
-            sidecar.write_all(&sidecar_bytes)?;
-            sidecar.sync_all()?;
-        }
-        if promote_sidecar {
-            std::fs::rename(&sidecar_partial, &sidecar_final)?;
-        }
-        Ok(())
+        write_sidecar(
+            &sidecar_partial,
+            &sidecar_bytes,
+            promote_sidecar.then_some(sidecar_final.as_path()),
+        )
     })();
 
     if copy_result.is_err() {
         let _ = std::fs::remove_file(local_file);
-        let _ = std::fs::remove_file(&sidecar_partial);
     }
     copy_result
 }
