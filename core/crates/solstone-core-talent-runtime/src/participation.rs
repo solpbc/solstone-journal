@@ -352,6 +352,11 @@ pub(crate) fn apply_result_cancellable(
     let shown = segments
         .iter()
         .any(|segment| has_visual_files(journal, day, segment, stream));
+    // A glow's camera showed the owner something too, but its speech never
+    // reaches `sentences`, so only Sense's own rows can say a name was seen.
+    let glow_shown = segments
+        .iter()
+        .any(|segment| has_glow_frames(journal, day, segment, stream));
     // With no speech in the activity and a screen in it, nobody was heard: an
     // attendee's name came from the screen, like the tiles of a call recorded
     // without its audio. The role stands; only the source says so.
@@ -448,7 +453,8 @@ pub(crate) fn apply_result_cancellable(
         .flat_map(|segment| sense_entity_rows(journal, day, segment, stream))
         .collect::<Vec<_>>();
     for entry in &mut resolved {
-        if !shown || entry.get("role").and_then(Value::as_str) != Some("mentioned") {
+        if !(shown || glow_shown) || entry.get("role").and_then(Value::as_str) != Some("mentioned")
+        {
             continue;
         }
         let name = entry
@@ -461,7 +467,7 @@ pub(crate) fn apply_result_cancellable(
             .is_some_and(|id| attributed.contains(id));
         // With no speech in the activity nothing was heard, whatever older
         // Sense called it. With speech, Sense must have seen it and nobody said it.
-        let only_seen = sentences.is_empty()
+        let only_seen = (shown && sentences.is_empty())
             || (!voiced
                 && !spoken.said(name)
                 && !sense_rows
@@ -1364,6 +1370,43 @@ fn has_visual_files(
                 .filter_map(Result::ok)
                 .filter_map(|entry| entry.file_name().into_string().ok())
                 .any(|name| solstone_core_transcripts::is_seen_input(&name))
+        })
+}
+
+/// Whether a segment holds glow camera frames: the frame itself, or the
+/// description written from it, which outlives the frame.
+fn has_glow_frames(
+    journal: &std::path::Path,
+    day: &str,
+    segment: &str,
+    stream: Option<&str>,
+) -> bool {
+    let Some(directory) = find_segment_dir(journal, day, segment, stream) else {
+        return false;
+    };
+    fs::read_dir(&directory).ok().is_some_and(|entries| {
+        entries
+            .filter_map(Result::ok)
+            .filter_map(|entry| entry.file_name().into_string().ok())
+            .any(|name| {
+                name.ends_with(".gframe")
+                    || (name.ends_with(".gtext") && describes_a_frame(&directory.join(&name)))
+            })
+    })
+}
+
+fn describes_a_frame(path: &std::path::Path) -> bool {
+    use std::io::BufRead;
+    let Ok(file) = fs::File::open(path) else {
+        return false;
+    };
+    let mut header = String::new();
+    std::io::BufReader::new(file).read_line(&mut header).is_ok()
+        && serde_json::from_str::<Value>(&header).is_ok_and(|header| {
+            header
+                .get("raw")
+                .and_then(Value::as_str)
+                .is_some_and(|raw| raw.ends_with(".gframe"))
         })
 }
 
@@ -4303,6 +4346,73 @@ mod tests {
                 ("Cifka", "visible", "screen"),
                 // Neither said nor seen by Sense: the model's call stands.
                 ("Grace Hopper", "mentioned", "transcript"),
+            ])
+        );
+    }
+
+    #[test]
+    fn a_glow_camera_shows_only_what_sense_saw_and_nobody_said() {
+        // A glow: spoken text and camera frames, no audio transcript the hook reads.
+        enum Frames {
+            Raw,
+            Described,
+            None,
+        }
+        let glow = |frames: Frames| {
+            let root = tempfile::tempdir().unwrap();
+            write_participation_fixture(root.path(), json!({}), json!({}));
+            let segment = root.path().join(format!("chronicle/{DAY}/{SEGMENT}"));
+            fs::write(segment.join("glow-0.gtext"), "{}\n").unwrap();
+            match frames {
+                Frames::Raw => fs::write(segment.join("glow-1.gframe"), "").unwrap(),
+                Frames::Described => fs::write(
+                    segment.join("glow-1.gtext"),
+                    "{\"raw\":\"glow-1.gframe\"}\n",
+                )
+                .unwrap(),
+                Frames::None => {}
+            }
+            write_sense_entities(
+                root.path(),
+                false,
+                json!([
+                    {"name":"Suda","role":"visible","source":"screen"},
+                    {"name":"Ada Lovelace","role":"mentioned","source":"voice"},
+                    {"name":"Mara Quinn","role":"mentioned","source":"transcript"}
+                ]),
+            );
+            apply_all(
+                root.path(),
+                json!([
+                    row("Suda", "mentioned", "transcript"),
+                    row("Ada Lovelace", "mentioned", "voice"),
+                    row("Mara Quinn", "mentioned", "transcript")
+                ]),
+            )
+        };
+        // After its frame file is released, the description still counts.
+        assert_eq!(
+            glow(Frames::Described),
+            owned(&[
+                ("Suda", "visible", "screen"),
+                ("Ada Lovelace", "mentioned", "voice"),
+                ("Mara Quinn", "mentioned", "transcript"),
+            ])
+        );
+        assert_eq!(
+            glow(Frames::Raw),
+            owned(&[
+                ("Suda", "visible", "screen"),
+                ("Ada Lovelace", "mentioned", "voice"),
+                ("Mara Quinn", "mentioned", "transcript"),
+            ])
+        );
+        assert_eq!(
+            glow(Frames::None),
+            owned(&[
+                ("Suda", "mentioned", "transcript"),
+                ("Ada Lovelace", "mentioned", "voice"),
+                ("Mara Quinn", "mentioned", "transcript"),
             ])
         );
     }

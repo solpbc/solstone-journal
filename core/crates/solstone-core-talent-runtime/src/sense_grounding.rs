@@ -354,6 +354,25 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
             }
         }
     }
+    // A row with no name, or a Person named only by a label such as
+    // "Unknown Person 1" or "Speaker 2", names no one.
+    let before_unnamed = entities.len();
+    entities.retain(|entity| {
+        let Some(row) = entity.as_object() else {
+            return true;
+        };
+        let name = row
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .trim();
+        let is_person = row
+            .get("type")
+            .and_then(Value::as_str)
+            .is_some_and(|kind| kind.eq_ignore_ascii_case("person"));
+        !name.is_empty() && !(is_person && unnamed_person(name))
+    });
+    changed |= entities.len() != before_unnamed;
     if let Some(written) = written.as_ref() {
         let before = entities.len();
         entities.retain(|entity| {
@@ -425,6 +444,21 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
         {
             row.insert("source".to_owned(), Value::String("screen".to_owned()));
             changed = true;
+        }
+        // A name only the shown inputs hold, filed under `other` (a camera
+        // view, say), was seen.
+        if transcripts > 0
+            && row.get("role").and_then(Value::as_str) == Some("mentioned")
+            && row.get("source").and_then(Value::as_str) == Some("other")
+            && evidence
+                .get_or_insert_with(|| Evidence::read(prepared))
+                .as_ref()
+                .is_some_and(|evidence| evidence.was_shown(&name) && !evidence.was_heard(&name))
+        {
+            row.insert("source".to_owned(), Value::String("screen".to_owned()));
+            row.insert("role".to_owned(), Value::String("visible".to_owned()));
+            changed = true;
+            continue;
         }
         if !row
             .get("source")
@@ -521,6 +555,28 @@ fn dedup_facets_keep_highest(output: &mut Value) -> bool {
     }
     *facets = kept;
     changed
+}
+
+/// A Person label for someone the input never named: the journal's own
+/// placeholders ("Speaker 2", "Unknown"), plus the ones a model writes for
+/// someone it only described ("Unknown Person 1", "Person 2").
+fn unnamed_person(name: &str) -> bool {
+    if solstone_core_entity::is_placeholder_name_or_slug(name) {
+        return true;
+    }
+    let slug = solstone_core_entity_matching::entity_slug(name).replace('_', " ");
+    let rest = match slug.as_str() {
+        "person" | "unknown person" => return true,
+        _ => match slug
+            .strip_prefix("unknown person ")
+            .or_else(|| slug.strip_prefix("person "))
+        {
+            Some(rest) => rest,
+            None => return false,
+        },
+    };
+    (!rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()))
+        || (rest.len() == 1 && rest.chars().all(|c| c.is_ascii_lowercase()))
 }
 
 /// A `mentioned` row from the screen.
@@ -1369,6 +1425,84 @@ mod tests {
                 ("Cifka", "visible", "screen")
             ])
         );
+    }
+
+    #[test]
+    fn glow_camera_name_filed_as_other_is_visible_unless_it_was_said() {
+        let mut frame = source(
+            "glow-1.gtext",
+            &["Cifka at the whiteboard beside Ada Lovelace"],
+        );
+        frame
+            .0
+            .as_mut()
+            .unwrap()
+            .records
+            .push(json!({"raw":"glow-1.gframe"}).as_object().unwrap().clone());
+        let mixed = sense(
+            1,
+            1,
+            vec![(None, "[glow owner spoke] Ada sent the draft"), frame],
+        );
+        assert_eq!(
+            roles(
+                &mixed,
+                vec![
+                    with_role("Cifka", "mentioned", "other"),
+                    with_role("Ada Lovelace", "mentioned", "other")
+                ]
+            ),
+            triples(&[
+                ("Cifka", "visible", "screen"),
+                ("Ada Lovelace", "mentioned", "other")
+            ])
+        );
+    }
+
+    #[test]
+    fn unnamed_and_placeholder_people_are_never_listed() {
+        let prepared = sense(
+            1,
+            1,
+            vec![source(
+                "audio.jsonl",
+                &["[09:00:01] Speaker 1: Ada Lovelace opened Person Finder and a person waved"],
+            )],
+        );
+        let journal = journal();
+        let response = json!({"entities":[
+            entity("", "Person", "voice"),
+            entity("  ", "Person", "voice"),
+            entity("Unknown Person 1", "Person", "voice"),
+            entity("Person 2", "Person", "voice"),
+            entity("Speaker 3", "Person", "voice"),
+            entity("unknown_person_1", "Person", "voice"),
+            entity("", "Tool", "voice"),
+            entity("Ada Lovelace", "Person", "voice"),
+            entity("Person Finder", "Project", "voice"),
+            entity("Personal", "Person", "voice"),
+        ]})
+        .to_string();
+        let output = ground(&prepared, journal.path(), &response).expect("rows dropped");
+        let names = serde_json::from_str::<Value>(&output).unwrap()["entities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["name"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>();
+        assert_eq!(names, vec!["Ada Lovelace", "Person Finder", "Personal"]);
+        for label in ["Person", "person b", "Unknown Person", "UNKNOWN PERSON 12"] {
+            assert!(unnamed_person(label), "{label}");
+        }
+        for name in [
+            "Persona",
+            "the person",
+            "Person of Interest",
+            "Person Two",
+            "Ada",
+        ] {
+            assert!(!unnamed_person(name), "{name}");
+        }
     }
 
     #[test]
