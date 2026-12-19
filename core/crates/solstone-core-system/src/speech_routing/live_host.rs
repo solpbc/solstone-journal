@@ -7513,6 +7513,12 @@ sha256 = "{}"
                     while !st.load(Ordering::Acquire) {
                         match listener.accept() {
                             Ok((mut stream, _)) => {
+                                stream
+                                    .set_nonblocking(false)
+                                    .expect("blocking gated stream");
+                                stream
+                                    .set_read_timeout(Some(Duration::from_secs(2)))
+                                    .expect("gated read timeout");
                                 let files_c = files.clone();
                                 let gated_c = gated_key.clone();
                                 let st_c = Arc::clone(&st);
@@ -7520,7 +7526,6 @@ sha256 = "{}"
                                 let gh_c = Arc::clone(&gh);
                                 let th_c = Arc::clone(&th);
                                 thread::spawn(move || {
-                                    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
                                     let mut buf = [0u8; 4096];
                                     let Ok(n) = stream.read(&mut buf) else {
                                         return;

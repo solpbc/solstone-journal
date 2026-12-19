@@ -1625,6 +1625,12 @@ DISTRIBUTION_FORBIDDEN_TOOLS := $(CI_FORBIDDEN_INTERPRETERS) maturin pip pipx se
 # from an interactive shell.
 define run-rust-gate-under-poison
 	@set -eu; \
+	if [ "$(HOST_SYSTEM)" = Darwin ] && [ -n "$(filter ci-under-poison ci-full-under-poison,$(1))" ]; then \
+		soft=$$(ulimit -Sn); hard=$$(ulimit -Hn); \
+		if [ "$$soft" != unlimited ] && [ "$$soft" -lt 8192 ] && { [ "$$hard" = unlimited ] || [ "$$hard" -ge 8192 ]; }; then \
+			ulimit -Sn 8192; \
+		fi; \
+	fi; \
 	shim_dir=$$(mktemp -d); \
 	trap 'rm -rf "$$shim_dir"' 0 1 2 15; \
 	export SOLSTONE_POISON_LOG="$$shim_dir/poison.log"; \

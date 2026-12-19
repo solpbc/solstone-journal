@@ -1295,7 +1295,7 @@ pub fn hold_lock_bound_checked(
     } else {
         FlockArg::LockExclusiveNonblock
     };
-    hold_file_lock_unix(&path, options, operation, checkpoint, || {
+    let open = || {
         openat(
             parent,
             sidecar.as_os_str(),
@@ -1304,6 +1304,18 @@ pub fn hold_lock_bound_checked(
         )
         .map(File::from)
         .map_err(io::Error::from)
+    };
+    hold_file_lock_unix(&path, options, operation, checkpoint, || {
+        let result = open();
+        // Concurrent creators on macOS can see ENOENT even with O_CREAT.
+        // Retry once on the same retained directory and single-component name.
+        if cfg!(target_os = "macos")
+            && matches!(&result, Err(error) if error.kind() == io::ErrorKind::NotFound)
+        {
+            checkpoint().map_err(|detail| io::Error::new(io::ErrorKind::Interrupted, detail))?;
+            return open();
+        }
+        result
     })
 }
 

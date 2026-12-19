@@ -1155,8 +1155,6 @@ mod tests {
         let mut unix_symlink_entries = Vec::new();
         #[cfg(unix)]
         {
-            use std::ffi::OsStr;
-            use std::os::unix::ffi::OsStrExt;
             use std::os::unix::fs::symlink;
 
             // Symlink talents -> real directory (inspection error -> unreadable += 1).
@@ -1254,6 +1252,9 @@ mod tests {
             // Non-UTF-8 filename in segment_dir and in talents/ (Linux allows arbitrary bytes).
             #[cfg(target_os = "linux")]
             {
+                use std::ffi::OsStr;
+                use std::os::unix::ffi::OsStrExt;
+
                 let non_utf8_seg = docs_unit("20260109", "desktop", "100004_60", false);
                 fs::create_dir_all(non_utf8_seg.segment_directory(journal).unwrap()).unwrap();
                 fs::write(
