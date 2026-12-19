@@ -916,6 +916,300 @@ fn end_to_end_read_only_scan_choice_sync_widen_tombstone_delete_and_rebuild() {
     assert_eq!(disconnected.accounting.in_journal, 5);
 }
 
+fn scan_files(root: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let index = store::header_cache_path(root);
+    vec![
+        index.clone(),
+        std::path::PathBuf::from(format!("{}-wal", index.display())),
+        std::path::PathBuf::from(format!("{}-shm", index.display())),
+        store::cache_dir(root).join("gmail-uids.json"),
+        store::cache_dir(root).join("microsoft-uids.json"),
+        store::config_dir(root).join("choice.json"),
+    ]
+}
+
+/// After a disconnect, `decisions.jsonl` holds only rows for landed messages.
+fn assert_decisions_only_for_landed(root: &std::path::Path) {
+    let landed = store::landed_key_set(&store::read_landed(root).unwrap());
+    let kept = store::read_decisions(root).unwrap();
+    assert!(!kept.is_empty());
+    assert!(kept.iter().all(|d| landed.contains(&d.key)), "{kept:?}");
+    assert_eq!(kept.len(), landed.len());
+}
+
+fn email_segment_count(root: &std::path::Path) -> usize {
+    let mut n = 0;
+    for day in std::fs::read_dir(root.join("chronicle")).unwrap().flatten() {
+        let stream = day.path().join(store::EMAIL_STREAM);
+        if let Ok(segs) = std::fs::read_dir(stream) {
+            n += segs.count();
+        }
+    }
+    n
+}
+
+fn imap_round(msgs: &[MockMessage], f: impl FnOnce(&mut ImapClient<ChannelStream>)) {
+    let (stream, handle) = mock_server(msgs.to_vec()).spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    f(&mut client);
+    client.logout().unwrap();
+    let _ = handle.join();
+}
+
+#[test]
+fn disconnect_drops_the_mailbox_index_and_a_reconnect_scans_again_without_duplicates() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let msgs = sample_mailbox_messages();
+    let tz = denver_tz();
+    let now = now_ts();
+
+    imap_round(&msgs, |client| {
+        sync::connect_and_verify(root, "maya@example.com", "abcd 1234 efgh 5678", client, now)
+            .unwrap();
+        sync::run_header_scan(root, client, now, &tz, false).unwrap();
+    });
+    sync::save_choice(root, RangePreset::All, MessageType::ALL.to_vec(), now, &tz).unwrap();
+    imap_round(&msgs, |client| {
+        sync::run_sync(root, client, now, &tz, SyncOptions::default()).unwrap();
+    });
+    let landed_before = store::read_landed(root).unwrap();
+    assert_eq!(landed_before.len(), 5);
+    let segments_before = email_segment_count(root);
+    // The owner deletes one exchange in the journal.
+    let deleted = landed_before.iter().find(|r| r.key == "gm:1003").unwrap();
+    std::fs::write(
+        root.join("chronicle")
+            .join(&deleted.segment_rel)
+            .join("tombstone.json"),
+        b"{}",
+    )
+    .unwrap();
+    // A sign-in or password that stops working is not a disconnect: the index stays.
+    sync::record_attention(root, "auth").unwrap();
+    assert!(store::header_cache_path(root).is_file());
+    assert!(store::decisions_path(root).is_file());
+    // The WAL side files are part of the index too.
+    for side in ["-wal", "-shm"] {
+        let p = format!("{}{side}", store::header_cache_path(root).display());
+        std::fs::write(&p, b"side").unwrap();
+    }
+
+    let in_journal_before = sync::status_snapshot(root, &tz)
+        .unwrap()
+        .accounting
+        .in_journal;
+    assert_eq!(in_journal_before, 4);
+    assert!(store::read_decisions(root).unwrap().len() > landed_before.len());
+    // A scan opened before the disconnect, still holding its connection.
+    let (stream, handle) = mock_server(msgs.clone()).spawn();
+    let mut stale =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+
+    sync::disconnect(root, now).unwrap();
+    for p in scan_files(root) {
+        assert!(!p.exists(), "{} survived the disconnect", p.display());
+    }
+    assert_decisions_only_for_landed(root);
+    assert_eq!(store::read_landed(root).unwrap(), landed_before);
+    // The stale scan and a stale tab's choice find nothing connected.
+    assert!(matches!(
+        sync::run_header_scan(root, &mut stale, now, &tz, false),
+        Err(EmailError::NotConnected)
+    ));
+    assert!(matches!(
+        sync::save_choice(root, RangePreset::All, MessageType::ALL.to_vec(), now, &tz),
+        Err(EmailError::NotConnected)
+    ));
+    for p in scan_files(root) {
+        assert!(
+            !p.exists(),
+            "{} came back after the disconnect",
+            p.display()
+        );
+    }
+    let _ = stale.logout();
+    let _ = handle.join();
+    assert_eq!(email_segment_count(root), segments_before);
+    let state = store::read_state(root).unwrap();
+    assert_eq!(state.phase, "disconnected");
+    assert!(!state.scan_complete);
+    let disconnected = sync::status_snapshot(root, &tz).unwrap();
+    assert_eq!(disconnected.phase, "disconnected");
+    assert_eq!(disconnected.accounting.in_journal, in_journal_before);
+    assert_eq!(disconnected.accounting.removed_by_owner, 1);
+    // Nothing left behind for the start-of-journal sweep.
+    assert!(!sync::drop_scan_left_by_disconnect(root).unwrap());
+
+    // Reconnecting the same mailbox scans it again and asks for a choice.
+    imap_round(&msgs, |client| {
+        sync::connect_and_verify(root, "maya@example.com", "abcd 1234 efgh 5678", client, now)
+            .unwrap();
+        let state = store::read_state(root).unwrap();
+        assert_eq!(state.phase, "scanning");
+        assert!(!state.scan_complete);
+        let scan = sync::run_header_scan(root, client, now, &tz, false).unwrap();
+        assert!(scan.complete);
+        assert_eq!(scan.checked, 10);
+    });
+    let rescanned = sync::status_snapshot(root, &tz).unwrap();
+    assert_eq!(rescanned.phase, "awaiting_choice");
+    assert_eq!(rescanned.accounting.in_journal, 4);
+    assert_eq!(rescanned.accounting.removed_by_owner, 1);
+    sync::save_choice(root, RangePreset::All, MessageType::ALL.to_vec(), now, &tz).unwrap();
+    imap_round(&msgs, |client| {
+        let report = sync::run_sync(root, client, now, &tz, SyncOptions::default()).unwrap();
+        assert_eq!(report.landed_messages, 0, "nothing comes in twice");
+    });
+    let landed_after = store::read_landed(root).unwrap();
+    assert_eq!(landed_after.len(), landed_before.len());
+    assert_eq!(email_segment_count(root), segments_before);
+    let live = store::live_landed_map(root, &landed_after);
+    assert_eq!(
+        live.get("gm:1003"),
+        Some(&false),
+        "the owner's deletion holds"
+    );
+    assert_eq!(live.values().filter(|v| **v).count(), 4);
+}
+
+#[test]
+fn a_mailbox_disconnected_by_an_earlier_version_loses_its_index_at_start() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let msgs = sample_mailbox_messages();
+    let tz = denver_tz();
+    let now = now_ts();
+    imap_round(&msgs, |client| {
+        sync::connect_and_verify(root, "maya@example.com", "abcd 1234 efgh 5678", client, now)
+            .unwrap();
+        sync::run_header_scan(root, client, now, &tz, false).unwrap();
+    });
+    sync::save_choice(root, RangePreset::All, MessageType::ALL.to_vec(), now, &tz).unwrap();
+    imap_round(&msgs, |client| {
+        sync::run_sync(root, client, now, &tz, SyncOptions::default()).unwrap();
+    });
+    let landed = store::read_landed(root).unwrap();
+
+    // Connected, or stopped and asking for attention: the sweep keeps the index.
+    assert!(!sync::drop_scan_left_by_disconnect(root).unwrap());
+    sync::record_attention(root, "auth").unwrap();
+    assert!(!sync::drop_scan_left_by_disconnect(root).unwrap());
+    // Credentials saved but phase `disconnected`: not a disconnect either.
+    let mut odd = store::read_state(root).unwrap();
+    odd.phase = "disconnected".to_owned();
+    store::write_state(root, &odd).unwrap();
+    assert!(!sync::drop_scan_left_by_disconnect(root).unwrap());
+    assert!(store::header_cache_path(root).is_file());
+
+    // What an earlier version's disconnect left: no credentials, phase
+    // `disconnected`, a completed scan and the whole index still on disk.
+    store::write_credentials(root, None).unwrap();
+    let mut state = store::read_state(root).unwrap();
+    state.phase = "disconnected".to_owned();
+    state.attention_reason = None;
+    store::write_state(root, &state).unwrap();
+    assert!(state.scan_complete);
+    // No credentials but phase not `disconnected` (for example a restored
+    // journal waiting for its sign-in): kept.
+    let mut restored = state.clone();
+    restored.phase = "steady".to_owned();
+    store::write_state(root, &restored).unwrap();
+    assert!(!sync::drop_scan_left_by_disconnect(root).unwrap());
+    store::write_state(root, &state).unwrap();
+    // A scan or sync holding the lock: skipped, tried again next start.
+    {
+        let _busy = store::hold_sync_lock(root).unwrap();
+        assert!(!sync::drop_scan_left_by_disconnect(root).unwrap());
+    }
+    assert!(store::header_cache_path(root).is_file());
+
+    assert!(sync::drop_scan_left_by_disconnect(root).unwrap());
+    for p in scan_files(root) {
+        assert!(!p.exists(), "{} survived the start sweep", p.display());
+    }
+    assert!(!store::read_state(root).unwrap().scan_complete);
+    assert_decisions_only_for_landed(root);
+    assert_eq!(store::read_landed(root).unwrap(), landed);
+    assert_eq!(
+        sync::status_snapshot(root, &tz)
+            .unwrap()
+            .accounting
+            .in_journal,
+        5
+    );
+    assert!(!sync::drop_scan_left_by_disconnect(root).unwrap());
+}
+
+#[test]
+fn a_file_that_cannot_be_removed_is_reported_and_never_strands_a_switch() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let msgs = sample_mailbox_messages();
+    let tz = denver_tz();
+    let now = now_ts();
+    imap_round(&msgs, |client| {
+        sync::connect_and_verify(root, "maya@example.com", "abcd 1234 efgh 5678", client, now)
+            .unwrap();
+        sync::run_header_scan(root, client, now, &tz, false).unwrap();
+        sync::save_choice(root, RangePreset::All, MessageType::ALL.to_vec(), now, &tz).unwrap();
+        sync::run_sync(root, client, now, &tz, SyncOptions::default()).unwrap();
+    });
+    let choice_before = store::read_choice(root).unwrap();
+    let decisions_before = store::read_decisions(root).unwrap();
+    assert!(choice_before.is_some() && !decisions_before.is_empty());
+    // A directory where a UID map would be cannot be removed as a file.
+    let blocker = store::cache_dir(root).join("gmail-uids.json");
+    std::fs::create_dir_all(&blocker).unwrap();
+
+    // Switching to another mailbox fails before the new credentials are saved.
+    let (stream, handle) = mock_server(msgs.clone()).spawn();
+    let mut other =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    assert!(
+        sync::connect_and_verify(
+            root,
+            "sam@example.com",
+            "zzzz 1111 yyyy 2222",
+            &mut other,
+            now
+        )
+        .is_err()
+    );
+    let _ = other.logout();
+    let _ = handle.join();
+    assert_eq!(
+        store::read_credentials(root).unwrap().unwrap().account,
+        "maya@example.com"
+    );
+    assert_eq!(
+        store::read_account(root).unwrap().unwrap().account,
+        "maya@example.com"
+    );
+    // The mailbox that stays connected keeps its choice and decisions, and
+    // since its index went, it scans again rather than claiming a full scan.
+    assert_eq!(store::read_choice(root).unwrap(), choice_before);
+    assert_eq!(store::read_decisions(root).unwrap(), decisions_before);
+    assert!(!store::header_cache_path(root).exists());
+    assert!(!store::read_state(root).unwrap().scan_complete);
+
+    // Disconnect still disconnects, removes everything it can, and says what it could not.
+    assert!(sync::disconnect(root, now).is_err());
+    assert!(store::read_credentials(root).unwrap().is_none());
+    let state = store::read_state(root).unwrap();
+    assert_eq!(state.phase, "disconnected");
+    assert!(!state.scan_complete);
+    assert!(!store::header_cache_path(root).exists());
+    // Once it can be removed, the next journal start finishes the job.
+    std::fs::remove_dir(&blocker).unwrap();
+    std::fs::write(&blocker, b"{}").unwrap();
+    assert!(sync::drop_scan_left_by_disconnect(root).unwrap());
+    assert!(!blocker.exists());
+    assert!(store::read_choice(root).unwrap().is_none());
+    assert_decisions_only_for_landed(root);
+}
+
 #[test]
 fn versioned_rereach_adds_newly_qualified_skipped_mail_without_touching_landed() {
     let dir = TempDir::new().unwrap();
@@ -2607,6 +2901,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
     // Settled item with keep_original = true keeps its raw att_* byte-identical across disconnect.
     settle_doc(id4, true);
     mail.headers.clear();
+    let choice = store::read_choice(root).unwrap().unwrap();
     sync::disconnect(root, base).unwrap();
     let orig = segment_items::original_path(&segment, id4).unwrap();
     assert_eq!(std::fs::read(orig).unwrap(), b"contents for gm:2 [6]");
@@ -2625,7 +2920,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         root,
         &mut mail,
         &store::AccountIdentity::from_account("maya@example.com"),
-        &store::read_choice(root).unwrap().unwrap(),
+        &choice,
         &[],
         &[],
         None,

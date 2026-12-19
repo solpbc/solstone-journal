@@ -4530,7 +4530,7 @@ journal.window.sources.email.connect.imap.trust.bullet1 = आपका जर्
 
 journal.window.sources.email.connect.imap.trust.bullet2 = यह अपने आप ड्राफ़्ट, ट्रैश और जंक फ़ोल्डर छोड़ देता है। यह आपके लिखे शब्द, जिस संदेश का जवाब दिया उसका टेक्स्ट, फ़ॉरवर्ड किए संदेश का टेक्स्ट (हर एक तय आकार तक) और अटैचमेंट के नाम रखता है। आपके चुने अटैचमेंट से पढ़ी सामग्री भी रखता है, और मूल फ़ाइलें सिर्फ़ तब रखता है जब आप उसे चालू करें।
 
-journal.window.sources.email.connect.imap.trust.bullet3 = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। कनेक्शन हटाने पर सहेजा पासवर्ड हटता है और सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.connect.imap.trust.bullet3 = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। कनेक्शन हटाने पर सिंक रुकता है और सहेजा पासवर्ड व हेडर इंडेक्स हटते हैं। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
 journal.window.sources.email.connect.imap.trust.bullet4 = अगर आपका प्रदाता ऐप पासवर्ड की सुविधा देता है, तो सिर्फ़ अपने जर्नल के लिए एक बनाएँ। इससे उसे अपने मेल प्रदाता के खाते की सेटिंग्स में कभी भी रद्द कर सकते हैं।
 
@@ -4556,7 +4556,7 @@ journal.window.sources.email.connect.trust.bullet1 = आपका जर्न�
 
 journal.window.sources.email.connect.trust.bullet2 = यह आपके लिखे शब्द, जिस संदेश का जवाब दिया उसका टेक्स्ट, फ़ॉरवर्ड किए संदेश का टेक्स्ट (हर एक तय आकार तक) और अटैचमेंट के नाम रखता है। आपके चुने अटैचमेंट से पढ़ी सामग्री भी रखता है, और मूल फ़ाइलें सिर्फ़ तब रखता है जब आप उसे चालू करें। यह मूल संदेश, पूरे हेडर या HTML नहीं रखता।
 
-journal.window.sources.email.connect.trust.bullet3 = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। कनेक्शन हटाने पर ऐप पासवर्ड हटता है और सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.connect.trust.bullet3 = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। कनेक्शन हटाने पर सिंक रुकता है और ऐप पासवर्ड व हेडर इंडेक्स हटते हैं। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
 journal.window.sources.email.connect.trust.bullet4 = अपने Google खाते में इस ऐप पासवर्ड को कभी भी रद्द कर सकते हैं। Google का पासवर्ड बदलने से सभी ऐप पासवर्ड अपने आप रद्द हो जाते हैं।
 
@@ -4566,7 +4566,7 @@ journal.window.sources.email.connect.trust.summary = यह कैसे का�
 
 journal.window.sources.email.connect.trust.surface = Google का ऐप पासवर्ड आपके Google खाते की पूरी पहुँच देता है, जिसमें ईमेल भेजना और मिटाना भी शामिल है। आपका जर्नल सिर्फ़ पढ़ता है। वह कभी ईमेल भेजता, पढ़ा हुआ चिह्नित करता, लेबल लगाता, ले जाता या मिटाता नहीं है। जर्नल सीधे Google से जुड़ता है। sol pbc साइन इन या सिंक में शामिल नहीं है।
 
-journal.window.sources.email.disconnect.modal.body = इससे आपका ऐप पासवर्ड हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.disconnect.modal.body = इससे आपका ऐप पासवर्ड हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपका जर्नल अपना हेडर इंडेक्स और आपका सहेजा गया विकल्प भी हटाता है, इसलिए बाद में फिर कनेक्ट करने पर मेलबॉक्स फिर से स्कैन करना और क्या लाना है यह फिर से चुनना होगा।
 
 journal.window.sources.email.disconnect.modal.title = क्या Gmail का कनेक्शन हटाएँ?
 
@@ -4577,6 +4577,8 @@ journal.window.sources.email.disconnected.note =
     }
 
 journal.window.sources.email.disconnected.note.none = Gmail का कनेक्शन हट गया।
+
+journal.window.sources.email.disconnected.rescan = फिर कनेक्ट करने पर आपका जर्नल आपका मेलबॉक्स फिर से स्कैन करता है और आप चुनते हैं कि क्या लाना है।
 
 journal.window.sources.email.disconnected.reconnect = Gmail फिर कनेक्ट करें
 
@@ -4816,7 +4818,7 @@ journal.window.sources.email.files.originals.label = मूल फ़ाइल�
 
 journal.window.sources.email.files.originals.later = जर्नल में पहले से आई फ़ाइलों से सिर्फ़ पढ़ी हुई सामग्री रखी जाती है।
 
-journal.window.sources.email.gmail.disconnect.modal.body = आपके जर्नल में पहले से मौजूद संदेश बने रहते हैं। कनेक्शन हटाने पर यहाँ ईमेल सिंक रुकता है और आपका सहेजा गया Google साइन-इन हटता है।
+journal.window.sources.email.gmail.disconnect.modal.body = आपके जर्नल में पहले से मौजूद संदेश बने रहते हैं। कनेक्शन हटाने पर यहाँ ईमेल सिंक रुकता है और आपका सहेजा गया Google साइन-इन हटता है। आपका जर्नल अपना हेडर इंडेक्स और आपका सहेजा गया विकल्प भी हटाता है, इसलिए बाद में फिर कनेक्ट करने पर मेलबॉक्स फिर से स्कैन करना और क्या लाना है यह फिर से चुनना होगा।
 
 journal.window.sources.email.gmail.error.denied = Google में साइन इन रद्द हो गया। फिर कोशिश करें या नीचे Google का ऐप पासवर्ड इस्तेमाल करें।
 
@@ -4830,7 +4832,7 @@ journal.window.sources.email.gmail.error.scope = Google ने सिर्फ�
 
 journal.window.sources.email.gmail.error.unavailable = यह जर्नल Google साइन-इन नहीं रख रहा है। इसके बजाय नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
 
-journal.window.sources.email.gmail.fold.index = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। Gmail में कोई ईमेल मिटाने पर, मेलबॉक्स सिंक होते ही वह जर्नल से हटता है। कनेक्शन हटाने या साइन-इन बंद होने पर जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.gmail.fold.index = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। Gmail में कोई ईमेल मिटाने पर, मेलबॉक्स सिंक होते ही वह जर्नल से हटता है। कनेक्शन हटाने या साइन-इन बंद होने पर जर्नल में पहले से मौजूद संदेश बने रहते हैं। कनेक्शन हटाने पर हेडर इंडेक्स भी हटता है।
 
 journal.window.sources.email.gmail.fold.provider = अगर आपने जर्नल के लिए कोई बाहरी मॉडल प्रदाता चुना है, तो आपका जर्नल उसे जो भेजता है उस पर उसकी शर्तें लागू होती हैं।
 
@@ -4862,7 +4864,7 @@ journal.window.sources.email.gmail.needed.row = इस जर्नल के �
 
 journal.window.sources.email.gmail.needed.row.nooffer = इस जर्नल को Gmail से फिर कनेक्ट करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। ऐप पासवर्ड से कनेक्ट करें।
 
-journal.window.sources.email.gmail.password.fold.index = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। Gmail में कोई ईमेल मिटाने पर, मेलबॉक्स सिंक होते ही वह जर्नल से हटता है। कनेक्शन हटाने या ऐप पासवर्ड काम करना बंद होने पर जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.gmail.password.fold.index = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। Gmail में कोई ईमेल मिटाने पर, मेलबॉक्स सिंक होते ही वह जर्नल से हटता है। कनेक्शन हटाने या ऐप पासवर्ड काम करना बंद होने पर जर्नल में पहले से मौजूद संदेश बने रहते हैं। कनेक्शन हटाने पर हेडर इंडेक्स भी हटता है।
 
 journal.window.sources.email.gmail.password.fold.revoke = कनेक्शन हटाने पर आपका ऐप पासवर्ड हटता है और सिंक रुकता है। अपने Google खाते में इस ऐप पासवर्ड को कभी भी रद्द कर सकते हैं। Google का पासवर्ड बदलने से सभी ऐप पासवर्ड अपने आप रद्द हो जाते हैं।
 
@@ -4940,7 +4942,7 @@ journal.window.sources.email.imap.attention.password.field = नया पास
 
 journal.window.sources.email.imap.attention.password.saved = नया पासवर्ड सहेजा गया।
 
-journal.window.sources.email.imap.disconnect.modal.body = इससे सहेजा गया पासवर्ड हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.imap.disconnect.modal.body = इससे सहेजा गया पासवर्ड हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपका जर्नल अपना हेडर इंडेक्स और आपका सहेजा गया विकल्प भी हटाता है, इसलिए बाद में फिर कनेक्ट करने पर मेलबॉक्स फिर से स्कैन करना और क्या लाना है यह फिर से चुनना होगा।
 
 journal.window.sources.email.imap.disconnect.modal.title = क्या ईमेल का कनेक्शन हटाएँ?
 
@@ -4984,7 +4986,7 @@ journal.window.sources.email.oauth.attention.signin = फिर साइन इ
 
 journal.window.sources.email.oauth.cancel = साइन इन रद्द करें
 
-journal.window.sources.email.oauth.disconnect.modal.body = इससे सहेजा गया साइन-इन हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.oauth.disconnect.modal.body = इससे सहेजा गया साइन-इन हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपका जर्नल अपना हेडर इंडेक्स और आपका सहेजा गया विकल्प भी हटाता है, इसलिए बाद में फिर कनेक्ट करने पर मेलबॉक्स फिर से स्कैन करना और क्या लाना है यह फिर से चुनना होगा।
 
 journal.window.sources.email.oauth.error.callback = वह पता साइन इन की इस कोशिश से मेल नहीं खाता। ब्राउज़र से पूरा पता कॉपी करें और फिर कोशिश करें।
 
@@ -7346,7 +7348,7 @@ journal.window.sources.email.microsoft.trust.surface = आपका जर्न
 
 journal.window.sources.email.microsoft.fold.scan = आपका जर्नल Microsoft के मेल इंटरफ़ेस से पहले हेडर पढ़ता है, फिर सिर्फ़ आपके चुने संदेश पढ़ता और सहेजता है। आपके चुनाव से पहले आपके जर्नल में कुछ नहीं आता।
 
-journal.window.sources.email.microsoft.fold.index = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। Outlook में कोई ईमेल मिटाने पर, मेलबॉक्स सिंक होते ही वह जर्नल से हटता है। कनेक्शन हटाने या साइन-इन बंद होने पर जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.microsoft.fold.index = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। Outlook में कोई ईमेल मिटाने पर, मेलबॉक्स सिंक होते ही वह जर्नल से हटता है। कनेक्शन हटाने या साइन-इन बंद होने पर जर्नल में पहले से मौजूद संदेश बने रहते हैं। कनेक्शन हटाने पर हेडर इंडेक्स भी हटता है।
 
 journal.window.sources.email.microsoft.fold.services = अगर आप sol pbc के संचालन वाली वैकल्पिक सेवाएँ चालू करते हैं, तो आपके लाए गए ईमेल पर हर सेवा के नियम लागू होते हैं। एन्क्रिप्टेड बैकअप एक एन्क्रिप्टेड कॉपी रखता है जिसे सिर्फ़ आप पढ़ सकते हैं। गोपनीय प्रोसेसिंग sol pbc के संचालन वाले गोपनीय हार्डवेयर का इस्तेमाल करती है। यह सेवा कोई सामग्री नहीं रखती, कोई व्यक्ति उसकी समीक्षा नहीं करता और प्रशिक्षण में कुछ भी इस्तेमाल नहीं होता। निजी नेटवर्क आपके डिवाइसों और आपके जर्नल को ऐसे रिले के ज़रिए जोड़ता है जो गुज़रने वाली सामग्री नहीं पढ़ सकता। एजेंट ऐप में आप जिन एजेंटों को पहुँच देते हैं, उनके लिए solstone.me एक पता और ऐसा रिले है जो गुज़रने वाली सामग्री नहीं पढ़ सकता।
 
@@ -7398,7 +7400,7 @@ journal.window.sources.email.microsoft.code.expired = साइन इन पू
 
 journal.window.sources.email.microsoft.code.new = नया कोड लें
 
-journal.window.sources.email.microsoft.switch.disconnected.note = Outlook कनेक्ट करने पर { $account } का सहेजा गया विकल्प और हेडर इंडेक्स हटकर उनकी जगह नए आ जाते हैं। आपके जर्नल में पहले से मौजूद संदेश बने रहते हैं। अगर आप बाद में { $account } फिर कनेक्ट करते हैं, तो आपका जर्नल स्कैन करेगा और आपको फिर से चुनने देगा।
+journal.window.sources.email.microsoft.switch.disconnected.note = आपके जर्नल में पहले से मौजूद संदेश बने रहते हैं। अगर आप बाद में { $account } फिर कनेक्ट करते हैं, तो आपका जर्नल उसे फिर से स्कैन करेगा और आप चुनेंगे कि क्या लाना है।
 
 journal.window.sources.email.microsoft.switch.modal.title = क्या { $current } से Outlook पर जाएँ?
 
@@ -7444,7 +7446,7 @@ journal.window.sources.email.microsoft.stopped.hint = फिर साइन इ
 
 journal.window.sources.email.microsoft.disconnect.modal.title = क्या Outlook का कनेक्शन हटाएँ?
 
-journal.window.sources.email.microsoft.disconnect.modal.body = इससे आपका सहेजा गया Microsoft साइन-इन हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। Microsoft से भी solstone की अनुमति हटाने के लिए, अपनी Microsoft ऐप अनुमतियाँ खोलें।
+journal.window.sources.email.microsoft.disconnect.modal.body = इससे आपका सहेजा गया Microsoft साइन-इन हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपका जर्नल अपना हेडर इंडेक्स और आपका सहेजा गया विकल्प भी हटाता है, इसलिए बाद में फिर कनेक्ट करने पर मेलबॉक्स फिर से स्कैन करना और क्या लाना है यह फिर से चुनना होगा। Microsoft से भी solstone की अनुमति हटाने के लिए, अपनी Microsoft ऐप अनुमतियाँ खोलें।
 
 journal.window.sources.email.microsoft.consent.manage.link = Microsoft ऐप अनुमतियाँ खोलें
 

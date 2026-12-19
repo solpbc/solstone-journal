@@ -24850,7 +24850,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657432 = Entwürfe, Papierkorb und Spam-Ordner werden automatisch ausgelassen. dein Journal behält deinen eigenen Text, die Nachricht, auf die du geantwortet hast, und den Text weitergeleiteter Nachrichten, jeweils bis zu einer Größenbegrenzung. es behält auch die Namen der Anhänge und was es aus den Anhängen liest, die du übernehmen möchtest. die Originaldateien behält es nur, wenn du das einschaltest.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. beim Trennen wird dein gespeichertes Passwort entfernt und der Abgleich beendet. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. beim Trennen wird der Abgleich beendet, und dein gespeichertes Passwort und der Index der Kopfzeilen werden entfernt. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657434 = wenn dein Anbieter App-Passwörter unterstützt, erstelle ein eigenes für dein Journal. du kannst es jederzeit in den Kontoeinstellungen deines E-Mail-Anbieters widerrufen.
 
@@ -24878,7 +24878,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657432 = es behält deine geschriebenen Worte, die Nachricht, auf die du geantwortet hast, den Text einer weitergeleiteten Nachricht (jeweils bis zu einer Größengrenze) und die Namen der Anhänge. Dazu kommt, was es aus den zur Übernahme ausgewählten Anhängen liest, und die Originaldateien nur, wenn du das einschaltest. Es behält weder Rohnachrichten noch vollständige Kopfzeilen noch HTML.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du die Verbindung trennst, wird dein App-Passwort entfernt und der Abgleich stoppt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du die Verbindung trennst, stoppt der Abgleich, und dein App-Passwort und der Index der Kopfzeilen werden entfernt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657434 = du kannst dieses App-Passwort jederzeit in deinem Google-Konto widerrufen. Wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
 
@@ -24888,7 +24888,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = dein Journal nutzt die E-Mails, die du übernimmst, für die Suche und ordnet und fasst sie mit dem Modell zusammen, das du gewählt hast. Agenten können sie nur dort lesen, wo du ihnen Zugriff gibst. Optionale Dienste, die du für dein ganzes Journal einschaltest, behandeln E-Mails wie alles andere darin.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = dein App-Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = dein App-Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e7469746c65 = Gmail trennen?
 
@@ -24900,6 +24900,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563746
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Gmail ist getrennt.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e7265636f6e6e656374 = Gmail erneut verbinden
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e72657363616e = wenn du erneut verbindest, prüft dein Journal dein Postfach neu und du wählst aus, was übernommen wird.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e616374696f6e = Einstellungen suchen
 
@@ -25140,7 +25142,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = bei Dateien, die schon in deinem Journal sind, bleibt nur erhalten, was daraus gelesen wurde.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = Nachrichten, die schon in deinem Journal sind, bleiben dort. wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = Nachrichten, die schon in deinem Journal sind, bleiben dort. wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = die Anmeldung wurde bei Google abgebrochen. Versuch es erneut oder verwende unten ein Google-App-Passwort.
 
@@ -25154,7 +25156,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = dieses Journal behält keine Google-Anmeldung. Verbinde es stattdessen unten mit einem Google-App-Passwort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
 
@@ -25186,7 +25188,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e6565646
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = dieses Journal braucht eine neue Verbindung zu Gmail. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach mit einem App-Passwort.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder das App-Passwort nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder das App-Passwort nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e7265766f6b65 = wenn du die Verbindung trennst, wird dein App-Passwort entfernt und der Abgleich stoppt. Du kannst dieses App-Passwort auch jederzeit in deinem Google-Konto widerrufen. Wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
 
@@ -25264,7 +25266,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e7361766564 = neues Passwort gespeichert.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = dein gespeichertes Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = dein gespeichertes Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e7469746c65 = E-Mail trennen?
 
@@ -25327,7 +25329,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = Microsoft-App-Berechtigungen öffnen
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = dadurch wird deine gespeicherte Microsoft-Anmeldung entfernt und es werden keine neuen E-Mails mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben dort. um die Berechtigung von solstone auch bei Microsoft zu entfernen, öffne deine Microsoft-App-Berechtigungen.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = dadurch wird deine gespeicherte Microsoft-Anmeldung entfernt und es werden keine neuen E-Mails mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben dort. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird. um die Berechtigung von solstone auch bei Microsoft zu entfernen, öffne deine Microsoft-App-Berechtigungen.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = Outlook trennen?
 
@@ -25360,7 +25362,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = Outlook war gerade nicht erreichbar. prüfe die Internetverbindung deines Journals und versuch es erneut.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. wenn du in Outlook eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt; wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. wenn du in Outlook eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt; wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
 
@@ -25429,7 +25431,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = erneut mit Microsoft anmelden
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = wenn du Outlook verbindest, werden die gespeicherte Auswahl und der Index der Kopfzeilen für { $account } ersetzt. Nachrichten, die schon in deinem Journal sind, bleiben dort; wenn du { $account } später erneut verbindest, prüft dein Journal das Postfach neu und lässt dich wieder wählen.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = Nachrichten, die schon in deinem Journal sind, bleiben dort. wenn du { $account } später erneut verbindest, prüft dein Journal das Postfach neu und du wählst aus, was übernommen wird.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = dein Journal gleicht immer nur ein Postfach gleichzeitig ab. wenn du Outlook verbindest, stoppt der Abgleich von { $current }, und die gespeicherte Anmeldung, der Index der Kopfzeilen und die gespeicherte Auswahl werden entfernt.
 
@@ -25451,7 +25453,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e63616e63656c = Anmeldung abbrechen
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = deine gespeicherte Anmeldung wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = deine gespeicherte Anmeldung wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e63616c6c6261636b = diese Adresse passt nicht zu diesem Anmeldeversuch. kopiere die vollständige Adresse aus deinem Browser und versuche es erneut.
 

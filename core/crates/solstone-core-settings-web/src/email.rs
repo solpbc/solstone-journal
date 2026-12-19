@@ -342,6 +342,17 @@ pub fn start_sign_in_holder(
             Ok(Err(err)) => log::warn!("sign-in store could not check saved sign-ins: {err}"),
             Err(err) => log::warn!("sign-in store check did not finish: {err}"),
         }
+        let index_root = root.clone();
+        match tokio::task::spawn_blocking(move || sync::drop_scan_left_by_disconnect(&index_root))
+            .await
+        {
+            Ok(Ok(true)) => log::info!("email: removed the index of a disconnected mailbox"),
+            Ok(Ok(false)) => {}
+            Ok(Err(err)) => {
+                log::warn!("email: could not remove the index of a disconnected mailbox: {err}");
+            }
+            Err(err) => log::warn!("email: disconnected-mailbox check did not finish: {err}"),
+        }
         let (tier, mechanism) = custody::host_tier();
         log::info!("sign-ins on this computer: {} ({mechanism})", tier.as_str());
         if tier != Tier::MemoryOnly {

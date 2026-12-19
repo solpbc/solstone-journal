@@ -484,29 +484,25 @@ pub fn connect_and_verify_config_locked(
     } else {
         Some(store::hold_choice_lock(root)?)
     };
+    if !same_account {
+        // Switching accounts resets the rebuildable header cache, decisions,
+        // and choice, while leaving previously landed exchanges intact. It runs
+        // before the new credentials are saved, so a file that cannot be
+        // removed leaves the previous mailbox connected with its choice and
+        // decisions; if its index went, it scans again on its next run.
+        if let Err(err) = store::drop_mailbox_scan(root, false) {
+            if !store::header_cache_path(root).is_file()
+                && let Ok(mut prior) = store::read_state(root)
+                && prior.scan_complete
+            {
+                prior.scan_complete = false;
+                let _ = store::write_state(root, &prior);
+            }
+            return Err(err);
+        }
+    }
     store::write_credentials(root, Some(&config.to_credentials()))?;
     on_saved();
-
-    if !same_account {
-        // Switching accounts resets the rebuildable header cache, pending
-        // decisions, and choice, while leaving previously landed exchanges intact.
-        let cache_path = store::header_cache_path(root);
-        for suffix in ["", "-wal", "-shm"] {
-            let p = if suffix.is_empty() {
-                cache_path.clone()
-            } else {
-                PathBuf::from(format!("{}{suffix}", cache_path.display()))
-            };
-            if p.exists() {
-                let _ = std::fs::remove_file(&p);
-            }
-        }
-        let _ = std::fs::remove_file(store::cache_dir(root).join("gmail-uids.json"));
-        let _ = std::fs::remove_file(store::cache_dir(root).join("microsoft-uids.json"));
-        let _ = std::fs::remove_file(store::config_dir(root).join("decisions.jsonl"));
-        let _ = std::fs::remove_file(store::config_dir(root).join("choice.json"));
-        store::clear_deletion_guard(root);
-    }
     drop(choice_lock);
 
     if !config.auth_mode.is_oauth() && crate::oauth::has_oauth_tokens(root) {
@@ -592,6 +588,11 @@ pub fn connect_and_verify_config_locked(
     } else {
         SourceState::default()
     };
+    if !store::header_cache_path(root).is_file() {
+        // Nothing scanned on this computer (dropped at disconnect, or never
+        // built): scan before asking for or using a choice.
+        state.scan_complete = false;
+    }
     state.attention_reason = None;
     clear_sync_faults(&mut state);
     state.scan_paused = false;
@@ -688,8 +689,11 @@ pub fn update_password_locked(
     Ok(mb)
 }
 
-/// Disconnect email, withdrawing a readable Google sign-in when present.
-/// All exchanges already in the journal and the landed/tombstone ledger stay.
+/// Disconnect email, withdrawing a readable Google sign-in when present, and
+/// drop what the journal learned from scanning the mailbox (header index, UID
+/// maps, choice, and the decisions about messages it did not bring in), so a
+/// reconnect scans again and asks for a choice. All exchanges already in the
+/// journal, their decisions, and the landed/tombstone ledger stay.
 pub fn disconnect(root: &Path, now: Timestamp) -> Result<()> {
     disconnect_with_google(root, now, &SsrfHttpsClient::new())
 }
@@ -711,20 +715,53 @@ pub fn disconnect_with_google(
     crate::sign_in::remove_microsoft(root)?;
     store::clear_transient_bodies(root);
     store::clear_cancel(root);
-    store::clear_deletion_guard(root);
 
     if let Some(mut account) = store::read_account(root)? {
         account.disconnected_at = Some(now.to_string());
         store::write_account(root, &account)?;
     }
-    let mut state = store::read_state(root)?;
-    state.phase = "disconnected".to_owned();
-    state.attention_reason = None;
-    clear_sync_faults(&mut state);
-    state.fetching_active = false;
-    state.scan_paused = false;
+    drop_scan_locked(root)
+}
+
+/// Drop the mailbox scan and reset scan progress to `disconnected`. The caller
+/// holds the sync lock. State is written even when a file could not be
+/// removed, so the owner sees the disconnect, and the error is returned so it
+/// is retried (by the owner, or at the next journal start).
+fn drop_scan_locked(root: &Path) -> Result<()> {
+    // The disconnected state is written even when the drop fails (or its lock
+    // is busy), so the start-up sweep finishes the drop later.
+    let dropped =
+        store::hold_choice_lock(root).and_then(|_choice_lock| store::drop_mailbox_scan(root, true));
+    let prior = store::read_state(root).unwrap_or_default();
+    let state = SourceState {
+        phase: "disconnected".to_owned(),
+        last_added_at: prior.last_added_at,
+        last_checked_at: prior.last_checked_at,
+        ..SourceState::default()
+    };
     store::write_state(root, &state)?;
-    Ok(())
+    dropped
+}
+
+/// Remove a mailbox scan an earlier version left behind when the owner
+/// disconnected. Runs once at journal start; does nothing unless the source is
+/// disconnected (no saved credentials, phase `disconnected`) and something is
+/// left, and skips quietly when a scan or sync holds the lock.
+pub fn drop_scan_left_by_disconnect(root: &Path) -> Result<bool> {
+    if !store::mailbox_scan_present(root) {
+        return Ok(false);
+    }
+    let Ok(_lock) = store::try_hold_sync_lock(root) else {
+        return Ok(false);
+    };
+    if store::read_credentials(root)?.is_some()
+        || store::read_state_optional(root)?.is_none_or(|s| s.phase != "disconnected")
+        || !store::mailbox_scan_present(root)
+    {
+        return Ok(false);
+    }
+    drop_scan_locked(root)?;
+    Ok(true)
 }
 
 /// Run (or resume, or catch up) the read-only header-only scan into
@@ -799,6 +836,11 @@ fn run_header_scan_inner(
     } else {
         Some(store::hold_sync_lock(root)?)
     };
+    // A scan or sync whose source opened before a disconnect finds no saved
+    // credentials once it holds the lock, and must not rebuild the index.
+    if store::read_credentials(root)?.is_none() {
+        return Err(EmailError::NotConnected);
+    }
     let mut account = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
     store::clear_cancel(root);
 
@@ -1122,6 +1164,9 @@ pub fn save_choice_with_files(
     keep_originals: Option<bool>,
 ) -> Result<(Choice, ChoicePreview)> {
     let _choice_lock = store::hold_choice_lock(root)?;
+    if store::read_credentials(root)?.is_none() {
+        return Err(EmailError::NotConnected);
+    }
     if types.is_empty() {
         return Err(EmailError::InvalidInput(
             "choose at least one type of message.".into(),

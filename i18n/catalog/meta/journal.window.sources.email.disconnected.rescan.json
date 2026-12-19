@@ -1,0 +1,16 @@
+{
+  "description": "Line on /app/sources/email when a mailbox is disconnected, under the note on what stayed: reconnecting scans the mailbox again and the owner chooses again.",
+  "context": "Journal window, /app/sources/email disconnected screen, above the reconnect button. Shown for every mailbox kind.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8195a5753b4908b36955d041cac905ac71ba3cde32d0481eea64a1f8204059ba",
+  "max_length": 210,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

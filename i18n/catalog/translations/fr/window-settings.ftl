@@ -4751,7 +4751,7 @@ journal.window.sources.email.connect.imap.trust.bullet1 = ton journal utilise de
 
 journal.window.sources.email.connect.imap.trust.bullet2 = il ignore automatiquement les dossiers des brouillons, de la corbeille et des indésirables. il conserve tes mots, le message auquel tu réponds et le texte des messages que tu transfères (chacun dans une limite de taille), les noms des pièces jointes et ce qu’il lit dans les pièces jointes que tu choisis de recevoir. il ne garde les fichiers d’origine que si tu actives cette option.
 
-journal.window.sources.email.connect.imap.trust.bullet3 = ton journal conserve un index local des en-têtes pour accélérer les analyses. la déconnexion retire le mot de passe enregistré et arrête la synchronisation. les messages déjà dans ton journal y restent.
+journal.window.sources.email.connect.imap.trust.bullet3 = ton journal conserve un index local des en-têtes pour accélérer les analyses. la déconnexion arrête la synchronisation et retire le mot de passe enregistré et l’index des en-têtes. les messages déjà dans ton journal y restent.
 
 journal.window.sources.email.connect.imap.trust.bullet4 = si ton fournisseur accepte les mots de passe d’application, crée-en un pour ton journal. tu pourras le révoquer à tout moment dans les paramètres de ton compte de messagerie.
 
@@ -4777,7 +4777,7 @@ journal.window.sources.email.connect.trust.bullet1 = ton journal analyse d’abo
 
 journal.window.sources.email.connect.trust.bullet2 = il garde tes mots, le message auquel tu réponds et le texte des messages que tu transfères (avec une taille limite pour chacun), les noms des pièces jointes et ce qu’il lit dans celles que tu choisis (les fichiers d’origine seulement si tu l’actives). il ne garde ni messages bruts, ni en-têtes complets, ni HTML.
 
-journal.window.sources.email.connect.trust.bullet3 = ton journal conserve un index local des en-têtes pour accélérer les analyses. la déconnexion retire ton mot de passe d’application et arrête la synchronisation. les messages déjà dans ton journal y restent.
+journal.window.sources.email.connect.trust.bullet3 = ton journal conserve un index local des en-têtes pour accélérer les analyses. la déconnexion arrête la synchronisation et retire ton mot de passe d’application et l’index des en-têtes. les messages déjà dans ton journal y restent.
 
 journal.window.sources.email.connect.trust.bullet4 = tu peux révoquer ce mot de passe d’application à tout moment dans ton compte Google. changer ton mot de passe Google révoque automatiquement tous les mots de passe d’application.
 
@@ -4787,7 +4787,7 @@ journal.window.sources.email.connect.trust.summary = comment ça marche et comme
 
 journal.window.sources.email.connect.trust.surface = un mot de passe d’application Google donne un accès complet à ton compte Google, dont l’envoi et la suppression d’e-mails. ton journal les lit seulement. il n’en envoie pas, ne les marque pas comme lus, ne les étiquette pas, ne les déplace pas et ne les supprime pas. il se connecte directement à Google, sans intervention de sol pbc dans la connexion ni la synchronisation.
 
-journal.window.sources.email.disconnect.modal.body = cela retire ton mot de passe d’application et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent.
+journal.window.sources.email.disconnect.modal.body = cela retire ton mot de passe d’application et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
 journal.window.sources.email.disconnect.modal.title = déconnecter Gmail ?
 
@@ -4798,6 +4798,8 @@ journal.window.sources.email.disconnected.note = { $quantity ->
     }
 
 journal.window.sources.email.disconnected.note.none = Gmail est déconnecté.
+
+journal.window.sources.email.disconnected.rescan = quand tu reconnectes ta boîte mail, ton journal l’analyse à nouveau et tu choisis ce qui entre.
 
 journal.window.sources.email.disconnected.reconnect = reconnecter Gmail
 
@@ -5037,7 +5039,7 @@ journal.window.sources.email.files.originals.label = garder aussi les fichiers d
 
 journal.window.sources.email.files.originals.later = pour les fichiers déjà dans ton journal, seul le contenu lu est conservé.
 
-journal.window.sources.email.gmail.disconnect.modal.body = les messages déjà dans ton journal y restent. la déconnexion arrête la synchronisation des e-mails ici et retire ta connexion Google enregistrée.
+journal.window.sources.email.gmail.disconnect.modal.body = les messages déjà dans ton journal y restent. la déconnexion arrête la synchronisation des e-mails ici et retire ta connexion Google enregistrée. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
 journal.window.sources.email.gmail.error.denied = la connexion a été annulée dans Google. réessaie ou utilise un mot de passe d’application Google ci-dessous.
 
@@ -5051,7 +5053,7 @@ journal.window.sources.email.gmail.error.scope = Google a accordé une autorisat
 
 journal.window.sources.email.gmail.error.unavailable = ce journal ne conserve pas de connexion Google. connecte-toi plutôt avec un mot de passe d’application Google ci-dessous.
 
-journal.window.sources.email.gmail.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent.
+journal.window.sources.email.gmail.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
 
 journal.window.sources.email.gmail.fold.provider = si tu as choisi un fournisseur de modèle externe pour ton journal, ses conditions s’appliquent à ce que ton journal lui envoie.
 
@@ -5083,7 +5085,7 @@ journal.window.sources.email.gmail.needed.row = ce journal a besoin d’une nouv
 
 journal.window.sources.email.gmail.needed.row.nooffer = ce journal a besoin d’une nouvelle connexion Gmail. aucun nouveau message n’arrive. les messages déjà présents restent. connecte-toi avec un mot de passe d’application.
 
-journal.window.sources.email.gmail.password.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si le mot de passe d’application cesse de fonctionner, les messages déjà présents restent.
+journal.window.sources.email.gmail.password.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si le mot de passe d’application cesse de fonctionner, les messages déjà présents restent. la déconnexion retire aussi l’index des en-têtes.
 
 journal.window.sources.email.gmail.password.fold.revoke = la déconnexion retire ton mot de passe d’application et arrête la synchronisation. tu peux aussi le révoquer à tout moment dans ton compte Google. changer ton mot de passe Google révoque automatiquement tous les mots de passe d’application.
 
@@ -5161,7 +5163,7 @@ journal.window.sources.email.imap.attention.password.field = nouveau mot de pass
 
 journal.window.sources.email.imap.attention.password.saved = nouveau mot de passe enregistré.
 
-journal.window.sources.email.imap.disconnect.modal.body = cela retire ton mot de passe enregistré et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent.
+journal.window.sources.email.imap.disconnect.modal.body = cela retire ton mot de passe enregistré et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
 journal.window.sources.email.imap.disconnect.modal.title = déconnecter la messagerie ?
 
@@ -5205,7 +5207,7 @@ journal.window.sources.email.oauth.attention.signin = se reconnecter
 
 journal.window.sources.email.oauth.cancel = annuler la connexion
 
-journal.window.sources.email.oauth.disconnect.modal.body = cela retire ta connexion enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent.
+journal.window.sources.email.oauth.disconnect.modal.body = cela retire ta connexion enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
 journal.window.sources.email.oauth.error.callback = cette adresse ne correspond pas à la tentative de connexion. copie l’adresse complète depuis ton navigateur et réessaie.
 
@@ -7604,7 +7606,7 @@ journal.window.sources.email.microsoft.trust.surface = ton journal demande à Mi
 
 journal.window.sources.email.microsoft.fold.scan = ton journal lit d’abord les en-têtes via l’interface de messagerie de Microsoft, puis lit et conserve uniquement les messages que tu choisis. rien n’arrive dans ton journal avant ton choix.
 
-journal.window.sources.email.microsoft.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Outlook, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent.
+journal.window.sources.email.microsoft.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Outlook, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
 
 journal.window.sources.email.microsoft.fold.services = si tu actives des services facultatifs exploités par sol pbc, les e-mails que tu fais entrer suivent les règles de chaque service. la sauvegarde chiffrée conserve une copie chiffrée que personne d’autre que toi ne peut lire. le traitement confidentiel utilise du matériel de traitement confidentiel exploité par sol pbc ; le service ne conserve aucun contenu, personne ne l’examine et rien ne sert à l’entraînement. le réseau privé connecte tes appareils et ton journal via un relais qui ne peut pas lire le trafic. solstone.me est une adresse et un relais qui ne peut pas lire le trafic, pour les agents auxquels tu donnes accès dans l’app agents.
 
@@ -7656,7 +7658,7 @@ journal.window.sources.email.microsoft.code.expired = ce code de connexion a exp
 
 journal.window.sources.email.microsoft.code.new = demander un nouveau code
 
-journal.window.sources.email.microsoft.switch.disconnected.note = connecter Outlook remplace le choix enregistré et l’index des en-têtes pour { $account }. les messages déjà dans ton journal y restent ; si tu reconnectes { $account } plus tard, ton journal relancera une analyse et te laissera choisir à nouveau.
+journal.window.sources.email.microsoft.switch.disconnected.note = les messages déjà dans ton journal y restent. si tu reconnectes { $account } plus tard, ton journal l’analyse à nouveau et tu choisis ce qui entre.
 
 journal.window.sources.email.microsoft.switch.modal.title = passer de la boîte { $current } à Outlook ?
 
@@ -7702,7 +7704,7 @@ journal.window.sources.email.microsoft.stopped.hint = tes messages et ton choix 
 
 journal.window.sources.email.microsoft.disconnect.modal.title = déconnecter Outlook ?
 
-journal.window.sources.email.microsoft.disconnect.modal.body = cela retire ta connexion Microsoft enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. pour retirer aussi l’autorisation de solstone chez Microsoft, ouvre tes autorisations d’apps Microsoft.
+journal.window.sources.email.microsoft.disconnect.modal.body = cela retire ta connexion Microsoft enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre. pour retirer aussi l’autorisation de solstone chez Microsoft, ouvre tes autorisations d’apps Microsoft.
 
 journal.window.sources.email.microsoft.consent.manage.link = ouvrir les autorisations d’apps Microsoft
 

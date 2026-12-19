@@ -4205,7 +4205,7 @@ journal.window.sources.email.connect.imap.trust.bullet1 = journal ของค�
 
 journal.window.sources.email.connect.imap.trust.bullet2 = ระบบจะข้ามโฟลเดอร์ฉบับร่าง ถังขยะ และจดหมายขยะโดยอัตโนมัติ ระบบเก็บคำที่คุณเขียน ข้อความที่คุณตอบกลับ ข้อความที่คุณส่งต่อ (แต่ละอย่างมีขีดจำกัดขนาด) และชื่อไฟล์แนบ รวมถึงสิ่งที่อ่านจากไฟล์แนบที่คุณเลือกให้นำเข้า (เก็บไฟล์ต้นฉบับเฉพาะเมื่อคุณเปิดตัวเลือกนี้)
 
-journal.window.sources.email.connect.imap.trust.bullet3 = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การตัดการเชื่อมต่อจะลบรหัสผ่านที่บันทึกไว้และหยุดซิงก์ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.connect.imap.trust.bullet3 = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การตัดการเชื่อมต่อจะหยุดซิงก์และลบรหัสผ่านที่บันทึกไว้รวมถึงดัชนีส่วนหัว ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.email.connect.imap.trust.bullet4 = หากผู้ให้บริการรองรับรหัสผ่านแอป ให้สร้างรหัสผ่านสำหรับ journal ของคุณโดยเฉพาะ เพื่อให้เพิกถอนได้ทุกเมื่อในการตั้งค่าบัญชีของผู้ให้บริการอีเมล
 
@@ -4231,7 +4231,7 @@ journal.window.sources.email.connect.trust.bullet1 = journal ของคุณ�
 
 journal.window.sources.email.connect.trust.bullet2 = ระบบเก็บคำที่คุณเขียน ข้อความที่คุณตอบกลับ ข้อความที่คุณส่งต่อ (แต่ละอย่างมีขีดจำกัดขนาด) และชื่อไฟล์แนบ รวมถึงสิ่งที่อ่านจากไฟล์แนบที่คุณเลือกให้นำเข้า (เก็บไฟล์ต้นฉบับเฉพาะเมื่อคุณเปิดตัวเลือกนี้) ระบบไม่เก็บข้อความดิบ ส่วนหัวฉบับเต็ม หรือ HTML
 
-journal.window.sources.email.connect.trust.bullet3 = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การตัดการเชื่อมต่อจะลบรหัสผ่านแอปและหยุดซิงก์ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.connect.trust.bullet3 = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การตัดการเชื่อมต่อจะหยุดซิงก์และลบรหัสผ่านแอปรวมถึงดัชนีส่วนหัว ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.email.connect.trust.bullet4 = คุณเพิกถอนรหัสผ่านแอปนี้ได้ทุกเมื่อในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปทั้งหมดโดยอัตโนมัติ
 
@@ -4241,7 +4241,7 @@ journal.window.sources.email.connect.trust.summary = วิธีการทำ
 
 journal.window.sources.email.connect.trust.surface = รหัสผ่านแอป Google ให้สิทธิ์เข้าถึงบัญชี Google ของคุณทั้งหมด รวมถึงส่งและลบอีเมล journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ติดป้ายกำกับ ย้าย หรือลบอีเมล journal เชื่อมต่อกับ Google โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์
 
-journal.window.sources.email.disconnect.modal.body = ระบบจะลบรหัสผ่านแอปและหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.disconnect.modal.body = ระบบจะลบรหัสผ่านแอปและหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ journal ของคุณจะลบดัชนีส่วนหัวและตัวเลือกที่บันทึกไว้ด้วย ดังนั้นหากเชื่อมต่อใหม่ในภายหลัง คุณจะต้องสแกนกล่องจดหมายและเลือกสิ่งที่จะนำเข้าอีกครั้ง
 
 journal.window.sources.email.disconnect.modal.title = ตัดการเชื่อมต่อ Gmail หรือไม่?
 
@@ -4250,6 +4250,8 @@ journal.window.sources.email.disconnected.note = { $quantity ->
     }
 
 journal.window.sources.email.disconnected.note.none = ตัดการเชื่อมต่อ Gmail แล้ว
+
+journal.window.sources.email.disconnected.rescan = เมื่อคุณเชื่อมต่อใหม่ journal ของคุณจะสแกนกล่องจดหมายอีกครั้งและคุณจะเลือกสิ่งที่จะนำเข้า
 
 journal.window.sources.email.disconnected.reconnect = เชื่อมต่อ Gmail ใหม่
 
@@ -4483,7 +4485,7 @@ journal.window.sources.email.files.originals.label = เก็บไฟล์ต
 
 journal.window.sources.email.files.originals.later = สำหรับไฟล์ที่อยู่ใน journal ของคุณแล้ว จะเก็บเฉพาะสิ่งที่อ่านจากไฟล์
 
-journal.window.sources.email.gmail.disconnect.modal.body = ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การตัดการเชื่อมต่อจะหยุดซิงก์อีเมลที่นี่และนำข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้ออก
+journal.window.sources.email.gmail.disconnect.modal.body = ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การตัดการเชื่อมต่อจะหยุดซิงก์อีเมลที่นี่และนำข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้ออก journal ของคุณจะลบดัชนีส่วนหัวและตัวเลือกที่บันทึกไว้ด้วย ดังนั้นหากเชื่อมต่อใหม่ในภายหลัง คุณจะต้องสแกนกล่องจดหมายและเลือกสิ่งที่จะนำเข้าอีกครั้ง
 
 journal.window.sources.email.gmail.error.denied = ยกเลิกการลงชื่อเข้าใช้ใน Google แล้ว ลองอีกครั้ง หรือใช้รหัสผ่านแอป Google ด้านล่าง
 
@@ -4497,7 +4499,7 @@ journal.window.sources.email.gmail.error.scope = Google ให้สิทธิ
 
 journal.window.sources.email.gmail.error.unavailable = journal นี้ไม่ได้เก็บข้อมูลการลงชื่อเข้าใช้ Google ให้เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่างแทน
 
-journal.window.sources.email.gmail.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Gmail จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือการลงชื่อเข้าใช้หยุดทำงาน ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.gmail.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Gmail จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือการลงชื่อเข้าใช้หยุดทำงาน ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การตัดการเชื่อมต่อจะลบดัชนีส่วนหัวด้วย
 
 journal.window.sources.email.gmail.fold.provider = หากคุณเลือกผู้ให้บริการโมเดลภายนอกให้ journal ข้อกำหนดของผู้ให้บริการนั้นจะใช้กับสิ่งที่ journal ส่งให้
 
@@ -4529,7 +4531,7 @@ journal.window.sources.email.gmail.needed.row = journal นี้ต้องใ
 
 journal.window.sources.email.gmail.needed.row.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป
 
-journal.window.sources.email.gmail.password.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Gmail จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือรหัสผ่านแอปใช้ไม่ได้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.gmail.password.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Gmail จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือรหัสผ่านแอปใช้ไม่ได้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การตัดการเชื่อมต่อจะลบดัชนีส่วนหัวด้วย
 
 journal.window.sources.email.gmail.password.fold.revoke = การตัดการเชื่อมต่อจะลบรหัสผ่านแอปและหยุดซิงก์ คุณยังเพิกถอนรหัสผ่านแอปนี้ได้ทุกเมื่อในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปทั้งหมดโดยอัตโนมัติ
 
@@ -4607,7 +4609,7 @@ journal.window.sources.email.imap.attention.password.field = รหัสผ่�
 
 journal.window.sources.email.imap.attention.password.saved = บันทึกรหัสผ่านใหม่แล้ว
 
-journal.window.sources.email.imap.disconnect.modal.body = ระบบจะลบรหัสผ่านที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.imap.disconnect.modal.body = ระบบจะลบรหัสผ่านที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ journal ของคุณจะลบดัชนีส่วนหัวและตัวเลือกที่บันทึกไว้ด้วย ดังนั้นหากเชื่อมต่อใหม่ในภายหลัง คุณจะต้องสแกนกล่องจดหมายและเลือกสิ่งที่จะนำเข้าอีกครั้ง
 
 journal.window.sources.email.imap.disconnect.modal.title = ตัดการเชื่อมต่ออีเมลหรือไม่?
 
@@ -4647,7 +4649,7 @@ journal.window.sources.email.oauth.attention.signin = ลงชื่อเข�
 
 journal.window.sources.email.oauth.cancel = ยกเลิกการลงชื่อเข้าใช้
 
-journal.window.sources.email.oauth.disconnect.modal.body = ระบบจะลบข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.oauth.disconnect.modal.body = ระบบจะลบข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ journal ของคุณจะลบดัชนีส่วนหัวและตัวเลือกที่บันทึกไว้ด้วย ดังนั้นหากเชื่อมต่อใหม่ในภายหลัง คุณจะต้องสแกนกล่องจดหมายและเลือกสิ่งที่จะนำเข้าอีกครั้ง
 
 journal.window.sources.email.oauth.error.callback = ที่อยู่นั้นไม่ตรงกับการลงชื่อเข้าใช้ครั้งนี้ คัดลอกที่อยู่เต็มจากเบราว์เซอร์แล้วลองอีกครั้ง
 
@@ -6866,7 +6868,7 @@ journal.window.sources.email.microsoft.trust.surface = journal ของคุ�
 
 journal.window.sources.email.microsoft.fold.scan = journal ของคุณอ่านส่วนหัวก่อนผ่านอินเทอร์เฟซอีเมลของ Microsoft จากนั้นจะอ่านและบันทึกเฉพาะข้อความที่คุณเลือก จะยังไม่มีข้อความเข้า journal ของคุณจนกว่าคุณจะเลือก
 
-journal.window.sources.email.microsoft.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Outlook จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือการลงชื่อเข้าใช้หยุดทำงาน ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.microsoft.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Outlook จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือการลงชื่อเข้าใช้หยุดทำงาน ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การตัดการเชื่อมต่อจะลบดัชนีส่วนหัวด้วย
 
 journal.window.sources.email.microsoft.fold.services = หากคุณเปิดใช้บริการเสริมที่ดำเนินการโดย sol pbc อีเมลที่คุณนำเข้าจะเป็นไปตามกฎของแต่ละบริการ ข้อมูลสำรองที่เข้ารหัสเก็บสำเนาที่เข้ารหัสซึ่งมีเพียงคุณเท่านั้นที่อ่านได้ confidential processing ใช้ฮาร์ดแวร์ที่ประมวลผลแบบเป็นความลับที่ sol pbc ดำเนินการ บริการไม่เก็บเนื้อหาไว้ ไม่มีคนตรวจทาน และไม่นำข้อมูลใดไปใช้ฝึกโมเดล เครือข่ายส่วนตัวเชื่อมต่ออุปกรณ์และ journal ของคุณผ่านรีเลย์ที่อ่านข้อมูลไม่ได้ solstone.me คือที่อยู่และรีเลย์ที่อ่านข้อมูลไม่ได้สำหรับเอเจนต์ที่คุณให้สิทธิ์เข้าถึงในแอปเอเจนต์
 
@@ -6916,7 +6918,7 @@ journal.window.sources.email.microsoft.code.expired = รหัสลงชื�
 
 journal.window.sources.email.microsoft.code.new = ขอรหัสใหม่
 
-journal.window.sources.email.microsoft.switch.disconnected.note = การเชื่อมต่อ Outlook จะแทนที่ตัวเลือกที่บันทึกไว้และดัชนีส่วนหัวของ { $account } ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ หากคุณเชื่อมต่อ { $account } ใหม่ในภายหลัง journal ของคุณจะสแกนและให้คุณเลือกอีกครั้ง
+journal.window.sources.email.microsoft.switch.disconnected.note = ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ หากคุณเชื่อมต่อ { $account } ใหม่ในภายหลัง journal ของคุณจะสแกนอีกครั้งและคุณจะเลือกสิ่งที่จะนำเข้า
 
 journal.window.sources.email.microsoft.switch.modal.title = สลับจาก { $current } เป็น Outlook หรือไม่?
 
@@ -6962,7 +6964,7 @@ journal.window.sources.email.microsoft.stopped.hint = ข้อความแ�
 
 journal.window.sources.email.microsoft.disconnect.modal.title = ตัดการเชื่อมต่อ Outlook หรือไม่?
 
-journal.window.sources.email.microsoft.disconnect.modal.body = ระบบจะนำข้อมูลการลงชื่อเข้าใช้ Microsoft ที่บันทึกไว้ออกและหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ หากต้องการนำสิทธิ์ของ solstone ที่ Microsoft ออกด้วย ให้เปิดหน้าสิทธิ์ของแอป Microsoft ของคุณ
+journal.window.sources.email.microsoft.disconnect.modal.body = ระบบจะนำข้อมูลการลงชื่อเข้าใช้ Microsoft ที่บันทึกไว้ออกและหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ journal ของคุณจะลบดัชนีส่วนหัวและตัวเลือกที่บันทึกไว้ด้วย ดังนั้นหากเชื่อมต่อใหม่ในภายหลัง คุณจะต้องสแกนกล่องจดหมายและเลือกสิ่งที่จะนำเข้าอีกครั้ง หากต้องการนำสิทธิ์ของ solstone ที่ Microsoft ออกด้วย ให้เปิดหน้าสิทธิ์ของแอป Microsoft ของคุณ
 
 journal.window.sources.email.microsoft.consent.manage.link = เปิดหน้าสิทธิ์ของแอป Microsoft
 

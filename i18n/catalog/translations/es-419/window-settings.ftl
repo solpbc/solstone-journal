@@ -5060,7 +5060,7 @@ journal.window.sources.email.gmail.trust.surface = tu diario solo le pide a Goog
 
 journal.window.sources.email.gmail.fold.scan = tu diario revisa tu buzón mediante la interfaz de correo de Google. primero indexa los encabezados y guarda solo los mensajes que elijas. no se agrega nada a tu diario hasta que elijas.
 
-journal.window.sources.email.gmail.fold.index = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Gmail, se quita de tu diario al sincronizar el buzón. si desconectas el correo o el acceso deja de funcionar, los mensajes que ya están en tu diario se quedan.
+journal.window.sources.email.gmail.fold.index = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Gmail, se quita de tu diario al sincronizar el buzón. si desconectas el correo o el acceso deja de funcionar, los mensajes que ya están en tu diario se quedan. al desconectar, también se quita el índice de encabezados.
 
 journal.window.sources.email.gmail.fold.storage.hardware = tu acceso a Google se sella con una clave integrada en la computadora donde funciona tu diario. solo se puede abrir ahí y queda fuera de las copias de seguridad. si mueves o restauras tu diario, volverás a iniciar sesión sin perder el correo que ya está en tu diario.
 
@@ -5092,7 +5092,7 @@ journal.window.sources.email.gmail.password.fold.summary = cómo funciona una co
 
 journal.window.sources.email.gmail.password.fold.scan = tu diario usa comandos IMAP de solo lectura para revisar primero los encabezados. después lee solo los mensajes que elijas.
 
-journal.window.sources.email.gmail.password.fold.index = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Gmail, se quita de tu diario al sincronizar el buzón. si desconectas el correo o la contraseña de aplicación deja de funcionar, los mensajes que ya están en tu diario se quedan.
+journal.window.sources.email.gmail.password.fold.index = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Gmail, se quita de tu diario al sincronizar el buzón. si desconectas el correo o la contraseña de aplicación deja de funcionar, los mensajes que ya están en tu diario se quedan. al desconectar, también se quita el índice de encabezados.
 
 journal.window.sources.email.gmail.password.fold.revoke = al desconectar, se quita tu contraseña de aplicación y se detiene la sincronización. también puedes revocar esta contraseña de aplicación cuando quieras desde tu cuenta de Google. al cambiar la contraseña de Google se revocan automáticamente todas las contraseñas de aplicación.
 
@@ -5122,7 +5122,7 @@ journal.window.sources.email.gmail.switch.error.failed = no se pudo completar el
 
 journal.window.sources.email.gmail.switch.receipt = se cambió al inicio de sesión con Google. se quitó la contraseña de aplicación de tu diario y tu correo y tu selección quedaron como estaban. puedes eliminar la contraseña de aplicación anterior en Google si ya no la necesitas.
 
-journal.window.sources.email.gmail.disconnect.modal.body = los mensajes que ya están en tu diario se quedan. al desconectar, se detiene la sincronización de correo aquí y se quita tu acceso guardado a Google.
+journal.window.sources.email.gmail.disconnect.modal.body = los mensajes que ya están en tu diario se quedan. al desconectar, se detiene la sincronización de correo aquí y se quita tu acceso guardado a Google. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar.
 
 journal.window.sources.email.gmail.stopped.row = este inicio de sesión de Google dejó de funcionar. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. vuelve a iniciar sesión o usa una contraseña de aplicación.
 
@@ -5246,7 +5246,7 @@ journal.window.sources.email.connect.trust.bullet1 = tu diario usa comandos IMAP
 
 journal.window.sources.email.connect.trust.bullet2 = guarda lo que escribiste, el mensaje al que respondiste, el texto de los mensajes que reenviaste (cada uno hasta un límite de tamaño) y los nombres de los adjuntos. también guarda lo que lee de los adjuntos que elijas agregar (y los archivos originales solo si activas esa opción). no guarda los mensajes sin procesar, los encabezados completos ni el HTML.
 
-journal.window.sources.email.connect.trust.bullet3 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. al desconectar, se quita la contraseña de aplicación y se detiene la sincronización. los mensajes que ya están en tu diario se quedan.
+journal.window.sources.email.connect.trust.bullet3 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. al desconectar, se detiene la sincronización y se quitan la contraseña de aplicación y el índice de encabezados. los mensajes que ya están en tu diario se quedan.
 
 journal.window.sources.email.connect.trust.bullet4 = puedes revocar esta contraseña de aplicación cuando quieras desde tu cuenta de Google. al cambiar tu contraseña de Google se revocan automáticamente todas las contraseñas de aplicación.
 
@@ -5590,7 +5590,7 @@ journal.window.sources.email.attention.password.saved = se guardó la nueva cont
 
 journal.window.sources.email.disconnect.modal.title = ¿desconectar Gmail?
 
-journal.window.sources.email.disconnect.modal.body = esto quita tu contraseña de aplicación y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan.
+journal.window.sources.email.disconnect.modal.body = esto quita tu contraseña de aplicación y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar.
 
 journal.window.sources.email.disconnected.note = { $quantity ->
     [one] Gmail está desconectado. 1 mensaje que ya está en tu diario se queda.
@@ -5599,6 +5599,8 @@ journal.window.sources.email.disconnected.note = { $quantity ->
 }
 
 journal.window.sources.email.disconnected.note.none = Gmail está desconectado.
+
+journal.window.sources.email.disconnected.rescan = cuando vuelvas a conectar, tu diario revisa tu buzón de nuevo y tú eliges qué agregar.
 
 journal.window.sources.email.disconnected.reconnect = volver a conectar Gmail
 
@@ -5612,7 +5614,7 @@ journal.window.sources.email.connect.imap.trust.bullet1 = tu diario usa comandos
 
 journal.window.sources.email.connect.imap.trust.bullet2 = omite automáticamente las carpetas de borradores, papelera y correo no deseado. guarda lo que escribiste, el mensaje al que respondiste, el texto de un mensaje que reenviaste (cada uno hasta un límite de tamaño) y los nombres de los adjuntos. también guarda lo que lee de los archivos adjuntos que elijas agregar (y los originales solo si activas esa opción).
 
-journal.window.sources.email.connect.imap.trust.bullet3 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. al desconectar, se quita la contraseña guardada y se detiene la sincronización. los mensajes que ya están en tu diario se quedan.
+journal.window.sources.email.connect.imap.trust.bullet3 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. al desconectar, se detiene la sincronización y se quitan la contraseña guardada y el índice de encabezados. los mensajes que ya están en tu diario se quedan.
 
 journal.window.sources.email.connect.imap.trust.bullet4 = si tu proveedor admite contraseñas de aplicación, crea una exclusiva para tu diario. podrás revocarla cuando quieras en la configuración de la cuenta de tu proveedor de correo.
 
@@ -5704,7 +5706,7 @@ journal.window.sources.email.imap.attention.password.saved = se guardó la contr
 
 journal.window.sources.email.imap.disconnect.modal.title = ¿desconectar el correo?
 
-journal.window.sources.email.imap.disconnect.modal.body = esto quita tu contraseña guardada y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan.
+journal.window.sources.email.imap.disconnect.modal.body = esto quita tu contraseña guardada y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar.
 
 journal.window.sources.email.imap.disconnected.note = { $quantity ->
     [one] el correo está desconectado. 1 mensaje que ya está en tu diario se queda.
@@ -5848,7 +5850,7 @@ journal.window.sources.email.oauth.attention.alert = necesitas renovar tu acceso
 
 journal.window.sources.email.oauth.attention.signin = volver a iniciar sesión
 
-journal.window.sources.email.oauth.disconnect.modal.body = esto quita tu acceso guardado y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan.
+journal.window.sources.email.oauth.disconnect.modal.body = esto quita tu acceso guardado y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar.
 
 journal.window.sources.email.imap.row.attention.oauth = necesitas renovar tu acceso al correo. no se recibe nada nuevo.
 
@@ -8174,7 +8176,7 @@ journal.window.sources.email.microsoft.trust.surface = tu diario solo le pide a 
 
 journal.window.sources.email.microsoft.fold.scan = tu diario lee primero los encabezados mediante la interfaz de correo de Microsoft y luego lee y guarda solo los mensajes que elijas. no se agrega nada a tu diario hasta que elijas.
 
-journal.window.sources.email.microsoft.fold.index = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Outlook, se quita de tu diario al sincronizar el buzón. si desconectas el correo o el acceso deja de funcionar, los mensajes que ya están en tu diario se quedan.
+journal.window.sources.email.microsoft.fold.index = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Outlook, se quita de tu diario al sincronizar el buzón. si desconectas el correo o el acceso deja de funcionar, los mensajes que ya están en tu diario se quedan. al desconectar, también se quita el índice de encabezados.
 
 journal.window.sources.email.microsoft.fold.services = si activas servicios opcionales operados por sol pbc, el correo que agregas sigue las reglas de cada servicio. la copia de seguridad cifrada guarda una copia cifrada que solo tú puedes leer. el procesamiento confidencial usa hardware confidencial que opera sol pbc; el servicio no retiene ningún contenido, ninguna persona lo revisa y nada se usa para entrenar. la red privada conecta tus dispositivos y tu diario mediante un servidor de retransmisión ciego. solstone.me es una dirección y un servidor de retransmisión ciego para los agentes a los que les das acceso en la app de agentes.
 
@@ -8226,7 +8228,7 @@ journal.window.sources.email.microsoft.code.expired = ese código venció antes 
 
 journal.window.sources.email.microsoft.code.new = obtener un código nuevo
 
-journal.window.sources.email.microsoft.switch.disconnected.note = conectar Outlook reemplaza la selección guardada y el índice de encabezados de { $account }. los mensajes que ya están en tu diario se quedan. si vuelves a conectar { $account } más adelante, tu diario revisará el buzón y te dejará elegir de nuevo.
+journal.window.sources.email.microsoft.switch.disconnected.note = los mensajes que ya están en tu diario se quedan. si vuelves a conectar { $account } más adelante, tu diario revisa el buzón de nuevo y tú eliges qué agregar.
 
 journal.window.sources.email.microsoft.switch.modal.title = ¿cambiar de { $current } a Outlook?
 
@@ -8272,7 +8274,7 @@ journal.window.sources.email.microsoft.stopped.hint = tus mensajes y tu selecci�
 
 journal.window.sources.email.microsoft.disconnect.modal.title = ¿desconectar Outlook?
 
-journal.window.sources.email.microsoft.disconnect.modal.body = esto quita tu acceso guardado a Microsoft y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. para quitar también el permiso de solstone en Microsoft, abre los permisos de apps de tu cuenta de Microsoft.
+journal.window.sources.email.microsoft.disconnect.modal.body = esto quita tu acceso guardado a Microsoft y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar. para quitar también el permiso de solstone en Microsoft, abre los permisos de apps de tu cuenta de Microsoft.
 
 journal.window.sources.email.microsoft.consent.manage.link = abrir los permisos de apps de Microsoft
 

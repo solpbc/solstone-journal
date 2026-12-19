@@ -26252,7 +26252,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657432 = ignora automaticamente bozze, cestino e posta indesiderata. conserva le parole che hai scritto, il messaggio a cui hai risposto, il testo di un messaggio che hai inoltrato (ciascuno entro un limite di dimensione) e i nomi degli allegati. conserva anche ciò che legge nei file allegati che scegli di importare, e gli originali solo se li attivi.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se disconnetti la posta, il diario rimuove la password salvata e interrompe la sincronizzazione. i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se disconnetti la posta, il diario interrompe la sincronizzazione e rimuove la password salvata e l'indice delle intestazioni. i messaggi già nel diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657434 = se il fornitore supporta le password per le app, creane una per il diario. potrai revocarla quando vuoi dalle impostazioni del tuo account di posta.
 
@@ -26280,7 +26280,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657432 = conserva le parole che hai scritto, il messaggio a cui hai risposto, il testo di un inoltro (ciascuno entro un limite di dimensione), i nomi degli allegati e ciò che legge nei file allegati scelti (gli originali solo se li attivi). non conserva messaggi grezzi, intestazioni complete né HTML.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. disconnettere la posta rimuove la password per le app e ferma la sincronizzazione. i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. disconnettere la posta ferma la sincronizzazione e rimuove la password per le app e l'indice delle intestazioni. i messaggi già nel diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657434 = puoi revocare la password per le app quando vuoi nel tuo account Google. cambiare la password Google revoca automaticamente tutte le password per le app.
 
@@ -26290,7 +26290,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = il diario usa le email che importi per la ricerca, e le organizza e riassume con il modello che hai scelto. gli agenti possono leggerle solo dove dai loro accesso. i servizi facoltativi che attivi per tutto il diario trattano le email come tutto il resto che contiene.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove la password per le app e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove la password per le app e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e7469746c65 = vuoi disconnettere Gmail?
 
@@ -26303,6 +26303,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563746
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Gmail è disconnesso.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e7265636f6e6e656374 = riconnetti Gmail
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e72657363616e = quando riconnetti la posta, il diario controlla di nuovo la casella e scegli cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e616374696f6e = trova le impostazioni
 
@@ -26546,7 +26548,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = per i file già nel diario resta solo ciò che è stato letto.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = i messaggi già nel diario restano. disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = i messaggi già nel diario restano. disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = l'accesso è stato annullato in Google. riprova o usa una password Google per le app qui sotto.
 
@@ -26560,7 +26562,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = questo diario non conserva un accesso Google. usa una password Google per le app qui sotto.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = se hai scelto un fornitore esterno per il modello del diario, i suoi termini si applicano a ciò che il diario gli invia.
 
@@ -26592,7 +26594,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e6565646
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = il diario richiede una nuova connessione a Gmail. non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password per le app.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o la password per le app smette di funzionare, i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o la password per le app smette di funzionare, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e7265766f6b65 = disconnettere rimuove la password per le app e ferma la sincronizzazione. puoi anche revocare la password per le app in qualsiasi momento nell'account Google. cambiare la password Google revoca automaticamente tutte le password per le app.
 
@@ -26670,7 +26672,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e7361766564 = nuova password salvata.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove la password salvata e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove la password salvata e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e7469746c65 = vuoi disconnettere l'email?
 
@@ -26736,7 +26738,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = apri i permessi delle app di Microsoft
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove l'accesso Microsoft salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. per rimuovere il permesso di solstone anche presso Microsoft, apri i permessi delle app di Microsoft.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove l'accesso Microsoft salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare. per rimuovere il permesso di solstone anche presso Microsoft, apri i permessi delle app di Microsoft.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = vuoi disconnettere Outlook?
 
@@ -26770,7 +26772,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = al momento non è stato possibile connettersi a Outlook. controlla la connessione internet del diario e riprova.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini un'email in Outlook, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini un'email in Outlook, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = se hai scelto un fornitore esterno per il modello del diario, i suoi termini si applicano a ciò che il diario gli invia.
 
@@ -26840,7 +26842,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = accedi di nuovo con Microsoft
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = connettere Outlook sostituisce la scelta salvata e l'indice delle intestazioni per { $account }. i messaggi già nel diario restano; se riconnetti { $account } in seguito, il diario controllerà la casella e ti farà scegliere di nuovo.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = i messaggi già nel diario restano. se riconnetti { $account } in seguito, il diario controlla di nuovo la casella e scegli cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = il diario segue una casella di posta alla volta. connettere Outlook ferma la sincronizzazione di { $current } e ne rimuove l'accesso salvato, l'indice delle intestazioni e la scelta salvata.
 
@@ -26862,7 +26864,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e63616e63656c = annulla l'accesso
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove l'accesso salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove l'accesso salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e63616c6c6261636b = l'indirizzo non corrisponde a questo tentativo di accesso. copia l'indirizzo completo dal browser e riprova.
 

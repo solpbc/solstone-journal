@@ -533,9 +533,12 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.root.querySelector('[data-email-action="disconnect"]').click();
     assert.ok(h.root.textContent.includes('disconnect Gmail?'));
     assert.ok(!h.root.textContent.includes(journalContext({}).JournalI18n.render('journal.window.sources.email.gmail.signout.warning')));
+    // The owner learns before confirming that reconnecting scans the mailbox again.
+    assert.ok(h.root.textContent.includes(journalContext({}).JournalI18n.render('journal.window.sources.email.disconnect.modal.body')));
     h.root.querySelector('[data-modal-confirm]').click();
     await settle();
     assert.ok(h.root.textContent.includes('Gmail is disconnected. 1,740 messages already in your journal stay.'));
+    assert.notStrictEqual(h.root.querySelector('[data-email-rescan-note]'), null, 'disconnected screen says a reconnect scans again');
     h.root.querySelector('[data-email-action="reconnect"]').click();
     assert.strictEqual(h.root.querySelector('#email-address').value, 'maya.chen@gmail.com');
     h.handle.dispose();

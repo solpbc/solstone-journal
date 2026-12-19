@@ -3458,7 +3458,7 @@
       if (msMode) {
         if (snap.phase === 'disconnected' && state.reconnectMode && snap.account && !isMicrosoftMailbox(snap)) {
           body.appendChild(frame.renderNotice(doc, {
-            tone: 'warn',
+            tone: '',
             text: t('journal.window.sources.email.microsoft.switch.disconnected.note', [
               ['account', String(snap.account)],
             ]),
@@ -4639,6 +4639,9 @@
             : 'journal.window.sources.email.disconnected.note.none');
       }
       body.appendChild(frame.text(doc, 'p', 'ss-detail-lede', note));
+      body.appendChild(frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.email.disconnected.rescan'), {
+        'data-email-rescan-note': 'true',
+      }));
       if (msMode) {
         const revokeCard = frame.el(doc, 'section', 'ss-disc-card', { 'data-microsoft-revoke-card': 'true' });
         revokeCard.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.microsoft.disconnected.revoke.note')));

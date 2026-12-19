@@ -192135,6 +192135,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.email.disconnected.rescan",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e72657363616e",
+      "namespace": "journal.window.sources.email.disconnected",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.email.discover.action",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e616374696f6e",
       "namespace": "journal.window.sources.email.discover",

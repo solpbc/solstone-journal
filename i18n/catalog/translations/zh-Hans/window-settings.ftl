@@ -4354,7 +4354,7 @@ journal.window.sources.email.connect.imap.trust.bullet1 = 你的 journal 使用�
 
 journal.window.sources.email.connect.imap.trust.bullet2 = 它会自动跳过草稿、垃圾箱和垃圾邮件文件夹。它会保留你写下的内容、回复所针对的那封邮件、你转发邮件的正文（每封均有大小上限）以及附件名称，还有它从你选择导入的附件中读取的内容（仅在你打开对应选项时保留原始文件）。
 
-journal.window.sources.email.connect.imap.trust.bullet3 = 你的 journal 在本机保存邮件头索引，以便加快扫描。断开连接会移除已保存的密码并停止同步；已有邮件会保留。
+journal.window.sources.email.connect.imap.trust.bullet3 = 你的 journal 在本机保存邮件头索引，以便加快扫描。断开连接会停止同步，并移除已保存的密码和邮件头索引；已有邮件会保留。
 
 journal.window.sources.email.connect.imap.trust.bullet4 = 如果你的提供商支持应用专用密码，为你的 journal 创建一个专用密码，以便随时在邮件提供商的账户设置中撤销它。
 
@@ -4380,7 +4380,7 @@ journal.window.sources.email.connect.trust.bullet1 = 你的 journal 使用只读
 
 journal.window.sources.email.connect.trust.bullet2 = 它会保留你写下的内容、回复所针对的那封邮件、你转发邮件的正文（每封均有大小上限）以及附件名称，还有它从你选择导入的附件中读取的内容（仅在你打开对应选项时保留原始文件）。它不保留原始邮件、完整邮件头或 HTML。
 
-journal.window.sources.email.connect.trust.bullet3 = 你的 journal 在本机保存邮件头索引，以便加快扫描。断开连接会移除你的应用专用密码并停止同步；已有邮件会保留。
+journal.window.sources.email.connect.trust.bullet3 = 你的 journal 在本机保存邮件头索引，以便加快扫描。断开连接会停止同步，并移除你的应用专用密码和邮件头索引；已有邮件会保留。
 
 journal.window.sources.email.connect.trust.bullet4 = 你可以随时在你的 Google 账户中撤销此应用专用密码。更改你的 Google 密码会自动撤销所有应用专用密码。
 
@@ -4390,7 +4390,7 @@ journal.window.sources.email.connect.trust.summary = 它的工作方式以及如
 
 journal.window.sources.email.connect.trust.surface = Google 应用专用密码会授予对你 Google 账户的完整访问权限，包括发送和删除邮件。你的 journal 只读取邮件，从不发送、标记已读、添加标签、移动或删除邮件。你的 journal 直接连接 Google，sol pbc 不参与登录和同步。
 
-journal.window.sources.email.disconnect.modal.body = 这会移除你的应用专用密码并停止同步新邮件。已在你的 journal 中的邮件会保留。
+journal.window.sources.email.disconnect.modal.body = 这会移除你的应用专用密码并停止同步新邮件。已在你的 journal 中的邮件会保留。你的 journal 还会移除其邮件头索引和你已保存的选择，因此以后重新连接时需要重新扫描邮箱并再次选择要导入的内容。
 
 journal.window.sources.email.disconnect.modal.title = 断开 Gmail？
 
@@ -4400,6 +4400,8 @@ journal.window.sources.email.disconnected.note = { $quantity ->
 }
 
 journal.window.sources.email.disconnected.note.none = Gmail 已断开连接。
+
+journal.window.sources.email.disconnected.rescan = 重新连接时，你的 journal 会重新扫描你的邮箱，由你选择要导入的内容。
 
 journal.window.sources.email.disconnected.reconnect = 重新连接 Gmail
 
@@ -4636,7 +4638,7 @@ journal.window.sources.email.files.originals.label = 同时保留原始文件
 
 journal.window.sources.email.files.originals.later = 已在你的 journal 中的文件仍只保留从中读取的内容。
 
-journal.window.sources.email.gmail.disconnect.modal.body = 已在你的 journal 中的邮件会保留。断开连接会停止这里的邮件同步，并移除你保存的 Google 登录。
+journal.window.sources.email.gmail.disconnect.modal.body = 已在你的 journal 中的邮件会保留。断开连接会停止这里的邮件同步，并移除你保存的 Google 登录。你的 journal 还会移除其邮件头索引和你已保存的选择，因此以后重新连接时需要重新扫描邮箱并再次选择要导入的内容。
 
 journal.window.sources.email.gmail.error.denied = 已在 Google 中取消登录。重试，或在下方使用 Google 应用专用密码。
 
@@ -4650,7 +4652,7 @@ journal.window.sources.email.gmail.error.scope = Google 返回的权限不是仅
 
 journal.window.sources.email.gmail.error.unavailable = 此 journal 无法保存 Google 登录。改在下方使用 Google 应用专用密码连接。
 
-journal.window.sources.email.gmail.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。
+journal.window.sources.email.gmail.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
 
 journal.window.sources.email.gmail.fold.provider = 如果你为 journal 选择了外部模型提供商，journal 发给该提供商的内容适用其条款。
 
@@ -4682,7 +4684,7 @@ journal.window.sources.email.gmail.needed.row = 此 journal 需要重新进行 G
 
 journal.window.sources.email.gmail.needed.row.nooffer = 此 journal 需要重新建立 Gmail 连接。目前没有新邮件进来；已在你的 journal 中的邮件会保留。使用应用专用密码连接。
 
-journal.window.sources.email.gmail.password.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或应用专用密码失效，已在你的 journal 中的邮件会保留。
+journal.window.sources.email.gmail.password.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或应用专用密码失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
 
 journal.window.sources.email.gmail.password.fold.revoke = 断开连接会移除你的应用专用密码并停止同步。你也可以随时在你的 Google 账户中撤销此应用专用密码；更改你的 Google 密码会自动撤销所有应用专用密码。
 
@@ -4760,7 +4762,7 @@ journal.window.sources.email.imap.attention.password.field = 新密码
 
 journal.window.sources.email.imap.attention.password.saved = 新密码已保存。
 
-journal.window.sources.email.imap.disconnect.modal.body = 这会移除你保存的密码并停止同步新邮件。已在你的 journal 中的邮件会保留。
+journal.window.sources.email.imap.disconnect.modal.body = 这会移除你保存的密码并停止同步新邮件。已在你的 journal 中的邮件会保留。你的 journal 还会移除其邮件头索引和你已保存的选择，因此以后重新连接时需要重新扫描邮箱并再次选择要导入的内容。
 
 journal.window.sources.email.imap.disconnect.modal.title = 断开邮箱连接？
 
@@ -4802,7 +4804,7 @@ journal.window.sources.email.oauth.attention.signin = 再次登录
 
 journal.window.sources.email.oauth.cancel = 取消登录
 
-journal.window.sources.email.oauth.disconnect.modal.body = 这会移除你保存的登录并停止同步新邮件。已在你的 journal 中的邮件会保留。
+journal.window.sources.email.oauth.disconnect.modal.body = 这会移除你保存的登录并停止同步新邮件。已在你的 journal 中的邮件会保留。你的 journal 还会移除其邮件头索引和你已保存的选择，因此以后重新连接时需要重新扫描邮箱并再次选择要导入的内容。
 
 journal.window.sources.email.oauth.error.callback = 该地址与此次登录尝试不匹配。从浏览器复制完整地址后重试。
 
@@ -7071,7 +7073,7 @@ journal.window.sources.email.microsoft.trust.surface = 你的 journal 只向 Mic
 
 journal.window.sources.email.microsoft.fold.scan = 你的 journal 先通过 Microsoft 的邮件接口读取邮件头，再只读取并保存你选择的邮件。在你选择之前，不会有任何内容进入你的 journal。
 
-journal.window.sources.email.microsoft.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Outlook 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。
+journal.window.sources.email.microsoft.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Outlook 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
 
 journal.window.sources.email.microsoft.fold.services = 如果你打开由 sol pbc 运营的可选服务，你导入的邮件会遵循各项服务的规则。加密备份会保存一份只有你能读取的加密副本。confidential processing 使用 sol pbc 运营的机密硬件；该服务不保留内容，没有人审阅，也不用于训练。专用网络通过无法读取流量内容的中继连接你的设备和你的 journal。solstone.me 是一个地址和无法读取流量内容的中继，供你在智能体应用中授予访问权限的智能体使用。
 
@@ -7121,7 +7123,7 @@ journal.window.sources.email.microsoft.code.expired = 该登录码在登录完�
 
 journal.window.sources.email.microsoft.code.new = 获取新登录码
 
-journal.window.sources.email.microsoft.switch.disconnected.note = 连接 Outlook 会替换 { $account } 已保存的选择和邮件头索引。已在你的 journal 中的邮件会保留；如果你以后重新连接 { $account }，你的 journal 会重新扫描并让你再次选择。
+journal.window.sources.email.microsoft.switch.disconnected.note = 已在你的 journal 中的邮件会保留。如果你以后重新连接 { $account }，你的 journal 会重新扫描它，由你选择要导入的内容。
 
 journal.window.sources.email.microsoft.switch.modal.title = 从 { $current } 切换到 Outlook？
 
@@ -7167,7 +7169,7 @@ journal.window.sources.email.microsoft.stopped.hint = 再次登录后，你的�
 
 journal.window.sources.email.microsoft.disconnect.modal.title = 断开 Outlook？
 
-journal.window.sources.email.microsoft.disconnect.modal.body = 这会移除你保存的 Microsoft 登录并停止同步新邮件。已在你的 journal 中的邮件会保留。要一并在 Microsoft 处移除 solstone 的权限，打开你的 Microsoft 应用权限。
+journal.window.sources.email.microsoft.disconnect.modal.body = 这会移除你保存的 Microsoft 登录并停止同步新邮件。已在你的 journal 中的邮件会保留。你的 journal 还会移除其邮件头索引和你已保存的选择，因此以后重新连接时需要重新扫描邮箱并再次选择要导入的内容。要一并在 Microsoft 处移除 solstone 的权限，打开你的 Microsoft 应用权限。
 
 journal.window.sources.email.microsoft.consent.manage.link = 打开 Microsoft 应用权限
 

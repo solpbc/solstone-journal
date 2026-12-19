@@ -5096,7 +5096,7 @@ journal.window.sources.email.connect.imap.trust.bullet1 = dein Journal verwendet
 
 journal.window.sources.email.connect.imap.trust.bullet2 = Entwürfe, Papierkorb und Spam-Ordner werden automatisch ausgelassen. dein Journal behält deinen eigenen Text, die Nachricht, auf die du geantwortet hast, und den Text weitergeleiteter Nachrichten, jeweils bis zu einer Größenbegrenzung. es behält auch die Namen der Anhänge und was es aus den Anhängen liest, die du übernehmen möchtest. die Originaldateien behält es nur, wenn du das einschaltest.
 
-journal.window.sources.email.connect.imap.trust.bullet3 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. beim Trennen wird dein gespeichertes Passwort entfernt und der Abgleich beendet. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.connect.imap.trust.bullet3 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. beim Trennen wird der Abgleich beendet, und dein gespeichertes Passwort und der Index der Kopfzeilen werden entfernt. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.connect.imap.trust.bullet4 = wenn dein Anbieter App-Passwörter unterstützt, erstelle ein eigenes für dein Journal. du kannst es jederzeit in den Kontoeinstellungen deines E-Mail-Anbieters widerrufen.
 
@@ -5122,7 +5122,7 @@ journal.window.sources.email.connect.trust.bullet1 = dein Journal prüft zuerst 
 
 journal.window.sources.email.connect.trust.bullet2 = es behält deine geschriebenen Worte, die Nachricht, auf die du geantwortet hast, den Text einer weitergeleiteten Nachricht (jeweils bis zu einer Größengrenze) und die Namen der Anhänge. Dazu kommt, was es aus den zur Übernahme ausgewählten Anhängen liest, und die Originaldateien nur, wenn du das einschaltest. Es behält weder Rohnachrichten noch vollständige Kopfzeilen noch HTML.
 
-journal.window.sources.email.connect.trust.bullet3 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du die Verbindung trennst, wird dein App-Passwort entfernt und der Abgleich stoppt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.connect.trust.bullet3 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du die Verbindung trennst, stoppt der Abgleich, und dein App-Passwort und der Index der Kopfzeilen werden entfernt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
 journal.window.sources.email.connect.trust.bullet4 = du kannst dieses App-Passwort jederzeit in deinem Google-Konto widerrufen. Wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
 
@@ -5132,7 +5132,7 @@ journal.window.sources.email.connect.trust.summary = wie das funktioniert und wi
 
 journal.window.sources.email.connect.trust.surface = ein Google-App-Passwort gibt vollen Zugriff auf dein Google-Konto, auch zum Senden und Löschen von E-Mails. Dein Journal liest nur. Es sendet, verschiebt und löscht nie E-Mails, markiert sie nie als gelesen und versieht sie nie mit Labels. Es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
 
-journal.window.sources.email.disconnect.modal.body = dein App-Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.disconnect.modal.body = dein App-Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
 journal.window.sources.email.disconnect.modal.title = Gmail trennen?
 
@@ -5143,6 +5143,8 @@ journal.window.sources.email.disconnected.note =
     }
 
 journal.window.sources.email.disconnected.note.none = Gmail ist getrennt.
+
+journal.window.sources.email.disconnected.rescan = wenn du erneut verbindest, prüft dein Journal dein Postfach neu und du wählst aus, was übernommen wird.
 
 journal.window.sources.email.disconnected.reconnect = Gmail erneut verbinden
 
@@ -5382,7 +5384,7 @@ journal.window.sources.email.files.originals.label = auch die Originaldateien be
 
 journal.window.sources.email.files.originals.later = bei Dateien, die schon in deinem Journal sind, bleibt nur erhalten, was daraus gelesen wurde.
 
-journal.window.sources.email.gmail.disconnect.modal.body = Nachrichten, die schon in deinem Journal sind, bleiben dort. wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt.
+journal.window.sources.email.gmail.disconnect.modal.body = Nachrichten, die schon in deinem Journal sind, bleiben dort. wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
 journal.window.sources.email.gmail.error.denied = die Anmeldung wurde bei Google abgebrochen. Versuch es erneut oder verwende unten ein Google-App-Passwort.
 
@@ -5396,7 +5398,7 @@ journal.window.sources.email.gmail.error.scope = Google hat eine andere Berechti
 
 journal.window.sources.email.gmail.error.unavailable = dieses Journal behält keine Google-Anmeldung. Verbinde es stattdessen unten mit einem Google-App-Passwort.
 
-journal.window.sources.email.gmail.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind.
+journal.window.sources.email.gmail.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
 journal.window.sources.email.gmail.fold.provider = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
 
@@ -5428,7 +5430,7 @@ journal.window.sources.email.gmail.needed.row = dieses Journal braucht eine neue
 
 journal.window.sources.email.gmail.needed.row.nooffer = dieses Journal braucht eine neue Verbindung zu Gmail. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach mit einem App-Passwort.
 
-journal.window.sources.email.gmail.password.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder das App-Passwort nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind.
+journal.window.sources.email.gmail.password.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder das App-Passwort nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
 journal.window.sources.email.gmail.password.fold.revoke = wenn du die Verbindung trennst, wird dein App-Passwort entfernt und der Abgleich stoppt. Du kannst dieses App-Passwort auch jederzeit in deinem Google-Konto widerrufen. Wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
 
@@ -5506,7 +5508,7 @@ journal.window.sources.email.imap.attention.password.field = neues Passwort
 
 journal.window.sources.email.imap.attention.password.saved = neues Passwort gespeichert.
 
-journal.window.sources.email.imap.disconnect.modal.body = dein gespeichertes Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.imap.disconnect.modal.body = dein gespeichertes Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
 journal.window.sources.email.imap.disconnect.modal.title = E-Mail trennen?
 
@@ -5550,7 +5552,7 @@ journal.window.sources.email.oauth.attention.signin = erneut anmelden
 
 journal.window.sources.email.oauth.cancel = Anmeldung abbrechen
 
-journal.window.sources.email.oauth.disconnect.modal.body = deine gespeicherte Anmeldung wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.email.oauth.disconnect.modal.body = deine gespeicherte Anmeldung wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
 journal.window.sources.email.oauth.error.callback = diese Adresse passt nicht zu diesem Anmeldeversuch. kopiere die vollständige Adresse aus deinem Browser und versuche es erneut.
 
@@ -7962,7 +7964,7 @@ journal.window.sources.email.microsoft.trust.surface = dein Journal bittet Micro
 
 journal.window.sources.email.microsoft.fold.scan = dein Journal liest über die Mail-Schnittstelle von Microsoft zuerst die Kopfzeilen und liest und speichert anschließend nur die Nachrichten, die du auswählst. vor deiner Auswahl gelangt nichts in dein Journal.
 
-journal.window.sources.email.microsoft.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. wenn du in Outlook eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt; wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind.
+journal.window.sources.email.microsoft.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. wenn du in Outlook eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt; wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
 journal.window.sources.email.microsoft.fold.services = wenn du optionale Dienste einschaltest, die von sol pbc betrieben werden, gelten für die E-Mails, die du übernimmst, die Regeln des jeweiligen Dienstes. die verschlüsselte Sicherung behält eine verschlüsselte Kopie, die nur du lesen kannst. die vertrauliche Verarbeitung nutzt vertrauliche Hardware, die sol pbc betreibt; der Dienst bewahrt keinen Inhalt auf, kein Mensch prüft ihn und nichts wird zum Trainieren verwendet. das private Netzwerk verbindet deine Geräte und dein Journal über ein blindes Relay. solstone.me ist eine Adresse und ein blindes Relay für Agenten, denen du in der Agenten-App Zugriff gibst.
 
@@ -8013,7 +8015,7 @@ journal.window.sources.email.microsoft.code.expired = dieser Anmeldecode ist abg
 
 journal.window.sources.email.microsoft.code.new = neuen Code anfordern
 
-journal.window.sources.email.microsoft.switch.disconnected.note = wenn du Outlook verbindest, werden die gespeicherte Auswahl und der Index der Kopfzeilen für { $account } ersetzt. Nachrichten, die schon in deinem Journal sind, bleiben dort; wenn du { $account } später erneut verbindest, prüft dein Journal das Postfach neu und lässt dich wieder wählen.
+journal.window.sources.email.microsoft.switch.disconnected.note = Nachrichten, die schon in deinem Journal sind, bleiben dort. wenn du { $account } später erneut verbindest, prüft dein Journal das Postfach neu und du wählst aus, was übernommen wird.
 
 journal.window.sources.email.microsoft.switch.modal.title = von { $current } zu Outlook wechseln?
 
@@ -8059,7 +8061,7 @@ journal.window.sources.email.microsoft.stopped.hint = deine Nachrichten und dein
 
 journal.window.sources.email.microsoft.disconnect.modal.title = Outlook trennen?
 
-journal.window.sources.email.microsoft.disconnect.modal.body = dadurch wird deine gespeicherte Microsoft-Anmeldung entfernt und es werden keine neuen E-Mails mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben dort. um die Berechtigung von solstone auch bei Microsoft zu entfernen, öffne deine Microsoft-App-Berechtigungen.
+journal.window.sources.email.microsoft.disconnect.modal.body = dadurch wird deine gespeicherte Microsoft-Anmeldung entfernt und es werden keine neuen E-Mails mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben dort. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird. um die Berechtigung von solstone auch bei Microsoft zu entfernen, öffne deine Microsoft-App-Berechtigungen.
 
 journal.window.sources.email.microsoft.consent.manage.link = Microsoft-App-Berechtigungen öffnen
 

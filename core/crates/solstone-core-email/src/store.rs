@@ -1482,6 +1482,90 @@ pub fn clear_deletion_guard(root: &Path) {
     let _ = fs::remove_file(root.join(DELETION_GUARD_REL));
 }
 
+/// The files the journal keeps only because it scanned the connected mailbox:
+/// the header index with its SQLite side files, the provider UID maps, the
+/// saved choice, and the deletion guard.
+fn mailbox_scan_paths(root: &Path) -> Vec<PathBuf> {
+    let index = header_cache_path(root);
+    let mut paths = vec![index.clone()];
+    for suffix in ["-wal", "-shm", "-journal"] {
+        let mut side = index.clone().into_os_string();
+        side.push(suffix);
+        paths.push(PathBuf::from(side));
+    }
+    paths.extend([
+        cache_dir(root).join("gmail-uids.json"),
+        cache_dir(root).join("microsoft-uids.json"),
+        root.join(DELETION_GUARD_REL),
+    ]);
+    paths
+}
+
+/// Whether anything kept from scanning a mailbox is still on disk.
+#[must_use]
+pub fn mailbox_scan_present(root: &Path) -> bool {
+    mailbox_scan_paths(root).iter().any(|p| p.exists()) || root.join(CHOICE_REL).exists()
+}
+
+/// Remove what the journal learned from scanning the mailbox. With
+/// `keep_landed_decisions` (an owner's disconnect), `decisions.jsonl` keeps only
+/// the rows for messages already brought in, which carry identifiers and
+/// locators, never correspondents or subjects: they keep a reconnect from
+/// bringing a second copy in and let mailbox deletions still be honoured.
+/// Without it (switching to another account), the decisions go too.
+///
+/// What the owner brought in (`landed.jsonl`, `parent_links.jsonl`, `runs.json`,
+/// attachment bookkeeping and the landed segments) is never touched. The
+/// caller holds the sync lock and the choice lock. A file already gone counts
+/// as removed. The index files go first; if any of them cannot be removed the
+/// error is returned before the saved choice and the decisions are touched, so
+/// a mailbox that stays connected keeps them.
+pub fn drop_mailbox_scan(root: &Path, keep_landed_decisions: bool) -> Result<()> {
+    fn remove(path: &Path, failed: &mut Vec<String>) {
+        match fs::remove_file(path) {
+            Ok(()) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => failed.push(format!(
+                "{}: {err}",
+                path.file_name()
+                    .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
+            )),
+        }
+    }
+    fn report(failed: &[String]) -> Result<()> {
+        if failed.is_empty() {
+            Ok(())
+        } else {
+            Err(EmailError::Storage(format!(
+                "could not remove the mailbox index: {}",
+                failed.join(", ")
+            )))
+        }
+    }
+    let mut failed = Vec::new();
+    for path in mailbox_scan_paths(root) {
+        remove(&path, &mut failed);
+    }
+    report(&failed)?;
+    remove(&root.join(CHOICE_REL), &mut failed);
+    let decisions = root.join(DECISIONS_REL);
+    if keep_landed_decisions && decisions.is_file() {
+        let landed = landed_key_set(&read_landed(root)?);
+        let kept: Vec<Decision> = read_decisions(root)?
+            .into_iter()
+            .filter(|d| landed.contains(&d.key))
+            .collect();
+        if kept.is_empty() {
+            remove(&decisions, &mut failed);
+        } else {
+            write_decisions(root, &kept)?;
+        }
+    } else {
+        remove(&decisions, &mut failed);
+    }
+    report(&failed)
+}
+
 /// Remove the transient fetched-bodies holding folder (`cache/email/bodies/`).
 pub fn clear_transient_bodies(root: &Path) {
     let dir = bodies_dir(root);

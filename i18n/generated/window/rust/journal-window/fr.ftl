@@ -26252,7 +26252,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657432 = il ignore automatiquement les dossiers des brouillons, de la corbeille et des indésirables. il conserve tes mots, le message auquel tu réponds et le texte des messages que tu transfères (chacun dans une limite de taille), les noms des pièces jointes et ce qu’il lit dans les pièces jointes que tu choisis de recevoir. il ne garde les fichiers d’origine que si tu actives cette option.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = ton journal conserve un index local des en-têtes pour accélérer les analyses. la déconnexion retire le mot de passe enregistré et arrête la synchronisation. les messages déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = ton journal conserve un index local des en-têtes pour accélérer les analyses. la déconnexion arrête la synchronisation et retire le mot de passe enregistré et l’index des en-têtes. les messages déjà dans ton journal y restent.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657434 = si ton fournisseur accepte les mots de passe d’application, crée-en un pour ton journal. tu pourras le révoquer à tout moment dans les paramètres de ton compte de messagerie.
 
@@ -26280,7 +26280,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657432 = il garde tes mots, le message auquel tu réponds et le texte des messages que tu transfères (avec une taille limite pour chacun), les noms des pièces jointes et ce qu’il lit dans celles que tu choisis (les fichiers d’origine seulement si tu l’actives). il ne garde ni messages bruts, ni en-têtes complets, ni HTML.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = ton journal conserve un index local des en-têtes pour accélérer les analyses. la déconnexion retire ton mot de passe d’application et arrête la synchronisation. les messages déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = ton journal conserve un index local des en-têtes pour accélérer les analyses. la déconnexion arrête la synchronisation et retire ton mot de passe d’application et l’index des en-têtes. les messages déjà dans ton journal y restent.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657434 = tu peux révoquer ce mot de passe d’application à tout moment dans ton compte Google. changer ton mot de passe Google révoque automatiquement tous les mots de passe d’application.
 
@@ -26290,7 +26290,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = ton journal utilise les e-mails que tu fais entrer pour la recherche, et les organise et les résume avec le modèle que tu as choisi. les agents ne peuvent les lire que là où tu leur donnes accès. les services facultatifs que tu actives pour tout ton journal traitent les e-mails comme tout le reste de son contenu.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = cela retire ton mot de passe d’application et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = cela retire ton mot de passe d’application et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e7469746c65 = déconnecter Gmail ?
 
@@ -26303,6 +26303,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563746
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Gmail est déconnecté.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e7265636f6e6e656374 = reconnecter Gmail
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e72657363616e = quand tu reconnectes ta boîte mail, ton journal l’analyse à nouveau et tu choisis ce qui entre.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e616374696f6e = trouver les paramètres
 
@@ -26546,7 +26548,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = pour les fichiers déjà dans ton journal, seul le contenu lu est conservé.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = les messages déjà dans ton journal y restent. la déconnexion arrête la synchronisation des e-mails ici et retire ta connexion Google enregistrée.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = les messages déjà dans ton journal y restent. la déconnexion arrête la synchronisation des e-mails ici et retire ta connexion Google enregistrée. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = la connexion a été annulée dans Google. réessaie ou utilise un mot de passe d’application Google ci-dessous.
 
@@ -26560,7 +26562,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = ce journal ne conserve pas de connexion Google. connecte-toi plutôt avec un mot de passe d’application Google ci-dessous.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = si tu as choisi un fournisseur de modèle externe pour ton journal, ses conditions s’appliquent à ce que ton journal lui envoie.
 
@@ -26592,7 +26594,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e6565646
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = ce journal a besoin d’une nouvelle connexion Gmail. aucun nouveau message n’arrive. les messages déjà présents restent. connecte-toi avec un mot de passe d’application.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si le mot de passe d’application cesse de fonctionner, les messages déjà présents restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si le mot de passe d’application cesse de fonctionner, les messages déjà présents restent. la déconnexion retire aussi l’index des en-têtes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e7265766f6b65 = la déconnexion retire ton mot de passe d’application et arrête la synchronisation. tu peux aussi le révoquer à tout moment dans ton compte Google. changer ton mot de passe Google révoque automatiquement tous les mots de passe d’application.
 
@@ -26670,7 +26672,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e7361766564 = nouveau mot de passe enregistré.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = cela retire ton mot de passe enregistré et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = cela retire ton mot de passe enregistré et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e7469746c65 = déconnecter la messagerie ?
 
@@ -26736,7 +26738,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = ouvrir les autorisations d’apps Microsoft
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = cela retire ta connexion Microsoft enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. pour retirer aussi l’autorisation de solstone chez Microsoft, ouvre tes autorisations d’apps Microsoft.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = cela retire ta connexion Microsoft enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre. pour retirer aussi l’autorisation de solstone chez Microsoft, ouvre tes autorisations d’apps Microsoft.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = déconnecter Outlook ?
 
@@ -26770,7 +26772,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = impossible de joindre Outlook pour l’instant. vérifie la connexion Internet de ton journal et réessaie.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Outlook, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Outlook, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = si tu as choisi un fournisseur de modèle externe pour ton journal, ses conditions s’appliquent à ce que ton journal lui envoie.
 
@@ -26840,7 +26842,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = se reconnecter avec Microsoft
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = connecter Outlook remplace le choix enregistré et l’index des en-têtes pour { $account }. les messages déjà dans ton journal y restent ; si tu reconnectes { $account } plus tard, ton journal relancera une analyse et te laissera choisir à nouveau.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = les messages déjà dans ton journal y restent. si tu reconnectes { $account } plus tard, ton journal l’analyse à nouveau et tu choisis ce qui entre.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = ton journal suit une seule boîte mail à la fois. connecter Outlook arrête la synchronisation pour { $current } et retire sa connexion enregistrée, son index des en-têtes et son choix enregistré.
 
@@ -26862,7 +26864,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e63616e63656c = annuler la connexion
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = cela retire ta connexion enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = cela retire ta connexion enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e63616c6c6261636b = cette adresse ne correspond pas à la tentative de connexion. copie l’adresse complète depuis ton navigateur et réessaie.
 

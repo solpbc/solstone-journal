@@ -69,7 +69,9 @@ pub fn preview(root: &Path, choice: &Choice, decisions: &[Decision]) -> Result<F
             answered.insert(k);
         }
     }
-    if sent.is_empty() {
+    // No index (a disconnected mailbox): nothing to preview, and opening it
+    // would create an empty one.
+    if sent.is_empty() || !store::header_cache_path(root).is_file() {
         return Ok(out);
     }
     let cache = HeaderCache::open(&store::header_cache_path(root))?;

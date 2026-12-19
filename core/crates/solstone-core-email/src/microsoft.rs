@@ -4855,7 +4855,7 @@ mod tests {
     }
 
     #[test]
-    fn disconnect_keeps_lock_preserves_uids_and_wins_against_concurrent_refresh() {
+    fn disconnect_keeps_lock_drops_uids_and_wins_against_concurrent_refresh() {
         let tmp = TempDir::new().unwrap();
         let root = tmp.path();
         let now = Timestamp::now();
@@ -4909,7 +4909,6 @@ mod tests {
             sync::run_sync(root, &mut src, now, &zone, SyncOptions::default()).unwrap();
         }
         assert!(uid_map_path(root).is_file());
-        let uids_before = fs::read(uid_map_path(root)).unwrap();
 
         // Simulate an in-flight sync holding sync.lock AND refreshing tokens concurrently with disconnect.
         let lock_path = root.join("config/microsoft-sign-in.json.lock");
@@ -4946,7 +4945,8 @@ mod tests {
         disc_handle.join().unwrap().unwrap();
 
         // After disconnect returns: zero sign-in tokens or renewal sidecar remain,
-        // .lock file was NOT unlinked, microsoft-uids.json and synced exchanges remain intact!
+        // .lock file was NOT unlinked, microsoft-uids.json went with the mailbox
+        // index, and synced exchanges remain intact.
         assert!(
             matches!(
                 custody::load(root, MICROSOFT_SIGN_IN_REL).unwrap(),
@@ -4964,8 +4964,138 @@ mod tests {
                 "disconnect must never unlink microsoft-sign-in.json.lock"
             );
         }
-        assert_eq!(fs::read(uid_map_path(root)).unwrap(), uids_before);
+        assert!(!uid_map_path(root).exists());
+        assert!(!store::header_cache_path(root).exists());
         assert_eq!(store::read_landed(root).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn outlook_reconnect_after_disconnect_scans_again_and_keeps_every_landed_exchange_once() {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        let now = Timestamp::now();
+        let zone = TimeZone::UTC;
+
+        let mut st = MockGraphState::standard("maya@outlook.com");
+        let mut parent = MockGraphMessage::new(
+            "IMM-PARENT",
+            "F-INBOX",
+            "alex@example.com",
+            "maya@outlook.com",
+            "Project kick-off",
+            "<p>Shall we start Monday?</p>",
+        );
+        parent.sent_iso = "2026-12-10T10:00:00Z".into();
+        st.messages.push(parent);
+        let mut reply = MockGraphMessage::new(
+            "IMM-REPLY",
+            "F-SENT",
+            "maya@outlook.com",
+            "alex@example.com",
+            "Re: Project kick-off",
+            "<p>Monday works.</p>",
+        );
+        reply.sent_iso = "2026-12-10T10:15:00Z".into();
+        reply.ext_in_reply_to_0x1042 = Some("<IMM-PARENT@outlook.test>".into());
+        st.messages.push(reply);
+        let mut note = MockGraphMessage::new(
+            "IMM-NOTE",
+            "F-SENT",
+            "maya@outlook.com",
+            "sam@example.com",
+            "Lunch",
+            "<p>Noon at the usual place.</p>",
+        );
+        note.sent_iso = "2026-12-11T09:00:00Z".into();
+        st.messages.push(note);
+        let http = MockGraphHttp::new(st);
+        let cfg = ImapConnectionConfig::microsoft_graph("maya@outlook.com", "sub-rc").unwrap();
+        let source = || {
+            open_mock_source(
+                root,
+                http.clone(),
+                "maya@outlook.com",
+                "sub-rc",
+                RecordingSleeper::default(),
+            )
+        };
+
+        let mut src = source();
+        sync::connect_and_verify_config(root, &cfg, &mut src, now).unwrap();
+        sync::run_header_scan(root, &mut src, now, &zone, false).unwrap();
+        sync::save_choice(
+            root,
+            RangePreset::All,
+            MessageType::ALL.to_vec(),
+            now,
+            &zone,
+        )
+        .unwrap();
+        let first = sync::run_sync(root, &mut src, now, &zone, SyncOptions::default()).unwrap();
+        assert_eq!(first.landed_messages, 2);
+        let landed = store::read_landed(root).unwrap();
+        let transcripts: Vec<Vec<u8>> = landed
+            .iter()
+            .map(|r| {
+                fs::read(
+                    root.join("chronicle")
+                        .join(&r.segment_rel)
+                        .join("conversation_transcript.jsonl"),
+                )
+                .unwrap()
+            })
+            .collect();
+        assert!(uid_map_path(root).is_file());
+        drop(src);
+
+        sync::disconnect(root, now).unwrap();
+        assert!(!uid_map_path(root).exists());
+        assert!(!store::header_cache_path(root).exists());
+        let landed_keys = store::landed_key_set(&landed);
+        let kept = store::read_decisions(root).unwrap();
+        assert!(kept.iter().all(|d| landed_keys.contains(&d.key)));
+        assert!(store::read_choice(root).unwrap().is_none());
+        assert_eq!(store::read_landed(root).unwrap(), landed);
+        let off = sync::status_snapshot(root, &zone).unwrap();
+        assert_eq!(off.phase, "disconnected");
+        assert_eq!(off.accounting.in_journal, 2);
+
+        // Reconnect: a fresh scan, a fresh choice, and two syncs. Nothing comes
+        // in twice and nothing already in the journal changes.
+        let mut src = source();
+        sync::connect_and_verify_config(root, &cfg, &mut src, now).unwrap();
+        assert!(!store::read_state(root).unwrap().scan_complete);
+        let scan = sync::run_header_scan(root, &mut src, now, &zone, false).unwrap();
+        assert!(scan.complete);
+        // The mock keeps its sign-in in memory, so read the stored phase
+        // rather than a status that also checks the sign-in on disk.
+        assert_eq!(store::read_state(root).unwrap().phase, "awaiting_choice");
+        sync::save_choice(
+            root,
+            RangePreset::All,
+            MessageType::ALL.to_vec(),
+            now,
+            &zone,
+        )
+        .unwrap();
+        for hours in [0, 2] {
+            let at = Timestamp::from_millisecond(now.as_millisecond() + hours * 3_600_000).unwrap();
+            let again = run_sync_with_test_deletions(root, &mut src, at, &zone).unwrap();
+            assert_eq!(again.landed_messages, 0);
+            assert_eq!(again.deleted_in_mailbox, 0);
+        }
+        assert_eq!(store::read_landed(root).unwrap(), landed);
+        let live = store::live_landed_map(root, &landed);
+        assert!(live.values().all(|v| *v));
+        for (rec, before) in landed.iter().zip(&transcripts) {
+            let now_bytes = fs::read(
+                root.join("chronicle")
+                    .join(&rec.segment_rel)
+                    .join("conversation_transcript.jsonl"),
+            )
+            .unwrap();
+            assert_eq!(&now_bytes, before, "{} changed after reconnect", rec.key);
+        }
     }
 
     #[test]

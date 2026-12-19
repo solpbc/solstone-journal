@@ -24850,7 +24850,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657432 = it skips drafts, trash, and junk folders automatically. it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names, plus what it reads from attached files you choose to bring in (and the original files only if you turn that on).
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = your journal keeps a local header index so scans stay fast. disconnecting removes your saved password and stops syncing; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = your journal keeps a local header index so scans stay fast. disconnecting stops syncing and removes your saved password and the header index; messages already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657434 = if your provider supports app passwords, create one dedicated to your journal so you can revoke it any time in your mail provider's account settings.
 
@@ -24878,7 +24878,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657432 = it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names, plus what it reads from attached files you choose to bring in (and the original files only if you turn that on). it does not keep raw messages, full headers, or HTML.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = your journal keeps a local header index so scans stay fast. disconnecting removes your app password and stops syncing; messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = your journal keeps a local header index so scans stay fast. disconnecting stops syncing and removes your app password and the header index; messages already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657434 = you can revoke this app password any time in your Google account. changing your Google password revokes all app passwords automatically.
 
@@ -24888,7 +24888,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = your journal uses the mail you bring in for search, and organizes and summarizes it with the model you chose. agents can read it only where you give them access. optional services you turn on for your whole journal treat email like everything else in it.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your app password and stops syncing new email. messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your app password and stops syncing new email. messages already in your journal stay. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e7469746c65 = disconnect Gmail?
 
@@ -24900,6 +24900,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563746
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Gmail is disconnected.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e7265636f6e6e656374 = reconnect Gmail
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e72657363616e = when you reconnect, your journal scans your mailbox again and you choose what comes in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e616374696f6e = find settings
 
@@ -25140,7 +25142,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = files already in your journal keep only what was read from them.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = sign-in was cancelled in Google. try again, or use a Google app password below.
 
@@ -25154,7 +25156,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = this journal isn't keeping a Google sign-in. connect with a Google app password below instead.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay. disconnecting also removes the header index.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
 
@@ -25186,7 +25188,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e6565646
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = this journal needs a fresh Gmail connection. nothing new is coming in; messages already in your journal stay. connect with an app password.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or the app password stops working, messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or the app password stops working, messages already in your journal stay. disconnecting also removes the header index.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e7265766f6b65 = disconnecting removes your app password and stops syncing. you can also revoke this app password any time in your Google account; changing your Google password revokes all app passwords automatically.
 
@@ -25264,7 +25266,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e7361766564 = new password saved.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved password and stops syncing new email. messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved password and stops syncing new email. messages already in your journal stay. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e7469746c65 = disconnect email?
 
@@ -25327,7 +25329,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = open Microsoft app permissions
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved Microsoft sign-in and stops syncing new email. messages already in your journal stay. to remove solstone's permission at Microsoft too, open your Microsoft app permissions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved Microsoft sign-in and stops syncing new email. messages already in your journal stay. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in. to remove solstone's permission at Microsoft too, open your Microsoft app permissions.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = disconnect Outlook?
 
@@ -25360,7 +25362,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = couldn't reach Outlook right now. check your journal's internet connection and try again.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Outlook removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = your journal keeps a local header index so scans stay fast. deleting an email in Outlook removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay. disconnecting also removes the header index.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
 
@@ -25429,7 +25431,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = sign in with Microsoft again
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = connecting Outlook replaces the saved choice and header index for { $account }. messages already in your journal stay; if you reconnect { $account } later, your journal will scan and let you choose again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = messages already in your journal stay. if you reconnect { $account } later, your journal scans it again and you choose what comes in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = your journal follows one mailbox at a time. connecting Outlook stops syncing { $current } and drops its saved sign-in, header index, and saved choice.
 
@@ -25451,7 +25453,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e63616e63656c = cancel sign-in
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved sign-in and stops syncing new email. messages already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = this removes your saved sign-in and stops syncing new email. messages already in your journal stay. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e63616c6c6261636b = that address didn't match this sign-in attempt. copy the full address from your browser and try again.
 

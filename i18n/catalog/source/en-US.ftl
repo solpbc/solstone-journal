@@ -25956,7 +25956,7 @@ journal.window.sources.email.gmail.trust.surface = your journal asks Google only
 
 journal.window.sources.email.gmail.fold.scan = your journal checks your mailbox through Google's mail interface to index headers first, and saves only the messages you choose. nothing lands in your journal until you choose.
 
-journal.window.sources.email.gmail.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
+journal.window.sources.email.gmail.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay. disconnecting also removes the header index.
 
 journal.window.sources.email.gmail.fold.storage.hardware = your Google sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
 
@@ -25988,7 +25988,7 @@ journal.window.sources.email.gmail.password.fold.summary = how an app password w
 
 journal.window.sources.email.gmail.password.fold.scan = your journal uses read-only IMAP commands to scan headers first, then reads only the messages you choose.
 
-journal.window.sources.email.gmail.password.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or the app password stops working, messages already in your journal stay.
+journal.window.sources.email.gmail.password.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Gmail removes it from your journal as your mailbox syncs; if you disconnect or the app password stops working, messages already in your journal stay. disconnecting also removes the header index.
 
 journal.window.sources.email.gmail.password.fold.revoke = disconnecting removes your app password and stops syncing. you can also revoke this app password any time in your Google account; changing your Google password revokes all app passwords automatically.
 
@@ -26021,7 +26021,7 @@ journal.window.sources.email.gmail.switch.receipt = switched to sign in with Goo
 journal.window.sources.email.gmail.signout.warning = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
 journal.window.sources.email.gmail.recover.warning = switching to an app password removes your saved Google sign-in.
 journal.window.sources.email.gmail.signin.warning = if Google gives your journal access but your journal can't use the sign-in, it asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for the account you choose.
-journal.window.sources.email.gmail.disconnect.modal.body = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in.
+journal.window.sources.email.gmail.disconnect.modal.body = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in.
 
 journal.window.sources.email.gmail.stopped.row = this Google sign-in stopped working. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
 
@@ -26085,7 +26085,7 @@ journal.window.sources.email.microsoft.trust.surface = your journal asks Microso
 
 journal.window.sources.email.microsoft.fold.scan = your journal reads headers first through Microsoft's mail interface, then reads and saves only the messages you choose. nothing lands in your journal until you choose.
 
-journal.window.sources.email.microsoft.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Outlook removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
+journal.window.sources.email.microsoft.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Outlook removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay. disconnecting also removes the header index.
 
 journal.window.sources.email.microsoft.fold.services = if you turn on optional services operated by sol pbc, mail you bring in follows each service's rules. encrypted backup keeps an encrypted copy only you can read. confidential processing uses confidential hardware sol pbc operates; the service retains no content, no human reviews it, and nothing is used to train. private network connects your devices and your journal over a blind relay. solstone.me is an address and blind relay for agents you give access to in the agents app.
 
@@ -26142,7 +26142,7 @@ journal.window.sources.email.switch.banner = current mailbox: { $account }. swit
 
 journal.window.sources.email.switch.banner.back = keep { $account }
 
-journal.window.sources.email.microsoft.switch.disconnected.note = connecting Outlook replaces the saved choice and header index for { $account }. messages already in your journal stay; if you reconnect { $account } later, your journal will scan and let you choose again.
+journal.window.sources.email.microsoft.switch.disconnected.note = messages already in your journal stay. if you reconnect { $account } later, your journal scans it again and you choose what comes in.
 
 journal.window.sources.email.microsoft.switch.modal.title = switch from { $current } to Outlook?
 
@@ -26188,7 +26188,7 @@ journal.window.sources.email.microsoft.stopped.hint = your messages and choice s
 
 journal.window.sources.email.microsoft.disconnect.modal.title = disconnect Outlook?
 
-journal.window.sources.email.microsoft.disconnect.modal.body = this removes your saved Microsoft sign-in and stops syncing new email. messages already in your journal stay. to remove solstone's permission at Microsoft too, open your Microsoft app permissions.
+journal.window.sources.email.microsoft.disconnect.modal.body = this removes your saved Microsoft sign-in and stops syncing new email. messages already in your journal stay. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in. to remove solstone's permission at Microsoft too, open your Microsoft app permissions.
 
 journal.window.sources.email.microsoft.consent.manage.link = open Microsoft app permissions
 
@@ -26312,7 +26312,7 @@ journal.window.sources.email.connect.trust.bullet1 = your journal uses read-only
 
 journal.window.sources.email.connect.trust.bullet2 = it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names, plus what it reads from attached files you choose to bring in (and the original files only if you turn that on). it does not keep raw messages, full headers, or HTML.
 
-journal.window.sources.email.connect.trust.bullet3 = your journal keeps a local header index so scans stay fast. disconnecting removes your app password and stops syncing; messages already in your journal stay.
+journal.window.sources.email.connect.trust.bullet3 = your journal keeps a local header index so scans stay fast. disconnecting stops syncing and removes your app password and the header index; messages already in your journal stay.
 
 journal.window.sources.email.connect.trust.bullet4 = you can revoke this app password any time in your Google account. changing your Google password revokes all app passwords automatically.
 
@@ -26646,7 +26646,7 @@ journal.window.sources.email.attention.password.saved = new app password saved.
 
 journal.window.sources.email.disconnect.modal.title = disconnect Gmail?
 
-journal.window.sources.email.disconnect.modal.body = this removes your app password and stops syncing new email. messages already in your journal stay.
+journal.window.sources.email.disconnect.modal.body = this removes your app password and stops syncing new email. messages already in your journal stay. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in.
 
 journal.window.sources.email.disconnected.note = { $quantity ->
         [one] Gmail is disconnected. 1 message already in your journal stays.
@@ -26654,6 +26654,8 @@ journal.window.sources.email.disconnected.note = { $quantity ->
     }
 
 journal.window.sources.email.disconnected.note.none = Gmail is disconnected.
+
+journal.window.sources.email.disconnected.rescan = when you reconnect, your journal scans your mailbox again and you choose what comes in.
 
 journal.window.sources.email.disconnected.reconnect = reconnect Gmail
 
@@ -26667,7 +26669,7 @@ journal.window.sources.email.connect.imap.trust.bullet1 = your journal uses read
 
 journal.window.sources.email.connect.imap.trust.bullet2 = it skips drafts, trash, and junk folders automatically. it keeps the words you wrote, the message a reply answered, the text of a message you forwarded (each up to a size limit), and attachment names, plus what it reads from attached files you choose to bring in (and the original files only if you turn that on).
 
-journal.window.sources.email.connect.imap.trust.bullet3 = your journal keeps a local header index so scans stay fast. disconnecting removes your saved password and stops syncing; messages already in your journal stay.
+journal.window.sources.email.connect.imap.trust.bullet3 = your journal keeps a local header index so scans stay fast. disconnecting stops syncing and removes your saved password and the header index; messages already in your journal stay.
 
 journal.window.sources.email.connect.imap.trust.bullet4 = if your provider supports app passwords, create one dedicated to your journal so you can revoke it any time in your mail provider's account settings.
 
@@ -26760,7 +26762,7 @@ journal.window.sources.email.imap.attention.password.saved = new password saved.
 
 journal.window.sources.email.imap.disconnect.modal.title = disconnect email?
 
-journal.window.sources.email.imap.disconnect.modal.body = this removes your saved password and stops syncing new email. messages already in your journal stay.
+journal.window.sources.email.imap.disconnect.modal.body = this removes your saved password and stops syncing new email. messages already in your journal stay. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in.
 
 journal.window.sources.email.imap.disconnected.note = { $quantity ->
         [one] email is disconnected. 1 message already in your journal stays.
@@ -26903,7 +26905,7 @@ journal.window.sources.email.oauth.attention.alert = your mail sign-in needs to 
 
 journal.window.sources.email.oauth.attention.signin = sign in again
 
-journal.window.sources.email.oauth.disconnect.modal.body = this removes your saved sign-in and stops syncing new email. messages already in your journal stay.
+journal.window.sources.email.oauth.disconnect.modal.body = this removes your saved sign-in and stops syncing new email. messages already in your journal stay. your journal also removes its header index and your saved choice, so reconnecting later means scanning your mailbox again and choosing what comes in.
 
 journal.window.sources.email.imap.row.attention.oauth = your mail sign-in needs to be renewed. nothing new is coming in.
 

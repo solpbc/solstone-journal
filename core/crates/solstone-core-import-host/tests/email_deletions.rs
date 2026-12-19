@@ -1942,6 +1942,93 @@ fn permanent_deletion_confirms_on_second_sync_not_first_while_trash_removes_on_f
 }
 
 #[test]
+fn reconnect_after_disconnect_honours_a_mailbox_deletion_and_keeps_everything_else() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+
+    // A general IMAP server with no object ids, so keys are Message-ID hashes
+    // (`mid:`) and nothing about a message can be read back from its key.
+    let mut mb = MultiFolderFakeMailbox::new();
+    mb.add_folder("INBOX", FolderRole::Inbox, 10);
+    mb.add_folder("Sent", FolderRole::Sent, 20);
+    let mut keys = Vec::new();
+    for (idx, (oid, token)) in [
+        ("rc-1", "token_reconnect_cedar"),
+        ("rc-2", "token_reconnect_birch"),
+        ("rc-3", "token_reconnect_aspen"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let day: Timestamp = format!("2026-11-{:02}T10:00:00-07:00", 18 + idx)
+            .parse()
+            .unwrap();
+        mb.push_msg(
+            "Sent",
+            oid,
+            "maya@example.test",
+            "sam@example.test",
+            "Reconnect case",
+            day.as_millisecond(),
+            &format!("Body with {token}."),
+        );
+        let msg = mb.folders[1].messages.last_mut().unwrap();
+        msg.header.email_id = None;
+        msg.header.key = msg.header.compute_stable_key();
+        assert!(msg.header.key.starts_with("mid:"));
+        keys.push(msg.header.key.clone());
+    }
+
+    setup_connected_imap(root, "maya@example.test", &mut mb, now, &tz);
+    let r0 = run_full_sync_source(root, &mut mb, now, &tz);
+    assert_eq!(r0.landed_messages, 3);
+    scan_journal(root, true).unwrap();
+
+    sync::disconnect(root, now).unwrap();
+    assert!(!store::header_cache_path(root).exists());
+    assert_eq!(store::read_landed(root).unwrap().len(), 3);
+
+    // Deleted in the mailbox while the journal was disconnected.
+    mb.permanent_delete(&keys[1]);
+
+    // Reconnect: scan again, choose again, then two syncs an hour apart.
+    setup_connected_imap(root, "maya@example.test", &mut mb, now, &tz);
+    let r1 = run_full_sync_source(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(1),
+        &tz,
+    );
+    assert_eq!(r1.landed_messages, 0, "nothing comes in twice");
+    assert_eq!(
+        r1.deleted_in_mailbox, 0,
+        "a permanent deletion waits for a second sighting"
+    );
+    let r2 = run_full_sync_source(
+        root,
+        &mut mb,
+        now + jiff::SignedDuration::from_hours(2),
+        &tz,
+    );
+    assert_eq!(r2.landed_messages, 0);
+    assert_eq!(r2.deleted_in_mailbox, 1);
+    scan_journal(root, true).unwrap();
+    assert!(query_hits(root, "token_reconnect_birch").is_empty());
+    assert!(!query_hits(root, "token_reconnect_cedar").is_empty());
+    assert!(!query_hits(root, "token_reconnect_aspen").is_empty());
+    let left: Vec<String> = store::read_landed(root)
+        .unwrap()
+        .into_iter()
+        .map(|r| r.key)
+        .collect();
+    assert_eq!(left.len(), 2);
+    assert!(left.contains(&keys[0]) && left.contains(&keys[2]));
+}
+
+#[test]
 fn renamed_folder_messages_are_neither_removed_nor_held_forever() {
     let dir = TempDir::new().unwrap();
     let root = dir.path();

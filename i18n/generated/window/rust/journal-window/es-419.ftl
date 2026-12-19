@@ -26252,7 +26252,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657432 = omite automáticamente las carpetas de borradores, papelera y correo no deseado. guarda lo que escribiste, el mensaje al que respondiste, el texto de un mensaje que reenviaste (cada uno hasta un límite de tamaño) y los nombres de los adjuntos. también guarda lo que lee de los archivos adjuntos que elijas agregar (y los originales solo si activas esa opción).
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. al desconectar, se quita la contraseña guardada y se detiene la sincronización. los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657433 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. al desconectar, se detiene la sincronización y se quitan la contraseña guardada y el índice de encabezados. los mensajes que ya están en tu diario se quedan.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e696d61702e74727573742e62756c6c657434 = si tu proveedor admite contraseñas de aplicación, crea una exclusiva para tu diario. podrás revocarla cuando quieras en la configuración de la cuenta de tu proveedor de correo.
 
@@ -26280,7 +26280,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657432 = guarda lo que escribiste, el mensaje al que respondiste, el texto de los mensajes que reenviaste (cada uno hasta un límite de tamaño) y los nombres de los adjuntos. también guarda lo que lee de los adjuntos que elijas agregar (y los archivos originales solo si activas esa opción). no guarda los mensajes sin procesar, los encabezados completos ni el HTML.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. al desconectar, se quita la contraseña de aplicación y se detiene la sincronización. los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657433 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. al desconectar, se detiene la sincronización y se quitan la contraseña de aplicación y el índice de encabezados. los mensajes que ya están en tu diario se quedan.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e62756c6c657434 = puedes revocar esta contraseña de aplicación cuando quieras desde tu cuenta de Google. al cambiar tu contraseña de Google se revocan automáticamente todas las contraseñas de aplicación.
 
@@ -26290,7 +26290,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = tu diario usa el correo que agregas para la búsqueda, y lo organiza y resume con el modelo que elegiste. los agentes solo pueden leerlo donde les des acceso. los servicios opcionales que activas para todo tu diario tratan el correo como todo lo demás que contiene.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu contraseña de aplicación y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu contraseña de aplicación y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e7469746c65 = ¿desconectar Gmail?
 
@@ -26303,6 +26303,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563746
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e6e6f74652e6e6f6e65 = Gmail está desconectado.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e7265636f6e6e656374 = volver a conectar Gmail
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e65637465642e72657363616e = cuando vuelvas a conectar, tu diario revisa tu buzón de nuevo y tú eliges qué agregar.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e616374696f6e = buscar configuración
 
@@ -26546,7 +26548,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = de los archivos que ya están en tu diario solo se conserva lo que se leyó.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = los mensajes que ya están en tu diario se quedan. al desconectar, se detiene la sincronización de correo aquí y se quita tu acceso guardado a Google.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = los mensajes que ya están en tu diario se quedan. al desconectar, se detiene la sincronización de correo aquí y se quita tu acceso guardado a Google. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = se canceló el inicio de sesión en Google. vuelve a intentarlo o usa una contraseña de aplicación de Google abajo.
 
@@ -26560,7 +26562,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = este diario no guarda el acceso a Google. conéctate con una contraseña de aplicación de Google abajo.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Gmail, se quita de tu diario al sincronizar el buzón. si desconectas el correo o el acceso deja de funcionar, los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Gmail, se quita de tu diario al sincronizar el buzón. si desconectas el correo o el acceso deja de funcionar, los mensajes que ya están en tu diario se quedan. al desconectar, también se quita el índice de encabezados.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = si elegiste un proveedor de modelos externo para tu diario, sus términos se aplican a lo que tu diario le envía.
 
@@ -26592,7 +26594,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e6565646
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = este diario necesita una nueva conexión con Gmail. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Gmail, se quita de tu diario al sincronizar el buzón. si desconectas el correo o la contraseña de aplicación deja de funcionar, los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Gmail, se quita de tu diario al sincronizar el buzón. si desconectas el correo o la contraseña de aplicación deja de funcionar, los mensajes que ya están en tu diario se quedan. al desconectar, también se quita el índice de encabezados.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e7265766f6b65 = al desconectar, se quita tu contraseña de aplicación y se detiene la sincronización. también puedes revocar esta contraseña de aplicación cuando quieras desde tu cuenta de Google. al cambiar la contraseña de Google se revocan automáticamente todas las contraseñas de aplicación.
 
@@ -26670,7 +26672,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e7361766564 = se guardó la contraseña nueva.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu contraseña guardada y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu contraseña guardada y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e646973636f6e6e6563742e6d6f64616c2e7469746c65 = ¿desconectar el correo?
 
@@ -26736,7 +26738,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f6e73656e742e6d616e6167652e6c696e6b = abrir los permisos de apps de Microsoft
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu acceso guardado a Microsoft y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. para quitar también el permiso de solstone en Microsoft, abre los permisos de apps de tu cuenta de Microsoft.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu acceso guardado a Microsoft y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar. para quitar también el permiso de solstone en Microsoft, abre los permisos de apps de tu cuenta de Microsoft.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e646973636f6e6e6563742e6d6f64616c2e7469746c65 = ¿desconectar Outlook?
 
@@ -26770,7 +26772,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6572726f722e756e726561636861626c65 = no se pudo conectar con Outlook en este momento. revisa la conexión a internet de tu diario y vuelve a intentarlo.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Outlook, se quita de tu diario al sincronizar el buzón. si desconectas el correo o el acceso deja de funcionar, los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e696e646578 = tu diario guarda un índice local de encabezados para que las revisiones sean rápidas. cuando eliminas un correo en Outlook, se quita de tu diario al sincronizar el buzón. si desconectas el correo o el acceso deja de funcionar, los mensajes que ya están en tu diario se quedan. al desconectar, también se quita el índice de encabezados.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e70726f7669646572 = si elegiste un proveedor de modelos externo para tu diario, sus términos se aplican a lo que tu diario le envía.
 
@@ -26840,7 +26842,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e73746f707065642e7369676e696e = volver a iniciar sesión con Microsoft
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = conectar Outlook reemplaza la selección guardada y el índice de encabezados de { $account }. los mensajes que ya están en tu diario se quedan. si vuelves a conectar { $account } más adelante, tu diario revisará el buzón y te dejará elegir de nuevo.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e646973636f6e6e65637465642e6e6f7465 = los mensajes que ya están en tu diario se quedan. si vuelves a conectar { $account } más adelante, tu diario revisa el buzón de nuevo y tú eliges qué agregar.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e6368616e6765 = tu diario sigue un buzón a la vez. conectar Outlook detiene la sincronización de { $current } y quita su acceso guardado, su índice de encabezados y su selección guardada.
 
@@ -26862,7 +26864,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e617474656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e63616e63656c = cancelar inicio de sesión
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu acceso guardado y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu acceso guardado y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan. tu diario también quita su índice de encabezados y tu selección guardada, así que volver a conectar más adelante implica revisar de nuevo el buzón y elegir qué agregar.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e63616c6c6261636b = esa dirección no coincide con este intento de iniciar sesión. copia la dirección completa de tu navegador y vuelve a intentarlo.
 
