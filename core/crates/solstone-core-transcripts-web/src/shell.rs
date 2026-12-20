@@ -89,7 +89,11 @@ pub(crate) async fn day(
     }
 }
 pub(crate) async fn workspace() -> Response {
-    workspace_response()
+    workspace_response(crate::WORKSPACE.bytes)
+}
+
+pub(crate) async fn memories_workspace() -> Response {
+    workspace_response(include_bytes!(concat!(env!("OUT_DIR"), "/memories.html")))
 }
 
 pub(crate) async fn script() -> Response {

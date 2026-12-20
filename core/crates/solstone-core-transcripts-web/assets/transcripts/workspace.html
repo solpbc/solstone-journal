@@ -4570,7 +4570,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   padding: 8px 14px;
 }
 /* Day browser. Container width is the space left by the dashboard rail. */
-.tr-browse-toggle, .tr-b-top .tr-b-filter, :is(#trBrowse, .tr-b-film, .tr-b-aside, #trBrowseNav, #trBrowseNearby, .tr-b-dialog) button {
+.tr-b-top .tr-b-filter, :is(#trBrowse, .tr-b-film, .tr-b-aside, #trBrowseNav, #trBrowseNearby, .tr-b-dialog) button {
   background: none;
   color: var(--ink);
   font: inherit;
@@ -4585,13 +4585,6 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-.tr-browse-toggle { color: var(--orange-ink); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 600px) {
-  .tr-wrap:not(.tr-browsing) .tr-day-head { column-gap: 4px; }
-  .tr-wrap:not(.tr-browsing) .tr-browse-toggle { font-size: .8rem; padding-inline: 2px; }
-  .tr-wrap:not(.tr-browsing) .tr-stretch-btn { padding-inline: 8px; }
-}
-.tr-wrap:has(.tr-picking) .tr-browse-toggle { display: none; }
 .tr-wrap.tr-browsing {
   --tr-reserve: 20px;
   box-sizing: border-box;
@@ -4627,7 +4620,6 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-browsing .tr-day-head { flex: 1; justify-content: flex-end; border: 0; background: none; margin: 0; padding: 0; gap: 4px; }
 .tr-browsing .tr-day-title:has(.tr-day-latest[hidden]) { display: none; }
 .tr-browsing .tr-day-latest { padding: 4px; }
-.tr-browsing .tr-browse-toggle { color: var(--ink-soft); background: none; font-size: .82rem; font-weight: 450; }
 .tr-browsing .tr-b-top .date-nav-content__bar { gap: 0; }
 .tr-browsing .tr-b-top :is(.date-nav-content__trigger,.date-nav-content__arrow) {
   border: 0; background: transparent; box-shadow: none; color: var(--ink); padding-inline: 6px;
@@ -4635,7 +4627,6 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-browsing .tr-b-top .date-nav-content__trigger { font-weight: 600; }
 @container (max-width: 490px) {
   .tr-browsing .tr-b-top { padding: 0 3px; gap: 0; }
-  .tr-browsing .tr-browse-toggle { padding: 2px 6px; }
   .tr-browsing .tr-b-top .date-nav-content__trigger { font-size: .9rem; padding-inline: 2px; }
   .tr-browsing .date-nav-content__icon { display: none; }
 }
@@ -4698,7 +4689,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   .tr-browsing.tr-b-ready.tr-has-entry .tr-card { grid-template-columns: minmax(324px, 46%) minmax(0, 1fr); }
   .tr-browsing.tr-b-ready #trContent { border-inline-start: 1px solid var(--hairline-2); }
 }
-.tr-browsing :is(button, input, summary):focus-visible, .tr-browse-toggle:focus-visible {
+.tr-browsing :is(button, input, summary):focus-visible {
   outline: 2px solid var(--orange-ink);
   outline-offset: -2px;
 }
@@ -4742,7 +4733,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   #trBrowse .tr-b-sources .tr-b-glyph { display: none; }
 }
 #trBrowseNav .tr-b-details[hidden] { display: none; }
-#trBrowseNav .tr-b-details { font-size: .86rem; color: var(--ink-soft); padding-inline: 4px; }
+#trBrowseNav .tr-b-details { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: .86rem; color: var(--ink-soft); padding-inline: 4px; }
 #trBrowseNearby summary span { margin-inline-start: 8px; }
 @container (max-width: 515px) {
   #trBrowse .tr-b-views button { padding-inline: 7px; gap: 5px; }
@@ -4758,33 +4749,57 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 }
 #trBrowse .tr-b-time { font-weight: 600; font-size: 1.04rem; }
 .tr-browsing :is(#trBrowse,.tr-b-aside,#trBrowseNav,.tr-b-dialog) button.tr-b-arrow { font-size: 1.5rem; }
-#trBrowseNav:not([hidden]) { position: sticky; top: 0; z-index: 2; background: inherit; flex-wrap: nowrap; gap: 0; }
-#trBrowseNav .tr-b-back { color: var(--orange-ink); display: inline-flex; align-items: center; gap: 4px; padding-inline: 4px; font-size: .83rem; }
-@container (684px <= width < 960px) {
-  #trBrowseNav .tr-b-back .tr-b-back-name { display: none; }
-  #trBrowseNav .tr-b-back { justify-content: center; }
-}
-@container (min-width: 960px) {
-  #trBrowseNav .tr-b-back .tr-b-glyph { display: none; }
+#trBrowseNav:not([hidden]) { position: sticky; top: 0; z-index: 2; background: var(--paper); flex-wrap: nowrap; gap: 0; }
+#trBrowseNav .tr-b-back { color: var(--orange-ink); display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding-inline: 4px; font-size: .9rem; font-weight: 600; }
+#trBrowseNav .tr-b-steps { display: flex; align-items: center; background: var(--panel); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--hairline); }
+#trBrowseNav .tr-b-steps button { border-radius: 50%; padding: 0; }
+#trBrowseNav .tr-b-compact { display: none; }
+#trBrowseNav .tr-b-position { font-size: .8rem; font-weight: 550; line-height: 1.15; font-variant-numeric: tabular-nums; text-align: center; overflow-wrap: anywhere; }
+@container (min-width: 684px) {
+  #trBrowseNav .tr-b-back > :not(:first-child) { display: none; }
 }
 #trBrowseNav .tr-header { margin-inline-end: auto; min-width: 0; padding: 6px; }
 #trBrowseNav .tr-header > div { min-width: 0; }
 #trBrowseNav .tr-copy-stream-btn { border: 0; background: transparent; flex-shrink: 0; }
 #trBrowseNav .tr-title { font-size: .88rem; font-weight: 500; color: var(--ink-soft); line-height: 1.25; }
 #trBrowseNav .tr-range-text { font-size: .93rem; font-weight: 600; color: var(--ink); margin: -4px 0 0; }
-#trBrowseNav .tr-b-details:not([hidden]) ~ .tr-b-arrow { flex: none; }
 #trBrowseNav:has(.tr-b-details:not([hidden])) .tr-header { display: none; }
 #trBrowseNav .tr-b-details { margin-inline-end: auto; }
 @container (min-width: 684px) {
   #trBrowseNav .tr-b-back { order: 1; padding: 4px 10px; }
-  #trBrowseNav .tr-b-arrow { order: 2; }
+  #trBrowseNav .tr-b-steps { flex-shrink: 0; }
 }
 @container (width < 684px) {
-  #trBrowseNav:not([hidden]) { flex-wrap: wrap; }
-  #trBrowseNav .tr-b-back { margin-inline-end: auto; }
-  #trBrowseNav .tr-b-back .tr-b-glyph { display: none; }
-  #trBrowseNav .tr-header { order: 1; width: 100%; padding: 0 0 4px; }
+  .tr-browsing.tr-reading.tr-b-ready .tr-b-top { display: none; }
+  #trBrowseNav:not([hidden]) {
+    flex-wrap: wrap; padding: 6px; row-gap: 5px;
+    background: color-mix(in srgb, var(--orange) 6%, var(--paper));
+    border-bottom: 1px solid var(--hairline);
+  }
+  #trBrowseNav .tr-b-back { margin-inline-end: auto; max-width: 36%; text-align: start; padding-inline: 6px 10px; }
+  #trBrowseNav .tr-b-back, #trBrowseNav .tr-b-steps { border-radius: 24px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--hairline); }
+  #trBrowseNav .tr-b-back > :first-child { display: none; }
+  #trBrowseNav .tr-b-back .tr-b-glyph { flex: none; }
+  #trBrowseNav .tr-b-steps { max-width: 60%; }
+  #trBrowseNav .tr-b-position { font-size: .78rem; font-weight: 500; }
+  #trBrowseNav .tr-header { order: 1; width: 100%; padding: 0 6px; }
   #trBrowseNav .tr-header > div { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 0 6px; }
+  #trBrowseNav .tr-range-text { margin: 0; font-size: .85rem; }
+}
+@container day (max-width: 400px) {
+  #trBrowseNav .tr-b-return-time { display: none; }
+  #trBrowseNav .tr-b-steps { max-width: calc(100% - 136px); }
+}
+@container day (width < 355px) {
+  #trBrowseNav .tr-b-position { display: none; }
+  #trBrowseNav .tr-b-compact { display: block; text-align: center; font-size: .75rem; }
+  #trBrowseNav .tr-b-back { padding-inline: 4px; font-size: .83rem; }
+  #trBrowseNav .tr-b-steps { max-width: calc(100% - 124px); }
+}
+@container day (684px <= width < 830px) {
+  #trBrowseNav:not([hidden]) { flex-wrap: wrap; justify-content: flex-end; padding: 4px; }
+  #trBrowseNav .tr-header { order: 2; width: 100%; padding-block: 0; }
+  #trBrowseNav .tr-header > div { flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; }
   #trBrowseNav .tr-range-text { margin: 0; font-size: .85rem; }
 }
 .tr-browsing :is(#trBrowseNearby,.tr-b-untimed) summary { cursor: pointer; min-height: 44px; padding: 12px; color: var(--orange-ink); font-size: .87rem; }
@@ -4858,8 +4873,8 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-b-mark[data-kind=both] { background: linear-gradient(var(--success) 50%,var(--warn) 50%); }
 .tr-b-mix { display: flex; gap: 2px; height: 4px; width: 100%; }
 .tr-b-mix i { flex: 1; border-radius: 1px; }
-.tr-b-cursor { position: absolute; top: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 7px solid var(--ink); }
-.tr-b-region { position: absolute; inset-block: 0; box-shadow: inset 0 0 0 2px var(--ink); background: color-mix(in srgb, var(--orange) 18%, transparent); }
+.tr-b-cursor { position: absolute; pointer-events: none; top: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 7px solid var(--orange-ink); z-index: 1; }
+.tr-b-region { position: absolute; inset-block: 0; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--orange-ink); background: color-mix(in srgb, var(--orange) 24%, transparent); }
 #trBrowse input.tr-b-slider { position: absolute; inset: 0 0 auto; width: 100%; height: 46px; padding: 0; margin: 0; opacity: .01; cursor: ew-resize; }
 .tr-b-coverage:focus-within .tr-b-marks { outline: 2px solid var(--orange-ink); }
 .tr-b-tip { position: absolute; background: var(--ink); color: var(--paper); top: 6px; padding: 6px 9px; border-radius: 6px; pointer-events: none; }
@@ -4984,7 +4999,6 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
       <h1 class="tr-day-heading" data-date-nav-heading></h1>
       <p class="tr-day-latest" id="trDayLatest" hidden></p>
     </div>
-    <button type="button" id="trBrowseToggle" class="tr-browse-toggle" aria-controls="trBrowse">{{journal.window.transcripts.browse.try}}</button>
     <button type="button" id="trStretchBtn" class="tr-stretch-btn" hidden><span data-stretch-icon aria-hidden="true"></span><span data-stretch-label></span></button>
   </div>
   </div>

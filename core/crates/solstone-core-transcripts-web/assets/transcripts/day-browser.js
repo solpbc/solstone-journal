@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-// A second navigator for the existing reader. Only the Transcripts mount owns
-// the day, recordings, media, tabs, linked moments and cancellation on disposal.
+// Memories shares the reader, linked moments and mount lifetime with Transcripts.
 (() => {
   'use strict';
 
@@ -33,8 +32,9 @@
   }
   // Pictograms shared by the day key, source menu, entries and view switcher.
   const paths = {
+    top: 'M5 4h14M12 20V8M6 14l6-6 6 6',
     close: 'M5 5l14 14M19 5L5 19',
-    left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', down: 'M6 9l6 6 6-6',
+    left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6',
     hours: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     list: 'M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1',
     filter: 'M3 7h6m4 0h8M3 17h11m4 0h3M9 4v6h4V4zM14 14v6h4v-6Z',
@@ -53,9 +53,9 @@
     el.setAttribute('aria-hidden', 'true');
     return el;
   }
-  function arrow(key, delta, act, disabled) {
+  function arrow(key, delta, act, disabled, icon) {
     const b = button(render(key), () => act(delta), 'arrow', '');
-    b.append(glyph(delta < 0 ? 'left' : 'right'));
+    b.append(glyph(icon || (delta < 0 ? 'left' : 'right')));
     b.disabled = disabled;
     return b;
   }
@@ -94,7 +94,6 @@
 
   function mount(ctx, host) {
     const byId = id => document.getElementById(id);
-    const toggle = byId('trBrowseToggle');
     const root = byId('trBrowse');
     const wrap = root.closest('.tr-wrap');
     const nav = byId('trBrowseNav');
@@ -109,7 +108,9 @@
     const top = wrap.querySelector('.tr-b-top');
     const filter = button(render('sources'), pickSource, 'filter');
     filter.prepend(glyph('filter'));
-    filter.hidden = true;
+    root.hidden = false;
+    wrap.classList.add('tr-browsing');
+    if (header) nav.append(header);
     top?.append(filter);
     root.parentElement.append(overview);
     const { clock, identity, minutes } = host;
@@ -121,7 +122,6 @@
     dialog.setAttribute('aria-labelledby', heading.id);
     dialog.append(box('bar', heading, button(render('close'), () => dialog.close(), 'arrow', '×')), detail);
 
-    let active = false;
     let displayDay = '';
     let mode = 'list', lane = '', at = 0, span = 60, cursor = 0, line = 0;
     let rows = [], sources = [], shown = [], current = null;
@@ -244,16 +244,12 @@
     function writeAddress(push = false, clear = false) {
       const u = new URL(window.location.href);
       const q = u.searchParams;
-      if (active) {
-        q.set('view', mode);
-        q.set('from', String(at));
-        q.set('span', String(span));
-        q.set('minute', String(cursor));
-        if (lane) q.set('source', lane); else q.delete('source');
-        if (line) q.set('line', String(line)); else q.delete('line');
-      } else {
-        for (const key of ['view', 'from', 'span', 'minute', 'source', 'line']) q.delete(key);
-      }
+      q.set('view', mode);
+      q.set('from', String(at));
+      q.set('span', String(span));
+      q.set('minute', String(cursor));
+      if (lane) q.set('source', lane); else q.delete('source');
+      if (line) q.set('line', String(line)); else q.delete('line');
       if (clear) {
         q.delete('stream');
         u.hash = '';
@@ -262,41 +258,11 @@
       if (u.href !== window.location.href) ctx.history[push ? 'push' : 'replace'](href);
     }
 
-    function applyMode(on) {
-      active = on;
-      filter.hidden = !on;
-      if (header) {
-        if (on) nav.append(header);
-        else nav.after(header);
-      }
-      wrap.classList.toggle('tr-browsing', on);
-      root.hidden = !on;
-      toggle.textContent = render(on ? 'original' : 'try');
-      toggle.setAttribute('aria-expanded', String(on));
-      if (!on) {
-        cancelPreviews();
-        resetFilm();
-        nearby.replaceChildren();
-        preview.clear();
-        failures.clear();
-        overview.replaceChildren();
-        dialog.close();
-        nav.hidden = nearby.hidden = true;
-        wrap.classList.remove('tr-reading', 'tr-has-entry');
-        root.replaceChildren();
-        reader.scrollTop = 0;
-      }
-    }
     function restore() {
       const q = new URLSearchParams(window.location.search);
       const next = q.get('view');
-      if (!modes.includes(next)) {
-        if (active) applyMode(false);
-        return;
-      }
-      applyMode(true);
       const { range } = host.state();
-      mode = next;
+      mode = modes.includes(next) ? next : 'list';
       span = validSpan(+q.get('span')) ? +q.get('span') : 60;
       const number = (key, fallback, max) => /^\d+$/.test(q.get(key)) ? clamp(Number(q.get(key)), max) : fallback;
       at = number('from', clamp(range.start, 1440 - span), 1440 - span);
@@ -372,7 +338,7 @@
       writeAddress(true, true);
       draw(true);
       const previous = Array.from(root.querySelectorAll('.tr-b-scroll [data-row]')).find(el => el.dataset.row === id);
-      (previous || root.querySelector('.tr-b-time'))?.focus({ preventScroll: true });
+      (previous || root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
     }
 
     function showDialog(name, ...nodes) {
@@ -712,7 +678,7 @@
             const url = new URL(window.location.href);
             url.searchParams.delete('stream');
             url.searchParams.set('view', 'list');
-            const href = '/app/transcripts/' + d.day + url.search;
+            const href = '/app/memories/' + d.day + url.search;
             if (!window.solRouter?.navigate?.(href)) window.location.href = href;
           }, 'option');
           const title = window.DateNav.controlLabel(d.day);
@@ -776,14 +742,24 @@
         const title = reader.querySelector('.tr-title');
         title.tabIndex = -1;
         title.focus({ preventScroll: true });
-      }, 'details', '↑ ' + (current.start === null ? '' : clock(cursor)));
+      }, 'details', '');
+      details.append(glyph('top'));
+      if (current.start !== null) details.append(element('span', 'return-time', clock(cursor)));
       details.hidden = reader.scrollTop < 50;
       const exit = button(render('back'), back, 'back');
-      exit.setAttribute('aria-label', render('back'));
+      exit.setAttribute('aria-label', render('back') + ' · ' + window.DateNav.controlLabel(displayDay));
       exit.title = render('back');
-      exit.replaceChildren(glyph('close'), element('span', 'back-name', render('back')));
-      nav.replaceChildren(exit, details,
-        arrow('prev', -1, step, index <= 0), arrow('next', 1, step, index < 0 || index >= list.length - 1));
+      const date = window.DateNav.controlLabel(displayDay, undefined, true);
+      exit.replaceChildren(glyph('close'), glyph('left'), element('span', 'back-name', date));
+      const position = render('position', { current: String(index + 1), total: String(list.length) });
+      const compact = element('span', 'compact', (index + 1) + ' / ' + list.length);
+      compact.setAttribute('aria-hidden', 'true');
+      const steps = box('steps',
+        arrow('prev', -1, step, index <= 0, 'up'), element('span', 'position', position), compact,
+        arrow('next', 1, step, index < 0 || index >= list.length - 1, 'down'));
+      steps.setAttribute('role', 'group');
+      steps.setAttribute('aria-label', position);
+      nav.replaceChildren(exit, details, steps);
       if (header) nav.insertBefore(header, details);
       nearby.replaceChildren();
       if (current.start === null) return;
@@ -826,7 +802,6 @@
     }
 
     function draw(reset = false, reveal = false) {
-      if (!active) return;
       const state = host.state();
       const restoreSlider = !reset && document.activeElement?.classList.contains('tr-b-slider');
       const expanded = !reset && root.querySelector('.tr-b-untimed')?.open;
@@ -894,7 +869,7 @@
       }
       if (!onlyDates && mode === 'previews') root.append(box('lines'));
       const failed = box('failed', element('span', '', render('previewserror')),
-        button(render('retry'), () => host.reload(at, span)));
+        button(render('retry'), () => host.reload()));
       failed.hidden = true;
       root.append(failed);
       const list = box('scroll');
@@ -959,7 +934,6 @@
         }
         restore();
       }
-      if (!active) return;
       collect(data);
       if (reason === 'pending' || reason === 'ready') {
         preview.clear();
@@ -989,31 +963,12 @@
       }
       draw(changed || reason === 'selection', changed || reason === 'selection' || reason === 'history' || reason === 'ready');
     }
-    toggle.addEventListener('click', () => {
-      const data = host.state();
-      if (data.picking) return;
-      applyMode(!active);
-      if (active) {
-        collect(data);
-        const length = data.range.end - data.range.start;
-        span = validSpan(length) ? length : 60;
-        at = clamp(data.range.start, 1440 - span);
-        cursor = current?.start ?? at;
-        if (current?.start != null && !inWindow(current, at, at + span)) position(cursor);
-        reading = !!current;
-        lane = '';
-        mode = 'list';
-        line = 0;
-      }
-      writeAddress(true);
-      host.reload(at, span);
-    });
     ctx.onDispose(() => {
       cancelPreviews();
       weekRead?.abort();
       dialog.close();
     });
-    return { sync, resetFilm, placeFilm, active: () => active, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
+    return { sync, resetFilm, placeFilm, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
   }
 
   window.TranscriptBrowser = { mount };

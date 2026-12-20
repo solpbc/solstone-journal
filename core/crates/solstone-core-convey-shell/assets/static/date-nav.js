@@ -246,11 +246,13 @@
     return label;
   }
 
-  function controlLabel(day, now) {
+  function controlLabel(day, now, compact = false) {
     const activeNow = now !== undefined ? now : currentNow();
     const target = dateFromDay(day);
     if (!target) return '';
-    let label = `${WEEKDAYS_SHORT[target.getDay()]}, ${MONTHS_SHORT[target.getMonth()]} ${target.getDate()}`;
+    const date = `${MONTHS_SHORT[target.getMonth()]} ${target.getDate()}`;
+    if (compact) return date;
+    let label = `${WEEKDAYS_SHORT[target.getDay()]}, ${date}`;
     if (target.getFullYear() !== nowYear(activeNow)) {
       label += ` '${String(target.getFullYear()).slice(-2)}`;
     }
@@ -344,6 +346,7 @@
   }
 
   function apiBase() {
+    if (state.appName === 'memories') return '/app/transcripts/';
     return `/app/${state.appName || 'transcripts'}/`;
   }
 
@@ -605,6 +608,7 @@
     ['map', 'journal.window.view.map.date.count'],
     ['speakers', 'journal.window.view.speakers.date.count'],
     ['transcripts', 'journal.window.view.transcripts.date.count'],
+    ['memories', 'journal.window.view.transcripts.date.count'],
   ]);
 
   function selectedUnit() {
@@ -783,6 +787,8 @@
 
   function canNavigateDay(delta) {
     if (!state.day) return false;
+    // Recording coverage is a hint. Photos and locations can exist outside it.
+    if (state.appName === 'memories') return delta < 0 || state.day < nowDayKey(currentNow());
     if (delta < 0) {
       if (!state.coverage) return false;
       return compareDay(state.day, state.coverage.start) > 0;
@@ -796,6 +802,10 @@
   }
 
   function canNavigatePanel(delta) {
+    if (state.appName === 'memories' && state.zoom !== 'years') {
+      if (delta < 0) return true;
+      return state.zoom === 'days' ? state.month < nowMonthKey(currentNow()) : state.year < nowYear(currentNow());
+    }
     if (state.zoom === 'days' || state.zoom === 'weeks') {
       if (delta > 0 && allowFutureDates()) return true;
       if (!state.coverage) return false;
@@ -990,6 +1000,10 @@
     ]));
     button.textContent = label;
     button.style.setProperty('--intensity', String(heatIntensity(normalized, state.currentMax || 0)));
+    if (state.appName === 'memories' && !normalized) {
+      disabled = String(value) > nowDayKey(currentNow()).slice(0, String(value).length);
+      button.setAttribute('aria-label', label);
+    }
     button.disabled = disabled;
     button.tabIndex = disabled ? -1 : -1;
     if (selected) button.classList.add('date-nav-content__cell--selected');
@@ -1003,7 +1017,7 @@
       meta.textContent = quantityLabel;
       button.appendChild(meta);
     } else {
-      button.title = quantityLabel;
+      if (state.appName !== 'memories' || normalized) button.title = quantityLabel;
     }
     return button;
   }

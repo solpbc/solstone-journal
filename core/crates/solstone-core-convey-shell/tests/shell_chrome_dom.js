@@ -943,7 +943,8 @@ asyncCase('more page groups every served view except more', async () => {
 
   const groupNames = (group) => root.querySelectorAll('[data-focus="' + group + '"] .more-card')
     .map((card) => card.getAttribute('data-app-name'));
-  assert.deepStrictEqual(groupNames('keeps'), ['home', 'experiences', 'activities', 'transcripts', 'items', 'map', 'body', 'year', 'search']);
+  assert.deepStrictEqual(groupNames('keeps'), ['home', 'experiences', 'activities', 'transcripts', 'memories', 'items', 'map', 'body', 'year', 'search']);
+  assert.strictEqual(root.querySelector('[data-pin-view="memories"]').getAttribute('aria-pressed'), 'false');
   assert.deepStrictEqual(groupNames('shape'), ['entities', 'speakers', 'curation']);
   assert.deepStrictEqual(groupNames('runs'), ['thinking', 'health', 'network', 'sources', 'agents', 'backup', 'import', 'export', 'stats', 'settings', 'support', 'notifications']);
   const names = root.querySelectorAll('.more-card').map((card) => card.getAttribute('data-app-name'));

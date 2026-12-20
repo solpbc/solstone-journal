@@ -4011,6 +4011,9 @@ mod tests {
         assert!(deleted["trash"]["id"].is_string(), "{deleted}");
 
         for (path, expected) in [
+            ("/app/memories/", StatusCode::OK),
+            ("/app/memories/workspace", StatusCode::OK),
+            ("/app/memories/20260731", StatusCode::OK),
             ("/app/transcripts/", StatusCode::OK),
             ("/app/transcripts/api/open-day", StatusCode::OK),
             ("/app/transcripts/workspace", StatusCode::OK),

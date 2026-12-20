@@ -810,7 +810,6 @@ function createTranscriptsDOM(options = {}) {
   content.id = 'trContent';
   card.classList.add('tr-wrap');
   modalPart('section', 'trBrowse', card, true);
-  modalPart('button', 'trBrowseToggle', card);
   modalPart('div', 'trBrowseNav', content, true);
   modalPart('div', 'trBrowseNearby', content, true);
   doc.body.appendChild(content);
@@ -1280,10 +1279,11 @@ async function createEnvironment(
   loadWindowCatalog(context);
   vm.runInContext(apiSource, context);
   vm.runInContext(drawerSource, context);
+  windowObj.DateNav = { controlLabel: day => day };
   vm.runInContext(viewRuntimeSource, context);
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/transcripts/day-browser.js'), 'utf8'), context);
   vm.runInContext(scriptSource, context);
-  let mounted = await vm.runInContext("window.SolViews.mount('transcripts')", context);
+  let mounted = await vm.runInContext("window.SolViews.mount(window.SolViews.routeOf(window.location).view)", context);
 
   mountedViews.push(windowObj.SolViews);
 
@@ -4897,7 +4897,7 @@ test('browser uses one overview and batches only preview reads, including identi
   }));
   segments.push({ ...segments[0], stream: 'untimed', timing: 'date_only', start_sec: null, end_sec: null });
   segments.push({ ...segments[0], stream: 'point', timing: 'moment', start_sec: 36000, end_sec: 36000 });
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=previews&from=540&span=60',
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=previews&from=540&span=60',
     'analyzed', false, segments, { visibleTiles: true });
   const list = () => env.doc.querySelectorAll('.tr-b-card');
   assert.strictEqual(list().length, 53);
@@ -4924,23 +4924,27 @@ test('browser uses one overview and batches only preview reads, including identi
   assert.strictEqual(getActiveTab(env.doc), null);
 });
 
-test('browser is opt-in, and selecting a location uses the same reader', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false,
+test('each dashboard route reads only its own inventory, including a location-only day', async () => {
+  const classic = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list');
+  assert.ok(classic.requested.some(s => s.includes('/api/day/')));
+  assert.ok(!classic.requested.some(s => s.includes('/api/browser/')));
+  const env = await createEnvironment('https://journal.example/app/memories/20200115', 'analyzed', false,
     [{ stream: 'phone', key: '092500_0', start: '09:25', end: '09:25', types: [], timing: 'moment', location_only: true, location_readings: 8 }]);
-  assert.ok(!env.requested.some(s => s.includes('/api/browser/')));
-  env.doc.getElementById('trBrowseToggle').dispatchEvent({ type: 'click' });
-  await env.flushHashchanges();
+  assert.strictEqual(env.requested.filter(s => s.includes('/api/browser/day/')).length, 1);
+  assert.ok(!env.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/')));
   assert.strictEqual(new URL(env.window.location.href).searchParams.get('view'), 'list');
   assert.ok(env.doc.querySelector('.tr-b-row').textContent.includes('8'));
   assert.strictEqual(env.doc.querySelector('.tr-b-map-link').href, '/app/map/20200115#stream=phone&segment=092500_0');
   env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
   assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'phone');
-  env.doc.getElementById('trBrowseToggle').dispatchEvent({ type: 'click' });
-  assert.ok(!new URL(env.window.location.href).searchParams.has('view'));
+  assert.ok(env.doc.querySelector('.tr-b-position').textContent.includes('1'));
+  assert.ok(env.doc.querySelectorAll('.tr-b-steps button').every(b => b.disabled));
+  env.doc.querySelector('.tr-b-back').dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.window.location.pathname, '/app/memories/20200115');
 });
 
 test('browser suppresses trash on a failed recording, even after reopening that same recording while loading', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660');
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660');
   const open = () => env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
   open();
   await env.flushHashchanges();
@@ -4960,7 +4964,7 @@ test('browser suppresses trash on a failed recording, even after reopening that 
 test('browser steps an unaligned window, and ignores delayed previews on either outcome', async () => {
   for (const fail of [false, true]) {
     let finish;
-    const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=690',
+    const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=690',
       'analyzed', false, null, {
         visibleTiles: true,
         previewAnswer: picks => new Promise((resolve, reject) => {
@@ -4985,11 +4989,10 @@ test('browser steps an unaligned window, and ignores delayed previews on either 
   }
 });
 
-test('browser keeps a 90 minute range through a round trip to the original view', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=630&span=90');
-  const toggle = env.doc.getElementById('trBrowseToggle');
-  for (let i = 0; i < 2; i++) {
-    toggle.dispatchEvent({ type: 'click' });
+test('browser keeps a 90 minute range through a round trip to previews', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=630&span=90');
+  for (const i of [1, 0]) {
+    env.doc.querySelectorAll('.tr-b-views button')[i].dispatchEvent({ type: 'click' });
     await env.flushHashchanges();
   }
   const query = new URL(env.window.location.href).searchParams;
@@ -5008,7 +5011,9 @@ test('changing view while the original day body is arriving discards both outcom
         }) }),
     });
     assert.ok(finish);
-    env.doc.getElementById('trBrowseToggle').dispatchEvent({ type: 'click' });
+    env.window.SolViews.dispose();
+    env.window.history.replaceState({}, '', '/app/memories/20200115');
+    await env.window.SolViews.mount('memories');
     await env.flushHashchanges();
     const before = env.doc.querySelectorAll('.tr-b-row').length;
     assert.ok(before > 0);
@@ -5020,7 +5025,7 @@ test('changing view while the original day body is arriving discards both outcom
 
 test('history closes and cancels a delayed comparison before painting another interval', async () => {
   let finish;
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'analyzed', false, null, {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660', 'analyzed', false, null, {
     compareAnswer: () => new Promise(resolve => {
       finish = () => resolve({ ok: true, status: 200, json: async () => ({
         days: [{ day: '20200114', count: 1, cues: [{ text: 'previous comparison' }] }]
@@ -5042,7 +5047,7 @@ test('history closes and cancels a delayed comparison before painting another in
 test('a clocked Glow frame opens the second card on its own tab', async () => {
   const seg = { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow',
     types: ['glow'], data_state: { glow: 'analyzed' } };
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660&stream=phone_glow#111500_30/frames/111505',
+  const env = await createEnvironment('https://journal.example/app/memories/20261210?view=list&from=660&stream=phone_glow#111500_30/frames/111505',
     'analyzed', false, [seg]);
   await env.releasePendingSegmentGets('analyzed', {
     ...seg, segment_key: seg.key, day: '20261210', parts: { camera_frames: true },
@@ -5060,7 +5065,7 @@ test('a clocked Glow frame opens the second card on its own tab', async () => {
 });
 
 test('seeking a minute keeps an unaligned interval and clears unrelated details', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=645&span=90',
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=645&span=90',
     'analyzed', false, [{ stream: 'desk', key: '110000_300', start: '11:00', end: '11:05', types: ['screen'] }]);
   env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
   const slider = env.doc.querySelector('.tr-b-slider');
@@ -5074,7 +5079,7 @@ test('seeking a minute keeps an unaligned interval and clears unrelated details'
 });
 
 test('a date-only selection does not offer an empty interval or a clock', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&source=notes',
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&source=notes',
     'analyzed', false, [{ stream: 'notes', key: '120000_0', timing: 'date_only', types: ['markdown'] }]);
   assert.ok(env.doc.querySelector('.tr-b-untimed .tr-b-row'));
   assert.ok(!env.doc.querySelector('.tr-b-clock'));
@@ -5083,7 +5088,7 @@ test('a date-only selection does not offer an empty interval or a clock', async 
 });
 
 test('the final minute of a custom interval stays within the day', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=0&span=105');
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=0&span=105');
   const slider = env.doc.querySelector('.tr-b-slider');
   slider.value = '1439';
   slider.dispatchEvent({ type: 'change' });
@@ -5096,7 +5101,7 @@ test('the final minute of a custom interval stays within the day', async () => {
 
 test('a clocked written preview reveals the right message within a shared minute', async () => {
   const seg = conversationSegments()[3];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=previews&from=1080',
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=previews&from=1080',
     'analyzed', false, [seg], { journalClock: seededJournalClock('America/Denver'),
       journalFormat: seededJournalFormat({ 'import.chatgpt': 'chat label' }),
       visibleTiles: true, previewAnswer: () => [{ ...seg, lines: ['05', '35'].map(s =>
@@ -5126,7 +5131,7 @@ test('the day browser keeps photo groups scoped to visible members on the same s
     segments: [...frames, { ...frames[0], stream: 'photos' }],
     photo_groups: [{ stream: 'import.image', members: [...frames, { key: '114700_0' }] }],
   };
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=previews&from=660',
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=previews&from=660',
     'analyzed', false, null, { journalClock: clockAt(), dayAnswer: () => Promise.resolve({ ok: true, status: 200,
       json: async () => JSON.parse(JSON.stringify(live)) }) });
   assert.strictEqual(env.doc.querySelectorAll('.tr-b-sheet').length, 1);
@@ -5162,7 +5167,7 @@ test('the day browser keeps photo groups scoped to visible members on the same s
 test('a surviving audio recording drops the previously visible photo and its pending read', async () => {
   const live = { segments: [{ stream: 'photos', key: '114500_300', start: '11:45', end: '11:50',
     types: ['audio', 'image'], visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/test' } }] };
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660',
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660',
     'analyzed', false, null, { journalClock: clockAt(),
       dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
   env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
@@ -5182,7 +5187,7 @@ test('a surviving audio recording drops the previously visible photo and its pen
 test('today refresh retires a neighbouring image even when the original selection survives', async () => {
   const other = { stream: 'photos', key: '114800_300', start: '11:48', end: '11:53', types: ['audio', 'image'] };
   const live = { segments: [SHOT_SEGMENTS[0], other] };
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660',
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660',
     'analyzed', false, null, { journalClock: clockAt(), journalFormat: shotFormat(),
       dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
   env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
@@ -5206,7 +5211,7 @@ test('today refresh retires a neighbouring image even when the original selectio
 test('an old analysis poll cannot draw private media over a replacement with the same identity', async () => {
   const live = { segments: [{ stream: 'photos', key: '114500_300', start: '11:45', end: '11:50',
     types: ['audio', 'image'], data_state: { audio: 'analyzed', image: 'analyzing' } }] };
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660',
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660',
     'analyzed', true, null, { journalClock: clockAt(),
       dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
   env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
@@ -5233,7 +5238,7 @@ test('an old analysis poll cannot draw private media over a replacement with the
 
 test('today refresh keeps a selected entry across arrivals and clears it on removal', async () => {
   const live = { segments: [{ stream: 'room', key: '114500_300', start: '11:45', end: '11:50', types: ['audio'] }] };
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660',
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660',
     'analyzed', false, null, { journalClock: clockAt(),
       dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
   const tick = async () => {

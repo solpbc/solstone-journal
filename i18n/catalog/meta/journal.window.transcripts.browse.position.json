@@ -1,0 +1,25 @@
+{
+  "description": "Entry position in the Memories reader.",
+  "context": "Shown between previous and next entry buttons. current is the 1-based position and total is the number of entries for the selected sources that day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "362c2b82398ddfacb414a740e7e2cfecee2bda948813f714b12d4aad428fddf1",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

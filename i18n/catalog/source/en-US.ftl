@@ -32244,10 +32244,6 @@ journal.window.backup.history.details = about this backup
 
 journal.window.backup.verification.passed = no problems found in the data checked
 
-journal.window.transcripts.browse.try = try the new look
-
-journal.window.transcripts.browse.original = original view
-
 journal.window.transcripts.browse.list = list
 
 journal.window.transcripts.browse.previews = previews
@@ -32343,3 +32339,13 @@ journal.window.transcripts.browse.body = body
 journal.window.transcripts.browse.none = no entries
 
 journal.window.transcripts.browse.prompt = choose an entry to read it here.
+
+journal.window.view.memories.label = memories
+
+journal.window.view.memories.description = photos, conversations and places from a day in your journal
+
+journal.window.view.memories.source = from your devices and imports
+
+journal.window.loading.memories = loading memories…
+
+journal.window.transcripts.browse.position = entry { $current } of { $total }

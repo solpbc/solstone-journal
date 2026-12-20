@@ -1,0 +1,16 @@
+{
+  "description": "More card description in the journal's view.memories view.",
+  "context": "Journal window, view.memories view. More card description.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1eb0a209f916ac95dc41c412c4315e59430731327d8de14028d13ee1ee377305",
+  "max_length": 91,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
