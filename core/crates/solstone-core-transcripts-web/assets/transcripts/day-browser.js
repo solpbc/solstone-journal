@@ -101,6 +101,14 @@
       return members.length > 1 ? members.map(r => r.seg) : null;
     }
 
+    function scrollToEntry(entry) {
+      if (!entry.getBoundingClientRect || !reader.clientHeight) return;
+      const bounds = entry.getBoundingClientRect();
+      const viewport = reader.getBoundingClientRect();
+      if (bounds.top >= viewport.top + 56 && bounds.bottom <= viewport.bottom) return;
+      const anchor = Math.max(56, (viewport.height - bounds.height) / 2);
+      reader.scrollTop += bounds.top - viewport.top - anchor;
+    }
     function revealMoment(container, moment, reveal) {
       const key = moment.clock;
       const selector = '.tr-group-item[data-clock],.tr-glow-frame-card-meta span,.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)';
@@ -112,7 +120,7 @@
         if (header?.getAttribute('aria-expanded') === 'false') header.click();
         reveal(container, entry);
         entry.classList.add('tr-entry-active');
-        entry.scrollIntoView({ block: 'center' });
+        scrollToEntry(entry);
         moment.cued = true;
         return;
       }
@@ -136,12 +144,12 @@
         reveal(container, entry);
         entry.tabIndex = -1;
         entry.focus({ preventScroll: true });
-        entry.scrollIntoView({ block: 'start' });
+        scrollToEntry(entry);
       });
       container.prepend(jump);
     }
-    let reading = false;
-    let scroll = 0, stripLeft = 0;
+    let reading = false, returnWindow = null;
+    let scroll = 0, stripLeft = 0, stripWindow = '';
     let weekRead;
     const preview = new Map();
     const failures = new Set();
@@ -246,6 +254,14 @@
       at = Math.floor(cursor / span) * span;
     }
 
+    function seek(minute) {
+      const length = mode === 'hours' || span === 1440 ? 60 : span;
+      if (length === span && minute >= at && minute < at + span) cursor = minute;
+      else position(minute, length);
+      if (mode === 'hours') mode = 'list';
+      line = 0;
+      filterChanged(true);
+    }
     function move(next, length = span, adjacent = false) {
       position(next, length);
       if (adjacent) at = cursor = clamp(next, 1440 - span);
@@ -253,9 +269,10 @@
       line = 0;
       filterChanged();
     }
-    function filterChanged() {
+    function filterChanged(seeking = false) {
+      returnWindow = null;
       const exclude = current && ((lane && current.source !== lane)
-        || !inWindow(current, at, at + span));
+        || (seeking && !inWindow(current, cursor, cursor + 1)) || !inWindow(current, at, at + span));
       if (exclude) {
         host.clear();
         current = null;
@@ -264,12 +281,22 @@
       writeAddress(true, Boolean(exclude));
       scroll = 0;
       draw(true);
-      root.querySelector('.tr-b-time')?.focus({ preventScroll: true });
+      if (seeking) {
+        const target = shown.find(r => inWindow(r, cursor, cursor + 1))
+          || shown.find(r => r.start > cursor) || shown.at(-1);
+        const list = root.querySelector('.tr-b-scroll');
+        const el = Array.from(list.querySelectorAll('[data-row]')).find(b => b.dataset.row === target?.id);
+        if (el && list.clientHeight) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      }
+      (root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
     }
     function open(r, keepMinute = false) {
       if (r.event) return host.openBody(r.event);
       const cue = cueFor(r);
       const minute = cue?.clock ? minutes(cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4)) : r.start;
+      if (!current && inWindow(r, at, at + span) && cue?.clock && (minute < at || minute >= at + span)) {
+        returnWindow = { at, cursor, scroll };
+      } else returnWindow = null;
       if (lane && lane !== r.source) lane = '';
       if (minute !== null && !keepMinute) {
         if (!inWindow(r, at, at + span) || (cue?.clock && (minute < at || minute >= at + span))) position(minute);
@@ -288,8 +315,12 @@
       reading = false;
       host.clear();
       current = null;
+      if (returnWindow) {
+        ({ at, cursor, scroll } = returnWindow);
+        returnWindow = null;
+      }
       writeAddress(true, true);
-      draw();
+      draw(true);
       const previous = Array.from(root.querySelectorAll('.tr-b-scroll [data-row]')).find(el => el.dataset.row === id);
       (previous || root.querySelector('.tr-b-time'))?.focus({ preventScroll: true });
     }
@@ -329,7 +360,7 @@
       form.addEventListener('submit', e => {
         e.preventDefault();
         dialog.close();
-        move(minutes(time.value), span === 1440 ? 60 : span);
+        seek(minutes(time.value));
       });
       showDialog('window', form, ...spans.map((length, i) =>
         pressed(button(render(['quarter', 'half', 'hour', 'four', 'day'][i]), () => {
@@ -366,15 +397,18 @@
       tip.hidden = true;
       slider.addEventListener('input', () => {
         tip.hidden = false;
+        cursorMark.style.left = +slider.value / 14.4 + '%';
         tip.textContent = clock(+slider.value);
         tip.style.left = clamp(+slider.value / 14.4 - 10, 80) + '%';
         slider.setAttribute('aria-valuetext', tip.textContent);
       });
       slider.addEventListener('change', () => {
-        move(+slider.value, mode === 'hours' || span === 1440 ? 60 : span);
+        seek(+slider.value);
         root.querySelector('.tr-b-slider')?.focus({ preventScroll: true });
       });
-      marks.append(region);
+      const cursorMark = element('span', 'cursor');
+      cursorMark.style.left = cursor / 14.4 + '%';
+      marks.append(region, cursorMark);
       const ticks = box('bar', ...['00', '04', '08', '12', '16', '20', '24'].map(t => element('span', '', t)));
       ticks.dir = 'ltr';
       slider.dir = 'ltr';
@@ -437,6 +471,7 @@
         if (!r.seg?.visual?.thumb_url && data?.image && !media.querySelector('img')) thumbnail(media, r);
         if (style === 'thumb') b.replaceChildren(media, time);
         else if (style === 'card') b.replaceChildren(box('lead', icon, time), media, words, label);
+        else if (r.start === null) b.replaceChildren(media, box('copy', label, words));
         else b.replaceChildren(time, media, box('copy', label, words));
       }
       paint();
@@ -446,7 +481,7 @@
         link.href = host.locationMapHref(r.seg);
         if (style === 'row') {
           link.setAttribute('aria-label', link.textContent);
-          link.innerHTML = window.ConveyIcons.svg('map-pin');
+          link.textContent = window.JournalI18n.render('journal.window.view.map.label');
         }
         return box('location', b, link);
       }
@@ -633,18 +668,32 @@
       wrap.classList.toggle('tr-has-entry', !!current);
       wrap.classList.toggle('tr-reading', !!current && reading);
       if (!current) return;
-      nav.replaceChildren(button(render('back'), back, 'back'),
+      const details = button(window.JournalI18n.render('journal.window.shared.app.disclosure.label.show.details'), () => {
+        reader.scrollTop = 0;
+        const title = reader.querySelector('.tr-title');
+        title.tabIndex = -1;
+        title.focus({ preventScroll: true });
+      }, 'details', '↑ ' + (current.start === null ? '' : clock(cursor)));
+      details.hidden = reader.scrollTop < 50;
+      nav.replaceChildren(button(render('back'), back, 'back'), details,
         arrow('prev', -1, step, index <= 0), arrow('next', 1, step, index < 0 || index >= list.length - 1));
       nearby.replaceChildren();
       if (current.start === null) return;
       const others = rows.filter(r => !choice(r) && inWindow(r, cursor, cursor + 1));
       if (others.length) {
         const group = element('details');
-        group.append(element('summary', '', render('at', { time: clock(cursor) }) + ' · ' + render('nearby') + ' (' + others.length + ')'));
+        const summary = element('summary', '', render('at', { time: clock(cursor) }));
+        summary.append(element('span', '', render('nearby')), element('span', 'count', others.length));
+        group.append(summary);
         for (const r of others) group.append(tile(r, 'row', true));
         nearby.append(group);
       }
     }
+
+    reader.addEventListener('scroll', () => {
+      const details = nav.querySelector('.tr-b-details');
+      if (details) details.hidden = reader.scrollTop < 50;
+    }, { passive: true });
 
     function remember() {
       const list = root.querySelector('.tr-b-scroll');
@@ -667,6 +716,8 @@
         return;
       }
       const data = timed();
+      const untimed = pool().filter(r => r.start === null);
+      const onlyDates = !data.length && untimed.length > 0;
       shown = data.filter(r => inWindow(r, at, at + span));
       const views = box('views');
       for (const name of modes) {
@@ -682,7 +733,10 @@
       const source = button('', pickSource, 'sources');
       const name = lane ? pool()[0]?.label || host.sourceLabel(lane) : render('sources');
       source.append(element('span', 'source', name), element('span', 'count', pool().length));
-      root.append(box('bar', pressed(source, !!lane), views), coverage(data));
+      const toolbar = box('bar', pressed(source, !!lane));
+      if (!onlyDates) toolbar.append(views);
+      root.append(toolbar);
+      if (!onlyDates) root.append(coverage(data));
 
       if (mode === 'list') {
         const photos = data.filter(r => r.photo);
@@ -691,14 +745,21 @@
           strip.setAttribute('aria-label', render('photos'));
           for (const r of photos) strip.append(tile(r, 'thumb'));
           root.append(strip);
+          const windowKey = JSON.stringify([displayDay, lane, at, span]);
+          if (stripWindow !== windowKey && strip.clientWidth) {
+            const index = photos.findIndex(r => r.start >= at);
+            const el = strip.children[index < 0 ? photos.length - 1 : index];
+            stripLeft = Math.max(0, el.offsetLeft - strip.clientWidth / 3);
+            stripWindow = windowKey;
+          }
           strip.scrollLeft = stripLeft;
         }
       }
       const shift = delta => move(at + delta * span, span, true);
-      if (mode !== 'hours') root.append(box('bar',
+      if (!onlyDates && mode !== 'hours') root.append(box('bar',
         arrow('earlier', -1, shift, at === 0), button(windowText(), pickTime, 'time'),
         arrow('later', 1, shift, at + span === 1440)));
-      if (mode === 'previews') root.append(box('lines'));
+      if (!onlyDates && mode === 'previews') root.append(box('lines'));
       const failed = box('failed', element('span', '', render('previewserror')),
         button(render('retry'), () => host.reload(at, span)));
       failed.hidden = true;
@@ -710,8 +771,7 @@
           ? box('failed', element('span', '', render('locationerror')), button(render('retry'), host.retryLocation))
           : element('span', 'break', render('loading')));
       }
-      list.append(mode === 'hours' ? hours(data) : ledger(data, incomplete));
-      const untimed = pool().filter(r => r.start === null);
+      if (!onlyDates) list.append(mode === 'hours' ? hours(data) : ledger(data, incomplete));
       if (untimed.length) {
         const group = element('details', 'untimed');
         group.open = untimed.some(choice) || !data.length;
@@ -720,9 +780,10 @@
         list.prepend(group);
       }
       root.append(list);
-      if (lane !== '@body') root.append(button(render('week'), compare, 'week'));
-      wrap.classList.toggle('tr-b-map', !current && mode !== 'hours');
-      if (!current && mode !== 'hours') {
+      if (!onlyDates && lane !== '@body') root.append(button(render('week'), compare, 'week'));
+      const map = !onlyDates && !current && mode !== 'hours';
+      wrap.classList.toggle('tr-b-map', map);
+      if (map) {
         overview.append(element('p', '', render('prompt')), hours(data, true));
       }
       readerControls();
@@ -737,6 +798,7 @@
       const data = host.state();
       const changed = data.day !== displayDay;
       if (changed || ['history', 'refresh', 'pending'].includes(reason)) {
+        returnWindow = null;
         weekRead?.abort();
         if (dialog.open) dialog.close();
       }
@@ -803,7 +865,7 @@
       weekRead?.abort();
       dialog.close();
     });
-    return { sync, active: () => active, back, indexMinutes, revealMoment, burst, step };
+    return { sync, active: () => active, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
   }
 
   window.TranscriptBrowser = { mount };

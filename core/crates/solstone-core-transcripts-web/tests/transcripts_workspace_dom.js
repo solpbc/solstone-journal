@@ -5059,6 +5059,29 @@ test('a clocked Glow frame opens the second card on its own tab', async () => {
   assert.ok(cards[1].classList.contains('tr-entry-active'));
 });
 
+test('seeking a minute keeps an unaligned interval and clears unrelated details', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=645&span=90',
+    'analyzed', false, [{ stream: 'desk', key: '110000_300', start: '11:00', end: '11:05', types: ['screen'] }]);
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  const slider = env.doc.querySelector('.tr-b-slider');
+  slider.value = '671';
+  slider.dispatchEvent({ type: 'change' });
+  const url = new URL(env.window.location.href);
+  assert.strictEqual(url.searchParams.get('at'), '645');
+  assert.strictEqual(url.searchParams.get('minute'), '671');
+  assert.strictEqual(url.hash, '');
+  assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+});
+
+test('a date-only selection does not offer an empty interval or a clock', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&source=notes',
+    'analyzed', false, [{ stream: 'notes', key: '120000_0', timing: 'date_only', types: ['markdown'] }]);
+  assert.ok(env.doc.querySelector('.tr-b-untimed .tr-b-row'));
+  assert.ok(!env.doc.querySelector('.tr-b-clock'));
+  assert.ok(!env.doc.querySelector('.tr-b-blank'));
+  assert.ok(!env.doc.querySelector('.tr-b-week'));
+});
+
 test('today refresh keeps a selected entry across arrivals and clears it on removal', async () => {
   const live = { segments: [{ stream: 'room', key: '114500_300', start: '11:45', end: '11:50', types: ['audio'] }] };
   const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=660',

@@ -3368,7 +3368,7 @@
       }
 
       if (updateHash) {
-        const tab = activeTab || 'transcript';
+        const tab = browser?.active() ? 'transcript' : activeTab || 'transcript';
         const samePair = previous
           && previous.key === seg.key
           && previous.stream === seg.stream;
@@ -3805,7 +3805,8 @@
         browser.revealMoment(pane, linkedMoment, revealBoundedEntry);
       }
       if (linkedMoment?.reveal?.pane === pane) {
-        linkedMoment.reveal.entry.scrollIntoView({ block: 'center' });
+        if (browser?.active()) browser.scrollToEntry(linkedMoment.reveal.entry);
+        else linkedMoment.reveal.entry.scrollIntoView({ block: 'center' });
         linkedMoment.reveal = null;
       }
       // A cached pane is not re-rendered, so restore the count it reported.
