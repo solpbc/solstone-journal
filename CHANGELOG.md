@@ -8,32 +8,36 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- you can connect Lunch Money on the sources view and choose which accounts to bring into your journal. read summaries on the transcripts view and open transaction details for amounts. agents need separate permission to read the summaries and the raw rows.
-- open "memories" from "more" to browse your day by hour. you can see photos, read snippets of conversations and filter by source. "transcripts" is still where you left it.
 - when your journal's language is set to Hindi, Telugu, or Thai, your journal's computer now downloads local screen and PDF text files in the background (about 7.9 MB from updates.solstone.app) so new screen text and scanned PDFs in that language are searchable offline. you can check status, view attribution and licenses, or remove the files in settings under profile. other languages stay on the built-in files with no extra download.
+
+## [2.0.116] - 2026-12-20
+
+### Added
+
+- you can connect Lunch Money on the sources view and choose which accounts to bring into your journal. read summaries on the transcripts view and open transaction details for amounts. agents need separate permission for "transactions" and "raw transaction rows".
+- open "memories" from "more" to browse your day by hour. you can see photos, read snippets of conversations and filter by source. "transcripts" is still where you left it.
 
 ### Fixed
 
-- on the thinking view, the open run is marked even when several runs started at the same time. a run with an error no longer looks like it left no log. if the model ran out of room for its answer, you can see why and open the technical details. the key check shows when your key worked, if the date is known.
-- on the backup view, the latest attempt and the last successful backup share one card when they refer to the same save. when a check passes, you can see how much of your backup it covered.
-- on the speakers view, a shadow shows where you can scroll for more dates. the list of voice clips fills its panel on larger screens.
-- on the activities view, times stay on one line in the stacked list.
-
-- on computers without protected storage, your journal now saves Microsoft and other mail sign-ins in an unencrypted file so they work after a restart. Google sign-ins stay in memory until your journal can save them securely. if a locked keyring pauses email sync, your journal tells you how to unlock it.
-- on the transcripts view, photo entries opened from the map view now display as "photos" instead of "source unknown" and no longer log an error in system messages. on phones, the day and detail timelines stack instead of squeezing columns into slivers, and the "now" label sits above its line.
-- on the map view, the "areas outside the map" button now sits above the monthly map instead of covering the scale bar, overlapping town labels stay clear of each other, and "show on the map" keeps the nearest town in view instead of zooming into a blank box. the day view header now matches the other map tabs, and week rows no longer wrap stray dots at line edges. the place edit form uses plain text instead of bold in its fields, a larger tap area for "hide this place", and a more visible error when a save fails.
-- on the status view, the thinking count no longer sits as a blank box while waiting for its first update, "today is still catching up" scrolls to the journal work summary when today has no held items, and set-aside work shows readable dates and times alongside a total and retryable count. when paired devices share a name, the network view and status details now show a short id beside each one, and the update and notification links in status details are easier to tap.
-- on the imports view on phones, import history cards without a filename now use the source name as their heading and hide blank rows, while category filters stay on one row and hide during search. the Apple Health badge now reads "export ZIP · best on computer" to match its upload steps, and the Day One guide points directly to the upload box below it.
-- on the tiles view, an error while adding or dismissing a suggested tile now shows directly on that card instead of only at the top of the page. in settings on phones, facets keeps the section picker visible and the bio field expands so longer lines aren't cut off.
-- the originals view now includes a heading, a link back to today, the total count of waiting items, and sizes in MB instead of MiB. the items view loads smaller pages on phones, and search, suggestions and originals sit inside framed cards with matching headings.
+- on computers without protected storage, or when a linux keyring is locked the first time you sign in, your journal now saves Microsoft and other mail sign-ins in an unencrypted file on that computer so they work after a restart. on linux, if a locked keyring pauses email sync, your journal tells you to unlock it.
+- on the thinking view, the run you have open is now marked in the list, even when several runs started at the same time. a run with an error no longer looks like it left no log. if the model ran out of room for its answer, you can see why and open the technical details. the key check shows when your key worked, if the date is known.
+- on the backup view, the latest attempt and the last successful backup share one card when they refer to the same save.
+- on the speakers view, a shadow shows where you can scroll for more dates. the segments list fills its panel on larger screens.
+- on the activities view, times stay on one line in the stacked list on wide screens.
+- on the transcripts view, photo entries opened from the map view now display as "photos" instead of "source unknown". on phones, the day and detail timelines stack instead of squeezing columns into slivers, and the "now" label sits above its line.
+- on the map view, the "areas outside the map" button now sits above the monthly map instead of covering the scale bar, town labels that would overlap are left off the monthly map, and "show on the map" keeps a nearby town in view instead of zooming into a blank box. the day view header now matches the other map tabs, and week rows no longer wrap stray dots at line edges. the place edit form has plain text instead of bold in its fields and a larger tap area for "hide this place", and it shows a more visible error when a save fails.
+- on the status view, the thinking count no longer sits as a blank box while waiting for its first update, "today is still catching up" scrolls to the "work in your journal" card when today has no held items, and set-aside work shows readable dates and times alongside a total and, when only some can be tried again, how many. when paired devices share a name, the network view and status details now show a short id beside each one, and the update and notification links in status details are easier to tap.
+- on the imports view, category filters stay on one row, the Apple Health badge now reads "export ZIP · best on computer" to match its upload steps, and the Day One guide points directly to the upload box below it. on phones, import history cards without a filename now use the source name as their heading and hide blank rows, and category filters hide during search.
+- on the tiles view, an error while adding or dismissing a suggested tile now shows directly on that card instead of only at the top of the page. in settings, the bio field in profile now grows as you type so longer lines aren't cut off, and on phones the facets section keeps the section picker visible.
+- the originals view now includes a heading, a link back to today, the total count of waiting items, and sizes shown in MB. the items view loads fewer items at a time on phones, and search, suggestions and originals sit inside framed cards with matching headings.
 - the text of a new activity can now show whether a name came from a photo or the camera in a glow. older activities keep their wording.
-- the notes on agents that can reach your journal, the journal computer label, the steps for connecting Claude, the imports view, nearby moments, the tiles view, and the year chart were in English. they show in your language.
-- if a port you set refuses local access, `solstone journal init` now explains how to try again without setting that port.
+- the notes on agents that can reach your journal, the journal computer label, a step for connecting Claude, the moments together line on a person's page, the intro on the tiles view, and the description above the year chart were in English. they show in your language.
+- if local access is closed on a port you set, `solstone journal init` now explains how to try again without setting that port.
 - on windows, if an update stops while your journal is unpacking it, you no longer have to check twice to download it again.
 - if your journal times out waiting to add a note about someone, it no longer tells you the change may have started when it never got to write the note.
 - if your journal was interrupted while saving notes about someone, it can now finish saving them on its own when it can tell which notes still need a change. it leaves your edits alone.
-- on the backup view, when your backup holds the only copy of older originals, turning off and deleting your backup no longer offers a "delete backup anyway" step that the journal immediately refuses; instead, it explains why your backup isn't deleted yet and guides you to restore those originals first. recordings you already deleted no longer count as older originals held only in your backup, so they don't block turning off and deleting it.
-- scrolling to new text in Chinese on a computer screen is no longer skipped as an unchanged screen frame when the rest of the screen stays still.
+- on the backup view, when your journal can tell that your backup holds the only copy of older originals, turning off and deleting your backup no longer offers a "delete backup anyway" step that the journal immediately refuses; instead, it explains why your backup isn't deleted yet and guides you to restore those originals first. recordings you already deleted no longer count as older originals held only in your backup.
+- scrolling through several new lines of Chinese text on a computer screen is no longer skipped as an unchanged screen frame when the rest of the screen stays still.
 - when your journal's language is set to Hindi, Telugu, or Thai, shorter replies from the model, including pulse, screen frame and photo descriptions, entity descriptions, and topics on imported transcripts, now have more room to finish instead of getting cut off partway through.
 
 ## [2.0.115] - 2026-12-19
