@@ -5790,7 +5790,7 @@
           reconcileLoadedSegmentInPlace(data);
         }
       } catch (err) {
-        if (!retired()) console.debug('transcripts: analysis poll failed', err);
+        if (!signal?.aborted) console.debug('transcripts: analysis poll failed', err);
       }
     }
 
