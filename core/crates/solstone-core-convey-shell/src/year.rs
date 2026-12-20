@@ -236,59 +236,84 @@ pub(crate) fn year_view_part(
     let from = format!("{year}0000");
     let to = format!("{year}9999").min(today.to_owned());
 
-    // Names: scoped to the requested year so large multi-year journals never
-    // scan every earlier year. When any hide can't be read, none are listed.
-    let (names, names_unavailable) = if !threads {
-        (Vec::new(), false)
-    } else {
-        match solstone_core_facets::detected_name_days(root, &from, &to, &hidden_place_names) {
-            Ok(names) => (names, false),
-            Err(error) => {
-                log::warn!("year: names not listed: {error}");
-                (Vec::new(), true)
-            }
-        }
-    };
+    // Run independent reads for this year concurrently so the threads view
+    // overlaps name detection, place resolution, and layer day counts instead
+    // of stacking them serially.
+    let (names_res, activities, experiences, location, places_res) = std::thread::scope(|scope| {
+        let from_ref = from.as_str();
+        let to_ref = to.as_str();
+        let hidden_ref = &hidden_place_names;
+        let store_ref = &store;
 
-    let activities: BTreeMap<String, u64> =
-        solstone_core_facets_web::activity_day_counts_between(root, &from, &to)
-            .into_iter()
-            .filter(|(_, count)| *count > 0)
-            .map(|(day, count)| (day, count as u64))
-            .collect();
-    let experiences: BTreeMap<String, u64> =
-        solstone_core_facets_web::experience_day_counts_between(root, &from, &to)
-            .into_iter()
-            .filter(|(_, count)| *count > 0)
-            .map(|(day, count)| (day, count as u64))
-            .collect();
-    let location: BTreeMap<String, u64> =
-        solstone_core_location::list_location_days_between(root, &from, &to)
-            .into_iter()
-            .collect();
+        let h_names = threads.then(|| {
+            scope.spawn(move || {
+                match solstone_core_facets::detected_name_days(root, from_ref, to_ref, hidden_ref) {
+                    Ok(names) => (names, false),
+                    Err(error) => {
+                        log::warn!("year: names not listed: {error}");
+                        (Vec::new(), true)
+                    }
+                }
+            })
+        });
+        let h_places = threads.then(|| {
+            scope.spawn(move || {
+                match solstone_core_location::read_place_days_between_in(
+                    root, from_ref, to_ref, locale,
+                ) {
+                    Ok(places) => {
+                        let places = places
+                            .into_iter()
+                            .filter(|found| {
+                                !found.place.hidden
+                                    && !store_ref.hides(found.place.latitude, found.place.longitude)
+                            })
+                            .map(|found| (found.place.id, found.label, found.days))
+                            .filter(|(_, _, days)| !days.is_empty())
+                            .collect::<Vec<_>>();
+                        (places, false)
+                    }
+                    Err(error) => {
+                        log::warn!("year: places not listed: {error}");
+                        (Vec::new(), true)
+                    }
+                }
+            })
+        });
+        let h_activities = scope.spawn(move || {
+            solstone_core_facets_web::activity_day_counts_between(root, from_ref, to_ref)
+                .into_iter()
+                .filter(|(_, count)| *count > 0)
+                .map(|(day, count)| (day, count as u64))
+                .collect::<BTreeMap<String, u64>>()
+        });
+        let h_experiences = scope.spawn(move || {
+            solstone_core_facets_web::experience_day_counts_between(root, from_ref, to_ref)
+                .into_iter()
+                .filter(|(_, count)| *count > 0)
+                .map(|(day, count)| (day, count as u64))
+                .collect::<BTreeMap<String, u64>>()
+        });
+        let h_location = scope.spawn(move || {
+            solstone_core_location::list_location_days_between(root, from_ref, to_ref)
+                .into_iter()
+                .collect::<BTreeMap<String, u64>>()
+        });
 
-    let (places, places_unavailable) = if !threads {
-        (Vec::new(), false)
-    } else {
-        match solstone_core_location::read_place_days_between_in(root, &from, &to, locale) {
-            Ok(places) => {
-                let places = places
-                    .into_iter()
-                    .filter(|found| {
-                        !found.place.hidden
-                            && !store.hides(found.place.latitude, found.place.longitude)
-                    })
-                    .map(|found| (found.place.id, found.label, found.days))
-                    .filter(|(_, _, days)| !days.is_empty())
-                    .collect::<Vec<_>>();
-                (places, false)
-            }
-            Err(error) => {
-                log::warn!("year: places not listed: {error}");
-                (Vec::new(), true)
-            }
-        }
-    };
+        (
+            h_names.map_or((Vec::new(), false), |h| {
+                h.join().expect("year names thread")
+            }),
+            h_activities.join().expect("year activities thread"),
+            h_experiences.join().expect("year experiences thread"),
+            h_location.join().expect("year location thread"),
+            h_places.map_or((Vec::new(), false), |h| {
+                h.join().expect("year places thread")
+            }),
+        )
+    });
+    let (names, names_unavailable) = names_res;
+    let (places, places_unavailable) = places_res;
 
     // Rows run in the order they first appear in the year, then by label.
     let place_rows = merge_place_rows(

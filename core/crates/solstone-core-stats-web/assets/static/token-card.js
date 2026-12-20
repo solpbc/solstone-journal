@@ -19,12 +19,15 @@
   if (!card) return { rollup() {} };
 
   const rollup = root.querySelector('#tokenRollup');
+  const rollupAxis = root.querySelector('#tokenRollupAxis');
   const detail = root.querySelector('.token-detail');
   const heading = root.querySelector('#tokenDayHeading');
   const summary = root.querySelector('#tokenSummary');
   const status = root.querySelector('#tokenCardStatus');
   const comparison = root.querySelector('#tokenTypeComparison');
   const dateNavHost = root.querySelector('#statsDateNav');
+  const providersHeading = root.querySelector('[data-token-heading="providers"]');
+  const modelsHeading = root.querySelector('[data-token-heading="models"]');
   const tableBodies = {
     providers: root.querySelector('#tokenProviders'),
     models: root.querySelector('#tokenModels')
@@ -211,8 +214,10 @@
   // One provider and one model is the shipped default, and it is the case
   // where the table charges the owner eleven sort buttons and a sideways
   // drag to read two facts. Say the two facts instead; the table comes back
-  // the moment there is more than one row to compare (G2-B11).
-  function renderSingleRowSummary(name, item) {
+  // the moment there is more than one row to compare (G2-B11). When 100% of
+  // the day came from a single lane, avoid repeating the total line already
+  // shown right above.
+  function renderSingleRowSummary(name, item, omitTotalDetail = false) {
     const host = tableSummaries[name];
     host.replaceChildren();
     const label = document.createElement('span');
@@ -221,24 +226,27 @@
     detail.className = 'token-table-summary-detail';
     // cached_tokens is always a number on the wire (tokens.rs number_value), so
     // there is one rendering rule and no absent case to branch on (F-28).
-    const parts = [
-      requestCount(item.requests),
-      tokenCount(item.tokens),
-      renderCount('journal.window.stats.tokens.cached.count', item.cached_tokens),
-      share(item.percent),
-    ];
-    detail.textContent = parts.join(' · ');
+    if (!omitTotalDetail) {
+      const parts = [
+        requestCount(item.requests),
+        tokenCount(item.tokens),
+        renderCount('journal.window.stats.tokens.cached.count', item.cached_tokens),
+        share(item.percent),
+      ];
+      detail.textContent = parts.join(' · ');
+    }
     if (name === 'providers') {
       label.textContent = namedProvider(item.provider)
         ? window.JournalI18n.render('journal.window.stats.tokens.provider.single', [['provider', String(providerLabel(item.provider))]])
         : window.JournalI18n.render('journal.window.stats.tokens.provider.single.unnamed');
-      host.append(label, detail);
+      if (omitTotalDetail) host.append(label);
+      else host.append(label, detail);
       return;
     }
     if (!item.model) {
       label.textContent = window.JournalI18n.render('journal.window.stats.tokens.model.single.unnamed');
     } else {
-      const modelDisplay = String(readableModelLabel(item.model));
+      const modelDisplay = String(readableModelLabel(item.model, window.JournalI18n.render, item.provider));
       const providerDisplay = namedProvider(item.provider) ? String(providerLabel(item.provider)) : '';
       const alreadyNamesProvider = providerDisplay
         && modelDisplay.toLowerCase().includes(`(${providerDisplay.toLowerCase()})`);
@@ -248,7 +256,8 @@
         label.textContent = window.JournalI18n.render('journal.window.stats.tokens.model.single', [['model', modelDisplay]]);
       }
     }
-    host.append(label, detail);
+    if (omitTotalDetail) host.append(label);
+    else host.append(label, detail);
     // The exact wire ids stay behind a disclosure, exactly as the model
     // column's own cell keeps them (G2-31).
     const ids = Array.isArray(item.models_used) && item.models_used.length
@@ -264,13 +273,23 @@
     host.append(details);
   }
 
-  function renderTable(name) {
+  function renderTable(name, options = {}) {
     const body = tableBodies[name];
     const { key, direction } = sorts[name];
     const rows = tableData[name];
     const host = tableHosts[name];
     const summaryHost = tableSummaries[name];
     const note = tableNotes[name];
+    const sectionHeading = name === 'providers' ? providersHeading : modelsHeading;
+    if (options.hideSection) {
+      if (sectionHeading) sectionHeading.hidden = true;
+      if (host) host.hidden = true;
+      if (summaryHost) { summaryHost.hidden = true; summaryHost.replaceChildren(); }
+      if (note) note.hidden = true;
+      body.replaceChildren();
+      return;
+    }
+    if (sectionHeading) sectionHeading.hidden = false;
     if (host && summaryHost && note) {
       host.hidden = rows.length < 2;
       summaryHost.hidden = rows.length !== 1;
@@ -281,7 +300,7 @@
           : window.JournalI18n.render('journal.window.stats.tokens.models.empty');
       }
       if (rows.length === 1) {
-        renderSingleRowSummary(name, rows[0]);
+        renderSingleRowSummary(name, rows[0], Boolean(options.omitTotalDetail));
       }
       if (rows.length < 2) {
         body.replaceChildren();
@@ -307,8 +326,9 @@
     comparison.replaceChildren();
     const legacy = byType.cogitate || {};
     const hasLegacy = Number(legacy.requests || 0) > 0 || Number(legacy.tokens || 0) > 0;
-    const kinds = hasLegacy ? ['generate', 'cogitate'] : ['generate'];
-    kinds.forEach(kind => {
+    comparison.hidden = !hasLegacy;
+    if (!hasLegacy) return;
+    ['generate', 'cogitate'].forEach(kind => {
       const data = byType[kind] || {};
       const section = document.createElement('section');
       section.className = 'token-comparison-card';
@@ -325,11 +345,18 @@
 
   function renderUsage(data) {
     heading.textContent = dayLabel(data.day);
-    summary.textContent = [requestCount(data.total.requests), tokenCount(data.total.tokens)].join(' · ');
     tableData.providers = data.by_provider || [];
     tableData.models = data.by_model || [];
-    renderTable('providers');
-    renderTable('models');
+    const singleLane = tableData.providers.length === 1 && tableData.models.length === 1;
+    const hideProviders = singleLane && Boolean(tableData.models[0]?.model);
+    const summaryParts = [requestCount(data.total.requests), tokenCount(data.total.tokens)];
+    const singleCached = singleLane ? Number(tableData.models[0]?.cached_tokens || 0) : 0;
+    if (singleCached > 0) {
+      summaryParts.push(renderCount('journal.window.stats.tokens.cached.count', singleCached));
+    }
+    summary.textContent = summaryParts.join(' · ');
+    renderTable('providers', { hideSection: hideProviders, omitTotalDetail: tableData.providers.length === 1 });
+    renderTable('models', { omitTotalDetail: singleLane });
     renderComparison(data.by_type || {});
     if (Number(data.total.requests || 0) === 0) {
       state('empty', window.JournalI18n.render('journal.window.stats.tokens.empty'));
@@ -382,7 +409,8 @@
     rollup.replaceChildren();
     const days = Object.keys(byDay || {}).sort().slice(-30);
     const totals = Object.fromEntries(days.map(day => [day, rollupTotal(byDay[day])]));
-    const max = Math.max(1, ...days.map(day => totals[day]));
+    const peak = Math.max(0, ...days.map(day => totals[day]));
+    const max = Math.max(1, peak);
     days.forEach(day => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -403,6 +431,27 @@
     // when everything already fits.
     rollup.scrollLeft = rollup.scrollWidth;
     bindScrollFade(rollup);
+    if (rollupAxis) {
+      rollupAxis.replaceChildren();
+      if (days.length > 0) {
+        const startEl = document.createElement('span');
+        startEl.className = 'token-rollup-axis-start';
+        startEl.textContent = dayLabel(days[0]);
+        const peakEl = document.createElement('span');
+        peakEl.className = 'token-rollup-axis-peak';
+        peakEl.textContent = window.JournalI18n.render('journal.window.stats.tokens.rollup.peak', [
+          ['count', number(peak)],
+          ['quantity', window.JournalI18n.cardinalQuantity(peak)],
+        ]);
+        const endEl = document.createElement('span');
+        endEl.className = 'token-rollup-axis-end';
+        endEl.textContent = dayLabel(days[days.length - 1]);
+        rollupAxis.append(startEl, peakEl, endEl);
+        rollupAxis.hidden = false;
+      } else {
+        rollupAxis.hidden = true;
+      }
+    }
   }
 
   // Edge fades for a horizontally scrollable element with more content

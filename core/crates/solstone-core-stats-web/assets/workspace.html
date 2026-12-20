@@ -104,8 +104,26 @@ h1 {
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
-  gap: 1.5em;
+  gap: 1.25em;
   margin-bottom: 1.5em;
+}
+
+@media (min-width: 1140px) {
+  .stats-grid:has(> .stat-card:nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1139px) {
+  .stats-grid:has(> .stat-card:nth-child(5):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .stats-grid:has(> .stat-card:nth-child(5):last-child) > .stat-card:nth-child(-n+3) {
+    grid-column: span 2;
+  }
+  .stats-grid:has(> .stat-card:nth-child(5):last-child) > .stat-card:nth-child(n+4) {
+    grid-column: span 3;
+  }
 }
 
 /* The five tiles are lifetime figures, and the only scope label above them
@@ -1041,6 +1059,26 @@ h1 {
   margin-bottom: 0.5rem;
 }
 
+.token-rollup-axis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.token-rollup-axis[hidden] {
+  display: none;
+}
+
+.token-rollup-axis-peak {
+  margin-inline: auto;
+}
+
 .legend-item {
   display: flex;
   align-items: center;
@@ -1227,12 +1265,13 @@ h1 {
       <div class="token-scroll-fade">
         <div class="token-rollup" id="tokenRollup" aria-label="{{journal.window.stats.accessible.name.day.token.activity.rollup}}"></div>
       </div>
+      <div class="token-rollup-axis" id="tokenRollupAxis" hidden></div>
       <section class="token-detail" aria-labelledby="tokenDayHeading">
         <h3 id="tokenDayHeading" tabindex="-1" aria-live="polite">{{journal.window.stats.section.heading.selected.day}}</h3>
         <p id="tokenSummary"></p>
         <div class="token-comparison" id="tokenTypeComparison" aria-label="{{journal.window.stats.accessible.name.generate.and.cogitate.comparison}}"></div>
 
-        <h4>{{journal.window.stats.visible.text.providers}}</h4>
+        <h4 data-token-heading="providers">{{journal.window.stats.visible.text.providers}}</h4>
         <p class="token-table-note" data-token-note="providers" hidden></p>
         <div class="token-table-summary" data-token-summary="providers" hidden></div>
         <div class="token-scroll-fade" data-token-table-host="providers">
@@ -1244,7 +1283,7 @@ h1 {
           </div>
         </div>
 
-        <h4>{{journal.window.stats.visible.text.models}}</h4>
+        <h4 data-token-heading="models">{{journal.window.stats.visible.text.models}}</h4>
         <p class="token-table-note" data-token-note="models" hidden></p>
         <div class="token-table-summary" data-token-summary="models" hidden></div>
         <div class="token-scroll-fade" data-token-table-host="models">

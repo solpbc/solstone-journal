@@ -9,13 +9,12 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
-use serde_json::Value;
 use solstone_core_entity::hidden_names::{HiddenKeys, facet_hidden_keys, hidden_name_key};
 use solstone_core_entity_matching::{EntityNameCandidate, ExclusionKeys};
 use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries};
 
 use super::declaration::observe_facet_declaration;
-use super::detected_entities::read_detected_entities;
+use super::detected_entities::read_detected_name_rows;
 use super::detected_entity_activity::detected_days;
 use super::error::{FacetEntityWriteError, FacetStoreError};
 use super::map::{list_declared_facet_names, list_facet_directories};
@@ -75,25 +74,10 @@ pub fn detected_name_days(
     for facet in list_facet_directories(journal_root)? {
         hides.push(facet_hidden_keys(journal_root, &facet)?);
     }
-    // An identity that is there and can't be read might be the principal or
-    // a blocked entity: nothing is listed until it can be.
-    require_readable_identities(journal_root)?;
-    let mut left_out = ExclusionKeys::default();
-    let mut promoted = ExclusionKeys::default();
-    for entity in solstone_core_entity::every_journal_entity(journal_root)? {
-        let names = entity.resolution_entity();
-        let candidate = EntityNameCandidate {
-            id: names.id,
-            name: names.name,
-            aka: names.aka,
-            emails: names.emails,
-        };
-        if entity.is_blocked() || entity.is_principal() {
-            left_out.add_candidate(&candidate);
-        } else {
-            promoted.add_candidate(&candidate);
-        }
-    }
+    // Single pass over `entities/`: verify every present identity is readable
+    // (failing closed on malformed/unreadable records) and collect exclusion
+    // and promoted keys without scanning `entities/` twice.
+    let (mut left_out, promoted) = load_entity_exclusion_sets(journal_root)?;
     for name in also_left_out {
         left_out.add_candidate(&EntityNameCandidate {
             id: None,
@@ -103,10 +87,10 @@ pub fn detected_name_days(
         });
     }
 
-    // Whether a name is left out, and its key when it isn't, rest on the name
-    // alone: each distinct spelling is weighed once, however often it is found.
-    let mut verdicts: HashMap<String, Option<String>> = HashMap::new();
-    let mut found: BTreeMap<(String, String), (String, String, BTreeSet<String>)> = BTreeMap::new();
+    // Collect every `(facet, day)` file to read in deterministic order, then
+    // read them concurrently across bounded worker threads while preserving
+    // first-seen spelling order when folding results.
+    let mut facet_day_pairs: Vec<(String, String)> = Vec::new();
     for facet in list_declared_facet_names(journal_root)? {
         let muted = observe_facet_declaration(journal_root, &facet)?
             .is_some_and(|declaration| declaration.muted == Some(true));
@@ -117,36 +101,74 @@ pub fn detected_name_days(
             if day.as_str() < from_day || day.as_str() > to_day {
                 continue;
             }
-            for row in read_detected_entities(journal_root, &facet, &day)? {
-                let name = row
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .trim();
-                if name.is_empty() {
-                    continue;
+            facet_day_pairs.push((facet.clone(), day));
+        }
+    }
+
+    let workers = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 8)
+        .min(facet_day_pairs.len().max(1));
+
+    type DayDetectedNames = (String, Vec<(String, String)>);
+
+    let read_batches: Vec<Result<Vec<DayDetectedNames>, FacetEntityWriteError>> =
+        if workers <= 1 || facet_day_pairs.len() < 16 {
+            let mut batch = Vec::with_capacity(facet_day_pairs.len());
+            for (facet, day) in &facet_day_pairs {
+                batch.push((
+                    day.clone(),
+                    read_detected_name_rows(journal_root, facet, day)?,
+                ));
+            }
+            vec![Ok(batch)]
+        } else {
+            let chunk_size = facet_day_pairs.len().div_ceil(workers);
+            std::thread::scope(|scope| {
+                let mut handles = Vec::new();
+                for chunk in facet_day_pairs.chunks(chunk_size) {
+                    handles.push(scope.spawn(move || {
+                        let mut local = Vec::with_capacity(chunk.len());
+                        for (facet, day) in chunk {
+                            local.push((
+                                day.clone(),
+                                read_detected_name_rows(journal_root, facet, day)?,
+                            ));
+                        }
+                        Ok(local)
+                    }));
                 }
-                let key = match verdicts.get(name) {
+                handles
+                    .into_iter()
+                    .map(|h| h.join().expect("name_days reader thread"))
+                    .collect()
+            })
+        };
+
+    // Whether a name is left out, and its key when it isn't, rest on the name
+    // alone: each distinct spelling is weighed once, however often it is found.
+    let mut verdicts: HashMap<String, Option<String>> = HashMap::new();
+    let mut found: BTreeMap<(String, String), (String, String, BTreeSet<String>)> = BTreeMap::new();
+    for batch_res in read_batches {
+        for (day, rows) in batch_res? {
+            for (entity_type, name) in rows {
+                let key = match verdicts.get(&name) {
                     Some(key) => key.clone(),
                     None => {
-                        let key = (!left_out.contains(name)
-                            && !hides.iter().any(|keys| keys.is_hidden(name)))
-                        .then(|| hidden_name_key(name));
-                        verdicts.insert(name.to_owned(), key.clone());
+                        let key = (!left_out.contains(&name)
+                            && !hides.iter().any(|keys| keys.is_hidden(&name)))
+                        .then(|| hidden_name_key(&name));
+                        verdicts.insert(name.clone(), key.clone());
                         key
                     }
                 };
                 let Some(key) = key else {
                     continue;
                 };
-                let entity_type = row
-                    .get("type")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned();
                 found
                     .entry((entity_type.to_lowercase(), key))
-                    .or_insert_with(|| (entity_type, name.to_owned(), BTreeSet::new()))
+                    .or_insert_with(|| (entity_type, name, BTreeSet::new()))
                     .2
                     .insert(day.clone());
             }
@@ -179,32 +201,89 @@ pub fn detected_name_days(
         .collect())
 }
 
-/// Refuses when a folder under `entities/` holds an identity that is there
-/// and can't be read as one.
-fn require_readable_identities(journal_root: &Path) -> Result<(), FacetEntityWriteError> {
-    use solstone_core_entity::IdentityObservation;
+/// Read every folder under `entities/` once, failing closed on any malformed or
+/// unreadable identity file and building the `(left_out, promoted)` sets.
+fn load_entity_exclusion_sets(
+    journal_root: &Path,
+) -> Result<(ExclusionKeys, ExclusionKeys), FacetEntityWriteError> {
+    use solstone_core_entity::{IdentityObservation, JournalEntity};
 
+    let mut left_out = ExclusionKeys::default();
+    let mut promoted = ExclusionKeys::default();
     let directory = contained_path(journal_root, "entities")
         .map_err(|error| FacetEntityWriteError::FacetStore(error.into()))?;
     if !directory.is_dir() {
-        return Ok(());
+        return Ok((left_out, promoted));
     }
-    for entry in list_dir_entries(&directory).map_err(FacetStoreError::from)? {
-        if entry.kind != DirEntryKind::Directory {
-            continue;
+    let folders: Vec<String> = list_dir_entries(&directory)
+        .map_err(FacetStoreError::from)?
+        .into_iter()
+        .filter(|entry| entry.kind == DirEntryKind::Directory)
+        .map(|entry| entry.name.to_string_lossy().into_owned())
+        .collect();
+
+    let observe_chunk = |chunk: &[String]| -> Result<Vec<JournalEntity>, FacetEntityWriteError> {
+        let mut entities = Vec::with_capacity(chunk.len());
+        for folder in chunk {
+            match solstone_core_entity::observe_entity_identity(journal_root, folder)? {
+                IdentityObservation::Present(snapshot) => {
+                    entities.push(JournalEntity {
+                        id: snapshot.entity_id().to_owned(),
+                        value: snapshot.value().clone(),
+                    });
+                }
+                IdentityObservation::Absent => {}
+                IdentityObservation::Malformed(_) | IdentityObservation::Unreadable(_) => {
+                    return Err(FacetEntityWriteError::IdentityMapLoser {
+                        entity_id: folder.clone(),
+                        entity_dir: folder.clone(),
+                    });
+                }
+            }
         }
-        let folder = entry.name.to_string_lossy().into_owned();
-        match solstone_core_entity::observe_entity_identity(journal_root, &folder)? {
-            IdentityObservation::Present(_) | IdentityObservation::Absent => {}
-            IdentityObservation::Malformed(_) | IdentityObservation::Unreadable(_) => {
-                return Err(FacetEntityWriteError::IdentityMapLoser {
-                    entity_id: folder.clone(),
-                    entity_dir: folder,
-                });
+        Ok(entities)
+    };
+
+    let workers = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 8)
+        .min(folders.len().max(1));
+
+    let batches: Vec<Result<Vec<JournalEntity>, FacetEntityWriteError>> =
+        if workers <= 1 || folders.len() < 32 {
+            vec![observe_chunk(&folders)]
+        } else {
+            let chunk_size = folders.len().div_ceil(workers);
+            std::thread::scope(|scope| {
+                let mut handles = Vec::new();
+                for chunk in folders.chunks(chunk_size) {
+                    handles.push(scope.spawn(move || observe_chunk(chunk)));
+                }
+                handles
+                    .into_iter()
+                    .map(|h| h.join().expect("name_days identity reader thread"))
+                    .collect()
+            })
+        };
+
+    for batch_res in batches {
+        for entity in batch_res? {
+            let names = entity.resolution_entity();
+            let candidate = EntityNameCandidate {
+                id: names.id,
+                name: names.name,
+                aka: names.aka,
+                emails: names.emails,
+            };
+            if entity.is_blocked() || entity.is_principal() {
+                left_out.add_candidate(&candidate);
+            } else {
+                promoted.add_candidate(&candidate);
             }
         }
     }
-    Ok(())
+    Ok((left_out, promoted))
 }
 
 #[cfg(test)]

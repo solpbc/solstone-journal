@@ -575,7 +575,20 @@
     const live = document.createElement('div');
     live.className = 'daygrid-live';
     live.setAttribute('aria-live', 'polite');
-    root.append(scroller, peek, live);
+    const earlierCue = document.createElement('button');
+    earlierCue.type = 'button';
+    earlierCue.className = 'daygrid-scroll-earlier';
+    earlierCue.hidden = true;
+    earlierCue.textContent = '← ' + window.JournalI18n.render('journal.window.year.days.scroll.earlier');
+    earlierCue.addEventListener('click', () => {
+      if (typeof scroller.scrollTo === 'function') {
+        scroller.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        scroller.scrollLeft = 0;
+      }
+      updateOverflowCues();
+    }, { signal });
+    root.append(scroller, earlierCue, peek, live);
     host.appendChild(root);
 
     const focusable = built.focusable;
@@ -936,8 +949,10 @@
       // scrollWidth counts the reserved scrollbar gutter, so it overstates the
       // reachable end by the gutter width. The body's own width does not.
       const overflow = Math.max(0, body.offsetWidth - scroller.clientWidth);
-      root.classList.toggle('daygrid--scrolled', scroller.scrollLeft > 1);
+      const hasLeft = scroller.scrollLeft > 1;
+      root.classList.toggle('daygrid--scrolled', hasLeft);
       root.classList.toggle('daygrid--more-right', scroller.scrollLeft < overflow - 1);
+      earlierCue.hidden = !hasLeft;
     }
     // Keep a date anchor as layout changes. A fully visible year has no
     // scroll position to preserve; a manually browsed phone grid does.

@@ -359,7 +359,6 @@ pub fn read_place_days_between_in(
     } else {
         projection::stays_between(journal, from, to)
     };
-    let zone = solstone_core_journal_config::owner_zone(journal);
     Ok(
         in_spatial_order(members_by_place(&store, &stays), |place, members| {
             let days: BTreeSet<String> = members
@@ -370,10 +369,10 @@ pub fn read_place_days_between_in(
             if days.is_empty() {
                 return None;
             }
-            let view = place_view(place, members, tier, packs.as_deref(), &zone);
+            let label = place_label_in(place, &members, tier, packs.as_deref(), locale);
             Some(PlaceDays {
-                label: view.label_in(locale),
-                place: view.place,
+                label,
+                place: place.clone(),
                 days,
             })
         })
@@ -381,6 +380,63 @@ pub fn read_place_days_between_in(
         .flatten()
         .collect(),
     )
+}
+
+/// Resolve only the display label for a place, skipping stay descriptions,
+/// wall-clock formatting, and location-pack/area lookups whenever the owner
+/// already named the place (or when a pack match supplies `at`/`near`).
+fn place_label_in(
+    place: &places::Place,
+    members: &[places::StayRecord],
+    tier: &AreaTier,
+    packs: Option<&accuracy::Packs>,
+    locale: &str,
+) -> String {
+    if let Some(name) = place.owner_name_in(locale) {
+        return name;
+    }
+    let mut pack_within = None;
+    if let Some((within, found)) = packs.and_then(|packs| {
+        packs.stop(
+            place.latitude,
+            place.longitude,
+            Some(
+                members
+                    .iter()
+                    .map(|stay| {
+                        pack::distance_m(
+                            place.latitude,
+                            place.longitude,
+                            stay.latitude,
+                            stay.longitude,
+                        ) + stay.margin_m
+                    })
+                    .fold(accuracy::MARGIN_FLOOR_M, f64::max),
+            ),
+        )
+    }) {
+        if let Some(at) = &found.at {
+            return strings(
+                locale,
+                "journal.window.map.area.label.at.place",
+                [("name", &at.name)],
+            );
+        }
+        if let Some(near) = found.near.first() {
+            return strings(
+                locale,
+                "journal.window.map.area.label.near.place",
+                [("name", &near.name)],
+            );
+        }
+        pack_within = within;
+    }
+    let mut area = tier.name_point(place.latitude, place.longitude);
+    if pack_within.is_some() {
+        area.within = pack_within;
+    }
+    area.label_in(locale)
+        .unwrap_or_else(|| text(locale, "journal.window.map.area.no.town"))
 }
 
 /// `f` over each place and its stays, run in an order that keeps neighbouring

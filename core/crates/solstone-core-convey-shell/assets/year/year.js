@@ -177,7 +177,7 @@
     const year = payload.year;
     const out = [];
     const places = (payload.places || []).map((place) => thread('place', `place:${place.id}`, place.label, place.days, year));
-    if (places.length) out.push({ key: 'places', title: COPY.places, countMessage: 'journal.window.year.thread.group.place.count', rows: places });
+    if (places.length) out.push({ key: 'places', title: COPY.places, rows: places });
     const byType = {};
     (payload.names || []).forEach((name) => {
       const key = String(name.type || '').toLowerCase();
@@ -186,7 +186,6 @@
     const named = Object.keys(byType).map((key) => ({
       key: `names:${key}`,
       title: TYPE_LABELS[key] || (key ? key : COPY.otherNames),
-      countMessage: 'journal.window.year.thread.group.name.count',
       rows: byType[key],
     }));
     // Kinds of name go by their heading, alphabetically.
@@ -499,7 +498,7 @@
 
     groups.forEach((group) => {
       const heading = el(doc, 'h2', 'year-th-section', `${group.title} `);
-      heading.appendChild(el(doc, 'small', null, global.JournalI18n.render(group.countMessage, [['total_quantity', global.JournalI18n.cardinalQuantity(group.rows.length)], ['total_count', formatCount(group.rows.length)]])));
+      heading.appendChild(el(doc, 'small', null, `· ${formatCount(group.rows.length)}`));
       group.heading = heading;
       group.limit = THREAD_PAGE_SIZE;
       group.matched = group.rows;

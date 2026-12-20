@@ -30,6 +30,54 @@ pub struct DetectionUpsertReport {
     pub wrote: usize,
 }
 
+/// Lightweight typed reader returning only `(type, name)` pairs from one
+/// facet/day detected-entity file, matching tolerant `read_detected_entities`
+/// filtering without allocating full `serde_json::Value` DOM trees.
+pub(crate) fn read_detected_name_rows(
+    journal_root: &Path,
+    facet_dir: &str,
+    day: &str,
+) -> Result<Vec<(String, String)>, FacetEntityWriteError> {
+    #[derive(serde::Deserialize)]
+    struct SlimDetectedRow {
+        #[serde(rename = "type")]
+        entity_type: Option<String>,
+        name: Option<String>,
+    }
+
+    let path = detected_path(journal_root, facet_dir, day)?;
+    if !path_lexists(&path).map_err(|error| FacetEntityWriteError::FacetStore(error.into()))? {
+        return Ok(Vec::new());
+    }
+    if path.is_dir() {
+        return Ok(Vec::new());
+    }
+    let contents = read_text(&path, String::new())
+        .map_err(|error| FacetEntityWriteError::FacetStore(error.into()))?;
+    let mut rows = Vec::new();
+    for line in contents.lines() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let Ok(parsed) = serde_json::from_str::<SlimDetectedRow>(line) else {
+            continue;
+        };
+        let entity_type = parsed.entity_type.unwrap_or_default();
+        if !is_valid_entity_type(&entity_type) {
+            continue;
+        }
+        let Some(name) = parsed.name else {
+            continue;
+        };
+        let trimmed = name.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        rows.push((entity_type, trimmed.to_owned()));
+    }
+    Ok(rows)
+}
+
 /// Read detected records for one facet and day.
 ///
 /// Missing files and directories at the day-file path are empty. Rows with an invalid type are

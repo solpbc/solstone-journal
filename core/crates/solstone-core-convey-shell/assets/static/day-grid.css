@@ -336,7 +336,7 @@ button.daygrid-cell {
    above carries that overflow; these two cues say so, so the columns are not
    just clipped at the edges. Both are driven from day-grid.js. */
 .daygrid--scrolled .daygrid-gutter {
-  box-shadow: 6px 0 8px -6px color-mix(in srgb, var(--surface-dark) 30%, transparent);
+  box-shadow: 8px 0 12px -6px color-mix(in srgb, var(--surface-dark) 38%, transparent);
 }
 
 .daygrid-gutter::after {
@@ -345,7 +345,7 @@ button.daygrid-cell {
   top: 0;
   left: 100%;
   bottom: 0;
-  width: 24px;
+  width: 32px;
   background: linear-gradient(to right, var(--daygrid-bg, var(--paper)), transparent);
   opacity: 0;
   pointer-events: none;
@@ -354,6 +354,31 @@ button.daygrid-cell {
 
 .daygrid--scrolled .daygrid-gutter::after {
   opacity: 1;
+}
+
+.daygrid-scroll-earlier {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--radius-sm);
+  background: var(--cream-bright);
+  color: var(--orange-text-aa);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.daygrid-scroll-earlier[hidden] {
+  display: none;
+}
+
+.daygrid-scroll-earlier:focus-visible {
+  outline: 2px solid var(--focus-ring, #B06A1A);
+  outline-offset: 2px;
 }
 
 .daygrid::after {
