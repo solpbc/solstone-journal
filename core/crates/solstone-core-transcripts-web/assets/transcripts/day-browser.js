@@ -411,6 +411,12 @@
       const region = element('span', 'region');
       region.style.left = at / 14.4 + '%';
       region.style.width = span / 14.4 + '%';
+      // The fill represents elapsed time. Give short windows a wider handle
+      // without magnifying the interval or cropping the grip at midnight.
+      const grip = element('span', 'grip');
+      const width = 'max(32px, ' + Math.max(span, Math.min(span * 2, 120)) / 14.4 + '%)';
+      grip.style.width = width;
+      grip.style.left = 'clamp(0px, ' + (at + span / 2) / 14.4 + '% - ' + width + ' / 2, 100% - ' + width + ')';
       const tip = element('output', 'tip');
       tip.hidden = true;
       slider.addEventListener('input', () => {
@@ -426,11 +432,11 @@
       });
       const cursorMark = element('span', 'cursor');
       cursorMark.style.left = cursor / 14.4 + '%';
-      marks.append(region, cursorMark);
+      marks.append(region, grip, cursorMark);
       const ticks = box('bar', ...['00', '04', '08', '12', '16', '20', '24'].map(t => element('span', '', t)));
       ticks.dir = 'ltr';
       slider.dir = 'ltr';
-      return box('coverage', marks, slider, tip, ticks);
+      return box('coverage', marks, box('scrub', slider), tip, ticks);
     }
 
     function cueFor(r) {
