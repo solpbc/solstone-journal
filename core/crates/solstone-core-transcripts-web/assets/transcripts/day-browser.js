@@ -111,6 +111,17 @@
     }
     function revealMoment(container, moment, reveal) {
       const key = moment.clock;
+      for (const time of container.querySelectorAll('.tr-msg-who time[datetime]')) {
+        const parts = window.JournalClock?.parts(time.getAttribute('datetime'));
+        if (!parts || String(parts.year) + parts.month + parts.day !== displayDay
+            || parts.hour + parts.minute + parts.second !== key) continue;
+        const entry = time.closest('.tr-msg');
+        reveal(container, entry);
+        entry.classList.add('tr-entry-active');
+        scrollToEntry(entry);
+        moment.cued = true;
+        return;
+      }
       const selector = '.tr-group-item[data-clock],.tr-glow-frame-card-meta span,.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)';
       for (const stamp of container.querySelectorAll(selector)) {
         const match = (stamp.dataset.clock || stamp.textContent).trim().match(/^(\d{2}):(\d{2})(?::(\d{2}))?/);
@@ -196,13 +207,13 @@
       const q = u.searchParams;
       if (active) {
         q.set('view', mode);
-        q.set('at', String(at));
+        q.set('from', String(at));
         q.set('span', String(span));
         q.set('minute', String(cursor));
         if (lane) q.set('source', lane); else q.delete('source');
         if (line) q.set('line', String(line)); else q.delete('line');
       } else {
-        for (const key of ['view', 'at', 'span', 'minute', 'source', 'line']) q.delete(key);
+        for (const key of ['view', 'from', 'span', 'minute', 'source', 'line']) q.delete(key);
       }
       if (clear) {
         q.delete('stream');
@@ -242,7 +253,7 @@
       mode = next;
       span = validSpan(+q.get('span')) ? +q.get('span') : 60;
       const number = (key, fallback, max) => /^\d+$/.test(q.get(key)) ? clamp(Number(q.get(key)), max) : fallback;
-      at = number('at', clamp(range.start, 1440 - span), 1440 - span);
+      at = number('from', clamp(range.start, 1440 - span), 1440 - span);
       cursor = Math.max(at, number('minute', at, at + span - 1));
       line = number('line', 0, 2);
       lane = q.get('source') || '';
@@ -251,7 +262,7 @@
     function position(minute, length = span) {
       cursor = clamp(minute, 1439);
       span = length;
-      at = Math.floor(cursor / span) * span;
+      at = clamp(Math.floor(cursor / span) * span, 1440 - span);
     }
 
     function seek(minute) {
@@ -459,7 +470,11 @@
         icon.setAttribute('aria-hidden', 'true');
         const label = element('span', 'source', r.label);
         const words = element('span', 'words');
-        if (data?.incomplete || data?.state === 'failed') {
+        if (data?.state === 'unavailable' && r.title) {
+          words.append(element('small', 'by', render('missing')));
+        } else if (data?.state === 'analyzing' || data?.state === 'pending') {
+          words.append(element('small', 'by', window.JournalI18n.render('journal.window.transcripts.analysis.state.' + data.state)));
+        } else if (data?.incomplete || data?.state === 'failed') {
           words.append(element('small', 'by', host.stateLabel(r.seg) || render('missing')));
         }
         if (cue?.by) words.append(element('small', 'by', cue.by));
@@ -819,6 +834,7 @@
         failures.clear();
       }
       if (reason === 'refresh') {
+        detail.replaceChildren();
         preview.clear();
         failures.clear();
         if (data.selected && !current) {
@@ -834,7 +850,7 @@
         }
         reading = true;
       } else reading = false;
-      if (reason === 'ready' && !current && !new URLSearchParams(window.location.search).has('at')) {
+      if (reason === 'ready' && !current && !new URLSearchParams(window.location.search).has('from')) {
         const first = timed()[0];
         position(data.today ? data.range.start : first?.start ?? data.range.start);
         writeAddress();

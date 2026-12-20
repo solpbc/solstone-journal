@@ -9713,7 +9713,7 @@
     // The owner is in the middle of something a redraw would disturb.
     function ownerMidAction() {
       return Boolean(drag) || segPick.on || deleteSegmentModal.style.display !== 'none'
-        || Boolean(document.getElementById('trImageModal')) || document.activeElement === segmentPicker;
+        || (!browser?.active() && Boolean(document.getElementById('trImageModal'))) || document.activeElement === segmentPicker;
     }
 
     // A redraw replaces the rails' blocks. The one holding the focus is found
@@ -9787,7 +9787,21 @@
         useBrowserInventory(data);
         renderDayZones(data.zones);
         renderLatest();
+        // A recording can remain while a private photo or another part of it
+        // disappears. Retire the old reader before opening the live record.
+        const replacement = selectedSegment && data.segments.find(seg => sameSegmentId(seg, selectedSegment));
+        const changed = replacement && !selectedSegment.locationRow && JSON.stringify(replacement) !== JSON.stringify(selectedSegment);
+        if (changed) {
+          closeOpenImageModal?.();
+          currentSegmentAbort?.abort();
+          resetSegmentSelection();
+        }
         browser.sync('refresh');
+        if (changed) {
+          if (replacement.location_only) selectLocationSegment(replacement, false);
+          else selectSegment(replacement, false);
+          ctx.history.replace(segmentLocation(replacement, defaultTabForSegment(replacement)));
+        }
         return;
       }
       const before = new Map(allSegments.map(seg => [segmentChoiceId(seg), seg]));
@@ -10404,6 +10418,7 @@
         selectSegment(seg, true, tab, true);
       },
       clear() {
+        closeOpenImageModal?.();
         currentSegmentAbort?.abort();
         resetSegmentSelection();
       },
@@ -10417,7 +10432,7 @@
     function initTranscripts() {
       // Resize observers
       new ResizeObserver(() => {
-        if (browser?.active()) return;
+        if (browser?.active() || dayLoad === 'pending') return;
         height = timeline.clientHeight - DAY_PADDING;
         ppm = height / (timelineEnd - timelineStart);
         buildGrid();
@@ -10427,7 +10442,7 @@
       }).observe(timeline);
 
       new ResizeObserver(() => {
-        if (!browser?.active()) updateZoom();
+        if (!browser?.active() && dayLoad !== 'pending') updateZoom();
       }).observe(zoom);
 
       loadDayData();

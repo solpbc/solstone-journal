@@ -4897,7 +4897,7 @@ test('browser uses one overview and batches only preview reads, including identi
   }));
   segments.push({ ...segments[0], stream: 'untimed', timing: 'date_only', start_sec: null, end_sec: null });
   segments.push({ ...segments[0], stream: 'point', timing: 'moment', start_sec: 36000, end_sec: 36000 });
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=previews&at=540&span=60',
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=previews&from=540&span=60',
     'analyzed', false, segments, { visibleTiles: true });
   const list = () => env.doc.querySelectorAll('.tr-b-card');
   assert.strictEqual(list().length, 53);
@@ -4940,7 +4940,7 @@ test('browser is opt-in, and selecting a location uses the same reader', async (
 });
 
 test('browser suppresses trash on a failed recording, even after reopening that same recording while loading', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=660');
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660');
   const open = () => env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
   open();
   await env.flushHashchanges();
@@ -4960,7 +4960,7 @@ test('browser suppresses trash on a failed recording, even after reopening that 
 test('browser steps an unaligned window, and ignores delayed previews on either outcome', async () => {
   for (const fail of [false, true]) {
     let finish;
-    const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=690',
+    const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=690',
       'analyzed', false, null, {
         visibleTiles: true,
         previewAnswer: picks => new Promise((resolve, reject) => {
@@ -4972,7 +4972,7 @@ test('browser steps an unaligned window, and ignores delayed previews on either 
     for (let i = 0; i < 100 && !finish; i++) await new Promise(r => setTimeout(r, 10));
     assert.ok(finish);
     env.doc.querySelector('#trBrowse .tr-b-arrow').dispatchEvent({ type: 'click' });
-    assert.strictEqual(new URL(env.window.location.href).searchParams.get('at'), '630');
+    assert.strictEqual(new URL(env.window.location.href).searchParams.get('from'), '630');
     finish();
     await new Promise(r => setTimeout(r, 15));
     assert.ok(env.doc.querySelector('.tr-b-blank'));
@@ -4980,20 +4980,20 @@ test('browser steps an unaligned window, and ignores delayed previews on either 
     assert.ok(!env.doc.querySelector('#trBrowse').textContent.includes('old cue'));
     env.history.back();
     await env.flushHashchanges();
-    assert.strictEqual(new URL(env.window.location.href).searchParams.get('at'), '690');
+    assert.strictEqual(new URL(env.window.location.href).searchParams.get('from'), '690');
     assert.strictEqual(env.doc.querySelectorAll('.tr-b-row').length, 3);
   }
 });
 
 test('browser keeps a 90 minute range through a round trip to the original view', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=630&span=90');
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=630&span=90');
   const toggle = env.doc.getElementById('trBrowseToggle');
   for (let i = 0; i < 2; i++) {
     toggle.dispatchEvent({ type: 'click' });
     await env.flushHashchanges();
   }
   const query = new URL(env.window.location.href).searchParams;
-  assert.strictEqual(query.get('at'), '630');
+  assert.strictEqual(query.get('from'), '630');
   assert.strictEqual(query.get('span'), '90');
 });
 
@@ -5020,7 +5020,7 @@ test('changing view while the original day body is arriving discards both outcom
 
 test('history closes and cancels a delayed comparison before painting another interval', async () => {
   let finish;
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=660', 'analyzed', false, null, {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'analyzed', false, null, {
     compareAnswer: () => new Promise(resolve => {
       finish = () => resolve({ ok: true, status: 200, json: async () => ({
         days: [{ day: '20200114', count: 1, cues: [{ text: 'previous comparison' }] }]
@@ -5042,7 +5042,7 @@ test('history closes and cancels a delayed comparison before painting another in
 test('a clocked Glow frame opens the second card on its own tab', async () => {
   const seg = { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow',
     types: ['glow'], data_state: { glow: 'analyzed' } };
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&at=660&stream=phone_glow#111500_30/frames/111505',
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660&stream=phone_glow#111500_30/frames/111505',
     'analyzed', false, [seg]);
   await env.releasePendingSegmentGets('analyzed', {
     ...seg, segment_key: seg.key, day: '20261210', parts: { camera_frames: true },
@@ -5060,14 +5060,14 @@ test('a clocked Glow frame opens the second card on its own tab', async () => {
 });
 
 test('seeking a minute keeps an unaligned interval and clears unrelated details', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=645&span=90',
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=645&span=90',
     'analyzed', false, [{ stream: 'desk', key: '110000_300', start: '11:00', end: '11:05', types: ['screen'] }]);
   env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
   const slider = env.doc.querySelector('.tr-b-slider');
   slider.value = '671';
   slider.dispatchEvent({ type: 'change' });
   const url = new URL(env.window.location.href);
-  assert.strictEqual(url.searchParams.get('at'), '645');
+  assert.strictEqual(url.searchParams.get('from'), '645');
   assert.strictEqual(url.searchParams.get('minute'), '671');
   assert.strictEqual(url.hash, '');
   assert.ok(env.doc.getElementById('trBrowseNav').hidden);
@@ -5082,9 +5082,63 @@ test('a date-only selection does not offer an empty interval or a clock', async 
   assert.ok(!env.doc.querySelector('.tr-b-week'));
 });
 
+test('the final minute of a custom interval stays within the day', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=0&span=105');
+  const slider = env.doc.querySelector('.tr-b-slider');
+  slider.value = '1439';
+  slider.dispatchEvent({ type: 'change' });
+  const q = new URL(env.window.location.href).searchParams;
+  assert.strictEqual(q.get('from'), '1335');
+  assert.strictEqual(q.get('minute'), '1439');
+  env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
+  assert.ok(env.requested.some(s => s.includes('from_min=1335&to_min=1440')));
+});
+
+test('a clocked written preview reveals the right message within a shared minute', async () => {
+  const seg = conversationSegments()[3];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=previews&from=1080',
+    'analyzed', false, [seg], { journalClock: seededJournalClock('America/Denver'),
+      journalFormat: seededJournalFormat({ 'import.chatgpt': 'chat label' }),
+      visibleTiles: true, previewAnswer: () => [{ ...seg, lines: ['05', '35'].map(s =>
+        ({ text: 'turn ' + s, tab: 'transcript', clock: '1831' + s })) }] });
+  for (let i = 0; i < 100 && !env.doc.querySelector('.tr-b-lines button'); i++) await new Promise(r => setTimeout(r, 10));
+  env.doc.querySelectorAll('.tr-b-lines button')[1].dispatchEvent({ type: 'click' });
+  env.doc.querySelector('.tr-b-card').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    conversation_items: seg.conversation_items, data_state: { messages: 'analyzed' },
+    chunks: ['05', '35'].map(s => ({ type: 'transcript', time: '18:31:' + s, timestamp: 0, text: 'turn ' + s,
+      message: { file: 'conversation_transcript.jsonl', turn_id: 'turn' + s, sent_at: '2020-01-16T01:31:' + s + 'Z',
+        is_owner: true, role: 'user', blocks: [{ kind: 'paragraph', start: 0, end: 7 }] } })),
+  });
+  const entries = env.doc.querySelectorAll('.tr-msg');
+  assert.strictEqual(entries.length, 2);
+  assert.ok(!entries[0].classList.contains('tr-entry-active'));
+  assert.ok(entries[1].classList.contains('tr-entry-active'));
+});
+
+test('a surviving audio recording drops the previously visible photo and its pending read', async () => {
+  const live = { segments: [{ stream: 'photos', key: '114500_300', start: '11:45', end: '11:50',
+    types: ['audio', 'image'], visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/test' } }] };
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660',
+    'analyzed', false, null, { journalClock: clockAt(),
+      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  await env.flushHashchanges();
+  const old = env.segmentGetRequests[0];
+  live.segments[0].types = ['audio'];
+  delete live.segments[0].visual;
+  for (const callback of env.intervals.values()) callback();
+  await new Promise(r => setTimeout(r, 20));
+  assert.strictEqual(env.segmentGetRequests.length, 2);
+  assert.ok(!env.doc.querySelector('.tr-b-photo'));
+  old.resolve('analyzed', { chunks: [{ type: 'audio', time: '11:45:00', text: 'obsolete detail' }] });
+  await env.flushHashchanges();
+  assert.ok(!env.doc.getElementById('trPanel').textContent.includes('obsolete detail'));
+});
+
 test('today refresh keeps a selected entry across arrivals and clears it on removal', async () => {
   const live = { segments: [{ stream: 'room', key: '114500_300', start: '11:45', end: '11:50', types: ['audio'] }] };
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=660',
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660',
     'analyzed', false, null, { journalClock: clockAt(),
       dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
   const tick = async () => {
