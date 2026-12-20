@@ -4990,8 +4990,9 @@ test('browser uses one overview and batches only preview reads, including identi
   const requests = () => env.requested.filter(s => s.includes('/api/browser/window/'));
   for (let i = 0; i < 100 && requests().length < 3; i++) await new Promise(r => setTimeout(r, 10));
   const batches = requests().map(u => JSON.parse(new URL(u, env.window.location.href).searchParams.get('picks')));
-  assert.deepStrictEqual(batches.map(a => a.length), [24, 24, 6]);
-  assert.strictEqual(new Set(batches.flat().map(([s]) => s)).size, 54);
+  // 53 window cards + 1 untimed row + 1 right-pane overview hour-10 clue (visibleTiles marks overview slots intersecting).
+  assert.deepStrictEqual(batches.map(a => a.length), [24, 24, 7]);
+  assert.strictEqual(new Set(batches.flat().map(([s]) => s)).size, 55);
   assert.strictEqual(env.segmentGetRequests.length, 0);
   env.doc.querySelectorAll('.tr-b-lines button')[1].dispatchEvent({ type: 'click' });
   assert.strictEqual(requests().length, 3);

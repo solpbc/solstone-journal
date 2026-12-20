@@ -541,6 +541,7 @@ fn summarize_compare_day(
     let mut visual: Option<HourVisual> = None;
     let mut cues: Vec<CompareCue> = Vec::new();
     let mut cue_streams = BTreeSet::<String>::new();
+    let mut cue_texts = BTreeSet::<String>::new();
     let mut lazy_beside: Option<DayBeside> = None;
 
     for seg in matched {
@@ -559,7 +560,9 @@ fn summarize_compare_day(
         }
     }
 
-    // Extract at most 2 short text cues from distinct non-photo streams.
+    // Extract at most 2 short text cues from distinct non-photo streams,
+    // deduplicating identical cue text (for example two devices recording the
+    // same location in the same window).
     for seg in matched {
         if cues.len() >= MAX_CUES_PER_DAY {
             break;
@@ -582,6 +585,10 @@ fn summarize_compare_day(
             &mut lazy_beside,
         );
         if let Some(first_line) = extracted.lines.into_iter().next() {
+            let normalized = first_line.text.trim().to_lowercase();
+            if normalized.is_empty() || !cue_texts.insert(normalized) {
+                continue;
+            }
             cue_streams.insert(seg.stream.clone());
             cues.push(CompareCue {
                 stream: seg.stream.clone(),

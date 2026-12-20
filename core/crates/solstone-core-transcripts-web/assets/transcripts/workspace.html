@@ -4685,11 +4685,11 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-browsing #trContent > * { flex: none; }
 .tr-browsing #trPanel { padding: 6px 0; overflow-wrap: anywhere; }
 .tr-browsing #trPanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.tr-browsing .tr-tabs.visible { flex-wrap: nowrap; overflow-x: auto; padding: 0; }
+.tr-browsing .tr-tabs.visible { flex-wrap: wrap; overflow-x: visible; padding: 0; gap: 0 2px; }
 .tr-browsing .tr-tab { flex-shrink: 0; }
 .tr-browsing .tr-entry-time { width: auto; min-width: 8ch; white-space: nowrap; }
 .tr-browsing .tr-b-body summary { padding-block: 12px; min-height: 44px; color: var(--ink-soft); cursor:pointer; }
-.tr-browsing .tr-tab { background: none; border: 0; border-radius: 0; min-height: 44px; padding: 6px 10px; }
+.tr-browsing .tr-tab { background: none; border: 0; border-radius: 0; min-height: 44px; padding: 6px 8px; }
 .tr-browsing .tr-tab.active { color: var(--orange-ink); box-shadow: inset 0 -2px currentColor; font-weight: 600; }
 .tr-browsing .tr-b-jump { min-height: 44px; padding: 6px 10px; max-width: 100%; }
 .tr-browsing .tr-title { font-size: 1rem; }
@@ -4765,14 +4765,13 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 #trBrowseNav .tr-b-details { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: .86rem; color: var(--ink-soft); padding-inline: 4px; }
 #trBrowseNearby summary span { margin-inline-start: 8px; }
 @container (max-width: 515px) {
-  #trBrowse .tr-b-views button { padding-inline: 7px; gap: 5px; }
-  #trBrowse .tr-b-views button:first-child .tr-b-view-name { display: none; }
+  #trBrowse .tr-b-views button { padding-inline: 6px; gap: 4px; font-size: .82rem; }
 }
-@container (max-width: 430px) {
+@container (max-width: 390px) {
   #trBrowse .tr-b-views .tr-b-view-name { display: none; }
   #trBrowse .tr-b-views button[aria-pressed=true] .tr-b-view-name { display: inline; }
 }
-@container (max-width: 348px) {
+@container (max-width: 310px) {
   #trBrowse .tr-b-views button[aria-pressed=true] .tr-b-view-name { display: none; }
   #trBrowseNav:not([hidden]) { gap: 0; }
 }
@@ -4895,6 +4894,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-browsing [data-kind=location] { --tr-tone: #38728a; }
 .tr-browsing :is([data-kind=browser],[data-kind=social],[data-kind=glow]) { --tr-tone: #84599c; }
 .tr-browsing [data-kind=body] { --tr-tone: #996575; }
+.tr-browsing [data-kind=multi] { --tr-tone: var(--orange-ink); }
 @media (prefers-color-scheme: dark) {
   .tr-browsing :is(.tr-b-mark, .tr-b-mix i, [data-kind] .tr-b-glyph) { --tr-lit: color-mix(in srgb, var(--tr-tone, var(--ink-soft)) 65%, white); }
 }
@@ -5021,7 +5021,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-b-hint { flex: 1; width: 100%; text-align: start; justify-items: start; align-content: center; }
 .tr-b-hint .tr-b-cue, .tr-b-hint .tr-b-source { font-size: .83rem; }
 .tr-b-hint:has(img) :is(.tr-b-cue,.tr-b-by,.tr-b-source) { visibility: hidden; }
-.tr-b-hint .tr-b-by { font-size: .7rem; }
+.tr-b-hint .tr-b-by { font-size: .75rem; }
 :is(#trBrowse,.tr-b-aside) .tr-b-hour.tr-b-quiet:not([aria-current]) { background: var(--panel); }
 .tr-browsing #trBrowse :is(.tr-b-hour,.tr-b-card)[aria-current=true], .tr-browsing .tr-b-aside .tr-b-hour[aria-current=true] {
   border-color: var(--orange-ink); box-shadow: inset 2px 0 var(--orange-ink);
@@ -5029,16 +5029,26 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-b-break, .tr-b-blank { text-align: center; color: var(--ink-soft); background: var(--panel); padding: 12px; grid-column: 1 / -1; }
 #trBrowse :is(.tr-b-blank button,.tr-b-week) { color: var(--orange-ink); }
 #trBrowse button.tr-b-week { border-radius: 0; background: var(--panel); border-top: 1px solid var(--hairline); }
-.tr-b-dialog { border: 1px solid var(--hairline); padding: 14px; border-radius: 16px; background: var(--paper); color: var(--ink); width: min(92vw, 440px); max-height: 84dvh; }
+.tr-b-dialog { border: 1px solid var(--hairline); padding: 14px; border-radius: 16px; background: var(--paper); color: var(--ink); width: min(92vw, 440px); max-height: 84dvh; overflow: hidden; }
+.tr-b-dialog[open] { display: flex; flex-direction: column; }
+.tr-b-dialog-content { overflow-y: auto; min-height: 0; padding-bottom: 10px; overscroll-behavior: contain; }
 .tr-b-dialog::backdrop { background: rgb(0 0 0 / .38); }
 .tr-b-dialog h2 { font-size: 1.15rem; margin: 0; }
 .tr-b-dialog .tr-b-option { border-radius: 0; min-height: 52px; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: start; border-bottom: 1px solid var(--hairline); }
 .tr-b-dialog .tr-b-media { width: 84px; height: 62px; flex: none; }
 .tr-b-dialog .tr-b-copy { overflow-wrap: anywhere; }
 .tr-b-dialog input { display: block; min-height: 44px; font-size: 1rem; }
+.tr-b-dialog .tr-b-time-form { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 12px; border-bottom: 1px solid var(--hairline); margin-bottom: 4px; }
+.tr-b-dialog .tr-b-time-label { font-size: .88rem; color: var(--ink-soft); font-weight: 500; }
+.tr-b-dialog .tr-b-time-row { display: flex; align-items: center; gap: 8px; }
+.tr-b-dialog .tr-b-time-input { flex: 0 1 180px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--hairline-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+:is(#trBrowse, .tr-b-dialog) button.tr-b-go { flex: none; min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--orange-ink); background: var(--orange-ink); color: var(--paper); font-weight: 600; font-size: .95rem; }
+@media (hover:hover) {
+  .tr-browsing :is(#trBrowse, .tr-b-dialog) button.tr-b-go:enabled:hover { background-color: color-mix(in srgb, var(--orange-ink) 88%, black); }
+}
 .tr-b-dialog .tr-b-name { flex: 1; }
 .tr-b-dialog .tr-b-option .tr-b-count { font-variant-numeric: tabular-nums; }
-.tr-b-dialog > .tr-b-bar { margin-bottom: 8px; }
+.tr-b-dialog > .tr-b-bar { margin-bottom: 8px; flex: none; }
 </style>
 
 <div class="tr-wrap">

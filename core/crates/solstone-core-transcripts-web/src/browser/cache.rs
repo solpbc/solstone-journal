@@ -129,26 +129,27 @@ fn read_dir_sorted(dir: &Path) -> Vec<(String, std::path::PathBuf)> {
     items
 }
 
-/// Compute a live stat fingerprint covering `config/journal.json`,
-/// `chronicle/{day}/health/*`, every stream/segment directory and direct
-/// segment file under `chronicle/{day}` (including `talents/folder_activity.json`),
-/// plus every external file read during `build_day_overview`:
-/// `streams/<stream>.json`, `config/glow/received/<id>`, `facets/<slug>`
-/// (for every raw `owner_facet`, resolved or not), and the Bluesky store when
-/// `import.bluesky.*` segments exist.
+/// Compute a live fingerprint covering rendering-relevant journal settings
+/// (`owner_zone`), `chronicle/{day}/health/*`, every stream/segment directory
+/// and direct segment file under `chronicle/{day}` (including
+/// `talents/folder_activity.json`), plus every external input read during
+/// `build_day_overview`: static stream classification (`is_photos_stream` /
+/// `is_screenshots_stream` / `is_email_stream` / `is_folder_stream`),
+/// `config/glow/received/<id>`, `facets/<slug>` (for every raw `owner_facet`,
+/// resolved or not), and the Bluesky store when `import.bluesky.*` segments
+/// exist. Mutable stat/last-seen fields on `streams/<stream>.json` and
+/// unrelated keys in `config/journal.json` are excluded so live uploads on
+/// today do not invalidate past days' revisions mid-browse.
 pub(crate) fn compute_day_fingerprint(journal_root: &Path, day: &str) -> DayFingerprint {
     let mut hasher = Sha256::new();
     hasher.update(b"browser-day-v1:");
     hasher.update(day.as_bytes());
     hasher.update([0]);
 
-    let cfg_path = journal_root.join("config/journal.json");
-    feed_stat(&mut hasher, "cfg", &cfg_path);
-    if let Ok(bytes) = solstone_core_journal_io::read_regular_file_capped(&cfg_path, 64 * 1024) {
-        hasher.update(b"cfg-body:");
-        hasher.update(&bytes);
-        hasher.update([0xff]);
-    }
+    let owner_tz = solstone_core_journal_config::owner_zone(journal_root);
+    hasher.update(b"tz:");
+    hasher.update(owner_tz.iana_name().unwrap_or("UTC").as_bytes());
+    hasher.update([0xff]);
 
     let day_dir = journal_root.join("chronicle").join(day);
     feed_stat(&mut hasher, "day", &day_dir);
@@ -200,18 +201,29 @@ pub(crate) fn compute_day_fingerprint(journal_root: &Path, day: &str) -> DayFing
         }
     }
 
-    // Stream metadata (`streams/<stream>.json`) drives is_photos_stream / is_screenshots_stream.
+    // Stream metadata (`streams/<stream>.json`) drives stream classification
+    // (`is_photos_stream`, `is_screenshots_stream`, `is_email_stream`,
+    // `is_folder_stream`). Hash only those semantic classifications, not
+    // file stat timestamps or mutable last-seen/heartbeat fields that change
+    // on every live upload to another day.
     for stream in &active_streams {
         if crate::browser::valid_browser_stream(stream) {
-            let stream_path = journal_root.join("streams").join(format!("{stream}.json"));
-            feed_stat(&mut hasher, &format!("str/{stream}"), &stream_path);
-            if let Ok(bytes) =
-                solstone_core_journal_io::read_regular_file_capped(&stream_path, 8 * 1024)
-            {
-                hasher.update(b"str-body:");
-                hasher.update(&bytes);
-                hasher.update([0xff]);
-            }
+            hasher.update(b"str-cls:");
+            hasher.update(stream.as_bytes());
+            hasher.update([0]);
+            let flags: u8 = u8::from(solstone_core_segment::is_photos_stream(
+                journal_root,
+                stream,
+            )) | (u8::from(solstone_core_segment::is_screenshots_stream(
+                journal_root,
+                stream,
+            )) << 1)
+                | (u8::from(solstone_core_segment::is_email_stream(journal_root, stream)) << 2)
+                | (u8::from(solstone_core_segment::is_folder_stream(
+                    journal_root,
+                    stream,
+                )) << 3);
+            hasher.update([flags, 0xff]);
         }
     }
 

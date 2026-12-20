@@ -42,6 +42,7 @@
     browser: 'M4 3h16v18H4ZM4 8h16M8 12h8m-8 4h5',
     map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
     location: 'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    multi: 'M12 3 2 8l10 5 10-5-10-5ZM2 13l10 5 10-5M2 18l10 5 10-5',
   };
   function glyph(kind) {
     const el = element('span', 'glyph');
@@ -76,9 +77,9 @@
     const pairs = rows.map(r => [r.seg.stream, r.seg.key]);
     const query = new URLSearchParams({ mode: 'picks', picks: JSON.stringify(pairs) });
     const data = await host.read('/app/transcripts/api/browser/window/' + day + '?' + query, { signal });
-    if (signal.aborted) return new Map();
+    if (signal.aborted) return { items: new Map(), staleRevision: false };
     if (data.revision !== host.state().revision) {
-      throw new Error('transcripts: inventory changed while reading previews');
+      return { items: new Map(), staleRevision: true };
     }
     const result = new Map();
     for (const item of data.items) {
@@ -89,7 +90,7 @@
         incomplete: item.partial || item.damaged,
       });
     }
-    return result;
+    return { items: result, staleRevision: false };
   }
 
   function mount(ctx, host) {
@@ -192,6 +193,7 @@
     let reading = false, returnWindow = null;
     let scroll = 0, stripLeft = 0, stripWindow = '';
     let weekRead;
+    let retriedRevision = '';
     const preview = new Map();
     const failures = new Set();
     const slots = new Map();
@@ -347,33 +349,64 @@
       dialog.showModal();
     }
     dialog.addEventListener('close', () => { if (!dialog.open) weekRead?.abort(); });
+    const KIND_ORDER = ['audio', 'screen', 'screenshots', 'image', 'location', 'browser', 'social', 'glow', 'folder', 'markdown', 'body'];
+    function sourcePresentation(source, group) {
+      if (!source) return { name: render('all'), kind: 'list' };
+      const rawKinds = [];
+      for (const r of group) {
+        if (r.kind === 'both') rawKinds.push('audio', 'screen');
+        else if (r.kind && r.kind !== 'unknown') rawKinds.push(r.kind);
+      }
+      const uniqueKinds = [...new Set(rawKinds)].sort((a, b) => {
+        const ia = KIND_ORDER.indexOf(a);
+        const ib = KIND_ORDER.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+      if (uniqueKinds.length > 1) {
+        const device = host.sourceLabel(source);
+        const labels = [];
+        for (const k of uniqueKinds) {
+          const text = typeof host.kindLabel === 'function' ? host.kindLabel(k) : k;
+          if (text && !labels.includes(text)) labels.push(text);
+        }
+        const suffix = labels.join(', ');
+        const name = device ? (suffix ? device + ' · ' + suffix : device) : (suffix || host.sourceLabel(source));
+        return { name, kind: 'multi' };
+      }
+      return {
+        name: group[0]?.label || host.sourceLabel(source),
+        kind: group[0]?.kind || 'unknown',
+      };
+    }
     function pickSource() {
       const choices = lane && !sources.includes(lane) ? [lane, ...sources] : sources;
       const options = ['', ...choices].map(source => {
         const group = source ? rows.filter(r => r.source === source) : rows;
-        const name = source ? group[0]?.label || host.sourceLabel(source) : render('all');
+        const { name, kind } = sourcePresentation(source, group);
         const b = button('', () => {
           dialog.close();
           lane = source;
           line = 0;
           filterChanged();
         }, 'option');
-        b.dataset.kind = source ? group[0]?.kind || 'unknown' : 'list';
-        b.append(glyph(b.dataset.kind), element('span', 'name', name), element('b', 'count', group.length));
+        b.dataset.kind = kind;
+        b.append(glyph(kind), element('span', 'name', name), element('b', 'count', group.length));
         return pressed(b, lane === source);
       });
       showDialog('sources', ...options);
     }
     function pickTime() {
-      const form = element('form', 'bar');
-      const label = element('label', '', render('time'));
-      const time = element('input');
+      const form = element('form', 'time-form');
+      const label = element('label', 'time-label', render('time'));
+      label.setAttribute('for', 'trBrowseTime');
+      const time = element('input', 'time-input');
+      time.id = 'trBrowseTime';
       time.type = 'time';
       time.required = true;
       time.value = clock(cursor);
-      label.append(time);
-      const go = element('button', '', render('go'));
-      form.append(label, go);
+      const go = element('button', 'go', render('go'));
+      go.type = 'submit';
+      form.append(label, box('time-row', time, go));
       form.addEventListener('submit', e => {
         e.preventDefault();
         dialog.close();
@@ -589,14 +622,24 @@
         const request = needed.slice(0, batchLimit);
         busy = true;
         try {
-          const result = await readPreviews(host, displayDay, request, signal);
+          const { items: result, staleRevision } = await readPreviews(host, displayDay, request, signal);
           if (signal.aborted) return;
-          for (const r of request) {
-            if (result.has(r.id)) preview.set(r.id, result.get(r.id));
-            else failures.add(r.id);
+          if (staleRevision) {
+            const revKey = displayDay + '|' + (host.state().revision || '');
+            if (retriedRevision !== revKey) {
+              retriedRevision = revKey;
+              (host.refreshInventory || host.reload)();
+              return;
+            }
+            for (const r of request) failures.add(r.id);
+          } else {
+            for (const r of request) {
+              if (result.has(r.id)) preview.set(r.id, result.get(r.id));
+              else failures.add(r.id);
+            }
+            for (const { r, paint } of slots.values()) if (request.includes(r)) paint();
+            lineControls();
           }
-          for (const { r, paint } of slots.values()) if (request.includes(r)) paint();
-          lineControls();
         } catch (err) {
           if (signal.aborted) return;
           for (const r of request) failures.add(r.id);
@@ -631,7 +674,7 @@
         const title = box('bar', element('time', '', clock(m)), element('span', 'count', set.length));
         cell.append(title);
         if (cursor >= m && cursor < m + 60) cell.setAttribute('aria-current', 'true');
-        const clue = set.find(r => r.photo) || set[0];
+        const clue = set.find(r => r.photo) || set.find(r => !r.seg?.locationRow) || set[0];
         if (clue) {
           const hint = box('hint');
           const paint = () => {
@@ -642,7 +685,7 @@
             thumbnail(hint, clue);
           };
           paint();
-          if (!compact && clue.seg && !clue.photo) slots.set(cell, { r: clue, paint });
+          if (clue.seg && !clue.photo && !clue.seg.locationRow) slots.set(cell, { r: clue, paint });
           cell.append(hint);
           const mix = box('mix');
           mix.setAttribute('aria-hidden', 'true');
@@ -701,7 +744,13 @@
             if (!window.solRouter?.navigate?.(href)) window.location.href = href;
           }, 'option');
           const title = window.DateNav.controlLabel(d.day);
-          const cues = box('copy', element('b', '', title), element('span', 'source', d.count ? String(d.count) : render('none')));
+          const countLabel = d.count
+            ? window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [
+              ['quantity', window.JournalI18n.cardinalQuantity(d.count)],
+              ['count', String(d.count)],
+            ])
+            : render('none');
+          const cues = box('copy', element('b', '', title), element('span', 'source', countLabel));
           for (const c of d.cues || []) {
             const by = provenance(c);
             if (by) cues.append(element('small', 'by', by));
@@ -854,7 +903,7 @@
         views.append(b);
       }
       const source = button('', pickSource, 'sources');
-      const name = lane ? pool()[0]?.label || host.sourceLabel(lane) : render('all');
+      const { name } = sourcePresentation(lane, pool());
       source.append(glyph('filter'), element('span', 'count', pool().length), element('span', 'source', name));
       pressed(filter, !!lane);
       const toolbar = box('bar', pressed(source, !!lane));
@@ -950,6 +999,7 @@
         if (changed) {
           preview.clear();
           failures.clear();
+          retriedRevision = '';
           scroll = stripLeft = 0;
           reading = false;
         }

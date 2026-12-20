@@ -4050,3 +4050,118 @@ async fn purchases_never_supply_a_noon_cue_from_filing_time() {
     assert!(get(detail).await["transaction"]["summary"].is_null());
     assert!(!get(compare).await.to_string().contains(text));
 }
+
+#[tokio::test]
+async fn day_fingerprint_ignores_mutable_stream_and_config_churn() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    write_file(
+        &root.join(format!("chronicle/{day}/talk/090000_300/audio.jsonl")),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"09:00:05\",\"text\":\"hello\"}\n",
+    );
+    write_file(
+        &root.join("streams/talk.json"),
+        json!({
+            "name": "talk",
+            "kind": "device",
+            "host": null,
+            "platform": "macos",
+            "created_at": 1700000000,
+            "last_day": "20260304",
+            "last_segment": "090000_300",
+            "seq": 1,
+            "source": "microphone"
+        })
+        .to_string(),
+    );
+    let now = Timestamp::from_second(1_772_650_000).unwrap();
+    let url = format!("/app/transcripts/api/browser/day/{day}");
+
+    let (status, first, raw) = get_json(test_router(root, now), &url).await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    let rev1 = first["revision"].as_str().unwrap().to_owned();
+
+    // Updating mutable stream sequence/tail fields or unrelated journal config keys keeps revision stable.
+    write_file(
+        &root.join("streams/talk.json"),
+        json!({
+            "name": "talk",
+            "kind": "device",
+            "host": null,
+            "platform": "macos",
+            "created_at": 1700000000,
+            "last_day": "20260305",
+            "last_segment": "101500_300",
+            "seq": 42,
+            "source": "microphone"
+        })
+        .to_string(),
+    );
+    write_file(
+        &root.join("config/journal.json"),
+        json!({
+            "setup": { "completed_at": 1 },
+            "identity": { "name": "Test Owner", "timezone": "UTC" },
+            "providers": { "active": { "provider": "other", "checked_at": 999 } }
+        })
+        .to_string(),
+    );
+    let (status, second, raw) = get_json(test_router(root, now), &url).await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    assert_eq!(second["revision"].as_str().unwrap(), rev1);
+
+    // Changing owner timezone invalidates the day revision.
+    write_journal_config(root, "America/Denver");
+    let (status, third, raw) = get_json(test_router(root, now), &url).await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    let rev3 = third["revision"].as_str().unwrap().to_owned();
+    assert_ne!(rev3, rev1);
+
+    // Changing stream classification (e.g. to photos) also invalidates the revision.
+    write_file(
+        &root.join("streams/talk.json"),
+        json!({
+            "name": "talk",
+            "kind": "device",
+            "host": null,
+            "platform": "macos",
+            "created_at": 1700000000,
+            "last_day": "20260305",
+            "last_segment": "101500_300",
+            "seq": 43,
+            "source": "photos"
+        })
+        .to_string(),
+    );
+    let (status, fourth, raw) = get_json(test_router(root, now), &url).await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    assert_ne!(fourth["revision"].as_str().unwrap(), rev3);
+}
+
+#[tokio::test]
+async fn compare_deduplicates_identical_cue_text_across_streams() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    for stream in ["device-a", "device-b"] {
+        write_file(
+            &root.join(format!("chronicle/{day}/{stream}/090000_300/audio.jsonl")),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"09:00:05\",\"text\":\"Shared Morning Note\"}\n",
+        );
+    }
+    let now = Timestamp::from_second(1_772_650_000).unwrap();
+    let url =
+        format!("/app/transcripts/api/browser/compare/{day}?from_min=540&to_min=555&days={day}");
+    let (status, body, raw) = get_json(test_router(root, now), &url).await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    let cues = body["days"][0]["cues"].as_array().unwrap();
+    assert_eq!(
+        cues.len(),
+        1,
+        "expected identical cues across streams to dedup: {body}"
+    );
+    assert_eq!(cues[0]["text"], "Shared Morning Note");
+}

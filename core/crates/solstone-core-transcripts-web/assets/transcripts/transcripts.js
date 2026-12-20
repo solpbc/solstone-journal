@@ -8600,7 +8600,8 @@
         } else if (item.type === 'screen') {
           if (textOnlyScreen) {
             const timeStr = item.time || '';
-            const markdown = renderScreenChunkMarkdown(item.markdown) || window.JournalI18n.render('journal.window.transcripts.media.screen.activity');
+            const rawMd = timeStr ? withoutLeadingTimeHeading(item.markdown) : item.markdown;
+            const markdown = renderScreenChunkMarkdown(rawMd) || window.JournalI18n.render('journal.window.transcripts.media.screen.activity');
             html += '<div class="tr-entry" role="listitem">';
             html += `<div class="tr-entry-time">${timeStr}</div>`;
             html += '<div class="tr-entry-content">';
@@ -9120,7 +9121,8 @@
         if (monitorPos) html += `<span class="tr-entry-badge tr-entry-badge-monitor">${monitorPos}</span>`;
       }
       if (chunk.markdown) {
-        html += renderScreenChunkMarkdown(chunk.markdown);
+        const rawMd = timeStr ? withoutLeadingTimeHeading(chunk.markdown) : chunk.markdown;
+        html += renderScreenChunkMarkdown(rawMd);
       }
       html += '</div>';
 
@@ -9148,10 +9150,16 @@
       return parts.join(', ');
     }
 
-    function renderRawJsonDisclosure(raw, parsed) {
+    const TR_TRAILING_BOLD_HEADING = /(?:^|\r?\n)\s*\*\*([^*\r\n]+?):\*\*\s*$/;
+
+    function renderRawJsonDisclosure(raw, parsed, heading = '') {
       const summary = screenJsonSummary(parsed);
+      const base = summary
+        ? window.JournalI18n.render('journal.window.transcripts.raw.json.summary', [['summary', String(summary)]])
+        : window.JournalI18n.render('journal.window.transcripts.status.text.raw.json');
+      const label = heading ? `${heading} · ${base}` : base;
       return '<details class="tr-raw-json">'
-        + `<summary>${escapeHtml(summary ? window.JournalI18n.render('journal.window.transcripts.raw.json.summary', [['summary', String(summary)]]) : window.JournalI18n.render('journal.window.transcripts.status.text.raw.json'))}</summary>`
+        + `<summary>${escapeHtml(label)}</summary>`
         + `<pre>${escapeHtml(raw)}</pre>`
         + '</details>';
     }
@@ -9173,8 +9181,18 @@
         } catch {
           continue; // not JSON after all, so leave the fence in the markdown run
         }
-        html += window.AppServices.renderMarkdown(source.slice(cursor, match.index)) || '';
-        html += renderRawJsonDisclosure(match[1], parsed);
+        let before = source.slice(cursor, match.index);
+        let heading = '';
+        const headingMatch = TR_TRAILING_BOLD_HEADING.exec(before);
+        if (headingMatch) {
+          heading = headingMatch[1].trim();
+          before = before.slice(0, headingMatch.index);
+        }
+        html += window.AppServices.renderMarkdown(before) || '';
+        const isEmptyObj = parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length === 0;
+        if (!isEmptyObj) {
+          html += renderRawJsonDisclosure(match[1], parsed, heading);
+        }
         cursor = match.index + match[0].length;
       }
       if (cursor === 0) {
@@ -10506,8 +10524,15 @@
       }),
       clock: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
       untimed: isDateOnlyImport, identity: segmentChoiceId, kind: browseKind, label: browseLabel,
+      kindLabel: kind => {
+        const type = ({ both: 'audio + screen', browser: 'pages', markdown: 'import', image: 'photo', screenshots: 'screen' })[kind] || kind;
+        return type === 'unknown' ? '' : segmentTypeLabel(type);
+      },
       title: seg => seg.locationRow && seg.location_readings > 0
-        ? window.JournalI18n.render('journal.window.transcripts.location.only.readings', transcriptCount('readings', seg.location_readings))
+        ? window.JournalI18n.render('journal.window.body.count.reading', [
+          ['quantity', window.JournalI18n.cardinalQuantity(seg.location_readings)],
+          ['count', String(seg.location_readings)],
+        ])
         : importItemLabel(seg) || segmentTimelineState(seg).label || '',
       locationMapHref,
       stateLabel: seg => segmentTimelineState(seg).label,
@@ -10556,6 +10581,24 @@
         resetSegmentSelection();
       },
       reload() { changeDay(day, true); },
+      refreshInventory() {
+        if (todayRead || dayLoad !== 'ready') return;
+        const epoch = dayEpoch;
+        todayRead = dayFetch(dayURL())
+          .then(r => {
+            if (!r.ok) throw new Error(`day read answered ${r.status}`);
+            return r.json();
+          })
+          .then(data => {
+            if (epoch === dayEpoch) applyTodayAgain(data);
+          })
+          .catch(err => {
+            if (epoch === dayEpoch && err?.name !== 'AbortError') {
+              console.warn('transcripts: refreshing day inventory did not complete:', err);
+            }
+          })
+          .finally(() => { if (epoch === dayEpoch) todayRead = null; });
+      },
     }) : null;
     browser?.sync('history');
 
