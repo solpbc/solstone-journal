@@ -5106,6 +5106,8 @@ test('seeking a minute keeps an unaligned interval and clears unrelated details'
 
 test('a clock tap commits without a native change and leaves later choices alone', async () => {
   const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=840&span=60');
+  const frames = [];
+  env.window.requestAnimationFrame = callback => frames.push(callback);
   const slider = env.doc.querySelector('.tr-b-slider');
   slider.value = '322';
   slider.dispatchEvent({ type: 'input' });
@@ -5114,7 +5116,7 @@ test('a clock tap commits without a native change and leaves later choices alone
   slider.value = '322';
   slider.dispatchEvent({ type: 'input' });
   slider.dispatchEvent({ type: 'touchend' });
-  await new Promise(resolve => env.window.requestAnimationFrame(resolve));
+  frames.shift()();
   const minute = () => new URL(env.window.location.href).searchParams.get('minute');
   assert.strictEqual(minute(), '322');
   const next = env.doc.querySelector('.tr-b-slider');
@@ -5123,7 +5125,7 @@ test('a clock tap commits without a native change and leaves later choices alone
   next.dispatchEvent({ type: 'touchend' });
   next.dispatchEvent({ type: 'change' });
   const current = env.doc.querySelector('.tr-b-slider');
-  await new Promise(resolve => env.window.requestAnimationFrame(resolve));
+  frames.shift()();
   assert.strictEqual(minute(), '541');
   assert.ok(current === env.doc.querySelector('.tr-b-slider'));
 });
