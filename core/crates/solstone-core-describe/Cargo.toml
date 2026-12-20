@@ -33,6 +33,7 @@ solstone-core-time.workspace = true
 base64 = "0.22.1"
 jiff.workspace = true
 sha2.workspace = true
+unicode-general-category.workspace = true
 unicode-normalization.workspace = true
 
 solstone-core-push.workspace = true

@@ -504,10 +504,10 @@ pub(crate) fn endpoint_generate_internal_with_context<T: EndpointTransport>(
     })
 }
 
-struct PreparedEndpointRequest {
-    body: Value,
-    input_budget: Option<InputBudget>,
-    request_budget: Option<RequestBudget>,
+pub(crate) struct PreparedEndpointRequest {
+    pub(crate) body: Value,
+    pub(crate) input_budget: Option<InputBudget>,
+    pub(crate) request_budget: Option<RequestBudget>,
 }
 
 /// The completion ceiling asked of an endpoint: the talent's own visible budget,
@@ -535,7 +535,7 @@ pub(crate) fn thinking_headroom(endpoint: &ByoEndpoint, config: &Map<String, Val
     }
 }
 
-fn prepare_endpoint_request(
+pub(crate) fn prepare_endpoint_request(
     request: &GenerateRequest,
     endpoint: &ByoEndpoint,
     max_tokens: u32,

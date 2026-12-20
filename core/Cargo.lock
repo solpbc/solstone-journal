@@ -5481,6 +5481,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tower",
+ "unicode-general-category",
  "unicode-normalization",
 ]
 

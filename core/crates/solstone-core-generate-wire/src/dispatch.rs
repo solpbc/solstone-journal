@@ -282,7 +282,12 @@ type DispatchCapture = (
 static DISPATCH_CAPTURE: std::sync::Mutex<Option<DispatchCapture>> = std::sync::Mutex::new(None);
 
 #[cfg(test)]
-fn capture_dispatched(lane: &'static str, request: &solstone_core_generate::GenerateRequest) {
+fn capture_dispatched(
+    lane: &'static str,
+    request: &solstone_core_generate::GenerateRequest,
+    provider: &str,
+    request_id: &Option<String>,
+) -> Option<solstone_core_generate::GenerateResponse> {
     let mut slot = DISPATCH_CAPTURE
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -290,7 +295,15 @@ fn capture_dispatched(lane: &'static str, request: &solstone_core_generate::Gene
         && request.id.as_deref() == Some(*expected_id)
     {
         entries.push((lane, request.clone()));
+        return Some(solstone_core_generate::GenerateResponse::Refused(
+            crate::refusal_for(
+                &crate::LaneOutcome::UnimplementedLane,
+                provider,
+                request_id.clone(),
+            ),
+        ));
     }
+    None
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -371,7 +384,9 @@ fn respond_config_with_packaged(
             let outbound = crate::output_language::apply_for(request, config, packaged);
             let request = outbound.as_ref();
             #[cfg(test)]
-            capture_dispatched("bundled", request);
+            if let Some(captured) = capture_dispatched("bundled", request, &provider, &request_id) {
+                return Ok(captured);
+            }
             let mut authority = acquire_local_inference_authority(journal);
             match crate::bundled::bundled_generate_with_context(
                 request,
@@ -442,7 +457,9 @@ fn respond_config_with_packaged(
             let outbound = crate::output_language::apply_for(request, config, packaged);
             let request = outbound.as_ref();
             #[cfg(test)]
-            capture_dispatched("byo", request);
+            if let Some(captured) = capture_dispatched("byo", request, &provider, &request_id) {
+                return Ok(captured);
+            }
             endpoint_result_response(
                 crate::endpoint::endpoint_generate_with_context(
                     request,
@@ -474,7 +491,11 @@ fn respond_config_with_packaged(
                 let outbound = crate::output_language::apply_for(request, config, packaged);
                 let request = outbound.as_ref();
                 #[cfg(test)]
-                capture_dispatched("confidential", request);
+                if let Some(captured) =
+                    capture_dispatched("confidential", request, &provider, &request_id)
+                {
+                    return Ok(captured);
+                }
                 match crate::confidential::confidential_generate_with_context(
                     request,
                     journal,
@@ -522,7 +543,10 @@ fn respond_config_with_packaged(
             let outbound = crate::output_language::apply_for(request, config, packaged);
             let request = outbound.as_ref();
             #[cfg(test)]
-            capture_dispatched("anthropic", request);
+            if let Some(captured) = capture_dispatched("anthropic", request, &provider, &request_id)
+            {
+                return Ok(captured);
+            }
             match crate::anthropic::anthropic_generate_admitted(
                 request,
                 config,
@@ -580,7 +604,9 @@ fn respond_config_with_packaged(
             let outbound = crate::output_language::apply_for(request, config, packaged);
             let request = outbound.as_ref();
             #[cfg(test)]
-            capture_dispatched("openai", request);
+            if let Some(captured) = capture_dispatched("openai", request, &provider, &request_id) {
+                return Ok(captured);
+            }
             match crate::openai::openai_generate_admitted(
                 request,
                 config,
@@ -638,7 +664,9 @@ fn respond_config_with_packaged(
             let outbound = crate::output_language::apply_for(request, config, packaged);
             let request = outbound.as_ref();
             #[cfg(test)]
-            capture_dispatched("google", request);
+            if let Some(captured) = capture_dispatched("google", request, &provider, &request_id) {
+                return Ok(captured);
+            }
             match crate::google::google_generate_admitted(
                 request,
                 config,
@@ -697,11 +725,19 @@ fn respond_config_with_packaged(
             let request = outbound.as_ref();
             let result = if process_overrides {
                 #[cfg(test)]
-                capture_dispatched("chatgpt_overrides", request);
+                if let Some(captured) =
+                    capture_dispatched("chatgpt_overrides", request, &provider, &request_id)
+                {
+                    return Ok(captured);
+                }
                 crate::chatgpt_generate(request, config, journal)
             } else {
                 #[cfg(test)]
-                capture_dispatched("chatgpt_config", request);
+                if let Some(captured) =
+                    capture_dispatched("chatgpt_config", request, &provider, &request_id)
+                {
+                    return Ok(captured);
+                }
                 crate::chatgpt::chatgpt_generate_from_config(request, config, journal)
             };
             match result {
@@ -2095,6 +2131,7 @@ mod tests {
             )
             .unwrap();
             // Simulate a separate caller process in this single-process test.
+            let served_before_prose = crate::broker::served_for_test();
             crate::broker::set_serving_for_test(false);
             let _ = respond_config_with_packaged(
                 &make_prose_req(Some("Supervisor test.")),
@@ -2110,6 +2147,11 @@ mod tests {
                 ALL_TEN,
             );
             crate::broker::set_serving_for_test(true);
+            assert_eq!(
+                crate::broker::served_for_test(),
+                served_before_prose + 1,
+                "broker must actually serve the forwarded prose call"
+            );
             let entries = CaptureGuard::take();
             assert_eq!(
                 entries.len(),
@@ -2133,7 +2175,468 @@ mod tests {
                 "broker must single-inject user suffix: {broker_user:?}"
             );
             assert!(broker_user.contains("Thai (th)"));
+
+            // Non-vacuous broker single-scaling proof: `observe.describe.frame` at 256
+            // scales on `th` (1.5x) to 384, which is still <= 512, so a second pass
+            // through `apply_for` would double-scale it to 576.
+            let mut tight_frame = request();
+            tight_frame.id = Some(CAPTURE_ID.into());
+            tight_frame.context = "observe.describe.frame".into();
+            tight_frame.max_output_tokens = 256;
+            tight_frame.system_instruction = Some("Describe this screen.".into());
+            tight_frame.contents = vec![solstone_core_generate::ContentPart::Text {
+                text: "Analyze this screenshot frame.".into(),
+            }];
+            let served_before_tight = crate::broker::served_for_test();
+            crate::broker::set_serving_for_test(false);
+            let _ = respond_config_with_packaged(
+                &tight_frame,
+                &runtime,
+                broker_journal.path(),
+                &cfg,
+                |_| None,
+                false,
+                true,
+                None,
+                &call_ctx,
+                Turn::Wait { may_forward: true },
+                ALL_TEN,
+            );
+            crate::broker::set_serving_for_test(true);
+            assert_eq!(
+                crate::broker::served_for_test(),
+                served_before_tight + 1,
+                "broker must actually serve the forwarded tight-budget call"
+            );
+            let broker_entries = CaptureGuard::take();
+            assert_eq!(broker_entries.len(), 1);
+            assert_eq!(broker_entries[0].0, "confidential");
+            assert_eq!(
+                broker_entries[0].1.max_output_tokens, 384,
+                "broker must scale 256 on th once (384), never twice (576)"
+            );
+            let conf_ep = solstone_core_local::ByoEndpoint {
+                base_url: "https://127.0.0.1:9".into(),
+                served_model_id: "model".into(),
+                credential: Some("test".into()),
+                is_confidential: true,
+                is_bundled: false,
+            };
+            let prepared = crate::endpoint::prepare_endpoint_request(
+                &broker_entries[0].1,
+                &conf_ep,
+                u32::try_from(broker_entries[0].1.max_output_tokens).unwrap(),
+                solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
+            )
+            .expect("broker-forwarded confidential request fits 32,768 window");
+            assert_eq!(prepared.body["max_tokens"], json!(384));
         }
+    }
+
+    #[test]
+    fn non_latin_max_output_tokens_headroom_reaches_all_seven_lanes_and_holds_back_burmese() {
+        const ALL_TEN: &[&str] = &[
+            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+        ];
+        const CAPTURE_ID: &str = "output-budget-capture";
+
+        struct CaptureGuard;
+        impl CaptureGuard {
+            fn start() -> Self {
+                *DISPATCH_CAPTURE
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner) =
+                    Some((CAPTURE_ID, Vec::new()));
+                Self
+            }
+            fn take() -> Vec<(&'static str, solstone_core_generate::GenerateRequest)> {
+                DISPATCH_CAPTURE
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .as_mut()
+                    .map(|(_, entries)| std::mem::take(entries))
+                    .unwrap_or_default()
+            }
+        }
+        impl Drop for CaptureGuard {
+            fn drop(&mut self) {
+                *DISPATCH_CAPTURE
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+            }
+        }
+
+        let _serial = crate::broker::TEST_SERIAL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = CaptureGuard::start();
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        let runtime = crate::EndpointRuntime::new(1);
+        let cancel = solstone_core_generate::Cancellation::never();
+        let call_ctx = GenerateCallContext {
+            priority: solstone_core_journal_config::work_priority::WorkPriority::default(),
+            cancellation: &cancel,
+        };
+
+        let mut frame_req = request();
+        frame_req.id = Some(CAPTURE_ID.into());
+        frame_req.context = "observe.describe.frame".into();
+        frame_req.max_output_tokens = 256;
+        frame_req.system_instruction = Some("Describe this screen.".into());
+        frame_req.contents = vec![solstone_core_generate::ContentPart::Text {
+            text: "Analyze this screenshot frame.".into(),
+        }];
+
+        let confidential_cfg = |lang: &str| {
+            json!({
+                "identity": {"language": lang},
+                "providers": {"active": {"provider": "local"}, "local": {
+                    "endpoint_url": "https://127.0.0.1:9",
+                    "served_model_id": "model",
+                    "credential": "test"
+                }},
+                "services": {"confidential": {
+                    "endpoint_url": "https://127.0.0.1:9",
+                    "served_model_id": "model",
+                    "credential_fingerprint_sha256":
+                        "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                }}
+            })
+            .as_object()
+            .unwrap()
+            .clone()
+        };
+
+        for (tag, expected_budget) in [
+            ("en-US", 256_u64),
+            ("zh-Hans", 256),
+            ("my", 256),
+            ("th", 384),
+            ("hi", 640),
+            ("te", 896),
+        ] {
+            let cases: Vec<(&'static str, serde_json::Map<String, Value>, bool)> = vec![
+                ("byo", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "local", "model": "test-model"}, "local": {"endpoint_url": "http://127.0.0.1:9/v1", "served_model_id": "test-model"}}}).as_object().unwrap().clone(), false),
+                ("bundled", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "local"}}}).as_object().unwrap().clone(), false),
+                ("confidential", confidential_cfg(tag), false),
+                ("anthropic", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "anthropic"}}}).as_object().unwrap().clone(), false),
+                ("openai", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "openai"}}}).as_object().unwrap().clone(), false),
+                ("google", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "google"}}}).as_object().unwrap().clone(), false),
+                ("chatgpt_overrides", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "chatgpt"}}}).as_object().unwrap().clone(), true),
+                ("chatgpt_config", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "chatgpt"}}}).as_object().unwrap().clone(), false),
+            ];
+            for (expected_lane, cfg, process_overrides) in cases {
+                let _ = respond_config_with_packaged(
+                    &frame_req,
+                    &runtime,
+                    journal,
+                    &cfg,
+                    |_| None,
+                    process_overrides,
+                    true,
+                    None,
+                    &call_ctx,
+                    Turn::Wait { may_forward: false },
+                    ALL_TEN,
+                );
+                let entries = CaptureGuard::take();
+                assert_eq!(entries.len(), 1, "lane={expected_lane} tag={tag}");
+                assert_eq!(entries[0].0, expected_lane);
+                let dispatched = &entries[0].1;
+                assert_eq!(
+                    dispatched.max_output_tokens, expected_budget,
+                    "lane={expected_lane} tag={tag}"
+                );
+                match expected_lane {
+                    "bundled" => {
+                        let input = crate::bundled::bundled_input(dispatched, journal).unwrap();
+                        assert_eq!(
+                            u64::from(input.max_output_tokens),
+                            expected_budget,
+                            "bundled/{tag}"
+                        );
+                    }
+                    "byo" | "confidential" => {
+                        let ep = solstone_core_local::ByoEndpoint {
+                            base_url: "http://127.0.0.1:9/v1".into(),
+                            served_model_id: "test-model".into(),
+                            credential: None,
+                            is_confidential: expected_lane == "confidential",
+                            is_bundled: false,
+                        };
+                        let prepared = crate::endpoint::prepare_endpoint_request(
+                            dispatched,
+                            &ep,
+                            u32::try_from(dispatched.max_output_tokens).unwrap(),
+                            solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
+                        )
+                        .expect("endpoint request fits 32,768 window");
+                        assert_eq!(
+                            prepared.body["max_tokens"],
+                            json!(expected_budget),
+                            "{expected_lane}/{tag}"
+                        );
+                    }
+                    "anthropic" => {
+                        let cands =
+                            crate::thinking::anthropic_candidates(crate::thinking::Thinking::Off);
+                        let body = crate::anthropic::request_body(
+                            dispatched,
+                            "claude-test",
+                            crate::thinking::Thinking::Off,
+                            &cands[0],
+                        );
+                        assert_eq!(
+                            body["max_tokens"],
+                            json!(crate::thinking::shared_ceiling(
+                                expected_budget,
+                                crate::thinking::Thinking::Off
+                            )),
+                            "anthropic/{tag}"
+                        );
+                    }
+                    "openai" => {
+                        let body = crate::openai::request_body(
+                            dispatched,
+                            "gpt-test",
+                            crate::thinking::Thinking::Off,
+                            None,
+                            crate::openai::RequestBodyMode::OpenAi,
+                        );
+                        assert_eq!(
+                            body["max_output_tokens"],
+                            json!(crate::thinking::shared_ceiling(
+                                expected_budget,
+                                crate::thinking::Thinking::Off
+                            )),
+                            "openai/{tag}"
+                        );
+                    }
+                    "google" => {
+                        let body = crate::google::request_body(
+                            dispatched,
+                            "gemini-test",
+                            crate::thinking::Thinking::Off,
+                            crate::thinking::GoogleThinkingControl::Budget(0),
+                        );
+                        assert_eq!(
+                            body["generationConfig"]["maxOutputTokens"],
+                            json!(crate::thinking::google_ceiling(
+                                expected_budget,
+                                crate::thinking::Thinking::Off
+                            )),
+                            "google/{tag}"
+                        );
+                    }
+                    "chatgpt_overrides" | "chatgpt_config" => {
+                        // ChatGPT Responses API rejects wire `max_output_tokens`; scaled
+                        // `dispatched.max_output_tokens` raises StreamAccumulator's bound.
+                        let body = crate::openai::request_body(
+                            dispatched,
+                            "gpt-test",
+                            crate::thinking::Thinking::Off,
+                            None,
+                            crate::openai::RequestBodyMode::ChatGptPlan,
+                        );
+                        assert!(
+                            body.get("max_output_tokens").is_none(),
+                            "{expected_lane}/{tag}"
+                        );
+                    }
+                    other => panic!("unexpected lane {other}"),
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn scaled_non_latin_ceilings_admit_within_32768_minimum_model_window() {
+        let window = solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS;
+        assert_eq!(window, 32_768);
+        for scaled in [896_u32, 1_024, 1_792, 2_048] {
+            let input_budget = solstone_core_local::generate::compute_input_budget(scaled, window);
+            assert!(
+                input_budget >= 30_000,
+                "scaled={scaled} left unexpected small input budget {input_budget}"
+            );
+        }
+
+        let server = solstone_core_local::connect::ConnectedServer {
+            model_id: crate::LOCAL_MODEL_ID.into(),
+            served_model_id: crate::LOCAL_MODEL_ID.into(),
+            port: 1234,
+            base_url: "http://127.0.0.1:1234".into(),
+            parallel_slots: 1,
+            capacity_source: "test".into(),
+            profile: "floor".into(),
+        };
+        let ctx_win = solstone_core_local::generate::ContextWindow { window, slots: 1 };
+        let frame_schema = json!({
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["visual_description", "primary", "secondary", "overlap"],
+            "properties": {
+                "visual_description": {"type": "string"},
+                "primary": {"type": "string", "enum": ["code", "messaging"]},
+                "secondary": {"type": "string", "enum": ["code", "messaging", "none"]},
+                "overlap": {"type": "boolean"}
+            }
+        });
+        let pulse_schema = json!({
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "one_sentence", "full_details", "needs_you"],
+            "properties": {
+                "title": {"type": "string"},
+                "one_sentence": {"type": "string"},
+                "full_details": {"type": "string"},
+                "needs_you": {"type": "array", "items": {"type": "string"}}
+            }
+        });
+
+        // 1. Vision + JSON schema bundled admission (`observe.describe.frame` at te=896 and my=1024).
+        let journal = tempfile::tempdir().unwrap();
+        for scaled in [896_u64, 1_024] {
+            let req = solstone_core_generate::GenerateRequest {
+                id: Some("frame:1:attempt:0".into()),
+                context: "observe.describe.frame".into(),
+                contents: vec![
+                    solstone_core_generate::ContentPart::Text {
+                        text: "Analyze this screenshot frame.".into(),
+                    },
+                    solstone_core_generate::ContentPart::Image {
+                        mime_type: "image/png".into(),
+                        data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4AWP4z8AAAAMBAQDbfS68AAAAAElFTkSuQmCC".into(),
+                    },
+                ],
+                system_instruction: Some("Identify primary and secondary categories.".into()),
+                temperature: 0.0,
+                max_output_tokens: scaled,
+                timeout_s: None,
+                json_output: true,
+                json_schema: Some(frame_schema.clone()),
+                attempt_index: 0,
+                exclusive_admission: false,
+                overflow_text: None,
+                transport_retries: None,
+            };
+            let input = crate::bundled::bundled_input(&req, journal.path()).unwrap();
+            let prepared = solstone_core_local::generate::prepare_bundled_request(
+                &input,
+                &server,
+                ctx_win,
+                solstone_core_tokens::count,
+            )
+            .expect("scaled vision request fits 32,768 window");
+            assert_eq!(
+                u64::from(prepared.request_budget.clamped_max_tokens),
+                scaled
+            );
+            assert_eq!(prepared.body["max_tokens"], json!(scaled));
+            assert_eq!(
+                prepared.body["response_format"]["json_schema"]["strict"],
+                json!(true)
+            );
+
+            // Also verify endpoint / SGLang path at 32,768 floor.
+            let ep = solstone_core_local::ByoEndpoint {
+                base_url: "https://127.0.0.1:9".into(),
+                served_model_id: crate::LOCAL_MODEL_ID.into(),
+                credential: None,
+                is_confidential: true,
+                is_bundled: false,
+            };
+            let ep_prepared = crate::endpoint::prepare_endpoint_request(
+                &req,
+                &ep,
+                u32::try_from(scaled).unwrap(),
+                window,
+            )
+            .expect("scaled endpoint vision request fits 32,768 window");
+            assert_eq!(
+                u64::from(ep_prepared.request_budget.unwrap().clamped_max_tokens),
+                scaled
+            );
+            assert_eq!(ep_prepared.body["max_tokens"], json!(scaled));
+        }
+
+        // 2. Exact-text bundled & endpoint admission (`pulse` at te=1792 and my=2048).
+        for scaled in [1_792_u64, 2_048] {
+            let req = solstone_core_generate::GenerateRequest {
+                id: None,
+                context: "pulse".into(),
+                contents: vec![solstone_core_generate::ContentPart::Text {
+                    text: "Recent completed activity entries for today.".into(),
+                }],
+                system_instruction: Some("Write the owner's current Pulse JSON.".into()),
+                temperature: 0.3,
+                max_output_tokens: scaled,
+                timeout_s: None,
+                json_output: true,
+                json_schema: Some(pulse_schema.clone()),
+                attempt_index: 0,
+                exclusive_admission: false,
+                overflow_text: None,
+                transport_retries: None,
+            };
+            let input = crate::bundled::bundled_input(&req, journal.path()).unwrap();
+            let exact = solstone_core_local::generate::prepare_exact_text_request(
+                &input,
+                &server,
+                ctx_win,
+                |body| Ok(solstone_core_tokens::count(&body.to_string())),
+            )
+            .expect("scaled pulse exact text request fits 32,768 window");
+            assert_eq!(u64::from(exact.request_budget.clamped_max_tokens), scaled);
+            assert_eq!(exact.body["max_tokens"], json!(scaled));
+
+            let ep = solstone_core_local::ByoEndpoint {
+                base_url: "https://127.0.0.1:9".into(),
+                served_model_id: crate::LOCAL_MODEL_ID.into(),
+                credential: None,
+                is_confidential: true,
+                is_bundled: false,
+            };
+            let ep_prepared = crate::endpoint::prepare_endpoint_request(
+                &req,
+                &ep,
+                u32::try_from(scaled).unwrap(),
+                window,
+            )
+            .expect("scaled endpoint pulse request fits 32,768 window");
+            assert_eq!(
+                u64::from(ep_prepared.request_budget.unwrap().clamped_max_tokens),
+                scaled
+            );
+            assert_eq!(ep_prepared.body["max_tokens"], json!(scaled));
+        }
+
+        // 3. Structured non-Latin JSON schema validation passes cleanly on Telugu payloads.
+        let mut te_frame = json!({
+            "visual_description": "ఎడమవైపు కోడ్ ఎడిటర్ మరియు కుడివైపు మెసేజింగ్ యాప్ కనిపిస్తున్నాయి.",
+            "primary": "code",
+            "secondary": "messaging",
+            "overlap": false
+        })
+        .to_string();
+        let frame_val =
+            apply_schema_validation("observe.describe.frame", &mut te_frame, Some(&frame_schema))
+                .expect("frame schema validation result");
+        assert_eq!(frame_val["valid"], json!(true));
+
+        let mut te_pulse = json!({
+            "title": "రిలీజ్ తనిఖీలు",
+            "one_sentence": "ఈ ఉదయం మీరు బిల్డ్ తనిఖీలను పూర్తి చేశారు.",
+            "full_details": "09:00 నుండి 10:30 మధ్య మీరు యూనికోడ్ పరీక్షలను పరిశీలించారు.",
+            "needs_you": ["గురువారం సమయాన్ని నిర్ధారించండి."]
+        })
+        .to_string();
+        let pulse_val = apply_schema_validation("pulse", &mut te_pulse, Some(&pulse_schema))
+            .expect("pulse schema validation result");
+        assert_eq!(pulse_val["valid"], json!(true));
     }
 
     #[test]

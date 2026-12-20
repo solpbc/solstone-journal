@@ -44,6 +44,11 @@ pub(crate) fn set_serving_for_test(value: bool) {
     SERVING.store(value, std::sync::atomic::Ordering::Release);
 }
 
+#[cfg(all(test, any(unix, windows)))]
+pub(crate) fn served_for_test() -> usize {
+    SERVED.load(std::sync::atomic::Ordering::Acquire)
+}
+
 /// Whether this process serves confidential calls itself, so its own calls
 /// use its channel directly instead of reaching it through the socket.
 #[cfg(any(unix, windows))]
@@ -393,7 +398,7 @@ fn serve_call(
             });
     }
     #[cfg(test)]
-    SERVED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    SERVED.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
     let cancelled = || gone.load(std::sync::atomic::Ordering::Acquire);
     let cancellation = solstone_core_generate::Cancellation::from_fn(&cancelled);
     let response = crate::dispatch::respond_in_held_turn_with_packaged(

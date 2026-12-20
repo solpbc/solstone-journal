@@ -24,29 +24,92 @@ const VERBATIM_DESCRIBE_CATEGORIES: &[&str] = &[
     "terminal",
 ];
 
-/// Whether a Generate `context` produces owner-facing prose that should follow
-/// the journal's configured language. Probes, pure enum/yes-no/name classifiers,
-/// and pure verbatim text extractors stay unmutated.
-pub(crate) fn is_prose_context(context: &str) -> bool {
-    if let Some(category) = context.strip_prefix("observe.describe.") {
-        return !VERBATIM_DESCRIBE_CATEGORIES.contains(&category);
+/// Output ceilings at or below this threshold are tight English-calibrated budgets
+/// that receive calibrated headroom for high-expansion non-Latin locales.
+pub(crate) const TIGHT_OUTPUT_BUDGET_CEILING: u64 = 512;
+
+/// Calibrated `(numerator, denominator)` output-token headroom multiplier for a
+/// resolved BCP 47 locale tag on tight non-ASCII output shapes.
+///
+/// Calibrated on the bundled Qwen3.5-4B tokenizer across multi-sentence JSON and
+/// prose fixtures covering the tight output shapes (`observe.describe.frame`,
+/// `observe.depict`, `pulse`, `observe.detect.topics`, `entities:entity_describe`,
+/// `facet_description`, `import.strava.names`, plus technical desktop prose).
+/// English, European Latin, and Simplified Chinese stay at `1/1` (unchanged).
+/// Burmese (`my`) is included in the table so headroom applies automatically if it
+/// leaves `ENGLISH_ONLY_OUTPUT_LOCALES`; end-to-end dispatch still holds `my` back
+/// while it remains in `ENGLISH_ONLY_OUTPUT_LOCALES`.
+pub(crate) fn output_budget_multiplier(tag: &str) -> (u64, u64) {
+    match tag {
+        "th" => (3, 2),
+        "hi" => (5, 2),
+        "te" => (7, 2),
+        "my" => (4, 1),
+        _ => (1, 1),
     }
-    !matches!(
+}
+
+/// Apply the calibrated locale multiplier to a base `max_output_tokens` ceiling.
+pub(crate) fn scaled_max_output_tokens(base: u64, tag: &str) -> u64 {
+    let (num, den) = output_budget_multiplier(tag);
+    if num <= den || base == 0 {
+        return base;
+    }
+    base.saturating_mul(num).div_ceil(den)
+}
+
+/// Contexts whose responses are strictly ASCII-only (connection/capability probes
+/// or closed ASCII ID/enum/integer selectors) and therefore never need either
+/// `# output_language` prose instructions or non-Latin output-token headroom.
+pub(crate) fn is_ascii_only_output_context(context: &str) -> bool {
+    matches!(
         context,
         // Connection / capability probes
         "settings.cloud.validate_key"
             | HEALTH_BRAIN_GENERATE_CONTEXT
             | "settings.local.endpoint_image"
             | "settings.local.endpoint_schema"
-            // Pure enum / integer / yes-no classifiers
+            // Pure ASCII enum / integer / ID selectors
             | "observe.extract.selection"
-            | "import.strava.names"
             | "linked_presence"
+            | "weekly_reflection"
             | "experiences_detect"
             | "entities:possible_names"
-            // Pure verbatim document text extraction
-            | "import.document.vision"
     )
+}
+
+/// Contexts that extract verbatim visible or source text without synthesizing
+/// owner-facing prose: they do not receive `# output_language` prose directives,
+/// though tight (`<= 512`) verbatim extractors (`import.strava.names`) still
+/// receive calibrated non-Latin output-token headroom.
+fn is_verbatim_only_context(context: &str) -> bool {
+    if let Some(category) = context.strip_prefix("observe.describe.") {
+        return VERBATIM_DESCRIBE_CATEGORIES.contains(&category);
+    }
+    matches!(context, "import.strava.names" | "import.document.vision")
+}
+
+/// Whether a Generate `context` produces owner-facing prose that should follow
+/// the journal's configured language. Probes, pure ASCII ID/enum/integer
+/// selectors, and pure verbatim text extractors stay free of `# output_language`.
+pub(crate) fn is_prose_context(context: &str) -> bool {
+    !is_ascii_only_output_context(context) && !is_verbatim_only_context(context)
+}
+
+/// Effective `max_output_tokens` for `request` when `lang` is active.
+///
+/// Scales tight (`<= 512`) non-ASCII output shapes according to
+/// [`output_budget_multiplier`] while leaving ASCII-only selectors, probes, and
+/// larger (`> 512`) ceilings unchanged.
+pub(crate) fn scaled_output_budget_for_request(request: &GenerateRequest, lang: &str) -> u64 {
+    if request.max_output_tokens == 0
+        || request.max_output_tokens > TIGHT_OUTPUT_BUDGET_CEILING
+        || crate::credential_binding::canned_probe(request)
+        || is_ascii_only_output_context(&request.context)
+    {
+        return request.max_output_tokens;
+    }
+    scaled_max_output_tokens(request.max_output_tokens, lang)
 }
 
 pub(crate) fn instruction_block(tag: &str) -> String {
@@ -75,20 +138,25 @@ fn append_block(existing: Option<&str>, block: &str) -> String {
     }
 }
 
-/// Append `# output_language` to both `request.system_instruction` and the
-/// trailing user text part (plus `overflow_text` when it would replace that
-/// part) when the request carries prose context and `config["identity"]["language"]`
-/// resolves to a non-English locale in `packaged`. Placing the directive in both
-/// positions preserves adherence on small local models without dropping JSON
-/// structure or target language on non-Latin scripts. Returns `Cow::Borrowed`
-/// otherwise so English journals, pre-turn-on production builds, held-back
-/// locales, and non-prose calls stay byte-identical.
+/// Apply per-journal output-language handling at shared Generate dispatch when
+/// `config["identity"]["language"]` resolves to an active non-English locale in
+/// `packaged`:
+/// 1. For prose contexts, appends `# output_language` to both
+///    `request.system_instruction` and the trailing user text part (plus
+///    `overflow_text` when it would replace that part).
+/// 2. For tight (`<= 512`) non-ASCII contexts (prose shapes and tight verbatim
+///    non-ASCII extractors such as `import.strava.names`), scales
+///    `request.max_output_tokens` by the locale's calibrated headroom multiplier.
+///
+/// Returns `Cow::Borrowed` whenever neither applies so English journals,
+/// pre-turn-on production builds, held-back locales (`my`), probes, ASCII-only
+/// selectors, and `1.0x`-multiplier verbatim calls stay byte-identical.
 pub(crate) fn apply_for<'a>(
     request: &'a GenerateRequest,
     config: &Map<String, Value>,
     packaged: &[&'static str],
 ) -> Cow<'a, GenerateRequest> {
-    if crate::credential_binding::canned_probe(request) || !is_prose_context(&request.context) {
+    if crate::credential_binding::canned_probe(request) {
         return Cow::Borrowed(request);
     }
     let Some(lang) =
@@ -96,30 +164,42 @@ pub(crate) fn apply_for<'a>(
     else {
         return Cow::Borrowed(request);
     };
-    let block = instruction_block(lang);
+    let inject_prose = is_prose_context(&request.context);
+    let scaled_tokens = scaled_output_budget_for_request(request, lang);
+    let scale_budget = scaled_tokens != request.max_output_tokens;
+    if !inject_prose && !scale_budget {
+        return Cow::Borrowed(request);
+    }
     let mut updated = request.clone();
-    updated.system_instruction = Some(append_block(updated.system_instruction.as_deref(), &block));
-    let mut text_part_count = 0usize;
-    let mut last_text_idx = None;
-    for (idx, part) in updated.contents.iter().enumerate() {
-        if matches!(part, ContentPart::Text { .. }) {
-            text_part_count += 1;
-            last_text_idx = Some(idx);
+    if scale_budget {
+        updated.max_output_tokens = scaled_tokens;
+    }
+    if inject_prose {
+        let block = instruction_block(lang);
+        updated.system_instruction =
+            Some(append_block(updated.system_instruction.as_deref(), &block));
+        let mut text_part_count = 0usize;
+        let mut last_text_idx = None;
+        for (idx, part) in updated.contents.iter().enumerate() {
+            if matches!(part, ContentPart::Text { .. }) {
+                text_part_count += 1;
+                last_text_idx = Some(idx);
+            }
         }
-    }
-    if let Some(idx) = last_text_idx
-        && let ContentPart::Text { text } = &mut updated.contents[idx]
-    {
-        *text = append_block(Some(text.as_str()), &block);
-    } else {
-        updated.contents.push(ContentPart::Text {
-            text: block.clone(),
-        });
-    }
-    if text_part_count <= 1
-        && let Some(overflow) = updated.overflow_text.as_mut()
-    {
-        *overflow = append_block(Some(overflow.as_str()), &block);
+        if let Some(idx) = last_text_idx
+            && let ContentPart::Text { text } = &mut updated.contents[idx]
+        {
+            *text = append_block(Some(text.as_str()), &block);
+        } else {
+            updated.contents.push(ContentPart::Text {
+                text: block.clone(),
+            });
+        }
+        if text_part_count <= 1
+            && let Some(overflow) = updated.overflow_text.as_mut()
+        {
+            *overflow = append_block(Some(overflow.as_str()), &block);
+        }
     }
     Cow::Owned(updated)
 }
@@ -133,7 +213,11 @@ mod tests {
         "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
     ];
 
-    fn req(context: &str, system: Option<&str>) -> GenerateRequest {
+    fn req_with_budget(
+        context: &str,
+        system: Option<&str>,
+        max_output_tokens: u64,
+    ) -> GenerateRequest {
         GenerateRequest {
             id: Some("req-1".into()),
             context: context.into(),
@@ -142,7 +226,7 @@ mod tests {
             }],
             system_instruction: system.map(str::to_owned),
             temperature: 0.0,
-            max_output_tokens: 128,
+            max_output_tokens,
             timeout_s: Some(10.0),
             json_output: false,
             json_schema: None,
@@ -151,6 +235,10 @@ mod tests {
             overflow_text: None,
             transport_retries: Some(0),
         }
+    }
+
+    fn req(context: &str, system: Option<&str>) -> GenerateRequest {
+        req_with_budget(context, system, 1024)
     }
 
     fn cfg(lang: Option<Value>) -> Map<String, Value> {
@@ -166,15 +254,27 @@ mod tests {
     #[test]
     fn production_gate_is_borrowed_and_byte_identical() {
         let request = req("morning_briefing", Some("existing"));
-        for tag in ["th", "hi", "es-419", "zh-Hans", "en-US"] {
-            let applied = apply_for(&request, &cfg(Some(json!(tag))), &["en-US"]);
-            assert!(matches!(applied, Cow::Borrowed(_)), "en-US only: {tag}");
-            assert_eq!(applied.as_ref(), &request);
-        }
-        for tag in ["en-US", "my", "zh-TW", "pt-BR"] {
-            let applied = apply(&request, &cfg(Some(json!(tag))));
-            assert!(matches!(applied, Cow::Borrowed(_)), "prod borrowed: {tag}");
-            assert_eq!(applied.as_ref(), &request);
+        let tight_pulse = req_with_budget("pulse", Some("existing"), 512);
+        let tight_strava = req_with_budget("import.strava.names", Some("existing"), 256);
+        for candidate in [&request, &tight_pulse, &tight_strava] {
+            for tag in ["th", "hi", "te", "es-419", "zh-Hans", "en-US"] {
+                let applied = apply_for(candidate, &cfg(Some(json!(tag))), &["en-US"]);
+                assert!(
+                    matches!(applied, Cow::Borrowed(_)),
+                    "en-US only: {} {tag}",
+                    candidate.context
+                );
+                assert_eq!(applied.as_ref(), candidate);
+            }
+            for tag in ["en-US", "my", "zh-TW", "pt-BR"] {
+                let applied = apply(candidate, &cfg(Some(json!(tag))));
+                assert!(
+                    matches!(applied, Cow::Borrowed(_)),
+                    "prod borrowed: {} {tag}",
+                    candidate.context
+                );
+                assert_eq!(applied.as_ref(), candidate);
+            }
         }
         for tag in ["es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr"] {
             let applied = apply(&request, &cfg(Some(json!(tag))));
@@ -187,23 +287,32 @@ mod tests {
     #[test]
     fn english_absent_empty_and_non_strings_stay_borrowed_including_empty_system() {
         let empty_system = req("morning_briefing", Some(""));
-        for value in [
-            None,
-            Some(json!("")),
-            Some(json!("   ")),
-            Some(json!("en")),
-            Some(json!("en-US")),
-            Some(json!("en-GB")),
-            Some(json!("zh-TW")),
-            Some(json!("my")),
-            Some(json!("my-MM")),
-            Some(json!(null)),
-            Some(json!(true)),
-            Some(json!(42)),
-        ] {
-            let applied = apply_for(&empty_system, &cfg(value.clone()), ALL_TEN);
-            assert!(matches!(applied, Cow::Borrowed(_)), "{value:?}");
-            assert_eq!(applied.system_instruction.as_deref(), Some(""));
+        let tight_pulse = req_with_budget("pulse", Some(""), 512);
+        let tight_strava = req_with_budget("import.strava.names", Some(""), 256);
+        for candidate in [&empty_system, &tight_pulse, &tight_strava] {
+            for value in [
+                None,
+                Some(json!("")),
+                Some(json!("   ")),
+                Some(json!("en")),
+                Some(json!("en-US")),
+                Some(json!("en-GB")),
+                Some(json!("zh-TW")),
+                Some(json!("my")),
+                Some(json!("my-MM")),
+                Some(json!(null)),
+                Some(json!(true)),
+                Some(json!(42)),
+            ] {
+                let applied = apply_for(candidate, &cfg(value.clone()), ALL_TEN);
+                assert!(
+                    matches!(applied, Cow::Borrowed(_)),
+                    "{} {value:?}",
+                    candidate.context
+                );
+                assert_eq!(applied.as_ref(), candidate);
+                assert_eq!(applied.system_instruction.as_deref(), Some(""));
+            }
         }
     }
 
@@ -222,7 +331,7 @@ mod tests {
             ));
         }
         let hi = cfg(Some(json!("hi")));
-        let r_existing = req("weekly_reflection", Some("You summarize days."));
+        let r_existing = req("morning_briefing", Some("You summarize days."));
         let existing = apply_for(&r_existing, &hi, ALL_TEN);
         let sys = existing.system_instruction.as_deref().unwrap();
         assert!(sys.starts_with("You summarize days.\n\n# output_language\n"));
@@ -286,6 +395,7 @@ mod tests {
             "observe.extract.selection",
             "import.strava.names",
             "linked_presence",
+            "weekly_reflection",
             "experiences_detect",
             "entities:possible_names",
             "import.document.vision",
@@ -322,7 +432,6 @@ mod tests {
             "work",
             "pulse",
             "morning_briefing",
-            "weekly_reflection",
             "documents",
             "story",
             "speaker_attribution",
@@ -334,6 +443,7 @@ mod tests {
             "entities:entity_describe",
             "entities:entity_observer",
             "entities:entity_suggest",
+            "facet_description",
             "my_custom_talent",
         ] {
             let r = req(included, None);
@@ -346,6 +456,132 @@ mod tests {
                     .is_some_and(|s| s.contains("Thai (th)")),
                 "{included}"
             );
+        }
+    }
+
+    #[test]
+    fn calibrated_locale_multipliers_cover_high_expansion_scripts_including_burmese_table() {
+        for (tag, expected_192, expected_256, expected_512) in [
+            ("en-US", 192, 256, 512),
+            ("es-419", 192, 256, 512),
+            ("de", 192, 256, 512),
+            ("it", 192, 256, 512),
+            ("fr", 192, 256, 512),
+            ("zh-Hans", 192, 256, 512),
+            ("ja", 192, 256, 512),
+            ("th", 288, 384, 768),
+            ("hi", 480, 640, 1280),
+            ("te", 672, 896, 1792),
+            ("my", 768, 1024, 2048),
+        ] {
+            assert_eq!(
+                scaled_max_output_tokens(192, tag),
+                expected_192,
+                "{tag}/192"
+            );
+            assert_eq!(
+                scaled_max_output_tokens(256, tag),
+                expected_256,
+                "{tag}/256"
+            );
+            assert_eq!(
+                scaled_max_output_tokens(512, tag),
+                expected_512,
+                "{tag}/512"
+            );
+            assert_eq!(scaled_max_output_tokens(0, tag), 0, "{tag}/0");
+        }
+    }
+
+    #[test]
+    fn tight_non_ascii_shapes_scale_while_ascii_only_large_low_expansion_and_burmese_stay_unscaled()
+    {
+        // All 6 tight prose shapes scale max_output_tokens and carry `# output_language`.
+        let tight_prose = [
+            ("facet_description", 192_u64),
+            ("observe.describe.frame", 256),
+            ("observe.depict", 256),
+            ("entities:entity_describe", 256),
+            ("observe.detect.topics", 256),
+            ("pulse", 512),
+        ];
+        for (ctx, base) in tight_prose {
+            let r = req_with_budget(ctx, Some("sys"), base);
+            for tag in ["th", "hi", "te"] {
+                let applied = apply_for(&r, &cfg(Some(json!(tag))), ALL_TEN);
+                assert!(matches!(applied, Cow::Owned(_)), "{ctx}/{tag}");
+                assert_eq!(
+                    applied.max_output_tokens,
+                    scaled_max_output_tokens(base, tag),
+                    "{ctx}/{tag}"
+                );
+                assert!(
+                    applied
+                        .system_instruction
+                        .as_deref()
+                        .is_some_and(|s| s.contains("# output_language\n")),
+                    "{ctx}/{tag}"
+                );
+            }
+            // Low-expansion Latin and Simplified Chinese keep exact English ceilings.
+            for tag in ["es-419", "de", "it", "fr", "zh-Hans"] {
+                let applied = apply_for(&r, &cfg(Some(json!(tag))), ALL_TEN);
+                assert_eq!(applied.max_output_tokens, base, "{ctx}/{tag}");
+            }
+            // English and held-back Burmese (`ENGLISH_ONLY_OUTPUT_LOCALES`) stay Borrowed & unchanged.
+            for tag in ["en-US", "my"] {
+                let applied = apply_for(&r, &cfg(Some(json!(tag))), ALL_TEN);
+                assert!(matches!(applied, Cow::Borrowed(_)), "{ctx}/{tag}");
+                assert_eq!(applied.max_output_tokens, base, "{ctx}/{tag}");
+            }
+        }
+
+        // `import.strava.names` (256): verbatim non-ASCII strings scale on th/hi/te with
+        // ZERO `# output_language` prose instruction injected, and stay Borrowed on 1.0x locales & my.
+        let strava = req_with_budget("import.strava.names", Some("keep"), 256);
+        for (tag, expected) in [("th", 384), ("hi", 640), ("te", 896)] {
+            let applied = apply_for(&strava, &cfg(Some(json!(tag))), ALL_TEN);
+            assert!(matches!(applied, Cow::Owned(_)), "strava/{tag}");
+            assert_eq!(applied.max_output_tokens, expected, "strava/{tag}");
+            assert_eq!(applied.system_instruction.as_deref(), Some("keep"));
+            assert_eq!(applied.contents, strava.contents);
+            assert_eq!(applied.overflow_text, strava.overflow_text);
+        }
+        for tag in ["en-US", "es-419", "de", "it", "fr", "zh-Hans", "my"] {
+            let applied = apply_for(&strava, &cfg(Some(json!(tag))), ALL_TEN);
+            assert!(matches!(applied, Cow::Borrowed(_)), "strava/{tag}");
+            assert_eq!(applied.max_output_tokens, 256, "strava/{tag}");
+        }
+
+        // All 8 ASCII-only ID/enum/int selectors and probes stay Borrowed and unscaled even on `te`.
+        let te = cfg(Some(json!("te")));
+        for (ctx, base) in [
+            ("linked_presence", 64_u64),
+            ("entities:possible_names", 256),
+            ("weekly_reflection", 384),
+            ("observe.extract.selection", 512),
+            (HEALTH_BRAIN_GENERATE_CONTEXT, 512),
+            ("settings.cloud.validate_key", 512),
+            ("settings.local.endpoint_image", 512),
+            ("settings.local.endpoint_schema", 512),
+        ] {
+            let r = req_with_budget(ctx, Some("keep"), base);
+            let applied = apply_for(&r, &te, ALL_TEN);
+            assert!(matches!(applied, Cow::Borrowed(_)), "ascii-only {ctx}");
+            assert_eq!(applied.max_output_tokens, base, "ascii-only {ctx}");
+            assert_eq!(applied.system_instruction.as_deref(), Some("keep"));
+        }
+
+        // Shapes above 512 tokens keep their declared ceilings unchanged.
+        for (ctx, base) in [
+            ("observe.describe.gaming", 768_u64),
+            ("activity_media", 1024),
+            ("morning_briefing", 2560),
+            ("sense", 6912),
+        ] {
+            let r = req_with_budget(ctx, None, base);
+            let applied = apply_for(&r, &te, ALL_TEN);
+            assert_eq!(applied.max_output_tokens, base, "large {ctx}");
         }
     }
 

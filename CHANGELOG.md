@@ -31,6 +31,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your journal times out waiting to add a note about someone, it no longer tells you the change may have started when it never got to write the note.
 - if your journal was interrupted while saving notes about someone, it can now finish saving them on its own when it can tell which notes still need a change. it leaves your edits alone.
 - on the backup view, when your backup holds the only copy of older originals, turning off and deleting your backup no longer offers a "delete backup anyway" step that the journal immediately refuses; instead, it explains why your backup isn't deleted yet and guides you to restore those originals first. recordings you already deleted no longer count as older originals held only in your backup, so they don't block turning off and deleting it.
+- scrolling to new text in Chinese on a computer screen is no longer skipped as an unchanged screen frame when the rest of the screen stays still.
+- when your journal's language is set to Hindi, Telugu, or Thai, shorter replies from the model, including pulse, screen frame and photo descriptions, entity descriptions, and topics on imported transcripts, now have more room to finish instead of getting cut off partway through.
 
 ## [2.0.115] - 2026-12-19
 

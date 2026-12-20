@@ -6150,6 +6150,7 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-transcribe",
  "solstone-core-window-catalog",
+ "unicode-general-category",
  "unicode-normalization",
 ]
 

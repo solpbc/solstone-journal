@@ -1952,10 +1952,11 @@ fn word_tokens(text: &str) -> Vec<String> {
     let mut tokens = Vec::new();
     let mut current = String::new();
     for character in normalized.chars() {
-        if character.is_alphanumeric()
-            || (unicode_normalization::char::canonical_combining_class(character) != 0
-                && !current.is_empty())
-        {
+        if crate::text_gate::is_combining_mark(character) {
+            if !current.is_empty() {
+                current.extend(character.to_lowercase());
+            }
+        } else if character.is_alphanumeric() {
             current.extend(character.to_lowercase());
         } else if !current.is_empty() {
             tokens.push(current.nfc().collect());
@@ -2034,6 +2035,26 @@ mod tests {
             },
             detail: None,
         }
+    }
+
+    #[test]
+    fn word_tokens_preserves_zero_ccc_combining_marks() {
+        assert_eq!(
+            word_tokens("เป็น ก็ การ์ตูน โค้ด๎"),
+            vec!["เป็น", "ก็", "การ์ตูน", "โค้ด๎"]
+        );
+        assert_eq!(
+            word_tokens("कृपया शुक्रवार డ్రాఫ్ట్ မူကြမ်း"),
+            vec!["कृपया", "शुक्रवार", "డ్రాఫ్ట్", "မူကြမ်း"]
+        );
+        // Orphan Other_Alphabetic combining marks (where char::is_alphanumeric() is true)
+        // must never start a word token or emit standalone mark tokens.
+        assert_eq!(
+            word_tokens("फ़ाइल \u{093E} संपादित \u{0C3E} \u{0E31} \u{102C}"),
+            vec!["फ़ाइल", "संपादित"]
+        );
+        assert!(word_tokens("\u{093E}\u{094D}\u{0C3E}\u{0E31}\u{102C}").is_empty());
+        assert_eq!(word_tokens("\u{093E}शुक्रवार"), vec!["शुक्रवार"]);
     }
 
     #[test]

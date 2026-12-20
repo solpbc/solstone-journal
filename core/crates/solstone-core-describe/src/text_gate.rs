@@ -15,6 +15,9 @@
 
 use std::collections::HashSet;
 
+use unicode_general_category::{GeneralCategory, get_general_category};
+use unicode_normalization::UnicodeNormalization;
+
 use crate::WinnowVerdict;
 use crate::decode::{RgbFrame, encode_png};
 use crate::screen_ocr::{OcrWorker, OcrWorkerFactory, RawOccurrence};
@@ -288,47 +291,164 @@ impl Lines {
                 });
             if !seen {
                 lines += 1;
-                words += line.split(' ').count();
+                words += word_units(line);
             }
         }
         lines >= MIN_NEW_LINES || words >= MIN_NEW_WORDS
     }
 }
 
-/// Lowercased words without punctuation, kept when long enough to mean something and not
-/// a clock.
-fn comparable(text: &str) -> Option<String> {
-    let cleaned = text
-        .to_lowercase()
-        .chars()
-        .map(|c| {
-            if c.is_alphanumeric() || c == '_' {
-                c
-            } else {
-                ' '
+/// True for every Unicode combining mark (`Mn`, `Mc`, `Me`), including marks with
+/// canonical combining class 0 such as Thai `U+0E47`, `U+0E4C`, `U+0E4E` and
+/// Indic/Myanmar vowel signs.
+pub(crate) fn is_combining_mark(c: char) -> bool {
+    matches!(
+        get_general_category(c),
+        GeneralCategory::NonspacingMark
+            | GeneralCategory::SpacingMark
+            | GeneralCategory::EnclosingMark
+    )
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ScriptClass {
+    Spaced,
+    Cjk,
+    ThaiLao,
+    MyanmarKhmer,
+}
+
+/// Classify alphabetic characters belonging to scripts that do not separate words
+/// with spaces. Digits in those Unicode blocks stay `Spaced` so localized numbers
+/// and clocks are never inflated as unspaced text.
+fn script_class(c: char) -> ScriptClass {
+    if !c.is_alphabetic() {
+        return ScriptClass::Spaced;
+    }
+    match c as u32 {
+        0x3040..=0x30FF
+        | 0x31F0..=0x31FF
+        | 0x3400..=0x4DBF
+        | 0x4E00..=0x9FFF
+        | 0xF900..=0xFAFF
+        | 0x20000..=0x2EBEF => ScriptClass::Cjk,
+        0x0E00..=0x0EFF => ScriptClass::ThaiLao, // Thai + Lao
+        0x1000..=0x109F | 0x1780..=0x17FF | 0xA9E0..=0xA9FF | 0xAA60..=0xAA7F => {
+            ScriptClass::MyanmarKhmer
+        }
+        _ => ScriptClass::Spaced,
+    }
+}
+
+/// Effective `(word_units, equivalent_length)` for a normalized `comparable` line.
+///
+/// Computed in integer arithmetic over non-combining base characters plus single
+/// spaces between tokens, using floor division:
+/// - Spaced Latin/Cyrillic/Indic tokens: 1 word per token (`20/20`), `1.0x` base chars (`10/10`)
+/// - CJK/Kana unspaced runs: 1 word per 2 chars (`10/20`), `2.0x` length (`20/10`)
+/// - Thai/Lao unspaced runs: 1 word per 4 base chars (`5/20`), `1.2x` length (`12/10`)
+/// - Myanmar/Khmer unspaced runs: 1 word per 2.5 base chars (`8/20`), `2.0x` length (`20/10`)
+///
+/// Pure English and NFC spaced Latin evaluate to the exact token and char counts.
+fn line_metrics(line: &str) -> (usize, usize) {
+    if line.is_empty() {
+        return (0, 0);
+    }
+    let mut words_twentieths = 0_usize;
+    let mut len_tenths = 0_usize;
+    let mut tokens = 0_usize;
+    for token in line.split(' ') {
+        if token.is_empty() {
+            continue;
+        }
+        tokens += 1;
+        let (mut spaced, mut cjk, mut thai, mut myanmar) = (0_usize, 0_usize, 0_usize, 0_usize);
+        for c in token.chars() {
+            if is_combining_mark(c) {
+                continue;
             }
-        })
-        .collect::<String>();
-    let line = cleaned.split_whitespace().collect::<Vec<_>>().join(" ");
-    let length = line.chars().count();
-    let words = line.split(' ').count();
+            match script_class(c) {
+                ScriptClass::Spaced => spaced += 1,
+                ScriptClass::Cjk => cjk += 1,
+                ScriptClass::ThaiLao => thai += 1,
+                ScriptClass::MyanmarKhmer => myanmar += 1,
+            }
+        }
+        words_twentieths += if spaced > 0 { 20 } else { 0 } + cjk * 10 + thai * 5 + myanmar * 8;
+        len_tenths += spaced * 10 + cjk * 20 + thai * 12 + myanmar * 20;
+    }
+    len_tenths += tokens.saturating_sub(1) * 10;
+    (words_twentieths / 20, len_tenths / 10)
+}
+
+fn word_units(line: &str) -> usize {
+    line_metrics(line).0
+}
+
+/// Lowercased NFC words without punctuation (retaining all Unicode combining marks
+/// attached to their base word characters), kept when long enough to mean something
+/// and not a clock.
+fn comparable(text: &str) -> Option<String> {
+    let normalized: String = text.nfc().flat_map(char::to_lowercase).nfc().collect();
+    let mut line = String::with_capacity(normalized.len());
+    let mut in_word = false;
+    let mut pending_space = false;
+    for c in normalized.chars() {
+        if is_combining_mark(c) {
+            if in_word {
+                line.push(c);
+            }
+        } else if c.is_alphanumeric() || c == '_' {
+            if pending_space {
+                line.push(' ');
+                pending_space = false;
+            }
+            line.push(c);
+            in_word = true;
+        } else if in_word {
+            in_word = false;
+            pending_space = true;
+        }
+    }
+    let (words, length) = line_metrics(&line);
     let long_enough = (words >= 3 && length >= 10) || length >= 14;
     (long_enough && !is_clock(&line)).then_some(line)
 }
 
-/// `12 45`, `12 45 30`, `12 45 pm`, `12 45pm`, or a bare number.
+/// `12 45`, `12 45 30`, `12 45 pm`, `12 45pm`, localized meridiem/time-unit
+/// clocks (`上午10 45 30`, `10 45 30 น`, `၁၀ ၄၅ ၃၀ နံနက်`), or a bare number
+/// (ASCII or Unicode decimal digits).
 fn is_clock(line: &str) -> bool {
+    const PREFIX_MARKERS: &[&str] = &["上午", "下午", "နံနက်", "ညနေ", "पूर्वाह्न", "अपराह्न"];
+    const SUFFIX_MARKERS: &[&str] = &["am", "pm", "น", "နံနက်", "ညနေ", "पूर्वाह्न", "अपराह्न"];
     let digits = |part: &str, sizes: &[usize]| {
-        sizes.contains(&part.len()) && part.bytes().all(|byte| byte.is_ascii_digit())
+        let mut count = 0_usize;
+        for c in part.chars() {
+            if get_general_category(c) != GeneralCategory::DecimalNumber {
+                return false;
+            }
+            count += 1;
+        }
+        sizes.contains(&count)
     };
-    let base = line
-        .strip_suffix("am")
-        .or_else(|| line.strip_suffix("pm"))
-        .map_or(line, |rest| rest.strip_suffix(' ').unwrap_or(rest));
+    let base = PREFIX_MARKERS
+        .iter()
+        .find_map(|prefix| {
+            line.strip_prefix(prefix)
+                .map(|rest| rest.trim_start_matches(' '))
+        })
+        .or_else(|| {
+            SUFFIX_MARKERS.iter().find_map(|suffix| {
+                line.strip_suffix(suffix)
+                    .map(|rest| rest.trim_end_matches(' '))
+            })
+        })
+        .unwrap_or(line);
     let parts = base.split(' ').collect::<Vec<_>>();
     match parts.as_slice() {
         [number] => {
-            base.len() == line.len() && !number.is_empty() && digits(number, &[number.len()])
+            let count = number.chars().count();
+            base.len() == line.len() && count > 0 && digits(number, &[count])
         }
         [hour, minute] => digits(hour, &[1, 2]) && digits(minute, &[2]),
         [hour, minute, second] => {
@@ -567,5 +687,222 @@ mod tests {
             assert!(!gate.frame(f64::from(second), &screen(10), BelowThreshold));
         }
         assert_eq!(reads.reads(), 2);
+    }
+
+    #[test]
+    fn combining_marks_stay_attached_across_indic_thai_and_myanmar_scripts() {
+        // Thai CCC == 0 Mn marks: U+0E47 (MAITAIKHU in เป็น / ก็), U+0E4C (THANTHAKHAT
+        // in การ์ตูน / เวอร์ชัน), U+0E4E (YAMAKKAN), alongside tone marks U+0E48..=U+0E4B.
+        let thai = "เอกสารนี้เป็นเวอร์ชันล่าสุดสำหรับการ์ตูนก็ใช้ได้๎";
+        let norm_th = comparable(thai).expect("thai line with CCC==0 marks");
+        assert_eq!(norm_th, thai);
+        assert!(!norm_th.contains(' '), "Thai marks must not split words");
+        assert!(norm_th.contains('\u{0E47}'));
+        assert!(norm_th.contains('\u{0E4C}'));
+        assert!(norm_th.contains('\u{0E4E}'));
+
+        // Devanagari (hi): virama (U+094D), nukta (U+093C), Mn/Mc vowel matras.
+        let hindi = "कृपया शुक्रवार से पहले फ़ाइल और मसौदा देख लें।";
+        let norm_hi = comparable(hindi).expect("hindi line");
+        assert_eq!(norm_hi.split(' ').count(), 9, "got: {norm_hi:?}");
+        assert!(norm_hi.contains("शुक्रवार"));
+        assert!(norm_hi.contains("मसौदा"));
+
+        // Telugu (te): virama (U+0C4D), vowel signs, anusvara (U+0C02).
+        let telugu = "దయచేసి శుక్రవారం లోపు డ్రాఫ్ట్ చూడగలరా?";
+        let norm_te = comparable(telugu).expect("telugu line");
+        assert_eq!(norm_te.split(' ').count(), 5, "got: {norm_te:?}");
+        assert!(norm_te.contains("డ్రాఫ్ట్"));
+
+        // Myanmar (my): virama (U+1039 in ပစ္စည်း), asat (U+103A), medial consonants, vowel signs.
+        let myanmar = "သောကြာနေ့မတိုင်ခင်ပစ္စည်းမူကြမ်းကိုကြည့်ပေးနိုင်မလား။";
+        let norm_my = comparable(myanmar).expect("myanmar line");
+        assert_eq!(norm_my, "သောကြာနေ့မတိုင်ခင်ပစ္စည်းမူကြမ်းကိုကြည့်ပေးနိုင်မလား");
+        assert!(
+            norm_my.contains('\u{1039}'),
+            "Myanmar virama U+1039 must be preserved: {norm_my:?}"
+        );
+        assert!(!norm_my.contains(' '), "Myanmar marks must not split words");
+
+        // Standalone combining marks without a base character (including
+        // Other_Alphabetic matras such as U+093E/U+0C3E/U+0E31/U+102C where
+        // char::is_alphanumeric() is true) are never emitted and never inflate length.
+        assert_eq!(
+            comparable(
+                "\u{0E47}\u{0E4C}\u{0E4E}\u{094D}\u{0C4D}\u{103A}\u{093E}\u{0C3E}\u{0E31}\u{102C}"
+            ),
+            None
+        );
+        assert_eq!(
+            comparable("Review \u{093E} the \u{0C3E} design \u{0E31} notes \u{102C}"),
+            Some("review the design notes".to_owned())
+        );
+        assert_eq!(
+            comparable("\u{093E}\u{094D}Review the design notes"),
+            Some("review the design notes".to_owned())
+        );
+        assert_eq!(
+            comparable(
+                "a \u{093E} \u{093E} \u{093E} \u{093E} \u{093E} \u{093E} \u{093E} \u{093E} \u{093E} \u{093E} \u{093E} \u{093E} b"
+            ),
+            None
+        );
+
+        // NFD and NFC accented European Latin normalize to the same comparable line.
+        assert_eq!(
+            comparable("Review the cafe\u{0301} design notes"),
+            comparable("Review the café design notes")
+        );
+    }
+
+    #[test]
+    fn unspaced_scripts_promote_meaningful_scrolls_and_reject_noise_and_clocks() {
+        let lines = |rows: &[&str]| Lines {
+            lines: rows.iter().filter_map(|line| comparable(line)).collect(),
+        };
+
+        // Toolbar icons, short 2-item menus, and localized seconds-bearing clocks are rejected.
+        for noise in [
+            "文件",
+            "收件箱",
+            "文件 编辑",
+            "刚刚更新",
+            "ไฟล์",
+            "ไฟล์ แก้ไข",
+            "กล่องขาเข้า",
+            "ဖိုင်",
+            "ဖိုင် တည်းဖြတ်",
+            "ဝင်စာပုံး",
+            "फ़ाइल संपादित",
+            "फ़ाइलें संपादित",
+            "ఫైల్ సవరించు",
+            "ఫైల్ సెట్టింగ్లు",
+            "12:45:30 PM",
+            "上午10:45:30",
+            "10:45:30 น.",
+            "၁၀:၄၅:၃၀ နံနက်",
+            "१२३४५६७८९०१२३४",
+        ] {
+            assert_eq!(
+                comparable(noise),
+                None,
+                "should reject noise/clock: {noise}"
+            );
+        }
+
+        // Simplified Chinese (zh-Hans): 3 short messages (9-12 Han chars) AND 1 longer line promote;
+        // 2 short chrome lines and static anchor lines do not.
+        let zh_anchor = lines(&[
+            "本周设计评审会议纪要整理",
+            "版本构建已经准备好在设备上测试",
+            "订单收据已发送至你的邮箱",
+        ]);
+        let zh_three_rows = lines(&[
+            "本周设计评审会议纪要整理",
+            "周五前能帮我看一下草稿吗",
+            "会议改到小会议室了",
+            "提醒：图书馆的书周二到期",
+        ]);
+        assert!(zh_anchor.has_new_text(&zh_three_rows));
+        let zh_one_line = lines(&[
+            "本周设计评审会议纪要整理",
+            "我大概晚到十分钟，你们可以先开始开会不用等我",
+        ]);
+        assert!(zh_anchor.has_new_text(&zh_one_line));
+        let zh_chrome = lines(&[
+            "本周设计评审会议纪要整理",
+            "刚刚更新完成",
+            "正在同步你的文件",
+        ]);
+        assert!(!zh_anchor.has_new_text(&zh_chrome));
+        assert!(!zh_anchor.has_new_text(&zh_anchor));
+
+        // Thai (th): 3 short lines AND 1 longer line promote; 2 short chrome lines do not.
+        let th_anchor = lines(&[
+            "บันทึกการวางแผนประจำสัปดาห์จากการรีวิวดีไซน์",
+            "บิลด์ของคุณพร้อมทดสอบบนอุปกรณ์แล้ว",
+        ]);
+        let th_three_rows = lines(&[
+            "ช่วยดูร่างก่อนวันศุกร์ได้ไหม",
+            "การประชุมย้ายไปห้องเล็กแล้ว",
+            "เป็นยังไงบ้างครับวันนี้",
+        ]);
+        assert!(th_anchor.has_new_text(&th_three_rows));
+        let th_one_line = lines(&[
+            "บันทึกการวางแผนประจำสัปดาห์จากการรีวิวดีไซน์",
+            "เดี๋ยวสายสักสิบนาที เริ่มประชุมไปก่อนได้เลยนะไม่ต้องรอ",
+        ]);
+        assert!(th_anchor.has_new_text(&th_one_line));
+        let th_chrome = lines(&[
+            "บันทึกการวางแผนประจำสัปดาห์จากการรีวิวดีไซน์",
+            "อัปเดตเมื่อสักครู่",
+            "กำลังซิงค์ไฟล์ของคุณ",
+        ]);
+        assert!(!th_anchor.has_new_text(&th_chrome));
+
+        // Burmese (my): 3 short lines AND 1 longer line promote; 2 short chrome lines do not.
+        let my_anchor = lines(&[
+            "ဒီဇိုင်းသုံးသပ်ချက်မှအပတ်စဉ်စီမံကိန်းမှတ်စုများ",
+            "သင့်စက်ပစ္စည်းများပေါ်တွင်စမ်းသပ်ရန်တည်ဆောက်မှုအဆင်သင့်ဖြစ်ပြီ",
+        ]);
+        let my_three_rows = lines(&[
+            "သောကြာနေ့မတိုင်ခင်မူကြမ်းကိုကြည့်ပေးနိုင်မလား",
+            "အစည်းအဝေးကိုအခန်းငယ်သို့ရွှေ့လိုက်ပြီ",
+            "ဒီနေ့အစီအစဉ်ဘယ်လိုရှိလဲ",
+        ]);
+        assert!(my_anchor.has_new_text(&my_three_rows));
+        let my_one_line = lines(&[
+            "ဒီဇိုင်းသုံးသပ်ချက်မှအပတ်စဉ်စီမံကိန်းမှတ်စုများ",
+            "ဆယ်မိနစ်လောက်နောက်ကျမယ် ကျွန်တော့်ကိုမစောင့်ဘဲအစည်းအဝေးစလိုက်ပါ",
+        ]);
+        assert!(my_anchor.has_new_text(&my_one_line));
+        let my_chrome = lines(&[
+            "ဒီဇိုင်းသုံးသပ်ချက်မှအပတ်စဉ်စီမံကိန်းမှတ်စုများ",
+            "ခုလေးတင်အပ်ဒိတ်လုပ်ပြီး",
+            "သင့်ဖိုင်များကိုစင့်ခ်လုပ်နေသည်",
+        ]);
+        assert!(!my_anchor.has_new_text(&my_chrome));
+
+        // Spaced Hindi (hi) & Telugu (te): 1 long line promotes; 2 short chrome lines do not.
+        let hi_anchor = lines(&["डिज़ाइन समीक्षा से साप्ताहिक योजना नोट्स"]);
+        let hi_one_line = lines(&[
+            "डिज़ाइन समीक्षा से साप्ताहिक योजना नोट्स",
+            "मैं लगभग दस मिनट देरी से आऊंगा, मेरे बिना कॉल शुरू कर दें",
+        ]);
+        assert!(hi_anchor.has_new_text(&hi_one_line));
+        let hi_chrome = lines(&[
+            "डिज़ाइन समीक्षा से साप्ताहिक योजना नोट्स",
+            "अभी अपडेट किया गया",
+            "फ़ाइलें सिंक हो रही हैं",
+        ]);
+        assert!(!hi_anchor.has_new_text(&hi_chrome));
+
+        let te_anchor = lines(&["డిజైన్ సమీక్ష నుండి వారపు ప్రణాళిక గమనికలు"]);
+        let te_one_line = lines(&[
+            "డిజైన్ సమీక్ష నుండి వారపు ప్రణాళిక గమనికలు",
+            "నేను దాదాపు పది నిమిషాలు ఆలస్యంగా వస్తాను, నన్ను వేచి ఉండకుండా కాల్ ప్రారంభించండి",
+        ]);
+        assert!(te_anchor.has_new_text(&te_one_line));
+        let te_chrome = lines(&[
+            "డిజైన్ సమీక్ష నుండి వారపు ప్రణాళిక గమనికలు",
+            "ఇప్పుడే అప్డేట్ చేయబడింది",
+            "మీ ఫైళ్లను సింక్ చేస్తోంది",
+        ]);
+        assert!(!te_anchor.has_new_text(&te_chrome));
+    }
+
+    #[test]
+    fn text_gate_promotes_scrolled_unspaced_chinese_frame_below_hash_threshold() {
+        let anchor_page = &["本周设计评审会议纪要整理", "版本构建已经准备好在设备上测试"];
+        let scrolled_page = &[
+            "本周设计评审会议纪要整理",
+            "周五前能帮我看一下草稿吗",
+            "会议改到小会议室了",
+            "提醒：图书馆的书周二到期",
+        ];
+        let mut pages = Pages::new(&[scrolled_page, anchor_page]);
+        let mut gate = TextGate::new(&mut pages);
+        assert!(!gate.frame(0.0, &screen(10), Kept));
+        assert!(gate.frame(10.0, &screen(200), BelowThreshold));
     }
 }
