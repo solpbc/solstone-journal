@@ -3799,6 +3799,7 @@
       // A link's moment was cued while this pane was still hidden.
       if (browser?.active()) {
         contentEl.scrollTop = 0;
+        browser.placeFilm();
         if (tabId === 'md-screen_text') browser.indexMinutes(pane, revealBoundedEntry);
       }
       if (browser?.active() && linkedMoment && !linkedMoment.cued && tabId !== 'screen') {
@@ -8923,10 +8924,13 @@
       if (photo) {
         if (photo.description_state === 'described' && description) {
           const descHtml = window.AppServices.renderMarkdown(description) || '';
-          html += '<div class="tr-photo-description" data-photo-part="description">'
-            + `<div class="tr-photo-part-label">${escapeHtml(PHOTO_COPY.descriptionLabel)}</div>`
+          const fold = browser?.active() && imageUrl;
+          const tag = fold ? 'details' : 'div';
+          const head = fold ? 'summary' : 'div';
+          html += `<${tag} class="tr-photo-description" data-photo-part="description">`
+            + `<${head} class="tr-photo-part-label">${escapeHtml(PHOTO_COPY.descriptionLabel)}</${head}>`
             + `<div class="tr-image-text">${descHtml}</div>`
-            + '</div>';
+            + `</${tag}>`;
         } else if (photo.description_state === 'pending' && photo.source_kind === photosStreamKind) {
           html += `<div class="tr-shot-final" data-photo-state="pending"><p>${escapeHtml(PHOTO_COPY.pending)}</p></div>`;
         } else if (photo.description_state === 'no_processing') {

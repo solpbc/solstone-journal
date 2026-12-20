@@ -5116,6 +5116,36 @@ test('a clocked written preview reveals the right message within a shared minute
   assert.ok(entries[1].classList.contains('tr-entry-active'));
 });
 
+test('the day browser keeps photo groups scoped to visible members on the same stream', async () => {
+  const frames = ['114500_0', '114600_0'].map((key, i) => ({
+    stream: 'import.image', key, start: '11:4' + (5 + i), end: '11:4' + (5 + i),
+    types: ['image'], timing: 'moment', start_sec: 42300 + 60 * i, end_sec: 42300 + 60 * i,
+    visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/' + key },
+  }));
+  const live = {
+    segments: [...frames, { ...frames[0], stream: 'photos' }],
+    photo_groups: [{ stream: 'import.image', members: [...frames, { key: '114700_0' }] }],
+  };
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=previews&from=660',
+    'analyzed', false, null, { dayAnswer: () => Promise.resolve({ ok: true, status: 200,
+      json: async () => JSON.parse(JSON.stringify(live)) }) });
+  assert.strictEqual(env.doc.querySelectorAll('.tr-b-sheet').length, 1);
+  assert.strictEqual(env.doc.querySelectorAll('.tr-b-sheet img').length, 2);
+  env.doc.querySelector('.tr-b-card').dispatchEvent({ type: 'click' });
+  await env.flushHashchanges();
+  const film = () => env.doc.querySelectorAll('.tr-b-film .tr-b-thumb');
+  assert.strictEqual(film().length, 2);
+  assert.strictEqual(film()[0].getAttribute('aria-current'), 'true');
+  film()[1].dispatchEvent({ type: 'click' });
+  await env.flushHashchanges();
+  assert.strictEqual(film()[1].getAttribute('aria-current'), 'true');
+  env.doc.querySelectorAll('.tr-b-views button')[2].dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.doc.querySelectorAll('.tr-b-hour').length, 24);
+  assert.strictEqual(film().length, 2);
+  env.doc.querySelector('.tr-b-back').dispatchEvent({ type: 'click' });
+  assert.strictEqual(film().length, 0);
+});
+
 test('a surviving audio recording drops the previously visible photo and its pending read', async () => {
   const live = { segments: [{ stream: 'photos', key: '114500_300', start: '11:45', end: '11:50',
     types: ['audio', 'image'], visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/test' } }] };

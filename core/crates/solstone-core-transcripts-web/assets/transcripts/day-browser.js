@@ -31,8 +31,31 @@
     b.addEventListener('click', action);
     return b;
   }
+  // Pictograms shared by the day key, source menu, entries and view switcher.
+  const paths = {
+    close: 'M5 5l14 14M19 5L5 19',
+    left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', down: 'M6 9l6 6 6-6',
+    hours: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    list: 'M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1',
+    filter: 'M3 7h6m4 0h8M3 17h11m4 0h3M9 4v6h4V4zM14 14v6h4v-6Z',
+    image: 'M3 4h18v16H3ZM3 17l5-5 4 4 3-3 6 6M15 9h1',
+    browser: 'M4 3h16v18H4ZM4 8h16M8 12h8m-8 4h5',
+    map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+    location: 'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  };
+  function glyph(kind) {
+    const el = element('span', 'glyph');
+    const path = paths[kind];
+    const key = { audio: 'audio-lines', screen: 'monitor', both: 'monitor', glow: 'sparkles',
+      body: 'activity', screenshots: 'monitor' }[kind] || 'file-text';
+    el.innerHTML = path ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>'
+      : window.ConveyIcons.svg(key);
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+  }
   function arrow(key, delta, act, disabled) {
-    const b = button(render(key), () => act(delta), 'arrow', delta < 0 ? '‹' : '›');
+    const b = button(render(key), () => act(delta), 'arrow', '');
+    b.append(glyph(delta < 0 ? 'left' : 'right'));
     b.disabled = disabled;
     return b;
   }
@@ -78,6 +101,16 @@
     const nearby = byId('trBrowseNearby');
     const reader = byId('trContent');
     const overview = box('aside');
+    const header = reader.querySelector('.tr-header');
+    const momentBar = byId('trMomentBar');
+    const tabs = byId('trTabs');
+    const films = box('film');
+    momentBar?.append(films);
+    const top = wrap.querySelector('.tr-b-top');
+    const filter = button(render('sources'), pickSource, 'filter');
+    filter.prepend(glyph('filter'));
+    filter.hidden = true;
+    top?.append(filter);
     root.parentElement.append(overview);
     const { clock, identity, minutes } = host;
     const dialog = element('dialog', 'dialog');
@@ -92,13 +125,10 @@
     let displayDay = '';
     let mode = 'list', lane = '', at = 0, span = 60, cursor = 0, line = 0;
     let rows = [], sources = [], shown = [], current = null;
+    // Index only visible members. A source can share a key with another source.
+    const groups = new Map();
     function burst(seg) {
-      const group = host.state().groups.find(g => g.stream === seg.stream
-        && g.members.length > 1 && g.members.some(m => m.key === seg.key));
-      if (!group) return null;
-      const keys = new Set(group.members.map(m => m.key));
-      const members = rows.filter(r => r.source === group.stream && r.seg && keys.has(r.seg.key));
-      return members.length > 1 ? members.map(r => r.seg) : null;
+      return groups.get(identity(seg)) || null;
     }
 
     function scrollToEntry(entry) {
@@ -199,6 +229,15 @@
       }
       rows.sort((a, b) => (a.start ?? 1440) - (b.start ?? 1440));
       sources = [...new Set(rows.map(r => r.source))];
+      groups.clear();
+      const byKey = new Map(rows.filter(r => r.seg).map(r => [r.id, r.seg]));
+      for (const group of data.groups || []) {
+        if (group.members.length < 2) continue;
+        const members = group.members.map(m => byKey.get(identity({ stream: group.stream, key: m.key }))).filter(Boolean);
+        if (members.length > 1) {
+          for (const seg of members) groups.set(identity(seg), members);
+        }
+      }
       current = data.selected && rows.find(r => r.id === identity(data.selected));
     }
 
@@ -225,12 +264,19 @@
 
     function applyMode(on) {
       active = on;
+      filter.hidden = !on;
+      if (header) {
+        if (on) nav.append(header);
+        else nav.after(header);
+      }
       wrap.classList.toggle('tr-browsing', on);
       root.hidden = !on;
       toggle.textContent = render(on ? 'original' : 'try');
       toggle.setAttribute('aria-expanded', String(on));
       if (!on) {
         cancelPreviews();
+        resetFilm();
+        nearby.replaceChildren();
         preview.clear();
         failures.clear();
         overview.replaceChildren();
@@ -340,13 +386,14 @@
       const options = ['', ...choices].map(source => {
         const group = source ? rows.filter(r => r.source === source) : rows;
         const name = source ? group[0]?.label || host.sourceLabel(source) : render('all');
-        const b = button(name, () => {
+        const b = button('', () => {
           dialog.close();
           lane = source;
           line = 0;
           filterChanged();
         }, 'option');
-        b.append(element('span', 'count', group.length));
+        b.dataset.kind = source ? group[0]?.kind || 'unknown' : 'list';
+        b.append(glyph(b.dataset.kind), element('span', 'name', name), element('b', 'count', group.length));
         return pressed(b, lane === source);
       });
       showDialog('sources', ...options);
@@ -390,8 +437,9 @@
         mark.dataset.kind = r.kind;
         mark.style.left = r.start / 14.4 + '%';
         mark.style.width = (r.end - r.start) / 14.4 + '%';
-        mark.style.top = tracks.indexOf(r.source) * 100 / tracks.length + '%';
-        mark.style.height = 85 / tracks.length + '%';
+        const height = Math.min(85 / tracks.length, 22);
+        mark.style.top = (tracks.indexOf(r.source) + .5) * 100 / tracks.length - height / 2 + '%';
+        mark.style.height = height + '%';
         marks.append(mark);
       }
       const region = element('span', 'region');
@@ -451,16 +499,20 @@
       b.dataset.row = r.id;
       const media = element('span', 'media');
       thumbnail(media, r);
+      const group = r.photo && (style === 'card' || style === 'thumb') && burst(r.seg);
+      // Keep every frame reachable. Only the leading card of a group
+      // identified by the journal offers a contact sheet.
+      const first = group && identity(group[0]) === r.id;
+      if (first && style === 'card') {
+        media.classList.add('tr-b-sheet');
+        for (const seg of group.slice(1, 4)) thumbnail(media, { seg, id: identity(seg) });
+      }
       function paint() {
         const cue = cueFor(r);
         const data = preview.get(r.id);
         const time = element('time', 'clock', cue?.clock
           ? cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4) : segmentClock(r));
-        const icon = element('span', 'glyph');
-        const glyph = { audio: 'audio-lines', screen: 'monitor', both: 'monitor', glow: 'sparkles',
-          location: 'satellite-dish', body: 'activity', browser: 'book-open', image: 'eye', screenshots: 'monitor' }[r.kind] || 'file-text';
-        icon.innerHTML = window.ConveyIcons.svg(glyph);
-        icon.setAttribute('aria-hidden', 'true');
+        const icon = glyph(r.kind);
         const label = element('span', 'source', r.label);
         const words = element('span', 'words');
         if (data?.state === 'unavailable' && r.title) {
@@ -470,27 +522,34 @@
         } else if (data?.incomplete || data?.state === 'failed') {
           words.append(element('small', 'by', host.stateLabel(r.seg) || render('missing')));
         }
-        if (cue?.by) words.append(element('small', 'by', cue.by));
+        if (cue?.by) {
+          const by = element('small', 'by', cue.by);
+          if (style === 'row') label.append(by);
+          else words.append(by);
+        }
         words.append(element('span', cue ? 'cue' : 'source', cue?.text || r.title || (data ? render('missing') : '')));
         if (style !== 'card') {
           media.querySelector('.tr-b-glyph')?.remove();
           media.prepend(icon);
         }
         if (!r.seg?.visual?.thumb_url && data?.image && !media.querySelector('img')) thumbnail(media, r);
+        if (first) {
+          if (style === 'thumb') time.prepend(element('b', 'amount', group.length));
+          else label.append(element('b', 'amount', group.length));
+        }
         if (style === 'thumb') b.replaceChildren(media, time);
         else if (style === 'card') b.replaceChildren(box('lead', icon, time), media, words, label);
         else if (r.start === null) b.replaceChildren(media, box('copy', label, words));
-        else b.replaceChildren(time, media, box('copy', label, words));
+        else b.replaceChildren(time, media, box('copy', label, words), glyph('right'));
       }
       paint();
       if (r.seg && style !== 'thumb') slots.set(b, { r, paint });
       if (r.seg?.locationRow) {
         const link = element('a', 'map-link', window.JournalI18n.render('journal.window.transcripts.link.label.open.in.map'));
         link.href = host.locationMapHref(r.seg);
-        if (style === 'row') {
-          link.setAttribute('aria-label', link.textContent);
-          link.textContent = window.JournalI18n.render('journal.window.view.map.label');
-        }
+        link.setAttribute('aria-label', link.textContent);
+        link.title = link.textContent;
+        link.replaceChildren(glyph('map'));
         return box('location', b, link);
       }
       return b;
@@ -595,6 +654,14 @@
           paint();
           if (!compact && clue.seg && !clue.photo) slots.set(cell, { r: clue, paint });
           cell.append(hint);
+          const mix = box('mix');
+          mix.setAttribute('aria-hidden', 'true');
+          for (const kind of new Set(set.map(r => r.kind))) {
+            const swatch = element('i');
+            swatch.dataset.kind = kind;
+            mix.append(swatch);
+          }
+          cell.append(mix);
         } else cell.classList.add('tr-b-quiet');
         grid.append(cell);
       }
@@ -669,6 +736,21 @@
       const i = current ? list.findIndex(choice) : delta < 0 ? list.length : -1;
       if (list[i + delta]) open(list[i + delta]);
     }
+    // Panels are cached on tab switches but replaced on a new selection.
+    // Keep the same navigation controls in both layouts. Put them back
+    // beside the tabs when the selected picture or its pane goes away.
+    function resetFilm() {
+      films.replaceChildren();
+      if (tabs?.parentElement === reader && momentBar.parentElement !== reader) tabs.before(momentBar);
+    }
+    function placeFilm() {
+      const shot = reader.querySelector('#tr-tabpanel-image.active .tr-entry-photo .tr-entry-shot-open');
+      if (shot && films.childElementCount) {
+        if (shot.nextElementSibling !== momentBar) shot.after(momentBar);
+      } else if (tabs?.parentElement === reader && momentBar.parentElement !== reader) tabs.before(momentBar);
+      const chosen = films.querySelector('[aria-current="true"]');
+      if (chosen) films.scrollLeft = chosen.offsetLeft - (films.clientWidth - chosen.offsetWidth) / 2;
+    }
     function readerControls() {
       const list = pool().filter(r => r.seg);
       const index = list.findIndex(choice);
@@ -683,14 +765,34 @@
         title.focus({ preventScroll: true });
       }, 'details', '↑ ' + (current.start === null ? '' : clock(cursor)));
       details.hidden = reader.scrollTop < 50;
-      nav.replaceChildren(button(render('back'), back, 'back'), details,
+      const exit = button(render('back'), back, 'back');
+      exit.setAttribute('aria-label', render('back'));
+      exit.title = render('back');
+      exit.replaceChildren(glyph('close'), element('span', 'back-name', render('back')));
+      nav.replaceChildren(exit, details,
         arrow('prev', -1, step, index <= 0), arrow('next', 1, step, index < 0 || index >= list.length - 1));
+      if (header) nav.insertBefore(header, details);
       nearby.replaceChildren();
       if (current.start === null) return;
+      const group = current.photo && burst(current.seg);
+      if (group) {
+        const frames = new Map(rows.map(r => [r.id, r]));
+        for (const seg of group) {
+          const frame = frames.get(identity(seg));
+          const item = tile(frame, 'thumb');
+          if (Number.isFinite(seg.start_sec)) {
+            item.querySelector('time').textContent = clock(frame.start) + ':' + String(seg.start_sec % 60).padStart(2, '0');
+          }
+          films.append(item);
+        }
+        placeFilm();
+      }
       const others = rows.filter(r => !choice(r) && inWindow(r, cursor, cursor + 1));
       if (others.length) {
         const group = element('details');
-        const summary = element('summary', '', render('at', { time: clock(cursor) }));
+        group.open = current.photo;
+        const summary = element('summary');
+        summary.append(element('b', '', render('at', { time: clock(cursor) })));
         summary.append(element('span', '', render('nearby')), element('span', 'count', others.length));
         group.append(summary);
         for (const r of others) group.append(tile(r, 'row', true));
@@ -718,6 +820,8 @@
       if (!reset) remember();
       cancelPreviews();
       root.replaceChildren();
+      resetFilm();
+      nearby.replaceChildren();
       overview.replaceChildren();
       const ready = state.dayLoad === 'ready';
       wrap.classList.toggle('tr-b-ready', ready);
@@ -738,11 +842,14 @@
           draw(true, true);
           root.querySelector('.tr-b-views [aria-pressed="true"]').focus({ preventScroll: true });
         }), mode === name);
+        b.setAttribute('aria-label', render(name));
+        b.replaceChildren(glyph(name === 'previews' ? 'image' : name), element('span', 'view-name', render(name)));
         views.append(b);
       }
       const source = button('', pickSource, 'sources');
-      const name = lane ? pool()[0]?.label || host.sourceLabel(lane) : render('sources');
-      source.append(element('span', 'source', name), element('span', 'count', pool().length));
+      const name = lane ? pool()[0]?.label || host.sourceLabel(lane) : render('all');
+      source.append(glyph('filter'), element('span', 'count', pool().length), element('span', 'source', name));
+      pressed(filter, !!lane);
       const toolbar = box('bar', pressed(source, !!lane));
       if (!onlyDates) toolbar.append(views);
       root.append(toolbar);
@@ -766,9 +873,12 @@
         }
       }
       const shift = delta => move(at + delta * span, span, true);
-      if (!onlyDates && mode !== 'hours') root.append(box('bar',
-        arrow('earlier', -1, shift, at === 0), button(windowText(), pickTime, 'time'),
-        arrow('later', 1, shift, at + span === 1440)));
+      if (!onlyDates && mode !== 'hours') {
+        const time = button(windowText(), pickTime, 'time');
+        time.append(glyph('down'));
+        root.append(box('bar', arrow('earlier', -1, shift, at === 0), time,
+          arrow('later', 1, shift, at + span === 1440)));
+      }
       if (!onlyDates && mode === 'previews') root.append(box('lines'));
       const failed = box('failed', element('span', '', render('previewserror')),
         button(render('retry'), () => host.reload(at, span)));
@@ -791,6 +901,7 @@
       }
       root.append(list);
       if (!onlyDates && lane !== '@body') root.append(button(render('week'), compare, 'week'));
+      root.dataset.mode = mode;
       const map = !onlyDates && !current && mode !== 'hours';
       wrap.classList.toggle('tr-b-map', map);
       if (map) {
@@ -799,14 +910,17 @@
       readerControls();
       list.scrollTop = scroll;
       const activeTile = list.querySelector('[aria-current="true"]');
-      if (reveal && list.clientHeight) {
+      if (reveal && list.clientHeight && mode !== 'hours') {
         if (activeTile) {
           list.scrollTop += activeTile.getBoundingClientRect().top - list.getBoundingClientRect().top - 54;
-        } else if (cursor > at) {
+        } else if (cursor > at && list.scrollHeight > list.clientHeight) {
           const target = shown.find(r => inWindow(r, cursor, cursor + 1))
             || shown.find(r => r.start > cursor) || shown.at(-1);
           const el = Array.from(list.querySelectorAll('[data-row]')).find(b => b.dataset.row === target?.id);
-          if (el) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+          if (el) {
+            const delta = el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+            if (delta > list.clientHeight * .35) list.scrollTop += delta;
+          }
         }
       }
       const thumb = root.querySelector('.tr-b-thumb[aria-current="true"]');
@@ -886,7 +1000,7 @@
       weekRead?.abort();
       dialog.close();
     });
-    return { sync, active: () => active, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
+    return { sync, placeFilm, active: () => active, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
   }
 
   window.TranscriptBrowser = { mount };
