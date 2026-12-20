@@ -93,14 +93,12 @@
     let mode = 'list', lane = '', at = 0, span = 60, cursor = 0, line = 0;
     let rows = [], sources = [], shown = [], current = null;
     function burst(seg) {
-      const stills = rows.filter(r => r.photo && r.source === seg.stream && r.start !== null);
-      const i = stills.findIndex(r => r.id === identity(seg));
-      if (i < 0) return null;
-      let start = i, end = i;
-      const near = (a, b) => (b.seg.start_sec ?? b.start * 60) - (a.seg.start_sec ?? a.start * 60) <= 120;
-      while (start && near(stills[start - 1], stills[start])) start--;
-      while (end + 1 < stills.length && near(stills[end], stills[end + 1])) end++;
-      return start < end ? stills.slice(start, end + 1).map(r => r.seg) : null;
+      const group = host.state().groups.find(g => g.stream === seg.stream
+        && g.members.length > 1 && g.members.some(m => m.key === seg.key));
+      if (!group) return null;
+      const keys = new Set(group.members.map(m => m.key));
+      const members = rows.filter(r => r.source === group.stream && r.seg && keys.has(r.seg.key));
+      return members.length > 1 ? members.map(r => r.seg) : null;
     }
 
     function revealMoment(container, moment, reveal) {
@@ -387,6 +385,15 @@
       const lines = preview.get(r.id)?.lines || [];
       return lines[Math.min(lines.length - 1, mode === 'previews' ? line : 0)];
     }
+    // Native lazy loading can fetch an entire horizontally scrolling strip.
+    // Start a still only when it comes into view, including in a disclosure.
+    const stills = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !target.isConnected) continue;
+        stills.unobserve(target);
+        target.src = target.dataset.src;
+      }
+    });
     function thumbnail(parent, r) {
       const src = r.seg?.visual?.thumb_url || preview.get(r.id)?.image;
       if (!src || !src.startsWith('/app/transcripts/api/browser/thumb/')) return;
@@ -395,14 +402,17 @@
       img.loading = 'lazy';
       img.decoding = 'async';
       img.addEventListener('error', () => img.remove(), { once: true });
-      img.src = src;
+      img.dataset.src = src;
       parent.append(img);
+      stills.observe(img);
     }
     function tile(r, style, keep = false) {
       const b = button('', () => open(r, keep), style);
       if (choice(r)) b.setAttribute('aria-current', 'true');
       b.dataset.kind = r.kind;
       b.dataset.row = r.id;
+      const media = element('span', 'media');
+      thumbnail(media, r);
       function paint() {
         const cue = cueFor(r);
         const data = preview.get(r.id);
@@ -420,9 +430,11 @@
         }
         if (cue?.by) words.append(element('small', 'by', cue.by));
         words.append(element('span', cue ? 'cue' : 'source', cue?.text || r.title || (data ? render('missing') : '')));
-        const media = element('span', 'media');
-        media.append(icon);
-        thumbnail(media, r);
+        if (style !== 'card') {
+          media.querySelector('.tr-b-glyph')?.remove();
+          media.prepend(icon);
+        }
+        if (!r.seg?.visual?.thumb_url && data?.image && !media.querySelector('img')) thumbnail(media, r);
         if (style === 'thumb') b.replaceChildren(media, time);
         else if (style === 'card') b.replaceChildren(box('lead', icon, time), media, words, label);
         else b.replaceChildren(time, media, box('copy', label, words));
@@ -463,6 +475,7 @@
     function cancelPreviews() {
       controller?.abort();
       observer?.disconnect();
+      stills.disconnect();
       ctx.clearTimeout(batchTimer);
       slots.clear();
     }

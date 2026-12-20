@@ -2696,8 +2696,9 @@
     }
 
     function momentGroupFor(seg) {
-      if (!seg || seg.locationRow || !isMomentSegment(seg)) return null;
+      if (!seg || seg.locationRow) return null;
       if (browser?.active()) return browser.burst(seg);
+      if (!isMomentSegment(seg)) return null;
       const clusters = clusterStreamMoments(allSegments, seg.stream);
       const match = clusters.find(group => group.some(m => sameSegmentId(m, seg)));
       return match && match.length >= 2 ? match : null;
@@ -9844,10 +9845,11 @@
       readTodayAgain();
     });
 
-    let browserRevision;
+    let browserRevision, browserGroups = [];
     let returningRange;
     function useBrowserInventory(data) {
       browserRevision = data.revision;
+      browserGroups = data.photo_groups || [];
       allSegments = data.segments.filter(seg => !seg.location_only);
       locationSegments = data.segments.filter(seg => seg.location_only);
       locationLoad = 'ready';
@@ -10376,7 +10378,7 @@
     const browser = document.getElementById('trBrowse') && window.TranscriptBrowser.mount(ctx, {
       state: () => ({
         day, dayLoad, locationLoad, range, today: day === journalToday(), revision: browserRevision, selected: selectedSegment, picking: segPick.on,
-        segments: allSegments, locations: locationSegments, events: dayBodyWindow?.events || [],
+        groups: browserGroups, segments: allSegments, locations: locationSegments, events: dayBodyWindow?.events || [],
       }),
       clock: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
       untimed: isDateOnlyImport, identity: segmentChoiceId, kind: browseKind, label: browseLabel,
@@ -10527,6 +10529,7 @@
       todayRead = null;
       drawnDayShape = '';
       day = next;
+      browserGroups = [];
       allSegments = [];
       socialDayFilter = 'all';
       locationSegments = [];
