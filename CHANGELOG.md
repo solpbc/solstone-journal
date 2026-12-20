@@ -10,6 +10,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - when your journal's language is set to Hindi, Telugu, or Thai, your journal's computer now downloads local screen and PDF text files in the background (about 7.9 MB from updates.solstone.app) so new screen text and scanned PDFs in that language are searchable offline. you can check status, view attribution and licenses, or remove the files in settings under profile. other languages stay on the built-in files with no extra download.
 
+### Fixed
+
+- when Google rejects a Gemini API key because of a key restriction (such as an IP, app, or API restriction), your journal now stops sending requests with that key and reports that Google didn't accept it until you replace the key or check it again. before, your journal treated the rejection as an unusable reply and kept retrying.
+
 ## [2.0.116] - 2026-12-20
 
 ### Added

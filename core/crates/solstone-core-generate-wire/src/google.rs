@@ -20,6 +20,16 @@ use crate::transport::{capture_provider_detail, request_timeout};
 
 const GOOGLE_API_KEY_ENV: &str = "GOOGLE_API_KEY";
 const GOOGLE_BASE_URL: &str = "https://generativelanguage.googleapis.com";
+const GOOGLE_ERROR_INFO_TYPE: &str = "type.googleapis.com/google.rpc.ErrorInfo";
+const GOOGLE_API_ERROR_DOMAIN: &str = "googleapis.com";
+const GOOGLE_API_KEY_REJECTION_REASONS: &[&str] = &[
+    "API_KEY_INVALID",
+    "API_KEY_SERVICE_BLOCKED",
+    "API_KEY_HTTP_REFERRER_BLOCKED",
+    "API_KEY_IP_ADDRESS_BLOCKED",
+    "API_KEY_ANDROID_APP_BLOCKED",
+    "API_KEY_IOS_APP_BLOCKED",
+];
 // Google does not publish stable context-window error text, so this is the
 // same best-effort heuristic used by the other provider arms.
 const CONTEXT_WINDOW_PATTERNS: &[&str] = &[
@@ -252,7 +262,7 @@ fn google_generate_with_lookup<T: GoogleTransport>(
                             })
                     })
                     .unwrap_or(false);
-                if is_schema_or_content || response.body.contains("API_KEY_INVALID") {
+                if is_schema_or_content || google_api_key_invalid(&response.body) {
                     break response;
                 }
                 if i + 1 < budgets.len()
@@ -478,7 +488,7 @@ fn normalize_finish_reason(candidate: &Value) -> String {
 pub(crate) fn classify_http_failure(status: u16, body: &str) -> &'static str {
     match status {
         401 => "provider_key_invalid",
-        400 if google_api_key_invalid(body) => "provider_key_invalid",
+        400 | 403 if google_api_key_invalid(body) => "provider_key_invalid",
         404 => "model_not_found",
         429 => "provider_quota_exceeded",
         400 if is_context_window_error(body) => "context_window_exceeded",
@@ -490,8 +500,10 @@ pub(crate) fn classify_http_failure(status: u16, body: &str) -> &'static str {
     }
 }
 
-/// Structured Gemini key rejection. Field equality only: a substring in a
-/// message, a 403, a 429, or a 5xx body is not this signal.
+/// Structured Gemini API-key rejection. Field equality only on `error.status` or
+/// `google.rpc.ErrorInfo` detail entries under `googleapis.com`: an opaque 403, a
+/// non-key permission/billing/service 403, a substring in `error.message`, a 429,
+/// or a 5xx body is not this signal.
 fn google_api_key_invalid(body: &str) -> bool {
     let Ok(value) = serde_json::from_str::<Value>(body) else {
         return false;
@@ -507,7 +519,20 @@ fn google_api_key_invalid(body: &str) -> bool {
         .and_then(Value::as_array)
         .is_some_and(|details| {
             details.iter().any(|detail| {
-                detail.get("reason").and_then(Value::as_str) == Some("API_KEY_INVALID")
+                let Some(detail) = detail.as_object() else {
+                    return false;
+                };
+                let type_ok = detail
+                    .get("@type")
+                    .is_none_or(|value| value.as_str() == Some(GOOGLE_ERROR_INFO_TYPE));
+                let domain_ok = detail
+                    .get("domain")
+                    .is_none_or(|value| value.as_str() == Some(GOOGLE_API_ERROR_DOMAIN));
+                let reason_ok = detail
+                    .get("reason")
+                    .and_then(Value::as_str)
+                    .is_some_and(|reason| GOOGLE_API_KEY_REJECTION_REASONS.contains(&reason));
+                type_ok && domain_ok && reason_ok
             })
         })
 }
@@ -1370,6 +1395,374 @@ mod tests {
             classify_http_failure(400, r#"{"error":{"status":"INVALID_ARGUMENT"}}"#),
             "provider_request_rejected"
         );
+    }
+
+    #[test]
+    fn structured_google_api_key_403_and_400_reasons_classify_as_blocking_key_invalid() {
+        const REASONS: &[&str] = &[
+            "API_KEY_INVALID",
+            "API_KEY_SERVICE_BLOCKED",
+            "API_KEY_HTTP_REFERRER_BLOCKED",
+            "API_KEY_IP_ADDRESS_BLOCKED",
+            "API_KEY_ANDROID_APP_BLOCKED",
+            "API_KEY_IOS_APP_BLOCKED",
+        ];
+
+        assert_eq!(
+            classify_http_failure(403, r#"{"error":{"status":"API_KEY_INVALID"}}"#),
+            "provider_key_invalid"
+        );
+
+        for reason in REASONS {
+            let body_403 = json!({
+                "error": {
+                    "code": 403,
+                    "message": "Request blocked by API key restriction.",
+                    "status": "PERMISSION_DENIED",
+                    "details": [
+                        {
+                            "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                            "reason": reason,
+                            "domain": "googleapis.com",
+                            "metadata": {
+                                "service": "generativelanguage.googleapis.com",
+                                "consumer": "projects/123456789012"
+                            }
+                        },
+                        {
+                            "@type": "type.googleapis.com/google.rpc.LocalizedMessage",
+                            "locale": "en-US",
+                            "message": "Request blocked by API key restriction."
+                        }
+                    ]
+                }
+            })
+            .to_string();
+
+            assert_eq!(
+                classify_http_failure(403, &body_403),
+                "provider_key_invalid",
+                "403 with ErrorInfo reason {reason} must classify as provider_key_invalid"
+            );
+
+            let (result, transport) = generate_with_recorded(
+                None,
+                &request(),
+                vec![Ok(HttpResponse {
+                    status: 403,
+                    body: body_403,
+                })],
+            );
+            assert_eq!(transport.posts.len(), 1);
+            let GoogleResult::Failed(failure) = result else {
+                panic!("structured 403 {reason} must fail");
+            };
+            assert_eq!(failure.reason_code.as_deref(), Some("provider_key_invalid"));
+            let refusal = refusal_for(&LaneOutcome::GoogleFailure(failure), "google", None);
+            assert_eq!(
+                refusal.reason_code.as_ref().map(ReasonCodeValue::as_wire),
+                Some("provider_key_invalid")
+            );
+            assert!(
+                refusal.blocking,
+                "403 {reason} must resolve to a blocking refusal"
+            );
+
+            let body_400 = json!({
+                "error": {
+                    "code": 400,
+                    "status": "INVALID_ARGUMENT",
+                    "details": [{"reason": reason}]
+                }
+            })
+            .to_string();
+            assert_eq!(
+                classify_http_failure(400, &body_400),
+                "provider_key_invalid",
+                "400 with ErrorInfo reason {reason} must classify as provider_key_invalid"
+            );
+        }
+    }
+
+    #[test]
+    fn non_key_or_unstructured_google_403_400_429_500_do_not_classify_as_key_invalid() {
+        let non_key_403_cases = [
+            "{}".to_owned(),
+            "API_KEY_INVALID".to_owned(),
+            "API_KEY_IP_ADDRESS_BLOCKED".to_owned(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "message": "API_KEY_IP_ADDRESS_BLOCKED"
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "IAM_PERMISSION_DENIED",
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "SERVICE_DISABLED",
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "BILLING_DISABLED",
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "LOCATION_POLICY_VIOLATED",
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "CONSUMER_SUSPENDED",
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "API_KEY_IP_ADDRESS_BLOCKED",
+                        "domain": "example.com"
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.DebugInfo",
+                        "reason": "API_KEY_IP_ADDRESS_BLOCKED",
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "API_KEY_IP_ADDRESS_BLOCKED",
+                        "domain": null
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "API_KEY_IP_ADDRESS_BLOCKED",
+                        "domain": ""
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": 123,
+                        "reason": "API_KEY_IP_ADDRESS_BLOCKED",
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string(),
+        ];
+
+        for body in non_key_403_cases {
+            assert_eq!(
+                classify_http_failure(403, &body),
+                "provider_response_invalid",
+                "403 body {body} must not classify as provider_key_invalid"
+            );
+        }
+
+        let non_key_400_cases = [
+            json!({
+                "error": {
+                    "code": 400,
+                    "status": "INVALID_ARGUMENT",
+                    "message": "API_KEY_IP_ADDRESS_BLOCKED"
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 400,
+                    "status": "INVALID_ARGUMENT",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "API_KEY_INVALID",
+                        "domain": "example.com"
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 400,
+                    "status": "INVALID_ARGUMENT",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.DebugInfo",
+                        "reason": "API_KEY_INVALID",
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 400,
+                    "status": "INVALID_ARGUMENT",
+                    "details": [{
+                        "reason": "API_KEY_IP_ADDRESS_BLOCKED",
+                        "domain": null
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 400,
+                    "status": "INVALID_ARGUMENT",
+                    "details": [{
+                        "reason": "API_KEY_IP_ADDRESS_BLOCKED",
+                        "domain": ""
+                    }]
+                }
+            })
+            .to_string(),
+            json!({
+                "error": {
+                    "code": 400,
+                    "status": "INVALID_ARGUMENT",
+                    "details": [{
+                        "@type": 123,
+                        "reason": "API_KEY_IP_ADDRESS_BLOCKED"
+                    }]
+                }
+            })
+            .to_string(),
+        ];
+
+        for body in non_key_400_cases {
+            assert_eq!(
+                classify_http_failure(400, &body),
+                "provider_request_rejected",
+                "400 body {body} must stay provider_request_rejected"
+            );
+        }
+
+        let structured_ip_blocked = json!({
+            "error": {
+                "details": [{
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "API_KEY_IP_ADDRESS_BLOCKED",
+                    "domain": "googleapis.com"
+                }]
+            }
+        })
+        .to_string();
+        assert_eq!(
+            classify_http_failure(429, &structured_ip_blocked),
+            "provider_quota_exceeded"
+        );
+        assert_eq!(
+            classify_http_failure(500, &structured_ip_blocked),
+            "provider_unavailable"
+        );
+    }
+
+    #[test]
+    fn budget_ladder_stops_on_structured_google_api_key_400_reason() {
+        let key_service_blocked_400 = HttpResponse {
+            status: 400,
+            body: json!({
+                "error": {
+                    "code": 400,
+                    "status": "INVALID_ARGUMENT",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": "API_KEY_SERVICE_BLOCKED",
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string(),
+        };
+        let (result, transport) = generate_with_recorded(
+            None,
+            &request(),
+            vec![
+                Ok(control_rejection()),
+                Ok(key_service_blocked_400),
+                Ok(response(successful_body())),
+            ],
+        );
+        assert_eq!(transport.posts.len(), 2);
+        assert_eq!(
+            transport.posts[0]["generationConfig"]["thinkingConfig"]["thinkingLevel"],
+            "MINIMAL"
+        );
+        assert_eq!(
+            transport.posts[1]["generationConfig"]["thinkingConfig"]["thinkingBudget"],
+            0
+        );
+        let GoogleResult::Failed(failure) = result else {
+            panic!("budget-ladder key rejection must fail");
+        };
+        assert_eq!(failure.reason_code.as_deref(), Some("provider_key_invalid"));
     }
 
     #[test]

@@ -586,6 +586,149 @@ mod tests {
             false,
             false
         ));
+
+        assert!(retain_provider_key_rejection(
+            "google",
+            Some(403),
+            "{\"error\":{\"status\":\"API_KEY_INVALID\"}}",
+            true,
+            false,
+            false
+        ));
+        for reason in [
+            "API_KEY_INVALID",
+            "API_KEY_SERVICE_BLOCKED",
+            "API_KEY_HTTP_REFERRER_BLOCKED",
+            "API_KEY_IP_ADDRESS_BLOCKED",
+            "API_KEY_ANDROID_APP_BLOCKED",
+            "API_KEY_IOS_APP_BLOCKED",
+        ] {
+            let body = serde_json::json!({
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "details": [{
+                        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                        "reason": reason,
+                        "domain": "googleapis.com"
+                    }]
+                }
+            })
+            .to_string();
+            assert!(
+                retain_provider_key_rejection("google", Some(403), &body, true, false, false),
+                "structured 403 {reason} must retain"
+            );
+            assert!(
+                retain_provider_key_rejection("google", Some(400), &body, true, false, false),
+                "structured 400 {reason} must retain"
+            );
+        }
+
+        let non_retained_cases = [
+            (403, "API_KEY_IP_ADDRESS_BLOCKED".to_owned()),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","message":"API_KEY_IP_ADDRESS_BLOCKED"}}"#
+                    .to_owned(),
+            ),
+            (
+                400,
+                r#"{"error":{"status":"INVALID_ARGUMENT","message":"API_KEY_IP_ADDRESS_BLOCKED"}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"IAM_PERMISSION_DENIED","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"SERVICE_DISABLED","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"BILLING_DISABLED","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"LOCATION_POLICY_VIOLATED","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"CONSUMER_SUSPENDED","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_IP_ADDRESS_BLOCKED","domain":"example.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.DebugInfo","reason":"API_KEY_IP_ADDRESS_BLOCKED","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_IP_ADDRESS_BLOCKED","domain":null}]}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_IP_ADDRESS_BLOCKED","domain":""}]}}"#
+                    .to_owned(),
+            ),
+            (
+                403,
+                r#"{"error":{"status":"PERMISSION_DENIED","details":[{"@type":123,"reason":"API_KEY_IP_ADDRESS_BLOCKED","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                400,
+                r#"{"error":{"status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID","domain":"example.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                400,
+                r#"{"error":{"status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.DebugInfo","reason":"API_KEY_INVALID","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                400,
+                r#"{"error":{"status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_IP_ADDRESS_BLOCKED","domain":null}]}}"#
+                    .to_owned(),
+            ),
+            (
+                400,
+                r#"{"error":{"status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_IP_ADDRESS_BLOCKED","domain":""}]}}"#
+                    .to_owned(),
+            ),
+            (
+                400,
+                r#"{"error":{"status":"INVALID_ARGUMENT","details":[{"@type":123,"reason":"API_KEY_IP_ADDRESS_BLOCKED"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                429,
+                r#"{"error":{"details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_IP_ADDRESS_BLOCKED","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+            (
+                500,
+                r#"{"error":{"details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_IP_ADDRESS_BLOCKED","domain":"googleapis.com"}]}}"#
+                    .to_owned(),
+            ),
+        ];
+        for (status, body) in non_retained_cases {
+            assert!(
+                !retain_provider_key_rejection("google", Some(status), &body, true, false, false),
+                "status {status} body {body} must not retain"
+            );
+        }
     }
 
     #[test]
@@ -2874,6 +3017,122 @@ mod loopback {
         let stored = config_text(&journal);
         assert!(stored.contains("provider_key_invalid"));
         assert!(!stored.contains("API_KEY_INVALID"));
+        let _ = std::fs::remove_dir_all(journal);
+    }
+
+    #[test]
+    fn loopback_google_structured_403_binds_and_blocks_subsequent_content() {
+        const CASE: &str = "loopback_google_structured_403_binds_and_blocks_subsequent_content";
+        const PHASE_ENV: &str = "SOLSTONE_GOOGLE_403_PHASE";
+        const BODY_CANARY: &str = "google-403-raw-body-canary";
+        if is_child(CASE) {
+            let journal = child_journal();
+            match std::env::var(PHASE_ENV).as_deref() {
+                Ok("after_model_change") => {
+                    let content = respond_content();
+                    let canned = respond_canned();
+                    emit(&json!({
+                        "content": content,
+                        "canned": canned,
+                        "bound": binding_present(&journal)
+                    }));
+                }
+                _ => {
+                    let mut reasons = Vec::new();
+                    for _ in 0..3 {
+                        reasons.push(respond_content());
+                    }
+                    emit(&json!({"reasons": reasons, "bound": binding_present(&journal)}));
+                }
+            }
+            return;
+        }
+        let journal = journal_dir("google-403");
+        write_config(
+            &journal,
+            &managed_config("google", "GOOGLE_API_KEY", Some(SECRET), "gemini-binding"),
+        );
+        let (listener, port) = bind_listener();
+        let (name, base) = base_env(port);
+        let child = spawn_child(CASE, &journal, &[(&name, &base)]);
+        let (mut stream, body) =
+            accept_request(&listener, Duration::from_secs(5)).expect("opaque 403");
+        assert!(body.contains(CANARY));
+        write_http(&mut stream, 403, "{}");
+        let (mut stream, body) =
+            accept_request(&listener, Duration::from_secs(5)).expect("structured 403");
+        assert!(body.contains(CANARY));
+        write_http(
+            &mut stream,
+            403,
+            &json!({
+                "error": {
+                    "code": 403,
+                    "message": format!("API key IP address restriction ({BODY_CANARY})."),
+                    "status": "PERMISSION_DENIED",
+                    "details": [
+                        {
+                            "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                            "reason": "API_KEY_IP_ADDRESS_BLOCKED",
+                            "domain": "googleapis.com",
+                            "metadata": {
+                                "service": "generativelanguage.googleapis.com",
+                                "callerIp": "192.0.2.1"
+                            }
+                        },
+                        {
+                            "@type": "type.googleapis.com/google.rpc.LocalizedMessage",
+                            "locale": "en-US",
+                            "message": BODY_CANARY
+                        }
+                    ]
+                }
+            })
+            .to_string(),
+        );
+        assert!(accept_request(&listener, Duration::from_secs(2)).is_none());
+        let receipt = finish_child(child);
+        assert_eq!(receipt["reasons"][0], "provider_response_invalid");
+        assert_eq!(receipt["reasons"][1], "provider_key_invalid");
+        assert_eq!(receipt["reasons"][2], "provider_key_invalid");
+        assert_eq!(receipt["bound"], true);
+
+        let stored_text = config_text(&journal);
+        assert!(!stored_text.contains(BODY_CANARY));
+        assert!(!stored_text.contains("API_KEY_IP_ADDRESS_BLOCKED"));
+        let mut stored: Value = serde_json::from_str(&stored_text).expect("config");
+        assert_eq!(stored["env"]["GOOGLE_API_KEY"], SECRET);
+        let key = solstone_core_brain::load_existing_fingerprint_key(&journal).expect("key");
+        let validation = &stored["providers"]["key_validation"]["google"];
+        assert_eq!(validation["reason_code"], "provider_key_invalid");
+        assert_eq!(
+            validation["credential_hmac"],
+            solstone_core_brain::managed_credential_binding_hmac(&key, "google", SECRET)
+        );
+        let validation_text = serde_json::to_string(validation).expect("validation json");
+        assert!(!validation_text.contains(SECRET));
+
+        stored["providers"]["active"]["model"] = json!("gemini-other-model");
+        write_config(&journal, &stored);
+        let second = spawn_child(
+            CASE,
+            &journal,
+            &[(&name, &base), (PHASE_ENV, "after_model_change")],
+        );
+        let (mut stream, body) =
+            accept_request(&listener, Duration::from_secs(5)).expect("canned probe posts");
+        assert!(body.contains(CANNED_TEXT));
+        assert!(!body.contains(CANARY));
+        write_http(
+            &mut stream,
+            200,
+            r#"{"modelVersion":"gemini-other-model","candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"OK"}]}}]}"#,
+        );
+        assert!(accept_request(&listener, Duration::from_secs(2)).is_none());
+        let after = finish_child(second);
+        assert_eq!(after["content"], "provider_key_invalid");
+        assert_eq!(after["canned"], "generated");
+        assert_eq!(after["bound"], true);
         let _ = std::fs::remove_dir_all(journal);
     }
 
