@@ -9750,7 +9750,7 @@
     // and the reading pane stay as the owner left them. A tick is skipped
     // while the owner is mid-action.
     function dayURL() {
-      return '/app/transcripts/api/' + (browser?.active() ? 'browser/' : '') + 'day/' + day;
+      return browser?.active() ? `/app/transcripts/api/browser/day/${day}` : `/app/transcripts/api/day/${day}`;
     }
     function readTodayAgain() {
       if (document.hidden || todayRead || dayLoad !== 'ready' || day !== journalToday() || ownerMidAction()) return;
