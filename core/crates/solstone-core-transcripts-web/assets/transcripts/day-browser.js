@@ -1,0 +1,997 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// Memories shares the reader, linked moments and mount lifetime with Transcripts.
+(() => {
+  'use strict';
+
+  const spans = [15, 30, 60, 240, 1440];
+  const validSpan = value => Number.isInteger(value) && value >= 15 && value <= 1440 && value % 15 === 0;
+  const modes = ['list', 'previews', 'hours'];
+  const inWindow = (r, start, end) => r.start !== null && r.start < end && r.end > start;
+  const clamp = (m, max) => Math.min(max, Math.max(0, m));
+  const render = (id, args = {}) => window.JournalI18n.render(
+    'journal.window.transcripts.browse.' + id, Object.entries(args));
+  const element = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = 'tr-b-' + cls;
+    if (text != null) el.textContent = text;
+    return el;
+  };
+  const box = (cls, ...children) => {
+    const div = element('div', cls);
+    div.append(...children);
+    return div;
+  };
+  function button(label, action, cls, text = label) {
+    const b = element('button', cls, text);
+    b.type = 'button';
+    if (label !== text) b.setAttribute('aria-label', label);
+    b.addEventListener('click', action);
+    return b;
+  }
+  // Pictograms shared by the day key, source menu, entries and view switcher.
+  const paths = {
+    top: 'M5 4h14M12 20V8M6 14l6-6 6 6',
+    close: 'M5 5l14 14M19 5L5 19',
+    left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6',
+    hours: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    list: 'M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1',
+    filter: 'M3 7h6m4 0h8M3 17h11m4 0h3M9 4v6h4V4zM14 14v6h4v-6Z',
+    image: 'M3 4h18v16H3ZM3 17l5-5 4 4 3-3 6 6M15 9h1',
+    browser: 'M4 3h16v18H4ZM4 8h16M8 12h8m-8 4h5',
+    map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+    location: 'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  };
+  function glyph(kind) {
+    const el = element('span', 'glyph');
+    const path = paths[kind];
+    const key = { audio: 'audio-lines', screen: 'monitor', both: 'monitor', glow: 'sparkles',
+      body: 'activity', screenshots: 'monitor' }[kind] || 'file-text';
+    el.innerHTML = path ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>'
+      : window.ConveyIcons.svg(key);
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+  }
+  function arrow(key, delta, act, disabled, icon) {
+    const b = button(render(key), () => act(delta), 'arrow', '');
+    b.append(glyph(icon || (delta < 0 ? 'left' : 'right')));
+    b.disabled = disabled;
+    return b;
+  }
+  function pressed(b, on) {
+    b.setAttribute('aria-pressed', String(on));
+    return b;
+  }
+
+  const batchLimit = 24;
+  function provenance(cue) {
+    if (cue.provenance === 'metadata') return window.JournalI18n.render('journal.window.transcripts.folder.details.only');
+    if (cue.provenance === 'described') return render('generated');
+    if (cue.provenance === 'extracted') return render('screen');
+    return '';
+  }
+
+  async function readPreviews(host, day, rows, signal) {
+    const pairs = rows.map(r => [r.seg.stream, r.seg.key]);
+    const query = new URLSearchParams({ mode: 'picks', picks: JSON.stringify(pairs) });
+    const data = await host.read('/app/transcripts/api/browser/window/' + day + '?' + query, { signal });
+    if (signal.aborted) return new Map();
+    if (data.revision !== host.state().revision) {
+      throw new Error('transcripts: inventory changed while reading previews');
+    }
+    const result = new Map();
+    for (const item of data.items) {
+      result.set(host.identity(item), {
+        lines: item.lines.map(cue => ({ ...cue, by: provenance(cue) })),
+        image: item.visual?.thumb_url,
+        state: item.preview_state,
+        incomplete: item.partial || item.damaged,
+      });
+    }
+    return result;
+  }
+
+  function mount(ctx, host) {
+    const byId = id => document.getElementById(id);
+    const root = byId('trBrowse');
+    const wrap = root.closest('.tr-wrap');
+    const nav = byId('trBrowseNav');
+    const nearby = byId('trBrowseNearby');
+    const reader = byId('trContent');
+    const overview = box('aside');
+    const header = reader.querySelector('.tr-header');
+    const momentBar = byId('trMomentBar');
+    const tabs = byId('trTabs');
+    const films = box('film');
+    momentBar?.append(films);
+    const top = wrap.querySelector('.tr-b-top');
+    const filter = button(render('sources'), pickSource, 'filter');
+    filter.prepend(glyph('filter'));
+    root.hidden = false;
+    wrap.classList.add('tr-browsing');
+    if (header) nav.append(header);
+    top?.append(filter);
+    root.parentElement.append(overview);
+    const { clock, identity, minutes } = host;
+    const dialog = element('dialog', 'dialog');
+    wrap.append(dialog);
+    const detail = element('div', 'dialog-content');
+    const heading = element('h2');
+    heading.id = 'trBrowseHeading';
+    dialog.setAttribute('aria-labelledby', heading.id);
+    dialog.append(box('bar', heading, button(render('close'), () => dialog.close(), 'arrow', '×')), detail);
+
+    let displayDay = '';
+    let mode = 'list', lane = '', at = 0, span = 60, cursor = 0, line = 0;
+    let rows = [], sources = [], shown = [], current = null;
+    // Index only visible members. A source can share a key with another source.
+    const groups = new Map();
+    function burst(seg) {
+      return groups.get(identity(seg)) || null;
+    }
+
+    function scrollToEntry(entry) {
+      if (!entry.getBoundingClientRect || !reader.clientHeight) return;
+      const bounds = entry.getBoundingClientRect();
+      const viewport = reader.getBoundingClientRect();
+      if (bounds.top >= viewport.top + 56 && bounds.bottom <= viewport.bottom) return;
+      const anchor = Math.max(56, (viewport.height - bounds.height) / 2);
+      reader.scrollTop += bounds.top - viewport.top - anchor;
+    }
+    function revealMoment(container, moment, reveal) {
+      const key = moment.clock;
+      for (const time of container.querySelectorAll('.tr-msg-who time[datetime]')) {
+        const parts = window.JournalClock?.parts(time.getAttribute('datetime'));
+        if (!parts || String(parts.year) + parts.month + parts.day !== displayDay
+            || parts.hour + parts.minute + parts.second !== key) continue;
+        const entry = time.closest('.tr-msg');
+        reveal(container, entry);
+        entry.classList.add('tr-entry-active');
+        scrollToEntry(entry);
+        moment.cued = true;
+        return;
+      }
+      const selector = '.tr-group-item[data-clock],.tr-glow-frame-card-meta span,.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)';
+      for (const stamp of container.querySelectorAll(selector)) {
+        const match = (stamp.dataset.clock || stamp.textContent).trim().match(/^(\d{2}):(\d{2})(?::(\d{2}))?/);
+        if (!match || !key.startsWith(match.slice(1).join(''))) continue;
+        const entry = stamp.closest('.tr-entry') || stamp.closest('.tr-glow-frame-card') || stamp;
+        const header = entry.closest('.tr-group')?.querySelector('.tr-group-header');
+        if (header?.getAttribute('aria-expanded') === 'false') header.click();
+        reveal(container, entry);
+        entry.classList.add('tr-entry-active');
+        scrollToEntry(entry);
+        moment.cued = true;
+        return;
+      }
+    }
+
+    function indexMinutes(container, reveal) {
+      if (container.querySelector('.tr-b-jump')) return;
+      const targets = new Map();
+      for (const stamp of container.querySelectorAll('.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)')) {
+        const label = stamp.textContent.trim().match(/^(?:[01]\d|2[0-3]):[0-5]\d/)?.[0];
+        if (label && !targets.has(label)) targets.set(label, stamp.closest('.tr-entry') || stamp);
+      }
+      if (targets.size < 3 || container.textContent.length < 1800) return;
+      const jump = element('select', 'jump');
+      jump.setAttribute('aria-label', render('minute'));
+      jump.append(new Option(render('minute'), ''));
+      for (const label of targets.keys()) jump.append(new Option(label, label));
+      jump.addEventListener('change', () => {
+        const entry = targets.get(jump.value);
+        if (!entry) return;
+        reveal(container, entry);
+        entry.tabIndex = -1;
+        entry.focus({ preventScroll: true });
+        scrollToEntry(entry);
+      });
+      container.prepend(jump);
+    }
+    let reading = false, returnWindow = null;
+    let scroll = 0, stripLeft = 0, stripWindow = '';
+    let weekRead;
+    const preview = new Map();
+    const failures = new Set();
+    const slots = new Map();
+    let observer, controller, batchTimer;
+    const choice = r => r && current && r.id === current.id;
+    const pool = () => rows.filter(r => !lane || r.source === lane);
+    const timed = () => pool().filter(r => r.start !== null);
+    const windowText = () => clock(at) + ' – ' + clock(at + span);
+    const segmentClock = r => r.start === null ? render('untimed') : clock(r.start);
+
+    function makeRow(seg) {
+      const start = seg.timing === 'date_only' || (!seg.timing && host.untimed(seg)) ? null
+        : seg.start_sec != null ? Math.floor(seg.start_sec / 60) : minutes(seg.start);
+      const end = seg.end_sec != null ? Math.ceil(seg.end_sec / 60) : minutes(seg.end);
+      const point = seg.timing ? seg.timing === 'moment' : seg.locationRow || host.moment(seg);
+      return {
+        seg, start, end: start === null ? null : point || end === start ? start + 1 : end < start ? 1440 : end,
+        id: identity(seg), source: seg.stream, label: [host.label(seg), seg.capture_zone?.label].filter(Boolean).join(' · '),
+        kind: host.kind(seg), photo: !!seg.visual || (!seg.timing && host.photo(seg)), title: host.title(seg),
+      };
+    }
+
+    function collect(data) {
+      rows = data.segments.map(makeRow);
+      const seen = new Set(rows.map(r => r.id));
+      for (const seg of data.locations) {
+        if (!seen.has(identity(seg))) rows.push(makeRow({ ...seg, locationRow: true }));
+      }
+      for (const event of data.events) {
+        const start = Math.max(0, host.minuteForIso(event.start));
+        const end = Math.min(1440, host.minuteForIso(event.end));
+        if (start >= end) continue;
+        rows.push({ start, end, kind: 'body', event, label: render('body'), title: event.label,
+          id: JSON.stringify(['body', event.start, event.end, event.kind]), source: '@body' });
+      }
+      rows.sort((a, b) => (a.start ?? 1440) - (b.start ?? 1440));
+      sources = [...new Set(rows.map(r => r.source))];
+      groups.clear();
+      const byKey = new Map(rows.filter(r => r.seg).map(r => [r.id, r.seg]));
+      for (const group of data.groups || []) {
+        if (group.members.length < 2) continue;
+        const members = group.members.map(m => byKey.get(identity({ stream: group.stream, key: m.key }))).filter(Boolean);
+        if (members.length > 1) {
+          for (const seg of members) groups.set(identity(seg), members);
+        }
+      }
+      current = data.selected && rows.find(r => r.id === identity(data.selected));
+    }
+
+    function writeAddress(push = false, clear = false) {
+      const u = new URL(window.location.href);
+      const q = u.searchParams;
+      q.set('view', mode);
+      q.set('from', String(at));
+      q.set('span', String(span));
+      q.set('minute', String(cursor));
+      if (lane) q.set('source', lane); else q.delete('source');
+      if (line) q.set('line', String(line)); else q.delete('line');
+      if (clear) {
+        q.delete('stream');
+        u.hash = '';
+      }
+      const href = u.pathname + u.search + u.hash;
+      if (u.href !== window.location.href) ctx.history[push ? 'push' : 'replace'](href);
+    }
+
+    function restore() {
+      const q = new URLSearchParams(window.location.search);
+      const next = q.get('view');
+      const { range } = host.state();
+      mode = modes.includes(next) ? next : 'list';
+      span = validSpan(+q.get('span')) ? +q.get('span') : 60;
+      const number = (key, fallback, max) => /^\d+$/.test(q.get(key)) ? clamp(Number(q.get(key)), max) : fallback;
+      at = number('from', clamp(range.start, 1440 - span), 1440 - span);
+      cursor = Math.max(at, number('minute', at, at + span - 1));
+      line = number('line', 0, 2);
+      lane = q.get('source') || '';
+    }
+
+    function position(minute, length = span) {
+      cursor = clamp(minute, 1439);
+      span = length;
+      at = clamp(Math.floor(cursor / span) * span, 1440 - span);
+    }
+
+    function seek(minute) {
+      const length = mode === 'hours' || span === 1440 ? 60 : span;
+      if (length === span && minute >= at && minute < at + span) cursor = minute;
+      else position(minute, length);
+      if (mode === 'hours') mode = 'list';
+      line = 0;
+      filterChanged(true);
+    }
+    function move(next, length = span, adjacent = false) {
+      position(next, length);
+      if (adjacent) at = cursor = clamp(next, 1440 - span);
+      if (mode === 'hours') mode = 'list';
+      line = 0;
+      filterChanged();
+    }
+    function filterChanged(seeking = false) {
+      returnWindow = null;
+      const exclude = current && ((lane && current.source !== lane)
+        || (seeking && !inWindow(current, cursor, cursor + 1)) || !inWindow(current, at, at + span));
+      if (exclude) {
+        host.clear();
+        current = null;
+        reading = false;
+      }
+      writeAddress(true, Boolean(exclude));
+      scroll = 0;
+      draw(true, seeking);
+      (root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
+    }
+    function open(r, keepMinute = false, thumbnail = false) {
+      if (r.event) return host.openBody(r.event);
+      const photo = thumbnail && r.seg.types?.includes('image');
+      const cue = photo ? null : cueFor(r);
+      const minute = cue?.clock ? minutes(cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4)) : r.start;
+      if (!current && inWindow(r, at, at + span) && cue?.clock && (minute < at || minute >= at + span)) {
+        returnWindow = { at, cursor, scroll };
+      } else returnWindow = null;
+      if (lane && lane !== r.source) lane = '';
+      if (minute !== null && !keepMinute) {
+        if (!inWindow(r, at, at + span) || (cue?.clock && (minute < at || minute >= at + span))) position(minute);
+        else cursor = Math.max(at, Math.min(at + span - 1, minute));
+      }
+      remember();
+      host.open(r.seg, photo ? 'image' : cue?.tab, keepMinute ? null : cue?.clock);
+      reading = true;
+      writeAddress();
+      reader.scrollTop = 0;
+      nav.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+    }
+    function back() {
+      const id = current?.id;
+      reading = false;
+      host.clear();
+      current = null;
+      if (returnWindow) {
+        ({ at, cursor, scroll } = returnWindow);
+        returnWindow = null;
+      }
+      writeAddress(true, true);
+      draw(true);
+      const previous = Array.from(root.querySelectorAll('.tr-b-scroll [data-row]')).find(el => el.dataset.row === id);
+      (previous || root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
+    }
+
+    function showDialog(name, ...nodes) {
+      heading.textContent = render(name);
+      detail.replaceChildren(...nodes);
+      dialog.showModal();
+    }
+    dialog.addEventListener('close', () => { if (!dialog.open) weekRead?.abort(); });
+    function pickSource() {
+      const choices = lane && !sources.includes(lane) ? [lane, ...sources] : sources;
+      const options = ['', ...choices].map(source => {
+        const group = source ? rows.filter(r => r.source === source) : rows;
+        const name = source ? group[0]?.label || host.sourceLabel(source) : render('all');
+        const b = button('', () => {
+          dialog.close();
+          lane = source;
+          line = 0;
+          filterChanged();
+        }, 'option');
+        b.dataset.kind = source ? group[0]?.kind || 'unknown' : 'list';
+        b.append(glyph(b.dataset.kind), element('span', 'name', name), element('b', 'count', group.length));
+        return pressed(b, lane === source);
+      });
+      showDialog('sources', ...options);
+    }
+    function pickTime() {
+      const form = element('form', 'bar');
+      const label = element('label', '', render('time'));
+      const time = element('input');
+      time.type = 'time';
+      time.required = true;
+      time.value = clock(cursor);
+      label.append(time);
+      const go = element('button', '', render('go'));
+      form.append(label, go);
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        dialog.close();
+        seek(minutes(time.value));
+      });
+      showDialog('window', form, ...spans.map((length, i) =>
+        pressed(button(render(['quarter', 'half', 'hour', 'four', 'day'][i]), () => {
+          dialog.close();
+          move(cursor, length);
+        }, 'option'), length === span)));
+    }
+
+    function coverage(data) {
+      const slider = element('input', 'slider');
+      slider.type = 'range';
+      slider.min = '0';
+      slider.max = '1439';
+      slider.value = String(cursor);
+      slider.setAttribute('aria-label', render('choose'));
+      slider.setAttribute('aria-valuetext', clock(cursor));
+      const marks = element('div', 'marks');
+      marks.dir = 'ltr';
+      marks.setAttribute('aria-hidden', 'true');
+      const tracks = lane ? [lane] : sources;
+      for (const r of data) {
+        const mark = element('i', 'mark');
+        mark.dataset.kind = r.kind;
+        mark.style.left = r.start / 14.4 + '%';
+        mark.style.width = (r.end - r.start) / 14.4 + '%';
+        const height = Math.min(85 / tracks.length, 22);
+        mark.style.top = (tracks.indexOf(r.source) + .5) * 100 / tracks.length - height / 2 + '%';
+        mark.style.height = height + '%';
+        marks.append(mark);
+      }
+      const region = element('span', 'region');
+      region.style.left = at / 14.4 + '%';
+      region.style.width = span / 14.4 + '%';
+      // The fill represents elapsed time. Give short windows a wider handle
+      // without magnifying the interval or cropping the grip at midnight.
+      const grip = element('span', 'grip');
+      const width = 'max(32px, ' + Math.max(span, Math.min(span * 2, 120)) / 14.4 + '%)';
+      grip.style.width = width;
+      grip.style.left = 'clamp(0px, ' + (at + span / 2) / 14.4 + '% - ' + width + ' / 2, 100% - ' + width + ')';
+      const tip = element('output', 'tip');
+      tip.hidden = true;
+      slider.addEventListener('input', () => {
+        tip.hidden = false;
+        cursorMark.style.left = +slider.value / 14.4 + '%';
+        tip.textContent = clock(+slider.value);
+        tip.style.left = clamp(+slider.value / 14.4 - 10, 80) + '%';
+        slider.setAttribute('aria-valuetext', tip.textContent);
+      });
+      function commitTime() {
+        if (!slider.isConnected) return;
+        seek(+slider.value);
+        root.querySelector('.tr-b-slider')?.focus({ preventScroll: true });
+      }
+      slider.addEventListener('change', commitTime);
+      // WebKit can end a tap with input alone. A native change has already
+      // replaced this slider by the next frame, so it wins when present.
+      slider.addEventListener('touchend', () => {
+        if (!tip.hidden) window.requestAnimationFrame(commitTime);
+      });
+      slider.addEventListener('touchcancel', () => {
+        slider.value = String(cursor);
+        cursorMark.style.left = cursor / 14.4 + '%';
+        slider.setAttribute('aria-valuetext', clock(cursor));
+        tip.hidden = true;
+      });
+      const cursorMark = element('span', 'cursor');
+      cursorMark.style.left = cursor / 14.4 + '%';
+      marks.append(region, grip, cursorMark);
+      const ticks = box('bar', ...['00', '04', '08', '12', '16', '20', '24'].map(t => element('span', '', t)));
+      ticks.dir = 'ltr';
+      slider.dir = 'ltr';
+      return box('coverage', marks, box('scrub', slider), tip, ticks);
+    }
+
+    function cueFor(r) {
+      const lines = preview.get(r.id)?.lines || [];
+      return lines[Math.min(lines.length - 1, mode === 'previews' ? line : 0)];
+    }
+    // Native lazy loading can fetch an entire horizontally scrolling strip.
+    // Start a still only when it comes into view, including in a disclosure.
+    const stills = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !target.isConnected) continue;
+        stills.unobserve(target);
+        target.src = target.dataset.src;
+      }
+    });
+    function thumbnail(parent, r) {
+      const src = r.seg?.visual?.thumb_url || preview.get(r.id)?.image;
+      if (!src || !src.startsWith('/app/transcripts/api/browser/thumb/')) return;
+      const img = element('img', 'photo');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', () => img.remove(), { once: true });
+      img.dataset.src = src;
+      parent.append(img);
+      stills.observe(img);
+    }
+    function tile(r, style, keep = false) {
+      const b = button('', () => open(r, keep, style === 'thumb'), style);
+      if (choice(r)) b.setAttribute('aria-current', 'true');
+      b.dataset.kind = r.kind;
+      b.dataset.row = r.id;
+      const media = element('span', 'media');
+      thumbnail(media, r);
+      const group = r.photo && (style === 'card' || style === 'thumb') && burst(r.seg);
+      // Keep every frame reachable. Only the leading card of a group
+      // identified by the journal offers a contact sheet.
+      const first = group && identity(group[0]) === r.id;
+      if (first && style === 'card') {
+        media.classList.add('tr-b-sheet');
+        for (const seg of group.slice(1, 4)) thumbnail(media, { seg, id: identity(seg) });
+      }
+      function paint() {
+        const cue = cueFor(r);
+        const data = preview.get(r.id);
+        const time = element('time', 'clock', cue?.clock
+          ? cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4) : segmentClock(r));
+        const icon = glyph(r.kind);
+        const label = element('span', 'source', r.label);
+        const words = element('span', 'words');
+        if (data?.state === 'unavailable' && r.title) {
+          words.append(element('small', 'by', render('missing')));
+        } else if (data?.state === 'analyzing' || data?.state === 'pending') {
+          words.append(element('small', 'by', window.JournalI18n.render('journal.window.transcripts.analysis.state.' + data.state)));
+        } else if (data?.incomplete || data?.state === 'failed') {
+          words.append(element('small', 'by', host.stateLabel(r.seg) || render('missing')));
+        }
+        // A generated description of a single still is available in the
+        // reader. Keep captions, stepped text and incomplete states visible.
+        const stillOnly = r.kind === 'image' && cue?.provenance === 'described'
+          && data.lines.length === 1 && data.state === 'ready' && !data.incomplete;
+        words.classList.toggle('tr-b-still-only', stillOnly);
+        if (cue?.by) {
+          const by = element('small', 'by', cue.by);
+          if (style === 'row') label.append(by);
+          else words.append(by);
+        }
+        words.append(element('span', cue ? 'cue' : 'source', cue?.text || r.title || (data ? render('missing') : '')));
+        if (style !== 'card') {
+          media.querySelector('.tr-b-glyph')?.remove();
+          media.prepend(icon);
+        }
+        if (!r.seg?.visual?.thumb_url && data?.image && !media.querySelector('img')) thumbnail(media, r);
+        if (first) {
+          if (style === 'thumb') time.prepend(element('b', 'amount', group.length));
+          else label.append(element('b', 'amount', group.length));
+        }
+        if (style === 'thumb') b.replaceChildren(media, time);
+        else if (style === 'card') b.replaceChildren(box('lead', icon, time), media, words, label);
+        else if (r.start === null) b.replaceChildren(media, box('copy', label, words));
+        else b.replaceChildren(time, media, box('copy', label, words), glyph('right'));
+      }
+      paint();
+      if (r.seg && style !== 'thumb') slots.set(b, { r, paint });
+      if (r.seg?.locationRow) {
+        const link = element('a', 'map-link', window.JournalI18n.render('journal.window.transcripts.link.label.open.in.map'));
+        link.href = host.locationMapHref(r.seg);
+        link.setAttribute('aria-label', link.textContent);
+        link.title = link.textContent;
+        link.replaceChildren(glyph('map'));
+        return box('location', b, link);
+      }
+      return b;
+    }
+
+    function lineControls() {
+      const bar = root.querySelector('.tr-b-lines');
+      if (!bar) return;
+      const count = shown.reduce((max, r) => Math.max(max, preview.get(r.id)?.lines.length || 0), 0);
+      bar.hidden = count < 2;
+      if (bar.hidden) return;
+      const step = delta => {
+        line = clamp(line + delta, count - 1);
+        writeAddress();
+        for (const { paint } of slots.values()) paint();
+        lineControls();
+        const buttons = bar.querySelectorAll('button');
+        (buttons[delta > 0 ? 1 : 0].disabled ? bar.querySelector('button:not(:disabled)') : buttons[delta > 0 ? 1 : 0]).focus();
+      };
+      bar.replaceChildren(arrow('before', -1, step, line === 0),
+        element('span', '', render('line', { line: String(Math.min(line + 1, count)), total: String(count) })),
+        arrow('after', 1, step, line >= count - 1));
+    }
+
+    function cancelPreviews() {
+      controller?.abort();
+      observer?.disconnect();
+      stills.disconnect();
+      ctx.clearTimeout(batchTimer);
+      slots.clear();
+    }
+    // Visible tiles share a batch, even when the same picture occurs on the
+    // strip and in the list. Scrolling queues the next batch, never a fan-out.
+    function watchTiles() {
+      controller = new AbortController();
+      const { signal } = controller;
+      const pending = new Map();
+      let busy = false;
+      const error = root.querySelector('.tr-b-failed');
+      const syncError = () => {
+        error.hidden = ![...slots.values()].some(({ r }) => failures.has(r.id));
+      };
+      async function flush() {
+        if (busy || signal.aborted) return;
+        const needed = [...new Set(pending.values())].filter(r => !preview.has(r.id) && !failures.has(r.id));
+        if (!needed.length) return;
+        const request = needed.slice(0, batchLimit);
+        busy = true;
+        try {
+          const result = await readPreviews(host, displayDay, request, signal);
+          if (signal.aborted) return;
+          for (const r of request) {
+            if (result.has(r.id)) preview.set(r.id, result.get(r.id));
+            else failures.add(r.id);
+          }
+          for (const { r, paint } of slots.values()) if (request.includes(r)) paint();
+          lineControls();
+        } catch (err) {
+          if (signal.aborted) return;
+          for (const r of request) failures.add(r.id);
+          console.warn('transcripts: preview batch failed', err);
+        } finally {
+          busy = false;
+          if (!signal.aborted) {
+            syncError();
+            if (pending.size) batchTimer = ctx.setTimeout(flush, 20);
+          }
+        }
+      }
+      observer = new IntersectionObserver(entries => {
+        if (signal.aborted) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) pending.set(entry.target, slots.get(entry.target).r);
+          else pending.delete(entry.target);
+        }
+        ctx.clearTimeout(batchTimer);
+        batchTimer = ctx.setTimeout(flush, 60);
+      }, { rootMargin: '80px' });
+      for (const [el, { r }] of slots) if (!preview.has(r.id)) observer.observe(el);
+      syncError();
+      lineControls();
+    }
+    function hours(data, compact = false) {
+      const grid = box('hours');
+      for (let hour = 0; hour < 24; hour++) {
+        const m = hour * 60;
+        const set = data.filter(r => inWindow(r, m, m + 60));
+        const cell = button('', () => move(m, 60), 'hour');
+        const title = box('bar', element('time', '', clock(m)), element('span', 'count', set.length));
+        cell.append(title);
+        if (cursor >= m && cursor < m + 60) cell.setAttribute('aria-current', 'true');
+        const clue = set.find(r => r.photo) || set[0];
+        if (clue) {
+          const hint = box('hint');
+          const paint = () => {
+            const cue = cueFor(clue);
+            hint.replaceChildren();
+            if (cue?.by) hint.append(element('small', 'by', cue.by));
+            hint.append(element('span', cue ? 'cue' : 'source', cue?.text || clue.title || clue.label));
+            thumbnail(hint, clue);
+          };
+          paint();
+          if (!compact && clue.seg && !clue.photo) slots.set(cell, { r: clue, paint });
+          cell.append(hint);
+          const mix = box('mix');
+          mix.setAttribute('aria-hidden', 'true');
+          for (const kind of new Set(set.map(r => r.kind))) {
+            const swatch = element('i');
+            swatch.dataset.kind = kind;
+            mix.append(swatch);
+          }
+          cell.append(mix);
+        } else cell.classList.add('tr-b-quiet');
+        grid.append(cell);
+      }
+      return grid;
+    }
+    function ledger(data, incomplete) {
+      const list = box(mode === 'previews' ? 'cards' : 'list');
+      let end = at;
+      const gap = (from, to) => element('div', 'break', clock(from) + ' – ' + clock(to));
+      for (const r of shown) {
+        if (r.start - end >= 10 && !incomplete) list.append(gap(end, r.start));
+        list.append(tile(r, mode === 'list' ? 'row' : 'card'));
+        end = Math.max(end, r.end);
+      }
+      if (!shown.length && !incomplete) {
+        const before = data.filter(r => r.start < at).at(-1);
+        const after = data.find(r => r.start >= at + span);
+        const blank = box('blank', element('p', '', render(lane ? 'filtered' : 'gap')));
+        if (before) blank.append(button(render('past', { time: segmentClock(before) }), () => open(before)));
+        if (after) blank.append(button(render('future', { time: segmentClock(after) }), () => open(after)));
+        if (lane) blank.append(button(render('all'), () => { lane = ''; filterChanged(); }));
+        list.append(blank);
+      }
+      return list;
+    }
+    async function compare() {
+      weekRead?.abort();
+      weekRead = new AbortController();
+      const { signal } = weekRead;
+      const interval = windowText();
+      const params = new URLSearchParams({ from_min: at, to_min: at + span });
+      if (lane) params.set('stream', lane);
+      if (!dialog.open) showDialog('week');
+      detail.replaceChildren(element('p', '', render('loading')));
+      try {
+        const response = await host.read('/app/transcripts/api/browser/compare/' + displayDay + '?' + params, { signal });
+        if (signal.aborted || !dialog.open) return;
+        detail.replaceChildren(element('p', '', interval));
+        for (const d of response.days) {
+          const b = button('', () => {
+            dialog.close();
+            if (displayDay === d.day) return;
+            const url = new URL(window.location.href);
+            url.searchParams.delete('stream');
+            url.searchParams.set('view', 'list');
+            const href = '/app/memories/' + d.day + url.search;
+            if (!window.solRouter?.navigate?.(href)) window.location.href = href;
+          }, 'option');
+          const title = window.DateNav.controlLabel(d.day);
+          const cues = box('copy', element('b', '', title), element('span', 'source', d.count ? String(d.count) : render('none')));
+          for (const c of d.cues || []) {
+            const by = provenance(c);
+            if (by) cues.append(element('small', 'by', by));
+            cues.append(element('span', 'cue', c.text));
+          }
+          b.append(cues);
+          if (d.visual?.thumb_url) {
+            const media = box('media');
+            thumbnail(media, { seg: d });
+            b.append(media);
+          }
+          detail.append(pressed(b, d.day === displayDay));
+        }
+      } catch (err) {
+        if (!signal.aborted && dialog.open) detail.replaceChildren(element('p', '', err.serverMessage || render('compareerror')),
+          button(render('retry'), compare));
+      }
+    }
+
+    function step(delta) {
+      const list = pool().filter(r => r.seg);
+      const i = current ? list.findIndex(choice) : delta < 0 ? list.length : -1;
+      if (list[i + delta]) open(list[i + delta]);
+    }
+    // Panels are cached on tab switches but replaced on a new selection.
+    // Keep the same navigation controls in both layouts. Put them back
+    // beside the tabs when the selected picture or its pane goes away.
+    function resetFilm() {
+      const focus = document.activeElement;
+      const inside = momentBar.contains(focus);
+      films.replaceChildren();
+      if (tabs?.parentElement === reader && momentBar.parentElement !== reader) tabs.before(momentBar);
+      if (inside && !momentBar.hidden) {
+        const control = momentBar.contains(focus) ? focus : momentBar.querySelector('button:not(:disabled)');
+        control?.focus({ preventScroll: true });
+      }
+    }
+    function placeFilm() {
+      const focus = document.activeElement;
+      const shot = reader.querySelector('#tr-tabpanel-image.active .tr-entry-photo .tr-entry-shot-open');
+      if (shot && films.childElementCount) {
+        if (shot.nextElementSibling !== momentBar) shot.after(momentBar);
+      } else if (tabs?.parentElement === reader && momentBar.parentElement !== reader) tabs.before(momentBar);
+      if (momentBar.contains(focus) && document.activeElement !== focus) focus.focus({ preventScroll: true });
+      const chosen = films.querySelector('[aria-current="true"]');
+      if (chosen) films.scrollLeft = chosen.offsetLeft - (films.clientWidth - chosen.offsetWidth) / 2;
+    }
+    function readerControls() {
+      const list = pool().filter(r => r.seg);
+      const index = list.findIndex(choice);
+      nav.hidden = nearby.hidden = !current;
+      wrap.classList.toggle('tr-has-entry', !!current);
+      wrap.classList.toggle('tr-reading', !!current && reading);
+      if (!current) return;
+      const details = button(window.JournalI18n.render('journal.window.shared.app.disclosure.label.show.details'), () => {
+        reader.scrollTop = 0;
+        const title = reader.querySelector('.tr-title');
+        title.tabIndex = -1;
+        title.focus({ preventScroll: true });
+      }, 'details', '');
+      details.append(glyph('top'));
+      if (current.start !== null) details.append(element('span', 'return-time', clock(cursor)));
+      details.hidden = reader.scrollTop < 50;
+      const exit = button(render('back'), back, 'back');
+      exit.setAttribute('aria-label', render('back') + ' · ' + window.DateNav.controlLabel(displayDay));
+      exit.title = render('back');
+      const date = window.DateNav.controlLabel(displayDay, undefined, true);
+      exit.replaceChildren(glyph('close'), glyph('left'), element('span', 'back-name', date));
+      const position = render('position', { current: String(index + 1), total: String(list.length) });
+      const compact = element('span', 'compact', (index + 1) + ' / ' + list.length);
+      compact.setAttribute('aria-hidden', 'true');
+      const steps = box('steps',
+        arrow('prev', -1, step, index <= 0, 'up'), element('span', 'position', position), compact,
+        arrow('next', 1, step, index < 0 || index >= list.length - 1, 'down'));
+      steps.setAttribute('role', 'group');
+      steps.setAttribute('aria-label', position);
+      nav.replaceChildren(exit, details, steps);
+      if (header) nav.insertBefore(header, details);
+      nearby.replaceChildren();
+      if (current.start === null) return;
+      const group = current.photo && burst(current.seg);
+      if (group) {
+        const frames = new Map(rows.map(r => [r.id, r]));
+        for (const seg of group) {
+          const frame = frames.get(identity(seg));
+          const item = tile(frame, 'thumb');
+          if (Number.isFinite(seg.start_sec)) {
+            item.querySelector('time').textContent = clock(frame.start) + ':' + String(seg.start_sec % 60).padStart(2, '0');
+          }
+          films.append(item);
+        }
+        placeFilm();
+      }
+      const others = rows.filter(r => !choice(r) && inWindow(r, cursor, cursor + 1));
+      if (others.length) {
+        const group = element('details');
+        group.open = current.photo;
+        const summary = element('summary');
+        summary.append(element('b', '', render('at', { time: clock(cursor) })));
+        summary.append(element('span', '', render('nearby')), element('span', 'count', others.length));
+        group.append(summary);
+        for (const r of others) group.append(tile(r, 'row', true));
+        nearby.append(group);
+      }
+    }
+
+    reader.addEventListener('scroll', () => {
+      const details = nav.querySelector('.tr-b-details');
+      if (details) details.hidden = reader.scrollTop < 50;
+    }, { passive: true });
+
+    function remember() {
+      const list = root.querySelector('.tr-b-scroll');
+      const strip = root.querySelector('.tr-b-strip');
+      if (list && list.clientHeight) scroll = list.scrollTop;
+      if (strip && strip.clientWidth) stripLeft = strip.scrollLeft;
+    }
+
+    function draw(reset = false, reveal = false) {
+      const state = host.state();
+      const restoreSlider = !reset && document.activeElement?.classList.contains('tr-b-slider');
+      const expanded = !reset && root.querySelector('.tr-b-untimed')?.open;
+      if (!reset) remember();
+      cancelPreviews();
+      root.replaceChildren();
+      resetFilm();
+      nearby.replaceChildren();
+      overview.replaceChildren();
+      const ready = state.dayLoad === 'ready';
+      wrap.classList.toggle('tr-b-ready', ready);
+      if (!ready) {
+        nav.hidden = nearby.hidden = true;
+        return;
+      }
+      const data = timed();
+      const untimed = pool().filter(r => r.start === null);
+      const onlyDates = !data.length && untimed.length > 0;
+      shown = data.filter(r => inWindow(r, at, at + span));
+      const views = box('views');
+      for (const name of modes) {
+        const b = pressed(button(render(name), () => {
+          mode = name;
+          scroll = 0;
+          writeAddress();
+          draw(true, true);
+          root.querySelector('.tr-b-views [aria-pressed="true"]').focus({ preventScroll: true });
+        }), mode === name);
+        b.setAttribute('aria-label', render(name));
+        b.replaceChildren(glyph(name === 'previews' ? 'image' : name), element('span', 'view-name', render(name)));
+        views.append(b);
+      }
+      const source = button('', pickSource, 'sources');
+      const name = lane ? pool()[0]?.label || host.sourceLabel(lane) : render('all');
+      source.append(glyph('filter'), element('span', 'count', pool().length), element('span', 'source', name));
+      pressed(filter, !!lane);
+      const toolbar = box('bar', pressed(source, !!lane));
+      if (!onlyDates) toolbar.append(views);
+      root.append(toolbar);
+      if (!onlyDates) root.append(coverage(data));
+
+      if (mode === 'list') {
+        const photos = data.filter(r => r.photo);
+        if (photos.length) {
+          const strip = box('strip');
+          strip.setAttribute('aria-label', render('photos'));
+          for (const r of photos) strip.append(tile(r, 'thumb'));
+          root.append(strip);
+          const windowKey = JSON.stringify([displayDay, lane, at, span]);
+          if (stripWindow !== windowKey && strip.clientWidth) {
+            const index = photos.findIndex(r => r.start >= at);
+            const el = strip.children[index < 0 ? photos.length - 1 : index];
+            stripLeft = Math.max(0, el.offsetLeft - strip.clientWidth / 3);
+            stripWindow = windowKey;
+          }
+          strip.scrollLeft = stripLeft;
+        }
+      }
+      const shift = delta => move(at + delta * span, span, true);
+      if (!onlyDates && mode !== 'hours') {
+        const time = button(windowText(), pickTime, 'time');
+        time.append(glyph('down'));
+        root.append(box('bar', arrow('earlier', -1, shift, at === 0), time,
+          arrow('later', 1, shift, at + span === 1440)));
+      }
+      if (!onlyDates && mode === 'previews') root.append(box('lines'));
+      const failed = box('failed', element('span', '', render('previewserror')),
+        button(render('retry'), () => host.reload()));
+      failed.hidden = true;
+      root.append(failed);
+      const list = box('scroll');
+      const incomplete = state.locationLoad !== 'ready';
+      if (incomplete) {
+        list.append(state.locationLoad === 'error'
+          ? box('failed', element('span', '', render('locationerror')), button(render('retry'), host.retryLocation))
+          : element('span', 'break', render('loading')));
+      }
+      if (!onlyDates) list.append(mode === 'hours' ? hours(data) : ledger(data, incomplete));
+      if (untimed.length) {
+        const group = element('details', 'untimed');
+        group.open = Boolean(expanded) || untimed.some(choice) || !data.length;
+        group.append(element('summary', '', render('untimed') + ' (' + untimed.length + ')'));
+        for (const r of untimed) group.append(tile(r, 'row'));
+        list.prepend(group);
+      }
+      const notice = host.linkNotice();
+      if (notice) list.prepend(box('notice', notice, button(render('close'), back, 'arrow', '×')));
+      root.append(list);
+      if (!onlyDates && lane !== '@body') root.append(button(render('week'), compare, 'week'));
+      root.dataset.mode = mode;
+      const map = !onlyDates && !current && mode !== 'hours';
+      wrap.classList.toggle('tr-b-map', map);
+      if (map) {
+        overview.append(element('p', '', render('prompt')), hours(data, true));
+      }
+      readerControls();
+      list.scrollTop = scroll;
+      const activeTile = list.querySelector('[aria-current="true"]');
+      if (reveal && list.clientHeight && mode !== 'hours') {
+        if (activeTile) {
+          list.scrollTop += activeTile.getBoundingClientRect().top - list.getBoundingClientRect().top - 54;
+        } else if (cursor > at && list.scrollHeight > list.clientHeight) {
+          const target = shown.find(r => inWindow(r, cursor, cursor + 1))
+            || shown.find(r => r.start > cursor) || shown.at(-1);
+          const el = Array.from(list.querySelectorAll('[data-row]')).find(b => b.dataset.row === target?.id);
+          if (el) {
+            const delta = el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+            if (delta > list.clientHeight * .35) list.scrollTop += delta;
+          }
+        }
+      }
+      const thumb = root.querySelector('.tr-b-thumb[aria-current="true"]');
+      if (thumb && reveal && thumb.clientWidth) thumb.parentNode.scrollLeft = thumb.offsetLeft - thumb.parentNode.clientWidth / 2 + thumb.clientWidth / 2;
+      watchTiles();
+      if (restoreSlider) root.querySelector('.tr-b-slider')?.focus({ preventScroll: true });
+    }
+    function sync(reason) {
+      const data = host.state();
+      const changed = data.day !== displayDay;
+      if (changed || ['history', 'refresh', 'pending'].includes(reason)) {
+        returnWindow = null;
+        weekRead?.abort();
+        if (dialog.open) dialog.close();
+      }
+      if (changed || reason === 'history') {
+        displayDay = data.day;
+        if (changed) {
+          preview.clear();
+          failures.clear();
+          scroll = stripLeft = 0;
+          reading = false;
+        }
+        restore();
+      }
+      collect(data);
+      if (reason === 'pending' || reason === 'ready' || reason === 'receipt') {
+        preview.clear();
+        failures.clear();
+      }
+      if (reason === 'refresh') {
+        detail.replaceChildren();
+        preview.clear();
+        failures.clear();
+        if (data.selected && !current) {
+          host.clear();
+          writeAddress(false, true);
+        }
+      }
+      if (current) {
+        if (lane && current.source !== lane) lane = '';
+        if (current.start !== null && !inWindow(current, cursor, cursor + 1)) {
+          if (!inWindow(current, at, at + span)) position(current.start);
+          else cursor = Math.max(at, current.start);
+        }
+        reading = true;
+      } else reading = false;
+      if (reason === 'ready' && !current && !new URLSearchParams(window.location.search).has('from')) {
+        const first = timed()[0];
+        position(data.today ? data.range.start : first?.start ?? data.range.start);
+        writeAddress();
+      }
+      if (reason === 'receipt') scroll = 0;
+      draw(changed || reason === 'receipt' || reason === 'selection', changed || reason === 'selection' || reason === 'history' || reason === 'ready');
+    }
+    ctx.onDispose(() => {
+      cancelPreviews();
+      weekRead?.abort();
+      dialog.close();
+    });
+    return { sync, resetFilm, placeFilm, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
+  }
+
+  window.TranscriptBrowser = { mount };
+})();

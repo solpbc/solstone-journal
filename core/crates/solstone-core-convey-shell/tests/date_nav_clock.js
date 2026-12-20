@@ -747,6 +747,23 @@ async function run() {
       assert.ok(documentObj.activeElement === next, `${name}: an arrow that stays on keeps focus, not ${focusName()}`);
     }
 
+    // A photo-only day can lie beyond recording coverage.
+    const reads = [];
+    windowObj.solShellData.apps.push({ name: 'memories', date_nav: { allow_future: false, unit: 'item' } });
+    const recordingCounts = windowObj.apiJson;
+    windowObj.apiJson = async url => { reads.push(url); return recordingCounts(url); };
+    const memories = await mountControl('memories', '20260929');
+    assert.strictEqual(memories.next.disabled, false);
+    memories.trigger.click();
+    await new Promise(resolve => setTimeout(resolve, 50));
+    const photoDay = documentObj.querySelectorAll('[data-date-nav-cell="day"]').find(c => c.dataset.value === '20260930');
+    assert.strictEqual(photoDay.disabled, false);
+    assert.ok(reads.includes('/app/transcripts/api/index'));
+    assert.ok(reads.includes('/app/transcripts/api/stats/202609'));
+    photoDay.click();
+    assert.ok(locationObj.href.startsWith('/app/memories/20260930'));
+    windowObj.apiJson = recordingCounts;
+
     // The calendar's month arrows: a move onto the first month hands focus to
     // the title between them.
     await mountControl('transcripts', '20260928');

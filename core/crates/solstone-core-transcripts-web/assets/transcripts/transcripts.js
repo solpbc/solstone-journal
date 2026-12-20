@@ -7,6 +7,7 @@
 // date picker's calendar stay.
 (() => {
   window.SolViews.register('transcripts', { mount: mountTranscripts });
+  window.SolViews.register('memories', { mount: mountTranscripts });
 
   // A delete's receipt can stay up after this view is gone, or after the day
   // has changed. The button looks the view up when it is clicked. It does not
@@ -16,7 +17,7 @@
 
   function transcriptsShowing(day) {
     const current = window.SolViews && window.SolViews.current && window.SolViews.current();
-    if (!current || current.name !== 'transcripts' || !current.ctx || current.ctx.disposed) return false;
+    if (!current || !['transcripts', 'memories'].includes(current.name) || !current.ctx || current.ctx.disposed) return false;
     if (!transcriptHooks || transcriptHooks.shown() !== day) return false;
     const routeDay = current.ctx.route && current.ctx.route.day;
     return routeDay === day;
@@ -1781,11 +1782,11 @@
           toMs: new Date(parts.year, parts.month, parts.date + 1, 0, 0, 0, 0).getTime(),
         };
       }
-      return fetchBodyWindow(
+      return forTheDay(fetchBodyWindow(
         new Date(windowSpan.fromMs).toISOString(),
         new Date(windowSpan.toMs).toISOString(),
         signal
-      );
+      ));
     }
 
     // `captureZone` is the segment's own, from its response: the segment's
@@ -1945,6 +1946,12 @@
     // Focus management mirrors the screenshot modal: opening the docked panel
     // moves focus to its close button; closing returns focus to the trigger.
     let bodyPanelTrigger = null;
+    let bodyPanelRead = null;
+    function stopBodyPanelRead() {
+      bodyPanelRead?.abort();
+      bodyPanelRead = null;
+    }
+    ctx.onDispose(stopBodyPanelRead);
 
     function openBodyPanelSurface() {
       if (!bodyPanel.classList.contains('visible')) {
@@ -1992,6 +1999,7 @@
     }
 
     function closeBodyPanel() {
+      stopBodyPanelRead();
       bodyPanel.classList.remove('visible');
       bodyPanel.setAttribute('aria-hidden', 'true');
       if (bodyPanelTrigger && document.contains(bodyPanelTrigger)) {
@@ -2006,18 +2014,24 @@
     });
 
     function openBodyWindow(payload, title, rangeLabel) {
+      stopBodyPanelRead();
       renderBodyPanel(payload, title, rangeLabel);
     }
 
     async function openBodyWindowFromIso(fromIso, toIso, title, rangeLabel) {
+      stopBodyPanelRead();
+      const request = new AbortController();
+      bodyPanelRead = request;
       bodyPanelTitle.textContent = title || window.JournalI18n.render('journal.window.transcripts.visible.text.body.context');
       bodyPanelRange.textContent = rangeLabel || '';
       bodyPanelBody.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.body.context'), busy: false });
       openBodyPanelSurface();
       try {
-        const payload = await fetchBodyWindow(fromIso, toIso);
+        const payload = await fetchBodyWindow(fromIso, toIso, request.signal);
+        if (request !== bodyPanelRead) return;
         renderBodyPanel(payload, title, rangeLabel);
       } catch (_) {
+        if (request !== bodyPanelRead) return;
         bodyPanelBody.innerHTML = window.SurfaceState.error({
           heading: window.JournalI18n.render('journal.window.transcripts.owner.heading.couldn.t.load.body.context'),
           desc: window.JournalI18n.render('journal.window.transcripts.owner.desc.try.again.in.a.moment')
@@ -2696,7 +2710,9 @@
     }
 
     function momentGroupFor(seg) {
-      if (!seg || seg.locationRow || !isMomentSegment(seg)) return null;
+      if (!seg || seg.locationRow) return null;
+      if (browser) return browser.burst(seg);
+      if (!isMomentSegment(seg)) return null;
       const clusters = clusterStreamMoments(allSegments, seg.stream);
       const match = clusters.find(group => group.some(m => sameSegmentId(m, seg)));
       return match && match.length >= 2 ? match : null;
@@ -2746,7 +2762,9 @@
       if (idx < 0) return;
       const nextIdx = idx + delta;
       if (nextIdx < 0 || nextIdx >= group.length) return;
-      selectSegment(group[nextIdx]);
+      const next = group[nextIdx];
+      const photos = browser && (activeTab || inFlightSegmentRequest?.tab) === 'image';
+      selectSegment(next, true, photos && next.types?.includes('image') ? 'image' : null);
     }
 
     function stackTimelineState(members) {
@@ -3099,7 +3117,7 @@
       return allSegments.find(segment => segment.key === key && (!stream || segment.stream === stream));
     }
 
-    function selectSegment(seg, updateHash = true, requestedTabId = null) {
+    function selectSegment(seg, updateHash = true, requestedTabId = null, keepMoment = false) {
       const previous = selectedSegment;
       trashLink = null;
       selectedSegment = seg;
@@ -3113,7 +3131,7 @@
       const outOfRange = segStart === segEnd
         ? (segStart < range.start || segStart >= range.end)
         : (segStart < range.start || segEnd > range.end);
-      if (!isDateOnlyImport(seg) && outOfRange) {
+      if (!browser && !isDateOnlyImport(seg) && outOfRange) {
         const rangeLen = range.end - range.start;
         const segMid = (segStart + segEnd) / 2;
         let newStart = snap(Math.max(timelineStart, segMid - rangeLen / 2));
@@ -3132,7 +3150,7 @@
       if (updateHash) {
         const tab = requestedTabId || (samePair && activeTab ? activeTab : defaultTabForSegment(seg));
         // Choosing another recording leaves the linked moment behind.
-        if (!samePair) linkedMoment = null;
+        if (!samePair && !keepMoment) linkedMoment = null;
         const url = segmentLocation(seg, tab);
         if (samePair) ctx.history.replace(url);
         else ctx.history.push(url);
@@ -3157,6 +3175,7 @@
 
       // Load transcript content
       loadSegmentContent(seg, requestedTabId);
+      browser?.sync('selection');
     }
 
     // The pane header carries the selected block's time range; when a pane knows
@@ -3180,6 +3199,7 @@
 
     // Step through segments with [ ] keys
     function navigateSegment(delta) {
+      if (browser) return browser.step(delta);
       if (selectedSegment && selectedSegment.locationRow) return;
       if (allSegments.length === 0) return;
       let currentIdx = selectedSegment
@@ -3364,7 +3384,7 @@
       }
 
       if (updateHash) {
-        const tab = activeTab || 'transcript';
+        const tab = browser ? 'transcript' : activeTab || 'transcript';
         const samePair = previous
           && previous.key === seg.key
           && previous.stream === seg.stream;
@@ -3388,15 +3408,20 @@
       updateMomentBar();
 
       loadSegmentContent(selectedSegment);
+      browser?.sync('selection');
     }
 
     function loadSegmentContent(seg, requestedTabId = null) {
+      closeSpeakerPicker({ restoreFocus: false });
+      const fresh = !!currentSegmentAbort;
       currentSegmentAbort?.abort();
       stopAnalyzePoller();
       currentSegmentAbort = new AbortController();
       const signal = currentSegmentAbort.signal;
       const segmentToken = seg.key;
 
+      // Move group navigation out of the pane before discarding its DOM.
+      if (browser) browser.resetFilm();
       // Clear old data, videos, tabs, and show loading message immediately
       stopAllAudioIn(panel);
       retargetUiState.clear();
@@ -3423,8 +3448,9 @@
       panel.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.segment'), busy: false });
       panel.classList.add('loading');
 
-      return dayRead(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal })
+      return dayRead(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal, fresh })
         .then(data => {
+          if (signal.aborted) return null;
           const bodyPromise = isBodySummarySegment(seg)
             ? fetchDayBodyWindow(signal)
             : fetchSegmentBodyWindow(seg, signal, data.capture_zone);
@@ -3433,13 +3459,12 @@
             .catch(() => data);
         })
         .then(data => {
-          if (!selectedSegment || selectedSegment.key !== segmentToken || selectedSegment.stream !== seg.stream) {
+          if (signal.aborted || !selectedSegment || selectedSegment.key !== segmentToken || selectedSegment.stream !== seg.stream) {
             return;
           }
           panel.classList.remove('loading');
           if (data && data.trash && !data.media) {
-            panel.innerHTML = segmentInTrashHtml(data.trash);
-            panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+            showSelectedTrash(seg, data.trash);
             return;
           }
           renderLoadedSegmentData(data, requestedTabId);
@@ -3465,7 +3490,7 @@
           if (err.name === 'AbortError') {
             return;
           }
-          if (!selectedSegment || selectedSegment.key !== segmentToken || selectedSegment.stream !== seg.stream) {
+          if (signal.aborted || !selectedSegment || selectedSegment.key !== segmentToken || selectedSegment.stream !== seg.stream) {
             return;
           }
           panel.classList.remove('loading');
@@ -3758,6 +3783,9 @@
                 return;
               }
               renderSegmentTimeline(segmentData, false, true, pane, false, false);
+              if (browser && activeTab === tabId && linkedMoment && !linkedMoment.cued) {
+                browser.revealMoment(pane, linkedMoment, revealBoundedEntry);
+              }
             })
             .catch(() => {
               if (!selectedSegment || selectedSegment.key !== segmentToken) {
@@ -3787,8 +3815,17 @@
       pane.classList.add('active');
       collapseLongPreBlocks(pane);
       // A link's moment was cued while this pane was still hidden.
+      if (browser) {
+        contentEl.scrollTop = 0;
+        browser.placeFilm();
+        if (tabId === 'md-screen_text') browser.indexMinutes(pane, revealBoundedEntry);
+      }
+      if (browser && linkedMoment && !linkedMoment.cued && tabId !== 'screen') {
+        browser.revealMoment(pane, linkedMoment, revealBoundedEntry);
+      }
       if (linkedMoment?.reveal?.pane === pane) {
-        linkedMoment.reveal.entry.scrollIntoView({ block: 'center' });
+        if (browser) browser.scrollToEntry(linkedMoment.reveal.entry);
+        else linkedMoment.reveal.entry.scrollIntoView({ block: 'center' });
         linkedMoment.reveal = null;
       }
       // A cached pane is not re-rendered, so restore the count it reported.
@@ -3818,6 +3855,7 @@
     }
 
     function renderTrashSegmentButton() {
+      if (browser) return '';
       const label = window.JournalI18n.render('journal.window.transcripts.state.action.move.to.trash');
       return `<button type="button" class="tr-trash-segment-action">${escapeHtml(label)}</button>`;
     }
@@ -3990,6 +4028,11 @@
       return !ds.audio && !ds.screen && !ds.image && !ds.markdown && !ds.browser;
     }
 
+    function locationMapHref(seg) {
+      const target = new URLSearchParams({ stream: seg.stream, segment: seg.key });
+      return `/app/map/${encodeURIComponent(day)}#${target}`;
+    }
+
     function renderLocationOnlyDetail(data) {
       const hasReadings = typeof data?.location_readings === 'number';
       const readings = hasReadings ? data.location_readings : null;
@@ -3998,8 +4041,7 @@
         desc = window.JournalI18n.render('journal.window.transcripts.location.only.readings', transcriptCount('readings', readings));
       }
       const countAttr = (hasReadings && readings > 0) ? ` data-location-count="${readings}"` : '';
-      const target = new URLSearchParams({ stream: selectedSegment.stream, segment: selectedSegment.key });
-      const mapHref = `/app/map/${encodeURIComponent(day)}#${target}`;
+      const mapHref = locationMapHref(selectedSegment);
       panel.innerHTML = `
         <div class="tr-location-only-detail" data-location-only="true">
           <div class="surface-state surface-state--empty">
@@ -4292,7 +4334,7 @@
 
     function socialLocalHref(ref) {
       if (!ref || !ref.day || !ref.stream || !ref.key) return null;
-      return `/app/transcripts/${encodeURIComponent(String(ref.day))}?stream=${encodeURIComponent(String(ref.stream))}#${encodeURIComponent(String(ref.key))}/transcript`;
+      return `/app/${ctx.route.view}/${encodeURIComponent(String(ref.day))}?stream=${encodeURIComponent(String(ref.stream))}#${encodeURIComponent(String(ref.key))}/transcript`;
     }
 
     function makeSocialLink(label, href, external) {
@@ -5697,8 +5739,12 @@
       }
 
       const seg = selectedSegment;
+      const timer = analyzePollTimer;
+      const signal = currentSegmentAbort?.signal;
+      const retired = () => signal?.aborted || timer !== analyzePollTimer || !analyzePollModalities.size;
       try {
-        const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`);
+        const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal });
+        if (retired()) return;
         if (!response.ok) {
           if (analyzePollModalities.has('glow') && response.status === 404) {
             stopAnalyzePoller();
@@ -5706,16 +5752,15 @@
           return;
         }
         const data = await response.json();
-        if (!selectedSegment || selectedSegment.key !== seg.key || selectedSegment.stream !== seg.stream) {
+        if (retired() || !selectedSegment || selectedSegment.key !== seg.key || selectedSegment.stream !== seg.stream) {
+          return;
+        }
+        if (data?.trash && !data.glow && !data.media) {
+          stopAnalyzePoller();
+          showSelectedTrash(seg, data.trash);
           return;
         }
         if (analyzePollModalities.has('glow')) {
-          if (data && data.trash && !data.glow) {
-            stopAnalyzePoller();
-            panel.innerHTML = segmentInTrashHtml(data.trash);
-            panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
-            return;
-          }
           if (isGlowDetail(data)) {
             const items = Array.isArray(data.glow?.items) ? data.glow.items : [];
             const glowState = data.data_state?.glow;
@@ -5763,7 +5808,7 @@
           reconcileLoadedSegmentInPlace(data);
         }
       } catch (err) {
-        console.debug('transcripts: analysis poll failed', err);
+        if (!signal?.aborted) console.debug('transcripts: analysis poll failed', err);
       }
     }
 
@@ -8388,7 +8433,13 @@
         : '';
       const groupAudience = displayItems.some(item => messageAddressedToEveryone(item.message));
       const passage = linkedPassage();
-      let html = renderBodyStrip(data.body_window) + granolaNotes + conversationHead;
+      let body = renderBodyStrip(data.body_window);
+      if (browser && body) {
+        body = '<details class="tr-b-body"><summary>'
+          + window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.body.context')
+          + '</summary>' + body + '</details>';
+      }
+      let html = body + granolaNotes + conversationHead;
       html += `<div class="tr-unified" role="list" aria-label="${window.JournalI18n.renderHtml('journal.window.transcripts.entries.quantity', transcriptCount('items', displayItems.length))}">`;
 
       // Audio player section (if we have audio and no per-source speech dock already mounted players)
@@ -8495,6 +8546,7 @@
       attachSpeakerPickerHandlers(bodyContainer);
       trimHeadingMilliseconds(bodyContainer);
       boundEntryList(bodyContainer);
+      if (browser) browser.indexMinutes(bodyContainer, revealBoundedEntry);
       collapseLongPreBlocks(bodyContainer);
       // A pre inside a closed disclosure has no measurable height, so re-check
       // once one opens. 'toggle' does not bubble; listen in the capture phase.
@@ -8817,12 +8869,12 @@
         const frameIdx = findFrameIndex(entry);
 
         if (imageUrl) {
-          html += `<div class="tr-group-item" data-frame-idx="${frameIdx}" title="${escapeHtml(description)}" role="button" tabindex="0">`;
+          html += `<div class="tr-group-item" data-clock="${escapeHtml(entry.time || '')}" data-frame-idx="${frameIdx}" title="${escapeHtml(description)}" role="button" tabindex="0">`;
           html += `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(description || window.JournalI18n.render('journal.window.transcripts.status.text.screen.image'))}">`;
           html += `<span class="tr-group-item-badge">${escapeHtml(category)}</span>`;
           html += '</div>';
         } else if (videoUrl && frameId) {
-          html += `<div class="tr-group-item" data-frame-idx="${frameIdx}" title="${escapeHtml(description)}" role="button" tabindex="0">`;
+          html += `<div class="tr-group-item" data-clock="${escapeHtml(entry.time || '')}" data-frame-idx="${frameIdx}" title="${escapeHtml(description)}" role="button" tabindex="0">`;
           html += `<canvas class="loading" data-video-url="${escapeHtml(videoUrl)}" data-frame-id="${frameId}"></canvas>`;
           html += `<span class="tr-group-item-badge">${escapeHtml(category)}</span>`;
           html += '</div>';
@@ -8889,10 +8941,13 @@
       if (photo) {
         if (photo.description_state === 'described' && description) {
           const descHtml = window.AppServices.renderMarkdown(description) || '';
-          html += '<div class="tr-photo-description" data-photo-part="description">'
-            + `<div class="tr-photo-part-label">${escapeHtml(PHOTO_COPY.descriptionLabel)}</div>`
+          const fold = browser && imageUrl;
+          const tag = fold ? 'details' : 'div';
+          const head = fold ? 'summary' : 'div';
+          html += `<${tag} class="tr-photo-description" data-photo-part="description">`
+            + `<${head} class="tr-photo-part-label">${escapeHtml(PHOTO_COPY.descriptionLabel)}</${head}>`
             + `<div class="tr-image-text">${descHtml}</div>`
-            + '</div>';
+            + `</${tag}>`;
         } else if (photo.description_state === 'pending' && photo.source_kind === photosStreamKind) {
           html += `<div class="tr-shot-final" data-photo-state="pending"><p>${escapeHtml(PHOTO_COPY.pending)}</p></div>`;
         } else if (photo.description_state === 'no_processing') {
@@ -9176,6 +9231,7 @@
       const triggerElement = document.activeElement;
       const prevOverflow = document.body.style.overflow;
       const openSegment = selectedSegment;
+      const viewerRead = new AbortController();
       const frames = allScreenFrames.map(chunk => viewerFrame(
         chunk,
         { image_files: currentImageFiles, video_files: currentVideoFiles },
@@ -9226,10 +9282,13 @@
           const seg = order[position];
           let data;
           try {
-            const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`);
+            const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal: viewerRead.signal });
+            if (viewerRead.signal.aborted) return false;
             if (!response.ok) continue;
             data = await response.json();
+            if (viewerRead.signal.aborted) return false;
           } catch (_) {
+            if (viewerRead.signal.aborted) return false;
             continue;
           }
           const found = (data.chunks || [])
@@ -9366,6 +9425,7 @@
 
       let stopKeys = () => {};
       const closeModal = () => {
+        viewerRead.abort();
         if (closeOpenImageModal === closeModal) closeOpenImageModal = null;
         modal.remove();
         stopKeys();
@@ -9677,13 +9737,13 @@
 
     // What a read of the day drew from, to tell a changed day from the same one.
     function dayShape(data) {
-      return JSON.stringify([data.audio || [], data.screen || [], data.segments || []]);
+      return JSON.stringify([data.revision, data.photo_groups || [], data.audio || [], data.screen || [], data.segments || []]);
     }
 
     // The owner is in the middle of something a redraw would disturb.
     function ownerMidAction() {
       return Boolean(drag) || segPick.on || deleteSegmentModal.style.display !== 'none'
-        || Boolean(document.getElementById('trImageModal')) || document.activeElement === segmentPicker;
+        || (!browser && Boolean(document.getElementById('trImageModal'))) || document.activeElement === segmentPicker;
     }
 
     // A redraw replaces the rails' blocks. The one holding the focus is found
@@ -9725,20 +9785,24 @@
     // the key and the latest line are redrawn: the range, the open segment
     // and the reading pane stay as the owner left them. A tick is skipped
     // while the owner is mid-action.
+    function dayURL() {
+      return browser ? `/app/transcripts/api/browser/day/${day}` : `/app/transcripts/api/day/${day}`;
+    }
     function readTodayAgain() {
       if (document.hidden || todayRead || dayLoad !== 'ready' || day !== journalToday() || ownerMidAction()) return;
-      todayRead = dayFetch(`/app/transcripts/api/day/${day}`)
+      const epoch = dayEpoch;
+      todayRead = dayFetch(dayURL())
         .then(r => {
           if (!r.ok) throw new Error(`day read answered ${r.status}`);
           return r.json();
         })
         .then(data => {
-          if (!ownerMidAction()) applyTodayAgain(data);
+          if (epoch === dayEpoch && !ownerMidAction()) applyTodayAgain(data);
         })
         .catch(err => {
-          if (err?.name !== 'AbortError') console.warn('transcripts: reading today again did not complete:', err);
+          if (epoch === dayEpoch && err?.name !== 'AbortError') console.warn('transcripts: reading today again did not complete:', err);
         })
-        .finally(() => { todayRead = null; });
+        .finally(() => { if (epoch === dayEpoch) todayRead = null; });
     }
 
     function listedImports(segments) {
@@ -9749,6 +9813,29 @@
       const shape = dayShape(data);
       if (shape === drawnDayShape) return;
       drawnDayShape = shape;
+      if (browser) {
+        // The viewer can be displaying a neighbour of the selected entry.
+        closeOpenImageModal?.();
+        useBrowserInventory(data);
+        renderDayZones(data.zones);
+        renderLatest();
+        // A recording can remain while a private photo or another part of it
+        // disappears. Retire the old reader before opening the live record.
+        const replacement = selectedSegment && data.segments.find(seg => sameSegmentId(seg, selectedSegment));
+        const changed = replacement && !selectedSegment.locationRow && JSON.stringify(replacement) !== JSON.stringify(selectedSegment);
+        if (changed) {
+          currentSegmentAbort?.abort();
+          resetSegmentSelection();
+        }
+        browser.sync('refresh');
+        updateMomentBar();
+        if (changed) {
+          if (replacement.location_only) selectLocationSegment(replacement, false);
+          else selectSegment(replacement, false);
+          ctx.history.replace(segmentLocation(replacement, defaultTabForSegment(replacement)));
+        }
+        return;
+      }
       const before = new Map(allSegments.map(seg => [segmentChoiceId(seg), seg]));
       const importsBefore = listedImports(allSegments);
       const hadNone = allSegments.length === 0;
@@ -9785,6 +9872,7 @@
       renderLegend();
       renderLatest();
 
+      browser?.sync('refresh');
       // A device first met since the page loaded has its label read once.
       const unread = [...new Set(allSegments.map(seg => seg.stream))].filter(stream => window.JournalFormat.needsStreamLabel(stream));
       if (!unread.length) return;
@@ -9804,15 +9892,26 @@
       readTodayAgain();
     });
 
+    let browserRevision, browserGroups = [];
+    function useBrowserInventory(data) {
+      browserRevision = data.revision;
+      browserGroups = data.photo_groups || [];
+      allSegments = data.segments.filter(seg => !seg.location_only);
+      locationSegments = data.segments.filter(seg => seg.location_only);
+      locationLoad = 'ready';
+    }
+
     // Load combined transcript data
     function loadDayData() {
+      const epoch = dayEpoch;
       trashLink = null;
       dayLoad = 'pending';
+      browser?.sync('pending');
       syncStretchButton();
       if (!selectedSegment) {
         panel.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.this.day'), busy: false });
       }
-      dayFetch(`/app/transcripts/api/day/${day}`)
+      dayFetch(dayURL())
       .then(async r => {
         if (!r.ok) {
           let payload = {};
@@ -9833,6 +9932,7 @@
         return r.json();
       })
       .then(data => {
+        if (epoch !== dayEpoch) return;
         // Apply dynamic timeline bounds from ranges
         renderDayZones(data.zones);
         const bounds = computeTimelineBounds(data);
@@ -9885,16 +9985,20 @@
         }
 
         // Build the grid and render timeline
-        buildGrid();
-        renderTimeline();
-
-        drawDayIndicators(data, data.segments || []);
+        if (!browser) {
+          buildGrid();
+          renderTimeline();
+          drawDayIndicators(data, data.segments || []);
+        }
         drawnDayShape = dayShape(data);
         fetchDayBodyWindow()
           .then(payload => {
             dayBodyWindow = payload;
-            renderBodyEvents(dayBodyWindow);
-            renderLegend();
+            browser?.sync('body');
+            if (!browser) {
+              renderBodyEvents(dayBodyWindow);
+              renderLegend();
+            }
           })
           .catch(() => {
             dayBodyWindow = null;
@@ -9943,19 +10047,23 @@
         }
 
         // Store segments and update zoom
-        allSegments = data.segments || [];
+        if (browser) useBrowserInventory(data);
+        else allSegments = data.segments || [];
         dayLoad = 'ready';
         syncStretchButton();
         if (allSegments.length && !selectedSegment) {
           panel.innerHTML = dayInvitationHtml;
         }
-        updateZoom();
-        applyShow();
-        renderLegend();
+        if (!browser) {
+          updateZoom();
+          applyShow();
+          renderLegend();
+        }
         renderLatest();
-        reportTranscriptsReady(allSegments.length ? 'content' : 'empty');
+        reportTranscriptsReady(allSegments.length || (browser && locationSegments.length) ? 'content' : 'empty');
         refreshUnselectedLocation(null);
 
+        browser?.sync('ready');
         // Check for hash fragment to auto-select segment
         const { segKey, tab: tabIdFromHash, moment } = hashLocation();
         if (segKey) {
@@ -9970,8 +10078,10 @@
         }
       })
       .catch(err => {
+        if (epoch !== dayEpoch) return;
         console.error('transcripts: day data load did not complete:', err);
         dayLoad = 'error';
+        browser?.sync('error');
         syncStretchButton();
         zoomSegments.innerHTML = '';
         renderStreamHeads([]);
@@ -10247,13 +10357,14 @@
       const stream = new URLSearchParams(window.location.search).get('stream');
       const matches = locationSegments.filter(s => s.key === segKey && (!stream || s.stream === stream));
       if (matches.length === 1) {
-        selectLocationSegment(matches[0], false, { recenter: true });
-      } else if (stream && !matches.length) {
+        selectLocationSegment(matches[0], false, { recenter: !browser });
+      } else if (!matches.length && (stream || browser)) {
         showSegmentInTrash(stream, segKey);
       }
     }
 
     function loadLocationData() {
+      if (browser) return;
       locationLoad = 'pending';
       return dayRead(`/app/transcripts/api/location/${day}`)
         .catch(err => {
@@ -10270,6 +10381,7 @@
           }
           refreshUnselectedLocation(null);
           restoreLocationLink();
+          browser?.sync('location');
         });
     }
 
@@ -10282,9 +10394,89 @@
       });
     }
 
+    // Both navigators use the same day inventory and evidence reader. The
+    // browser never needs to open a recording to find out what kind it is.
+    function browseKind(seg) {
+      if (seg.locationRow) return 'location';
+      if (isFolderSegment(seg)) return 'folder';
+      if (seg.visual?.kind === 'screenshot' || isShotMoment(seg)) return 'screenshots';
+      if (isPhotoSegment(seg) && (seg.visual || !seg.timing || seg.types?.includes('image'))) return 'image';
+      if (desktopActivityOnlySegments([seg]).length) return 'desktop activity';
+      if (!seg.types?.length && !isWrittenOrUnplaced(seg) && !isGlowSegment(seg)) return 'unknown';
+      return pillKind(seg);
+    }
+    function browseLabel(seg) {
+      const kind = browseKind(seg);
+      const type = ({ both: 'audio + screen', browser: 'pages', markdown: 'import', image: 'photo' })[kind] || kind;
+      const device = humanizeStreamName(seg.stream);
+      if (kind === 'unknown') return device || window.JournalI18n.render('journal.window.transcripts.browse.unknown');
+      if (!device) return segmentTypeLabel(type);
+      return shouldOmitStreamType(seg.stream, type) ? device : device + ' · ' + segmentTypeLabel(type);
+    }
+    const browser = ctx.route.view === 'memories' ? window.TranscriptBrowser.mount(ctx, {
+      state: () => ({
+        day, dayLoad, locationLoad, range, today: day === journalToday(), revision: browserRevision, selected: selectedSegment, picking: segPick.on,
+        groups: browserGroups, segments: allSegments, locations: locationSegments, events: dayBodyWindow?.events || [],
+      }),
+      clock: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
+      untimed: isDateOnlyImport, identity: segmentChoiceId, kind: browseKind, label: browseLabel,
+      title: seg => seg.locationRow && seg.location_readings > 0
+        ? window.JournalI18n.render('journal.window.transcripts.location.only.readings', transcriptCount('readings', seg.location_readings))
+        : importItemLabel(seg) || segmentTimelineState(seg).label || '',
+      locationMapHref,
+      stateLabel: seg => segmentTimelineState(seg).label,
+      read: dayRead,
+      linkNotice() {
+        if (!trashLink) return null;
+        const notice = document.createElement('div');
+        notice.setAttribute('role', 'status');
+        if (trashLink.pending) {
+          notice.textContent = window.JournalI18n.render('journal.window.transcripts.text.loading.segment');
+        } else if (trashLink.failed) {
+          const link = trashLink;
+          notice.textContent = window.JournalI18n.render('journal.window.transcripts.owner.heading.couldn.t.load.this.segment');
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.textContent = window.JournalI18n.render('journal.window.transcripts.browse.retry');
+          retry.addEventListener('click', () => {
+            if (link === trashLink) showSegmentInTrash(link.stream, link.key);
+          });
+          notice.append(retry);
+        } else if (trashLink.trash) {
+          notice.innerHTML = segmentInTrashHtml(trashLink.trash);
+          notice.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+        } else {
+          notice.textContent = window.JournalI18n.render('journal.window.transcripts.response.detail.segment.not.found');
+        }
+        return notice;
+      },
+      sourceLabel: source => source === '@body' ? window.JournalI18n.render('journal.window.transcripts.browse.body') : humanizeStreamName(source),
+      retryLocation() {
+        loadLocationData();
+        browser.sync('location');
+      },
+      openBody(event) {
+        openBodyWindowFromIso(event.start, event.end,
+          window.JournalI18n.render('journal.window.transcripts.body.context'), event.label);
+      },
+      open(seg, tab, clock) {
+        if (seg.locationRow) return selectLocationSegment(seg);
+        linkMoment(seg, clock);
+        selectSegment(seg, true, tab, true);
+      },
+      clear() {
+        closeOpenImageModal?.();
+        currentSegmentAbort?.abort();
+        resetSegmentSelection();
+      },
+      reload() { changeDay(day, true); },
+    }) : null;
+    browser?.sync('history');
+
     function initTranscripts() {
       // Resize observers
       new ResizeObserver(() => {
+        if (browser || dayLoad === 'pending') return;
         height = timeline.clientHeight - DAY_PADDING;
         ppm = height / (timelineEnd - timelineStart);
         buildGrid();
@@ -10294,7 +10486,7 @@
       }).observe(timeline);
 
       new ResizeObserver(() => {
-        updateZoom();
+        if (!browser && dayLoad !== 'pending') updateZoom();
       }).observe(zoom);
 
       loadDayData();
@@ -10304,6 +10496,15 @@
       // of the same segment and tab is already that page. The activeTab == null guard
       // is what stops a stale in-flight record from swallowing a tab change after the tab is shown.
       function restoreHistoryLocation() {
+        closeOpenImageModal?.();
+        if (bodyPanel.classList.contains('visible')) closeBodyPanel();
+        restoreHistorySelection();
+        // Reconcile the address against the incoming stream, even when two
+        // devices share the same fragment and there is no hashchange.
+        browser?.sync('history');
+      }
+
+      function restoreHistorySelection() {
         const show = readShow();
         if (show !== showFilter) {
           showFilter = show;
@@ -10311,6 +10512,7 @@
         }
         const { segKey, tab: tabIdFromHash, moment } = hashLocation();
         if (!segKey) {
+          currentSegmentAbort?.abort();
           resetSegmentSelection();
           return;
         }
@@ -10370,8 +10572,8 @@
     // to the old day goes (its reads, its selection, its timeline, the now line,
     // the analyze poller); what belongs to the journal stays (known voices and
     // people, the calendar the date picker read).
-    function changeDay(next) {
-      if (!next || next === day) return;
+    function changeDay(next, force = false) {
+      if (!next || (!force && next === day)) return;
       dayScope.abort();
       dayScope = window.SolStore.createAbort();
       dayEpoch += 1;
@@ -10388,6 +10590,7 @@
       todayRead = null;
       drawnDayShape = '';
       day = next;
+      browserGroups = [];
       allSegments = [];
       socialDayFilter = 'all';
       locationSegments = [];
@@ -10404,6 +10607,7 @@
       renderLegend();
       renderLatest();
       window.DateNav?.setDay?.(next);
+      browser?.sync('history');
       loadDayData();
       loadLocationData();
     }
@@ -10425,6 +10629,12 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
       if (document.getElementById('trImageModal')) return;
       if (deleteSegmentModal.style.display !== 'none') return;
+      if (browser && document.querySelector('.tr-b-dialog[open]')) return;
+      if (browser && e.key === 'Escape' && selectedSegment) {
+        e.preventDefault();
+        browser.back();
+        return;
+      }
       if (e.key === ']') { e.preventDefault(); navigateSegment(1); }
       else if (e.key === '[') { e.preventDefault(); navigateSegment(-1); }
     });
@@ -10444,6 +10654,7 @@
     ctx.onDispose(() => {
       if (currentSegmentAbort) currentSegmentAbort.abort();
       closeOpenImageModal?.();
+      closeSpeakerPicker({ restoreFocus: false });
       frameCapture.dispose();
       stopAnalyzePoller();
       stopAllAudioIn(panel);
@@ -10932,6 +11143,7 @@
     }
 
     function showDeleteSegmentModal(segs = selectedSegment ? [selectedSegment] : null) {
+      if (browser) return;
       if (!segs || !segs.length) return;
       readOriginalsInTrash();
 
@@ -11451,16 +11663,49 @@
       ]);
     }
 
-    function showSegmentInTrash(stream, key) {
-      const link = { stream, key };
+    // The day may still list an entry that disappeared before its detail arrived.
+    function showSelectedTrash(seg, trash) {
+      closeOpenImageModal?.();
+      currentSegmentAbort?.abort();
+      const keep = row => row.stream !== seg.stream || row.key !== seg.key;
+      if (deleteDialogSegs?.some(row => !keep(row))) closeDeleteSegmentModal(false);
+      if (stretchDialog) {
+        clearTimeout(stretchDialog.timer);
+        previewStretch();
+      }
+      resetSegmentSelection();
+      allSegments = allSegments.filter(keep);
+      locationSegments = locationSegments.filter(keep);
+      trashLink = { stream: seg.stream, key: seg.key, trash };
+      if (browser) {
+        browser.sync('receipt');
+      } else {
+        buildZoomSegments();
+        refreshSegmentIndicators();
+        panel.innerHTML = segmentInTrashHtml(trash);
+        panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+      }
+    }
+
+    async function showSegmentInTrash(stream, key) {
+      const link = { stream, key, pending: !!stream };
       trashLink = link;
-      dayRead(`/app/transcripts/api/segment/${day}/${encodeURIComponent(stream)}/${encodeURIComponent(key)}`)
-        .then((data) => {
-          if (!data || !data.trash || link !== trashLink || selectedSegment) return;
-          panel.innerHTML = segmentInTrashHtml(data.trash);
-          panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
-        })
-        .catch(() => {});
+      browser?.sync('receipt');
+      if (!stream) return;
+      try {
+        const data = await dayRead(`/app/transcripts/api/segment/${day}/${encodeURIComponent(stream)}/${encodeURIComponent(key)}`);
+        link.trash = data?.trash;
+      } catch (error) {
+        link.failed = error.status !== 404;
+      }
+      if (link !== trashLink || selectedSegment) return;
+      link.pending = false;
+      if (browser) {
+        browser.sync('receipt');
+      } else if (link.trash) {
+        panel.innerHTML = segmentInTrashHtml(link.trash);
+        panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+      }
     }
 
     // A segment the page was opened at that waits in the trash.
@@ -11674,6 +11919,7 @@
 
     // Clear selection and reset UI state without modifying browser history
     function resetSegmentSelection() {
+      closeSpeakerPicker({ restoreFocus: false });
       stopAnalyzePoller();
       trashLink = null;
       selectedSegment = null;
@@ -11724,6 +11970,10 @@
 
     function clearSegmentSelection() {
       resetSegmentSelection();
+      if (browser) {
+        browser.back();
+        return;
+      }
       ctx.history.replace(window.location.pathname + (showFilter === 'everything' ? '' : `?show=${showFilter}`));
     }
 

@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- open "memories" from "more" to browse your day by hour. you can see photos, read snippets of conversations and filter by source. "transcripts" is still where you left it.
+
 ### Fixed
 
 - on the thinking view, the open run is marked even when several runs started at the same time. a run with an error no longer looks like it left no log. if the model ran out of room for its answer, you can see why and open the technical details. the key check shows when your key worked, if the date is known.

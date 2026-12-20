@@ -296,6 +296,10 @@ class Element {
     children.forEach((child) => this.appendChild(typeof child === 'string' ? this.ownerDocument.createTextNode(child) : child));
   }
 
+  prepend(child) { this.insertBefore(child, this.children[0]); }
+  close() { this.open = false; }
+  showModal() { this.open = true; }
+
   replaceChildren(...children) {
     this.children.forEach((child) => { child.parentElement = null; });
     this.children = [];
@@ -804,6 +808,10 @@ function createTranscriptsDOM(options = {}) {
   // the panel with its strip and list that stands in for the transcript.
   const content = doc.createElement('div');
   content.id = 'trContent';
+  card.classList.add('tr-wrap');
+  modalPart('section', 'trBrowse', card, true);
+  modalPart('div', 'trBrowseNav', content, true);
+  modalPart('div', 'trBrowseNearby', content, true);
   doc.body.appendChild(content);
   modalPart('button', 'trSelectBtn', doc.body, true);
   const pickPanel = modalPart('div', 'trPickPanel', doc.body, true);
@@ -1008,7 +1016,18 @@ async function createEnvironment(
       });
     }
 
-    if (urlStr.includes('/app/transcripts/api/day/')) {
+    if (urlStr.includes('/api/browser/compare/') && options.compareAnswer) {
+      return options.compareAnswer(signal);
+    }
+    if (urlStr.includes('/api/browser/window/')) {
+      const query = new URL(urlStr, initialUrl).searchParams;
+      const picks = JSON.parse(query.get('picks'));
+      const items = options.previewAnswer ? options.previewAnswer(picks) : picks.map(([stream, key]) => ({
+        stream, key, lines: [{ text: stream }, { text: key }],
+      }));
+      return Promise.resolve(items).then(value => ({ ok: true, status: 200, json: async () => ({ items: value }) }));
+    }
+    if (urlStr.includes('/app/transcripts/api/day/') || urlStr.includes('/api/browser/day/')) {
       if (options.dayReject) {
         return Promise.reject(new Error('Day fetch rejected'));
       }
@@ -1229,7 +1248,12 @@ async function createEnvironment(
     Infinity,
     console: silentConsole,
     encodeURIComponent,
-    IntersectionObserver: class { observe() {} unobserve() {} disconnect() {} },
+    IntersectionObserver: class {
+      constructor(fn) { this.fn = fn; }
+      observe(target) { if (options.visibleTiles) this.fn([{ target, isIntersecting: true }]); }
+      unobserve() {}
+      disconnect() {}
+    },
   };
 
   const solQuestions = [];
@@ -1255,9 +1279,11 @@ async function createEnvironment(
   loadWindowCatalog(context);
   vm.runInContext(apiSource, context);
   vm.runInContext(drawerSource, context);
+  windowObj.DateNav = { controlLabel: day => day };
   vm.runInContext(viewRuntimeSource, context);
+  vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/transcripts/day-browser.js'), 'utf8'), context);
   vm.runInContext(scriptSource, context);
-  let mounted = await vm.runInContext("window.SolViews.mount('transcripts')", context);
+  let mounted = await vm.runInContext("window.SolViews.mount(window.SolViews.routeOf(window.location).view)", context);
 
   mountedViews.push(windowObj.SolViews);
 
@@ -1920,6 +1946,20 @@ test('recover on the receipt restores the selected stream alongside its same-key
   const recover = receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.recover);
   await recover.onClick();
   assert.strictEqual(getZoomPills(env.doc).length, 3);
+});
+
+test('a Transcripts poll that finds a trashed recording retires its reader and actions', async () => {
+  const env = await createEnvironment(undefined, 'analyzing');
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets();
+  assert.ok(isDeleteBtnVisible(env.doc));
+  const poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolveStatus(200, { trash: { erase_at: '2020-01-22T09:00:00Z' } });
+  await poll;
+  assert.strictEqual(env.intervals.size, 0);
+  assert.ok(!isDeleteBtnVisible(env.doc));
+  assert.strictEqual(env.doc.querySelectorAll('#trTabs .tr-tab').length, 0);
+  assert.ok(env.doc.querySelector('#trPanel [data-open-trash]'));
 });
 
 test('no-speech analysis finishes polling and renders the terminal segment without navigation', async () => {
@@ -3248,6 +3288,18 @@ async function pickerEnvironment(options = {}) {
   env.options = (popover) => popover.querySelectorAll('.tr-speaker-picker-option').map((o) => o.dataset.speakerOption);
   return env;
 }
+
+test('the detached speaker picker leaves with a recording that went to trash', async () => {
+  const env = await pickerEnvironment({
+    segment: { ...PICKER_SEGMENT, data_state: { audio: 'analyzed', screen: 'analyzing' } },
+  });
+  assert.ok(await env.openPicker(1));
+  const poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolveStatus(200, { trash: { erase_at: '2020-01-22T09:00:00Z' } });
+  await poll;
+  assert.ok(!env.doc.querySelector('.tr-speaker-popover'));
+  assert.ok(env.doc.querySelector('#trPanel [data-open-trash]'));
+});
 
 test('the picker offers me, someone i don\'t know and any person, with no journal guess to go back to', async () => {
   const env = await pickerEnvironment();
@@ -4862,6 +4914,516 @@ test('a tick on an unchanged today redraws nothing, and a hidden page does not r
   env.doc.hidden = true;
   await tick();
   assert.strictEqual(dayReads(), reads + 1, 'a hidden page is not read again');
+});
+
+test('browser uses one overview and batches only preview reads, including identical keys on different devices', async () => {
+  const segments = Array.from({ length: 53 }, (_, i) => ({
+    stream: 'source' + i, key: '090000_300', start: '09:00', end: '09:05', types: ['audio'],
+    timing: 'span', start_sec: 32400, end_sec: 32700,
+  }));
+  segments.push({ ...segments[0], stream: 'untimed', timing: 'date_only', start_sec: null, end_sec: null });
+  segments.push({ ...segments[0], stream: 'point', timing: 'moment', start_sec: 36000, end_sec: 36000 });
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=previews&from=540&span=60',
+    'analyzed', false, segments, { visibleTiles: true });
+  const list = () => env.doc.querySelectorAll('.tr-b-card');
+  assert.strictEqual(list().length, 53);
+  assert.strictEqual(env.doc.querySelectorAll('.tr-b-untimed .tr-b-row').length, 1);
+  assert.strictEqual(env.requested.filter(s => s.includes('/api/browser/day/')).length, 1);
+  assert.ok(!env.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/')));
+  const requests = () => env.requested.filter(s => s.includes('/api/browser/window/'));
+  for (let i = 0; i < 100 && requests().length < 3; i++) await new Promise(r => setTimeout(r, 10));
+  const batches = requests().map(u => JSON.parse(new URL(u, env.window.location.href).searchParams.get('picks')));
+  assert.deepStrictEqual(batches.map(a => a.length), [24, 24, 6]);
+  assert.strictEqual(new Set(batches.flat().map(([s]) => s)).size, 54);
+  assert.strictEqual(env.segmentGetRequests.length, 0);
+  env.doc.querySelectorAll('.tr-b-lines button')[1].dispatchEvent({ type: 'click' });
+  assert.strictEqual(requests().length, 3);
+  list()[52].dispatchEvent({ type: 'click' });
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'source52');
+  assert.strictEqual(env.segmentGetRequests.length, 1);
+  env.doc.querySelectorAll('#trBrowse .tr-b-arrow')[1].dispatchEvent({ type: 'click' });
+  assert.strictEqual(list().length, 1);
+  assert.strictEqual(env.window.location.hash, '');
+  assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+  assert.ok(!env.doc.getElementById('trDeleteBtn').classList.contains('visible'));
+  await env.releasePendingSegmentGets('analyzed');
+  assert.strictEqual(getActiveTab(env.doc), null);
+});
+
+test('each dashboard route reads only its own inventory, including a location-only day', async () => {
+  const classic = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list');
+  assert.ok(classic.requested.some(s => s.includes('/api/day/')));
+  assert.ok(!classic.requested.some(s => s.includes('/api/browser/')));
+  const env = await createEnvironment('https://journal.example/app/memories/20200115', 'analyzed', false,
+    [{ stream: 'phone', key: '092500_0', start: '09:25', end: '09:25', types: [], timing: 'moment', location_only: true, location_readings: 8 }]);
+  assert.strictEqual(env.requested.filter(s => s.includes('/api/browser/day/')).length, 1);
+  assert.ok(!env.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/')));
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('view'), 'list');
+  assert.ok(env.doc.querySelector('.tr-b-row').textContent.includes('8'));
+  assert.strictEqual(env.doc.querySelector('.tr-b-map-link').href, '/app/map/20200115#stream=phone&segment=092500_0');
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'phone');
+  assert.ok(env.doc.querySelector('.tr-b-position').textContent.includes('1'));
+  assert.ok(env.doc.querySelectorAll('.tr-b-steps button').every(b => b.disabled));
+  env.doc.querySelector('.tr-b-back').dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.window.location.pathname, '/app/memories/20200115');
+});
+
+test('browser suppresses trash on a failed recording, even after reopening that same recording while loading', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660');
+  const open = () => env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  open();
+  await env.flushHashchanges();
+  open();
+  await env.flushHashchanges();
+  assert.strictEqual(env.segmentGetRequests.length, 2);
+  env.segmentGetRequests.at(-1).resolve('failed_final', {
+    chunks: [], data_state: { audio: 'failed_final' }, processing_reason_code: { audio: 'corrupt_input' }
+  });
+  await new Promise(r => setTimeout(r, 15));
+  assert.ok(env.doc.querySelector('#trPanel a[href="/app/health/#backup"]'));
+  assert.strictEqual(env.doc.querySelector('#trPanel .tr-trash-segment-action'), null);
+  env.doc.getElementById('trDeleteBtn').dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.doc.getElementById('trDeleteSegmentModal').style.display, 'none');
+});
+
+test('browser steps an unaligned window, and ignores delayed previews on either outcome', async () => {
+  for (const fail of [false, true]) {
+    let finish;
+    const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=690',
+      'analyzed', false, null, {
+        visibleTiles: true,
+        previewAnswer: picks => new Promise((resolve, reject) => {
+          finish = () => fail ? reject(new Error('late failure')) : resolve(picks.map(([stream, key]) => ({
+            stream, key, lines: [{ text: 'old cue' }],
+          })));
+        })
+      });
+    for (let i = 0; i < 100 && !finish; i++) await new Promise(r => setTimeout(r, 10));
+    assert.ok(finish);
+    env.doc.querySelector('#trBrowse .tr-b-arrow').dispatchEvent({ type: 'click' });
+    assert.strictEqual(new URL(env.window.location.href).searchParams.get('from'), '630');
+    finish();
+    await new Promise(r => setTimeout(r, 15));
+    assert.ok(env.doc.querySelector('.tr-b-blank'));
+    assert.ok(env.doc.querySelector('.tr-b-failed').hidden);
+    assert.ok(!env.doc.querySelector('#trBrowse').textContent.includes('old cue'));
+    env.history.back();
+    await env.flushHashchanges();
+    assert.strictEqual(new URL(env.window.location.href).searchParams.get('from'), '690');
+    assert.strictEqual(env.doc.querySelectorAll('.tr-b-row').length, 3);
+  }
+});
+
+test('browser keeps a 90 minute range through a round trip to previews', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=630&span=90');
+  for (const i of [1, 0]) {
+    env.doc.querySelectorAll('.tr-b-views button')[i].dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+  }
+  const query = new URL(env.window.location.href).searchParams;
+  assert.strictEqual(query.get('from'), '630');
+  assert.strictEqual(query.get('span'), '90');
+});
+
+test('changing view while the original day body is arriving discards both outcomes', async () => {
+  for (const fail of [true, false]) {
+    let finish;
+    const morning = { stream: 'room', key: '091500_300', start: '09:15', end: '09:20', types: ['audio'] };
+    const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, [morning], {
+      dayAnswer: (url, payload) => Promise.resolve({ ok: true, status: 200,
+        json: () => url.includes('/browser/') ? Promise.resolve(payload) : new Promise((resolve, reject) => {
+          finish = () => fail ? reject(new Error('old body')) : resolve({ ...payload, segments: [] });
+        }) }),
+    });
+    assert.ok(finish);
+    env.window.SolViews.dispose();
+    env.window.history.replaceState({}, '', '/app/memories/20200115');
+    await env.window.SolViews.mount('memories');
+    await env.flushHashchanges();
+    const before = env.doc.querySelectorAll('.tr-b-row').length;
+    assert.ok(before > 0);
+    finish();
+    await env.flushHashchanges();
+    assert.strictEqual(env.doc.querySelectorAll('.tr-b-row').length, before);
+  }
+});
+
+test('history closes and cancels a delayed comparison before painting another interval', async () => {
+  let finish;
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660', 'analyzed', false, null, {
+    compareAnswer: () => new Promise(resolve => {
+      finish = () => resolve({ ok: true, status: 200, json: async () => ({
+        days: [{ day: '20200114', count: 1, cues: [{ text: 'previous comparison' }] }]
+      }) });
+    }),
+  });
+  env.doc.querySelector('#trBrowse .tr-b-arrow').dispatchEvent({ type: 'click' });
+  env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
+  const dialog = env.doc.querySelector('.tr-b-dialog');
+  assert.ok(dialog.open);
+  env.history.back();
+  await env.flushHashchanges();
+  finish();
+  await env.flushHashchanges();
+  assert.ok(!dialog.open);
+  assert.ok(!dialog.textContent.includes('previous comparison'));
+});
+
+test('a clocked Glow frame opens the second card on its own tab', async () => {
+  const seg = { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow',
+    types: ['glow'], data_state: { glow: 'analyzed' } };
+  const env = await createEnvironment('https://journal.example/app/memories/20261210?view=list&from=660&stream=phone_glow#111500_30/frames/111505',
+    'analyzed', false, [seg]);
+  await env.releasePendingSegmentGets('analyzed', {
+    ...seg, segment_key: seg.key, day: '20261210', parts: { camera_frames: true },
+    glow: {
+      id: 'g-frames', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000,
+      items: [1000, 5000].map(at_ms => ({ modality: 'frame', lens: 'rear', at_ms,
+        description: 'view', image_url: '/f.gframe', state: 'analyzed' })),
+    },
+  });
+  const pane = env.doc.querySelector('#tr-tabpanel-frames');
+  assert.ok(pane.classList.contains('active'));
+  const cards = pane.querySelectorAll('.tr-glow-frame-card');
+  assert.ok(!cards[0].classList.contains('tr-entry-active'));
+  assert.ok(cards[1].classList.contains('tr-entry-active'));
+});
+
+test('seeking a minute keeps an unaligned interval and clears unrelated details', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=645&span=90',
+    'analyzed', false, [{ stream: 'desk', key: '110000_300', start: '11:00', end: '11:05', types: ['screen'] }]);
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  const slider = env.doc.querySelector('.tr-b-slider');
+  slider.value = '671';
+  slider.dispatchEvent({ type: 'change' });
+  const url = new URL(env.window.location.href);
+  assert.strictEqual(url.searchParams.get('from'), '645');
+  assert.strictEqual(url.searchParams.get('minute'), '671');
+  assert.strictEqual(url.hash, '');
+  assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+});
+
+test('a clock tap commits without a native change and leaves later choices alone', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=840&span=60');
+  const slider = env.doc.querySelector('.tr-b-slider');
+  slider.value = '322';
+  slider.dispatchEvent({ type: 'input' });
+  slider.dispatchEvent({ type: 'touchcancel' });
+  assert.strictEqual(slider.value, '840');
+  slider.value = '322';
+  slider.dispatchEvent({ type: 'input' });
+  slider.dispatchEvent({ type: 'touchend' });
+  await new Promise(resolve => env.window.requestAnimationFrame(resolve));
+  const minute = () => new URL(env.window.location.href).searchParams.get('minute');
+  assert.strictEqual(minute(), '322');
+  const next = env.doc.querySelector('.tr-b-slider');
+  next.value = '541';
+  next.dispatchEvent({ type: 'input' });
+  next.dispatchEvent({ type: 'touchend' });
+  next.dispatchEvent({ type: 'change' });
+  const current = env.doc.querySelector('.tr-b-slider');
+  await new Promise(resolve => env.window.requestAnimationFrame(resolve));
+  assert.strictEqual(minute(), '541');
+  assert.ok(current === env.doc.querySelector('.tr-b-slider'));
+});
+
+test('a date-only selection does not offer an empty interval or a clock', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&source=notes',
+    'analyzed', false, [{ stream: 'notes', key: '120000_0', timing: 'date_only', types: ['markdown'] }]);
+  assert.ok(env.doc.querySelector('.tr-b-untimed .tr-b-row'));
+  assert.ok(!env.doc.querySelector('.tr-b-clock'));
+  assert.ok(!env.doc.querySelector('.tr-b-blank'));
+  assert.ok(!env.doc.querySelector('.tr-b-week'));
+});
+
+test('the final minute of a custom interval stays within the day', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=0&span=105');
+  const slider = env.doc.querySelector('.tr-b-slider');
+  slider.value = '1439';
+  slider.dispatchEvent({ type: 'change' });
+  const q = new URL(env.window.location.href).searchParams;
+  assert.strictEqual(q.get('from'), '1335');
+  assert.strictEqual(q.get('minute'), '1439');
+  env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
+  assert.ok(env.requested.some(s => s.includes('from_min=1335&to_min=1440')));
+});
+
+test('a clocked written preview reveals the right message within a shared minute', async () => {
+  const seg = conversationSegments()[3];
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=previews&from=1080',
+    'analyzed', false, [seg], { journalClock: seededJournalClock('America/Denver'),
+      journalFormat: seededJournalFormat({ 'import.chatgpt': 'chat label' }),
+      visibleTiles: true, previewAnswer: () => [{ ...seg, lines: ['05', '35'].map(s =>
+        ({ text: 'turn ' + s, tab: 'transcript', clock: '1831' + s })) }] });
+  for (let i = 0; i < 100 && !env.doc.querySelector('.tr-b-lines button'); i++) await new Promise(r => setTimeout(r, 10));
+  env.doc.querySelectorAll('.tr-b-lines button')[1].dispatchEvent({ type: 'click' });
+  env.doc.querySelector('.tr-b-card').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    conversation_items: seg.conversation_items, data_state: { messages: 'analyzed' },
+    chunks: ['05', '35'].map(s => ({ type: 'transcript', time: '18:31:' + s, timestamp: 0, text: 'turn ' + s,
+      message: { file: 'conversation_transcript.jsonl', turn_id: 'turn' + s, sent_at: '2020-01-16T01:31:' + s + 'Z',
+        is_owner: true, role: 'user', blocks: [{ kind: 'paragraph', start: 0, end: 7 }] } })),
+  });
+  const entries = env.doc.querySelectorAll('.tr-msg');
+  assert.strictEqual(entries.length, 2);
+  assert.ok(!entries[0].classList.contains('tr-entry-active'));
+  assert.ok(entries[1].classList.contains('tr-entry-active'));
+});
+
+test('the day browser keeps photo groups scoped to visible members on the same stream', async () => {
+  const frames = ['114500_0', '114600_0'].map((key, i) => ({
+    stream: 'import.image', key, start: '11:4' + (5 + i), end: '11:4' + (5 + i),
+    types: ['image'], timing: 'moment', start_sec: 42300 + 60 * i, end_sec: 42300 + 60 * i,
+    visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/' + key },
+  }));
+  const live = {
+    segments: [...frames, { ...frames[0], stream: 'photos' }],
+    photo_groups: [{ stream: 'import.image', members: [...frames, { key: '114700_0' }] }],
+  };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=previews&from=660',
+    'analyzed', false, null, { journalClock: clockAt(), dayAnswer: () => Promise.resolve({ ok: true, status: 200,
+      json: async () => JSON.parse(JSON.stringify(live)) }) });
+  assert.strictEqual(env.doc.querySelectorAll('.tr-b-sheet').length, 1);
+  assert.strictEqual(env.doc.querySelectorAll('.tr-b-sheet img').length, 2);
+  env.doc.querySelector('.tr-b-card').dispatchEvent({ type: 'click' });
+  await env.flushHashchanges();
+  const film = () => env.doc.querySelectorAll('.tr-b-film .tr-b-thumb');
+  assert.strictEqual(film().length, 2);
+  assert.strictEqual(film()[0].getAttribute('aria-current'), 'true');
+  film()[1].dispatchEvent({ type: 'click' });
+  await env.flushHashchanges();
+  assert.strictEqual(film()[1].getAttribute('aria-current'), 'true');
+  env.doc.querySelectorAll('.tr-b-views button')[2].dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.doc.querySelectorAll('.tr-b-hour').length, 24);
+  assert.strictEqual(film().length, 2);
+  const refresh = async () => {
+    for (const callback of env.intervals.values()) callback();
+    await new Promise(r => setTimeout(r, 20));
+  };
+  live.photo_groups = [];
+  await refresh();
+  assert.strictEqual(film().length, 0);
+  assert.ok(env.doc.getElementById('trMomentBar').hidden);
+  live.photo_groups = [{ stream: 'import.image', members: frames }];
+  await refresh();
+  assert.strictEqual(film().length, 2);
+  assert.ok(!env.doc.getElementById('trMomentBar').hidden);
+  assert.ok(env.doc.getElementById('trMomentNext').disabled);
+  env.doc.querySelector('.tr-b-back').dispatchEvent({ type: 'click' });
+  assert.strictEqual(film().length, 0);
+});
+
+test('a surviving audio recording drops the previously visible photo and its pending read', async () => {
+  const live = { segments: [{ stream: 'photos', key: '114500_300', start: '11:45', end: '11:50',
+    types: ['audio', 'image'], visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/test' } }] };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660',
+    'analyzed', false, null, { journalClock: clockAt(),
+      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  await env.flushHashchanges();
+  const old = env.segmentGetRequests[0];
+  live.segments[0].types = ['audio'];
+  delete live.segments[0].visual;
+  for (const callback of env.intervals.values()) callback();
+  await new Promise(r => setTimeout(r, 20));
+  assert.strictEqual(env.segmentGetRequests.length, 2);
+  assert.ok(!env.doc.querySelector('.tr-b-photo'));
+  old.resolve('analyzed', { chunks: [{ type: 'audio', time: '11:45:00', text: 'obsolete detail' }] });
+  await env.flushHashchanges();
+  assert.ok(!env.doc.getElementById('trPanel').textContent.includes('obsolete detail'));
+});
+
+test('history restores the source for recordings sharing a fragment', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?source=room&from=660',
+    'analyzed', false, ['room', 'desk'].map(stream => ({
+      stream, key: '114500_300', start: '11:45', end: '11:50', types: ['audio'],
+    })));
+  const rows = () => env.doc.querySelectorAll('#trBrowse .tr-b-row').length;
+  env.doc.querySelector('#trBrowse .tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed');
+  env.doc.querySelector('#trBrowseNearby .tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed');
+  assert.strictEqual(rows(), 2);
+  env.history.back();
+  await env.flushHashchanges();
+  await env.releasePendingSegmentGets('analyzed');
+  assert.strictEqual(rows(), 1);
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'room');
+  env.history.forward();
+  await env.flushHashchanges();
+  assert.strictEqual(rows(), 2);
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'desk');
+});
+
+test('closing body context retires the request, including an already arriving response', async () => {
+  const pending = [];
+  let overview = true;
+  const bodyWindow = {
+    then(resolve) {
+      if (!overview) return pending.push(resolve);
+      overview = false;
+      resolve({ has_data: true, events: [{
+        kind: 'sleep', label: 'sleep', start: '2020-01-15T22:30:00', end: '2020-01-15T23:30:00',
+      }] });
+    },
+  };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?from=1320',
+    'analyzed', false, null, { bodyWindow });
+  const visible = () => env.doc.getElementById('trBodyPanel').classList.contains('visible');
+  for (let n = 0; n < 2; n++) {
+    env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+    assert.ok(visible());
+  }
+  const body = env.doc.getElementById('trBodyPanelBody');
+  const loading = body.innerHTML;
+  pending[0]({ has_data: false });
+  await env.flushHashchanges();
+  assert.strictEqual(body.innerHTML, loading);
+  env.doc.getElementById('trBodyPanelClose').dispatchEvent({ type: 'click' });
+  pending[1]({ has_data: false });
+  await env.flushHashchanges();
+  assert.ok(!visible());
+});
+
+test('a missing link gives its result in the day list, including a trash receipt', async () => {
+  for (const status of [200, 404]) {
+    const env = await createEnvironment('https://journal.example/app/memories/20200115?stream=phone#090000_60');
+    env.segmentGetRequests[0].resolveStatus(status, status === 200 ? { trash: { erase_at: '2020-01-22T09:00:00Z' } } : {});
+    await env.flushHashchanges();
+    assert.ok(env.doc.querySelector('#trBrowse .tr-b-notice'));
+    assert.strictEqual(!!env.doc.querySelector('#trBrowse [data-open-trash]'), status === 200);
+    env.doc.querySelector('.tr-b-notice .tr-b-arrow').dispatchEvent({ type: 'click' });
+    assert.ok(!env.doc.querySelector('.tr-b-notice'));
+    assert.strictEqual(env.window.location.hash, '');
+  }
+});
+
+test('a failed receipt lookup offers a retry instead of claiming the entry is absent', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?stream=phone#090000_60');
+  const notice = () => env.doc.querySelector('.tr-b-notice');
+  const pending = notice().textContent;
+  env.segmentGetRequests[0].resolveStatus(500, {});
+  await env.flushHashchanges();
+  assert.notStrictEqual(notice().textContent, pending);
+  notice().querySelector('[role="status"] button').dispatchEvent({ type: 'click' });
+  assert.strictEqual(notice().textContent, pending);
+  env.segmentGetRequests[1].resolveStatus(404, {});
+  await env.flushHashchanges();
+  assert.ok(!notice().querySelector('[role="status"] button'));
+  assert.ok(notice().textContent.includes('Segment not found'));
+});
+
+test('a trash receipt on first read or a later poll replaces the entry and clears its actions', async () => {
+  for (const poll of [false, true]) {
+    const segment = { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16',
+      kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } };
+    const env = await createEnvironment('https://journal.example/app/memories/20261210?from=660',
+      'pending', false, [segment], { audioRanges: [] });
+    env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+    if (poll) {
+      await env.releasePendingSegmentGets('pending', {
+        ...segment, segment_key: segment.key, day: '20261210', parts: { typed_words: true },
+        glow: { id: 'waiting', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000, items: [] },
+      });
+      assert.strictEqual(env.intervals.size, 1);
+      for (const callback of env.intervals.values()) callback();
+    }
+    await env.releasePendingSegmentGets('analyzed', { trash: { erase_at: '2026-12-17T09:00:00Z' } });
+    assert.ok(env.doc.querySelector('#trBrowse [data-open-trash]'));
+    assert.ok(!env.doc.querySelector('#trBrowse .tr-b-row'));
+    assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+    assert.ok(!isDeleteBtnVisible(env.doc));
+    assert.strictEqual(env.intervals.size, 0);
+  }
+});
+
+async function pendingNeighbour() {
+  const other = { stream: 'photos', key: '114800_300', start: '11:48', end: '11:53', types: ['audio', 'image'] };
+  const live = { segments: [SHOT_SEGMENTS[0], other] };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660',
+    'analyzed', false, null, { journalClock: clockAt(), journalFormat: shotFormat(),
+      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { screen: 'analyzed' }, chunks: [shotChunk('searchable', 'frame')],
+    image_files: { 'screenshot_screen.png': '/app/transcripts/api/media/shot.png' },
+  });
+  env.doc.querySelector('.tr-entry-shot-open').dispatchEvent({ type: 'click', stopPropagation() {} });
+  assert.ok(env.doc.getElementById('trImageModal'));
+  env.doc.dispatchEvent({ type: 'keydown', key: 'ArrowRight', stopPropagation() {}, preventDefault() {} });
+  await env.flushHashchanges();
+  const pending = env.segmentGetRequests.at(-1);
+  assert.ok(pending.url.includes(other.key), pending.url);
+  return { env, pending, other };
+}
+
+test('back dismisses the viewer and cancels a neighbouring image', async () => {
+  const { env, pending } = await pendingNeighbour();
+  env.history.back();
+  await env.flushHashchanges();
+  assert.ok(pending.aborted);
+  assert.ok(!env.doc.getElementById('trImageModal'));
+  assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+});
+
+test('today refresh retires a neighbouring image even when the original selection survives', async () => {
+  const { env, pending, other } = await pendingNeighbour();
+  other.types = ['audio'];
+  for (const callback of env.intervals.values()) callback();
+  await env.flushHashchanges();
+  assert.ok(pending.aborted);
+  assert.ok(!env.doc.getElementById('trImageModal'));
+});
+
+test('an old analysis poll cannot draw private media over a replacement with the same identity', async () => {
+  const live = { segments: [{ stream: 'photos', key: '114500_300', start: '11:45', end: '11:50',
+    types: ['audio', 'image'], data_state: { audio: 'analyzed', image: 'analyzing' } }] };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660',
+    'analyzed', true, null, { journalClock: clockAt(),
+      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: live.segments[0].data_state });
+  assert.strictEqual(env.intervals.size, 2);
+  const [refresh, poll] = [...env.intervals.values()];
+  poll();
+  await env.flushHashchanges();
+  const pending = env.segmentGetRequests.at(-1);
+  live.segments[0].types = ['audio'];
+  live.segments[0].data_state = { audio: 'analyzed' };
+  refresh();
+  await env.flushHashchanges();
+  assert.strictEqual(env.segmentGetRequests.length, 3);
+  env.segmentGetRequests.at(-1).resolve('analyzed', { chunks: [{ type: 'audio', time: '11:45:00', timestamp: 0, text: 'new voice' }] });
+  await env.flushHashchanges();
+  const current = env.doc.querySelector('.tr-entry-audio');
+  assert.ok(current, env.doc.getElementById('trPanel').textContent.slice(0, 260));
+  pending.resolve('analyzed', { data_state: { image: 'analyzed' }, chunks: [{ type: 'image', time: '11:45:00', markdown: 'old picture' }] });
+  await env.flushHashchanges();
+  assert.strictEqual(env.doc.querySelector('.tr-entry-audio'), current);
+  assert.ok(!env.doc.getElementById('trPanel').textContent.includes('old picture'));
+});
+
+test('today refresh keeps a selected entry across arrivals and clears it on removal', async () => {
+  const live = { segments: [{ stream: 'room', key: '114500_300', start: '11:45', end: '11:50', types: ['audio'] }] };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660',
+    'analyzed', false, null, { journalClock: clockAt(),
+      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
+  const tick = async () => {
+    for (const callback of env.intervals.values()) callback();
+    await new Promise(r => setTimeout(r, 10));
+  };
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed');
+  live.segments.push({ ...live.segments[0], stream: 'desk' });
+  await tick();
+  assert.strictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-row').length, 2);
+  assert.ok(env.window.location.hash);
+  live.segments.shift();
+  await tick();
+  assert.ok(!env.window.location.hash);
+  assert.ok(env.doc.getElementById('trBrowseNav').hidden);
 });
 
 async function run() {

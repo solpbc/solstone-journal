@@ -1,0 +1,16 @@
+{
+  "description": "Status shown while the memories journal route loads on first paint.",
+  "context": "Status shown while the memories journal route loads on first paint.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 60,
+  "source_revision": "ce59f6332239559bf2a30dd42cb7490486ddc7955364aada1cca36d20ff0dc8f",
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

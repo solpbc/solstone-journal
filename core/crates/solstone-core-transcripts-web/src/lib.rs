@@ -199,9 +199,23 @@ fn router_with_dependencies_and_speech(
         delete::sweep_trash(&journal_root);
     }
     Router::new()
+        .route("/app/memories/", get(shell::root))
+        .route("/app/memories/workspace", get(shell::memories_workspace))
+        .route("/app/memories/{day}", get(shell::day))
         .route("/app/transcripts/", get(shell::root))
         .route("/app/transcripts/workspace", get(shell::workspace))
         .route("/app/transcripts/static/transcripts.js", get(shell::script))
+        .route(
+            "/app/transcripts/static/day-browser.js",
+            get(|| async {
+                Response::builder()
+                    .header(header::CONTENT_TYPE, SCRIPT.content_type)
+                    .body(Body::from(include_str!(
+                        "../assets/transcripts/day-browser.js"
+                    )))
+                    .expect("day browser response builds")
+            }),
+        )
         .route("/app/transcripts/{day}", get(shell::day))
         .route("/app/transcripts/api/open-day", get(shell::open_day))
         .route("/app/transcripts/api/index", get(calendar::index))
@@ -364,10 +378,10 @@ impl TranscriptError {
     }
 }
 
-fn workspace_response() -> Response {
+fn workspace_response(bytes: &'static [u8]) -> Response {
     Response::builder()
         .header(header::CONTENT_TYPE, WORKSPACE.content_type)
-        .body(Body::from(WORKSPACE.bytes))
+        .body(Body::from(bytes))
         .expect("workspace response builds")
 }
 
