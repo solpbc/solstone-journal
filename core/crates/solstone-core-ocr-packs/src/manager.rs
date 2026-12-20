@@ -678,6 +678,8 @@ impl HostOcrPackManager {
     /// retired concurrently with a claim.
     pub fn ensure_claim(&self, scope: &JournalScope, pack_id: &str) -> Result<bool, OcrPackError> {
         let pack = self.require_active_pack(pack_id)?;
+        // Fail closed on corrupt/future state.json BEFORE creating any lock or directory.
+        let _ = read_state_read_only(&self.paths)?;
         let generation = pack.to_artifact_generation()?;
         let gen_key = generation.key();
         let gen_dir = generation.directory(&self.paths.generations_root());
@@ -697,17 +699,22 @@ impl HostOcrPackManager {
                 .map_err(Into::into)
             }
             Err(OcrPackError::Busy(_)) => {
-                // `install.lock` is held: only add a shared claim if the lock holder is an
-                // active transfer for THIS pack (not a concurrent retirement/GC).
-                let active_for_pack = read_job_read_only(&self.paths)
-                    .ok()
-                    .flatten()
-                    .is_some_and(|job| job.pack_id == pack.pack_id);
-                if !active_for_pack {
-                    return Ok(false);
-                }
+                // `install.lock` is held: inside `state.json.lock`, re-verify that an active
+                // transfer for THIS exact pack and operation_id is live (never a stale job
+                // or concurrent retirement/GC) before recording a shared claim.
                 update_state(&self.paths, |state| {
-                    let rec = state.packs.entry(pack.pack_id.clone()).or_default();
+                    let Some(job) = read_job_read_only(&self.paths) else {
+                        return Ok(false);
+                    };
+                    if job.pack_id != pack.pack_id {
+                        return Ok(false);
+                    }
+                    let Some(rec) = state.packs.get_mut(&pack.pack_id) else {
+                        return Ok(false);
+                    };
+                    if rec.active_operation_id.as_deref() != Some(job.operation_id.as_str()) {
+                        return Ok(false);
+                    }
                     let inserted = rec.claims.insert(scope.clone());
                     rec.deferred_gc_keys.remove(&gen_key);
                     rec.last_cancel_operation_id = None;
@@ -1072,7 +1079,11 @@ impl HostOcrPackManager {
             }
         }
 
-        generation.seal(gen_dir).map_err(|err| {
+        let seal_result = generation.seal(gen_dir);
+        // Drop level-3 `hold_write` BEFORE acquiring level-2 `state.json.lock` via
+        // `record_failure` so lock ordering stays strictly acyclic (1 -> 2 -> 3).
+        drop(_write_lock);
+        if let Err(err) = seal_result {
             let _ = self.record_failure(
                 &pack.pack_id,
                 FailureRecord {
@@ -1082,9 +1093,11 @@ impl HostOcrPackManager {
                     available_bytes: None,
                 },
             );
-            OcrPackError::Integrity(format!("seal {}: {err}", pack.pack_id))
-        })?;
-        drop(_write_lock);
+            return Err(OcrPackError::Integrity(format!(
+                "seal {}: {err}",
+                pack.pack_id
+            )));
+        }
 
         // Clean up staged fetch copies once sealed into the immutable generation.
         for (_, source_path) in &staged_sources {
@@ -1143,6 +1156,7 @@ impl HostOcrPackManager {
             rec.last_cancel_operation_id = Some(expected_operation_id.to_owned());
             let still_claimed_elsewhere = !rec.claims.is_empty();
             if !still_claimed_elsewhere {
+                rec.active_operation_id = None;
                 rec.one_shot_metered_override = false;
             }
             Ok(CancelPackOutcome::Cancelled {
@@ -1265,20 +1279,29 @@ impl HostOcrPackManager {
             });
         };
 
-        // Re-check state.json strictly AFTER acquiring install.lock so a concurrent
-        // fast-path claim or ensure_claim from another journal can never have its
-        // sealed generation deleted out from under it.
-        let fresh_state = read_state_read_only(&self.paths)?;
-        let still_unclaimed_for_gc = fresh_state
-            .packs
-            .get(&pack.pack_id)
-            .is_some_and(|rec| rec.claims.is_empty() && rec.deferred_gc_keys.contains(&gen_key));
+        // Re-check state.json strictly AFTER acquiring install.lock (inside state.json.lock)
+        // and clear any stale job.json / active_operation_id from a prior crashed transfer so
+        // no concurrent `ensure_claim` `Busy` arm can race with retirement.
+        if self.paths.job_file().exists() {
+            remove_job(&self.paths);
+        }
+        let (still_unclaimed_for_gc, has_other_claims) = update_state(&self.paths, |state| {
+            for rec in state.packs.values_mut() {
+                rec.active_operation_id = None;
+            }
+            let Some(rec) = state.packs.get(&pack.pack_id) else {
+                return Ok((false, false));
+            };
+            let has_claims = !rec.claims.is_empty();
+            let unclaimed_for_gc = !has_claims && rec.deferred_gc_keys.contains(&gen_key);
+            Ok((unclaimed_for_gc, has_claims))
+        })?;
         if !still_unclaimed_for_gc {
             return Ok(RemovePackReport {
                 removed_claim,
                 reclaimed_bytes: 0,
                 deferred_reclaim: false,
-                shared_with_other_journals: true,
+                shared_with_other_journals: has_other_claims,
             });
         }
 
@@ -1611,6 +1634,18 @@ impl HostOcrPackManager {
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         if let Some(flag) = cancels.get(pack_id) {
+            flag.store(true, Ordering::Release);
+        }
+    }
+
+    /// Signal every active in-process download on this manager to stop promptly for process
+    /// shutdown while preserving verified `.part` checkpoints and all journal claims.
+    pub fn signal_all_cancels_for_shutdown(&self) {
+        let cancels = self
+            .active_cancels
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        for flag in cancels.values() {
             flag.store(true, Ordering::Release);
         }
     }

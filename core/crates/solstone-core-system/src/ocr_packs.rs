@@ -721,18 +721,13 @@ mod desktop {
             }
         }
 
-        /// Request cancellation of active transfers immediately before joining coordinator tasks
-        /// so shutdown never stalls waiting on a slow HTTP transfer.
+        /// Request cancellation of active in-process transfers immediately before joining
+        /// coordinator tasks so shutdown never stalls waiting on a slow HTTP transfer
+        /// (preserving verified `.part` checkpoints and any other journal's claims).
         pub fn request_cancel_for_shutdown(&self) {
             self.stopping.store(true, Ordering::Release);
             self.wake.notify_waiters();
-            if let Ok(scope) = self.scope_for(&self.journal_root) {
-                for pack in self.manager.catalog().active_packs() {
-                    let _ = self
-                        .manager
-                        .cancel_inflight_if_unclaimed_elsewhere(&scope, &pack.pack_id);
-                }
-            }
+            self.manager.signal_all_cancels_for_shutdown();
         }
 
         /// Signal active transfers to stop and join background worker threads within `timeout`.
@@ -1085,6 +1080,21 @@ mod desktop {
                     pack.primary_language_tag(),
                     &policy,
                     &updated,
+                ));
+            }
+            if matches!(
+                snap.state,
+                op::OcrPackState::Downloading | op::OcrPackState::Verifying
+            ) {
+                let _ = self.manager.ensure_claim(&scope, &pack.pack_id);
+                let current = self
+                    .manager
+                    .probe(&scope, &pack.pack_id, &policy)
+                    .map_err(Self::map_pack_error)?;
+                return Ok(self.format_settings_snapshot(
+                    pack.primary_language_tag(),
+                    &policy,
+                    &current,
                 ));
             }
             // Synchronous pre-flight checks metered hold AND disk space so 409 metered_hold /

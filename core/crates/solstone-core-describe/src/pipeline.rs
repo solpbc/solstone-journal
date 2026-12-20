@@ -526,6 +526,8 @@ fn run_prepared(
             (decoded, true)
         }
     };
+    // Refresh recipe_id after metadata walk in case the text gate triggered regional->bundled fallback.
+    let recipe_id = ocr_factory.recipe_id();
     // When the first frame matched, the previous segment's row stands in for it and the
     // frames kept after it are described as usual. Otherwise nothing is carried.
     let mut carried_row = match (&carry, decoded.carried_frame) {

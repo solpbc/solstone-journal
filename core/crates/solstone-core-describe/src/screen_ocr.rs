@@ -2662,6 +2662,58 @@ mod tests {
     }
 
     #[test]
+    fn run_worker_and_streaming_ocr_refresh_sidecar_recipe_id_after_fallback_create() {
+        struct FallbackFactory {
+            fell_back: bool,
+        }
+        impl OcrWorkerFactory for FallbackFactory {
+            fn recipe_id(&mut self) -> String {
+                if self.fell_back {
+                    "bundled-recipe".to_owned()
+                } else {
+                    "regional-recipe".to_owned()
+                }
+            }
+            fn create(&mut self) -> Result<Option<Box<dyn OcrWorker>>, OcrFailure> {
+                self.fell_back = true;
+                Ok(Some(Box::new(FakeWorker {
+                    result: Ok(Vec::new()),
+                    calls: 0,
+                })))
+            }
+        }
+
+        // Batch path (`run_worker_with_factory`) refreshes sidecar.recipe_id after create().
+        let (mut sidecar, frames) = expected_with_frames();
+        let mut factory = FallbackFactory { fell_back: false };
+        sidecar.recipe_id = factory.recipe_id();
+        assert_eq!(sidecar.recipe_id, "regional-recipe");
+        run_worker_with_factory(
+            &mut sidecar,
+            &frames,
+            &BTreeSet::new(),
+            &mut factory,
+            &|| false,
+        );
+        assert_eq!(sidecar.recipe_id, "bundled-recipe");
+
+        // Streaming path (`StreamingOcr::feed`) refreshes sidecar.recipe_id after create().
+        let (mut stream_sidecar, stream_frames) = expected_with_frames();
+        let mut stream_factory = FallbackFactory { fell_back: false };
+        stream_sidecar.recipe_id = stream_factory.recipe_id();
+        let mut streaming = StreamingOcr::new();
+        streaming.feed(
+            &mut stream_sidecar,
+            0,
+            &stream_frames[0].png,
+            false,
+            &mut stream_factory,
+        );
+        streaming.finish(&mut stream_sidecar, &mut stream_factory);
+        assert_eq!(stream_sidecar.recipe_id, "bundled-recipe");
+    }
+
+    #[test]
     fn protocol_and_timeout_failures_latch_and_leave_later_frames_not_run() {
         for failure in [OcrFailure::Protocol, OcrFailure::Timeout] {
             let (mut sidecar, frames) = expected_with_frames();

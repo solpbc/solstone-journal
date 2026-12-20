@@ -1079,6 +1079,80 @@ fn ensure_claim_protects_shared_pack_from_remove_and_preflight_catches_low_disk(
     assert!(manager.acquire_installed_pack("te").unwrap().is_none());
 }
 
+#[test]
+fn ensure_claim_busy_arm_requires_matching_active_job_and_fails_closed_on_corrupt_state() {
+    use crate::store::{JobPhase, JobRecord, remove_job, write_job};
+    use solstone_core_journal_io::{LockOptions, hold_lock};
+
+    let dir = TempDir::new().unwrap();
+    let paths = test_paths(&dir);
+    let (catalog, payloads) = synthetic_catalog_and_payloads();
+    let manager = HostOcrPackManager::new(
+        paths.clone(),
+        catalog,
+        Arc::new(PathKeyedFakeAuthority),
+        Arc::new(DirectFakeTransport::new(payloads)),
+        Arc::new(StaticMeteredProvider(MeteredConnectionState::Unmetered)),
+        Arc::new(FakeDisk {
+            available: Ok(100 * 1024 * 1024),
+            same_vol: true,
+        }),
+    );
+
+    // 1. Corrupt state.json fails closed BEFORE creating cache_root / install.lock.
+    fs::create_dir_all(&paths.state_root).unwrap();
+    fs::write(paths.state_file(), b"{corrupt").unwrap();
+    assert!(matches!(
+        manager.ensure_claim(&scope("j2"), "te"),
+        Err(OcrPackError::Store(StoreError::CorruptState { .. }))
+    ));
+    assert!(!paths.cache_root.exists());
+
+    // Reset state.json cleanly and hold `install.lock` to exercise the `Busy` arm.
+    fs::remove_file(paths.state_file()).unwrap();
+    fs::create_dir_all(&paths.cache_root).unwrap();
+    let _lock = hold_lock(
+        paths.install_lock_target(),
+        LockOptions {
+            timeout: std::time::Duration::ZERO,
+            ..LockOptions::default()
+        },
+    )
+    .unwrap();
+
+    // 2. Without matching job.json + active_operation_id, Busy arm refuses to insert claim.
+    assert!(!manager.ensure_claim(&scope("j2"), "te").unwrap());
+
+    // 3. Stale job.json with mismatched active_operation_id also refuses to insert claim.
+    write_job(
+        &paths,
+        &JobRecord {
+            pack_id: "te".into(),
+            operation_id: "op:7".into(),
+            phase: JobPhase::Downloading,
+            downloaded_bytes: 10,
+            total_bytes: 100,
+        },
+    )
+    .unwrap();
+    assert!(!manager.ensure_claim(&scope("j2"), "te").unwrap());
+
+    // 4. Matching active_operation_id + job.json registers j2's shared claim cleanly.
+    crate::store::update_state(&paths, |state| {
+        let rec = state.packs.entry("te".into()).or_default();
+        rec.active_operation_id = Some("op:7".into());
+        rec.claims.insert(scope("j1"));
+        Ok(())
+    })
+    .unwrap();
+    assert!(manager.ensure_claim(&scope("j2"), "te").unwrap());
+    let snap = manager
+        .probe(&scope("j2"), "te", &JournalOcrPackPolicy::default())
+        .unwrap();
+    assert!(snap.claimed_by_journal);
+    remove_job(&paths);
+}
+
 #[cfg(all(test, feature = "full-tests"))]
 #[cfg(feature = "runtime-fetch-test")]
 mod full_suite {

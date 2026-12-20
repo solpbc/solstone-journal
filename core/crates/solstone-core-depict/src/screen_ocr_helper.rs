@@ -1008,6 +1008,19 @@ mod tests {
         assert_eq!(regional_args[6], "--pack-id");
         assert_eq!(regional_args[7], "te");
         assert_eq!(regional_args[8], "--pack-dir");
+
+        // Stripping the regional override restores bundled hashes and recipe_id while
+        // preserving the exact resolved executable and asset paths (zero current_exe fallback).
+        let stripped = regional.clone().without_regional_pack();
+        assert!(stripped.regional_pack.is_none());
+        assert_eq!(stripped.executable, bundled.executable);
+        assert_eq!(stripped.asset_dir, bundled.asset_dir);
+        assert_eq!(stripped.runtime_root, bundled.runtime_root);
+        assert_eq!(stripped.runtime_library, bundled.runtime_library);
+        assert_eq!(stripped.expected_ready, bundled.expected_ready);
+        let stripped_resolver = StaticResolver(Some(stripped));
+        let mut stripped_factory = ResolvedWorkerFactory::new(&stripped_resolver);
+        assert_eq!(stripped_factory.recipe_id(), bundled_factory.recipe_id());
         assert_eq!(regional_args[9], abs("cache/g-abcd").as_os_str());
 
         let mut empty_id = regional.clone();
