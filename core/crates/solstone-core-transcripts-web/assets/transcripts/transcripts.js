@@ -3395,6 +3395,7 @@
     }
 
     function loadSegmentContent(seg, requestedTabId = null) {
+      const fresh = !!currentSegmentAbort;
       currentSegmentAbort?.abort();
       stopAnalyzePoller();
       currentSegmentAbort = new AbortController();
@@ -3427,8 +3428,9 @@
       panel.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.segment'), busy: false });
       panel.classList.add('loading');
 
-      return dayRead(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal })
+      return dayRead(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal, fresh })
         .then(data => {
+          if (signal.aborted) return null;
           const bodyPromise = isBodySummarySegment(seg)
             ? fetchDayBodyWindow(signal)
             : fetchSegmentBodyWindow(seg, signal, data.capture_zone);
@@ -3437,7 +3439,7 @@
             .catch(() => data);
         })
         .then(data => {
-          if (!selectedSegment || selectedSegment.key !== segmentToken || selectedSegment.stream !== seg.stream) {
+          if (signal.aborted || !selectedSegment || selectedSegment.key !== segmentToken || selectedSegment.stream !== seg.stream) {
             return;
           }
           panel.classList.remove('loading');
@@ -3469,7 +3471,7 @@
           if (err.name === 'AbortError') {
             return;
           }
-          if (!selectedSegment || selectedSegment.key !== segmentToken || selectedSegment.stream !== seg.stream) {
+          if (signal.aborted || !selectedSegment || selectedSegment.key !== segmentToken || selectedSegment.stream !== seg.stream) {
             return;
           }
           panel.classList.remove('loading');
@@ -3762,6 +3764,9 @@
                 return;
               }
               renderSegmentTimeline(segmentData, false, true, pane, false, false);
+              if (browser?.active() && activeTab === tabId && linkedMoment && !linkedMoment.cued) {
+                browser.revealMoment(pane, linkedMoment, revealBoundedEntry);
+              }
             })
             .catch(() => {
               if (!selectedSegment || selectedSegment.key !== segmentToken) {
@@ -3795,6 +3800,9 @@
         contentEl.scrollTop = 0;
         if (tabId === 'md-screen_text') browser.indexMinutes(pane, revealBoundedEntry);
       }
+      if (browser?.active() && linkedMoment && !linkedMoment.cued && tabId !== 'screen') {
+        browser.revealMoment(pane, linkedMoment, revealBoundedEntry);
+      }
       if (linkedMoment?.reveal?.pane === pane) {
         linkedMoment.reveal.entry.scrollIntoView({ block: 'center' });
         linkedMoment.reveal = null;
@@ -3826,6 +3834,7 @@
     }
 
     function renderTrashSegmentButton() {
+      if (browser?.active()) return '';
       const label = window.JournalI18n.render('journal.window.transcripts.state.action.move.to.trash');
       return `<button type="button" class="tr-trash-segment-action">${escapeHtml(label)}</button>`;
     }
@@ -9692,7 +9701,7 @@
 
     // What a read of the day drew from, to tell a changed day from the same one.
     function dayShape(data) {
-      return JSON.stringify([data.audio || [], data.screen || [], data.segments || []]);
+      return JSON.stringify([data.revision, data.audio || [], data.screen || [], data.segments || []]);
     }
 
     // The owner is in the middle of something a redraw would disturb.
@@ -9830,7 +9839,10 @@
       readTodayAgain();
     });
 
+    let browserRevision;
+    let returningRange;
     function useBrowserInventory(data) {
+      browserRevision = data.revision;
       allSegments = data.segments.filter(seg => !seg.location_only);
       locationSegments = data.segments.filter(seg => seg.location_only);
       locationLoad = 'ready';
@@ -9916,6 +9928,14 @@
             range = { start, end: start + DEFAULT_LEN };
           }
         }
+
+        if (!browser?.active() && returningRange?.day === day) {
+          range = returningRange.range;
+          timelineStart = Math.min(timelineStart, range.start);
+          timelineEnd = Math.max(timelineEnd, range.end);
+          ppm = height / (timelineEnd - timelineStart);
+        }
+        returningRange = null;
 
         // Build the grid and render timeline
         if (!browser?.active()) {
@@ -10331,21 +10351,23 @@
     function browseKind(seg) {
       if (seg.locationRow) return 'location';
       if (isFolderSegment(seg)) return 'folder';
-      if (isShotMoment(seg)) return 'screenshots';
-      if (isPhotoSegment(seg)) return 'image';
+      if (seg.visual?.kind === 'screenshot' || isShotMoment(seg)) return 'screenshots';
+      if (isPhotoSegment(seg) && (seg.visual || !seg.timing || seg.types?.includes('image'))) return 'image';
       if (desktopActivityOnlySegments([seg]).length) return 'desktop activity';
+      if (!seg.types?.length && !isWrittenOrUnplaced(seg) && !isGlowSegment(seg)) return 'unknown';
       return pillKind(seg);
     }
     function browseLabel(seg) {
       const kind = browseKind(seg);
       const type = ({ both: 'audio + screen', browser: 'pages', markdown: 'import', image: 'photo' })[kind] || kind;
       const device = humanizeStreamName(seg.stream);
+      if (kind === 'unknown') return device || window.JournalI18n.render('journal.window.transcripts.browse.unknown');
       if (!device) return segmentTypeLabel(type);
       return shouldOmitStreamType(seg.stream, type) ? device : device + ' · ' + segmentTypeLabel(type);
     }
     const browser = document.getElementById('trBrowse') && window.TranscriptBrowser.mount(ctx, {
       state: () => ({
-        day, dayLoad, locationLoad, range, selected: selectedSegment, picking: segPick.on,
+        day, dayLoad, locationLoad, range, today: day === journalToday(), revision: browserRevision, selected: selectedSegment, picking: segPick.on,
         segments: allSegments, locations: locationSegments, events: dayBodyWindow?.events || [],
       }),
       clock: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
@@ -10353,6 +10375,7 @@
       title: seg => importItemLabel(seg) || segmentTimelineState(seg).label || '',
       stateLabel: seg => segmentTimelineState(seg).label,
       read: dayRead,
+      sourceLabel: source => source === '@body' ? window.JournalI18n.render('journal.window.transcripts.browse.body') : humanizeStreamName(source),
       retryLocation() {
         loadLocationData();
         browser.sync('location');
@@ -10370,7 +10393,10 @@
         currentSegmentAbort?.abort();
         resetSegmentSelection();
       },
-      reload: () => changeDay(day, true),
+      reload(start, length) {
+        if (!browser.active()) returningRange = { day, range: { start, end: start + length } };
+        changeDay(day, true);
+      },
     });
     browser?.sync('history');
 
@@ -11041,6 +11067,7 @@
     }
 
     function showDeleteSegmentModal(segs = selectedSegment ? [selectedSegment] : null) {
+      if (browser?.active()) return;
       if (!segs || !segs.length) return;
       readOriginalsInTrash();
 

@@ -4934,6 +4934,73 @@ test('browser is opt-in, and selecting a location uses the same reader', async (
   assert.ok(!new URL(env.window.location.href).searchParams.has('view'));
 });
 
+test('browser suppresses trash on a failed recording, even after reopening that same recording while loading', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=660');
+  const open = () => env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  open();
+  await env.flushHashchanges();
+  open();
+  await env.flushHashchanges();
+  assert.strictEqual(env.segmentGetRequests.length, 2);
+  env.segmentGetRequests.at(-1).resolve('failed_final', {
+    chunks: [], data_state: { audio: 'failed_final' }, processing_reason_code: { audio: 'corrupt_input' }
+  });
+  await new Promise(r => setTimeout(r, 15));
+  assert.ok(env.doc.querySelector('#trPanel a[href="/app/health/#backup"]'));
+  assert.strictEqual(env.doc.querySelector('#trPanel .tr-trash-segment-action'), null);
+  env.doc.getElementById('trDeleteBtn').dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.doc.getElementById('trDeleteSegmentModal').style.display, 'none');
+});
+
+test('browser steps an unaligned window, and ignores delayed previews on either outcome', async () => {
+  for (const fail of [false, true]) {
+    let finish;
+    const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=690',
+      'analyzed', false, null, {
+        visibleTiles: true,
+        previewAnswer: picks => new Promise((resolve, reject) => {
+          finish = () => fail ? reject(new Error('late failure')) : resolve(picks.map(([stream, key]) => ({
+            stream, key, lines: [{ text: 'old cue' }],
+          })));
+        })
+      });
+    for (let i = 0; i < 100 && !finish; i++) await new Promise(r => setTimeout(r, 10));
+    assert.ok(finish);
+    env.doc.querySelector('#trBrowse .tr-b-arrow').dispatchEvent({ type: 'click' });
+    assert.strictEqual(new URL(env.window.location.href).searchParams.get('at'), '630');
+    finish();
+    await new Promise(r => setTimeout(r, 15));
+    assert.ok(env.doc.querySelector('.tr-b-blank'));
+    assert.ok(env.doc.querySelector('.tr-b-failed').hidden);
+    assert.ok(!env.doc.querySelector('#trBrowse').textContent.includes('old cue'));
+    env.history.back();
+    await env.flushHashchanges();
+    assert.strictEqual(new URL(env.window.location.href).searchParams.get('at'), '690');
+    assert.strictEqual(env.doc.querySelectorAll('.tr-b-row').length, 3);
+  }
+});
+
+test('today refresh keeps a selected entry across arrivals and clears it on removal', async () => {
+  const live = { segments: [{ stream: 'room', key: '114500_300', start: '11:45', end: '11:50', types: ['audio'] }] };
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=660',
+    'analyzed', false, null, { journalClock: clockAt(),
+      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
+  const tick = async () => {
+    for (const callback of env.intervals.values()) callback();
+    await new Promise(r => setTimeout(r, 10));
+  };
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed');
+  live.segments.push({ ...live.segments[0], stream: 'desk' });
+  await tick();
+  assert.strictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-row').length, 2);
+  assert.ok(env.window.location.hash);
+  live.segments.shift();
+  await tick();
+  assert.ok(!env.window.location.hash);
+  assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+});
+
 async function run() {
   for (const t of tests) {
     runningTest = t.name;

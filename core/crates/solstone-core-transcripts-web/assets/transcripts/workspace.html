@@ -4624,11 +4624,19 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   margin-bottom: 4px;
 }
 .tr-browsing .tr-day-title { flex: 1; }
-@container (min-width: 510px) {
-  .tr-browsing .tr-day-head { position: absolute; inset: 4px auto auto 4px; max-width: calc(100% - 340px); }
+.tr-b-top { display: contents; }
+@container (min-width: 346px) {
+  .tr-browsing .tr-b-top { display: flex; flex-wrap: wrap; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 4px; }
+  .tr-browsing .tr-day-head { flex: 1 1 156px; margin-bottom: 0; }
   .tr-browsing .tr-browse-toggle { order: -1; }
   .tr-browsing .tr-day-title { background: var(--paper); border-radius: 6px; }
   .tr-browsing .tr-day-latest { padding: 4px; }
+}
+@container (346px <= width < 510px) {
+  .tr-browsing .tr-day-head { flex-basis: 72px; padding: 0; }
+  .tr-browsing .tr-browse-toggle { font-size: .8rem; max-width: 80px; padding: 3px 6px; }
+  .tr-browsing .date-nav-content__trigger { font-size: .9rem; padding-inline: 5px; }
+  .tr-browsing .date-nav-content__bar { gap: 4px; }
 }
 .tr-browsing .tr-day-zones { margin-bottom: 4px; }
 .tr-browsing .tr-card {
@@ -4706,8 +4714,12 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 }
 #trBrowse > :is(.tr-b-bar,.tr-b-lines,.tr-b-failed) { border-bottom: 1px solid var(--hairline); padding: 2px 6px; }
 #trBrowse .tr-b-sources { display: flex; gap: 5px; align-items: center; flex: 1; max-width: 52%; }
+.tr-b-count { flex: none; white-space: nowrap; }
 #trBrowse .tr-b-count { color: var(--ink-soft); font-weight: 400; }
-.tr-b-views { gap: 0; }
+.tr-b-views { gap: 0; margin-inline-start: auto; }
+#trBrowse .tr-b-sources { min-width: min(112px, 42%); text-align: start; }
+#trBrowse .tr-b-sources .tr-b-source { font-size: inherit; color: inherit; font-weight: inherit; }
+#trBrowse .tr-b-sources .tr-b-count { margin-inline-start: auto; }
 #trBrowse .tr-b-views button { padding-inline: 6px; }
 #trBrowse .tr-b-time { font-weight: 650; font-size: 1.04rem; }
 .tr-browsing :is(#trBrowse,.tr-b-aside,#trBrowseNav,.tr-b-dialog) button.tr-b-arrow { font-size: 1.5rem; }
@@ -4725,16 +4737,16 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 }
 .tr-b-mark { position: absolute; min-width: 2px; min-height: 1px; background: var(--ink-soft); }
 .tr-b-mark[data-kind=audio] { background: var(--success); }
-.tr-b-mark[data-kind=screen], .tr-b-mark[data-kind=folder] { background: var(--warn); }
+.tr-b-mark[data-kind=screenshots], .tr-b-mark[data-kind=screen], .tr-b-mark[data-kind=folder] { background: var(--warn); }
 .tr-b-mark[data-kind=both] { background: linear-gradient(var(--success) 50%,var(--warn) 50%); }
-.tr-b-mark[data-kind=body], .tr-b-mark[data-kind=location] { background: var(--danger); }
+.tr-b-mark[data-kind=body], .tr-b-mark[data-kind=location] { background: var(--ink-soft); }
 .tr-b-mark[data-kind=glow], .tr-b-mark[data-kind=markdown] { background: var(--orange); }
 .tr-b-region { position: absolute; inset-block: 0; box-shadow: inset 0 0 0 2px var(--ink); background: color-mix(in srgb, var(--orange) 18%, transparent); }
 #trBrowse input.tr-b-slider { position: absolute; inset: 0 0 auto; width: 100%; height: 46px; padding: 0; margin: 0; opacity: .01; cursor: ew-resize; }
 .tr-b-coverage:focus-within .tr-b-marks { outline: 2px solid var(--orange-ink); }
 .tr-b-tip { position: absolute; background: var(--ink); color: var(--paper); top: 6px; padding: 6px 9px; border-radius: 6px; pointer-events: none; }
 .tr-b-strip { display: flex; flex: none; overflow-x: auto; gap: 5px; padding: 3px 8px; position: relative; }
-.tr-b-scroll { flex: 1 0 120px; overflow: auto; min-height: 0; overscroll-behavior: contain; }
+.tr-b-scroll { scrollbar-gutter: stable; flex: 1 0 120px; overflow: auto; min-height: 0; overscroll-behavior: contain; }
 .tr-b-media, .tr-b-hint { display: grid; position: relative; place-items: center; overflow: hidden; border-radius: 5px; }
 .tr-b-glyph { color: var(--ink-soft); }
 [data-kind=audio] .tr-b-glyph { color: var(--success); }
@@ -4758,6 +4770,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-b-copy, .tr-b-words { display: grid; min-width: 0; gap: 2px; }
 .tr-b-clock, .tr-b-source, .tr-b-by { font-size: .81rem; color: var(--ink-soft); font-weight: 450; }
 .tr-b-source, .tr-b-cue { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tr-b-by { font-style: italic; }
 .tr-b-cue { font-size: 1rem; color: var(--ink); font-weight: 450; }
 .tr-b-cards, .tr-b-hours { display: grid; gap: 7px; padding: 8px; grid-template-columns: repeat(auto-fit,minmax(min(100%, 145px),1fr)); }
 .tr-b-hours { grid-template-columns: repeat(auto-fit,minmax(min(100%, 95px),1fr)); }
@@ -4795,6 +4808,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 </style>
 
 <div class="tr-wrap">
+  <div class="tr-b-top">
   <div data-date-nav data-date-nav-keep-search></div>
   <div class="tr-day-head">
     <div class="tr-day-title">
@@ -4803,6 +4817,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
     </div>
     <button type="button" id="trBrowseToggle" class="tr-browse-toggle" aria-controls="trBrowse">{{journal.window.transcripts.browse.try}}</button>
     <button type="button" id="trStretchBtn" class="tr-stretch-btn" hidden><span data-stretch-icon aria-hidden="true"></span><span data-stretch-label></span></button>
+  </div>
   </div>
   <p class="tr-day-zones" id="trDayZones" hidden></p>
   <!-- The key for both rails: each kind the day draws, and nothing else -->

@@ -42,6 +42,7 @@
 
   const batchLimit = 24;
   function provenance(cue) {
+    if (cue.provenance === 'metadata') return window.JournalI18n.render('journal.window.transcripts.folder.details.only');
     if (cue.provenance === 'described') return render('generated');
     if (cue.provenance === 'extracted') return render('screen');
     return '';
@@ -51,6 +52,10 @@
     const pairs = rows.map(r => [r.seg.stream, r.seg.key]);
     const query = new URLSearchParams({ mode: 'picks', picks: JSON.stringify(pairs) });
     const data = await host.read('/app/transcripts/api/browser/window/' + day + '?' + query, { signal });
+    if (signal.aborted) return new Map();
+    if (data.revision !== host.state().revision) {
+      throw new Error('transcripts: inventory changed while reading previews');
+    }
     const result = new Map();
     for (const item of data.items) {
       result.set(host.identity(item), {
@@ -97,6 +102,21 @@
       return start < end ? stills.slice(start, end + 1).map(r => r.seg) : null;
     }
 
+    function revealMoment(container, moment, reveal) {
+      const key = moment.clock;
+      const selector = '.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)';
+      for (const stamp of container.querySelectorAll(selector)) {
+        const match = stamp.textContent.trim().match(/^(\d{2}):(\d{2})(?::(\d{2}))?/);
+        if (!match || !key.startsWith(match.slice(1).join(''))) continue;
+        const entry = stamp.closest('.tr-entry') || stamp;
+        reveal(container, entry);
+        entry.classList.add('tr-entry-active');
+        entry.scrollIntoView({ block: 'center' });
+        moment.cued = true;
+        return;
+      }
+    }
+
     function indexMinutes(container, reveal) {
       if (container.querySelector('.tr-b-jump')) return;
       const targets = new Map();
@@ -140,7 +160,7 @@
       return {
         seg, start, end: start === null ? null : point || end === start ? start + 1 : end < start ? 1440 : end,
         id: identity(seg), source: seg.stream, label: [host.label(seg), seg.capture_zone?.label].filter(Boolean).join(' · '),
-        kind: host.kind(seg), photo: !!seg.visual?.thumb_url || host.photo(seg), title: host.title(seg),
+        kind: host.kind(seg), photo: !!seg.visual || (!seg.timing && host.photo(seg)), title: host.title(seg),
       };
     }
 
@@ -159,7 +179,6 @@
       }
       rows.sort((a, b) => (a.start ?? 1440) - (b.start ?? 1440));
       sources = [...new Set(rows.map(r => r.source))];
-      if (lane && !sources.includes(lane) && data.locationLoad !== 'pending') lane = '';
       current = data.selected && rows.find(r => r.id === identity(data.selected));
     }
 
@@ -192,6 +211,9 @@
       toggle.setAttribute('aria-expanded', String(on));
       if (!on) {
         cancelPreviews();
+        preview.clear();
+        failures.clear();
+        overview.replaceChildren();
         dialog.close();
         nav.hidden = nearby.hidden = true;
         wrap.classList.remove('tr-reading', 'tr-has-entry');
@@ -223,8 +245,9 @@
       at = Math.floor(cursor / span) * span;
     }
 
-    function move(next, length = span) {
+    function move(next, length = span, adjacent = false) {
       position(next, length);
+      if (adjacent) at = cursor = clamp(next, 1440 - span);
       if (mode === 'hours') mode = 'list';
       line = 0;
       filterChanged();
@@ -248,7 +271,7 @@
       const minute = cue?.clock ? minutes(cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4)) : r.start;
       if (lane && lane !== r.source) lane = '';
       if (minute !== null && !keepMinute) {
-        if (!inWindow(r, at, at + span)) position(minute);
+        if (!inWindow(r, at, at + span) || (cue?.clock && (minute < at || minute >= at + span))) position(minute);
         else cursor = Math.max(at, Math.min(at + span - 1, minute));
       }
       if (mode === 'hours') mode = 'list';
@@ -277,9 +300,10 @@
     }
     dialog.addEventListener('close', () => weekRead?.abort());
     function pickSource() {
-      const options = ['', ...sources].map(source => {
+      const choices = lane && !sources.includes(lane) ? [lane, ...sources] : sources;
+      const options = ['', ...choices].map(source => {
         const group = source ? rows.filter(r => r.source === source) : rows;
-        const name = source ? group[0].label : render('all');
+        const name = source ? group[0]?.label || host.sourceLabel(source) : render('all');
         const b = button(name, () => {
           dialog.close();
           lane = source;
@@ -362,7 +386,7 @@
     }
     function thumbnail(parent, r) {
       const src = r.seg?.visual?.thumb_url || preview.get(r.id)?.image;
-      if (!src || !src.startsWith('/app/transcripts/')) return;
+      if (!src || !src.startsWith('/app/transcripts/api/browser/thumb/')) return;
       const img = element('img', 'photo');
       img.alt = '';
       img.loading = 'lazy';
@@ -383,7 +407,7 @@
           ? cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4) : segmentClock(r));
         const icon = element('span', 'glyph');
         const glyph = { audio: 'audio-lines', screen: 'monitor', both: 'monitor', glow: 'sparkles',
-          location: 'satellite-dish', body: 'activity', browser: 'book-open', image: 'eye' }[r.kind] || 'file-text';
+          location: 'satellite-dish', body: 'activity', browser: 'book-open', image: 'eye', screenshots: 'monitor' }[r.kind] || 'file-text';
         icon.innerHTML = window.ConveyIcons.svg(glyph);
         icon.setAttribute('aria-hidden', 'true');
         const label = element('span', 'source', r.label);
@@ -392,7 +416,7 @@
           words.append(element('small', 'by', host.stateLabel(r.seg) || render('missing')));
         }
         if (cue?.by) words.append(element('small', 'by', cue.by));
-        words.append(element('span', 'cue', cue?.text || r.title || (data ? render('missing') : '')));
+        words.append(element('span', cue ? 'cue' : 'source', cue?.text || r.title || (data ? render('missing') : '')));
         const media = element('span', 'media');
         media.append(icon);
         thumbnail(media, r);
@@ -494,7 +518,10 @@
         if (clue) {
           const hint = box('hint');
           const paint = () => {
-            hint.replaceChildren(element('span', 'cue', cueFor(clue)?.text || clue.title || clue.label));
+            const cue = cueFor(clue);
+            hint.replaceChildren();
+            if (cue?.by) hint.append(element('small', 'by', cue.by));
+            hint.append(element('span', cue ? 'cue' : 'source', cue?.text || clue.title || clue.label));
             thumbnail(hint, clue);
           };
           paint();
@@ -626,8 +653,9 @@
         }), mode === name);
         views.append(b);
       }
-      const source = button(lane ? pool()[0]?.label || lane : render('sources'), pickSource, 'sources');
-      source.append(element('span', 'count', pool().length));
+      const source = button('', pickSource, 'sources');
+      const name = lane ? pool()[0]?.label || host.sourceLabel(lane) : render('sources');
+      source.append(element('span', 'source', name), element('span', 'count', pool().length));
       root.append(box('bar', pressed(source, !!lane), views), coverage(data));
 
       if (mode === 'list') {
@@ -640,13 +668,13 @@
           strip.scrollLeft = stripLeft;
         }
       }
-      const shift = delta => move(at + delta * span);
+      const shift = delta => move(at + delta * span, span, true);
       if (mode !== 'hours') root.append(box('bar',
         arrow('earlier', -1, shift, at === 0), button(windowText(), pickTime, 'time'),
         arrow('later', 1, shift, at + span === 1440)));
       if (mode === 'previews') root.append(box('lines'));
       const failed = box('failed', element('span', '', render('previewserror')),
-        button(render('retry'), () => { failures.clear(); draw(); }));
+        button(render('retry'), () => host.reload(at, span)));
       failed.hidden = true;
       root.append(failed);
       const list = box('scroll');
@@ -665,7 +693,8 @@
         for (const r of untimed) group.append(tile(r, 'row'));
         list.prepend(group);
       }
-      root.append(list, button(render('week'), compare, 'week'));
+      root.append(list);
+      if (lane !== '@body') root.append(button(render('week'), compare, 'week'));
       wrap.classList.toggle('tr-b-map', !current && mode !== 'hours');
       if (!current && mode !== 'hours') {
         overview.append(element('p', '', render('prompt')), hours(data, true));
@@ -694,6 +723,10 @@
       }
       if (!active) return;
       collect(data);
+      if (reason === 'pending' || reason === 'ready') {
+        preview.clear();
+        failures.clear();
+      }
       if (reason === 'refresh') {
         preview.clear();
         failures.clear();
@@ -710,9 +743,10 @@
         }
         reading = true;
       } else reading = false;
-      if (reason === 'ready' && !new URLSearchParams(window.location.search).has('at')) {
+      if (reason === 'ready' && !current && !new URLSearchParams(window.location.search).has('at')) {
         const first = timed()[0];
-        position(first?.start ?? host.state().range.start);
+        position(data.today ? data.range.start : first?.start ?? data.range.start);
+        writeAddress();
       }
       draw(changed || reason === 'selection', changed || reason === 'selection' || reason === 'history');
     }
@@ -733,14 +767,14 @@
         line = 0;
       }
       writeAddress(true);
-      host.reload();
+      host.reload(at, span);
     });
     ctx.onDispose(() => {
       cancelPreviews();
       weekRead?.abort();
       dialog.close();
     });
-    return { sync, active: () => active, back, indexMinutes, burst, step };
+    return { sync, active: () => active, back, indexMinutes, revealMoment, burst, step };
   }
 
   window.TranscriptBrowser = { mount };
