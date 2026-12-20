@@ -15,8 +15,6 @@ use solstone_core_assets::RuntimeFetchHandle;
 use solstone_core_journal_config::ocr_packs::JournalOcrPackPolicy;
 use tempfile::TempDir;
 
-#[cfg(all(feature = "full-tests", feature = "runtime-fetch-test"))]
-use crate::catalog::OcrPackDescriptor;
 use crate::catalog::{OcrPackCatalog, OcrPackMember, OcrPackResolution};
 use crate::manager::{
     DiskSpaceProvider, FetchAuthority, FetchTransport, HostOcrPackManager, MeteredProvider,
@@ -989,135 +987,142 @@ fn cancel_fences_stale_operation_id_and_preserves_multi_journal_shared_transfer(
     );
 }
 
-#[cfg(all(feature = "full-tests", feature = "runtime-fetch-test"))]
-#[test]
-fn loopback_http_200_and_206_resume_install_lease_and_remove() {
-    use std::io::{Read, Write};
-    use std::net::TcpListener;
-    use std::thread;
+#[cfg(all(test, feature = "full-tests"))]
+#[cfg(feature = "runtime-fetch-test")]
+mod full_suite {
+    use super::*;
+    use crate::catalog::OcrPackDescriptor;
 
-    let (catalog, payloads) = synthetic_catalog_and_payloads();
-    let te: OcrPackDescriptor = catalog.find_active_pack("te").unwrap().clone();
+    #[test]
+    fn loopback_http_200_and_206_resume_install_lease_and_remove() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+        use std::thread;
 
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let addr = listener.local_addr().unwrap();
-    let payloads_srv = payloads.clone();
-    let range_hits = Arc::new(AtomicUsize::new(0));
-    let range_hits_srv = Arc::clone(&range_hits);
-    let stop = Arc::new(AtomicBool::new(false));
-    let stop_srv = Arc::clone(&stop);
+        let (catalog, payloads) = synthetic_catalog_and_payloads();
+        let te: OcrPackDescriptor = catalog.find_active_pack("te").unwrap().clone();
 
-    // Pre-seed a valid half-downloaded `.part` file for `recognizer.onnx` to exercise HTTP 206!
-    let dir = TempDir::new().unwrap();
-    let paths = test_paths(&dir);
-    let rec_key = "assets/ocr-ppocrv5-te/r1/recognizer.onnx";
-    let rec_bytes = &payloads[rec_key];
-    let rec_dest = paths.fetch_member_destination(&te.recognizer.sha256, &te.recognizer.filename);
-    fs::create_dir_all(rec_dest.parent().unwrap()).unwrap();
-    let partial_path = rec_dest.parent().unwrap().join(format!(
-        ".{}.{}.part",
-        te.recognizer.filename, te.recognizer.sha256
-    ));
-    let meta_path = partial_path.with_extension("part.json");
-    let prefix_len = rec_bytes.len() / 2;
-    fs::write(&partial_path, &rec_bytes[..prefix_len]).unwrap();
-    fs::write(
-        &meta_path,
-        serde_json::to_vec(&json!({
-            "sha256": te.recognizer.sha256,
-            "size_bytes": te.recognizer.size_bytes,
-            "destination_name": te.recognizer.filename,
-            "representation": "identity"
-        }))
-        .unwrap(),
-    )
-    .unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let payloads_srv = payloads.clone();
+        let range_hits = Arc::new(AtomicUsize::new(0));
+        let range_hits_srv = Arc::clone(&range_hits);
+        let stop = Arc::new(AtomicBool::new(false));
+        let stop_srv = Arc::clone(&stop);
 
-    listener.set_nonblocking(true).unwrap();
-    let server = thread::spawn(move || {
-        while !stop_srv.load(Ordering::Acquire) {
-            match listener.accept() {
-                Ok((mut stream, _)) => {
-                    let mut buf = [0_u8; 4096];
-                    let n = stream.read(&mut buf).unwrap_or(0);
-                    let req = String::from_utf8_lossy(&buf[..n]);
-                    let path = req
-                        .lines()
-                        .next()
-                        .and_then(|l| l.split_whitespace().nth(1))
-                        .unwrap_or("/")
-                        .trim_start_matches('/');
-                    let range_start = req.lines().find_map(|line| {
-                        let lower = line.to_ascii_lowercase();
-                        let rest = lower.strip_prefix("range: bytes=")?;
-                        rest.split('-').next()?.trim().parse::<usize>().ok()
-                    });
-                    if let Some(body) = payloads_srv.get(path) {
-                        if let Some(start) = range_start {
-                            range_hits_srv.fetch_add(1, Ordering::SeqCst);
-                            let slice = &body[start..];
-                            let end = body.len() - 1;
-                            let hdr = format!(
-                                "HTTP/1.1 206 Partial Content\r\nContent-Length: {}\r\nContent-Range: bytes {start}-{end}/{}\r\nConnection: close\r\n\r\n",
-                                slice.len(),
-                                body.len()
-                            );
-                            let _ = stream.write_all(hdr.as_bytes());
-                            let _ = stream.write_all(slice);
-                        } else {
-                            let hdr = format!(
-                                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                                body.len()
-                            );
-                            let _ = stream.write_all(hdr.as_bytes());
-                            let _ = stream.write_all(body);
-                        }
-                    } else {
-                        let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-                    }
-                }
-                Err(err) if err.kind() == io::ErrorKind::WouldBlock => {
-                    thread::sleep(std::time::Duration::from_millis(5));
-                }
-                Err(_) => break,
-            }
-        }
-    });
-
-    let manager = HostOcrPackManager::new(
-        paths,
-        catalog,
-        Arc::new(crate::FixtureFetchAuthority),
-        Arc::new(crate::LoopbackFetchTransport::new(format!("http://{addr}"))),
-        Arc::new(StaticMeteredProvider(MeteredConnectionState::Unmetered)),
-        Arc::new(FakeDisk {
-            available: Ok(100 * 1024 * 1024),
-            same_vol: true,
-        }),
-    )
-    .with_headroom_bytes(1024);
-
-    let snap = manager
-        .install_or_resume(&scope("j1"), "te", false)
+        // Pre-seed a valid half-downloaded `.part` file for `recognizer.onnx` to exercise HTTP 206!
+        let dir = TempDir::new().unwrap();
+        let paths = test_paths(&dir);
+        let rec_key = "assets/ocr-ppocrv5-te/r1/recognizer.onnx";
+        let rec_bytes = &payloads[rec_key];
+        let rec_dest =
+            paths.fetch_member_destination(&te.recognizer.sha256, &te.recognizer.filename);
+        fs::create_dir_all(rec_dest.parent().unwrap()).unwrap();
+        let partial_path = rec_dest.parent().unwrap().join(format!(
+            ".{}.{}.part",
+            te.recognizer.filename, te.recognizer.sha256
+        ));
+        let meta_path = partial_path.with_extension("part.json");
+        let prefix_len = rec_bytes.len() / 2;
+        fs::write(&partial_path, &rec_bytes[..prefix_len]).unwrap();
+        fs::write(
+            &meta_path,
+            serde_json::to_vec(&json!({
+                "sha256": te.recognizer.sha256,
+                "size_bytes": te.recognizer.size_bytes,
+                "destination_name": te.recognizer.filename,
+                "representation": "identity"
+            }))
+            .unwrap(),
+        )
         .unwrap();
-    assert_eq!(snap.state, OcrPackState::Ready);
-    assert!(
-        range_hits.load(Ordering::SeqCst) >= 1,
-        "expected HTTP 206 resume for pre-seeded partial recognizer.onnx"
-    );
 
-    let leased = manager
-        .acquire_installed_pack("te")
-        .unwrap()
-        .expect("te sealed after loopback install");
-    assert_eq!(leased.recognizer_sha256, te.recognizer.sha256);
-    drop(leased);
+        listener.set_nonblocking(true).unwrap();
+        let server = thread::spawn(move || {
+            while !stop_srv.load(Ordering::Acquire) {
+                match listener.accept() {
+                    Ok((mut stream, _)) => {
+                        let mut buf = [0_u8; 4096];
+                        let n = stream.read(&mut buf).unwrap_or(0);
+                        let req = String::from_utf8_lossy(&buf[..n]);
+                        let path = req
+                            .lines()
+                            .next()
+                            .and_then(|l| l.split_whitespace().nth(1))
+                            .unwrap_or("/")
+                            .trim_start_matches('/');
+                        let range_start = req.lines().find_map(|line| {
+                            let lower = line.to_ascii_lowercase();
+                            let rest = lower.strip_prefix("range: bytes=")?;
+                            rest.split('-').next()?.trim().parse::<usize>().ok()
+                        });
+                        if let Some(body) = payloads_srv.get(path) {
+                            if let Some(start) = range_start {
+                                range_hits_srv.fetch_add(1, Ordering::SeqCst);
+                                let slice = &body[start..];
+                                let end = body.len() - 1;
+                                let hdr = format!(
+                                    "HTTP/1.1 206 Partial Content\r\nContent-Length: {}\r\nContent-Range: bytes {start}-{end}/{}\r\nConnection: close\r\n\r\n",
+                                    slice.len(),
+                                    body.len()
+                                );
+                                let _ = stream.write_all(hdr.as_bytes());
+                                let _ = stream.write_all(slice);
+                            } else {
+                                let hdr = format!(
+                                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                    body.len()
+                                );
+                                let _ = stream.write_all(hdr.as_bytes());
+                                let _ = stream.write_all(body);
+                            }
+                        } else {
+                            let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                        }
+                    }
+                    Err(err) if err.kind() == io::ErrorKind::WouldBlock => {
+                        thread::sleep(std::time::Duration::from_millis(5));
+                    }
+                    Err(_) => break,
+                }
+            }
+        });
 
-    let removed = manager.remove_pack(&scope("j1"), "te").unwrap();
-    assert!(removed.removed_claim);
-    assert_eq!(removed.reclaimed_bytes, te.total_bytes());
-    assert!(!removed.deferred_reclaim);
+        let manager = HostOcrPackManager::new(
+            paths,
+            catalog,
+            Arc::new(crate::FixtureFetchAuthority),
+            Arc::new(crate::LoopbackFetchTransport::new(format!("http://{addr}"))),
+            Arc::new(StaticMeteredProvider(MeteredConnectionState::Unmetered)),
+            Arc::new(FakeDisk {
+                available: Ok(100 * 1024 * 1024),
+                same_vol: true,
+            }),
+        )
+        .with_headroom_bytes(1024);
 
-    stop.store(true, Ordering::Release);
-    let _ = server.join();
+        let snap = manager
+            .install_or_resume(&scope("j1"), "te", false)
+            .unwrap();
+        assert_eq!(snap.state, OcrPackState::Ready);
+        assert!(
+            range_hits.load(Ordering::SeqCst) >= 1,
+            "expected HTTP 206 resume for pre-seeded partial recognizer.onnx"
+        );
+
+        let leased = manager
+            .acquire_installed_pack("te")
+            .unwrap()
+            .expect("te sealed after loopback install");
+        assert_eq!(leased.recognizer_sha256, te.recognizer.sha256);
+        drop(leased);
+
+        let removed = manager.remove_pack(&scope("j1"), "te").unwrap();
+        assert!(removed.removed_claim);
+        assert_eq!(removed.reclaimed_bytes, te.total_bytes());
+        assert!(!removed.deferred_reclaim);
+
+        stop.store(true, Ordering::Release);
+        let _ = server.join();
+    }
 }

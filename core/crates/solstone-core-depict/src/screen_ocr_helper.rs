@@ -908,7 +908,7 @@ fn hex(bytes: &[u8]) -> String {
 mod tests {
     use super::*;
 
-    fn sample_identity(rec: char, dict: char) -> HelperReadyIdentity {
+    pub(super) fn sample_identity(rec: char, dict: char) -> HelperReadyIdentity {
         HelperReadyIdentity {
             protocol_version: PROTOCOL_VERSION,
             recipe_sha256: "1".repeat(64),
@@ -946,7 +946,7 @@ mod tests {
         }
     }
 
-    struct StaticResolver(Option<ResolvedHelper>);
+    pub(super) struct StaticResolver(pub(super) Option<ResolvedHelper>);
 
     impl HelperResolver for StaticResolver {
         fn resolve(&self) -> Option<ResolvedHelper> {
@@ -1002,8 +1002,13 @@ mod tests {
             Err(OcrFailure::Unavailable)
         );
     }
+}
 
-    #[cfg(all(unix, feature = "full-tests"))]
+#[cfg(all(test, unix, feature = "full-tests"))]
+mod full_suite {
+    use super::tests::{StaticResolver, sample_identity};
+    use super::*;
+
     #[test]
     fn process_worker_holds_pack_lease_until_strictly_after_child_reaped() {
         use std::os::unix::fs::PermissionsExt;
