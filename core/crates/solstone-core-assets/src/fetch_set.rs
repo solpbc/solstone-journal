@@ -78,7 +78,10 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
         | "speech-x-asr-zh-en-ext2"
         | "speech-pathumma-0.6b-ext2"
         | "speech-nara-sar-ext2"
-        | "speech-worker" => Some(match unit {
+        | "speech-worker"
+        | "ocr-ppocrv5-devanagari"
+        | "ocr-ppocrv5-te"
+        | "ocr-ppocrv5-th" => Some(match unit {
             "local-model" => "local-model",
             "local-model-mlx" => "local-model-mlx",
             "location-accuracy" => "location-accuracy",
@@ -98,6 +101,9 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
             "speech-pathumma-0.6b-ext2" => "speech-pathumma-0.6b-ext2",
             "speech-nara-sar-ext2" => "speech-nara-sar-ext2",
             "speech-worker" => "speech-worker",
+            "ocr-ppocrv5-devanagari" => "ocr-ppocrv5-devanagari",
+            "ocr-ppocrv5-te" => "ocr-ppocrv5-te",
+            "ocr-ppocrv5-th" => "ocr-ppocrv5-th",
             _ => unreachable!(),
         }),
         _ => None,
@@ -224,6 +230,22 @@ const SPEECH_PACK_UNITS: &[&str] = &[
     "speech-pathumma-0.6b-ext2",
     "speech-nara-sar-ext2",
 ];
+
+const OCR_PACK_UNITS: &[&str] = &["ocr-ppocrv5-devanagari", "ocr-ppocrv5-te", "ocr-ppocrv5-th"];
+
+fn push_desktop_ocr_candidates(rows: &mut Vec<RuntimeFetch>) {
+    for a in catalog()
+        .iter()
+        .filter(|row| OCR_PACK_UNITS.contains(&row.unit))
+    {
+        rows.push(RuntimeFetch {
+            unit: a.unit,
+            origin_key: a.origin_key,
+            sha256: a.sha256,
+            size_bytes: a.size_bytes,
+        });
+    }
+}
 
 fn push_desktop_speech_candidates(rows: &mut Vec<RuntimeFetch>, target: &str) {
     for a in catalog()
@@ -416,6 +438,7 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
 
             // Optional speech packs + verified native speech-worker (qualified target).
             push_desktop_speech_candidates(&mut rows, "linux-x86_64");
+            push_desktop_ocr_candidates(&mut rows);
         }
         "linux-aarch64" => {
             // ced-engine linux-cpu-arm64
@@ -514,6 +537,7 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
 
             // Optional speech packs + verified native speech-worker (qualified target).
             push_desktop_speech_candidates(&mut rows, "linux-aarch64");
+            push_desktop_ocr_candidates(&mut rows);
         }
         "macos-arm64" => {
             // ced-engine macos-metal-arm64
@@ -589,6 +613,7 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
 
             // Optional speech packs + verified native speech-worker (qualified target).
             push_desktop_speech_candidates(&mut rows, "macos-arm64");
+            push_desktop_ocr_candidates(&mut rows);
         }
         "windows-x86_64" | "windows-aarch64" => {
             // ced-model
@@ -628,6 +653,7 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
 
             // Optional speech packs + verified native speech-worker (qualified Windows targets).
             push_desktop_speech_candidates(&mut rows, target);
+            push_desktop_ocr_candidates(&mut rows);
         }
         _ => return Err(FetchSetError::UnknownTarget(target.to_owned())),
     }
@@ -677,6 +703,18 @@ mod tests {
         "assets/local-model/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
+        "assets/ocr-ppocrv5-devanagari/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-te/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-te/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-th/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-th/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-th/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-th/r1/recognizer.onnx",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
@@ -707,6 +745,18 @@ mod tests {
         "assets/local-model/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
+        "assets/ocr-ppocrv5-devanagari/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-te/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-te/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-th/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-th/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-th/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-th/r1/recognizer.onnx",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
@@ -735,6 +785,18 @@ mod tests {
     const ORACLE_MACOS_ARM64: &[&str] = &[
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
+        "assets/ocr-ppocrv5-devanagari/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-te/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-te/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-th/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-th/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-th/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-th/r1/recognizer.onnx",
         "assets/parakeet-coreml/aed02740059203c4a87495924f685de3722ae9ce/Decoder.mlmodelc/analytics/coremldata.bin",
         "assets/parakeet-coreml/aed02740059203c4a87495924f685de3722ae9ce/Decoder.mlmodelc/coremldata.bin",
         "assets/parakeet-coreml/aed02740059203c4a87495924f685de3722ae9ce/Decoder.mlmodelc/metadata.json",
@@ -787,6 +849,18 @@ mod tests {
         "assets/local-model/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
+        "assets/ocr-ppocrv5-devanagari/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-te/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-te/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-th/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-th/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-th/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-th/r1/recognizer.onnx",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
@@ -816,6 +890,18 @@ mod tests {
         "assets/local-model/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
+        "assets/ocr-ppocrv5-devanagari/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-te/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-te/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-th/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-th/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-th/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-th/r1/recognizer.onnx",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
@@ -967,12 +1053,14 @@ mod tests {
             "speech-nara-sar-ext2",
             "speech-worker",
         ];
+        let ocr_pack_units = ["ocr-ppocrv5-devanagari", "ocr-ppocrv5-te", "ocr-ppocrv5-th"];
 
         let set1: BTreeSet<_> = local_units.into_iter().collect();
         let set2: BTreeSet<_> = backup_units.into_iter().collect();
         let set3: BTreeSet<_> = nvattest_units.into_iter().collect();
         let set4: BTreeSet<_> = location_units.into_iter().collect();
         let set5: BTreeSet<_> = speech_units.into_iter().collect();
+        let set6: BTreeSet<_> = ocr_pack_units.into_iter().collect();
 
         assert!(set1.is_disjoint(&set2));
         assert!(set1.is_disjoint(&set3));
@@ -983,6 +1071,13 @@ mod tests {
                 && set5.is_disjoint(&set2)
                 && set5.is_disjoint(&set3)
                 && set5.is_disjoint(&set4)
+        );
+        assert!(
+            set6.is_disjoint(&set1)
+                && set6.is_disjoint(&set2)
+                && set6.is_disjoint(&set3)
+                && set6.is_disjoint(&set4)
+                && set6.is_disjoint(&set5)
         );
 
         for target in [
@@ -1000,7 +1095,8 @@ mod tests {
                         || set2.contains(u)
                         || set3.contains(u)
                         || set4.contains(u)
-                        || set5.contains(u),
+                        || set5.contains(u)
+                        || set6.contains(u),
                     "unexpected unit {u} in {target}"
                 );
             }
@@ -1056,6 +1152,36 @@ mod tests {
                 !set.iter().any(|f| f.unit() == "speech-worker"),
                 "{denied} must deny speech-worker"
             );
+        }
+    }
+
+    #[test]
+    fn ocr_packs_fetch_set_allows_desktop_targets_and_denies_mobile() {
+        for qualified in [
+            "linux-x86_64",
+            "linux-aarch64",
+            "macos-arm64",
+            "windows-x86_64",
+            "windows-aarch64",
+        ] {
+            let set = runtime_fetch_set(qualified).expect("qualified fetch set");
+            for unit in OCR_PACK_UNITS {
+                let count = set.iter().filter(|f| f.unit() == *unit).count();
+                assert_eq!(count, 4, "{qualified} must admit all 4 {unit} members");
+                assert!(
+                    !bundled_ids(qualified).contains(unit),
+                    "{qualified} must not bundle {unit}"
+                );
+            }
+        }
+        for denied in ["android-aarch64", "ios-aarch64"] {
+            let set = runtime_fetch_set(denied).expect("denied fetch set");
+            for unit in OCR_PACK_UNITS {
+                assert!(
+                    !set.iter().any(|f| f.unit() == *unit),
+                    "{denied} must deny {unit}"
+                );
+            }
         }
     }
 

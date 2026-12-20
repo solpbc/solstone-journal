@@ -6856,6 +6856,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "solstone-core-ocr-packs"
+version = "2.0.115"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solstone-core-artifact-download",
+ "solstone-core-assets",
+ "solstone-core-installation-identity",
+ "solstone-core-journal-config",
+ "solstone-core-journal-io",
+ "tempfile",
+ "thiserror 2.0.20",
+ "toml_edit",
+]
+
+[[package]]
 name = "solstone-core-offload"
 version = "2.0.115"
 dependencies = [

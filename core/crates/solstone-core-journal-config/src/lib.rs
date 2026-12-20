@@ -16,6 +16,7 @@ mod language;
 mod mcp_endpoint;
 mod name;
 mod notification_labels;
+pub mod ocr_packs;
 pub mod parakeet_coreml;
 mod path;
 pub mod processing;

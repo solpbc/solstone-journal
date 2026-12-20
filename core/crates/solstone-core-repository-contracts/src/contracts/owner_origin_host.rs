@@ -95,6 +95,21 @@ const ALLOWLIST: &[AllowlistRow] = &[
         reason: "catalog optional native speech worker archive upstream_url rows",
     },
     AllowlistRow {
+        path: "core/crates/solstone-core-assets/src/lib.rs",
+        marker: "ocr-ppocrv5-devanagari",
+        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
+    },
+    AllowlistRow {
+        path: "core/crates/solstone-core-assets/src/lib.rs",
+        marker: "ocr-ppocrv5-te",
+        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
+    },
+    AllowlistRow {
+        path: "core/crates/solstone-core-assets/src/lib.rs",
+        marker: "ocr-ppocrv5-th",
+        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
+    },
+    AllowlistRow {
         path: "core/crates/solstone-core-local/src/install/coreml_install.rs",
         marker: "PARAKEET_COREML_DOWNLOAD_DISCLOSURE",
         reason: "disclosure copy",

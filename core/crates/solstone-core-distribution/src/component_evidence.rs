@@ -558,6 +558,83 @@ fn upsert_bundled_row(
     row.members.push(member);
 }
 
+/// Optional on-demand regional OCR packs (`ocr-ppocrv5-*`) are built from pinned
+/// Apache-2.0 PaddlePaddle repositories recorded in `core/screen-ocr-helper/packs.toml`,
+/// paired with per-pack `NOTICE.txt` and canonical `Apache-2.0.txt` under
+/// `core/distribution/ocr-packs/`.
+fn is_ocr_pack_unit(unit: &str) -> bool {
+    unit.starts_with("ocr-ppocrv5-")
+}
+
+fn ocr_pack_source(
+    checkout: &Path,
+    unit: &str,
+    expected_revision: &str,
+) -> Result<String, EvidenceError> {
+    let manifest_rel = crate::screen_ocr::PACKS_MANIFEST;
+    let manifest_bytes = std::fs::read(checkout.join(manifest_rel))
+        .map_err(|e| EvidenceError::new(format!("read {manifest_rel}: {e}")))?;
+    let manifest =
+        crate::screen_ocr::PacksManifest::load(&manifest_bytes).map_err(EvidenceError::new)?;
+    let pack = manifest
+        .packs
+        .iter()
+        .find(|p| p.unit == unit)
+        .ok_or_else(|| EvidenceError::new(format!("unknown OCR pack unit: {unit}")))?;
+    if !pack.enabled {
+        return Err(EvidenceError::new(format!(
+            "OCR pack unit {unit} is dormant in {manifest_rel}"
+        )));
+    }
+    if pack.revision != expected_revision {
+        return Err(EvidenceError::new(format!(
+            "{manifest_rel} revision {} disagrees with {expected_revision}",
+            pack.revision
+        )));
+    }
+    if pack.upstream_repo.contains("://")
+        || !pack.upstream_repo.contains('/')
+        || !is_valid_lowercase_hex_revision(&pack.upstream_revision)
+    {
+        return Err(EvidenceError::new(format!(
+            "invalid upstream pin for {unit} in {manifest_rel}"
+        )));
+    }
+
+    let notice_rel = format!(
+        "{}/{}-{}/NOTICE.txt",
+        crate::screen_ocr::OCR_PACKS_NOTICE_DIR,
+        pack.pack_id,
+        pack.revision
+    );
+    let notice_bytes = std::fs::read(checkout.join(&notice_rel))
+        .map_err(|e| EvidenceError::new(format!("read {notice_rel}: {e}")))?;
+    let notice_sha = crate::digest::sha256_hex(&notice_bytes);
+    if notice_sha != pack.notice.sha256 || notice_bytes.len() as u64 != pack.notice.size_bytes {
+        return Err(EvidenceError::new(format!(
+            "{notice_rel} sha256 {notice_sha} disagrees with {manifest_rel} pin {}",
+            pack.notice.sha256
+        )));
+    }
+
+    let license_rel = format!("{}/Apache-2.0.txt", crate::screen_ocr::OCR_PACKS_NOTICE_DIR);
+    let license_bytes = std::fs::read(checkout.join(&license_rel))
+        .map_err(|e| EvidenceError::new(format!("read {license_rel}: {e}")))?;
+    let license_sha = crate::digest::sha256_hex(&license_bytes);
+    if license_sha != pack.license.sha256 || license_bytes.len() as u64 != pack.license.size_bytes {
+        return Err(EvidenceError::new(format!(
+            "{license_rel} sha256 {license_sha} disagrees with {manifest_rel} pin {}",
+            pack.license.sha256
+        )));
+    }
+
+    let manifest_sha = crate::digest::sha256_hex(&manifest_bytes);
+    Ok(format!(
+        "https://huggingface.co/{}@{} +{manifest_rel}@sha256:{manifest_sha}+{notice_rel}@sha256:{notice_sha}+{license_rel}@sha256:{license_sha}",
+        pack.upstream_repo, pack.upstream_revision
+    ).replace(" +", "+"))
+}
+
 fn catalog_source(
     artifact: &solstone_core_assets::Artifact,
     id: &str,
@@ -579,6 +656,9 @@ fn catalog_source(
         }
         if id == "speech-worker" {
             return speech_worker_source(checkout);
+        }
+        if is_ocr_pack_unit(id) {
+            return ocr_pack_source(checkout, id, artifact.version);
         }
         return Err(EvidenceError::new(format!("owner-origin-source: {id}")));
     }
@@ -5592,5 +5672,83 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn render_runtime_rows_resolves_all_ocr_pack_units_across_all_five_desktop_targets() {
+        let expected_ocr_ids = ["ocr-ppocrv5-devanagari", "ocr-ppocrv5-te", "ocr-ppocrv5-th"];
+        for target in [
+            "linux-x86_64",
+            "linux-aarch64",
+            "macos-arm64",
+            "windows-x86_64",
+            "windows-aarch64",
+        ] {
+            let rows = render_runtime_rows(target, &[]).expect("render_runtime_rows");
+            for id in expected_ocr_ids {
+                let row = rows
+                    .iter()
+                    .find(|r| r.id == id)
+                    .unwrap_or_else(|| panic!("{target} missing OCR pack component row {id}"));
+                assert!(
+                    !row.source.contains("updates.solstone.app"),
+                    "{target}/{id} leaked owner origin host: {}",
+                    row.source
+                );
+                assert!(
+                    row.source
+                        .starts_with("https://huggingface.co/PaddlePaddle/"),
+                    "{target}/{id} missing upstream PaddlePaddle provenance: {}",
+                    row.source
+                );
+                assert!(
+                    row.source
+                        .contains("core/screen-ocr-helper/packs.toml@sha256:")
+                        && row.source.contains("NOTICE.txt@sha256:")
+                        && row.source.contains("Apache-2.0.txt@sha256:"),
+                    "{target}/{id} missing manifest/notice/license hashes: {}",
+                    row.source
+                );
+                assert_eq!(row.inputs.len(), 4, "{target}/{id} expected 4 flat members");
+            }
+        }
+
+        // Negative tamper control: a 1-byte mutation to NOTICE.txt must fail closed.
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .expect("repo root");
+        let scratch = tempfile::tempdir().expect("tempdir");
+        std::fs::create_dir_all(scratch.path().join("core/screen-ocr-helper")).unwrap();
+        std::fs::create_dir_all(scratch.path().join("core/distribution/ocr-packs/te-r1")).unwrap();
+        std::fs::copy(
+            checkout.join("core/screen-ocr-helper/packs.toml"),
+            scratch.path().join("core/screen-ocr-helper/packs.toml"),
+        )
+        .unwrap();
+        std::fs::copy(
+            checkout.join("core/distribution/ocr-packs/Apache-2.0.txt"),
+            scratch
+                .path()
+                .join("core/distribution/ocr-packs/Apache-2.0.txt"),
+        )
+        .unwrap();
+        let mut tampered_notice =
+            std::fs::read(checkout.join("core/distribution/ocr-packs/te-r1/NOTICE.txt")).unwrap();
+        tampered_notice[0] ^= 0x01;
+        std::fs::write(
+            scratch
+                .path()
+                .join("core/distribution/ocr-packs/te-r1/NOTICE.txt"),
+            tampered_notice,
+        )
+        .unwrap();
+        let te_art = solstone_core_assets::catalog()
+            .iter()
+            .find(|a| a.unit == "ocr-ppocrv5-te")
+            .expect("ocr-ppocrv5-te row");
+        let err = catalog_source(te_art, "ocr-ppocrv5-te", scratch.path())
+            .expect_err("tampered NOTICE.txt must fail closed");
+        assert!(err.to_string().contains("disagrees"), "{err}");
     }
 }

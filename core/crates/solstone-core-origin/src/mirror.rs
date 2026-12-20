@@ -29,6 +29,9 @@ const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "speech-pathumma-0.6b-ext2",
     "speech-nara-sar-ext2",
     "speech-worker",
+    "ocr-ppocrv5-devanagari",
+    "ocr-ppocrv5-te",
+    "ocr-ppocrv5-th",
 ];
 const UPSTREAM_ALLOWED_HOSTS: &[&str] = &[
     "github.com",
