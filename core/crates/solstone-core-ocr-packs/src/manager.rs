@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 //! Account-scoped regional OCR pack manager: resumable verified downloads from
-//! `updates.solstone.app`, RAII generation use leases, metered-network hold,
+//! the pinned asset origin, RAII generation use leases, metered-network hold,
 //! disk-space guard, offline attribution reads, cancellation, safe removal,
 //! and startup reconciliation.
 //!
@@ -181,7 +181,7 @@ pub trait FetchTransport: Send + Sync {
     ) -> Result<bool, ArchiveError>;
 }
 
-/// Production transport fetching strictly from `updates.solstone.app`.
+/// Production transport fetching strictly from the pinned asset origin.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ProductionFetchTransport;
 
@@ -304,7 +304,7 @@ pub struct HostOcrPackManager {
 }
 
 impl HostOcrPackManager {
-    /// Construct a production manager using `updates.solstone.app` and OS providers.
+    /// Construct a production manager using the pinned asset origin and OS providers.
     pub fn production(
         paths: OcrPackPaths,
         metered: Arc<dyn MeteredProvider>,
@@ -763,7 +763,7 @@ impl HostOcrPackManager {
         Ok(())
     }
 
-    /// Download, verify, and seal an active regional OCR pack from `updates.solstone.app`
+    /// Download, verify, and seal an active regional OCR pack from the pinned asset origin
     /// (resuming any verified `.part` files), then register this journal's claim.
     ///
     /// Respects metered holds unless `allow_metered` is `true` (one-shot override that expires
