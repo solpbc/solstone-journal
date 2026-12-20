@@ -160,6 +160,7 @@ pub struct OcrPackSnapshot {
     pub disk_used_bytes: u64,
     pub required_bytes: Option<u64>,
     pub available_bytes: Option<u64>,
+    pub claimed_by_journal: bool,
     pub shared_with_other_journals: bool,
     pub reclaimable_bytes: u64,
     pub journal_binding_id: String,

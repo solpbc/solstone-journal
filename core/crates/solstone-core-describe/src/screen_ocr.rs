@@ -612,6 +612,9 @@ pub(crate) fn run_worker_with_factory(
     }
     match factory.create() {
         Ok(Some(mut worker)) => {
+            // Refresh recipe_id after create() so a regional->bundled fallback never
+            // stamps the failed regional pack's recipe_id onto the persisted sidecar.
+            sidecar.recipe_id = factory.recipe_id();
             let cancelled = run_worker(sidecar, frames, ignored_ids, Some(worker.as_mut()), stop);
             if !cancelled {
                 record_unavailable_detail(sidecar, factory);
@@ -717,6 +720,9 @@ impl StreamingOcr {
             self.started = true;
             match factory.create() {
                 Ok(worker) => {
+                    if worker.is_some() {
+                        sidecar.recipe_id = factory.recipe_id();
+                    }
                     self.missing = worker.is_none();
                     self.worker = worker;
                 }

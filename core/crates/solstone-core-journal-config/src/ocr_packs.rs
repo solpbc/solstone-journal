@@ -214,21 +214,23 @@ pub fn apply_journal_ocr_pack_policy(
         ocr_obj.remove(OCR_PACKS_KEY);
     } else {
         let mut next_packs = unknown_pack_siblings;
-        next_packs.insert(
-            OCR_PACKS_AUTO_DOWNLOAD_KEY.to_owned(),
-            Value::Bool(policy.auto_download),
-        );
-        next_packs.insert(
-            OCR_PACKS_DISABLED_PACKS_KEY.to_owned(),
-            Value::Array(
-                policy
-                    .disabled_packs
-                    .iter()
-                    .cloned()
-                    .map(Value::String)
-                    .collect(),
-            ),
-        );
+        // Defaults live in code, never in saved config: persist only owner deltas.
+        if !policy.auto_download {
+            next_packs.insert(OCR_PACKS_AUTO_DOWNLOAD_KEY.to_owned(), Value::Bool(false));
+        }
+        if !policy.disabled_packs.is_empty() {
+            next_packs.insert(
+                OCR_PACKS_DISABLED_PACKS_KEY.to_owned(),
+                Value::Array(
+                    policy
+                        .disabled_packs
+                        .iter()
+                        .cloned()
+                        .map(Value::String)
+                        .collect(),
+                ),
+            );
+        }
         ocr_obj.insert(OCR_PACKS_KEY.to_owned(), Value::Object(next_packs));
     }
 
@@ -258,12 +260,27 @@ mod tests {
         assert!(!apply_journal_ocr_pack_policy(&mut config, &default));
         assert!(!config.contains_key(OCR_SECTION_KEY));
 
-        // Recording an opt-out writes ocr.packs; returning to default removes ocr.packs and empty ocr.
+        // Recording an opt-out writes only the owner delta (omits default auto_download: true).
         let mut opted_out = default.clone();
         assert!(opted_out.disable_pack("te"));
         assert!(apply_journal_ocr_pack_policy(&mut config, &opted_out));
-        assert_eq!(config["ocr"]["packs"]["auto_download"], json!(true));
+        assert!(config["ocr"]["packs"].get("auto_download").is_none());
         assert_eq!(config["ocr"]["packs"]["disabled_packs"], json!(["te"]));
+        assert_eq!(
+            read_journal_ocr_pack_policy_strict(&config).unwrap(),
+            opted_out
+        );
+
+        // Turning auto_download off with empty disabled_packs omits disabled_packs.
+        let mut manual_only = default.clone();
+        manual_only.auto_download = false;
+        assert!(apply_journal_ocr_pack_policy(&mut config, &manual_only));
+        assert_eq!(config["ocr"]["packs"]["auto_download"], json!(false));
+        assert!(config["ocr"]["packs"].get("disabled_packs").is_none());
+        assert_eq!(
+            read_journal_ocr_pack_policy_strict(&config).unwrap(),
+            manual_only
+        );
 
         opted_out.enable_pack("te");
         assert!(opted_out.is_default());

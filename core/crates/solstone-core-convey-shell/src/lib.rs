@@ -547,7 +547,26 @@ impl EmbeddedConveyHandle {
                 })
                 .await;
             }
-            join_embedded_renewal(&self.ocr_pack_task).await;
+            if let Some(service) = self.ocr_pack_service.clone() {
+                // Request transfer cancellation BEFORE awaiting ocr_pack_task so a slow or
+                // stalled HTTP transfer never blocks app shutdown.
+                let svc_cancel = Arc::clone(&service);
+                let _ = tokio::task::spawn_blocking(move || {
+                    svc_cancel.request_cancel_for_shutdown();
+                })
+                .await;
+            }
+            {
+                let mut task_slot = self.ocr_pack_task.lock().await;
+                if let Some(task) = task_slot.as_mut()
+                    && tokio::time::timeout(Duration::from_secs(3), &mut *task)
+                        .await
+                        .is_err()
+                {
+                    task.abort();
+                }
+                task_slot.take();
+            }
             if let Some(service) = self.ocr_pack_service.clone() {
                 let _ = tokio::task::spawn_blocking(move || {
                     service.shutdown_and_join_bounded(Duration::from_secs(3));
@@ -5432,6 +5451,32 @@ mod tests {
         assert_eq!(ro_post["reason_code"], "read_only");
         assert!(!ro_cache.exists());
         assert!(!ro_state.exists());
+
+        // 10. Low-disk install fails synchronously with 409 low_disk (never false 200 OK).
+        let low_svc = LiveHostOcrPackService::for_fixture_test(
+            journal.clone(),
+            tmp.path().join("low-cache"),
+            tmp.path().join("low-state"),
+            "inst-ocr-low",
+            false,
+            false,
+            16,
+            false,
+        );
+        let low_binding = low_svc.journal_binding_id(&journal).unwrap();
+        let low_app = super::router_with_ocr_packs_for_test(journal.clone(), low_svc);
+        let (st, low_resp) = req_json(
+            low_app,
+            Method::POST,
+            "/app/settings/api/ocr-packs/install",
+            Some(serde_json::json!({
+                "tag": "te",
+                "expected_journal_binding_id": low_binding
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::CONFLICT, "{low_resp}");
+        assert_eq!(low_resp["reason_code"], "low_disk");
     }
 }
 

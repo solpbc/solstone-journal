@@ -507,7 +507,9 @@ pub async fn cancel(
                 req.expected_operation_id.trim(),
             )
             .map_err(|err| Box::new(map_service_error(err)))?;
-        mutate_disabled_pack(&root, lock_options, &pack_id, true)?;
+        if !cancelled.duplicate {
+            mutate_disabled_pack(&root, lock_options, &pack_id, true)?;
+        }
         Ok(json_response(json!({
             "cancelled": true,
             "pack_id": cancelled.pack_id,

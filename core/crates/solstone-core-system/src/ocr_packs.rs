@@ -660,7 +660,7 @@ mod desktop {
             else {
                 return OcrPackReconcileStepOutcome::IdleOrReady;
             };
-            if !policy.auto_download || policy.is_disabled(&pack.pack_id) {
+            if policy.is_disabled(&pack.pack_id) {
                 return OcrPackReconcileStepOutcome::IdleOrReady;
             }
             let Ok(scope) = self.scope_for(&self.journal_root) else {
@@ -671,17 +671,33 @@ mod desktop {
                 return OcrPackReconcileStepOutcome::NonTransientHold;
             };
             match snap.state {
-                op::OcrPackState::Ready
-                | op::OcrPackState::Removed
-                | op::OcrPackState::Downloading
-                | op::OcrPackState::Verifying => return OcrPackReconcileStepOutcome::IdleOrReady,
+                op::OcrPackState::Ready => {
+                    // Register this journal's shared claim even if another journal installed the
+                    // pack (or auto_download is off) so removing it elsewhere never deletes files
+                    // out from under this journal.
+                    if !snap.claimed_by_journal {
+                        let _ = self.manager.ensure_claim(&scope, &pack.pack_id);
+                    }
+                    return OcrPackReconcileStepOutcome::IdleOrReady;
+                }
+                op::OcrPackState::Downloading | op::OcrPackState::Verifying => {
+                    if policy.auto_download && !snap.claimed_by_journal {
+                        let _ = self.manager.ensure_claim(&scope, &pack.pack_id);
+                    }
+                    return OcrPackReconcileStepOutcome::IdleOrReady;
+                }
+                op::OcrPackState::Removed => return OcrPackReconcileStepOutcome::IdleOrReady,
                 op::OcrPackState::WaitingMetered
                 | op::OcrPackState::LowDisk
                 | op::OcrPackState::Failed
                 | op::OcrPackState::Unavailable => {
                     return OcrPackReconcileStepOutcome::NonTransientHold;
                 }
-                op::OcrPackState::NotInstalled | op::OcrPackState::Offline => {}
+                op::OcrPackState::NotInstalled | op::OcrPackState::Offline => {
+                    if !policy.auto_download {
+                        return OcrPackReconcileStepOutcome::IdleOrReady;
+                    }
+                }
             }
 
             match self.manager.install_or_resume(&scope, &pack.pack_id, false) {
@@ -705,8 +721,9 @@ mod desktop {
             }
         }
 
-        /// Signal active transfers to stop and join background worker threads within `timeout`.
-        pub fn shutdown_and_join_bounded(&self, timeout: Duration) -> bool {
+        /// Request cancellation of active transfers immediately before joining coordinator tasks
+        /// so shutdown never stalls waiting on a slow HTTP transfer.
+        pub fn request_cancel_for_shutdown(&self) {
             self.stopping.store(true, Ordering::Release);
             self.wake.notify_waiters();
             if let Ok(scope) = self.scope_for(&self.journal_root) {
@@ -716,6 +733,11 @@ mod desktop {
                         .cancel_inflight_if_unclaimed_elsewhere(&scope, &pack.pack_id);
                 }
             }
+        }
+
+        /// Signal active transfers to stop and join background worker threads within `timeout`.
+        pub fn shutdown_and_join_bounded(&self, timeout: Duration) -> bool {
+            self.request_cancel_for_shutdown();
             let handles: Vec<thread::JoinHandle<()>> = {
                 let mut workers = self
                     .workers
@@ -748,30 +770,42 @@ mod desktop {
             scope: op::JournalScope,
             pack_id: String,
             allow_metered: bool,
-        ) {
+        ) -> Option<std::sync::mpsc::Receiver<()>> {
             let mut workers = self
                 .workers
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner());
             workers.retain(|_, h| !h.is_finished());
             if workers.contains_key(&pack_id) {
-                return;
+                return None;
             }
+            let (ready_tx, ready_rx) = std::sync::mpsc::sync_channel(1);
             let manager = Arc::clone(&self.manager);
             let wake = Arc::clone(&self.wake);
             let pid = pack_id.clone();
             if let Ok(handle) = thread::Builder::new()
                 .name(format!("ocr-pack-{pack_id}"))
                 .spawn(move || {
-                    if let Err(op::OcrPackError::Download { .. } | op::OcrPackError::Io(_)) =
-                        manager.install_or_resume(&scope, &pid, allow_metered)
-                    {
+                    let signal = || {
+                        let _ = ready_tx.try_send(());
+                    };
+                    let res = manager.install_or_resume_with_job_signal(
+                        &scope,
+                        &pid,
+                        allow_metered,
+                        Some(&signal),
+                    );
+                    let _ = ready_tx.try_send(());
+                    if let Err(op::OcrPackError::Download { .. } | op::OcrPackError::Io(_)) = res {
                         // Wake the coordinator so auto-download mode enters bounded backoff retry.
                         wake.notify_one();
                     }
                 })
             {
                 workers.insert(pack_id, handle);
+                Some(ready_rx)
+            } else {
+                None
             }
         }
 
@@ -1053,12 +1087,16 @@ mod desktop {
                     &updated,
                 ));
             }
-            if !allow_metered && snap.metered_connection == op::MeteredConnectionState::Metered {
-                return Err(OcrPackServiceError::MeteredHold);
+            // Synchronous pre-flight checks metered hold AND disk space so 409 metered_hold /
+            // 409 low_disk return immediately instead of a false 200 OK.
+            self.manager
+                .preflight_install_check(&pack.pack_id, allow_metered)
+                .map_err(Self::map_pack_error)?;
+            if let Some(ready_rx) =
+                self.spawn_background_install(scope.clone(), pack.pack_id.clone(), allow_metered)
+            {
+                let _ = ready_rx.recv_timeout(Duration::from_millis(500));
             }
-            self.spawn_background_install(scope.clone(), pack.pack_id.clone(), allow_metered);
-            // Give the background worker a brief moment to record `downloading` state/job.
-            thread::sleep(Duration::from_millis(15));
             let after = self
                 .manager
                 .probe(&scope, &pack.pack_id, &policy)
@@ -1632,6 +1670,53 @@ origin_key = "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt"
             assert_eq!(
                 svc.reconcile_active_pack_step(),
                 OcrPackReconcileStepOutcome::NonTransientHold
+            );
+        }
+
+        #[test]
+        fn multi_journal_reconcile_registers_shared_claim_even_with_auto_download_off() {
+            let tmp = TempDir::new().unwrap();
+            let manager = synthetic_manager(&tmp);
+            let j1 = tmp.path().join("journal-1");
+            let j2 = tmp.path().join("journal-2");
+            write_journal_cfg(&j1, r#"{"identity":{"language":"te"}}"#);
+            write_journal_cfg(
+                &j2,
+                r#"{"identity":{"language":"te"},"ocr":{"packs":{"auto_download":false}}}"#,
+            );
+
+            // Journal 1 installs `te`.
+            let svc1 = LiveHostOcrPackService::with_manager(
+                j1.clone(),
+                "inst-1",
+                Arc::clone(&manager),
+                false,
+            );
+            assert_eq!(
+                svc1.reconcile_active_pack_step(),
+                OcrPackReconcileStepOutcome::IdleOrReady
+            );
+
+            // Journal 2 runs reconcile with auto_download=false: registers its shared claim on Ready!
+            let svc2 = LiveHostOcrPackService::with_manager(
+                j2.clone(),
+                "inst-1",
+                Arc::clone(&manager),
+                false,
+            );
+            assert_eq!(
+                svc2.reconcile_active_pack_step(),
+                OcrPackReconcileStepOutcome::IdleOrReady
+            );
+
+            // Removing from Journal 1 keeps the shared pack on disk for Journal 2.
+            let removed = svc1.remove_pack(&j1, "te").unwrap();
+            assert!(removed.removed_claim);
+            assert!(removed.shared_with_other_journals);
+            assert_eq!(removed.reclaimed_bytes, 0);
+            assert!(
+                manager.acquire_installed_pack("te").unwrap().is_some(),
+                "shared generation must remain intact for journal 2"
             );
         }
     }

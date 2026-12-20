@@ -11025,6 +11025,8 @@ let ocrPackActionInFlight = false;
 let ocrPackReceipt = '';
 let ocrPackApplicableLatched = false;
 let ocrPackRenderedKey = '';
+let ocrPackAutoStartPollTicks = 0;
+const OCR_PACK_MAX_AUTO_START_POLL_TICKS = 6;
 const ocrPackNoticesCache = new Map();
 
 function formatOcrBytes(bytes) {
@@ -11059,7 +11061,16 @@ function stopOcrPackPollTimer() {
 }
 
 function ocrPackHasActiveWork(data) {
-  return Boolean(data && data.applicable === true && (data.state === 'downloading' || data.state === 'verifying'));
+  if (!data || data.applicable !== true) return false;
+  if (data.state === 'downloading' || data.state === 'verifying') return true;
+  // When auto_download is on and the coordinator hasn't written job.json yet (e.g. immediately
+  // after switching #field-journal-language to hi/te/th), poll boundedly to pick up the start.
+  return (
+    data.state === 'not_installed'
+    && data.auto_download !== false
+    && data.read_only !== true
+    && ocrPackAutoStartPollTicks < OCR_PACK_MAX_AUTO_START_POLL_TICKS
+  );
 }
 
 function syncOcrPackPollTimer() {
@@ -11073,7 +11084,10 @@ function syncOcrPackPollTimer() {
           stopOcrPackPollTimer();
           return;
         }
-        loadOcrPackStatus({ quiet: true });
+        if (latestOcrPack?.state === 'not_installed') {
+          ocrPackAutoStartPollTicks += 1;
+        }
+        loadOcrPackStatus({ quiet: true, preserveReceipt: true });
       }, 3000);
     }
   } else {
@@ -11218,10 +11232,13 @@ async function handleOcrPackAction(btn, action, opts = {}) {
 
     if (action === 'download' || action === 'retry') {
       ocrPackRemoveConfirmOpen = false;
+      ocrPackAutoStartPollTicks = 0;
       if (body?.state === 'ready') {
         ocrPackReceipt = window.JournalI18n.render('journal.window.settings.ocr.packs.receipt.ready', [['language', autonym]]);
-      } else {
+      } else if (body?.state === 'downloading' || body?.state === 'verifying' || body?.state === 'not_installed') {
         ocrPackReceipt = window.JournalI18n.render('journal.window.settings.ocr.packs.receipt.download.started', [['language', autonym]]);
+      } else {
+        ocrPackReceipt = '';
       }
     } else if (action === 'cancel') {
       ocrPackRemoveConfirmOpen = false;
@@ -11723,6 +11740,7 @@ async function loadOcrPackStatus(options = {}) {
   if (options.languageSwitched) {
     ocrPackRemoveConfirmOpen = false;
     ocrPackReceipt = '';
+    ocrPackAutoStartPollTicks = 0;
   } else if (!options.preserveReceipt) {
     ocrPackReceipt = '';
   }

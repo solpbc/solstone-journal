@@ -4747,6 +4747,46 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(roStrip.querySelectorAll('[data-ocr-action]').length, 0, 'read-only omits all mutating buttons');
     assert.ok(roStrip.querySelector('details[data-role="ocr-pack-notices"]'), 'read-only keeps offline notices readable');
     roPage.leave();
+
+    // 6. Auto-download not_installed polls boundedly so a background coordinator start transitions
+    //    into downloading/ready without requiring a manual page reload.
+    let autoPolls = 0;
+    let autoSnap = {
+      applicable: true,
+      read_only: false,
+      pack_id: 'te',
+      language_tag: 'te',
+      size_bytes: 7909949,
+      total_bytes: 7909949,
+      downloaded_bytes: 0,
+      auto_download: true,
+      notice_available: true,
+      journal_binding_id: BINDING,
+      state: 'not_installed',
+    };
+    const autoPage = await boot(env, '/app/settings/#profile', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/ocr-packs') {
+          autoPolls += 1;
+          if (autoPolls === 2) {
+            autoSnap = { ...autoSnap, state: 'downloading', downloaded_bytes: 2000000, operation_id: 'op:auto-1' };
+          } else if (autoPolls >= 3) {
+            autoSnap = { ...autoSnap, state: 'ready', disk_used_bytes: 7909949, reclaimable_bytes: 7909949, operation_id: null };
+          }
+          return dup(autoSnap);
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    assert.strictEqual(autoPage.byId('ocrPackStatus').getAttribute('data-ocr-pack-state'), 'not_installed');
+    autoPage.clock.advance(3100);
+    await settle();
+    assert.strictEqual(autoPage.byId('ocrPackStatus').getAttribute('data-ocr-pack-state'), 'downloading');
+    autoPage.clock.advance(3100);
+    await settle();
+    assert.strictEqual(autoPage.byId('ocrPackStatus').getAttribute('data-ocr-pack-state'), 'ready');
+    autoPage.leave();
   });
   return cases;
 };

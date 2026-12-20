@@ -985,6 +985,98 @@ fn cancel_fences_stale_operation_id_and_preserves_multi_journal_shared_transfer(
             operation_id: "op:3".into(),
         }
     );
+
+    // Immediate duplicate replay while idle returns DuplicateReceipt.
+    assert_eq!(
+        manager.cancel(&scope("j2"), "te", "op:3").unwrap(),
+        CancelPackOutcome::DuplicateReceipt {
+            operation_id: "op:3".into(),
+        }
+    );
+
+    // After reinstalling & sealing the pack, replaying the old op:3 cancel MUST NOT
+    // return DuplicateReceipt (nor disable the freshly installed pack): it returns StaleOperation!
+    let installed = manager
+        .install_or_resume(&scope("j1"), "te", false)
+        .unwrap();
+    assert_eq!(installed.state, OcrPackState::Ready);
+    assert!(installed.claimed_by_journal);
+    assert_eq!(
+        manager.cancel(&scope("j2"), "te", "op:3").unwrap(),
+        CancelPackOutcome::StaleOperation {
+            expected_operation_id: "op:3".into(),
+            current_operation_id: None,
+        }
+    );
+}
+
+#[test]
+fn ensure_claim_protects_shared_pack_from_remove_and_preflight_catches_low_disk() {
+    let dir = TempDir::new().unwrap();
+    let paths = test_paths(&dir);
+    let (catalog, payloads) = synthetic_catalog_and_payloads();
+
+    // 1. Synchronous preflight check surfaces LowDisk without starting a transfer.
+    let low_disk_mgr = HostOcrPackManager::new(
+        paths.clone(),
+        catalog.clone(),
+        Arc::new(PathKeyedFakeAuthority),
+        Arc::new(DirectFakeTransport::new(payloads.clone())),
+        Arc::new(StaticMeteredProvider(MeteredConnectionState::Unmetered)),
+        Arc::new(FakeDisk {
+            available: Ok(16),
+            same_vol: true,
+        }),
+    )
+    .with_headroom_bytes(1024);
+    assert!(matches!(
+        low_disk_mgr.preflight_install_check("te", false),
+        Err(OcrPackError::LowDisk { .. })
+    ));
+
+    // 2. Journal j1 installs `te`; Journal j2 discovers Ready and registers via ensure_claim.
+    let manager = HostOcrPackManager::new(
+        paths.clone(),
+        catalog,
+        Arc::new(PathKeyedFakeAuthority),
+        Arc::new(DirectFakeTransport::new(payloads)),
+        Arc::new(StaticMeteredProvider(MeteredConnectionState::Unmetered)),
+        Arc::new(FakeDisk {
+            available: Ok(100 * 1024 * 1024),
+            same_vol: true,
+        }),
+    )
+    .with_headroom_bytes(1024);
+    let installed = manager
+        .install_or_resume(&scope("j1"), "te", false)
+        .unwrap();
+    assert_eq!(installed.state, OcrPackState::Ready);
+
+    let j2_before = manager
+        .probe(&scope("j2"), "te", &JournalOcrPackPolicy::default())
+        .unwrap();
+    assert_eq!(j2_before.state, OcrPackState::Ready);
+    assert!(!j2_before.claimed_by_journal);
+
+    assert!(manager.ensure_claim(&scope("j2"), "te").unwrap());
+    let j2_after = manager
+        .probe(&scope("j2"), "te", &JournalOcrPackPolicy::default())
+        .unwrap();
+    assert!(j2_after.claimed_by_journal);
+
+    // Journal j1 removing the pack preserves the shared generation for j2!
+    let rem_j1 = manager.remove_pack(&scope("j1"), "te").unwrap();
+    assert!(rem_j1.removed_claim);
+    assert!(rem_j1.shared_with_other_journals);
+    assert_eq!(rem_j1.reclaimed_bytes, 0);
+    assert!(manager.acquire_installed_pack("te").unwrap().is_some());
+
+    // Once j2 also removes its claim, the generation is physically reclaimed.
+    let rem_j2 = manager.remove_pack(&scope("j2"), "te").unwrap();
+    assert!(rem_j2.removed_claim);
+    assert!(!rem_j2.shared_with_other_journals);
+    assert!(rem_j2.reclaimed_bytes > 0);
+    assert!(manager.acquire_installed_pack("te").unwrap().is_none());
 }
 
 #[cfg(all(test, feature = "full-tests"))]

@@ -451,6 +451,7 @@ impl HostOcrPackManager {
                     disk_used_bytes: 0,
                     required_bytes: None,
                     available_bytes: None,
+                    claimed_by_journal: false,
                     shared_with_other_journals: false,
                     reclaimable_bytes: 0,
                     journal_binding_id: scope.journal_binding_id.clone(),
@@ -463,6 +464,7 @@ impl HostOcrPackManager {
         };
 
         let record = state_file.packs.get(pack_id);
+        let claimed_by_journal = record.is_some_and(|rec| rec.claims.contains(scope));
         let shared_with_other_journals =
             record.is_some_and(|rec| rec.claims.iter().any(|claim| claim != scope));
         let generation = pack.to_artifact_generation()?;
@@ -486,6 +488,7 @@ impl HostOcrPackManager {
                 disk_used_bytes: 0,
                 required_bytes: None,
                 available_bytes: None,
+                claimed_by_journal,
                 shared_with_other_journals,
                 reclaimable_bytes: 0,
                 journal_binding_id: scope.journal_binding_id.clone(),
@@ -518,6 +521,7 @@ impl HostOcrPackManager {
                 disk_used_bytes: 0,
                 required_bytes: None,
                 available_bytes: None,
+                claimed_by_journal,
                 shared_with_other_journals,
                 reclaimable_bytes: 0,
                 journal_binding_id: scope.journal_binding_id.clone(),
@@ -547,6 +551,7 @@ impl HostOcrPackManager {
                     disk_used_bytes: total_bytes,
                     required_bytes: None,
                     available_bytes: None,
+                    claimed_by_journal,
                     shared_with_other_journals,
                     reclaimable_bytes,
                     journal_binding_id: scope.journal_binding_id.clone(),
@@ -572,6 +577,7 @@ impl HostOcrPackManager {
                     disk_used_bytes: 0,
                     required_bytes: None,
                     available_bytes: None,
+                    claimed_by_journal,
                     shared_with_other_journals,
                     reclaimable_bytes: 0,
                     journal_binding_id: scope.journal_binding_id.clone(),
@@ -610,6 +616,7 @@ impl HostOcrPackManager {
                 disk_used_bytes: 0,
                 required_bytes,
                 available_bytes,
+                claimed_by_journal,
                 shared_with_other_journals,
                 reclaimable_bytes: 0,
                 journal_binding_id: scope.journal_binding_id.clone(),
@@ -633,6 +640,7 @@ impl HostOcrPackManager {
                 disk_used_bytes: 0,
                 required_bytes: None,
                 available_bytes: None,
+                claimed_by_journal,
                 shared_with_other_journals,
                 reclaimable_bytes: 0,
                 journal_binding_id: scope.journal_binding_id.clone(),
@@ -654,6 +662,7 @@ impl HostOcrPackManager {
             disk_used_bytes: 0,
             required_bytes: None,
             available_bytes: None,
+            claimed_by_journal,
             shared_with_other_journals,
             reclaimable_bytes: 0,
             journal_binding_id: scope.journal_binding_id.clone(),
@@ -661,6 +670,90 @@ impl HostOcrPackManager {
             notices_available: true,
             reason_code: None,
         })
+    }
+
+    /// Zero-network claim registration for a journal sharing an already-sealed or
+    /// currently-transferring pack on this OS account. Serializes against `remove_pack`
+    /// and `reconcile_startup` via `install.lock` so a sealed generation can never be
+    /// retired concurrently with a claim.
+    pub fn ensure_claim(&self, scope: &JournalScope, pack_id: &str) -> Result<bool, OcrPackError> {
+        let pack = self.require_active_pack(pack_id)?;
+        let generation = pack.to_artifact_generation()?;
+        let gen_key = generation.key();
+        let gen_dir = generation.directory(&self.paths.generations_root());
+        match self.try_acquire_install_lock() {
+            Ok(_install_lock) => {
+                if !(gen_dir.is_dir() && generation.is_sealed(&gen_dir)) {
+                    return Ok(false);
+                }
+                update_state(&self.paths, |state| {
+                    let rec = state.packs.entry(pack.pack_id.clone()).or_default();
+                    rec.active_generation_key = Some(gen_key.clone());
+                    let inserted = rec.claims.insert(scope.clone());
+                    rec.deferred_gc_keys.remove(&gen_key);
+                    rec.last_cancel_operation_id = None;
+                    Ok(inserted)
+                })
+                .map_err(Into::into)
+            }
+            Err(OcrPackError::Busy(_)) => {
+                // `install.lock` is held: only add a shared claim if the lock holder is an
+                // active transfer for THIS pack (not a concurrent retirement/GC).
+                let active_for_pack = read_job_read_only(&self.paths)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|job| job.pack_id == pack.pack_id);
+                if !active_for_pack {
+                    return Ok(false);
+                }
+                update_state(&self.paths, |state| {
+                    let rec = state.packs.entry(pack.pack_id.clone()).or_default();
+                    let inserted = rec.claims.insert(scope.clone());
+                    rec.deferred_gc_keys.remove(&gen_key);
+                    rec.last_cancel_operation_id = None;
+                    Ok(inserted)
+                })
+                .map_err(Into::into)
+            }
+            Err(err) => Err(err),
+        }
+    }
+
+    /// Synchronous pre-flight metered and disk-headroom check before spawning an async transfer.
+    pub fn preflight_install_check(
+        &self,
+        pack_id: &str,
+        allow_metered: bool,
+    ) -> Result<(), OcrPackError> {
+        let pack = self.require_active_pack(pack_id)?;
+        let _ = read_state_read_only(&self.paths)?;
+        let generation = pack.to_artifact_generation()?;
+        let gen_dir = generation.directory(&self.paths.generations_root());
+        if gen_dir.is_dir() && generation.is_sealed(&gen_dir) {
+            return Ok(());
+        }
+        if !allow_metered && self.metered.state() == MeteredConnectionState::Metered {
+            return Err(OcrPackError::MeteredHold);
+        }
+        let required_bytes = self.required_install_bytes(pack);
+        let available_bytes = self.disk.available_bytes(&self.paths.cache_root).ok();
+        let enough_space = available_bytes.is_some_and(|avail| avail >= required_bytes);
+        if !enough_space {
+            let _ = self.record_failure(
+                &pack.pack_id,
+                FailureRecord {
+                    kind: FailureKind::LowDisk,
+                    reason_code: "low_disk".into(),
+                    required_bytes: Some(required_bytes),
+                    available_bytes,
+                },
+            );
+            return Err(OcrPackError::LowDisk {
+                required: required_bytes,
+                available: available_bytes,
+            });
+        }
+        Ok(())
     }
 
     /// Download, verify, and seal an active regional OCR pack from `updates.solstone.app`
@@ -673,6 +766,18 @@ impl HostOcrPackManager {
         scope: &JournalScope,
         pack_id: &str,
         allow_metered: bool,
+    ) -> Result<OcrPackSnapshot, OcrPackError> {
+        self.install_or_resume_with_job_signal(scope, pack_id, allow_metered, None)
+    }
+
+    /// Like [`Self::install_or_resume`], invoking `on_job_started` immediately after `job.json`
+    /// and `active_operation_id` are published on disk so callers never rely on blind sleeps.
+    pub fn install_or_resume_with_job_signal(
+        &self,
+        scope: &JournalScope,
+        pack_id: &str,
+        allow_metered: bool,
+        on_job_started: Option<&dyn Fn()>,
     ) -> Result<OcrPackSnapshot, OcrPackError> {
         let pack = self.require_active_pack(pack_id)?;
         // Fail closed on corrupt/future state.json BEFORE creating any directories or locks.
@@ -692,11 +797,15 @@ impl HostOcrPackManager {
                 rec.active_generation_key = Some(gen_key.clone());
                 rec.claims.insert(scope.clone());
                 rec.active_operation_id = None;
+                rec.last_cancel_operation_id = None;
                 rec.one_shot_metered_override = false;
                 rec.last_failure = None;
                 rec.deferred_gc_keys.remove(&gen_key);
                 Ok(())
             })?;
+            if let Some(signal) = on_job_started {
+                signal();
+            }
             return self.probe(scope, pack_id, &JournalOcrPackPolicy::default());
         }
 
@@ -747,6 +856,7 @@ impl HostOcrPackManager {
             rec.operation_epoch = rec.operation_epoch.saturating_add(1).max(1);
             let op_id = format_operation_id(rec.operation_epoch);
             rec.active_operation_id = Some(op_id.clone());
+            rec.last_cancel_operation_id = None;
             rec.one_shot_metered_override = allow_metered;
             rec.claims.insert(scope.clone());
             rec.last_failure = None;
@@ -772,6 +882,7 @@ impl HostOcrPackManager {
             &operation_id,
             allow_metered,
             &cancel_flag,
+            on_job_started,
         );
 
         // Always clear in-memory cancel registration, advisory job.json, active_operation_id,
@@ -808,6 +919,7 @@ impl HostOcrPackManager {
         operation_id: &str,
         allow_metered: bool,
         cancel_flag: &Arc<AtomicBool>,
+        on_job_started: Option<&dyn Fn()>,
     ) -> Result<(), OcrPackError> {
         let total_bytes = pack.total_bytes();
         let mut completed_prefix_bytes = 0_u64;
@@ -823,6 +935,9 @@ impl HostOcrPackManager {
                 total_bytes,
             },
         );
+        if let Some(signal) = on_job_started {
+            signal();
+        }
 
         let metered_tripped = Arc::new(AtomicBool::new(false));
         for (member, handle) in handles {
@@ -936,12 +1051,12 @@ impl HostOcrPackManager {
         );
 
         fs::create_dir_all(self.paths.generations_root())?;
-        // If a broken/tampered unsealed or corrupted directory exists at gen_dir, remove it
-        // cleanly under exclusive hold_write before re-sealing.
+        // Hold exclusive hold_write across the ENTIRE cleanup, creation, member staging,
+        // and seal window so concurrent readers (read_pack_notices / acquire_installed_pack)
+        // never observe a half-populated generation directory.
+        let _write_lock = hold_write(gen_dir)
+            .map_err(|err| OcrPackError::Busy(format!("generation in use during seal: {err}")))?;
         if gen_dir.exists() {
-            let _write_lock = hold_write(gen_dir).map_err(|err| {
-                OcrPackError::Busy(format!("generation in use during repair: {err}"))
-            })?;
             remove_plain_generation_dir(gen_dir)?;
         }
         fs::create_dir_all(gen_dir)?;
@@ -969,6 +1084,7 @@ impl HostOcrPackManager {
             );
             OcrPackError::Integrity(format!("seal {}: {err}", pack.pack_id))
         })?;
+        drop(_write_lock);
 
         // Clean up staged fetch copies once sealed into the immutable generation.
         for (_, source_path) in &staged_sources {
@@ -982,6 +1098,7 @@ impl HostOcrPackManager {
             let rec = state.packs.entry(pack.pack_id.clone()).or_default();
             rec.active_generation_key = Some(gen_key.to_owned());
             rec.active_operation_id = None;
+            rec.last_cancel_operation_id = None;
             rec.one_shot_metered_override = false;
             rec.last_failure = None;
             rec.deferred_gc_keys.remove(gen_key);
@@ -994,7 +1111,8 @@ impl HostOcrPackManager {
     /// Fence and cancel an active regional OCR pack download.
     ///
     /// - Rejects mismatched `expected_operation_id` with `StaleOperation` (zero mutation).
-    /// - Returns `DuplicateReceipt` on repeated cancel of the same `operation_id`.
+    /// - Returns `DuplicateReceipt` on repeated cancel of the same `operation_id` ONLY when
+    ///   no new operation or sealed generation has since superseded it.
     /// - If another journal also claims the pack, drops only this journal's claim without
     ///   aborting the shared transfer (`cancelled_shared_transfer: false`).
     /// - Otherwise signals the active transfer to stop promptly while retaining `.part` bytes.
@@ -1008,7 +1126,10 @@ impl HostOcrPackManager {
         let outcome = update_state(&self.paths, |state| {
             let rec = state.packs.entry(pack.pack_id.clone()).or_default();
             if rec.active_operation_id.as_deref() != Some(expected_operation_id) {
-                if rec.last_cancel_operation_id.as_deref() == Some(expected_operation_id) {
+                if rec.last_cancel_operation_id.as_deref() == Some(expected_operation_id)
+                    && rec.active_operation_id.is_none()
+                    && rec.active_generation_key.is_none()
+                {
                     return Ok(CancelPackOutcome::DuplicateReceipt {
                         operation_id: expected_operation_id.to_owned(),
                     });
@@ -1144,6 +1265,23 @@ impl HostOcrPackManager {
             });
         };
 
+        // Re-check state.json strictly AFTER acquiring install.lock so a concurrent
+        // fast-path claim or ensure_claim from another journal can never have its
+        // sealed generation deleted out from under it.
+        let fresh_state = read_state_read_only(&self.paths)?;
+        let still_unclaimed_for_gc = fresh_state
+            .packs
+            .get(&pack.pack_id)
+            .is_some_and(|rec| rec.claims.is_empty() && rec.deferred_gc_keys.contains(&gen_key));
+        if !still_unclaimed_for_gc {
+            return Ok(RemovePackReport {
+                removed_claim,
+                reclaimed_bytes: 0,
+                deferred_reclaim: false,
+                shared_with_other_journals: true,
+            });
+        }
+
         match self.try_retire_generation(pack, &generation, &gen_dir) {
             Ok(reclaimed_bytes) => {
                 let _ = update_state(&self.paths, |state| {
@@ -1180,8 +1318,8 @@ impl HostOcrPackManager {
         if !self.paths.cache_root.exists() && !self.paths.state_file().exists() {
             return Ok(report);
         }
-        // Fail closed on corrupt/future state.json before touching disk.
-        let state = read_state_read_only(&self.paths)?;
+        // Fail closed on corrupt/future state.json before touching locks or disk.
+        let _ = read_state_read_only(&self.paths)?;
 
         let _install_lock = match self.try_acquire_install_lock() {
             Ok(lock) => lock,
@@ -1194,8 +1332,9 @@ impl HostOcrPackManager {
             report.cleared_stale_job = true;
         }
 
-        // Expire stale active_operation_id & one-shot metered overrides.
-        let expired = update_state(&self.paths, |state| {
+        // Expire stale active_operation_id & one-shot metered overrides under install.lock
+        // and capture the authoritative post-lock state snapshot for deferred GC below.
+        let (expired, post_lock_state) = update_state(&self.paths, |state| {
             let mut count = 0usize;
             for rec in state.packs.values_mut() {
                 if rec.active_operation_id.take().is_some() {
@@ -1206,12 +1345,13 @@ impl HostOcrPackManager {
                     count += 1;
                 }
             }
-            Ok(count)
+            Ok((count, state.clone()))
         })?;
         report.expired_metered_overrides = expired;
 
-        // Complete deferred GC for unclaimed generations whose hold_use leases have dropped.
-        for (pack_id, rec) in &state.packs {
+        // Complete deferred GC for unclaimed generations whose hold_use leases have dropped,
+        // re-verifying against post-lock state so a concurrent claim is never retired.
+        for (pack_id, rec) in &post_lock_state.packs {
             if !rec.claims.is_empty() || rec.deferred_gc_keys.is_empty() {
                 continue;
             }

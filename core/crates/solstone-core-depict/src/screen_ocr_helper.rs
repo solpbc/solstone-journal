@@ -130,6 +130,8 @@ impl HelperReadyIdentity {
 pub struct RegionalPackOverride {
     pub pack_id: String,
     pub pack_dir: PathBuf,
+    bundled_recognizer_sha256: String,
+    bundled_dictionary_sha256: String,
     lease: Option<Arc<dyn Any + Send + Sync>>,
 }
 
@@ -172,13 +174,28 @@ impl ResolvedHelper {
         dictionary_sha256: String,
         lease: Arc<dyn Any + Send + Sync>,
     ) -> Self {
+        let bundled_recognizer_sha256 = self.expected_ready.recognizer_sha256.clone();
+        let bundled_dictionary_sha256 = self.expected_ready.dictionary_sha256.clone();
         self.expected_ready.recognizer_sha256 = recognizer_sha256;
         self.expected_ready.dictionary_sha256 = dictionary_sha256;
         self.regional_pack = Some(RegionalPackOverride {
             pack_id,
             pack_dir,
+            bundled_recognizer_sha256,
+            bundled_dictionary_sha256,
             lease: Some(lease),
         });
+        self
+    }
+
+    /// Strip any regional pack override and restore the bundled recognizer/dictionary
+    /// expectations on this exact resolved helper (preserving explicit executable/resolver paths).
+    #[must_use]
+    pub fn without_regional_pack(mut self) -> Self {
+        if let Some(regional) = self.regional_pack.take() {
+            self.expected_ready.recognizer_sha256 = regional.bundled_recognizer_sha256;
+            self.expected_ready.dictionary_sha256 = regional.bundled_dictionary_sha256;
+        }
         self
     }
 }
@@ -355,14 +372,17 @@ impl OcrWorkerFactory for ResolvedWorkerFactory<'_> {
         let Some(helper) = self.helper() else {
             return Ok(None);
         };
-        let had_regional_pack = helper.regional_pack.is_some();
+        let bundled_fallback = helper
+            .regional_pack
+            .is_some()
+            .then(|| helper.clone().without_regional_pack());
         match ProcessWorker::launch(helper) {
             Ok(worker) => Ok(Some(Box::new(worker) as Box<dyn OcrWorker>)),
-            Err(err) if had_regional_pack => {
-                // If a regional pack fails helper startup verification (e.g. post-acquire
-                // file corruption), fall back cleanly to the bundled helper instead of
-                // breaking OCR while the pack manager surfaces the fault.
-                if let Some(bundled) = InstalledHelperResolver.resolve() {
+            Err(err) => {
+                if let Some(bundled) = bundled_fallback {
+                    // If a regional pack fails helper startup verification (e.g. post-acquire
+                    // file corruption), fall back cleanly to the bundled helper on this exact
+                    // resolved executable rather than re-resolving via current_exe().
                     log::warn!(
                         "regional OCR helper launch failed ({}); falling back to bundled OCR",
                         err.code()
@@ -373,7 +393,6 @@ impl OcrWorkerFactory for ResolvedWorkerFactory<'_> {
                 }
                 Err(err)
             }
-            Err(err) => Err(err),
         }
     }
 }
