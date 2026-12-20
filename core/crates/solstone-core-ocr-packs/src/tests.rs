@@ -384,8 +384,18 @@ fn scope(id: &str) -> JournalScope {
 fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
     let catalog = OcrPackCatalog::load().expect("packs.toml loads");
 
-    // Packaged default locales and Burmese-pending stay on bundled tiny.
-    for default_tag in ["en", "en-US", "de", "es-419", "fr", "it", "zh-Hans", "my"] {
+    // Packaged default locales stay on bundled tiny.
+    for default_tag in [
+        "en",
+        "en-US",
+        "de",
+        "es-419",
+        "fr",
+        "it",
+        "zh-Hans",
+        "my-Latn",
+        "my-Latn-MM",
+    ] {
         assert_eq!(
             catalog.resolve_language(default_tag),
             OcrPackResolution::BundledDefault,
@@ -402,6 +412,9 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         ("te-IN", "te"),
         ("th", "th"),
         ("th-TH", "th"),
+        ("my", "burmese"),
+        ("MY_mm", "burmese"),
+        ("my-Mymr-MM", "burmese"),
     ] {
         match catalog.resolve_language(tag) {
             OcrPackResolution::ActivePack(pack) => assert_eq!(pack.pack_id, expected_pack, "{tag}"),
@@ -450,8 +463,6 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         );
     }
 
-    // Desktop journal-config lookup preserves Burmese `my` (as BundledDefault until Phase 3)
-    // and resolves packaged hi/te/th while ignoring un-packaged tags.
     let hi_cfg = json!({ "identity": { "language": "hi" } });
     let (lang, res) = catalog
         .resolve_configured_journal_language(hi_cfg.as_object().unwrap())
@@ -459,12 +470,23 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
     assert_eq!(lang, "hi");
     assert!(matches!(res, OcrPackResolution::ActivePack(p) if p.pack_id == "devanagari"));
 
-    let my_cfg = json!({ "identity": { "language": "my" } });
-    let (lang, res) = catalog
-        .resolve_configured_journal_language(my_cfg.as_object().unwrap())
-        .expect("my stays visible in configured_language_from_config");
-    assert_eq!(lang, "my");
-    assert_eq!(res, OcrPackResolution::BundledDefault);
+    for tag in ["my", "my-MM", "my-Mymr", "MY-mm", "my-Mymr-MM"] {
+        let cfg = json!({ "identity": { "language": tag } });
+        let (lang, res) = catalog
+            .resolve_configured_journal_language(cfg.as_object().unwrap())
+            .unwrap_or_else(|| panic!("unresolved journal language {tag}"));
+        assert_eq!(lang, "my");
+        assert!(matches!(res, OcrPackResolution::ActivePack(p) if p.pack_id == "burmese"));
+    }
+    for tag in ["my-Latn", "my-Latn-MM"] {
+        let cfg = json!({ "identity": { "language": tag } });
+        assert!(
+            catalog
+                .resolve_configured_journal_language(cfg.as_object().unwrap())
+                .is_none(),
+            "{tag} must not activate the Burmese recognizer"
+        );
+    }
 
     let ar_cfg = json!({ "identity": { "language": "ar" } });
     assert!(
@@ -476,60 +498,39 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
 }
 
 #[test]
-fn synthetic_packs_toml_enables_new_pack_declaratively_without_rust_changes() {
-    let synthetic = format!(
-        r#"
-schema_version = 1
-
-[[pack]]
-pack_id = "burmese"
-unit = "ocr-solstone-burmese"
-revision = "r1"
-enabled = true
-language_tags = ["my"]
-excluded_language_tags = ["my-Latn"]
-upstream_repo = "solpbc/myanmar_ocr_rec_onnx"
-upstream_revision = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-
-[pack.recognizer]
-filename = "recognizer.onnx"
-size_bytes = 128
-sha256 = "{sha}"
-origin_key = "assets/ocr-solstone-burmese/r1/recognizer.onnx"
-
-[pack.dictionary]
-filename = "dictionary.txt"
-source_filename = "inference.yml"
-source_sha256 = "{sha}"
-size_bytes = 16
-sha256 = "{sha}"
-materialized_entries = 4
-materialized_final_newline = true
-origin_key = "assets/ocr-solstone-burmese/r1/dictionary.txt"
-
-[pack.notice]
-filename = "NOTICE.txt"
-size_bytes = 32
-sha256 = "{sha}"
-origin_key = "assets/ocr-solstone-burmese/r1/NOTICE.txt"
-
-[pack.license]
-filename = "Apache-2.0.txt"
-size_bytes = 64
-sha256 = "{sha}"
-origin_key = "assets/ocr-solstone-burmese/r1/Apache-2.0.txt"
-"#,
-        sha = "b".repeat(64)
-    );
-    let catalog = OcrPackCatalog::from_toml(&synthetic).unwrap();
-    match catalog.resolve_language("my") {
-        OcrPackResolution::ActivePack(pack) => assert_eq!(pack.pack_id, "burmese"),
-        other => panic!("expected synthetic burmese ActivePack, got {other:?}"),
+fn rejects_cross_family_and_dictionary_substitution() {
+    let manifest = crate::catalog::PACKS_TOML;
+    for (old, new) in [
+        ("ocr-solstone-burmese", "ocr-ppocrv5-burmese"),
+        ("solpbc/solstone-ocr-burmese", "PaddlePaddle/other"),
+        (
+            "PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx",
+            "solpbc/solstone-ocr-burmese",
+        ),
+        (
+            "source_filename = \"dictionary.txt\"",
+            "source_filename = \"inference.yml\"",
+        ),
+        (
+            "source_filename = \"inference.yml\"",
+            "source_filename = \"dictionary.txt\"",
+        ),
+    ] {
+        let changed = manifest.replace(old, new);
+        assert_ne!(manifest, changed);
+        assert!(
+            OcrPackCatalog::from_toml(&changed).is_err(),
+            "{old} -> {new}"
+        );
     }
-    assert_eq!(
-        catalog.resolve_language("my-Latn"),
-        OcrPackResolution::BundledDefault
+    let catalog = OcrPackCatalog::load().unwrap();
+    let pack = catalog.find_pack("burmese").unwrap();
+    let changed = manifest.replace(
+        &format!("source_sha256 = \"{}\"", pack.dictionary_source_sha256),
+        &format!("source_sha256 = \"{}\"", pack.recognizer.sha256),
     );
+    assert_ne!(changed, manifest);
+    assert!(OcrPackCatalog::from_toml(&changed).is_err());
 }
 
 #[test]
@@ -569,10 +570,10 @@ fn active_packs_toml_entries_match_solstone_core_assets_catalog_and_fetch_set() 
         );
     }
 
-    // Every ocr-ppocrv5-* unit in solstone-core-assets MUST be an enabled pack in packs.toml.
+    // Every optional OCR unit in solstone-core-assets MUST be an enabled pack in packs.toml.
     let catalog_ocr_units: std::collections::BTreeSet<&str> = asset_catalog
         .iter()
-        .filter(|a| a.unit.starts_with("ocr-ppocrv5-"))
+        .filter(|a| a.unit.starts_with("ocr-"))
         .map(|a| a.unit)
         .collect();
     assert_eq!(catalog_ocr_units, active_units);
@@ -601,9 +602,7 @@ fn active_packs_toml_entries_match_solstone_core_assets_catalog_and_fetch_set() 
     for mobile in ["android-aarch64", "ios-aarch64"] {
         let fetch_set = solstone_core_assets::fetch_set::runtime_fetch_set(mobile).unwrap();
         assert!(
-            !fetch_set
-                .iter()
-                .any(|f| f.unit().starts_with("ocr-ppocrv5-")),
+            !fetch_set.iter().any(|f| f.unit().starts_with("ocr-")),
             "{mobile} must not admit desktop OCR packs"
         );
     }

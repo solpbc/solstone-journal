@@ -20,6 +20,8 @@ const APACHE_2_0_BYTES: &[u8] = include_bytes!("../../../distribution/ocr-packs/
 const DEVANAGARI_R1_NOTICE: &[u8] =
     include_bytes!("../../../distribution/ocr-packs/devanagari-r1/NOTICE.txt");
 const TE_R1_NOTICE: &[u8] = include_bytes!("../../../distribution/ocr-packs/te-r1/NOTICE.txt");
+const BURMESE_R1_NOTICE: &[u8] =
+    include_bytes!("../../../distribution/ocr-packs/burmese-r1/NOTICE.txt");
 const TH_R1_NOTICE: &[u8] = include_bytes!("../../../distribution/ocr-packs/th-r1/NOTICE.txt");
 const ARABIC_R1_NOTICE: &[u8] =
     include_bytes!("../../../distribution/ocr-packs/arabic-r1/NOTICE.txt");
@@ -45,6 +47,7 @@ pub fn embedded_notice_bytes(pack_id: &str, revision: &str) -> Option<&'static [
         ("devanagari", "r1") => Some(DEVANAGARI_R1_NOTICE),
         ("te", "r1") => Some(TE_R1_NOTICE),
         ("th", "r1") => Some(TH_R1_NOTICE),
+        ("burmese", "r1") => Some(BURMESE_R1_NOTICE),
         ("arabic", "r1") => Some(ARABIC_R1_NOTICE),
         ("korean", "r1") => Some(KOREAN_R1_NOTICE),
         ("eslav", "r1") => Some(ESLAV_R1_NOTICE),
@@ -269,7 +272,23 @@ impl OcrPackCatalog {
                     raw_pack.pack_id
                 )));
             }
-            if raw_pack.unit.is_empty() || !units.insert(raw_pack.unit.clone()) {
+            let valid_source = if raw_pack.pack_id == "burmese" {
+                raw_pack.unit == "ocr-solstone-burmese"
+                    && raw_pack.upstream_repo == "solpbc/solstone-ocr-burmese"
+                    && raw_pack.dictionary.source_filename == "dictionary.txt"
+                    && raw_pack.dictionary.source_sha256 == raw_pack.dictionary.sha256
+            } else {
+                raw_pack.unit == format!("ocr-ppocrv5-{}", raw_pack.pack_id)
+                    && raw_pack.upstream_repo.starts_with("PaddlePaddle/")
+                    && raw_pack.dictionary.source_filename == "inference.yml"
+            };
+            if !valid_source {
+                return Err(CatalogError::Invalid(format!(
+                    "inconsistent OCR pack source for {:?}",
+                    raw_pack.pack_id
+                )));
+            }
+            if !units.insert(raw_pack.unit.clone()) {
                 return Err(CatalogError::Invalid(format!(
                     "invalid or duplicate unit {:?}",
                     raw_pack.unit
@@ -356,8 +375,7 @@ impl OcrPackCatalog {
                 })
             };
 
-            if raw_pack.dictionary.source_filename != "inference.yml"
-                || !valid_hex(&raw_pack.dictionary.source_sha256, 64)
+            if !valid_hex(&raw_pack.dictionary.source_sha256, 64)
                 || raw_pack.dictionary.materialized_entries == 0
                 || !raw_pack.dictionary.materialized_final_newline
             {

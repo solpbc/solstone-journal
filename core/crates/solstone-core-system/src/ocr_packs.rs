@@ -1582,20 +1582,38 @@ origin_key = "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt"
                     .push((pack_id.to_owned(), lang.to_owned()));
             };
 
-            // 1. Default locales (`en-US`, `zh-Hans`, `my`) emit zero demand and create zero cache dirs.
+            // Resolve against the shipped catalog. The synthetic catalog below only has Telugu.
+            let shipped = op::HostOcrPackManager::production(
+                manager.paths().clone(),
+                Arc::new(op::StaticMeteredProvider(
+                    op::MeteredConnectionState::Unmetered,
+                )),
+            )
+            .unwrap();
+            // 1. Bundled locales emit zero demand and create zero cache dirs.
             for cfg in [
                 r#"{"identity":{"language":"en-US"}}"#,
                 r#"{"identity":{"language":"zh-Hans"}}"#,
-                r#"{"identity":{"language":"my"}}"#,
+                r#"{"identity":{"language":"my"},"ocr":{"packs":{"disabled_packs":["burmese"]}}}"#,
             ] {
                 write_journal_cfg(&journal, cfg);
                 assert!(
-                    resolve_regional_ocr_pack_with_manager(&journal, &manager, record_demand)
+                    resolve_regional_ocr_pack_with_manager(&journal, &shipped, record_demand)
                         .is_none()
                 );
             }
             assert!(demands.lock().unwrap().is_empty());
-            assert!(!manager.paths().cache_root.exists());
+            assert!(!shipped.paths().cache_root.exists());
+
+            write_journal_cfg(&journal, r#"{"identity":{"language":"my"}}"#);
+            assert!(
+                resolve_regional_ocr_pack_with_manager(&journal, &shipped, record_demand).is_none()
+            );
+            assert_eq!(
+                demands.lock().unwrap().drain(..).collect::<Vec<_>>(),
+                vec![("burmese".to_owned(), "my".to_owned())]
+            );
+            assert!(!shipped.paths().cache_root.exists());
 
             // 2. Corrupt config/journal.json or malformed ocr.packs falls back cleanly with zero demand.
             write_journal_cfg(&journal, "{not-json");

@@ -92,11 +92,20 @@ impl PacksManifest {
             if !pack_ids.insert(pack.pack_id.as_str()) {
                 return Err(format!("duplicate pack_id {:?}", pack.pack_id));
             }
-            let expected_unit = format!("ocr-ppocrv5-{}", pack.pack_id);
-            if pack.unit != expected_unit {
+            let valid_source = if pack.pack_id == "burmese" {
+                pack.unit == "ocr-solstone-burmese"
+                    && pack.upstream_repo == "solpbc/solstone-ocr-burmese"
+                    && pack.dictionary.source_filename == "dictionary.txt"
+                    && pack.dictionary.source_sha256 == pack.dictionary.sha256
+            } else {
+                pack.unit == format!("ocr-ppocrv5-{}", pack.pack_id)
+                    && pack.upstream_repo.starts_with("PaddlePaddle/")
+                    && pack.dictionary.source_filename == "inference.yml"
+            };
+            if !valid_source {
                 return Err(format!(
-                    "pack {:?} unit {:?} must match {:?}",
-                    pack.pack_id, pack.unit, expected_unit
+                    "inconsistent OCR pack source for {:?}",
+                    pack.pack_id
                 ));
             }
             if !units.insert(pack.unit.as_str()) {
@@ -269,12 +278,6 @@ fn validate_pack_dictionary<'a>(
             dict.filename
         ));
     }
-    if dict.source_filename != "inference.yml" {
-        return Err(format!(
-            "pack {pack_id:?} dictionary source_filename {:?} must be \"inference.yml\"",
-            dict.source_filename
-        ));
-    }
     if !valid_hex(&dict.source_sha256, 64) {
         return Err(format!(
             "pack {pack_id:?} dictionary has invalid source_sha256 {:?}",
@@ -384,7 +387,6 @@ mod tests {
             "at least one pack must be enabled"
         );
         for pack in &manifest.packs {
-            assert_eq!(pack.unit, format!("ocr-ppocrv5-{}", pack.pack_id));
             assert_eq!(
                 pack.recognizer.origin_key,
                 format!("assets/{}/{}/recognizer.onnx", pack.unit, pack.revision)
@@ -406,6 +408,44 @@ mod tests {
                 "upstream_repo must use canonical owner/repo form"
             );
         }
+    }
+
+    #[test]
+    fn rejects_cross_family_and_dictionary_substitution() {
+        let manifest = PACKS_TOML;
+        for (old, new) in [
+            ("ocr-solstone-burmese", "ocr-ppocrv5-burmese"),
+            ("solpbc/solstone-ocr-burmese", "PaddlePaddle/other"),
+            (
+                "PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx",
+                "solpbc/solstone-ocr-burmese",
+            ),
+            (
+                "source_filename = \"dictionary.txt\"",
+                "source_filename = \"inference.yml\"",
+            ),
+            (
+                "source_filename = \"inference.yml\"",
+                "source_filename = \"dictionary.txt\"",
+            ),
+        ] {
+            let changed = manifest.replace(old, new);
+            assert_ne!(manifest, changed);
+            assert!(
+                PacksManifest::parse_and_validate(&changed).is_err(),
+                "{old} -> {new}"
+            );
+        }
+        let mut bad_digest = PacksManifest::load().unwrap();
+        let pack = bad_digest
+            .packs
+            .iter_mut()
+            .find(|pack| pack.pack_id == "burmese")
+            .unwrap();
+        pack.dictionary
+            .source_sha256
+            .clone_from(&pack.recognizer.sha256);
+        assert!(bad_digest.validate().is_err());
     }
 
     #[test]

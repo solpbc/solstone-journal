@@ -1,0 +1,12 @@
+solstone Burmese OCR recognizer
+Copyright (c) 2026 sol pbc. Licensed under the Apache License, Version 2.0.
+
+This model is a fine-tune of PP-OCRv6_tiny_rec by the PaddlePaddle Authors
+(https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_safetensors/tree/6f2d2d51b4b4226d7a2329a02f416f4994106f3a), licensed under
+the Apache License, Version 2.0. sol pbc replaced its classifier head and
+trained it on synthetic images of Burmese text. These weights are modified
+from the original.
+
+https://huggingface.co/solpbc/solstone-ocr-burmese/tree/05060bdfffebb90620a5ce486a0a0b638d68eafc
+recognizer.onnx SHA-256 bd4acd7e759799003a2c26955e28d4ab1a7e12e0e4426cfc85e181cd904a12c8
+dictionary.txt SHA-256 04d29c9a7735b116ee0a6f7aaee08f5512581c8528e0c922e6586bdf3911cb4a

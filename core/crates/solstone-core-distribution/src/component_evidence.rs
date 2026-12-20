@@ -558,12 +558,12 @@ fn upsert_bundled_row(
     row.members.push(member);
 }
 
-/// Optional on-demand regional OCR packs (`ocr-ppocrv5-*`) are built from pinned
-/// Apache-2.0 PaddlePaddle repositories recorded in `core/screen-ocr-helper/packs.toml`,
+/// Optional on-demand regional OCR packs are built from pinned
+/// Apache-2.0 model repositories recorded in `core/screen-ocr-helper/packs.toml`,
 /// paired with per-pack `NOTICE.txt` and canonical `Apache-2.0.txt` under
 /// `core/distribution/ocr-packs/`.
 fn is_ocr_pack_unit(unit: &str) -> bool {
-    unit.starts_with("ocr-ppocrv5-")
+    unit.starts_with("ocr-ppocrv5-") || unit == "ocr-solstone-burmese"
 }
 
 fn ocr_pack_source(
@@ -5676,7 +5676,12 @@ mod tests {
 
     #[test]
     fn render_runtime_rows_resolves_all_ocr_pack_units_across_all_five_desktop_targets() {
-        let expected_ocr_ids = ["ocr-ppocrv5-devanagari", "ocr-ppocrv5-te", "ocr-ppocrv5-th"];
+        let expected_ocr_ids = [
+            "ocr-ppocrv5-devanagari",
+            "ocr-ppocrv5-te",
+            "ocr-ppocrv5-th",
+            "ocr-solstone-burmese",
+        ];
         for target in [
             "linux-x86_64",
             "linux-aarch64",
@@ -5696,9 +5701,12 @@ mod tests {
                     row.source
                 );
                 assert!(
-                    row.source
-                        .starts_with("https://huggingface.co/PaddlePaddle/"),
-                    "{target}/{id} missing upstream PaddlePaddle provenance: {}",
+                    row.source.starts_with(if id == "ocr-solstone-burmese" {
+                        "https://huggingface.co/solpbc/solstone-ocr-burmese@"
+                    } else {
+                        "https://huggingface.co/PaddlePaddle/"
+                    }),
+                    "{target}/{id} missing upstream model provenance: {}",
                     row.source
                 );
                 assert!(

@@ -1,4 +1,4 @@
-# Declarative on-demand regional OCR recognizer packs (PP-OCRv5 mobile, CPU-only).
+# Declarative on-demand regional OCR recognizer packs (CPU-only).
 # Base detector and default bundled recognizer remain pinned in recipe.toml.
 schema_version = 1
 
@@ -343,3 +343,41 @@ filename = "Apache-2.0.txt"
 size_bytes = 11358
 sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 origin_key = "assets/ocr-ppocrv5-el/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "burmese"
+unit = "ocr-solstone-burmese"
+revision = "r1"
+enabled = true
+language_tags = ["my"]
+excluded_language_tags = ["my-Latn"]
+upstream_repo = "solpbc/solstone-ocr-burmese"
+upstream_revision = "05060bdfffebb90620a5ce486a0a0b638d68eafc"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 2280294
+sha256 = "bd4acd7e759799003a2c26955e28d4ab1a7e12e0e4426cfc85e181cd904a12c8"
+origin_key = "assets/ocr-solstone-burmese/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "dictionary.txt"
+source_sha256 = "04d29c9a7735b116ee0a6f7aaee08f5512581c8528e0c922e6586bdf3911cb4a"
+size_bytes = 549
+sha256 = "04d29c9a7735b116ee0a6f7aaee08f5512581c8528e0c922e6586bdf3911cb4a"
+materialized_entries = 185
+materialized_final_newline = true
+origin_key = "assets/ocr-solstone-burmese/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 757
+sha256 = "4690e9b79317f98c529cc0cd45094d0a2419b1f69b8e9399c5a805b670a3aa6d"
+origin_key = "assets/ocr-solstone-burmese/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-solstone-burmese/r1/Apache-2.0.txt"

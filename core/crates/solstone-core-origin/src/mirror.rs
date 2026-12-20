@@ -32,6 +32,7 @@ const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "ocr-ppocrv5-devanagari",
     "ocr-ppocrv5-te",
     "ocr-ppocrv5-th",
+    "ocr-solstone-burmese",
 ];
 const UPSTREAM_ALLOWED_HOSTS: &[&str] = &[
     "github.com",
