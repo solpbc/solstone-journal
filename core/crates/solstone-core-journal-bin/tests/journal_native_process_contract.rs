@@ -2991,156 +2991,171 @@ fn run_native_think_mode(context: &VerdictContext<'_>, argv: &[&str]) -> std::pr
 fn native_think_all_modes_produce_their_falsifying_observables_without_python() {
     // The restored native whole-day operation records its Sense batch before
     // segment repair and scheduled daily work.
-    let daily = Harness::new();
-    let context = daily.context();
-    prove_poison_interpreters_live(&context);
-    seed_think_install(
-        &context,
-        &[(
-            "daily_probe",
-            "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"daily\",\"priority\":1,\"output\":\"md\"\n}\n",
-        )],
-    );
-    run_native_think_mode(&context, &["--day", "20260101"]);
-    assert!(
-        think_mode_events(context.journal, "daily")
-            .iter()
-            .any(|event| { event["event"] == "phase.start" && event["phase"] == "sense_batch" })
-    );
+    {
+        let daily = Harness::new();
+        let context = daily.context();
+        prove_poison_interpreters_live(&context);
+        seed_think_install(
+            &context,
+            &[(
+                "daily_probe",
+                "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"daily\",\"priority\":1,\"output\":\"md\"\n}\n",
+            )],
+        );
+        run_native_think_mode(&context, &["--day", "20260101"]);
+        assert!(
+            think_mode_events(context.journal, "daily")
+                .iter()
+                .any(|event| {
+                    event["event"] == "phase.start" && event["phase"] == "sense_batch"
+                })
+        );
+    }
 
     // Source-derived, not measured: thinking.py:2559-2957 processes a
     // priority group only in the weekly run; the sidecar retains that group.
-    let weekly = Harness::new();
-    let context = weekly.context();
-    prove_poison_interpreters_live(&context);
-    seed_think_install(
-        &context,
-        &[(
-            "weekly_probe",
-            "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"weekly\",\"priority\":91,\"output\":\"md\"\n}\n",
-        )],
-    );
-    // A weekly run with no thinking engine chosen skips before any group.
-    prepare_talent_worker_journal(&context);
-    run_native_think_mode(&context, &["--day", "20260101", "--weekly"]);
-    assert!(
-        think_mode_events(context.journal, "weekly")
-            .iter()
-            .any(|event| event["event"] == "group.start" && event["priority"] == 91)
-    );
+    {
+        let weekly = Harness::new();
+        let context = weekly.context();
+        prove_poison_interpreters_live(&context);
+        seed_think_install(
+            &context,
+            &[(
+                "weekly_probe",
+                "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"weekly\",\"priority\":91,\"output\":\"md\"\n}\n",
+            )],
+        );
+        // A weekly run with no thinking engine chosen skips before any group.
+        prepare_talent_worker_journal(&context);
+        run_native_think_mode(&context, &["--day", "20260101", "--weekly"]);
+        assert!(
+            think_mode_events(context.journal, "weekly")
+                .iter()
+                .any(|event| event["event"] == "group.start" && event["priority"] == 91)
+        );
+    }
 
     // Source-derived, not measured: thinking.py:2994-3001 records this
     // cadence-only no-new-work skip instead of silently omitting the talent.
-    let cadence = Harness::new();
-    let context = cadence.context();
-    prove_poison_interpreters_live(&context);
-    seed_think_install(
-        &context,
-        &[(
-            "cadence_probe",
-            "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"cadence\",\"priority\":45,\"output\":\"json\"\n}\n",
-        )],
-    );
-    run_native_think_mode(&context, &["--day", "20260101", "--cadence"]);
-    assert!(
-        think_mode_events(context.journal, "cadence")
-            .iter()
-            .any(|event| {
-                event["event"] == "talent.skip"
-                    && event["mode"] == "cadence"
-                    && event["name"] == "cadence_probe"
-                    && event["reason"] == "no_new_work"
-            })
-    );
+    {
+        let cadence = Harness::new();
+        let context = cadence.context();
+        prove_poison_interpreters_live(&context);
+        seed_think_install(
+            &context,
+            &[(
+                "cadence_probe",
+                "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"cadence\",\"priority\":45,\"output\":\"json\"\n}\n",
+            )],
+        );
+        run_native_think_mode(&context, &["--day", "20260101", "--cadence"]);
+        assert!(
+            think_mode_events(context.journal, "cadence")
+                .iter()
+                .any(|event| {
+                    event["event"] == "talent.skip"
+                        && event["mode"] == "cadence"
+                        && event["name"] == "cadence_probe"
+                        && event["reason"] == "no_new_work"
+                })
+        );
+    }
 
     // Source-derived, not measured: thinking.py:3084-3499 carries the
     // activity id in activity-mode start records; other modes do not.
-    let activity = Harness::new();
-    let context = activity.context();
-    prove_poison_interpreters_live(&context);
-    seed_think_install(
-        &context,
-        &[(
-            "activity_probe",
-            "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"activity\",\"priority\":1,\"output\":\"md\",\"activities\":[\"meeting\"]\n}\n",
-        )],
-    );
-    let record = context
-        .journal
-        .join("facets/work/activities/20260101.jsonl");
-    fs::create_dir_all(record.parent().expect("activity parent")).expect("create activity parent");
-    // A destination facet is declared, not merely a directory: an undeclared one refuses
-    // with `destination_missing` and never starts the activity.
-    fs::write(
-        context.journal.join("facets/work/facet.json"),
-        r#"{"title":"Work","id":"6f1a2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"}"#,
-    )
-    .expect("declare facet");
-    fs::write(
-        record,
-        r#"{"id":"meeting_1","activity":"meeting","segments":["090000_60"],"source":"user","level_avg":1.0}"#,
-    )
-    .expect("seed activity");
-    run_native_think_mode(
-        &context,
-        &[
-            "--day",
-            "20260101",
-            "--activity",
-            "meeting_1",
-            "--facet",
-            "work",
-        ],
-    );
-    assert!(
-        think_mode_events(context.journal, "activity")
-            .iter()
-            .any(|event| event["event"] == "started" && event["activity"] == "meeting_1")
-    );
+    {
+        let activity = Harness::new();
+        let context = activity.context();
+        prove_poison_interpreters_live(&context);
+        seed_think_install(
+            &context,
+            &[(
+                "activity_probe",
+                "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"activity\",\"priority\":1,\"output\":\"md\",\"activities\":[\"meeting\"]\n}\n",
+            )],
+        );
+        let record = context
+            .journal
+            .join("facets/work/activities/20260101.jsonl");
+        fs::create_dir_all(record.parent().expect("activity parent"))
+            .expect("create activity parent");
+        // A destination facet is declared, not merely a directory: an undeclared one refuses
+        // with `destination_missing` and never starts the activity.
+        fs::write(
+            context.journal.join("facets/work/facet.json"),
+            r#"{"title":"Work","id":"6f1a2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"}"#,
+        )
+        .expect("declare facet");
+        fs::write(
+            record,
+            r#"{"id":"meeting_1","activity":"meeting","segments":["090000_60"],"source":"user","level_avg":1.0}"#,
+        )
+        .expect("seed activity");
+        run_native_think_mode(
+            &context,
+            &[
+                "--day",
+                "20260101",
+                "--activity",
+                "meeting_1",
+                "--facet",
+                "work",
+            ],
+        );
+        assert!(
+            think_mode_events(context.journal, "activity")
+                .iter()
+                .any(|event| event["event"] == "started" && event["activity"] == "meeting_1")
+        );
+    }
 
     // Source-derived, not measured: thinking.py:3500-3712 emits a flush-mode
     // sidecar only after filtering `hook.flush` eligible talents.
-    let flush = Harness::new();
-    let context = flush.context();
-    prove_poison_interpreters_live(&context);
-    seed_think_install(
-        &context,
-        &[(
-            "flush_probe",
-            "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"segment\",\"priority\":1,\"output\":\"md\",\"hook\":{\"flush\":true}\n}\n",
-        )],
-    );
-    run_native_think_mode(
-        &context,
-        &["--day", "20260101", "--segment", "090000_60", "--flush"],
-    );
-    assert!(
-        think_mode_events(context.journal, "flush")
-            .iter()
-            .any(|event| event["event"] == "started" && event["segment"] == "090000_60")
-    );
+    {
+        let flush = Harness::new();
+        let context = flush.context();
+        prove_poison_interpreters_live(&context);
+        seed_think_install(
+            &context,
+            &[(
+                "flush_probe",
+                "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"segment\",\"priority\":1,\"output\":\"md\",\"hook\":{\"flush\":true}\n}\n",
+            )],
+        );
+        run_native_think_mode(
+            &context,
+            &["--day", "20260101", "--segment", "090000_60", "--flush"],
+        );
+        assert!(
+            think_mode_events(context.journal, "flush")
+                .iter()
+                .any(|event| event["event"] == "started" && event["segment"] == "090000_60")
+        );
+    }
 
     // Source-derived, not measured: thinking.py:1536-1584 writes the idle
     // Sense artifact for an input-free segment, unique to segment sensing.
-    let segment = Harness::new();
-    let context = segment.context();
-    prove_poison_interpreters_live(&context);
-    seed_think_install(
-        &context,
-        &[(
-            "sense",
-            "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"segment\",\"priority\":1,\"output\":\"json\",\"load\":{\"transcripts\":true}\n}\n",
-        )],
-    );
-    fs::create_dir_all(context.journal.join("chronicle/20260101/090000_60"))
-        .expect("seed empty segment");
-    run_native_think_mode(&context, &["--day", "20260101", "--segment", "090000_60"]);
-    assert!(
-        context
-            .journal
-            .join("chronicle/20260101/090000_60/talents/sense.json")
-            .is_file()
-    );
+    {
+        let segment = Harness::new();
+        let context = segment.context();
+        prove_poison_interpreters_live(&context);
+        seed_think_install(
+            &context,
+            &[(
+                "sense",
+                "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"segment\",\"priority\":1,\"output\":\"json\",\"load\":{\"transcripts\":true}\n}\n",
+            )],
+        );
+        fs::create_dir_all(context.journal.join("chronicle/20260101/090000_60"))
+            .expect("seed empty segment");
+        run_native_think_mode(&context, &["--day", "20260101", "--segment", "090000_60"]);
+        assert!(
+            context
+                .journal
+                .join("chronicle/20260101/090000_60/talents/sense.json")
+                .is_file()
+        );
+    }
 }
 
 #[test]
