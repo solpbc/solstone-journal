@@ -3412,6 +3412,7 @@
     }
 
     function loadSegmentContent(seg, requestedTabId = null) {
+      closeSpeakerPicker({ restoreFocus: false });
       const fresh = !!currentSegmentAbort;
       currentSegmentAbort?.abort();
       stopAnalyzePoller();
@@ -10653,6 +10654,7 @@
     ctx.onDispose(() => {
       if (currentSegmentAbort) currentSegmentAbort.abort();
       closeOpenImageModal?.();
+      closeSpeakerPicker({ restoreFocus: false });
       frameCapture.dispose();
       stopAnalyzePoller();
       stopAllAudioIn(panel);
@@ -11665,9 +11667,13 @@
     function showSelectedTrash(seg, trash) {
       closeOpenImageModal?.();
       currentSegmentAbort?.abort();
-      if (deleteSegmentModal.style.display !== 'none') closeDeleteSegmentModal(false);
-      resetSegmentSelection();
       const keep = row => row.stream !== seg.stream || row.key !== seg.key;
+      if (deleteDialogSegs?.some(row => !keep(row))) closeDeleteSegmentModal(false);
+      if (stretchDialog) {
+        clearTimeout(stretchDialog.timer);
+        previewStretch();
+      }
+      resetSegmentSelection();
       allSegments = allSegments.filter(keep);
       locationSegments = locationSegments.filter(keep);
       trashLink = { stream: seg.stream, key: seg.key, trash };
@@ -11913,6 +11919,7 @@
 
     // Clear selection and reset UI state without modifying browser history
     function resetSegmentSelection() {
+      closeSpeakerPicker({ restoreFocus: false });
       stopAnalyzePoller();
       trashLink = null;
       selectedSegment = null;

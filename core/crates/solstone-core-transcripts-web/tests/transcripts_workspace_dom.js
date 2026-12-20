@@ -3289,6 +3289,18 @@ async function pickerEnvironment(options = {}) {
   return env;
 }
 
+test('the detached speaker picker leaves with a recording that went to trash', async () => {
+  const env = await pickerEnvironment({
+    segment: { ...PICKER_SEGMENT, data_state: { audio: 'analyzed', screen: 'analyzing' } },
+  });
+  assert.ok(await env.openPicker(1));
+  const poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolveStatus(200, { trash: { erase_at: '2020-01-22T09:00:00Z' } });
+  await poll;
+  assert.ok(!env.doc.querySelector('.tr-speaker-popover'));
+  assert.ok(env.doc.querySelector('#trPanel [data-open-trash]'));
+});
+
 test('the picker offers me, someone i don\'t know and any person, with no journal guess to go back to', async () => {
   const env = await pickerEnvironment();
   const popover = await env.openPicker(1);
