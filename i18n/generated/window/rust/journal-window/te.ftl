@@ -1908,433 +1908,433 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e73746174652e746578742
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e73746174652e746578742e796f75722e736572766572 = మీ సర్వర్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e74 = set up your Atmosphere sign-in
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e74 = మీ Atmosphere సైన్-ఇన్ సెటప్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6e6f7465 = use this email address and password to sign in to your Atmosphere account. your journal keeps the account on its own server.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6e6f7465 = మీ Atmosphere ఖాతాలో సైన్ ఇన్ చేయడానికి ఈ ఈమెయిల్ చిరునామా, పాస్‌వర్డ్ వాడండి. మీ జర్నల్ ఈ ఖాతాను తన సొంత సర్వర్‌లో ఉంచుకుంటుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6f70656e = open your server account
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6f70656e = మీ సర్వర్ ఖాతా తెరవండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e637461 = restore from backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e637461 = బ్యాకప్ నుండి రీస్టోర్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e64657363 = restoring your posts, media and Spaces onto a new computer requires an encrypted server backup and your journal recovery key (on solstone.me, restore onto a journal with the same server address assignment). keep any previous copy stopped so two servers aren't updating the same identity.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e64657363 = మీ పోస్ట్‌లు, మీడియా, Spaces ను కొత్త కంప్యూటర్‌లో రీస్టోర్ చేయడానికి ఎన్‌క్రిప్ట్ చేసిన సర్వర్ బ్యాకప్, మీ జర్నల్ రికవరీ కీ అవసరం (solstone.me లో, అదే సర్వర్ చిరునామా కేటాయింపు ఉన్న జర్నల్‌లో రీస్టోర్ చేయండి). రెండు సర్వర్‌లు ఒకే గుర్తింపును అప్‌డేట్ చేయకుండా ఉండేందుకు ఏ పాత కాపీనైనా ఆపి ఉంచండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e7469746c65 = restore onto a new computer
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e7469746c65 = కొత్త కంప్యూటర్‌లో రీస్టోర్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e637461 = save encrypted backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e637461 = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ సేవ్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e64657363 = saves an encrypted copy of your Atmosphere repository, media, Spaces and online server keys, protected by your journal recovery key. separate from your journal backup.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e64657363 = మీ జర్నల్ రికవరీ కీతో రక్షించబడిన, మీ Atmosphere రిపాజిటరీ, మీడియా, Spaces, ఆన్‌లైన్ సర్వర్ కీల ఎన్‌క్రిప్ట్ చేసిన కాపీని సేవ్ చేస్తుంది. ఇది మీ జర్నల్ బ్యాకప్ కంటే వేరు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e70617573652e6e6f7465 = saving a backup pauses Atmosphere serving for a few seconds so the copy is consistent, then starts it again automatically.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e70617573652e6e6f7465 = కాపీ స్థిరంగా ఉండేలా బ్యాకప్ సేవ్ చేయడం కొన్ని సెకన్ల పాటు Atmosphere సర్వ్ చేయడాన్ని పాజ్ చేస్తుంది, ఆపై దాన్ని ఆటోమేటిక్‌గా మళ్ళీ స్టార్ట్ చేస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e7469746c65 = encrypted server backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e7469746c65 = ఎన్‌క్రిప్ట్ చేసిన సర్వర్ బ్యాకప్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6374612e6170706c79 = switch to @{ $new_handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6374612e6170706c79 = @{ $new_handle } కు మారండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e696e74726f = your permanent ID ({ $did }) and server address (https://{ $server_host }) stay the same. your current handle (@{ $current_handle }) stays active until the new one is verified in both directions.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e696e74726f = మీ శాశ్వత ID ({ $did }), సర్వర్ చిరునామా (https://{ $server_host }) అలాగే ఉంటాయి. కొత్తది రెండు దిశల్లోనూ ధృవీకరించబడే వరకు మీ ప్రస్తుత హ్యాండిల్ (@{ $current_handle }) యాక్టివ్‌గానే ఉంటుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e637573746f6d2e6e6f7465 = switching to your own domain removes the DNS record for @{ $current_handle }, while keeping that name reserved for your permanent ID. nobody else can take it, and you can switch back later.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e637573746f6d2e6e6f7465 = మీ సొంత డొమైన్‌కు మారితే @{ $current_handle } కోసం ఉన్న DNS రికార్డు తీసివేయబడుతుంది, కానీ ఆ పేరు మీ శాశ్వత ID కోసం రిజర్వ్ చేసి ఉంచబడుతుంది. మరెవరూ దాన్ని తీసుకోలేరు, మీరు తర్వాత తిరిగి మారవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e6d616e616765642e6e6f7465 = switching to another solstone.me handle removes the DNS record for @{ $current_handle } and retires that name permanently so nobody can take it again, you included.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e6d616e616765642e6e6f7465 = మరో solstone.me హ్యాండిల్‌కు మారితే @{ $current_handle } కోసం ఉన్న DNS రికార్డు తీసివేయబడుతుంది, ఆ పేరు శాశ్వతంగా రిటైర్ అవుతుంది; మీతో సహా మరెవరూ దాన్ని మళ్ళీ తీసుకోలేరు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e7469746c65 = change your public handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e7469746c65 = మీ పబ్లిక్ హ్యాండిల్ మార్చండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636865636b6564 = last reached through the public address on { $time }.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636865636b6564 = చివరిసారి { $time } న పబ్లిక్ చిరునామా ద్వారా చేరింది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636c65616e7570 = your name is retired. DNS removal is still in progress.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636c65616e7570 = మీ పేరు రిటైర్ అయింది. DNS తొలగింపు ఇంకా జరుగుతోంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e74 = i approve publishing my journal's server address (https://{ $pds_hostname }) and permanent ID in public Atmosphere directories, DNS and certificate logs, knowing certificate logs stay public for good and other public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e74 = సర్టిఫికెట్ లాగ్‌లు శాశ్వతంగా పబ్లిక్‌గానే ఉంటాయని, ఇతర పబ్లిక్ లింక్‌లు కొనసాగవచ్చని తెలిసి, నా జర్నల్ సర్వర్ చిరునామా (https://{ $pds_hostname }), శాశ్వత ID ను పబ్లిక్ Atmosphere డైరెక్టరీలు, DNS, సర్టిఫికెట్ లాగ్‌లలో ప్రచురించడానికి నేను ఆమోదిస్తున్నాను.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c74 = i approve publishing my journal's server address (https://{ $pds_hostname }), default handle (@{ $pds_hostname }) and permanent ID in public Atmosphere directories, DNS and certificate logs, knowing certificate logs stay public for good and other public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c74 = సర్టిఫికెట్ లాగ్‌లు శాశ్వతంగా పబ్లిక్‌గానే ఉంటాయని, ఇతర పబ్లిక్ లింక్‌లు కొనసాగవచ్చని తెలిసి, నా జర్నల్ సర్వర్ చిరునామా (https://{ $pds_hostname }), డిఫాల్ట్ హ్యాండిల్ (@{ $pds_hostname }), శాశ్వత ID ను పబ్లిక్ Atmosphere డైరెక్టరీలు, DNS, సర్టిఫికెట్ లాగ్‌లలో ప్రచురించడానికి నేను ఆమోదిస్తున్నాను.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c742e74756e6e656c = i approve publishing my journal's server address (https://{ $tunnel_host }), default handle (@{ $tunnel_host }) and permanent ID in public Atmosphere directories, knowing public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c742e74756e6e656c = పబ్లిక్ లింక్‌లు కొనసాగవచ్చని తెలిసి, నా జర్నల్ సర్వర్ చిరునామా (https://{ $tunnel_host }), డిఫాల్ట్ హ్యాండిల్ (@{ $tunnel_host }), శాశ్వత ID ను పబ్లిక్ Atmosphere డైరెక్టరీలలో ప్రచురించడానికి నేను ఆమోదిస్తున్నాను.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e74756e6e656c = i approve publishing my journal's server address (https://{ $tunnel_host }) and permanent ID in public Atmosphere directories, knowing public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e74756e6e656c = పబ్లిక్ లింక్‌లు కొనసాగవచ్చని తెలిసి, నా జర్నల్ సర్వర్ చిరునామా (https://{ $tunnel_host }), శాశ్వత ID ను పబ్లిక్ Atmosphere డైరెక్టరీలలో ప్రచురించడానికి నేను ఆమోదిస్తున్నాను.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e637265617465 = i approve starting with @{ $server_host } and switching to @{ $handle } once my DNS TXT record, permanent ID and server address agree in both directions.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e637265617465 = నా DNS TXT రికార్డు, శాశ్వత ID, సర్వర్ చిరునామా రెండు దిశల్లోనూ సరిపోలిన తర్వాత @{ $server_host } తో ప్రారంభించి @{ $handle } కు మారడానికి నేను ఆమోదిస్తున్నాను.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e6d696772617465 = i approve associating @{ $handle } with my existing permanent ID once my DNS TXT record, permanent ID and server address agree in both directions.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e6d696772617465 = నా DNS TXT రికార్డు, శాశ్వత ID, సర్వర్ చిరునామా రెండు దిశల్లోనూ సరిపోలిన తర్వాత @{ $handle } ను నా ప్రస్తుత శాశ్వత ID తో అనుబంధించడానికి నేను ఆమోదిస్తున్నాను.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e6d616e61676564 = i approve publishing @{ $handle } in solstone.me DNS and linking it to my permanent ID. i understand giving up this name is final and nobody can take it again, me included.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e6d616e61676564 = solstone.me DNS లో @{ $handle } ను ప్రచురించి, దాన్ని నా శాశ్వత ID తో లింక్ చేయడానికి నేను ఆమోదిస్తున్నాను. ఈ పేరును వదులుకోవడం అంతిమమైనదని, నాతో సహా మరెవరూ దీన్ని మళ్ళీ తీసుకోలేరని నాకు అర్థమైంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e626f6479 = your journal stays private and local. ordinary memories never enter your personal data server unless you publish or share them. your journal never sends your recovery key to sol pbc.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e626f6479 = మీ జర్నల్ ప్రైవేట్‌గా, లోకల్‌గా ఉంటుంది. మీరు ప్రచురిస్తే లేదా పంచుకుంటేనే తప్ప సాధారణ జ్ఞాపకాలు మీ పర్సనల్ డేటా సర్వర్‌లోకి ఎప్పుడూ వెళ్ళవు. మీ జర్నల్ మీ రికవరీ కీని sol pbc కు ఎప్పుడూ పంపదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e7469746c65 = what stays private
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e7469746c65 = ఏది ప్రైవేట్‌గా ఉంటుంది
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e637265617465 = your journal's server address (https://{ $pds_hostname }), default handle (@{ $pds_hostname }) and permanent ID are written to public Atmosphere directories, DNS and certificate logs first so your journal can give you the exact TXT record for { $domain }. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e637265617465 = { $domain } కోసం ఖచ్చితమైన TXT రికార్డును మీ జర్నల్ మీకు ఇవ్వగలిగేలా, మీ జర్నల్ సర్వర్ చిరునామా (https://{ $pds_hostname }), డిఫాల్ట్ హ్యాండిల్ (@{ $pds_hostname }), శాశ్వత ID ముందుగా పబ్లిక్ Atmosphere డైరెక్టరీలు, DNS, సర్టిఫికెట్ లాగ్‌లలో రాయబడతాయి. సర్టిఫికెట్ లాగ్‌లు శాశ్వతంగా పబ్లిక్‌గానే ఉంటాయి; ఆపిన తర్వాత, మీ సైన్-ఇన్ మూసివేసిన తర్వాత లేదా వెళ్ళిపోయిన తర్వాత కూడా ఇతర పబ్లిక్ నమోదులు కొనసాగవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6372656174652e74756e6e656c = your journal's server address (https://{ $tunnel_host }), default handle (@{ $tunnel_host }) and permanent ID are written to public Atmosphere directories first so your journal can give you the exact TXT record for { $domain }. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6372656174652e74756e6e656c = { $domain } కోసం ఖచ్చితమైన TXT రికార్డును మీ జర్నల్ మీకు ఇవ్వగలిగేలా, మీ జర్నల్ సర్వర్ చిరునామా (https://{ $tunnel_host }), డిఫాల్ట్ హ్యాండిల్ (@{ $tunnel_host }), శాశ్వత ID ముందుగా పబ్లిక్ Atmosphere డైరెక్టరీలలో రాయబడతాయి. మీ టన్నెల్ DNS, సర్టిఫికెట్ లాగ్‌లు వాటికవే పబ్లిక్‌గానే ఉంటాయి; ఆపిన తర్వాత లేదా వెళ్ళిపోయిన తర్వాత కూడా పబ్లిక్ Atmosphere నమోదులు కొనసాగవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d696772617465 = your journal's server address (https://{ $pds_hostname }) and the update to your existing permanent ID are written to public Atmosphere directories, DNS and certificate logs, alongside verifying { $domain } via its _atproto TXT record. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d696772617465 = { $domain } ను దాని _atproto TXT రికార్డు ద్వారా ధృవీకరిస్తూనే, మీ జర్నల్ సర్వర్ చిరునామా (https://{ $pds_hostname }), మీ ప్రస్తుత శాశ్వత ID కి చేసిన అప్‌డేట్ పబ్లిక్ Atmosphere డైరెక్టరీలు, DNS, సర్టిఫికెట్ లాగ్‌లలో రాయబడతాయి. సర్టిఫికెట్ లాగ్‌లు శాశ్వతంగా పబ్లిక్‌గానే ఉంటాయి; ఆపిన తర్వాత, మీ సైన్-ఇన్ మూసివేసిన తర్వాత లేదా వెళ్ళిపోయిన తర్వాత కూడా ఇతర పబ్లిక్ నమోదులు కొనసాగవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d6967726174652e74756e6e656c = your journal's server address (https://{ $tunnel_host }) and the update to your existing permanent ID are written to public Atmosphere directories, alongside verifying { $domain } via its _atproto TXT record. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d6967726174652e74756e6e656c = { $domain } ను దాని _atproto TXT రికార్డు ద్వారా ధృవీకరిస్తూనే, మీ జర్నల్ సర్వర్ చిరునామా (https://{ $tunnel_host }), మీ ప్రస్తుత శాశ్వత ID కి చేసిన అప్‌డేట్ పబ్లిక్ Atmosphere డైరెక్టరీలలో రాయబడతాయి. మీ టన్నెల్ DNS, సర్టిఫికెట్ లాగ్‌లు వాటికవే పబ్లిక్‌గానే ఉంటాయి; ఆపిన తర్వాత లేదా వెళ్ళిపోయిన తర్వాత కూడా పబ్లిక్ Atmosphere నమోదులు కొనసాగవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c74 = your journal's server address (https://{ $pds_hostname }), your default handle (@{ $pds_hostname }) and your permanent ID are written to public Atmosphere directories, DNS and certificate logs. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c74 = మీ జర్నల్ సర్వర్ చిరునామా (https://{ $pds_hostname }), మీ డిఫాల్ట్ హ్యాండిల్ (@{ $pds_hostname }), మీ శాశ్వత ID పబ్లిక్ Atmosphere డైరెక్టరీలు, DNS, సర్టిఫికెట్ లాగ్‌లలో రాయబడతాయి. సర్టిఫికెట్ లాగ్‌లు శాశ్వతంగా పబ్లిక్‌గానే ఉంటాయి; ఆపిన తర్వాత, మీ సైన్-ఇన్ మూసివేసిన తర్వాత లేదా వెళ్ళిపోయిన తర్వాత కూడా ఇతర పబ్లిక్ నమోదులు కొనసాగవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c742e74756e6e656c = your journal's server address (https://{ $tunnel_host }), your default handle (@{ $tunnel_host }) and your permanent ID are written to public Atmosphere directories. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c742e74756e6e656c = మీ జర్నల్ సర్వర్ చిరునామా (https://{ $tunnel_host }), మీ డిఫాల్ట్ హ్యాండిల్ (@{ $tunnel_host }), మీ శాశ్వత ID పబ్లిక్ Atmosphere డైరెక్టరీలలో రాయబడతాయి. మీ టన్నెల్ DNS, సర్టిఫికెట్ లాగ్‌లు వాటికవే పబ్లిక్‌గానే ఉంటాయి; ఆపిన తర్వాత లేదా వెళ్ళిపోయిన తర్వాత కూడా పబ్లిక్ Atmosphere నమోదులు కొనసాగవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e6d616e61676564 = your journal's server address (https://{ $pds_hostname }), your permanent ID and your chosen handle (@{ $handle }) are written to public Atmosphere directories, DNS and certificate logs. certificate logs stay public for good, and other public records can outlive stopping, giving up a name, closing your sign-in or moving away. giving up @{ $handle } later is final, and nobody can take it again, you included.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e6d616e61676564 = మీ జర్నల్ సర్వర్ చిరునామా (https://{ $pds_hostname }), మీ శాశ్వత ID, మీరు ఎంచుకున్న హ్యాండిల్ (@{ $handle }) పబ్లిక్ Atmosphere డైరెక్టరీలు, DNS, సర్టిఫికెట్ లాగ్‌లలో రాయబడతాయి. సర్టిఫికెట్ లాగ్‌లు శాశ్వతంగా పబ్లిక్‌గానే ఉంటాయి; ఆపిన తర్వాత, పేరు వదులుకున్న తర్వాత, మీ సైన్-ఇన్ మూసివేసిన తర్వాత లేదా వెళ్ళిపోయిన తర్వాత కూడా ఇతర పబ్లిక్ నమోదులు కొనసాగవచ్చు. తర్వాత @{ $handle } ను వదులుకోవడం అంతిమమైనది; మీతో సహా మరెవరూ దాన్ని మళ్ళీ తీసుకోలేరు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e7469746c65 = what becomes public, and can persist
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e7469746c65 = ఏది పబ్లిక్ అవుతుంది, కొనసాగవచ్చు
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e64656661756c742e6f66666c696e65 = live handle lookup, new sign-ins, posts, live fetches and some private Space access pause until your journal is back online. public posts already copied by relays can stay visible while it's offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e64656661756c742e6f66666c696e65 = మీ జర్నల్ తిరిగి ఆన్‌లైన్‌లోకి వచ్చే వరకు లైవ్ హ్యాండిల్ లుకప్, కొత్త సైన్-ఇన్‌లు, పోస్ట్‌లు, లైవ్ ఫెచ్‌లు, కొన్ని ప్రైవేట్ Space యాక్సెస్ పాజ్ అవుతాయి. ఇది ఆఫ్‌లైన్‌లో ఉన్నప్పుడు కూడా ఇప్పటికే రిలేలు కాపీ చేసిన పబ్లిక్ పోస్ట్‌లు కనిపిస్తూనే ఉండవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e646e732e6f66666c696e65 = your handle still resolves in DNS. new sign-ins, posts, live fetches and some private Space access pause until your journal is back online. public posts already copied by relays can stay visible while it's offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e646e732e6f66666c696e65 = మీ హ్యాండిల్ ఇంకా DNS లో రిజల్వ్ అవుతుంది. మీ జర్నల్ తిరిగి ఆన్‌లైన్‌లోకి వచ్చే వరకు కొత్త సైన్-ఇన్‌లు, పోస్ట్‌లు, లైవ్ ఫెచ్‌లు, కొన్ని ప్రైవేట్ Space యాక్సెస్ పాజ్ అవుతాయి. ఇది ఆఫ్‌లైన్‌లో ఉన్నప్పుడు కూడా ఇప్పటికే రిలేలు కాపీ చేసిన పబ్లిక్ పోస్ట్‌లు కనిపిస్తూనే ఉండవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e7469746c652e6f66666c696e65 = while your journal is offline
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e7469746c652e6f66666c696e65 = మీ జర్నల్ ఆఫ్‌లైన్‌లో ఉన్నప్పుడు
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7031 = on solstone.me, sol pbc operates the relay host and DNS zone. the relay sees network addresses, timing, traffic size and the server hostname, and can't read the encrypted HTTPS traffic passing through.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7031 = solstone.me లో, రిలే హోస్ట్, DNS జోన్‌ను sol pbc నడుపుతుంది. రిలే నెట్‌వర్క్ చిరునామాలు, సమయం, ట్రాఫిక్ పరిమాణం, సర్వర్ హోస్ట్‌నేమ్‌ను చూస్తుంది; దాని ద్వారా వెళ్ళే ఎన్‌క్రిప్ట్ చేసిన HTTPS ట్రాఫిక్‌ను చదవలేదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7032 = sol pbc publishes a DNS pin locking certificate issuance for your generated server address to your journal's Let's Encrypt account key. control of the solstone.me DNS zone can still change that pin and obtain another certificate, and public certificates leave permanent entries in certificate transparency logs.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7032 = రూపొందించిన మీ సర్వర్ చిరునామా కోసం సర్టిఫికెట్ జారీని మీ జర్నల్ Let's Encrypt ఖాతా కీకి లాక్ చేసే DNS పిన్‌ను sol pbc ప్రచురిస్తుంది. solstone.me DNS జోన్‌పై నియంత్రణ ఉన్నా ఆ పిన్‌ను మార్చి మరో సర్టిఫికెట్ పొందవచ్చు, పబ్లిక్ సర్టిఫికెట్‌ల వల్ల సర్టిఫికెట్ ట్రాన్స్‌పరెన్సీ లాగ్‌లలో శాశ్వత ఎంట్రీలు పడతాయి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7033 = for a chosen @name.solstone.me handle, sol pbc publishes a public DNS TXT record linking that name to your permanent ID. sol pbc withdraws a solstone.me handle only for naming-rule breaches, verified abuse, deception or infringement, or legal process, with notice and an appeal where the law allows, and never transfers it to someone else. on your own domain, you publish and remove that TXT record at your DNS host instead.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7033 = ఎంచుకున్న @name.solstone.me హ్యాండిల్ కోసం, ఆ పేరును మీ శాశ్వత ID తో లింక్ చేసే పబ్లిక్ DNS TXT రికార్డును sol pbc ప్రచురిస్తుంది. నామకరణ నియమాల ఉల్లంఘనలు, ధృవీకరించిన దుర్వినియోగం, మోసం లేదా ఉల్లంఘన, లేదా చట్టపరమైన ప్రక్రియ కారణంగా మాత్రమే sol pbc solstone.me హ్యాండిల్‌ను ఉపసంహరించుకుంటుంది; చట్టం అనుమతించిన చోట నోటీసు, అప్పీల్ అవకాశంతో, దాన్ని మరెవరికీ ఎప్పుడూ బదిలీ చేయదు. మీ సొంత డొమైన్‌లో, బదులుగా మీ DNS హోస్ట్ వద్ద ఆ TXT రికార్డును మీరే ప్రచురించి తీసివేస్తారు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7034 = your personal data server runs in your journal as a separate managed process with its own storage and keys. ordinary journal memories stay separate and aren't accessible to it. private Spaces are readable by participating hosts that receive them.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7034 = మీ పర్సనల్ డేటా సర్వర్ తన సొంత నిల్వ, కీలతో ప్రత్యేకంగా నిర్వహించే ప్రాసెస్‌గా మీ జర్నల్‌లో నడుస్తుంది. సాధారణ జర్నల్ జ్ఞాపకాలు వేరుగా ఉంటాయి, దానికి అందుబాటులో ఉండవు. ప్రైవేట్ Spaces ను వాటిని స్వీకరించే పాల్గొనే హోస్ట్‌లు చదవగలవు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e73756d6d617279 = how this is protected
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e73756d6d617279 = ఇది ఎలా రక్షించబడుతుంది
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e736d65 = your journal holds its own TLS key and runs the server locally. the solstone.me relay passes along encrypted bytes it can't read. sol pbc sees that there was an encrypted connection, and holds the link between your sign-in, this server address and any solstone.me handle.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e736d65 = మీ జర్నల్ తన సొంత TLS కీని ఉంచుకుని, సర్వర్‌ను లోకల్‌గా నడుపుతుంది. solstone.me రిలే తను చదవలేని ఎన్‌క్రిప్ట్ చేసిన బైట్‌లను ముందుకు పంపుతుంది. ఎన్‌క్రిప్ట్ చేసిన కనెక్షన్ జరిగిందని sol pbc చూస్తుంది, మీ సైన్-ఇన్, ఈ సర్వర్ చిరునామా, ఏదైనా solstone.me హ్యాండిల్ మధ్య లింక్‌ను ఉంచుతుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e74756e6e656c = sol pbc isn't in the path. your tunnel carries Atmosphere traffic for https://{ $tunnel_host } to your journal, and your journal serves only Atmosphere requests on that listener.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e74756e6e656c = sol pbc ఈ మార్గంలో లేదు. మీ టన్నెల్ https://{ $tunnel_host } కోసం Atmosphere ట్రాఫిక్‌ను మీ జర్నల్‌కు చేరవేస్తుంది, ఆ లిజనర్‌పై మీ జర్నల్ Atmosphere అభ్యర్థనలను మాత్రమే సర్వ్ చేస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e736d65 = what sol pbc sees
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e736d65 = sol pbc ఏమి చూస్తుంది
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e74756e6e656c = your own tunnel
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e74756e6e656c = మీ సొంత టన్నెల్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6261636b = go back
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6261636b = వెనుకకు వెళ్ళండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e637573746f6d = create account and set up DNS
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e637573746f6d = ఖాతా సృష్టించి DNS సెటప్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e64656661756c74 = create account in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e64656661756c74 = మీ జర్నల్‌లో ఖాతా సృష్టించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e6d616e61676564 = create account and publish @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e6d616e61676564 = ఖాతా సృష్టించి @{ $handle } ను ప్రచురించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6d696772617465 = start moving into your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6d696772617465 = మీ జర్నల్‌లోకి తరలించడం స్టార్ట్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e637265617465 = nothing has been published yet. review what stays private in your journal and what becomes public before creating your account.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e637265617465 = ఇంకా ఏదీ ప్రచురించబడలేదు. మీ ఖాతా సృష్టించే ముందు మీ జర్నల్‌లో ఏది ప్రైవేట్‌గా ఉంటుంది, ఏది పబ్లిక్ అవుతుందో సమీక్షించండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e6d696772617465 = nothing has changed on your current account yet. review what becomes public before starting the move into your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e6d696772617465 = మీ ప్రస్తుత ఖాతాలో ఇంకా ఏదీ మారలేదు. మీ జర్నల్‌లోకి తరలించడం స్టార్ట్ చేసే ముందు ఏది పబ్లిక్ అవుతుందో సమీక్షించండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e68616e646c65 = public handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e68616e646c65 = పబ్లిక్ హ్యాండిల్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e736572766572 = server in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e736572766572 = మీ జర్నల్‌లోని సర్వర్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e7469746c65 = review before publishing
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e7469746c65 = ప్రచురించే ముందు సమీక్షించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e627574746f6e = detach server from your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e627574746f6e = మీ జర్నల్ నుండి సర్వర్‌ను వేరు చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6368616e676573 = this permanently retires the server in your journal for https://{ $server_host }. certificate logs stay public for good, public permanent ID history can persist, and any live DNS records stay published until you remove or give them up.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6368616e676573 = ఇది https://{ $server_host } కోసం మీ జర్నల్‌లోని సర్వర్‌ను శాశ్వతంగా రిటైర్ చేస్తుంది. సర్టిఫికెట్ లాగ్‌లు శాశ్వతంగా పబ్లిక్‌గానే ఉంటాయి, పబ్లిక్ శాశ్వత ID చరిత్ర కొనసాగవచ్చు, మీరు తీసివేసే లేదా వదులుకునే వరకు ఏ లైవ్ DNS రికార్డులైనా ప్రచురించబడి ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e636f6d6d6974 = detach and retire server
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e636f6d6d6974 = వేరు చేసి సర్వర్‌ను రిటైర్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6b656570 = keep server attached
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6b656570 = సర్వర్‌ను జోడించి ఉంచండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7265766572736962696c697479 = this can't be undone in place. to run this identity again later, restore an encrypted server backup with your journal recovery key. detaching changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7265766572736962696c697479 = దీన్ని ఇక్కడే అన్‌డూ చేయలేం. ఈ గుర్తింపును తర్వాత మళ్ళీ నడపాలంటే, మీ జర్నల్ రికవరీ కీతో ఎన్‌క్రిప్ట్ చేసిన సర్వర్ బ్యాకప్‌ను రీస్టోర్ చేయండి. వేరు చేయడం వల్ల సేవల పోర్టల్‌లో ఏదీ మారదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e73616665 = your journal memories and any encrypted backups you saved stay untouched. the stopped server copy is kept on disk, retired so it can't send stale updates.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e73616665 = మీ జర్నల్ జ్ఞాపకాలు, మీరు సేవ్ చేసిన ఏ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌లైనా అలాగే ఉంటాయి. పాతబడిన అప్‌డేట్‌లు పంపకుండా ఉండటానికి ఆపిన సర్వర్ కాపీని రిటైర్ చేసి డిస్క్‌పై ఉంచుతుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7469746c65 = detach your Atmosphere server?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7469746c65 = మీ Atmosphere సర్వర్‌ను వేరు చేయాలా?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e72656365697074 = local Atmosphere server retired and detached. your journal is untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e72656365697074 = లోకల్ Atmosphere సర్వర్ రిటైర్ అయి, వేరు చేయబడింది. మీ జర్నల్ మారలేదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e696e74726f = add this record for { $domain }. your existing website, email and domain certificate stay untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e696e74726f = { $domain } కోసం ఈ రికార్డును చేర్చండి. మీ ప్రస్తుత వెబ్‌సైట్, ఈమెయిల్, డొమైన్ సర్టిఫికెట్ అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e7469746c65 = add one TXT record at your DNS host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e7469746c65 = మీ DNS హోస్ట్ వద్ద ఒక TXT రికార్డును చేర్చండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636f6e666c696374 = the TXT record doesn't match your permanent ID. check for a second record or an older value.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636f6e666c696374 = TXT రికార్డు మీ శాశ్వత ID తో సరిపోలడం లేదు. రెండో రికార్డు లేదా పాత విలువ ఉందేమో సరిచూడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e6374612e766572696679 = verify DNS record
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e6374612e766572696679 = DNS రికార్డును ధృవీకరించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7374617475732e6e6f742e666f756e64 = no _atproto TXT record found for { $domain } yet. DNS changes often take a few minutes, and sometimes up to an hour.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7374617475732e6e6f742e666f756e64 = { $domain } కోసం _atproto TXT రికార్డు ఇంకా కనిపించలేదు. DNS మార్పులకు తరచుగా కొన్ని నిమిషాలు, కొన్నిసార్లు ఒక గంట వరకు పడుతుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e6671646e = full name
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e6671646e = పూర్తి పేరు
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e74797065 = type
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e74797065 = రకం
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e76616c7565 = value
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e76616c7565 = విలువ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656d61696c = email address
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656d61696c = ఈమెయిల్ చిరునామా
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6261636b = all options
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6261636b = అన్ని ఆప్షన్‌లు
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637461 = use existing account
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637461 = ప్రస్తుత ఖాతాను వాడండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637565 = Bluesky or any Atmosphere host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637565 = Bluesky లేదా ఏ Atmosphere హోస్ట్ అయినా
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e64657363 = already use Bluesky or another Atmosphere app? sign in where it is, or move it into your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e64657363 = ఇప్పటికే Bluesky లేదా మరో Atmosphere యాప్ వాడుతున్నారా? అది ఉన్న చోటనే సైన్ ఇన్ చేయండి, లేదా దాన్ని మీ జర్నల్‌లోకి తరలించండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e7469746c65 = i already have an Atmosphere account
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e7469746c65 = నాకు ఇప్పటికే Atmosphere ఖాతా ఉంది
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637461 = set up in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637461 = మీ జర్నల్‌లో సెటప్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637565 = your journal is your personal data server
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637565 = మీ జర్నల్ మీ పర్సనల్ డేటా సర్వర్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e64657363 = create a fresh Atmosphere identity stored right in your journal, on your own computer.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e64657363 = మీ సొంత కంప్యూటర్‌లో, మీ జర్నల్‌లోనే నిల్వ ఉండే కొత్త Atmosphere గుర్తింపును సృష్టించండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e7469746c65 = start an Atmosphere account in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e7469746c65 = మీ జర్నల్‌లో Atmosphere ఖాతా ప్రారంభించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e72656d6f74652e6e6f74696365 = you're viewing your journal from another device. start Atmosphere setup on your journal's computer.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e72656d6f74652e6e6f74696365 = మీరు వేరే పరికరం నుండి మీ జర్నల్‌ను చూస్తున్నారు. Atmosphere సెటప్‌ను మీ జర్నల్ కంప్యూటర్‌లో ప్రారంభించండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e62736b792e6e6f7465 = handles ending in .bsky.social stay with Bluesky, so you can use your journal's address or pick a new handle during setup.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e62736b792e6e6f7465 = .bsky.social తో ముగిసే హ్యాండిల్‌లు Bluesky వద్దనే ఉంటాయి, కాబట్టి సెటప్ సమయంలో మీరు మీ జర్నల్ చిరునామాను వాడవచ్చు లేదా కొత్త హ్యాండిల్ ఎంచుకోవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e637461 = continue
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e637461 = కొనసాగించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e64657363 = bring your permanent ID, public posts, media and private Spaces from Bluesky or another host into your journal, on your own computer.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e64657363 = Bluesky లేదా మరో హోస్ట్ నుండి మీ శాశ్వత ID, పబ్లిక్ పోస్ట్‌లు, మీడియా, ప్రైవేట్ Spaces ను మీ సొంత కంప్యూటర్‌లోని మీ జర్నల్‌లోకి తీసుకురండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7265617373757265 = nothing changes on your current account until you review and confirm at the final step.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7265617373757265 = చివరి దశలో మీరు సమీక్షించి నిర్ధారించే వరకు మీ ప్రస్తుత ఖాతాలో ఏదీ మారదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7469746c65 = move it into your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7469746c65 = దాన్ని మీ జర్నల్‌లోకి తరలించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e70617373776f7264 = Atmosphere password
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e70617373776f7264 = Atmosphere పాస్‌వర్డ్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e637461 = sign in with Atmosphere
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e637461 = Atmosphere తో సైన్ ఇన్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e64657363 = keep your account on Bluesky or your current host, and connect it to your journal to share Spaces and experiences.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e64657363 = మీ ఖాతాను Bluesky లేదా మీ ప్రస్తుత హోస్ట్ వద్దే ఉంచి, Spaces, అనుభవాలను పంచుకోవడానికి దాన్ని మీ జర్నల్‌కు కనెక్ట్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e6e6f7465 = your current host stays in charge. nothing new is published for your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e6e6f7465 = మీ ప్రస్తుత హోస్ట్ నియంత్రణలోనే ఉంటుంది. మీ జర్నల్ కోసం కొత్తగా ఏదీ ప్రచురించబడదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e7469746c65 = sign in where it is
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e7469746c65 = ఉన్న చోటనే సైన్ ఇన్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7469746c65 = what do you want to do with your account?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7469746c65 = మీ ఖాతాతో ఏమి చేయాలనుకుంటున్నారు?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e65787069726564 = your confirmation expired or something changed. review the details again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e65787069726564 = మీ నిర్ధారణ గడువు అయింది లేదా ఏదో మారింది. వివరాలను మళ్ళీ సమీక్షించండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6661696c6564 = your journal couldn't finish this step. check the current status before trying again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6661696c6564 = మీ జర్నల్ ఈ దశను పూర్తి చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించే ముందు ప్రస్తుత స్థితిని సరిచూడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e636865636b2e637461 = check availability
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e636865636b2e637461 = అందుబాటులో ఉందో సరిచూడండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e646f6d61696e2e6c6162656c = domain or subdomain
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e646f6d61696e2e6c6162656c = డొమైన్ లేదా సబ్‌డొమైన్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e736d652e6c6162656c = chosen name
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e736d652e6c6162656c = ఎంచుకున్న పేరు
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6c656164 = your handle is how people find you and how you sign in across Atmosphere apps. you can change it anytime without losing your permanent ID.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6c656164 = ఇతరులు మిమ్మల్ని కనుగొనేందుకూ, Atmosphere యాప్‌లలో మీరు సైన్ ఇన్ చేసేందుకూ మీ హ్యాండిల్ ఉపయోగపడుతుంది. మీ శాశ్వత ID పోకుండా దీన్ని ఎప్పుడైనా మార్చవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e64657363 = no extra name needed. responds while your journal is online; switch to a custom handle anytime later so your handle resolves in DNS while offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e64657363 = అదనపు పేరు అవసరం లేదు. మీ జర్నల్ ఆన్‌లైన్‌లో ఉన్నప్పుడు స్పందిస్తుంది; ఆఫ్‌లైన్‌లో ఉన్నప్పుడూ మీ హ్యాండిల్ DNS లో రిజల్వ్ అయ్యేలా తర్వాత ఎప్పుడైనా కస్టమ్ హ్యాండిల్‌కు మారవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e7469746c65 = keep @{ $default_handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e7469746c65 = @{ $default_handle } ఉంచుకోండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e64657363 = use a domain you already own, like alice.example. your website, email and domain certificate stay untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e64657363 = alice.example వంటి మీ దగ్గర ఇప్పటికే ఉన్న డొమైన్‌ను వాడండి. మీ వెబ్‌సైట్, ఈమెయిల్, డొమైన్ సర్టిఫికెట్ అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e7469746c65 = use your own domain
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e7469746c65 = మీ సొంత డొమైన్ వాడండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e64657363 = first come, first served in your own writing system. resolves in DNS even while your journal is offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e64657363 = మీ సొంత లిపిలో, ముందు వచ్చిన వారికే. మీ జర్నల్ ఆఫ్‌లైన్‌లో ఉన్నప్పుడూ DNS లో రిజల్వ్ అవుతుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e7469746c65 = pick @name.solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e7469746c65 = @name.solstone.me ఎంచుకోండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7265766965772e637461 = request review
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7265766965772e637461 = సమీక్షను అభ్యర్థించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e617661696c61626c65 = @{ $handle } is available. nothing is held or published until you confirm on the review step.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e617661696c61626c65 = @{ $handle } అందుబాటులో ఉంది. సమీక్ష దశలో మీరు నిర్ధారించే వరకు ఏదీ నిలిపి ఉంచబడదు లేదా ప్రచురించబడదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e696e76616c6964 = use 2 to 24 characters without mixing unrelated scripts, with at least one letter (standard Japanese and Korean combinations are allowed). digits and single interior hyphens are allowed, with no emoji or symbols.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e696e76616c6964 = సంబంధం లేని లిపులను కలపకుండా, కనీసం ఒక అక్షరం (అంకె లేదా హైఫన్ కాదు) ఉండేలా 2 నుండి 24 అక్షరాలు వాడండి (ప్రామాణిక జపనీస్, కొరియన్ కలయికలు అనుమతించబడతాయి). అంకెలు, మధ్యలో ఒకే హైఫన్ అనుమతించబడతాయి; ఎమోజి లేదా చిహ్నాలు వద్దు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e70656e64696e67 = @{ $handle } is held for you until { $deadline } while setup finishes.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e70656e64696e67 = సెటప్ పూర్తయ్యే వరకు { $deadline } వరకు @{ $handle } మీ కోసం ఉంచబడింది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e726576696577 = @{ $handle } needs a review before it can be published. pick another name now, or request a review (held for up to 48 hours while reviewed).
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e726576696577 = @{ $handle } ప్రచురించే ముందు సమీక్ష అవసరం. ఇప్పుడు వేరే పేరు ఎంచుకోండి, లేదా సమీక్షను అభ్యర్థించండి (సమీక్ష జరిగేటప్పుడు 48 గంటల వరకు ఉంచబడుతుంది).
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e7265766965772e756e617661696c61626c65 = @{ $handle } needs a review before it can be published, and review capacity isn't available right now. pick another name, keep your default handle, or use your own domain.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e7265766965772e756e617661696c61626c65 = @{ $handle } ప్రచురించే ముందు సమీక్ష అవసరం, ప్రస్తుతం సమీక్ష సామర్థ్యం అందుబాటులో లేదు. వేరే పేరు ఎంచుకోండి, మీ డిఫాల్ట్ హ్యాండిల్ ఉంచుకోండి లేదా మీ సొంత డొమైన్ వాడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e756e617661696c61626c65 = @{ $handle } isn't available. try another name, keep your default handle, or use your own domain.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e756e617661696c61626c65 = @{ $handle } అందుబాటులో లేదు. వేరే పేరు ప్రయత్నించండి, మీ డిఫాల్ట్ హ్యాండిల్ ఉంచుకోండి లేదా మీ సొంత డొమైన్ వాడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7469746c65 = choose your handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7469746c65 = మీ హ్యాండిల్ ఎంచుకోండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e616374697665 = your Atmosphere account isn't active on this server. check your move before starting again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e616374697665 = ఈ సర్వర్‌లో మీ Atmosphere ఖాతా యాక్టివ్‌గా లేదు. మళ్ళీ స్టార్ట్ చేసే ముందు మీ తరలింపును సరిచూడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e76616c69642e646f6d61696e = enter a domain you own, such as alice.example.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e76616c69642e646f6d61696e = alice.example వంటి మీకు చెందిన డొమైన్‌ను ఎంటర్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6c6f6164696e67 = checking Atmosphere…
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6c6f6164696e67 = Atmosphere సరిచూస్తోంది…
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6177616974696e672e61637469766174696f6e = the switch to https://{ $server_host } was signed, and your Atmosphere server still needs to be turned on to finish. don't publish new posts on your old host. finish switching over in your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6177616974696e672e61637469766174696f6e = https://{ $server_host } కు మారడం సంతకం చేయబడింది, పూర్తి చేయడానికి మీ Atmosphere సర్వర్‌ను ఇంకా ఆన్ చేయాల్సి ఉంది. మీ పాత హోస్ట్‌లో కొత్త పోస్ట్‌లను ప్రచురించకండి. మీ జర్నల్‌లో మారడాన్ని పూర్తి చేయండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e636f6d706c657465 = move complete. your permanent ID stayed the same. sign in again at https://{ $server_host } in Bluesky and other Atmosphere apps, and set up app passwords or passkeys as needed (those don't transfer from your old host).
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e636f6d706c657465 = తరలింపు పూర్తయింది. మీ శాశ్వత ID అలాగే ఉంది. Bluesky, ఇతర Atmosphere యాప్‌లలో https://{ $server_host } వద్ద మళ్ళీ సైన్ ఇన్ చేయండి, అవసరమైతే యాప్ పాస్‌వర్డ్‌లు లేదా పాస్‌కీలను సెటప్ చేయండి (అవి మీ పాత హోస్ట్ నుండి బదిలీ కావు).
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e6163746976617465 = finish switching over
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e6163746976617465 = మారడాన్ని పూర్తి చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e726573756d65 = resume transfer
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e726573756d65 = బదిలీని కొనసాగించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e626c6f6273 = copying media ({ $synced } of { $total })
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e626c6f6273 = మీడియాను కాపీ చేస్తోంది ({ $total } లో { $synced })
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e706c63 = confirming the signed move with your old host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e706c63 = సంతకం చేసిన తరలింపును మీ పాత హోస్ట్‌తో నిర్ధారిస్తోంది
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e7265706f = copying repository records
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e7265706f = రిపాజిటరీ నమోదులను కాపీ చేస్తోంది
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e73616665 = before the final signed switch, your old server stays active and you can cancel anytime.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e73616665 = చివరి సంతకం చేసిన మార్పుకు ముందు, మీ పాత సర్వర్ యాక్టివ్‌గానే ఉంటుంది, మీరు ఎప్పుడైనా రద్దు చేయవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6e6f7465 = continue on your server. use the invite code when asked. check that your posts, media and Spaces are there before you approve the move.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6e6f7465 = మీ సర్వర్‌లో కొనసాగించండి. అడిగినప్పుడు ఆహ్వాన కోడ్ వాడండి. తరలింపును ఆమోదించే ముందు మీ పోస్ట్‌లు, మీడియా, Spaces అక్కడ ఉన్నాయో సరిచూడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6f70656e = continue your move
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6f70656e = మీ తరలింపును కొనసాగించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d69736d61746368 = enter the exact name shown.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d69736d61746368 = చూపిన ఖచ్చితమైన పేరునే ఎంటర్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6775696465 = start the transfer at your new host. keep this server running until you've checked your posts, media and Spaces there and confirmed that your permanent ID points to the new host.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6775696465 = మీ కొత్త హోస్ట్ వద్ద బదిలీని స్టార్ట్ చేయండి. అక్కడ మీ పోస్ట్‌లు, మీడియా, Spaces ఉన్నాయో సరిచూసి, మీ శాశ్వత ID కొత్త హోస్ట్‌ను సూచిస్తోందని నిర్ధారించే వరకు ఈ సర్వర్‌ను నడుపుతూనే ఉంచండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f70656e = open transfer page
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f70656e = బదిలీ పేజీ తెరవండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461 = start moving away
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461 = తరలి వెళ్ళడం స్టార్ట్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e686f73742e6e6f7465 = you can move your permanent ID to any Atmosphere host that accepts incoming transfers.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e686f73742e6e6f7465 = వచ్చే బదిలీలను అంగీకరించే ఏ Atmosphere హోస్ట్‌కైనా మీరు మీ శాశ్వత ID ను తరలించవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e736166652e6e6f7465 = your journal memories stay untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e736166652e6e6f7465 = మీ జర్నల్ జ్ఞాపకాలు మారవు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e7469746c65 = move your identity to another host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e7469746c65 = మీ గుర్తింపును మరో హోస్ట్‌కు తరలించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f766564 = your permanent ID points to a different server. check your Atmosphere account there before continuing.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f766564 = మీ శాశ్వత ID వేరే సర్వర్‌ను సూచిస్తోంది. కొనసాగే ముందు అక్కడ మీ Atmosphere ఖాతాను సరిచూడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d6573 = manage solstone.me names
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d6573 = solstone.me పేర్లను నిర్వహించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d65732e656d707479 = you have no custom solstone.me names here.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d65732e656d707479 = ఇక్కడ మీకు కస్టమ్ solstone.me పేర్లు లేవు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e637461 = open the services portal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e637461 = సేవల పోర్టల్ తెరవండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e64657461696c = live reach is paused while solstone.me isn't active. your server address stays reserved, any handle DNS record stays in place (a default handle pauses lookup while reach is paused), and you can move your identity to another host anytime. open the services portal to resume reach.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e64657461696c = solstone.me యాక్టివ్‌గా లేనప్పుడు లైవ్ అందుబాటు పాజ్ అయి ఉంటుంది. మీ సర్వర్ చిరునామా రిజర్వ్ చేసి ఉంచబడుతుంది, ఏ హ్యాండిల్ DNS రికార్డైనా అలాగే ఉంటుంది (అందుబాటు పాజ్ అయి ఉన్నప్పుడు డిఫాల్ట్ హ్యాండిల్ లుకప్ పాజ్ అవుతుంది), మీరు ఎప్పుడైనా మీ గుర్తింపును మరో హోస్ట్‌కు తరలించవచ్చు. అందుబాటును కొనసాగించడానికి సేవల పోర్టల్ తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e646f6d61696e2e6c6f7374 = DNS record doesn't match
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e646f6d61696e2e6c6f7374 = DNS రికార్డు సరిపోలడం లేదు
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e7665726966696564 = verified in DNS
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e7665726966696564 = DNS లో ధృవీకరించబడింది
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e6361636865642e64657461696c = last verified { $last_verified_at }. resolves in DNS even while your journal is offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e6361636865642e64657461696c = చివరిసారి { $last_verified_at } న ధృవీకరించబడింది. మీ జర్నల్ ఆఫ్‌లైన్‌లో ఉన్నప్పుడూ DNS లో రిజల్వ్ అవుతుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e64656661756c742e6361636865642e64657461696c = last verified { $last_verified_at }. default handle responds while your journal is online; switch to a custom handle anytime so your handle resolves in DNS while offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e64656661756c742e6361636865642e64657461696c = చివరిసారి { $last_verified_at } న ధృవీకరించబడింది. మీ జర్నల్ ఆన్‌లైన్‌లో ఉన్నప్పుడు డిఫాల్ట్ హ్యాండిల్ స్పందిస్తుంది; ఆఫ్‌లైన్‌లో ఉన్నప్పుడూ DNS లో రిజల్వ్ అయ్యేలా ఎప్పుడైనా కస్టమ్ హ్యాండిల్‌కు మారవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e6c656465 = one portable identity across Bluesky, private Spaces and open Atmosphere apps. your journal is your personal data server, so your posts and social identity live on your own computer instead of someone else's cloud.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e6c656465 = Bluesky, ప్రైవేట్ Spaces, ఓపెన్ Atmosphere యాప్‌లలో ఒకే పోర్టబుల్ గుర్తింపు. మీ జర్నల్ మీ పర్సనల్ డేటా సర్వర్, కాబట్టి మీ పోస్ట్‌లు, సోషల్ గుర్తింపు వేరొకరి క్లౌడ్‌లో కాకుండా మీ సొంత కంప్యూటర్‌లోనే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e626f6479 = sign in to Bluesky, share private Spaces from your journal, and use other Atmosphere apps with one handle. if you already use Bluesky, you already have an Atmosphere account.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e626f6479 = ఒకే హ్యాండిల్‌తో Bluesky లో సైన్ ఇన్ చేయండి, మీ జర్నల్ నుండి ప్రైవేట్ Spaces పంచుకోండి, ఇతర Atmosphere యాప్‌లను వాడండి. మీరు ఇప్పటికే Bluesky వాడుతుంటే, మీకు ఇప్పటికే Atmosphere ఖాతా ఉంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e7469746c65 = one identity across apps
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e7469746c65 = యాప్‌లలో ఒకే గుర్తింపు
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e626f6479 = instead of keeping your social account on someone else's server, your journal holds it on your own computer. ordinary journal memories stay private and never enter your personal data server unless you publish or share them.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e626f6479 = మీ సోషల్ ఖాతాను వేరొకరి సర్వర్‌లో ఉంచే బదులు, మీ జర్నల్ దాన్ని మీ సొంత కంప్యూటర్‌లో ఉంచుకుంటుంది. మీరు ప్రచురిస్తే లేదా పంచుకుంటేనే తప్ప సాధారణ జర్నల్ జ్ఞాపకాలు ప్రైవేట్‌గా ఉంటాయి, మీ పర్సనల్ డేటా సర్వర్‌లోకి ఎప్పుడూ వెళ్ళవు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e7469746c65 = your journal holds your identity
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e7469746c65 = మీ జర్నల్ మీ గుర్తింపును ఉంచుకుంటుంది
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e626f6479 = your permanent ID belongs to you. you can move your identity and data to another willing Atmosphere host whenever you want.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e626f6479 = మీ శాశ్వత ID మీదే. మీరు కోరుకున్నప్పుడల్లా మీ గుర్తింపును, డేటాను అంగీకరించే మరో Atmosphere హోస్ట్‌కు తరలించవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e7469746c65 = yours to move anytime
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e7469746c65 = ఎప్పుడైనా తరలించుకోవడానికి మీదే
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e73756d6d617279 = new to Atmosphere? how it works
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e73756d6d617279 = Atmosphere మీకు కొత్తదా? ఇది ఎలా పనిచేస్తుంది
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7469746c65 = Atmosphere
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617373776f7264 = new Atmosphere password
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617373776f7264 = కొత్త Atmosphere పాస్‌వర్డ్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617573652e6261636b7570 = stop serving before saving an encrypted server backup. start serving again when you're done.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617573652e6261636b7570 = ఎన్‌క్రిప్ట్ చేసిన సర్వర్ బ్యాకప్ సేవ్ చేసే ముందు సర్వ్ చేయడం ఆపండి. పూర్తయ్యాక మళ్ళీ సర్వ్ చేయడం స్టార్ట్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706f7274 = local port for your tunnel
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706f7274 = మీ టన్నెల్ కోసం లోకల్ పోర్ట్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70726f766973696f6e616c = your Atmosphere account starts with @{ $default_handle } until the new handle is verified.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70726f766973696f6e616c = కొత్త హ్యాండిల్ ధృవీకరించబడే వరకు మీ Atmosphere ఖాతా @{ $default_handle } తో ప్రారంభమవుతుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e6c656164 = your journal runs locally. for your journal to act as your personal data server on the Atmosphere, apps need a public HTTPS address that reaches it.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e6c656164 = మీ జర్నల్ లోకల్‌గా నడుస్తుంది. Atmosphere లో మీ జర్నల్ మీ పర్సనల్ డేటా సర్వర్‌గా పనిచేయాలంటే, దాన్ని చేరేందుకు యాప్‌లకు పబ్లిక్ HTTPS చిరునామా అవసరం.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e637461 = set up solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e637461 = solstone.me సెటప్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e64657363 = sol pbc runs a blind relay so Atmosphere apps can reach your journal. enable it once in the services portal and it's ready across your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e64657363 = Atmosphere యాప్‌లు మీ జర్నల్‌ను చేరేందుకు sol pbc బ్లైండ్ రిలేను నడుపుతుంది. సేవల పోర్టల్‌లో దీన్ని ఒక్కసారి ఎనేబుల్ చేస్తే మీ జర్నల్ అంతటా సిద్ధంగా ఉంటుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e6e6f74796574 = solstone.me isn't active yet. finish setting it up in the services portal, or use your own tunnel instead.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e6e6f74796574 = solstone.me ఇంకా యాక్టివ్‌గా లేదు. సేవల పోర్టల్‌లో సెటప్ పూర్తి చేయండి, లేదా బదులుగా మీ సొంత టన్నెల్ వాడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e637461 = continue with solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e637461 = solstone.me తో కొనసాగండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e7469746c65 = solstone.me is already on for your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e7469746c65 = మీ జర్నల్ కోసం solstone.me ఇప్పటికే ఆన్‌లో ఉంది
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e7469746c65 = solstone.me
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e626f6479 = finish allowing solstone.me in the services portal, then return here. your journal picks up automatically.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e626f6479 = సేవల పోర్టల్‌లో solstone.me ను అనుమతించడం పూర్తి చేసి, తిరిగి ఇక్కడికి రండి. మీ జర్నల్ ఆటోమేటిక్‌గా గుర్తిస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e6f70656e = continue in the services portal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e6f70656e = సేవల పోర్టల్‌లో కొనసాగించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e7469746c65 = waiting for you to allow solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e7469746c65 = solstone.me ను అనుమతించడానికి మీ కోసం వేచి ఉంది
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e7469746c65 = how Atmosphere apps reach your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e7469746c65 = Atmosphere యాప్‌లు మీ జర్నల్‌ను ఎలా చేరతాయి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e636865636b2e637461 = check reachability
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e636865636b2e637461 = అందుబాటును సరిచూడండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e64657363 = route a stable public HTTPS address on your own domain to your journal. your journal stays your personal data server either way.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e64657363 = మీ సొంత డొమైన్‌లోని స్థిరమైన పబ్లిక్ HTTPS చిరునామాను మీ జర్నల్‌కు మళ్ళించండి. ఏ విధంగానైనా మీ జర్నల్ మీ పర్సనల్ డేటా సర్వర్‌గానే ఉంటుంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e686f73742e6c6162656c = your public HTTPS hostname
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e686f73742e6c6162656c = మీ పబ్లిక్ HTTPS హోస్ట్‌నేమ్
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e686f73742e706c616365686f6c646572 = pds.alice.example
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e626f6479 = point port 443 on { $tunnel_host } to { $listener } with a valid public HTTPS certificate. a third-party tunnel or proxy that ends HTTPS can read the Atmosphere traffic passing through it, so end HTTPS on a machine you control before forwarding to { $listener }.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e626f6479 = చెల్లుబాటు అయ్యే పబ్లిక్ HTTPS సర్టిఫికెట్‌తో { $tunnel_host } లోని పోర్ట్ 443 ను { $listener } కు పాయింట్ చేయండి. HTTPS ను ముగించే మూడో పక్షం టన్నెల్ లేదా ప్రాక్సీ దాని ద్వారా వెళ్ళే Atmosphere ట్రాఫిక్‌ను చదవగలదు, కాబట్టి { $listener } కు ఫార్వార్డ్ చేసే ముందు మీ నియంత్రణలో ఉన్న కంప్యూటర్‌పై HTTPS ను ముగించండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e73756d6d617279 = how to point your tunnel to your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e73756d6d617279 = మీ టన్నెల్‌ను మీ జర్నల్‌కు ఎలా పాయింట్ చేయాలి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e7469746c65 = your own tunnel
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e7469746c65 = మీ సొంత టన్నెల్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e756e726561636861626c65 = https://{ $tunnel_host } didn't reach your journal yet. check your tunnel and DNS, then try again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e756e726561636861626c65 = https://{ $tunnel_host } ఇంకా మీ జర్నల్‌ను చేరలేదు. మీ టన్నెల్, DNS సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e77726f6e672e63657274 = https://{ $tunnel_host } answered with a certificate that doesn't match { $tunnel_host }. check your routing and certificate, then try again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e77726f6e672e63657274 = https://{ $tunnel_host } ఇచ్చిన సర్టిఫికెట్ { $tunnel_host } తో సరిపోలడం లేదు. మీ రూటింగ్, సర్టిఫికెట్ సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636b65792e737465702e7469746c65 = protect your Atmosphere identity
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636b65792e737465702e7469746c65 = మీ Atmosphere గుర్తింపును రక్షించుకోండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636f766572792e6b65792e6374612e6261636b75702e73657474696e6773 = open encrypted backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636f766572792e6b65792e6374612e6261636b75702e73657474696e6773 = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ తెరవండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656672657368 = check again
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656672657368 = మళ్ళీ సరిచూడండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e726573746f72652e66696c65 = backup filename in your journal folder
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e726573746f72652e66696c65 = మీ జర్నల్ ఫోల్డర్‌లోని బ్యాకప్ ఫైల్ పేరు
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e726561736f6e = why is this name right for you?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e726561736f6e = ఈ పేరు మీకు ఎందుకు సరైనది?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e73656e74 = review request { $ticket } received. your name is held until { $deadline }.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e73656e74 = సమీక్ష అభ్యర్థన { $ticket } అందింది. మీ పేరు { $deadline } వరకు ఉంచబడింది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72756e6e696e67 = your server is running in your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72756e6e696e67 = మీ సర్వర్ మీ జర్నల్‌లో నడుస్తోంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7361766564 = encrypted server backup saved in your journal as { $file }. copy it somewhere safe.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7361766564 = ఎన్‌క్రిప్ట్ చేసిన సర్వర్ బ్యాకప్ మీ జర్నల్‌లో { $file } పేరుతో సేవ్ అయింది. దాన్ని సురక్షితమైన చోట కాపీ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e617070766965772e6e6f7465 = relays receive your public posts while your journal is online. third-party app indexes decide on their own whether and when to show posts from newly self-hosted servers.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e617070766965772e6e6f7465 = మీ జర్నల్ ఆన్‌లైన్‌లో ఉన్నప్పుడు రిలేలు మీ పబ్లిక్ పోస్ట్‌లను స్వీకరిస్తాయి. కొత్తగా స్వయంగా హోస్ట్ చేసిన సర్వర్‌ల పోస్ట్‌లను చూపాలో, ఎప్పుడు చూపాలో మూడో పక్షం యాప్ ఇండెక్స్‌లే స్వయంగా నిర్ణయిస్తాయి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e68616e646c652e6c6162656c = handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e68616e646c652e6c6162656c = హ్యాండిల్
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e696e74726f = when an app asks for your hosting provider, choose custom server and enter your journal's server address below.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e696e74726f = ఒక యాప్ మీ హోస్టింగ్ ప్రొవైడర్ అడిగినప్పుడు, కస్టమ్ సర్వర్ ఎంచుకుని కింద ఉన్న మీ జర్నల్ సర్వర్ చిరునామాను ఎంటర్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e7469746c65 = sign in to Bluesky and Atmosphere apps
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e7469746c65 = Bluesky, Atmosphere యాప్‌లలో సైన్ ఇన్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73686172696e672e637461 = use for journal sharing
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73686172696e672e637461 = జర్నల్ పంచుకోవడం కోసం వాడండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746172742e627574746f6e = start serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746172742e627574746f6e = సర్వ్ చేయడం స్టార్ట్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e627574746f6e = stop serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e627574746f6e = సర్వ్ చేయడం ఆపండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6368616e676573 = open Atmosphere connections close right away. sign-ins, new posts, live Space updates and default-handle lookup pause until you start serving again. stopping never erases public identity history.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6368616e676573 = తెరిచి ఉన్న Atmosphere కనెక్షన్‌లు వెంటనే మూసివేయబడతాయి. మీరు మళ్ళీ సర్వ్ చేయడం స్టార్ట్ చేసే వరకు సైన్-ఇన్‌లు, కొత్త పోస్ట్‌లు, లైవ్ Space అప్‌డేట్‌లు, డిఫాల్ట్ హ్యాండిల్ లుకప్ పాజ్ అవుతాయి. ఆపడం వల్ల పబ్లిక్ గుర్తింపు చరిత్ర ఎప్పుడూ తుడిచివేయబడదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e636f6d6d6974 = stop serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e636f6d6d6974 = సర్వ్ చేయడం ఆపండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6b656570 = keep serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6b656570 = సర్వ్ చేయడం కొనసాగించండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7265766572736962696c697479 = you can start it again anytime from this view. turning it off in your journal changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7265766572736962696c697479 = ఈ వీక్షణ నుండి మీరు దాన్ని ఎప్పుడైనా మళ్ళీ స్టార్ట్ చేయవచ్చు. మీ జర్నల్‌లో ఆఫ్ చేయడం వల్ల సేవల పోర్టల్‌లో ఏదీ మారదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e73616665 = your journal and your posts, media and Spaces stay untouched. stopping doesn't remove your keys, any solstone.me server reservation, or any handle DNS record.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e73616665 = మీ జర్నల్, మీ పోస్ట్‌లు, మీడియా, Spaces మారవు. ఆపడం వల్ల మీ కీలు, ఏ solstone.me సర్వర్ రిజర్వేషన్, లేదా ఏ హ్యాండిల్ DNS రికార్డు తీసివేయబడవు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7469746c65 = stop Atmosphere serving?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7469746c65 = Atmosphere సర్వ్ చేయడం ఆపాలా?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e72656365697074 = Atmosphere serving stopped. your journal is untouched. you can start it again anytime.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e72656365697074 = Atmosphere సర్వ్ చేయడం ఆగింది. మీ జర్నల్ మారలేదు. మీరు ఎప్పుడైనా దీన్ని మళ్ళీ స్టార్ట్ చేయవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f70706564 = your server is offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f70706564 = మీ సర్వర్ ఆఫ్‌లైన్‌లో ఉంది.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e636f6465 = show transfer code
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e636f6465 = బదిలీ కోడ్ చూపండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e656d707479 = no transfer code is waiting. request one from the new host or the transfer page, then check again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e656d707479 = బదిలీ కోడ్ ఏదీ వేచి లేదు. కొత్త హోస్ట్ నుండి లేదా బదిలీ పేజీ నుండి ఒకటి అభ్యర్థించి, మళ్ళీ సరిచూడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e7761726e696e67 = only enter this code if you asked to move your permanent ID and checked the new host. anyone with the code and access to your Atmosphere account can move your identity.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e7761726e696e67 = మీరు మీ శాశ్వత ID ను తరలించమని అడిగి, కొత్త హోస్ట్‌ను సరిచూసి ఉంటేనే ఈ కోడ్‌ను ఎంటర్ చేయండి. ఈ కోడ్‌తో పాటు మీ Atmosphere ఖాతాకు యాక్సెస్ ఉన్న ఎవరైనా మీ గుర్తింపును తరలించగలరు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e747970652e68616e646c65 = type the name below to confirm
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e747970652e68616e646c65 = నిర్ధారించడానికి కింద పేరు టైప్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e766572696679 = check public access
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e766572696679 = పబ్లిక్ యాక్సెస్ సరిచూడండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7665726966792e6b6579 = confirm your existing journal recovery key in backup settings, then come back here. you can leave backups off.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7665726966792e6b6579 = బ్యాకప్ సెట్టింగ్‌లలో మీ ప్రస్తుత జర్నల్ రికవరీ కీని నిర్ధారించి, తిరిగి ఇక్కడికి రండి. మీరు బ్యాకప్‌లను ఆఫ్‌లోనే ఉంచవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77616974 = this is taking a little longer. give it a moment, then check again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77616974 = దీనికి కొంచెం ఎక్కువ సమయం పడుతోంది. కాసేపు ఆగి, మళ్ళీ సరిచూడండి.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e627574746f6e = give up @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e627574746f6e = @{ $handle } ను వదులుకోండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6368616e676573 = sol pbc removes the public DNS TXT record for @{ $handle } and retires the name permanently so nobody can claim it again, you included. prior public records in Atmosphere directories, caches and relays can still persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6368616e676573 = sol pbc @{ $handle } కోసం పబ్లిక్ DNS TXT రికార్డును తీసివేసి, మీతో సహా మరెవరూ దీన్ని మళ్ళీ క్లెయిమ్ చేయలేని విధంగా ఆ పేరును శాశ్వతంగా రిటైర్ చేస్తుంది. Atmosphere డైరెక్టరీలు, కాష్‌లు, రిలేలలో ఉన్న మునుపటి పబ్లిక్ నమోదులు ఇంకా కొనసాగవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e636f6d6d6974 = give up @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e636f6d6d6974 = @{ $handle } ను వదులుకోండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6b656570 = keep @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6b656570 = @{ $handle } ను ఉంచుకోండి
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7265766572736962696c697479 = giving up @{ $handle } is final and can't be undone. your account can fall back to @{ $default_handle } or switch to another handle so Atmosphere apps can still find you.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7265766572736962696c697479 = @{ $handle } ను వదులుకోవడం అంతిమమైనది, దాన్ని అన్‌డూ చేయలేం. Atmosphere యాప్‌లు మిమ్మల్ని ఇంకా కనుగొనేలా మీ ఖాతా @{ $default_handle } కు తిరిగి మారవచ్చు లేదా వేరే హ్యాండిల్‌కు మారవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e73616665 = your journal memories, permanent ID, posts, media and Spaces stay untouched. giving up a name changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e73616665 = మీ జర్నల్ జ్ఞాపకాలు, శాశ్వత ID, పోస్ట్‌లు, మీడియా, Spaces మారవు. పేరు వదులుకోవడం వల్ల సేవల పోర్టల్‌లో ఏదీ మారదు.
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7469746c65 = give up @{ $handle } permanently?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7469746c65 = @{ $handle } ను శాశ్వతంగా వదులుకోవాలా?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e72656365697074 = @{ $handle } has been removed from DNS and permanently retired. your server, journal and services portal settings weren't changed.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e72656365697074 = @{ $handle } DNS నుండి తీసివేయబడి, శాశ్వతంగా రిటైర్ అయింది. మీ సర్వర్, జర్నల్, సేవల పోర్టల్ సెట్టింగ్‌లు మార్చబడలేదు.
 
 m6a6f75726e616c2e77696e646f772e6175746f6d617469632e7570646174652e6e6f746963652e7061757365642e626f6479 = వరుసగా రెండు సార్లు అప్‌డేట్ ఇన్‌స్టాల్ కాకపోవడంతో మీ జర్నల్ ప్రయత్నించడం ఆపింది. మీ దగ్గర ఉన్న వెర్షన్ నడుస్తూనే ఉంటుంది.
 

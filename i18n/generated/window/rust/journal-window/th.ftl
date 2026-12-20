@@ -1882,433 +1882,433 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e73746174652e746578742
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e73746174652e746578742e796f75722e736572766572 = เซิร์ฟเวอร์ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e74 = set up your Atmosphere sign-in
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e74 = ตั้งค่าการลงชื่อเข้าใช้ Atmosphere ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6e6f7465 = use this email address and password to sign in to your Atmosphere account. your journal keeps the account on its own server.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6e6f7465 = ใช้ที่อยู่อีเมลและรหัสผ่านนี้เพื่อลงชื่อเข้าใช้บัญชี Atmosphere ของคุณ journal จะเก็บบัญชีนี้ไว้บนเซิร์ฟเวอร์ของตัวเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6f70656e = open your server account
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6f70656e = เปิดบัญชีเซิร์ฟเวอร์ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e637461 = restore from backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e637461 = กู้คืนจากข้อมูลสำรอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e64657363 = restoring your posts, media and Spaces onto a new computer requires an encrypted server backup and your journal recovery key (on solstone.me, restore onto a journal with the same server address assignment). keep any previous copy stopped so two servers aren't updating the same identity.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e64657363 = การกู้คืนโพสต์ สื่อ และพื้นที่ไปยังคอมพิวเตอร์เครื่องใหม่ต้องใช้ข้อมูลสำรองเซิร์ฟเวอร์แบบเข้ารหัสและคีย์กู้คืนของ journal (บน solstone.me ให้กู้คืนไปยัง journal ที่กำหนดที่อยู่เซิร์ฟเวอร์เดิม) ปิดสำเนาเดิมไว้เพื่อไม่ให้มีเซิร์ฟเวอร์ 2 เครื่องอัปเดตตัวตนเดียวกัน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e7469746c65 = restore onto a new computer
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e7469746c65 = กู้คืนไปยังคอมพิวเตอร์เครื่องใหม่
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e637461 = save encrypted backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e637461 = บันทึกข้อมูลสำรองแบบเข้ารหัส
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e64657363 = saves an encrypted copy of your Atmosphere repository, media, Spaces and online server keys, protected by your journal recovery key. separate from your journal backup.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e64657363 = บันทึกสำเนาแบบเข้ารหัสของคลังข้อมูล Atmosphere สื่อ พื้นที่ และคีย์เซิร์ฟเวอร์ออนไลน์ โดยปกป้องด้วยคีย์กู้คืนของ journal แยกต่างหากจากข้อมูลสำรอง journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e70617573652e6e6f7465 = saving a backup pauses Atmosphere serving for a few seconds so the copy is consistent, then starts it again automatically.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e70617573652e6e6f7465 = การบันทึกข้อมูลสำรองจะพักการให้บริการ Atmosphere ไว้ไม่กี่วินาทีเพื่อให้สำเนาสอดคล้องกัน แล้วเริ่มให้บริการอีกครั้งโดยอัตโนมัติ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e7469746c65 = encrypted server backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e7469746c65 = ข้อมูลสำรองเซิร์ฟเวอร์แบบเข้ารหัส
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6374612e6170706c79 = switch to @{ $new_handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6374612e6170706c79 = เปลี่ยนเป็น @{ $new_handle }
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e696e74726f = your permanent ID ({ $did }) and server address (https://{ $server_host }) stay the same. your current handle (@{ $current_handle }) stays active until the new one is verified in both directions.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e696e74726f = รหัสถาวร ({ $did }) และที่อยู่เซิร์ฟเวอร์ (https://{ $server_host }) จะยังคงเหมือนเดิม แฮนเดิลปัจจุบัน (@{ $current_handle }) จะยังใช้งานได้จนกว่าแฮนเดิลใหม่จะได้รับการยืนยันตรงกันทั้งสองทาง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e637573746f6d2e6e6f7465 = switching to your own domain removes the DNS record for @{ $current_handle }, while keeping that name reserved for your permanent ID. nobody else can take it, and you can switch back later.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e637573746f6d2e6e6f7465 = การเปลี่ยนไปใช้โดเมนของคุณเองจะลบระเบียน DNS ของ @{ $current_handle } ออก แต่ยังคงสงวนชื่อนั้นไว้สำหรับรหัสถาวรของคุณ ไม่มีคนอื่นนำไปใช้ได้ และคุณเปลี่ยนกลับมาได้ภายหลัง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e6d616e616765642e6e6f7465 = switching to another solstone.me handle removes the DNS record for @{ $current_handle } and retires that name permanently so nobody can take it again, you included.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e6d616e616765642e6e6f7465 = การเปลี่ยนไปใช้แฮนเดิล solstone.me อื่นจะลบระเบียน DNS ของ @{ $current_handle } และยุติการใช้งานชื่อนั้นอย่างถาวรจนไม่มีใครนำไปใช้ซ้ำได้อีก รวมถึงตัวคุณเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e7469746c65 = change your public handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e7469746c65 = เปลี่ยนแฮนเดิลสาธารณะของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636865636b6564 = last reached through the public address on { $time }.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636865636b6564 = เชื่อมต่อผ่านที่อยู่สาธารณะได้ล่าสุดเมื่อ { $time }
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636c65616e7570 = your name is retired. DNS removal is still in progress.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636c65616e7570 = ยุติการใช้งานชื่อของคุณแล้ว การลบระเบียน DNS ยังอยู่ระหว่างดำเนินการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e74 = i approve publishing my journal's server address (https://{ $pds_hostname }) and permanent ID in public Atmosphere directories, DNS and certificate logs, knowing certificate logs stay public for good and other public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e74 = ฉันอนุมัติให้เผยแพร่ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $pds_hostname }) และรหัสถาวรในไดเรกทอรี Atmosphere สาธารณะ DNS และบันทึกใบรับรอง โดยเข้าใจว่าบันทึกใบรับรองจะคงเป็นสาธารณะถาวร และลิงก์สาธารณะอื่น ๆ อาจยังคงอยู่ต่อไปได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c74 = i approve publishing my journal's server address (https://{ $pds_hostname }), default handle (@{ $pds_hostname }) and permanent ID in public Atmosphere directories, DNS and certificate logs, knowing certificate logs stay public for good and other public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c74 = ฉันอนุมัติให้เผยแพร่ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $pds_hostname }) แฮนเดิลเริ่มต้น (@{ $pds_hostname }) และรหัสถาวรในไดเรกทอรี Atmosphere สาธารณะ DNS และบันทึกใบรับรอง โดยเข้าใจว่าบันทึกใบรับรองจะคงเป็นสาธารณะถาวร และลิงก์สาธารณะอื่น ๆ อาจยังคงอยู่ต่อไปได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c742e74756e6e656c = i approve publishing my journal's server address (https://{ $tunnel_host }), default handle (@{ $tunnel_host }) and permanent ID in public Atmosphere directories, knowing public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c742e74756e6e656c = ฉันอนุมัติให้เผยแพร่ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $tunnel_host }) แฮนเดิลเริ่มต้น (@{ $tunnel_host }) และรหัสถาวรในไดเรกทอรี Atmosphere สาธารณะ โดยเข้าใจว่าลิงก์สาธารณะอาจยังคงอยู่ต่อไปได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e74756e6e656c = i approve publishing my journal's server address (https://{ $tunnel_host }) and permanent ID in public Atmosphere directories, knowing public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e74756e6e656c = ฉันอนุมัติให้เผยแพร่ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $tunnel_host }) และรหัสถาวรในไดเรกทอรี Atmosphere สาธารณะ โดยเข้าใจว่าลิงก์สาธารณะอาจยังคงอยู่ต่อไปได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e637265617465 = i approve starting with @{ $server_host } and switching to @{ $handle } once my DNS TXT record, permanent ID and server address agree in both directions.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e637265617465 = ฉันอนุมัติให้เริ่มด้วย @{ $server_host } แล้วเปลี่ยนเป็น @{ $handle } เมื่อระเบียน DNS TXT รหัสถาวร และที่อยู่เซิร์ฟเวอร์ตรงกันทั้งสองทาง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e6d696772617465 = i approve associating @{ $handle } with my existing permanent ID once my DNS TXT record, permanent ID and server address agree in both directions.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e6d696772617465 = ฉันอนุมัติให้เชื่อมโยง @{ $handle } กับรหัสถาวรที่มีอยู่เมื่อระเบียน DNS TXT รหัสถาวร และที่อยู่เซิร์ฟเวอร์ตรงกันทั้งสองทาง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e6d616e61676564 = i approve publishing @{ $handle } in solstone.me DNS and linking it to my permanent ID. i understand giving up this name is final and nobody can take it again, me included.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e6d616e61676564 = ฉันอนุมัติให้เผยแพร่ @{ $handle } ใน DNS ของ solstone.me และเชื่อมโยงกับรหัสถาวรของฉัน ฉันเข้าใจว่าการสละสิทธิ์ชื่อนี้ถือเป็นที่สิ้นสุดและไม่มีใครนำไปใช้ซ้ำได้อีก รวมถึงตัวฉันเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e626f6479 = your journal stays private and local. ordinary memories never enter your personal data server unless you publish or share them. your journal never sends your recovery key to sol pbc.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e626f6479 = journal ของคุณยังคงเป็นส่วนตัวและอยู่บนเครื่อง ความทรงจำทั่วไปจะไม่เข้าสู่เซิร์ฟเวอร์ข้อมูลส่วนตัวเว้นแต่คุณจะเผยแพร่หรือแชร์ journal จะไม่ส่งคีย์กู้คืนของคุณไปให้ sol pbc เด็ดขาด
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e7469746c65 = what stays private
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e7469746c65 = สิ่งที่ยังคงเป็นส่วนตัว
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e637265617465 = your journal's server address (https://{ $pds_hostname }), default handle (@{ $pds_hostname }) and permanent ID are written to public Atmosphere directories, DNS and certificate logs first so your journal can give you the exact TXT record for { $domain }. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e637265617465 = ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $pds_hostname }) แฮนเดิลเริ่มต้น (@{ $pds_hostname }) และรหัสถาวรจะเผยแพร่ไปยังไดเรกทอรี Atmosphere สาธารณะ DNS และบันทึกใบรับรองก่อน เพื่อให้ journal แสดงระเบียน TXT ที่ต้องใช้สำหรับ { $domain } ได้อย่างถูกต้อง บันทึกใบรับรองจะคงเป็นสาธารณะถาวร และข้อมูลสาธารณะอื่น ๆ อาจยังคงอยู่ต่อไปแม้หลังจากหยุดให้บริการ ปิดการลงชื่อเข้าใช้ หรือย้ายออก
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6372656174652e74756e6e656c = your journal's server address (https://{ $tunnel_host }), default handle (@{ $tunnel_host }) and permanent ID are written to public Atmosphere directories first so your journal can give you the exact TXT record for { $domain }. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6372656174652e74756e6e656c = ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $tunnel_host }) แฮนเดิลเริ่มต้น (@{ $tunnel_host }) และรหัสถาวรจะเผยแพร่ไปยังไดเรกทอรี Atmosphere สาธารณะก่อน เพื่อให้ journal แสดงระเบียน TXT ที่ต้องใช้สำหรับ { $domain } ได้อย่างถูกต้อง ส่วน DNS และบันทึกใบรับรองของทันเนลจะคงเป็นสาธารณะแยกต่างหาก และข้อมูลสาธารณะของ Atmosphere อาจยังคงอยู่ต่อไปแม้หลังจากหยุดให้บริการหรือย้ายออก
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d696772617465 = your journal's server address (https://{ $pds_hostname }) and the update to your existing permanent ID are written to public Atmosphere directories, DNS and certificate logs, alongside verifying { $domain } via its _atproto TXT record. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d696772617465 = ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $pds_hostname }) และการอัปเดตรหัสถาวรที่มีอยู่จะเผยแพร่ไปยังไดเรกทอรี Atmosphere สาธารณะ DNS และบันทึกใบรับรอง ควบคู่กับการยืนยัน { $domain } ผ่านระเบียน _atproto TXT บันทึกใบรับรองจะคงเป็นสาธารณะถาวร และข้อมูลสาธารณะอื่น ๆ อาจยังคงอยู่ต่อไปแม้หลังจากหยุดให้บริการ ปิดการลงชื่อเข้าใช้ หรือย้ายออก
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d6967726174652e74756e6e656c = your journal's server address (https://{ $tunnel_host }) and the update to your existing permanent ID are written to public Atmosphere directories, alongside verifying { $domain } via its _atproto TXT record. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d6967726174652e74756e6e656c = ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $tunnel_host }) และการอัปเดตรหัสถาวรที่มีอยู่จะเผยแพร่ไปยังไดเรกทอรี Atmosphere สาธารณะ ควบคู่กับการยืนยัน { $domain } ผ่านระเบียน _atproto TXT ส่วน DNS และบันทึกใบรับรองของทันเนลจะคงเป็นสาธารณะแยกต่างหาก และข้อมูลสาธารณะของ Atmosphere อาจยังคงอยู่ต่อไปแม้หลังจากหยุดให้บริการหรือย้ายออก
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c74 = your journal's server address (https://{ $pds_hostname }), your default handle (@{ $pds_hostname }) and your permanent ID are written to public Atmosphere directories, DNS and certificate logs. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c74 = ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $pds_hostname }) แฮนเดิลเริ่มต้น (@{ $pds_hostname }) และรหัสถาวรจะเผยแพร่ไปยังไดเรกทอรี Atmosphere สาธารณะ DNS และบันทึกใบรับรอง บันทึกใบรับรองจะคงเป็นสาธารณะถาวร และข้อมูลสาธารณะอื่น ๆ อาจยังคงอยู่ต่อไปแม้หลังจากหยุดให้บริการ ปิดการลงชื่อเข้าใช้ หรือย้ายออก
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c742e74756e6e656c = your journal's server address (https://{ $tunnel_host }), your default handle (@{ $tunnel_host }) and your permanent ID are written to public Atmosphere directories. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c742e74756e6e656c = ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $tunnel_host }) แฮนเดิลเริ่มต้น (@{ $tunnel_host }) และรหัสถาวรจะเผยแพร่ไปยังไดเรกทอรี Atmosphere สาธารณะ ส่วน DNS และบันทึกใบรับรองของทันเนลจะคงเป็นสาธารณะแยกต่างหาก และข้อมูลสาธารณะของ Atmosphere อาจยังคงอยู่ต่อไปแม้หลังจากหยุดให้บริการหรือย้ายออก
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e6d616e61676564 = your journal's server address (https://{ $pds_hostname }), your permanent ID and your chosen handle (@{ $handle }) are written to public Atmosphere directories, DNS and certificate logs. certificate logs stay public for good, and other public records can outlive stopping, giving up a name, closing your sign-in or moving away. giving up @{ $handle } later is final, and nobody can take it again, you included.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e6d616e61676564 = ที่อยู่เซิร์ฟเวอร์ของ journal (https://{ $pds_hostname }) รหัสถาวร และแฮนเดิลที่คุณเลือก (@{ $handle }) จะเผยแพร่ไปยังไดเรกทอรี Atmosphere สาธารณะ DNS และบันทึกใบรับรอง บันทึกใบรับรองจะคงเป็นสาธารณะถาวร และข้อมูลสาธารณะอื่น ๆ อาจยังคงอยู่ต่อไปแม้หลังจากหยุดให้บริการ สละสิทธิ์ชื่อ ปิดการลงชื่อเข้าใช้ หรือย้ายออก การสละสิทธิ์ @{ $handle } ในภายหลังถือเป็นที่สิ้นสุดและไม่มีใครนำไปใช้ซ้ำได้อีก รวมถึงตัวคุณเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e7469746c65 = what becomes public, and can persist
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e7469746c65 = สิ่งที่จะกลายเป็นสาธารณะและอาจคงอยู่ต่อไป
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e64656661756c742e6f66666c696e65 = live handle lookup, new sign-ins, posts, live fetches and some private Space access pause until your journal is back online. public posts already copied by relays can stay visible while it's offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e64656661756c742e6f66666c696e65 = การค้นหาแฮนเดิลแบบเรียลไทม์ การลงชื่อเข้าใช้ใหม่ โพสต์ การดึงข้อมูลแบบเรียลไทม์ และการเข้าถึงพื้นที่ส่วนตัวบางส่วนจะพักไว้จนกว่า journal จะกลับมาออนไลน์ โพสต์สาธารณะที่รีเลย์คัดลอกไว้แล้วอาจยังมองเห็นได้ขณะที่ออฟไลน์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e646e732e6f66666c696e65 = your handle still resolves in DNS. new sign-ins, posts, live fetches and some private Space access pause until your journal is back online. public posts already copied by relays can stay visible while it's offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e646e732e6f66666c696e65 = แฮนเดิลของคุณยังแปลงชื่อผ่าน DNS ได้ ส่วนการลงชื่อเข้าใช้ใหม่ โพสต์ การดึงข้อมูลแบบเรียลไทม์ และการเข้าถึงพื้นที่ส่วนตัวบางส่วนจะพักไว้จนกว่า journal จะกลับมาออนไลน์ โพสต์สาธารณะที่รีเลย์คัดลอกไว้แล้วอาจยังมองเห็นได้ขณะที่ออฟไลน์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e7469746c652e6f66666c696e65 = while your journal is offline
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e7469746c652e6f66666c696e65 = ขณะที่ journal ของคุณออฟไลน์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7031 = on solstone.me, sol pbc operates the relay host and DNS zone. the relay sees network addresses, timing, traffic size and the server hostname, and can't read the encrypted HTTPS traffic passing through.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7031 = บน solstone.me ทาง sol pbc ดูแลโฮสต์รีเลย์และโซน DNS รีเลย์เห็นที่อยู่เครือข่าย ช่วงเวลา ขนาดทราฟฟิก และชื่อโฮสต์เซิร์ฟเวอร์ แต่อ่านทราฟฟิก HTTPS ที่เข้ารหัสซึ่งส่งผ่านไม่ได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7032 = sol pbc publishes a DNS pin locking certificate issuance for your generated server address to your journal's Let's Encrypt account key. control of the solstone.me DNS zone can still change that pin and obtain another certificate, and public certificates leave permanent entries in certificate transparency logs.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7032 = sol pbc เผยแพร่การปักหมุด DNS เพื่อล็อกการออกใบรับรองสำหรับที่อยู่เซิร์ฟเวอร์ที่สร้างขึ้น ให้กับคีย์บัญชี Let's Encrypt ของ journal ผู้ที่ควบคุมโซน DNS ของ solstone.me ยังเปลี่ยนการปักหมุดนั้นและขอใบรับรองอื่นได้ และใบรับรองสาธารณะจะทิ้งรายการถาวรไว้ในบันทึกความโปร่งใสของใบรับรอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7033 = for a chosen @name.solstone.me handle, sol pbc publishes a public DNS TXT record linking that name to your permanent ID. sol pbc withdraws a solstone.me handle only for naming-rule breaches, verified abuse, deception or infringement, or legal process, with notice and an appeal where the law allows, and never transfers it to someone else. on your own domain, you publish and remove that TXT record at your DNS host instead.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7033 = สำหรับแฮนเดิล @name.solstone.me ที่คุณเลือก ทาง sol pbc จะเผยแพร่ระเบียน DNS TXT สาธารณะที่เชื่อมโยงชื่อนั้นกับรหัสถาวรของคุณ sol pbc จะเพิกถอนแฮนเดิล solstone.me เฉพาะกรณีละเมิดกฎการตั้งชื่อ การใช้งานในทางที่ผิดที่ยืนยันแล้ว การหลอกลวงหรือการละเมิดสิทธิ์ หรือกระบวนการทางกฎหมาย โดยแจ้งให้ทราบและเปิดโอกาสให้อุทธรณ์ได้ในกรณีที่กฎหมายอนุญาต และจะไม่โอนชื่อนั้นให้คนอื่น ส่วนบนโดเมนของคุณเอง คุณเป็นผู้เผยแพร่และลบระเบียน TXT นั้นที่ผู้ให้บริการ DNS แทน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7034 = your personal data server runs in your journal as a separate managed process with its own storage and keys. ordinary journal memories stay separate and aren't accessible to it. private Spaces are readable by participating hosts that receive them.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7034 = เซิร์ฟเวอร์ข้อมูลส่วนตัวทำงานอยู่ใน journal ของคุณในฐานะโปรเซสแยกต่างหากที่มีพื้นที่เก็บข้อมูลและคีย์ของตัวเอง ความทรงจำทั่วไปใน journal แยกส่วนอยู่ต่างหากและเซิร์ฟเวอร์นี้เข้าถึงไม่ได้ ส่วนพื้นที่ส่วนตัวจะอ่านได้โดยโฮสต์ที่เข้าร่วมซึ่งได้รับข้อมูลนั้น
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e73756d6d617279 = how this is protected
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e73756d6d617279 = วิธีการปกป้องข้อมูล
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e736d65 = your journal holds its own TLS key and runs the server locally. the solstone.me relay passes along encrypted bytes it can't read. sol pbc sees that there was an encrypted connection, and holds the link between your sign-in, this server address and any solstone.me handle.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e736d65 = journal ของคุณเก็บคีย์ TLS ของตัวเองและรันเซิร์ฟเวอร์บนเครื่อง รีเลย์ solstone.me ส่งต่อไบต์ที่เข้ารหัสซึ่งรีเลย์อ่านไม่ได้ sol pbc เห็นว่ามีการเชื่อมต่อแบบเข้ารหัส และเก็บความเชื่อมโยงระหว่างข้อมูลการลงชื่อเข้าใช้ ที่อยู่เซิร์ฟเวอร์นี้ และแฮนเดิล solstone.me ใด ๆ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e74756e6e656c = sol pbc isn't in the path. your tunnel carries Atmosphere traffic for https://{ $tunnel_host } to your journal, and your journal serves only Atmosphere requests on that listener.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e74756e6e656c = sol pbc ไม่ได้อยู่ในเส้นทางนี้ ทันเนลของคุณส่งทราฟฟิก Atmosphere สำหรับ https://{ $tunnel_host } ไปยัง journal ของคุณ และ journal ให้บริการเฉพาะคำขอ Atmosphere บนตัวรับการเชื่อมต่อนั้น
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e736d65 = what sol pbc sees
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e736d65 = สิ่งที่ sol pbc เห็น
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e74756e6e656c = your own tunnel
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e74756e6e656c = ทันเนลของคุณเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6261636b = go back
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6261636b = ย้อนกลับ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e637573746f6d = create account and set up DNS
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e637573746f6d = สร้างบัญชีและตั้งค่า DNS
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e64656661756c74 = create account in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e64656661756c74 = สร้างบัญชีใน journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e6d616e61676564 = create account and publish @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e6d616e61676564 = สร้างบัญชีและเผยแพร่ @{ $handle }
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6d696772617465 = start moving into your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6d696772617465 = เริ่มย้ายเข้าสู่ journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e637265617465 = nothing has been published yet. review what stays private in your journal and what becomes public before creating your account.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e637265617465 = ยังไม่มีการเผยแพร่อะไรทั้งสิ้น ตรวจทานสิ่งที่ยังคงเป็นส่วนตัวใน journal และสิ่งที่จะกลายเป็นสาธารณะก่อนสร้างบัญชี
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e6d696772617465 = nothing has changed on your current account yet. review what becomes public before starting the move into your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e6d696772617465 = ยังไม่มีอะไรเปลี่ยนแปลงในบัญชีปัจจุบันของคุณ ตรวจทานสิ่งที่จะกลายเป็นสาธารณะก่อนเริ่มย้ายเข้าสู่ journal
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e68616e646c65 = public handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e68616e646c65 = แฮนเดิลสาธารณะ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e736572766572 = server in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e736572766572 = เซิร์ฟเวอร์ใน journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e7469746c65 = review before publishing
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e7469746c65 = ตรวจทานก่อนเผยแพร่
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e627574746f6e = detach server from your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e627574746f6e = ถอดเซิร์ฟเวอร์ออกจาก journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6368616e676573 = this permanently retires the server in your journal for https://{ $server_host }. certificate logs stay public for good, public permanent ID history can persist, and any live DNS records stay published until you remove or give them up.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6368616e676573 = การดำเนินการนี้จะยุติการใช้งานเซิร์ฟเวอร์ใน journal สำหรับ https://{ $server_host } อย่างถาวร บันทึกใบรับรองจะคงเป็นสาธารณะถาวร ประวัติรหัสถาวรสาธารณะอาจยังคงอยู่ และระเบียน DNS ที่ใช้งานอยู่จะยังเผยแพร่ต่อไปจนกว่าคุณจะลบหรือสละสิทธิ์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e636f6d6d6974 = detach and retire server
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e636f6d6d6974 = ถอดและยุติการใช้งานเซิร์ฟเวอร์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6b656570 = keep server attached
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6b656570 = คงเซิร์ฟเวอร์ที่เชื่อมต่อไว้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7265766572736962696c697479 = this can't be undone in place. to run this identity again later, restore an encrypted server backup with your journal recovery key. detaching changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7265766572736962696c697479 = การดำเนินการนี้ย้อนกลับในที่เดิมไม่ได้ หากต้องการใช้งานตัวตนนี้อีกครั้งภายหลัง ให้กู้คืนข้อมูลสำรองเซิร์ฟเวอร์แบบเข้ารหัสด้วยคีย์กู้คืนของ journal การถอดเซิร์ฟเวอร์ไม่เปลี่ยนแปลงอะไรในหน้าบริการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e73616665 = your journal memories and any encrypted backups you saved stay untouched. the stopped server copy is kept on disk, retired so it can't send stale updates.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e73616665 = ความทรงจำใน journal และข้อมูลสำรองแบบเข้ารหัสที่คุณบันทึกไว้จะไม่เปลี่ยนแปลง สำเนาเซิร์ฟเวอร์ที่หยุดทำงานแล้วจะยังเก็บไว้บนดิสก์ โดยยุติการใช้งานแล้วเพื่อไม่ให้ส่งอัปเดตเก่าออกไปได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7469746c65 = detach your Atmosphere server?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7469746c65 = ถอดเซิร์ฟเวอร์ Atmosphere ของคุณไหม?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e72656365697074 = local Atmosphere server retired and detached. your journal is untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e72656365697074 = ยุติการใช้งานและถอดเซิร์ฟเวอร์ Atmosphere บนเครื่องแล้ว journal ของคุณไม่เปลี่ยนแปลง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e696e74726f = add this record for { $domain }. your existing website, email and domain certificate stay untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e696e74726f = เพิ่มระเบียนนี้สำหรับ { $domain } เว็บไซต์ อีเมล และใบรับรองโดเมนที่มีอยู่จะไม่เปลี่ยนแปลง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e7469746c65 = add one TXT record at your DNS host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e7469746c65 = เพิ่มระเบียน TXT 1 รายการที่ผู้ให้บริการ DNS ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636f6e666c696374 = the TXT record doesn't match your permanent ID. check for a second record or an older value.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636f6e666c696374 = ระเบียน TXT ไม่ตรงกับรหัสถาวรของคุณ ตรวจสอบว่ามีระเบียนที่สองหรือค่าเก่าอยู่หรือไม่
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e6374612e766572696679 = verify DNS record
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e6374612e766572696679 = ยืนยันระเบียน DNS
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7374617475732e6e6f742e666f756e64 = no _atproto TXT record found for { $domain } yet. DNS changes often take a few minutes, and sometimes up to an hour.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7374617475732e6e6f742e666f756e64 = ยังไม่พบระเบียน _atproto TXT สำหรับ { $domain } การเปลี่ยนแปลง DNS มักใช้เวลาไม่กี่นาที และบางครั้งอาจนานถึง 1 ชั่วโมง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e6671646e = full name
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e6671646e = ชื่อเต็ม
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e74797065 = type
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e74797065 = ประเภท
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e76616c7565 = value
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e76616c7565 = ค่า
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656d61696c = email address
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656d61696c = ที่อยู่อีเมล
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6261636b = all options
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6261636b = ตัวเลือกทั้งหมด
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637461 = use existing account
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637461 = ใช้บัญชีที่มีอยู่
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637565 = Bluesky or any Atmosphere host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637565 = Bluesky หรือโฮสต์ Atmosphere ใดก็ได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e64657363 = already use Bluesky or another Atmosphere app? sign in where it is, or move it into your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e64657363 = ใช้ Bluesky หรือแอป Atmosphere อื่นอยู่แล้วไหม? ลงชื่อเข้าใช้จากที่เดิม หรือย้ายเข้ามาใน journal ของคุณก็ได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e7469746c65 = i already have an Atmosphere account
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e7469746c65 = ฉันมีบัญชี Atmosphere อยู่แล้ว
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637461 = set up in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637461 = ตั้งค่าใน journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637565 = your journal is your personal data server
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637565 = journal ของคุณคือเซิร์ฟเวอร์ข้อมูลส่วนตัวของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e64657363 = create a fresh Atmosphere identity stored right in your journal, on your own computer.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e64657363 = สร้างตัวตน Atmosphere ใหม่ที่เก็บไว้ใน journal บนคอมพิวเตอร์ของคุณเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e7469746c65 = start an Atmosphere account in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e7469746c65 = เริ่มต้นบัญชี Atmosphere ใน journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e72656d6f74652e6e6f74696365 = you're viewing your journal from another device. start Atmosphere setup on your journal's computer.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e72656d6f74652e6e6f74696365 = คุณกำลังดู journal จากอุปกรณ์อื่น ให้เริ่มตั้งค่า Atmosphere บนคอมพิวเตอร์ที่รัน journal
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e62736b792e6e6f7465 = handles ending in .bsky.social stay with Bluesky, so you can use your journal's address or pick a new handle during setup.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e62736b792e6e6f7465 = แฮนเดิลที่ลงท้ายด้วย .bsky.social จะยังอยู่กับ Bluesky ดังนั้นคุณใช้ที่อยู่ของ journal หรือเลือกแฮนเดิลใหม่ระหว่างตั้งค่าได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e637461 = continue
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e637461 = ดำเนินการต่อ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e64657363 = bring your permanent ID, public posts, media and private Spaces from Bluesky or another host into your journal, on your own computer.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e64657363 = นำรหัสถาวร โพสต์สาธารณะ สื่อ และพื้นที่ส่วนตัวจาก Bluesky หรือโฮสต์อื่นเข้ามาเก็บใน journal บนคอมพิวเตอร์ของคุณเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7265617373757265 = nothing changes on your current account until you review and confirm at the final step.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7265617373757265 = จะยังไม่มีอะไรเปลี่ยนแปลงในบัญชีปัจจุบันจนกว่าคุณจะตรวจทานและยืนยันในขั้นตอนสุดท้าย
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7469746c65 = move it into your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7469746c65 = ย้ายเข้ามาใน journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e70617373776f7264 = Atmosphere password
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e70617373776f7264 = รหัสผ่าน Atmosphere
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e637461 = sign in with Atmosphere
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e637461 = ลงชื่อเข้าใช้ด้วย Atmosphere
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e64657363 = keep your account on Bluesky or your current host, and connect it to your journal to share Spaces and experiences.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e64657363 = เก็บบัญชีไว้กับ Bluesky หรือโฮสต์ปัจจุบัน แล้วเชื่อมต่อกับ journal เพื่อแชร์พื้นที่และประสบการณ์ต่าง ๆ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e6e6f7465 = your current host stays in charge. nothing new is published for your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e6e6f7465 = โฮสต์ปัจจุบันยังคงเป็นผู้ดูแล ไม่มีอะไรใหม่ที่จะเผยแพร่สำหรับ journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e7469746c65 = sign in where it is
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e7469746c65 = ลงชื่อเข้าใช้จากที่เดิม
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7469746c65 = what do you want to do with your account?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7469746c65 = คุณต้องการทำอะไรกับบัญชีของคุณ?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e65787069726564 = your confirmation expired or something changed. review the details again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e65787069726564 = การยืนยันหมดอายุหรือมีบางอย่างเปลี่ยนแปลง ตรวจทานรายละเอียดอีกครั้ง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6661696c6564 = your journal couldn't finish this step. check the current status before trying again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6661696c6564 = journal ของคุณทำงานขั้นตอนนี้ไม่สำเร็จ ตรวจสอบสถานะปัจจุบันก่อนลองอีกครั้ง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e636865636b2e637461 = check availability
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e636865636b2e637461 = ตรวจสอบความพร้อมใช้งาน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e646f6d61696e2e6c6162656c = domain or subdomain
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e646f6d61696e2e6c6162656c = โดเมนหรือซับโดเมน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e736d652e6c6162656c = chosen name
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e736d652e6c6162656c = ชื่อที่เลือก
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6c656164 = your handle is how people find you and how you sign in across Atmosphere apps. you can change it anytime without losing your permanent ID.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6c656164 = แฮนเดิลคือสิ่งที่คนอื่นใช้ค้นหาคุณ และเป็นสิ่งที่คุณใช้ลงชื่อเข้าใช้ข้ามแอป Atmosphere ต่าง ๆ คุณเปลี่ยนได้ทุกเมื่อโดยไม่สูญเสียรหัสถาวร
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e64657363 = no extra name needed. responds while your journal is online; switch to a custom handle anytime later so your handle resolves in DNS while offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e64657363 = ไม่ต้องตั้งชื่อเพิ่มเติม ตอบสนองได้ขณะ journal ออนไลน์ และเปลี่ยนเป็นแฮนเดิลแบบกำหนดเองได้ทุกเมื่อภายหลังเพื่อให้แฮนเดิลแปลงชื่อผ่าน DNS ได้แม้ออฟไลน์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e7469746c65 = keep @{ $default_handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e7469746c65 = ใช้ @{ $default_handle } ต่อไป
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e64657363 = use a domain you already own, like alice.example. your website, email and domain certificate stay untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e64657363 = ใช้โดเมนที่คุณเป็นเจ้าของอยู่แล้ว เช่น alice.example เว็บไซต์ อีเมล และใบรับรองโดเมนของคุณจะไม่เปลี่ยนแปลง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e7469746c65 = use your own domain
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e7469746c65 = ใช้โดเมนของคุณเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e64657363 = first come, first served in your own writing system. resolves in DNS even while your journal is offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e64657363 = มาก่อนได้ก่อนในอักษรของภาษาคุณเอง แปลงชื่อผ่าน DNS ได้แม้ขณะ journal ออฟไลน์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e7469746c65 = pick @name.solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e7469746c65 = เลือก @name.solstone.me
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7265766965772e637461 = request review
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7265766965772e637461 = ขอตรวจทาน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e617661696c61626c65 = @{ $handle } is available. nothing is held or published until you confirm on the review step.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e617661696c61626c65 = @{ $handle } ว่างอยู่ ยังไม่มีการกันชื่อหรือเผยแพร่จนกว่าคุณจะยืนยันในขั้นตอนตรวจทาน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e696e76616c6964 = use 2 to 24 characters without mixing unrelated scripts, with at least one letter (standard Japanese and Korean combinations are allowed). digits and single interior hyphens are allowed, with no emoji or symbols.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e696e76616c6964 = ใช้ได้ 2 ถึง 24 อักขระโดยไม่ปะปนอักษรคนละระบบ และต้องมีตัวอักษรอย่างน้อย 1 ตัว (อนุญาตการผสมมาตรฐานของภาษาญี่ปุ่นและเกาหลี) ใช้ตัวเลขและยัติภังค์เดี่ยวตรงกลางได้ ห้ามใช้อีโมจิหรือสัญลักษณ์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e70656e64696e67 = @{ $handle } is held for you until { $deadline } while setup finishes.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e70656e64696e67 = กันชื่อ @{ $handle } ไว้ให้คุณจนถึง { $deadline } ระหว่างรอการตั้งค่าเสร็จสิ้น
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e726576696577 = @{ $handle } needs a review before it can be published. pick another name now, or request a review (held for up to 48 hours while reviewed).
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e726576696577 = @{ $handle } ต้องผ่านการตรวจทานก่อนเผยแพร่ เลือกชื่ออื่นตอนนี้ หรือขอตรวจทาน (กันชื่อไว้ให้สูงสุด 48 ชั่วโมงระหว่างรอตรวจทาน)
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e7265766965772e756e617661696c61626c65 = @{ $handle } needs a review before it can be published, and review capacity isn't available right now. pick another name, keep your default handle, or use your own domain.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e7265766965772e756e617661696c61626c65 = @{ $handle } ต้องผ่านการตรวจทานก่อนเผยแพร่ แต่ตอนนี้ยังรับตรวจทานไม่ได้ เลือกชื่ออื่น ใช้แฮนเดิลเริ่มต้นต่อไป หรือใช้โดเมนของคุณเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e756e617661696c61626c65 = @{ $handle } isn't available. try another name, keep your default handle, or use your own domain.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e756e617661696c61626c65 = @{ $handle } ไม่ว่าง ลองชื่ออื่น ใช้แฮนเดิลเริ่มต้นต่อไป หรือใช้โดเมนของคุณเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7469746c65 = choose your handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7469746c65 = เลือกแฮนเดิลของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e616374697665 = your Atmosphere account isn't active on this server. check your move before starting again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e616374697665 = บัญชี Atmosphere ของคุณยังไม่ได้เปิดใช้งานบนเซิร์ฟเวอร์นี้ ตรวจสอบการย้ายก่อนเริ่มอีกครั้ง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e76616c69642e646f6d61696e = enter a domain you own, such as alice.example.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e76616c69642e646f6d61696e = ป้อนโดเมนที่คุณเป็นเจ้าของ เช่น alice.example
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6c6f6164696e67 = checking Atmosphere…
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6c6f6164696e67 = กำลังตรวจสอบ Atmosphere…
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6177616974696e672e61637469766174696f6e = the switch to https://{ $server_host } was signed, and your Atmosphere server still needs to be turned on to finish. don't publish new posts on your old host. finish switching over in your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6177616974696e672e61637469766174696f6e = ลงนามการเปลี่ยนไปใช้ https://{ $server_host } แล้ว และยังต้องเปิดเซิร์ฟเวอร์ Atmosphere เพื่อเสร็จสิ้นกระบวนการ อย่าเผยแพร่โพสต์ใหม่บนโฮสต์เดิม สลับให้เสร็จสิ้นใน journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e636f6d706c657465 = move complete. your permanent ID stayed the same. sign in again at https://{ $server_host } in Bluesky and other Atmosphere apps, and set up app passwords or passkeys as needed (those don't transfer from your old host).
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e636f6d706c657465 = ย้ายเสร็จสมบูรณ์ รหัสถาวรของคุณยังคงเหมือนเดิม ลงชื่อเข้าใช้อีกครั้งที่ https://{ $server_host } ใน Bluesky และแอป Atmosphere อื่น ๆ แล้วตั้งค่ารหัสผ่านแอปหรือพาสคีย์ตามต้องการ (รายการเหล่านี้ไม่ได้ย้ายตามมาจากโฮสต์เดิม)
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e6163746976617465 = finish switching over
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e6163746976617465 = สลับให้เสร็จสิ้น
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e726573756d65 = resume transfer
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e726573756d65 = ย้ายข้อมูลต่อ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e626c6f6273 = copying media ({ $synced } of { $total })
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e626c6f6273 = กำลังคัดลอกสื่อ ({ $synced } จาก { $total })
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e706c63 = confirming the signed move with your old host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e706c63 = กำลังยืนยันการย้ายที่ลงนามแล้วกับโฮสต์เดิมของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e7265706f = copying repository records
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e7265706f = กำลังคัดลอกระเบียนคลังข้อมูล
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e73616665 = before the final signed switch, your old server stays active and you can cancel anytime.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e73616665 = ก่อนลงนามสลับขั้นสุดท้าย เซิร์ฟเวอร์เดิมของคุณจะยังใช้งานได้ตามปกติและยกเลิกได้ทุกเมื่อ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6e6f7465 = continue on your server. use the invite code when asked. check that your posts, media and Spaces are there before you approve the move.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6e6f7465 = ดำเนินการต่อบนเซิร์ฟเวอร์ของคุณ ใช้รหัสคำเชิญเมื่อระบบถาม และตรวจสอบว่าโพสต์ สื่อ และพื้นที่อยู่ครบแล้วก่อนอนุมัติการย้าย
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6f70656e = continue your move
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6f70656e = ดำเนินการย้ายต่อ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d69736d61746368 = enter the exact name shown.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d69736d61746368 = ป้อนชื่อให้ตรงกับที่แสดงทุกตัวอักษร
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6775696465 = start the transfer at your new host. keep this server running until you've checked your posts, media and Spaces there and confirmed that your permanent ID points to the new host.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6775696465 = เริ่มการย้ายโอนที่โฮสต์ใหม่ เปิดเซิร์ฟเวอร์นี้ค้างไว้จนกว่าคุณจะตรวจสอบโพสต์ สื่อ และพื้นที่ที่นั่นครบแล้ว และยืนยันว่ารหัสถาวรชี้ไปยังโฮสต์ใหม่แล้ว
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f70656e = open transfer page
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f70656e = เปิดหน้าย้ายโอน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461 = start moving away
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461 = เริ่มย้ายออก
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e686f73742e6e6f7465 = you can move your permanent ID to any Atmosphere host that accepts incoming transfers.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e686f73742e6e6f7465 = คุณย้ายรหัสถาวรไปยังโฮสต์ Atmosphere ใดก็ได้ที่รับการย้ายเข้า
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e736166652e6e6f7465 = your journal memories stay untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e736166652e6e6f7465 = ความทรงจำใน journal ของคุณไม่เปลี่ยนแปลง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e7469746c65 = move your identity to another host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e7469746c65 = ย้ายตัวตนของคุณไปยังโฮสต์อื่น
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f766564 = your permanent ID points to a different server. check your Atmosphere account there before continuing.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f766564 = รหัสถาวรของคุณชี้ไปยังเซิร์ฟเวอร์อื่นแล้ว ตรวจสอบบัญชี Atmosphere ที่นั่นก่อนดำเนินการต่อ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d6573 = manage solstone.me names
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d6573 = จัดการชื่อ solstone.me
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d65732e656d707479 = you have no custom solstone.me names here.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d65732e656d707479 = คุณไม่มีชื่อ solstone.me แบบกำหนดเองที่นี่
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e637461 = open the services portal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e637461 = เปิดหน้าบริการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e64657461696c = live reach is paused while solstone.me isn't active. your server address stays reserved, any handle DNS record stays in place (a default handle pauses lookup while reach is paused), and you can move your identity to another host anytime. open the services portal to resume reach.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e64657461696c = การเชื่อมต่อแบบเรียลไทม์พักไว้ชั่วคราวขณะที่ solstone.me ยังไม่เปิดใช้งาน ที่อยู่เซิร์ฟเวอร์ของคุณยังสงวนไว้ ระเบียน DNS ของแฮนเดิลยังคงอยู่ตามเดิม (แฮนเดิลเริ่มต้นจะพักการค้นหาไว้ขณะที่การเชื่อมต่อพักอยู่) และคุณย้ายตัวตนไปยังโฮสต์อื่นได้ทุกเมื่อ เปิดหน้าบริการเพื่อให้กลับมาเชื่อมต่อได้อีกครั้ง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e646f6d61696e2e6c6f7374 = DNS record doesn't match
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e646f6d61696e2e6c6f7374 = ระเบียน DNS ไม่ตรงกัน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e7665726966696564 = verified in DNS
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e7665726966696564 = ยืนยันใน DNS แล้ว
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e6361636865642e64657461696c = last verified { $last_verified_at }. resolves in DNS even while your journal is offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e6361636865642e64657461696c = ยืนยันล่าสุดเมื่อ { $last_verified_at } แปลงชื่อผ่าน DNS ได้แม้ขณะ journal ออฟไลน์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e64656661756c742e6361636865642e64657461696c = last verified { $last_verified_at }. default handle responds while your journal is online; switch to a custom handle anytime so your handle resolves in DNS while offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e64656661756c742e6361636865642e64657461696c = ยืนยันล่าสุดเมื่อ { $last_verified_at } แฮนเดิลเริ่มต้นตอบสนองขณะ journal ออนไลน์ เปลี่ยนเป็นแฮนเดิลแบบกำหนดเองได้ทุกเมื่อเพื่อให้แฮนเดิลแปลงชื่อผ่าน DNS ได้แม้ออฟไลน์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e6c656465 = one portable identity across Bluesky, private Spaces and open Atmosphere apps. your journal is your personal data server, so your posts and social identity live on your own computer instead of someone else's cloud.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e6c656465 = ตัวตนเดียวที่พกพาได้ข้าม Bluesky, พื้นที่ส่วนตัว และแอป Atmosphere แบบเปิด journal ของคุณคือเซิร์ฟเวอร์ข้อมูลส่วนตัว ดังนั้นโพสต์และตัวตนทางสังคมจึงอยู่บนคอมพิวเตอร์ของคุณเอง แทนที่จะอยู่บนคลาวด์ของคนอื่น
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e626f6479 = sign in to Bluesky, share private Spaces from your journal, and use other Atmosphere apps with one handle. if you already use Bluesky, you already have an Atmosphere account.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e626f6479 = ลงชื่อเข้าใช้ Bluesky แชร์พื้นที่ส่วนตัวจาก journal และใช้แอป Atmosphere อื่น ๆ ด้วยแฮนเดิลเดียว หากคุณใช้ Bluesky อยู่แล้ว แสดงว่ามีบัญชี Atmosphere อยู่แล้ว
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e7469746c65 = one identity across apps
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e7469746c65 = ตัวตนเดียวข้ามทุกแอป
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e626f6479 = instead of keeping your social account on someone else's server, your journal holds it on your own computer. ordinary journal memories stay private and never enter your personal data server unless you publish or share them.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e626f6479 = แทนที่จะเก็บบัญชีโซเชียลไว้บนเซิร์ฟเวอร์ของคนอื่น journal ของคุณจะเก็บไว้บนคอมพิวเตอร์ของคุณเอง ความทรงจำทั่วไปใน journal ยังคงเป็นส่วนตัวและจะไม่เข้าสู่เซิร์ฟเวอร์ข้อมูลส่วนตัวเว้นแต่คุณจะเผยแพร่หรือแชร์
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e7469746c65 = your journal holds your identity
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e7469746c65 = journal เก็บตัวตนของคุณไว้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e626f6479 = your permanent ID belongs to you. you can move your identity and data to another willing Atmosphere host whenever you want.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e626f6479 = รหัสถาวรเป็นของคุณ คุณย้ายตัวตนและข้อมูลไปยังโฮสต์ Atmosphere อื่นที่พร้อมรับได้ทุกเมื่อที่ต้องการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e7469746c65 = yours to move anytime
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e7469746c65 = เป็นของคุณ ย้ายได้ทุกเมื่อ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e73756d6d617279 = new to Atmosphere? how it works
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e73756d6d617279 = ใหม่กับ Atmosphere ไหม? วิธีทำงาน
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7469746c65 = Atmosphere
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617373776f7264 = new Atmosphere password
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617373776f7264 = รหัสผ่าน Atmosphere ใหม่
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617573652e6261636b7570 = stop serving before saving an encrypted server backup. start serving again when you're done.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617573652e6261636b7570 = หยุดให้บริการก่อนบันทึกข้อมูลสำรองเซิร์ฟเวอร์แบบเข้ารหัส แล้วเริ่มให้บริการอีกครั้งเมื่อเสร็จ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706f7274 = local port for your tunnel
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706f7274 = พอร์ตในเครื่องสำหรับทันเนลของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70726f766973696f6e616c = your Atmosphere account starts with @{ $default_handle } until the new handle is verified.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70726f766973696f6e616c = บัญชี Atmosphere ของคุณเริ่มต้นด้วย @{ $default_handle } จนกว่าแฮนเดิลใหม่จะได้รับการยืนยัน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e6c656164 = your journal runs locally. for your journal to act as your personal data server on the Atmosphere, apps need a public HTTPS address that reaches it.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e6c656164 = journal ของคุณทำงานบนเครื่อง หากต้องการให้ journal ทำหน้าที่เป็นเซิร์ฟเวอร์ข้อมูลส่วนตัวบน Atmosphere แอปต่าง ๆ ต้องใช้ที่อยู่ HTTPS สาธารณะที่เชื่อมต่อกับ journal ได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e637461 = set up solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e637461 = ตั้งค่า solstone.me
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e64657363 = sol pbc runs a blind relay so Atmosphere apps can reach your journal. enable it once in the services portal and it's ready across your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e64657363 = sol pbc ให้บริการรีเลย์แบบไม่เห็นข้อมูลเพื่อให้แอป Atmosphere เชื่อมต่อกับ journal ของคุณได้ เปิดใช้ครั้งเดียวในหน้าบริการ แล้วจะพร้อมใช้งานทั่วทั้ง journal
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e6e6f74796574 = solstone.me isn't active yet. finish setting it up in the services portal, or use your own tunnel instead.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e6e6f74796574 = solstone.me ยังไม่เปิดใช้งาน ตั้งค่าให้เสร็จในหน้าบริการ หรือใช้ทันเนลของคุณเองแทน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e637461 = continue with solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e637461 = ดำเนินการต่อด้วย solstone.me
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e7469746c65 = solstone.me is already on for your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e7469746c65 = solstone.me เปิดไว้สำหรับ journal ของคุณแล้ว
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e7469746c65 = solstone.me
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e626f6479 = finish allowing solstone.me in the services portal, then return here. your journal picks up automatically.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e626f6479 = อนุญาต solstone.me ให้เสร็จในหน้าบริการ แล้วกลับมาที่นี่ journal ของคุณจะดำเนินการต่อโดยอัตโนมัติ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e6f70656e = continue in the services portal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e6f70656e = ดำเนินการต่อในหน้าบริการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e7469746c65 = waiting for you to allow solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e7469746c65 = กำลังรอให้คุณอนุญาต solstone.me
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e7469746c65 = how Atmosphere apps reach your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e7469746c65 = วิธีที่แอป Atmosphere เชื่อมต่อกับ journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e636865636b2e637461 = check reachability
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e636865636b2e637461 = ตรวจสอบการเชื่อมต่อ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e64657363 = route a stable public HTTPS address on your own domain to your journal. your journal stays your personal data server either way.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e64657363 = กำหนดเส้นทางจากที่อยู่ HTTPS สาธารณะที่คงที่บนโดเมนของคุณเองมายัง journal ไม่ว่าจะใช้วิธีไหน journal ก็ยังคงเป็นเซิร์ฟเวอร์ข้อมูลส่วนตัวของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e686f73742e6c6162656c = your public HTTPS hostname
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e686f73742e6c6162656c = ชื่อโฮสต์ HTTPS สาธารณะของคุณ
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e686f73742e706c616365686f6c646572 = pds.alice.example
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e626f6479 = point port 443 on { $tunnel_host } to { $listener } with a valid public HTTPS certificate. a third-party tunnel or proxy that ends HTTPS can read the Atmosphere traffic passing through it, so end HTTPS on a machine you control before forwarding to { $listener }.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e626f6479 = ชี้พอร์ต 443 บน { $tunnel_host } ไปยัง { $listener } ด้วยใบรับรอง HTTPS สาธารณะที่ใช้งานได้ ทันเนลหรือพร็อกซีของบุคคลที่สามที่สิ้นสุดการเข้ารหัส HTTPS จะอ่านทราฟฟิก Atmosphere ที่ส่งผ่านได้ ดังนั้นให้สิ้นสุด HTTPS บนเครื่องที่คุณควบคุมเองก่อนส่งต่อไปยัง { $listener }
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e73756d6d617279 = how to point your tunnel to your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e73756d6d617279 = วิธีชี้ทันเนลไปยัง journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e7469746c65 = your own tunnel
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e7469746c65 = ทันเนลของคุณเอง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e756e726561636861626c65 = https://{ $tunnel_host } didn't reach your journal yet. check your tunnel and DNS, then try again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e756e726561636861626c65 = https://{ $tunnel_host } ยังเชื่อมต่อกับ journal ของคุณไม่ได้ ตรวจสอบทันเนลและ DNS แล้วลองอีกครั้ง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e77726f6e672e63657274 = https://{ $tunnel_host } answered with a certificate that doesn't match { $tunnel_host }. check your routing and certificate, then try again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e77726f6e672e63657274 = https://{ $tunnel_host } ตอบกลับด้วยใบรับรองที่ไม่ตรงกับ { $tunnel_host } ตรวจสอบการกำหนดเส้นทางและใบรับรอง แล้วลองอีกครั้ง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636b65792e737465702e7469746c65 = protect your Atmosphere identity
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636b65792e737465702e7469746c65 = ปกป้องตัวตน Atmosphere ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636f766572792e6b65792e6374612e6261636b75702e73657474696e6773 = open encrypted backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636f766572792e6b65792e6374612e6261636b75702e73657474696e6773 = เปิดการสำรองข้อมูลแบบเข้ารหัส
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656672657368 = check again
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656672657368 = ตรวจสอบอีกครั้ง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e726573746f72652e66696c65 = backup filename in your journal folder
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e726573746f72652e66696c65 = ชื่อไฟล์ข้อมูลสำรองในโฟลเดอร์ journal ของคุณ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e726561736f6e = why is this name right for you?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e726561736f6e = ทำไมชื่อนี้จึงเหมาะกับคุณ?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e73656e74 = review request { $ticket } received. your name is held until { $deadline }.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e73656e74 = ได้รับคำขอตรวจทาน { $ticket } แล้ว กันชื่อของคุณไว้จนถึง { $deadline }
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72756e6e696e67 = your server is running in your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72756e6e696e67 = เซิร์ฟเวอร์ของคุณกำลังทำงานอยู่ใน journal
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7361766564 = encrypted server backup saved in your journal as { $file }. copy it somewhere safe.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7361766564 = บันทึกข้อมูลสำรองเซิร์ฟเวอร์แบบเข้ารหัสไว้ใน journal ชื่อ { $file } แล้ว คัดลอกไปเก็บไว้ในที่ปลอดภัย
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e617070766965772e6e6f7465 = relays receive your public posts while your journal is online. third-party app indexes decide on their own whether and when to show posts from newly self-hosted servers.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e617070766965772e6e6f7465 = รีเลย์จะรับโพสต์สาธารณะของคุณขณะ journal ออนไลน์ ส่วนดัชนีของแอปบุคคลที่สามตัดสินใจเองว่าจะแสดงโพสต์จากเซิร์ฟเวอร์ที่โฮสต์เองใหม่หรือไม่และเมื่อไร
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e68616e646c652e6c6162656c = handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e68616e646c652e6c6162656c = แฮนเดิล
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e696e74726f = when an app asks for your hosting provider, choose custom server and enter your journal's server address below.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e696e74726f = เมื่อแอปถามหาผู้ให้บริการโฮสต์ ให้เลือกเซิร์ฟเวอร์แบบกำหนดเอง แล้วป้อนที่อยู่เซิร์ฟเวอร์ของ journal ด้านล่าง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e7469746c65 = sign in to Bluesky and Atmosphere apps
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e7469746c65 = ลงชื่อเข้าใช้ Bluesky และแอป Atmosphere
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73686172696e672e637461 = use for journal sharing
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73686172696e672e637461 = ใช้สำหรับการแชร์จาก journal
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746172742e627574746f6e = start serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746172742e627574746f6e = เริ่มให้บริการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e627574746f6e = stop serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e627574746f6e = หยุดให้บริการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6368616e676573 = open Atmosphere connections close right away. sign-ins, new posts, live Space updates and default-handle lookup pause until you start serving again. stopping never erases public identity history.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6368616e676573 = การเชื่อมต่อ Atmosphere ที่เปิดอยู่จะปิดทันที การลงชื่อเข้าใช้ โพสต์ใหม่ การอัปเดตพื้นที่แบบเรียลไทม์ และการค้นหาแฮนเดิลเริ่มต้นจะพักไว้จนกว่าคุณจะเริ่มให้บริการอีกครั้ง การหยุดให้บริการจะไม่ลบประวัติตัวตนสาธารณะ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e636f6d6d6974 = stop serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e636f6d6d6974 = หยุดให้บริการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6b656570 = keep serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6b656570 = ให้บริการต่อไป
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7265766572736962696c697479 = you can start it again anytime from this view. turning it off in your journal changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7265766572736962696c697479 = คุณเริ่มให้บริการอีกครั้งได้ทุกเมื่อจากมุมมองนี้ การปิดใน journal ไม่เปลี่ยนแปลงอะไรในหน้าบริการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e73616665 = your journal and your posts, media and Spaces stay untouched. stopping doesn't remove your keys, any solstone.me server reservation, or any handle DNS record.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e73616665 = journal รวมถึงโพสต์ สื่อ และพื้นที่ของคุณจะไม่เปลี่ยนแปลง การหยุดให้บริการไม่ลบคีย์ การสงวนเซิร์ฟเวอร์ solstone.me หรือระเบียน DNS ของแฮนเดิล
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7469746c65 = stop Atmosphere serving?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7469746c65 = หยุดให้บริการ Atmosphere ไหม?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e72656365697074 = Atmosphere serving stopped. your journal is untouched. you can start it again anytime.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e72656365697074 = หยุดให้บริการ Atmosphere แล้ว journal ของคุณไม่เปลี่ยนแปลง คุณเริ่มให้บริการอีกครั้งได้ทุกเมื่อ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f70706564 = your server is offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f70706564 = เซิร์ฟเวอร์ของคุณออฟไลน์อยู่
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e636f6465 = show transfer code
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e636f6465 = แสดงรหัสย้ายโอน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e656d707479 = no transfer code is waiting. request one from the new host or the transfer page, then check again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e656d707479 = ไม่มีรหัสย้ายโอนที่รออยู่ ขอรับรหัสจากโฮสต์ใหม่หรือหน้าย้ายโอน แล้วตรวจสอบอีกครั้ง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e7761726e696e67 = only enter this code if you asked to move your permanent ID and checked the new host. anyone with the code and access to your Atmosphere account can move your identity.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e7761726e696e67 = ป้อนรหัสนี้เฉพาะเมื่อคุณร้องขอให้ย้ายรหัสถาวรและตรวจสอบโฮสต์ใหม่แล้วเท่านั้น ใครก็ตามที่มีรหัสนี้และเข้าถึงบัญชี Atmosphere ของคุณได้ ย้ายตัวตนของคุณได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e747970652e68616e646c65 = type the name below to confirm
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e747970652e68616e646c65 = พิมพ์ชื่อด้านล่างเพื่อยืนยัน
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e766572696679 = check public access
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e766572696679 = ตรวจสอบการเข้าถึงสาธารณะ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7665726966792e6b6579 = confirm your existing journal recovery key in backup settings, then come back here. you can leave backups off.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7665726966792e6b6579 = ยืนยันคีย์กู้คืนของ journal ที่มีอยู่ในการตั้งค่าการสำรองข้อมูล แล้วกลับมาที่นี่ คุณปิดการสำรองข้อมูลไว้ได้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77616974 = this is taking a little longer. give it a moment, then check again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77616974 = ขั้นตอนนี้ใช้เวลานานขึ้นเล็กน้อย รอสักครู่แล้วตรวจสอบอีกครั้ง
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e627574746f6e = give up @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e627574746f6e = สละสิทธิ์ @{ $handle }
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6368616e676573 = sol pbc removes the public DNS TXT record for @{ $handle } and retires the name permanently so nobody can claim it again, you included. prior public records in Atmosphere directories, caches and relays can still persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6368616e676573 = sol pbc จะลบระเบียน DNS TXT สาธารณะสำหรับ @{ $handle } และยุติการใช้งานชื่อนี้อย่างถาวรจนไม่มีใครอ้างสิทธิ์ได้อีก รวมถึงตัวคุณเอง บันทึกสาธารณะเดิมในไดเรกทอรี Atmosphere แคช และรีเลย์อาจยังคงอยู่ต่อไป
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e636f6d6d6974 = give up @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e636f6d6d6974 = สละสิทธิ์ @{ $handle }
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6b656570 = keep @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6b656570 = คง @{ $handle } ไว้
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7265766572736962696c697479 = giving up @{ $handle } is final and can't be undone. your account can fall back to @{ $default_handle } or switch to another handle so Atmosphere apps can still find you.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7265766572736962696c697479 = การสละสิทธิ์ @{ $handle } ถือเป็นที่สิ้นสุดและย้อนกลับไม่ได้ บัญชีของคุณเปลี่ยนกลับไปใช้ @{ $default_handle } หรือแฮนเดิลอื่นได้เพื่อให้แอป Atmosphere ยังค้นหาคุณเจอ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e73616665 = your journal memories, permanent ID, posts, media and Spaces stay untouched. giving up a name changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e73616665 = ความทรงจำใน journal รหัสถาวร โพสต์ สื่อ และพื้นที่ของคุณไม่เปลี่ยนแปลง การสละสิทธิ์ชื่อไม่เปลี่ยนแปลงอะไรในหน้าบริการ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7469746c65 = give up @{ $handle } permanently?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7469746c65 = สละสิทธิ์ @{ $handle } อย่างถาวรไหม?
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e72656365697074 = @{ $handle } has been removed from DNS and permanently retired. your server, journal and services portal settings weren't changed.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e72656365697074 = ลบ @{ $handle } ออกจาก DNS และยุติการใช้งานอย่างถาวรแล้ว การตั้งค่าเซิร์ฟเวอร์ journal และหน้าบริการของคุณไม่เปลี่ยนแปลง
 
 m6a6f75726e616c2e77696e646f772e6175746f6d617469632e7570646174652e6e6f746963652e7061757365642e626f6479 = journal ของคุณติดตั้งการอัปเดตไม่สำเร็จ 2 ครั้งติดกัน จึงหยุดลองติดตั้ง รุ่นที่คุณใช้อยู่ยังทำงานต่อไป
 

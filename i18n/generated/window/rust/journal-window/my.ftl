@@ -1882,433 +1882,433 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e73746174652e746578742
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e73746174652e746578742e796f75722e736572766572 = သင့်ဆာဗာ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e74 = set up your Atmosphere sign-in
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e74 = သင့် Atmosphere ဝင်ရောက်မှုကို စီစဉ်သတ်မှတ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6e6f7465 = use this email address and password to sign in to your Atmosphere account. your journal keeps the account on its own server.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6e6f7465 = သင့် Atmosphere အကောင့်သို့ ဝင်ရောက်ရန် ဤအီးမေးလ်လိပ်စာနှင့် စကားဝှက်ကို သုံးပါ။ သင့်ဂျာနယ်သည် အကောင့်ကို ၎င်း၏ ကိုယ်ပိုင် ဆာဗာပေါ်တွင် ထိန်းသိမ်းထားသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6f70656e = open your server account
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6163636f756e742e6f70656e = သင့်ဆာဗာ အကောင့်ကို ဖွင့်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e637461 = restore from backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e637461 = အရန်မိတ္တူမှ ပြန်ယူပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e64657363 = restoring your posts, media and Spaces onto a new computer requires an encrypted server backup and your journal recovery key (on solstone.me, restore onto a journal with the same server address assignment). keep any previous copy stopped so two servers aren't updating the same identity.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e64657363 = သင့်ပို့စ်များ၊ မီဒီယာနှင့် မျှဝေရာနေရာများကို ကွန်ပျူတာအသစ်ပေါ်သို့ ပြန်ယူရန် ကုဒ်ဝှက်ထားသည့် ဆာဗာအရန်မိတ္တူနှင့် သင့်ဂျာနယ် ပြန်ရယူကီး လိုအပ်သည် (solstone.me တွင် တူညီသော ဆာဗာလိပ်စာ သတ်မှတ်ထားသည့် ဂျာနယ်ပေါ်သို့ ပြန်ယူပါ)။ ဆာဗာနှစ်ခုက တူညီသော အထောက်အထားကို အပ်ဒိတ်လုပ်ခြင်း မရှိစေရန် ယခင်မိတ္တူကို ရပ်ထားပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e7469746c65 = restore onto a new computer
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e726573746f72652e7469746c65 = ကွန်ပျူတာအသစ်ပေါ်သို့ ပြန်ယူရန်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e637461 = save encrypted backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e637461 = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ သိမ်းပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e64657363 = saves an encrypted copy of your Atmosphere repository, media, Spaces and online server keys, protected by your journal recovery key. separate from your journal backup.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e64657363 = သင့်ဂျာနယ် ပြန်ရယူကီးဖြင့် ကာကွယ်ထားသော သင့် Atmosphere သိုလှောင်ရာ၊ မီဒီယာ၊ မျှဝေရာနေရာနှင့် အွန်လိုင်း ဆာဗာကီးများ၏ ကုဒ်ဝှက်ထားသည့် မိတ္တူတစ်ခုကို သိမ်းဆည်းပေးသည်။ သင့်ဂျာနယ် အရန်မိတ္တူနှင့် သီးခြား ဖြစ်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e70617573652e6e6f7465 = saving a backup pauses Atmosphere serving for a few seconds so the copy is consistent, then starts it again automatically.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e70617573652e6e6f7465 = မိတ္တူ တစ်သမတ်တည်း ဖြစ်စေရန် အရန်မိတ္တူ သိမ်းဆည်းခြင်းသည် Atmosphere ဝန်ဆောင်မှုကို စက္ကန့်အနည်းငယ် ရပ်နားထားပြီးနောက် အလိုအလျောက် ပြန်လည်စတင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e7469746c65 = encrypted server backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6261636b75702e736e617073686f742e7469746c65 = ကုဒ်ဝှက်ထားသည့် ဆာဗာအရန်မိတ္တူ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6374612e6170706c79 = switch to @{ $new_handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6374612e6170706c79 = @{ $new_handle } သို့ ပြောင်းပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e696e74726f = your permanent ID ({ $did }) and server address (https://{ $server_host }) stay the same. your current handle (@{ $current_handle }) stays active until the new one is verified in both directions.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e696e74726f = သင့်အမြဲတမ်း ID ({ $did }) နှင့် ဆာဗာလိပ်စာ (https://{ $server_host }) တို့သည် ပြောင်းလဲခြင်း မရှိပါ။ handle အသစ်ကို နှစ်ဖက်စလုံးမှ စစ်ဆေးအတည်ပြုပြီးသည်အထိ သင့်လက်ရှိ handle (@{ $current_handle }) သည် ဆက်လက် အသက်ဝင်နေမည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e637573746f6d2e6e6f7465 = switching to your own domain removes the DNS record for @{ $current_handle }, while keeping that name reserved for your permanent ID. nobody else can take it, and you can switch back later.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e637573746f6d2e6e6f7465 = သင့်ကိုယ်ပိုင် ဒိုမိန်းသို့ ပြောင်းခြင်းသည် @{ $current_handle } အတွက် DNS မှတ်တမ်းကို ဖယ်ရှားပေးသော်လည်း ထိုအမည်ကို သင့်အမြဲတမ်း ID အတွက် သီးသန့် ချန်လှပ်ထားပေးသည်။ အခြားမည်သူမျှ ယူ၍မရနိုင်ဘဲ နောက်မှ ပြန်ပြောင်းနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e6d616e616765642e6e6f7465 = switching to another solstone.me handle removes the DNS record for @{ $current_handle } and retires that name permanently so nobody can take it again, you included.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e6f6c642e6d616e616765642e746f2e6d616e616765642e6e6f7465 = အခြား solstone.me handle တစ်ခုသို့ ပြောင်းခြင်းသည် @{ $current_handle } အတွက် DNS မှတ်တမ်းကို ဖယ်ရှားပေးပြီး ထိုအမည်ကို အပြီးတိုင် ရပ်နားလိုက်သဖြင့် သင်အပါအဝင် မည်သူမျှ ထပ်မံ ရယူနိုင်တော့မည် မဟုတ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e7469746c65 = change your public handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6368616e67652e68616e646c652e7469746c65 = သင့်အများသုံး handle ကို ပြောင်းပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636865636b6564 = last reached through the public address on { $time }.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636865636b6564 = { $time } တွင် အများသုံး လိပ်စာမှတစ်ဆင့် နောက်ဆုံး ချိတ်ဆက်နိုင်ခဲ့သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636c65616e7570 = your name is retired. DNS removal is still in progress.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636c65616e7570 = သင့်အမည်ကို ရပ်နားလိုက်ပြီ ဖြစ်သည်။ DNS ဖယ်ရှားမှု လုပ်ဆောင်နေဆဲ ဖြစ်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e74 = i approve publishing my journal's server address (https://{ $pds_hostname }) and permanent ID in public Atmosphere directories, DNS and certificate logs, knowing certificate logs stay public for good and other public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e74 = လက်မှတ် မှတ်တမ်းစာရင်းများသည် အမြဲတမ်း အများသုံးအဖြစ် ကျန်ရှိနေမည်ဖြစ်ကာ အခြား အများသုံး လင့်ခ်များလည်း ဆက်လက် တည်ရှိနိုင်သည်ကို သိရှိလျက် မိမိဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $pds_hostname }) နှင့် အမြဲတမ်း ID ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများ၊ DNS နှင့် လက်မှတ် မှတ်တမ်းစာရင်းများတွင် ထုတ်ပြန်ရန် ခွင့်ပြုပါသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c74 = i approve publishing my journal's server address (https://{ $pds_hostname }), default handle (@{ $pds_hostname }) and permanent ID in public Atmosphere directories, DNS and certificate logs, knowing certificate logs stay public for good and other public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c74 = လက်မှတ် မှတ်တမ်းစာရင်းများသည် အမြဲတမ်း အများသုံးအဖြစ် ကျန်ရှိနေမည်ဖြစ်ကာ အခြား အများသုံး လင့်ခ်များလည်း ဆက်လက် တည်ရှိနိုင်သည်ကို သိရှိလျက် မိမိဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $pds_hostname })၊ မူလ handle (@{ $pds_hostname }) နှင့် အမြဲတမ်း ID ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများ၊ DNS နှင့် လက်မှတ် မှတ်တမ်းစာရင်းများတွင် ထုတ်ပြန်ရန် ခွင့်ပြုပါသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c742e74756e6e656c = i approve publishing my journal's server address (https://{ $tunnel_host }), default handle (@{ $tunnel_host }) and permanent ID in public Atmosphere directories, knowing public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e64656661756c742e74756e6e656c = အများသုံး လင့်ခ်များ ဆက်လက် တည်ရှိနိုင်သည်ကို သိရှိလျက် မိမိဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $tunnel_host })၊ မူလ handle (@{ $tunnel_host }) နှင့် အမြဲတမ်း ID ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများတွင် ထုတ်ပြန်ရန် ခွင့်ပြုပါသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e74756e6e656c = i approve publishing my journal's server address (https://{ $tunnel_host }) and permanent ID in public Atmosphere directories, knowing public links can persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e656e64706f696e742e74756e6e656c = အများသုံး လင့်ခ်များ ဆက်လက် တည်ရှိနိုင်သည်ကို သိရှိလျက် မိမိဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $tunnel_host }) နှင့် အမြဲတမ်း ID ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများတွင် ထုတ်ပြန်ရန် ခွင့်ပြုပါသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e637265617465 = i approve starting with @{ $server_host } and switching to @{ $handle } once my DNS TXT record, permanent ID and server address agree in both directions.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e637265617465 = မိမိ၏ DNS TXT မှတ်တမ်း၊ အမြဲတမ်း ID နှင့် ဆာဗာလိပ်စာတို့ နှစ်ဖက်စလုံးတွင် ကိုက်ညီသည်နှင့် @{ $server_host } ဖြင့် စတင်ပြီး @{ $handle } သို့ ပြောင်းရန် ခွင့်ပြုပါသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e6d696772617465 = i approve associating @{ $handle } with my existing permanent ID once my DNS TXT record, permanent ID and server address agree in both directions.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e637573746f6d2e6d696772617465 = မိမိ၏ DNS TXT မှတ်တမ်း၊ အမြဲတမ်း ID နှင့် ဆာဗာလိပ်စာတို့ နှစ်ဖက်စလုံးတွင် ကိုက်ညီသည်နှင့် @{ $handle } ကို မိမိ၏ ရှိပြီးသား အမြဲတမ်း ID နှင့် ချိတ်ဆက်ရန် ခွင့်ပြုပါသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e6d616e61676564 = i approve publishing @{ $handle } in solstone.me DNS and linking it to my permanent ID. i understand giving up this name is final and nobody can take it again, me included.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e61636b2e68616e646c652e6d616e61676564 = @{ $handle } ကို solstone.me DNS တွင် ထုတ်ပြန်ပြီး မိမိ၏ အမြဲတမ်း ID နှင့် ချိတ်ဆက်ရန် ခွင့်ပြုပါသည်။ ဤအမည်ကို စွန့်လွှတ်ခြင်းသည် အပြီးအပိုင်ဖြစ်ပြီး မိမိအပါအဝင် မည်သူမျှ ထပ်မံ ရယူနိုင်တော့မည် မဟုတ်သည်ကို နားလည်ပါသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e626f6479 = your journal stays private and local. ordinary memories never enter your personal data server unless you publish or share them. your journal never sends your recovery key to sol pbc.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e626f6479 = သင့်ဂျာနယ်သည် သီးသန့်ဖြစ်ပြီး စက်တွင်း၌သာ ရှိနေသည်။ ထုတ်ပြန်ခြင်း သို့မဟုတ် မျှဝေခြင်း မပြုလုပ်မချင်း သာမန် အမှတ်တရများသည် သင့်ကိုယ်ပိုင် ဒေတာဆာဗာထဲသို့ မည်သည့်အခါမျှ မဝင်ရောက်ပါ။ သင့်ဂျာနယ်သည် သင့်ပြန်ရယူကီးကို sol pbc ထံ မည်သည့်အခါမျှ မပို့ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e7469746c65 = what stays private
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264312e7469746c65 = သီးသန့်အဖြစ် ကျန်ရှိမည့်အရာ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e637265617465 = your journal's server address (https://{ $pds_hostname }), default handle (@{ $pds_hostname }) and permanent ID are written to public Atmosphere directories, DNS and certificate logs first so your journal can give you the exact TXT record for { $domain }. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e637265617465 = သင့်ဂျာနယ်က { $domain } အတွက် တိကျသော TXT မှတ်တမ်းကို ပေးနိုင်ရန် သင့်ဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $pds_hostname })၊ မူလ handle (@{ $pds_hostname }) နှင့် အမြဲတမ်း ID တို့ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများ၊ DNS နှင့် လက်မှတ် မှတ်တမ်းစာရင်းများသို့ ဦးစွာ ရေးသွင်းသည်။ လက်မှတ် မှတ်တမ်းစာရင်းများသည် အမြဲတမ်း အများသုံးအဖြစ် ကျန်ရှိနေမည်ဖြစ်ပြီး အခြား အများသုံး မှတ်တမ်းများသည် ရပ်တန့်ခြင်း၊ ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ပိတ်သိမ်းခြင်း သို့မဟုတ် အခြားနေရာသို့ ပြောင်းရွှေ့ခြင်းပြီးနောက်တွင်ပင် ဆက်လက် တည်ရှိနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6372656174652e74756e6e656c = your journal's server address (https://{ $tunnel_host }), default handle (@{ $tunnel_host }) and permanent ID are written to public Atmosphere directories first so your journal can give you the exact TXT record for { $domain }. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6372656174652e74756e6e656c = သင့်ဂျာနယ်က { $domain } အတွက် တိကျသော TXT မှတ်တမ်းကို ပေးနိုင်ရန် သင့်ဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $tunnel_host })၊ မူလ handle (@{ $tunnel_host }) နှင့် အမြဲတမ်း ID တို့ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများသို့ ဦးစွာ ရေးသွင်းသည်။ သင့်တန်နယ်၏ DNS နှင့် လက်မှတ် မှတ်တမ်းစာရင်းများသည် ၎င်းတို့ဘာသာ အများသုံးအဖြစ် ကျန်ရှိနေပြီး အများသုံး Atmosphere မှတ်တမ်းများသည် ရပ်တန့်ခြင်း သို့မဟုတ် အခြားနေရာသို့ ပြောင်းရွှေ့ခြင်းပြီးနောက်တွင်ပင် ဆက်လက် တည်ရှိနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d696772617465 = your journal's server address (https://{ $pds_hostname }) and the update to your existing permanent ID are written to public Atmosphere directories, DNS and certificate logs, alongside verifying { $domain } via its _atproto TXT record. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d696772617465 = { $domain } ကို ယင်း၏ _atproto TXT မှတ်တမ်းမှတစ်ဆင့် စစ်ဆေးအတည်ပြုခြင်းနှင့်အတူ သင့်ဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $pds_hostname }) နှင့် ရှိပြီးသား အမြဲတမ်း ID အပေါ် အပ်ဒိတ်တို့ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများ၊ DNS နှင့် လက်မှတ် မှတ်တမ်းစာရင်းများသို့ ရေးသွင်းသည်။ လက်မှတ် မှတ်တမ်းစာရင်းများသည် အမြဲတမ်း အများသုံးအဖြစ် ကျန်ရှိနေမည်ဖြစ်ပြီး အခြား အများသုံး မှတ်တမ်းများသည် ရပ်တန့်ခြင်း၊ ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ပိတ်သိမ်းခြင်း သို့မဟုတ် အခြားနေရာသို့ ပြောင်းရွှေ့ခြင်းပြီးနောက်တွင်ပင် ဆက်လက် တည်ရှိနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d6967726174652e74756e6e656c = your journal's server address (https://{ $tunnel_host }) and the update to your existing permanent ID are written to public Atmosphere directories, alongside verifying { $domain } via its _atproto TXT record. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e637573746f6d2e6d6967726174652e74756e6e656c = { $domain } ကို ယင်း၏ _atproto TXT မှတ်တမ်းမှတစ်ဆင့် စစ်ဆေးအတည်ပြုခြင်းနှင့်အတူ သင့်ဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $tunnel_host }) နှင့် ရှိပြီးသား အမြဲတမ်း ID အပေါ် အပ်ဒိတ်တို့ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများသို့ ရေးသွင်းသည်။ သင့်တန်နယ်၏ DNS နှင့် လက်မှတ် မှတ်တမ်းစာရင်းများသည် ၎င်းတို့ဘာသာ အများသုံးအဖြစ် ကျန်ရှိနေပြီး အများသုံး Atmosphere မှတ်တမ်းများသည် ရပ်တန့်ခြင်း သို့မဟုတ် အခြားနေရာသို့ ပြောင်းရွှေ့ခြင်းပြီးနောက်တွင်ပင် ဆက်လက် တည်ရှိနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c74 = your journal's server address (https://{ $pds_hostname }), your default handle (@{ $pds_hostname }) and your permanent ID are written to public Atmosphere directories, DNS and certificate logs. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c74 = သင့်ဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $pds_hostname })၊ မူလ handle (@{ $pds_hostname }) နှင့် အမြဲတမ်း ID တို့ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများ၊ DNS နှင့် လက်မှတ် မှတ်တမ်းစာရင်းများသို့ ရေးသွင်းသည်။ လက်မှတ် မှတ်တမ်းစာရင်းများသည် အမြဲတမ်း အများသုံးအဖြစ် ကျန်ရှိနေမည်ဖြစ်ပြီး အခြား အများသုံး မှတ်တမ်းများသည် ရပ်တန့်ခြင်း၊ ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ပိတ်သိမ်းခြင်း သို့မဟုတ် အခြားနေရာသို့ ပြောင်းရွှေ့ခြင်းပြီးနောက်တွင်ပင် ဆက်လက် တည်ရှိနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c742e74756e6e656c = your journal's server address (https://{ $tunnel_host }), your default handle (@{ $tunnel_host }) and your permanent ID are written to public Atmosphere directories. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e64656661756c742e74756e6e656c = သင့်ဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $tunnel_host })၊ မူလ handle (@{ $tunnel_host }) နှင့် အမြဲတမ်း ID တို့ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများသို့ ရေးသွင်းသည်။ သင့်တန်နယ်၏ DNS နှင့် လက်မှတ် မှတ်တမ်းစာရင်းများသည် ၎င်းတို့ဘာသာ အများသုံးအဖြစ် ကျန်ရှိနေပြီး အများသုံး Atmosphere မှတ်တမ်းများသည် ရပ်တန့်ခြင်း သို့မဟုတ် အခြားနေရာသို့ ပြောင်းရွှေ့ခြင်းပြီးနောက်တွင်ပင် ဆက်လက် တည်ရှိနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e6d616e61676564 = your journal's server address (https://{ $pds_hostname }), your permanent ID and your chosen handle (@{ $handle }) are written to public Atmosphere directories, DNS and certificate logs. certificate logs stay public for good, and other public records can outlive stopping, giving up a name, closing your sign-in or moving away. giving up @{ $handle } later is final, and nobody can take it again, you included.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e626f64792e6d616e61676564 = သင့်ဂျာနယ်၏ ဆာဗာလိပ်စာ (https://{ $pds_hostname })၊ အမြဲတမ်း ID နှင့် သင် ရွေးချယ်ထားသော handle (@{ $handle }) တို့ကို အများသုံး Atmosphere လမ်းညွှန်စာရင်းများ၊ DNS နှင့် လက်မှတ် မှတ်တမ်းစာရင်းများသို့ ရေးသွင်းသည်။ လက်မှတ် မှတ်တမ်းစာရင်းများသည် အမြဲတမ်း အများသုံးအဖြစ် ကျန်ရှိနေမည်ဖြစ်ပြီး အခြား အများသုံး မှတ်တမ်းများသည် ရပ်တန့်ခြင်း၊ အမည်တစ်ခု စွန့်လွှတ်ခြင်း၊ ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ပိတ်သိမ်းခြင်း သို့မဟုတ် အခြားနေရာသို့ ပြောင်းရွှေ့ခြင်းပြီးနောက်တွင်ပင် ဆက်လက် တည်ရှိနိုင်သည်။ နောက်ပိုင်းတွင် @{ $handle } ကို စွန့်လွှတ်ခြင်းသည် အပြီးအပိုင်ဖြစ်ပြီး သင်အပါအဝင် မည်သူမျှ ထပ်မံ ရယူနိုင်တော့မည် မဟုတ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e7469746c65 = what becomes public, and can persist
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264322e7469746c65 = အများသုံးဖြစ်သွားပြီး ဆက်လက် တည်ရှိနိုင်သည့်အရာ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e64656661756c742e6f66666c696e65 = live handle lookup, new sign-ins, posts, live fetches and some private Space access pause until your journal is back online. public posts already copied by relays can stay visible while it's offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e64656661756c742e6f66666c696e65 = သင့်ဂျာနယ် အွန်လိုင်းပြန်ရောက်သည်အထိ တိုက်ရိုက် handle ရှာဖွေမှု၊ ဝင်ရောက်မှုအသစ်များ၊ ပို့စ်များ၊ တိုက်ရိုက် ရယူမှုများနှင့် သီးသန့် မျှဝေရာနေရာ ဝင်ရောက်ခွင့် အချို့တို့ ခေတ္တရပ်နားနေမည်။ ရီလေးများက ကူးယူထားပြီးသား အများမြင် ပို့စ်များသည် အော့ဖ်လိုင်း ဖြစ်နေစဉ်တွင်လည်း ဆက်လက် မြင်နိုင်ဆဲ ဖြစ်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e646e732e6f66666c696e65 = your handle still resolves in DNS. new sign-ins, posts, live fetches and some private Space access pause until your journal is back online. public posts already copied by relays can stay visible while it's offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e626f64792e646e732e6f66666c696e65 = သင့် handle သည် DNS တွင် ဆက်လက် ရှာဖော်နိုင်ဆဲ ဖြစ်သည်။ သင့်ဂျာနယ် အွန်လိုင်းပြန်ရောက်သည်အထိ ဝင်ရောက်မှုအသစ်များ၊ ပို့စ်များ၊ တိုက်ရိုက် ရယူမှုများနှင့် သီးသန့် မျှဝေရာနေရာ ဝင်ရောက်ခွင့် အချို့တို့ ခေတ္တရပ်နားနေမည်။ ရီလေးများက ကူးယူထားပြီးသား အများမြင် ပို့စ်များသည် အော့ဖ်လိုင်း ဖြစ်နေစဉ်တွင်လည်း ဆက်လက် မြင်နိုင်ဆဲ ဖြစ်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e7469746c652e6f66666c696e65 = while your journal is offline
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264332e7469746c652e6f66666c696e65 = သင့်ဂျာနယ် အော့ဖ်လိုင်း ဖြစ်နေစဉ်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7031 = on solstone.me, sol pbc operates the relay host and DNS zone. the relay sees network addresses, timing, traffic size and the server hostname, and can't read the encrypted HTTPS traffic passing through.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7031 = solstone.me တွင် sol pbc သည် ရီလေး လက်ခံစက်နှင့် DNS ဇုန်ကို လည်ပတ်ပေးသည်။ ရီလေးသည် ကွန်ရက်လိပ်စာများ၊ အချိန်၊ ဒေတာစီးဆင်းမှု ပမာဏနှင့် ဆာဗာ host အမည်တို့ကို မြင်တွေ့နိုင်ပြီး ဖြတ်သန်းသွားသော ကုဒ်ဝှက်ထားသည့် HTTPS ဒေတာစီးဆင်းမှုကို ဖတ်မရပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7032 = sol pbc publishes a DNS pin locking certificate issuance for your generated server address to your journal's Let's Encrypt account key. control of the solstone.me DNS zone can still change that pin and obtain another certificate, and public certificates leave permanent entries in certificate transparency logs.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7032 = sol pbc သည် သင့်အတွက် ဖန်တီးပေးထားသော ဆာဗာလိပ်စာအတွက် လက်မှတ် ထုတ်ပေးမှုကို သင့်ဂျာနယ်၏ Let's Encrypt အကောင့်ကီးသို့ ကန့်သတ်ထားသည့် DNS ပင်တစ်ခု ထုတ်ပြန်ထားသည်။ solstone.me DNS ဇုန်ကို ထိန်းချုပ်နိုင်မှုဖြင့် ထိုပင်ကို ပြောင်းလဲပြီး အခြားလက်မှတ်တစ်ခု ရယူနိုင်သေးကာ အများသုံး လက်မှတ်များသည် လက်မှတ် ပွင့်လင်းမြင်သာမှု မှတ်တမ်းစာရင်းများတွင် အမြဲတမ်း ရေးသွင်းချက်များ ကျန်ရှိစေသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7033 = for a chosen @name.solstone.me handle, sol pbc publishes a public DNS TXT record linking that name to your permanent ID. sol pbc withdraws a solstone.me handle only for naming-rule breaches, verified abuse, deception or infringement, or legal process, with notice and an appeal where the law allows, and never transfers it to someone else. on your own domain, you publish and remove that TXT record at your DNS host instead.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7033 = ရွေးချယ်ထားသော @name.solstone.me handle တစ်ခုအတွက် sol pbc သည် ထိုအမည်ကို သင့်အမြဲတမ်း ID နှင့် ချိတ်ဆက်ပေးသည့် အများသုံး DNS TXT မှတ်တမ်းတစ်ခု ထုတ်ပြန်ပေးသည်။ sol pbc သည် အမည်ပေးစည်းမျဉ်း ချိုးဖောက်မှု၊ စစ်ဆေးအတည်ပြုပြီးသော အလွဲသုံးစားပြုမှု၊ လှည့်ဖြားမှု သို့မဟုတ် ဉာဏပစ္စည်းမူပိုင်ခွင့် ချိုးဖောက်မှု သို့မဟုတ် ဥပဒေဆိုင်ရာ လုပ်ငန်းစဉ်တို့အတွက်သာ ဥပဒေခွင့်ပြုသည့်နေရာတွင် အကြောင်းကြားချက်နှင့် အယူခံဝင်ခွင့်ဖြင့် solstone.me handle တစ်ခုကို ပြန်လည်ရုပ်သိမ်းပြီး အခြားမည်သူ့ထံမျှ မည်သည့်အခါမျှ လွှဲပြောင်းမပေးပါ။ သင့်ကိုယ်ပိုင် ဒိုမိန်းပေါ်တွင်မူ ထို TXT မှတ်တမ်းကို သင့် DNS လက်ခံစက်တွင် ကိုယ်တိုင် ထုတ်ပြန်ပြီး ဖယ်ရှားသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7034 = your personal data server runs in your journal as a separate managed process with its own storage and keys. ordinary journal memories stay separate and aren't accessible to it. private Spaces are readable by participating hosts that receive them.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e7034 = သင့်ကိုယ်ပိုင် ဒေတာဆာဗာသည် ကိုယ်ပိုင် သိုလှောင်မှုနှင့် ကီးများပါဝင်သော သီးခြား စီမံခန့်ခွဲသည့် လုပ်ငန်းစဉ်တစ်ခုအဖြစ် သင့်ဂျာနယ်အတွင်း၌ လည်ပတ်သည်။ သာမန် ဂျာနယ် အမှတ်တရများသည် သီးခြား ရှိနေပြီး ၎င်းက ဝင်ရောက်ကြည့်ရှုနိုင်ခြင်း မရှိပါ။ သီးသန့် မျှဝေရာနေရာများကို ယင်းတို့အား လက်ခံရရှိသည့် ပါဝင်သော လက်ခံစက်များက ဖတ်ရှုနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e73756d6d617279 = how this is protected
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e64657461696c732e73756d6d617279 = ဤအရာကို မည်သို့ ကာကွယ်ထားသနည်း
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e736d65 = your journal holds its own TLS key and runs the server locally. the solstone.me relay passes along encrypted bytes it can't read. sol pbc sees that there was an encrypted connection, and holds the link between your sign-in, this server address and any solstone.me handle.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e736d65 = သင့်ဂျာနယ်သည် ၎င်း၏ ကိုယ်ပိုင် TLS ကီးကို ထိန်းသိမ်းထားပြီး ဆာဗာကို စက်တွင်း၌ လည်ပတ်သည်။ solstone.me ရီလေးသည် ၎င်း ဖတ်မရသည့် ကုဒ်ဝှက်ထားသော ဘိုက်များကို ဖြတ်သန်း ပို့ဆောင်ပေးသည်။ sol pbc သည် ကုဒ်ဝှက်ထားသည့် ချိတ်ဆက်မှုတစ်ခု ရှိခဲ့ကြောင်းကို မြင်တွေ့နိုင်ပြီး သင့်ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှု၊ ဤဆာဗာလိပ်စာနှင့် မည်သည့် solstone.me handle မဆိုအကြား ချိတ်ဆက်မှုကို ထိန်းသိမ်းထားသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e74756e6e656c = sol pbc isn't in the path. your tunnel carries Atmosphere traffic for https://{ $tunnel_host } to your journal, and your journal serves only Atmosphere requests on that listener.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e737572666163652e74756e6e656c = sol pbc သည် လမ်းကြောင်းပေါ်တွင် မပါဝင်ပါ။ သင့်တန်နယ်သည် https://{ $tunnel_host } အတွက် Atmosphere ဒေတာစီးဆင်းမှုကို သင့်ဂျာနယ်သို့ သယ်ဆောင်ပေးပြီး သင့်ဂျာနယ်သည် ထိုဝင်လာသည်ကို စောင့်လက်ခံသည့် ပရိုဂရမ်တွင် Atmosphere တောင်းဆိုချက်များကိုသာ ဝန်ဆောင်မှုပေးသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e736d65 = what sol pbc sees
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e736d65 = sol pbc မြင်တွေ့နိုင်သည့်အရာ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e74756e6e656c = your own tunnel
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e63617264342e7469746c652e74756e6e656c = သင့်ကိုယ်ပိုင် တန်နယ်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6261636b = go back
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6261636b = နောက်သို့ ပြန်သွားပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e637573746f6d = create account and set up DNS
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e637573746f6d = အကောင့် ဖန်တီးပြီး DNS စီစဉ်သတ်မှတ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e64656661756c74 = create account in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e64656661756c74 = သင့်ဂျာနယ်တွင် အကောင့် ဖန်တီးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e6d616e61676564 = create account and publish @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6372656174652e6d616e61676564 = အကောင့် ဖန်တီးပြီး @{ $handle } ကို ထုတ်ပြန်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6d696772617465 = start moving into your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6374612e6d696772617465 = သင့်ဂျာနယ်ထဲသို့ စတင် ပြောင်းရွှေ့ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e637265617465 = nothing has been published yet. review what stays private in your journal and what becomes public before creating your account.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e637265617465 = မည်သည့်အရာကိုမျှ ထုတ်ပြန်ရသေးခြင်း မရှိပါ။ အကောင့် မဖန်တီးမီ သင့်ဂျာနယ်တွင် သီးသန့်အဖြစ် ကျန်ရှိမည့်အရာနှင့် အများသုံး ဖြစ်သွားမည့်အရာကို ပြန်လည်စစ်ဆေးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e6d696772617465 = nothing has changed on your current account yet. review what becomes public before starting the move into your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e6c6561642e6d696772617465 = သင့်လက်ရှိ အကောင့်ပေါ်တွင် မည်သည့်အရာမျှ မပြောင်းလဲသေးပါ။ သင့်ဂျာနယ်ထဲသို့ စတင် မပြောင်းရွှေ့မီ အများသုံး ဖြစ်သွားမည့်အရာကို ပြန်လည်စစ်ဆေးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e68616e646c65 = public handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e68616e646c65 = အများသုံး handle
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e736572766572 = server in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e73756d6d6172792e736572766572 = သင့်ဂျာနယ်အတွင်းရှိ ဆာဗာ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e7469746c65 = review before publishing
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e636f6e6669726d2e7469746c65 = မထုတ်ပြန်မီ ပြန်လည်စစ်ဆေးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e627574746f6e = detach server from your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e627574746f6e = သင့်ဂျာနယ်မှ ဆာဗာကို ဖြုတ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6368616e676573 = this permanently retires the server in your journal for https://{ $server_host }. certificate logs stay public for good, public permanent ID history can persist, and any live DNS records stay published until you remove or give them up.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6368616e676573 = ဤလုပ်ဆောင်ချက်သည် https://{ $server_host } အတွက် သင့်ဂျာနယ်အတွင်းရှိ ဆာဗာကို အပြီးအပိုင် ရပ်နားလိုက်မည်။ လက်မှတ် မှတ်တမ်းစာရင်းများသည် အမြဲတမ်း အများသုံးအဖြစ် ကျန်ရှိနေမည်ဖြစ်ပြီး အများသုံး အမြဲတမ်း ID မှတ်တမ်းသည် ဆက်လက် တည်ရှိနိုင်ကာ သက်ဝင်နေသည့် မည်သည့် DNS မှတ်တမ်းမဆို သင် ဖယ်ရှားခြင်း သို့မဟုတ် စွန့်လွှတ်ခြင်း မပြုမချင်း ထုတ်ပြန်လျက် ဆက်ရှိနေမည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e636f6d6d6974 = detach and retire server
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e636f6d6d6974 = ဆာဗာကို ဖြုတ်ပြီး ရပ်နားပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6b656570 = keep server attached
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e6b656570 = ဆာဗာကို ဆက်လက် ချိတ်ထားပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7265766572736962696c697479 = this can't be undone in place. to run this identity again later, restore an encrypted server backup with your journal recovery key. detaching changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7265766572736962696c697479 = ဤလုပ်ဆောင်ချက်ကို တိုက်ရိုက် ပြန်ရုပ်သိမ်း၍ မရနိုင်ပါ။ နောက်ပိုင်းတွင် ဤအထောက်အထားကို ပြန်လည် လည်ပတ်ရန် ကုဒ်ဝှက်ထားသည့် ဆာဗာအရန်မိတ္တူတစ်ခုကို သင့်ဂျာနယ် ပြန်ရယူကီးဖြင့် ပြန်ယူပါ။ ဖြုတ်လိုက်ခြင်းသည် ဝန်ဆောင်မှုစာမျက်နှာရှိ မည်သည့်အရာကိုမျှ မပြောင်းလဲစေပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e73616665 = your journal memories and any encrypted backups you saved stay untouched. the stopped server copy is kept on disk, retired so it can't send stale updates.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e73616665 = သင့်ဂျာနယ် အမှတ်တရများနှင့် သင် သိမ်းဆည်းထားသည့် ကုဒ်ဝှက်ထားသော အရန်မိတ္တူများကို မထိခိုက်ဘဲ ဆက်လက် ကျန်ရှိနေမည်။ ရပ်နားလိုက်သည့် ဆာဗာမိတ္တူသည် အဟောင်းဖြစ်နေသည့် အပ်ဒိတ်များ မပို့နိုင်စေရန် ရပ်နားထားလျက် ဒစ်ပေါ်တွင် ဆက်လက် သိမ်းထားသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7469746c65 = detach your Atmosphere server?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e636f6e6669726d2e7469746c65 = သင့် Atmosphere ဆာဗာကို ဖြုတ်မည်လား။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e72656365697074 = local Atmosphere server retired and detached. your journal is untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6465746163682e72656365697074 = စက်တွင်း Atmosphere ဆာဗာကို ရပ်နားပြီး ဖြုတ်လိုက်ပြီ ဖြစ်သည်။ သင့်ဂျာနယ်ကို မထိခိုက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e696e74726f = add this record for { $domain }. your existing website, email and domain certificate stay untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e696e74726f = { $domain } အတွက် ဤမှတ်တမ်းကို ထည့်ပါ။ သင့်ရှိပြီးသား ဝဘ်ဆိုက်၊ အီးမေးလ်နှင့် ဒိုမိန်းလက်မှတ်တို့ကို မထိခိုက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e7469746c65 = add one TXT record at your DNS host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636172642e7469746c65 = သင့် DNS လက်ခံစက်တွင် TXT မှတ်တမ်းတစ်ခု ထည့်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636f6e666c696374 = the TXT record doesn't match your permanent ID. check for a second record or an older value.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e636f6e666c696374 = TXT မှတ်တမ်းသည် သင့်အမြဲတမ်း ID နှင့် မကိုက်ညီပါ။ ဒုတိယ မှတ်တမ်းတစ်ခု သို့မဟုတ် တန်ဖိုးအဟောင်း ရှိမရှိ စစ်ဆေးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e6374612e766572696679 = verify DNS record
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e6374612e766572696679 = DNS မှတ်တမ်း စစ်ဆေးအတည်ပြုပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7374617475732e6e6f742e666f756e64 = no _atproto TXT record found for { $domain } yet. DNS changes often take a few minutes, and sometimes up to an hour.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7374617475732e6e6f742e666f756e64 = { $domain } အတွက် _atproto TXT မှတ်တမ်းကို မတွေ့သေးပါ။ DNS ပြောင်းလဲမှုများသည် မိနစ်အနည်းငယ်နှင့် တစ်ခါတစ်ရံ တစ်နာရီအထိ ကြာတတ်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e6671646e = full name
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e6671646e = အမည်အပြည့်အစုံ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e74797065 = type
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e74797065 = အမျိုးအစား
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e76616c7565 = value
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e646e732e7461626c652e76616c7565 = တန်ဖိုး
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656d61696c = email address
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656d61696c = အီးမေးလ်လိပ်စာ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6261636b = all options
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6261636b = ရွေးချယ်စရာ အားလုံး
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637461 = use existing account
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637461 = ရှိပြီးသား အကောင့် သုံးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637565 = Bluesky or any Atmosphere host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e637565 = Bluesky သို့မဟုတ် မည်သည့် Atmosphere လက်ခံစက်မဆို
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e64657363 = already use Bluesky or another Atmosphere app? sign in where it is, or move it into your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e64657363 = Bluesky သို့မဟုတ် အခြား Atmosphere အက်ပ်တစ်ခုကို သုံးနေပြီးသား ဖြစ်ပါသလား။ ရှိနေသည့်နေရာတွင်ပင် ဝင်ရောက်ပါ သို့မဟုတ် သင့်ဂျာနယ်ထဲသို့ ပြောင်းရွှေ့ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e7469746c65 = i already have an Atmosphere account
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6578697374696e672e7469746c65 = Atmosphere အကောင့် ရှိပြီးသား ဖြစ်သည်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637461 = set up in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637461 = သင့်ဂျာနယ်တွင် စီစဉ်သတ်မှတ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637565 = your journal is your personal data server
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e637565 = သင့်ဂျာနယ်သည် သင့်ကိုယ်ပိုင် ဒေတာဆာဗာ ဖြစ်သည်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e64657363 = create a fresh Atmosphere identity stored right in your journal, on your own computer.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e64657363 = သင့်ကိုယ်ပိုင် ကွန်ပျူတာပေါ်ရှိ သင့်ဂျာနယ်ထဲတွင် သိမ်းဆည်းထားသော Atmosphere အထောက်အထား အသစ်တစ်ခုကို ဖန်တီးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e7469746c65 = start an Atmosphere account in your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e6e65772e7469746c65 = သင့်ဂျာနယ်တွင် Atmosphere အကောင့်တစ်ခု စတင်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e72656d6f74652e6e6f74696365 = you're viewing your journal from another device. start Atmosphere setup on your journal's computer.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e656e7472792e72656d6f74652e6e6f74696365 = သင့်ဂျာနယ်ကို အခြားစက်တစ်လုံးမှ ကြည့်ရှုနေသည်။ Atmosphere စီစဉ်သတ်မှတ်မှုကို သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်တွင် စတင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e62736b792e6e6f7465 = handles ending in .bsky.social stay with Bluesky, so you can use your journal's address or pick a new handle during setup.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e62736b792e6e6f7465 = .bsky.social ဖြင့် အဆုံးသတ်သည့် handle များသည် Bluesky တွင် ဆက်လက် ကျန်ရှိနေသဖြင့် စီစဉ်သတ်မှတ်နေစဉ် သင့်ဂျာနယ်၏ လိပ်စာကို သုံးနိုင်သည် သို့မဟုတ် handle အသစ်တစ်ခု ရွေးချယ်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e637461 = continue
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e637461 = ဆက်လုပ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e64657363 = bring your permanent ID, public posts, media and private Spaces from Bluesky or another host into your journal, on your own computer.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e64657363 = Bluesky သို့မဟုတ် အခြား လက်ခံစက်မှ သင့်အမြဲတမ်း ID၊ အများမြင် ပို့စ်များ၊ မီဒီယာနှင့် သီးသန့် မျှဝေရာနေရာများကို သင့်ကိုယ်ပိုင် ကွန်ပျူတာပေါ်ရှိ သင့်ဂျာနယ်ထဲသို့ ယူဆောင်လာပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7265617373757265 = nothing changes on your current account until you review and confirm at the final step.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7265617373757265 = နောက်ဆုံးအဆင့်တွင် ပြန်လည်စစ်ဆေးပြီး အတည်မပြုမချင်း သင့်လက်ရှိ အကောင့်ပေါ်တွင် မည်သည့်အရာမျှ မပြောင်းလဲပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7469746c65 = move it into your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e6d6f76652e7469746c65 = သင့်ဂျာနယ်ထဲသို့ ပြောင်းရွှေ့ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e70617373776f7264 = Atmosphere password
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e70617373776f7264 = Atmosphere စကားဝှက်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e637461 = sign in with Atmosphere
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e637461 = Atmosphere ဖြင့် ဝင်ရောက်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e64657363 = keep your account on Bluesky or your current host, and connect it to your journal to share Spaces and experiences.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e64657363 = သင့်အကောင့်ကို Bluesky သို့မဟုတ် လက်ရှိ လက်ခံစက်ပေါ်တွင် ဆက်လက် ထားရှိပြီး မျှဝေရာနေရာနှင့် အတွေ့အကြုံများ မျှဝေရန် သင့်ဂျာနယ်နှင့် ချိတ်ဆက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e6e6f7465 = your current host stays in charge. nothing new is published for your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e6e6f7465 = သင့်လက်ရှိ လက်ခံစက်က ဆက်လက် တာဝန်ယူထားသည်။ သင့်ဂျာနယ်အတွက် အသစ် မည်သည့်အရာမျှ မထုတ်ပြန်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e7469746c65 = sign in where it is
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7369676e696e2e7469746c65 = ရှိနေသည့်နေရာတွင်ပင် ဝင်ရောက်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7469746c65 = what do you want to do with your account?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6578697374696e672e7469746c65 = သင့်အကောင့်ကို မည်သို့ ပြုလုပ်လိုသနည်း။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e65787069726564 = your confirmation expired or something changed. review the details again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e65787069726564 = သင့်အတည်ပြုချက် သက်တမ်းကုန်သွားသည် သို့မဟုတ် တစ်စုံတစ်ရာ ပြောင်းလဲသွားသည်။ အသေးစိတ်အချက်အလက်များကို ထပ်မံ ပြန်လည်စစ်ဆေးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6661696c6564 = your journal couldn't finish this step. check the current status before trying again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6661696c6564 = သင့်ဂျာနယ်သည် ဤအဆင့်ကို ပြီးဆုံးအောင် မလုပ်ဆောင်နိုင်ခဲ့ပါ။ ထပ်မံ မကြိုးစားမီ လက်ရှိ အခြေအနေကို စစ်ဆေးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e636865636b2e637461 = check availability
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e636865636b2e637461 = ရနိုင်ခြင်း ရှိမရှိ စစ်ဆေးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e646f6d61696e2e6c6162656c = domain or subdomain
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e646f6d61696e2e6c6162656c = ဒိုမိန်း သို့မဟုတ် ဒိုမိန်းခွဲ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e736d652e6c6162656c = chosen name
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e696e7075742e736d652e6c6162656c = ရွေးချယ်ထားသည့် အမည်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6c656164 = your handle is how people find you and how you sign in across Atmosphere apps. you can change it anytime without losing your permanent ID.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6c656164 = သင့် handle သည် လူများက သင့်ကို ရှာတွေ့သည့်နည်းလမ်းနှင့် Atmosphere အက်ပ်များတစ်လျှောက် ဝင်ရောက်သည့်နည်းလမ်း ဖြစ်သည်။ သင့်အမြဲတမ်း ID မဆုံးရှုံးဘဲ အချိန်မရွေး ပြောင်းလဲနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e64657363 = no extra name needed. responds while your journal is online; switch to a custom handle anytime later so your handle resolves in DNS while offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e64657363 = အပိုအမည် မလိုအပ်ပါ။ သင့်ဂျာနယ် အွန်လိုင်းရှိနေစဉ် တုံ့ပြန်ပြီး အော့ဖ်လိုင်းဖြစ်နေစဉ် DNS တွင် ရှာဖော်နိုင်စေရန် နောက်ပိုင်း အချိန်မရွေး ကိုယ်ပိုင် handle သို့ ပြောင်းလဲနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e7469746c65 = keep @{ $default_handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e64656661756c742e7469746c65 = @{ $default_handle } ကို ဆက်ထားပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e64657363 = use a domain you already own, like alice.example. your website, email and domain certificate stay untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e64657363 = alice.example ကဲ့သို့ ပိုင်ဆိုင်ပြီးသား ဒိုမိန်းတစ်ခုကို သုံးပါ။ သင့်ဝဘ်ဆိုက်၊ အီးမေးလ်နှင့် ဒိုမိန်းလက်မှတ်တို့ကို မထိခိုက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e7469746c65 = use your own domain
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e646f6d61696e2e7469746c65 = သင့်ကိုယ်ပိုင် ဒိုမိန်းကို သုံးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e64657363 = first come, first served in your own writing system. resolves in DNS even while your journal is offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e64657363 = သင့်ကိုယ်ပိုင် စာရေးစနစ်ဖြင့် ဦးရာလူ စနစ်ဖြစ်သည်။ သင့်ဂျာနယ် အော့ဖ်လိုင်းဖြစ်နေစဉ်တွင်ပင် DNS တွင် ရှာဖော်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e7469746c65 = pick @name.solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e6f70742e736d652e7469746c65 = @name.solstone.me ကို ရွေးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7265766965772e637461 = request review
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7265766965772e637461 = စစ်ဆေးရန် တောင်းဆိုပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e617661696c61626c65 = @{ $handle } is available. nothing is held or published until you confirm on the review step.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e617661696c61626c65 = @{ $handle } ကို ရနိုင်သည်။ ပြန်လည်စစ်ဆေးမှု အဆင့်တွင် အတည်မပြုမချင်း မည်သည့်အရာကိုမျှ သိမ်းဆည်းထားခြင်း သို့မဟုတ် ထုတ်ပြန်ခြင်း မရှိပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e696e76616c6964 = use 2 to 24 characters without mixing unrelated scripts, with at least one letter (standard Japanese and Korean combinations are allowed). digits and single interior hyphens are allowed, with no emoji or symbols.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e696e76616c6964 = မသက်ဆိုင်သည့် စာရေးစနစ်များ မရောဘဲ အနည်းဆုံး အက္ခရာတစ်လုံး ပါဝင်သော စာလုံး 2 လုံးမှ 24 လုံးအထိ သုံးပါ (စံ ဂျပန်နှင့် ကိုရီးယား ပေါင်းစပ်မှုများကို ခွင့်ပြုသည်)။ ဂဏန်းများနှင့် အတွင်းဘက် မျဉ်းတို (-) တစ်ခုစီကို ခွင့်ပြုပြီး emoji သို့မဟုတ် သင်္ကေတများ မပါရပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e70656e64696e67 = @{ $handle } is held for you until { $deadline } while setup finishes.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e70656e64696e67 = စီစဉ်သတ်မှတ်မှု ပြီးဆုံးသည်အထိ { $deadline } တိုင်အောင် @{ $handle } ကို သင့်အတွက် ချန်ထားပေးသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e726576696577 = @{ $handle } needs a review before it can be published. pick another name now, or request a review (held for up to 48 hours while reviewed).
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e726576696577 = @{ $handle } ကို မထုတ်ပြန်မီ စစ်ဆေးရန် လိုအပ်သည်။ ယခု အခြားအမည်တစ်ခု ရွေးချယ်ပါ သို့မဟုတ် စစ်ဆေးရန် တောင်းဆိုပါ (စစ်ဆေးနေစဉ် 48 နာရီအထိ ချန်ထားပေးသည်)။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e7265766965772e756e617661696c61626c65 = @{ $handle } needs a review before it can be published, and review capacity isn't available right now. pick another name, keep your default handle, or use your own domain.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e7265766965772e756e617661696c61626c65 = @{ $handle } ကို မထုတ်ပြန်မီ စစ်ဆေးရန် လိုအပ်ပြီး ယခု စစ်ဆေးနိုင်သည့် ပမာဏ မရနိုင်သေးပါ။ အခြားအမည်တစ်ခု ရွေးချယ်ပါ၊ မူလ handle ကို ဆက်ထားပါ သို့မဟုတ် သင့်ကိုယ်ပိုင် ဒိုမိန်းကို သုံးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e756e617661696c61626c65 = @{ $handle } isn't available. try another name, keep your default handle, or use your own domain.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e73746174652e756e617661696c61626c65 = @{ $handle } ကို မရနိုင်ပါ။ အခြားအမည်တစ်ခု စမ်းကြည့်ပါ၊ မူလ handle ကို ဆက်ထားပါ သို့မဟုတ် သင့်ကိုယ်ပိုင် ဒိုမိန်းကို သုံးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7469746c65 = choose your handle
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e68616e646c652e7469746c65 = သင့် handle ကို ရွေးချယ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e616374697665 = your Atmosphere account isn't active on this server. check your move before starting again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e616374697665 = သင့် Atmosphere အကောင့်သည် ဤဆာဗာပေါ်တွင် အသက်ဝင်မနေပါ။ ထပ်မံ မစတင်မီ သင့်ပြောင်းရွှေ့မှုကို စစ်ဆေးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e76616c69642e646f6d61696e = enter a domain you own, such as alice.example.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e76616c69642e646f6d61696e = alice.example ကဲ့သို့ သင် ပိုင်ဆိုင်သည့် ဒိုမိန်းတစ်ခုကို ထည့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6c6f6164696e67 = checking Atmosphere…
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6c6f6164696e67 = Atmosphere ကို စစ်ဆေးနေသည်…
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6177616974696e672e61637469766174696f6e = the switch to https://{ $server_host } was signed, and your Atmosphere server still needs to be turned on to finish. don't publish new posts on your old host. finish switching over in your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6177616974696e672e61637469766174696f6e = https://{ $server_host } သို့ ပြောင်းရွှေ့မှုကို လက်မှတ်ရေးထိုးပြီး ဖြစ်သော်လည်း ပြီးဆုံးရန် သင့် Atmosphere ဆာဗာကို ဖွင့်ထားရန် လိုသေးသည်။ သင့်လက်ခံစက်အဟောင်းပေါ်တွင် ပို့စ်အသစ်များ မတင်ပါနှင့်။ သင့်ဂျာနယ်တွင် ပြောင်းရွှေ့မှုကို အပြီးသတ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e636f6d706c657465 = move complete. your permanent ID stayed the same. sign in again at https://{ $server_host } in Bluesky and other Atmosphere apps, and set up app passwords or passkeys as needed (those don't transfer from your old host).
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e636f6d706c657465 = ပြောင်းရွှေ့မှု ပြီးဆုံးပါပြီ။ သင့်အမြဲတမ်း ID သည် ပြောင်းလဲခြင်း မရှိပါ။ Bluesky နှင့် အခြား Atmosphere အက်ပ်များတွင် https://{ $server_host } ဖြင့် ထပ်မံ ဝင်ရောက်ပြီး လိုအပ်သလို အက်ပ်သုံး စကားဝှက်များ သို့မဟုတ် passkey များကို စီစဉ်သတ်မှတ်ပါ (ယင်းတို့သည် သင့်လက်ခံစက်အဟောင်းမှ ပြောင်းရွှေ့ပါမလာပါ)။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e6163746976617465 = finish switching over
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e6163746976617465 = ပြောင်းရွှေ့မှုကို အပြီးသတ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e726573756d65 = resume transfer
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e726573756d65 = လွှဲပြောင်းမှုကို ဆက်လုပ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e626c6f6273 = copying media ({ $synced } of { $total })
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e626c6f6273 = မီဒီယာများ ကူးယူနေသည် ({ $total } ခုအနက် { $synced } ခု)
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e706c63 = confirming the signed move with your old host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e706c63 = သင့်လက်ခံစက်အဟောင်းနှင့် လက်မှတ်ရေးထိုးထားသည့် ပြောင်းရွှေ့မှုကို အတည်ပြုနေသည်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e7265706f = copying repository records
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e7265706f = သိုလှောင်ရာ မှတ်တမ်းများကို ကူးယူနေသည်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e73616665 = before the final signed switch, your old server stays active and you can cancel anytime.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e73616665 = နောက်ဆုံး လက်မှတ်ရေးထိုး ပြောင်းလဲမှု မပြုမီ သင့်ဆာဗာအဟောင်းသည် ဆက်လက် အသက်ဝင်နေပြီး အချိန်မရွေး ပယ်ဖျက်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6e6f7465 = continue on your server. use the invite code when asked. check that your posts, media and Spaces are there before you approve the move.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6e6f7465 = သင့်ဆာဗာပေါ်တွင် ဆက်လက် လုပ်ဆောင်ပါ။ မေးမြန်းပါက ဖိတ်ခေါ်ကုဒ်ကို သုံးပါ။ ပြောင်းရွှေ့မှုကို အတည်မပြုမီ သင့်ပို့စ်များ၊ မီဒီယာနှင့် မျှဝေရာနေရာများ ရှိနေကြောင်း စစ်ဆေးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6f70656e = continue your move
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6f70656e = သင့်ပြောင်းရွှေ့မှုကို ဆက်လုပ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d69736d61746368 = enter the exact name shown.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d69736d61746368 = ပြသထားသည့် အမည်အတိအကျကို ထည့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6775696465 = start the transfer at your new host. keep this server running until you've checked your posts, media and Spaces there and confirmed that your permanent ID points to the new host.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6775696465 = သင့်လက်ခံစက်အသစ်တွင် လွှဲပြောင်းမှုကို စတင်ပါ။ ထိုနေရာတွင် သင့်ပို့စ်များ၊ မီဒီယာနှင့် မျှဝေရာနေရာများကို စစ်ဆေးပြီး သင့်အမြဲတမ်း ID က လက်ခံစက်အသစ်ကို ညွှန်ပြနေကြောင်း အတည်မပြုမချင်း ဤဆာဗာကို ဆက်လက် လည်ပတ်ထားပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f70656e = open transfer page
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f70656e = လွှဲပြောင်းမှု စာမျက်နှာကို ဖွင့်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461 = start moving away
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461 = အခြားနေရာသို့ စတင် ပြောင်းရွှေ့ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e686f73742e6e6f7465 = you can move your permanent ID to any Atmosphere host that accepts incoming transfers.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e686f73742e6e6f7465 = သင့်အမြဲတမ်း ID ကို ဝင်ရောက်လာသည့် လွှဲပြောင်းမှုများ လက်ခံသော မည်သည့် Atmosphere လက်ခံစက်သို့မဆို ပြောင်းရွှေ့နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e736166652e6e6f7465 = your journal memories stay untouched.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e736166652e6e6f7465 = သင့်ဂျာနယ် အမှတ်တရများကို မထိခိုက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e7469746c65 = move your identity to another host
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e7469746c65 = သင့်အထောက်အထားကို အခြား လက်ခံစက်သို့ ပြောင်းရွှေ့ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f766564 = your permanent ID points to a different server. check your Atmosphere account there before continuing.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f766564 = သင့်အမြဲတမ်း ID သည် အခြား ဆာဗာတစ်ခုကို ညွှန်ပြနေသည်။ ဆက်လက် မလုပ်ဆောင်မီ ထိုနေရာရှိ သင့် Atmosphere အကောင့်ကို စစ်ဆေးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d6573 = manage solstone.me names
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d6573 = solstone.me အမည်များကို စီမံပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d65732e656d707479 = you have no custom solstone.me names here.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d65732e656d707479 = ဤနေရာတွင် ကိုယ်ပိုင် solstone.me အမည်များ မရှိပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e637461 = open the services portal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e637461 = ဝန်ဆောင်မှုစာမျက်နှာကို ဖွင့်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e64657461696c = live reach is paused while solstone.me isn't active. your server address stays reserved, any handle DNS record stays in place (a default handle pauses lookup while reach is paused), and you can move your identity to another host anytime. open the services portal to resume reach.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e64657461696c = solstone.me အသက်ဝင်မနေစဉ် တိုက်ရိုက် ချိတ်ဆက်နိုင်မှုကို ခေတ္တရပ်နားထားသည်။ သင့်ဆာဗာလိပ်စာကို သီးသန့် ချန်လှပ်ထားပြီး မည်သည့် handle DNS မှတ်တမ်းမဆို နေရာမပျက် ဆက်ရှိနေကာ (ချိတ်ဆက်နိုင်မှု ရပ်နားထားစဉ် မူလ handle ရှာဖွေမှုကို ခေတ္တရပ်နားထားသည်) သင့်အထောက်အထားကို အချိန်မရွေး အခြား လက်ခံစက်သို့ ပြောင်းရွှေ့နိုင်သည်။ ချိတ်ဆက်နိုင်မှု ပြန်လည်စတင်ရန် ဝန်ဆောင်မှုစာမျက်နှာကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e646f6d61696e2e6c6f7374 = DNS record doesn't match
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e646f6d61696e2e6c6f7374 = DNS မှတ်တမ်း မကိုက်ညီပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e7665726966696564 = verified in DNS
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e7665726966696564 = DNS တွင် စစ်ဆေးအတည်ပြုပြီး
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e6361636865642e64657461696c = last verified { $last_verified_at }. resolves in DNS even while your journal is offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e6361636865642e64657461696c = နောက်ဆုံး စစ်ဆေးအတည်ပြုမှု { $last_verified_at }။ သင့်ဂျာနယ် အော့ဖ်လိုင်းဖြစ်နေစဉ်တွင်ပင် DNS တွင် ရှာဖော်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e64656661756c742e6361636865642e64657461696c = last verified { $last_verified_at }. default handle responds while your journal is online; switch to a custom handle anytime so your handle resolves in DNS while offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e64656661756c742e6361636865642e64657461696c = နောက်ဆုံး စစ်ဆေးအတည်ပြုမှု { $last_verified_at }။ သင့်ဂျာနယ် အွန်လိုင်းရှိနေစဉ် မူလ handle တုံ့ပြန်ပြီး အော့ဖ်လိုင်းဖြစ်နေစဉ် DNS တွင် ရှာဖော်နိုင်စေရန် အချိန်မရွေး ကိုယ်ပိုင် handle သို့ ပြောင်းလဲနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e6c656465 = one portable identity across Bluesky, private Spaces and open Atmosphere apps. your journal is your personal data server, so your posts and social identity live on your own computer instead of someone else's cloud.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e6c656465 = Bluesky၊ သီးသန့် မျှဝေရာနေရာနှင့် ပွင့်လင်းသော Atmosphere အက်ပ်များတစ်လျှောက် ရွှေ့ပြောင်းနိုင်သည့် အထောက်အထား တစ်ခုတည်း။ သင့်ဂျာနယ်သည် သင့်ကိုယ်ပိုင် ဒေတာဆာဗာ ဖြစ်သဖြင့် သင့်ပို့စ်များနှင့် လူမှုရေး အထောက်အထားသည် အခြားသူတစ်ဦး၏ ကလောက်ဒ် အစား သင့်ကိုယ်ပိုင် ကွန်ပျူတာပေါ်တွင် ရှိနေသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e626f6479 = sign in to Bluesky, share private Spaces from your journal, and use other Atmosphere apps with one handle. if you already use Bluesky, you already have an Atmosphere account.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e626f6479 = handle တစ်ခုတည်းဖြင့် Bluesky သို့ ဝင်ရောက်ပါ၊ သင့်ဂျာနယ်မှ သီးသန့် မျှဝေရာနေရာများ မျှဝေပါ၊ အခြား Atmosphere အက်ပ်များကို သုံးပါ။ Bluesky ကို သုံးနေပြီးသား ဖြစ်ပါက Atmosphere အကောင့် ရှိပြီးသား ဖြစ်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e7469746c65 = one identity across apps
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70312e7469746c65 = အက်ပ်များတစ်လျှောက် အထောက်အထား တစ်ခုတည်း
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e626f6479 = instead of keeping your social account on someone else's server, your journal holds it on your own computer. ordinary journal memories stay private and never enter your personal data server unless you publish or share them.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e626f6479 = သင့်လူမှုရေး အကောင့်ကို အခြားသူတစ်ဦး၏ ဆာဗာပေါ်တွင် ထားရှိမည့်အစား သင့်ဂျာနယ်က သင့်ကိုယ်ပိုင် ကွန်ပျူတာပေါ်တွင် ထိန်းသိမ်းထားသည်။ သာမန် ဂျာနယ် အမှတ်တရများသည် သီးသန့်အဖြစ် ရှိနေပြီး ထုတ်ပြန်ခြင်း သို့မဟုတ် မျှဝေခြင်း မပြုလုပ်မချင်း သင့်ကိုယ်ပိုင် ဒေတာဆာဗာထဲသို့ မည်သည့်အခါမျှ မဝင်ရောက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e7469746c65 = your journal holds your identity
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70322e7469746c65 = သင့်ဂျာနယ်က သင့်အထောက်အထားကို ထိန်းသိမ်းထားသည်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e626f6479 = your permanent ID belongs to you. you can move your identity and data to another willing Atmosphere host whenever you want.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e626f6479 = သင့်အမြဲတမ်း ID သည် သင်ပိုင် ဖြစ်သည်။ သင့်အထောက်အထားနှင့် ဒေတာများကို လိုသည့်အချိန်တိုင်း လက်ခံလိုသော အခြား Atmosphere လက်ခံစက်တစ်ခုသို့ ပြောင်းရွှေ့နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e7469746c65 = yours to move anytime
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e70332e7469746c65 = အချိန်မရွေး ပြောင်းရွှေ့နိုင်သည့် သင့်ပိုင်ဆိုင်မှု
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e73756d6d617279 = new to Atmosphere? how it works
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7072696d65722e73756d6d617279 = Atmosphere ကို အသစ် စတင်သုံးစွဲပါသလား။ အလုပ်လုပ်ပုံ
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706167652e7469746c65 = Atmosphere
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617373776f7264 = new Atmosphere password
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617373776f7264 = Atmosphere စကားဝှက် အသစ်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617573652e6261636b7570 = stop serving before saving an encrypted server backup. start serving again when you're done.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70617573652e6261636b7570 = ကုဒ်ဝှက်ထားသည့် ဆာဗာအရန်မိတ္တူ မသိမ်းဆည်းမီ ဝန်ဆောင်မှုကို ရပ်ပါ။ ပြီးဆုံးသည့်အခါ ဝန်ဆောင်မှုကို ပြန်လည်စတင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706f7274 = local port for your tunnel
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e706f7274 = သင့်တန်နယ်အတွက် စက်တွင်းပေါ့တ်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70726f766973696f6e616c = your Atmosphere account starts with @{ $default_handle } until the new handle is verified.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e70726f766973696f6e616c = handle အသစ်ကို စစ်ဆေးအတည်ပြုပြီးသည်အထိ သင့် Atmosphere အကောင့်သည် @{ $default_handle } ဖြင့် စတင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e6c656164 = your journal runs locally. for your journal to act as your personal data server on the Atmosphere, apps need a public HTTPS address that reaches it.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e6c656164 = သင့်ဂျာနယ်သည် စက်တွင်း၌ လည်ပတ်သည်။ သင့်ဂျာနယ်က Atmosphere ပေါ်တွင် သင့်ကိုယ်ပိုင် ဒေတာဆာဗာအဖြစ် လုပ်ဆောင်နိုင်ရန် အက်ပ်များသည် ယင်းသို့ ချိတ်ဆက်နိုင်မည့် အများသုံး HTTPS လိပ်စာတစ်ခု လိုအပ်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e637461 = set up solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e637461 = solstone.me ကို စီစဉ်သတ်မှတ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e64657363 = sol pbc runs a blind relay so Atmosphere apps can reach your journal. enable it once in the services portal and it's ready across your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e64657363 = Atmosphere အက်ပ်များ သင့်ဂျာနယ်သို့ ချိတ်ဆက်နိုင်ရန် sol pbc သည် မမြင်နိုင်သော ရီလေးတစ်ခုကို လည်ပတ်ပေးသည်။ ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်ကြိမ် ဖွင့်ထားပါက သင့်ဂျာနယ်တစ်ခုလုံးတွင် အသင့်ဖြစ်နေသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e6e6f74796574 = solstone.me isn't active yet. finish setting it up in the services portal, or use your own tunnel instead.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e6e6f74796574 = solstone.me အသက်မဝင်သေးပါ။ ဝန်ဆောင်မှုစာမျက်နှာတွင် စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ သို့မဟုတ် ယင်းအစား သင့်ကိုယ်ပိုင် တန်နယ်ကို သုံးပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e637461 = continue with solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e637461 = solstone.me ဖြင့် ဆက်လုပ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e7469746c65 = solstone.me is already on for your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e72656164792e7469746c65 = သင့်ဂျာနယ်အတွက် solstone.me ကို ဖွင့်ထားပြီး ဖြစ်သည်
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e7469746c65 = solstone.me
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e626f6479 = finish allowing solstone.me in the services portal, then return here. your journal picks up automatically.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e626f6479 = ဝန်ဆောင်မှုစာမျက်နှာတွင် solstone.me ကို ခွင့်ပြုမှု အပြီးသတ်ပြီးနောက် ဤနေရာသို့ ပြန်လာပါ။ သင့်ဂျာနယ်က အလိုအလျောက် ဆက်လက် လုပ်ဆောင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e6f70656e = continue in the services portal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e6f70656e = ဝန်ဆောင်မှုစာမျက်နှာတွင် ဆက်လုပ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e7469746c65 = waiting for you to allow solstone.me
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e736d652e77616974696e672e7469746c65 = solstone.me ကို သင် ခွင့်ပြုရန် စောင့်ဆိုင်းနေသည်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e7469746c65 = how Atmosphere apps reach your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e7469746c65 = Atmosphere အက်ပ်များ သင့်ဂျာနယ်သို့ ချိတ်ဆက်ပုံ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e636865636b2e637461 = check reachability
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e636865636b2e637461 = ချိတ်ဆက်နိုင်ခြင်း ရှိမရှိ စစ်ဆေးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e64657363 = route a stable public HTTPS address on your own domain to your journal. your journal stays your personal data server either way.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e64657363 = သင့်ကိုယ်ပိုင် ဒိုမိန်းပေါ်ရှိ တည်ငြိမ်သော အများသုံး HTTPS လိပ်စာတစ်ခုကို သင့်ဂျာနယ်သို့ လမ်းကြောင်းညွှန်ပါ။ မည်သည့်နည်းလမ်းမဆို သင့်ဂျာနယ်သည် သင့်ကိုယ်ပိုင် ဒေတာဆာဗာအဖြစ် ဆက်လက် ရှိနေသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e686f73742e6c6162656c = your public HTTPS hostname
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e686f73742e6c6162656c = သင့်အများသုံး HTTPS host အမည်
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e686f73742e706c616365686f6c646572 = pds.alice.example
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e626f6479 = point port 443 on { $tunnel_host } to { $listener } with a valid public HTTPS certificate. a third-party tunnel or proxy that ends HTTPS can read the Atmosphere traffic passing through it, so end HTTPS on a machine you control before forwarding to { $listener }.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e626f6479 = မှန်ကန်သော အများသုံး HTTPS လက်မှတ်ဖြင့် { $tunnel_host } ပေါ်ရှိ ပေါ့တ် 443 ကို { $listener } သို့ ညွှန်ပြပါ။ HTTPS ကို အဆုံးသတ်သည့် ပြင်ပ တန်နယ် သို့မဟုတ် proxy တစ်ခုသည် ဖြတ်သန်းသွားသော Atmosphere ဒေတာစီးဆင်းမှုကို ဖတ်ရှုနိုင်သဖြင့် { $listener } သို့ ဆက်လက် မပို့မီ သင် ထိန်းချုပ်ထားသည့် စက်ပေါ်တွင် HTTPS ကို အဆုံးသတ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e73756d6d617279 = how to point your tunnel to your journal
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e73657475702e73756d6d617279 = သင့်တန်နယ်ကို သင့်ဂျာနယ်သို့ ညွှန်ပြနည်း
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e7469746c65 = your own tunnel
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e7469746c65 = သင့်ကိုယ်ပိုင် တန်နယ်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e756e726561636861626c65 = https://{ $tunnel_host } didn't reach your journal yet. check your tunnel and DNS, then try again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e756e726561636861626c65 = https://{ $tunnel_host } သည် သင့်ဂျာနယ်သို့ မချိတ်ဆက်နိုင်သေးပါ။ သင့်တန်နယ်နှင့် DNS ကို စစ်ဆေးပြီး ထပ်မံ စမ်းကြည့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e77726f6e672e63657274 = https://{ $tunnel_host } answered with a certificate that doesn't match { $tunnel_host }. check your routing and certificate, then try again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656163682e74756e6e656c2e77726f6e672e63657274 = https://{ $tunnel_host } သည် { $tunnel_host } နှင့် မကိုက်ညီသော လက်မှတ်တစ်ခုဖြင့် တုံ့ပြန်ခဲ့သည်။ သင့်လမ်းကြောင်းညွှန်မှုနှင့် လက်မှတ်ကို စစ်ဆေးပြီး ထပ်မံ စမ်းကြည့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636b65792e737465702e7469746c65 = protect your Atmosphere identity
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636b65792e737465702e7469746c65 = သင့် Atmosphere အထောက်အထားကို ကာကွယ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636f766572792e6b65792e6374612e6261636b75702e73657474696e6773 = open encrypted backup
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265636f766572792e6b65792e6374612e6261636b75702e73657474696e6773 = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖွင့်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656672657368 = check again
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72656672657368 = ပြန်စစ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e726573746f72652e66696c65 = backup filename in your journal folder
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e726573746f72652e66696c65 = သင့်ဂျာနယ်ဖိုင်တွဲအတွင်းရှိ အရန်မိတ္တူ ဖိုင်အမည်
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e726561736f6e = why is this name right for you?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e726561736f6e = ဤအမည်သည် သင့်အတွက် အဘယ်ကြောင့် သင့်လျော်သနည်း။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e73656e74 = review request { $ticket } received. your name is held until { $deadline }.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7265766965772e73656e74 = စစ်ဆေးရန် တောင်းဆိုချက် { $ticket } ကို လက်ခံရရှိပါပြီ။ သင့်အမည်ကို { $deadline } အထိ ချန်ထားပေးသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72756e6e696e67 = your server is running in your journal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e72756e6e696e67 = သင့်ဆာဗာသည် သင့်ဂျာနယ်အတွင်း၌ လည်ပတ်နေသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7361766564 = encrypted server backup saved in your journal as { $file }. copy it somewhere safe.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7361766564 = ကုဒ်ဝှက်ထားသည့် ဆာဗာအရန်မိတ္တူကို သင့်ဂျာနယ်တွင် { $file } အဖြစ် သိမ်းဆည်းပြီး ဖြစ်သည်။ လုံခြုံသော နေရာတစ်ခုသို့ ကူးယူသိမ်းဆည်းထားပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e617070766965772e6e6f7465 = relays receive your public posts while your journal is online. third-party app indexes decide on their own whether and when to show posts from newly self-hosted servers.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e617070766965772e6e6f7465 = သင့်ဂျာနယ် အွန်လိုင်းရှိနေစဉ် ရီလေးများသည် သင့်အများမြင် ပို့စ်များကို လက်ခံရရှိသည်။ ပြင်ပ အက်ပ်အညွှန်းများသည် အသစ် ကိုယ်တိုင် လက်ခံလည်ပတ်ထားသည့် ဆာဗာများမှ ပို့စ်များကို ပြသမည် ရှိမရှိနှင့် မည်သည့်အချိန်တွင် ပြသမည်ကို ၎င်းတို့ဘာသာ ဆုံးဖြတ်သည်။
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e68616e646c652e6c6162656c = handle
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e696e74726f = when an app asks for your hosting provider, choose custom server and enter your journal's server address below.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e696e74726f = အက်ပ်တစ်ခုက သင့်လက်ခံလည်ပတ်ပေးသည့် ဝန်ဆောင်မှုကို မေးမြန်းသည့်အခါ ကိုယ်ပိုင် ဆာဗာကို ရွေးချယ်ပြီး အောက်တွင် သင့်ဂျာနယ်၏ ဆာဗာလိပ်စာကို ထည့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e7469746c65 = sign in to Bluesky and Atmosphere apps
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73656374696f6e2e7469746c65 = Bluesky နှင့် Atmosphere အက်ပ်များသို့ ဝင်ရောက်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73686172696e672e637461 = use for journal sharing
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7369676e696e2e73686172696e672e637461 = ဂျာနယ် မျှဝေမှုအတွက် သုံးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746172742e627574746f6e = start serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746172742e627574746f6e = ဝန်ဆောင်မှု စတင်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e627574746f6e = stop serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e627574746f6e = ဝန်ဆောင်မှု ရပ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6368616e676573 = open Atmosphere connections close right away. sign-ins, new posts, live Space updates and default-handle lookup pause until you start serving again. stopping never erases public identity history.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6368616e676573 = ဖွင့်ထားသည့် Atmosphere ချိတ်ဆက်မှုများ ချက်ချင်း ပိတ်သွားမည်။ ဝန်ဆောင်မှု ပြန်လည် မစတင်မချင်း ဝင်ရောက်မှုများ၊ ပို့စ်အသစ်များ၊ တိုက်ရိုက် မျှဝေရာနေရာ အပ်ဒိတ်များနှင့် မူလ handle ရှာဖွေမှုတို့ ခေတ္တရပ်နားနေမည်။ ရပ်တန့်လိုက်ခြင်းသည် အများသုံး အထောက်အထား မှတ်တမ်းကို မည်သည့်အခါမျှ မဖျက်ပစ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e636f6d6d6974 = stop serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e636f6d6d6974 = ဝန်ဆောင်မှု ရပ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6b656570 = keep serving
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e6b656570 = ဝန်ဆောင်မှု ဆက်လက် ပေးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7265766572736962696c697479 = you can start it again anytime from this view. turning it off in your journal changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7265766572736962696c697479 = ဤမြင်ကွင်းမှ အချိန်မရွေး ပြန်လည်စတင်နိုင်သည်။ သင့်ဂျာနယ်တွင် ပိတ်ထားခြင်းသည် ဝန်ဆောင်မှုစာမျက်နှာရှိ မည်သည့်အရာကိုမျှ မပြောင်းလဲစေပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e73616665 = your journal and your posts, media and Spaces stay untouched. stopping doesn't remove your keys, any solstone.me server reservation, or any handle DNS record.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e73616665 = သင့်ဂျာနယ်နှင့် သင့်ပို့စ်များ၊ မီဒီယာနှင့် မျှဝေရာနေရာများကို မထိခိုက်ပါ။ ရပ်တန့်လိုက်ခြင်းသည် သင့်ကီးများ၊ မည်သည့် solstone.me ဆာဗာ ချန်လှပ်မှု သို့မဟုတ် မည်သည့် handle DNS မှတ်တမ်းကိုမျှ မဖယ်ရှားပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7469746c65 = stop Atmosphere serving?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e636f6e6669726d2e7469746c65 = Atmosphere ဝန်ဆောင်မှုကို ရပ်မည်လား။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e72656365697074 = Atmosphere serving stopped. your journal is untouched. you can start it again anytime.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f702e72656365697074 = Atmosphere ဝန်ဆောင်မှုကို ရပ်တန့်လိုက်ပြီ ဖြစ်သည်။ သင့်ဂျာနယ်ကို မထိခိုက်ပါ။ အချိန်မရွေး ပြန်လည်စတင်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f70706564 = your server is offline.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f70706564 = သင့်ဆာဗာသည် အော့ဖ်လိုင်း ဖြစ်နေသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e636f6465 = show transfer code
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e636f6465 = လွှဲပြောင်းကုဒ် ပြပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e656d707479 = no transfer code is waiting. request one from the new host or the transfer page, then check again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e656d707479 = စောင့်ဆိုင်းနေသည့် လွှဲပြောင်းကုဒ် မရှိပါ။ လက်ခံစက်အသစ် သို့မဟုတ် လွှဲပြောင်းမှု စာမျက်နှာမှ တစ်ခု တောင်းဆိုပြီးနောက် ပြန်စစ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e7761726e696e67 = only enter this code if you asked to move your permanent ID and checked the new host. anyone with the code and access to your Atmosphere account can move your identity.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e7761726e696e67 = သင့်အမြဲတမ်း ID ကို ပြောင်းရွှေ့ရန် တောင်းဆိုထားပြီး လက်ခံစက်အသစ်ကို စစ်ဆေးပြီးသား ဖြစ်မှသာ ဤကုဒ်ကို ထည့်ပါ။ ဤကုဒ်နှင့် သင့် Atmosphere အကောင့် ဝင်ရောက်ခွင့် ရှိသူ မည်သူမဆို သင့်အထောက်အထားကို ပြောင်းရွှေ့နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e747970652e68616e646c65 = type the name below to confirm
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e747970652e68616e646c65 = အတည်ပြုရန် အောက်ပါ အမည်ကို ရိုက်ထည့်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e766572696679 = check public access
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e766572696679 = အများသုံး ချိတ်ဆက်ခွင့်ကို စစ်ဆေးပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7665726966792e6b6579 = confirm your existing journal recovery key in backup settings, then come back here. you can leave backups off.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7665726966792e6b6579 = အရန်မိတ္တူ ဆက်တင်များတွင် သင့်ရှိပြီးသား ဂျာနယ် ပြန်ရယူကီးကို အတည်ပြုပြီးနောက် ဤနေရာသို့ ပြန်လာပါ။ အရန်မိတ္တူများကို ပိတ်ထားနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77616974 = this is taking a little longer. give it a moment, then check again.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77616974 = ဤအရာသည် အနည်းငယ် ပိုကြာနေသည်။ ခဏစောင့်ပြီးနောက် ပြန်စစ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e627574746f6e = give up @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e627574746f6e = @{ $handle } ကို စွန့်လွှတ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6368616e676573 = sol pbc removes the public DNS TXT record for @{ $handle } and retires the name permanently so nobody can claim it again, you included. prior public records in Atmosphere directories, caches and relays can still persist.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6368616e676573 = sol pbc သည် @{ $handle } အတွက် အများသုံး DNS TXT မှတ်တမ်းကို ဖယ်ရှားပေးပြီး ထိုအမည်ကို အပြီးတိုင် ရပ်နားလိုက်သဖြင့် သင်အပါအဝင် မည်သူမျှ ထပ်မံ ရယူနိုင်တော့မည် မဟုတ်ပါ။ Atmosphere လမ်းညွှန်စာရင်းများ၊ ကက်ရှ်များနှင့် ရီလေးများတွင် ရှိနှင့်ပြီးသား အများသုံး မှတ်တမ်းများသည် ဆက်လက် တည်ရှိနိုင်သေးသည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e636f6d6d6974 = give up @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e636f6d6d6974 = @{ $handle } ကို စွန့်လွှတ်ပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6b656570 = keep @{ $handle }
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e6b656570 = @{ $handle } ကို ဆက်ထားပါ
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7265766572736962696c697479 = giving up @{ $handle } is final and can't be undone. your account can fall back to @{ $default_handle } or switch to another handle so Atmosphere apps can still find you.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7265766572736962696c697479 = @{ $handle } ကို စွန့်လွှတ်ခြင်းသည် အပြီးအပိုင်ဖြစ်ပြီး ပြန်ပြောင်း၍ မရနိုင်ပါ။ Atmosphere အက်ပ်များက သင့်ကို ဆက်လက် ရှာတွေ့နိုင်စေရန် သင့်အကောင့်သည် @{ $default_handle } သို့ ပြန်ကျသွားနိုင်သည် သို့မဟုတ် အခြား handle တစ်ခုသို့ ပြောင်းလဲနိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e73616665 = your journal memories, permanent ID, posts, media and Spaces stay untouched. giving up a name changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e73616665 = သင့်ဂျာနယ် အမှတ်တရများ၊ အမြဲတမ်း ID၊ ပို့စ်များ၊ မီဒီယာနှင့် မျှဝေရာနေရာများကို မထိခိုက်ပါ။ အမည်တစ်ခုကို စွန့်လွှတ်ခြင်းသည် ဝန်ဆောင်မှုစာမျက်နှာရှိ မည်သည့်အရာကိုမျှ မပြောင်းလဲစေပါ။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7469746c65 = give up @{ $handle } permanently?
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e636f6e6669726d2e7469746c65 = @{ $handle } ကို အပြီးတိုင် စွန့်လွှတ်မည်လား။
 
-m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e72656365697074 = @{ $handle } has been removed from DNS and permanently retired. your server, journal and services portal settings weren't changed.
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e77697468647261772e6e616d652e72656365697074 = @{ $handle } ကို DNS မှ ဖယ်ရှားပြီး အပြီးတိုင် ရပ်နားလိုက်ပြီ ဖြစ်သည်။ သင့်ဆာဗာ၊ ဂျာနယ်နှင့် ဝန်ဆောင်မှုစာမျက်နှာ ဆက်တင်များကို မပြောင်းလဲခဲ့ပါ။
 
 m6a6f75726e616c2e77696e646f772e6175746f6d617469632e7570646174652e6e6f746963652e7061757365642e626f6479 = ဂျာနယ်က အပ်ဒိတ်တစ်ခုကို နှစ်ကြိမ်ဆက်တိုက် မထည့်သွင်းနိုင်သဖြင့် ဆက်မစမ်းတော့ပါ။ လက်ရှိဗားရှင်းက ဆက်လည်ပတ်နေသည်။
 
