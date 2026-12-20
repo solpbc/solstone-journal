@@ -2492,6 +2492,20 @@ mod tests {
             "090000_60",
             &[("imported.md", b"newest markdown")],
         );
+        segment(
+            root.path(),
+            "20260803",
+            "phone",
+            "130000_60",
+            &[("location.jsonl", b"{\"lat\":39.7,\"lon\":-105.0}\n")],
+        );
+        let memories = "/app/transcripts/api/open-day?view=memories";
+        let (status, _, body) = response(app(root.path()), memories).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&body).unwrap(),
+            json!({ "day": "20260803" })
+        );
         let (status, _, body) = response(app(root.path()), "/app/transcripts/api/open-day").await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
@@ -2511,7 +2525,7 @@ mod tests {
         // Past midnight in UTC, still the evening before in Denver.
         let now = "2026-08-02T03:00:00Z".parse::<Timestamp>().unwrap();
         assert_eq!(
-            crate::shell::open_day_from_journal(root.path(), now).unwrap(),
+            crate::shell::open_day_from_journal(root.path(), now, false).unwrap(),
             "20260801"
         );
     }

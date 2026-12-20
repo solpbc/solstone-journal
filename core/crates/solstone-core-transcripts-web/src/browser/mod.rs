@@ -28,7 +28,7 @@ use crate::attach::FolderSegmentSummary;
 use crate::legacy_error_response;
 
 pub(crate) use compare::compare;
-pub(crate) use day::day;
+pub(crate) use day::{build_or_get_day_overview, day};
 pub(crate) use preview::window;
 pub(crate) use thumb::thumb;
 

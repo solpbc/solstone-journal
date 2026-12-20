@@ -5184,7 +5184,73 @@ test('a surviving audio recording drops the previously visible photo and its pen
   assert.ok(!env.doc.getElementById('trPanel').textContent.includes('obsolete detail'));
 });
 
-test('today refresh retires a neighbouring image even when the original selection survives', async () => {
+test('history restores the source for recordings sharing a fragment', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?source=room&from=660',
+    'analyzed', false, ['room', 'desk'].map(stream => ({
+      stream, key: '114500_300', start: '11:45', end: '11:50', types: ['audio'],
+    })));
+  const rows = () => env.doc.querySelectorAll('#trBrowse .tr-b-row').length;
+  env.doc.querySelector('#trBrowse .tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed');
+  env.doc.querySelector('#trBrowseNearby .tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed');
+  assert.strictEqual(rows(), 2);
+  env.history.back();
+  await env.flushHashchanges();
+  await env.releasePendingSegmentGets('analyzed');
+  assert.strictEqual(rows(), 1);
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'room');
+  env.history.forward();
+  await env.flushHashchanges();
+  assert.strictEqual(rows(), 2);
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'desk');
+});
+
+test('closing body context retires the request, including an already arriving response', async () => {
+  const pending = [];
+  let overview = true;
+  const bodyWindow = {
+    then(resolve) {
+      if (!overview) return pending.push(resolve);
+      overview = false;
+      resolve({ has_data: true, events: [{
+        kind: 'sleep', label: 'sleep', start: '2020-01-15T22:30:00', end: '2020-01-15T23:30:00',
+      }] });
+    },
+  };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?from=1320',
+    'analyzed', false, null, { bodyWindow });
+  const visible = () => env.doc.getElementById('trBodyPanel').classList.contains('visible');
+  for (let n = 0; n < 2; n++) {
+    env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+    assert.ok(visible());
+  }
+  const body = env.doc.getElementById('trBodyPanelBody');
+  const loading = body.innerHTML;
+  pending[0]({ has_data: false });
+  await env.flushHashchanges();
+  assert.strictEqual(body.innerHTML, loading);
+  env.doc.getElementById('trBodyPanelClose').dispatchEvent({ type: 'click' });
+  pending[1]({ has_data: false });
+  await env.flushHashchanges();
+  assert.ok(!visible());
+});
+
+test('a missing link gives its result in the day list, including a trash receipt', async () => {
+  for (const status of [200, 404]) {
+    const env = await createEnvironment('https://journal.example/app/memories/20200115?stream=phone#090000_60');
+    env.segmentGetRequests[0].resolveStatus(status, status === 200 ? { trash: { erase_at: '2020-01-22T09:00:00Z' } } : {});
+    await env.flushHashchanges();
+    assert.ok(env.doc.querySelector('#trBrowse .tr-b-notice'));
+    assert.strictEqual(!!env.doc.querySelector('#trBrowse [data-open-trash]'), status === 200);
+    env.doc.querySelector('.tr-b-notice .tr-b-arrow').dispatchEvent({ type: 'click' });
+    assert.ok(!env.doc.querySelector('.tr-b-notice'));
+    assert.strictEqual(env.window.location.hash, '');
+  }
+});
+
+async function pendingNeighbour() {
   const other = { stream: 'photos', key: '114800_300', start: '11:48', end: '11:53', types: ['audio', 'image'] };
   const live = { segments: [SHOT_SEGMENTS[0], other] };
   const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660',
@@ -5201,6 +5267,20 @@ test('today refresh retires a neighbouring image even when the original selectio
   await env.flushHashchanges();
   const pending = env.segmentGetRequests.at(-1);
   assert.ok(pending.url.includes(other.key), pending.url);
+  return { env, pending, other };
+}
+
+test('back dismisses the viewer and cancels a neighbouring image', async () => {
+  const { env, pending } = await pendingNeighbour();
+  env.history.back();
+  await env.flushHashchanges();
+  assert.ok(pending.aborted);
+  assert.ok(!env.doc.getElementById('trImageModal'));
+  assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+});
+
+test('today refresh retires a neighbouring image even when the original selection survives', async () => {
+  const { env, pending, other } = await pendingNeighbour();
   other.types = ['audio'];
   for (const callback of env.intervals.values()) callback();
   await env.flushHashchanges();

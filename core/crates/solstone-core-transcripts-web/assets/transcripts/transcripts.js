@@ -1946,6 +1946,12 @@
     // Focus management mirrors the screenshot modal: opening the docked panel
     // moves focus to its close button; closing returns focus to the trigger.
     let bodyPanelTrigger = null;
+    let bodyPanelRead = null;
+    function stopBodyPanelRead() {
+      bodyPanelRead?.abort();
+      bodyPanelRead = null;
+    }
+    ctx.onDispose(stopBodyPanelRead);
 
     function openBodyPanelSurface() {
       if (!bodyPanel.classList.contains('visible')) {
@@ -1993,6 +1999,7 @@
     }
 
     function closeBodyPanel() {
+      stopBodyPanelRead();
       bodyPanel.classList.remove('visible');
       bodyPanel.setAttribute('aria-hidden', 'true');
       if (bodyPanelTrigger && document.contains(bodyPanelTrigger)) {
@@ -2007,18 +2014,24 @@
     });
 
     function openBodyWindow(payload, title, rangeLabel) {
+      stopBodyPanelRead();
       renderBodyPanel(payload, title, rangeLabel);
     }
 
     async function openBodyWindowFromIso(fromIso, toIso, title, rangeLabel) {
+      stopBodyPanelRead();
+      const request = new AbortController();
+      bodyPanelRead = request;
       bodyPanelTitle.textContent = title || window.JournalI18n.render('journal.window.transcripts.visible.text.body.context');
       bodyPanelRange.textContent = rangeLabel || '';
       bodyPanelBody.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.body.context'), busy: false });
       openBodyPanelSurface();
       try {
-        const payload = await fetchBodyWindow(fromIso, toIso);
+        const payload = await fetchBodyWindow(fromIso, toIso, request.signal);
+        if (request !== bodyPanelRead) return;
         renderBodyPanel(payload, title, rangeLabel);
       } catch (_) {
+        if (request !== bodyPanelRead) return;
         bodyPanelBody.innerHTML = window.SurfaceState.error({
           heading: window.JournalI18n.render('journal.window.transcripts.owner.heading.couldn.t.load.body.context'),
           desc: window.JournalI18n.render('journal.window.transcripts.owner.desc.try.again.in.a.moment')
@@ -3450,7 +3463,12 @@
           }
           panel.classList.remove('loading');
           if (data && data.trash && !data.media) {
-            panel.innerHTML = segmentInTrashHtml(data.trash);
+            if (browser) {
+            link.trash = data.trash;
+            browser.sync('receipt');
+            return;
+          }
+          panel.innerHTML = segmentInTrashHtml(data.trash);
             panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
             return;
           }
@@ -5745,7 +5763,12 @@
         if (analyzePollModalities.has('glow')) {
           if (data && data.trash && !data.glow) {
             stopAnalyzePoller();
-            panel.innerHTML = segmentInTrashHtml(data.trash);
+            if (browser) {
+            link.trash = data.trash;
+            browser.sync('receipt');
+            return;
+          }
+          panel.innerHTML = segmentInTrashHtml(data.trash);
             panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
             return;
           }
@@ -10346,7 +10369,7 @@
       const matches = locationSegments.filter(s => s.key === segKey && (!stream || s.stream === stream));
       if (matches.length === 1) {
         selectLocationSegment(matches[0], false, { recenter: !browser });
-      } else if (stream && !matches.length) {
+      } else if (!matches.length && (stream || browser)) {
         showSegmentInTrash(stream, segKey);
       }
     }
@@ -10414,6 +10437,18 @@
       locationMapHref,
       stateLabel: seg => segmentTimelineState(seg).label,
       read: dayRead,
+      linkNotice() {
+        if (!trashLink) return null;
+        const notice = document.createElement('div');
+        notice.setAttribute('role', 'status');
+        if (trashLink.trash) {
+          notice.innerHTML = segmentInTrashHtml(trashLink.trash);
+          notice.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+        } else {
+          notice.textContent = window.JournalI18n.render('journal.window.transcripts.response.detail.segment.not.found');
+        }
+        return notice;
+      },
       sourceLabel: source => source === '@body' ? window.JournalI18n.render('journal.window.transcripts.browse.body') : humanizeStreamName(source),
       retryLocation() {
         loadLocationData();
@@ -10460,7 +10495,15 @@
       // of the same segment and tab is already that page. The activeTab == null guard
       // is what stops a stale in-flight record from swallowing a tab change after the tab is shown.
       function restoreHistoryLocation() {
+        closeOpenImageModal?.();
+        if (bodyPanel.classList.contains('visible')) closeBodyPanel();
+        restoreHistorySelection();
+        // Reconcile the address against the incoming stream, even when two
+        // devices share the same fragment and there is no hashchange.
         browser?.sync('history');
+      }
+
+      function restoreHistorySelection() {
         const show = readShow();
         if (show !== showFilter) {
           showFilter = show;
@@ -10470,7 +10513,6 @@
         if (!segKey) {
           currentSegmentAbort?.abort();
           resetSegmentSelection();
-          browser?.sync('history');
           return;
         }
         const seg = linkedSegment(segKey);
@@ -10482,7 +10524,6 @@
               (!stream || selectedSegment.stream === stream)) return;
           resetSegmentSelection();
           restoreLocationLink();
-          browser?.sync('history');
           return;
         }
         const wantedTab = tabIdFromHash || defaultTabForSegment(seg);
@@ -11623,9 +11664,16 @@
     function showSegmentInTrash(stream, key) {
       const link = { stream, key };
       trashLink = link;
+      browser?.sync('receipt');
+      if (!stream) return;
       dayRead(`/app/transcripts/api/segment/${day}/${encodeURIComponent(stream)}/${encodeURIComponent(key)}`)
         .then((data) => {
           if (!data || !data.trash || link !== trashLink || selectedSegment) return;
+          if (browser) {
+            link.trash = data.trash;
+            browser.sync('receipt');
+            return;
+          }
           panel.innerHTML = segmentInTrashHtml(data.trash);
           panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
         })

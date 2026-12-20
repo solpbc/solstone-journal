@@ -23,7 +23,7 @@ fn main() {
         .expect("view contract");
     let fragment = format!(
         "<!-- first-read: /app/memories/{{day}} -> /app/transcripts/api/browser/day/{{day}} -->\n\
-         <!-- open-day: /app/memories/ -> /app/transcripts/api/open-day -->\n\
+         <!-- open-day: /app/memories/ -> /app/transcripts/api/open-day?view=memories -->\n\
          <!-- view-contract -->{reader}"
     );
     fs::write(&memories, fragment).expect("memories workspace");

@@ -887,6 +887,8 @@
         for (const r of untimed) group.append(tile(r, 'row'));
         list.prepend(group);
       }
+      const notice = host.linkNotice();
+      if (notice) list.prepend(box('notice', notice, button(render('close'), back, 'arrow', '×')));
       root.append(list);
       if (!onlyDates && lane !== '@body') root.append(button(render('week'), compare, 'week'));
       root.dataset.mode = mode;
