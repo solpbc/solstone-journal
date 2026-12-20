@@ -1,0 +1,16 @@
+{
+  "description": "Day browser control or status in Transcripts.",
+  "context": "Journal window, browsing the recorded day. hour.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8d2f64ae02916816f774754f442a4f8fb4950977af8c746dc3e3c4792af1062e",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Day browser control or status in Transcripts.",
+  "context": "Journal window, browsing the recorded day. missing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c40b07cfb65080205af240abd7f8d1c452aa1d60c68ff72de9a4a6e46ddf4dc5",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

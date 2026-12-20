@@ -1,0 +1,21 @@
+{
+  "description": "Day browser control or status in Transcripts.",
+  "context": "Journal window, browsing the recorded day. Nearest later entry time.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "35baeaeac1b0553703420ad1ed1da03d6e86d25fab5a48575b47ade9709460d2",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

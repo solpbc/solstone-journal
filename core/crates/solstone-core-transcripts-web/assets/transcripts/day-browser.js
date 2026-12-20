@@ -1,0 +1,747 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// A second navigator for the existing reader. Only the Transcripts mount owns
+// the day, recordings, media, tabs, linked moments and cancellation on disposal.
+(() => {
+  'use strict';
+
+  const spans = [15, 30, 60, 240, 1440];
+  const modes = ['list', 'previews', 'hours'];
+  const inWindow = (r, start, end) => r.start !== null && r.start < end && r.end > start;
+  const clamp = (m, max) => Math.min(max, Math.max(0, m));
+  const render = (id, args = {}) => window.JournalI18n.render(
+    'journal.window.transcripts.browse.' + id, Object.entries(args));
+  const element = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = 'tr-b-' + cls;
+    if (text != null) el.textContent = text;
+    return el;
+  };
+  const box = (cls, ...children) => {
+    const div = element('div', cls);
+    div.append(...children);
+    return div;
+  };
+  function button(label, action, cls, text = label) {
+    const b = element('button', cls, text);
+    b.type = 'button';
+    if (label !== text) b.setAttribute('aria-label', label);
+    b.addEventListener('click', action);
+    return b;
+  }
+  function arrow(key, delta, act, disabled) {
+    const b = button(render(key), () => act(delta), 'arrow', delta < 0 ? '‹' : '›');
+    b.disabled = disabled;
+    return b;
+  }
+  function pressed(b, on) {
+    b.setAttribute('aria-pressed', String(on));
+    return b;
+  }
+
+  const batchLimit = 24;
+  function provenance(cue) {
+    if (cue.provenance === 'described') return render('generated');
+    if (cue.provenance === 'extracted') return render('screen');
+    return '';
+  }
+
+  async function readPreviews(host, day, rows, signal) {
+    const pairs = rows.map(r => [r.seg.stream, r.seg.key]);
+    const query = new URLSearchParams({ mode: 'picks', picks: JSON.stringify(pairs) });
+    const data = await host.read('/app/transcripts/api/browser/window/' + day + '?' + query, { signal });
+    const result = new Map();
+    for (const item of data.items) {
+      result.set(host.identity(item), {
+        lines: item.lines.map(cue => ({ ...cue, by: provenance(cue) })),
+        image: item.visual?.thumb_url,
+        state: item.preview_state,
+        incomplete: item.partial || item.damaged,
+      });
+    }
+    return result;
+  }
+
+  function mount(ctx, host) {
+    const byId = id => document.getElementById(id);
+    const toggle = byId('trBrowseToggle');
+    const root = byId('trBrowse');
+    const wrap = root.closest('.tr-wrap');
+    const nav = byId('trBrowseNav');
+    const nearby = byId('trBrowseNearby');
+    const reader = byId('trContent');
+    const overview = box('aside');
+    root.parentElement.append(overview);
+    const { clock, identity, minutes } = host;
+    const dialog = element('dialog', 'dialog');
+    wrap.append(dialog);
+    const detail = element('div', 'dialog-content');
+    const heading = element('h2');
+    heading.id = 'trBrowseHeading';
+    dialog.setAttribute('aria-labelledby', heading.id);
+    dialog.append(box('bar', heading, button(render('close'), () => dialog.close(), 'arrow', '×')), detail);
+
+    let active = false;
+    let displayDay = '';
+    let mode = 'list', lane = '', at = 0, span = 60, cursor = 0, line = 0;
+    let rows = [], sources = [], shown = [], current = null;
+    function burst(seg) {
+      const stills = rows.filter(r => r.photo && r.source === seg.stream && r.start !== null);
+      const i = stills.findIndex(r => r.id === identity(seg));
+      if (i < 0) return null;
+      let start = i, end = i;
+      const near = (a, b) => (b.seg.start_sec ?? b.start * 60) - (a.seg.start_sec ?? a.start * 60) <= 120;
+      while (start && near(stills[start - 1], stills[start])) start--;
+      while (end + 1 < stills.length && near(stills[end], stills[end + 1])) end++;
+      return start < end ? stills.slice(start, end + 1).map(r => r.seg) : null;
+    }
+
+    function indexMinutes(container, reveal) {
+      if (container.querySelector('.tr-b-jump')) return;
+      const targets = new Map();
+      for (const stamp of container.querySelectorAll('.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)')) {
+        const label = stamp.textContent.trim().match(/^(?:[01]\d|2[0-3]):[0-5]\d/)?.[0];
+        if (label && !targets.has(label)) targets.set(label, stamp.closest('.tr-entry') || stamp);
+      }
+      if (targets.size < 3 || container.textContent.length < 1800) return;
+      const jump = element('select', 'jump');
+      jump.setAttribute('aria-label', render('minute'));
+      jump.append(new Option(render('minute'), ''));
+      for (const label of targets.keys()) jump.append(new Option(label, label));
+      jump.addEventListener('change', () => {
+        const entry = targets.get(jump.value);
+        if (!entry) return;
+        reveal(container, entry);
+        entry.tabIndex = -1;
+        entry.focus({ preventScroll: true });
+        entry.scrollIntoView({ block: 'start' });
+      });
+      container.prepend(jump);
+    }
+    let reading = false;
+    let scroll = 0, stripLeft = 0;
+    let weekRead;
+    const preview = new Map();
+    const failures = new Set();
+    const slots = new Map();
+    let observer, controller, batchTimer;
+    const choice = r => r && current && r.id === current.id;
+    const pool = () => rows.filter(r => !lane || r.source === lane);
+    const timed = () => pool().filter(r => r.start !== null);
+    const windowText = () => clock(at) + ' – ' + clock(at + span);
+    const segmentClock = r => r.start === null ? render('untimed') : clock(r.start);
+
+    function makeRow(seg) {
+      const start = seg.timing === 'date_only' || (!seg.timing && host.untimed(seg)) ? null
+        : seg.start_sec != null ? Math.floor(seg.start_sec / 60) : minutes(seg.start);
+      const end = seg.end_sec != null ? Math.ceil(seg.end_sec / 60) : minutes(seg.end);
+      const point = seg.timing ? seg.timing === 'moment' : seg.locationRow || host.moment(seg);
+      return {
+        seg, start, end: start === null ? null : point || end === start ? start + 1 : end < start ? 1440 : end,
+        id: identity(seg), source: seg.stream, label: [host.label(seg), seg.capture_zone?.label].filter(Boolean).join(' · '),
+        kind: host.kind(seg), photo: !!seg.visual?.thumb_url || host.photo(seg), title: host.title(seg),
+      };
+    }
+
+    function collect(data) {
+      rows = data.segments.map(makeRow);
+      const seen = new Set(rows.map(r => r.id));
+      for (const seg of data.locations) {
+        if (!seen.has(identity(seg))) rows.push(makeRow({ ...seg, locationRow: true }));
+      }
+      for (const event of data.events) {
+        const start = Math.max(0, host.minuteForIso(event.start));
+        const end = Math.min(1440, host.minuteForIso(event.end));
+        if (start >= end) continue;
+        rows.push({ start, end, kind: 'body', event, label: render('body'), title: event.label,
+          id: JSON.stringify(['body', event.start, event.end, event.kind]), source: '@body' });
+      }
+      rows.sort((a, b) => (a.start ?? 1440) - (b.start ?? 1440));
+      sources = [...new Set(rows.map(r => r.source))];
+      if (lane && !sources.includes(lane) && data.locationLoad !== 'pending') lane = '';
+      current = data.selected && rows.find(r => r.id === identity(data.selected));
+    }
+
+    function writeAddress(push = false, clear = false) {
+      const u = new URL(window.location.href);
+      const q = u.searchParams;
+      if (active) {
+        q.set('view', mode);
+        q.set('at', String(at));
+        q.set('span', String(span));
+        q.set('minute', String(cursor));
+        if (lane) q.set('source', lane); else q.delete('source');
+        if (line) q.set('line', String(line)); else q.delete('line');
+      } else {
+        for (const key of ['view', 'at', 'span', 'minute', 'source', 'line']) q.delete(key);
+      }
+      if (clear) {
+        q.delete('stream');
+        u.hash = '';
+      }
+      const href = u.pathname + u.search + u.hash;
+      if (u.href !== window.location.href) ctx.history[push ? 'push' : 'replace'](href);
+    }
+
+    function applyMode(on) {
+      active = on;
+      wrap.classList.toggle('tr-browsing', on);
+      root.hidden = !on;
+      toggle.textContent = render(on ? 'original' : 'try');
+      toggle.setAttribute('aria-expanded', String(on));
+      if (!on) {
+        cancelPreviews();
+        dialog.close();
+        nav.hidden = nearby.hidden = true;
+        wrap.classList.remove('tr-reading', 'tr-has-entry');
+        root.replaceChildren();
+        reader.scrollTop = 0;
+      }
+    }
+    function restore() {
+      const q = new URLSearchParams(window.location.search);
+      const next = q.get('view');
+      if (!modes.includes(next)) {
+        if (active) applyMode(false);
+        return;
+      }
+      applyMode(true);
+      const { range } = host.state();
+      mode = next;
+      span = spans.includes(+q.get('span')) ? +q.get('span') : 60;
+      const number = (key, fallback, max) => /^\d+$/.test(q.get(key)) ? clamp(Number(q.get(key)), max) : fallback;
+      at = number('at', clamp(range.start, 1440 - span), 1440 - span);
+      cursor = Math.max(at, number('minute', at, at + span - 1));
+      line = number('line', 0, 2);
+      lane = q.get('source') || '';
+    }
+
+    function position(minute, length = span) {
+      cursor = clamp(minute, 1439);
+      span = length;
+      at = Math.floor(cursor / span) * span;
+    }
+
+    function move(next, length = span) {
+      position(next, length);
+      if (mode === 'hours') mode = 'list';
+      line = 0;
+      filterChanged();
+    }
+    function filterChanged() {
+      const exclude = current && ((lane && current.source !== lane)
+        || !inWindow(current, at, at + span));
+      if (exclude) {
+        host.clear();
+        current = null;
+        reading = false;
+      }
+      writeAddress(true, Boolean(exclude));
+      scroll = 0;
+      draw(true);
+      root.querySelector('.tr-b-time')?.focus({ preventScroll: true });
+    }
+    function open(r, keepMinute = false) {
+      if (r.event) return host.openBody(r.event);
+      const cue = cueFor(r);
+      const minute = cue?.clock ? minutes(cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4)) : r.start;
+      if (lane && lane !== r.source) lane = '';
+      if (minute !== null && !keepMinute) {
+        if (!inWindow(r, at, at + span)) position(minute);
+        else cursor = Math.max(at, Math.min(at + span - 1, minute));
+      }
+      if (mode === 'hours') mode = 'list';
+      remember();
+      host.open(r.seg, cue?.tab, keepMinute ? null : cue?.clock);
+      reading = true;
+      writeAddress();
+      reader.scrollTop = 0;
+      nav.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+    }
+    function back() {
+      const id = current?.id;
+      reading = false;
+      host.clear();
+      current = null;
+      writeAddress(true, true);
+      draw();
+      const previous = Array.from(root.querySelectorAll('.tr-b-scroll [data-row]')).find(el => el.dataset.row === id);
+      (previous || root.querySelector('.tr-b-time'))?.focus({ preventScroll: true });
+    }
+
+    function showDialog(name, ...nodes) {
+      heading.textContent = render(name);
+      detail.replaceChildren(...nodes);
+      dialog.showModal();
+    }
+    dialog.addEventListener('close', () => weekRead?.abort());
+    function pickSource() {
+      const options = ['', ...sources].map(source => {
+        const group = source ? rows.filter(r => r.source === source) : rows;
+        const name = source ? group[0].label : render('all');
+        const b = button(name, () => {
+          dialog.close();
+          lane = source;
+          line = 0;
+          filterChanged();
+        }, 'option');
+        b.append(element('span', 'count', group.length));
+        return pressed(b, lane === source);
+      });
+      showDialog('sources', ...options);
+    }
+    function pickTime() {
+      const form = element('form', 'bar');
+      const label = element('label', '', render('time'));
+      const time = element('input');
+      time.type = 'time';
+      time.required = true;
+      time.value = clock(cursor);
+      label.append(time);
+      const go = element('button', '', render('go'));
+      form.append(label, go);
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        dialog.close();
+        move(minutes(time.value), span === 1440 ? 60 : span);
+      });
+      showDialog('window', form, ...spans.map((length, i) =>
+        pressed(button(render(['quarter', 'half', 'hour', 'four', 'day'][i]), () => {
+          dialog.close();
+          move(cursor, length);
+        }, 'option'), length === span)));
+    }
+
+    function coverage(data) {
+      const slider = element('input', 'slider');
+      slider.type = 'range';
+      slider.min = '0';
+      slider.max = '1439';
+      slider.value = String(cursor);
+      slider.setAttribute('aria-label', render('choose'));
+      slider.setAttribute('aria-valuetext', clock(cursor));
+      const marks = element('div', 'marks');
+      marks.dir = 'ltr';
+      marks.setAttribute('aria-hidden', 'true');
+      const tracks = lane ? [lane] : sources;
+      for (const r of data) {
+        const mark = element('i', 'mark');
+        mark.dataset.kind = r.kind;
+        mark.style.left = r.start / 14.4 + '%';
+        mark.style.width = (r.end - r.start) / 14.4 + '%';
+        mark.style.top = tracks.indexOf(r.source) * 100 / tracks.length + '%';
+        mark.style.height = 85 / tracks.length + '%';
+        marks.append(mark);
+      }
+      const region = element('span', 'region');
+      region.style.left = at / 14.4 + '%';
+      region.style.width = span / 14.4 + '%';
+      const tip = element('output', 'tip');
+      tip.hidden = true;
+      slider.addEventListener('input', () => {
+        tip.hidden = false;
+        tip.textContent = clock(+slider.value);
+        tip.style.left = clamp(+slider.value / 14.4 - 10, 80) + '%';
+        slider.setAttribute('aria-valuetext', tip.textContent);
+      });
+      slider.addEventListener('change', () => {
+        move(+slider.value, mode === 'hours' || span === 1440 ? 60 : span);
+        root.querySelector('.tr-b-slider')?.focus({ preventScroll: true });
+      });
+      marks.append(region);
+      const ticks = box('bar', ...['00', '04', '08', '12', '16', '20', '24'].map(t => element('span', '', t)));
+      ticks.dir = 'ltr';
+      slider.dir = 'ltr';
+      return box('coverage', marks, slider, tip, ticks);
+    }
+
+    function cueFor(r) {
+      const lines = preview.get(r.id)?.lines || [];
+      return lines[Math.min(lines.length - 1, mode === 'previews' ? line : 0)];
+    }
+    function thumbnail(parent, r) {
+      const src = r.seg?.visual?.thumb_url || preview.get(r.id)?.image;
+      if (!src || !src.startsWith('/app/transcripts/')) return;
+      const img = element('img', 'photo');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', () => img.remove(), { once: true });
+      img.src = src;
+      parent.append(img);
+    }
+    function tile(r, style, keep = false) {
+      const b = button('', () => open(r, keep), style);
+      if (choice(r)) b.setAttribute('aria-current', 'true');
+      b.dataset.kind = r.kind;
+      b.dataset.row = r.id;
+      function paint() {
+        const cue = cueFor(r);
+        const data = preview.get(r.id);
+        const time = element('time', 'clock', cue?.clock
+          ? cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4) : segmentClock(r));
+        const icon = element('span', 'glyph');
+        const glyph = { audio: 'audio-lines', screen: 'monitor', both: 'monitor', glow: 'sparkles',
+          location: 'satellite-dish', body: 'activity', browser: 'book-open', image: 'eye' }[r.kind] || 'file-text';
+        icon.innerHTML = window.ConveyIcons.svg(glyph);
+        icon.setAttribute('aria-hidden', 'true');
+        const label = element('span', 'source', r.label);
+        const words = element('span', 'words');
+        if (data?.incomplete || data?.state === 'failed') {
+          words.append(element('small', 'by', host.stateLabel(r.seg) || render('missing')));
+        }
+        if (cue?.by) words.append(element('small', 'by', cue.by));
+        words.append(element('span', 'cue', cue?.text || r.title || (data ? render('missing') : '')));
+        const media = element('span', 'media');
+        media.append(icon);
+        thumbnail(media, r);
+        if (style === 'thumb') b.replaceChildren(media, time);
+        else if (style === 'card') b.replaceChildren(box('lead', icon, time), media, words, label);
+        else b.replaceChildren(time, media, box('copy', label, words));
+      }
+      paint();
+      if (r.seg && style !== 'thumb') slots.set(b, { r, paint });
+      return b;
+    }
+
+    function lineControls() {
+      const bar = root.querySelector('.tr-b-lines');
+      if (!bar) return;
+      const count = shown.reduce((max, r) => Math.max(max, preview.get(r.id)?.lines.length || 0), 0);
+      bar.hidden = count < 2;
+      if (bar.hidden) return;
+      const step = delta => {
+        line = clamp(line + delta, count - 1);
+        writeAddress();
+        for (const { paint } of slots.values()) paint();
+        lineControls();
+        const buttons = bar.querySelectorAll('button');
+        (buttons[delta > 0 ? 1 : 0].disabled ? bar.querySelector('button:not(:disabled)') : buttons[delta > 0 ? 1 : 0]).focus();
+      };
+      bar.replaceChildren(arrow('before', -1, step, line === 0),
+        element('span', '', render('line', { line: String(Math.min(line + 1, count)), total: String(count) })),
+        arrow('after', 1, step, line >= count - 1));
+    }
+
+    function cancelPreviews() {
+      controller?.abort();
+      observer?.disconnect();
+      ctx.clearTimeout(batchTimer);
+      slots.clear();
+    }
+    // Visible tiles share a batch, even when the same picture occurs on the
+    // strip and in the list. Scrolling queues the next batch, never a fan-out.
+    function watchTiles() {
+      controller = new AbortController();
+      const { signal } = controller;
+      const pending = new Map();
+      let busy = false;
+      const error = root.querySelector('.tr-b-failed');
+      const syncError = () => {
+        error.hidden = ![...slots.values()].some(({ r }) => failures.has(r.id));
+      };
+      async function flush() {
+        if (busy || signal.aborted) return;
+        const needed = [...new Set(pending.values())].filter(r => !preview.has(r.id) && !failures.has(r.id));
+        if (!needed.length) return;
+        const request = needed.slice(0, batchLimit);
+        busy = true;
+        try {
+          const result = await readPreviews(host, displayDay, request, signal);
+          if (signal.aborted) return;
+          for (const r of request) {
+            if (result.has(r.id)) preview.set(r.id, result.get(r.id));
+            else failures.add(r.id);
+          }
+          for (const { r, paint } of slots.values()) if (request.includes(r)) paint();
+          lineControls();
+        } catch (err) {
+          if (signal.aborted) return;
+          for (const r of request) failures.add(r.id);
+          console.warn('transcripts: preview batch failed', err);
+        } finally {
+          busy = false;
+          if (!signal.aborted) {
+            syncError();
+            if (pending.size) batchTimer = ctx.setTimeout(flush, 20);
+          }
+        }
+      }
+      observer = new IntersectionObserver(entries => {
+        if (signal.aborted) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) pending.set(entry.target, slots.get(entry.target).r);
+          else pending.delete(entry.target);
+        }
+        ctx.clearTimeout(batchTimer);
+        batchTimer = ctx.setTimeout(flush, 60);
+      }, { rootMargin: '80px' });
+      for (const [el, { r }] of slots) if (!preview.has(r.id)) observer.observe(el);
+      syncError();
+      lineControls();
+    }
+    function hours(data, compact = false) {
+      const grid = box('hours');
+      for (let hour = 0; hour < 24; hour++) {
+        const m = hour * 60;
+        const set = data.filter(r => inWindow(r, m, m + 60));
+        const cell = button('', () => move(m, 60), 'hour');
+        const title = box('bar', element('time', '', clock(m)), element('span', 'count', set.length));
+        cell.append(title);
+        if (cursor >= m && cursor < m + 60) cell.setAttribute('aria-current', 'true');
+        const clue = set.find(r => r.photo) || set[0];
+        if (clue) {
+          const hint = box('hint');
+          const paint = () => {
+            hint.replaceChildren(element('span', 'cue', cueFor(clue)?.text || clue.title || clue.label));
+            thumbnail(hint, clue);
+          };
+          paint();
+          if (!compact && clue.seg && !clue.photo) slots.set(cell, { r: clue, paint });
+          cell.append(hint);
+        } else cell.classList.add('tr-b-quiet');
+        grid.append(cell);
+      }
+      return grid;
+    }
+    function ledger(data, incomplete) {
+      const list = box(mode === 'previews' ? 'cards' : 'list');
+      let end = at;
+      const gap = (from, to) => element('div', 'break', clock(from) + ' – ' + clock(to));
+      for (const r of shown) {
+        if (r.start - end >= 10 && !incomplete) list.append(gap(end, r.start));
+        list.append(tile(r, mode === 'list' ? 'row' : 'card'));
+        end = Math.max(end, r.end);
+      }
+      if (!shown.length && !incomplete) {
+        const before = data.filter(r => r.start < at).at(-1);
+        const after = data.find(r => r.start >= at + span);
+        const blank = box('blank', element('p', '', render(lane ? 'filtered' : 'gap')));
+        if (before) blank.append(button(render('past', { time: segmentClock(before) }), () => open(before)));
+        if (after) blank.append(button(render('future', { time: segmentClock(after) }), () => open(after)));
+        if (lane) blank.append(button(render('all'), () => { lane = ''; filterChanged(); }));
+        list.append(blank);
+      }
+      return list;
+    }
+    async function compare() {
+      weekRead?.abort();
+      weekRead = new AbortController();
+      const { signal } = weekRead;
+      const params = new URLSearchParams({ from_min: at, to_min: at + span });
+      if (lane) params.set('stream', lane);
+      if (!dialog.open) showDialog('week');
+      detail.replaceChildren(element('p', '', render('loading')));
+      try {
+        const response = await host.read('/app/transcripts/api/browser/compare/' + displayDay + '?' + params, { signal });
+        if (signal.aborted) return;
+        detail.replaceChildren(element('p', '', windowText()));
+        for (const d of response.days) {
+          const b = button('', () => {
+            dialog.close();
+            if (displayDay === d.day) return;
+            const url = new URL(window.location.href);
+            url.searchParams.delete('stream');
+            url.searchParams.set('view', 'list');
+            const href = '/app/transcripts/' + d.day + url.search;
+            if (!window.solRouter?.navigate?.(href)) window.location.href = href;
+          }, 'option');
+          const title = window.DateNav.controlLabel(d.day);
+          const cues = box('copy', element('b', '', title), element('span', 'source', d.count ? String(d.count) : render('none')));
+          for (const c of d.cues || []) {
+            const by = provenance(c);
+            if (by) cues.append(element('small', 'by', by));
+            cues.append(element('span', 'cue', c.text));
+          }
+          b.append(cues);
+          if (d.visual?.thumb_url) {
+            const media = box('media');
+            thumbnail(media, { seg: d });
+            b.append(media);
+          }
+          detail.append(pressed(b, d.day === displayDay));
+        }
+      } catch (err) {
+        if (!signal.aborted) detail.replaceChildren(element('p', '', err.serverMessage || render('compareerror')),
+          button(render('retry'), compare));
+      }
+    }
+
+    function step(delta) {
+      const list = pool().filter(r => r.seg);
+      const i = current ? list.findIndex(choice) : delta < 0 ? list.length : -1;
+      if (list[i + delta]) open(list[i + delta]);
+    }
+    function readerControls() {
+      const list = pool().filter(r => r.seg);
+      const index = list.findIndex(choice);
+      nav.hidden = nearby.hidden = !current;
+      wrap.classList.toggle('tr-has-entry', !!current);
+      wrap.classList.toggle('tr-reading', !!current && reading);
+      if (!current) return;
+      nav.replaceChildren(button(render('back'), back, 'back'),
+        arrow('prev', -1, step, index <= 0), arrow('next', 1, step, index < 0 || index >= list.length - 1));
+      nearby.replaceChildren();
+      if (current.start === null) return;
+      const others = rows.filter(r => !choice(r) && inWindow(r, cursor, cursor + 1));
+      if (others.length) {
+        const group = element('details');
+        group.append(element('summary', '', render('at', { time: clock(cursor) }) + ' · ' + render('nearby') + ' (' + others.length + ')'));
+        for (const r of others) group.append(tile(r, 'row', true));
+        nearby.append(group);
+      }
+    }
+
+    function remember() {
+      const list = root.querySelector('.tr-b-scroll');
+      const strip = root.querySelector('.tr-b-strip');
+      if (list && list.clientHeight) scroll = list.scrollTop;
+      if (strip && strip.clientWidth) stripLeft = strip.scrollLeft;
+    }
+
+    function draw(reset = false, reveal = false) {
+      if (!active) return;
+      const state = host.state();
+      if (!reset) remember();
+      cancelPreviews();
+      root.replaceChildren();
+      overview.replaceChildren();
+      const ready = state.dayLoad === 'ready';
+      wrap.classList.toggle('tr-b-ready', ready);
+      if (!ready) {
+        nav.hidden = nearby.hidden = true;
+        return;
+      }
+      const data = timed();
+      shown = data.filter(r => inWindow(r, at, at + span));
+      const views = box('views');
+      for (const name of modes) {
+        const b = pressed(button(render(name), () => {
+          mode = name;
+          scroll = 0;
+          writeAddress();
+          draw(true, true);
+          root.querySelector('.tr-b-views [aria-pressed="true"]').focus({ preventScroll: true });
+        }), mode === name);
+        views.append(b);
+      }
+      const source = button(lane ? pool()[0]?.label || lane : render('sources'), pickSource, 'sources');
+      source.append(element('span', 'count', pool().length));
+      root.append(box('bar', pressed(source, !!lane), views), coverage(data));
+
+      if (mode === 'list') {
+        const photos = data.filter(r => r.photo);
+        if (photos.length) {
+          const strip = box('strip');
+          strip.setAttribute('aria-label', render('photos'));
+          for (const r of photos) strip.append(tile(r, 'thumb'));
+          root.append(strip);
+          strip.scrollLeft = stripLeft;
+        }
+      }
+      const shift = delta => move(at + delta * span);
+      if (mode !== 'hours') root.append(box('bar',
+        arrow('earlier', -1, shift, at === 0), button(windowText(), pickTime, 'time'),
+        arrow('later', 1, shift, at + span === 1440)));
+      if (mode === 'previews') root.append(box('lines'));
+      const failed = box('failed', element('span', '', render('previewserror')),
+        button(render('retry'), () => { failures.clear(); draw(); }));
+      failed.hidden = true;
+      root.append(failed);
+      const list = box('scroll');
+      const incomplete = state.locationLoad !== 'ready';
+      if (incomplete) {
+        list.append(state.locationLoad === 'error'
+          ? box('failed', element('span', '', render('locationerror')), button(render('retry'), host.retryLocation))
+          : element('span', 'break', render('loading')));
+      }
+      list.append(mode === 'hours' ? hours(data) : ledger(data, incomplete));
+      const untimed = pool().filter(r => r.start === null);
+      if (untimed.length) {
+        const group = element('details', 'untimed');
+        group.open = untimed.some(choice) || !data.length;
+        group.append(element('summary', '', render('untimed') + ' (' + untimed.length + ')'));
+        for (const r of untimed) group.append(tile(r, 'row'));
+        list.prepend(group);
+      }
+      root.append(list, button(render('week'), compare, 'week'));
+      wrap.classList.toggle('tr-b-map', !current && mode !== 'hours');
+      if (!current && mode !== 'hours') {
+        overview.append(element('p', '', render('prompt')), hours(data, true));
+      }
+      readerControls();
+      list.scrollTop = scroll;
+      const activeTile = list.querySelector('[aria-current="true"]');
+      if (activeTile && reveal && list.clientHeight) list.scrollTop += activeTile.getBoundingClientRect().top - list.getBoundingClientRect().top - 54;
+      const thumb = root.querySelector('.tr-b-thumb[aria-current="true"]');
+      if (thumb && reveal && thumb.clientWidth) thumb.parentNode.scrollLeft = thumb.offsetLeft - thumb.parentNode.clientWidth / 2 + thumb.clientWidth / 2;
+      watchTiles();
+    }
+    function sync(reason) {
+      const data = host.state();
+      const changed = data.day !== displayDay;
+      if (changed || reason === 'history') {
+        displayDay = data.day;
+        if (changed) {
+          dialog.close();
+          preview.clear();
+          failures.clear();
+          scroll = stripLeft = 0;
+          reading = false;
+        }
+        restore();
+      }
+      if (!active) return;
+      collect(data);
+      if (reason === 'refresh') {
+        preview.clear();
+        failures.clear();
+        if (data.selected && !current) {
+          host.clear();
+          writeAddress(false, true);
+        }
+      }
+      if (current) {
+        if (lane && current.source !== lane) lane = '';
+        if (current.start !== null && !inWindow(current, cursor, cursor + 1)) {
+          if (!inWindow(current, at, at + span)) position(current.start);
+          else cursor = Math.max(at, current.start);
+        }
+        reading = true;
+      } else reading = false;
+      if (reason === 'ready' && !new URLSearchParams(window.location.search).has('at')) {
+        const first = timed()[0];
+        position(first?.start ?? host.state().range.start);
+      }
+      draw(changed || reason === 'selection', changed || reason === 'selection' || reason === 'history');
+    }
+    toggle.addEventListener('click', () => {
+      const data = host.state();
+      if (data.picking) return;
+      applyMode(!active);
+      if (active) {
+        collect(data);
+        const length = data.range.end - data.range.start;
+        span = spans.includes(length) ? length : 60;
+        at = clamp(data.range.start, 1440 - span);
+        cursor = current?.start ?? at;
+        if (current?.start != null && !inWindow(current, at, at + span)) position(cursor);
+        reading = !!current;
+        lane = '';
+        mode = 'list';
+        line = 0;
+      }
+      writeAddress(true);
+      host.reload();
+    });
+    ctx.onDispose(() => {
+      cancelPreviews();
+      weekRead?.abort();
+      dialog.close();
+    });
+    return { sync, active: () => active, back, indexMinutes, burst, step };
+  }
+
+  window.TranscriptBrowser = { mount };
+})();

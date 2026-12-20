@@ -4575,6 +4575,223 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   min-height: 44px;
   padding: 8px 14px;
 }
+/* Day browser. Container width is the space left by the dashboard rail. */
+.tr-browse-toggle, :is(#trBrowse, .tr-b-aside, #trBrowseNav, #trBrowseNearby, .tr-b-dialog) button {
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.35;
+  font-weight: 550;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.tr-browse-toggle { color: var(--orange-ink); text-decoration: underline; text-underline-offset: 3px; }
+.tr-wrap:has(.tr-picking) .tr-browse-toggle { display: none; }
+.tr-wrap.tr-browsing {
+  --tr-reserve: 14px;
+  box-sizing: border-box;
+  height: calc(100dvh - var(--tr-reserve));
+  min-height: 530px;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .tr-wrap.tr-browsing {
+    --tr-reserve: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + 8px);
+    padding: 2px 4px;
+  }
+}
+.tr-browsing :is(.tr-timeline,.tr-zoom,.tr-legend,.tr-social-filter,.tr-day-heading,.tr-show,
+  .tr-segment-picker,.tr-head-actions,#trStretchBtn),
+.tr-browsing [hidden]:is(#trBrowse,.tr-b-aside,#trBrowseNav,#trBrowseNearby,.tr-b-failed,.tr-b-lines,.tr-b-tip),
+.tr-browsing:not(.tr-b-ready) #trBrowse { display: none; }
+.tr-browsing .tr-browse-toggle { color: var(--ink); background: var(--panel); text-decoration: none; border: 1px solid var(--hairline); }
+.tr-browsing .tr-day-head {
+  border: none;
+  background: none;
+  margin: 0;
+  padding: 0 4px;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.tr-browsing .tr-day-title { flex: 1; }
+@container (min-width: 510px) {
+  .tr-browsing .tr-day-head { position: absolute; inset: 4px auto auto 4px; max-width: calc(100% - 340px); }
+  .tr-browsing .tr-browse-toggle { order: -1; }
+  .tr-browsing .tr-day-title { background: var(--paper); border-radius: 6px; }
+  .tr-browsing .tr-day-latest { padding: 4px; }
+}
+.tr-browsing .tr-day-zones { margin-bottom: 4px; }
+.tr-browsing .tr-card {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--panel);
+  overflow: hidden;
+}
+.tr-browsing #trContent {
+  grid-column: auto;
+  grid-row: auto;
+  border: none;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 0 14px 14px;
+  gap: 6px;
+  overscroll-behavior: contain;
+  scroll-padding-top: 55px;
+}
+.tr-browsing #trContent > * { flex: none; }
+.tr-browsing #trPanel { padding: 6px 0; overflow-wrap: anywhere; }
+.tr-browsing #trPanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tr-browsing .tr-tabs.visible { flex-wrap: nowrap; overflow-x: auto; padding: 4px 0; }
+.tr-browsing .tr-tab { flex-shrink: 0; }
+.tr-browsing .tr-entry-time { width: auto; min-width: 8ch; white-space: nowrap; }
+.tr-browsing .tr-b-body summary { padding-block: 12px; min-height: 44px; color: var(--ink-soft); cursor:pointer; }
+.tr-browsing .tr-tab.active { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.tr-browsing .tr-b-jump { min-height: 44px; padding: 6px 10px; max-width: 100%; }
+.tr-browsing .tr-title { font-size: 1.05rem; }
+.tr-browsing .tr-copy-stream-btn { width: 44px; height: 44px; }
+.tr-browsing.tr-b-ready:not(.tr-has-entry) #trContent { display: none; }
+.tr-b-aside { display: none; }
+.tr-b-aside p { padding-inline: 8px; color: var(--ink-soft); }
+#trBrowse:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .875rem;
+}
+@container (width < 760px) {
+  .tr-browsing.tr-b-ready:not(.tr-reading) #trContent,
+  .tr-browsing.tr-reading.tr-b-ready #trBrowse:not([hidden]) { display: none; }
+}
+@container (min-width: 760px) {
+  .tr-browsing.tr-b-ready.tr-b-map .tr-b-aside { display: block; padding: 0 10px; overflow: auto; border-inline-start: 1px solid var(--hairline); }
+  .tr-browsing.tr-b-ready.tr-b-map .tr-card,
+  .tr-browsing.tr-b-ready.tr-has-entry .tr-card { grid-template-columns: minmax(360px, 45%) minmax(0, 1fr); }
+  .tr-browsing.tr-b-ready #trContent { border-inline-start: 1px solid var(--hairline-2); }
+}
+.tr-browsing :is(button, input, summary):focus-visible, .tr-browse-toggle:focus-visible {
+  outline: 2px solid var(--orange-ink);
+  outline-offset: -2px;
+}
+.tr-browsing :is(#trBrowse,.tr-b-aside,#trBrowseNav,#trBrowseNearby,.tr-b-dialog) button:disabled { opacity: .44; cursor: default; }
+.tr-browsing :is(#trBrowse,.tr-b-aside,#trBrowseNav,#trBrowseNearby,.tr-b-dialog) :is([aria-pressed=true],[aria-current=true]) {
+  color: var(--orange-ink);
+  background: color-mix(in srgb, var(--orange) 13%, var(--paper));
+  box-shadow: inset 0 -3px var(--orange-ink);
+}
+@media (hover:hover) {
+  .tr-browsing :is(#trBrowse,.tr-b-aside,#trBrowseNav,#trBrowseNearby,.tr-b-dialog) button:enabled:hover { background-color: var(--hairline); }
+}
+.tr-b-bar, .tr-b-views, .tr-b-lines, .tr-b-failed, #trBrowseNav:not([hidden]), .tr-b-lead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#trBrowse > :is(.tr-b-bar,.tr-b-lines,.tr-b-failed) { border-bottom: 1px solid var(--hairline); padding: 2px 6px; }
+#trBrowse .tr-b-sources { display: flex; gap: 5px; align-items: center; flex: 1; max-width: 52%; }
+#trBrowse .tr-b-count { color: var(--ink-soft); font-weight: 400; }
+.tr-b-views { gap: 0; }
+#trBrowse .tr-b-views button { padding-inline: 6px; }
+#trBrowse .tr-b-time { font-weight: 650; font-size: 1.04rem; }
+.tr-browsing :is(#trBrowse,.tr-b-aside,#trBrowseNav,.tr-b-dialog) button.tr-b-arrow { font-size: 1.5rem; }
+#trBrowseNav:not([hidden]) { position: sticky; top: 0; z-index: 2; background: var(--panel); border-bottom: 1px solid var(--hairline); }
+#trBrowseNav .tr-b-back { margin-inline-end: auto; color: var(--orange-ink); }
+.tr-browsing :is(#trBrowseNearby,.tr-b-untimed) summary { cursor: pointer; min-height: 44px; padding: 12px; color: var(--orange-ink); font-size: .9rem; }
+.tr-b-coverage { position: relative; margin: 7px 14px 3px; }
+.tr-b-coverage .tr-b-bar { font-size: .76rem; color: var(--ink-soft); }
+.tr-b-marks {
+  height: 46px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to right, var(--hairline) 0 1px, transparent 1px 16.6667%), var(--panel);
+}
+.tr-b-mark { position: absolute; min-width: 2px; min-height: 1px; background: var(--ink-soft); }
+.tr-b-mark[data-kind=audio] { background: var(--success); }
+.tr-b-mark[data-kind=screen], .tr-b-mark[data-kind=folder] { background: var(--warn); }
+.tr-b-mark[data-kind=both] { background: linear-gradient(var(--success) 50%,var(--warn) 50%); }
+.tr-b-mark[data-kind=body], .tr-b-mark[data-kind=location] { background: var(--danger); }
+.tr-b-mark[data-kind=glow], .tr-b-mark[data-kind=markdown] { background: var(--orange); }
+.tr-b-region { position: absolute; inset-block: 0; box-shadow: inset 0 0 0 2px var(--ink); background: color-mix(in srgb, var(--orange) 18%, transparent); }
+#trBrowse input.tr-b-slider { position: absolute; inset: 0 0 auto; width: 100%; height: 46px; padding: 0; margin: 0; opacity: .01; cursor: ew-resize; }
+.tr-b-coverage:focus-within .tr-b-marks { outline: 2px solid var(--orange-ink); }
+.tr-b-tip { position: absolute; background: var(--ink); color: var(--paper); top: 6px; padding: 6px 9px; border-radius: 6px; pointer-events: none; }
+.tr-b-strip { display: flex; flex: none; overflow-x: auto; gap: 5px; padding: 3px 8px; position: relative; }
+.tr-b-scroll { flex: 1 0 120px; overflow: auto; min-height: 0; overscroll-behavior: contain; }
+.tr-b-media, .tr-b-hint { display: grid; position: relative; place-items: center; overflow: hidden; border-radius: 5px; }
+.tr-b-glyph { color: var(--ink-soft); }
+[data-kind=audio] .tr-b-glyph { color: var(--success); }
+.tr-b-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#trBrowse button.tr-b-thumb { position: relative; min-width: 84px; height: 62px; overflow: hidden; background: var(--panel); padding: 0; }
+.tr-b-thumb .tr-b-media { height: 100%; }
+.tr-b-thumb time { position: absolute; inset-inline-start: 3px; bottom: 3px; color: white; background: #171410df; border-radius: 4px; padding: 1px 5px; font-size: .8rem; }
+#trBrowse .tr-b-thumb[aria-current] { outline: 3px solid var(--orange-ink); outline-offset: -3px; }
+.tr-browsing :is(#trBrowse,#trBrowseNearby) .tr-b-row {
+  width: 100%;
+  text-align: start;
+  display: grid;
+  grid-template-columns: 3.2em 42px minmax(0,1fr);
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid var(--hairline);
+  min-height: 68px;
+  border-radius: 0;
+}
+.tr-b-row .tr-b-media { height: 40px; }
+.tr-b-copy, .tr-b-words { display: grid; min-width: 0; gap: 2px; }
+.tr-b-clock, .tr-b-source, .tr-b-by { font-size: .81rem; color: var(--ink-soft); font-weight: 450; }
+.tr-b-source, .tr-b-cue { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tr-b-cue { font-size: 1rem; color: var(--ink); font-weight: 450; }
+.tr-b-cards, .tr-b-hours { display: grid; gap: 7px; padding: 8px; grid-template-columns: repeat(auto-fit,minmax(min(100%, 145px),1fr)); }
+.tr-b-hours { grid-template-columns: repeat(auto-fit,minmax(min(100%, 95px),1fr)); }
+:is(#trBrowse,.tr-b-aside) :is(.tr-b-card,.tr-b-hour) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  justify-content: space-between;
+  border: 1px solid var(--hairline-2);
+  text-align: start;
+  min-width: 0;
+  min-height: 96px;
+}
+#trBrowse .tr-b-card { min-height: 164px; }
+.tr-b-card .tr-b-media:empty { display: none; }
+.tr-b-card .tr-b-source { min-height: 2.7em; }
+.tr-b-row .tr-b-cue:not(:empty) { min-height: 1.35em; }
+.tr-b-lead { justify-content: flex-start; }
+.tr-b-card .tr-b-media:has(img) { height: 82px; }
+.tr-b-card .tr-b-cue { -webkit-line-clamp: 3; }
+.tr-b-hint { height: 54px; }
+.tr-b-hint .tr-b-cue { font-size: .82rem; }
+:is(#trBrowse,.tr-b-aside) .tr-b-hour.tr-b-quiet:not([aria-current]) { background: var(--panel); }
+.tr-b-break, .tr-b-blank { text-align: center; color: var(--ink-soft); background: var(--panel); padding: 12px; grid-column: 1 / -1; }
+#trBrowse :is(.tr-b-blank button,.tr-b-week) { color: var(--orange-ink); }
+.tr-b-week { background: var(--panel); border-top: 1px solid var(--hairline); }
+.tr-b-dialog { border: 1px solid var(--hairline); padding: 14px; border-radius: 16px; background: var(--paper); color: var(--ink); width: min(92vw, 500px); max-height: 84dvh; }
+.tr-b-dialog::backdrop { background: rgb(0 0 0 / .38); }
+.tr-b-dialog h2 { font-size: 1.15rem; margin: 0; }
+.tr-b-dialog .tr-b-option { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: start; border-bottom: 1px solid var(--hairline); }
+.tr-b-dialog .tr-b-media { width: 84px; height: 62px; flex: none; }
+.tr-b-dialog .tr-b-copy { overflow-wrap: anywhere; }
+.tr-b-dialog input { display: block; min-height: 44px; font-size: 1rem; }
 </style>
 
 <div class="tr-wrap">
@@ -4584,6 +4801,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
       <h1 class="tr-day-heading" data-date-nav-heading></h1>
       <p class="tr-day-latest" id="trDayLatest" hidden></p>
     </div>
+    <button type="button" id="trBrowseToggle" class="tr-browse-toggle" aria-controls="trBrowse">{{journal.window.transcripts.browse.try}}</button>
     <button type="button" id="trStretchBtn" class="tr-stretch-btn" hidden><span data-stretch-icon aria-hidden="true"></span><span data-stretch-label></span></button>
   </div>
   <p class="tr-day-zones" id="trDayZones" hidden></p>
@@ -4608,6 +4826,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
     <button type="button" class="tr-social-chip" data-social-filter="reactions" aria-pressed="false">{{journal.window.transcripts.social.filter.reactions}}</button>
   </div>
   <div class="tr-card">
+    <section id="trBrowse" aria-label="{{journal.window.transcripts.browse.overview}}" hidden></section>
     <!-- Left timeline -->
     <div id="trTimeline" class="tr-timeline" aria-label="{{journal.window.transcripts.accessible.name.day.timeline}}">
       <div class="tr-timeline-label">{{journal.window.transcripts.visible.text.day}}</div>
@@ -4637,6 +4856,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
       <label class="tr-segment-picker" for="trSegmentPicker"><span id="trSegmentPickerLabel">{{journal.window.transcripts.field.label.segments.in.this.range}}</span>
         <select id="trSegmentPicker" disabled><option value="">{{journal.window.transcripts.option.label.choose.a.segment}}</option></select>
       </label>
+      <div class="tr-browse-reader-nav" id="trBrowseNav" hidden></div>
       <div class="tr-header">
         <div>
           <div style="display: flex; align-items: center; gap: 8px;">
@@ -4679,6 +4899,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 	        </div>
 	        <ul class="tr-warning-details" id="trWarningDetails" hidden></ul>
 	      </div>
+      <div id="trBrowseNearby" hidden></div>
       <div class="tr-panel" id="trPanel">
         <div class="surface-state surface-state--loading" role="status">
           <div class="surface-state-spinner" aria-hidden="true"></div>
@@ -4740,4 +4961,5 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   </div>
 </div>
 
+<script src="/app/transcripts/static/day-browser.js"></script>
 <script src="/app/transcripts/static/transcripts.js"></script>

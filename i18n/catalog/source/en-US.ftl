@@ -32243,3 +32243,103 @@ journal.window.thinking.runs.answer.truncated = the model reached its limit befo
 journal.window.backup.history.details = about this backup
 
 journal.window.backup.verification.passed = no problems found in the data checked
+
+journal.window.transcripts.browse.try = try the new look
+
+journal.window.transcripts.browse.original = original view
+
+journal.window.transcripts.browse.list = list
+
+journal.window.transcripts.browse.previews = previews
+
+journal.window.transcripts.browse.hours = hours
+
+journal.window.transcripts.browse.sources = sources
+
+journal.window.transcripts.browse.all = all sources
+
+journal.window.transcripts.browse.week = same time all week
+
+journal.window.transcripts.browse.earlier = earlier window
+
+journal.window.transcripts.browse.later = later window
+
+journal.window.transcripts.browse.time = go to time
+
+journal.window.transcripts.browse.go = go
+
+journal.window.transcripts.browse.quarter = 15 minutes
+
+journal.window.transcripts.browse.half = 30 minutes
+
+journal.window.transcripts.browse.hour = 1 hour
+
+journal.window.transcripts.browse.four = 4 hours
+
+journal.window.transcripts.browse.day = whole day
+
+journal.window.transcripts.browse.choose = choose a time
+
+journal.window.transcripts.browse.before = previous line
+
+journal.window.transcripts.browse.after = next line
+
+journal.window.transcripts.browse.line = preview line { $line } of { $total }
+
+journal.window.transcripts.browse.prev = previous entry
+
+journal.window.transcripts.browse.next = next entry
+
+journal.window.transcripts.browse.back = back to the day
+
+journal.window.transcripts.browse.at = at { $time }
+
+journal.window.transcripts.browse.gap = no entries in this window
+
+journal.window.transcripts.browse.filtered = nothing from this source here
+
+journal.window.transcripts.browse.past = earlier at { $time }
+
+journal.window.transcripts.browse.future = next at { $time }
+
+journal.window.transcripts.browse.untimed = no time recorded
+
+journal.window.transcripts.browse.locationerror = location didn't load
+
+journal.window.transcripts.browse.previewserror = previews didn't load
+
+journal.window.transcripts.browse.missing = no preview
+
+journal.window.transcripts.browse.generated = generated description
+
+journal.window.transcripts.browse.screen = screen text
+
+journal.window.transcripts.browse.close = close
+
+journal.window.transcripts.browse.more = show more
+
+journal.window.transcripts.browse.photos = photos
+
+journal.window.transcripts.browse.nearby = other entries at this time
+
+journal.window.transcripts.browse.overview = day overview
+
+journal.window.transcripts.browse.entries = entries
+
+journal.window.transcripts.browse.loading = loading previews
+
+journal.window.transcripts.browse.compareerror = couldn't compare these days
+
+journal.window.transcripts.browse.unknown = source unknown
+
+journal.window.transcripts.browse.window = time window
+
+journal.window.transcripts.browse.retry = try again
+
+journal.window.transcripts.browse.minute = jump to a minute
+
+journal.window.transcripts.browse.body = body
+
+journal.window.transcripts.browse.none = no entries
+
+journal.window.transcripts.browse.prompt = choose an entry to read it here.

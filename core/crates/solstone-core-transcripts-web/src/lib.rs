@@ -201,6 +201,17 @@ fn router_with_dependencies_and_speech(
         .route("/app/transcripts/", get(shell::root))
         .route("/app/transcripts/workspace", get(shell::workspace))
         .route("/app/transcripts/static/transcripts.js", get(shell::script))
+        .route(
+            "/app/transcripts/static/day-browser.js",
+            get(|| async {
+                Response::builder()
+                    .header(header::CONTENT_TYPE, SCRIPT.content_type)
+                    .body(Body::from(include_str!(
+                        "../assets/transcripts/day-browser.js"
+                    )))
+                    .expect("day browser response builds")
+            }),
+        )
         .route("/app/transcripts/{day}", get(shell::day))
         .route("/app/transcripts/api/open-day", get(shell::open_day))
         .route("/app/transcripts/api/index", get(calendar::index))

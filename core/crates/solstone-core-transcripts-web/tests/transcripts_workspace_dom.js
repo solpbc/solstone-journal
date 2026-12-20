@@ -296,6 +296,10 @@ class Element {
     children.forEach((child) => this.appendChild(typeof child === 'string' ? this.ownerDocument.createTextNode(child) : child));
   }
 
+  prepend(child) { this.insertBefore(child, this.children[0]); }
+  close() { this.open = false; }
+  showModal() { this.open = true; }
+
   replaceChildren(...children) {
     this.children.forEach((child) => { child.parentElement = null; });
     this.children = [];
@@ -804,6 +808,11 @@ function createTranscriptsDOM(options = {}) {
   // the panel with its strip and list that stands in for the transcript.
   const content = doc.createElement('div');
   content.id = 'trContent';
+  card.classList.add('tr-wrap');
+  modalPart('section', 'trBrowse', card, true);
+  modalPart('button', 'trBrowseToggle', card);
+  modalPart('div', 'trBrowseNav', content, true);
+  modalPart('div', 'trBrowseNearby', content, true);
   doc.body.appendChild(content);
   modalPart('button', 'trSelectBtn', doc.body, true);
   const pickPanel = modalPart('div', 'trPickPanel', doc.body, true);
@@ -1008,7 +1017,15 @@ async function createEnvironment(
       });
     }
 
-    if (urlStr.includes('/app/transcripts/api/day/')) {
+    if (urlStr.includes('/api/browser/window/')) {
+      const query = new URL(urlStr, initialUrl).searchParams;
+      const picks = JSON.parse(query.get('picks'));
+      const items = options.previewAnswer ? options.previewAnswer(picks) : picks.map(([stream, key]) => ({
+        stream, key, lines: [{ text: stream }, { text: key }],
+      }));
+      return Promise.resolve(items).then(value => ({ ok: true, status: 200, json: async () => ({ items: value }) }));
+    }
+    if (urlStr.includes('/app/transcripts/api/day/') || urlStr.includes('/api/browser/day/')) {
       if (options.dayReject) {
         return Promise.reject(new Error('Day fetch rejected'));
       }
@@ -1229,7 +1246,12 @@ async function createEnvironment(
     Infinity,
     console: silentConsole,
     encodeURIComponent,
-    IntersectionObserver: class { observe() {} unobserve() {} disconnect() {} },
+    IntersectionObserver: class {
+      constructor(fn) { this.fn = fn; }
+      observe(target) { if (options.visibleTiles) this.fn([{ target, isIntersecting: true }]); }
+      unobserve() {}
+      disconnect() {}
+    },
   };
 
   const solQuestions = [];
@@ -1256,6 +1278,7 @@ async function createEnvironment(
   vm.runInContext(apiSource, context);
   vm.runInContext(drawerSource, context);
   vm.runInContext(viewRuntimeSource, context);
+  vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/transcripts/day-browser.js'), 'utf8'), context);
   vm.runInContext(scriptSource, context);
   let mounted = await vm.runInContext("window.SolViews.mount('transcripts')", context);
 
@@ -4862,6 +4885,53 @@ test('a tick on an unchanged today redraws nothing, and a hidden page does not r
   env.doc.hidden = true;
   await tick();
   assert.strictEqual(dayReads(), reads + 1, 'a hidden page is not read again');
+});
+
+test('browser uses one overview and batches only preview reads, including identical keys on different devices', async () => {
+  const segments = Array.from({ length: 53 }, (_, i) => ({
+    stream: 'source' + i, key: '090000_300', start: '09:00', end: '09:05', types: ['audio'],
+    timing: 'span', start_sec: 32400, end_sec: 32700,
+  }));
+  segments.push({ ...segments[0], stream: 'untimed', timing: 'date_only', start_sec: null, end_sec: null });
+  segments.push({ ...segments[0], stream: 'point', timing: 'moment', start_sec: 36000, end_sec: 36000 });
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=previews&at=540&span=60',
+    'analyzed', false, segments, { visibleTiles: true });
+  const list = () => env.doc.querySelectorAll('.tr-b-card');
+  assert.strictEqual(list().length, 53);
+  assert.strictEqual(env.doc.querySelectorAll('.tr-b-untimed .tr-b-row').length, 1);
+  assert.strictEqual(env.requested.filter(s => s.includes('/api/browser/day/')).length, 1);
+  assert.ok(!env.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/')));
+  const requests = () => env.requested.filter(s => s.includes('/api/browser/window/'));
+  for (let i = 0; i < 100 && requests().length < 3; i++) await new Promise(r => setTimeout(r, 10));
+  const batches = requests().map(u => JSON.parse(new URL(u, env.window.location.href).searchParams.get('picks')));
+  assert.deepStrictEqual(batches.map(a => a.length), [24, 24, 6]);
+  assert.strictEqual(new Set(batches.flat().map(([s]) => s)).size, 54);
+  assert.strictEqual(env.segmentGetRequests.length, 0);
+  env.doc.querySelectorAll('.tr-b-lines button')[1].dispatchEvent({ type: 'click' });
+  assert.strictEqual(requests().length, 3);
+  list()[52].dispatchEvent({ type: 'click' });
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'source52');
+  assert.strictEqual(env.segmentGetRequests.length, 1);
+  env.doc.querySelectorAll('#trBrowse .tr-b-arrow')[1].dispatchEvent({ type: 'click' });
+  assert.strictEqual(list().length, 1);
+  assert.strictEqual(env.window.location.hash, '');
+  assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+  assert.ok(!env.doc.getElementById('trDeleteBtn').classList.contains('visible'));
+  await env.releasePendingSegmentGets('analyzed');
+  assert.strictEqual(getActiveTab(env.doc), null);
+});
+
+test('browser is opt-in, and selecting a location uses the same reader', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false,
+    [{ stream: 'phone', key: '092500_0', start: '09:25', end: '09:25', types: [], timing: 'moment', location_only: true }]);
+  assert.ok(!env.requested.some(s => s.includes('/api/browser/')));
+  env.doc.getElementById('trBrowseToggle').dispatchEvent({ type: 'click' });
+  await env.flushHashchanges();
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('view'), 'list');
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'phone');
+  env.doc.getElementById('trBrowseToggle').dispatchEvent({ type: 'click' });
+  assert.ok(!new URL(env.window.location.href).searchParams.has('view'));
 });
 
 async function run() {
