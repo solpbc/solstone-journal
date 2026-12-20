@@ -3585,7 +3585,7 @@ journal.window.thinking.response.error.key.check.status = no se pudo revisar tu 
 
 journal.window.agents.permission.kind.transactions.label = transacciones
 
-journal.window.agents.permission.kind.transactions.description = recibos, pedidos, reservas, pagos y transferencias.
+journal.window.agents.permission.kind.transactions.description = resúmenes de tus transacciones, sin montos.
 
 journal.window.agents.permission.kind.audio.media.label = incluir audio
 

@@ -4239,7 +4239,7 @@ journal.window.sources.email.connect.use.surface = journal ของคุณใ
 
 journal.window.sources.email.connect.trust.summary = วิธีการทำงานและวิธีเพิกถอน
 
-journal.window.sources.email.connect.trust.surface = รหัสผ่านแอป Google ให้สิทธิ์เข้าถึงบัญชี Google ของคุณทั้งหมด รวมถึงส่งและลบอีเมล journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ติดป้ายกำกับ ย้าย หรือลบอีเมล journal เชื่อมต่อกับ Google โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์
+journal.window.sources.email.connect.trust.surface = รหัสผ่านแอป Google ยังให้แอปส่งและลบอีเมลได้ด้วย journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ติดป้ายกำกับ ย้าย หรือลบอีเมล journal เชื่อมต่อกับ Google โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์
 
 journal.window.sources.email.disconnect.modal.body = ระบบจะลบรหัสผ่านแอปและหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ journal ของคุณจะลบดัชนีส่วนหัวและตัวเลือกที่บันทึกไว้ด้วย ดังนั้นหากเชื่อมต่อใหม่ในภายหลัง คุณจะต้องสแกนกล่องจดหมายและเลือกสิ่งที่จะนำเข้าอีกครั้ง
 
@@ -4487,35 +4487,35 @@ journal.window.sources.email.files.originals.later = สำหรับไฟล
 
 journal.window.sources.email.gmail.disconnect.modal.body = ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การตัดการเชื่อมต่อจะหยุดซิงก์อีเมลที่นี่และนำข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้ออก journal ของคุณจะลบดัชนีส่วนหัวและตัวเลือกที่บันทึกไว้ด้วย ดังนั้นหากเชื่อมต่อใหม่ในภายหลัง คุณจะต้องสแกนกล่องจดหมายและเลือกสิ่งที่จะนำเข้าอีกครั้ง
 
-journal.window.sources.email.gmail.error.denied = ยกเลิกการลงชื่อเข้าใช้ใน Google แล้ว ลองอีกครั้ง หรือใช้รหัสผ่านแอป Google ด้านล่าง
+journal.window.sources.email.gmail.error.denied = ลงชื่อเข้าใช้ด้วย Google ไม่สำเร็จ
 
-journal.window.sources.email.gmail.error.exchange = ลงชื่อเข้าใช้ด้วย Google ไม่สำเร็จ ลองอีกครั้ง หรือใช้รหัสผ่านแอป Google ด้านล่าง
+journal.window.sources.email.gmail.error.exchange = ลงชื่อเข้าใช้ด้วย Google ไม่สำเร็จ ลองอีกครั้ง
 
 journal.window.sources.email.gmail.error.expired = การลงชื่อเข้าใช้ Google ครั้งนั้นหมดอายุ ลองลงชื่อเข้าใช้อีกครั้ง
 
-journal.window.sources.email.gmail.error.network = ตอนนี้เชื่อมต่อกับ Google ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของ journal ของคุณแล้วลองอีกครั้ง
+journal.window.sources.email.gmail.error.network = journal ของคุณตรวจสอบกับ Google ไม่สำเร็จ ลองอีกครั้งภายหลัง
 
 journal.window.sources.email.gmail.error.scope = Google ให้สิทธิ์ต่างจากสิทธิ์ดูอีเมลอย่างเดียว journal ของคุณจึงไม่ได้เก็บข้อมูลการลงชื่อเข้าใช้ ลองอีกครั้งและอนุญาตให้ดูอีเมลอย่างเดียว หรือใช้รหัสผ่านแอป Google ด้านล่าง
 
-journal.window.sources.email.gmail.error.unavailable = journal นี้ไม่ได้เก็บข้อมูลการลงชื่อเข้าใช้ Google ให้เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่างแทน
+journal.window.sources.email.gmail.error.unavailable = การลงชื่อเข้าใช้ Google ใช้งานไม่ได้ที่นี่ คุณใช้รหัสผ่านแอป Google แทนได้
 
 journal.window.sources.email.gmail.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Gmail จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือการลงชื่อเข้าใช้หยุดทำงาน ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การตัดการเชื่อมต่อจะลบดัชนีส่วนหัวด้วย
 
 journal.window.sources.email.gmail.fold.provider = หากคุณเลือกผู้ให้บริการโมเดลภายนอกให้ journal ข้อกำหนดของผู้ให้บริการนั้นจะใช้กับสิ่งที่ journal ส่งให้
 
-journal.window.sources.email.gmail.fold.revoke = การตัดการเชื่อมต่อจะหยุดซิงก์อีเมลที่นี่และนำข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้ออก เมื่อทำได้ journal ของคุณจะขอให้ Google นำสิทธิ์เข้าถึงออก หาก Google นำสิทธิ์ออก journal อื่นของคุณที่ใช้การลงชื่อเข้าใช้ด้วย Google สำหรับบัญชีนี้จะลงชื่อออกด้วย คุณยังนำ solstone ออกได้ในการตั้งค่าการเข้าถึงของบุคคลที่สามในบัญชี Google
+journal.window.sources.email.gmail.fold.revoke = การตัดการเชื่อมต่อจะหยุดซิงก์อีเมลและนำข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้ออก เมื่อทำได้ journal ของคุณจะขอให้ Google นำสิทธิ์เข้าถึงอีเมลของคุณออก คุณยังนำสิทธิ์เข้าถึงของ solstone ออกได้ในบัญชี Google
 
 journal.window.sources.email.gmail.fold.scan = journal ของคุณตรวจกล่องจดหมายผ่านอินเทอร์เฟซอีเมลของ Google เพื่อทำดัชนีส่วนหัวก่อน และเก็บเฉพาะข้อความที่คุณเลือก จะยังไม่มีข้อความเข้า journal ของคุณจนกว่าคุณจะเลือก
 
 journal.window.sources.email.gmail.fold.storage.hardware = ข้อมูลการลงชื่อเข้าใช้ Google ของคุณถูกปิดผนึกด้วยคีย์ที่อยู่ในคอมพิวเตอร์ที่รัน journal จึงเปิดได้เฉพาะบนเครื่องนั้น และไม่รวมอยู่ในข้อมูลสำรอง หากย้ายหรือกู้คืน journal คุณจะต้องลงชื่อเข้าใช้อีกครั้ง โดยอีเมลที่อยู่ใน journal แล้วจะยังอยู่
 
-journal.window.sources.email.gmail.fold.storage.memory = บนคอมพิวเตอร์ที่รัน journal ระบบเก็บข้อมูลการลงชื่อเข้าใช้ Google ไว้เฉพาะขณะ journal ทำงานและไม่เขียนลงดิสก์ คุณจึงต้องลงชื่อเข้าใช้อีกครั้งทุกครั้งที่เริ่มใหม่ รวมถึงหลังอัปเดต อีเมลที่อยู่ใน journal แล้วจะยังอยู่
+journal.window.sources.email.gmail.fold.storage.memory = Google กำหนดให้ใช้พื้นที่จัดเก็บที่มีการปกป้อง journal ของคุณจะเก็บข้อมูลการลงชื่อเข้าใช้นี้ไว้ในหน่วยความจำจนกว่าจะบันทึกได้อย่างปลอดภัยหรือจนกว่า journal จะเริ่มใหม่
 
 journal.window.sources.email.gmail.fold.storage.osstore = ข้อมูลการลงชื่อเข้าใช้ Google ถูกบันทึกโดยใช้การปกป้องบัญชีของคุณจากระบบปฏิบัติการ และไม่รวมอยู่ในข้อมูลสำรอง หากย้ายหรือกู้คืน journal คุณอาจต้องลงชื่อเข้าใช้อีกครั้ง อีเมลที่อยู่ใน journal แล้วจะยังอยู่
 
-journal.window.sources.email.gmail.needed.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Google ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่
+journal.window.sources.email.gmail.needed.alert = ลงชื่อเข้าใช้ด้วย Google อีกครั้งเพื่อซิงก์ต่อ อีเมลที่อยู่ใน journal แล้วจะยังอยู่
 
-journal.window.sources.email.gmail.needed.alert.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่าง
+journal.window.sources.email.gmail.needed.alert.nooffer = เชื่อมต่อด้วยรหัสผ่านแอป Google เพื่อซิงก์ต่อ อีเมลที่อยู่ใน journal แล้วจะยังอยู่
 
 
 
@@ -4523,9 +4523,9 @@ journal.window.sources.email.gmail.needed.memory.password.intro = รหัส�
 
 
 
-journal.window.sources.email.gmail.needed.row = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Google ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งหรือใช้รหัสผ่านแอป
+journal.window.sources.email.gmail.needed.row = ลงชื่อเข้าใช้ด้วย Google อีกครั้งเพื่อซิงก์ต่อ
 
-journal.window.sources.email.gmail.needed.row.nooffer = journal นี้ต้องเชื่อมต่อ Gmail ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal แล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป
+journal.window.sources.email.gmail.needed.row.nooffer = เชื่อมต่อด้วยรหัสผ่านแอป Google เพื่อซิงก์ต่อ
 
 journal.window.sources.email.gmail.password.fold.index = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การลบอีเมลใน Gmail จะนำอีเมลออกจาก journal ของคุณเมื่อกล่องจดหมายซิงก์ หากตัดการเชื่อมต่อหรือรหัสผ่านแอปใช้ไม่ได้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การตัดการเชื่อมต่อจะลบดัชนีส่วนหัวด้วย
 
@@ -4554,7 +4554,7 @@ journal.window.sources.email.gmail.recover.intro.nooffer = ข้อความ
 
 journal.window.sources.email.gmail.recover.saved = เชื่อมต่อด้วยรหัสผ่านแอปแล้ว
 
-journal.window.sources.email.gmail.recover.scope = รหัสผ่านแอป Google ให้สิทธิ์เข้าถึงบัญชี Google ของคุณทั้งหมด รวมถึงส่งและลบอีเมล แต่ journal ของคุณอ่านอย่างเดียว
+journal.window.sources.email.gmail.recover.scope = รหัสผ่านแอป Google ยังให้แอปส่งและลบอีเมลได้ด้วย journal ของคุณอ่านอย่างเดียว
 
 journal.window.sources.email.gmail.recover.submit = เชื่อมต่อด้วยรหัสผ่านแอป
 
@@ -4564,9 +4564,9 @@ journal.window.sources.email.gmail.sign.in = ลงชื่อเข้าใ�
 
 journal.window.sources.email.gmail.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้ Google…
 
-journal.window.sources.email.gmail.signout.warning = เมื่อทำได้ journal ของคุณจะขอให้ Google นำสิทธิ์การเข้าถึงออก หาก Google นำสิทธิ์ออก จะเป็นการลงชื่อออกจาก journal อื่นของคุณที่ใช้การลงชื่อเข้าใช้ด้วย Google สำหรับบัญชีนี้ด้วย
+journal.window.sources.email.gmail.signout.warning = เมื่อทำได้ journal ของคุณจะขอให้ Google นำสิทธิ์ของ solstone ในการเข้าถึงกล่องจดหมายนี้ออก
 
-journal.window.sources.email.gmail.stopped.alert = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว จึงไม่มีข้อความใหม่เข้ามา อาจเกิดขึ้นหากคุณตัดการเชื่อมต่อบัญชี Google นี้ใน journal อื่น เปลี่ยนรหัสผ่าน Google หรือนำสิทธิ์เข้าถึงออกใน Google หรือหาก Google หยุดอนุญาตให้ solstone ลงชื่อเข้าใช้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.gmail.stopped.alert = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งเพื่อซิงก์ต่อ
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว จึงไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่างเพื่อซิงก์ต่อ
 
@@ -4580,13 +4580,13 @@ journal.window.sources.email.gmail.switch.action = เปลี่ยนเป�
 
 journal.window.sources.email.gmail.switch.body = เปลี่ยน { $account } จากรหัสผ่านแอปเป็นการลงชื่อเข้าใช้ Google แบบดูอย่างเดียว journal ของคุณจะลบรหัสผ่านแอปที่บันทึกไว้ ข้อความที่อยู่ใน journal แล้วและตัวเลือกปัจจุบันจะคงเดิม
 
-journal.window.sources.email.gmail.switch.error.account = คุณลงชื่อเข้าใช้ { $actual } แทน { $expected } รหัสผ่านแอปยังใช้ได้ ลงชื่อเข้าใช้ด้วย { $expected } เพื่อเปลี่ยนวิธีเชื่อมต่อกล่องจดหมายนี้ หรือตัดการเชื่อมต่อก่อนหากจะเชื่อมต่อกล่องจดหมายอื่น
+journal.window.sources.email.gmail.switch.error.account = คุณลงชื่อเข้าใช้ { $actual } แล้ว ลงชื่อเข้าใช้ด้วย { $expected } เพื่อเปลี่ยนวิธีเชื่อมต่อกล่องจดหมายนี้
 
-journal.window.sources.email.gmail.switch.error.denied = ยกเลิกการลงชื่อเข้าใช้ใน Google แล้ว รหัสผ่านแอปของคุณยังใช้ได้
+journal.window.sources.email.gmail.switch.error.denied = ลงชื่อเข้าใช้ด้วย Google ไม่สำเร็จ
 
-journal.window.sources.email.gmail.switch.error.failed = เปลี่ยนเป็นการลงชื่อเข้าใช้ Google ไม่สำเร็จ รหัสผ่านแอปยังใช้ได้ ลองอีกครั้ง
+journal.window.sources.email.gmail.switch.error.failed = เปลี่ยนวิธีเชื่อมต่อไม่สำเร็จ ตรวจสอบว่ากล่องจดหมายของคุณเชื่อมต่ออยู่อย่างไรก่อนลองอีกครั้ง
 
-journal.window.sources.email.gmail.switch.error.scope = Google ให้สิทธิ์ต่างจากสิทธิ์ดูอีเมลอย่างเดียว journal ของคุณจึงเก็บรหัสผ่านแอปไว้ ลองอีกครั้งและอนุญาตให้ดูอีเมลอย่างเดียว
+journal.window.sources.email.gmail.switch.error.scope = journal ของคุณต้องใช้สิทธิ์ดูอีเมลอย่างเดียว ลองอีกครั้งและอนุญาตเฉพาะสิทธิ์นั้น
 
 journal.window.sources.email.gmail.switch.heading = เปลี่ยนเป็นลงชื่อเข้าใช้ด้วย Google
 
@@ -4616,7 +4616,7 @@ journal.window.sources.email.imap.row.attention.general = ต้องตรว�
 
 journal.window.sources.email.imap.row.attention.imap = ตอนนี้เซิร์ฟเวอร์อีเมลของคุณไม่อนุญาตให้เข้าถึง IMAP จึงไม่มีข้อความใหม่เข้ามา
 
-journal.window.sources.email.imap.row.attention.needed = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา
+journal.window.sources.email.imap.row.attention.needed = ลงชื่อเข้าใช้อีกครั้งเพื่อซิงก์ต่อ
 
 
 journal.window.sources.email.imap.row.attention.oauth = ต้องต่ออายุการลงชื่อเข้าใช้อีเมล ตอนนี้ไม่มีข้อความใหม่เข้ามา
@@ -4653,7 +4653,7 @@ journal.window.sources.email.oauth.error.imap = ลงชื่อเข้า�
 
 journal.window.sources.email.oauth.error.unavailable = ตอนนี้เริ่มลงชื่อเข้าใช้กับผู้ให้บริการอีเมลนี้ไม่ได้ ลองอีกครั้ง
 
-journal.window.sources.email.oauth.needed.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้อีเมลใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ลงชื่อเข้าใช้อีกครั้งเพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal แล้วจะยังอยู่
+journal.window.sources.email.oauth.needed.alert = ลงชื่อเข้าใช้อีกครั้งเพื่อซิงก์ต่อ อีเมลที่อยู่ใน journal แล้วจะยังอยู่
 
 
 journal.window.sources.email.oauth.open.again = เปิดหน้าลงชื่อเข้าใช้อีกครั้ง
@@ -4818,7 +4818,7 @@ journal.window.sources.email.steady.fact.connected.google.sub = สิทธิ�
 
 journal.window.sources.email.steady.fact.connected.password = รหัสผ่านแอป
 
-journal.window.sources.email.steady.fact.connected.password.sub = สิทธิ์เข้าถึงบัญชี Google เต็มรูปแบบ (journal ของคุณอ่านอย่างเดียว)
+journal.window.sources.email.steady.fact.connected.password.sub = journal ของคุณอ่านอย่างเดียว แม้รหัสผ่านแอปจะอนุญาตให้ส่งและลบอีเมลได้ด้วย
 
 journal.window.sources.email.steady.fact.deleted = คุณลบแล้ว
 
@@ -6955,9 +6955,9 @@ journal.window.sources.email.microsoft.stopped.row = Microsoft หยุดก�
 
 journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft หยุดการลงชื่อเข้าใช้นี้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.email.microsoft.needed.row = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้ง
+journal.window.sources.email.microsoft.needed.row = ลงชื่อเข้าใช้ด้วย Microsoft อีกครั้งเพื่อซิงก์ต่อ
 
-journal.window.sources.email.microsoft.needed.row.nooffer = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.microsoft.needed.row.nooffer = การซิงก์อีเมลพักอยู่ การลงชื่อเข้าใช้ Microsoft ใช้งานไม่ได้ใน journal เวอร์ชันนี้
 
 
 
@@ -6969,9 +6969,9 @@ journal.window.sources.email.microsoft.stopped.alert = Microsoft หยุดก
 
 journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft หยุดการลงชื่อเข้าใช้นี้แล้ว จึงไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การลงชื่อเข้าใช้ Microsoft ใช้งานไม่ได้ใน journal เวอร์ชันนี้ คุณเก็บสิ่งที่มีอยู่ใน journal ไว้ต่อได้ หรือตัดการเชื่อมต่อเพื่อเชื่อมต่อกล่องจดหมายอื่น
 
-journal.window.sources.email.microsoft.needed.alert = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.microsoft.needed.alert = ลงชื่อเข้าใช้ด้วย Microsoft อีกครั้งเพื่อซิงก์ต่อ อีเมลที่อยู่ใน journal แล้วจะยังอยู่
 
-journal.window.sources.email.microsoft.needed.alert.nooffer = journal นี้ต้องให้คุณลงชื่อเข้าใช้ Microsoft ใหม่ อาจเกิดขึ้นหลังย้ายหรือกู้คืน journal หรือเมื่อคอมพิวเตอร์ที่รัน journal รีเซ็ตการปกป้องที่ใช้เก็บข้อมูลการลงชื่อเข้าใช้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การลงชื่อเข้าใช้ Microsoft ใช้งานไม่ได้ใน journal เวอร์ชันนี้ คุณเก็บสิ่งที่มีอยู่ใน journal ไว้ต่อได้ หรือตัดการเชื่อมต่อเพื่อเชื่อมต่อกล่องจดหมายอื่น
+journal.window.sources.email.microsoft.needed.alert.nooffer = การซิงก์อีเมลพักอยู่ การลงชื่อเข้าใช้ Microsoft ใช้งานไม่ได้ใน journal เวอร์ชันนี้ อีเมลที่อยู่ใน journal แล้วจะยังอยู่
 
 
 

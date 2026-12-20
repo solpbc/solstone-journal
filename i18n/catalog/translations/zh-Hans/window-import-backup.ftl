@@ -115,11 +115,11 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-       *[other] 这会永久删除你的备份，包括只保存在这份备份里的较早原始文件（{ $days } 天，{ $backup_size }）。如果想保存它们，先恢复。
+       *[other] 你的备份保存着较早原始文件的唯一副本（{ $days } 天，{ $backup_size }），所以你的 journal 暂时不会删除这份备份。先恢复这些文件，再回来关闭并删除你的备份。
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-       *[other] 这会永久删除你的备份，包括只保存在这份备份里的较早原始文件（{ $days } 天，{ $backup_size }）。如果想保存它们，先恢复。在这里删除这份备份，不会改变服务门户里的任何内容。
+       *[other] 你的备份保存着较早原始文件的唯一副本（{ $days } 天，{ $backup_size }），所以你的 journal 暂时不会删除这份备份。先恢复这些文件，再回来关闭并删除你的备份。在这里删除这份备份，不会改变服务门户里的任何内容。
     }
 
 journal.window.backup.copy.action.labels.backup.now = 立即备份
@@ -376,11 +376,11 @@ journal.window.backup.copy.management.teardown.confirm.action = 删除备份
 
 journal.window.backup.copy.management.teardown.confirm.prompt = 输入 delete 以确认
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。如果有，删除这份备份就会把它们永久删除。在这里删除这份备份，不会改变服务门户里的任何内容。
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。删除任何内容前，它会再次检查；如果有原始文件只保存在这份备份里，或者仍然无法检查，它就会停止。否则，这会永久删除你的加密备份，并停止新的备份。你的 journal 保持原样。在这里删除这份备份，不会改变服务门户里的任何内容。
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = 这会永久删除你的加密备份，并停止新的备份。你的 journal 保持原样。在这里删除这份备份，不会改变服务门户里的任何内容。
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。如果有，删除这份备份就会把它们永久删除。
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。删除任何内容前，它会再次检查；如果有原始文件只保存在这份备份里，或者仍然无法检查，它就会停止。否则，这会删除你的加密备份，并停止新的备份，不过旧版本或锁定的副本可能会留在你的存储提供商那里，直到你在那里清除它们。你的 journal 保持原样。
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = 这会删除你的加密备份，并停止新的备份，但较早的版本或已锁定的副本可能会留在你的存储提供商那里，直到你在那里清除它们。你的 journal 保持原样。
 
@@ -2301,7 +2301,7 @@ journal.window.import.guide.day.one.copy = 保留原始文件会保存整个 { $
 
 journal.window.import.guide.day.one.export = 在 { $slot1 } 中将 journal 导出为 { $slot2 }，并包含你想导入的媒体。保持导出文件为压缩包。
 
-journal.window.import.guide.day.one.review = 在 solstone 应用中打开这个 { $slot1 }。你的 journal 检查完后，选择一个日期范围，就能看到这次导入会更改多少天、大约消耗多少次思考。
+journal.window.import.guide.day.one.review = 在下方上传这个 { $slot1 }。你的 journal 检查完后，选择一个日期范围，就能看到这次导入会更改多少天。
 
 journal.window.import.guide.daylio.export = 在 { $slot1 } 中打开 { $slot2 }，进入 { $slot3 }，然后选择 { $slot4 }。
 
@@ -3215,7 +3215,7 @@ journal.window.import.scope.blog.export = 博客导出
 
 journal.window.import.scope.calendar.file = 日历文件
 
-journal.window.import.scope.desktop.export.zip = 导出 ZIP · 仅限电脑
+journal.window.import.scope.desktop.export.zip = 导出 ZIP · 最好在电脑上
 
 journal.window.import.scope.document.file = 文档
 

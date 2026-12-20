@@ -1228,7 +1228,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e747
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6c6162656c = raw transaction rows
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e732e6465736372697074696f6e = summaries of your transactions, without amounts.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e732e6465736372697074696f6e = résumés de tes transactions, sans les montants.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e732e6c6162656c = transactions
 
@@ -2533,13 +2533,15 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e64657374696e6174696
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
-   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
+    [one] ta sauvegarde contient la seule copie de { $days } jour de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde.
+    [many] ta sauvegarde contient la seule copie de { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde.
+   *[other] ta sauvegarde contient la seule copie de { $days } jours de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e686f737465642e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
-   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
+    [one] ta sauvegarde contient la seule copie de { $days } jour de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+    [many] ta sauvegarde contient la seule copie de { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+   *[other] ta sauvegarde contient la seule copie de { $days } jours de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e6261636b75702e6e6f77 = sauvegarder maintenant
@@ -2796,11 +2798,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = saisis "delete" pour confirmer
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. il vérifie à nouveau avant de supprimer quoi que ce soit et s’arrête si certains sont conservés uniquement là, ou s’il ne peut toujours pas vérifier. sinon, cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. il vérifie à nouveau avant de supprimer quoi que ce soit et s’arrête si certains sont conservés uniquement là, ou s’il ne peut toujours pas vérifier. sinon, cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
 
@@ -14428,7 +14430,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e6578706f7274 = dans { "Day One" }, exporte ton journal en { "JSON" } avec les médias souhaités. garde l’export en archive ZIP.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577 = upload the { "ZIP" } below. once your journal has checked it, choose a date range to see how many days the import will change.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577 = téléverse le { "ZIP" } ci-dessous. une fois que ton journal l’a vérifié, choisis une plage de dates pour voir combien de jours l’importation modifiera.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274 = dans { "Daylio" }, ouvre { "More" }, puis { "Export Entries" }, et choisis { "CSV" }.
 
@@ -15556,7 +15558,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e626c6f672e6578706f7274 
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e63616c656e6461722e66696c65 = fichier calendrier
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e6465736b746f702e6578706f72742e7a6970 = export ZIP · best on computer
+m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e6465736b746f702e6578706f72742e7a6970 = export ZIP · idéal sur ordinateur
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e646f63756d656e742e66696c65 = document
 
@@ -17704,7 +17706,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e74686572652e732
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e74686572652e732e6e6f2e7374726565742e6d61702e746865 = il n’y a pas de plan des rues. les noms sont fournis avec ton journal ou téléchargés par toi. aucun service de cartographie n’est sollicité.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e746f2e72656d6f76652e612e76697369742e6f722e73746179 = to remove a visit or stay, open its day and delete its entries in transcripts. a place lasts as long as a visit or stay at it does.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e746f2e72656d6f76652e612e76697369742e6f722e73746179 = pour retirer une visite ou un séjour, ouvre sa journée et supprime ses entrées dans les transcriptions. un lieu dure tant qu’il reste une visite ou un séjour à cet endroit.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776861742e796f752e63616c6c2e612e706c6163652e61 = le nom que tu donnes à un lieu, dont "domicile" ou "travail", sert à la recherche et à la réflexion de ton journal. un agent qui peut voir les transcriptions de tout ton journal peut le lire.
 
@@ -26476,7 +26478,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73756d6d617279 = comment ça marche et comment révoquer le mot de passe
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = a Google app password can also let an app send and delete mail. your journal only reads and never sends, marks read, labels, moves, or deletes mail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = un mot de passe d’application Google peut aussi permettre à une app d’envoyer et de supprimer des e-mails. ton journal lit seulement les e-mails. il n’en envoie pas, ne les marque pas comme lus, ne les étiquette pas, ne les déplace pas et ne les supprime pas. il se connecte directement à Google, avec sol pbc hors de la connexion et de la synchronisation.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = ton journal utilise les e-mails que tu fais entrer pour la recherche, et les organise et les résume avec le modèle que tu as choisi. les agents ne peuvent les lire que là où tu leur donnes accès. les services facultatifs que tu actives pour tout ton journal traitent les e-mails comme tout le reste de son contenu.
 
@@ -26740,41 +26742,41 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = les messages déjà dans ton journal y restent. la déconnexion arrête la synchronisation des e-mails ici et retire ta connexion Google enregistrée. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = couldn't finish signing in with Google.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = impossible de terminer la connexion avec Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65786368616e6765 = couldn't finish signing in with Google. try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65786368616e6765 = impossible de terminer la connexion avec Google. réessaie.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65787069726564 = cette tentative de connexion avec Google a expiré. essaie de te reconnecter.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e6e6574776f726b = your journal couldn't finish checking with Google. try again later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e6e6574776f726b = ton journal n’a pas pu terminer la vérification auprès de Google. réessaie plus tard.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e73636f7065 = Google a accordé une autorisation différente de la lecture seule des e-mails. Ton journal n’a donc pas gardé la connexion. Réessaie et autorise la lecture seule, ou utilise un mot de passe d’application Google ci-dessous.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = Google sign-in isn't available here. you can use a Google app password instead.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = la connexion Google n’est pas disponible ici. tu peux plutôt utiliser un mot de passe d’application Google.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = si tu as choisi un fournisseur de modèle externe pour ton journal, ses conditions s’appliquent à ce que ton journal lui envoie.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting stops email sync and removes your saved Google sign-in. when it can, your journal asks Google to remove access to your mail. you can also remove solstone's access in your Google account.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = la déconnexion arrête la synchronisation des e-mails et retire ta connexion Google enregistrée. quand il le peut, ton journal demande à Google de retirer l’accès à tes e-mails. tu peux aussi retirer l’accès de solstone dans ton compte Google.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = ton journal utilise l’interface de messagerie de Google pour indexer d’abord les en-têtes de ta boîte mail. il conserve uniquement les messages que tu choisis. rien n’arrive dans ton journal avant ton choix.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6861726477617265 = ta connexion Google est scellée par une clé intégrée à l’ordinateur où tourne ton journal. elle ne s’ouvre que là et reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu te reconnecteras, sans perdre les e-mails déjà dans ton journal.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = Google requires protected storage. your journal keeps this sign-in in memory until it can save it securely or your journal restarts.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = Google exige un stockage protégé. ton journal garde cette connexion en mémoire vive jusqu’à ce qu’il puisse l’enregistrer de façon sécurisée ou que ton journal redémarre.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6f7373746f7265 = ta connexion Google est enregistrée avec la protection de ton compte fournie par ton système d’exploitation. elle reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu devras peut-être te reconnecter. les e-mails déjà présents restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = sign in with Google again to resume syncing. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = reconnecte-toi avec Google pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = connect with a Google app password to resume syncing. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = connecte-toi avec un mot de passe d’application Google pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e70617373776f72642e696e74726f = ton journal garde le mot de passe d’application dans ses paramètres, pour qu’il fonctionne après un redémarrage. tes messages et ton choix restent tels quels.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = sign in with Google again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = reconnecte-toi avec Google pour reprendre la synchronisation.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = connect with a Google app password to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = connecte-toi avec un mot de passe d’application Google pour reprendre la synchronisation.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si le mot de passe d’application cesse de fonctionner, les messages déjà présents restent. la déconnexion retire aussi l’index des en-têtes.
 
@@ -26802,7 +26804,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7361766564 = connexion établie avec un mot de passe d’application.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e73636f7065 = a Google app password can also let an app send and delete mail. your journal only reads.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e73636f7065 = un mot de passe d’application Google peut aussi permettre à une app d’envoyer et de supprimer des e-mails. ton journal ne fait que lire.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = se connecter avec un mot de passe d’application
 
@@ -26812,9 +26814,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = ouverture de la connexion Google...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove solstone's access to this mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = quand il le peut, ton journal demande à Google de retirer l’accès de solstone à cette boîte mail.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = this Google sign-in stopped working. messages already in your journal stay. sign in again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = cette connexion Google ne fonctionne plus. les messages déjà dans ton journal y restent. reconnecte-toi pour reprendre la synchronisation.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c6572742e6e6f6f66666572 = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà dans ton journal y restent. connecte-toi ci-dessous avec un mot de passe d’application Google pour reprendre la synchronisation.
 
@@ -26828,13 +26830,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e737769746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e626f6479 = pour { $account }, passe du mot de passe d’application à la connexion Google en lecture seule. ton journal retire le mot de passe enregistré. les messages déjà dans ton journal et ton choix actuel restent tels quels.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = you signed in to { $actual }. sign in with { $expected } to switch this mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = la connexion s’est faite avec { $actual }. connecte-toi avec { $expected } pour faire le changement pour cette boîte.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e64656e696564 = couldn't finish signing in with Google.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e64656e696564 = impossible de terminer la connexion avec Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6661696c6564 = couldn't finish the switch. check how your mailbox is connected before trying again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6661696c6564 = impossible de terminer le changement. vérifie comment ta boîte mail est connectée avant de réessayer.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e73636f7065 = your journal needs view-only mail access. try again and allow just that permission.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e73636f7065 = ton journal a besoin d’un accès aux e-mails en lecture seule. réessaie et accorde uniquement cette autorisation.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e68656164696e67 = passer à la connexion avec Google
 
@@ -26866,7 +26868,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e696d6170 = ton serveur de messagerie n’autorise pas l’accès IMAP pour l’instant. aucun nouveau message n’arrive.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = sign in again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = reconnecte-toi pour reprendre la synchronisation.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6f61757468 = renouvelle la connexion à ta messagerie. aucun nouveau message n’arrive.
 
@@ -26970,13 +26972,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = ta connexion Microsoft est enregistrée avec la protection de ton compte fournie par ton système d’exploitation. elle reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu devras peut-être te reconnecter. les e-mails déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = sign in with Microsoft again to resume syncing. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = reconnecte-toi avec Microsoft pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = synchronisation des e-mails en pause. la connexion Microsoft n’est pas disponible dans cette version de ton journal. les e-mails déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = sign in with Microsoft again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = reconnecte-toi avec Microsoft pour reprendre la synchronisation.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = synchronisation des e-mails en pause. la connexion Microsoft n’est pas disponible dans cette version de ton journal.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e70617374652e706c616365686f6c646572 = http://localhost:.../auth/callback?...
 
@@ -27050,7 +27052,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e756e617661696c61626c65 = impossible de lancer la connexion avec ce fournisseur pour l’instant. réessaie.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = sign in again to resume syncing. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = reconnecte-toi pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6f70656e2e616761696e = rouvrir la page de connexion
 
@@ -27232,7 +27234,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f7264 = mot de passe d’application
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f72642e737562 = your journal only reads, though the app password also allows sending and deleting mail
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f72642e737562 = ton journal ne fait que lire, mais le mot de passe d’application permet aussi d’envoyer et de supprimer des e-mails
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e64656c65746564 = supprimés par toi
 

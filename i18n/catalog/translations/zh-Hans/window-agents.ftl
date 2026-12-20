@@ -763,7 +763,7 @@ journal.window.agents.permission.kind.shared.description = 其他人在任何空
 
 journal.window.agents.permission.kind.shared.label = 共享记忆
 
-journal.window.agents.permission.kind.transactions.description = 收据、订单、预订、付款和转账。
+journal.window.agents.permission.kind.transactions.description = 你的交易摘要，不含金额。
 
 journal.window.agents.permission.kind.transactions.label = 交易
 

@@ -4441,7 +4441,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = no hay un mapa de call
 
 journal.window.map.visible.text.there.s.no.street.map.the = no hay un mapa de calles. los nombres son los que vinieron con tu diario o los que descargaste, y no se le pide nada a ningún servicio de mapas.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = para quitar una visita o estancia, abre su día y elimina sus segmentos en transcripciones. el lugar se conserva mientras exista un segmento que lo originó.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = para quitar una visita o estancia, abre su día y elimina sus entradas en transcripciones. un lugar se conserva mientras exista una visita o estancia en él.
 
 journal.window.map.visible.text.what.you.call.a.place.a = el nombre que le das a un lugar, incluso casa o trabajo, se usa en la búsqueda y en el razonamiento de tu diario. puede leerlo un agente con acceso a las transcripciones de todo tu diario.
 

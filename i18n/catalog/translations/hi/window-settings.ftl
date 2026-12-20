@@ -4564,7 +4564,7 @@ journal.window.sources.email.connect.use.surface = आपका जर्नल 
 
 journal.window.sources.email.connect.trust.summary = यह कैसे काम करता है और इसे कैसे रद्द करें
 
-journal.window.sources.email.connect.trust.surface = Google का ऐप पासवर्ड आपके Google खाते की पूरी पहुँच देता है, जिसमें ईमेल भेजना और मिटाना भी शामिल है। आपका जर्नल सिर्फ़ पढ़ता है। वह कभी ईमेल भेजता, पढ़ा हुआ चिह्नित करता, लेबल लगाता, ले जाता या मिटाता नहीं है। जर्नल सीधे Google से जुड़ता है। sol pbc साइन इन या सिंक में शामिल नहीं है।
+journal.window.sources.email.connect.trust.surface = Google का ऐप पासवर्ड किसी ऐप को ईमेल भेजने और मिटाने की अनुमति भी दे सकता है। आपका जर्नल सिर्फ़ पढ़ता है। वह कभी ईमेल भेजता, पढ़ा हुआ चिह्नित करता, लेबल लगाता, ले जाता या मिटाता नहीं है। जर्नल सीधे Google से जुड़ता है। sol pbc साइन इन या सिंक में शामिल नहीं है।
 
 journal.window.sources.email.disconnect.modal.body = इससे आपका ऐप पासवर्ड हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपका जर्नल अपना हेडर इंडेक्स और आपका सहेजा गया विकल्प भी हटाता है, इसलिए बाद में फिर कनेक्ट करने पर मेलबॉक्स फिर से स्कैन करना और क्या लाना है यह फिर से चुनना होगा।
 
@@ -4820,35 +4820,35 @@ journal.window.sources.email.files.originals.later = जर्नल में �
 
 journal.window.sources.email.gmail.disconnect.modal.body = आपके जर्नल में पहले से मौजूद संदेश बने रहते हैं। कनेक्शन हटाने पर यहाँ ईमेल सिंक रुकता है और आपका सहेजा गया Google साइन-इन हटता है। आपका जर्नल अपना हेडर इंडेक्स और आपका सहेजा गया विकल्प भी हटाता है, इसलिए बाद में फिर कनेक्ट करने पर मेलबॉक्स फिर से स्कैन करना और क्या लाना है यह फिर से चुनना होगा।
 
-journal.window.sources.email.gmail.error.denied = Google में साइन इन रद्द हो गया। फिर कोशिश करें या नीचे Google का ऐप पासवर्ड इस्तेमाल करें।
+journal.window.sources.email.gmail.error.denied = Google से साइन इन पूरा नहीं हो सका।
 
-journal.window.sources.email.gmail.error.exchange = Google से साइन इन पूरा नहीं हो सका। फिर कोशिश करें या नीचे Google का ऐप पासवर्ड इस्तेमाल करें।
+journal.window.sources.email.gmail.error.exchange = Google से साइन इन पूरा नहीं हो सका। फिर कोशिश करें।
 
 journal.window.sources.email.gmail.error.expired = Google से साइन इन करने की उस कोशिश की अवधि खत्म हो गई। फिर साइन इन करने की कोशिश करें।
 
-journal.window.sources.email.gmail.error.network = Google से अभी संपर्क नहीं हो सका। अपने जर्नल का इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।
+journal.window.sources.email.gmail.error.network = आपका जर्नल Google से जाँच पूरी नहीं कर सका। बाद में फिर कोशिश करें।
 
 journal.window.sources.email.gmail.error.scope = Google ने सिर्फ़ ईमेल देखने की जगह अलग अनुमति दी, इसलिए जर्नल ने साइन-इन नहीं रखा। फिर कोशिश करके सिर्फ़ ईमेल देखने की अनुमति दें, या नीचे Google का ऐप पासवर्ड इस्तेमाल करें।
 
-journal.window.sources.email.gmail.error.unavailable = यह जर्नल Google साइन-इन नहीं रख रहा है। इसके बजाय नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
+journal.window.sources.email.gmail.error.unavailable = यहाँ Google साइन-इन उपलब्ध नहीं है। इसके बजाय Google का ऐप पासवर्ड इस्तेमाल कर सकते हैं।
 
 journal.window.sources.email.gmail.fold.index = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। Gmail में कोई ईमेल मिटाने पर, मेलबॉक्स सिंक होते ही वह जर्नल से हटता है। कनेक्शन हटाने या साइन-इन बंद होने पर जर्नल में पहले से मौजूद संदेश बने रहते हैं। कनेक्शन हटाने पर हेडर इंडेक्स भी हटता है।
 
 journal.window.sources.email.gmail.fold.provider = अगर आपने जर्नल के लिए कोई बाहरी मॉडल प्रदाता चुना है, तो आपका जर्नल उसे जो भेजता है उस पर उसकी शर्तें लागू होती हैं।
 
-journal.window.sources.email.gmail.fold.revoke = कनेक्शन हटाने पर यहाँ ईमेल सिंक रुकता है और सहेजा गया Google साइन-इन हटता है। जब संभव हो, आपका जर्नल Google से पहुँच हटाने को कहता है। Google ऐसा करे, तो आपके वे दूसरे जर्नल भी साइन आउट होते हैं जहाँ आपने इस खाते से Sign in with Google इस्तेमाल किया। Google खाते की तीसरे पक्ष की पहुँच वाली सेटिंग्स में भी solstone हटा सकते हैं।
+journal.window.sources.email.gmail.fold.revoke = कनेक्शन हटाने पर ईमेल सिंक रुकता है और सहेजा गया Google साइन-इन हटता है। जब संभव हो, आपका जर्नल Google से आपके ईमेल तक की पहुँच हटाने को कहता है। अपने Google खाते में भी solstone की पहुँच हटा सकते हैं।
 
 journal.window.sources.email.gmail.fold.scan = आपका जर्नल Google के मेल इंटरफ़ेस से पहले आपके मेलबॉक्स के हेडर का इंडेक्स बनाता है और सिर्फ़ आपके चुने संदेश सहेजता है। आपके चुनाव से पहले जर्नल में कुछ नहीं आता।
 
 journal.window.sources.email.gmail.fold.storage.hardware = आपका Google साइन-इन उस कंप्यूटर में बनी कुंजी से सील होता है जिस पर आपका जर्नल चल रहा है। इसलिए यह सिर्फ़ वहीं खुलता है और बैकअप में शामिल नहीं होता। जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर फिर साइन इन करें। जर्नल में मौजूद ईमेल बने रहते हैं।
 
-journal.window.sources.email.gmail.fold.storage.memory = जर्नल जिस कंप्यूटर पर है, वहाँ वह आपका Google साइन-इन सिर्फ़ चलते समय रखता है और कभी डिस्क पर नहीं लिखता। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करना होगा। जर्नल में पहले से मौजूद ईमेल बने रहते हैं।
+journal.window.sources.email.gmail.fold.storage.memory = Google के लिए सुरक्षित स्टोरेज ज़रूरी है। आपका जर्नल यह साइन-इन तब तक मेमोरी में रखता है, जब तक वह इसे सुरक्षित रूप से सहेज न सके या आपका जर्नल रीस्टार्ट न हो।
 
 journal.window.sources.email.gmail.fold.storage.osstore = आपका Google साइन-इन आपके खाते के लिए ऑपरेटिंग सिस्टम की सुरक्षा के साथ सहेजा जाता है और बैकअप में शामिल नहीं होता। जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर फिर साइन इन करना पड़ सकता है। पहले से मौजूद ईमेल जर्नल में रहते हैं।
 
-journal.window.sources.email.gmail.needed.alert = इस जर्नल के लिए Google से फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.gmail.needed.alert = सिंक फिर शुरू करने के लिए Google से दोबारा साइन इन करें। पहले से मौजूद ईमेल जर्नल में रहते हैं।
 
-journal.window.sources.email.gmail.needed.alert.nooffer = इस जर्नल को Gmail से फिर कनेक्ट करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
+journal.window.sources.email.gmail.needed.alert.nooffer = सिंक फिर शुरू करने के लिए Google के ऐप पासवर्ड से कनेक्ट करें। पहले से मौजूद ईमेल जर्नल में रहते हैं।
 
 
 
@@ -4856,9 +4856,9 @@ journal.window.sources.email.gmail.needed.memory.password.intro = ऐप पा�
 
 
 
-journal.window.sources.email.gmail.needed.row = इस जर्नल के लिए Google से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें या ऐप पासवर्ड इस्तेमाल करें।
+journal.window.sources.email.gmail.needed.row = सिंक फिर शुरू करने के लिए Google से दोबारा साइन इन करें।
 
-journal.window.sources.email.gmail.needed.row.nooffer = इस जर्नल को Gmail से फिर कनेक्ट करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। ऐप पासवर्ड से कनेक्ट करें।
+journal.window.sources.email.gmail.needed.row.nooffer = सिंक फिर शुरू करने के लिए Google के ऐप पासवर्ड से कनेक्ट करें।
 
 journal.window.sources.email.gmail.password.fold.index = आपका जर्नल हेडर का स्थानीय इंडेक्स रखता है ताकि स्कैन जल्दी हो। Gmail में कोई ईमेल मिटाने पर, मेलबॉक्स सिंक होते ही वह जर्नल से हटता है। कनेक्शन हटाने या ऐप पासवर्ड काम करना बंद होने पर जर्नल में पहले से मौजूद संदेश बने रहते हैं। कनेक्शन हटाने पर हेडर इंडेक्स भी हटता है।
 
@@ -4887,7 +4887,7 @@ journal.window.sources.email.gmail.recover.intro.nooffer = आपके सं�
 
 journal.window.sources.email.gmail.recover.saved = ऐप पासवर्ड से कनेक्शन बन गया।
 
-journal.window.sources.email.gmail.recover.scope = Google का ऐप पासवर्ड आपके Google खाते की पूरी पहुँच देता है, जिसमें ईमेल भेजना और मिटाना भी शामिल है। आपका जर्नल सिर्फ़ पढ़ता है।
+journal.window.sources.email.gmail.recover.scope = Google का ऐप पासवर्ड किसी ऐप को ईमेल भेजने और मिटाने की अनुमति भी दे सकता है। आपका जर्नल सिर्फ़ पढ़ता है।
 
 journal.window.sources.email.gmail.recover.submit = ऐप पासवर्ड से कनेक्ट करें
 
@@ -4897,9 +4897,9 @@ journal.window.sources.email.gmail.sign.in = Google से साइन इन �
 
 journal.window.sources.email.gmail.signin.starting = Google साइन-इन खुल रहा है…
 
-journal.window.sources.email.gmail.signout.warning = जब संभव हो, आपका जर्नल Google से पहुँच हटाने का अनुरोध करता है। अगर Google ऐसा करता है, तो इससे आपके वे दूसरे जर्नल भी साइन आउट हो जाते हैं जहाँ आपने इस खाते के लिए Sign in with Google का इस्तेमाल किया था।
+journal.window.sources.email.gmail.signout.warning = जब संभव हो, आपका जर्नल Google से इस मेलबॉक्स तक solstone की पहुँच हटाने का अनुरोध करता है।
 
-journal.window.sources.email.gmail.stopped.alert = यह Google साइन-इन अब काम नहीं कर रहा, इसलिए अब कुछ नया नहीं आ रहा है। ऐसा हो सकता है अगर आपने किसी दूसरे जर्नल में इस Google खाते का कनेक्शन हटाया हो, Google पासवर्ड बदला हो या Google में पहुँच हटाई हो, या Google ने solstone को साइन इन करने देना बंद किया हो। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.gmail.stopped.alert = यह Google साइन-इन अब काम नहीं कर रहा। जर्नल में पहले से मौजूद संदेश बने रहते हैं। सिंक फिर शुरू करने के लिए दोबारा साइन इन करें।
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = यह Google साइन-इन अब काम नहीं कर रहा, इसलिए अब कुछ नया नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। सिंक फिर शुरू करने के लिए नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
 
@@ -4913,13 +4913,13 @@ journal.window.sources.email.gmail.switch.action = Google से साइन �
 
 journal.window.sources.email.gmail.switch.body = { $account } के लिए ऐप पासवर्ड की जगह सिर्फ़ देखने की अनुमति वाले Google साइन-इन पर जाएँ। जर्नल सहेजा हुआ ऐप पासवर्ड हटा देता है। मौजूदा संदेश और आपका विकल्प जस के तस रहते हैं।
 
-journal.window.sources.email.gmail.switch.error.account = आपने { $expected } की जगह { $actual } से साइन इन किया। आपका ऐप पासवर्ड अभी भी चालू है। इस मेलबॉक्स का तरीका बदलने के लिए { $expected } से साइन इन करें। दूसरा मेलबॉक्स जोड़ने के लिए पहले कनेक्शन हटाएँ।
+journal.window.sources.email.gmail.switch.error.account = आपने { $actual } से साइन इन किया। इस मेलबॉक्स का तरीका बदलने के लिए { $expected } से साइन इन करें।
 
-journal.window.sources.email.gmail.switch.error.denied = Google में साइन इन रद्द हो गया। आपका ऐप पासवर्ड अभी भी चालू है।
+journal.window.sources.email.gmail.switch.error.denied = Google से साइन इन पूरा नहीं हो सका।
 
-journal.window.sources.email.gmail.switch.error.failed = Google साइन-इन पर जाना पूरा नहीं हो सका। आपका ऐप पासवर्ड अभी भी चालू है। फिर कोशिश करें।
+journal.window.sources.email.gmail.switch.error.failed = मेलबॉक्स का तरीका बदलना पूरा नहीं हो सका। फिर कोशिश करने से पहले जाँचें कि आपका मेलबॉक्स कैसे कनेक्ट है।
 
-journal.window.sources.email.gmail.switch.error.scope = Google ने सिर्फ़ ईमेल देखने की जगह अलग अनुमति दी, इसलिए जर्नल ने आपका ऐप पासवर्ड रखा। फिर कोशिश करें और सिर्फ़ ईमेल देखने की अनुमति दें।
+journal.window.sources.email.gmail.switch.error.scope = आपके जर्नल को सिर्फ़ ईमेल देखने की पहुँच चाहिए। फिर कोशिश करें और सिर्फ़ वही अनुमति दें।
 
 journal.window.sources.email.gmail.switch.heading = Google से साइन इन पर जाएँ
 
@@ -4951,7 +4951,7 @@ journal.window.sources.email.imap.row.attention.general = सिंक फिर
 
 journal.window.sources.email.imap.row.attention.imap = आपका मेल सर्वर अभी IMAP की अनुमति नहीं दे रहा। नया कुछ नहीं आ रहा है।
 
-journal.window.sources.email.imap.row.attention.needed = इस जर्नल के लिए मेल में फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है।
+journal.window.sources.email.imap.row.attention.needed = सिंक फिर शुरू करने के लिए दोबारा साइन इन करें।
 
 
 journal.window.sources.email.imap.row.attention.oauth = आपके मेल साइन-इन को नया करना होगा। नया कुछ नहीं आ रहा है।
@@ -4990,7 +4990,7 @@ journal.window.sources.email.oauth.error.imap = साइन इन हो ग�
 
 journal.window.sources.email.oauth.error.unavailable = इस मेल प्रदाता से अभी साइन इन शुरू नहीं हो सका। फिर कोशिश करें।
 
-journal.window.sources.email.oauth.needed.alert = इस जर्नल के लिए मेल में फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। सिंक फिर शुरू करने के लिए साइन इन करें। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.oauth.needed.alert = सिंक फिर शुरू करने के लिए दोबारा साइन इन करें। पहले से मौजूद ईमेल जर्नल में रहते हैं।
 
 
 journal.window.sources.email.oauth.open.again = साइन-इन पेज फिर खोलें
@@ -5165,7 +5165,7 @@ journal.window.sources.email.steady.fact.connected.google.sub = सिर्फ�
 
 journal.window.sources.email.steady.fact.connected.password = ऐप पासवर्ड
 
-journal.window.sources.email.steady.fact.connected.password.sub = Google खाते की पूरी पहुँच (आपका जर्नल सिर्फ़ पढ़ता है)
+journal.window.sources.email.steady.fact.connected.password.sub = आपका जर्नल सिर्फ़ पढ़ता है, हालाँकि ऐप पासवर्ड ईमेल भेजने और मिटाने की अनुमति भी देता है
 
 journal.window.sources.email.steady.fact.deleted = आपने मिटाए
 
@@ -7437,9 +7437,9 @@ journal.window.sources.email.microsoft.stopped.row = Microsoft ने यह स
 
 journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft ने यह साइन-इन बंद कर दिया। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
-journal.window.sources.email.microsoft.needed.row = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें।
+journal.window.sources.email.microsoft.needed.row = सिंक फिर शुरू करने के लिए Microsoft से दोबारा साइन इन करें।
 
-journal.window.sources.email.microsoft.needed.row.nooffer = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.microsoft.needed.row.nooffer = ईमेल सिंक रुका है। आपके जर्नल के इस वर्शन में Microsoft साइन-इन उपलब्ध नहीं है।
 
 
 
@@ -7451,9 +7451,9 @@ journal.window.sources.email.microsoft.stopped.alert = Microsoft ने यह �
 
 journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft ने यह साइन-इन बंद कर दिया, इसलिए अब कुछ नया नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपके जर्नल के इस वर्शन में Microsoft साइन-इन उपलब्ध नहीं है। आपके जर्नल में जो है उसे रख सकते हैं, या दूसरा मेलबॉक्स कनेक्ट करने के लिए कनेक्शन हटा सकते हैं।
 
-journal.window.sources.email.microsoft.needed.alert = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.microsoft.needed.alert = सिंक फिर शुरू करने के लिए Microsoft से दोबारा साइन इन करें। पहले से मौजूद ईमेल जर्नल में रहते हैं।
 
-journal.window.sources.email.microsoft.needed.alert.nooffer = इस जर्नल के लिए Microsoft से फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। आपके जर्नल के इस वर्शन में Microsoft साइन-इन उपलब्ध नहीं है। आपके जर्नल में जो है उसे रख सकते हैं, या दूसरा मेलबॉक्स कनेक्ट करने के लिए कनेक्शन हटा सकते हैं।
+journal.window.sources.email.microsoft.needed.alert.nooffer = ईमेल सिंक रुका है। आपके जर्नल के इस वर्शन में Microsoft साइन-इन उपलब्ध नहीं है। पहले से मौजूद ईमेल जर्नल में रहते हैं।
 
 
 

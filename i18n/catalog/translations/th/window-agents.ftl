@@ -763,7 +763,7 @@ journal.window.agents.permission.kind.shared.description = ประสบกา
 
 journal.window.agents.permission.kind.shared.label = ความทรงจำที่แชร์
 
-journal.window.agents.permission.kind.transactions.description = ใบเสร็จ คำสั่งซื้อ การจอง การชำระเงิน และการโอนเงิน
+journal.window.agents.permission.kind.transactions.description = สรุปธุรกรรมของคุณ โดยไม่รวมจำนวนเงิน
 
 journal.window.agents.permission.kind.transactions.label = ธุรกรรม
 

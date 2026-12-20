@@ -4197,7 +4197,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = non c'è una mappa str
 
 journal.window.map.visible.text.there.s.no.street.map.the = non c'è una mappa stradale. i nomi sono quelli forniti con il tuo diario o quelli che hai scaricato. non parte alcuna richiesta a servizi di mappe.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = per rimuovere una visita o permanenza, apri il suo giorno ed elimina i segmenti nelle trascrizioni. il luogo resta finché esiste un segmento da cui proviene.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = per rimuovere una visita o permanenza, apri il suo giorno ed elimina i relativi elementi nelle trascrizioni. un luogo resta finché esiste una visita o permanenza in quel luogo.
 
 journal.window.map.visible.text.what.you.call.a.place.a = il nome che dai a un luogo, anche casa o lavoro, serve alla ricerca e al ragionamento del diario. lo può leggere un agente autorizzato a vedere le trascrizioni di tutto il tuo diario.
 

@@ -4561,7 +4561,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = 没有街道地图。�
 
 journal.window.map.visible.text.there.s.no.street.map.the = 没有街道地图。这些名称是随你的 journal 附带的，或是你下载的，并且不会向任何地图服务索取任何内容。
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = 要移除一次经过或停留，打开发生的那一天，在转写里删除对应的段。只要还有一段来源内容保留着，地点就会保留。
+journal.window.map.visible.text.to.remove.a.visit.or.stay = 要移除一次经过或停留，打开发生的那一天，在转写里删除对应的条目。只要还有在该地点的经过或停留，地点就会保留。
 
 journal.window.map.visible.text.what.you.call.a.place.a = 你对地点的称呼，无论是名字、家还是工作，会用在搜索里，你的 journal 自己的思考也会用到它，而且能看到你整个 journal 里的转写的智能体可以读到它。
 

@@ -5130,7 +5130,7 @@ journal.window.sources.email.connect.use.surface = dein Journal nutzt die E-Mail
 
 journal.window.sources.email.connect.trust.summary = wie das funktioniert und wie du den Zugriff widerrufst
 
-journal.window.sources.email.connect.trust.surface = ein Google-App-Passwort gibt vollen Zugriff auf dein Google-Konto, auch zum Senden und Löschen von E-Mails. Dein Journal liest nur. Es sendet, verschiebt und löscht nie E-Mails, markiert sie nie als gelesen und versieht sie nie mit Labels. Es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
+journal.window.sources.email.connect.trust.surface = ein Google-App-Passwort kann einer App auch erlauben, E-Mails zu senden und zu löschen. dein Journal liest nur. es sendet, verschiebt und löscht nie E-Mails, markiert sie nie als gelesen und versieht sie nie mit Labels. es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
 
 journal.window.sources.email.disconnect.modal.body = dein App-Passwort wird entfernt. neue E-Mails werden nicht mehr abgeglichen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
@@ -5386,35 +5386,35 @@ journal.window.sources.email.files.originals.later = bei Dateien, die schon in d
 
 journal.window.sources.email.gmail.disconnect.modal.body = Nachrichten, die schon in deinem Journal sind, bleiben dort. wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt. dein Journal entfernt außerdem seinen Index der Kopfzeilen und deine gespeicherte Auswahl. wenn du später erneut verbindest, wird dein Postfach neu geprüft und du wählst wieder aus, was übernommen wird.
 
-journal.window.sources.email.gmail.error.denied = die Anmeldung wurde bei Google abgebrochen. Versuch es erneut oder verwende unten ein Google-App-Passwort.
+journal.window.sources.email.gmail.error.denied = die Anmeldung mit Google konnte nicht abgeschlossen werden.
 
-journal.window.sources.email.gmail.error.exchange = die Anmeldung mit Google konnte nicht abgeschlossen werden. Versuch es erneut oder verwende unten ein Google-App-Passwort.
+journal.window.sources.email.gmail.error.exchange = die Anmeldung mit Google konnte nicht abgeschlossen werden. versuch es noch einmal.
 
 journal.window.sources.email.gmail.error.expired = dieser Versuch, dich bei Google anzumelden, ist abgelaufen. Versuch, dich erneut anzumelden.
 
-journal.window.sources.email.gmail.error.network = Google war gerade nicht erreichbar. Prüfe die Internetverbindung deines Journals und versuch es erneut.
+journal.window.sources.email.gmail.error.network = dein Journal konnte die Prüfung bei Google nicht abschließen. versuch es später noch einmal.
 
 journal.window.sources.email.gmail.error.scope = Google hat eine andere Berechtigung als reinen Lesezugriff auf E-Mails erteilt. Deshalb hat dein Journal die Anmeldung nicht behalten. Versuchs erneut und erlaube nur Lesezugriff oder verwende unten ein Google-App-Passwort.
 
-journal.window.sources.email.gmail.error.unavailable = dieses Journal behält keine Google-Anmeldung. Verbinde es stattdessen unten mit einem Google-App-Passwort.
+journal.window.sources.email.gmail.error.unavailable = die Google-Anmeldung ist hier nicht verfügbar. du kannst stattdessen ein Google-App-Passwort verwenden.
 
 journal.window.sources.email.gmail.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
 journal.window.sources.email.gmail.fold.provider = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
 
-journal.window.sources.email.gmail.fold.revoke = wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt. wenn möglich, bittet dein Journal Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du für dieses Konto die Anmeldung mit Google verwendet hast. du kannst solstone auch in den Einstellungen für Drittanbieterzugriff deines Google-Kontos entfernen.
+journal.window.sources.email.gmail.fold.revoke = wenn du die Verbindung trennst, wird der E-Mail-Abgleich gestoppt und deine gespeicherte Google-Anmeldung entfernt. wenn möglich, bittet dein Journal Google, den Zugriff auf deine E-Mails zu entfernen. du kannst den Zugriff von solstone auch in deinem Google-Konto entfernen.
 
 journal.window.sources.email.gmail.fold.scan = dein Journal prüft dein Postfach über die Mail-Schnittstelle von Google und indiziert zuerst die Kopfzeilen. Es speichert nur die Nachrichten, die du auswählst. Vor deiner Auswahl gelangt nichts in dein Journal.
 
 journal.window.sources.email.gmail.fold.storage.hardware = deine Google-Anmeldung ist mit einem Schlüssel versiegelt, der im Computer deines Journals eingebaut ist. Sie lässt sich nur dort öffnen und wird nicht in Sicherungen aufgenommen. Wenn du dein Journal umziehst oder wiederherstellst, meldest du dich erneut an. E-Mails, die schon in deinem Journal sind, gehen dabei nicht verloren.
 
-journal.window.sources.email.gmail.fold.storage.memory = auf dem Computer, auf dem dein Journal läuft, behält es deine Google-Anmeldung nur, solange es läuft, und schreibt sie nie auf das Laufwerk. Deshalb meldest du dich nach jedem Neustart erneut an, auch nach Aktualisierungen. E-Mails, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.gmail.fold.storage.memory = Google verlangt eine geschützte Speicherung. dein Journal behält diese Anmeldung im Arbeitsspeicher, bis es sie sicher speichern kann oder dein Journal neu startet.
 
 journal.window.sources.email.gmail.fold.storage.osstore = deine Google-Anmeldung wird mit dem Kontoschutz deines Betriebssystems gespeichert und nicht in Sicherungen aufgenommen. Wenn du dein Journal umziehst oder wiederherstellst, musst du dich möglicherweise erneut anmelden. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.gmail.needed.alert = dieses Journal braucht eine neue Google-Anmeldung. Das kann nach einem Umzug oder einer Wiederherstellung passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem die Anmeldung gespeichert war. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.gmail.needed.alert = melde dich erneut mit Google an, um den Abgleich fortzusetzen. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.gmail.needed.alert.nooffer = dieses Journal braucht eine neue Verbindung zu Gmail. Das kann nach einem Umzug oder einer Wiederherstellung passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem die Anmeldung gespeichert war. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort.
+journal.window.sources.email.gmail.needed.alert.nooffer = verbinde das Postfach mit einem Google-App-Passwort, um den Abgleich fortzusetzen. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
 
 
@@ -5422,9 +5422,9 @@ journal.window.sources.email.gmail.needed.memory.password.intro = ein App-Passwo
 
 
 
-journal.window.sources.email.gmail.needed.row = dieses Journal braucht eine neue Google-Anmeldung. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
+journal.window.sources.email.gmail.needed.row = melde dich erneut mit Google an, um den Abgleich fortzusetzen.
 
-journal.window.sources.email.gmail.needed.row.nooffer = dieses Journal braucht eine neue Verbindung zu Gmail. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach mit einem App-Passwort.
+journal.window.sources.email.gmail.needed.row.nooffer = verbinde das Postfach mit einem Google-App-Passwort, um den Abgleich fortzusetzen.
 
 journal.window.sources.email.gmail.password.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder das App-Passwort nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
@@ -5453,7 +5453,7 @@ journal.window.sources.email.gmail.recover.intro.nooffer = deine Nachrichten und
 
 journal.window.sources.email.gmail.recover.saved = mit einem App-Passwort verbunden.
 
-journal.window.sources.email.gmail.recover.scope = ein Google-App-Passwort gibt vollen Zugriff auf dein Google-Konto, auch zum Senden und Löschen von E-Mails. Dein Journal liest nur.
+journal.window.sources.email.gmail.recover.scope = ein Google-App-Passwort kann einer App auch erlauben, E-Mails zu senden und zu löschen. dein Journal liest nur.
 
 journal.window.sources.email.gmail.recover.submit = mit App-Passwort verbinden
 
@@ -5463,9 +5463,9 @@ journal.window.sources.email.gmail.sign.in = mit Google anmelden
 
 journal.window.sources.email.gmail.signin.starting = Google-Anmeldung wird geöffnet...
 
-journal.window.sources.email.gmail.signout.warning = wenn möglich, bittet dein Journal Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du Mit Google anmelden für dieses Konto verwendet hast.
+journal.window.sources.email.gmail.signout.warning = wenn möglich, bittet dein Journal Google, den Zugriff von solstone auf dieses Postfach zu entfernen.
 
-journal.window.sources.email.gmail.stopped.alert = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Das kann passieren, wenn du dieses Google-Konto in einem anderen Journal getrennt, dein Google-Passwort geändert oder den Zugriff bei Google entfernt hast oder wenn Google die Anmeldung für solstone nicht mehr zulässt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.gmail.stopped.alert = diese Google-Anmeldung funktioniert nicht mehr. Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an, um den Abgleich fortzusetzen.
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort, um den Abgleich fortzusetzen.
 
@@ -5479,13 +5479,13 @@ journal.window.sources.email.gmail.switch.action = zu "mit Google anmelden" wech
 
 journal.window.sources.email.gmail.switch.body = stelle { $account } von einem App-Passwort auf eine Google-Anmeldung mit reinem Lesezugriff um. Dein Journal entfernt das gespeicherte App-Passwort. Nachrichten, die schon in deinem Journal sind, und deine aktuelle Auswahl bleiben unverändert.
 
-journal.window.sources.email.gmail.switch.error.account = du hast dich bei { $actual } statt bei { $expected } angemeldet. Dein App-Passwort ist noch aktiv. Melde dich mit { $expected } an, um dieses Postfach umzustellen, oder trenne zuerst die Verbindung, um ein anderes Postfach zu verbinden.
+journal.window.sources.email.gmail.switch.error.account = du hast dich mit { $actual } angemeldet. melde dich mit { $expected } an, um dieses Postfach umzustellen.
 
-journal.window.sources.email.gmail.switch.error.denied = die Anmeldung wurde bei Google abgebrochen. Dein App-Passwort ist noch aktiv.
+journal.window.sources.email.gmail.switch.error.denied = die Anmeldung mit Google konnte nicht abgeschlossen werden.
 
-journal.window.sources.email.gmail.switch.error.failed = der Wechsel zur Google-Anmeldung konnte nicht abgeschlossen werden. Dein App-Passwort ist noch aktiv. Versuch es erneut.
+journal.window.sources.email.gmail.switch.error.failed = der Wechsel konnte nicht abgeschlossen werden. prüfe, wie dein Postfach verbunden ist, bevor du es erneut versuchst.
 
-journal.window.sources.email.gmail.switch.error.scope = Google hat eine andere Berechtigung als reinen Lesezugriff auf E-Mails erteilt. Deshalb hat dein Journal dein App-Passwort behalten. Versuchs erneut und erlaube nur Lesezugriff.
+journal.window.sources.email.gmail.switch.error.scope = dein Journal braucht reinen Lesezugriff auf E-Mails. versuch es noch einmal und erlaube nur diese Berechtigung.
 
 journal.window.sources.email.gmail.switch.heading = zu "mit Google anmelden" wechseln
 
@@ -5517,7 +5517,7 @@ journal.window.sources.email.imap.row.attention.general = E-Mail braucht deine A
 
 journal.window.sources.email.imap.row.attention.imap = dein E-Mail-Server lässt gerade keinen IMAP-Zugriff zu. es werden keine neuen Nachrichten übernommen.
 
-journal.window.sources.email.imap.row.attention.needed = dieses Journal braucht eine neue E-Mail-Anmeldung. Es kommt nichts Neues hinzu.
+journal.window.sources.email.imap.row.attention.needed = melde dich erneut an, um den Abgleich fortzusetzen.
 
 
 journal.window.sources.email.imap.row.attention.oauth = deine E-Mail-Anmeldung muss erneuert werden. es werden keine neuen Nachrichten übernommen.
@@ -5556,7 +5556,7 @@ journal.window.sources.email.oauth.error.imap = die Anmeldung war erfolgreich, a
 
 journal.window.sources.email.oauth.error.unavailable = die Anmeldung bei diesem E-Mail-Anbieter konnte gerade nicht gestartet werden. versuche es erneut.
 
-journal.window.sources.email.oauth.needed.alert = dieses Journal braucht eine neue E-Mail-Anmeldung. Das kann nach einem Umzug oder einer Wiederherstellung passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem die Anmeldung gespeichert war. Melde dich erneut an, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.oauth.needed.alert = melde dich erneut an, um den Abgleich fortzusetzen. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
 
 journal.window.sources.email.oauth.open.again = Anmeldeseite erneut öffnen
@@ -5731,7 +5731,7 @@ journal.window.sources.email.steady.fact.connected.google.sub = nur Lesezugriff 
 
 journal.window.sources.email.steady.fact.connected.password = App-Passwort
 
-journal.window.sources.email.steady.fact.connected.password.sub = voller Zugriff auf das Google-Konto (dein Journal liest nur)
+journal.window.sources.email.steady.fact.connected.password.sub = dein Journal liest nur, obwohl das App-Passwort auch das Senden und Löschen von E-Mails erlaubt
 
 journal.window.sources.email.steady.fact.deleted = von dir gelöscht
 
@@ -8052,9 +8052,9 @@ journal.window.sources.email.microsoft.stopped.row = Microsoft hat diese Anmeldu
 
 journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft hat diese Anmeldung beendet. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.microsoft.needed.row = dieses Journal braucht eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an.
+journal.window.sources.email.microsoft.needed.row = melde dich erneut mit Microsoft an, um den Abgleich fortzusetzen.
 
-journal.window.sources.email.microsoft.needed.row.nooffer = dieses Journal braucht eine neue Microsoft-Anmeldung. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.microsoft.needed.row.nooffer = E-Mail-Abgleich pausiert. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar.
 
 
 
@@ -8066,9 +8066,9 @@ journal.window.sources.email.microsoft.stopped.alert = Microsoft hat diese Anmel
 
 journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft hat diese Anmeldung beendet; deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
 
-journal.window.sources.email.microsoft.needed.alert = dieses Journal braucht eine neue Microsoft-Anmeldung. das kann nach einem Umzug oder einer Wiederherstellung deines Journals passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem deine Anmeldung gespeichert war. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.microsoft.needed.alert = melde dich erneut mit Microsoft an, um den Abgleich fortzusetzen. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.microsoft.needed.alert.nooffer = dieses Journal braucht eine neue Microsoft-Anmeldung. das kann nach einem Umzug oder einer Wiederherstellung deines Journals passieren oder wenn der Computer deines Journals den Schutz zurückgesetzt hat, unter dem deine Anmeldung gespeichert war. es kommt nichts Neues hinzu; Nachrichten, die schon in deinem Journal sind, bleiben dort. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar; du kannst behalten, was in deinem Journal ist, oder die Verbindung trennen, um ein anderes Postfach zu verbinden.
+journal.window.sources.email.microsoft.needed.alert.nooffer = E-Mail-Abgleich pausiert. die Microsoft-Anmeldung ist in dieser Version deines Journals nicht verfügbar. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
 
 

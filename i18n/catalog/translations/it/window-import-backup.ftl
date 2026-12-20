@@ -165,9 +165,9 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
 }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-        [one] questo elimina per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorno ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
-        [many] questo elimina per sempre il tuo backup, compresi gli originali meno recenti di { $days } di giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
-       *[other] questo elimina per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
+        [one] il tuo backup tiene l'unica copia di { $days } giorno ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup.
+        [many] il tuo backup tiene l'unica copia di { $days } di giorni ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup.
+       *[other] il tuo backup tiene l'unica copia di { $days } giorni ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup.
     }
 
 journal.window.backup.copy.action.labels.backup.now = fai il backup ora
@@ -408,7 +408,7 @@ journal.window.backup.copy.management.status.labels.setup = configura la tua chi
 
 journal.window.backup.copy.management.teardown.confirm.prompt = digita delete per confermare
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. se ce ne sono, eliminare questo backup li elimina per sempre.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. prima di eliminare qualsiasi cosa controlla di nuovo, e si ferma se alcuni sono conservati solo lì o se non riesce ancora a controllare. altrimenti, questo elimina il tuo backup cifrato e interrompe i nuovi backup. il tuo fornitore di spazio di archiviazione può conservare le versioni precedenti o le copie bloccate finché non le rimuovi da lì. il tuo diario resta intatto.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = questo elimina il tuo backup cifrato e interrompe i nuovi backup. il tuo fornitore di spazio di archiviazione può conservare le versioni precedenti o le copie bloccate finché non le rimuovi da lì. il tuo diario resta intatto.
 
@@ -4052,9 +4052,9 @@ journal.window.stored.image.format = **Formato:** { $format }
 journal.window.stored.image.type = **Tipo:** Immagine
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-        [one] questa operazione elimina definitivamente il tuo backup, compreso { $days } giorno ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. eliminare questo backup qui non cambia nulla nel portale dei servizi.
-        [many] questa operazione elimina definitivamente il tuo backup, compresi { $days } di giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. eliminare questo backup qui non cambia nulla nel portale dei servizi.
-       *[other] questa operazione elimina definitivamente il tuo backup, compresi { $days } giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+        [one] il tuo backup tiene l'unica copia di { $days } giorno ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+        [many] il tuo backup tiene l'unica copia di { $days } di giorni ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+       *[other] il tuo backup tiene l'unica copia di { $days } giorni ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup. eliminare questo backup qui non cambia nulla nel portale dei servizi.
     }
 
 journal.window.backup.copy.action.labels.confirm.rotated.key = conferma la nuova chiave
@@ -4073,7 +4073,7 @@ journal.window.backup.copy.management.teardown.cancel.action = conserva il backu
 
 journal.window.backup.copy.management.teardown.confirm.action = elimina il backup
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = il tuo diario non ha potuto controllare se nel backup si trovano gli unici esemplari di originali meno recenti. se ce ne sono, eliminando questo backup li eliminerai definitivamente. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. prima di eliminare qualsiasi cosa controlla di nuovo, e si ferma se alcuni sono conservati solo lì o se non riesce ancora a controllare. altrimenti, questa operazione elimina definitivamente il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = questa operazione elimina definitivamente il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
@@ -4785,7 +4785,7 @@ journal.window.import.guide.day.one.copy = conservando l'originale salvi l'inter
 
 journal.window.import.guide.day.one.export = in { $slot1 }, esporta il tuo diario come { $slot2 } e includi i contenuti multimediali che vuoi importare. lascia l'esportazione compressa.
 
-journal.window.import.guide.day.one.review = apri il file { $slot1 } nell'app di solstone. una volta controllato dal tuo diario, scegli un intervallo di date per vedere quanti giorni cambierà l'importazione e circa quanti pensieri richiederà.
+journal.window.import.guide.day.one.review = carica qui sotto il file { $slot1 }. una volta controllato dal tuo diario, scegli un intervallo di date per vedere quanti giorni cambierà l'importazione.
 
 journal.window.import.guide.daylio.export = in { $slot1 }, apri { $slot2 }, poi { $slot3 } e scegli { $slot4 }.
 
@@ -4817,7 +4817,7 @@ journal.window.import.scope.blog.export = esportazione blog
 
 journal.window.import.scope.calendar.file = file di calendario
 
-journal.window.import.scope.desktop.export.zip = esportazione ZIP · solo computer
+journal.window.import.scope.desktop.export.zip = esportazione ZIP · meglio dal computer
 
 journal.window.import.scope.document.file = documento
 

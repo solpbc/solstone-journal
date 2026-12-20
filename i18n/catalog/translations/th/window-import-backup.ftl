@@ -115,11 +115,11 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-       *[other] การดำเนินการนี้จะลบข้อมูลสำรองของคุณอย่างถาวร รวมถึงไฟล์ต้นฉบับเก่า { $days } วัน ({ $backup_size }) ที่เก็บไว้ในนั้นเท่านั้น หากต้องการเก็บไว้ ให้กู้คืนก่อน
+       *[other] ข้อมูลสำรองของคุณเก็บสำเนาเดียวที่มีอยู่ของไฟล์ต้นฉบับเก่า { $days } วัน ({ $backup_size }) journal ของคุณจึงจะยังไม่ลบข้อมูลสำรองนี้ ให้กู้คืนไฟล์เหล่านั้นก่อน แล้วกลับมาปิดและลบข้อมูลสำรอง
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-       *[other] การดำเนินการนี้จะลบข้อมูลสำรองของคุณอย่างถาวร รวมถึงไฟล์ต้นฉบับเก่า { $days } วัน ({ $backup_size }) ที่เก็บไว้ในนั้นเท่านั้น หากต้องการเก็บไว้ ให้กู้คืนก่อน การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
+       *[other] ข้อมูลสำรองของคุณเก็บสำเนาเดียวที่มีอยู่ของไฟล์ต้นฉบับเก่า { $days } วัน ({ $backup_size }) journal ของคุณจึงจะยังไม่ลบข้อมูลสำรองนี้ ให้กู้คืนไฟล์เหล่านั้นก่อน แล้วกลับมาปิดและลบข้อมูลสำรอง การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
     }
 
 journal.window.backup.copy.action.labels.backup.now = สำรองข้อมูลตอนนี้
@@ -376,11 +376,11 @@ journal.window.backup.copy.management.teardown.confirm.action = ลบข้อ�
 
 journal.window.backup.copy.management.teardown.confirm.prompt = พิมพ์ delete เพื่อยืนยัน
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ หากมี การลบข้อมูลสำรองชุดนี้จะลบไฟล์เหล่านั้นอย่างถาวร การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ journal จะตรวจสอบอีกครั้งก่อนลบสิ่งใด และจะหยุดหากมีไฟล์ใดที่เก็บไว้ในข้อมูลสำรองนี้เท่านั้น หรือหากยังตรวจสอบไม่ได้ มิฉะนั้น การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ journal ของคุณจะไม่มีการเปลี่ยนแปลง การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ หากมี การลบข้อมูลสำรองชุดนี้จะลบไฟล์เหล่านั้นอย่างถาวร
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ journal จะตรวจสอบอีกครั้งก่อนลบสิ่งใด และจะหยุดหากมีไฟล์ใดที่เก็บไว้ในข้อมูลสำรองนี้เท่านั้น หรือหากยังตรวจสอบไม่ได้ มิฉะนั้น การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น journal ของคุณจะไม่มีการเปลี่ยนแปลง
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น
 
@@ -2301,7 +2301,7 @@ journal.window.import.guide.day.one.copy = การเก็บไฟล์ต�
 
 journal.window.import.guide.day.one.export = ใน { $slot1 } ให้ส่งออก journal ของคุณเป็น { $slot2 } และรวมสื่อที่ต้องการนำเข้า เก็บไฟล์ส่งออกไว้เป็นไฟล์ ZIP
 
-journal.window.import.guide.day.one.review = เปิด { $slot1 } ในแอป solstone เมื่อ journal ตรวจสอบแล้ว ให้เลือกช่วงวันที่เพื่อดูว่ามีกี่วันที่จะเปลี่ยนและต้องใช้งานคิดประมาณกี่งาน
+journal.window.import.guide.day.one.review = อัปโหลด { $slot1 } ด้านล่าง เมื่อ journal ตรวจสอบแล้ว ให้เลือกช่วงวันที่เพื่อดูว่าการนำเข้าจะเปลี่ยนกี่วัน
 
 journal.window.import.guide.daylio.export = ใน { $slot1 } เปิด { $slot2 } จากนั้น { $slot3 } แล้วเลือก { $slot4 }
 
@@ -3215,7 +3215,7 @@ journal.window.import.scope.blog.export = ไฟล์ส่งออกจา�
 
 journal.window.import.scope.calendar.file = ไฟล์ปฏิทิน
 
-journal.window.import.scope.desktop.export.zip = ส่งออก ZIP · คอมพิวเตอร์เท่านั้น
+journal.window.import.scope.desktop.export.zip = ส่งออก ZIP · เหมาะกับคอมพิวเตอร์ที่สุด
 
 journal.window.import.scope.document.file = เอกสาร
 

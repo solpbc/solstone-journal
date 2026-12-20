@@ -5327,7 +5327,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = il n’y a pas de plan
 
 journal.window.map.visible.text.there.s.no.street.map.the = il n’y a pas de plan des rues. les noms sont fournis avec ton journal ou téléchargés par toi. aucun service de cartographie n’est sollicité.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = pour retirer une visite ou un séjour, ouvre sa journée et supprime ses segments dans les transcriptions. un lieu dure tant qu’il reste un segment dont il est issu.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = pour retirer une visite ou un séjour, ouvre sa journée et supprime ses entrées dans les transcriptions. un lieu dure tant qu’il reste une visite ou un séjour à cet endroit.
 
 journal.window.map.visible.text.what.you.call.a.place.a = le nom que tu donnes à un lieu, dont "domicile" ou "travail", sert à la recherche et à la réflexion de ton journal. un agent qui peut voir les transcriptions de tout ton journal peut le lire.
 

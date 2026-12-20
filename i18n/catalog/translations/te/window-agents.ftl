@@ -786,7 +786,7 @@ journal.window.agents.permission.kind.shared.description = ఈ ఏజెంట�
 
 journal.window.agents.permission.kind.shared.label = పంచుకున్న జ్ఞాపకాలు
 
-journal.window.agents.permission.kind.transactions.description = రసీదులు, ఆర్డర్‌లు, బుకింగ్‌లు, చెల్లింపులు, బదిలీలు.
+journal.window.agents.permission.kind.transactions.description = మీ లావాదేవీల సారాంశాలు, మొత్తాలు లేకుండా.
 
 journal.window.agents.permission.kind.transactions.label = లావాదేవీలు
 

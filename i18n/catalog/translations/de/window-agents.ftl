@@ -786,7 +786,7 @@ journal.window.agents.permission.kind.shared.description = Erlebnisse, die ander
 
 journal.window.agents.permission.kind.shared.label = geteilte Erinnerungen
 
-journal.window.agents.permission.kind.transactions.description = Belege, Bestellungen, Buchungen, Zahlungen und Überweisungen.
+journal.window.agents.permission.kind.transactions.description = Zusammenfassungen deiner Transaktionen, ohne Beträge.
 
 journal.window.agents.permission.kind.transactions.label = Transaktionen
 

@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - when Google rejects a Gemini API key because of a key restriction (such as an IP, app, or API restriction), your journal now stops sending requests with that key and reports that Google didn't accept it until you replace the key or check it again. before, your journal treated the rejection as an unusable reply and kept retrying.
+- the notes on mail sign-in and reconnecting your mailbox, turning off and deleting your backup, a Day One import step, the Apple Health badge on the imports view, removing a visit on the map view, and the "transactions" permission for agents were in English. they show in your language.
 
 ## [2.0.116] - 2026-12-20
 

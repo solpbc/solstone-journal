@@ -165,15 +165,15 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-        [one] cela supprime définitivement ta sauvegarde, dont { $days } jour de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
-        [many] cela supprime définitivement ta sauvegarde, dont { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
-       *[other] cela supprime définitivement ta sauvegarde, dont { $days } jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
+        [one] ta sauvegarde contient la seule copie de { $days } jour de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde.
+        [many] ta sauvegarde contient la seule copie de { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde.
+       *[other] ta sauvegarde contient la seule copie de { $days } jours de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde.
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-        [one] cela supprime définitivement ta sauvegarde, dont { $days } jour de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. supprimer cette sauvegarde ici ne change rien dans le portail des services.
-        [many] cela supprime définitivement ta sauvegarde, dont { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. supprimer cette sauvegarde ici ne change rien dans le portail des services.
-       *[other] cela supprime définitivement ta sauvegarde, dont { $days } jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+        [one] ta sauvegarde contient la seule copie de { $days } jour de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+        [many] ta sauvegarde contient la seule copie de { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+       *[other] ta sauvegarde contient la seule copie de { $days } jours de fichiers d’origine plus anciens ({ $backup_size }), donc ton journal ne la supprimera pas encore. restaure-les d’abord, puis reviens pour désactiver et supprimer ta sauvegarde. supprimer cette sauvegarde ici ne change rien dans le portail des services.
     }
 
 journal.window.backup.copy.action.labels.backup.now = sauvegarder maintenant
@@ -430,11 +430,11 @@ journal.window.backup.copy.management.teardown.confirm.action = supprimer la sau
 
 journal.window.backup.copy.management.teardown.confirm.prompt = saisis "delete" pour confirmer
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. si c’est le cas, supprimer cette sauvegarde les supprime définitivement. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. il vérifie à nouveau avant de supprimer quoi que ce soit et s’arrête si certains sont conservés uniquement là, ou s’il ne peut toujours pas vérifier. sinon, cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. si c’est le cas, supprimer cette sauvegarde les supprime définitivement.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. il vérifie à nouveau avant de supprimer quoi que ce soit et s’arrête si certains sont conservés uniquement là, ou s’il ne peut toujours pas vérifier. sinon, cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
 
@@ -2457,7 +2457,7 @@ journal.window.import.guide.day.one.copy = garder l’original enregistre tout l
 
 journal.window.import.guide.day.one.export = dans { $slot1 }, exporte ton journal en { $slot2 } avec les médias souhaités. garde l’export en archive ZIP.
 
-journal.window.import.guide.day.one.review = ouvre le { $slot1 } dans l’app solstone. une fois vérifié, choisis une plage de dates pour voir combien de jours changeront et environ combien de réflexions cela utilisera.
+journal.window.import.guide.day.one.review = téléverse le { $slot1 } ci-dessous. une fois que ton journal l’a vérifié, choisis une plage de dates pour voir combien de jours l’importation modifiera.
 
 journal.window.import.guide.daylio.export = dans { $slot1 }, ouvre { $slot2 }, puis { $slot3 }, et choisis { $slot4 }.
 
@@ -3583,7 +3583,7 @@ journal.window.import.scope.blog.export = export de blog
 
 journal.window.import.scope.calendar.file = fichier calendrier
 
-journal.window.import.scope.desktop.export.zip = export ZIP · ordinateur seulement
+journal.window.import.scope.desktop.export.zip = export ZIP · idéal sur ordinateur
 
 journal.window.import.scope.document.file = document
 

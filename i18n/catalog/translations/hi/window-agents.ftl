@@ -786,7 +786,7 @@ journal.window.agents.permission.kind.shared.description = किसी भी �
 
 journal.window.agents.permission.kind.shared.label = साझा की गई यादें
 
-journal.window.agents.permission.kind.transactions.description = रसीदें, ऑर्डर, बुकिंग, भुगतान और ट्रांसफ़र।
+journal.window.agents.permission.kind.transactions.description = आपके लेन-देन के सार, रकम के बिना।
 
 journal.window.agents.permission.kind.transactions.label = लेन-देन
 

@@ -5124,7 +5124,7 @@ journal.window.sources.email.connect.use.surface = మీరు తెచ్చ�
 
 journal.window.sources.email.connect.trust.summary = ఇది ఎలా పనిచేస్తుంది, ఎలా రివోక్ చేయాలి
 
-journal.window.sources.email.connect.trust.surface = Google యాప్ పాస్‌వర్డ్ మీ Google ఖాతాకు పూర్తి యాక్సెస్ ఇస్తుంది. అందులో మెయిల్ పంపడం, తొలగించడం కూడా ఉన్నాయి. మీ జర్నల్ మెయిల్‌ను చదవడం మాత్రమే చేస్తుంది. ఎప్పుడూ పంపదు, చదివినట్లు గుర్తు పెట్టదు, లేబుల్ పెట్టదు, తరలించదు, తొలగించదు. మీ జర్నల్ నేరుగా Googleతో కనెక్ట్ అవుతుంది. సైన్-ఇన్, సింక్‌లో sol pbc ఉండదు.
+journal.window.sources.email.connect.trust.surface = Google యాప్ పాస్‌వర్డ్ ఒక యాప్‌ను మెయిల్ పంపడానికి, తొలగించడానికి కూడా అనుమతించగలదు. మీ జర్నల్ మెయిల్‌ను చదవడం మాత్రమే చేస్తుంది. ఎప్పుడూ పంపదు, చదివినట్లు గుర్తు పెట్టదు, లేబుల్ పెట్టదు, తరలించదు, తొలగించదు. మీ జర్నల్ నేరుగా Googleతో కనెక్ట్ అవుతుంది. సైన్-ఇన్, సింక్‌లో sol pbc ఉండదు.
 
 journal.window.sources.email.disconnect.modal.body = ఇది మీ యాప్ పాస్‌వర్డ్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్‌ను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ దాని హెడర్ ఇండెక్స్‌ను, మీ సేవ్ చేసిన ఎంపికను కూడా తీసివేస్తుంది, కాబట్టి తర్వాత మళ్ళీ కనెక్ట్ చేస్తే మీ మెయిల్‌బాక్స్‌ను మళ్ళీ స్కాన్ చేసి, ఏవి స్వీకరించాలో మళ్ళీ ఎంచుకోవాలి.
 
@@ -5377,35 +5377,35 @@ journal.window.sources.email.files.originals.later = ఇప్పటికే �
 
 journal.window.sources.email.gmail.disconnect.modal.body = ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. డిస్‌కనెక్ట్ చేస్తే ఇక్కడ ఈమెయిల్ సింక్ ఆగి, మీ సేవ్ చేసిన Google సైన్-ఇన్ తీసివేయబడుతుంది. మీ జర్నల్ దాని హెడర్ ఇండెక్స్‌ను, మీ సేవ్ చేసిన ఎంపికను కూడా తీసివేస్తుంది, కాబట్టి తర్వాత మళ్ళీ కనెక్ట్ చేస్తే మీ మెయిల్‌బాక్స్‌ను మళ్ళీ స్కాన్ చేసి, ఏవి స్వీకరించాలో మళ్ళీ ఎంచుకోవాలి.
 
-journal.window.sources.email.gmail.error.denied = Googleలో సైన్-ఇన్ రద్దయింది. మళ్ళీ ప్రయత్నించండి లేదా కింద Google యాప్ పాస్‌వర్డ్ వాడండి.
+journal.window.sources.email.gmail.error.denied = Googleతో సైన్ ఇన్ పూర్తి చేయలేకపోయింది.
 
-journal.window.sources.email.gmail.error.exchange = Googleతో సైన్ ఇన్ పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి లేదా కింద Google యాప్ పాస్‌వర్డ్ వాడండి.
+journal.window.sources.email.gmail.error.exchange = Googleతో సైన్ ఇన్ పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.sources.email.gmail.error.expired = ఆ Google సైన్-ఇన్ ప్రయత్నం గడువు అయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ప్రయత్నించండి.
 
-journal.window.sources.email.gmail.error.network = ప్రస్తుతం Googleతో కనెక్ట్ కాలేదు. మీ జర్నల్ ఇంటర్నెట్ కనెక్షన్‌ని సరిచూసి మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.email.gmail.error.network = మీ జర్నల్ Googleతో సరిచూడటం పూర్తి చేయలేకపోయింది. తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.window.sources.email.gmail.error.scope = మెయిల్ చూడటానికి మాత్రమే ఇచ్చే అనుమతి కాకుండా Google వేరే అనుమతి ఇచ్చింది. అందువల్ల మీ జర్నల్ సైన్-ఇన్‌ను ఉంచలేదు. మళ్ళీ ప్రయత్నించి మెయిల్ చూడటానికి మాత్రమే అనుమతించండి లేదా కింద Google యాప్ పాస్‌వర్డ్ వాడండి.
 
-journal.window.sources.email.gmail.error.unavailable = ఈ జర్నల్ Google సైన్-ఇన్‌ను ఉంచడం లేదు. బదులుగా కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+journal.window.sources.email.gmail.error.unavailable = Google సైన్-ఇన్ ఇక్కడ అందుబాటులో లేదు. బదులుగా Google యాప్ పాస్‌వర్డ్ వాడవచ్చు.
 
 journal.window.sources.email.gmail.fold.index = స్కాన్‌లు వేగంగా ఉండటానికి మీ జర్నల్ లోకల్ హెడర్ ఇండెక్స్‌ను ఉంచుతుంది. Gmailలో ఈమెయిల్‌ను తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది మీ జర్నల్ నుండి తీసివేయబడుతుంది. మీరు డిస్‌కనెక్ట్ చేసినా లేదా సైన్-ఇన్ ఆగినా, ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. డిస్‌కనెక్ట్ చేస్తే హెడర్ ఇండెక్స్ కూడా తీసివేయబడుతుంది.
 
 journal.window.sources.email.gmail.fold.provider = మీ జర్నల్‌కు బయటి మోడల్ ప్రొవైడర్‌ను ఎంచుకుంటే, మీ జర్నల్ దానికి పంపేదానికి ఆ ప్రొవైడర్ నిబంధనలు వర్తిస్తాయి.
 
-journal.window.sources.email.gmail.fold.revoke = డిస్‌కనెక్ట్ చేస్తే ఇక్కడ ఈమెయిల్ సింక్ ఆగి, మీ సేవ్ చేసిన Google సైన్-ఇన్ తీసివేయబడుతుంది. వీలైనప్పుడు, యాక్సెస్ తీసివేయమని మీ జర్నల్ Googleను అడుగుతుంది. Google అలా చేస్తే, ఈ ఖాతాకు Sign in with Google వాడిన మీ ఇతర జర్నల్‌లు కూడా సైన్ అవుట్ అవుతాయి. మీ Google ఖాతా మూడో పక్ష యాక్సెస్ సెట్టింగ్‌లలో కూడా solstoneను తీసివేయవచ్చు.
+journal.window.sources.email.gmail.fold.revoke = డిస్‌కనెక్ట్ చేస్తే ఈమెయిల్ సింక్ ఆగి, మీ సేవ్ చేసిన Google సైన్-ఇన్ తీసివేయబడుతుంది. వీలైనప్పుడు, మీ మెయిల్‌కు యాక్సెస్ తీసివేయమని మీ జర్నల్ Googleను అడుగుతుంది. మీ Google ఖాతాలో కూడా solstone యాక్సెస్‌ను తీసివేయవచ్చు.
 
 journal.window.sources.email.gmail.fold.scan = ముందుగా హెడర్‌లను ఇండెక్స్ చేయడానికి మీ జర్నల్ Google మెయిల్ ఇంటర్‌ఫేస్ ద్వారా మీ మెయిల్‌బాక్స్‌ను సరిచూస్తుంది. మీరు ఎంచుకున్న సందేశాలను మాత్రమే సేవ్ చేస్తుంది. మీరు ఎంచుకునే వరకు మీ జర్నల్‌కు ఏదీ చేరదు.
 
 journal.window.sources.email.gmail.fold.storage.hardware = మీ జర్నల్ నడిచే కంప్యూటర్‌లోని అంతర్నిర్మిత కీతో మీ Google సైన్-ఇన్ సీల్ అయి ఉంటుంది. అందువల్ల అది అక్కడే తెరుచుకుంటుంది. బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా, ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ పోకుండా మళ్ళీ సైన్ ఇన్ చేస్తారు.
 
-journal.window.sources.email.gmail.fold.storage.memory = మీ జర్నల్ నడిచే కంప్యూటర్‌లో, అది నడుస్తున్నంత వరకే మీ Google సైన్-ఇన్ ఉంచబడుతుంది. డిస్క్‌కు ఎప్పుడూ రాయబడదు. అందువల్ల అప్‌డేట్‌లతో సహా, ప్రతి రీస్టార్ట్ తర్వాత మళ్ళీ సైన్ ఇన్ చేస్తారు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
+journal.window.sources.email.gmail.fold.storage.memory = Google రక్షిత నిల్వను కోరుతుంది. దాన్ని సురక్షితంగా సేవ్ చేయగలిగే వరకు, లేదా మీ జర్నల్ రీస్టార్ట్ అయ్యే వరకు, మీ జర్నల్ ఈ సైన్-ఇన్‌ను మెమరీలో ఉంచుతుంది.
 
 journal.window.sources.email.gmail.fold.storage.osstore = మీ ఖాతాకు మీ ఆపరేటింగ్ సిస్టమ్ ఇచ్చే రక్షణతో Google సైన్-ఇన్ సేవ్ అవుతుంది. అది బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా మళ్ళీ సైన్ ఇన్ చేయాల్సి రావచ్చు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
-journal.window.sources.email.gmail.needed.alert = ఈ జర్నల్‌కు కొత్త Google సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+journal.window.sources.email.gmail.needed.alert = సింక్ కొనసాగించడానికి Googleతో మళ్ళీ సైన్ ఇన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
-journal.window.sources.email.gmail.needed.alert.nooffer = ఈ జర్నల్‌కు కొత్త Gmail కనెక్షన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+journal.window.sources.email.gmail.needed.alert.nooffer = సింక్ కొనసాగించడానికి Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
 
 
@@ -5413,9 +5413,9 @@ journal.window.sources.email.gmail.needed.memory.password.intro = యాప్ �
 
 
 
-journal.window.sources.email.gmail.needed.row = ఈ జర్నల్‌కు కొత్త Google సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి లేదా యాప్ పాస్‌వర్డ్ వాడండి.
+journal.window.sources.email.gmail.needed.row = సింక్ కొనసాగించడానికి Googleతో మళ్ళీ సైన్ ఇన్ చేయండి.
 
-journal.window.sources.email.gmail.needed.row.nooffer = ఈ జర్నల్‌కు కొత్త Gmail కనెక్షన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
+journal.window.sources.email.gmail.needed.row.nooffer = సింక్ కొనసాగించడానికి Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
 
 journal.window.sources.email.gmail.password.fold.index = స్కాన్‌లు వేగంగా ఉండటానికి మీ జర్నల్ లోకల్ హెడర్ ఇండెక్స్‌ను ఉంచుతుంది. Gmailలో ఈమెయిల్‌ను తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది మీ జర్నల్ నుండి తీసివేయబడుతుంది. మీరు డిస్‌కనెక్ట్ చేసినా లేదా యాప్ పాస్‌వర్డ్ పనిచేయడం ఆగినా, ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. డిస్‌కనెక్ట్ చేస్తే హెడర్ ఇండెక్స్ కూడా తీసివేయబడుతుంది.
 
@@ -5444,7 +5444,7 @@ journal.window.sources.email.gmail.recover.intro.nooffer = మీ సందే�
 
 journal.window.sources.email.gmail.recover.saved = యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ అయింది.
 
-journal.window.sources.email.gmail.recover.scope = Google యాప్ పాస్‌వర్డ్ మీ Google ఖాతాకు పూర్తి యాక్సెస్ ఇస్తుంది. అందులో మెయిల్ పంపడం, తొలగించడం కూడా ఉన్నాయి. మీ జర్నల్ చదవడం మాత్రమే చేస్తుంది.
+journal.window.sources.email.gmail.recover.scope = Google యాప్ పాస్‌వర్డ్ ఒక యాప్‌ను మెయిల్ పంపడానికి, తొలగించడానికి కూడా అనుమతించగలదు. మీ జర్నల్ చదవడం మాత్రమే చేస్తుంది.
 
 journal.window.sources.email.gmail.recover.submit = యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి
 
@@ -5454,9 +5454,9 @@ journal.window.sources.email.gmail.sign.in = Googleతో సైన్ ఇన్
 
 journal.window.sources.email.gmail.signin.starting = Google సైన్-ఇన్ తెరుచుకుంటోంది...
 
-journal.window.sources.email.gmail.signout.warning = సాధ్యమైనప్పుడు, యాక్సెస్ తీసివేయమని మీ జర్నల్ Googleను అడుగుతుంది. Google అలా చేస్తే, ఈ ఖాతా కోసం Sign in with Google ఉపయోగించిన మీ ఇతర జర్నల్‌లను కూడా సైన్ అవుట్ చేస్తుంది.
+journal.window.sources.email.gmail.signout.warning = సాధ్యమైనప్పుడు, ఈ మెయిల్‌బాక్స్‌కు solstone యాక్సెస్‌ను తీసివేయమని మీ జర్నల్ Googleను అడుగుతుంది.
 
-journal.window.sources.email.gmail.stopped.alert = ఈ Google సైన్-ఇన్ పని చేయడం ఆగిపోయింది. కొత్తవి ఏవీ రావడం లేదు. మీరు మరో జర్నల్‌లో ఈ Google ఖాతాను డిస్‌కనెక్ట్ చేసినా, Google పాస్‌వర్డ్ మార్చినా, Googleలో యాక్సెస్ తీసివేసినా, లేదా Google solstoneకు సైన్-ఇన్ అనుమతించడం ఆపినా ఇది జరగవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+journal.window.sources.email.gmail.stopped.alert = ఈ Google సైన్-ఇన్ పని చేయడం ఆగిపోయింది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. సింక్ కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి.
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = ఈ Google సైన్-ఇన్ పని చేయడం ఆగిపోయింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. సింక్ కొనసాగించడానికి కింద Google యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి.
 
@@ -5470,13 +5470,13 @@ journal.window.sources.email.gmail.switch.action = Googleతో సైన్ ఇ
 
 journal.window.sources.email.gmail.switch.body = { $account }ను యాప్ పాస్‌వర్డ్ నుండి మెయిల్ చూడటానికి మాత్రమే ఉన్న Google సైన్-ఇన్‌కు మార్చండి. మీ జర్నల్ సేవ్ చేసిన యాప్ పాస్‌వర్డ్‌ను తీసివేస్తుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు, మీ ప్రస్తుత ఎంపిక అలాగే ఉంటాయి.
 
-journal.window.sources.email.gmail.switch.error.account = మీరు { $expected }కు బదులుగా { $actual }లో సైన్ ఇన్ చేశారు. మీ యాప్ పాస్‌వర్డ్ ఇంకా యాక్టివ్‌గా ఉంది. ఈ మెయిల్‌బాక్స్‌ను మార్చడానికి { $expected }తో సైన్ ఇన్ చేయండి. వేరే మెయిల్‌బాక్స్ కనెక్ట్ చేయాలంటే ముందు డిస్‌కనెక్ట్ చేయండి.
+journal.window.sources.email.gmail.switch.error.account = మీరు { $actual } ఖాతాలో సైన్ ఇన్ చేశారు. ఈ మెయిల్‌బాక్స్‌ను మార్చడానికి { $expected } ఖాతాతో సైన్ ఇన్ చేయండి.
 
-journal.window.sources.email.gmail.switch.error.denied = Googleలో సైన్-ఇన్ రద్దయింది. మీ యాప్ పాస్‌వర్డ్ ఇంకా యాక్టివ్‌గా ఉంది.
+journal.window.sources.email.gmail.switch.error.denied = Googleతో సైన్ ఇన్ పూర్తి చేయలేకపోయింది.
 
-journal.window.sources.email.gmail.switch.error.failed = Google సైన్-ఇన్‌కు మారడం పూర్తి కాలేదు. మీ యాప్ పాస్‌వర్డ్ ఇంకా యాక్టివ్‌గా ఉంది. మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.email.gmail.switch.error.failed = మారడం పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించే ముందు మీ మెయిల్‌బాక్స్ ఎలా కనెక్ట్ అయి ఉందో సరిచూడండి.
 
-journal.window.sources.email.gmail.switch.error.scope = మెయిల్ చూడటానికి మాత్రమే ఇచ్చే అనుమతి కాకుండా Google వేరే అనుమతి ఇచ్చింది. అందువల్ల మీ జర్నల్ మీ యాప్ పాస్‌వర్డ్‌ను ఉంచింది. మళ్ళీ ప్రయత్నించి మెయిల్ చూడటానికి మాత్రమే అనుమతించండి.
+journal.window.sources.email.gmail.switch.error.scope = మీ జర్నల్‌కు మెయిల్‌ను చూడటానికి మాత్రమే యాక్సెస్ కావాలి. మళ్ళీ ప్రయత్నించి ఆ అనుమతి మాత్రమే ఇవ్వండి.
 
 journal.window.sources.email.gmail.switch.heading = Googleతో సైన్ ఇన్‌కు మారండి
 
@@ -5508,7 +5508,7 @@ journal.window.sources.email.imap.row.attention.general = సింక్ కొ
 
 journal.window.sources.email.imap.row.attention.imap = మీ మెయిల్ సర్వర్ ప్రస్తుతం IMAP యాక్సెస్ అనుమతించడం లేదు. కొత్తవి ఏవీ రావడం లేదు.
 
-journal.window.sources.email.imap.row.attention.needed = ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు.
+journal.window.sources.email.imap.row.attention.needed = సింక్ కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి.
 
 
 journal.window.sources.email.imap.row.attention.oauth = మీ మెయిల్ సైన్-ఇన్‌ను పునరుద్ధరించాలి. కొత్త సందేశాలు రావడం లేదు.
@@ -5547,7 +5547,7 @@ journal.window.sources.email.oauth.error.imap = సైన్-ఇన్ పూర
 
 journal.window.sources.email.oauth.error.unavailable = ప్రస్తుతం ఈ మెయిల్ ప్రొవైడర్‌తో సైన్-ఇన్ ప్రారంభించలేకపోయాం. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.sources.email.oauth.needed.alert = ఈ జర్నల్‌కు కొత్త మెయిల్ సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. సింక్ కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+journal.window.sources.email.oauth.needed.alert = సింక్ కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
 
 journal.window.sources.email.oauth.open.again = సైన్-ఇన్ పేజీని మళ్ళీ తెరవండి
@@ -5722,7 +5722,7 @@ journal.window.sources.email.steady.fact.connected.google.sub = మెయిల�
 
 journal.window.sources.email.steady.fact.connected.password = యాప్ పాస్‌వర్డ్
 
-journal.window.sources.email.steady.fact.connected.password.sub = పూర్తి Google ఖాతా యాక్సెస్ (మీ జర్నల్ చదవడం మాత్రమే చేస్తుంది)
+journal.window.sources.email.steady.fact.connected.password.sub = మీ జర్నల్ చదవడం మాత్రమే చేస్తుంది, అయితే యాప్ పాస్‌వర్డ్ మెయిల్ పంపడానికి, తొలగించడానికి కూడా అనుమతిస్తుంది
 
 journal.window.sources.email.steady.fact.deleted = మీరు తొలగించినవి
 
@@ -8065,9 +8065,9 @@ journal.window.sources.email.microsoft.stopped.row = Microsoft ఈ సైన్-
 
 journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
-journal.window.sources.email.microsoft.needed.row = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మళ్ళీ సైన్ ఇన్ చేయండి.
+journal.window.sources.email.microsoft.needed.row = సింక్ కొనసాగించడానికి Microsoftతో మళ్ళీ సైన్ ఇన్ చేయండి.
 
-journal.window.sources.email.microsoft.needed.row.nooffer = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+journal.window.sources.email.microsoft.needed.row.nooffer = ఈమెయిల్ సింక్ పాజ్ అయి ఉంది. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు.
 
 
 
@@ -8079,9 +8079,9 @@ journal.window.sources.email.microsoft.stopped.alert = Microsoft ఈ సైన�
 
 journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft ఈ సైన్-ఇన్‌ను ఆపింది, అందువల్ల కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
 
-journal.window.sources.email.microsoft.needed.alert = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+journal.window.sources.email.microsoft.needed.alert = సింక్ కొనసాగించడానికి Microsoftతో మళ్ళీ సైన్ ఇన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
-journal.window.sources.email.microsoft.needed.alert.nooffer = ఈ జర్నల్‌కు కొత్త Microsoft సైన్-ఇన్ కావాలి. మీ జర్నల్‌ను తరలించిన తర్వాత లేదా రీస్టోర్ చేసిన తర్వాత, లేదా మీ జర్నల్ నడిచే కంప్యూటర్ మీ సైన్-ఇన్ సేవ్ అయిన రక్షణను రీసెట్ చేస్తే ఇది జరగవచ్చు. కొత్తవి ఏవీ రావడం లేదు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. మీ జర్నల్‌లో ఉన్నదాన్ని ఉంచుకోవచ్చు లేదా మరో మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి డిస్‌కనెక్ట్ చేయవచ్చు.
+journal.window.sources.email.microsoft.needed.alert.nooffer = ఈమెయిల్ సింక్ పాజ్ అయి ఉంది. మీ జర్నల్ ఈ వెర్షన్‌లో Microsoft సైన్-ఇన్ అందుబాటులో లేదు. ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ అలాగే ఉంటుంది.
 
 
 

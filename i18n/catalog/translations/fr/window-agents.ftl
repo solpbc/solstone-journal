@@ -809,7 +809,7 @@ journal.window.agents.permission.kind.shared.description = expériences partagé
 
 journal.window.agents.permission.kind.shared.label = souvenirs partagés
 
-journal.window.agents.permission.kind.transactions.description = reçus, commandes, réservations, paiements et virements.
+journal.window.agents.permission.kind.transactions.description = résumés de tes transactions, sans les montants.
 
 journal.window.agents.permission.kind.transactions.label = transactions
 

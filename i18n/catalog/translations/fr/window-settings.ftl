@@ -4785,7 +4785,7 @@ journal.window.sources.email.connect.use.surface = ton journal utilise les e-mai
 
 journal.window.sources.email.connect.trust.summary = comment ça marche et comment révoquer le mot de passe
 
-journal.window.sources.email.connect.trust.surface = un mot de passe d’application Google donne un accès complet à ton compte Google, dont l’envoi et la suppression d’e-mails. ton journal les lit seulement. il n’en envoie pas, ne les marque pas comme lus, ne les étiquette pas, ne les déplace pas et ne les supprime pas. il se connecte directement à Google, sans intervention de sol pbc dans la connexion ni la synchronisation.
+journal.window.sources.email.connect.trust.surface = un mot de passe d’application Google peut aussi permettre à une app d’envoyer et de supprimer des e-mails. ton journal lit seulement les e-mails. il n’en envoie pas, ne les marque pas comme lus, ne les étiquette pas, ne les déplace pas et ne les supprime pas. il se connecte directement à Google, avec sol pbc hors de la connexion et de la synchronisation.
 
 journal.window.sources.email.disconnect.modal.body = cela retire ton mot de passe d’application et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
@@ -5041,35 +5041,35 @@ journal.window.sources.email.files.originals.later = pour les fichiers déjà da
 
 journal.window.sources.email.gmail.disconnect.modal.body = les messages déjà dans ton journal y restent. la déconnexion arrête la synchronisation des e-mails ici et retire ta connexion Google enregistrée. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
-journal.window.sources.email.gmail.error.denied = la connexion a été annulée dans Google. réessaie ou utilise un mot de passe d’application Google ci-dessous.
+journal.window.sources.email.gmail.error.denied = impossible de terminer la connexion avec Google.
 
-journal.window.sources.email.gmail.error.exchange = impossible de terminer la connexion avec Google. réessaie ou utilise un mot de passe d’application Google ci-dessous.
+journal.window.sources.email.gmail.error.exchange = impossible de terminer la connexion avec Google. réessaie.
 
 journal.window.sources.email.gmail.error.expired = cette tentative de connexion avec Google a expiré. essaie de te reconnecter.
 
-journal.window.sources.email.gmail.error.network = impossible de joindre Google pour l’instant. vérifie la connexion Internet de ton journal et réessaie.
+journal.window.sources.email.gmail.error.network = ton journal n’a pas pu terminer la vérification auprès de Google. réessaie plus tard.
 
 journal.window.sources.email.gmail.error.scope = Google a accordé une autorisation différente de la lecture seule des e-mails. Ton journal n’a donc pas gardé la connexion. Réessaie et autorise la lecture seule, ou utilise un mot de passe d’application Google ci-dessous.
 
-journal.window.sources.email.gmail.error.unavailable = ce journal ne conserve pas de connexion Google. connecte-toi plutôt avec un mot de passe d’application Google ci-dessous.
+journal.window.sources.email.gmail.error.unavailable = la connexion Google n’est pas disponible ici. tu peux plutôt utiliser un mot de passe d’application Google.
 
 journal.window.sources.email.gmail.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
 
 journal.window.sources.email.gmail.fold.provider = si tu as choisi un fournisseur de modèle externe pour ton journal, ses conditions s’appliquent à ce que ton journal lui envoie.
 
-journal.window.sources.email.gmail.fold.revoke = la déconnexion arrête la synchronisation des e-mails ici et retire ta connexion Google enregistrée. quand il le peut, ton journal demande à Google de retirer l’accès. si Google le fait, cela déconnecte aussi tes autres journaux où tu as utilisé Se connecter avec Google pour ce compte. tu peux aussi retirer solstone dans les paramètres d’accès des apps tierces de ton compte Google.
+journal.window.sources.email.gmail.fold.revoke = la déconnexion arrête la synchronisation des e-mails et retire ta connexion Google enregistrée. quand il le peut, ton journal demande à Google de retirer l’accès à tes e-mails. tu peux aussi retirer l’accès de solstone dans ton compte Google.
 
 journal.window.sources.email.gmail.fold.scan = ton journal utilise l’interface de messagerie de Google pour indexer d’abord les en-têtes de ta boîte mail. il conserve uniquement les messages que tu choisis. rien n’arrive dans ton journal avant ton choix.
 
 journal.window.sources.email.gmail.fold.storage.hardware = ta connexion Google est scellée par une clé intégrée à l’ordinateur où tourne ton journal. elle ne s’ouvre que là et reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu te reconnecteras, sans perdre les e-mails déjà dans ton journal.
 
-journal.window.sources.email.gmail.fold.storage.memory = ton journal garde ta connexion Google sur son ordinateur seulement pendant qu’il fonctionne, sans jamais l’écrire sur le disque. reconnecte-toi après chaque redémarrage, y compris après une mise à jour. les e-mails déjà dans ton journal y restent.
+journal.window.sources.email.gmail.fold.storage.memory = Google exige un stockage protégé. ton journal garde cette connexion en mémoire vive jusqu’à ce qu’il puisse l’enregistrer de façon sécurisée ou que ton journal redémarre.
 
 journal.window.sources.email.gmail.fold.storage.osstore = ta connexion Google est enregistrée avec la protection de ton compte fournie par ton système d’exploitation. elle reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu devras peut-être te reconnecter. les e-mails déjà présents restent.
 
-journal.window.sources.email.gmail.needed.alert = ce journal a besoin d’une nouvelle connexion Google. cela peut arriver après un déplacement ou une restauration du journal, ou si son ordinateur a réinitialisé la protection utilisée pour enregistrer ta connexion. aucun nouveau message n’arrive. les messages déjà présents restent.
+journal.window.sources.email.gmail.needed.alert = reconnecte-toi avec Google pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
-journal.window.sources.email.gmail.needed.alert.nooffer = ce journal a besoin d’une nouvelle connexion Gmail. cela peut arriver après un déplacement ou une restauration, ou si son ordinateur a réinitialisé la protection de ta connexion. aucun nouveau message n’arrive. les messages déjà présents restent. connecte-toi ci-dessous avec un mot de passe d’application Google.
+journal.window.sources.email.gmail.needed.alert.nooffer = connecte-toi avec un mot de passe d’application Google pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
 
 
@@ -5077,9 +5077,9 @@ journal.window.sources.email.gmail.needed.memory.password.intro = ton journal ga
 
 
 
-journal.window.sources.email.gmail.needed.row = ce journal a besoin d’une nouvelle connexion Google. aucun nouveau message n’arrive. les messages déjà présents restent. reconnecte-toi ou utilise un mot de passe d’application.
+journal.window.sources.email.gmail.needed.row = reconnecte-toi avec Google pour reprendre la synchronisation.
 
-journal.window.sources.email.gmail.needed.row.nooffer = ce journal a besoin d’une nouvelle connexion Gmail. aucun nouveau message n’arrive. les messages déjà présents restent. connecte-toi avec un mot de passe d’application.
+journal.window.sources.email.gmail.needed.row.nooffer = connecte-toi avec un mot de passe d’application Google pour reprendre la synchronisation.
 
 journal.window.sources.email.gmail.password.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si le mot de passe d’application cesse de fonctionner, les messages déjà présents restent. la déconnexion retire aussi l’index des en-têtes.
 
@@ -5108,7 +5108,7 @@ journal.window.sources.email.gmail.recover.intro.nooffer = tes messages et ton c
 
 journal.window.sources.email.gmail.recover.saved = connexion établie avec un mot de passe d’application.
 
-journal.window.sources.email.gmail.recover.scope = un mot de passe d’application Google donne un accès complet à ton compte Google, dont l’envoi et la suppression d’e-mails. ton journal ne fait que lire.
+journal.window.sources.email.gmail.recover.scope = un mot de passe d’application Google peut aussi permettre à une app d’envoyer et de supprimer des e-mails. ton journal ne fait que lire.
 
 journal.window.sources.email.gmail.recover.submit = se connecter avec un mot de passe d’application
 
@@ -5118,9 +5118,9 @@ journal.window.sources.email.gmail.sign.in = se connecter avec Google
 
 journal.window.sources.email.gmail.signin.starting = ouverture de la connexion Google...
 
-journal.window.sources.email.gmail.signout.warning = quand il le peut, ton journal demande à Google de retirer l’accès. si Google le fait, cela déconnecte aussi tes autres journaux où tu as utilisé Se connecter avec Google pour ce compte.
+journal.window.sources.email.gmail.signout.warning = quand il le peut, ton journal demande à Google de retirer l’accès de solstone à cette boîte mail.
 
-journal.window.sources.email.gmail.stopped.alert = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. cela peut arriver si tu as déconnecté ce compte Google dans un autre journal, changé ton mot de passe Google ou retiré l’accès dans Google, ou si Google a cessé d’autoriser la connexion pour solstone. les messages déjà dans ton journal y restent.
+journal.window.sources.email.gmail.stopped.alert = cette connexion Google ne fonctionne plus. les messages déjà dans ton journal y restent. reconnecte-toi pour reprendre la synchronisation.
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà dans ton journal y restent. connecte-toi ci-dessous avec un mot de passe d’application Google pour reprendre la synchronisation.
 
@@ -5134,13 +5134,13 @@ journal.window.sources.email.gmail.switch.action = passer à la connexion avec G
 
 journal.window.sources.email.gmail.switch.body = pour { $account }, passe du mot de passe d’application à la connexion Google en lecture seule. ton journal retire le mot de passe enregistré. les messages déjà dans ton journal et ton choix actuel restent tels quels.
 
-journal.window.sources.email.gmail.switch.error.account = la connexion s’est faite avec { $actual } au lieu de { $expected }. ton mot de passe d’application reste actif. connecte-toi avec { $expected } pour faire le changement pour cette boîte, ou déconnecte-la d’abord pour en connecter une autre.
+journal.window.sources.email.gmail.switch.error.account = la connexion s’est faite avec { $actual }. connecte-toi avec { $expected } pour faire le changement pour cette boîte.
 
-journal.window.sources.email.gmail.switch.error.denied = la connexion a été annulée dans Google. ton mot de passe d’application reste actif.
+journal.window.sources.email.gmail.switch.error.denied = impossible de terminer la connexion avec Google.
 
-journal.window.sources.email.gmail.switch.error.failed = impossible de passer à la connexion avec Google. ton mot de passe d’application reste actif. réessaie.
+journal.window.sources.email.gmail.switch.error.failed = impossible de terminer le changement. vérifie comment ta boîte mail est connectée avant de réessayer.
 
-journal.window.sources.email.gmail.switch.error.scope = Google a accordé une autorisation différente de la lecture seule des e-mails. Ton journal a donc gardé ton mot de passe d’application. Réessaie et autorise la lecture seule.
+journal.window.sources.email.gmail.switch.error.scope = ton journal a besoin d’un accès aux e-mails en lecture seule. réessaie et accorde uniquement cette autorisation.
 
 journal.window.sources.email.gmail.switch.heading = passer à la connexion avec Google
 
@@ -5172,7 +5172,7 @@ journal.window.sources.email.imap.row.attention.general = vérifie la messagerie
 
 journal.window.sources.email.imap.row.attention.imap = ton serveur de messagerie n’autorise pas l’accès IMAP pour l’instant. aucun nouveau message n’arrive.
 
-journal.window.sources.email.imap.row.attention.needed = ce journal a besoin d’une nouvelle connexion à ta messagerie. aucun nouveau message n’arrive.
+journal.window.sources.email.imap.row.attention.needed = reconnecte-toi pour reprendre la synchronisation.
 
 
 journal.window.sources.email.imap.row.attention.oauth = renouvelle la connexion à ta messagerie. aucun nouveau message n’arrive.
@@ -5211,7 +5211,7 @@ journal.window.sources.email.oauth.error.imap = tu as pu t’identifier, mais to
 
 journal.window.sources.email.oauth.error.unavailable = impossible de lancer la connexion avec ce fournisseur pour l’instant. réessaie.
 
-journal.window.sources.email.oauth.needed.alert = ce journal a besoin d’une nouvelle connexion à ta messagerie. cela peut arriver après un déplacement ou une restauration du journal, ou si son ordinateur a réinitialisé la protection de ta connexion. reconnecte-toi pour reprendre la synchronisation. les messages déjà dans ton journal y restent.
+journal.window.sources.email.oauth.needed.alert = reconnecte-toi pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
 
 journal.window.sources.email.oauth.open.again = rouvrir la page de connexion
@@ -5386,7 +5386,7 @@ journal.window.sources.email.steady.fact.connected.google.sub = autorisation de 
 
 journal.window.sources.email.steady.fact.connected.password = mot de passe d’application
 
-journal.window.sources.email.steady.fact.connected.password.sub = accès complet au compte Google (ton journal fait uniquement des lectures)
+journal.window.sources.email.steady.fact.connected.password.sub = ton journal ne fait que lire, mais le mot de passe d’application permet aussi d’envoyer et de supprimer des e-mails
 
 journal.window.sources.email.steady.fact.deleted = supprimés par toi
 
@@ -7695,9 +7695,9 @@ journal.window.sources.email.microsoft.stopped.row = Microsoft a mis fin à cett
 
 journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft a mis fin à cette connexion. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
 
-journal.window.sources.email.microsoft.needed.row = ce journal a besoin d’une nouvelle connexion Microsoft. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. reconnecte-toi.
+journal.window.sources.email.microsoft.needed.row = reconnecte-toi avec Microsoft pour reprendre la synchronisation.
 
-journal.window.sources.email.microsoft.needed.row.nooffer = ce journal a besoin d’une nouvelle connexion Microsoft. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
+journal.window.sources.email.microsoft.needed.row.nooffer = synchronisation des e-mails en pause. la connexion Microsoft n’est pas disponible dans cette version de ton journal.
 
 
 
@@ -7709,9 +7709,9 @@ journal.window.sources.email.microsoft.stopped.alert = Microsoft a mis fin à ce
 
 journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft a mis fin à cette connexion, donc aucun nouveau message n’arrive. les messages déjà dans ton journal y restent. la connexion Microsoft n’est pas disponible dans cette version de ton journal ; tu peux garder ce qui est dans ton journal ou te déconnecter pour connecter une autre boîte.
 
-journal.window.sources.email.microsoft.needed.alert = ce journal a besoin d’une nouvelle connexion Microsoft. cela peut arriver après un déplacement ou une restauration de ton journal, ou si l’ordinateur où tourne ton journal a réinitialisé la protection utilisée pour enregistrer ta connexion. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent.
+journal.window.sources.email.microsoft.needed.alert = reconnecte-toi avec Microsoft pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
-journal.window.sources.email.microsoft.needed.alert.nooffer = ce journal a besoin d’une nouvelle connexion Microsoft. cela peut arriver après un déplacement ou une restauration de ton journal, ou si l’ordinateur où tourne ton journal a réinitialisé la protection utilisée pour enregistrer ta connexion. aucun nouveau message n’arrive ; les messages déjà dans ton journal y restent. la connexion Microsoft n’est pas disponible dans cette version de ton journal ; tu peux garder ce qui est dans ton journal ou te déconnecter pour connecter une autre boîte.
+journal.window.sources.email.microsoft.needed.alert.nooffer = synchronisation des e-mails en pause. la connexion Microsoft n’est pas disponible dans cette version de ton journal. les e-mails déjà dans ton journal y restent.
 
 
 

@@ -763,7 +763,7 @@ journal.window.agents.permission.kind.shared.description = အေးဂျင့
 
 journal.window.agents.permission.kind.shared.label = မျှဝေထားသည့် အမှတ်တရများ
 
-journal.window.agents.permission.kind.transactions.description = ငွေလက်ခံဖြတ်ပိုင်း၊ မှာယူမှု၊ ကြိုတင်မှာယူမှု၊ ငွေပေးချေမှုနှင့် ငွေလွှဲမှုများ။
+journal.window.agents.permission.kind.transactions.description = ငွေကြေး လုပ်ဆောင်မှုများ၏ အနှစ်ချုပ်များ။ ငွေပမာဏ မပါပါ။
 
 journal.window.agents.permission.kind.transactions.label = ငွေကြေး လုပ်ဆောင်မှုများ
 

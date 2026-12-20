@@ -1228,7 +1228,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e747
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6c6162656c = raw transaction rows
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e732e6465736372697074696f6e = summaries of your transactions, without amounts.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e732e6465736372697074696f6e = riepiloghi delle tue transazioni, senza importi.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e732e6c6162656c = transazioni
 
@@ -2533,13 +2533,15 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e64657374696e6174696
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
-   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup.
+    [one] il tuo backup tiene l'unica copia di { $days } giorno ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup.
+    [many] il tuo backup tiene l'unica copia di { $days } di giorni ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup.
+   *[other] il tuo backup tiene l'unica copia di { $days } giorni ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e686f737465642e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] your backup holds the only copy of { $days } day ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
-   *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
+    [one] il tuo backup tiene l'unica copia di { $days } giorno ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+    [many] il tuo backup tiene l'unica copia di { $days } di giorni ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+   *[other] il tuo backup tiene l'unica copia di { $days } giorni ({ $backup_size }) di originali meno recenti, quindi il tuo diario non lo elimina ancora. ripristinali prima, poi torna per disattivare ed eliminare il tuo backup. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e6261636b75702e6e6f77 = fai il backup ora
@@ -2796,11 +2798,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = digita delete per confermare
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. prima di eliminare qualsiasi cosa controlla di nuovo, e si ferma se alcuni sono conservati solo lì o se non riesce ancora a controllare. altrimenti, questa operazione elimina definitivamente il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = questa operazione elimina definitivamente il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. prima di eliminare qualsiasi cosa controlla di nuovo, e si ferma se alcuni sono conservati solo lì o se non riesce ancora a controllare. altrimenti, questo elimina il tuo backup cifrato e interrompe i nuovi backup. il tuo fornitore di spazio di archiviazione può conservare le versioni precedenti o le copie bloccate finché non le rimuovi da lì. il tuo diario resta intatto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = questo elimina il tuo backup cifrato e interrompe i nuovi backup. il tuo fornitore di spazio di archiviazione può conservare le versioni precedenti o le copie bloccate finché non le rimuovi da lì. il tuo diario resta intatto.
 
@@ -14428,7 +14430,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e6578706f7274 = in { "Day One" }, esporta il tuo diario come { "JSON" } e includi i contenuti multimediali che vuoi importare. lascia l'esportazione compressa.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577 = upload the { "ZIP" } below. once your journal has checked it, choose a date range to see how many days the import will change.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577 = carica qui sotto il file { "ZIP" }. una volta controllato dal tuo diario, scegli un intervallo di date per vedere quanti giorni cambierà l'importazione.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274 = in { "Daylio" }, apri { "More" }, poi { "Export Entries" } e scegli { "CSV" }.
 
@@ -15556,7 +15558,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e626c6f672e6578706f7274 
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e63616c656e6461722e66696c65 = file di calendario
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e6465736b746f702e6578706f72742e7a6970 = export ZIP · best on computer
+m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e6465736b746f702e6578706f72742e7a6970 = esportazione ZIP · meglio dal computer
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e73636f70652e646f63756d656e742e66696c65 = documento
 
@@ -17704,7 +17706,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e74686572652e732
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e74686572652e732e6e6f2e7374726565742e6d61702e746865 = non c'è una mappa stradale. i nomi sono quelli forniti con il tuo diario o quelli che hai scaricato. non parte alcuna richiesta a servizi di mappe.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e746f2e72656d6f76652e612e76697369742e6f722e73746179 = to remove a visit or stay, open its day and delete its entries in transcripts. a place lasts as long as a visit or stay at it does.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e746f2e72656d6f76652e612e76697369742e6f722e73746179 = per rimuovere una visita o permanenza, apri il suo giorno ed elimina i relativi elementi nelle trascrizioni. un luogo resta finché esiste una visita o permanenza in quel luogo.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776861742e796f752e63616c6c2e612e706c6163652e61 = il nome che dai a un luogo, anche casa o lavoro, serve alla ricerca e al ragionamento del diario. lo può leggere un agente autorizzato a vedere le trascrizioni di tutto il tuo diario.
 
@@ -26476,7 +26478,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73756d6d617279 = come funziona e come revocare l'accesso
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = a Google app password can also let an app send and delete mail. your journal only reads and never sends, marks read, labels, moves, or deletes mail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = una password Google per le app può anche consentire a un'app di inviare ed eliminare email. il diario legge soltanto: non invia, non segna come lette, non etichetta, non sposta e non elimina mai le email. il diario si connette direttamente a Google, senza sol pbc nell'accesso o nella sincronizzazione.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = il diario usa le email che importi per la ricerca, e le organizza e riassume con il modello che hai scelto. gli agenti possono leggerle solo dove dai loro accesso. i servizi facoltativi che attivi per tutto il diario trattano le email come tutto il resto che contiene.
 
@@ -26740,41 +26742,41 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = i messaggi già nel diario restano. disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato. il diario rimuove anche il suo indice delle intestazioni e la scelta salvata, quindi riconnettere in seguito significa controllare di nuovo la casella e scegliere cosa importare.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = couldn't finish signing in with Google.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = non è stato possibile completare l'accesso con Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65786368616e6765 = couldn't finish signing in with Google. try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65786368616e6765 = non è stato possibile completare l'accesso con Google. riprova.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e65787069726564 = il tentativo di accesso con Google è scaduto. riprova ad accedere.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e6e6574776f726b = your journal couldn't finish checking with Google. try again later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e6e6574776f726b = il diario non ha potuto completare il controllo con Google. riprova più tardi.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e73636f7065 = Google ha restituito un permesso diverso dalla sola lettura della posta, quindi il diario non ha conservato l'accesso. riprova consentendo la sola lettura della posta o usa una password Google per le app qui sotto.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = Google sign-in isn't available here. you can use a Google app password instead.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e756e617661696c61626c65 = l'accesso con Google non è disponibile qui. puoi usare invece una password Google per le app.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. quando elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o l'accesso si interrompe, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = se hai scelto un fornitore esterno per il modello del diario, i suoi termini si applicano a ciò che il diario gli invia.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting stops email sync and removes your saved Google sign-in. when it can, your journal asks Google to remove access to your mail. you can also remove solstone's access in your Google account.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnettere ferma la sincronizzazione email e rimuove l'accesso Google salvato. quando può, il tuo diario chiede a Google di rimuovere l'accesso alla tua posta. puoi anche rimuovere l'accesso di solstone nel tuo account Google.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = il diario controlla la casella tramite l'interfaccia di posta di Google per indicizzare prima le intestazioni. salva solo i messaggi che scegli. non arriva nulla nel diario finché non scegli.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6861726477617265 = l'accesso Google viene protetto con una chiave integrata nel computer del diario. si apre solo lì ed è escluso dai backup. se sposti o ripristini il diario, accedi di nuovo senza perdere le email che hai già.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = Google requires protected storage. your journal keeps this sign-in in memory until it can save it securely or your journal restarts.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6d656d6f7279 = Google richiede un'archiviazione protetta. il diario tiene questo accesso in memoria finché non può salvarlo in modo sicuro o finché il diario non si riavvia.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e73746f726167652e6f7373746f7265 = l'accesso Google viene salvato con la protezione che il sistema operativo applica al tuo account ed è escluso dai backup. se sposti o ripristini il diario, potresti dover accedere di nuovo. le email già nel diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = sign in with Google again to resume syncing. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c657274 = accedi di nuovo con Google per riprendere la sincronizzazione. le email già nel diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = connect with a Google app password to resume syncing. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e616c6572742e6e6f6f66666572 = connetti con una password Google per le app per riprendere la sincronizzazione. le email già nel diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e6d656d6f72792e70617373776f72642e696e74726f = la password per le app è salvata nelle impostazioni del diario, quindi funziona anche dopo il riavvio. i messaggi e la tua scelta restano come sono.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = sign in with Google again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f77 = accedi di nuovo con Google per riprendere la sincronizzazione.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = connect with a Google app password to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6e65656465642e726f772e6e6f6f66666572 = connetti con una password Google per le app per riprendere la sincronizzazione.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e70617373776f72642e666f6c642e696e646578 = il diario conserva in locale un indice delle intestazioni per velocizzare i controlli. se elimini una mail in Gmail, viene rimossa dal diario alla sincronizzazione della casella. se disconnetti o la password per le app smette di funzionare, i messaggi già nel diario restano. disconnettere rimuove anche l'indice delle intestazioni.
 
@@ -26802,7 +26804,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7361766564 = connessione con una password per le app riuscita.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e73636f7065 = a Google app password can also let an app send and delete mail. your journal only reads.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e73636f7065 = una password Google per le app può anche consentire a un'app di inviare ed eliminare email. il diario si limita alla lettura.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = connetti con una password per le app
 
@@ -26812,9 +26814,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = apertura dell'accesso con Google...
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove solstone's access to this mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = quando può, il tuo diario chiede a Google di rimuovere l'accesso di solstone a questa casella di posta.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = this Google sign-in stopped working. messages already in your journal stay. sign in again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = questo accesso Google non funziona più. i messaggi già nel diario restano. accedi di nuovo per riprendere la sincronizzazione.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c6572742e6e6f6f66666572 = questo accesso Google non funziona più, quindi non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password Google per le app qui sotto per riprendere la sincronizzazione.
 
@@ -26828,13 +26830,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e737769746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e626f6479 = passa per { $account } dalla password per le app all'accesso Google in sola lettura. il diario rimuove la password per le app salvata. i messaggi già nel diario e la scelta attuale restano come sono.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = you signed in to { $actual }. sign in with { $expected } to switch this mailbox.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = hai effettuato l'accesso con { $actual }. accedi con { $expected } per effettuare il passaggio di questa casella.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e64656e696564 = couldn't finish signing in with Google.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e64656e696564 = non è stato possibile completare l'accesso con Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6661696c6564 = couldn't finish the switch. check how your mailbox is connected before trying again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6661696c6564 = non è stato possibile completare il passaggio. controlla come è connessa la casella prima di riprovare.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e73636f7065 = your journal needs view-only mail access. try again and allow just that permission.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e73636f7065 = il diario ha bisogno dell'accesso di sola lettura alla posta. riprova e consenti solo quel permesso.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e68656164696e67 = passa all'accesso con Google
 
@@ -26866,7 +26868,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e696d6170 = il server di posta al momento non consente l'accesso IMAP. non arriva nulla di nuovo.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = sign in again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6e6565646564 = accedi di nuovo per riprendere la sincronizzazione.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e726f772e617474656e74696f6e2e6f61757468 = l'accesso alla posta va rinnovato. non arriva nulla di nuovo.
 
@@ -26970,13 +26972,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e666f6c642e73746f726167652e6f7373746f7265 = l'accesso Microsoft viene salvato con la protezione che il sistema operativo applica al tuo account ed è escluso dai backup. se sposti o ripristini il diario, potresti dover accedere di nuovo. le email già nel diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = sign in with Microsoft again to resume syncing. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c657274 = accedi di nuovo con Microsoft per riprendere la sincronizzazione. le email già nel diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e616c6572742e6e6f6f66666572 = sincronizzazione email in pausa. l'accesso con Microsoft non è disponibile in questa versione del diario. le email già nel diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = sign in with Microsoft again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f77 = accedi di nuovo con Microsoft per riprendere la sincronizzazione.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = email sync paused. Microsoft sign-in isn't available in this version of your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e6e65656465642e726f772e6e6f6f66666572 = sincronizzazione email in pausa. l'accesso con Microsoft non è disponibile in questa versione del diario.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e70617374652e706c616365686f6c646572 = http://localhost:.../auth/callback?...
 
@@ -27050,7 +27052,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6572726f722e756e617661696c61626c65 = al momento non è stato possibile avviare l'accesso con questo fornitore di posta. riprova.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = sign in again to resume syncing. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6e65656465642e616c657274 = accedi di nuovo per riprendere la sincronizzazione. le email già nel diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6f617574682e6f70656e2e616761696e = riapri la pagina di accesso
 
@@ -27232,7 +27234,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f7264 = password per le app
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f72642e737562 = your journal only reads, though the app password also allows sending and deleting mail
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e636f6e6e65637465642e70617373776f72642e737562 = il diario si limita a leggere, ma la password per le app consente anche di inviare ed eliminare email
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e64656c65746564 = eliminati da te
 

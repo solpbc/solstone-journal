@@ -141,13 +141,13 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
 
 journal.window.backup.consent.teardown.backup.only.days =
     { $days_quantity ->
-        [one] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tag ({ $backup_size }) mit älteren Originalen, die nur dort liegen. wenn du sie behalten willst, stell sie zuerst wieder her.
-       *[other] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tagen ({ $backup_size }) mit älteren Originalen, die nur dort liegen. wenn du sie behalten willst, stell sie zuerst wieder her.
+        [one] deine Sicherung enthält die einzige Kopie von { $days } Tag ({ $backup_size }) mit älteren Originalen, deshalb löscht dein Journal die Sicherung noch nicht. stell die Originale zuerst wieder her und komm dann zurück, um deine Sicherung auszuschalten und zu löschen.
+       *[other] deine Sicherung enthält die einzige Kopie von { $days } Tagen ({ $backup_size }) mit älteren Originalen, deshalb löscht dein Journal die Sicherung noch nicht. stell die Originale zuerst wieder her und komm dann zurück, um deine Sicherung auszuschalten und zu löschen.
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-        [one] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tag ({ $backup_size }) mit älteren Originalen, die nur dort liegen. stelle sie zuerst wieder her, wenn du sie behalten möchtest. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
-       *[other] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tagen ({ $backup_size }) mit älteren Originalen, die nur dort liegen. stelle sie zuerst wieder her, wenn du sie behalten möchtest. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
+        [one] deine Sicherung enthält die einzige Kopie von { $days } Tag ({ $backup_size }) mit älteren Originalen, deshalb löscht dein Journal die Sicherung noch nicht. stell die Originale zuerst wieder her und komm dann zurück, um deine Sicherung auszuschalten und zu löschen. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
+       *[other] deine Sicherung enthält die einzige Kopie von { $days } Tagen ({ $backup_size }) mit älteren Originalen, deshalb löscht dein Journal die Sicherung noch nicht. stell die Originale zuerst wieder her und komm dann zurück, um deine Sicherung auszuschalten und zu löschen. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
     }
 
 journal.window.backup.copy.action.labels.backup.now = jetzt eine Sicherung anlegen
@@ -404,11 +404,11 @@ journal.window.backup.copy.management.teardown.confirm.action = Sicherung lösch
 
 journal.window.backup.copy.management.teardown.confirm.prompt = tippe zur Bestätigung delete ein
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. falls es welche gibt, werden sie beim Löschen dieser Sicherung endgültig gelöscht. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. es prüft erneut, bevor es etwas löscht, und bricht ab, wenn welche nur dort liegen oder wenn es noch immer nicht prüfen kann. andernfalls löschst du damit deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. dein Journal bleibt unverändert. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = damit löschst du deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. dein Journal bleibt unverändert. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. wenn ja, werden sie beim Löschen der Sicherung endgültig gelöscht.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. es prüft erneut, bevor es etwas löscht, und bricht ab, wenn welche nur dort liegen oder wenn es noch immer nicht prüfen kann. andernfalls löschst du damit deine verschlüsselte Sicherung und stoppst neue Sicherungen. ältere Versionen oder gesperrte Kopien können bei deinem Speicheranbieter bleiben, bis du sie dort entfernst. dein Journal bleibt unverändert.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = damit löschst du deine verschlüsselte Sicherung und stoppst neue Sicherungen. ältere Versionen oder gesperrte Kopien können bei deinem Speicheranbieter bleiben, bis du sie dort entfernst. dein Journal bleibt unverändert.
 
@@ -2392,7 +2392,7 @@ journal.window.import.guide.day.one.copy = das Original zu behalten speichert da
 
 journal.window.import.guide.day.one.export = exportiere in { $slot1 } dein Journal als { $slot2 } samt gewünschten Medien. lass den Export gezippt.
 
-journal.window.import.guide.day.one.review = öffne { $slot1 } in der solstone-App. sobald dein Journal es geprüft hat, wähle einen Zeitraum, um zu sehen, wie viele Tage der Import ändert und ungefähr wie viele Gedanken er braucht.
+journal.window.import.guide.day.one.review = lade das { $slot1 } unten hoch. sobald dein Journal es geprüft hat, wähle einen Zeitraum, um zu sehen, wie viele Tage der Import ändert.
 
 journal.window.import.guide.daylio.export = öffne in { $slot1 } { $slot2 }, dann { $slot3 }, und wähle { $slot4 }.
 
@@ -3411,7 +3411,7 @@ journal.window.import.scope.blog.export = Blog-Export
 
 journal.window.import.scope.calendar.file = Kalenderdatei
 
-journal.window.import.scope.desktop.export.zip = Export-ZIP · nur Computer
+journal.window.import.scope.desktop.export.zip = Export-ZIP · am besten am Computer
 
 journal.window.import.scope.document.file = Dokument
 

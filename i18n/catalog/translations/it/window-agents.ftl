@@ -3585,7 +3585,7 @@ journal.window.thinking.response.error.key.check.status = non è stato possibile
 
 journal.window.agents.permission.kind.transactions.label = transazioni
 
-journal.window.agents.permission.kind.transactions.description = ricevute, ordini, prenotazioni, pagamenti e trasferimenti.
+journal.window.agents.permission.kind.transactions.description = riepiloghi delle tue transazioni, senza importi.
 
 journal.window.agents.permission.kind.audio.media.label = includi audio
 

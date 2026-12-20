@@ -4193,7 +4193,7 @@ journal.window.sources.email.error.storage = il tuo diario non ha potuto salvare
 
 journal.window.sources.email.gmail.recover.warning = il passaggio a una password per le app rimuove il tuo accesso con Google salvato.
 
-journal.window.sources.email.gmail.signout.warning = quando può, il tuo diario chiede a Google di rimuovere l'accesso. se Google lo fa, disconnette anche gli altri tuoi diari in cui hai usato Accedi con Google per questo account.
+journal.window.sources.email.gmail.signout.warning = quando può, il tuo diario chiede a Google di rimuovere l'accesso di solstone a questa casella di posta.
 
 journal.window.sources.email.row.attention.storage = non è stato possibile salvare nuove email. controlla che il tuo diario abbia spazio libero.
 
@@ -5097,25 +5097,25 @@ journal.window.sources.email.gmail.fold.storage.hardware = l'accesso Google vien
 
 journal.window.sources.email.gmail.fold.storage.osstore = l'accesso Google viene salvato con la protezione che il sistema operativo applica al tuo account ed è escluso dai backup. se sposti o ripristini il diario, potresti dover accedere di nuovo. le email già nel diario restano.
 
-journal.window.sources.email.gmail.fold.storage.memory = sul computer del diario, l'accesso Google resta in memoria solo mentre il diario è in esecuzione e non viene mai scritto su disco. accedi di nuovo a ogni riavvio, anche dopo gli aggiornamenti. le email già nel diario restano.
+journal.window.sources.email.gmail.fold.storage.memory = Google richiede un'archiviazione protetta. il diario tiene questo accesso in memoria finché non può salvarlo in modo sicuro o finché il diario non si riavvia.
 
 journal.window.sources.email.gmail.fold.provider = se hai scelto un fornitore esterno per il modello del diario, i suoi termini si applicano a ciò che il diario gli invia.
 
-journal.window.sources.email.gmail.fold.revoke = disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato. quando può, il tuo diario chiede a Google di rimuovere l'accesso. se Google lo fa, disconnette anche gli altri tuoi diari dove hai usato Accedi con Google per questo account. puoi anche rimuovere solstone nelle impostazioni di accesso di terze parti dell'account Google.
+journal.window.sources.email.gmail.fold.revoke = disconnettere ferma la sincronizzazione email e rimuove l'accesso Google salvato. quando può, il tuo diario chiede a Google di rimuovere l'accesso alla tua posta. puoi anche rimuovere l'accesso di solstone nel tuo account Google.
 
 journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
-journal.window.sources.email.gmail.error.denied = l'accesso è stato annullato in Google. riprova o usa una password Google per le app qui sotto.
+journal.window.sources.email.gmail.error.denied = non è stato possibile completare l'accesso con Google.
 
 journal.window.sources.email.gmail.error.expired = il tentativo di accesso con Google è scaduto. riprova ad accedere.
 
 journal.window.sources.email.gmail.error.scope = Google ha restituito un permesso diverso dalla sola lettura della posta, quindi il diario non ha conservato l'accesso. riprova consentendo la sola lettura della posta o usa una password Google per le app qui sotto.
 
-journal.window.sources.email.gmail.error.exchange = non è stato possibile completare l'accesso con Google. riprova o usa una password Google per le app qui sotto.
+journal.window.sources.email.gmail.error.exchange = non è stato possibile completare l'accesso con Google. riprova.
 
-journal.window.sources.email.gmail.error.network = al momento non è stato possibile connettersi a Google. controlla la connessione internet del diario e riprova.
+journal.window.sources.email.gmail.error.network = il diario non ha potuto completare il controllo con Google. riprova più tardi.
 
-journal.window.sources.email.gmail.error.unavailable = questo diario non conserva un accesso Google. usa una password Google per le app qui sotto.
+journal.window.sources.email.gmail.error.unavailable = l'accesso con Google non è disponibile qui. puoi usare invece una password Google per le app.
 
 journal.window.sources.email.gmail.password.route = usa invece una password Google per le app
 
@@ -5131,7 +5131,7 @@ journal.window.sources.email.steady.fact.connected = collegamento tramite
 
 journal.window.sources.email.steady.fact.connected.password = password per le app
 
-journal.window.sources.email.steady.fact.connected.password.sub = accesso completo all’account Google (il diario si limita a leggere)
+journal.window.sources.email.steady.fact.connected.password.sub = il diario si limita a leggere, ma la password per le app consente anche di inviare ed eliminare email
 
 journal.window.sources.email.steady.fact.connected.google = accedi con Google
 
@@ -5143,13 +5143,13 @@ journal.window.sources.email.gmail.switch.body = passa per { $account } dalla pa
 
 journal.window.sources.email.gmail.switch.action = passa all'accesso con Google
 
-journal.window.sources.email.gmail.switch.error.account = hai effettuato l'accesso con { $actual } invece di { $expected }. la password per le app è ancora attiva. accedi con { $expected } per passare a questa casella o disconnetti prima per connetterne un'altra.
+journal.window.sources.email.gmail.switch.error.account = hai effettuato l'accesso con { $actual }. accedi con { $expected } per effettuare il passaggio di questa casella.
 
-journal.window.sources.email.gmail.switch.error.denied = l'accesso è stato annullato in Google. la password per le app è ancora attiva.
+journal.window.sources.email.gmail.switch.error.denied = non è stato possibile completare l'accesso con Google.
 
-journal.window.sources.email.gmail.switch.error.scope = Google ha restituito un permesso diverso dalla sola lettura della posta, quindi il diario ha conservato la password per le app. riprova consentendo la sola lettura della posta.
+journal.window.sources.email.gmail.switch.error.scope = il diario ha bisogno dell'accesso di sola lettura alla posta. riprova e consenti solo quel permesso.
 
-journal.window.sources.email.gmail.switch.error.failed = non è stato possibile passare all'accesso con Google. la password per le app è ancora attiva. riprova.
+journal.window.sources.email.gmail.switch.error.failed = non è stato possibile completare il passaggio. controlla come è connessa la casella prima di riprovare.
 
 journal.window.sources.email.gmail.switch.receipt = passaggio all'accesso con Google completato. la password per le app è stata rimossa dal diario. la posta e la scelta sono rimaste come prima. puoi eliminare la vecchia password per le app in Google se non ti serve più.
 
@@ -5159,7 +5159,7 @@ journal.window.sources.email.gmail.stopped.row = questo accesso Google non funzi
 
 journal.window.sources.email.gmail.stopped.row.nooffer = questo accesso Google non funziona più. non arriva nulla di nuovo e i messaggi già nel diario restano. connetti con una password per le app.
 
-journal.window.sources.email.gmail.stopped.alert = questo accesso Google non funziona più, quindi non arriva nulla di nuovo. può succedere se hai disconnesso questo account Google in un altro diario, cambiato la password Google o rimosso l'accesso in Google, o se Google non consente più l'accesso a solstone. i messaggi già nel diario restano.
+journal.window.sources.email.gmail.stopped.alert = questo accesso Google non funziona più. i messaggi già nel diario restano. accedi di nuovo per riprendere la sincronizzazione.
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = questo accesso Google non funziona più, quindi non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password Google per le app qui sotto per riprendere la sincronizzazione.
 
@@ -5175,19 +5175,19 @@ journal.window.sources.email.gmail.recover.intro = se Google non ti consente di 
 
 journal.window.sources.email.gmail.recover.intro.nooffer = i messaggi e la tua scelta restano come sono.
 
-journal.window.sources.email.gmail.recover.scope = una password Google per le app dà accesso completo all'account Google, compresi l'invio e l'eliminazione delle email. il diario si limita alla lettura.
+journal.window.sources.email.gmail.recover.scope = una password Google per le app può anche consentire a un'app di inviare ed eliminare email. il diario si limita alla lettura.
 
 journal.window.sources.email.gmail.recover.submit = connetti con una password per le app
 
 journal.window.sources.email.gmail.recover.saved = connessione con una password per le app riuscita.
 
-journal.window.sources.email.gmail.needed.row = il diario richiede un nuovo accesso Google. non arriva nulla di nuovo. i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
+journal.window.sources.email.gmail.needed.row = accedi di nuovo con Google per riprendere la sincronizzazione.
 
-journal.window.sources.email.gmail.needed.row.nooffer = il diario richiede una nuova connessione a Gmail. non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password per le app.
+journal.window.sources.email.gmail.needed.row.nooffer = connetti con una password Google per le app per riprendere la sincronizzazione.
 
-journal.window.sources.email.gmail.needed.alert = questo diario richiede un nuovo accesso con Google. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo. i messaggi già nel diario restano.
+journal.window.sources.email.gmail.needed.alert = accedi di nuovo con Google per riprendere la sincronizzazione. le email già nel diario restano.
 
-journal.window.sources.email.gmail.needed.alert.nooffer = questo diario richiede una nuova connessione a Gmail. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo. i messaggi già nel diario restano. usa una password Google per le app qui sotto.
+journal.window.sources.email.gmail.needed.alert.nooffer = connetti con una password Google per le app per riprendere la sincronizzazione. le email già nel diario restano.
 
 
 
@@ -5195,10 +5195,10 @@ journal.window.sources.email.gmail.needed.alert.nooffer = questo diario richiede
 
 journal.window.sources.email.gmail.needed.memory.password.intro = la password per le app è salvata nelle impostazioni del diario, quindi funziona anche dopo il riavvio. i messaggi e la tua scelta restano come sono.
 
-journal.window.sources.email.imap.row.attention.needed = il diario richiede un nuovo accesso alla posta. non arriva nulla di nuovo.
+journal.window.sources.email.imap.row.attention.needed = accedi di nuovo per riprendere la sincronizzazione.
 
 
-journal.window.sources.email.oauth.needed.alert = il diario richiede un nuovo accesso alla posta. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. accedi di nuovo per riprendere la sincronizzazione. i messaggi già nel diario restano.
+journal.window.sources.email.oauth.needed.alert = accedi di nuovo per riprendere la sincronizzazione. le email già nel diario restano.
 
 
 journal.window.sources.email.provider.auth.kind = password per le app
@@ -5259,7 +5259,7 @@ journal.window.sources.email.connect.provider.label = fornitore di posta
 
 journal.window.sources.email.connect.provider.note = scegli Gmail per la configurazione guidata di Google, oppure IMAP per altri fornitori che supportano IMAP con una password o una password per le app.
 
-journal.window.sources.email.connect.trust.surface = una password Google per le app dà accesso completo all'account Google, compresi invio ed eliminazione di email. il diario legge soltanto: non invia, non segna come lette, non etichetta, non sposta e non elimina mai le email. si connette direttamente a Google. sol pbc non partecipa all'accesso né alla sincronizzazione.
+journal.window.sources.email.connect.trust.surface = una password Google per le app può anche consentire a un'app di inviare ed eliminare email. il diario legge soltanto: non invia, non segna come lette, non etichetta, non sposta e non elimina mai le email. il diario si connette direttamente a Google, senza sol pbc nell'accesso o nella sincronizzazione.
 
 journal.window.sources.email.connect.use.surface = il diario usa le email che importi per la ricerca, e le organizza e riassume con il modello che hai scelto. gli agenti possono leggerle solo dove dai loro accesso. i servizi facoltativi che attivi per tutto il diario trattano le email come tutto il resto che contiene.
 
@@ -8260,9 +8260,9 @@ journal.window.sources.email.microsoft.stopped.row = Microsoft ha interrotto que
 
 journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft ha interrotto questo accesso. non arriva nulla di nuovo; i messaggi già nel diario restano.
 
-journal.window.sources.email.microsoft.needed.row = questo diario richiede un nuovo accesso Microsoft. non arriva nulla di nuovo; i messaggi già nel diario restano. accedi di nuovo.
+journal.window.sources.email.microsoft.needed.row = accedi di nuovo con Microsoft per riprendere la sincronizzazione.
 
-journal.window.sources.email.microsoft.needed.row.nooffer = questo diario richiede un nuovo accesso Microsoft. non arriva nulla di nuovo; i messaggi già nel diario restano.
+journal.window.sources.email.microsoft.needed.row.nooffer = sincronizzazione email in pausa. l'accesso con Microsoft non è disponibile in questa versione del diario.
 
 
 
@@ -8274,9 +8274,9 @@ journal.window.sources.email.microsoft.stopped.alert = Microsoft ha interrotto q
 
 journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft ha interrotto questo accesso, quindi non arriva nulla di nuovo. i messaggi già nel diario restano. l'accesso con Microsoft non è disponibile in questa versione del diario; puoi conservare ciò che è nel diario o disconnettere per connettere un'altra casella di posta.
 
-journal.window.sources.email.microsoft.needed.alert = questo diario richiede un nuovo accesso Microsoft. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo; i messaggi già nel diario restano.
+journal.window.sources.email.microsoft.needed.alert = accedi di nuovo con Microsoft per riprendere la sincronizzazione. le email già nel diario restano.
 
-journal.window.sources.email.microsoft.needed.alert.nooffer = questo diario richiede un nuovo accesso Microsoft. può succedere dopo uno spostamento o un ripristino, o se il computer del diario ha reimpostato la protezione usata per salvare l'accesso. non arriva nulla di nuovo; i messaggi già nel diario restano. l'accesso con Microsoft non è disponibile in questa versione del diario; puoi conservare ciò che è nel diario o disconnettere per connettere un'altra casella di posta.
+journal.window.sources.email.microsoft.needed.alert.nooffer = sincronizzazione email in pausa. l'accesso con Microsoft non è disponibile in questa versione del diario. le email già nel diario restano.
 
 
 

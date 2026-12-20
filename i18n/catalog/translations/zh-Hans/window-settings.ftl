@@ -4388,7 +4388,7 @@ journal.window.sources.email.connect.use.surface = 你的 journal 会把你导�
 
 journal.window.sources.email.connect.trust.summary = 它的工作方式以及如何撤销
 
-journal.window.sources.email.connect.trust.surface = Google 应用专用密码会授予对你 Google 账户的完整访问权限，包括发送和删除邮件。你的 journal 只读取邮件，从不发送、标记已读、添加标签、移动或删除邮件。你的 journal 直接连接 Google，sol pbc 不参与登录和同步。
+journal.window.sources.email.connect.trust.surface = Google 应用专用密码还可以让应用发送和删除邮件。你的 journal 只读取邮件，从不发送、标记已读、添加标签、移动或删除邮件。你的 journal 直接连接 Google，sol pbc 不参与登录和同步。
 
 journal.window.sources.email.disconnect.modal.body = 这会移除你的应用专用密码并停止同步新邮件。已在你的 journal 中的邮件会保留。你的 journal 还会移除其邮件头索引和你已保存的选择，因此以后重新连接时需要重新扫描邮箱并再次选择要导入的内容。
 
@@ -4640,35 +4640,35 @@ journal.window.sources.email.files.originals.later = 已在你的 journal 中的
 
 journal.window.sources.email.gmail.disconnect.modal.body = 已在你的 journal 中的邮件会保留。断开连接会停止这里的邮件同步，并移除你保存的 Google 登录。你的 journal 还会移除其邮件头索引和你已保存的选择，因此以后重新连接时需要重新扫描邮箱并再次选择要导入的内容。
 
-journal.window.sources.email.gmail.error.denied = 已在 Google 中取消登录。重试，或在下方使用 Google 应用专用密码。
+journal.window.sources.email.gmail.error.denied = 无法完成使用 Google 登录。
 
-journal.window.sources.email.gmail.error.exchange = 无法完成使用 Google 登录。重试，或在下方使用 Google 应用专用密码。
+journal.window.sources.email.gmail.error.exchange = 无法完成使用 Google 登录。重试。
 
 journal.window.sources.email.gmail.error.expired = 此次 Google 登录尝试已过期。重新尝试登录。
 
-journal.window.sources.email.gmail.error.network = 现在连不上 Google。检查你的 journal 的网络连接后重试。
+journal.window.sources.email.gmail.error.network = 你的 journal 未能完成与 Google 的核实。稍后重试。
 
 journal.window.sources.email.gmail.error.scope = Google 返回的权限不是仅查看邮件，因此你的 journal 没有保留此次登录。重试并允许仅查看邮件，或在下方使用 Google 应用专用密码。
 
-journal.window.sources.email.gmail.error.unavailable = 此 journal 无法保存 Google 登录。改在下方使用 Google 应用专用密码连接。
+journal.window.sources.email.gmail.error.unavailable = Google 登录在这里不可用。你可以改用 Google 应用专用密码。
 
 journal.window.sources.email.gmail.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
 
 journal.window.sources.email.gmail.fold.provider = 如果你为 journal 选择了外部模型提供商，journal 发给该提供商的内容适用其条款。
 
-journal.window.sources.email.gmail.fold.revoke = 断开连接会停止这里的邮件同步，并移除你保存的 Google 登录。可行时，你的 journal 会请求 Google 移除访问权限。如果 Google 移除了访问权限，你为此账户使用 Google 登录的其他 journal 也会退出登录。你也可以在 Google 账户的第三方访问设置中移除 solstone。
+journal.window.sources.email.gmail.fold.revoke = 断开连接会停止邮件同步，并移除你保存的 Google 登录。可行时，你的 journal 会请求 Google 移除对你邮件的访问权限。你也可以在你的 Google 账户中移除 solstone 的访问权限。
 
 journal.window.sources.email.gmail.fold.scan = 你的 journal 通过 Google 的邮件接口检查邮箱，先为邮件头建立索引，再只保存你选择的邮件。在你选择之前，不会有任何内容进入你的 journal。
 
 journal.window.sources.email.gmail.fold.storage.hardware = 你的 Google 登录由运行 journal 的电脑内置密钥封存，只能在这台电脑上解封，也不包含在备份中。如果移动或恢复 journal，你需要重新登录，已有邮件不会丢失。
 
-journal.window.sources.email.gmail.fold.storage.memory = 在运行 journal 的电脑上，journal 只在运行期间保留你的 Google 登录，从不写入磁盘。因此每次重启后都需要重新登录，更新后的重启也一样。已有邮件会保留。
+journal.window.sources.email.gmail.fold.storage.memory = Google 要求使用受保护的存储。你的 journal 会把这项登录留在内存中，直到可以安全地保存它，或者你的 journal 重新启动。
 
 journal.window.sources.email.gmail.fold.storage.osstore = 你的 Google 登录由操作系统按你的账户提供保护，不包含在备份中。移动或恢复 journal 后，你可能需要重新登录。已有邮件会保留。
 
-journal.window.sources.email.gmail.needed.alert = 需要重新使用 Google 登录。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。暂时不会有新邮件进入，已有邮件会保留。
+journal.window.sources.email.gmail.needed.alert = 重新使用 Google 登录即可恢复同步。已有邮件会保留。
 
-journal.window.sources.email.gmail.needed.alert.nooffer = 需要重新连接 Gmail。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。暂时不会有新邮件进入，已有邮件会保留。在下方使用 Google 应用专用密码连接。
+journal.window.sources.email.gmail.needed.alert.nooffer = 使用 Google 应用专用密码连接即可恢复同步。已有邮件会保留。
 
 
 
@@ -4676,9 +4676,9 @@ journal.window.sources.email.gmail.needed.memory.password.intro = 应用专用�
 
 
 
-journal.window.sources.email.gmail.needed.row = 此 journal 需要重新进行 Google 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录或使用应用专用密码。
+journal.window.sources.email.gmail.needed.row = 重新使用 Google 登录即可恢复同步。
 
-journal.window.sources.email.gmail.needed.row.nooffer = 此 journal 需要重新建立 Gmail 连接。目前没有新邮件进来；已在你的 journal 中的邮件会保留。使用应用专用密码连接。
+journal.window.sources.email.gmail.needed.row.nooffer = 使用 Google 应用专用密码连接即可恢复同步。
 
 journal.window.sources.email.gmail.password.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或应用专用密码失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
 
@@ -4707,7 +4707,7 @@ journal.window.sources.email.gmail.recover.intro.nooffer = 你已有的邮件和
 
 journal.window.sources.email.gmail.recover.saved = 已使用应用专用密码连接。
 
-journal.window.sources.email.gmail.recover.scope = Google 应用专用密码会授予对你 Google 账户的完整访问权限，包括发送和删除邮件，不过你的 journal 只读取邮件。
+journal.window.sources.email.gmail.recover.scope = Google 应用专用密码还可以让应用发送和删除邮件。你的 journal 只读取邮件。
 
 journal.window.sources.email.gmail.recover.submit = 使用应用专用密码连接
 
@@ -4717,9 +4717,9 @@ journal.window.sources.email.gmail.sign.in = 使用 Google 登录
 
 journal.window.sources.email.gmail.signin.starting = 正在打开 Google 登录…
 
-journal.window.sources.email.gmail.signout.warning = 可行时，你的 journal 会请求 Google 移除访问权限。如果 Google 移除了访问权限，你的其他对这个账户采用“使用 Google 登录”的 journal 也会退出登录。
+journal.window.sources.email.gmail.signout.warning = 可行时，你的 journal 会请求 Google 移除 solstone 对这个邮箱的访问权限。
 
-journal.window.sources.email.gmail.stopped.alert = 此 Google 登录已失效，因此目前没有新邮件进来。如果你在另一个 journal 中断开了这个 Google 账户、更改了 Google 密码、在 Google 中移除了访问权限，或 Google 停止允许 solstone 登录，都可能出现此情况。已在你的 journal 中的邮件会保留。
+journal.window.sources.email.gmail.stopped.alert = 此 Google 登录已失效。已在你的 journal 中的邮件会保留。重新登录即可恢复同步。
 
 journal.window.sources.email.gmail.stopped.alert.nooffer = 此 Google 登录已失效，因此目前没有新邮件进来。已在你的 journal 中的邮件会保留。在下方使用 Google 应用专用密码连接以恢复同步。
 
@@ -4733,13 +4733,13 @@ journal.window.sources.email.gmail.switch.action = 切换为使用 Google 登录
 
 journal.window.sources.email.gmail.switch.body = 将 { $account } 从应用专用密码切换为仅查看邮件的 Google 登录。你的 journal 会移除已保存的应用专用密码，已在你的 journal 中的邮件和当前选择保持不变。
 
-journal.window.sources.email.gmail.switch.error.account = 你登录的是 { $actual }，而不是 { $expected }。你的应用专用密码仍然有效。使用 { $expected } 登录以切换此邮箱，或先断开连接再连接另一个邮箱。
+journal.window.sources.email.gmail.switch.error.account = 你登录的是 { $actual }。使用 { $expected } 登录以切换此邮箱。
 
-journal.window.sources.email.gmail.switch.error.denied = 已在 Google 中取消登录。你的应用专用密码仍然有效。
+journal.window.sources.email.gmail.switch.error.denied = 无法完成使用 Google 登录。
 
-journal.window.sources.email.gmail.switch.error.failed = 无法完成切换至 Google 登录。你的应用专用密码仍然有效。重试。
+journal.window.sources.email.gmail.switch.error.failed = 无法完成切换。重试前，先检查你的邮箱的连接方式。
 
-journal.window.sources.email.gmail.switch.error.scope = Google 返回的权限不是仅查看邮件，因此你的 journal 保留了你的应用专用密码。重试并允许仅查看邮件。
+journal.window.sources.email.gmail.switch.error.scope = 你的 journal 需要仅查看邮件的访问权限。重试，并只允许这一项权限。
 
 journal.window.sources.email.gmail.switch.heading = 切换为使用 Google 登录
 
@@ -4770,7 +4770,7 @@ journal.window.sources.email.imap.row.attention.general = 电子邮件需要处�
 
 journal.window.sources.email.imap.row.attention.imap = 你的邮件服务器当前不允许 IMAP 访问。目前没有新邮件进来。
 
-journal.window.sources.email.imap.row.attention.needed = 此 journal 需要重新进行邮箱登录。目前没有新邮件进来。
+journal.window.sources.email.imap.row.attention.needed = 重新登录即可恢复同步。
 
 
 journal.window.sources.email.imap.row.attention.oauth = 需要重新登录邮箱。目前没有新邮件进来。
@@ -4808,7 +4808,7 @@ journal.window.sources.email.oauth.error.imap = 登录成功，但你的 journal
 
 journal.window.sources.email.oauth.error.unavailable = 现在无法向此邮件提供商发起登录。重试。
 
-journal.window.sources.email.oauth.needed.alert = 需要重新登录邮箱。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。重新登录即可恢复同步，已有邮件会保留。
+journal.window.sources.email.oauth.needed.alert = 重新登录即可恢复同步。已有邮件会保留。
 
 
 journal.window.sources.email.oauth.open.again = 再次打开登录页面
@@ -4978,7 +4978,7 @@ journal.window.sources.email.steady.fact.connected.google.sub = 仅查看邮件�
 
 journal.window.sources.email.steady.fact.connected.password = 应用专用密码
 
-journal.window.sources.email.steady.fact.connected.password.sub = 可完整访问 Google 账户（你的 journal 只读取邮件）
+journal.window.sources.email.steady.fact.connected.password.sub = 你的 journal 只读取邮件，不过应用专用密码还允许发送和删除邮件
 
 journal.window.sources.email.steady.fact.deleted = 你已删除
 
@@ -7160,9 +7160,9 @@ journal.window.sources.email.microsoft.stopped.row = Microsoft 已停止此登�
 
 journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft 已停止此登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
 
-journal.window.sources.email.microsoft.needed.row = 此 journal 需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录。
+journal.window.sources.email.microsoft.needed.row = 重新使用 Microsoft 登录即可恢复同步。
 
-journal.window.sources.email.microsoft.needed.row.nooffer = 此 journal 需要重新进行 Microsoft 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
+journal.window.sources.email.microsoft.needed.row.nooffer = 邮件同步已暂停。Microsoft 登录在此版本的 journal 中不可用。
 
 
 
@@ -7174,9 +7174,9 @@ journal.window.sources.email.microsoft.stopped.alert = Microsoft 已停止此登
 
 journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft 已停止此登录，因此目前没有新邮件进来。已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
 
-journal.window.sources.email.microsoft.needed.alert = 此 journal 需要重新进行 Microsoft 登录。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
+journal.window.sources.email.microsoft.needed.alert = 重新使用 Microsoft 登录即可恢复同步。已有邮件会保留。
 
-journal.window.sources.email.microsoft.needed.alert.nooffer = 此 journal 需要重新进行 Microsoft 登录。移动或恢复 journal，或者运行 journal 的电脑重置了用于保护该登录的机制，都可能导致这种情况。目前没有新邮件进来；已在你的 journal 中的邮件会保留。Microsoft 登录在此版本的 journal 中不可用；你可以保留 journal 中已有的内容，或断开连接以连接另一个邮箱。
+journal.window.sources.email.microsoft.needed.alert.nooffer = 邮件同步已暂停。Microsoft 登录在此版本的 journal 中不可用。已有邮件会保留。
 
 
 

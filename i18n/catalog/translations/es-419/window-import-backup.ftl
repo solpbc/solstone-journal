@@ -190,15 +190,15 @@ journal.window.backup.consent.destination.backup.only.days =
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-        [one] se elimina tu copia de seguridad para siempre. incluye { $days } día ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
-        [many] se elimina tu copia de seguridad para siempre. incluye { $days } días ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
-       *[other] se elimina tu copia de seguridad para siempre. incluye { $days } días ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
+        [one] solo tu copia de seguridad guarda { $days } día ({ $backup_size }) de originales antiguos, así que tu diario todavía no la eliminará. restáuralos primero y luego vuelve para desactivar y eliminar tu copia de seguridad.
+        [many] solo tu copia de seguridad guarda { $days } días ({ $backup_size }) de originales antiguos, así que tu diario todavía no la eliminará. restáuralos primero y luego vuelve para desactivar y eliminar tu copia de seguridad.
+       *[other] solo tu copia de seguridad guarda { $days } días ({ $backup_size }) de originales antiguos, así que tu diario todavía no la eliminará. restáuralos primero y luego vuelve para desactivar y eliminar tu copia de seguridad.
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-        [one] esto elimina tu copia de seguridad de forma definitiva, incluido { $days } día ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
-        [many] esto elimina tu copia de seguridad de forma definitiva, incluidos { $days } días ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
-       *[other] esto elimina tu copia de seguridad de forma definitiva, incluidos { $days } días ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+        [one] solo tu copia de seguridad guarda { $days } día ({ $backup_size }) de originales anteriores, así que tu diario todavía no la eliminará. restáuralos primero y luego vuelve para desactivar y eliminar tu copia de seguridad. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+        [many] solo tu copia de seguridad guarda { $days } días ({ $backup_size }) de originales anteriores, así que tu diario todavía no la eliminará. restáuralos primero y luego vuelve para desactivar y eliminar tu copia de seguridad. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+       *[other] solo tu copia de seguridad guarda { $days } días ({ $backup_size }) de originales anteriores, así que tu diario todavía no la eliminará. restáuralos primero y luego vuelve para desactivar y eliminar tu copia de seguridad. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
     }
 
 journal.window.backup.copy.action.labels.confirm.rotated.key = confirmar clave nueva
@@ -217,7 +217,7 @@ journal.window.backup.copy.management.teardown.cancel.action = conservar copia d
 
 journal.window.backup.copy.management.teardown.confirm.action = eliminar copia de seguridad
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. si los hay, eliminar esta copia los elimina de forma definitiva. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. antes de eliminar cualquier cosa, tu diario vuelve a revisar y se detiene si alguno solo se conserva ahí o si sigue sin poder revisar. de lo contrario, esto elimina tu copia de seguridad cifrada de forma definitiva y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = esto elimina tu copia de seguridad cifrada de forma definitiva y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
 
@@ -1584,7 +1584,7 @@ journal.window.backup.copy.management.status.labels.setup = configurar tu clave 
 
 journal.window.backup.copy.management.teardown.confirm.prompt = escribe delete para confirmar
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = tu diario no pudo revisar si hay originales antiguos que solo existen en esta copia de seguridad. si los hay, eliminar esta copia los elimina para siempre.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = tu diario no pudo revisar si hay originales antiguos que solo existen en esta copia de seguridad. antes de eliminar cualquier cosa, tu diario vuelve a revisar y se detiene si alguno solo se conserva ahí o si sigue sin poder revisar. de lo contrario, esto elimina tu copia de seguridad cifrada y detiene las copias nuevas, aunque las versiones anteriores o las copias bloqueadas pueden quedarse en tu proveedor de almacenamiento hasta que las borres ahí. tu diario queda intacto.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = esto elimina tu copia de seguridad cifrada y deja de crear copias nuevas. es posible que tu proveedor de almacenamiento conserve versiones anteriores o copias bloqueadas hasta que las elimines allí. tu diario queda intacto.
 
@@ -4871,7 +4871,7 @@ journal.window.import.source.day.one.upload.prompt = elige el { $slot3 } de una 
 
 journal.window.import.guide.day.one.export = en { $slot1 }, exporta tu diario como { $slot2 } e incluye los archivos multimedia que quieras traer. mantén la exportación en ZIP.
 
-journal.window.import.guide.day.one.review = abre el { $slot1 } en la app de solstone. cuando tu diario lo haya revisado, elige un rango de fechas para ver cuántos días cambiará la importación y cuántos pensamientos usará aproximadamente.
+journal.window.import.guide.day.one.review = sube el { $slot1 } abajo. cuando tu diario lo haya revisado, elige un rango de fechas para ver cuántos días cambiará la importación.
 
 journal.window.import.guide.day.one.copy = conservar el original guarda todo el { $slot1 }, incluidas las entradas fuera de las fechas que elijas.
 
@@ -5111,7 +5111,7 @@ journal.window.import.scope.export.csv = exportación CSV
 
 journal.window.import.scope.blog.export = exportación de blog
 
-journal.window.import.scope.desktop.export.zip = ZIP exportado · solo computadora
+journal.window.import.scope.desktop.export.zip = ZIP exportado · mejor en computadora
 
 journal.window.import.scope.notebook.file = archivo de cuaderno
 

@@ -4967,7 +4967,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = es gibt keine Straßen
 
 journal.window.map.visible.text.there.s.no.street.map.the = es gibt keine Straßenkarte. die Namen wurden mit deinem Journal geliefert oder von dir heruntergeladen. an Kartendienste gehen keine Anfragen.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = um einen Besuch oder Aufenthalt zu entfernen, öffne den zugehörigen Tag und lösche die Segmente in den Transkripten. ein Ort bleibt so lange wie ein Segment, aus dem er entstanden ist.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = um einen Besuch oder Aufenthalt zu entfernen, öffne den zugehörigen Tag und lösche die Einträge dazu in den Transkripten. ein Ort bleibt so lange, wie es dort einen Besuch oder Aufenthalt gibt.
 
 journal.window.map.visible.text.what.you.call.a.place.a = wie du einen Ort nennst, ob mit einem Namen, Zuhause oder Arbeit, nutzt dein Journal bei der Suche und beim eigenen Denken. ein Agent darf den Namen lesen, wenn er die Transkripte im ganzen Journal sehen darf.
 
