@@ -5136,6 +5136,58 @@ test('a surviving audio recording drops the previously visible photo and its pen
   assert.ok(!env.doc.getElementById('trPanel').textContent.includes('obsolete detail'));
 });
 
+test('today refresh retires a neighbouring image even when the original selection survives', async () => {
+  const other = { stream: 'photos', key: '114800_300', start: '11:48', end: '11:53', types: ['audio', 'image'] };
+  const live = { segments: [SHOT_SEGMENTS[0], other] };
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660',
+    'analyzed', false, null, { journalClock: clockAt(), journalFormat: shotFormat(),
+      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { screen: 'analyzed' }, chunks: [shotChunk('searchable', 'frame')],
+    image_files: { 'screenshot_screen.png': '/app/transcripts/api/media/shot.png' },
+  });
+  env.doc.querySelector('.tr-entry-shot-open').dispatchEvent({ type: 'click', stopPropagation() {} });
+  assert.ok(env.doc.getElementById('trImageModal'));
+  env.doc.dispatchEvent({ type: 'keydown', key: 'ArrowRight', stopPropagation() {}, preventDefault() {} });
+  await env.flushHashchanges();
+  const pending = env.segmentGetRequests.at(-1);
+  assert.ok(pending.url.includes(other.key), pending.url);
+  other.types = ['audio'];
+  for (const callback of env.intervals.values()) callback();
+  await env.flushHashchanges();
+  assert.ok(pending.aborted);
+  assert.ok(!env.doc.getElementById('trImageModal'));
+});
+
+test('an old analysis poll cannot draw private media over a replacement with the same identity', async () => {
+  const live = { segments: [{ stream: 'photos', key: '114500_300', start: '11:45', end: '11:50',
+    types: ['audio', 'image'], data_state: { audio: 'analyzed', image: 'analyzing' } }] };
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660',
+    'analyzed', true, null, { journalClock: clockAt(),
+      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }) });
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: live.segments[0].data_state });
+  assert.strictEqual(env.intervals.size, 2);
+  const [refresh, poll] = [...env.intervals.values()];
+  poll();
+  await env.flushHashchanges();
+  const pending = env.segmentGetRequests.at(-1);
+  live.segments[0].types = ['audio'];
+  live.segments[0].data_state = { audio: 'analyzed' };
+  refresh();
+  await env.flushHashchanges();
+  assert.strictEqual(env.segmentGetRequests.length, 3);
+  env.segmentGetRequests.at(-1).resolve('analyzed', { chunks: [{ type: 'audio', time: '11:45:00', timestamp: 0, text: 'new voice' }] });
+  await env.flushHashchanges();
+  const current = env.doc.querySelector('.tr-entry-audio');
+  assert.ok(current, env.doc.getElementById('trPanel').textContent.slice(0, 260));
+  pending.resolve('analyzed', { data_state: { image: 'analyzed' }, chunks: [{ type: 'image', time: '11:45:00', markdown: 'old picture' }] });
+  await env.flushHashchanges();
+  assert.strictEqual(env.doc.querySelector('.tr-entry-audio'), current);
+  assert.ok(!env.doc.getElementById('trPanel').textContent.includes('old picture'));
+});
+
 test('today refresh keeps a selected entry across arrivals and clears it on removal', async () => {
   const live = { segments: [{ stream: 'room', key: '114500_300', start: '11:45', end: '11:50', types: ['audio'] }] };
   const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660',

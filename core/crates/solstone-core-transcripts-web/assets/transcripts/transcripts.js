@@ -5720,8 +5720,12 @@
       }
 
       const seg = selectedSegment;
+      const timer = analyzePollTimer;
+      const signal = currentSegmentAbort?.signal;
+      const retired = () => signal?.aborted || timer !== analyzePollTimer || !analyzePollModalities.size;
       try {
-        const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`);
+        const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal });
+        if (retired()) return;
         if (!response.ok) {
           if (analyzePollModalities.has('glow') && response.status === 404) {
             stopAnalyzePoller();
@@ -5729,7 +5733,7 @@
           return;
         }
         const data = await response.json();
-        if (!selectedSegment || selectedSegment.key !== seg.key || selectedSegment.stream !== seg.stream) {
+        if (retired() || !selectedSegment || selectedSegment.key !== seg.key || selectedSegment.stream !== seg.stream) {
           return;
         }
         if (analyzePollModalities.has('glow')) {
@@ -5786,7 +5790,7 @@
           reconcileLoadedSegmentInPlace(data);
         }
       } catch (err) {
-        console.debug('transcripts: analysis poll failed', err);
+        if (!retired()) console.debug('transcripts: analysis poll failed', err);
       }
     }
 
@@ -9206,6 +9210,7 @@
       const triggerElement = document.activeElement;
       const prevOverflow = document.body.style.overflow;
       const openSegment = selectedSegment;
+      const viewerRead = new AbortController();
       const frames = allScreenFrames.map(chunk => viewerFrame(
         chunk,
         { image_files: currentImageFiles, video_files: currentVideoFiles },
@@ -9256,10 +9261,13 @@
           const seg = order[position];
           let data;
           try {
-            const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`);
+            const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal: viewerRead.signal });
+            if (viewerRead.signal.aborted) return false;
             if (!response.ok) continue;
             data = await response.json();
+            if (viewerRead.signal.aborted) return false;
           } catch (_) {
+            if (viewerRead.signal.aborted) return false;
             continue;
           }
           const found = (data.chunks || [])
@@ -9396,6 +9404,7 @@
 
       let stopKeys = () => {};
       const closeModal = () => {
+        viewerRead.abort();
         if (closeOpenImageModal === closeModal) closeOpenImageModal = null;
         modal.remove();
         stopKeys();
@@ -9784,6 +9793,8 @@
       if (shape === drawnDayShape) return;
       drawnDayShape = shape;
       if (browser?.active()) {
+        // The viewer can be displaying a neighbour of the selected entry.
+        closeOpenImageModal?.();
         useBrowserInventory(data);
         renderDayZones(data.zones);
         renderLatest();
@@ -9792,7 +9803,6 @@
         const replacement = selectedSegment && data.segments.find(seg => sameSegmentId(seg, selectedSegment));
         const changed = replacement && !selectedSegment.locationRow && JSON.stringify(replacement) !== JSON.stringify(selectedSegment);
         if (changed) {
-          closeOpenImageModal?.();
           currentSegmentAbort?.abort();
           resetSegmentSelection();
         }
