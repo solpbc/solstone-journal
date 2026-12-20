@@ -21026,6 +21026,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656c732e6e6f726d616c2e6e6f726d616c = normal
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e68656c70 = with Burmese selected, your journal writes its summaries and write-ups in English. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e7361766564 = saved. Burmese is selected. new write-ups and summaries will be in English.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e68656c70 = tu diario usa este idioma para sus textos y resúmenes. lo que ya está escrito queda como está, y las citas y las transcripciones no se traducen. el idioma de estas pantallas no cambia.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7361766564 = guardado. lo próximo que escriba tu diario estará en este idioma.

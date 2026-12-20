@@ -163535,6 +163535,30 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.journal.language.burmese.help",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e68656c70",
+      "namespace": "journal.window.settings.journal.language.burmese",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.journal.language.burmese.saved",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e7361766564",
+      "namespace": "journal.window.settings.journal.language.burmese",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.journal.language.help",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e68656c70",
       "namespace": "journal.window.settings.journal.language",

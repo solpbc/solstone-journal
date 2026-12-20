@@ -1,0 +1,16 @@
+{
+  "description": "Burmese journal language setting help.",
+  "context": "Journal window, settings, profile. Help for a journal configured in Burmese. Its generated write-ups and summaries use English. Existing writing, quotes, transcripts and the independent interface language do not change.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aa83b7e9b8822b410ac790ac4c53eca044fdf7e2f03ab887bc8d66336a179a7b",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

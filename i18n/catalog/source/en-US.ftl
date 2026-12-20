@@ -6212,7 +6212,11 @@ journal.window.settings.timezone.scope.named = saving updates calendar event dat
 
 journal.window.settings.journal.language.help = your journal uses this language for its write-ups and summaries. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
 
+journal.window.settings.journal.language.burmese.help = with Burmese selected, your journal writes its summaries and write-ups in English. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
+
 journal.window.settings.journal.language.saved = saved. what your journal writes next will be in this language.
+
+journal.window.settings.journal.language.burmese.saved = saved. Burmese is selected. new write-ups and summaries will be in English.
 
 journal.window.settings.trash.backup.failed.count = { $quantity ->
         [one] couldn't remove 1 erased thing from your backups this time.

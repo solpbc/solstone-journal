@@ -21026,6 +21026,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656c732e6e6f726d616c2e6e6f726d616c = normale
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e68656c70 = with Burmese selected, your journal writes its summaries and write-ups in English. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e7361766564 = saved. Burmese is selected. new write-ups and summaries will be in English.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e68656c70 = ton journal utilise cette langue pour ses synthèses et ses résumés. ce qui est déjà écrit reste tel quel, et les citations et les transcriptions ne sont pas traduites. la langue de ces écrans ne change pas.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7361766564 = enregistré. ce que ton journal écrira ensuite sera dans cette langue.

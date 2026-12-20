@@ -504448,6 +504448,20 @@
       ]
     },
     {
+      "id": "journal.window.settings.journal.language.burmese.help",
+      "source": "aa83b7e9b8822b410ac790ac4c53eca044fdf7e2f03ab887bc8d66336a179a7b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.settings.journal.language.burmese.saved",
+      "source": "934f3483c121acfc0b5dd7f34bb47ba7147af19220d0893a0707888af78117cb",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.settings.journal.language.help",
       "source": "fe1a538ccd739eddd7dab9d917994b5a1621912daec2ccc86710ec4347f58584",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

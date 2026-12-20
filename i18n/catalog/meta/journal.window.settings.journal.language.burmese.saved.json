@@ -1,0 +1,16 @@
+{
+  "description": "Burmese journal language setting save confirmation.",
+  "context": "Journal window, settings, profile. Confirmation after choosing Burmese. New journal writing will be in English, even when the previous choice was another language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "934f3483c121acfc0b5dd7f34bb47ba7147af19220d0893a0707888af78117cb",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

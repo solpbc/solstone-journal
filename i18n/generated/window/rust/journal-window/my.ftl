@@ -18836,6 +18836,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656c732e6e6f726d616c2e6e6f726d616c = ပုံမှန်
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e68656c70 = with Burmese selected, your journal writes its summaries and write-ups in English. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e7361766564 = saved. Burmese is selected. new write-ups and summaries will be in English.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e68656c70 = သင့်ဂျာနယ်သည် ရေးထားသည့် ဖော်ပြချက်များနှင့် အနှစ်ချုပ်များအတွက် ဤဘာသာစကားကို အသုံးပြုသည်။ ရေးပြီးသားများ မပြောင်းလဲဘဲ ကိုးကားချက်များနှင့် အသံမှ ကူးထားသည့်စာကို ဘာသာမပြန်ပါ။ ဤမျက်နှာပြင်များ၏ ဘာသာစကား မပြောင်းပါ။
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7361766564 = သိမ်းပြီး။ သင့်ဂျာနယ် နောက်ထပ်ရေးသမျှကို ဤဘာသာစကားဖြင့် ရေးမည်။

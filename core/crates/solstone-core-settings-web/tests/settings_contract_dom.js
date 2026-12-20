@@ -4562,7 +4562,7 @@ module.exports = async function settingsContractCases(crateDir) {
         const u = new URL(url, ORIGIN);
         const method = String(opts?.method || 'GET').toUpperCase();
         if (u.pathname === '/app/settings/api/journal-language' && method === 'GET') {
-          return { selected: 'te', options: [{ tag: 'en-US', name: 'English' }, { tag: 'te', name: 'తెలుగు' }] };
+          return { selected: 'te', options: [{ tag: 'en-US', name: 'English' }, { tag: 'te', name: 'తెలుగు' }, { tag: 'my', name: 'မြန်မာ' }] };
         }
         if (u.pathname === '/app/settings/api/ocr-packs' && method === 'GET') {
           return dup(currentOcr);
@@ -4653,16 +4653,51 @@ module.exports = async function settingsContractCases(crateDir) {
     );
     assert.strictEqual(strip.getAttribute('data-ocr-pack-state'), 'removed');
 
+    // A failed status read after switching languages must not show the old pack.
+    const langSelect = p.byId('field-journal-language');
+    const receipt = p.byId('journalLanguageSavedReceipt');
+    const help = p.byId('journalLanguageHelp');
+    const pick = async (tag) => {
+      langSelect.value = tag;
+      p.doc.dispatch(langSelect, { type: 'change' });
+      p.clock.advance(600);
+      await settle();
+    };
+    p.statuses.push([(call) => call.url === '/app/settings/api/ocr-packs', 503]);
+    await pick('my');
+    assert.strictEqual(strip.getAttribute('data-ocr-pack-tag'), 'my');
+    assert.strictEqual(strip.getAttribute('data-ocr-pack-state'), 'unknown');
+    assert.strictEqual(receipt.textContent, t('journal.window.settings.journal.language.burmese.saved'));
+    p.clock.advance(2500);
+    assert.strictEqual(help.textContent, t('journal.window.settings.journal.language.burmese.help'));
+    p.statuses.length = 0;
+
+    // An earlier save must not confirm the next selection while its write is pending.
+    p.holds.push((call) => call.method === 'PUT');
+    await pick('te');
+    const pending = p.held().find((call) => call.method === 'PUT');
+    await pick('my');
+    pending.answer({ success: true, config: { identity: { language: 'te' } } });
+    await settle();
+    assert.strictEqual(receipt.style.display, 'none');
+    currentOcr = { ...currentOcr, state: 'not_installed', language_tag: 'my', pack_id: 'burmese' };
+    const latest = p.held().find((call) => call.method === 'PUT');
+    assert.strictEqual(JSON.parse(latest.body).data.language, 'my');
+    latest.answer({ success: true, config: { identity: { language: 'my' } } });
+    await settle();
+    p.holds.length = 0;
+    assert.strictEqual(receipt.style.display, 'block');
+    assert.strictEqual(strip.getAttribute('data-ocr-pack-tag'), 'my');
+    assert.strictEqual(strip.getAttribute('data-ocr-pack-state'), 'not_installed');
+
     // Language switch via real #field-journal-language change event hides strip and rescues focus!
     strip.querySelector('[data-ocr-action="download"]').focus();
     currentOcr = { applicable: false, read_only: false };
-    const langSelect = p.byId('field-journal-language');
-    langSelect.value = 'en-US';
-    p.doc.dispatch(langSelect, { type: 'change' });
-    p.clock.advance(600);
-    await settle();
+    await pick('en-US');
     assert.strictEqual(strip.hidden, true, 'switching to en-US hides #ocrPackStatus');
     assert.strictEqual(p.doc.activeElement, langSelect, 'hiding strip rescues focus to #field-journal-language');
+    assert.strictEqual(help.textContent, t('journal.window.settings.journal.language.help'));
+    assert.strictEqual(receipt.textContent, t('journal.window.settings.journal.language.saved'));
     p.leave();
 
     // 3. Low-disk with available_bytes: null uses unknown.free variant (never false 0 MB!)

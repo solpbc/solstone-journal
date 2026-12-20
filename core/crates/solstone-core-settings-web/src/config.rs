@@ -74,20 +74,12 @@ const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 10] = [
     ("zh-Hans", "中文（简体）"),
 ];
 
-/// The picker's options and current choice. A language is offered only when
-/// the journal would write in it: packaged in this build and not held to
-/// English output. With nothing beyond English to offer, there are no options
-/// and the picker stays hidden. An unset journal reads as English.
+/// Use the configured language for recognition even when generated text stays
+/// in English. Keep the picker hidden on English-only builds.
 fn journal_language_choice(config: &Map<String, Value>, packaged: &[&'static str]) -> Value {
-    let writes_in = |tag: &str| {
-        let probe = json!({ "identity": { "language": tag } });
-        probe.as_object().and_then(|probe| {
-            solstone_core_journal_config::output_language_from_config_for(probe, packaged)
-        })
-    };
     let others: Vec<Value> = JOURNAL_LANGUAGE_NAMES
         .iter()
-        .filter(|(tag, _)| *tag != "en-US" && writes_in(tag) == Some(*tag))
+        .filter(|(tag, _)| *tag != "en-US" && packaged.contains(tag))
         .map(|(tag, name)| json!({ "tag": tag, "name": name }))
         .collect();
     if others.is_empty() {
@@ -95,8 +87,9 @@ fn journal_language_choice(config: &Map<String, Value>, packaged: &[&'static str
     }
     let mut options = vec![json!({ "tag": "en-US", "name": "English" })];
     options.extend(others);
-    let selected = solstone_core_journal_config::output_language_from_config_for(config, packaged)
-        .unwrap_or("en-US");
+    let selected =
+        solstone_core_journal_config::configured_language_from_config_for(config, packaged)
+            .unwrap_or("en-US");
     json!({ "options": options, "selected": selected })
 }
 
@@ -2310,7 +2303,7 @@ mod tests {
     }
 
     #[test]
-    fn the_language_picker_offers_only_languages_the_journal_writes_in() {
+    fn the_language_picker_keeps_packaged_recognition_languages_independent_of_writing() {
         let all_ten = &[
             "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
         ];
@@ -2329,18 +2322,31 @@ mod tests {
         assert_eq!(
             tags,
             [
-                "en-US", "de", "es-419", "fr", "it", "hi", "te", "th", "zh-Hans"
+                "en-US", "de", "es-419", "fr", "it", "hi", "te", "th", "my", "zh-Hans"
             ]
         );
         assert_eq!(choice["selected"], json!("en-US"));
 
-        let thai = json!({ "identity": { "language": "th" } });
-        let thai = super::journal_language_choice(thai.as_object().expect("object"), all_ten);
-        assert_eq!(thai["selected"], json!("th"));
-        // Burmese write-ups stay English, so a Burmese journal reads as English.
-        let burmese = json!({ "identity": { "language": "my" } });
-        let burmese = super::journal_language_choice(burmese.as_object().expect("object"), all_ten);
-        assert_eq!(burmese["selected"], json!("en-US"));
+        for (tag, output) in [("th", Some("th")), ("my", None)] {
+            let cfg = json!({ "identity": { "language": tag } });
+            let cfg = cfg.as_object().expect("object");
+            assert_eq!(
+                super::journal_language_choice(cfg, all_ten)["selected"],
+                tag
+            );
+            assert_eq!(
+                solstone_core_journal_config::output_language_from_config_for(cfg, all_ten),
+                output
+            );
+        }
+        let my = json!({ "identity": { "language": "my-MM" } });
+        let my = my.as_object().expect("object");
+        let available = super::journal_language_choice(my, &["en-US", "my"]);
+        assert_eq!(available["options"][1]["tag"], "my");
+        assert_eq!(available["selected"], "my");
+        let absent = super::journal_language_choice(my, &["en-US", "th"]);
+        assert_eq!(absent["options"][1]["tag"], "th");
+        assert_eq!(absent["selected"], "en-US");
     }
 
     #[tokio::test]

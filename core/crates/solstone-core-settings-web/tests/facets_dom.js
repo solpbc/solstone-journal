@@ -658,13 +658,24 @@ async function testCase(name, fn) {
     await new Promise((resolve) => setTimeout(resolve, 600));
     await settle();
     assert.deepStrictEqual(portalCalls, ['my']);
+    const help = h.document.getElementById('journalLanguageHelp');
+    const receipt = h.document.getElementById('journalLanguageSavedReceipt');
+    const t = (key) => h.window.JournalI18n.render('journal.window.settings.journal.language.' + key);
+    assert.strictEqual(receipt.textContent, t('burmese.saved'));
+    assert.strictEqual(receipt.style.display, 'block');
+    assert.strictEqual(help.textContent, t('burmese.help'));
 
     shouldFail = true;
     select.value = 'de';
     select.dispatchEvent(event('change', { bubbles: true }));
+    assert.strictEqual(receipt.style.display, 'none');
+    assert.strictEqual(help.textContent, t('help'));
     await new Promise((resolve) => setTimeout(resolve, 600));
     await settle();
     assert.deepStrictEqual(portalCalls, ['my']);
+    assert.strictEqual(select.value, 'my');
+    assert.strictEqual(help.textContent, t('burmese.help'));
+    assert.strictEqual(receipt.style.display, 'none');
   });
 
   await testCase('speech choice UI saves an explicit local route and renders the stored result', async () => {

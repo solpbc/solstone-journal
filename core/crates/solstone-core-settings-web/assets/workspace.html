@@ -6188,7 +6188,7 @@ function applyEnvSaveEffects(el, key, result) {
   }
 }
 
-// The journal's language: what its write-ups are written in. Offered only
+// The configured journal language also selects regional OCR. Offered only
 // when this build packages a language beyond English. An unset journal shows
 // English and writes nothing until the owner picks.
 async function loadJournalLanguage() {
@@ -6217,13 +6217,26 @@ function populateJournalLanguage(choice) {
   }));
   select.value = choice.selected || 'en-US';
   select.__lastKnownValue = select.value;
+  updateJournalLanguageHelp(select);
   field.hidden = false;
+}
+
+function updateJournalLanguageHelp(select) {
+  const help = document.getElementById('journalLanguageHelp');
+  if (help) {
+    help.textContent = select.value === 'my'
+      ? window.JournalI18n.render('journal.window.settings.journal.language.burmese.help')
+      : window.JournalI18n.render('journal.window.settings.journal.language.help');
+  }
+  const receipt = document.getElementById('journalLanguageSavedReceipt');
+  if (receipt) receipt.style.display = 'none';
 }
 
 function setupJournalLanguageSave() {
   const select = document.getElementById('field-journal-language');
   if (!select) return;
   select.addEventListener('change', () => {
+    updateJournalLanguageHelp(select);
     saveField(select, 'identity', 'language', select.value);
     window.SolFocus.keepAfterPick(select, ctx);
   });
@@ -6324,6 +6337,7 @@ function fieldValueEmpty(value) {
 // What each field's save is sending: set when it's asked for, cleared when
 // its answer comes.
 const fieldSending = new Map();
+let journalLanguageSave = Promise.resolve();
 function fieldSaveKey(el, section, key) {
   return el?.id || `${section}:${key}`;
 }
@@ -6335,7 +6349,13 @@ function saveField(el, section, key, value) {
   clearTimeout(saveTimeouts.get(timeoutKey));
   saveTimeouts.set(timeoutKey, setTimeout(pendingSave(timeoutKey, async (how) => {
     try {
-      await sendField(el, section, key, value, how);
+      if (section === 'identity' && key === 'language' && !how?.keepalive) {
+        // Serialize overlapping picks so a late reply cannot undo a newer choice.
+        journalLanguageSave = journalLanguageSave.then(() => sendField(el, section, key, value, how));
+        await journalLanguageSave;
+      } else {
+        await sendField(el, section, key, value, how);
+      }
     } finally {
       if (fieldSending.get(timeoutKey) === sending) fieldSending.delete(timeoutKey);
     }
@@ -6373,23 +6393,28 @@ async function sendField(el, section, key, value, how) {
     return;
   }
 
-  const errorHost = prepareFieldErrorHost(el);
+  const languagePick = section === 'identity' && key === 'language';
+  // The language field has its own receipt. Keep its help available throughout
+  // the save instead of temporarily replacing it with the generic status.
+  const errorHost = languagePick ? el.closest('.settings-field') : prepareFieldErrorHost(el);
   try {
     await window.saveControl({
       el,
       errorHost,
-      revertOnError: true,
+      revertOnError: !languagePick,
       readValue: () => el.__lastKnownValue,
       fetchArgs: () => saveConfigValue(section, key, value, how),
       onSuccess: (result) => {
         applySavedConfigResult(result, runtimeEnv);
-        el.__lastKnownValue = readAutoSaveControlValue(el);
-        showFieldStatus(el, 'saved');
-        if (section === 'identity' && key === 'language') {
-          window.solstoneOutside?.setPortalLanguage?.(el.__lastKnownValue ?? null);
+        el.__lastKnownValue = languagePick ? value : readAutoSaveControlValue(el);
+        if (!languagePick) showFieldStatus(el, 'saved');
+        if (languagePick) {
+          window.solstoneOutside?.setPortalLanguage?.(value);
           const receipt = document.getElementById('journalLanguageSavedReceipt');
-          if (receipt) {
-            receipt.textContent = window.JournalI18n.render('journal.window.settings.journal.language.saved');
+          if (receipt && el.value === value) {
+            receipt.textContent = value === 'my'
+              ? window.JournalI18n.render('journal.window.settings.journal.language.burmese.saved')
+              : window.JournalI18n.render('journal.window.settings.journal.language.saved');
             receipt.style.display = 'block';
           }
           try { loadTranscribeBackends({ quiet: true }); } catch (_) {}
@@ -6405,6 +6430,10 @@ async function sendField(el, section, key, value, how) {
         }
       },
       onError: (err) => {
+        if (languagePick && el.value === value) {
+          el.value = el.__lastKnownValue;
+          updateJournalLanguageHelp(el);
+        }
         window.logError(err, { context: `settings: saveField(${section}.${key}) failed` });
       }
     });
@@ -11064,7 +11093,7 @@ function ocrPackHasActiveWork(data) {
   if (!data || data.applicable !== true) return false;
   if (data.state === 'downloading' || data.state === 'verifying') return true;
   // When auto_download is on and the coordinator hasn't written job.json yet (e.g. immediately
-  // after switching #field-journal-language to hi/te/th), poll boundedly to pick up the start.
+  // after switching #field-journal-language to a regional language), poll boundedly to pick up the start.
   return (
     data.state === 'not_installed'
     && data.auto_download !== false
@@ -11738,8 +11767,8 @@ async function loadOcrPackStatus(options = {}) {
   if (settingsDisposed) return null;
   const seq = ++ocrPackRequestSeq;
   if (options.languageSwitched) {
-    ocrPackRemoveConfirmOpen = false;
-    ocrPackReceipt = '';
+    hideOcrPackStatus();
+    ocrPackApplicableLatched = false;
     ocrPackAutoStartPollTicks = 0;
   } else if (!options.preserveReceipt) {
     ocrPackReceipt = '';
@@ -11765,9 +11794,9 @@ async function loadOcrPackStatus(options = {}) {
     return data;
   } catch (err) {
     if (settingsDisposed || seq !== ocrPackRequestSeq) return null;
-    const selectedLang = String(document.getElementById('field-journal-language')?.value || configData?.identity?.language || '').trim();
+    const selectedLang = String(document.getElementById('field-journal-language')?.__lastKnownValue || configData?.identity?.language || '').trim();
     const baseLang = selectedLang.split('-')[0].toLowerCase();
-    const likelyRegional = baseLang === 'hi' || baseLang === 'te' || baseLang === 'th';
+    const likelyRegional = ['hi', 'te', 'th', 'my'].includes(baseLang);
     if (ocrPackApplicableLatched || likelyRegional) {
       renderOcrPackStatus({
         applicable: true,
