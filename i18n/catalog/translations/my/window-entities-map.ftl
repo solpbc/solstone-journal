@@ -4813,3 +4813,13 @@ journal.window.facets.activities.media.viewer.label.screenshot = မျက်န
 journal.window.entities.merge.keep.progress = { $total_quantity ->
        *[other] { $total } တွဲကို သီးခြားစီ ထားနေသည်…
     }
+journal.window.entities.observation.none.with.entity.shared = { $entity_name } နှင့် တိုက်ရိုက် အခိုက်အတန့်များ ဤနေရာတွင် မရှိသေးပါ။ အပေါ်ရှိ ဆက်နွယ်မှုများသည် အတူပါဝင်သည့် အစီအစဉ်များမှ လာခြင်း ဖြစ်သည်။
+journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
+    *[other] ရွေးချယ်မှု { $resolved } ခုကို { $candidate_name } အဖြစ် သိမ်းပြီးပါပြီ။ { $remaining_quantity ->
+        *[other] ဤအုပ်စုတွင် { $remaining } ခု ကျန်သေးသည်။
+    }
+}
+journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
+    *[other] ရွေးချယ်မှု { $resolved } ခုကို { $candidate_name } အဖြစ် သိမ်းပြီးပါပြီ။
+}
+journal.window.facets.curation.set.aside.subtitle = အလိုအလျောက် ကိုင်တွယ်ပြီး သို့မဟုတ် ဘေးဖယ်ထားသည်၊ အပေါ်ရှိ အရေအတွက်တွင် မပါဝင်ပါ။

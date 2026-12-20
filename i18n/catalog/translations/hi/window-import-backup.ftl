@@ -4820,3 +4820,5 @@ journal.window.import.detail.outcome.next.interrupted = यह इंपोर�
 journal.window.import.detail.outcome.next.reload.or.check = यह पेज फिर लोड करें, या यह देखने के लिए अपना जर्नल जाँचें कि इस फ़ाइल से कुछ पहले से वहाँ मौजूद है या नहीं।
 journal.window.import.detail.outcome.next.failed.generic = फ़ाइल और अपना जर्नल जाँचें, फिर इसे फिर से इंपोर्ट करने की कोशिश करें।
 journal.window.import.link.label.view.import.details = इंपोर्ट का विवरण देखें
+journal.window.backup.history.details = इस बैकअप के बारे में
+journal.window.backup.verification.passed = जाँचे गए डेटा में कोई समस्या नहीं मिली

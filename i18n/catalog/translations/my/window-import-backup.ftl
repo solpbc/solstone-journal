@@ -4548,3 +4548,5 @@ journal.window.import.detail.outcome.next.interrupted = ဤထည့်သွင
 journal.window.import.detail.outcome.next.reload.or.check = ဤစာမျက်နှာကို ပြန်ဖွင့်ပါ၊ သို့မဟုတ် ဤဖိုင်မှ တစ်စုံတစ်ရာ ရှိနေပြီး ဖြစ်မဖြစ် သိရန် သင့်ဂျာနယ်ကို စစ်ဆေးပါ။
 journal.window.import.detail.outcome.next.failed.generic = ဖိုင်နှင့် သင့်ဂျာနယ်ကို စစ်ဆေးပြီး ထပ်မံ ထည့်သွင်းကြည့်ပါ။
 journal.window.import.link.label.view.import.details = ထည့်သွင်းမှု အသေးစိတ် ကြည့်
+journal.window.backup.history.details = ဤအရန်မိတ္တူ အကြောင်း
+journal.window.backup.verification.passed = စစ်ဆေးခဲ့သည့် အချက်အလက်များတွင် ပြဿနာ မတွေ့ပါ

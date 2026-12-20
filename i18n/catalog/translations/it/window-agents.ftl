@@ -4015,3 +4015,8 @@ journal.window.oauth.receipt.tiles.note = i suggerimenti attendono la tua revisi
 journal.window.oauth.scope.required.after.code.tiles = scegli almeno un tipo di materiale, oppure scegli leggi e suggerisci riquadri. se scegli tipi di materiale, lascia selezionate tutte le faccette del tuo diario o scegline almeno una.
 
 journal.window.oauth.reconnect.edit.heading.all = cambia i permessi per { $agent_name }
+journal.window.agents.permission.kind.transaction.rows.description = include importi e valute. le coordinate dei commercianti seguono la tua impostazione per i luoghi.
+journal.window.agents.permission.kind.transaction.rows.label = righe grezze delle transazioni
+journal.window.thinking.keys.worked.date = la tua chiave { $provider_name } ha funzionato il { $checked_at }
+journal.window.thinking.keys.worked.undated = la tua chiave { $provider_name } ha funzionato all'ultimo controllo. la data è sconosciuta.
+journal.window.thinking.runs.answer.truncated = il modello ha raggiunto il suo limite prima di terminare la risposta.

@@ -4652,3 +4652,70 @@ journal.window.transcripts.social.filter.writing = 仅发文
 journal.window.transcripts.social.filter.reactions = 互动
 
 journal.window.transcripts.social.trash.note = Bluesky 或你的账户不会有任何更改。已移除的内容不会在之后的同步中重新出现，即使被抹掉之后也不会。
+journal.window.health.work.hold.summary.all = { $quantity ->
+   *[other] 你的 journal 中共有 { $total } 项暂留。
+}
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+   *[other] 你的 journal 中共有 { $total } 项暂留 · { $retryable } 项可以重试。
+}
+journal.window.health.work.inspection.unreadable = { $quantity ->
+   *[other] 已检查 { $checked } / { $total } 天（{ $range }）。{ $unreadable_quantity ->
+       *[other] 有 { $unreadable } 项无法读取。
+    }
+}
+journal.window.transcripts.browse.after = 下一行
+journal.window.transcripts.browse.all = 全部来源
+journal.window.transcripts.browse.at = { $time } 时
+journal.window.transcripts.browse.back = 返回当天
+journal.window.transcripts.browse.before = 上一行
+journal.window.transcripts.browse.body = 身体数据
+journal.window.transcripts.browse.choose = 选择时间
+journal.window.transcripts.browse.close = 关闭
+journal.window.transcripts.browse.compareerror = 无法比较这些日期
+journal.window.transcripts.browse.day = 全天
+journal.window.transcripts.browse.earlier = 上一时段
+journal.window.transcripts.browse.entries = 条目
+journal.window.transcripts.browse.filtered = 这里没有此来源的内容
+journal.window.transcripts.browse.four = 4 小时
+journal.window.transcripts.browse.future = 下一条在 { $time }
+journal.window.transcripts.browse.gap = 此时段没有条目
+journal.window.transcripts.browse.generated = 生成的描述
+journal.window.transcripts.browse.go = 跳转
+journal.window.transcripts.browse.half = 30 分钟
+journal.window.transcripts.browse.hour = 1 小时
+journal.window.transcripts.browse.hours = 按小时
+journal.window.transcripts.browse.later = 下一时段
+journal.window.transcripts.browse.line = 第 { $line } 行预览，共 { $total } 行
+journal.window.transcripts.browse.list = 列表
+journal.window.transcripts.browse.loading = 正在加载预览
+journal.window.transcripts.browse.locationerror = 位置未能加载
+journal.window.transcripts.browse.minute = 跳到某一分钟
+journal.window.transcripts.browse.missing = 无预览
+journal.window.transcripts.browse.more = 显示更多
+journal.window.transcripts.browse.nearby = 此时刻的其他条目
+journal.window.transcripts.browse.next = 下一条
+journal.window.transcripts.browse.none = 无条目
+journal.window.transcripts.browse.overview = 当日概览
+journal.window.transcripts.browse.past = 上一条在 { $time }
+journal.window.transcripts.browse.photos = 照片
+journal.window.transcripts.browse.position = 第 { $current } / { $total } 条
+journal.window.transcripts.browse.prev = 上一条
+journal.window.transcripts.browse.previews = 预览
+journal.window.transcripts.browse.previewserror = 预览未能加载
+journal.window.transcripts.browse.prompt = 选择条目即可在此阅读。
+journal.window.transcripts.browse.quarter = 15 分钟
+journal.window.transcripts.browse.retry = 重试
+journal.window.transcripts.browse.screen = 屏幕文字
+journal.window.transcripts.browse.sources = 来源
+journal.window.transcripts.browse.time = 跳转到时间
+journal.window.transcripts.browse.unknown = 来源未知
+journal.window.transcripts.browse.untimed = 无时间记录
+journal.window.transcripts.browse.week = 本周同时段
+journal.window.transcripts.browse.window = 时间段
+journal.window.transcripts.transaction.failed = 你的 journal 无法为这些交易生成摘要。
+journal.window.transcripts.transaction.mixed = 部分交易的时间未知
+journal.window.transcripts.transaction.retry = 无法加载这些交易。关闭并重新打开详细信息后再试。
+journal.window.transcripts.transaction.rows = 交易详细信息
+journal.window.transcripts.transaction.source = Lunch Money
+journal.window.transcripts.transaction.summary = 生成的摘要
+journal.window.transcripts.transaction.waiting = 你的 journal 尚未为这些交易生成摘要。

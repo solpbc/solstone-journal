@@ -4538,3 +4538,5 @@ journal.window.import.detail.outcome.next.interrupted = journal ของคุ�
 journal.window.import.detail.outcome.next.reload.or.check = โหลดหน้านี้ใหม่ หรือตรวจสอบใน journal ของคุณว่ามีข้อมูลจากไฟล์นี้อยู่แล้วหรือไม่
 journal.window.import.detail.outcome.next.failed.generic = ตรวจสอบไฟล์และ journal ของคุณ แล้วลองนำเข้าอีกครั้ง
 journal.window.import.link.label.view.import.details = ดูรายละเอียดการนำเข้า
+journal.window.backup.history.details = เกี่ยวกับข้อมูลสำรองนี้
+journal.window.backup.verification.passed = ไม่พบปัญหาในข้อมูลที่ตรวจสอบ

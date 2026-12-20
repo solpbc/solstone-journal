@@ -5939,31 +5939,31 @@ journal.window.sources.lunchmoney.name = Lunch Money
 
 journal.window.sources.lunchmoney.description = hol dir die Buchungen deiner ausgewählten Konten in dein Journal.
 
-journal.window.sources.lunchmoney.token = persönlicher API-Token von der Entwicklerseite in Lunch Money
+journal.window.sources.lunchmoney.token = persönliches API-Token von der Entwicklerseite in Lunch Money
 
 journal.window.sources.lunchmoney.choose = Konten auswählen
 
-journal.window.sources.lunchmoney.history = dein Journal holt den gesamten Verlauf, die neuesten Buchungen zuerst. danach prüft es stündlich auf Änderungen. in Lunch Money gelöschte Buchungen können im Journal bleiben.
+journal.window.sources.lunchmoney.history = dein gesamter Buchungsverlauf für die Konten, die du auswählst, kommt in dein Journal, die neuesten Buchungen zuerst. danach prüft dein Journal stündlich. Buchungen, die du in Lunch Money löschst, können in deinem Journal bleiben.
 
 journal.window.sources.lunchmoney.cash = Bargeld
 
-journal.window.sources.lunchmoney.synced = synchronisiert
+journal.window.sources.lunchmoney.synced = abgeglichen
 
 journal.window.sources.lunchmoney.manual = manuell
 
 journal.window.sources.lunchmoney.estimate = Schätzung prüfen
 
-journal.window.sources.lunchmoney.start = Synchronisierung starten
+journal.window.sources.lunchmoney.start = Abgleich starten
 
 journal.window.sources.lunchmoney.add = weiteres Budget verbinden
 
-journal.window.sources.lunchmoney.remove = beim Trennen wird der gespeicherte Token entfernt. vorhandene Buchungen bleiben in deinem Journal.
+journal.window.sources.lunchmoney.remove = beim Trennen wird das gespeicherte Token entfernt. Buchungen, die bereits in deinem Journal sind, bleiben dort.
 
-journal.window.sources.lunchmoney.error.token = prüfe deinen Token oder erstelle einen neuen in Lunch Money.
+journal.window.sources.lunchmoney.error.token = prüfe dein Token oder erstelle ein neues in Lunch Money.
 
 journal.window.sources.lunchmoney.error.selection = wähle mindestens ein verfügbares Konto oder Bargeld.
 
-journal.window.sources.lunchmoney.error.changed = dieser Token gehört zu einem anderen Budget. prüfe ihn und versuche es erneut.
+journal.window.sources.lunchmoney.error.changed = dieses Token gehört zu einem anderen Budget. prüfe es und versuch es noch einmal.
 
 journal.window.sources.lunchmoney.error.limited = Lunch Money hat dein Journal gebeten zu warten. versuche es in ein paar Minuten erneut.
 
@@ -8151,3 +8151,80 @@ journal.window.network.pair.movedbody = die alte Kopplung für { $device } kann 
 journal.window.network.pair.movehelp = wenn du diese Übertragung nicht vorgenommen hast, prüfe deine gekoppelten Geräte.
 
 journal.window.network.pair.devices = Geräte prüfen
+journal.window.settings.journal.language.burmese.help = wenn Birmanisch ausgewählt ist, schreibt dein Journal seine Zusammenfassungen und Texte auf Englisch. bereits Geschriebenes bleibt, wie es ist, und Zitate und Transkripte werden nicht übersetzt. die Sprache dieser Seiten ändert sich nicht.
+journal.window.settings.journal.language.burmese.saved = gespeichert. Birmanisch ist ausgewählt. neue Texte und Zusammenfassungen werden auf Englisch geschrieben.
+journal.window.settings.ocr.packs.action.cancel = Download abbrechen
+journal.window.settings.ocr.packs.action.download = herunterladen
+journal.window.settings.ocr.packs.action.download.anyway = trotzdem herunterladen
+journal.window.settings.ocr.packs.action.notices = Namensnennung und Lizenzen
+journal.window.settings.ocr.packs.action.remove = entfernen
+journal.window.settings.ocr.packs.action.retry = erneut versuchen
+journal.window.settings.ocr.packs.action.try.again = erneut versuchen
+journal.window.settings.ocr.packs.error.busy = der Computer deines Journals ist gerade mit diesen Dateien beschäftigt. versuch es in einem Moment noch einmal.
+journal.window.settings.ocr.packs.error.journal.changed = diese Einstellungsansicht zeigte ein anderes Journal. mit dem neuesten Status aktualisiert.
+journal.window.settings.ocr.packs.error.low.disk = auf dem Computer deines Journals ist nicht genug freier Speicherplatz für Bildschirm- und PDF-Textdateien für { $language }. gib dort Speicherplatz frei und versuch es dann noch einmal.
+journal.window.settings.ocr.packs.error.metered.hold = der Computer deines Journals nutzt eine getaktete Verbindung. wähle "trotzdem herunterladen", um diesen Download jetzt auszuführen.
+journal.window.settings.ocr.packs.error.notices.unavailable = Namensnennung und Lizenzen konnten gerade nicht geladen werden.
+journal.window.settings.ocr.packs.error.stale.operation = dieser Download hat sich geändert, bevor deine Anfrage ankam. mit dem neuesten Status aktualisiert.
+journal.window.settings.ocr.packs.error.unavailable = die Steuerung für Bildschirm- und PDF-Text auf dem Computer deines Journals war gerade nicht erreichbar. versuch es in einem Moment noch einmal.
+journal.window.settings.ocr.packs.meta.downloading = dein Journal arbeitet weiter, während das abgeschlossen wird. auf andere Geräte, von denen du dein Journal ansiehst, wird nichts heruntergeladen, und du musst diese Seite nicht offen lassen.
+journal.window.settings.ocr.packs.meta.failed = versuch es noch einmal, um den Download zu reparieren. bis dahin sind neuer Bildschirmtext und gescannte PDFs in { $language } nicht zuverlässig durchsuchbar.
+journal.window.settings.ocr.packs.meta.fallback = bis diese Dateien bereit sind, sind neuer Bildschirmtext und gescannte PDFs in { $language } nicht zuverlässig durchsuchbar.
+journal.window.settings.ocr.packs.meta.low.disk = gib auf dem Computer deines Journals Speicherplatz frei und versuch es dann noch einmal. bis dahin sind neuer Bildschirmtext und gescannte PDFs in { $language } nicht zuverlässig durchsuchbar.
+journal.window.settings.ocr.packs.meta.not.installed.auto = der Computer deines Journals lädt sie automatisch im Hintergrund herunter. auf andere Geräte, von denen du dein Journal ansiehst, wird nichts heruntergeladen.
+journal.window.settings.ocr.packs.meta.not.installed.manual = automatische Downloads sind für dieses Journal ausgeschaltet. lade sie herunter, damit neuer Bildschirmtext und gescannte PDFs in { $language } durchsuchbar sind.
+journal.window.settings.ocr.packs.meta.removed = automatische Downloads bringen sie nicht zurück, es sei denn, du lädst sie hier herunter (etwa { $size }). ohne sie sind neuer Bildschirmtext und gescannte PDFs in { $language } nicht zuverlässig durchsuchbar.
+journal.window.settings.ocr.packs.meta.shared.journal = diese Dateien werden auch von einem anderen Journal auf dem Computer deines Journals genutzt.
+journal.window.settings.ocr.packs.meta.waiting.metered = verbinde ihn mit einem nicht getakteten Netzwerk und wähle hier "herunterladen", oder wähle jetzt "trotzdem herunterladen". bis dahin sind neuer Bildschirmtext und gescannte PDFs in { $language } nicht zuverlässig durchsuchbar.
+journal.window.settings.ocr.packs.notices.origin = diese Dateien werden von updates.solstone.app heruntergeladen, betrieben von sol pbc; diese Anfragen hinterlassen dieselbe Art von Protokollen wie der Besuch jeder anderen Website. es werden keine Bildschirme, PDFs oder Journal-Kennungen gesendet.
+journal.window.settings.ocr.packs.notices.region.label = Namensnennung und Lizenzen für { $language }
+journal.window.settings.ocr.packs.receipt.cancelled = Download abgebrochen. automatische Downloads sind für Bildschirm- und PDF-Text in { $language } in diesem Journal ausgeschaltet.
+journal.window.settings.ocr.packs.receipt.download.started = Download der Bildschirm- und PDF-Textdateien für { $language } auf dem Computer deines Journals gestartet.
+journal.window.settings.ocr.packs.receipt.ready = Bildschirm- und PDF-Textdateien für { $language } sind auf dem Computer deines Journals bereit.
+journal.window.settings.ocr.packs.receipt.removed.deferred = Bildschirm- und PDF-Text für { $language } in diesem Journal ausgeschaltet. der Computer deines Journals gibt den Speicherplatz beim nächsten Neustart deines Journals frei.
+journal.window.settings.ocr.packs.receipt.removed.freed = Bildschirm- und PDF-Textdateien für { $language } entfernt und etwa { $reclaimable } auf dem Computer deines Journals freigegeben.
+journal.window.settings.ocr.packs.receipt.removed.shared = Bildschirm- und PDF-Text für { $language } in diesem Journal ausgeschaltet (0 MB freigegeben).
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = Bildschirm- und PDF-Text für { $language } in diesem Journal ausgeschaltet (0 MB freigegeben; ein anderes Journal auf dem Computer deines Journals nutzt die gemeinsam genutzten Dateien ({ $pack_size }) noch).
+journal.window.settings.ocr.packs.remove.confirm.commit = Dateien für { $language } entfernen
+journal.window.settings.ocr.packs.remove.confirm.frees = entfernt die Bildschirm- und PDF-Textdateien für { $language } und gibt etwa { $reclaimable } auf dem Computer deines Journals frei.
+journal.window.settings.ocr.packs.remove.confirm.keep = Dateien für { $language } behalten
+journal.window.settings.ocr.packs.remove.confirm.opt.out = automatische Downloads installieren sie nicht erneut, bis du hier "herunterladen" wählst. ohne sie sind neuer Bildschirmtext und gescannte PDFs in { $language } nicht zuverlässig durchsuchbar.
+journal.window.settings.ocr.packs.remove.confirm.safe = deine Bildschirme, PDFs und bestehender durchsuchbarer Text bleiben unangetastet.
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = schaltet Bildschirm- und PDF-Text für { $language } in diesem Journal aus (0 MB freigegeben).
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = schaltet Bildschirm- und PDF-Text für { $language } in diesem Journal aus. die gemeinsam genutzten Dateien ({ $pack_size }) bleiben auf dem Laufwerk (0 MB freigegeben), weil ein anderes Journal auf dem Computer deines Journals sie noch nutzt.
+journal.window.settings.ocr.packs.remove.confirm.title = Bildschirm- und PDF-Textdateien für { $language } entfernen?
+journal.window.settings.ocr.packs.state.downloading = Bildschirm- und PDF-Textdateien für { $language } werden auf dem Computer deines Journals heruntergeladen ({ $received } von { $total }).
+journal.window.settings.ocr.packs.state.downloading.preparing = Bildschirm- und PDF-Textdateien für { $language } werden auf dem Computer deines Journals vorbereitet…
+journal.window.settings.ocr.packs.state.downloading.received.only = Bildschirm- und PDF-Textdateien für { $language } werden auf dem Computer deines Journals heruntergeladen ({ $received } heruntergeladen).
+journal.window.settings.ocr.packs.state.failed = die Bildschirm- und PDF-Textdateien für { $language } konnten auf dem Computer deines Journals nicht vorbereitet werden.
+journal.window.settings.ocr.packs.state.low.disk = der Computer deines Journals braucht etwa { $required } freien Speicherplatz für Bildschirm- und PDF-Textdateien für { $language } ({ $free } derzeit frei).
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = der freie Speicherplatz auf dem Computer deines Journals konnte nicht geprüft werden; Bildschirm- und PDF-Textdateien für { $language } brauchen etwa { $required } freien Speicherplatz.
+journal.window.settings.ocr.packs.state.not.installed.auto = Bildschirm- und PDF-Textdateien für { $language } sind auf dem Computer deines Journals noch nicht installiert (etwa { $size }).
+journal.window.settings.ocr.packs.state.not.installed.manual = Bildschirm- und PDF-Textdateien für { $language } sind auf dem Computer deines Journals noch nicht installiert (etwa { $size }).
+journal.window.settings.ocr.packs.state.offline = pausiert: der Computer deines Journals konnte updates.solstone.app nicht erreichen ({ $saved } gespeichert). er versucht es automatisch noch einmal.
+journal.window.settings.ocr.packs.state.offline.manual = pausiert: der Computer deines Journals konnte updates.solstone.app nicht erreichen ({ $saved } gespeichert). versuch es noch einmal, sobald der Computer deines Journals wieder online ist.
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = pausiert: der Computer deines Journals konnte updates.solstone.app nicht erreichen. versuch es noch einmal, sobald der Computer deines Journals wieder online ist.
+journal.window.settings.ocr.packs.state.offline.zero.saved = pausiert: der Computer deines Journals konnte updates.solstone.app nicht erreichen. er versucht es automatisch noch einmal.
+journal.window.settings.ocr.packs.state.ready = bereit auf dem Computer deines Journals ({ $disk_used }). funktioniert offline für Bildschirmtext und gescannte PDFs in { $language }.
+journal.window.settings.ocr.packs.state.removed = Bildschirm- und PDF-Textdateien für { $language } wurden in diesem Journal ausgeschaltet.
+journal.window.settings.ocr.packs.state.unknown = Bildschirm- und PDF-Textdateien für { $language } konnten auf dem Computer deines Journals gerade nicht geprüft werden.
+journal.window.settings.ocr.packs.state.verifying = Bildschirm- und PDF-Textdateien für { $language } werden auf dem Computer deines Journals geprüft…
+journal.window.settings.ocr.packs.state.waiting.metered = auf dem Computer deines Journals bei getakteter Verbindung pausiert (etwa { $size }).
+journal.window.settings.ocr.packs.title = Bildschirm- und PDF-Text für { $language }
+journal.window.settings.trash.erase.after.autosave = wird automatisch gespeichert
+journal.window.sources.email.keyring.detail = entsperre den Schlüsselbund auf dem { $system }-Computer, auf dem dein Journal läuft. dein Journal nutzt deine gespeicherte Anmeldung, um den Abgleich automatisch fortzusetzen.
+journal.window.sources.email.keyring.help = so entsperrst du den Schlüsselbund
+journal.window.sources.email.keyring.push.body = öffne dein Journal, um zu sehen, was deine Hilfe braucht.
+journal.window.sources.email.keyring.push.title = Abgleich pausiert
+journal.window.sources.email.keyring.row = entsperre den Schlüsselbund auf { $system }, um den Abgleich fortzusetzen.
+journal.window.sources.email.storage.current = dein Journal behält deine Google-Anmeldung im Arbeitsspeicher. wenn dein Journal neu startet, bevor es die Anmeldung sicher speichern kann, musst du dich erneut anmelden.
+journal.window.sources.email.storage.details = wie deine Anmeldung aufbewahrt wird
+journal.window.sources.email.storage.file = dein Journal speichert diese Anmeldung in einer unverschlüsselten Datei auf { $system }. Administratoren und Programme, die unter dem Konto deines Journals laufen, können sie lesen. dein Journal lässt sie bei Sicherungen aus.
+journal.window.sources.email.storage.google = geschützte Speicherung ist auf { $system } nicht verfügbar. wenn dein Journal neu startet, bevor es deine Google-Anmeldung sicher speichern kann, musst du dich erneut anmelden.
+journal.window.sources.email.storage.help = so bleibt deine Anmeldung nach einem Neustart erhalten
+journal.window.sources.email.storage.locked = entsperre den Schlüsselbund auf { $system }, um deine Google-Anmeldung zu behalten. wenn er bis zum Neustart deines Journals gesperrt bleibt, musst du dich erneut anmelden.
+journal.window.sources.email.storage.lost = deine Google-Anmeldung wurde beim Neustart deines Journals beendet. dein Journal konnte sie nicht sicher speichern. E-Mails, die bereits in deinem Journal sind, bleiben dort.
+journal.window.sources.email.storage.lost.row = deine Google-Anmeldung wurde beim Neustart deines Journals beendet. melde dich erneut an, um den Abgleich fortzusetzen.
+journal.window.sources.email.storage.unlock = entsperre den Schlüsselbund auf { $system }, bevor du dich anmeldest.
+journal.window.sources.email.storage.wait = dein Journal kann gerade keine Anmeldung auf { $system } speichern. versuch es später noch einmal.
+journal.window.sources.lunchmoney.trust = deine Bank und Lunch Money sehen Bankbuchungen, bevor dein Journal sie sieht. dieses Token kann Buchungen ändern oder löschen. dein Journal liest sie nur.

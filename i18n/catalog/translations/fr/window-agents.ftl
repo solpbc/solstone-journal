@@ -4757,3 +4757,8 @@ journal.window.oauth.receipt.tiles.note = les suggestions attendent ton examen d
 journal.window.oauth.scope.required.after.code.tiles = choisis au moins un type de contenu, ou choisis lire et proposer des tuiles. si tu choisis des types de contenu, laisse toutes les facettes de ton journal cochées ou choisis au moins une facette.
 
 journal.window.oauth.reconnect.edit.heading.all = modifier les autorisations pour { $agent_name }
+journal.window.agents.permission.kind.transaction.rows.description = inclut les montants et les devises. les coordonnées géographiques des commerçants suivent ton paramètre "lieux".
+journal.window.agents.permission.kind.transaction.rows.label = lignes brutes de transaction
+journal.window.thinking.keys.worked.date = ta clé { $provider_name } fonctionnait le { $checked_at }
+journal.window.thinking.keys.worked.undated = ta clé { $provider_name } fonctionnait lors de la dernière vérification. la date est inconnue.
+journal.window.thinking.runs.answer.truncated = le modèle a atteint sa limite avant d’avoir terminé la réponse.

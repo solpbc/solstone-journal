@@ -4279,7 +4279,7 @@ journal.window.sources.lunchmoney.token = token API personale dalla pagina per s
 
 journal.window.sources.lunchmoney.choose = scegli i conti
 
-journal.window.sources.lunchmoney.history = il diario aggiunge tutta la cronologia, dalle transazioni più recenti. poi verifica le modifiche ogni ora. le transazioni eliminate in Lunch Money possono rimanere nel diario.
+journal.window.sources.lunchmoney.history = tutta la cronologia delle transazioni dei conti che scegli entra nel tuo diario, a partire dalle più recenti. poi il tuo diario controlla ogni ora. le transazioni che elimini in Lunch Money possono restare nel tuo diario.
 
 journal.window.sources.lunchmoney.cash = contanti
 
@@ -4287,13 +4287,13 @@ journal.window.sources.lunchmoney.synced = sincronizzato
 
 journal.window.sources.lunchmoney.manual = manuale
 
-journal.window.sources.lunchmoney.estimate = controlla la stima
+journal.window.sources.lunchmoney.estimate = rivedi la stima
 
 journal.window.sources.lunchmoney.start = avvia la sincronizzazione
 
-journal.window.sources.lunchmoney.add = collega un altro budget
+journal.window.sources.lunchmoney.add = connetti un altro budget
 
-journal.window.sources.lunchmoney.remove = se disconnetti il conto, il token salvato viene rimosso. le transazioni già nel diario rimangono.
+journal.window.sources.lunchmoney.remove = disconnettere rimuove il token salvato. le transazioni già nel tuo diario restano.
 
 journal.window.sources.lunchmoney.error.token = controlla il token o creane uno nuovo in Lunch Money.
 
@@ -4303,7 +4303,7 @@ journal.window.sources.lunchmoney.error.changed = questo token appartiene a un a
 
 journal.window.sources.lunchmoney.error.limited = Lunch Money ha chiesto al diario di attendere. riprova tra qualche minuto.
 
-journal.window.sources.lunchmoney.error.failed = la verifica non è stata completata. controlla la connessione e riprova.
+journal.window.sources.lunchmoney.error.failed = il controllo non è stato completato. controlla la connessione e riprova.
 
 journal.window.sources.ha.name = Home Assistant
 
@@ -8361,3 +8361,80 @@ journal.window.network.pair.movedbody = l'abbinamento precedente per { $device }
 journal.window.network.pair.movehelp = se non hai fatto tu questo spostamento, rivedi i tuoi dispositivi abbinati.
 
 journal.window.network.pair.devices = rivedi i dispositivi
+journal.window.settings.journal.language.burmese.help = con il birmano selezionato, il tuo diario scrive i suoi resoconti e riepiloghi in inglese. ciò che è già scritto resta com'è, e citazioni e trascrizioni non vengono tradotte. la lingua di queste schermate non cambia.
+journal.window.settings.journal.language.burmese.saved = salvato. il birmano è selezionato. i nuovi resoconti e riepiloghi saranno in inglese.
+journal.window.settings.ocr.packs.action.cancel = annulla download
+journal.window.settings.ocr.packs.action.download = scarica
+journal.window.settings.ocr.packs.action.download.anyway = scarica comunque
+journal.window.settings.ocr.packs.action.notices = attribuzioni e licenze
+journal.window.settings.ocr.packs.action.remove = rimuovi
+journal.window.settings.ocr.packs.action.retry = riprova
+journal.window.settings.ocr.packs.action.try.again = riprova
+journal.window.settings.ocr.packs.error.busy = il computer del tuo diario è impegnato con questi file in questo momento. riprova tra un momento.
+journal.window.settings.ocr.packs.error.journal.changed = questa schermata delle impostazioni mostrava un diario diverso. aggiornata con lo stato più recente.
+journal.window.settings.ocr.packs.error.low.disk = spazio libero insufficiente sul computer del tuo diario per i file di testo dello schermo e dei PDF per { $language }. libera spazio lì, poi riprova.
+journal.window.settings.ocr.packs.error.metered.hold = il computer del tuo diario è su una connessione a consumo. scegli scarica comunque per avviare ora questo download.
+journal.window.settings.ocr.packs.error.notices.unavailable = non è stato possibile caricare attribuzioni e licenze in questo momento.
+journal.window.settings.ocr.packs.error.stale.operation = quel download è cambiato prima dell'arrivo della tua richiesta. aggiornato con lo stato più recente.
+journal.window.settings.ocr.packs.error.unavailable = non è stato possibile connettersi ai controlli del testo dello schermo e dei PDF sul computer del tuo diario in questo momento. riprova tra un momento.
+journal.window.settings.ocr.packs.meta.downloading = il tuo diario continua a funzionare mentre questo termina. non viene scaricato nulla sugli altri dispositivi da cui vedi il tuo diario, e non serve tenere aperta questa pagina.
+journal.window.settings.ocr.packs.meta.failed = riprova per riparare il download. fino ad allora, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
+journal.window.settings.ocr.packs.meta.fallback = finché questi file non saranno pronti, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
+journal.window.settings.ocr.packs.meta.low.disk = libera spazio sul computer del tuo diario, poi riprova. fino ad allora, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
+journal.window.settings.ocr.packs.meta.not.installed.auto = il computer del tuo diario li scarica automaticamente in secondo piano. non viene scaricato nulla sugli altri dispositivi da cui vedi il tuo diario.
+journal.window.settings.ocr.packs.meta.not.installed.manual = i download automatici sono disattivi per questo diario. scaricali così che il nuovo testo dello schermo e i PDF scansionati per { $language } siano ricercabili.
+journal.window.settings.ocr.packs.meta.removed = i download automatici non li ripristineranno a meno che tu non li scarichi qui (circa { $size }). senza di essi, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
+journal.window.settings.ocr.packs.meta.shared.journal = questi file sono usati anche da un altro diario sul computer del tuo diario.
+journal.window.settings.ocr.packs.meta.waiting.metered = connettilo a una rete non a consumo e scegli scarica qui, oppure scegli scarica comunque ora. fino ad allora, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
+journal.window.settings.ocr.packs.notices.origin = questi file si scaricano da updates.solstone.app, gestito da sol pbc; quelle richieste lasciano lo stesso tipo di registri di una visita a qualsiasi sito web. schermate, PDF e identificatori del diario non vengono inviati.
+journal.window.settings.ocr.packs.notices.region.label = attribuzioni e licenze per { $language }
+journal.window.settings.ocr.packs.receipt.cancelled = download annullato. i download automatici sono disattivi per il testo dello schermo e dei PDF per { $language } in questo diario.
+journal.window.settings.ocr.packs.receipt.download.started = avviato il download dei file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario.
+journal.window.settings.ocr.packs.receipt.ready = i file di testo dello schermo e dei PDF per { $language } sono pronti sul computer del tuo diario.
+journal.window.settings.ocr.packs.receipt.removed.deferred = disattivato il testo dello schermo e dei PDF per { $language } in questo diario. il computer del tuo diario libererà lo spazio al prossimo riavvio del diario.
+journal.window.settings.ocr.packs.receipt.removed.freed = rimossi i file di testo dello schermo e dei PDF per { $language } e liberati circa { $reclaimable } sul computer del tuo diario.
+journal.window.settings.ocr.packs.receipt.removed.shared = disattivato il testo dello schermo e dei PDF per { $language } in questo diario (0 MB liberati).
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = disattivato il testo dello schermo e dei PDF per { $language } in questo diario (0 MB liberati; un altro diario sul computer del tuo diario usa ancora i file condivisi da { $pack_size }).
+journal.window.settings.ocr.packs.remove.confirm.commit = rimuovi i file per { $language }
+journal.window.settings.ocr.packs.remove.confirm.frees = rimuove i file di testo dello schermo e dei PDF per { $language } e libera circa { $reclaimable } sul computer del tuo diario.
+journal.window.settings.ocr.packs.remove.confirm.keep = mantieni i file per { $language }
+journal.window.settings.ocr.packs.remove.confirm.opt.out = i download automatici non li reinstalleranno finché non scegli scarica qui. senza di essi, il nuovo testo dello schermo e i PDF scansionati per { $language } non saranno ricercabili in modo affidabile.
+journal.window.settings.ocr.packs.remove.confirm.safe = le tue schermate, i PDF e il testo ricercabile esistente restano intatti.
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = disattiva il testo dello schermo e dei PDF per { $language } in questo diario (0 MB liberati).
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = disattiva il testo dello schermo e dei PDF per { $language } in questo diario. i file condivisi da { $pack_size } restano su disco (0 MB liberati) perché un altro diario sul computer del tuo diario li usa ancora.
+journal.window.settings.ocr.packs.remove.confirm.title = rimuovere i file di testo dello schermo e dei PDF per { $language }?
+journal.window.settings.ocr.packs.state.downloading = download in corso dei file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario ({ $received } su { $total }).
+journal.window.settings.ocr.packs.state.downloading.preparing = preparazione in corso dei file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario…
+journal.window.settings.ocr.packs.state.downloading.received.only = download in corso dei file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario ({ $received } scaricati).
+journal.window.settings.ocr.packs.state.failed = non è stato possibile preparare i file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario.
+journal.window.settings.ocr.packs.state.low.disk = il computer del tuo diario ha bisogno di circa { $required } liberi per i file di testo dello schermo e dei PDF per { $language } ({ $free } liberi in questo momento).
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = non è stato possibile controllare lo spazio libero sul computer del tuo diario; servono circa { $required } liberi per i file di testo dello schermo e dei PDF per { $language }.
+journal.window.settings.ocr.packs.state.not.installed.auto = i file di testo dello schermo e dei PDF per { $language } non sono ancora installati sul computer del tuo diario (circa { $size }).
+journal.window.settings.ocr.packs.state.not.installed.manual = i file di testo dello schermo e dei PDF per { $language } non sono ancora installati sul computer del tuo diario (circa { $size }).
+journal.window.settings.ocr.packs.state.offline = in pausa: il computer del tuo diario non ha potuto connettersi a updates.solstone.app ({ $saved } salvati). riproverà automaticamente.
+journal.window.settings.ocr.packs.state.offline.manual = in pausa: il computer del tuo diario non ha potuto connettersi a updates.solstone.app ({ $saved } salvati). riprova quando il computer del tuo diario sarà di nuovo in linea.
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = in pausa: il computer del tuo diario non ha potuto connettersi a updates.solstone.app. riprova quando il computer del tuo diario sarà di nuovo in linea.
+journal.window.settings.ocr.packs.state.offline.zero.saved = in pausa: il computer del tuo diario non ha potuto connettersi a updates.solstone.app. riproverà automaticamente.
+journal.window.settings.ocr.packs.state.ready = pronti sul computer del tuo diario ({ $disk_used }). funzionano non in linea per il testo dello schermo e i PDF scansionati per { $language }.
+journal.window.settings.ocr.packs.state.removed = i file di testo dello schermo e dei PDF per { $language } sono stati disattivati per questo diario.
+journal.window.settings.ocr.packs.state.unknown = non è stato possibile controllare i file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario in questo momento.
+journal.window.settings.ocr.packs.state.verifying = controllo in corso dei file di testo dello schermo e dei PDF per { $language } sul computer del tuo diario…
+journal.window.settings.ocr.packs.state.waiting.metered = in pausa su una connessione a consumo sul computer del tuo diario (circa { $size }).
+journal.window.settings.ocr.packs.title = testo dello schermo e dei PDF per { $language }
+journal.window.settings.trash.erase.after.autosave = si salva automaticamente
+journal.window.sources.email.keyring.detail = sblocca il portachiavi sul computer { $system } su cui è in esecuzione il tuo diario. il tuo diario userà il tuo accesso salvato per riprendere automaticamente la sincronizzazione.
+journal.window.sources.email.keyring.help = come sbloccare il portachiavi
+journal.window.sources.email.keyring.push.body = apri il tuo diario per vedere cosa ha bisogno del tuo aiuto.
+journal.window.sources.email.keyring.push.title = sincronizzazione in pausa
+journal.window.sources.email.keyring.row = sblocca il portachiavi su { $system } per riprendere la sincronizzazione.
+journal.window.sources.email.storage.current = il tuo diario sta tenendo il tuo accesso Google in memoria. se il tuo diario si riavvia prima di poter salvare l'accesso in modo sicuro, dovrai accedere di nuovo.
+journal.window.sources.email.storage.details = come viene conservato il tuo accesso
+journal.window.sources.email.storage.file = il tuo diario salva questo accesso in un file non cifrato su { $system }. gli amministratori e i programmi eseguiti con l'account del tuo diario possono leggerlo. il tuo diario lo esclude dai backup.
+journal.window.sources.email.storage.google = l'archiviazione protetta non è disponibile su { $system }. se il tuo diario si riavvia prima di poter salvare il tuo accesso Google in modo sicuro, dovrai accedere di nuovo.
+journal.window.sources.email.storage.help = come mantenere il tuo accesso dopo un riavvio
+journal.window.sources.email.storage.locked = sblocca il portachiavi su { $system } per mantenere il tuo accesso Google. se resta bloccato fino al riavvio del diario, dovrai accedere di nuovo.
+journal.window.sources.email.storage.lost = il tuo accesso Google è terminato al riavvio del diario. il tuo diario non ha potuto salvarlo in modo sicuro. le email già nel tuo diario restano.
+journal.window.sources.email.storage.lost.row = il tuo accesso Google è terminato al riavvio del diario. accedi di nuovo per riprendere la sincronizzazione.
+journal.window.sources.email.storage.unlock = sblocca il portachiavi su { $system } prima di accedere.
+journal.window.sources.email.storage.wait = il tuo diario non può salvare un accesso su { $system } in questo momento. riprova più tardi.
+journal.window.sources.lunchmoney.trust = la tua banca e Lunch Money vedono le transazioni bancarie prima del tuo diario. questo token può modificare o eliminare le transazioni. il tuo diario le legge soltanto.

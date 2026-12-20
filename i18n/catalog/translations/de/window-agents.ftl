@@ -3893,3 +3893,8 @@ journal.window.oauth.receipt.tiles.note = Vorschläge warten in der Ansicht "Kac
 journal.window.oauth.scope.required.after.code.tiles = wähle mindestens eine Art von Material oder wähle Kacheln lesen und vorschlagen. wenn du Arten von Material wählst, lass alle Facetten deines Journals ausgewählt oder wähle mindestens eine Facette.
 
 journal.window.oauth.reconnect.edit.heading.all = Berechtigungen für { $agent_name } ändern
+journal.window.agents.permission.kind.transaction.rows.description = enthält Beträge und Währungen. Koordinaten von Händlern folgen deiner Einstellung für Orte.
+journal.window.agents.permission.kind.transaction.rows.label = rohe Transaktionszeilen
+journal.window.thinking.keys.worked.date = dein { $provider_name }-Schlüssel hat am { $checked_at } funktioniert
+journal.window.thinking.keys.worked.undated = dein { $provider_name }-Schlüssel hat bei der letzten Prüfung funktioniert. das Datum ist unbekannt.
+journal.window.thinking.runs.answer.truncated = das Modell hat sein Limit erreicht, bevor es die Antwort beendet hat.

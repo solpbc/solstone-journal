@@ -486,3 +486,9 @@ journal.mac.lock.failed = no se pudo borrar el PIN del panel. vuelve a intentarl
 journal.mac.lock.off = el PIN del panel está desactivado.
 
 journal.mac.lock.title = ¿borrar el PIN del panel?
+journal.mac.setup.handoff.choice = para cambiar de diario, termina la configuración inicial en la app de { $product } u omite ese paso. puedes vincular la app más tarde en dispositivos.
+journal.mac.setup.handoff.claimed = la configuración inicial ya comenzó en la app de { $product }. ábrela para terminar.
+journal.mac.setup.handoff.dismiss = omitir configuración de la app
+journal.mac.setup.handoff.dismiss.failed = no se pudo omitir la configuración de la app. sal de la app del diario y vuélvela a abrir para revisar la configuración inicial.
+journal.mac.setup.handoff.later = puedes vincular la app de { $product } más tarde en dispositivos.
+journal.mac.setup.handoff.locked = termina la configuración inicial en la app de { $product } antes de cambiar de diario.

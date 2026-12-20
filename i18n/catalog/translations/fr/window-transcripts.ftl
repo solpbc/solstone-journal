@@ -5571,3 +5571,86 @@ journal.window.transcripts.social.filter.writing = écrits seulement
 journal.window.transcripts.social.filter.reactions = réactions
 
 journal.window.transcripts.social.trash.note = rien ne change sur Bluesky ni sur ton compte. les éléments retirés ne reviennent pas lors d’une synchronisation ultérieure, même après leur effacement.
+journal.window.health.work.hold.summary.all = { $quantity ->
+    [one] { $total } élément mis en attente dans tout ton journal.
+    [many] { $total } d’éléments mis en attente dans tout ton journal.
+   *[other] { $total } éléments mis en attente dans tout ton journal.
+}
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    [one] { $total } élément mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
+    [many] { $total } d’éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
+   *[other] { $total } éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
+}
+journal.window.health.work.inspection.unreadable = { $quantity ->
+    [one] vérification de { $checked } sur { $total } jour ({ $range }). { $unreadable_quantity ->
+        [one] { $unreadable } élément n’a pas pu être lu.
+        [many] { $unreadable } d’éléments n’ont pas pu être lus.
+       *[other] { $unreadable } éléments n’ont pas pu être lus.
+    }
+    [many] vérification de { $checked } sur { $total } de jours ({ $range }). { $unreadable_quantity ->
+        [one] { $unreadable } élément n’a pas pu être lu.
+        [many] { $unreadable } d’éléments n’ont pas pu être lus.
+       *[other] { $unreadable } éléments n’ont pas pu être lus.
+    }
+   *[other] vérification de { $checked } sur { $total } jours ({ $range }). { $unreadable_quantity ->
+        [one] { $unreadable } élément n’a pas pu être lu.
+        [many] { $unreadable } d’éléments n’ont pas pu être lus.
+       *[other] { $unreadable } éléments n’ont pas pu être lus.
+    }
+}
+journal.window.transcripts.browse.after = ligne suivante
+journal.window.transcripts.browse.all = toutes les sources
+journal.window.transcripts.browse.at = à { $time }
+journal.window.transcripts.browse.back = retour à la journée
+journal.window.transcripts.browse.before = ligne précédente
+journal.window.transcripts.browse.body = corps
+journal.window.transcripts.browse.choose = choisir une heure
+journal.window.transcripts.browse.close = fermer
+journal.window.transcripts.browse.compareerror = impossible de comparer ces journées
+journal.window.transcripts.browse.day = journée entière
+journal.window.transcripts.browse.earlier = plage précédente
+journal.window.transcripts.browse.entries = entrées
+journal.window.transcripts.browse.filtered = rien de cette source ici
+journal.window.transcripts.browse.four = 4 heures
+journal.window.transcripts.browse.future = suivante à { $time }
+journal.window.transcripts.browse.gap = aucune entrée sur cette plage
+journal.window.transcripts.browse.generated = description générée
+journal.window.transcripts.browse.go = y aller
+journal.window.transcripts.browse.half = 30 minutes
+journal.window.transcripts.browse.hour = 1 heure
+journal.window.transcripts.browse.hours = heures
+journal.window.transcripts.browse.later = plage suivante
+journal.window.transcripts.browse.line = ligne d’aperçu { $line } sur { $total }
+journal.window.transcripts.browse.list = liste
+journal.window.transcripts.browse.loading = chargement des aperçus
+journal.window.transcripts.browse.locationerror = la localisation ne s’est pas chargée
+journal.window.transcripts.browse.minute = aller à une minute
+journal.window.transcripts.browse.missing = aucun aperçu
+journal.window.transcripts.browse.more = afficher plus
+journal.window.transcripts.browse.nearby = autres entrées à cette heure
+journal.window.transcripts.browse.next = entrée suivante
+journal.window.transcripts.browse.none = aucune entrée
+journal.window.transcripts.browse.overview = vue d’ensemble de la journée
+journal.window.transcripts.browse.past = précédente à { $time }
+journal.window.transcripts.browse.photos = photos
+journal.window.transcripts.browse.position = entrée { $current } sur { $total }
+journal.window.transcripts.browse.prev = entrée précédente
+journal.window.transcripts.browse.previews = aperçus
+journal.window.transcripts.browse.previewserror = les aperçus ne se sont pas chargés
+journal.window.transcripts.browse.prompt = choisis une entrée pour la lire ici.
+journal.window.transcripts.browse.quarter = 15 minutes
+journal.window.transcripts.browse.retry = réessayer
+journal.window.transcripts.browse.screen = texte à l’écran
+journal.window.transcripts.browse.sources = sources
+journal.window.transcripts.browse.time = aller à l’heure
+journal.window.transcripts.browse.unknown = source inconnue
+journal.window.transcripts.browse.untimed = aucune heure enregistrée
+journal.window.transcripts.browse.week = même heure toute la semaine
+journal.window.transcripts.browse.window = plage horaire
+journal.window.transcripts.transaction.failed = ton journal n’a pas pu résumer ces transactions.
+journal.window.transcripts.transaction.mixed = heure inconnue pour certaines transactions
+journal.window.transcripts.transaction.retry = impossible de charger ces transactions. ferme puis rouvre les détails pour réessayer.
+journal.window.transcripts.transaction.rows = détails des transactions
+journal.window.transcripts.transaction.source = Lunch Money
+journal.window.transcripts.transaction.summary = résumé généré
+journal.window.transcripts.transaction.waiting = ton journal n’a pas encore résumé ces transactions.

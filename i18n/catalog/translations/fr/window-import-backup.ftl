@@ -5060,3 +5060,5 @@ journal.window.import.detail.outcome.next.interrupted = ton journal a peut-être
 journal.window.import.detail.outcome.next.reload.or.check = recharge cette page, ou vérifie dans ton journal si quelque chose de ce fichier s’y trouve déjà.
 journal.window.import.detail.outcome.next.failed.generic = vérifie le fichier et ton journal, puis réessaie de l’importer.
 journal.window.import.link.label.view.import.details = voir les détails de l’importation
+journal.window.backup.history.details = à propos de cette sauvegarde
+journal.window.backup.verification.passed = aucun problème trouvé dans les données vérifiées

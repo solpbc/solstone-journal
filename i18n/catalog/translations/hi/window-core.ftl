@@ -4813,3 +4813,37 @@ journal.window.health.speech.packs.open.transcripts = बातचीत के 
 journal.window.health.speech.packs.open.settings = बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें
 
 journal.window.health.speech.packs.open.thinking = विश्लेषण खोलें
+journal.window.health.ocr.packs.explanation.failed = फिर कोशिश करने के लिए प्रोफ़ाइल सेटिंग्स खोलें।
+journal.window.health.ocr.packs.explanation.low.disk = आपके जर्नल के कंप्यूटर को करीब { $required } खाली जगह चाहिए (अभी { $free } खाली है)। वहाँ जगह खाली करके प्रोफ़ाइल सेटिंग्स में फिर कोशिश करें।
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = आपके जर्नल के कंप्यूटर पर खाली जगह की जाँच नहीं हो सकी; करीब { $required } खाली जगह चाहिए। वहाँ खाली जगह जाँचकर प्रोफ़ाइल सेटिंग्स में फिर कोशिश करें।
+journal.window.health.ocr.packs.explanation.offline = आपके जर्नल के कंप्यूटर से updates.solstone.app तक कनेक्शन नहीं बन सका। अब तक { $saved } सहेजा गया है; यह अपने आप फिर कोशिश करेगा।
+journal.window.health.ocr.packs.explanation.offline.manual = अब तक { $saved } सहेजा गया है। आपके जर्नल के कंप्यूटर के फिर ऑनलाइन होने पर प्रोफ़ाइल सेटिंग्स खोलकर फिर कोशिश करें।
+journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = आपके जर्नल के कंप्यूटर के फिर ऑनलाइन होने पर प्रोफ़ाइल सेटिंग्स खोलकर फिर कोशिश करें।
+journal.window.health.ocr.packs.explanation.offline.zero.saved = आपके जर्नल के कंप्यूटर से updates.solstone.app तक कनेक्शन नहीं बन सका। यह अपने आप फिर कोशिश करेगा।
+journal.window.health.ocr.packs.explanation.unknown = अभी { $language } की स्थानीय स्थिति पढ़ी नहीं जा सकी।
+journal.window.health.ocr.packs.explanation.waiting.metered = जब आपके जर्नल का कंप्यूटर डेटा इस्तेमाल मापने वाले कनेक्शन पर होता है, तब अपने आप डाउनलोड रुक जाते हैं। इसे बिना डेटा सीमा वाले नेटवर्क से जोड़कर प्रोफ़ाइल सेटिंग्स में डाउनलोड शुरू करें, या वहाँ "फिर भी डाउनलोड करें" चुनें।
+journal.window.health.ocr.packs.open.settings = प्रोफ़ाइल सेटिंग्स खोलें
+journal.window.health.ocr.packs.row.title = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें
+journal.window.health.ocr.packs.state.downloading = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें डाउनलोड हो रही हैं
+journal.window.health.ocr.packs.state.downloading.received.only = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें डाउनलोड हो रही हैं ({ $received } डाउनलोड हुए)
+journal.window.health.ocr.packs.state.failed = { $language } स्क्रीन और PDF टेक्स्ट डाउनलोड पूरा नहीं हो सका
+journal.window.health.ocr.packs.state.low.disk = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलों के लिए पर्याप्त खाली जगह नहीं है
+journal.window.health.ocr.packs.state.offline = { $language } टेक्स्ट डाउनलोड दोबारा कोशिश की प्रतीक्षा में
+journal.window.health.ocr.packs.state.offline.manual = { $language } टेक्स्ट फ़ाइलों के लिए updates.solstone.app से कनेक्शन नहीं बन सका
+journal.window.health.ocr.packs.state.unknown = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलों की जाँच नहीं हो सकी
+journal.window.health.ocr.packs.state.verifying = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलों की जाँच जारी है
+journal.window.health.ocr.packs.state.waiting.metered = डेटा इस्तेमाल मापने वाले नेटवर्क पर { $language } टेक्स्ट डाउनलोड रुका है
+journal.window.home.originals.back.today = आज पर वापस
+journal.window.home.originals.card.items.total = { $quantity ->
+    [one] { $total_count } आइटम प्रतीक्षा में
+   *[other] { $total_count } आइटम प्रतीक्षा में
+}
+journal.window.home.originals.page.title = समीक्षा के लिए मूल प्रतियाँ
+journal.window.loading.memories = यादें लोड हो रही हैं…
+journal.window.loading.threads = सिलसिले लोड हो रहे हैं…
+journal.window.view.atmosphere.description = अपने जर्नल को अपना Atmosphere व्यक्तिगत डेटा सर्वर बनाएँ या किसी मौजूदा खाते को कनेक्ट करें।
+journal.window.view.atmosphere.label = Atmosphere
+journal.window.view.atmosphere.source = आपका जर्नल और सार्वजनिक Atmosphere डायरेक्टरियाँ
+journal.window.view.memories.description = आपके जर्नल के एक दिन की फ़ोटो, बातचीत और जगहें
+journal.window.view.memories.label = यादें
+journal.window.view.memories.source = आपके डिवाइसों और इंपोर्ट से

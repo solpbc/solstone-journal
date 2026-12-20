@@ -5371,13 +5371,13 @@ journal.window.sources.ha.latest = सबसे नया पल
 
 journal.window.sources.lunchmoney.name = Lunch Money
 
-journal.window.sources.lunchmoney.description = चुने हुए खातों के लेन-देन अपनी डायरी में लाएँ।
+journal.window.sources.lunchmoney.description = चुने हुए खातों के लेन-देन अपने जर्नल में लाएँ।
 
-journal.window.sources.lunchmoney.token = Lunch Money के डेवलपर पेज से मिला निजी API टोकन
+journal.window.sources.lunchmoney.token = Lunch Money के डेवलपर पेज से मिला व्यक्तिगत API टोकन
 
 journal.window.sources.lunchmoney.choose = खाते चुनें
 
-journal.window.sources.lunchmoney.history = आपकी डायरी सबसे नए लेन-देन से शुरू करके पूरा इतिहास लाती है। उसके बाद वह हर घंटे बदलाव देखती है। Lunch Money से हटाए गए लेन-देन डायरी में रह सकते हैं।
+journal.window.sources.lunchmoney.history = आपके चुने हुए खातों का पूरा लेन-देन इतिहास सबसे नए से शुरू होकर आपके जर्नल में जाता है। उसके बाद आपका जर्नल हर घंटे जाँच करता है। Lunch Money में मिटाए गए लेन-देन आपके जर्नल में बने रह सकते हैं।
 
 journal.window.sources.lunchmoney.cash = नकद
 
@@ -5391,7 +5391,7 @@ journal.window.sources.lunchmoney.start = सिंक शुरू करें
 
 journal.window.sources.lunchmoney.add = दूसरा बजट जोड़ें
 
-journal.window.sources.lunchmoney.remove = कनेक्शन हटाने पर सहेजा गया टोकन हट जाएगा। डायरी में पहले से मौजूद लेन-देन बने रहेंगे।
+journal.window.sources.lunchmoney.remove = कनेक्शन हटाने पर सहेजा गया टोकन हट जाएगा। आपके जर्नल में पहले से मौजूद लेन-देन बने रहेंगे।
 
 journal.window.sources.lunchmoney.error.token = अपना टोकन जाँचें या Lunch Money में नया बनाएँ।
 
@@ -5399,7 +5399,7 @@ journal.window.sources.lunchmoney.error.selection = कम से कम एक 
 
 journal.window.sources.lunchmoney.error.changed = यह टोकन किसी और बजट का है। इसे जाँचें और फिर कोशिश करें।
 
-journal.window.sources.lunchmoney.error.limited = Lunch Money ने डायरी से इंतज़ार करने को कहा है। कुछ मिनट बाद फिर कोशिश करें।
+journal.window.sources.lunchmoney.error.limited = Lunch Money ने आपके जर्नल से इंतज़ार करने को कहा है। कुछ मिनट बाद फिर कोशिश करें।
 
 journal.window.sources.lunchmoney.error.failed = जाँच पूरी नहीं हुई। अपना कनेक्शन जाँचें और फिर कोशिश करें।
 
@@ -7538,3 +7538,80 @@ journal.window.network.pair.movedbody = डिवाइस ({ $device }) की 
 journal.window.network.pair.movehelp = अगर आपने यह बदलाव नहीं किया है, तो अपने जोड़ी बने डिवाइसों की समीक्षा करें।
 
 journal.window.network.pair.devices = डिवाइसों की समीक्षा करें
+journal.window.settings.journal.language.burmese.help = बर्मी चुनने पर, आपका जर्नल अपने सार और लिखे हुए विवरण अंग्रेज़ी में लिखता है। जो पहले से लिखा है, वह वैसा ही रहेगा, और उद्धरणों और बातचीत के टेक्स्ट का अनुवाद नहीं होगा। इन स्क्रीन की भाषा नहीं बदलती।
+journal.window.settings.journal.language.burmese.saved = सहेजा गया। बर्मी चुनी गई है। नए लिखे हुए विवरण और सार अंग्रेज़ी में होंगे।
+journal.window.settings.ocr.packs.action.cancel = डाउनलोड रद्द करें
+journal.window.settings.ocr.packs.action.download = डाउनलोड करें
+journal.window.settings.ocr.packs.action.download.anyway = फिर भी डाउनलोड करें
+journal.window.settings.ocr.packs.action.notices = श्रेय और लाइसेंस
+journal.window.settings.ocr.packs.action.remove = हटाएँ
+journal.window.settings.ocr.packs.action.retry = फिर कोशिश करें
+journal.window.settings.ocr.packs.action.try.again = फिर कोशिश करें
+journal.window.settings.ocr.packs.error.busy = आपके जर्नल का कंप्यूटर अभी इन फ़ाइलों पर काम कर रहा है। थोड़ी देर में फिर कोशिश करें।
+journal.window.settings.ocr.packs.error.journal.changed = यह सेटिंग्स व्यू किसी दूसरे जर्नल को दिखा रहा था। ताज़ा स्थिति से रीफ़्रेश कर दिया गया है।
+journal.window.settings.ocr.packs.error.low.disk = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलों के लिए पर्याप्त खाली जगह नहीं है। वहाँ जगह खाली करके फिर कोशिश करें।
+journal.window.settings.ocr.packs.error.metered.hold = आपके जर्नल का कंप्यूटर डेटा इस्तेमाल मापने वाले कनेक्शन पर है। यह डाउनलोड अभी चलाने के लिए "फिर भी डाउनलोड करें" चुनें।
+journal.window.settings.ocr.packs.error.notices.unavailable = अभी श्रेय और लाइसेंस लोड नहीं हो सके।
+journal.window.settings.ocr.packs.error.stale.operation = आपका अनुरोध पहुँचने से पहले वह डाउनलोड बदल गया था। ताज़ा स्थिति से रीफ़्रेश कर दिया गया है।
+journal.window.settings.ocr.packs.error.unavailable = अभी आपके जर्नल के कंप्यूटर पर स्क्रीन और PDF टेक्स्ट कंट्रोल तक कनेक्शन नहीं बन सका। थोड़ी देर में फिर कोशिश करें।
+journal.window.settings.ocr.packs.meta.downloading = यह पूरा होने तक आपका जर्नल काम करता रहता है। जिन दूसरे डिवाइसों से आपका जर्नल देखा जाता है, उन पर कुछ डाउनलोड नहीं होता, और यह पेज खुला रखना ज़रूरी नहीं है।
+journal.window.settings.ocr.packs.meta.failed = डाउनलोड ठीक करने के लिए फिर कोशिश करें। तब तक नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
+journal.window.settings.ocr.packs.meta.fallback = इन फ़ाइलों के तैयार होने तक नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
+journal.window.settings.ocr.packs.meta.low.disk = अपने जर्नल के कंप्यूटर पर जगह खाली करके फिर कोशिश करें। तब तक नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
+journal.window.settings.ocr.packs.meta.not.installed.auto = आपके जर्नल का कंप्यूटर इन्हें बैकग्राउंड में अपने आप डाउनलोड करता है। जिन दूसरे डिवाइसों से आपका जर्नल देखा जाता है, उन पर कुछ डाउनलोड नहीं होता।
+journal.window.settings.ocr.packs.meta.not.installed.manual = इस जर्नल के लिए अपने आप डाउनलोड बंद हैं। इन्हें डाउनलोड करें ताकि नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF खोजे जा सकें।
+journal.window.settings.ocr.packs.meta.removed = जब तक आप इन्हें यहाँ डाउनलोड न करें, अपने आप डाउनलोड इन्हें वापस नहीं लाएँगे (करीब { $size })। इनके बिना, नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
+journal.window.settings.ocr.packs.meta.shared.journal = आपके जर्नल के कंप्यूटर पर एक दूसरा जर्नल भी इन फ़ाइलों का इस्तेमाल करता है।
+journal.window.settings.ocr.packs.meta.waiting.metered = इसे बिना डेटा सीमा वाले नेटवर्क से जोड़कर यहाँ "डाउनलोड करें" चुनें, या अभी "फिर भी डाउनलोड करें" चुनें। तब तक नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
+journal.window.settings.ocr.packs.notices.origin = ये फ़ाइलें updates.solstone.app से डाउनलोड होती हैं, जो sol pbc के संचालन में है; इन अनुरोधों से वैसे ही लॉग बनते हैं जैसे किसी भी वेबसाइट पर जाने से बनते हैं। कोई स्क्रीन, PDF या जर्नल पहचानकर्ता नहीं भेजा जाता।
+journal.window.settings.ocr.packs.notices.region.label = { $language } श्रेय और लाइसेंस
+journal.window.settings.ocr.packs.receipt.cancelled = डाउनलोड रद्द किया गया। इस जर्नल में { $language } स्क्रीन और PDF टेक्स्ट के लिए अपने आप डाउनलोड बंद हैं।
+journal.window.settings.ocr.packs.receipt.download.started = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलों का डाउनलोड शुरू हो गया।
+journal.window.settings.ocr.packs.receipt.ready = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें तैयार हैं।
+journal.window.settings.ocr.packs.receipt.removed.deferred = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद कर दिया गया। अगली बार जर्नल रीस्टार्ट होने पर आपके जर्नल का कंप्यूटर यह जगह खाली कर देगा।
+journal.window.settings.ocr.packs.receipt.removed.freed = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें हटाई गईं और आपके जर्नल के कंप्यूटर पर करीब { $reclaimable } जगह खाली हुई।
+journal.window.settings.ocr.packs.receipt.removed.shared = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद कर दिया गया (0 MB खाली)।
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद कर दिया गया (0 MB खाली; आपके जर्नल के कंप्यूटर पर कोई दूसरा जर्नल अब भी साझा { $pack_size } फ़ाइलों का इस्तेमाल करता है)।
+journal.window.settings.ocr.packs.remove.confirm.commit = { $language } फ़ाइलें हटाएँ
+journal.window.settings.ocr.packs.remove.confirm.frees = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें हटाता है और आपके जर्नल के कंप्यूटर पर करीब { $reclaimable } जगह खाली करता है।
+journal.window.settings.ocr.packs.remove.confirm.keep = { $language } फ़ाइलें रखें
+journal.window.settings.ocr.packs.remove.confirm.opt.out = जब तक आप यहाँ "डाउनलोड करें" न चुनें, अपने आप डाउनलोड इन्हें फिर से इंस्टॉल नहीं करेंगे। इनके बिना, नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
+journal.window.settings.ocr.packs.remove.confirm.safe = आपकी स्क्रीन, PDF और पहले से मौजूद खोजने योग्य टेक्स्ट बिना किसी बदलाव के बने रहेंगे।
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद करता है (0 MB खाली)।
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद करता है। साझा { $pack_size } फ़ाइलें डिस्क पर बनी रहती हैं (0 MB खाली), क्योंकि आपके जर्नल के कंप्यूटर पर कोई दूसरा जर्नल अब भी इनका इस्तेमाल करता है।
+journal.window.settings.ocr.packs.remove.confirm.title = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें हटाएँ?
+journal.window.settings.ocr.packs.state.downloading = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें डाउनलोड हो रही हैं ({ $total } में से { $received })।
+journal.window.settings.ocr.packs.state.downloading.preparing = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें तैयार हो रही हैं…
+journal.window.settings.ocr.packs.state.downloading.received.only = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें डाउनलोड हो रही हैं ({ $received } डाउनलोड हुए)।
+journal.window.settings.ocr.packs.state.failed = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें तैयार नहीं हो सकीं।
+journal.window.settings.ocr.packs.state.low.disk = आपके जर्नल के कंप्यूटर को { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलों के लिए करीब { $required } खाली जगह चाहिए (अभी { $free } खाली है)।
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = आपके जर्नल के कंप्यूटर पर खाली जगह की जाँच नहीं हो सकी; { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलों के लिए करीब { $required } खाली जगह चाहिए।
+journal.window.settings.ocr.packs.state.not.installed.auto = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें अभी इंस्टॉल नहीं हैं (करीब { $size })।
+journal.window.settings.ocr.packs.state.not.installed.manual = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें अभी इंस्टॉल नहीं हैं (करीब { $size })।
+journal.window.settings.ocr.packs.state.offline = रुका है: आपके जर्नल के कंप्यूटर से updates.solstone.app तक कनेक्शन नहीं बन सका ({ $saved } सहेजा गया)। यह अपने आप फिर कोशिश करेगा।
+journal.window.settings.ocr.packs.state.offline.manual = रुका है: आपके जर्नल के कंप्यूटर से updates.solstone.app तक कनेक्शन नहीं बन सका ({ $saved } सहेजा गया)। आपके जर्नल के कंप्यूटर के फिर ऑनलाइन होने पर फिर कोशिश करें।
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = रुका है: आपके जर्नल के कंप्यूटर से updates.solstone.app तक कनेक्शन नहीं बन सका। आपके जर्नल के कंप्यूटर के फिर ऑनलाइन होने पर फिर कोशिश करें।
+journal.window.settings.ocr.packs.state.offline.zero.saved = रुका है: आपके जर्नल के कंप्यूटर से updates.solstone.app तक कनेक्शन नहीं बन सका। यह अपने आप फिर कोशिश करेगा।
+journal.window.settings.ocr.packs.state.ready = आपके जर्नल के कंप्यूटर पर तैयार हैं ({ $disk_used })। { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF के लिए ऑफ़लाइन काम करती हैं।
+journal.window.settings.ocr.packs.state.removed = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें बंद कर दी गई हैं।
+journal.window.settings.ocr.packs.state.unknown = अभी आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलों की जाँच नहीं हो सकी।
+journal.window.settings.ocr.packs.state.verifying = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलों की जाँच जारी है…
+journal.window.settings.ocr.packs.state.waiting.metered = आपके जर्नल के कंप्यूटर पर डेटा इस्तेमाल मापने वाले कनेक्शन की वजह से रुका है (करीब { $size })।
+journal.window.settings.ocr.packs.title = { $language } स्क्रीन और PDF टेक्स्ट
+journal.window.settings.trash.erase.after.autosave = अपने आप सहेजा जाता है
+journal.window.sources.email.keyring.detail = जिस { $system } कंप्यूटर पर आपका जर्नल चल रहा है, उस पर कीरिंग अनलॉक करें। आपका जर्नल सिंक अपने आप फिर शुरू करने के लिए आपका सहेजा गया साइन-इन इस्तेमाल करेगा।
+journal.window.sources.email.keyring.help = कीरिंग कैसे अनलॉक करें
+journal.window.sources.email.keyring.push.body = यह देखने के लिए अपना जर्नल खोलें कि कहाँ आपकी मदद चाहिए।
+journal.window.sources.email.keyring.push.title = सिंक रुका है
+journal.window.sources.email.keyring.row = सिंक फिर शुरू करने के लिए { $system } पर कीरिंग अनलॉक करें।
+journal.window.sources.email.storage.current = आपका जर्नल आपका Google साइन-इन मेमोरी में रख रहा है। अगर इसे सुरक्षित रूप से सहेजने से पहले आपका जर्नल रीस्टार्ट हो गया, तो आपको फिर से साइन इन करना होगा।
+journal.window.sources.email.storage.details = आपका साइन-इन कैसे रखा जाता है
+journal.window.sources.email.storage.file = आपका जर्नल यह साइन-इन { $system } पर एक अनएन्क्रिप्टेड फ़ाइल में सहेजता है। आपके जर्नल के खाते के अंतर्गत चलने वाले एडमिनिस्ट्रेटर और प्रोग्राम इसे पढ़ सकते हैं। आपका जर्नल इसे बैकअप में शामिल नहीं करता।
+journal.window.sources.email.storage.google = { $system } पर सुरक्षित स्टोरेज उपलब्ध नहीं है। अगर आपका Google साइन-इन सुरक्षित रूप से सहेजे जाने से पहले जर्नल रीस्टार्ट हो गया, तो आपको फिर से साइन इन करना होगा।
+journal.window.sources.email.storage.help = रीस्टार्ट के बाद अपना साइन-इन कैसे बनाए रखें
+journal.window.sources.email.storage.locked = अपना Google साइन-इन बनाए रखने के लिए { $system } पर कीरिंग अनलॉक करें। अगर जर्नल के रीस्टार्ट होने तक यह लॉक रहा, तो आपको फिर से साइन इन करना होगा।
+journal.window.sources.email.storage.lost = आपका जर्नल रीस्टार्ट होने पर आपका Google साइन-इन खत्म हो गया। आपका जर्नल इसे सुरक्षित रूप से सहेज नहीं सका। जर्नल में पहले से मौजूद ईमेल बने रहते हैं।
+journal.window.sources.email.storage.lost.row = आपका जर्नल रीस्टार्ट होने पर आपका Google साइन-इन खत्म हो गया। सिंक फिर शुरू करने के लिए फिर से साइन इन करें।
+journal.window.sources.email.storage.unlock = साइन इन करने से पहले { $system } पर कीरिंग अनलॉक करें।
+journal.window.sources.email.storage.wait = आपका जर्नल अभी { $system } पर साइन-इन सहेज नहीं सकता। बाद में फिर कोशिश करें।
+journal.window.sources.lunchmoney.trust = आपका बैंक और Lunch Money आपके जर्नल से पहले बैंक लेन-देन देखते हैं। यह टोकन लेन-देन बदल या मिटा सकता है। आपका जर्नल उन्हें सिर्फ़ पढ़ता है।

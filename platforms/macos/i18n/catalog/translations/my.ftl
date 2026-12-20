@@ -484,3 +484,9 @@ journal.mac.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်
 journal.mac.lock.off = ဒက်ရှ်ဘုတ် PIN ကို ပိတ်ထားသည်။
 
 journal.mac.lock.title = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှားမည်လား။
+journal.mac.setup.handoff.choice = ဂျာနယ် ပြောင်းရန် { $product } အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ သို့မဟုတ် ထိုအဆင့်ကို ကျော်ပါ။ အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။
+journal.mac.setup.handoff.claimed = { $product } အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု စတင်ပြီးဖြစ်သည်။ အပြီးသတ်ရန် အက်ပ်ကို ဖွင့်ပါ။
+journal.mac.setup.handoff.dismiss = အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှု ကျော်
+journal.mac.setup.handoff.dismiss.failed = အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှုကို ကျော်မရပါ။ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးရန် ဂျာနယ်အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။
+journal.mac.setup.handoff.later = { $product } အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။
+journal.mac.setup.handoff.locked = ဂျာနယ် မပြောင်းမီ { $product } အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ။

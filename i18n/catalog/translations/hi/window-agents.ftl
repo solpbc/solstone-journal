@@ -4629,3 +4629,8 @@ journal.window.oauth.receipt.tiles.note = सुझाव "टाइलें" �
 journal.window.oauth.scope.required.after.code.tiles = कम से कम एक प्रकार की सामग्री चुनें, या टाइलें पढ़ना और सुझाना चुनें। यदि आप सामग्री के प्रकार चुनते हैं, तो अपने जर्नल के सभी पहलू चुने रहने दें या कम से कम एक पहलू चुनें।
 
 journal.window.oauth.reconnect.edit.heading.all = { $agent_name } के लिए अनुमतियाँ बदलें
+journal.window.agents.permission.kind.transaction.rows.description = इसमें रकम और मुद्राएँ शामिल हैं। व्यापारी के निर्देशांक आपकी "जगहें" सेटिंग के अनुसार होते हैं।
+journal.window.agents.permission.kind.transaction.rows.label = मूल लेन-देन पंक्तियाँ
+journal.window.thinking.keys.worked.date = { $checked_at } को आपकी { $provider_name } कुंजी ने सही काम किया
+journal.window.thinking.keys.worked.undated = आखिरी जाँच में आपकी { $provider_name } कुंजी ने सही काम किया था। तारीख मालूम नहीं है।
+journal.window.thinking.runs.answer.truncated = उत्तर पूरा होने से पहले ही मॉडल अपनी सीमा पर पहुँच गया।

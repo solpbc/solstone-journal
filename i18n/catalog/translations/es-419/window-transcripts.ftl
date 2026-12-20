@@ -5710,3 +5710,86 @@ journal.window.transcripts.social.filter.writing = solo lo escrito
 journal.window.transcripts.social.filter.reactions = reacciones
 
 journal.window.transcripts.social.trash.note = nada cambia en Bluesky ni en tu cuenta. los elementos eliminados no vuelven en una sincronización posterior, ni siquiera después de borrarse.
+journal.window.health.work.hold.summary.all = { $quantity ->
+    [one] { $total } elemento en espera en tu diario.
+    [many] { $total } de elementos en espera en tu diario.
+   *[other] { $total } elementos en espera en tu diario.
+}
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    [one] { $total } elemento en espera en tu diario · puedes reintentar { $retryable }.
+    [many] { $total } de elementos en espera en tu diario · puedes reintentar { $retryable }.
+   *[other] { $total } elementos en espera en tu diario · puedes reintentar { $retryable }.
+}
+journal.window.health.work.inspection.unreadable = { $quantity ->
+    [one] { $checked } de { $total } día revisado ({ $range }). { $unreadable_quantity ->
+        [one] no se pudo leer { $unreadable } elemento.
+        [many] no se pudieron leer { $unreadable } de elementos.
+       *[other] no se pudieron leer { $unreadable } elementos.
+    }
+    [many] { $checked } de { $total } de días revisados ({ $range }). { $unreadable_quantity ->
+        [one] no se pudo leer { $unreadable } elemento.
+        [many] no se pudieron leer { $unreadable } de elementos.
+       *[other] no se pudieron leer { $unreadable } elementos.
+    }
+   *[other] { $checked } de { $total } días revisados ({ $range }). { $unreadable_quantity ->
+        [one] no se pudo leer { $unreadable } elemento.
+        [many] no se pudieron leer { $unreadable } de elementos.
+       *[other] no se pudieron leer { $unreadable } elementos.
+    }
+}
+journal.window.transcripts.browse.after = línea siguiente
+journal.window.transcripts.browse.all = todas las fuentes
+journal.window.transcripts.browse.at = hora: { $time }
+journal.window.transcripts.browse.back = volver al día
+journal.window.transcripts.browse.before = línea anterior
+journal.window.transcripts.browse.body = cuerpo
+journal.window.transcripts.browse.choose = elegir una hora
+journal.window.transcripts.browse.close = cerrar
+journal.window.transcripts.browse.compareerror = no se pudieron comparar estos días
+journal.window.transcripts.browse.day = día completo
+journal.window.transcripts.browse.earlier = ventana anterior
+journal.window.transcripts.browse.entries = entradas
+journal.window.transcripts.browse.filtered = nada de esta fuente aquí
+journal.window.transcripts.browse.four = 4 horas
+journal.window.transcripts.browse.future = siguiente ({ $time })
+journal.window.transcripts.browse.gap = no hay entradas en esta ventana
+journal.window.transcripts.browse.generated = descripción generada
+journal.window.transcripts.browse.go = ir
+journal.window.transcripts.browse.half = 30 minutos
+journal.window.transcripts.browse.hour = 1 hora
+journal.window.transcripts.browse.hours = horas
+journal.window.transcripts.browse.later = ventana posterior
+journal.window.transcripts.browse.line = línea de vista previa { $line } de { $total }
+journal.window.transcripts.browse.list = lista
+journal.window.transcripts.browse.loading = cargando vistas previas
+journal.window.transcripts.browse.locationerror = la ubicación no se cargó
+journal.window.transcripts.browse.minute = ir a un minuto
+journal.window.transcripts.browse.missing = sin vista previa
+journal.window.transcripts.browse.more = mostrar más
+journal.window.transcripts.browse.nearby = otras entradas a esta hora
+journal.window.transcripts.browse.next = entrada siguiente
+journal.window.transcripts.browse.none = sin entradas
+journal.window.transcripts.browse.overview = resumen del día
+journal.window.transcripts.browse.past = anterior ({ $time })
+journal.window.transcripts.browse.photos = fotos
+journal.window.transcripts.browse.position = entrada { $current } de { $total }
+journal.window.transcripts.browse.prev = entrada anterior
+journal.window.transcripts.browse.previews = vistas previas
+journal.window.transcripts.browse.previewserror = las vistas previas no se cargaron
+journal.window.transcripts.browse.prompt = elige una entrada para leerla aquí.
+journal.window.transcripts.browse.quarter = 15 minutos
+journal.window.transcripts.browse.retry = reintentar
+journal.window.transcripts.browse.screen = texto en pantalla
+journal.window.transcripts.browse.sources = fuentes
+journal.window.transcripts.browse.time = ir a una hora
+journal.window.transcripts.browse.unknown = fuente desconocida
+journal.window.transcripts.browse.untimed = sin hora registrada
+journal.window.transcripts.browse.week = misma hora toda la semana
+journal.window.transcripts.browse.window = ventana de tiempo
+journal.window.transcripts.transaction.failed = tu diario no pudo resumir estas transacciones.
+journal.window.transcripts.transaction.mixed = hora desconocida para algunas transacciones
+journal.window.transcripts.transaction.retry = no se pudieron cargar estas transacciones. cierra y vuelve a abrir los detalles para reintentar.
+journal.window.transcripts.transaction.rows = detalles de las transacciones
+journal.window.transcripts.transaction.source = Lunch Money
+journal.window.transcripts.transaction.summary = resumen generado
+journal.window.transcripts.transaction.waiting = tu diario todavía no ha resumido estas transacciones.

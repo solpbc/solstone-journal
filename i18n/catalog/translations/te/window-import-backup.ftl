@@ -5005,3 +5005,5 @@ journal.window.import.detail.outcome.next.interrupted = ఈ దిగుమత�
 journal.window.import.detail.outcome.next.reload.or.check = ఈ పేజీని మళ్ళీ లోడ్ చేయండి, లేదా ఈ ఫైల్‌లోనివి ఏవైనా ఇప్పటికే ఉన్నాయో లేదో చూడడానికి మీ జర్నల్‌ను సరిచూడండి.
 journal.window.import.detail.outcome.next.failed.generic = ఫైల్‌ను, మీ జర్నల్‌ను సరిచూసి, ఆపై దాన్ని మళ్ళీ దిగుమతి చేయడానికి ప్రయత్నించండి.
 journal.window.import.link.label.view.import.details = దిగుమతి వివరాలు చూడండి
+journal.window.backup.history.details = ఈ బ్యాకప్ గురించి
+journal.window.backup.verification.passed = సరిచూసిన డేటాలో సమస్యలు ఏవీ కనిపించలేదు

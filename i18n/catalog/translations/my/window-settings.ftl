@@ -5039,37 +5039,37 @@ journal.window.sources.ha.latest = နောက်ဆုံး အခိုက�
 
 journal.window.sources.lunchmoney.name = Lunch Money
 
-journal.window.sources.lunchmoney.description = ရွေးထားသော အကောင့်များမှ ငွေအဝင်အထွက်များကို သင့်ဂျာနယ်ထဲ ထည့်ပါ။
+journal.window.sources.lunchmoney.description = ရွေးထားသော အကောင့်များမှ ငွေကြေး လုပ်ဆောင်မှုများကို သင့်ဂျာနယ်ထဲသို့ ထည့်သွင်းသည်။
 
 journal.window.sources.lunchmoney.token = Lunch Money ၏ ဆော့ဖ်ဝဲရေးသားသူများ စာမျက်နှာမှ ကိုယ်ပိုင် API တိုကင်
 
-journal.window.sources.lunchmoney.choose = အကောင့်များ ရွေးပါ
+journal.window.sources.lunchmoney.choose = အကောင့်များ ရွေး
 
-journal.window.sources.lunchmoney.history = ဂျာနယ်က နောက်ဆုံးစာရင်းမှ စပြီး မှတ်တမ်းအားလုံးကို ယူသည်။ ထို့နောက် တစ်နာရီတစ်ကြိမ် စစ်သည်။ Lunch Money တွင် ဖျက်လိုက်သော စာရင်းများ ဂျာနယ်ထဲ ကျန်နိုင်သည်။
+journal.window.sources.lunchmoney.history = ရွေးထားသော အကောင့်များအတွက် သင့်ငွေကြေး လုပ်ဆောင်မှု မှတ်တမ်းအပြည့်အစုံသည် အသစ်ဆုံးမှ စ၍ သင့်ဂျာနယ်ထဲသို့ ဝင်ရောက်မည်။ ထို့နောက် သင့်ဂျာနယ်သည် တစ်နာရီတစ်ကြိမ် စစ်ဆေးသည်။ Lunch Money တွင် ဖျက်လိုက်သည့် ငွေကြေး လုပ်ဆောင်မှုများသည် သင့်ဂျာနယ်ထဲတွင် ကျန်ရှိနိုင်သည်။
 
 journal.window.sources.lunchmoney.cash = ငွေသား
 
-journal.window.sources.lunchmoney.synced = ချိန်ကိုက်ထားသည်
+journal.window.sources.lunchmoney.synced = ထပ်တူညှိပြီး
 
 journal.window.sources.lunchmoney.manual = ကိုယ်တိုင်ထည့်ထားသည်
 
-journal.window.sources.lunchmoney.estimate = ခန့်မှန်းချက်ကို စစ်ကြည့်ပါ
+journal.window.sources.lunchmoney.estimate = ခန့်မှန်းချက် ပြန်စစ်
 
-journal.window.sources.lunchmoney.start = စတင်ချိန်ကိုက်ပါ
+journal.window.sources.lunchmoney.start = ထပ်တူညှိမှု စတင်
 
-journal.window.sources.lunchmoney.add = နောက်ထပ် ဘတ်ဂျက် ချိတ်ပါ
+journal.window.sources.lunchmoney.add = နောက်ထပ် ဘတ်ဂျက် ချိတ်ဆက်
 
-journal.window.sources.lunchmoney.remove = ချိတ်ဆက်မှုဖြုတ်လျှင် သိမ်းထားသော တိုကင်ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲရှိ ငွေအဝင်အထွက်စာရင်းများ ကျန်မည်။
+journal.window.sources.lunchmoney.remove = ချိတ်ဆက်မှု ဖြုတ်လျှင် သိမ်းထားသော တိုကင်ကို ဖယ်ရှားမည်။ သင့်ဂျာနယ်ထဲတွင် ရှိပြီးသား ငွေကြေး လုပ်ဆောင်မှုများ ဆက်ကျန်မည်။
 
 journal.window.sources.lunchmoney.error.token = တိုကင်ကို စစ်ပါ သို့မဟုတ် Lunch Money တွင် အသစ်ဖန်တီးပါ။
 
 journal.window.sources.lunchmoney.error.selection = အသုံးပြုနိုင်သော အကောင့် အနည်းဆုံးတစ်ခု သို့မဟုတ် ငွေသားကို ရွေးပါ။
 
-journal.window.sources.lunchmoney.error.changed = ဤတိုကင်သည် အခြားဘတ်ဂျက်အတွက် ဖြစ်သည်။ တိုကင်ကို စစ်ပြီး ထပ်ကြိုးစားပါ။
+journal.window.sources.lunchmoney.error.changed = ဤတိုကင်သည် အခြားဘတ်ဂျက်အတွက် ဖြစ်သည်။ တိုကင်ကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
 
-journal.window.sources.lunchmoney.error.limited = ခဏစောင့်ရန် Lunch Money က ဂျာနယ်ကို တောင်းဆိုထားသည်။ မိနစ်အနည်းငယ်ကြာမှ ထပ်ကြိုးစားပါ။
+journal.window.sources.lunchmoney.error.limited = Lunch Money က သင့်ဂျာနယ်ကို စောင့်ရန် တောင်းဆိုထားသည်။ မိနစ်အနည်းငယ်အကြာတွင် ထပ်စမ်းပါ။
 
-journal.window.sources.lunchmoney.error.failed = စစ်ဆေးမှု မပြီးပါ။ ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်ကြိုးစားပါ။
+journal.window.sources.lunchmoney.error.failed = စစ်ဆေးမှု မပြီးဆုံးပါ။ ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
 
 journal.window.sources.ha.name = Home Assistant
 
@@ -7079,3 +7079,80 @@ journal.window.network.pair.movedbody = { $device } အတွက် တွဲခ
 journal.window.network.pair.movehelp = ဤရွှေ့ပြောင်းမှုကို ကိုယ်တိုင် မပြုလုပ်ခဲ့ပါက တွဲချိတ်ထားသည့် သင့်စက်များကို ပြန်စစ်ပါ။
 
 journal.window.network.pair.devices = စက်များ ပြန်စစ်
+journal.window.settings.journal.language.burmese.help = မြန်မာဘာသာကို ရွေးထားပါက သင့်ဂျာနယ်သည် အနှစ်ချုပ်များနှင့် ရေးထားသည့် ဖော်ပြချက်များကို အင်္ဂလိပ်ဘာသာဖြင့် ရေးမည်။ ရေးပြီးသားများ မပြောင်းလဲဘဲ ကိုးကားချက်များနှင့် အသံမှ ကူးထားသည့်စာကို ဘာသာမပြန်ပါ။ ဤမျက်နှာပြင်များ၏ ဘာသာစကား မပြောင်းပါ။
+journal.window.settings.journal.language.burmese.saved = သိမ်းပြီး။ မြန်မာဘာသာကို ရွေးထားသည်။ ရေးထားသည့် ဖော်ပြချက်အသစ်များနှင့် အနှစ်ချုပ်များသည် အင်္ဂလိပ်ဘာသာဖြင့် ဖြစ်မည်။
+journal.window.settings.ocr.packs.action.cancel = ဒေါင်းလုဒ် ပယ်ဖျက်
+journal.window.settings.ocr.packs.action.download = ဒေါင်းလုဒ်လုပ်
+journal.window.settings.ocr.packs.action.download.anyway = မည်သို့ဖြစ်စေ ဒေါင်းလုဒ်လုပ်
+journal.window.settings.ocr.packs.action.notices = ရည်ညွှန်းချက်နှင့် လိုင်စင်များ
+journal.window.settings.ocr.packs.action.remove = ဖယ်ရှား
+journal.window.settings.ocr.packs.action.retry = ထပ်စမ်း
+journal.window.settings.ocr.packs.action.try.again = ထပ်စမ်းပါ
+journal.window.settings.ocr.packs.error.busy = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ယခု ဤဖိုင်များနှင့် အလုပ်များနေသည်။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.settings.ocr.packs.error.journal.changed = ဤဆက်တင်မြင်ကွင်းက အခြားဂျာနယ်တစ်ခုကို ပြနေခဲ့သည်။ နောက်ဆုံးအခြေအနေဖြင့် ပြန်တင်ပေးလိုက်သည်။
+journal.window.settings.ocr.packs.error.low.disk = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များအတွက် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ် မလောက်ပါ။ ထိုနေရာတွင် နေရာလွတ်ရအောင် လုပ်ပြီး ထပ်စမ်းပါ။
+journal.window.settings.ocr.packs.error.metered.hold = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် ရှိနေသည်။ ဤဒေါင်းလုဒ်ကို ယခု စတင်ရန် "မည်သို့ဖြစ်စေ ဒေါင်းလုဒ်လုပ်" ကို ရွေးပါ။
+journal.window.settings.ocr.packs.error.notices.unavailable = ရည်ညွှန်းချက်နှင့် လိုင်စင်များကို ယခု မဖွင့်နိုင်ခဲ့ပါ။
+journal.window.settings.ocr.packs.error.stale.operation = သင့်တောင်းဆိုချက် မရောက်မီ ထိုဒေါင်းလုဒ် အခြေအနေ ပြောင်းသွားခဲ့သည်။ နောက်ဆုံးအခြေအနေဖြင့် ပြန်တင်ပေးလိုက်သည်။
+journal.window.settings.ocr.packs.error.unavailable = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ မျက်နှာပြင်နှင့် PDF စာသား ထိန်းချုပ်မှုများသို့ ယခု မချိတ်ဆက်နိုင်ခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.settings.ocr.packs.meta.downloading = ဤအရာ ပြီးဆုံးနေစဉ် သင့်ဂျာနယ် ဆက်လက်အလုပ်လုပ်နေသည်။ သင့်ဂျာနယ်ကို ကြည့်သည့် အခြားစက်များသို့ မည်သည့်အရာမျှ ဒေါင်းလုဒ်မလုပ်ပါ၊ ဤစာမျက်နှာကိုလည်း ဖွင့်ထားရန် မလိုပါ။
+journal.window.settings.ocr.packs.meta.failed = ဒေါင်းလုဒ်ကို ပြုပြင်ရန် ထပ်စမ်းပါ။ ထိုအချိန်အထိ { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို စိတ်ချရစွာ ရှာဖွေနိုင်မည် မဟုတ်ပါ။
+journal.window.settings.ocr.packs.meta.fallback = ဤဖိုင်များ အဆင်သင့်မဖြစ်မီအထိ { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို စိတ်ချရစွာ ရှာဖွေနိုင်မည် မဟုတ်ပါ။
+journal.window.settings.ocr.packs.meta.low.disk = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ်ရအောင် လုပ်ပြီး ထပ်စမ်းပါ။ ထိုအချိန်အထိ { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို စိတ်ချရစွာ ရှာဖွေနိုင်မည် မဟုတ်ပါ။
+journal.window.settings.ocr.packs.meta.not.installed.auto = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက ၎င်းတို့ကို နောက်ကွယ်တွင် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်သည်။ သင့်ဂျာနယ်ကို ကြည့်သည့် အခြားစက်များသို့ မည်သည့်အရာမျှ ဒေါင်းလုဒ်မလုပ်ပါ။
+journal.window.settings.ocr.packs.meta.not.installed.manual = ဤဂျာနယ်အတွက် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို ရှာဖွေနိုင်ရန် ၎င်းတို့ကို ဒေါင်းလုဒ်လုပ်ပါ။
+journal.window.settings.ocr.packs.meta.removed = ဤနေရာတွင် ဒေါင်းလုဒ်မလုပ်ပါက အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းက ၎င်းတို့ကို ပြန်ထည့်သွင်းမည် မဟုတ်ပါ ({ $size } ခန့်)။ ၎င်းတို့ မရှိပါက { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို စိတ်ချရစွာ ရှာဖွေနိုင်မည် မဟုတ်ပါ။
+journal.window.settings.ocr.packs.meta.shared.journal = ဤဖိုင်များကို ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုကလည်း အသုံးပြုနေသည်။
+journal.window.settings.ocr.packs.meta.waiting.metered = ၎င်းကို ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်သို့ ချိတ်ဆက်ပြီး ဤနေရာတွင် "ဒေါင်းလုဒ်လုပ်" ကို ရွေးပါ၊ သို့မဟုတ် ယခု "မည်သို့ဖြစ်စေ ဒေါင်းလုဒ်လုပ်" ကို ရွေးပါ။ ထိုအချိန်အထိ { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို စိတ်ချရစွာ ရှာဖွေနိုင်မည် မဟုတ်ပါ။
+journal.window.settings.ocr.packs.notices.origin = ဤဖိုင်များကို sol pbc က လည်ပတ်သည့် updates.solstone.app မှ ဒေါင်းလုဒ်လုပ်သည်။ ထိုတောင်းဆိုမှုများသည် မည်သည့်ဝဘ်ဆိုက်ကိုမဆို ဝင်ကြည့်သည့်အခါ ကျန်သကဲ့သို့ ပုံမှန် ဝင်ရောက်မှုမှတ်တမ်းမျိုးသာ ကျန်သည်။ မျက်နှာပြင်များ၊ PDF များ သို့မဟုတ် ဂျာနယ် သတ်မှတ်အမှတ်အသားများကို မပို့ပါ။
+journal.window.settings.ocr.packs.notices.region.label = { $language } ရည်ညွှန်းချက်နှင့် လိုင်စင်များ
+journal.window.settings.ocr.packs.receipt.cancelled = ဒေါင်းလုဒ် ပယ်ဖျက်ပြီး။ ဤဂျာနယ်တွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားအတွက် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။
+journal.window.settings.ocr.packs.receipt.download.started = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ ဒေါင်းလုဒ်စတင်လိုက်သည်။
+journal.window.settings.ocr.packs.receipt.ready = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ အသင့်ဖြစ်ပြီ။
+journal.window.settings.ocr.packs.receipt.removed.deferred = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်လိုက်သည်။ သင့်ဂျာနယ် နောက်တစ်ကြိမ် ပြန်စသည့်အခါ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက နေရာကို ပြန်လွတ်စေမည်။
+journal.window.settings.ocr.packs.receipt.removed.freed = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို ဖယ်ရှားပြီး ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာ { $reclaimable } ခန့် ပြန်လွတ်သွားသည်။
+journal.window.settings.ocr.packs.receipt.removed.shared = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်)။
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်၊ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုက မျှဝေသုံးသည့် { $pack_size } ဖိုင်များကို ဆက်သုံးနေဆဲဖြစ်သည်)။
+journal.window.settings.ocr.packs.remove.confirm.commit = { $language } ဖိုင်များကို ဖယ်ရှား
+journal.window.settings.ocr.packs.remove.confirm.frees = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို ဖယ်ရှားပြီး ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာ { $reclaimable } ခန့် ပြန်လွတ်မည်။
+journal.window.settings.ocr.packs.remove.confirm.keep = { $language } ဖိုင်များကို ဆက်ထား
+journal.window.settings.ocr.packs.remove.confirm.opt.out = ဤနေရာတွင် "ဒေါင်းလုဒ်လုပ်" ကို မရွေးမချင်း အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းက ၎င်းတို့ကို ပြန်ထည့်သွင်းမည် မဟုတ်ပါ။ ၎င်းတို့ မရှိပါက { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို စိတ်ချရစွာ ရှာဖွေနိုင်မည် မဟုတ်ပါ။
+journal.window.settings.ocr.packs.remove.confirm.safe = သင့်မျက်နှာပြင်များ၊ PDF များနှင့် ရှိပြီးသား ရှာဖွေနိုင်သည့် စာသားများကို မထိပါ။
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်မည် (နေရာ 0 MB လွတ်မည်)။
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်မည်။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုက ဆက်သုံးနေသဖြင့် မျှဝေသုံးသည့် { $pack_size } ဖိုင်များ ဒစ်ခ်ပေါ်တွင် ဆက်ရှိနေမည် (နေရာ 0 MB လွတ်မည်)။
+journal.window.settings.ocr.packs.remove.confirm.title = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို ဖယ်ရှားမည်လား။
+journal.window.settings.ocr.packs.state.downloading = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည် ({ $total } အနက် { $received })။
+journal.window.settings.ocr.packs.state.downloading.preparing = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ ပြင်ဆင်နေသည်…
+journal.window.settings.ocr.packs.state.downloading.received.only = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည် ({ $received } ဒေါင်းလုဒ်ပြီး)။
+journal.window.settings.ocr.packs.state.failed = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို မပြင်ဆင်နိုင်ခဲ့ပါ။
+journal.window.settings.ocr.packs.state.low.disk = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များအတွက် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ် { $required } ခန့် လိုသည် (ယခု { $free } လွတ်နေသည်)။
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ်ကို မစစ်ဆေးနိုင်ခဲ့ပါ။ { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များအတွက် နေရာလွတ် { $required } ခန့် လိုသည်။
+journal.window.settings.ocr.packs.state.not.installed.auto = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ မထည့်သွင်းရသေးပါ ({ $size } ခန့်)။
+journal.window.settings.ocr.packs.state.not.installed.manual = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ မထည့်သွင်းရသေးပါ ({ $size } ခန့်)။
+journal.window.settings.ocr.packs.state.offline = ခဏရပ်ထားသည်: ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ ({ $saved } သိမ်းထားပြီး)။ အလိုအလျောက် ထပ်စမ်းမည်။
+journal.window.settings.ocr.packs.state.offline.manual = ခဏရပ်ထားသည်: ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ ({ $saved } သိမ်းထားပြီး)။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ အွန်လိုင်း ပြန်ရောက်လျှင် ထပ်စမ်းပါ။
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = ခဏရပ်ထားသည်: ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ အွန်လိုင်း ပြန်ရောက်လျှင် ထပ်စမ်းပါ။
+journal.window.settings.ocr.packs.state.offline.zero.saved = ခဏရပ်ထားသည်: ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ။ အလိုအလျောက် ထပ်စမ်းမည်။
+journal.window.settings.ocr.packs.state.ready = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် အသင့်ဖြစ်ပြီ ({ $disk_used })။ { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားနှင့် စကင်ဖတ်ထားသည့် PDF များအတွက် အော့ဖ်လိုင်းဖြင့် အလုပ်လုပ်သည်။
+journal.window.settings.ocr.packs.state.removed = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို ပိတ်ထားလိုက်သည်။
+journal.window.settings.ocr.packs.state.unknown = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို ယခု မစစ်ဆေးနိုင်ခဲ့ပါ။
+journal.window.settings.ocr.packs.state.verifying = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို စစ်ဆေးနေသည်…
+journal.window.settings.ocr.packs.state.waiting.metered = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် ခဏရပ်ထားသည် ({ $size } ခန့်)။
+journal.window.settings.ocr.packs.title = { $language } မျက်နှာပြင်နှင့် PDF စာသား
+journal.window.settings.trash.erase.after.autosave = အလိုအလျောက် သိမ်းသည်
+journal.window.sources.email.keyring.detail = သင့်ဂျာနယ် လည်ပတ်နေသည့် { $system } ကွန်ပျူတာရှိ keyring ကို သော့ဖွင့်ပါ။ သင့်ဂျာနယ်သည် သိမ်းထားသည့် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို သုံး၍ ထပ်တူညှိမှုကို အလိုအလျောက် ပြန်စမည်။
+journal.window.sources.email.keyring.help = keyring ကို သော့ဖွင့်နည်း
+journal.window.sources.email.keyring.push.body = အကူအညီ လိုအပ်သည်များကို ကြည့်ရန် သင့်ဂျာနယ်ကို ဖွင့်ပါ။
+journal.window.sources.email.keyring.push.title = ထပ်တူညှိမှု ခဏရပ်ထားသည်
+journal.window.sources.email.keyring.row = ထပ်တူညှိမှု ပြန်စရန် { $system } ရှိ keyring ကို သော့ဖွင့်ပါ။
+journal.window.sources.email.storage.current = သင့်ဂျာနယ်သည် သင့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မမ်မိုရီတွင် သိမ်းထားသည်။ လုံခြုံစွာ မသိမ်းနိုင်မီ ဂျာနယ် ပြန်စပါက ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုအပ်မည်။
+journal.window.sources.email.storage.details = သင့်ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို သိမ်းထားပုံ
+journal.window.sources.email.storage.file = သင့်ဂျာနယ်သည် ဤဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို { $system } ပေါ်ရှိ ကုဒ်မဝှက်ထားသည့် ဖိုင်တစ်ခုတွင် သိမ်းထားသည်။ စီမံခန့်ခွဲသူများနှင့် သင့်ဂျာနယ်၏ အကောင့်အောက်တွင် လည်ပတ်နေသည့် ပရိုဂရမ်များက ၎င်းကို ဖတ်နိုင်သည်။ သင့်ဂျာနယ်သည် ၎င်းကို အရန်မိတ္တူများတွင် မထည့်ပါ။
+journal.window.sources.email.storage.google = { $system } တွင် ကာကွယ်ထားသည့် သိုလှောင်ရာ မရနိုင်ပါ။ သင့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လုံခြုံစွာ မသိမ်းနိုင်မီ ဂျာနယ် ပြန်စပါက ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုအပ်မည်။
+journal.window.sources.email.storage.help = ဂျာနယ် ပြန်စပြီးနောက် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဆက်သိမ်းထားနည်း
+journal.window.sources.email.storage.locked = သင့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဆက်သိမ်းထားရန် { $system } ရှိ keyring ကို သော့ဖွင့်ပါ။ သင့်ဂျာနယ် ပြန်စသည်အထိ သော့ခတ်ထားဆဲဖြစ်ပါက ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုအပ်မည်။
+journal.window.sources.email.storage.lost = သင့်ဂျာနယ် ပြန်စချိန်တွင် သင့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှု ပြီးဆုံးသွားသည်။ သင့်ဂျာနယ်က ၎င်းကို လုံခြုံစွာ မသိမ်းနိုင်ခဲ့ပါ။ သင့်ဂျာနယ်ထဲတွင် ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.storage.lost.row = သင့်ဂျာနယ် ပြန်စချိန်တွင် သင့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှု ပြီးဆုံးသွားသည်။ ထပ်တူညှိမှု ပြန်စရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+journal.window.sources.email.storage.unlock = လက်မှတ်ထိုးဝင်ခြင်း မပြုမီ { $system } ရှိ keyring ကို သော့ဖွင့်ပါ။
+journal.window.sources.email.storage.wait = သင့်ဂျာနယ်သည် ယခု { $system } တွင် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းနိုင်ပါ။ နောက်မှ ထပ်စမ်းပါ။
+journal.window.sources.lunchmoney.trust = သင့်ဘဏ်နှင့် Lunch Money တို့သည် သင့်ဂျာနယ်ထက် အရင် ဘဏ်ငွေကြေး လုပ်ဆောင်မှုများကို မြင်သည်။ ဤတိုကင်သည် ငွေကြေး လုပ်ဆောင်မှုများကို ပြောင်းလဲခြင်း သို့မဟုတ် ဖျက်ခြင်း ပြုလုပ်နိုင်သည်။ သင့်ဂျာနယ်သည် ၎င်းတို့ကို ဖတ်ရုံသာ ဖတ်သည်။

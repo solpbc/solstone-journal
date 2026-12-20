@@ -530,3 +530,7 @@ journal.windows.location.switch.to.journal = ఈ జర్నల్‌కు మ
 journal.windows.setup.folder.overlaps = ఈ ఫోల్డర్ ఈ PC లోని మరో జర్నల్ ఉన్న చోటుతో అతివ్యాప్తి చెందుతోంది. వేరే ఫోల్డర్‌ను ఎంచుకోండి.
 journal.windows.setup.go.back.to.journal = { $path } లోని జర్నల్‌కు వెనక్కి వెళ్ళండి
 journal.windows.setup.restore.from.backup = బ్యాకప్ నుండి రీస్టోర్ చేయండి
+journal.windows.error.handoff.claimed = solstone యాప్‌లో సెటప్ ఇప్పటికే మొదలైంది. పూర్తి చేయడానికి దాన్ని తెరవండి.
+journal.windows.error.handoff.dismiss = యాప్ సెటప్ దాటవేయడం సాధ్యం కాలేదు. సెటప్ సరిచూడటానికి జర్నల్ యాప్‌ను క్విట్ చేసి మళ్ళీ తెరవండి.
+journal.windows.location.handoff.choice = జర్నల్‌లను మార్చడానికి, solstone యాప్‌లో సెటప్ పూర్తి చేయండి లేదా ఆ దశను దాటవేయండి. మీరు యాప్‌ను తర్వాత పరికరాలు విభాగంలో పెయిరింగ్ చేయవచ్చు.
+journal.windows.location.handoff.dismiss = యాప్ సెటప్ దాటవేయండి

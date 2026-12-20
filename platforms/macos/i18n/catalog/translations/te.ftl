@@ -485,3 +485,9 @@ journal.mac.lock.off = డాష్‌బోర్డ్ PIN ఆఫ్‌లో 
 journal.mac.lock.failed = డాష్‌బోర్డ్ PIN క్లియర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.mac.location.show.in.finder = Finder లో చూపండి
+journal.mac.setup.handoff.choice = జర్నల్‌లను మార్చడానికి, { $product } యాప్‌లో సెటప్ పూర్తి చేయండి లేదా ఆ దశను దాటవేయండి. మీరు యాప్‌ను తర్వాత పరికరాలు విభాగంలో పెయిరింగ్ చేయవచ్చు.
+journal.mac.setup.handoff.claimed = { $product } యాప్‌లో సెటప్ ఇప్పటికే మొదలైంది. పూర్తి చేయడానికి దాన్ని తెరవండి.
+journal.mac.setup.handoff.dismiss = యాప్ సెటప్ దాటవేయండి
+journal.mac.setup.handoff.dismiss.failed = యాప్ సెటప్ దాటవేయడం సాధ్యం కాలేదు. సెటప్ సరిచూడటానికి జర్నల్ యాప్‌ను క్విట్ చేసి మళ్ళీ తెరవండి.
+journal.mac.setup.handoff.later = మీరు { $product } యాప్‌ను తర్వాత పరికరాలు విభాగంలో పెయిరింగ్ చేయవచ్చు.
+journal.mac.setup.handoff.locked = జర్నల్‌లను మార్చే ముందు { $product } యాప్‌లో సెటప్ పూర్తి చేయండి.

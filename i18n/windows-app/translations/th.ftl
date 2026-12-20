@@ -547,3 +547,7 @@ journal.windows.updates.week = ทุกสัปดาห์
 journal.windows.what.happened = เกิดอะไรขึ้น
 
 journal.windows.your.devices = อุปกรณ์ของคุณ
+journal.windows.error.handoff.claimed = เริ่มตั้งค่าในแอป solstone แล้ว เปิดแอปเพื่อทำให้เสร็จ
+journal.windows.error.handoff.dismiss = ข้ามการตั้งค่าแอปไม่ได้ ออกจากแอป journal แล้วเปิดใหม่เพื่อตรวจสอบการตั้งค่า
+journal.windows.location.handoff.choice = หากต้องการเปลี่ยน journal ให้ตั้งค่าในแอป solstone ให้เสร็จหรือข้ามขั้นตอนนั้น คุณจับคู่แอปภายหลังได้ในหน้าอุปกรณ์
+journal.windows.location.handoff.dismiss = ข้ามการตั้งค่าแอป

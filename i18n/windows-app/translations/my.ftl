@@ -547,3 +547,7 @@ journal.windows.setup.folder.overlaps = ဤဖိုင်တွဲသည် ဤ
 journal.windows.setup.go.back.to.journal = { $path } ထဲရှိ ဂျာနယ်သို့ ပြန်သွား
 
 journal.windows.setup.restore.from.backup = အရန်မိတ္တူမှ ပြန်ယူ
+journal.windows.error.handoff.claimed = solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု စတင်ပြီးဖြစ်သည်။ အပြီးသတ်ရန် အက်ပ်ကို ဖွင့်ပါ။
+journal.windows.error.handoff.dismiss = အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှုကို ကျော်မရပါ။ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးရန် ဂျာနယ်အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။
+journal.windows.location.handoff.choice = ဂျာနယ် ပြောင်းရန် solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ သို့မဟုတ် ထိုအဆင့်ကို ကျော်ပါ။ အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။
+journal.windows.location.handoff.dismiss = အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှု ကျော်

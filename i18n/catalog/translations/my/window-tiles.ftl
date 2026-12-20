@@ -251,3 +251,8 @@ journal.window.view.tiles.description = ဂျာနယ်ထဲရှိ tiles 
 journal.window.view.tiles.label = tiles
 
 journal.window.view.tiles.source = ပွင့်လင်းသော စံနှုန်း Web Tiles ပေါ်တွင် တည်ဆောက်ထားသည်
+journal.window.tiles.offers.dismissed = အကြံပြုချက်ကို ပယ်ပြီးပါပြီ။
+journal.window.tiles.offers.heading = စမ်းသုံးနိုင်သည့် tiles
+journal.window.tiles.offers.note = သင့်ဂျာနယ်တွင် ထည့်ရန် tile တစ်ခု ရွေးပါ။ ဖွင့်မှသာ လည်ပတ်သည်။
+journal.window.tiles.offers.public = ထည့်သည့်အခါ သင့်ဂျာနယ်က ဤအများသုံး tile ကို ဒေါင်းလုဒ်လုပ်သည်။
+journal.window.tiles.offers.unavailable = စမ်းသုံးနိုင်သည့် tiles ကို တင်၍မရပါ။

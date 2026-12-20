@@ -549,3 +549,7 @@ journal.windows.updates.week = ogni settimana
 journal.windows.what.happened = cos'è successo
 
 journal.windows.your.devices = i tuoi dispositivi
+journal.windows.error.handoff.claimed = la configurazione iniziale è già iniziata nell'app di solstone. aprila per completarla.
+journal.windows.error.handoff.dismiss = non è stato possibile saltare la configurazione iniziale dell'app. esci dall'app del diario e riaprila per controllare la configurazione iniziale.
+journal.windows.location.handoff.choice = per cambiare diario, completa la configurazione iniziale nell'app di solstone oppure salta quel passaggio. puoi abbinare l'app più tardi in dispositivi.
+journal.windows.location.handoff.dismiss = salta la configurazione iniziale dell'app

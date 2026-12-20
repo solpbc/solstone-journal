@@ -4842,3 +4842,37 @@ journal.window.health.speech.packs.open.transcripts = in Transkripten anzeigen
 journal.window.health.speech.packs.open.settings = Transkriptionseinstellungen öffnen
 
 journal.window.health.speech.packs.open.thinking = Denken öffnen
+journal.window.health.ocr.packs.explanation.failed = öffne die Profileinstellungen, um es noch einmal zu versuchen.
+journal.window.health.ocr.packs.explanation.low.disk = der Computer deines Journals braucht etwa { $required } freien Speicherplatz ({ $free } derzeit frei). gib dort Speicherplatz frei und versuch es dann in den Profileinstellungen noch einmal.
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = der freie Speicherplatz auf dem Computer deines Journals konnte nicht geprüft werden; etwa { $required } freier Speicherplatz nötig. prüfe dort den freien Speicherplatz und versuch es dann in den Profileinstellungen noch einmal.
+journal.window.health.ocr.packs.explanation.offline = der Computer deines Journals konnte updates.solstone.app nicht erreichen. { $saved } bisher gespeichert; er versucht es automatisch noch einmal.
+journal.window.health.ocr.packs.explanation.offline.manual = { $saved } bisher gespeichert. öffne die Profileinstellungen, um es noch einmal zu versuchen, sobald der Computer deines Journals wieder online ist.
+journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = öffne die Profileinstellungen, um es noch einmal zu versuchen, sobald der Computer deines Journals wieder online ist.
+journal.window.health.ocr.packs.explanation.offline.zero.saved = der Computer deines Journals konnte updates.solstone.app nicht erreichen. er versucht es automatisch noch einmal.
+journal.window.health.ocr.packs.explanation.unknown = der lokale Status für { $language } konnte gerade nicht gelesen werden.
+journal.window.health.ocr.packs.explanation.waiting.metered = automatische Downloads pausieren, wenn der Computer deines Journals eine getaktete Verbindung nutzt. verbinde ihn mit einem nicht getakteten Netzwerk und starte den Download in den Profileinstellungen, oder wähle dort "trotzdem herunterladen".
+journal.window.health.ocr.packs.open.settings = Profileinstellungen öffnen
+journal.window.health.ocr.packs.row.title = Bildschirm- und PDF-Textdateien für { $language }
+journal.window.health.ocr.packs.state.downloading = Bildschirm- und PDF-Textdateien für { $language } werden heruntergeladen
+journal.window.health.ocr.packs.state.downloading.received.only = Bildschirm- und PDF-Textdateien für { $language } werden heruntergeladen ({ $received } heruntergeladen)
+journal.window.health.ocr.packs.state.failed = der Download der Bildschirm- und PDF-Textdateien für { $language } konnte nicht abgeschlossen werden
+journal.window.health.ocr.packs.state.low.disk = nicht genug freier Speicherplatz für Bildschirm- und PDF-Textdateien für { $language }
+journal.window.health.ocr.packs.state.offline = wartet darauf, den Text-Download für { $language } erneut zu versuchen
+journal.window.health.ocr.packs.state.offline.manual = updates.solstone.app war für die Textdateien für { $language } nicht erreichbar
+journal.window.health.ocr.packs.state.unknown = Bildschirm- und PDF-Textdateien für { $language } konnten nicht geprüft werden
+journal.window.health.ocr.packs.state.verifying = Bildschirm- und PDF-Textdateien für { $language } werden geprüft
+journal.window.health.ocr.packs.state.waiting.metered = Text-Download für { $language } in getaktetem Netzwerk pausiert
+journal.window.home.originals.back.today = zurück zu Heute
+journal.window.home.originals.card.items.total = { $quantity ->
+    [one] { $total_count } Element wartet
+   *[other] { $total_count } Elemente warten
+}
+journal.window.home.originals.page.title = Originale zum Prüfen
+journal.window.loading.memories = Erinnerungen werden geladen…
+journal.window.loading.threads = Verläufe werden geladen…
+journal.window.view.atmosphere.description = mach dein Journal zu deinem persönlichen Datenserver für Atmosphere oder verbinde ein bestehendes Konto.
+journal.window.view.atmosphere.label = Atmosphere
+journal.window.view.atmosphere.source = dein Journal und öffentliche Atmosphere-Verzeichnisse
+journal.window.view.memories.description = Fotos, Gespräche und Orte eines Tages in deinem Journal
+journal.window.view.memories.label = Erinnerungen
+journal.window.view.memories.source = von deinen Geräten und aus Importen

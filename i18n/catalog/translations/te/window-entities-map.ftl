@@ -5227,3 +5227,19 @@ journal.window.entities.merge.keep.progress = { $total_quantity ->
         [one] { $total } జతను వేరుగా ఉంచుతోంది…
        *[other] { $total } జతలను వేరుగా ఉంచుతోంది…
     }
+journal.window.entities.observation.none.with.entity.shared = { $entity_name } తో ఇక్కడ ఇంకా నేరుగా క్షణాలు లేవు. పైనున్న కనెక్షన్‌లు ఉమ్మడి ఈవెంట్‌ల నుండి వచ్చాయి.
+journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
+        [one] 1 ఎంపిక "{ $candidate_name }" పేరుగా సేవ్ అయింది; ఈ సమూహంలో { $remaining_quantity ->
+            [one] 1 మిగిలింది.
+           *[other] { $remaining } మిగిలాయి.
+        }
+       *[other] { $resolved } ఎంపికలు "{ $candidate_name }" పేరుగా సేవ్ అయ్యాయి; ఈ సమూహంలో { $remaining_quantity ->
+            [one] 1 మిగిలింది.
+           *[other] { $remaining } మిగిలాయి.
+        }
+    }
+journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
+        [one] 1 ఎంపిక "{ $candidate_name }" పేరుగా సేవ్ అయింది.
+       *[other] { $resolved } ఎంపికలు "{ $candidate_name }" పేరుగా సేవ్ అయ్యాయి.
+    }
+journal.window.facets.curation.set.aside.subtitle = ఆటోమేటిక్‌గా నిర్వహించినవి లేదా పక్కన పెట్టినవి; పైనున్న సంఖ్యలో చేర్చబడలేదు.

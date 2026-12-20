@@ -1272,9 +1272,9 @@ journal.cli.host.config.state.not.active = မသုံးနေပါ
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path } ကို ဘေးသို့ ရွှေ့ပြီး solstone အတွက် ထုတ်ယူထားသည့် မူရင်းကုဒ်မှ '{ $literal_1 }' ကို လုပ်ဆောင်ပါ။
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path } ကို ဘေးသို့ ရွှေ့ပြီး '{ $literal_1 }' ကို လုပ်ဆောင်ပါ
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: ငြင်းပယ်သည်။ { $wrapper } သည် စီမံထားသော ကြားခံပရိုဂရမ် မဟုတ်ပါ (ကြားခံပရိုဂရမ်ကို ဦးစွာ ထည့်ရန် solstone အတွက် ထုတ်ယူထားသည့် မူရင်းကုဒ်မှ '{ $literal_1 }' ကို လုပ်ဆောင်ပါ)။
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: ငြင်းပယ်သည်။ { $wrapper } သည် စီမံထားသော ကြားခံပရိုဂရမ် မဟုတ်ပါ (ကြားခံပရိုဂရမ်ကို ဦးစွာ ထည့်သွင်းရန် '{ $literal_1 }' ကို လုပ်ဆောင်ပါ)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contract: ဘရောက်ဇာ schema ၏ ဘိုက်များက { $literal_1 } နှင့် ကွာသွားသည်။
 
@@ -3552,3 +3552,4 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: အမှား။ ကြိုတင်သတ်မှတ်ချက်သည် မှန်ကန်သော { $term } ဖြစ်ရပြီး ဗလာ မဖြစ်ရပါ။
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: အမှား။ { $flag } ကို တစ်ကြိမ်သာ ပေးနိုင်သည်။
+journal.cli.doctor.task.pace.retry.wait = စဉ်းစားမှု အကြိမ်အနည်းငယ် မအောင်မြင်ခဲ့ပါ။ ထပ်မစမ်းမီ သင့်ဂျာနယ်က မိနစ်အနည်းငယ် စောင့်နေသည်။

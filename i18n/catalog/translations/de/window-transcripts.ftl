@@ -5118,3 +5118,77 @@ journal.window.transcripts.social.filter.writing = nur Texte
 journal.window.transcripts.social.filter.reactions = Reaktionen
 
 journal.window.transcripts.social.trash.note = auf Bluesky und in deinem Konto ändert sich nichts. entfernte Einträge kommen bei einem späteren Abgleich nicht zurück, selbst nachdem sie endgültig gelöscht wurden.
+journal.window.health.work.hold.summary.all = { $quantity ->
+    [one] { $total } zurückgestelltes Element in deinem ganzen Journal.
+   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal.
+}
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    [one] { $total } zurückgestelltes Element in deinem ganzen Journal · erneut versuchbar: { $retryable }.
+   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal · erneut versuchbar: { $retryable }.
+}
+journal.window.health.work.inspection.unreadable = { $quantity ->
+    [one] { $checked } von { $total } Tag geprüft ({ $range }). { $unreadable_quantity ->
+        [one] { $unreadable } Element konnte nicht gelesen werden.
+       *[other] { $unreadable } Elemente konnten nicht gelesen werden.
+    }
+   *[other] { $checked } von { $total } Tagen geprüft ({ $range }). { $unreadable_quantity ->
+        [one] { $unreadable } Element konnte nicht gelesen werden.
+       *[other] { $unreadable } Elemente konnten nicht gelesen werden.
+    }
+}
+journal.window.transcripts.browse.after = nächste Zeile
+journal.window.transcripts.browse.all = alle Quellen
+journal.window.transcripts.browse.at = um { $time }
+journal.window.transcripts.browse.back = zurück zum Tag
+journal.window.transcripts.browse.before = vorherige Zeile
+journal.window.transcripts.browse.body = Körper
+journal.window.transcripts.browse.choose = Zeit wählen
+journal.window.transcripts.browse.close = schließen
+journal.window.transcripts.browse.compareerror = diese Tage konnten nicht verglichen werden
+journal.window.transcripts.browse.day = ganzer Tag
+journal.window.transcripts.browse.earlier = früheres Zeitfenster
+journal.window.transcripts.browse.entries = Einträge
+journal.window.transcripts.browse.filtered = hier gibt es nichts aus dieser Quelle
+journal.window.transcripts.browse.four = 4 Stunden
+journal.window.transcripts.browse.future = als Nächstes um { $time }
+journal.window.transcripts.browse.gap = keine Einträge in diesem Zeitfenster
+journal.window.transcripts.browse.generated = generierte Beschreibung
+journal.window.transcripts.browse.go = los
+journal.window.transcripts.browse.half = 30 Minuten
+journal.window.transcripts.browse.hour = 1 Stunde
+journal.window.transcripts.browse.hours = Stunden
+journal.window.transcripts.browse.later = späteres Zeitfenster
+journal.window.transcripts.browse.line = Vorschauzeile { $line } von { $total }
+journal.window.transcripts.browse.list = Liste
+journal.window.transcripts.browse.loading = Vorschauen werden geladen
+journal.window.transcripts.browse.locationerror = Ortsdaten wurden nicht geladen
+journal.window.transcripts.browse.minute = zu einer Minute springen
+journal.window.transcripts.browse.missing = keine Vorschau
+journal.window.transcripts.browse.more = mehr anzeigen
+journal.window.transcripts.browse.nearby = andere Einträge um diese Zeit
+journal.window.transcripts.browse.next = nächster Eintrag
+journal.window.transcripts.browse.none = keine Einträge
+journal.window.transcripts.browse.overview = Tagesübersicht
+journal.window.transcripts.browse.past = früher um { $time }
+journal.window.transcripts.browse.photos = Fotos
+journal.window.transcripts.browse.position = Eintrag { $current } von { $total }
+journal.window.transcripts.browse.prev = vorheriger Eintrag
+journal.window.transcripts.browse.previews = Vorschauen
+journal.window.transcripts.browse.previewserror = Vorschauen wurden nicht geladen
+journal.window.transcripts.browse.prompt = wähle einen Eintrag, um ihn hier zu lesen.
+journal.window.transcripts.browse.quarter = 15 Minuten
+journal.window.transcripts.browse.retry = erneut versuchen
+journal.window.transcripts.browse.screen = Bildschirmtext
+journal.window.transcripts.browse.sources = Quellen
+journal.window.transcripts.browse.time = zur Uhrzeit gehen
+journal.window.transcripts.browse.unknown = Quelle unbekannt
+journal.window.transcripts.browse.untimed = keine Uhrzeit vermerkt
+journal.window.transcripts.browse.week = selbe Zeit die ganze Woche
+journal.window.transcripts.browse.window = Zeitfenster
+journal.window.transcripts.transaction.failed = dein Journal konnte diese Buchungen nicht zusammenfassen.
+journal.window.transcripts.transaction.mixed = Zeit für einige Buchungen unbekannt
+journal.window.transcripts.transaction.retry = diese Buchungen konnten nicht geladen werden. schließe die Details und öffne sie erneut, um es noch einmal zu versuchen.
+journal.window.transcripts.transaction.rows = Buchungsdetails
+journal.window.transcripts.transaction.source = Lunch Money
+journal.window.transcripts.transaction.summary = generierte Zusammenfassung
+journal.window.transcripts.transaction.waiting = dein Journal hat diese Buchungen noch nicht zusammengefasst.

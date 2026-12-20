@@ -4846,3 +4846,37 @@ journal.window.health.speech.packs.open.transcripts = ట్రాన్స్�
 journal.window.health.speech.packs.open.settings = ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి
 
 journal.window.health.speech.packs.open.thinking = ఆలోచన తెరవండి
+journal.window.health.ocr.packs.explanation.failed = మళ్ళీ ప్రయత్నించడానికి ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి.
+journal.window.health.ocr.packs.explanation.low.disk = మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $required } ఖాళీ చోటు అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది). అక్కడ చోటు ఖాళీ చేసి, ప్రొఫైల్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = మీ జర్నల్ కంప్యూటర్‌లో ఖాళీ చోటు సరిచూడడం సాధ్యం కాలేదు; సుమారు { $required } ఖాళీ చోటు అవసరం. అక్కడ ఖాళీ చోటు సరిచూసి, ప్రొఫైల్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
+journal.window.health.ocr.packs.explanation.offline = మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. ఇప్పటివరకు { $saved } సేవ్ అయింది; ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.health.ocr.packs.explanation.offline.manual = ఇప్పటివరకు { $saved } సేవ్ అయింది. మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించడానికి ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి.
+journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించడానికి ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి.
+journal.window.health.ocr.packs.explanation.offline.zero.saved = మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.health.ocr.packs.explanation.unknown = { $language } భాషకు సంబంధించిన లోకల్ స్థితిని ఇప్పుడు చదవడం సాధ్యం కాలేదు.
+journal.window.health.ocr.packs.explanation.waiting.metered = మీ జర్నల్ కంప్యూటర్ డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో ఉన్నప్పుడు ఆటోమేటిక్ డౌన్‌లోడ్‌లు పాజ్ అవుతాయి. దాన్ని డేటా వినియోగాన్ని లెక్కించని నెట్‌వర్క్‌కు కనెక్ట్ చేసి ప్రొఫైల్ సెట్టింగ్‌లలో డౌన్‌లోడ్ స్టార్ట్ చేయండి, లేదా అక్కడ "ఎలాగైనా డౌన్‌లోడ్ చేయండి" ఎంచుకోండి.
+journal.window.health.ocr.packs.open.settings = ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి
+journal.window.health.ocr.packs.row.title = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు
+journal.window.health.ocr.packs.state.downloading = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి
+journal.window.health.ocr.packs.state.downloading.received.only = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి ({ $received } డౌన్‌లోడ్ అయింది)
+journal.window.health.ocr.packs.state.failed = { $language } స్క్రీన్, PDF టెక్స్ట్ డౌన్‌లోడ్ పూర్తి కాలేదు
+journal.window.health.ocr.packs.state.low.disk = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు తగినంత ఖాళీ చోటు లేదు
+journal.window.health.ocr.packs.state.offline = { $language } టెక్స్ట్ డౌన్‌లోడ్‌ను మళ్ళీ ప్రయత్నించడానికి వేచి ఉంది
+journal.window.health.ocr.packs.state.offline.manual = { $language } టెక్స్ట్ ఫైల్‌ల కోసం updates.solstone.app తో కనెక్ట్ కాలేకపోయింది
+journal.window.health.ocr.packs.state.unknown = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సరిచూడడం సాధ్యం కాలేదు
+journal.window.health.ocr.packs.state.verifying = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సరిచూస్తోంది
+journal.window.health.ocr.packs.state.waiting.metered = డేటా వినియోగాన్ని లెక్కించే నెట్‌వర్క్‌లో { $language } టెక్స్ట్ డౌన్‌లోడ్ పాజ్ అయింది
+journal.window.home.originals.back.today = తిరిగి ఈ రోజుకు
+journal.window.home.originals.card.items.total = { $quantity ->
+    [one] { $total_count } అంశం వేచి ఉంది
+   *[other] { $total_count } అంశాలు వేచి ఉన్నాయి
+    }
+journal.window.home.originals.page.title = సమీక్షించాల్సిన అసలు ప్రతులు
+journal.window.loading.memories = జ్ఞాపకాలు లోడ్ అవుతున్నాయి…
+journal.window.loading.threads = థ్రెడ్‌లు లోడ్ అవుతున్నాయి…
+journal.window.view.atmosphere.description = మీ జర్నల్‌ను మీ Atmosphere పర్సనల్ డేటా సర్వర్‌గా చేసుకోండి, లేదా ఇప్పటికే ఉన్న ఖాతాను కనెక్ట్ చేయండి.
+journal.window.view.atmosphere.label = Atmosphere
+journal.window.view.atmosphere.source = మీ జర్నల్, పబ్లిక్ Atmosphere డైరెక్టరీలు
+journal.window.view.memories.description = మీ జర్నల్‌లోని ఒక రోజు ఫోటోలు, సంభాషణలు, ప్రదేశాలు
+journal.window.view.memories.label = జ్ఞాపకాలు
+journal.window.view.memories.source = మీ పరికరాలు, దిగుమతుల నుండి

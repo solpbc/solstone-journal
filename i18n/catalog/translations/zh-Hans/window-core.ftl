@@ -4723,3 +4723,36 @@ journal.window.health.speech.packs.open.transcripts = 在转写中查看
 journal.window.health.speech.packs.open.settings = 打开转写设置
 
 journal.window.health.speech.packs.open.thinking = 打开思考
+journal.window.health.ocr.packs.explanation.failed = 打开资料设置以重试。
+journal.window.health.ocr.packs.explanation.low.disk = 你的 journal 所在的电脑需要约 { $required } 可用空间（当前可用 { $free }）。在那里腾出空间，然后在资料设置中重试。
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = 无法检查你的 journal 所在的电脑上的可用空间；需要约 { $required } 可用空间。检查那里的可用空间，然后在资料设置中重试。
+journal.window.health.ocr.packs.explanation.offline = 你的 journal 所在的电脑无法连上 updates.solstone.app。目前已保存 { $saved }；它会自动重试。
+journal.window.health.ocr.packs.explanation.offline.manual = 目前已保存 { $saved }。等你的 journal 所在的电脑恢复在线后，打开资料设置重试。
+journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = 等你的 journal 所在的电脑恢复在线后，打开资料设置重试。
+journal.window.health.ocr.packs.explanation.offline.zero.saved = 你的 journal 所在的电脑无法连上 updates.solstone.app。它会自动重试。
+journal.window.health.ocr.packs.explanation.unknown = 目前无法读取{ $language }的本机状态。
+journal.window.health.ocr.packs.explanation.waiting.metered = 当你的 journal 所在的电脑使用按流量计费的连接时，自动下载会暂停。将其连接到不按流量计费的网络后，在资料设置中开始下载，或在那里选择“仍然下载”。
+journal.window.health.ocr.packs.open.settings = 打开资料设置
+journal.window.health.ocr.packs.row.title = { $language }屏幕和 PDF 文字文件
+journal.window.health.ocr.packs.state.downloading = 正在下载{ $language }屏幕和 PDF 文字文件
+journal.window.health.ocr.packs.state.downloading.received.only = 正在下载{ $language }屏幕和 PDF 文字文件（已下载 { $received }）
+journal.window.health.ocr.packs.state.failed = { $language }屏幕和 PDF 文字下载未能完成
+journal.window.health.ocr.packs.state.low.disk = 没有足够的可用空间存放{ $language }屏幕和 PDF 文字文件
+journal.window.health.ocr.packs.state.offline = 等待重试{ $language }文字下载
+journal.window.health.ocr.packs.state.offline.manual = 无法连上 updates.solstone.app 以获取{ $language }文字文件
+journal.window.health.ocr.packs.state.unknown = 无法检查{ $language }屏幕和 PDF 文字文件
+journal.window.health.ocr.packs.state.verifying = 正在检查{ $language }屏幕和 PDF 文字文件
+journal.window.health.ocr.packs.state.waiting.metered = 按流量计费的网络上已暂停{ $language }文字下载
+journal.window.home.originals.back.today = 返回今天
+journal.window.home.originals.card.items.total = { $quantity ->
+   *[other] { $total_count } 项待检查
+}
+journal.window.home.originals.page.title = 待检查的原始文件
+journal.window.loading.memories = 正在加载记忆…
+journal.window.loading.threads = 正在加载脉络…
+journal.window.view.atmosphere.description = 将你的 journal 设为你的 Atmosphere 个人数据服务器，或连接现有账户。
+journal.window.view.atmosphere.label = Atmosphere
+journal.window.view.atmosphere.source = 你的 journal 和公开的 Atmosphere 目录
+journal.window.view.memories.description = 你的 journal 中某天的照片、对话和地点
+journal.window.view.memories.label = 记忆
+journal.window.view.memories.source = 来自你的设备和导入内容

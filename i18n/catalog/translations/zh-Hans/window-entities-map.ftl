@@ -4813,3 +4813,13 @@ journal.window.facets.activities.media.viewer.label.screenshot = 截图查看器
 journal.window.entities.merge.keep.progress = { $total_quantity ->
        *[other] 正在将 { $total } 对保持分开…
     }
+journal.window.entities.observation.none.with.entity.shared = 这里还没有与 { $entity_name } 直接相关的时刻。上方的关联来自共同事件。
+journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
+   *[other] 已将 { $resolved } 个选项保存为 { $candidate_name }；{ $remaining_quantity ->
+       *[other] 此组还剩 { $remaining } 个。
+    }
+}
+journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
+   *[other] 已将 { $resolved } 个选项保存为 { $candidate_name }。
+}
+journal.window.facets.curation.set.aside.subtitle = 已自动处理或暂放；未计入上方数量。

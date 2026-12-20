@@ -484,3 +484,9 @@ journal.mac.window.model.unknown = 未知
 journal.mac.window.model.updates = 更新
 
 journal.mac.location.show.in.finder = 在访达中显示
+journal.mac.setup.handoff.choice = 要切换 journal，先在 { $product } 应用中完成首次设置，或跳过该步骤。之后你可以在“设备”中配对该应用。
+journal.mac.setup.handoff.claimed = 首次设置已在 { $product } 应用中开始。打开该应用完成设置。
+journal.mac.setup.handoff.dismiss = 跳过应用设置
+journal.mac.setup.handoff.dismiss.failed = 无法跳过应用设置。退出并重新打开 journal 应用，查看首次设置。
+journal.mac.setup.handoff.later = 之后你可以在“设备”中配对 { $product } 应用。
+journal.mac.setup.handoff.locked = 切换 journal 前，先在 { $product } 应用中完成首次设置。

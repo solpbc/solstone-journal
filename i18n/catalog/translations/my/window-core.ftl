@@ -4540,3 +4540,36 @@ journal.window.health.speech.packs.open.transcripts = အသံမှ ကူး�
 journal.window.health.speech.packs.open.settings = အသံကို စာသားပြောင်းခြင်း ဆက်တင်များ ဖွင့်
 
 journal.window.health.speech.packs.open.thinking = စဉ်းစားမှု ဖွင့်
+journal.window.health.ocr.packs.explanation.failed = ထပ်စမ်းရန် ပရိုဖိုင် ဆက်တင်များကို ဖွင့်ပါ။
+journal.window.health.ocr.packs.explanation.low.disk = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ် { $required } ခန့် လိုသည် (ယခု { $free } လွတ်နေသည်)။ ထိုနေရာတွင် နေရာလွတ်ရအောင် လုပ်ပြီး ပရိုဖိုင် ဆက်တင်များတွင် ထပ်စမ်းပါ။
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ်ကို မစစ်ဆေးနိုင်ခဲ့ပါ။ နေရာလွတ် { $required } ခန့် လိုသည်။ ထိုနေရာတွင် နေရာလွတ်ကို စစ်ဆေးပြီး ပရိုဖိုင် ဆက်တင်များတွင် ထပ်စမ်းပါ။
+journal.window.health.ocr.packs.explanation.offline = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ။ ယခုအထိ { $saved } သိမ်းထားပြီးဖြစ်သည်။ အလိုအလျောက် ထပ်စမ်းမည်။
+journal.window.health.ocr.packs.explanation.offline.manual = ယခုအထိ { $saved } သိမ်းထားပြီးဖြစ်သည်။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ အွန်လိုင်း ပြန်ရောက်လျှင် ထပ်စမ်းရန် ပရိုဖိုင် ဆက်တင်များကို ဖွင့်ပါ။
+journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ အွန်လိုင်း ပြန်ရောက်လျှင် ထပ်စမ်းရန် ပရိုဖိုင် ဆက်တင်များကို ဖွင့်ပါ။
+journal.window.health.ocr.packs.explanation.offline.zero.saved = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ။ အလိုအလျောက် ထပ်စမ်းမည်။
+journal.window.health.ocr.packs.explanation.unknown = { $language } အတွက် စက်တွင်း အခြေအနေကို ယခု ဖတ်၍ မရခဲ့ပါ။
+journal.window.health.ocr.packs.explanation.waiting.metered = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် ရှိနေသည့်အခါ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခဏရပ်ထားသည်။ ၎င်းကို ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်သို့ ချိတ်ဆက်ပြီး ပရိုဖိုင် ဆက်တင်များတွင် ဒေါင်းလုဒ် စတင်ပါ၊ သို့မဟုတ် ထိုနေရာတွင် "မည်သို့ဖြစ်စေ ဒေါင်းလုဒ်လုပ်" ကို ရွေးပါ။
+journal.window.health.ocr.packs.open.settings = ပရိုဖိုင် ဆက်တင်များ ဖွင့်
+journal.window.health.ocr.packs.row.title = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ
+journal.window.health.ocr.packs.state.downloading = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည်
+journal.window.health.ocr.packs.state.downloading.received.only = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည် ({ $received } ဒေါင်းလုဒ်ပြီး)
+journal.window.health.ocr.packs.state.failed = { $language } မျက်နှာပြင်နှင့် PDF စာသား ဒေါင်းလုဒ် မပြီးဆုံးနိုင်ခဲ့ပါ
+journal.window.health.ocr.packs.state.low.disk = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များအတွက် နေရာလွတ် မလောက်ပါ
+journal.window.health.ocr.packs.state.offline = { $language } စာသား ဒေါင်းလုဒ် ထပ်စမ်းရန် စောင့်နေသည်
+journal.window.health.ocr.packs.state.offline.manual = { $language } စာသားဖိုင်များအတွက် updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ
+journal.window.health.ocr.packs.state.unknown = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို မစစ်ဆေးနိုင်ခဲ့ပါ
+journal.window.health.ocr.packs.state.verifying = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို စစ်ဆေးနေသည်
+journal.window.health.ocr.packs.state.waiting.metered = ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ကွန်ရက်တွင် { $language } စာသား ဒေါင်းလုဒ် ခဏရပ်ထားသည်
+journal.window.home.originals.back.today = ယနေ့သို့ ပြန်သွား
+journal.window.home.originals.card.items.total = { $quantity ->
+    *[other] အရာ { $total_count } ခု စောင့်နေသည်
+}
+journal.window.home.originals.page.title = ပြန်စစ်ရန် မူရင်းဖိုင်များ
+journal.window.loading.memories = အမှတ်တရများ ဖွင့်နေသည်…
+journal.window.loading.threads = ဆက်စပ်ကြောင်းများ ဖွင့်နေသည်…
+journal.window.view.atmosphere.description = သင့်ဂျာနယ်ကို သင့် Atmosphere ကိုယ်ပိုင် ဒေတာဆာဗာ အဖြစ် သတ်မှတ်ပါ၊ သို့မဟုတ် ရှိပြီးသား အကောင့်တစ်ခု ချိတ်ဆက်ပါ။
+journal.window.view.atmosphere.label = Atmosphere
+journal.window.view.atmosphere.source = သင့်ဂျာနယ်နှင့် အများသုံး Atmosphere လမ်းညွှန်စာရင်းများ
+journal.window.view.memories.description = သင့်ဂျာနယ်ထဲရှိ တစ်နေ့တာမှ ဓာတ်ပုံများ၊ စကားဝိုင်းများနှင့် နေရာများ
+journal.window.view.memories.label = အမှတ်တရများ
+journal.window.view.memories.source = သင့်စက်များနှင့် ထည့်သွင်းမှုများမှ

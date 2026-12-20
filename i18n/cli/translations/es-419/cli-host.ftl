@@ -1703,9 +1703,9 @@ journal.cli.host.config.state.not.active = no activo
 
 journal.cli.host.config.usage = uso: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = mueve { $path } a un lado y luego ejecuta '{ $literal_1 }' desde el checkout del código fuente de solstone
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = mueve { $path } a un lado y luego ejecuta '{ $literal_1 }'
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: rechazado: { $wrapper } no es un envoltorio administrado (ejecuta '{ $literal_1 }' desde el checkout del código fuente de solstone para instalar el envoltorio primero)
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: rechazado: { $wrapper } no es un envoltorio administrado (ejecuta '{ $literal_1 }' para instalar el envoltorio primero)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contrato: los bytes del esquema del navegador ya no coinciden con { $literal_1 }
 
@@ -3800,3 +3800,4 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error: el ajuste preestablecido debe estar codificado en { $term } válido y no puede estar vacío
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } solo se puede indicar una vez
+journal.cli.doctor.task.pace.retry.wait = el razonamiento falló varias veces. tu diario espera unos minutos antes de volver a intentarlo.

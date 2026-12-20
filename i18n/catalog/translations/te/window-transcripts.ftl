@@ -5116,3 +5116,77 @@ journal.window.transcripts.social.filter.writing = రచనలు మాత్�
 journal.window.transcripts.social.filter.reactions = ప్రతిస్పందనలు
 
 journal.window.transcripts.social.trash.note = Blueskyలో గానీ మీ ఖాతాలో గానీ ఏదీ మారదు. తొలగించిన అంశాలు తుడిచివేయబడిన తర్వాత కూడా తర్వాతి సింక్‌లో తిరిగి రావు.
+journal.window.health.work.hold.summary.all = { $quantity ->
+        [one] మీ జర్నల్‌లో { $total } అంశం నిలిచి ఉంది.
+       *[other] మీ జర్నల్‌లో { $total } అంశాలు నిలిచి ఉన్నాయి.
+    }
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+        [one] మీ జర్నల్‌లో { $total } అంశం నిలిచి ఉంది · { $retryable } మళ్ళీ ప్రయత్నించవచ్చు.
+       *[other] మీ జర్నల్‌లో { $total } అంశాలు నిలిచి ఉన్నాయి · { $retryable } మళ్ళీ ప్రయత్నించవచ్చు.
+    }
+journal.window.health.work.inspection.unreadable = { $quantity ->
+        [one] { $total } రోజులో { $checked } సరిచూడబడింది ({ $range }). { $unreadable_quantity ->
+            [one] { $unreadable } అంశాన్ని చదవడం సాధ్యం కాలేదు.
+           *[other] { $unreadable } అంశాలను చదవడం సాధ్యం కాలేదు.
+        }
+       *[other] { $total } రోజుల్లో { $checked } సరిచూడబడ్డాయి ({ $range }). { $unreadable_quantity ->
+            [one] { $unreadable } అంశాన్ని చదవడం సాధ్యం కాలేదు.
+           *[other] { $unreadable } అంశాలను చదవడం సాధ్యం కాలేదు.
+        }
+    }
+journal.window.transcripts.browse.after = తర్వాతి లైన్
+journal.window.transcripts.browse.all = అన్ని మూలాలు
+journal.window.transcripts.browse.at = { $time } వద్ద
+journal.window.transcripts.browse.back = రోజుకు తిరిగి వెళ్ళండి
+journal.window.transcripts.browse.before = మునుపటి లైన్
+journal.window.transcripts.browse.body = శరీరం
+journal.window.transcripts.browse.choose = సమయం ఎంచుకోండి
+journal.window.transcripts.browse.close = మూసివేయండి
+journal.window.transcripts.browse.compareerror = ఈ రోజులను పోల్చడం సాధ్యం కాలేదు
+journal.window.transcripts.browse.day = మొత్తం రోజు
+journal.window.transcripts.browse.earlier = మునుపటి సమయ పరిధి
+journal.window.transcripts.browse.entries = ఎంట్రీలు
+journal.window.transcripts.browse.filtered = ఈ మూలం నుండి ఇక్కడ ఏమీ లేదు
+journal.window.transcripts.browse.four = 4 గంటలు
+journal.window.transcripts.browse.future = { $time } వద్ద తర్వాతిది
+journal.window.transcripts.browse.gap = ఈ సమయ పరిధిలో ఎంట్రీలు లేవు
+journal.window.transcripts.browse.generated = రూపొందించిన వివరణ
+journal.window.transcripts.browse.go = వెళ్ళండి
+journal.window.transcripts.browse.half = 30 నిమిషాలు
+journal.window.transcripts.browse.hour = 1 గంట
+journal.window.transcripts.browse.hours = గంటలు
+journal.window.transcripts.browse.later = తర్వాతి సమయ పరిధి
+journal.window.transcripts.browse.line = ప్రివ్యూ లైన్: { $total } లో { $line }
+journal.window.transcripts.browse.list = జాబితా
+journal.window.transcripts.browse.loading = ప్రివ్యూలు లోడ్ అవుతున్నాయి
+journal.window.transcripts.browse.locationerror = లొకేషన్ లోడ్ కాలేదు
+journal.window.transcripts.browse.minute = నిమిషానికి వెళ్ళండి
+journal.window.transcripts.browse.missing = ప్రివ్యూ లేదు
+journal.window.transcripts.browse.more = మరిన్ని చూపండి
+journal.window.transcripts.browse.nearby = ఈ సమయంలో ఇతర ఎంట్రీలు
+journal.window.transcripts.browse.next = తర్వాతి ఎంట్రీ
+journal.window.transcripts.browse.none = ఎంట్రీలు లేవు
+journal.window.transcripts.browse.overview = రోజు అవలోకనం
+journal.window.transcripts.browse.past = { $time } వద్ద మునుపటిది
+journal.window.transcripts.browse.photos = ఫోటోలు
+journal.window.transcripts.browse.position = { $total } లో { $current } ఎంట్రీ
+journal.window.transcripts.browse.prev = మునుపటి ఎంట్రీ
+journal.window.transcripts.browse.previews = ప్రివ్యూలు
+journal.window.transcripts.browse.previewserror = ప్రివ్యూలు లోడ్ కాలేదు
+journal.window.transcripts.browse.prompt = ఇక్కడ చదవడానికి ఎంట్రీని ఎంచుకోండి.
+journal.window.transcripts.browse.quarter = 15 నిమిషాలు
+journal.window.transcripts.browse.retry = మళ్ళీ ప్రయత్నించండి
+journal.window.transcripts.browse.screen = స్క్రీన్ టెక్స్ట్
+journal.window.transcripts.browse.sources = మూలాలు
+journal.window.transcripts.browse.time = సమయానికి వెళ్ళండి
+journal.window.transcripts.browse.unknown = మూలం తెలియదు
+journal.window.transcripts.browse.untimed = సమయం నమోదు కాలేదు
+journal.window.transcripts.browse.week = వారమంతా ఇదే సమయం
+journal.window.transcripts.browse.window = సమయ పరిధి
+journal.window.transcripts.transaction.failed = ఈ లావాదేవీల సారాంశం తయారు చేయడం మీ జర్నల్‌కు సాధ్యం కాలేదు.
+journal.window.transcripts.transaction.mixed = కొన్ని లావాదేవీలకు సమయం తెలియదు
+journal.window.transcripts.transaction.retry = ఈ లావాదేవీలను లోడ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించడానికి వివరాలను మూసివేసి మళ్ళీ తెరవండి.
+journal.window.transcripts.transaction.rows = లావాదేవీ వివరాలు
+journal.window.transcripts.transaction.source = Lunch Money
+journal.window.transcripts.transaction.summary = రూపొందించిన సారాంశం
+journal.window.transcripts.transaction.waiting = మీ జర్నల్ ఇంకా ఈ లావాదేవీల సారాంశం తయారు చేయలేదు.

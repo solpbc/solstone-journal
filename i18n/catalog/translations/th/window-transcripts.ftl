@@ -4652,3 +4652,70 @@ journal.window.transcripts.social.filter.writing = เฉพาะงานเ�
 journal.window.transcripts.social.filter.reactions = การโต้ตอบ
 
 journal.window.transcripts.social.trash.note = ไม่มีอะไรเปลี่ยนแปลงบน Bluesky หรือบัญชีของคุณ รายการที่นำออกแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป แม้จะลบถาวรไปแล้วก็ตาม
+journal.window.health.work.hold.summary.all = { $quantity ->
+   *[other] มีงานพักอยู่ { $total } รายการทั่วทั้ง journal ของคุณ
+}
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+   *[other] มีงานพักอยู่ { $total } รายการทั่วทั้ง journal ของคุณ · ลองอีกครั้งได้ { $retryable } รายการ
+}
+journal.window.health.work.inspection.unreadable = { $quantity ->
+   *[other] ตรวจสอบแล้ว { $checked } จาก { $total } วัน ({ $range }) { $unreadable_quantity ->
+       *[other] อ่านไม่ได้ { $unreadable } รายการ
+    }
+}
+journal.window.transcripts.browse.after = บรรทัดถัดไป
+journal.window.transcripts.browse.all = แหล่งข้อมูลทั้งหมด
+journal.window.transcripts.browse.at = เวลา { $time }
+journal.window.transcripts.browse.back = กลับไปยังวันนั้น
+journal.window.transcripts.browse.before = บรรทัดก่อนหน้า
+journal.window.transcripts.browse.body = ร่างกาย
+journal.window.transcripts.browse.choose = เลือกเวลา
+journal.window.transcripts.browse.close = ปิด
+journal.window.transcripts.browse.compareerror = เปรียบเทียบวันเหล่านี้ไม่ได้
+journal.window.transcripts.browse.day = ทั้งวัน
+journal.window.transcripts.browse.earlier = ช่วงเวลาก่อนหน้า
+journal.window.transcripts.browse.entries = รายการ
+journal.window.transcripts.browse.filtered = ไม่มีรายการจากแหล่งข้อมูลนี้ที่นี่
+journal.window.transcripts.browse.four = 4 ชั่วโมง
+journal.window.transcripts.browse.future = ถัดไปเวลา { $time }
+journal.window.transcripts.browse.gap = ไม่มีรายการในช่วงเวลานี้
+journal.window.transcripts.browse.generated = คำอธิบายที่สร้างขึ้น
+journal.window.transcripts.browse.go = ไป
+journal.window.transcripts.browse.half = 30 นาที
+journal.window.transcripts.browse.hour = 1 ชั่วโมง
+journal.window.transcripts.browse.hours = ชั่วโมง
+journal.window.transcripts.browse.later = ช่วงเวลาถัดไป
+journal.window.transcripts.browse.line = บรรทัดตัวอย่าง { $line } จาก { $total }
+journal.window.transcripts.browse.list = รายการ
+journal.window.transcripts.browse.loading = กำลังโหลดตัวอย่าง
+journal.window.transcripts.browse.locationerror = โหลดตำแหน่งไม่สำเร็จ
+journal.window.transcripts.browse.minute = ข้ามไปยังนาที
+journal.window.transcripts.browse.missing = ไม่มีตัวอย่าง
+journal.window.transcripts.browse.more = แสดงเพิ่มเติม
+journal.window.transcripts.browse.nearby = รายการอื่นในเวลานี้
+journal.window.transcripts.browse.next = รายการถัดไป
+journal.window.transcripts.browse.none = ไม่มีรายการ
+journal.window.transcripts.browse.overview = ภาพรวมของวัน
+journal.window.transcripts.browse.past = ก่อนหน้าเวลา { $time }
+journal.window.transcripts.browse.photos = รูปภาพ
+journal.window.transcripts.browse.position = รายการที่ { $current } จาก { $total }
+journal.window.transcripts.browse.prev = รายการก่อนหน้า
+journal.window.transcripts.browse.previews = ตัวอย่าง
+journal.window.transcripts.browse.previewserror = โหลดตัวอย่างไม่สำเร็จ
+journal.window.transcripts.browse.prompt = เลือกรายการเพื่ออ่านที่นี่
+journal.window.transcripts.browse.quarter = 15 นาที
+journal.window.transcripts.browse.retry = ลองอีกครั้ง
+journal.window.transcripts.browse.screen = ข้อความบนหน้าจอ
+journal.window.transcripts.browse.sources = แหล่งข้อมูล
+journal.window.transcripts.browse.time = ไปยังเวลา
+journal.window.transcripts.browse.unknown = ไม่ทราบแหล่งข้อมูล
+journal.window.transcripts.browse.untimed = ไม่มีเวลาที่บันทึกไว้
+journal.window.transcripts.browse.week = เวลาเดียวกันทั้งสัปดาห์
+journal.window.transcripts.browse.window = ช่วงเวลา
+journal.window.transcripts.transaction.failed = journal ของคุณสรุปธุรกรรมเหล่านี้ไม่ได้
+journal.window.transcripts.transaction.mixed = ไม่ทราบเวลาของธุรกรรมบางรายการ
+journal.window.transcripts.transaction.retry = โหลดธุรกรรมเหล่านี้ไม่ได้ ปิดแล้วเปิดรายละเอียดอีกครั้งเพื่อลองใหม่
+journal.window.transcripts.transaction.rows = รายละเอียดธุรกรรม
+journal.window.transcripts.transaction.source = Lunch Money
+journal.window.transcripts.transaction.summary = สรุปที่สร้างขึ้น
+journal.window.transcripts.transaction.waiting = journal ของคุณยังไม่ได้สรุปธุรกรรมเหล่านี้

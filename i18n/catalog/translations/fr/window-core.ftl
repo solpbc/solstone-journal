@@ -5161,3 +5161,43 @@ journal.window.health.speech.packs.open.transcripts = voir dans les transcriptio
 journal.window.health.speech.packs.open.settings = ouvrir les paramètres de transcription
 
 journal.window.health.speech.packs.open.thinking = ouvrir la réflexion
+journal.window.health.ocr.packs.explanation.failed = ouvre les paramètres du profil pour réessayer.
+journal.window.health.ocr.packs.explanation.low.disk = l’ordinateur de ton journal a besoin d’environ { $required } libres ({ $free } libres actuellement). libère de l’espace dessus, puis réessaie dans les paramètres du profil.
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = impossible de vérifier l’espace disponible sur l’ordinateur de ton journal ; environ { $required } libres sont nécessaires. vérifie l’espace disponible dessus, puis réessaie dans les paramètres du profil.
+journal.window.health.ocr.packs.explanation.offline = l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. { $saved } enregistrés jusqu’ici ; il réessaiera automatiquement.
+journal.window.health.ocr.packs.explanation.offline.manual = { $saved } enregistrés jusqu’ici. ouvre les paramètres du profil pour réessayer une fois l’ordinateur de ton journal de nouveau en ligne.
+journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = ouvre les paramètres du profil pour réessayer une fois l’ordinateur de ton journal de nouveau en ligne.
+journal.window.health.ocr.packs.explanation.offline.zero.saved = l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. il réessaiera automatiquement.
+journal.window.health.ocr.packs.explanation.unknown = impossible de lire l’état local pour { $language } pour le moment.
+journal.window.health.ocr.packs.explanation.waiting.metered = les téléchargements automatiques se mettent en pause quand l’ordinateur de ton journal est sur une connexion limitée. connecte-le à un réseau non limité et lance le téléchargement dans les paramètres du profil, ou choisis "télécharger quand même" là-bas.
+journal.window.health.ocr.packs.open.settings = ouvrir les paramètres du profil
+journal.window.health.ocr.packs.row.title = fichiers de texte d’écran et de PDF en { $language }
+journal.window.health.ocr.packs.state.downloading = téléchargement des fichiers de texte d’écran et de PDF en { $language }
+journal.window.health.ocr.packs.state.downloading.received.only = téléchargement des fichiers de texte d’écran et de PDF en { $language } ({ $received } téléchargés)
+journal.window.health.ocr.packs.state.failed = le téléchargement du texte d’écran et des PDF en { $language } n’a pas pu se terminer
+journal.window.health.ocr.packs.state.low.disk = pas assez d’espace disponible pour les fichiers de texte d’écran et de PDF en { $language }
+journal.window.health.ocr.packs.state.offline = en attente d’une nouvelle tentative de téléchargement du texte en { $language }
+journal.window.health.ocr.packs.state.offline.manual = impossible de joindre updates.solstone.app pour les fichiers texte en { $language }
+journal.window.health.ocr.packs.state.unknown = impossible de vérifier les fichiers de texte d’écran et de PDF en { $language }
+journal.window.health.ocr.packs.state.verifying = vérification des fichiers de texte d’écran et de PDF en { $language }
+journal.window.health.ocr.packs.state.waiting.metered = téléchargement du texte en { $language } en pause sur réseau limité
+journal.window.home.originals.back.today = retour à aujourd’hui
+journal.window.home.originals.card.items.total = { $quantity ->
+    [one] { $total_count } élément en attente
+    [many] { $total_count } d’éléments en attente
+   *[other] { $total_count } éléments en attente
+}
+journal.window.home.originals.page.title = originaux à examiner
+journal.window.loading.memories = chargement des souvenirs…
+journal.window.loading.threads = chargement des fils…
+journal.window.view.atmosphere.description = fais de ton journal ton serveur de données personnelles Atmosphere, ou connecte un compte existant.
+journal.window.view.atmosphere.label = Atmosphere
+journal.window.view.atmosphere.source = ton journal et les annuaires publics Atmosphere
+journal.window.view.memories.description = photos, conversations et lieux d’une journée dans ton journal
+journal.window.view.memories.label = souvenirs
+journal.window.view.memories.source = depuis tes appareils et importations
+journal.window.tiles.offers.dismissed = suggestion ignorée.
+journal.window.tiles.offers.heading = tuiles à essayer
+journal.window.tiles.offers.note = choisis une tuile à ajouter à ton journal. elle ne s’exécute que quand tu l’ouvres.
+journal.window.tiles.offers.public = ton journal télécharge cette tuile publique quand tu l’ajoutes.
+journal.window.tiles.offers.unavailable = impossible de charger les tuiles à essayer.

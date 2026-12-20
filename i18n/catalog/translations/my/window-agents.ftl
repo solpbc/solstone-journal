@@ -4535,3 +4535,8 @@ journal.window.oauth.receipt.tiles.note = အကြံပြုချက်မ�
 journal.window.oauth.scope.required.after.code.tiles = အချက်အလက်အမျိုးအစား အနည်းဆုံး တစ်မျိုး ရွေးပါ သို့မဟုတ် tiles ဖတ်ခြင်းနှင့် အကြံပြုခြင်းကို ရွေးပါ။ အချက်အလက်အမျိုးအစားများ ရွေးပါက သင့်ဂျာနယ်၏ ကဏ္ဍအားလုံးကို ဆက်ရွေးထားပါ သို့မဟုတ် အနည်းဆုံး ကဏ္ဍတစ်ခု ရွေးပါ။
 
 journal.window.oauth.reconnect.edit.heading.all = { $agent_name } အတွက် ခွင့်ပြုချက်များ ပြောင်း
+journal.window.agents.permission.kind.transaction.rows.description = ငွေပမာဏနှင့် ငွေကြေးအမျိုးအစားများ ပါဝင်သည်။ ဆိုင်၏ တည်နေရာ ကိုဩဒိနိတ်များသည် သင့်နေရာများ ဆက်တင်အတိုင်း လိုက်ပြောင်းသည်။
+journal.window.agents.permission.kind.transaction.rows.label = မူရင်း ငွေကြေး လုပ်ဆောင်မှု အတန်းများ
+journal.window.thinking.keys.worked.date = သင့် { $provider_name } ကီးသည် { $checked_at } တွင် အလုပ်လုပ်ခဲ့သည်
+journal.window.thinking.keys.worked.undated = သင့် { $provider_name } ကီးသည် နောက်ဆုံး စစ်ဆေးချိန်တွင် အလုပ်လုပ်ခဲ့သည်။ ရက်စွဲကို မသိရသေးပါ။
+journal.window.thinking.runs.answer.truncated = မော်ဒယ်သည် အဖြေ မပြီးမီ ကန့်သတ်ချက်သို့ ရောက်ရှိသွားသည်။

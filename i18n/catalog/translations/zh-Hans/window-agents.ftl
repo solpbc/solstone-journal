@@ -4535,3 +4535,8 @@ journal.window.oauth.receipt.tiles.note = 建议会在卡片视图中等待你�
 journal.window.oauth.scope.required.after.code.tiles = 请至少选择一种内容，或选择读取和建议卡片。如果你选择了内容类型，请保持你的 journal 的所有分面处于勾选状态，或至少勾选一个分面。
 
 journal.window.oauth.reconnect.edit.heading.all = 更改 { $agent_name } 的权限
+journal.window.agents.permission.kind.transaction.rows.description = 包含金额和币种。商户坐标遵循你的地点设置。
+journal.window.agents.permission.kind.transaction.rows.label = 原始交易明细
+journal.window.thinking.keys.worked.date = 你的 { $provider_name } 密钥于 { $checked_at } 可用
+journal.window.thinking.keys.worked.undated = 你的 { $provider_name } 密钥在上次检查时可用。日期未知。
+journal.window.thinking.runs.answer.truncated = 模型在完成回答前已达到上限。

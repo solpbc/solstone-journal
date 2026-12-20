@@ -486,3 +486,9 @@ journal.mac.window.model.stopped = fermato
 journal.mac.window.model.unknown = sconosciuto
 
 journal.mac.window.model.updates = aggiornamenti
+journal.mac.setup.handoff.choice = per cambiare diario, completa la configurazione iniziale nell'app di { $product } oppure salta quel passaggio. puoi abbinare l'app più tardi in dispositivi.
+journal.mac.setup.handoff.claimed = la configurazione iniziale è già iniziata nell'app di { $product }. aprila per completarla.
+journal.mac.setup.handoff.dismiss = salta la configurazione iniziale dell'app
+journal.mac.setup.handoff.dismiss.failed = non è stato possibile saltare la configurazione iniziale dell'app. esci dall'app del diario e riaprila per controllare la configurazione iniziale.
+journal.mac.setup.handoff.later = puoi abbinare l'app di { $product } più tardi in dispositivi.
+journal.mac.setup.handoff.locked = completa la configurazione iniziale nell'app di { $product } prima di cambiare diario.

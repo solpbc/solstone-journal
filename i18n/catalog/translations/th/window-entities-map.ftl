@@ -4813,3 +4813,13 @@ journal.window.facets.activities.media.viewer.label.screenshot = ตัวดู
 journal.window.entities.merge.keep.progress = { $total_quantity ->
        *[other] กำลังคงไว้แยกกัน { $total } คู่…
     }
+journal.window.entities.observation.none.with.entity.shared = ยังไม่มีช่วงเวลาโดยตรงกับ { $entity_name } ที่นี่ ความเชื่อมโยงด้านบนมาจากเหตุการณ์ร่วมกัน
+journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
+   *[other] บันทึกตัวเลือก { $resolved } รายการเป็น { $candidate_name } แล้ว { $remaining_quantity ->
+       *[other] เหลืออีก { $remaining } รายการในกลุ่มนี้
+    }
+}
+journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
+   *[other] บันทึกตัวเลือก { $resolved } รายการเป็น { $candidate_name } แล้ว
+}
+journal.window.facets.curation.set.aside.subtitle = จัดการหรือพักไว้โดยอัตโนมัติ ไม่นับรวมในจำนวนด้านบน

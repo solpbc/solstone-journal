@@ -1312,9 +1312,9 @@ journal.cli.host.config.state.not.active = 非活动
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = 先移开 { $path }，然后从 Git 检出的 solstone 源码目录运行 "{ $literal_1 }"
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = 先移开 { $path }，然后运行 "{ $literal_1 }"
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: 拒绝操作：{ $wrapper } 不是受管理的包装脚本（先从 Git 检出的 solstone 源码目录运行 "{ $literal_1 }" 安装包装脚本）
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: 拒绝操作：{ $wrapper } 不是受管理的包装脚本（先运行 "{ $literal_1 }" 安装包装脚本）
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = 接口约定：浏览器模式的字节内容与 { $literal_1 } 不一致
 
@@ -3594,3 +3594,4 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error: 预设必须是有效的 { $term }，且不能为空
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } 只能给出一次
+journal.cli.doctor.task.pace.retry.wait = 思考已多次失败。你的 journal 正在等待几分钟后再重试。

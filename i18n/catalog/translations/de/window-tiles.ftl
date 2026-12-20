@@ -257,3 +257,8 @@ journal.window.view.tiles.description = Kacheln in deinem Journal ansehen, hinzu
 journal.window.view.tiles.label = Kacheln
 
 journal.window.view.tiles.source = auf Web Tiles aufgebaut, einem offenen Standard
+journal.window.tiles.offers.dismissed = Vorschlag verworfen.
+journal.window.tiles.offers.heading = Kacheln zum Ausprobieren
+journal.window.tiles.offers.note = wähle eine Kachel, um sie deinem Journal hinzuzufügen. sie läuft nur, wenn du sie öffnest.
+journal.window.tiles.offers.public = dein Journal lädt diese öffentliche Kachel herunter, wenn du sie hinzufügst.
+journal.window.tiles.offers.unavailable = Kacheln zum Ausprobieren konnten nicht geladen werden.

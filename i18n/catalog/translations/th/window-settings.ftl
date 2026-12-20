@@ -5014,27 +5014,27 @@ journal.window.sources.ha.latest = ช่วงเวลาล่าสุด
 
 journal.window.sources.lunchmoney.name = Lunch Money
 
-journal.window.sources.lunchmoney.description = นำธุรกรรมจากบัญชีที่คุณเลือกมาไว้ในสมุดบันทึก
+journal.window.sources.lunchmoney.description = นำธุรกรรมจากบัญชีที่คุณเลือกเข้า journal ของคุณ
 
 journal.window.sources.lunchmoney.token = โทเค็น API ส่วนตัวจากหน้านักพัฒนาของ Lunch Money
 
 journal.window.sources.lunchmoney.choose = เลือกบัญชี
 
-journal.window.sources.lunchmoney.history = สมุดบันทึกจะนำประวัติทั้งหมดเข้ามาโดยเริ่มจากรายการล่าสุด จากนั้นจะตรวจสอบทุกชั่วโมง ธุรกรรมที่ลบใน Lunch Money อาจยังอยู่ในสมุดบันทึก
+journal.window.sources.lunchmoney.history = ประวัติธุรกรรมทั้งหมดของบัญชีที่คุณเลือกจะเข้า journal ของคุณ โดยเริ่มจากรายการล่าสุด จากนั้น journal จะตรวจสอบทุกชั่วโมง ธุรกรรมที่คุณลบใน Lunch Money อาจยังอยู่ใน journal
 
 journal.window.sources.lunchmoney.cash = เงินสด
 
-journal.window.sources.lunchmoney.synced = ซิงค์แล้ว
+journal.window.sources.lunchmoney.synced = ซิงก์แล้ว
 
 journal.window.sources.lunchmoney.manual = เพิ่มเอง
 
-journal.window.sources.lunchmoney.estimate = ตรวจสอบค่าประมาณ
+journal.window.sources.lunchmoney.estimate = ตรวจทานค่าประมาณ
 
-journal.window.sources.lunchmoney.start = เริ่มซิงค์
+journal.window.sources.lunchmoney.start = เริ่มซิงก์
 
 journal.window.sources.lunchmoney.add = เชื่อมต่องบประมาณอื่น
 
-journal.window.sources.lunchmoney.remove = การยกเลิกการเชื่อมต่อจะลบโทเค็นที่บันทึกไว้ ธุรกรรมในสมุดบันทึกจะยังอยู่
+journal.window.sources.lunchmoney.remove = การตัดการเชื่อมต่อจะนำโทเค็นที่บันทึกไว้ออก ธุรกรรมที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.lunchmoney.error.token = ตรวจสอบโทเค็นหรือสร้างโทเค็นใหม่ใน Lunch Money
 
@@ -5042,7 +5042,7 @@ journal.window.sources.lunchmoney.error.selection = เลือกอย่า�
 
 journal.window.sources.lunchmoney.error.changed = โทเค็นนี้เป็นของงบประมาณอื่น ตรวจสอบโทเค็นแล้วลองอีกครั้ง
 
-journal.window.sources.lunchmoney.error.limited = Lunch Money ขอให้สมุดบันทึกของคุณรอ โปรดลองอีกครั้งในอีกสักครู่
+journal.window.sources.lunchmoney.error.limited = Lunch Money ขอให้ journal ของคุณรอ ลองอีกครั้งในอีกไม่กี่นาที
 
 journal.window.sources.lunchmoney.error.failed = ตรวจสอบไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง
 
@@ -7052,3 +7052,80 @@ journal.window.network.pair.movedbody = การจับคู่เดิม�
 journal.window.network.pair.movehelp = หากคุณไม่ได้ทำการย้ายนี้ ให้ตรวจทานอุปกรณ์ที่จับคู่แล้วของคุณ
 
 journal.window.network.pair.devices = ตรวจทานอุปกรณ์
+journal.window.settings.journal.language.burmese.help = เมื่อเลือกภาษาพม่า journal ของคุณจะเขียนสรุปและข้อเขียนเป็นภาษาอังกฤษ สิ่งที่เขียนไว้แล้วจะคงเดิม และข้อความที่ยกมากับข้อความถอดเสียงจะไม่ถูกแปล ภาษาของหน้าจอเหล่านี้ไม่เปลี่ยน
+journal.window.settings.journal.language.burmese.saved = บันทึกแล้ว เลือกภาษาพม่าไว้ ข้อเขียนและสรุปใหม่จะเป็นภาษาอังกฤษ
+journal.window.settings.ocr.packs.action.cancel = ยกเลิกการดาวน์โหลด
+journal.window.settings.ocr.packs.action.download = ดาวน์โหลด
+journal.window.settings.ocr.packs.action.download.anyway = ดาวน์โหลดต่อไป
+journal.window.settings.ocr.packs.action.notices = การระบุที่มาและสัญญาอนุญาต
+journal.window.settings.ocr.packs.action.remove = นำออก
+journal.window.settings.ocr.packs.action.retry = ลองอีกครั้ง
+journal.window.settings.ocr.packs.action.try.again = ลองอีกครั้ง
+journal.window.settings.ocr.packs.error.busy = ตอนนี้คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่กำลังใช้ไฟล์เหล่านี้อยู่ ลองอีกครั้งในอีกสักครู่
+journal.window.settings.ocr.packs.error.journal.changed = หน้าการตั้งค่านี้แสดง journal อื่นอยู่ รีเฟรชสถานะล่าสุดแล้ว
+journal.window.settings.ocr.packs.error.low.disk = พื้นที่ว่างบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่พอสำหรับไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language } เพิ่มพื้นที่ว่างบนเครื่องนั้น แล้วลองอีกครั้ง
+journal.window.settings.ocr.packs.error.metered.hold = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ใช้การเชื่อมต่อแบบคิดค่าบริการตามปริมาณข้อมูล เลือก "ดาวน์โหลดต่อไป" เพื่อดาวน์โหลดตอนนี้
+journal.window.settings.ocr.packs.error.notices.unavailable = ตอนนี้โหลดการระบุที่มาและสัญญาอนุญาตไม่ได้
+journal.window.settings.ocr.packs.error.stale.operation = การดาวน์โหลดนั้นเปลี่ยนไปก่อนคำขอของคุณจะไปถึง รีเฟรชสถานะล่าสุดแล้ว
+journal.window.settings.ocr.packs.error.unavailable = ตอนนี้เชื่อมต่อกับตัวควบคุมข้อความหน้าจอและ PDF บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่ได้ ลองอีกครั้งในอีกสักครู่
+journal.window.settings.ocr.packs.meta.downloading = journal ของคุณยังทำงานต่อไปได้ระหว่างรอเสร็จ ไม่มีอะไรดาวน์โหลดลงอุปกรณ์อื่นที่คุณใช้ดู journal และไม่จำเป็นต้องเปิดหน้านี้ค้างไว้
+journal.window.settings.ocr.packs.meta.failed = ลองอีกครั้งเพื่อซ่อมแซมการดาวน์โหลด ระหว่างนี้ ข้อความบนหน้าจอและ PDF ที่สแกนภาษา{ $language }รายการใหม่อาจค้นหาได้ไม่แน่นอน
+journal.window.settings.ocr.packs.meta.fallback = จนกว่าไฟล์เหล่านี้จะพร้อม ข้อความบนหน้าจอและ PDF ที่สแกนภาษา{ $language }รายการใหม่อาจค้นหาได้ไม่แน่นอน
+journal.window.settings.ocr.packs.meta.low.disk = เพิ่มพื้นที่ว่างบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ แล้วลองอีกครั้ง ระหว่างนี้ ข้อความบนหน้าจอและ PDF ที่สแกนภาษา{ $language }รายการใหม่อาจค้นหาได้ไม่แน่นอน
+journal.window.settings.ocr.packs.meta.not.installed.auto = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์เหล่านี้ในเบื้องหลังโดยอัตโนมัติ ไม่มีอะไรดาวน์โหลดลงอุปกรณ์อื่นที่คุณใช้ดู journal
+journal.window.settings.ocr.packs.meta.not.installed.manual = ปิดการดาวน์โหลดอัตโนมัติไว้สำหรับ journal นี้ ดาวน์โหลดไฟล์เหล่านี้เพื่อให้ค้นหาข้อความบนหน้าจอและ PDF ที่สแกนภาษา{ $language }รายการใหม่ได้
+journal.window.settings.ocr.packs.meta.removed = การดาวน์โหลดอัตโนมัติจะไม่นำไฟล์เหล่านี้กลับมาเว้นแต่คุณจะดาวน์โหลดที่นี่ (ประมาณ { $size }) หากไม่มีไฟล์เหล่านี้ ข้อความบนหน้าจอและ PDF ที่สแกนภาษา{ $language }รายการใหม่อาจค้นหาได้ไม่แน่นอน
+journal.window.settings.ocr.packs.meta.shared.journal = journal อื่นบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ใช้ไฟล์เหล่านี้ด้วย
+journal.window.settings.ocr.packs.meta.waiting.metered = เชื่อมต่อกับเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูลแล้วเลือก "ดาวน์โหลด" ที่นี่ หรือเลือก "ดาวน์โหลดต่อไป" ตอนนี้ ระหว่างนี้ ข้อความบนหน้าจอและ PDF ที่สแกนภาษา{ $language }รายการใหม่อาจค้นหาได้ไม่แน่นอน
+journal.window.settings.ocr.packs.notices.origin = ไฟล์เหล่านี้ดาวน์โหลดจาก updates.solstone.app ซึ่งดำเนินการโดย sol pbc คำขอเหล่านั้นทิ้งบันทึกระบบแบบเดียวกับการเข้าชมเว็บไซต์ทั่วไป ไม่ส่งภาพหน้าจอ PDF หรือตัวระบุ journal
+journal.window.settings.ocr.packs.notices.region.label = การระบุที่มาและสัญญาอนุญาตภาษา{ $language }
+journal.window.settings.ocr.packs.receipt.cancelled = ยกเลิกการดาวน์โหลดแล้ว ปิดการดาวน์โหลดอัตโนมัติสำหรับข้อความหน้าจอและ PDF ภาษา{ $language }ใน journal นี้แล้ว
+journal.window.settings.ocr.packs.receipt.download.started = เริ่มดาวน์โหลดไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่แล้ว
+journal.window.settings.ocr.packs.receipt.ready = ไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }พร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่แล้ว
+journal.window.settings.ocr.packs.receipt.removed.deferred = ปิดข้อความหน้าจอและ PDF ภาษา{ $language }สำหรับ journal นี้แล้ว คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะคืนพื้นที่เมื่อ journal เริ่มใหม่ครั้งถัดไป
+journal.window.settings.ocr.packs.receipt.removed.freed = นำไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }ออกแล้ว และคืนพื้นที่ประมาณ { $reclaimable } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+journal.window.settings.ocr.packs.receipt.removed.shared = ปิดข้อความหน้าจอและ PDF ภาษา{ $language }สำหรับ journal นี้แล้ว (คืนพื้นที่ 0 MB)
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = ปิดข้อความหน้าจอและ PDF ภาษา{ $language }สำหรับ journal นี้แล้ว (คืนพื้นที่ 0 MB เนื่องจาก journal อื่นบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ยังใช้ไฟล์ที่ใช้ร่วมกันขนาด { $pack_size } อยู่)
+journal.window.settings.ocr.packs.remove.confirm.commit = นำไฟล์ภาษา{ $language }ออก
+journal.window.settings.ocr.packs.remove.confirm.frees = นำไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }ออก และคืนพื้นที่ประมาณ { $reclaimable } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+journal.window.settings.ocr.packs.remove.confirm.keep = เก็บไฟล์ภาษา{ $language }ไว้
+journal.window.settings.ocr.packs.remove.confirm.opt.out = การดาวน์โหลดอัตโนมัติจะไม่ติดตั้งไฟล์เหล่านี้กลับจนกว่าคุณจะเลือก "ดาวน์โหลด" ที่นี่ หากไม่มีไฟล์เหล่านี้ ข้อความบนหน้าจอและ PDF ที่สแกนภาษา{ $language }รายการใหม่อาจค้นหาได้ไม่แน่นอน
+journal.window.settings.ocr.packs.remove.confirm.safe = ภาพหน้าจอ PDF และข้อความที่ค้นหาได้ที่มีอยู่ของคุณจะยังคงเดิม
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = ปิดข้อความหน้าจอและ PDF ภาษา{ $language }สำหรับ journal นี้ (คืนพื้นที่ 0 MB)
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = ปิดข้อความหน้าจอและ PDF ภาษา{ $language }สำหรับ journal นี้ ไฟล์ที่ใช้ร่วมกันขนาด { $pack_size } จะยังอยู่บนดิสก์ (คืนพื้นที่ 0 MB) เนื่องจาก journal อื่นบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ยังใช้อยู่
+journal.window.settings.ocr.packs.remove.confirm.title = นำไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }ออกไหม?
+journal.window.settings.ocr.packs.state.downloading = กำลังดาวน์โหลดไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ({ $received } จาก { $total })
+journal.window.settings.ocr.packs.state.downloading.preparing = กำลังเตรียมไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่…
+journal.window.settings.ocr.packs.state.downloading.received.only = กำลังดาวน์โหลดไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ (ดาวน์โหลดแล้ว { $received })
+journal.window.settings.ocr.packs.state.failed = เตรียมไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่ได้
+journal.window.settings.ocr.packs.state.low.disk = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ต้องมีพื้นที่ว่างประมาณ { $required } สำหรับไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language } (ตอนนี้ว่าง { $free })
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = ตรวจสอบพื้นที่ว่างบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่ได้ ต้องมีพื้นที่ว่างประมาณ { $required } สำหรับไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }
+journal.window.settings.ocr.packs.state.not.installed.auto = ยังไม่ได้ติดตั้งไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ (ประมาณ { $size })
+journal.window.settings.ocr.packs.state.not.installed.manual = ยังไม่ได้ติดตั้งไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ (ประมาณ { $size })
+journal.window.settings.ocr.packs.state.offline = พักอยู่: คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ (บันทึกแล้ว { $saved }) ระบบจะลองอีกครั้งโดยอัตโนมัติ
+journal.window.settings.ocr.packs.state.offline.manual = พักอยู่: คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ (บันทึกแล้ว { $saved }) ลองอีกครั้งเมื่อเครื่องกลับมาออนไลน์
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = พักอยู่: คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ ลองอีกครั้งเมื่อเครื่องกลับมาออนไลน์
+journal.window.settings.ocr.packs.state.offline.zero.saved = พักอยู่: คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ ระบบจะลองอีกครั้งโดยอัตโนมัติ
+journal.window.settings.ocr.packs.state.ready = พร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ({ $disk_used }) ใช้งานแบบออฟไลน์ได้สำหรับข้อความบนหน้าจอและ PDF ที่สแกนภาษา{ $language }
+journal.window.settings.ocr.packs.state.removed = ปิดไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }สำหรับ journal นี้แล้ว
+journal.window.settings.ocr.packs.state.unknown = ตอนนี้ตรวจสอบไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่ได้
+journal.window.settings.ocr.packs.state.verifying = กำลังตรวจสอบไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่…
+journal.window.settings.ocr.packs.state.waiting.metered = พักอยู่บนการเชื่อมต่อแบบคิดค่าบริการตามปริมาณข้อมูลบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ (ประมาณ { $size })
+journal.window.settings.ocr.packs.title = ข้อความหน้าจอและ PDF ภาษา{ $language }
+journal.window.settings.trash.erase.after.autosave = บันทึกอัตโนมัติ
+journal.window.sources.email.keyring.detail = ปลดล็อกพวงกุญแจบนคอมพิวเตอร์ { $system } ที่รัน journal ของคุณ journal จะใช้ข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้เพื่อกลับมาซิงก์ต่อโดยอัตโนมัติ
+journal.window.sources.email.keyring.help = วิธีปลดล็อกพวงกุญแจ
+journal.window.sources.email.keyring.push.body = เปิด journal ของคุณเพื่อดูสิ่งที่ต้องช่วยจัดการ
+journal.window.sources.email.keyring.push.title = พักการซิงก์ไว้
+journal.window.sources.email.keyring.row = ปลดล็อกพวงกุญแจบน { $system } เพื่อกลับมาซิงก์ต่อ
+journal.window.sources.email.storage.current = journal ของคุณกำลังเก็บข้อมูลการลงชื่อเข้าใช้ Google ไว้ในหน่วยความจำ หาก journal เริ่มใหม่ก่อนที่จะบันทึกข้อมูลการลงชื่อเข้าใช้อย่างปลอดภัยได้ คุณจะต้องลงชื่อเข้าใช้อีกครั้ง
+journal.window.sources.email.storage.details = วิธีเก็บข้อมูลการลงชื่อเข้าใช้ของคุณ
+journal.window.sources.email.storage.file = journal ของคุณบันทึกข้อมูลการลงชื่อเข้าใช้นี้ในไฟล์ที่ไม่ได้เข้ารหัสบน { $system } ผู้ดูแลระบบและโปรแกรมที่ทำงานภายใต้บัญชีของ journal อ่านไฟล์นี้ได้ journal จะไม่รวมไฟล์นี้ไว้ในข้อมูลสำรอง
+journal.window.sources.email.storage.google = พื้นที่จัดเก็บที่มีการปกป้องใช้งานไม่ได้บน { $system } หาก journal เริ่มใหม่ก่อนที่จะบันทึกข้อมูลการลงชื่อเข้าใช้ Google อย่างปลอดภัยได้ คุณจะต้องลงชื่อเข้าใช้อีกครั้ง
+journal.window.sources.email.storage.help = วิธีเก็บข้อมูลการลงชื่อเข้าใช้ไว้หลังเริ่มใหม่
+journal.window.sources.email.storage.locked = ปลดล็อกพวงกุญแจบน { $system } เพื่อเก็บข้อมูลการลงชื่อเข้าใช้ Google ไว้ หากยังล็อกอยู่จนกว่า journal เริ่มใหม่ คุณจะต้องลงชื่อเข้าใช้อีกครั้ง
+journal.window.sources.email.storage.lost = ข้อมูลการลงชื่อเข้าใช้ Google ของคุณสิ้นสุดลงเมื่อ journal เริ่มใหม่ journal บันทึกไว้อย่างปลอดภัยไม่ได้ อีเมลที่อยู่ใน journal แล้วจะยังอยู่
+journal.window.sources.email.storage.lost.row = ข้อมูลการลงชื่อเข้าใช้ Google ของคุณสิ้นสุดลงเมื่อ journal เริ่มใหม่ ลงชื่อเข้าใช้อีกครั้งเพื่อกลับมาซิงก์ต่อ
+journal.window.sources.email.storage.unlock = ปลดล็อกพวงกุญแจบน { $system } ก่อนลงชื่อเข้าใช้
+journal.window.sources.email.storage.wait = ตอนนี้ journal ของคุณบันทึกข้อมูลการลงชื่อเข้าใช้บน { $system } ไม่ได้ ลองอีกครั้งภายหลัง
+journal.window.sources.lunchmoney.trust = ธนาคารของคุณและ Lunch Money เห็นธุรกรรมทางธนาคารก่อน journal โทเค็นนี้เปลี่ยนแปลงหรือลบธุรกรรมได้ journal ของคุณอ่านข้อมูลอย่างเดียว

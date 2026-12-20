@@ -5761,3 +5761,27 @@ journal.window.entities.merge.keep.progress = { $total_quantity ->
         [many] manteniendo { $total } pares por separado…
        *[other] manteniendo { $total } pares por separado…
     }
+journal.window.entities.observation.none.with.entity.shared = todavía no hay momentos directos con { $entity_name } aquí. las conexiones de arriba provienen de eventos compartidos.
+journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
+    [one] se guardó 1 opción como { $candidate_name }; { $remaining_quantity ->
+        [one] queda 1 en este grupo.
+        [many] quedan { $remaining } en este grupo.
+       *[other] quedan { $remaining } en este grupo.
+    }
+    [many] se guardaron { $resolved } de opciones como { $candidate_name }; { $remaining_quantity ->
+        [one] queda 1 en este grupo.
+        [many] quedan { $remaining } en este grupo.
+       *[other] quedan { $remaining } en este grupo.
+    }
+   *[other] se guardaron { $resolved } opciones como { $candidate_name }; { $remaining_quantity ->
+        [one] queda 1 en este grupo.
+        [many] quedan { $remaining } en este grupo.
+       *[other] quedan { $remaining } en este grupo.
+    }
+}
+journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
+    [one] se guardó 1 opción como { $candidate_name }.
+    [many] se guardaron { $resolved } de opciones como { $candidate_name }.
+   *[other] se guardaron { $resolved } opciones como { $candidate_name }.
+}
+journal.window.facets.curation.set.aside.subtitle = se gestionaron o apartaron automáticamente; no se incluyen en el conteo de arriba.

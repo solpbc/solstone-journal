@@ -5224,3 +5224,19 @@ journal.window.entities.merge.keep.progress = { $total_quantity ->
         [one] { $total } Paar wird getrennt behalten…
        *[other] { $total } Paare werden getrennt behalten…
     }
+journal.window.entities.observation.none.with.entity.shared = hier noch keine direkten Momente mit { $entity_name }. die Verbindungen oben stammen aus gemeinsamen Ereignissen.
+journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
+    [one] 1 Auswahl als { $candidate_name } gespeichert; { $remaining_quantity ->
+        [one] noch 1 in dieser Gruppe.
+       *[other] noch { $remaining } in dieser Gruppe.
+    }
+   *[other] { $resolved } Auswahlen als { $candidate_name } gespeichert; { $remaining_quantity ->
+        [one] noch 1 in dieser Gruppe.
+       *[other] noch { $remaining } in dieser Gruppe.
+    }
+}
+journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
+    [one] 1 Auswahl als { $candidate_name } gespeichert.
+   *[other] { $resolved } Auswahlen als { $candidate_name } gespeichert.
+}
+journal.window.facets.curation.set.aside.subtitle = automatisch erledigt oder zurückgestellt; in der Anzahl oben nicht enthalten.

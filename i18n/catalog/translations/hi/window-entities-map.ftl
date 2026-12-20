@@ -5170,3 +5170,19 @@ journal.window.entities.merge.keep.progress = { $total_quantity ->
         [one] { $total } जोड़ी को अलग रखा जा रहा है…
        *[other] { $total } जोड़ियों को अलग रखा जा रहा है…
     }
+journal.window.entities.observation.none.with.entity.shared = यहाँ अभी { $entity_name } के साथ कोई सीधा पल दर्ज नहीं है। ऊपर दिख रहे संबंध साझा इवेंट से आए हैं।
+journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
+    [one] { $candidate_name } के रूप में { $resolved } चुनाव सहेजा गया; { $remaining_quantity ->
+        [one] इस समूह में { $remaining } बाकी।
+       *[other] इस समूह में { $remaining } बाकी।
+    }
+   *[other] { $candidate_name } के रूप में { $resolved } चुनाव सहेजे गए; { $remaining_quantity ->
+        [one] इस समूह में { $remaining } बाकी।
+       *[other] इस समूह में { $remaining } बाकी।
+    }
+}
+journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
+    [one] { $candidate_name } के रूप में { $resolved } चुनाव सहेजा गया।
+   *[other] { $candidate_name } के रूप में { $resolved } चुनाव सहेजे गए।
+}
+journal.window.facets.curation.set.aside.subtitle = अपने आप निपटाए या अलग रखे गए; ऊपर की संख्या में शामिल नहीं।

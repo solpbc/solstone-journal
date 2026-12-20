@@ -529,3 +529,7 @@ journal.windows.location.switch.to.journal = 切换到这个 journal
 journal.windows.setup.folder.overlaps = 这个文件夹与这台 PC 上另一个 journal 的文件夹重叠。选择其他文件夹。
 journal.windows.setup.go.back.to.journal = 回到 { $path } 里的 journal
 journal.windows.setup.restore.from.backup = 从备份恢复
+journal.windows.error.handoff.claimed = 首次设置已在 solstone 应用中开始。打开该应用完成设置。
+journal.windows.error.handoff.dismiss = 无法跳过应用设置。退出并重新打开 journal 应用，查看首次设置。
+journal.windows.location.handoff.choice = 要切换 journal，先在 solstone 应用中完成首次设置，或跳过该步骤。之后你可以在“设备”中配对该应用。
+journal.windows.location.handoff.dismiss = 跳过应用设置

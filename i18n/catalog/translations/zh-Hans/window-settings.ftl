@@ -5177,13 +5177,13 @@ journal.window.sources.ha.latest = 最新时刻
 
 journal.window.sources.lunchmoney.name = Lunch Money
 
-journal.window.sources.lunchmoney.description = 将你选择的账户的交易添加到日记中。
+journal.window.sources.lunchmoney.description = 将你所选账户的交易添加到你的 journal。
 
 journal.window.sources.lunchmoney.token = Lunch Money 开发者页面上的个人 API 令牌
 
 journal.window.sources.lunchmoney.choose = 选择账户
 
-journal.window.sources.lunchmoney.history = 日记将从新到旧添加所有历史交易，之后每小时检查一次。在 Lunch Money 中删除的交易可能仍会保留在日记中。
+journal.window.sources.lunchmoney.history = 你所选账户的全部历史交易会按从新到旧的顺序进入你的 journal，之后你的 journal 会每小时检查一次。在 Lunch Money 中删除的交易可能会留在你的 journal 里。
 
 journal.window.sources.lunchmoney.cash = 现金
 
@@ -5197,17 +5197,17 @@ journal.window.sources.lunchmoney.start = 开始同步
 
 journal.window.sources.lunchmoney.add = 连接其他预算
 
-journal.window.sources.lunchmoney.remove = 断开连接会移除已保存的令牌。日记中已有的交易会保留。
+journal.window.sources.lunchmoney.remove = 断开连接会移除已保存的令牌。你的 journal 中已有的交易会保留。
 
-journal.window.sources.lunchmoney.error.token = 请检查令牌或在 Lunch Money 中创建新令牌。
+journal.window.sources.lunchmoney.error.token = 检查令牌，或在 Lunch Money 中创建新令牌。
 
-journal.window.sources.lunchmoney.error.selection = 请至少选择一个可用账户或现金。
+journal.window.sources.lunchmoney.error.selection = 至少选择一个可用账户或现金。
 
-journal.window.sources.lunchmoney.error.changed = 此令牌属于其他预算。请检查令牌并重试。
+journal.window.sources.lunchmoney.error.changed = 此令牌属于其他预算。检查令牌并重试。
 
-journal.window.sources.lunchmoney.error.limited = Lunch Money 要求日记稍等。请几分钟后重试。
+journal.window.sources.lunchmoney.error.limited = Lunch Money 要求你的 journal 稍等。几分钟后重试。
 
-journal.window.sources.lunchmoney.error.failed = 未能完成检查。请检查网络连接并重试。
+journal.window.sources.lunchmoney.error.failed = 未能完成检查。检查连接并重试。
 
 journal.window.sources.ha.name = Home Assistant
 
@@ -7257,3 +7257,80 @@ journal.window.network.pair.movedbody = { $device } 的旧配对无法再连接�
 journal.window.network.pair.movehelp = 如果这次迁移不是你操作的，检查你已配对的设备。
 
 journal.window.network.pair.devices = 检查设备
+journal.window.settings.journal.language.burmese.help = 选择缅甸语时，你的 journal 会用英语写摘要和文稿。已写好的内容保持不变，引文和转写内容不会被翻译。这些页面的语言不会改变。
+journal.window.settings.journal.language.burmese.saved = 已保存。已选择缅甸语。新的文稿和摘要将使用英语。
+journal.window.settings.ocr.packs.action.cancel = 取消下载
+journal.window.settings.ocr.packs.action.download = 下载
+journal.window.settings.ocr.packs.action.download.anyway = 仍然下载
+journal.window.settings.ocr.packs.action.notices = 署名和许可
+journal.window.settings.ocr.packs.action.remove = 移除
+journal.window.settings.ocr.packs.action.retry = 重试
+journal.window.settings.ocr.packs.action.try.again = 重试
+journal.window.settings.ocr.packs.error.busy = 你的 journal 所在的电脑正在处理这些文件。过一会儿再试。
+journal.window.settings.ocr.packs.error.journal.changed = 此设置页面此前显示的是另一个 journal。已刷新为最新状态。
+journal.window.settings.ocr.packs.error.low.disk = 你的 journal 所在的电脑上可用空间不足，无法存放{ $language }屏幕和 PDF 文字文件。在那里腾出空间，然后重试。
+journal.window.settings.ocr.packs.error.metered.hold = 你的 journal 所在的电脑正使用按流量计费的连接。选择“仍然下载”以立即运行此次下载。
+journal.window.settings.ocr.packs.error.notices.unavailable = 目前无法加载署名和许可。
+journal.window.settings.ocr.packs.error.stale.operation = 在你的请求到达前，该下载状态已发生变化。已刷新为最新状态。
+journal.window.settings.ocr.packs.error.unavailable = 目前无法访问你的 journal 所在的电脑上的屏幕和 PDF 文字控制功能。过一会儿再试。
+journal.window.settings.ocr.packs.meta.downloading = 完成期间，你的 journal 会继续正常运行。不会向你用于查看 journal 的其他设备下载任何内容，也无需保持此页面打开。
+journal.window.settings.ocr.packs.meta.failed = 重试以修复下载。在此之前，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
+journal.window.settings.ocr.packs.meta.fallback = 在这些文件就绪之前，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
+journal.window.settings.ocr.packs.meta.low.disk = 在你的 journal 所在的电脑上腾出空间，然后重试。在此之前，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
+journal.window.settings.ocr.packs.meta.not.installed.auto = 你的 journal 所在的电脑会在后台自动下载这些文件。不会向你用于查看 journal 的其他设备下载任何内容。
+journal.window.settings.ocr.packs.meta.not.installed.manual = 此 journal 已关闭自动下载。下载这些文件，让新的{ $language }屏幕文字和扫描版 PDF 可供搜索。
+journal.window.settings.ocr.packs.meta.removed = 除非你在此处下载（约 { $size }），否则自动下载不会重新获取这些文件。没有这些文件，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
+journal.window.settings.ocr.packs.meta.shared.journal = 这些文件也正由你的 journal 所在的电脑上的另一个 journal 使用。
+journal.window.settings.ocr.packs.meta.waiting.metered = 将其连接到不按流量计费的网络后在此处选择“下载”，或现在选择“仍然下载”。在此之前，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
+journal.window.settings.ocr.packs.notices.origin = 这些文件从由 sol pbc 运营的 updates.solstone.app 下载；这些请求会留下与访问普通网站类似的日志。不会发送任何屏幕、PDF 或 journal 标识符。
+journal.window.settings.ocr.packs.notices.region.label = { $language }署名和许可
+journal.window.settings.ocr.packs.receipt.cancelled = 下载已取消。此 journal 已关闭{ $language }屏幕和 PDF 文字的自动下载。
+journal.window.settings.ocr.packs.receipt.download.started = 已开始在你的 journal 所在的电脑上下载{ $language }屏幕和 PDF 文字文件。
+journal.window.settings.ocr.packs.receipt.ready = { $language }屏幕和 PDF 文字文件已在你的 journal 所在的电脑上就绪。
+journal.window.settings.ocr.packs.receipt.removed.deferred = 已为此 journal 关闭{ $language }屏幕和 PDF 文字。你的 journal 下次重启时，其所在的电脑会释放相应空间。
+journal.window.settings.ocr.packs.receipt.removed.freed = 已移除{ $language }屏幕和 PDF 文字文件，并在你的 journal 所在的电脑上释放了约 { $reclaimable } 空间。
+journal.window.settings.ocr.packs.receipt.removed.shared = 已为此 journal 关闭{ $language }屏幕和 PDF 文字（释放 0 MB）。
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = 已为此 journal 关闭{ $language }屏幕和 PDF 文字（释放 0 MB；你的 journal 所在的电脑上的另一个 journal 仍在使用共享的 { $pack_size } 文件）。
+journal.window.settings.ocr.packs.remove.confirm.commit = 移除{ $language }文件
+journal.window.settings.ocr.packs.remove.confirm.frees = 移除{ $language }屏幕和 PDF 文字文件，并在你的 journal 所在的电脑上释放约 { $reclaimable } 空间。
+journal.window.settings.ocr.packs.remove.confirm.keep = 保留{ $language }文件
+journal.window.settings.ocr.packs.remove.confirm.opt.out = 在你在此处选择“下载”之前，自动下载不会重新安装这些文件。没有这些文件，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
+journal.window.settings.ocr.packs.remove.confirm.safe = 你的屏幕、PDF 和已有可搜索文字不会受影响。
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = 为此 journal 关闭{ $language }屏幕和 PDF 文字（释放 0 MB）。
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = 为此 journal 关闭{ $language }屏幕和 PDF 文字。因为你的 journal 所在的电脑上的另一个 journal 仍在使用这些文件，所以共享的 { $pack_size } 文件会留在磁盘上（释放 0 MB）。
+journal.window.settings.ocr.packs.remove.confirm.title = 移除{ $language }屏幕和 PDF 文字文件？
+journal.window.settings.ocr.packs.state.downloading = 正在你的 journal 所在的电脑上下载{ $language }屏幕和 PDF 文字文件（{ $received } / { $total }）。
+journal.window.settings.ocr.packs.state.downloading.preparing = 正在你的 journal 所在的电脑上准备{ $language }屏幕和 PDF 文字文件…
+journal.window.settings.ocr.packs.state.downloading.received.only = 正在你的 journal 所在的电脑上下载{ $language }屏幕和 PDF 文字文件（已下载 { $received }）。
+journal.window.settings.ocr.packs.state.failed = 无法在你的 journal 所在的电脑上准备{ $language }屏幕和 PDF 文字文件。
+journal.window.settings.ocr.packs.state.low.disk = 你的 journal 所在的电脑需要约 { $required } 可用空间来存放{ $language }屏幕和 PDF 文字文件（当前可用 { $free }）。
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = 无法检查你的 journal 所在的电脑上的可用空间；存放{ $language }屏幕和 PDF 文字文件需要约 { $required } 可用空间。
+journal.window.settings.ocr.packs.state.not.installed.auto = 你的 journal 所在的电脑尚未安装{ $language }屏幕和 PDF 文字文件（约 { $size }）。
+journal.window.settings.ocr.packs.state.not.installed.manual = 你的 journal 所在的电脑尚未安装{ $language }屏幕和 PDF 文字文件（约 { $size }）。
+journal.window.settings.ocr.packs.state.offline = 已暂停：你的 journal 所在的电脑无法连上 updates.solstone.app（已保存 { $saved }）。它会自动重试。
+journal.window.settings.ocr.packs.state.offline.manual = 已暂停：你的 journal 所在的电脑无法连上 updates.solstone.app（已保存 { $saved }）。等你的 journal 所在的电脑恢复在线后重试。
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = 已暂停：你的 journal 所在的电脑无法连上 updates.solstone.app。等你的 journal 所在的电脑恢复在线后重试。
+journal.window.settings.ocr.packs.state.offline.zero.saved = 已暂停：你的 journal 所在的电脑无法连上 updates.solstone.app。它会自动重试。
+journal.window.settings.ocr.packs.state.ready = 已在你的 journal 所在的电脑上就绪（{ $disk_used }）。可离线处理{ $language }屏幕文字和扫描版 PDF。
+journal.window.settings.ocr.packs.state.removed = 已为此 journal 关闭{ $language }屏幕和 PDF 文字文件。
+journal.window.settings.ocr.packs.state.unknown = 目前无法检查你的 journal 所在的电脑上的{ $language }屏幕和 PDF 文字文件。
+journal.window.settings.ocr.packs.state.verifying = 正在检查你的 journal 所在的电脑上的{ $language }屏幕和 PDF 文字文件…
+journal.window.settings.ocr.packs.state.waiting.metered = 在你的 journal 所在的电脑上因使用按流量计费的连接而暂停（约 { $size }）。
+journal.window.settings.ocr.packs.title = { $language }屏幕和 PDF 文字
+journal.window.settings.trash.erase.after.autosave = 自动保存
+journal.window.sources.email.keyring.detail = 解锁运行你的 journal 的 { $system } 电脑上的密钥环。你的 journal 会使用你保存的这项登录自动继续同步。
+journal.window.sources.email.keyring.help = 如何解锁密钥环
+journal.window.sources.email.keyring.push.body = 打开你的 journal，查看需要你处理的内容。
+journal.window.sources.email.keyring.push.title = 同步已暂停
+journal.window.sources.email.keyring.row = 解锁 { $system } 上的密钥环，即可继续同步。
+journal.window.sources.email.storage.current = 你的 journal 正将你的 Google 登录留在内存中。如果 journal 在安全保存这项登录前重启，你需要重新登录。
+journal.window.sources.email.storage.details = 这项登录的保存方式
+journal.window.sources.email.storage.file = 你的 journal 会将这项登录保存在 { $system } 上的未加密文件中。管理员以及在你的 journal 账户下运行的程序都能读取该文件。你的 journal 不会将其纳入备份。
+journal.window.sources.email.storage.google = { $system } 上没有可用的受保护存储。如果 journal 在安全保存你的 Google 登录前重启，你需要重新登录。
+journal.window.sources.email.storage.help = 如何在重启后保留这项登录
+journal.window.sources.email.storage.locked = 解锁 { $system } 上的密钥环以保留你的 Google 登录。如果它在你的 journal 重启前一直保持锁定，你需要重新登录。
+journal.window.sources.email.storage.lost = 你的 Google 登录在 journal 重启时已结束。你的 journal 无法安全保存这项登录。你的 journal 中已有的邮件会保留。
+journal.window.sources.email.storage.lost.row = 你的 Google 登录在 journal 重启时已结束。重新登录即可继续同步。
+journal.window.sources.email.storage.unlock = 登录前先解锁 { $system } 上的密钥环。
+journal.window.sources.email.storage.wait = 你的 journal 目前无法在 { $system } 上保存登录。稍后重试。
+journal.window.sources.lunchmoney.trust = 你的银行和 Lunch Money 会先于你的 journal 看到银行交易。此令牌可以更改或删除交易。你的 journal 只会读取这些交易。

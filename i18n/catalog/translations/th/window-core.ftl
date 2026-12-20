@@ -4538,3 +4538,36 @@ journal.window.health.speech.packs.open.transcripts = ดูในข้อค�
 journal.window.health.speech.packs.open.settings = เปิดการตั้งค่าการถอดเสียง
 
 journal.window.health.speech.packs.open.thinking = เปิดหน้าการคิด
+journal.window.health.ocr.packs.explanation.failed = เปิดการตั้งค่าโปรไฟล์เพื่อลองอีกครั้ง
+journal.window.health.ocr.packs.explanation.low.disk = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ต้องมีพื้นที่ว่างประมาณ { $required } (ตอนนี้ว่าง { $free }) เพิ่มพื้นที่ว่างบนเครื่องนั้น แล้วลองอีกครั้งในการตั้งค่าโปรไฟล์
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = ตรวจสอบพื้นที่ว่างบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่ได้ ต้องมีพื้นที่ว่างประมาณ { $required } ตรวจสอบพื้นที่ว่างบนเครื่องนั้น แล้วลองอีกครั้งในการตั้งค่าโปรไฟล์
+journal.window.health.ocr.packs.explanation.offline = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ บันทึกไว้แล้ว { $saved } ระบบจะลองอีกครั้งโดยอัตโนมัติ
+journal.window.health.ocr.packs.explanation.offline.manual = บันทึกไว้แล้ว { $saved } เปิดการตั้งค่าโปรไฟล์เพื่อลองอีกครั้งเมื่อคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่กลับมาออนไลน์
+journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = เปิดการตั้งค่าโปรไฟล์เพื่อลองอีกครั้งเมื่อคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่กลับมาออนไลน์
+journal.window.health.ocr.packs.explanation.offline.zero.saved = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ ระบบจะลองอีกครั้งโดยอัตโนมัติ
+journal.window.health.ocr.packs.explanation.unknown = ตอนนี้อ่านสถานะในเครื่องสำหรับภาษา{ $language }ไม่ได้
+journal.window.health.ocr.packs.explanation.waiting.metered = การดาวน์โหลดอัตโนมัติจะพักไว้เมื่อคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ใช้การเชื่อมต่อแบบคิดค่าบริการตามปริมาณข้อมูล เชื่อมต่อกับเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูลแล้วเริ่มดาวน์โหลดในการตั้งค่าโปรไฟล์ หรือเลือก "ดาวน์โหลดต่อไป" ที่นั่น
+journal.window.health.ocr.packs.open.settings = เปิดการตั้งค่าโปรไฟล์
+journal.window.health.ocr.packs.row.title = ไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }
+journal.window.health.ocr.packs.state.downloading = กำลังดาวน์โหลดไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }
+journal.window.health.ocr.packs.state.downloading.received.only = กำลังดาวน์โหลดไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language } (ดาวน์โหลดแล้ว { $received })
+journal.window.health.ocr.packs.state.failed = ดาวน์โหลดข้อความหน้าจอและ PDF ภาษา{ $language }ไม่เสร็จ
+journal.window.health.ocr.packs.state.low.disk = พื้นที่ว่างไม่พอสำหรับไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }
+journal.window.health.ocr.packs.state.offline = รอลองดาวน์โหลดข้อความภาษา{ $language }อีกครั้ง
+journal.window.health.ocr.packs.state.offline.manual = เชื่อมต่อกับ updates.solstone.app สำหรับไฟล์ข้อความภาษา{ $language }ไม่ได้
+journal.window.health.ocr.packs.state.unknown = ตรวจสอบไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }ไม่ได้
+journal.window.health.ocr.packs.state.verifying = กำลังตรวจสอบไฟล์ข้อความหน้าจอและ PDF ภาษา{ $language }
+journal.window.health.ocr.packs.state.waiting.metered = พักการดาวน์โหลดข้อความภาษา{ $language }ไว้บนเครือข่ายแบบคิดค่าบริการตามปริมาณข้อมูล
+journal.window.home.originals.back.today = กลับไปยังวันนี้
+journal.window.home.originals.card.items.total = { $quantity ->
+   *[other] รออยู่ { $total_count } รายการ
+}
+journal.window.home.originals.page.title = ไฟล์ต้นฉบับที่ต้องตรวจทาน
+journal.window.loading.memories = กำลังโหลดความทรงจำ…
+journal.window.loading.threads = กำลังโหลดสถานที่และชื่อรายสัปดาห์…
+journal.window.view.atmosphere.description = ตั้งค่า journal ของคุณให้เป็นเซิร์ฟเวอร์ข้อมูลส่วนตัว Atmosphere หรือเชื่อมต่อบัญชีที่มีอยู่
+journal.window.view.atmosphere.label = Atmosphere
+journal.window.view.atmosphere.source = journal ของคุณและไดเรกทอรี Atmosphere สาธารณะ
+journal.window.view.memories.description = รูปภาพ บทสนทนา และสถานที่จากวันหนึ่งใน journal ของคุณ
+journal.window.view.memories.label = ความทรงจำ
+journal.window.view.memories.source = จากอุปกรณ์และรายการนำเข้าของคุณ

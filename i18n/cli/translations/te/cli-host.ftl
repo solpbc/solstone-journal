@@ -1577,9 +1577,9 @@ journal.cli.host.config.state.not.active = యాక్టివ్ కాదు
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path }ను పక్కకు తరలించండి. ఆపై solstone సోర్స్ చెక్‌అవుట్ నుంచి '{ $literal_1 }' నడపండి
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path } పాత్‌ను పక్కకు తరలించండి, ఆపై '{ $literal_1 }' నడపండి
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: నిరాకరించబడింది: { $wrapper } నిర్వహిత ర్యాపర్ కాదు. ముందుగా ర్యాపర్‌ను ఇన్‌స్టాల్ చేయడానికి solstone సోర్స్ చెక్‌అవుట్ నుంచి '{ $literal_1 }' నడపండి
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: నిరాకరించబడింది: { $wrapper } నిర్వహిత ర్యాపర్ కాదు (ముందుగా ర్యాపర్‌ను ఇన్‌స్టాల్ చేయడానికి '{ $literal_1 }' నడపండి)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = ఒప్పందం: బ్రౌజర్ స్కీమా బైట్‌లు { $literal_1 } నుండి వేరయ్యాయి
 
@@ -3651,3 +3651,4 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: లోపం: ప్రీసెట్ సరైన { $term } అయి ఖాళీగా ఉండకూడదు
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: లోపం: { $flag } ఒక్కసారి మాత్రమే ఇవ్వవచ్చు
+journal.cli.doctor.task.pace.retry.wait = ఆలోచన పలుసార్లు విఫలమైంది. మళ్ళీ ప్రయత్నించడానికి ముందు మీ జర్నల్ కొన్ని నిమిషాలు వేచి ఉంది.

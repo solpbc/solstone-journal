@@ -485,3 +485,9 @@ journal.mac.window.model.unknown = मालूम नहीं
 journal.mac.window.model.updates = अपडेट
 
 journal.mac.location.show.in.finder = Finder में दिखाएँ
+journal.mac.setup.handoff.choice = जर्नल बदलने के लिए, { $product } ऐप में सेटअप पूरा करें या वह चरण छोड़ें। बाद में "डिवाइस" में ऐप की जोड़ी बनाई जा सकती है।
+journal.mac.setup.handoff.claimed = { $product } ऐप में सेटअप पहले ही शुरू हो चुका है। इसे पूरा करने के लिए उसे खोलें।
+journal.mac.setup.handoff.dismiss = ऐप सेटअप छोड़ें
+journal.mac.setup.handoff.dismiss.failed = ऐप सेटअप छोड़ा नहीं जा सका। सेटअप जाँचने के लिए जर्नल ऐप बंद करके फिर से खोलें।
+journal.mac.setup.handoff.later = बाद में "डिवाइस" में { $product } ऐप की जोड़ी बनाई जा सकती है।
+journal.mac.setup.handoff.locked = जर्नल बदलने से पहले { $product } ऐप में सेटअप पूरा करें।

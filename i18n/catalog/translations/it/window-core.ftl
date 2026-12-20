@@ -5336,3 +5336,43 @@ journal.window.health.speech.packs.open.transcripts = vedi nelle trascrizioni
 journal.window.health.speech.packs.open.settings = apri le impostazioni di trascrizione
 
 journal.window.health.speech.packs.open.thinking = apri il ragionamento
+journal.window.health.ocr.packs.explanation.failed = apri le impostazioni del profilo per riprovare.
+journal.window.health.ocr.packs.explanation.low.disk = il computer del tuo diario ha bisogno di circa { $required } liberi ({ $free } liberi in questo momento). libera spazio lì, poi riprova nelle impostazioni del profilo.
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = non è stato possibile controllare lo spazio libero sul computer del tuo diario; servono circa { $required } liberi. controlla lo spazio libero lì, poi riprova nelle impostazioni del profilo.
+journal.window.health.ocr.packs.explanation.offline = il computer del tuo diario non ha potuto connettersi a updates.solstone.app. { $saved } salvati finora; riproverà automaticamente.
+journal.window.health.ocr.packs.explanation.offline.manual = { $saved } salvati finora. apri le impostazioni del profilo per riprovare quando il computer del tuo diario sarà di nuovo in linea.
+journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = apri le impostazioni del profilo per riprovare quando il computer del tuo diario sarà di nuovo in linea.
+journal.window.health.ocr.packs.explanation.offline.zero.saved = il computer del tuo diario non ha potuto connettersi a updates.solstone.app. riproverà automaticamente.
+journal.window.health.ocr.packs.explanation.unknown = non è stato possibile leggere lo stato locale per { $language } in questo momento.
+journal.window.health.ocr.packs.explanation.waiting.metered = i download automatici si mettono in pausa quando il computer del tuo diario è su una connessione a consumo. connettilo a una rete non a consumo e avvia il download nelle impostazioni del profilo, oppure scegli lì scarica comunque.
+journal.window.health.ocr.packs.open.settings = apri le impostazioni del profilo
+journal.window.health.ocr.packs.row.title = file di testo dello schermo e dei PDF per { $language }
+journal.window.health.ocr.packs.state.downloading = download dei file di testo dello schermo e dei PDF per { $language }
+journal.window.health.ocr.packs.state.downloading.received.only = download dei file di testo dello schermo e dei PDF per { $language } ({ $received } scaricati)
+journal.window.health.ocr.packs.state.failed = non è stato possibile completare il download del testo dello schermo e dei PDF per { $language }
+journal.window.health.ocr.packs.state.low.disk = spazio libero insufficiente per i file di testo dello schermo e dei PDF per { $language }
+journal.window.health.ocr.packs.state.offline = in attesa di riprovare il download del testo per { $language }
+journal.window.health.ocr.packs.state.offline.manual = non è stato possibile connettersi a updates.solstone.app per i file di testo per { $language }
+journal.window.health.ocr.packs.state.unknown = non è stato possibile controllare i file di testo dello schermo e dei PDF per { $language }
+journal.window.health.ocr.packs.state.verifying = controllo dei file di testo dello schermo e dei PDF per { $language }
+journal.window.health.ocr.packs.state.waiting.metered = download del testo per { $language } in pausa su rete a consumo
+journal.window.home.originals.back.today = torna a oggi
+journal.window.home.originals.card.items.total = { $quantity ->
+    [one] { $total_count } elemento in attesa
+    [many] { $total_count } di elementi in attesa
+   *[other] { $total_count } elementi in attesa
+}
+journal.window.home.originals.page.title = originali da rivedere
+journal.window.loading.memories = caricamento dei ricordi…
+journal.window.loading.threads = caricamento delle tracce…
+journal.window.view.atmosphere.description = fai del tuo diario il tuo server di dati personali Atmosphere, oppure connetti un account esistente.
+journal.window.view.atmosphere.label = Atmosphere
+journal.window.view.atmosphere.source = il tuo diario e le directory pubbliche di Atmosphere
+journal.window.view.memories.description = foto, conversazioni e luoghi di un giorno nel tuo diario
+journal.window.view.memories.label = ricordi
+journal.window.view.memories.source = dai tuoi dispositivi e dalle importazioni
+journal.window.tiles.offers.dismissed = suggerimento ignorato.
+journal.window.tiles.offers.heading = riquadri da provare
+journal.window.tiles.offers.note = scegli un riquadro da aggiungere al tuo diario. viene eseguito solo quando lo apri.
+journal.window.tiles.offers.public = il tuo diario scarica questo riquadro pubblico quando lo aggiungi.
+journal.window.tiles.offers.unavailable = non è stato possibile caricare i riquadri da provare.

@@ -1391,9 +1391,9 @@ journal.cli.host.config.state.not.active = सक्रिय नहीं
 
 journal.cli.host.config.usage = इस्तेमाल: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path } को अलग रखें, फिर solstone के सोर्स चेकआउट से '{ $literal_1 }' चलाएँ।
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path } को अलग रखें, फिर '{ $literal_1 }' चलाएँ
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: { $wrapper } मैनेज किया गया रैपर नहीं है (पहले रैपर इंस्टॉल करने के लिए solstone के सोर्स चेकआउट से '{ $literal_1 }' चलाएँ)।
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: अस्वीकृत: { $wrapper } मैनेज किया गया रैपर नहीं है (पहले रैपर इंस्टॉल करने के लिए '{ $literal_1 }' चलाएँ)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contract: ब्राउज़र स्कीमा के बाइट { $literal_1 } से अलग हैं।
 
@@ -3663,3 +3663,4 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: त्रुटि: प्रीसेट खाली नहीं होना चाहिए और मान्य { $term } होना चाहिए
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: त्रुटि: { $flag } सिर्फ़ एक बार दे सकते हैं
+journal.cli.doctor.task.pace.retry.wait = विश्लेषण कई बार विफल रहा। आपका जर्नल फिर कोशिश करने से पहले कुछ मिनट इंतज़ार कर रहा है।

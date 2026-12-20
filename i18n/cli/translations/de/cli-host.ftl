@@ -1393,9 +1393,9 @@ journal.cli.host.config.state.not.active = nicht aktiv
 
 journal.cli.host.config.usage = Verwendung: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = lege { $path } beiseite und führe dann '{ $literal_1 }' aus dem solstone-Checkout aus
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = lege { $path } beiseite und führe dann '{ $literal_1 }' aus
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: abgelehnt: { $wrapper } ist kein verwalteter Wrapper (führe '{ $literal_1 }' aus dem solstone-Checkout aus, um den Wrapper zuerst zu installieren)
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: abgelehnt: { $wrapper } ist kein verwalteter Wrapper (führe '{ $literal_1 }' aus, um den Wrapper zuerst zu installieren)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = Vertrag: Browser-Schema-Bytes weichen von { $literal_1 } ab
 
@@ -3663,3 +3663,4 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: Fehler: Voreinstellung muss gültiges { $term } sein und darf nicht leer sein
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: Fehler: { $flag } darf nur einmal angegeben werden
+journal.cli.doctor.task.pace.retry.wait = das Denken ist mehrmals fehlgeschlagen. dein Journal wartet ein paar Minuten bis zum nächsten Versuch.

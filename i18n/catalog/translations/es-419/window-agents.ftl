@@ -3993,3 +3993,8 @@ journal.window.oauth.receipt.tiles.note = las sugerencias esperan tu revisión e
 journal.window.oauth.scope.required.after.code.tiles = elige al menos un tipo de material o elige leer y sugerir mosaicos. si eliges tipos de material, mantén marcadas todas las facetas de tu diario o elige al menos una faceta.
 
 journal.window.oauth.reconnect.edit.heading.all = cambiar permisos para { $agent_name }
+journal.window.agents.permission.kind.transaction.rows.description = incluye montos y monedas. las coordenadas de los comercios siguen tu configuración de lugares.
+journal.window.agents.permission.kind.transaction.rows.label = filas sin procesar de transacciones
+journal.window.thinking.keys.worked.date = tu clave de { $provider_name } funcionó el { $checked_at }
+journal.window.thinking.keys.worked.undated = tu clave de { $provider_name } funcionó en la última revisión. se desconoce la fecha.
+journal.window.thinking.runs.answer.truncated = el modelo alcanzó su límite antes de terminar la respuesta.

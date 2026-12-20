@@ -4535,3 +4535,8 @@ journal.window.oauth.receipt.tiles.note = คำแนะนำจะรอใ�
 journal.window.oauth.scope.required.after.code.tiles = เลือกเนื้อหาอย่างน้อย 1 ประเภท หรือเลือกอ่านและแนะนำไทล์ หากคุณเลือกประเภทเนื้อหา ให้คงการเลือก facet ทั้งหมดใน journal ของคุณไว้ หรือเลือก facet อย่างน้อย 1 รายการ
 
 journal.window.oauth.reconnect.edit.heading.all = เปลี่ยนสิทธิ์สำหรับ { $agent_name }
+journal.window.agents.permission.kind.transaction.rows.description = รวมจำนวนเงินและสกุลเงิน พิกัดร้านค้าเป็นไปตามการตั้งค่าสถานที่ของคุณ
+journal.window.agents.permission.kind.transaction.rows.label = แถวธุรกรรมดิบ
+journal.window.thinking.keys.worked.date = คีย์ { $provider_name } ของคุณใช้ได้เมื่อวันที่ { $checked_at }
+journal.window.thinking.keys.worked.undated = คีย์ { $provider_name } ของคุณใช้ได้ในการตรวจสอบล่าสุด ไม่ทราบวันที่
+journal.window.thinking.runs.answer.truncated = โมเดลถึงขีดจำกัดก่อนสร้างคำตอบเสร็จ

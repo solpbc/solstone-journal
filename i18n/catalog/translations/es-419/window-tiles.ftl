@@ -263,3 +263,8 @@ journal.window.view.tiles.description = ver, agregar y administrar los mosaicos 
 journal.window.view.tiles.label = mosaicos
 
 journal.window.view.tiles.source = se basa en Web Tiles, un estándar abierto
+journal.window.tiles.offers.dismissed = sugerencia descartada.
+journal.window.tiles.offers.heading = mosaicos para probar
+journal.window.tiles.offers.note = elige un mosaico para agregar a tu diario. solo se ejecuta cuando lo abres.
+journal.window.tiles.offers.public = tu diario descarga este mosaico público cuando lo agregas.
+journal.window.tiles.offers.unavailable = no se pudieron cargar los mosaicos para probar.

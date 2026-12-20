@@ -548,3 +548,7 @@ journal.windows.setup.folder.overlaps = यह फ़ोल्डर इस PC �
 journal.windows.setup.go.back.to.journal = { $path } वाले जर्नल पर वापस जाएँ
 
 journal.windows.setup.restore.from.backup = बैकअप से रीस्टोर करें
+journal.windows.error.handoff.claimed = solstone ऐप में सेटअप पहले ही शुरू हो चुका है। इसे पूरा करने के लिए उसे खोलें।
+journal.windows.error.handoff.dismiss = ऐप सेटअप छोड़ा नहीं जा सका। सेटअप जाँचने के लिए जर्नल ऐप बंद करके फिर से खोलें।
+journal.windows.location.handoff.choice = जर्नल बदलने के लिए, solstone ऐप में सेटअप पूरा करें या वह चरण छोड़ें। बाद में "डिवाइस" में ऐप की जोड़ी बनाई जा सकती है।
+journal.windows.location.handoff.dismiss = ऐप सेटअप छोड़ें

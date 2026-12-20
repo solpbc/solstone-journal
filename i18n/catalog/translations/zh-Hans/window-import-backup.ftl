@@ -4538,3 +4538,5 @@ journal.window.import.detail.outcome.next.interrupted = 这次导入进行期间
 journal.window.import.detail.outcome.next.reload.or.check = 重新加载此页面，或检查你的 journal，看看这个文件里的内容是否已经存在。
 journal.window.import.detail.outcome.next.failed.generic = 检查这个文件和你的 journal，然后再尝试重新导入。
 journal.window.import.link.label.view.import.details = 查看导入详细信息
+journal.window.backup.history.details = 关于这次备份
+journal.window.backup.verification.passed = 在已检查的数据中未发现问题

@@ -5589,3 +5589,27 @@ journal.window.entities.merge.keep.progress = { $total_quantity ->
         [many] maintien de { $total } de paires séparées…
        *[other] maintien de { $total } paires séparées…
     }
+journal.window.entities.observation.none.with.entity.shared = aucun moment direct avec { $entity_name } ici pour l’instant. les liens ci-dessus proviennent d’évènements partagés.
+journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
+    [one] { $resolved } choix enregistré comme { $candidate_name } ; { $remaining_quantity ->
+        [one] { $remaining } restant dans ce groupe.
+        [many] { $remaining } restants dans ce groupe.
+       *[other] { $remaining } restants dans ce groupe.
+    }
+    [many] { $resolved } de choix enregistrés comme { $candidate_name } ; { $remaining_quantity ->
+        [one] { $remaining } restant dans ce groupe.
+        [many] { $remaining } restants dans ce groupe.
+       *[other] { $remaining } restants dans ce groupe.
+    }
+   *[other] { $resolved } choix enregistrés comme { $candidate_name } ; { $remaining_quantity ->
+        [one] { $remaining } restant dans ce groupe.
+        [many] { $remaining } restants dans ce groupe.
+       *[other] { $remaining } restants dans ce groupe.
+    }
+}
+journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
+    [one] { $resolved } choix enregistré comme { $candidate_name }.
+    [many] { $resolved } de choix enregistrés comme { $candidate_name }.
+   *[other] { $resolved } choix enregistrés comme { $candidate_name }.
+}
+journal.window.facets.curation.set.aside.subtitle = traités ou mis de côté automatiquement ; exclus du nombre ci-dessus.

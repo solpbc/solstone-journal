@@ -549,3 +549,7 @@ journal.windows.updates.week = toutes les semaines
 journal.windows.what.happened = ce qui s’est passé
 
 journal.windows.your.devices = tes appareils
+journal.windows.error.handoff.claimed = la configuration a déjà commencé dans l’app solstone. ouvre-la pour terminer.
+journal.windows.error.handoff.dismiss = impossible de passer la configuration de l’app. quitte et rouvre l’app journal pour vérifier la configuration.
+journal.windows.location.handoff.choice = pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans appareils.
+journal.windows.location.handoff.dismiss = passer la configuration de l’app

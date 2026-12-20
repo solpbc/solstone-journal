@@ -251,3 +251,8 @@ journal.window.view.tiles.description = ดู เพิ่ม และจั�
 journal.window.view.tiles.label = ไทล์
 
 journal.window.view.tiles.source = สร้างบน Web Tiles ซึ่งเป็นมาตรฐานเปิด
+journal.window.tiles.offers.dismissed = ปิดคำแนะนำแล้ว
+journal.window.tiles.offers.heading = ไทล์ที่น่าลอง
+journal.window.tiles.offers.note = เลือกไทล์เพื่อเพิ่มลงใน journal ของคุณ ไทล์จะทำงานเฉพาะเมื่อคุณเปิด
+journal.window.tiles.offers.public = journal ของคุณจะดาวน์โหลดไทล์สาธารณะนี้เมื่อคุณเพิ่ม
+journal.window.tiles.offers.unavailable = โหลดไทล์ที่น่าลองไม่ได้

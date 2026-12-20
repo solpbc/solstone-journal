@@ -5934,31 +5934,31 @@ journal.window.sources.lunchmoney.token = Lunch Money డెవలపర్ల �
 
 journal.window.sources.lunchmoney.choose = ఖాతాలను ఎంచుకోండి
 
-journal.window.sources.lunchmoney.history = మీ జర్నల్ కొత్త లావాదేవీలతో మొదలుపెట్టి మొత్తం చరిత్రను తీసుకొస్తుంది. ఆ తర్వాత ప్రతి గంటకూ మార్పులను తనిఖీ చేస్తుంది. Lunch Moneyలో తొలగించిన లావాదేవీలు మీ జర్నల్‌లో ఉండవచ్చు.
+journal.window.sources.lunchmoney.history = మీరు ఎంచుకున్న ఖాతాల పూర్తి లావాదేవీ చరిత్ర కొత్తవి ముందుగా ఉండేలా మీ జర్నల్‌లోకి వస్తుంది. ఆ తర్వాత మీ జర్నల్ ప్రతి గంటకు సరిచూస్తుంది. Lunch Moneyలో మీరు తొలగించిన లావాదేవీలు మీ జర్నల్‌లో అలాగే ఉండవచ్చు.
 
 journal.window.sources.lunchmoney.cash = నగదు
 
-journal.window.sources.lunchmoney.synced = సింక్ చేసినది
+journal.window.sources.lunchmoney.synced = సింక్ అయ్యేది
 
 journal.window.sources.lunchmoney.manual = మాన్యువల్
 
-journal.window.sources.lunchmoney.estimate = అంచనాను చూడండి
+journal.window.sources.lunchmoney.estimate = అంచనాను సమీక్షించండి
 
 journal.window.sources.lunchmoney.start = సింక్ ప్రారంభించండి
 
 journal.window.sources.lunchmoney.add = మరొక బడ్జెట్‌ను కనెక్ట్ చేయండి
 
-journal.window.sources.lunchmoney.remove = కనెక్షన్ తీసేస్తే సేవ్ చేసిన టోకెన్ తొలగిపోతుంది. మీ జర్నల్‌లో ఉన్న లావాదేవీలు అలాగే ఉంటాయి.
+journal.window.sources.lunchmoney.remove = డిస్‌కనెక్ట్ చేస్తే సేవ్ చేసిన టోకెన్ తీసివేయబడుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న లావాదేవీలు అలాగే ఉంటాయి.
 
-journal.window.sources.lunchmoney.error.token = టోకెన్‌ను తనిఖీ చేయండి లేదా Lunch Moneyలో కొత్తది సృష్టించండి.
+journal.window.sources.lunchmoney.error.token = మీ టోకెన్‌ను సరిచూడండి లేదా Lunch Moneyలో కొత్తది సృష్టించండి.
 
 journal.window.sources.lunchmoney.error.selection = అందుబాటులో ఉన్న ఖాతాల్లో కనీసం ఒకదాన్ని లేదా నగదును ఎంచుకోండి.
 
-journal.window.sources.lunchmoney.error.changed = ఈ టోకెన్ వేరే బడ్జెట్‌కు చెందినది. టోకెన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.
+journal.window.sources.lunchmoney.error.changed = ఈ టోకెన్ వేరే బడ్జెట్‌కు చెందినది. టోకెన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.sources.lunchmoney.error.limited = కొద్దిసేపు ఆగమని Lunch Money మీ జర్నల్‌ను కోరింది. కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.
+journal.window.sources.lunchmoney.error.limited = కొద్దిసేపు ఆగమని Lunch Money మీ జర్నల్‌ను కోరింది. కొన్ని నిమిషాల తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.sources.lunchmoney.error.failed = తనిఖీ పూర్తి కాలేదు. కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.
+journal.window.sources.lunchmoney.error.failed = సరిచూడడం పూర్తి కాలేదు. మీ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
 journal.window.sources.ha.name = Home Assistant
 
@@ -8164,3 +8164,80 @@ journal.window.network.pair.movedbody = { $device } కోసం ఉన్న �
 journal.window.network.pair.movehelp = ఈ తరలింపును మీరు చేయకపోతే, పెయిర్ అయిన మీ పరికరాలను సమీక్షించండి.
 
 journal.window.network.pair.devices = పరికరాలను సమీక్షించండి
+journal.window.settings.journal.language.burmese.help = బర్మీస్ ఎంచుకుంటే, మీ జర్నల్ తన సారాంశాలు, వ్రాతలను ఇంగ్లీష్‌లో రాస్తుంది. ఇప్పటికే రాసినవి అలాగే ఉంటాయి; ఉల్లేఖనలు, ట్రాన్స్క్రిప్ట్‌లు అనువదించబడవు. ఈ స్క్రీన్‌ల భాష మారదు.
+journal.window.settings.journal.language.burmese.saved = సేవ్ అయింది. బర్మీస్ ఎంపిక అయింది. కొత్త వ్రాతలు, సారాంశాలు ఇంగ్లీష్‌లో ఉంటాయి.
+journal.window.settings.ocr.packs.action.cancel = డౌన్‌లోడ్ రద్దు చేయండి
+journal.window.settings.ocr.packs.action.download = డౌన్‌లోడ్ చేయండి
+journal.window.settings.ocr.packs.action.download.anyway = ఎలాగైనా డౌన్‌లోడ్ చేయండి
+journal.window.settings.ocr.packs.action.notices = ఆపాదింపు, లైసెన్స్‌లు
+journal.window.settings.ocr.packs.action.remove = తీసివేయండి
+journal.window.settings.ocr.packs.action.retry = మళ్ళీ ప్రయత్నించండి
+journal.window.settings.ocr.packs.action.try.again = మళ్ళీ ప్రయత్నించండి
+journal.window.settings.ocr.packs.error.busy = మీ జర్నల్ కంప్యూటర్ ఇప్పుడు ఈ ఫైల్‌లతో బిజీగా ఉంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.ocr.packs.error.journal.changed = ఈ సెట్టింగ్‌ల వీక్షణ వేరే జర్నల్‌ను చూపుతోంది. తాజా స్థితితో రిఫ్రెష్ అయింది.
+journal.window.settings.ocr.packs.error.low.disk = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌ల కోసం మీ జర్నల్ కంప్యూటర్‌లో తగినంత ఖాళీ చోటు లేదు. అక్కడ చోటు ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.ocr.packs.error.metered.hold = మీ జర్నల్ కంప్యూటర్ డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో ఉంది. ఈ డౌన్‌లోడ్‌ను ఇప్పుడే నడపడానికి "ఎలాగైనా డౌన్‌లోడ్ చేయండి" ఎంచుకోండి.
+journal.window.settings.ocr.packs.error.notices.unavailable = ఆపాదింపు, లైసెన్స్‌లను ఇప్పుడు లోడ్ చేయడం సాధ్యం కాలేదు.
+journal.window.settings.ocr.packs.error.stale.operation = మీ అభ్యర్థన చేరకముందే ఆ డౌన్‌లోడ్ మారింది. తాజా స్థితితో రిఫ్రెష్ అయింది.
+journal.window.settings.ocr.packs.error.unavailable = మీ జర్నల్ కంప్యూటర్‌లోని స్క్రీన్, PDF టెక్స్ట్ నియంత్రణలతో ఇప్పుడు కనెక్ట్ కాలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.ocr.packs.meta.downloading = ఇది పూర్తయ్యే లోగా మీ జర్నల్ పని చేస్తూనే ఉంటుంది. మీరు మీ జర్నల్ చూసే ఇతర పరికరాలకు ఏదీ డౌన్‌లోడ్ కాదు, ఈ పేజీ తెరిచి ఉంచాల్సిన అవసరం కూడా లేదు.
+journal.window.settings.ocr.packs.meta.failed = డౌన్‌లోడ్‌ను బాగుచేయడానికి మళ్ళీ ప్రయత్నించండి. అప్పటివరకు, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
+journal.window.settings.ocr.packs.meta.fallback = ఈ ఫైల్‌లు సిద్ధమయ్యే వరకు, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
+journal.window.settings.ocr.packs.meta.low.disk = మీ జర్నల్ కంప్యూటర్‌లో చోటు ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి. అప్పటివరకు, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
+journal.window.settings.ocr.packs.meta.not.installed.auto = మీ జర్నల్ కంప్యూటర్ వాటిని బ్యాక్‌గ్రౌండ్‌లో ఆటోమేటిక్‌గా డౌన్‌లోడ్ చేస్తుంది. మీరు మీ జర్నల్ చూసే ఇతర పరికరాలకు ఏదీ డౌన్‌లోడ్ కాదు.
+journal.window.settings.ocr.packs.meta.not.installed.manual = ఈ జర్నల్‌కు ఆటోమేటిక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు వెతికేందుకు అందుబాటులో ఉండాలంటే వాటిని డౌన్‌లోడ్ చేయండి.
+journal.window.settings.ocr.packs.meta.removed = మీరు ఇక్కడ డౌన్‌లోడ్ చేస్తేనే తప్ప (సుమారు { $size }) ఆటోమేటిక్ డౌన్‌లోడ్‌లు వాటిని మళ్ళీ తీసుకురావు. అవి లేకుండా, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
+journal.window.settings.ocr.packs.meta.shared.journal = మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ కూడా ఈ ఫైల్‌లను వాడుతోంది.
+journal.window.settings.ocr.packs.meta.waiting.metered = దాన్ని డేటా వినియోగాన్ని లెక్కించని నెట్‌వర్క్‌కు కనెక్ట్ చేసి ఇక్కడ "డౌన్‌లోడ్ చేయండి" ఎంచుకోండి, లేదా ఇప్పుడే "ఎలాగైనా డౌన్‌లోడ్ చేయండి" ఎంచుకోండి. అప్పటివరకు, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
+journal.window.settings.ocr.packs.notices.origin = ఈ ఫైల్‌లు sol pbc నడిపే updates.solstone.app నుండి డౌన్‌లోడ్ అవుతాయి; ఆ అభ్యర్థనలు ఏ వెబ్‌సైట్‌ను చూసినప్పుడు వచ్చే లాంటి లాగ్‌లనే వదులుతాయి. స్క్రీన్‌లు, PDFలు లేదా జర్నల్ ఐడెంటిఫయర్‌లు ఏవీ పంపబడవు.
+journal.window.settings.ocr.packs.notices.region.label = { $language } ఆపాదింపు, లైసెన్స్‌లు
+journal.window.settings.ocr.packs.receipt.cancelled = డౌన్‌లోడ్ రద్దయింది. ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆటోమేటిక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి.
+journal.window.settings.ocr.packs.receipt.download.started = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌ల డౌన్‌లోడ్ మొదలైంది.
+journal.window.settings.ocr.packs.receipt.ready = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు సిద్ధంగా ఉన్నాయి.
+journal.window.settings.ocr.packs.receipt.removed.deferred = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ అయింది. మీ జర్నల్ తదుపరిసారి రీస్టార్ట్ అయినప్పుడు మీ జర్నల్ కంప్యూటర్ ఆ చోటును ఖాళీ చేస్తుంది.
+journal.window.settings.ocr.packs.receipt.removed.freed = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తీసివేసి, మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $reclaimable } ఖాళీ అయింది.
+journal.window.settings.ocr.packs.receipt.removed.shared = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ అయింది (0 MB ఖాళీ అయింది).
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ అయింది (0 MB ఖాళీ అయింది; మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ ఇంకా ఉమ్మడి { $pack_size } ఫైల్‌లను వాడుతోంది).
+journal.window.settings.ocr.packs.remove.confirm.commit = { $language } ఫైల్‌లను తీసివేయండి
+journal.window.settings.ocr.packs.remove.confirm.frees = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తీసివేసి, మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $reclaimable } ఖాళీ చేస్తుంది.
+journal.window.settings.ocr.packs.remove.confirm.keep = { $language } ఫైల్‌లను ఉంచండి
+journal.window.settings.ocr.packs.remove.confirm.opt.out = మీరు ఇక్కడ "డౌన్‌లోడ్ చేయండి" ఎంచుకునే వరకు ఆటోమేటిక్ డౌన్‌లోడ్‌లు వాటిని మళ్ళీ ఇన్‌స్టాల్ చేయవు. అవి లేకుండా, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
+journal.window.settings.ocr.packs.remove.confirm.safe = మీ స్క్రీన్‌లు, PDFలు, ఇప్పటికే ఉన్న వెతికేందుకు వీలైన టెక్స్ట్ అలాగే ఉంటాయి.
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ చేస్తుంది (0 MB ఖాళీ అవుతుంది).
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ చేస్తుంది. మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ ఇంకా వాటిని వాడుతున్నందున ఉమ్మడి { $pack_size } ఫైల్‌లు డిస్క్‌లోనే ఉంటాయి (0 MB ఖాళీ అవుతుంది).
+journal.window.settings.ocr.packs.remove.confirm.title = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తీసివేయాలా?
+journal.window.settings.ocr.packs.state.downloading = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి ({ $total } లో { $received }).
+journal.window.settings.ocr.packs.state.downloading.preparing = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు సిద్ధమవుతున్నాయి…
+journal.window.settings.ocr.packs.state.downloading.received.only = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి ({ $received } డౌన్‌లోడ్ అయింది).
+journal.window.settings.ocr.packs.state.failed = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సిద్ధం చేయడం సాధ్యం కాలేదు.
+journal.window.settings.ocr.packs.state.low.disk = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు సుమారు { $required } ఖాళీ చోటు అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది).
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = మీ జర్నల్ కంప్యూటర్‌లో ఖాళీ చోటు సరిచూడడం సాధ్యం కాలేదు; { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు సుమారు { $required } ఖాళీ చోటు అవసరం.
+journal.window.settings.ocr.packs.state.not.installed.auto = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు ఇంకా మీ జర్నల్ కంప్యూటర్‌లో ఇన్‌స్టాల్ కాలేదు (సుమారు { $size }).
+journal.window.settings.ocr.packs.state.not.installed.manual = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు ఇంకా మీ జర్నల్ కంప్యూటర్‌లో ఇన్‌స్టాల్ కాలేదు (సుమారు { $size }).
+journal.window.settings.ocr.packs.state.offline = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది ({ $saved } సేవ్ అయింది). ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.ocr.packs.state.offline.manual = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది ({ $saved } సేవ్ అయింది). మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.ocr.packs.state.offline.zero.saved = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.ocr.packs.state.ready = మీ జర్నల్ కంప్యూటర్‌లో సిద్ధంగా ఉంది ({ $disk_used }). { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFల కోసం ఆఫ్‌లైన్‌లో పని చేస్తుంది.
+journal.window.settings.ocr.packs.state.removed = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు ఆఫ్ అయ్యాయి.
+journal.window.settings.ocr.packs.state.unknown = మీ జర్నల్ కంప్యూటర్‌లోని { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను ఇప్పుడు సరిచూడడం సాధ్యం కాలేదు.
+journal.window.settings.ocr.packs.state.verifying = మీ జర్నల్ కంప్యూటర్‌లోని { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సరిచూస్తోంది…
+journal.window.settings.ocr.packs.state.waiting.metered = మీ జర్నల్ కంప్యూటర్‌లో డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో పాజ్ అయింది (సుమారు { $size }).
+journal.window.settings.ocr.packs.title = { $language } స్క్రీన్, PDF టెక్స్ట్
+journal.window.settings.trash.erase.after.autosave = ఆటోమేటిక్‌గా సేవ్ అవుతుంది
+journal.window.sources.email.keyring.detail = మీ జర్నల్ నడుస్తున్న { $system } కంప్యూటర్‌లో కీరింగ్ అన్‌లాక్ చేయండి. సింక్ ఆటోమేటిక్‌గా కొనసాగించడానికి మీ జర్నల్ సేవ్ చేసిన సైన్-ఇన్‌ను వాడుతుంది.
+journal.window.sources.email.keyring.help = కీరింగ్ ఎలా అన్‌లాక్ చేయాలి
+journal.window.sources.email.keyring.push.body = మీ సహాయం ఎక్కడ అవసరమో చూడటానికి మీ జర్నల్ తెరవండి.
+journal.window.sources.email.keyring.push.title = సింక్ పాజ్ అయింది
+journal.window.sources.email.keyring.row = సింక్ కొనసాగించడానికి { $system } కంప్యూటర్‌లో కీరింగ్ అన్‌లాక్ చేయండి.
+journal.window.sources.email.storage.current = మీ జర్నల్ మీ Google సైన్-ఇన్‌ను మెమరీలో ఉంచుతోంది. సైన్-ఇన్‌ను సురక్షితంగా సేవ్ చేసేలోగా మీ జర్నల్ రీస్టార్ట్ అయితే, మీరు మళ్ళీ సైన్ ఇన్ చేయాలి.
+journal.window.sources.email.storage.details = మీ సైన్-ఇన్ ఎలా ఉంచబడుతుంది
+journal.window.sources.email.storage.file = మీ జర్నల్ ఈ సైన్-ఇన్‌ను { $system } కంప్యూటర్‌లో ఎన్‌క్రిప్ట్ చేయని ఫైల్‌లో సేవ్ చేస్తుంది. అడ్మినిస్ట్రేటర్‌లు, మీ జర్నల్ ఖాతాలో నడుస్తున్న ప్రోగ్రామ్‌లు దీన్ని చదవగలవు. మీ జర్నల్ దీన్ని బ్యాకప్‌ల నుండి మినహాయిస్తుంది.
+journal.window.sources.email.storage.google = { $system } కంప్యూటర్‌లో సురక్షిత నిల్వ అందుబాటులో లేదు. మీ Google సైన్-ఇన్‌ను సురక్షితంగా సేవ్ చేసేలోగా మీ జర్నల్ రీస్టార్ట్ అయితే, మీరు మళ్ళీ సైన్ ఇన్ చేయాలి.
+journal.window.sources.email.storage.help = రీస్టార్ట్ తర్వాత మీ సైన్-ఇన్‌ను ఎలా ఉంచుకోవాలి
+journal.window.sources.email.storage.locked = మీ Google సైన్-ఇన్‌ను ఉంచుకోవడానికి { $system } కంప్యూటర్‌లో కీరింగ్ అన్‌లాక్ చేయండి. మీ జర్నల్ రీస్టార్ట్ అయ్యే వరకు అది లాక్ అయి ఉంటే, మీరు మళ్ళీ సైన్ ఇన్ చేయాలి.
+journal.window.sources.email.storage.lost = మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు మీ Google సైన్-ఇన్ ముగిసింది. మీ జర్నల్ దాన్ని సురక్షితంగా సేవ్ చేయలేకపోయింది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న మెయిల్ అలాగే ఉంటుంది.
+journal.window.sources.email.storage.lost.row = మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు మీ Google సైన్-ఇన్ ముగిసింది. సింక్ కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి.
+journal.window.sources.email.storage.unlock = సైన్ ఇన్ చేసే ముందు { $system } కంప్యూటర్‌లో కీరింగ్ అన్‌లాక్ చేయండి.
+journal.window.sources.email.storage.wait = మీ జర్నల్ ఇప్పుడు { $system } కంప్యూటర్‌లో సైన్-ఇన్‌ను సేవ్ చేయలేదు. తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.lunchmoney.trust = బ్యాంక్ లావాదేవీలను మీ జర్నల్ కంటే ముందే మీ బ్యాంక్, Lunch Money చూస్తాయి. ఈ టోకెన్ లావాదేవీలను మార్చగలదు లేదా తొలగించగలదు. మీ జర్నల్ వాటిని చదవడం మాత్రమే చేస్తుంది.

@@ -1514,9 +1514,9 @@ journal.cli.host.config.state.not.active = inactif
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = mets { $path } de côté, puis exécute "{ $literal_1 }" depuis ta copie de travail du code source de solstone
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = mets { $path } de côté, puis exécute "{ $literal_1 }"
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: refus : { $wrapper } n’est pas un script d’encapsulation géré (exécute "{ $literal_1 }" depuis la copie de travail du code source de solstone pour installer le script d’abord)
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: refus : { $wrapper } n’est pas un script d’encapsulation géré (exécute "{ $literal_1 }" pour installer le script d’abord)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contract: les octets du schéma du navigateur diffèrent de { $literal_1 }
 
@@ -3800,3 +3800,4 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command } : erreur : le préréglage doit être non vide et en { $term } valide
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command } : erreur : { $flag } ne peut être indiqué qu'une fois
+journal.cli.doctor.task.pace.retry.wait = la réflexion a échoué plusieurs fois. ton journal attend quelques minutes avant de réessayer.

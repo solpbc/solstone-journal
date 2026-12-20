@@ -5245,3 +5245,77 @@ journal.window.transcripts.social.filter.writing = सिर्फ़ लेख�
 journal.window.transcripts.social.filter.reactions = प्रतिक्रियाएँ
 
 journal.window.transcripts.social.trash.note = Bluesky या आपके खाते पर कुछ नहीं बदलता। हटाए गए आइटम बाद के सिंक में वापस नहीं आएँगे, पूरी तरह मिटने के बाद भी नहीं।
+journal.window.health.work.hold.summary.all = { $quantity ->
+    [one] आपके पूरे जर्नल में { $total } आइटम रोककर रखा गया है।
+   *[other] आपके पूरे जर्नल में { $total } आइटम रोककर रखे गए हैं।
+}
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    [one] आपके पूरे जर्नल में { $total } आइटम रोककर रखा गया है · { $retryable } की फिर कोशिश हो सकती है।
+   *[other] आपके पूरे जर्नल में { $total } आइटम रोककर रखे गए हैं · { $retryable } की फिर कोशिश हो सकती है।
+}
+journal.window.health.work.inspection.unreadable = { $quantity ->
+    [one] { $total } दिन में से { $checked } की जाँच हुई ({ $range })। { $unreadable_quantity ->
+        [one] { $unreadable } आइटम पढ़ा नहीं जा सका।
+       *[other] { $unreadable } आइटम पढ़े नहीं जा सके।
+    }
+   *[other] { $total } दिनों में से { $checked } की जाँच हुई ({ $range })। { $unreadable_quantity ->
+        [one] { $unreadable } आइटम पढ़ा नहीं जा सका।
+       *[other] { $unreadable } आइटम पढ़े नहीं जा सके।
+    }
+}
+journal.window.transcripts.browse.after = अगली पंक्ति
+journal.window.transcripts.browse.all = सभी स्रोत
+journal.window.transcripts.browse.at = { $time } पर
+journal.window.transcripts.browse.back = दिन पर वापस
+journal.window.transcripts.browse.before = पिछली पंक्ति
+journal.window.transcripts.browse.body = शरीर
+journal.window.transcripts.browse.choose = समय चुनें
+journal.window.transcripts.browse.close = बंद करें
+journal.window.transcripts.browse.compareerror = इन दिनों की तुलना नहीं हो सकी
+journal.window.transcripts.browse.day = पूरा दिन
+journal.window.transcripts.browse.earlier = पिछली समय अवधि
+journal.window.transcripts.browse.entries = प्रविष्टियाँ
+journal.window.transcripts.browse.filtered = यहाँ इस स्रोत से कुछ नहीं है
+journal.window.transcripts.browse.four = 4 घंटे
+journal.window.transcripts.browse.future = इसके बाद { $time } पर
+journal.window.transcripts.browse.gap = इस समय अवधि में कोई प्रविष्टि नहीं
+journal.window.transcripts.browse.generated = तैयार किया गया विवरण
+journal.window.transcripts.browse.go = जाएँ
+journal.window.transcripts.browse.half = 30 मिनट
+journal.window.transcripts.browse.hour = 1 घंटा
+journal.window.transcripts.browse.hours = घंटे
+journal.window.transcripts.browse.later = अगली समय अवधि
+journal.window.transcripts.browse.line = { $total } में से प्रीव्यू पंक्ति { $line }
+journal.window.transcripts.browse.list = सूची
+journal.window.transcripts.browse.loading = प्रीव्यू लोड हो रहे हैं
+journal.window.transcripts.browse.locationerror = स्थान लोड नहीं हुआ
+journal.window.transcripts.browse.minute = मिनट पर जाएँ
+journal.window.transcripts.browse.missing = कोई प्रीव्यू नहीं
+journal.window.transcripts.browse.more = और दिखाएँ
+journal.window.transcripts.browse.nearby = इस समय की अन्य प्रविष्टियाँ
+journal.window.transcripts.browse.next = अगली प्रविष्टि
+journal.window.transcripts.browse.none = कोई प्रविष्टि नहीं
+journal.window.transcripts.browse.overview = दिन एक नज़र में
+journal.window.transcripts.browse.past = इससे पहले { $time } पर
+journal.window.transcripts.browse.photos = फ़ोटो
+journal.window.transcripts.browse.position = { $total } में से प्रविष्टि { $current }
+journal.window.transcripts.browse.prev = पिछली प्रविष्टि
+journal.window.transcripts.browse.previews = प्रीव्यू
+journal.window.transcripts.browse.previewserror = प्रीव्यू लोड नहीं हुए
+journal.window.transcripts.browse.prompt = यहाँ पढ़ने के लिए कोई प्रविष्टि चुनें।
+journal.window.transcripts.browse.quarter = 15 मिनट
+journal.window.transcripts.browse.retry = फिर कोशिश करें
+journal.window.transcripts.browse.screen = स्क्रीन का टेक्स्ट
+journal.window.transcripts.browse.sources = स्रोत
+journal.window.transcripts.browse.time = समय पर जाएँ
+journal.window.transcripts.browse.unknown = स्रोत मालूम नहीं
+journal.window.transcripts.browse.untimed = समय दर्ज नहीं
+journal.window.transcripts.browse.week = पूरे हफ़्ते यही समय
+journal.window.transcripts.browse.window = समय की अवधि
+journal.window.transcripts.transaction.failed = आपका जर्नल इन लेन-देन का सार नहीं बना सका।
+journal.window.transcripts.transaction.mixed = कुछ लेन-देन का समय मालूम नहीं
+journal.window.transcripts.transaction.retry = ये लेन-देन लोड नहीं हो सके। फिर कोशिश करने के लिए विवरण बंद करके दोबारा खोलें।
+journal.window.transcripts.transaction.rows = लेन-देन का विवरण
+journal.window.transcripts.transaction.source = Lunch Money
+journal.window.transcripts.transaction.summary = तैयार किया गया सार
+journal.window.transcripts.transaction.waiting = आपके जर्नल ने अभी तक इन लेन-देन का सार नहीं बनाया है।

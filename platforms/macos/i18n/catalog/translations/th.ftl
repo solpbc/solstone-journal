@@ -484,3 +484,9 @@ journal.mac.window.model.stopped = หยุดแล้ว
 journal.mac.window.model.unknown = ไม่ทราบ
 
 journal.mac.window.model.updates = การอัปเดต
+journal.mac.setup.handoff.choice = หากต้องการเปลี่ยน journal ให้ตั้งค่าในแอป { $product } ให้เสร็จหรือข้ามขั้นตอนนั้น คุณจับคู่แอปภายหลังได้ในหน้าอุปกรณ์
+journal.mac.setup.handoff.claimed = เริ่มตั้งค่าในแอป { $product } แล้ว เปิดแอปเพื่อทำให้เสร็จ
+journal.mac.setup.handoff.dismiss = ข้ามการตั้งค่าแอป
+journal.mac.setup.handoff.dismiss.failed = ข้ามการตั้งค่าแอปไม่ได้ ออกจากแอป journal แล้วเปิดใหม่เพื่อตรวจสอบการตั้งค่า
+journal.mac.setup.handoff.later = คุณจับคู่แอป { $product } ภายหลังได้ในหน้าอุปกรณ์
+journal.mac.setup.handoff.locked = ตั้งค่าในแอป { $product } ให้เสร็จก่อนเปลี่ยน journal

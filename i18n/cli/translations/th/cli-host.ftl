@@ -1298,9 +1298,9 @@ journal.cli.host.config.state.not.active = ไม่ได้ใช้งาน
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = ย้าย { $path } ออกไปไว้ที่อื่น แล้วรัน "{ $literal_1 }" จากชุดซอร์ส solstone ที่เช็กเอาต์
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = ย้าย { $path } ออกไปไว้ที่อื่น แล้วรัน "{ $literal_1 }"
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: ถูกปฏิเสธ: { $wrapper } ไม่ใช่ตัวครอบคำสั่งที่จัดการให้ (รัน "{ $literal_1 }" จากชุดซอร์ส solstone ที่เช็กเอาต์เพื่อติดตั้งตัวครอบคำสั่งก่อน)
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: ถูกปฏิเสธ: { $wrapper } ไม่ใช่ตัวครอบคำสั่งที่จัดการให้ (รัน "{ $literal_1 }" เพื่อติดตั้งตัวครอบคำสั่งก่อน)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contract: ไบต์ของสคีมาเบราว์เซอร์ไม่ตรงกับ { $literal_1 }
 
@@ -3552,3 +3552,4 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: ข้อผิดพลาด: ค่าที่ตั้งไว้ล่วงหน้าต้องเป็น { $term } ที่ถูกต้องและไม่ว่าง
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: ข้อผิดพลาด: ระบุ { $flag } ได้เพียง 1 ครั้ง
+journal.cli.doctor.task.pace.retry.wait = การคิดไม่สำเร็จหลายครั้ง journal ของคุณกำลังรออีกไม่กี่นาทีก่อนลองอีกครั้ง

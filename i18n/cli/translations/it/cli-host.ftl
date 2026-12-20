@@ -1514,9 +1514,9 @@ journal.cli.host.config.state.not.active = non attivo
 
 journal.cli.host.config.usage = uso: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = sposta { $path } da parte, poi esegui '{ $literal_1 }' dal checkout dei sorgenti di solstone
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = sposta { $path } da parte, poi esegui '{ $literal_1 }'
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: rifiutato: { $wrapper } non è un wrapper gestito (esegui '{ $literal_1 }' dal checkout dei sorgenti di solstone per installare prima il wrapper)
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: rifiutato: { $wrapper } non è un wrapper gestito (esegui '{ $literal_1 }' per installare prima il wrapper)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contratto: i byte dello schema del browser non corrispondono più a { $literal_1 }
 
@@ -3800,3 +3800,4 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: errore: la preimpostazione deve essere { $term } valido e non vuota
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: errore: { $flag } può essere indicato una sola volta
+journal.cli.doctor.task.pace.retry.wait = il ragionamento non è riuscito più volte. il tuo diario sta aspettando qualche minuto prima di riprovare.

@@ -257,3 +257,8 @@ journal.window.view.tiles.description = మీ జర్నల్‌లోని
 journal.window.view.tiles.label = టైల్‌లు
 
 journal.window.view.tiles.source = Web Tiles అనే బహిరంగ ప్రమాణం మీద ఆధారపడి ఉంది
+journal.window.tiles.offers.dismissed = సూచన వదిలివేయబడింది.
+journal.window.tiles.offers.heading = ప్రయత్నించదగిన టైల్‌లు
+journal.window.tiles.offers.note = మీ జర్నల్‌కు చేర్చడానికి ఒక టైల్ ఎంచుకోండి. మీరు దాన్ని తెరిచినప్పుడే ఇది నడుస్తుంది.
+journal.window.tiles.offers.public = మీరు దీన్ని చేర్చినప్పుడు మీ జర్నల్ ఈ పబ్లిక్ టైల్‌ను డౌన్‌లోడ్ చేస్తుంది.
+journal.window.tiles.offers.unavailable = ప్రయత్నించదగిన టైల్‌లను లోడ్ చేయడం సాధ్యం కాలేదు.

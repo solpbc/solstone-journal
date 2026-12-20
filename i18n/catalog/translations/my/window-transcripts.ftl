@@ -4657,3 +4657,70 @@ journal.window.transcripts.social.filter.writing = ရေးသားချက�
 journal.window.transcripts.social.filter.reactions = တုံ့ပြန်မှုများ
 
 journal.window.transcripts.social.trash.note = Bluesky သို့မဟုတ် သင့်အကောင့်တွင် မည်သည့်အရာမျှ မပြောင်းလဲပါ။ ဖယ်ရှားလိုက်သည့် အရာများသည် အပြီးဖျက်ပြီးနောက်တွင်ပင် နောက်တစ်ကြိမ် ထပ်တူညှိသည့်အခါ ပြန်မပေါ်ပါ။
+journal.window.health.work.hold.summary.all = { $quantity ->
+    *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု ဆိုင်းထားသည်။
+}
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု ဆိုင်းထားသည် · { $retryable } ခုကို ထပ်စမ်းနိုင်သည်။
+}
+journal.window.health.work.inspection.unreadable = { $quantity ->
+    *[other] ရက် { $total } ရက်အနက် { $checked } ရက် စစ်ဆေးပြီး ({ $range })။ { $unreadable_quantity ->
+        *[other] အရာ { $unreadable } ခုကို ဖတ်၍ မရပါ။
+    }
+}
+journal.window.transcripts.browse.after = နောက်စာကြောင်း
+journal.window.transcripts.browse.all = ရင်းမြစ်အားလုံး
+journal.window.transcripts.browse.at = { $time } တွင်
+journal.window.transcripts.browse.back = ထိုနေ့သို့ ပြန်သွား
+journal.window.transcripts.browse.before = ယခင်စာကြောင်း
+journal.window.transcripts.browse.body = ခန္ဓာကိုယ်
+journal.window.transcripts.browse.choose = အချိန် ရွေး
+journal.window.transcripts.browse.close = ပိတ်
+journal.window.transcripts.browse.compareerror = ဤရက်များကို နှိုင်းယှဉ်၍ မရပါ
+journal.window.transcripts.browse.day = တစ်နေ့လုံး
+journal.window.transcripts.browse.earlier = အစောပိုင်း အချိန်ပိုင်း
+journal.window.transcripts.browse.entries = ထည့်သွင်းချက်များ
+journal.window.transcripts.browse.filtered = ဤရင်းမြစ်မှ အရာ ဤနေရာတွင် မရှိပါ
+journal.window.transcripts.browse.four = 4 နာရီ
+journal.window.transcripts.browse.future = နောက်တစ်ခု { $time } တွင်
+journal.window.transcripts.browse.gap = ဤအချိန်ပိုင်းတွင် ထည့်သွင်းချက် မရှိပါ
+journal.window.transcripts.browse.generated = ထုတ်ပေးထားသည့် ဖော်ပြချက်
+journal.window.transcripts.browse.go = သွား
+journal.window.transcripts.browse.half = 30 မိနစ်
+journal.window.transcripts.browse.hour = 1 နာရီ
+journal.window.transcripts.browse.hours = နာရီများ
+journal.window.transcripts.browse.later = နောက်ပိုင်း အချိန်ပိုင်း
+journal.window.transcripts.browse.line = အစမ်းကြည့်စာကြောင်း { $total } အနက် { $line }
+journal.window.transcripts.browse.list = စာရင်း
+journal.window.transcripts.browse.loading = အစမ်းကြည့်ချက်များ ဖွင့်နေသည်
+journal.window.transcripts.browse.locationerror = တည်နေရာကို တင်၍မရပါ
+journal.window.transcripts.browse.minute = မိနစ်သို့ ခုန်သွား
+journal.window.transcripts.browse.missing = အစမ်းကြည့်ချက် မရှိပါ
+journal.window.transcripts.browse.more = နောက်ထပ် ပြ
+journal.window.transcripts.browse.nearby = ဤအချိန်ရှိ အခြားထည့်သွင်းချက်များ
+journal.window.transcripts.browse.next = နောက်ထည့်သွင်းချက်
+journal.window.transcripts.browse.none = ထည့်သွင်းချက် မရှိပါ
+journal.window.transcripts.browse.overview = တစ်နေ့တာ အကျဉ်းမြင်ကွင်း
+journal.window.transcripts.browse.past = အစောပိုင်း { $time } တွင်
+journal.window.transcripts.browse.photos = ဓာတ်ပုံများ
+journal.window.transcripts.browse.position = ထည့်သွင်းချက် { $total } အနက် { $current }
+journal.window.transcripts.browse.prev = ယခင်ထည့်သွင်းချက်
+journal.window.transcripts.browse.previews = အစမ်းကြည့်ချက်များ
+journal.window.transcripts.browse.previewserror = အစမ်းကြည့်ချက်များကို တင်၍မရပါ
+journal.window.transcripts.browse.prompt = ဤနေရာတွင် ဖတ်ရန် ထည့်သွင်းချက်တစ်ခု ရွေးပါ။
+journal.window.transcripts.browse.quarter = 15 မိနစ်
+journal.window.transcripts.browse.retry = ထပ်စမ်းပါ
+journal.window.transcripts.browse.screen = မျက်နှာပြင်ပေါ်ရှိ စာသား
+journal.window.transcripts.browse.sources = ရင်းမြစ်များ
+journal.window.transcripts.browse.time = အချိန်သို့ သွား
+journal.window.transcripts.browse.unknown = ရင်းမြစ် မသိရသေးပါ
+journal.window.transcripts.browse.untimed = အချိန် မှတ်ထားခြင်း မရှိပါ
+journal.window.transcripts.browse.week = တစ်ပတ်လုံး တူညီသည့်အချိန်
+journal.window.transcripts.browse.window = အချိန်ပိုင်း
+journal.window.transcripts.transaction.failed = သင့်ဂျာနယ်သည် ဤငွေကြေး လုပ်ဆောင်မှုများကို အနှစ်ချုပ်မပေးနိုင်ခဲ့ပါ။
+journal.window.transcripts.transaction.mixed = အချို့ ငွေကြေး လုပ်ဆောင်မှုများအတွက် အချိန် မသိရသေးပါ
+journal.window.transcripts.transaction.retry = ဤငွေကြေး လုပ်ဆောင်မှုများကို တင်၍မရပါ။ ထပ်စမ်းရန် အသေးစိတ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။
+journal.window.transcripts.transaction.rows = ငွေကြေး လုပ်ဆောင်မှု အသေးစိတ်
+journal.window.transcripts.transaction.source = Lunch Money
+journal.window.transcripts.transaction.summary = ထုတ်ပေးထားသည့် အနှစ်ချုပ်
+journal.window.transcripts.transaction.waiting = သင့်ဂျာနယ်သည် ဤငွေကြေး လုပ်ဆောင်မှုများကို အနှစ်မချုပ်ရသေးပါ။
