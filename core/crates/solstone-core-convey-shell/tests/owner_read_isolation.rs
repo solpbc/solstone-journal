@@ -190,7 +190,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/app/speakers/api/discovery/identify/operations/{operation_id}",
             RouteClassification::Moved(OwnerReadRole::SpeakersIdentifyOperation),
         ),
-        // Transcripts (13 live GET paths in transcripts-web lib.rs:85-110)
+        // Transcripts (17 live GET paths in transcripts-web lib.rs)
         ("/app/transcripts/", RouteClassification::NoQualifyingWork),
         (
             "/app/transcripts/api/open-day",
@@ -235,6 +235,22 @@ fn owner_read_role_classification_table_exhaustiveness() {
         (
             "/app/transcripts/api/location/{day}",
             RouteClassification::Moved(OwnerReadRole::TranscriptsLocation),
+        ),
+        (
+            "/app/transcripts/api/browser/day/{day}",
+            RouteClassification::Moved(OwnerReadRole::TranscriptsBrowserDay),
+        ),
+        (
+            "/app/transcripts/api/browser/window/{day}",
+            RouteClassification::Moved(OwnerReadRole::TranscriptsBrowserWindow),
+        ),
+        (
+            "/app/transcripts/api/browser/compare/{day}",
+            RouteClassification::Moved(OwnerReadRole::TranscriptsBrowserCompare),
+        ),
+        (
+            "/app/transcripts/api/browser/thumb/{day}/{stream}/{segment_key}",
+            RouteClassification::Moved(OwnerReadRole::TranscriptsBrowserThumb),
         ),
         (
             "/app/transcripts/api/serve_file/{day}/{*rel_path}",
@@ -550,7 +566,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
     ];
 
-    assert_eq!(table.len(), 129, "Must classify all 129 live GET routes");
+    assert_eq!(table.len(), 133, "Must classify all 133 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
@@ -573,7 +589,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         moved_roles, all_roles,
         "Moved roles must equal OwnerReadRole::ALL exactly"
     );
-    assert_eq!(moved_roles.len(), 69);
+    assert_eq!(moved_roles.len(), 73);
 
     let ten_measured = [
         OwnerReadRole::SpeakersKnown,
@@ -944,6 +960,56 @@ async fn owner_read_cheap_admission_checks_stay_async() {
         test_hooks::entered(OwnerReadRole::HealthPipeline),
         0,
         "Missing health pipeline day should stay async"
+    );
+
+    // 9. TranscriptsBrowserDay with invalid day -> returns 404 without entering hook
+    let (status, _) = get("/app/transcripts/api/browser/day/20260230", &journal_root).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(
+        test_hooks::entered(OwnerReadRole::TranscriptsBrowserDay),
+        0,
+        "Invalid calendar day on browser/day should stay async"
+    );
+
+    // 10. TranscriptsBrowserWindow with invalid picks -> returns 400 without entering hook
+    for bad_uri in [
+        "/app/transcripts/api/browser/window/20260901?mode=picks&picks=[]",
+        "/app/transcripts/api/browser/window/20260901?mode=picks&picks=not-json",
+        "/app/transcripts/api/browser/window/20260901?mode=window&from_min=120&to_min=60",
+    ] {
+        let (status, _) = get(bad_uri, &journal_root).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{bad_uri}");
+    }
+    assert_eq!(
+        test_hooks::entered(OwnerReadRole::TranscriptsBrowserWindow),
+        0,
+        "Invalid query params on browser/window should stay async"
+    );
+
+    // 11. TranscriptsBrowserCompare with invalid interval -> returns 400 without entering hook
+    let (status, _) = get(
+        "/app/transcripts/api/browser/compare/20260901?from_min=60&to_min=60",
+        &journal_root,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        test_hooks::entered(OwnerReadRole::TranscriptsBrowserCompare),
+        0,
+        "Invalid interval on browser/compare should stay async"
+    );
+
+    // 12. TranscriptsBrowserThumb with unsupported width -> returns 400 without entering hook
+    let (status, _) = get(
+        "/app/transcripts/api/browser/thumb/20260901/photos/090000_0?file=original.jpg&w=999",
+        &journal_root,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        test_hooks::entered(OwnerReadRole::TranscriptsBrowserThumb),
+        0,
+        "Unsupported width on browser/thumb should stay async"
     );
 
     test_hooks::reset();

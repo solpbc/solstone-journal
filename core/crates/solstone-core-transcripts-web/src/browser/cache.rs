@@ -1,0 +1,485 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Process-local bounded in-memory caches for day overviews and thumbnails.
+//!
+//! Zero disk writes. All entries for a journal are cleared when that journal
+//! retires via `inventory::drop_inventory`.
+
+use std::collections::{BTreeSet, VecDeque};
+use std::fs;
+use std::io::Read;
+use std::path::Path;
+use std::sync::{Arc, LazyLock, Mutex};
+
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use solstone_core_journal_io::{JournalRoot, ObjectIdentity};
+
+use crate::browser::DayOverview;
+use crate::inventory::{FileStat, extract_file_stat};
+
+const MAX_DAY_CACHE_ENTRIES: usize = 16;
+const MAX_THUMB_CACHE_ENTRIES: usize = 256;
+const MAX_THUMB_CACHE_BYTES: usize = 4 * 1024 * 1024;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct DayFingerprint {
+    pub(crate) revision: String,
+    digest: [u8; 32],
+}
+
+#[derive(Clone)]
+struct CachedDay {
+    key: (ObjectIdentity, String),
+    fingerprint: DayFingerprint,
+    overview: Arc<DayOverview>,
+}
+
+#[derive(Default)]
+struct DayCacheState {
+    entries: VecDeque<CachedDay>,
+}
+
+static DAY_CACHE: LazyLock<Mutex<DayCacheState>> =
+    LazyLock::new(|| Mutex::new(DayCacheState::default()));
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct ThumbCacheKey {
+    pub(crate) identity: ObjectIdentity,
+    pub(crate) day: String,
+    pub(crate) stream: String,
+    pub(crate) key: String,
+    pub(crate) file: String,
+    pub(crate) stat: FileStat,
+    pub(crate) width: u32,
+}
+
+#[derive(Clone)]
+struct CachedThumb {
+    key: ThumbCacheKey,
+    bytes: Arc<Vec<u8>>,
+}
+
+#[derive(Default)]
+struct ThumbCacheState {
+    entries: VecDeque<CachedThumb>,
+    total_bytes: usize,
+}
+
+static THUMB_CACHE: LazyLock<Mutex<ThumbCacheState>> =
+    LazyLock::new(|| Mutex::new(ThumbCacheState::default()));
+
+pub(crate) fn journal_identity(journal_root: &Path) -> Option<ObjectIdentity> {
+    JournalRoot::open(journal_root).ok().map(|r| r.identity())
+}
+
+pub(crate) fn retire_journal(identity: ObjectIdentity) {
+    {
+        let mut cache = DAY_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+        cache.entries.retain(|entry| entry.key.0 != identity);
+    }
+    {
+        let mut cache = THUMB_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+        cache.entries.retain(|entry| entry.key.identity != identity);
+        cache.total_bytes = cache.entries.iter().map(|e| e.bytes.len()).sum();
+    }
+}
+
+fn feed_stat(hasher: &mut Sha256, tag: &str, path: &Path) {
+    hasher.update(tag.as_bytes());
+    hasher.update([0]);
+    match fs::symlink_metadata(path) {
+        Ok(meta) => {
+            if meta.file_type().is_symlink() {
+                hasher.update(b"S");
+            } else if meta.is_dir() {
+                hasher.update(b"D");
+            } else {
+                hasher.update(b"F");
+            }
+            let stat = extract_file_stat(&meta);
+            hasher.update(stat.len.to_le_bytes());
+            hasher.update(stat.mtime.0.to_le_bytes());
+            hasher.update(stat.mtime.1.to_le_bytes());
+            hasher.update(stat.ctime.0.to_le_bytes());
+            hasher.update(stat.ctime.1.to_le_bytes());
+            hasher.update(stat.file_id.to_le_bytes());
+        }
+        Err(err) => {
+            hasher.update(b"E");
+            hasher.update(format!("{:?}", err.kind()).as_bytes());
+        }
+    }
+    hasher.update([0xff]);
+}
+
+fn read_dir_sorted(dir: &Path) -> Vec<(String, std::path::PathBuf)> {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut items = entries
+        .flatten()
+        .map(|entry| {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            (name, entry.path())
+        })
+        .collect::<Vec<_>>();
+    items.sort_by(|a, b| a.0.cmp(&b.0));
+    items
+}
+
+/// Compute a live stat fingerprint covering `config/journal.json`,
+/// `chronicle/{day}/health/*`, every stream/segment directory and direct
+/// segment file under `chronicle/{day}` (including `talents/folder_activity.json`),
+/// plus every external file read during `build_day_overview`:
+/// `streams/<stream>.json`, `config/glow/received/<id>`, `facets/<slug>`
+/// (for every raw `owner_facet`, resolved or not), and the Bluesky store when
+/// `import.bluesky.*` segments exist.
+pub(crate) fn compute_day_fingerprint(journal_root: &Path, day: &str) -> DayFingerprint {
+    let mut hasher = Sha256::new();
+    hasher.update(b"browser-day-v1:");
+    hasher.update(day.as_bytes());
+    hasher.update([0]);
+
+    let cfg_path = journal_root.join("config/journal.json");
+    feed_stat(&mut hasher, "cfg", &cfg_path);
+    if let Ok(bytes) = solstone_core_journal_io::read_regular_file_capped(&cfg_path, 64 * 1024) {
+        hasher.update(b"cfg-body:");
+        hasher.update(&bytes);
+        hasher.update([0xff]);
+    }
+
+    let day_dir = journal_root.join("chronicle").join(day);
+    feed_stat(&mut hasher, "day", &day_dir);
+
+    let mut active_streams = BTreeSet::<String>::new();
+    let mut glow_ids = BTreeSet::<String>::new();
+    let mut raw_facets = BTreeSet::<String>::new();
+    let mut has_bluesky = false;
+
+    if day_dir.is_dir() {
+        for (name, path) in read_dir_sorted(&day_dir) {
+            feed_stat(&mut hasher, &format!("d/{name}"), &path);
+            if !fs::symlink_metadata(&path).is_ok_and(|m| m.is_dir()) {
+                continue;
+            }
+            if name == "health" {
+                for (hname, hpath) in read_dir_sorted(&path) {
+                    feed_stat(&mut hasher, &format!("h/{hname}"), &hpath);
+                }
+                continue;
+            }
+            // Direct segment or stream directory.
+            if solstone_core_format::segment::segment_key(&name).is_some() {
+                feed_segment_files(
+                    &mut hasher,
+                    &format!("s/{name}"),
+                    &path,
+                    &mut glow_ids,
+                    &mut raw_facets,
+                );
+            } else {
+                active_streams.insert(name.clone());
+                if name.starts_with("import.bluesky.") {
+                    has_bluesky = true;
+                }
+                for (seg_name, seg_path) in read_dir_sorted(&path) {
+                    feed_stat(&mut hasher, &format!("s/{name}/{seg_name}"), &seg_path);
+                    if fs::symlink_metadata(&seg_path).is_ok_and(|m| m.is_dir()) {
+                        feed_segment_files(
+                            &mut hasher,
+                            &format!("s/{name}/{seg_name}"),
+                            &seg_path,
+                            &mut glow_ids,
+                            &mut raw_facets,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    // Stream metadata (`streams/<stream>.json`) drives is_photos_stream / is_screenshots_stream.
+    for stream in &active_streams {
+        if crate::browser::valid_browser_stream(stream) {
+            let stream_path = journal_root.join("streams").join(format!("{stream}.json"));
+            feed_stat(&mut hasher, &format!("str/{stream}"), &stream_path);
+            if let Ok(bytes) =
+                solstone_core_journal_io::read_regular_file_capped(&stream_path, 8 * 1024)
+            {
+                hasher.update(b"str-body:");
+                hasher.update(&bytes);
+                hasher.update([0xff]);
+            }
+        }
+    }
+
+    // Glow publish receipts (`config/glow/received/<id>`) gate `glow::load` visibility.
+    for id in &glow_ids {
+        let receipt_path = journal_root.join("config/glow/received").join(id);
+        feed_stat(&mut hasher, &format!("glow/{id}"), &receipt_path);
+        if let Ok(bytes) =
+            solstone_core_journal_io::read_regular_file_capped(&receipt_path, 4 * 1024)
+        {
+            hasher.update(b"glow-body:");
+            hasher.update(&bytes);
+            hasher.update([0xff]);
+        }
+    }
+
+    // Facet declarations for every raw `owner_facet` slug (resolved or currently missing).
+    for slug in &raw_facets {
+        if let Ok(decl_path) =
+            solstone_core_journal_io::durability::facet_declaration_path(journal_root, slug)
+        {
+            feed_stat(&mut hasher, &format!("fac/{slug}"), &decl_path);
+            if let Ok(bytes) =
+                solstone_core_journal_io::read_regular_file_capped(&decl_path, 16 * 1024)
+            {
+                hasher.update(b"fac-body:");
+                hasher.update(&bytes);
+                hasher.update([0xff]);
+            }
+        }
+    }
+
+    // Bluesky store feeds `attach_social_summaries` when `import.bluesky.*` streams exist.
+    if has_bluesky {
+        let bsky_dir = journal_root.join("imports/bluesky-source");
+        for name in ["state.sqlite3", "state.sqlite3-wal", "state.sqlite3-shm"] {
+            feed_stat(&mut hasher, &format!("bsky/{name}"), &bsky_dir.join(name));
+        }
+    }
+
+    let digest: [u8; 32] = hasher.finalize().into();
+    let hex = digest[..8]
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>();
+    DayFingerprint {
+        revision: format!("v1:{hex}"),
+        digest,
+    }
+}
+
+fn read_prefix_bytes(path: &Path, cap: usize) -> Option<Vec<u8>> {
+    if !fs::symlink_metadata(path)
+        .ok()
+        .is_some_and(|m| m.file_type().is_file())
+    {
+        return None;
+    }
+    let file = fs::File::open(path).ok()?;
+    let mut buf = Vec::with_capacity(cap.min(4096));
+    file.take(cap as u64).read_to_end(&mut buf).ok()?;
+    Some(buf)
+}
+
+fn extract_json_string_field(bytes: &[u8], key: &str) -> Option<String> {
+    if let Ok(Value::Object(map)) = serde_json::from_slice::<Value>(bytes) {
+        return map
+            .get(key)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+    }
+    // Truncated prefix fallback for large JSON objects (e.g. >16 KiB folder_activity.json
+    // or glow.json), trimming any multi-byte UTF-8 sequence split at the cut boundary.
+    let text = match std::str::from_utf8(bytes) {
+        Ok(s) => s,
+        Err(err) if err.error_len().is_none() => {
+            std::str::from_utf8(&bytes[..err.valid_up_to()]).ok()?
+        }
+        Err(_) => return None,
+    };
+    let needle = format!("\"{key}\"");
+    let pos = text.find(&needle)?;
+    let rest = text[pos + needle.len()..].trim_start().strip_prefix(':')?;
+    let val = serde_json::Deserializer::from_str(rest.trim_start())
+        .into_iter::<String>()
+        .next()?
+        .ok()?;
+    let trimmed = val.trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_owned())
+}
+
+fn is_safe_receipt_id(id: &str) -> bool {
+    !id.is_empty()
+        && id != "."
+        && id != ".."
+        && !id.contains('/')
+        && !id.contains('\\')
+        && !id.contains('\0')
+}
+
+fn feed_segment_files(
+    hasher: &mut Sha256,
+    prefix: &str,
+    seg_dir: &Path,
+    glow_ids: &mut BTreeSet<String>,
+    raw_facets: &mut BTreeSet<String>,
+) {
+    for (fname, fpath) in read_dir_sorted(seg_dir) {
+        feed_stat(hasher, &format!("{prefix}/{fname}"), &fpath);
+        if fname.eq_ignore_ascii_case(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
+            && let Ok(bytes) = solstone_core_journal_io::read_regular_file_capped(&fpath, 4 * 1024)
+        {
+            hasher.update(b"lpr:");
+            hasher.update(&bytes);
+            hasher.update([0xff]);
+        }
+        if fname == "glow.json"
+            && let Some(bytes) = read_prefix_bytes(&fpath, 16 * 1024)
+            && let Some(id) = extract_json_string_field(&bytes, "id")
+            && is_safe_receipt_id(&id)
+        {
+            glow_ids.insert(id);
+        }
+        if fname == "talents" && fs::symlink_metadata(&fpath).is_ok_and(|m| m.is_dir()) {
+            let folder_act = fpath.join(solstone_core_format::folder::FOLDER_ACTIVITY_FILE);
+            if folder_act.exists() {
+                feed_stat(hasher, &format!("{prefix}/talents/fa"), &folder_act);
+                if let Some(bytes) = read_prefix_bytes(&folder_act, 16 * 1024)
+                    && let Some(slug) = extract_json_string_field(&bytes, "owner_facet")
+                {
+                    raw_facets.insert(slug);
+                }
+            }
+        }
+        if fname == "items" && fs::symlink_metadata(&fpath).is_ok_and(|m| m.is_dir()) {
+            for (item_id, item_dir) in read_dir_sorted(&fpath) {
+                feed_stat(hasher, &format!("{prefix}/items/{item_id}"), &item_dir);
+                if fs::symlink_metadata(&item_dir).is_ok_and(|m| m.is_dir()) {
+                    for (cname, cpath) in read_dir_sorted(&item_dir) {
+                        feed_stat(hasher, &format!("{prefix}/items/{item_id}/{cname}"), &cpath);
+                        if cname == "state.json"
+                            && let Ok(bytes) =
+                                solstone_core_journal_io::read_regular_file_capped(&cpath, 4 * 1024)
+                        {
+                            hasher.update(b"item-st:");
+                            hasher.update(&bytes);
+                            hasher.update([0xff]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Return a cached `DayOverview` if present, fresh against the live filesystem,
+/// and holding no time-dependent `analyzing` modality.
+pub(crate) fn get_cached_day(journal_root: &Path, day: &str) -> Option<Arc<DayOverview>> {
+    let identity = journal_identity(journal_root)?;
+    let candidate = {
+        let cache = DAY_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+        cache
+            .entries
+            .iter()
+            .find(|entry| entry.key.0 == identity && entry.key.1 == day)
+            .cloned()
+    }?;
+    if candidate.overview.has_analyzing {
+        return None;
+    }
+    let live = compute_day_fingerprint(journal_root, day);
+    if live != candidate.fingerprint {
+        return None;
+    }
+    // Refresh LRU order.
+    let mut cache = DAY_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(pos) = cache
+        .entries
+        .iter()
+        .position(|entry| entry.key.0 == identity && entry.key.1 == day)
+        && let Some(entry) = cache.entries.remove(pos)
+    {
+        cache.entries.push_back(entry);
+    }
+    Some(candidate.overview)
+}
+
+pub(crate) fn put_cached_day(
+    journal_root: &Path,
+    day: &str,
+    fingerprint: DayFingerprint,
+    overview: Arc<DayOverview>,
+) {
+    let Some(identity) = journal_identity(journal_root) else {
+        return;
+    };
+    let mut cache = DAY_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(pos) = cache
+        .entries
+        .iter()
+        .position(|entry| entry.key.0 == identity && entry.key.1 == day)
+    {
+        cache.entries.remove(pos);
+    }
+    while cache.entries.len() >= MAX_DAY_CACHE_ENTRIES {
+        cache.entries.pop_front();
+    }
+    cache.entries.push_back(CachedDay {
+        key: (identity, day.to_owned()),
+        fingerprint,
+        overview,
+    });
+}
+
+pub(crate) fn get_cached_thumb(key: &ThumbCacheKey) -> Option<Arc<Vec<u8>>> {
+    let mut cache = THUMB_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+    let pos = cache.entries.iter().position(|entry| &entry.key == key)?;
+    let entry = cache.entries.remove(pos)?;
+    let bytes = Arc::clone(&entry.bytes);
+    cache.entries.push_back(entry);
+    Some(bytes)
+}
+
+pub(crate) fn put_cached_thumb(key: ThumbCacheKey, bytes: Arc<Vec<u8>>) {
+    let size = bytes.len();
+    if size > MAX_THUMB_CACHE_BYTES {
+        return;
+    }
+    let mut cache = THUMB_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(pos) = cache.entries.iter().position(|entry| entry.key == key)
+        && let Some(old) = cache.entries.remove(pos)
+    {
+        cache.total_bytes = cache.total_bytes.saturating_sub(old.bytes.len());
+    }
+    while cache.entries.len() >= MAX_THUMB_CACHE_ENTRIES
+        || cache.total_bytes.saturating_add(size) > MAX_THUMB_CACHE_BYTES
+    {
+        let Some(evicted) = cache.entries.pop_front() else {
+            break;
+        };
+        cache.total_bytes = cache.total_bytes.saturating_sub(evicted.bytes.len());
+    }
+    cache.total_bytes = cache.total_bytes.saturating_add(size);
+    cache.entries.push_back(CachedThumb { key, bytes });
+}
+
+#[cfg(test)]
+pub(crate) fn thumb_cache_stats(identity: ObjectIdentity) -> (usize, usize) {
+    let cache = THUMB_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+    let mut count = 0usize;
+    let mut bytes = 0usize;
+    for entry in &cache.entries {
+        if entry.key.identity == identity {
+            count += 1;
+            bytes += entry.bytes.len();
+        }
+    }
+    (count, bytes)
+}
+
+#[cfg(test)]
+pub(crate) fn day_cache_len(identity: ObjectIdentity) -> usize {
+    let cache = DAY_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+    cache
+        .entries
+        .iter()
+        .filter(|entry| entry.key.0 == identity)
+        .count()
+}

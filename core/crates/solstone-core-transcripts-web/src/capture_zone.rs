@@ -73,7 +73,7 @@ pub(crate) fn day_zones(
 /// Each differing zone once, in the order its first segment appears, and
 /// whether every segment of the day was keyed on another clock. `place` says
 /// the label names a place ("Tokyo") rather than an offset ("UTC+9").
-fn summarize_day_zones(views: impl Iterator<Item = Value>, total: usize) -> Value {
+pub(crate) fn summarize_day_zones(views: impl Iterator<Item = Value>, total: usize) -> Value {
     let mut zones: Vec<Value> = Vec::new();
     let mut differing = 0usize;
     for view in views {

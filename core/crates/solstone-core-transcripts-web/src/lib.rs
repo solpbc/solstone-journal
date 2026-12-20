@@ -19,6 +19,7 @@ mod assemble;
 mod attach;
 mod audio_capture;
 mod audio_speech;
+mod browser;
 mod calendar;
 mod capture_zone;
 mod counts_flight;
@@ -211,6 +212,19 @@ fn router_with_dependencies_and_speech(
         .route(
             "/app/transcripts/api/location/{day}",
             get(location::list_location_segments),
+        )
+        .route("/app/transcripts/api/browser/day/{day}", get(browser::day))
+        .route(
+            "/app/transcripts/api/browser/window/{day}",
+            get(browser::window),
+        )
+        .route(
+            "/app/transcripts/api/browser/compare/{day}",
+            get(browser::compare),
+        )
+        .route(
+            "/app/transcripts/api/browser/thumb/{day}/{stream}/{segment_key}",
+            get(browser::thumb),
         )
         .route("/app/transcripts/api/read/{day}", get(assemble::api_read))
         .route(

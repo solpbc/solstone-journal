@@ -47,6 +47,10 @@ pub enum OwnerReadRole {
     TranscriptsSegment,
     TranscriptsServeFile,
     TranscriptsLocation,
+    TranscriptsBrowserDay,
+    TranscriptsBrowserWindow,
+    TranscriptsBrowserCompare,
+    TranscriptsBrowserThumb,
     MapRoot,
     MapIndex,
     MapMonthStats,
@@ -122,6 +126,10 @@ impl OwnerReadRole {
         Self::TranscriptsSegment,
         Self::TranscriptsServeFile,
         Self::TranscriptsLocation,
+        Self::TranscriptsBrowserDay,
+        Self::TranscriptsBrowserWindow,
+        Self::TranscriptsBrowserCompare,
+        Self::TranscriptsBrowserThumb,
         Self::MapRoot,
         Self::MapIndex,
         Self::MapMonthStats,
@@ -209,6 +217,16 @@ impl OwnerReadRole {
             }
             Self::TranscriptsServeFile => "/app/transcripts/api/serve_file/20260901/mic.jsonl",
             Self::TranscriptsLocation => "/app/transcripts/api/location/20260901",
+            Self::TranscriptsBrowserDay => "/app/transcripts/api/browser/day/20260901",
+            Self::TranscriptsBrowserWindow => {
+                "/app/transcripts/api/browser/window/20260901?from_min=0&to_min=60"
+            }
+            Self::TranscriptsBrowserCompare => {
+                "/app/transcripts/api/browser/compare/20260901?from_min=0&to_min=60"
+            }
+            Self::TranscriptsBrowserThumb => {
+                "/app/transcripts/api/browser/thumb/20260901/photos/000000_0?file=original.jpg&w=160"
+            }
             Self::MapRoot => "/app/map/",
             Self::MapIndex => "/app/map/api/index",
             Self::MapMonthStats => "/app/map/api/stats/202609",

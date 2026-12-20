@@ -42,6 +42,22 @@ pub struct LocationSegmentRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LocationOnlySegment {
+    pub key: String,
+    pub stream: String,
+    pub stream_layout: SegmentLayout,
+    pub start: String,
+    pub end: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BrowserDayScan {
+    pub segments: Vec<DaySegment>,
+    pub location_only: Vec<LocationOnlySegment>,
+    pub holds_location: BTreeSet<(String, String)>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DaySegment {
     pub key: String,
     pub stream: String,
@@ -263,6 +279,110 @@ pub fn scan_day<S: SegmentSource>(
         slots_to_ranges(screen_slots.into_iter().collect()),
         segments,
     ))
+}
+
+/// Single-pass day scan returning both visible transcript segments and
+/// location-only segments, along with the set of `(stream, key)` identities
+/// holding a `location.jsonl` file.
+pub fn scan_day_with_location<S: SegmentSource>(
+    source: &S,
+    journal: &Path,
+    day: &str,
+    now: Timestamp,
+) -> Result<BrowserDayScan, HealthError> {
+    let day_path = solstone_core_journal_io::day_path(journal, day, false)?;
+    if !day_path.is_dir() {
+        return Ok(BrowserDayScan {
+            segments: Vec::new(),
+            location_only: Vec::new(),
+            holds_location: BTreeSet::new(),
+        });
+    }
+    let _day_date = solstone_core_time::parse_day(day)
+        .ok_or_else(|| HealthError::InvalidDay(day.to_owned()))?;
+    let mut segments = Vec::new();
+    let mut location_only = Vec::new();
+    let mut holds_location = BTreeSet::new();
+
+    for segment in source.segments(journal, day)? {
+        let Some(raw_name) = segment.name().to_str() else {
+            return Err(HealthError::UnrepresentableSegment {
+                path: segment.path().to_path_buf(),
+            });
+        };
+        let Some((times, end_seconds)) = segment_start_and_end_seconds(raw_name) else {
+            continue;
+        };
+        let (_start_seconds, start, end) = segment_start_and_end(times, end_seconds);
+        let parent_name = segment
+            .path()
+            .parent()
+            .and_then(Path::file_name)
+            .and_then(|name| name.to_str())
+            .unwrap_or_default();
+        let (data_state, modality_input_mtime_ms) =
+            detect_data_state_in(Some(journal), segment.path(), parent_name, now)?;
+        let types = timeline_types(&data_state);
+        let has_location = holds_location_file(segment.path());
+        if types.is_empty() && !has_location {
+            continue;
+        }
+        let stream = match segment.record_identity() {
+            Ok(identity) => identity.stream.to_owned(),
+            Err(SegmentIdentityError::NotUtf8 { path }) => {
+                return Err(HealthError::UnrepresentableSegment { path });
+            }
+            Err(SegmentIdentityError::AmbiguousNamedDefault { path }) => {
+                return Err(HealthError::AmbiguousNamedDefault { path });
+            }
+            Err(error) => return Err(HealthError::Identity(error)),
+        };
+        let stream_layout = match segment.stream() {
+            StreamLocation::Direct => SegmentLayout::Direct,
+            StreamLocation::Named(_) => SegmentLayout::Named,
+        };
+        if has_location {
+            holds_location.insert((stream.clone(), raw_name.to_owned()));
+        }
+        if types.is_empty() {
+            location_only.push(LocationOnlySegment {
+                key: raw_name.to_owned(),
+                stream,
+                stream_layout,
+                start,
+                end,
+            });
+        } else {
+            segments.push(DaySegment {
+                key: raw_name.to_owned(),
+                stream,
+                stream_layout,
+                start,
+                end,
+                types,
+                data_state,
+                modality_input_mtime_ms,
+            });
+        }
+    }
+
+    segments.sort_by(|left, right| {
+        left.start
+            .cmp(&right.start)
+            .then(left.stream.cmp(&right.stream))
+            .then(left.key.cmp(&right.key))
+    });
+    location_only.sort_by(|left, right| {
+        left.start
+            .cmp(&right.start)
+            .then(left.stream.cmp(&right.stream))
+            .then(left.key.cmp(&right.key))
+    });
+    Ok(BrowserDayScan {
+        segments,
+        location_only,
+        holds_location,
+    })
 }
 
 fn infer_journal_root(segment_path: &Path) -> Option<&Path> {
@@ -693,13 +813,22 @@ pub(crate) fn detect_data_state_in(
     let image_state = unclaimed_image_state(segment_path, stream_parent_name, now)?;
     // Include processing-only Photos in work discovery without exposing their
     // pixels through unclaimed_image_state, also used by transcript readers.
-    let (image, image_raw_paths) = if stream_parent_name == solstone_core_segment::PHOTOS_SOURCE
+    let is_bound_kept_photo = journal
+        .is_some_and(|root| solstone_core_segment::is_photos_stream(root, stream_parent_name))
+        && !solstone_core_segment::photo_observation::library_photo_is_private(segment_path)
+        && (segment_path
+            .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
+            .is_file()
+            || solstone_core_segment::photo_observation::read_photo_observation(segment_path)
+                .is_some());
+    let (image, image_raw_paths) = if (stream_parent_name == solstone_core_segment::PHOTOS_SOURCE
         && ((segment_path
             .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
             .is_file()
             && !solstone_core_segment::photo_observation::library_photo_is_private(segment_path))
             || solstone_core_segment::photo_observation::read_photo_observation(segment_path)
-                .is_some())
+                .is_some()))
+        || is_bound_kept_photo
     {
         // A published still remains useful while optional work, such as a
         // failed local face check, is due for another attempt.
