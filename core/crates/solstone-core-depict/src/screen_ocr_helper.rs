@@ -71,9 +71,14 @@ pub trait OcrWorker {
     fn recognize(&mut self, png: &[u8]) -> Result<Vec<RawOccurrence>, OcrFailure>;
 }
 
-/// Open the installed local reader for still-image callers outside a screen segment.
-pub fn installed_ocr_worker() -> Result<Option<Box<dyn OcrWorker>>, OcrFailure> {
-    ResolvedWorkerFactory::new(&InstalledHelperResolver).create()
+/// Open the installed local reader scoped to `journal_root` for still-image callers
+/// outside a screen segment (uses the journal's verified regional OCR pack when present
+/// and falls back cleanly to bundled `PP-OCRv6_tiny`).
+pub fn installed_ocr_worker_for_journal(
+    journal_root: &Path,
+) -> Result<Option<Box<dyn OcrWorker>>, OcrFailure> {
+    let resolver = JournalOcrResolver::for_journal(journal_root);
+    ResolvedWorkerFactory::new(&resolver).create()
 }
 
 /// Native text in the order reported by the local OCR reader.
@@ -186,6 +191,44 @@ pub trait HelperResolver {
 
 pub struct InstalledHelperResolver;
 
+/// Journal-scoped OCR helper resolver that attaches the journal's verified,
+/// lease-pinned regional OCR pack when installed and falls back cleanly to
+/// bundled `PP-OCRv6_tiny` on default locales, opt-out, or missing/corrupt packs.
+#[derive(Clone, Debug)]
+pub struct JournalOcrResolver {
+    journal_root: PathBuf,
+}
+
+impl JournalOcrResolver {
+    pub fn for_journal(journal_root: impl Into<PathBuf>) -> Self {
+        Self {
+            journal_root: journal_root.into(),
+        }
+    }
+
+    fn apply_regional_pack(&self, helper: ResolvedHelper) -> ResolvedHelper {
+        let Some(pack) = solstone_core_system::ocr_packs::resolve_regional_ocr_pack_for_journal(
+            &self.journal_root,
+        ) else {
+            return helper;
+        };
+        helper.with_regional_pack(
+            pack.pack_id,
+            pack.generation_dir,
+            pack.recognizer_sha256,
+            pack.dictionary_sha256,
+            pack.lease,
+        )
+    }
+}
+
+impl HelperResolver for JournalOcrResolver {
+    fn resolve(&self) -> Option<ResolvedHelper> {
+        let bundled = InstalledHelperResolver.resolve()?;
+        Some(self.apply_regional_pack(bundled))
+    }
+}
+
 #[derive(Deserialize)]
 struct ReadyRecipe {
     schema_version: u32,
@@ -275,6 +318,25 @@ impl<'a> ResolvedWorkerFactory<'a> {
         })
     }
 
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    pub fn from_executable_for_journal(
+        resolver: &'a JournalOcrResolver,
+        executable: &Path,
+    ) -> Result<Self, String> {
+        let bundle = solstone_core_installed_payload::resolve_screen_ocr_bundle_from_executable(
+            executable,
+            solstone_core_installed_payload::compiled_target(),
+            cfg!(target_env = "gnu"),
+        )
+        .map_err(|error| error.to_string())?;
+        let bundled = resolve_helper_bundle(bundle).ok_or("invalid screen OCR bundle")?;
+        let helper = resolver.apply_regional_pack(bundled);
+        Ok(Self {
+            resolver,
+            resolved: Some(Some(helper)),
+        })
+    }
+
     fn helper(&mut self) -> Option<ResolvedHelper> {
         self.resolved
             .get_or_insert_with(|| self.resolver.resolve())
@@ -293,7 +355,26 @@ impl OcrWorkerFactory for ResolvedWorkerFactory<'_> {
         let Some(helper) = self.helper() else {
             return Ok(None);
         };
-        ProcessWorker::launch(helper).map(|worker| Some(Box::new(worker) as Box<dyn OcrWorker>))
+        let had_regional_pack = helper.regional_pack.is_some();
+        match ProcessWorker::launch(helper) {
+            Ok(worker) => Ok(Some(Box::new(worker) as Box<dyn OcrWorker>)),
+            Err(err) if had_regional_pack => {
+                // If a regional pack fails helper startup verification (e.g. post-acquire
+                // file corruption), fall back cleanly to the bundled helper instead of
+                // breaking OCR while the pack manager surfaces the fault.
+                if let Some(bundled) = InstalledHelperResolver.resolve() {
+                    log::warn!(
+                        "regional OCR helper launch failed ({}); falling back to bundled OCR",
+                        err.code()
+                    );
+                    self.resolved = Some(Some(bundled.clone()));
+                    return ProcessWorker::launch(bundled)
+                        .map(|worker| Some(Box::new(worker) as Box<dyn OcrWorker>));
+                }
+                Err(err)
+            }
+            Err(err) => Err(err),
+        }
     }
 }
 

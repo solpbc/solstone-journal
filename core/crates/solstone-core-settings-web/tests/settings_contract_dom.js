@@ -4515,5 +4515,238 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(pEmpty.byId('notice-permission').hidden, true);
     pEmpty.leave();
   });
+
+  await test('profile OCR pack strip: default hidden, active lifecycle, preserved details across 3s poll, remove confirm + Escape, read-only omission, and language-switch race guard', async () => {
+    const BINDING = '11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff';
+    const dup = (v) => JSON.parse(JSON.stringify(v));
+    const baseAnswers = journal();
+
+    // 1. Default en-US: applicable=false keeps #ocrPackStatus hidden with zero notices fetches.
+    const enPage = await boot(env, '/app/settings/#profile', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/ocr-packs') return { applicable: false, read_only: false };
+        return baseAnswers(url, opts);
+      },
+    });
+    assert.strictEqual(enPage.byId('ocrPackStatus').hidden, true, 'default locale hides #ocrPackStatus');
+    assert.ok(!enPage.calls.some((c) => String(c.url).includes('/ocr-packs/notices/')), 'no notices fetch on default locale');
+    enPage.leave();
+
+    // 2. Active Telugu lifecycle: not_installed -> download -> downloading (3s poll preserves open details!) -> ready -> Escape + confirm remove (deferred + shared)
+    let currentOcr = {
+      applicable: true,
+      read_only: false,
+      pack_id: 'te',
+      language_tag: 'te',
+      size_bytes: 7909949,
+      total_bytes: 7909949,
+      downloaded_bytes: 0,
+      resumable_bytes: 0,
+      disk_used_bytes: 0,
+      reclaimable_bytes: 0,
+      auto_download: false,
+      shared_with_other_journals: false,
+      notice_available: true,
+      journal_binding_id: BINDING,
+      metered_connection: 'unmetered',
+      state: 'not_installed',
+      operation_id: null,
+    };
+    const ocrPosts = [];
+    const noticesGets = [];
+    let removeReply = { removed: true, pack_id: 'te', reclaimed_bytes: 0, deferred_reclaim: true, shared_with_other_journals: false };
+
+    const p = await boot(env, '/app/settings/#profile', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        const method = String(opts?.method || 'GET').toUpperCase();
+        if (u.pathname === '/app/settings/api/journal-language' && method === 'GET') {
+          return { selected: 'te', options: [{ tag: 'en-US', name: 'English' }, { tag: 'te', name: 'తెలుగు' }] };
+        }
+        if (u.pathname === '/app/settings/api/ocr-packs' && method === 'GET') {
+          return dup(currentOcr);
+        }
+        if (u.pathname === '/app/settings/api/ocr-packs/notices/te' && method === 'GET') {
+          noticesGets.push(u.pathname);
+          return { pack_id: 'te', language_tag: 'te', source: 'embedded_fallback', text: 'Apache-2.0 <script>alert(1)</script>' };
+        }
+        if (u.pathname.startsWith('/app/settings/api/ocr-packs/') && method === 'POST') {
+          const body = opts?.body ? JSON.parse(opts.body) : {};
+          ocrPosts.push({ url: u.pathname, body });
+          if (u.pathname.endsWith('/install')) {
+            currentOcr = { ...currentOcr, state: 'downloading', downloaded_bytes: 3950000, operation_id: 'op:ocr-1' };
+            return dup(currentOcr);
+          }
+          if (u.pathname.endsWith('/cancel')) {
+            return { status: 409, reason_code: 'stale_operation', error: 'stale' };
+          }
+          if (u.pathname.endsWith('/remove')) {
+            currentOcr = { ...currentOcr, state: 'removed', disk_used_bytes: 0, reclaimable_bytes: 0 };
+            return dup(removeReply);
+          }
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    const t = (id, args) => p.window.JournalI18n.render(id, args);
+
+    const strip = p.byId('ocrPackStatus');
+    const langField = p.byId('journalLanguageField');
+    assert.strictEqual(strip.hidden, false, '#ocrPackStatus shown for active te');
+    assert.strictEqual(strip.getAttribute('data-ocr-pack-tag'), 'te');
+    assert.strictEqual(strip.getAttribute('data-ocr-pack-state'), 'not_installed');
+    const siblings = langField.parentNode.children;
+    assert.strictEqual(siblings[siblings.indexOf(langField) + 1], strip, '#ocrPackStatus sits directly after #journalLanguageField');
+    assert.ok(strip.querySelector('[data-role="ocr-pack-body"]').textContent.includes('7.9 MB'), '1-decimal MB formatting renders 7.9 MB');
+
+    // Click download -> downloading with determinate progress and cancel button.
+    p.doc.dispatch(strip.querySelector('[data-ocr-action="download"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(ocrPosts[0].url, '/app/settings/api/ocr-packs/install');
+    assert.strictEqual(ocrPosts[0].body.expected_journal_binding_id, BINDING);
+    assert.strictEqual(strip.getAttribute('data-ocr-pack-state'), 'downloading');
+    const prog = strip.querySelector('progress[data-role="ocr-pack-progress"]');
+    assert.ok(prog && prog.getAttribute('value') === '3950000' && prog.getAttribute('max') === '7909949');
+    assert.ok(!prog.hasAttribute('aria-live'), 'progress never carries aria-live');
+
+    // Open offline attribution fold -> lazy fetch plain text, <pre tabindex="0" aria-label>, preserved across 3s poll tick!
+    assert.strictEqual(noticesGets.length, 0, '0 notices fetches while closed');
+    const noticesFold = strip.querySelector('details[data-role="ocr-pack-notices"]');
+    noticesFold.open = true;
+    p.doc.dispatch(noticesFold, { type: 'toggle' });
+    await settle();
+    assert.strictEqual(noticesGets.length, 1, '1 lazy notice fetch on open');
+    const pre = noticesFold.querySelector('pre.speech-pack-notices-text');
+    assert.ok(pre && pre.getAttribute('tabindex') === '0' && pre.getAttribute('aria-label'));
+    assert.strictEqual(noticesFold.querySelector('script'), null, 'notices rendered as plain text only');
+
+    // 3s poll tick updates progress bytes WITHOUT closing details or re-fetching notices!
+    currentOcr = { ...currentOcr, downloaded_bytes: 6000000 };
+    p.clock.advance(3100);
+    await settle();
+    assert.strictEqual(strip.querySelector('details[data-role="ocr-pack-notices"]'), noticesFold, 'details node preserved across poll tick');
+    assert.strictEqual(noticesFold.open, true, 'expanded details stays open across 3s poll');
+    assert.strictEqual(strip.querySelector('progress').getAttribute('value'), '6000000');
+
+    // Transition to ready -> inline 3-beat remove confirm + Escape returns focus + deferred_reclaim receipt!
+    currentOcr = { ...currentOcr, state: 'ready', disk_used_bytes: 7909949, reclaimable_bytes: 7909949, operation_id: null };
+    p.clock.advance(3100);
+    await settle();
+    assert.strictEqual(strip.getAttribute('data-ocr-pack-state'), 'ready');
+    assert.ok(strip.classList.contains('speech-readiness-card--ready'));
+
+    p.doc.dispatch(strip.querySelector('[data-ocr-action="open-remove"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(p.doc.activeElement, strip.querySelector('[data-ocr-action="cancel-remove"]'), 'open remove focuses keep button');
+    p.doc.dispatch(strip.querySelector('[data-role="ocr-pack-remove-confirm"]'), { type: 'keydown', key: 'Escape' });
+    await settle();
+    assert.strictEqual(p.doc.activeElement, strip.querySelector('[data-ocr-action="open-remove"]'), 'Escape returns focus to remove button');
+
+    p.doc.dispatch(strip.querySelector('[data-ocr-action="open-remove"]'), { type: 'click' });
+    await settle();
+    p.doc.dispatch(strip.querySelector('[data-ocr-action="confirm-remove"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      strip.querySelector('[data-role="ocr-pack-status"]').textContent,
+      t('journal.window.settings.ocr.packs.receipt.removed.deferred', [['language', 'తెలుగు']]),
+    );
+    assert.strictEqual(strip.getAttribute('data-ocr-pack-state'), 'removed');
+
+    // Language switch via real #field-journal-language change event hides strip and rescues focus!
+    strip.querySelector('[data-ocr-action="download"]').focus();
+    currentOcr = { applicable: false, read_only: false };
+    const langSelect = p.byId('field-journal-language');
+    langSelect.value = 'en-US';
+    p.doc.dispatch(langSelect, { type: 'change' });
+    p.clock.advance(600);
+    await settle();
+    assert.strictEqual(strip.hidden, true, 'switching to en-US hides #ocrPackStatus');
+    assert.strictEqual(p.doc.activeElement, langSelect, 'hiding strip rescues focus to #field-journal-language');
+    p.leave();
+
+    // 3. Low-disk with available_bytes: null uses unknown.free variant (never false 0 MB!)
+    const lowDiskPage = await boot(env, '/app/settings/#profile', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/ocr-packs') {
+          return {
+            applicable: true,
+            read_only: false,
+            pack_id: 'te',
+            language_tag: 'te',
+            size_bytes: 7909949,
+            total_bytes: 7909949,
+            required_bytes: 20000000,
+            available_bytes: null,
+            state: 'low_disk',
+            notice_available: true,
+            journal_binding_id: BINDING,
+          };
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    assert.strictEqual(
+      lowDiskPage.byId('ocrPackStatus').querySelector('[data-role="ocr-pack-body"]').textContent,
+      t('journal.window.settings.ocr.packs.state.low.disk.unknown.free', [['required', '20.0 MB'], ['language', 'తెలుగు']]),
+    );
+    lowDiskPage.leave();
+
+    // 4. Offline with auto_download: false uses manual copy (never promises auto-retry)
+    const manualOfflinePage = await boot(env, '/app/settings/#profile', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/ocr-packs') {
+          return {
+            applicable: true,
+            read_only: false,
+            pack_id: 'te',
+            language_tag: 'te',
+            size_bytes: 7909949,
+            total_bytes: 7909949,
+            resumable_bytes: 1500000,
+            auto_download: false,
+            state: 'offline',
+            notice_available: true,
+            journal_binding_id: BINDING,
+          };
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    assert.strictEqual(
+      manualOfflinePage.byId('ocrPackStatus').querySelector('[data-role="ocr-pack-body"]').textContent,
+      t('journal.window.settings.ocr.packs.state.offline.manual', [['saved', '1.5 MB']]),
+    );
+    manualOfflinePage.leave();
+
+    // 5. Read-only mode: renders honest status + offline notices fold, omits ALL mutating buttons!
+    const roPage = await boot(env, '/app/settings/#profile', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/ocr-packs') {
+          return {
+            applicable: true,
+            read_only: true,
+            pack_id: 'hi',
+            language_tag: 'hi',
+            size_bytes: 7897077,
+            total_bytes: 7897077,
+            disk_used_bytes: 7897077,
+            state: 'ready',
+            notice_available: true,
+            journal_binding_id: BINDING,
+          };
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    const roStrip = roPage.byId('ocrPackStatus');
+    assert.strictEqual(roStrip.hidden, false);
+    assert.strictEqual(roStrip.querySelectorAll('[data-ocr-action]').length, 0, 'read-only omits all mutating buttons');
+    assert.ok(roStrip.querySelector('details[data-role="ocr-pack-notices"]'), 'read-only keeps offline notices readable');
+    roPage.leave();
+  });
   return cases;
 };

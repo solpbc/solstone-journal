@@ -472,6 +472,29 @@ impl HostOcrPackManager {
 
         // Check active in-flight job paired with install.lock liveness.
         let install_live = lock_is_held(self.paths.install_lock_target()).unwrap_or(false);
+        // Portable opt-out takes precedence over absent, shared, or another journal's in-flight transfer.
+        if policy.is_disabled(pack_id) {
+            return Ok(OcrPackSnapshot {
+                pack_id: pack.pack_id.clone(),
+                unit: pack.unit.clone(),
+                revision: pack.revision.clone(),
+                state: OcrPackState::Removed,
+                operation_id: None,
+                downloaded_bytes: 0,
+                total_bytes,
+                resumable_bytes,
+                disk_used_bytes: 0,
+                required_bytes: None,
+                available_bytes: None,
+                shared_with_other_journals,
+                reclaimable_bytes: 0,
+                journal_binding_id: scope.journal_binding_id.clone(),
+                metered_connection,
+                notices_available: true,
+                reason_code: None,
+            });
+        }
+
         let active_job = if install_live {
             read_job_read_only(&self.paths).filter(|job| job.pack_id == pack_id)
         } else {
@@ -490,29 +513,6 @@ impl HostOcrPackManager {
                 state,
                 operation_id: Some(job.operation_id),
                 downloaded_bytes: job.downloaded_bytes.max(resumable_bytes).min(total_bytes),
-                total_bytes,
-                resumable_bytes,
-                disk_used_bytes: 0,
-                required_bytes: None,
-                available_bytes: None,
-                shared_with_other_journals,
-                reclaimable_bytes: 0,
-                journal_binding_id: scope.journal_binding_id.clone(),
-                metered_connection,
-                notices_available: true,
-                reason_code: None,
-            });
-        }
-
-        // Portable opt-out takes precedence over absent/shared state for this journal.
-        if policy.is_disabled(pack_id) {
-            return Ok(OcrPackSnapshot {
-                pack_id: pack.pack_id.clone(),
-                unit: pack.unit.clone(),
-                revision: pack.revision.clone(),
-                state: OcrPackState::Removed,
-                operation_id: None,
-                downloaded_bytes: 0,
                 total_bytes,
                 resumable_bytes,
                 disk_used_bytes: 0,
@@ -582,8 +582,12 @@ impl HostOcrPackManager {
             }
         }
 
-        // Surface durable recorded failures distinctly.
-        if let Some(failure) = record.and_then(|rec| rec.last_failure.as_ref()) {
+        // Surface durable recorded failures distinctly, except a stale MeteredHold once the
+        // host is no longer on a metered connection (so unmetered recovery is never pinned).
+        if let Some(failure) = record.and_then(|rec| rec.last_failure.as_ref())
+            && !(failure.kind == FailureKind::MeteredHold
+                && metered_connection != MeteredConnectionState::Metered)
+        {
             let (state, required_bytes, available_bytes) = match failure.kind {
                 FailureKind::MeteredHold => (OcrPackState::WaitingMetered, None, None),
                 FailureKind::Offline => (OcrPackState::Offline, None, None),

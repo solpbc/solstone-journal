@@ -624,7 +624,7 @@ pub fn run_segment(
     screen: &Path,
     stop: &dyn Fn() -> bool,
 ) -> PassResult<PassStats> {
-    let resolver = screen_ocr::InstalledHelperResolver;
+    let resolver = screen_ocr::JournalOcrResolver::for_journal(journal);
     let mut ocr = screen_ocr::ResolvedWorkerFactory::new(&resolver);
     run_segment_with_ocr_classified(
         journal,
@@ -646,7 +646,7 @@ pub fn run_segment_with_lease(
     stop: &dyn Fn() -> bool,
     lease: solstone_core_segment::face_backfill::ModelLease,
 ) -> Result<PassStats, FacePassError> {
-    let resolver = screen_ocr::InstalledHelperResolver;
+    let resolver = screen_ocr::JournalOcrResolver::for_journal(journal);
     let mut ocr = screen_ocr::ResolvedWorkerFactory::new(&resolver);
     run_segment_with_ocr_classified(
         journal,
@@ -677,8 +677,9 @@ pub fn run_segment_using_payload(
     executable: &Path,
     stop: &dyn Fn() -> bool,
 ) -> PassResult<PassStats> {
-    let resolver = screen_ocr::InstalledHelperResolver;
-    let mut ocr = screen_ocr::ResolvedWorkerFactory::from_executable(&resolver, executable)?;
+    let resolver = screen_ocr::JournalOcrResolver::for_journal(journal);
+    let mut ocr =
+        screen_ocr::ResolvedWorkerFactory::from_executable_for_journal(&resolver, executable)?;
     run_segment_with_ocr_classified(
         journal,
         video,

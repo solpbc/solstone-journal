@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: meta failed.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (meta failed).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e70f67ceb31e9e0400c15810039f19720229c7eb224077d113fb39a7cf5c4a7c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state low disk.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state low disk).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "required",
+      "type": "string"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "free",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d7514f7383882ad332d4d521efa74dcca5beb51063373242e636ad3122744c16",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

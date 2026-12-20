@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: remove confirm opt out.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (remove confirm opt out).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "686d89e2776a5e30e705f911080a9daa5a86a3cf8b1ad693501669f1d3f562d2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

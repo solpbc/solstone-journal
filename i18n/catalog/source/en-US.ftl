@@ -32403,3 +32403,159 @@ journal.window.transcripts.transaction.failed = your journal couldn't summarize 
 journal.window.transcripts.transaction.retry = couldn't load these transactions. close and reopen the details to try again.
 
 journal.window.transcripts.transaction.mixed = time unknown for some transactions
+
+journal.window.settings.ocr.packs.title = { $language } screen and PDF text
+
+journal.window.settings.ocr.packs.state.ready = ready on your journal's computer ({ $disk_used }). works offline for { $language } screen text and scanned PDFs.
+
+journal.window.settings.ocr.packs.state.downloading = downloading { $language } screen and PDF text files on your journal's computer ({ $received } of { $total }).
+
+journal.window.settings.ocr.packs.state.downloading.received.only = downloading { $language } screen and PDF text files on your journal's computer ({ $received } downloaded).
+
+journal.window.settings.ocr.packs.state.downloading.preparing = preparing { $language } screen and PDF text files on your journal's computer…
+
+journal.window.settings.ocr.packs.state.verifying = checking { $language } screen and PDF text files on your journal's computer…
+
+journal.window.settings.ocr.packs.state.waiting.metered = paused on a metered connection on your journal's computer (about { $size }).
+
+journal.window.settings.ocr.packs.state.offline = paused: your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). it will try again automatically.
+
+journal.window.settings.ocr.packs.state.offline.zero.saved = paused: your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+journal.window.settings.ocr.packs.state.offline.manual = paused: your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). retry when your journal's computer is back online.
+
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = paused: your journal's computer couldn't reach updates.solstone.app. retry when your journal's computer is back online.
+
+journal.window.settings.ocr.packs.state.failed = couldn't prepare { $language } screen and PDF text files on your journal's computer.
+
+journal.window.settings.ocr.packs.state.low.disk = your journal's computer needs about { $required } free for { $language } screen and PDF text files ({ $free } free right now).
+
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = couldn't check free space on your journal's computer; needs about { $required } free for { $language } screen and PDF text files.
+
+journal.window.settings.ocr.packs.state.removed = { $language } screen and PDF text files were turned off for this journal.
+
+journal.window.settings.ocr.packs.state.not.installed.auto = { $language } screen and PDF text files aren't installed on your journal's computer yet (about { $size }).
+
+journal.window.settings.ocr.packs.state.not.installed.manual = { $language } screen and PDF text files aren't installed on your journal's computer yet (about { $size }).
+
+journal.window.settings.ocr.packs.state.unknown = couldn't check { $language } screen and PDF text files on your journal's computer right now.
+
+journal.window.settings.ocr.packs.meta.downloading = your journal keeps working while this finishes. nothing downloads to other devices you view your journal from, and you don't need to keep this page open.
+
+journal.window.settings.ocr.packs.meta.waiting.metered = connect it to an unmetered network and choose download here, or choose download anyway now. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+journal.window.settings.ocr.packs.meta.fallback = until these files are ready, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+journal.window.settings.ocr.packs.meta.failed = retry to repair the download. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+journal.window.settings.ocr.packs.meta.low.disk = free up space on your journal's computer, then retry. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+journal.window.settings.ocr.packs.meta.removed = automatic downloads won't bring them back unless you download them here (about { $size }). without them, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+journal.window.settings.ocr.packs.meta.not.installed.auto = your journal's computer downloads them automatically in the background. nothing downloads to other devices you view your journal from.
+
+journal.window.settings.ocr.packs.meta.not.installed.manual = automatic downloads are off for this journal. download them so new { $language } screen text and scanned PDFs are searchable.
+
+journal.window.settings.ocr.packs.meta.shared.journal = these files are also used by another journal on your journal's computer.
+
+journal.window.settings.ocr.packs.action.download = download
+
+journal.window.settings.ocr.packs.action.download.anyway = download anyway
+
+journal.window.settings.ocr.packs.action.retry = retry
+
+journal.window.settings.ocr.packs.action.cancel = cancel download
+
+journal.window.settings.ocr.packs.action.remove = remove
+
+journal.window.settings.ocr.packs.action.try.again = try again
+
+journal.window.settings.ocr.packs.action.notices = attribution and licenses
+
+journal.window.settings.ocr.packs.notices.origin = these files download from updates.solstone.app, operated by sol pbc; those requests leave the same kind of logs as visiting any website. no screens, PDFs, or journal identifiers are sent.
+
+journal.window.settings.ocr.packs.notices.region.label = { $language } attribution and licenses
+
+journal.window.settings.ocr.packs.remove.confirm.title = remove { $language } screen and PDF text files?
+
+journal.window.settings.ocr.packs.remove.confirm.safe = your screens, PDFs, and existing searchable text stay untouched.
+
+journal.window.settings.ocr.packs.remove.confirm.frees = removes { $language } screen and PDF text files and frees about { $reclaimable } on your journal's computer.
+
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = turns off { $language } screen and PDF text for this journal. the shared { $pack_size } files stay on disk (0 MB freed) because another journal on your journal's computer still uses them.
+
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = turns off { $language } screen and PDF text for this journal (0 MB freed).
+
+journal.window.settings.ocr.packs.remove.confirm.opt.out = automatic downloads won't reinstall them until you choose download here. without them, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+journal.window.settings.ocr.packs.remove.confirm.commit = remove { $language } files
+
+journal.window.settings.ocr.packs.remove.confirm.keep = keep { $language } files
+
+journal.window.settings.ocr.packs.receipt.download.started = started downloading { $language } screen and PDF text files on your journal's computer.
+
+journal.window.settings.ocr.packs.receipt.ready = { $language } screen and PDF text files are ready on your journal's computer.
+
+journal.window.settings.ocr.packs.receipt.cancelled = download cancelled. automatic downloads are off for { $language } screen and PDF text in this journal.
+
+journal.window.settings.ocr.packs.receipt.removed.freed = removed { $language } screen and PDF text files and freed about { $reclaimable } on your journal's computer.
+
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = turned off { $language } screen and PDF text for this journal (0 MB freed; another journal on your journal's computer still uses the shared { $pack_size } files).
+
+journal.window.settings.ocr.packs.receipt.removed.shared = turned off { $language } screen and PDF text for this journal (0 MB freed).
+
+journal.window.settings.ocr.packs.receipt.removed.deferred = turned off { $language } screen and PDF text for this journal. your journal's computer will free the space next time your journal restarts.
+
+journal.window.settings.ocr.packs.error.stale.operation = that download changed before your request arrived. refreshed with the latest status.
+
+journal.window.settings.ocr.packs.error.journal.changed = this settings view was showing a different journal. refreshed with the latest status.
+
+journal.window.settings.ocr.packs.error.metered.hold = your journal's computer is on a metered connection. choose download anyway to run this download now.
+
+journal.window.settings.ocr.packs.error.low.disk = not enough free space on your journal's computer for { $language } screen and PDF text files. free up space there, then retry.
+
+journal.window.settings.ocr.packs.error.busy = your journal's computer is busy with these files right now. try again in a moment.
+
+journal.window.settings.ocr.packs.error.unavailable = couldn't reach screen and PDF text controls on your journal's computer right now. try again in a moment.
+
+journal.window.settings.ocr.packs.error.notices.unavailable = couldn't load attribution and licenses right now.
+
+journal.window.health.ocr.packs.row.title = { $language } screen and PDF text files
+
+journal.window.health.ocr.packs.state.downloading = downloading { $language } screen and PDF text files
+
+journal.window.health.ocr.packs.state.downloading.received.only = downloading { $language } screen and PDF text files ({ $received } downloaded)
+
+journal.window.health.ocr.packs.state.verifying = checking { $language } screen and PDF text files
+
+journal.window.health.ocr.packs.state.waiting.metered = { $language } text download paused on metered network
+
+journal.window.health.ocr.packs.state.offline = waiting to retry { $language } text download
+
+journal.window.health.ocr.packs.state.offline.manual = couldn't reach updates.solstone.app for { $language } text files
+
+journal.window.health.ocr.packs.state.low.disk = not enough free space for { $language } screen and PDF text files
+
+journal.window.health.ocr.packs.state.failed = { $language } screen and PDF text download couldn't finish
+
+journal.window.health.ocr.packs.state.unknown = couldn't check { $language } screen and PDF text files
+
+journal.window.health.ocr.packs.explanation.waiting.metered = automatic downloads pause when your journal's computer is on a metered connection. connect it to an unmetered network and start the download in profile settings, or choose download anyway there.
+
+journal.window.health.ocr.packs.explanation.offline = your journal's computer couldn't reach updates.solstone.app. { $saved } saved so far; it will try again automatically.
+
+journal.window.health.ocr.packs.explanation.offline.zero.saved = your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+journal.window.health.ocr.packs.explanation.offline.manual = { $saved } saved so far. open profile settings to retry once your journal's computer is back online.
+
+journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = open profile settings to retry once your journal's computer is back online.
+
+journal.window.health.ocr.packs.explanation.low.disk = your journal's computer needs about { $required } free ({ $free } free right now). free up space there, then retry in profile settings.
+
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = couldn't check free space on your journal's computer; needs about { $required } free. check free space there, then retry in profile settings.
+
+journal.window.health.ocr.packs.explanation.failed = open profile settings to retry.
+
+journal.window.health.ocr.packs.explanation.unknown = local status for { $language } couldn't be read right now.
+
+journal.window.health.ocr.packs.open.settings = open profile settings

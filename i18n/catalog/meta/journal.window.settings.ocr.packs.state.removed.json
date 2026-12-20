@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state removed.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state removed).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b1980f28ad7a671d971a3c237912ef7716b895ac07d8cb8ac9c30cd62caea39f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: meta downloading.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (meta downloading).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "76231dae51d1872716d765cfb5ce07bb816a73f4e48c65a5fe014fde5d73a87c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

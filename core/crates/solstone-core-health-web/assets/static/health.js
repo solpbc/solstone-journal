@@ -1087,12 +1087,347 @@
     }
   }
 
+  const OCR_PACK_AUTONYMS = Object.freeze({
+    hi: 'हिन्दी',
+    te: 'తెలుగు',
+    th: 'ไทย',
+    my: 'မြန်မာ',
+  });
+
+  function formatOcrPackBytes(bytes) {
+    const n = Number(bytes);
+    if (!Number.isFinite(n) || n < 0) return '';
+    if (n === 0) return '0 MB';
+    if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+    if (n >= 1e8) return `${Math.round(n / 1e6)} MB`;
+    if (n >= 1e6) return `${(n / 1e6).toFixed(1)} MB`;
+    if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
+    return `${Math.round(n)} B`;
+  }
+
+  function resolveOcrPackTagAndAutonym(payload) {
+    const raw = String(payload?.language_tag || payload?.tag || '').trim();
+    const base = raw ? raw.split('-')[0].toLowerCase() : '';
+    const tag = OCR_PACK_AUTONYMS[raw]
+      ? raw
+      : OCR_PACK_AUTONYMS[base]
+        ? base
+        : (payload?.pack_id === 'devanagari' ? 'hi' : (raw || String(payload?.pack_id || '')));
+    const autonym = OCR_PACK_AUTONYMS[tag] || tag;
+    return { tag, autonym };
+  }
+
+  function validOcrPackHealth(payload) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+    if (typeof payload.applicable !== 'boolean') return false;
+    if (payload.applicable && typeof payload.visible !== 'boolean') return false;
+    return true;
+  }
+
+  let ocrPackReadPending = false;
+  let ocrPackApplicableLatched = false;
+  let ocrPackLatchedLangTag = '';
+  let ocrPackAttempt = 0;
+  let ocrPackPollTimer = null;
+  let ocrPackLastTransition = '';
+
+  function stopOcrPackPoller() {
+    if (ocrPackPollTimer) {
+      clearInterval(ocrPackPollTimer);
+      ocrPackPollTimer = null;
+    }
+  }
+
+  function syncOcrPackPoller(state) {
+    const active = state === 'downloading' || state === 'verifying';
+    const card = document.getElementById('brain');
+    if (active && card?.isConnected && !document.hidden) {
+      if (!ocrPackPollTimer) {
+        ocrPackPollTimer = setInterval(() => loadOcrPackHealth(), 3000);
+      }
+    } else {
+      stopOcrPackPoller();
+    }
+  }
+
+  function ensureOcrPackHealthHost() {
+    let host = document.getElementById('ocrPackHealthStatus');
+    if (!host) {
+      const brainCard = document.getElementById('brain');
+      if (!brainCard) return null;
+      host = document.createElement('div');
+      host.id = 'ocrPackHealthStatus';
+      host.hidden = true;
+      const live = document.createElement('p');
+      live.id = 'ocrPackHealthLive';
+      live.className = 'sr-only';
+      live.setAttribute('role', 'status');
+      live.setAttribute('aria-live', 'polite');
+      live.setAttribute('aria-atomic', 'true');
+      const rowWrap = document.createElement('div');
+      rowWrap.id = 'ocrPackHealthRow';
+      host.appendChild(live);
+      host.appendChild(rowWrap);
+      const speechPacksEl = document.getElementById('speechPacksStatus');
+      if (speechPacksEl && speechPacksEl.parentNode === brainCard) {
+        brainCard.insertBefore(host, speechPacksEl.nextSibling);
+      } else {
+        brainCard.appendChild(host);
+      }
+    }
+    return host;
+  }
+
+  function hideOcrPackHealth() {
+    stopOcrPackPoller();
+    const host = document.getElementById('ocrPackHealthStatus');
+    if (!host) return;
+    if (document.activeElement?.closest('#ocrPackHealthStatus') === host) {
+      const target = document.querySelector('#brain .card-title') || document.getElementById('brainHealthStatus');
+      if (target) {
+        target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      }
+    }
+    host.hidden = true;
+    const rowWrap = document.getElementById('ocrPackHealthRow');
+    if (rowWrap) rowWrap.replaceChildren();
+    ocrPackLastTransition = '';
+  }
+
+  function renderOcrPackHealth(payload) {
+    const brainCard = document.getElementById('brain');
+    const host = ensureOcrPackHealthHost();
+    if (!brainCard || !host) return;
+
+    const state = String(payload?.state || 'unknown');
+    if (state === 'ready' || state === 'removed' || state === 'not_installed') {
+      hideOcrPackHealth();
+      return;
+    }
+
+    const { tag, autonym } = resolveOcrPackTagAndAutonym(payload);
+    const isCalm = state === 'downloading'
+      || state === 'verifying'
+      || state === 'waiting_metered'
+      || state === 'offline';
+    const toneClass = isCalm ? 'speech-packs-tone-calm' : 'speech-packs-tone-unavailable';
+
+    const row = document.createElement('div');
+    row.className = `speech-packs-item ${toneClass} ocr-pack-health-item`;
+    row.setAttribute('role', 'group');
+    row.setAttribute('data-ocr-pack-tag', tag);
+    row.setAttribute('data-ocr-pack-state', state);
+    if (autonym) {
+      row.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.ocr.packs.row.title', [['language', autonym]]));
+    }
+
+    const stateP = document.createElement('p');
+    stateP.className = 'speech-packs-state';
+    stateP.setAttribute('data-role', 'ocr-health-state');
+
+    const expP = document.createElement('p');
+    expP.className = 'speech-packs-explanation';
+    expP.setAttribute('data-role', 'ocr-health-explanation');
+    let hasExplanation = false;
+    let progressEl = null;
+    let announceText = '';
+
+    const received = Number(payload?.downloaded_bytes || 0);
+    const total = Number(payload?.total_bytes || payload?.size_bytes || 0);
+    const saved = Number(payload?.resumable_bytes || received || 0);
+    const autoDownload = payload?.auto_download !== false;
+
+    if (state === 'downloading') {
+      if (received > 0 && total > 0) {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.downloading', [], tag, autonym);
+        const recStr = formatOcrPackBytes(received);
+        const totStr = formatOcrPackBytes(total);
+        expP.textContent = window.JournalI18n.render('journal.window.health.speech.setup.download.bytes', [['received', recStr], ['total', totStr]]);
+        hasExplanation = true;
+        progressEl = document.createElement('progress');
+        progressEl.className = 'speech-packs-progress';
+        progressEl.setAttribute('value', String(received));
+        progressEl.setAttribute('max', String(total));
+        progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.ocr.packs.state.downloading', [['language', autonym]]));
+        progressEl.setAttribute('aria-valuetext', `${recStr} / ${totStr}`);
+      } else if (received > 0) {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.downloading.received.only', [['received', formatOcrPackBytes(received)]], tag, autonym);
+        progressEl = document.createElement('progress');
+        progressEl.className = 'speech-packs-progress';
+        progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.ocr.packs.state.downloading', [['language', autonym]]));
+      } else {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.downloading', [], tag, autonym);
+        progressEl = document.createElement('progress');
+        progressEl.className = 'speech-packs-progress';
+        progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.ocr.packs.state.downloading', [['language', autonym]]));
+      }
+      announceText = window.JournalI18n.render('journal.window.health.ocr.packs.state.downloading', [['language', autonym]]);
+    } else if (state === 'verifying') {
+      renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.verifying', [], tag, autonym);
+      progressEl = document.createElement('progress');
+      progressEl.className = 'speech-packs-progress';
+      progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.ocr.packs.state.verifying', [['language', autonym]]));
+      announceText = window.JournalI18n.render('journal.window.health.ocr.packs.state.verifying', [['language', autonym]]);
+    } else if (state === 'waiting_metered') {
+      renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.waiting.metered', [], tag, autonym);
+      expP.textContent = window.JournalI18n.render('journal.window.health.ocr.packs.explanation.waiting.metered');
+      hasExplanation = true;
+      announceText = window.JournalI18n.render('journal.window.health.ocr.packs.state.waiting.metered', [['language', autonym]]);
+    } else if (state === 'offline') {
+      if (!autoDownload) {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.offline.manual', [], tag, autonym);
+        expP.textContent = saved > 0
+          ? window.JournalI18n.render('journal.window.health.ocr.packs.explanation.offline.manual', [['saved', formatOcrPackBytes(saved)]])
+          : window.JournalI18n.render('journal.window.health.ocr.packs.explanation.offline.manual.zero.saved');
+        announceText = window.JournalI18n.render('journal.window.health.ocr.packs.state.offline.manual', [['language', autonym]]);
+      } else {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.offline', [], tag, autonym);
+        expP.textContent = saved > 0
+          ? window.JournalI18n.render('journal.window.health.ocr.packs.explanation.offline', [['saved', formatOcrPackBytes(saved)]])
+          : window.JournalI18n.render('journal.window.health.ocr.packs.explanation.offline.zero.saved');
+        announceText = window.JournalI18n.render('journal.window.health.ocr.packs.state.offline', [['language', autonym]]);
+      }
+      hasExplanation = true;
+    } else if (state === 'low_disk') {
+      renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.low.disk', [], tag, autonym);
+      const reqStr = formatOcrPackBytes(payload?.required_bytes ?? total);
+      const hasFree = payload?.available_bytes != null && Number.isFinite(Number(payload.available_bytes));
+      expP.textContent = hasFree
+        ? window.JournalI18n.render('journal.window.health.ocr.packs.explanation.low.disk', [
+            ['required', reqStr],
+            ['free', formatOcrPackBytes(payload.available_bytes)],
+          ])
+        : window.JournalI18n.render('journal.window.health.ocr.packs.explanation.low.disk.unknown.free', [
+            ['required', reqStr],
+          ]);
+      hasExplanation = true;
+      announceText = window.JournalI18n.render('journal.window.health.ocr.packs.state.low.disk', [['language', autonym]]);
+    } else if (state === 'failed') {
+      renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.failed', [], tag, autonym);
+      expP.textContent = window.JournalI18n.render('journal.window.health.ocr.packs.explanation.failed');
+      hasExplanation = true;
+      announceText = window.JournalI18n.render('journal.window.health.ocr.packs.state.failed', [['language', autonym]]);
+    } else {
+      renderSpeechPackMarkup(stateP, 'journal.window.health.ocr.packs.state.unknown', [], tag, autonym);
+      renderSpeechPackMarkup(expP, 'journal.window.health.ocr.packs.explanation.unknown', [], tag, autonym);
+      hasExplanation = true;
+      announceText = window.JournalI18n.render('journal.window.health.ocr.packs.state.unknown', [['language', autonym]]);
+    }
+
+    row.appendChild(stateP);
+    if (hasExplanation) row.appendChild(expP);
+    if (progressEl) row.appendChild(progressEl);
+
+    const linksDiv = document.createElement('div');
+    linksDiv.className = 'speech-packs-links';
+    const settingsLink = document.createElement('a');
+    settingsLink.className = 'speech-packs-link';
+    settingsLink.setAttribute('href', '/app/settings/#profile');
+    settingsLink.setAttribute('data-role', 'open-profile-settings');
+    settingsLink.textContent = window.JournalI18n.render('journal.window.health.ocr.packs.open.settings');
+    linksDiv.appendChild(settingsLink);
+    row.appendChild(linksDiv);
+
+    const rowWrap = document.getElementById('ocrPackHealthRow') || host;
+    rowWrap.replaceChildren(row);
+    host.hidden = false;
+
+    const transitionToken = `${tag}|${state}`;
+    const liveEl = document.getElementById('ocrPackHealthLive');
+    if (liveEl && ocrPackLastTransition !== transitionToken) {
+      ocrPackLastTransition = transitionToken;
+      if (announceText) liveEl.textContent = announceText;
+    }
+    syncOcrPackPoller(state);
+  }
+
+  async function loadOcrPackHealth() {
+    const card = document.getElementById('brain');
+    if (!card?.isConnected || document.hidden || ocrPackReadPending) return;
+    ocrPackReadPending = true;
+    const attempt = ++ocrPackAttempt;
+    let settled = false;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+      if (settled || attempt !== ocrPackAttempt) return;
+      settled = true;
+      controller.abort();
+      ocrPackReadPending = false;
+      if (!card.isConnected) return;
+      if (ocrPackApplicableLatched) {
+        renderOcrPackHealth({
+          applicable: true,
+          visible: true,
+          language_tag: ocrPackLatchedLangTag || 'hi',
+          state: 'unknown',
+        });
+      }
+    }, 10000);
+
+    try {
+      const payload = await getJson('/app/health/api/ocr-packs', { signal: controller.signal });
+      if (settled || attempt !== ocrPackAttempt) return;
+      if (!card.isConnected) return;
+      if (!validOcrPackHealth(payload)) {
+        throw new Error('invalid ocr-packs payload');
+      }
+      settled = true;
+      clearTimeout(timeout);
+      ocrPackReadPending = false;
+
+      if (payload.applicable === false) {
+        ocrPackApplicableLatched = false;
+        ocrPackLatchedLangTag = '';
+        hideOcrPackHealth();
+        return;
+      }
+
+      ocrPackApplicableLatched = true;
+      if (payload.language_tag) ocrPackLatchedLangTag = String(payload.language_tag);
+      if (payload.visible === false) {
+        hideOcrPackHealth();
+        return;
+      }
+
+      renderOcrPackHealth(payload);
+    } catch (error) {
+      if (settled || attempt !== ocrPackAttempt) return;
+      settled = true;
+      clearTimeout(timeout);
+      ocrPackReadPending = false;
+      if (!card.isConnected) return;
+      const isNotFound = Number(error?.status) === 404 || String(error?.message || '').includes('404');
+      if (isNotFound && !ocrPackApplicableLatched) {
+        hideOcrPackHealth();
+        return;
+      }
+      logHealthError(error, 'ocr packs fetch failed');
+      if (ocrPackApplicableLatched) {
+        renderOcrPackHealth({
+          applicable: true,
+          visible: true,
+          language_tag: ocrPackLatchedLangTag || 'hi',
+          state: 'unknown',
+        });
+      } else {
+        hideOcrPackHealth();
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (attempt === ocrPackAttempt && !settled) {
+        ocrPackReadPending = false;
+      }
+    }
+  }
+
   function refreshStatusReads() {
     loadLocalPrograms();
     loadRegisteredClients();
     loadBackupStatus();
     loadSpeechSetup();
     loadSpeechPacks();
+    loadOcrPackHealth();
   }
 
   function clearHealthStateError() {
@@ -6477,6 +6812,7 @@
       clearInterval(registeredClientsTimer);
       registeredClientsTimer = null;
       stopSpeechPacksPoller();
+      stopOcrPackPoller();
       if (elapsedTimer) {
         clearInterval(elapsedTimer);
         elapsedTimer = null;

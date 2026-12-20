@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state downloading preparing.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state downloading preparing).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "75ebc06dc5a26d367b11af4116f95cfd41a84e9325f044e3d421c6f8142da1b5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

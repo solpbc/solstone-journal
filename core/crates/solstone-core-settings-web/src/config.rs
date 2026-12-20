@@ -20,6 +20,7 @@ use crate::{
         config_busy, invalid_config_value, json_response, missing_request_body,
         missing_required_field, owner_voice_consent_required, settings_operation_failed,
     },
+    ocr_packs::OcrPacksService,
     request_body::{JsonBody, json_body},
     speech_packs::{
         SpeechPacksService, begin_bound_speech_use,
@@ -249,12 +250,13 @@ fn normalize_transcribe_language_with(
     }
 }
 
-pub(crate) async fn update_with_speech_packs(
+pub(crate) async fn update_with_speech_packs_and_ocr(
     locale: &str,
     journal_root: PathBuf,
     target_use: TargetUseOwner,
     lock_options: LockOptions,
     speech_packs: SpeechPacksService,
+    ocr_packs: OcrPacksService,
     body: Bytes,
 ) -> Response {
     update_inner(
@@ -265,6 +267,7 @@ pub(crate) async fn update_with_speech_packs(
         body,
         solstone_core_journal_config::packaged_locales(),
         speech_packs,
+        ocr_packs,
     )
     .await
 }
@@ -286,6 +289,7 @@ async fn update_with_packaged(
         body,
         packaged,
         SpeechPacksService::dark(),
+        OcrPacksService::dark(false),
     )
     .await
 }
@@ -317,6 +321,7 @@ async fn update_with_packaged_and_speech(
         body,
         packaged,
         service,
+        OcrPacksService::dark(false),
     )
     .await
 }
@@ -330,6 +335,7 @@ async fn update_inner(
     body: Bytes,
     packaged: &[&'static str],
     speech_packs: SpeechPacksService,
+    ocr_packs: OcrPacksService,
 ) -> Response {
     let JsonBody::Value(request) = json_body(body) else {
         return missing_request_body(locale);
@@ -400,6 +406,7 @@ async fn update_inner(
             solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY,
             solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY,
         ],
+        "ocr" => &[solstone_core_journal_config::ocr_packs::OCR_PACKS_KEY],
         "env" => &["PLAUD_ACCESS_TOKEN"],
         // Photo suggestions for people, from faces in meetings.
         "faces" => &["enabled"],
@@ -494,6 +501,35 @@ async fn update_inner(
                         ),
                     );
                 }
+            }
+        }
+    }
+    if section == "ocr"
+        && let Some(ocr_packs_val) =
+            data.get(solstone_core_journal_config::ocr_packs::OCR_PACKS_KEY)
+    {
+        let Some(obj) = ocr_packs_val.as_object() else {
+            return invalid_config_value(
+                locale,
+                text(
+                    locale,
+                    "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                ),
+            );
+        };
+        // Only `auto_download` is writable via generic Settings config PUT; per-pack
+        // opt-out changes must go through explicit OCR-pack install/cancel/remove routes.
+        for (k, v) in obj {
+            if k != solstone_core_journal_config::ocr_packs::OCR_PACKS_AUTO_DOWNLOAD_KEY
+                || !v.is_boolean()
+            {
+                return invalid_config_value(
+                    locale,
+                    text(
+                        locale,
+                        "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                    ),
+                );
             }
         }
     }
@@ -659,49 +695,52 @@ async fn update_inner(
             solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY,
         );
 
-    let (config, changed_fields, previous_identity_names, previous_identity_emails) =
-        if touches_speech_packs {
-            let locale_owned = locale.to_owned();
-            let journal_root_blocking = journal_root.clone();
-            let blocking_result = tokio::task::spawn_blocking(move || -> ConfigBlockingResult {
-                let (_target_guard, root) =
-                    begin_bound_speech_use(&target_use, &journal_root_blocking)?;
-                let policy_lock = hold_speech_pack_policy_lock(&root, lock_options)?;
-                revalidate_root(&root)?;
-                let serving_binding = solstone_core_system::speech_routing::journal_binding_id_for(
-                    root.canonical_path(),
-                );
-                crate::speech_packs::materialize_pending_cold_cancel_receipts(
-                    &root,
-                    &serving_binding,
-                    &speech_packs,
-                    lock_options,
-                )?;
-                let root_for_checkpoint = std::sync::Arc::clone(&root);
-                let checkpoint = move || {
-                    root_for_checkpoint
-                        .revalidate_canonical_binding()
-                        .map_err(|_| "journal_binding_mismatch".to_owned())
-                };
-                let tx = mutate_journal_config_at_root_checked(
-                    &root,
-                    lock_options,
-                    &checkpoint,
-                    |config| {
-                        apply_settings_config_mutation(
-                            config,
-                            &locale_owned,
-                            &section_for_write,
-                            allowed,
-                            &data_for_write,
-                            owner_voice_consent,
-                            &speech_packs.catalog,
-                            &speech_packs.hosted_caps,
-                            speech_packs.os,
-                            speech_packs.arch,
-                        )
-                    },
-                )
+    let (
+        config,
+        changed_fields,
+        previous_identity_names,
+        previous_identity_emails,
+        old_identity_language,
+        new_identity_language,
+        old_ocr_auto_download,
+        new_ocr_auto_download,
+    ) = if touches_speech_packs {
+        let locale_owned = locale.to_owned();
+        let journal_root_blocking = journal_root.clone();
+        let blocking_result = tokio::task::spawn_blocking(move || -> ConfigBlockingResult {
+            let (_target_guard, root) =
+                begin_bound_speech_use(&target_use, &journal_root_blocking)?;
+            let policy_lock = hold_speech_pack_policy_lock(&root, lock_options)?;
+            revalidate_root(&root)?;
+            let serving_binding =
+                solstone_core_system::speech_routing::journal_binding_id_for(root.canonical_path());
+            crate::speech_packs::materialize_pending_cold_cancel_receipts(
+                &root,
+                &serving_binding,
+                &speech_packs,
+                lock_options,
+            )?;
+            let root_for_checkpoint = std::sync::Arc::clone(&root);
+            let checkpoint = move || {
+                root_for_checkpoint
+                    .revalidate_canonical_binding()
+                    .map_err(|_| "journal_binding_mismatch".to_owned())
+            };
+            let tx =
+                mutate_journal_config_at_root_checked(&root, lock_options, &checkpoint, |config| {
+                    apply_settings_config_mutation(
+                        config,
+                        &locale_owned,
+                        &section_for_write,
+                        allowed,
+                        &data_for_write,
+                        owner_voice_consent,
+                        &speech_packs.catalog,
+                        &speech_packs.hosted_caps,
+                        speech_packs.os,
+                        speech_packs.arch,
+                    )
+                })
                 .map_err(|error| {
                     if root.revalidate_canonical_binding().is_err() {
                         return Box::new(speech_error(
@@ -718,78 +757,103 @@ async fn update_inner(
                         _ => settings_operation_failed(&locale_owned),
                     })
                 })?;
-                let values = match tx.value {
-                    Ok(values) => values,
-                    Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
-                        return Err(Box::new(owner_voice_consent_required(&locale_owned)));
-                    }
-                    Err(error) => return Err(Box::new(invalid_config_value(&locale_owned, error))),
+            let values = match tx.value {
+                Ok(values) => values,
+                Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
+                    return Err(Box::new(owner_voice_consent_required(&locale_owned)));
+                }
+                Err(error) => return Err(Box::new(invalid_config_value(&locale_owned, error))),
+            };
+            if values.old_auto_download != values.new_auto_download {
+                revalidate_root(&root)?;
+                speech_packs
+                    .control
+                    .on_auto_download_changed(&serving_binding, values.new_auto_download);
+                // Release ONLY L2 policy lock while keeping L1 `_target_guard` held so
+                // `ensure_demand` acquires L2 cleanly without self-deadlock and restore stays
+                // fenced across waiting-intent scans and wakes.
+                drop(policy_lock);
+                if values.new_auto_download {
+                    drive_waiting_intents_after_auto_download_enabled(&root, &speech_packs);
+                }
+            } else {
+                drop(policy_lock);
+            }
+            Ok((
+                values.config,
+                values.changed_fields,
+                Vec::new(),
+                Vec::new(),
+                values.old_identity_language,
+                values.new_identity_language,
+                values.old_ocr_auto_download,
+                values.new_ocr_auto_download,
+            ))
+        })
+        .await;
+        match blocking_result {
+            Ok(Ok(values)) => values,
+            Ok(Err(response)) => return *response,
+            Err(_) => return settings_operation_failed(locale),
+        }
+    } else {
+        let speech_catalog = speech_packs.catalog;
+        let hosted_caps = speech_packs.hosted_caps;
+        let os = speech_packs.os;
+        let arch = speech_packs.arch;
+        let result = mutate_journal_config(&journal_root, lock_options, move |config| {
+            apply_settings_config_mutation(
+                config,
+                locale,
+                &section_for_write,
+                allowed,
+                &data_for_write,
+                owner_voice_consent,
+                &speech_catalog,
+                &hosted_caps,
+                os,
+                arch,
+            )
+        });
+        match result {
+            Ok(value) => match value.value {
+                Ok(values) => (
+                    values.config,
+                    values.changed_fields,
+                    values.previous_identity_names,
+                    values.previous_identity_emails,
+                    values.old_identity_language,
+                    values.new_identity_language,
+                    values.old_ocr_auto_download,
+                    values.new_ocr_auto_download,
+                ),
+                Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
+                    return owner_voice_consent_required(locale);
+                }
+                Err(error) => return invalid_config_value(locale, error),
+            },
+            Err(error) => {
+                return match error {
+                    solstone_core_journal_config_write::ConfigMutationError::Lock(
+                        LockError::Timeout(_),
+                    ) => config_busy(locale),
+                    _ => settings_operation_failed(locale),
                 };
-                if values.old_auto_download != values.new_auto_download {
-                    revalidate_root(&root)?;
-                    speech_packs
-                        .control
-                        .on_auto_download_changed(&serving_binding, values.new_auto_download);
-                    // Release ONLY L2 policy lock while keeping L1 `_target_guard` held so
-                    // `ensure_demand` acquires L2 cleanly without self-deadlock and restore stays
-                    // fenced across waiting-intent scans and wakes.
-                    drop(policy_lock);
-                    if values.new_auto_download {
-                        drive_waiting_intents_after_auto_download_enabled(&root, &speech_packs);
-                    }
-                } else {
-                    drop(policy_lock);
-                }
-                Ok((values.config, values.changed_fields, Vec::new(), Vec::new()))
-            })
-            .await;
-            match blocking_result {
-                Ok(Ok(values)) => values,
-                Ok(Err(response)) => return *response,
-                Err(_) => return settings_operation_failed(locale),
             }
-        } else {
-            let speech_catalog = speech_packs.catalog;
-            let hosted_caps = speech_packs.hosted_caps;
-            let os = speech_packs.os;
-            let arch = speech_packs.arch;
-            let result = mutate_journal_config(&journal_root, lock_options, move |config| {
-                apply_settings_config_mutation(
-                    config,
-                    locale,
-                    &section_for_write,
-                    allowed,
-                    &data_for_write,
-                    owner_voice_consent,
-                    &speech_catalog,
-                    &hosted_caps,
-                    os,
-                    arch,
-                )
-            });
-            match result {
-                Ok(value) => match value.value {
-                    Ok(values) => (
-                        values.config,
-                        values.changed_fields,
-                        values.previous_identity_names,
-                        values.previous_identity_emails,
-                    ),
-                    Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
-                        return owner_voice_consent_required(locale);
-                    }
-                    Err(error) => return invalid_config_value(locale, error),
-                },
-                Err(error) => {
-                    return match error {
-                        solstone_core_journal_config_write::ConfigMutationError::Lock(
-                            LockError::Timeout(_),
-                        ) => config_busy(locale),
-                        _ => settings_operation_failed(locale),
-                    };
-                }
-            }
-        };
+        }
+    };
+    if section == "identity" && old_identity_language != new_identity_language {
+        ocr_packs.backend.on_language_changed(
+            &journal_root,
+            old_identity_language.as_deref(),
+            new_identity_language.as_deref(),
+        );
+    }
+    if section == "ocr" && old_ocr_auto_download != new_ocr_auto_download {
+        ocr_packs
+            .backend
+            .on_auto_download_changed(&journal_root, new_ocr_auto_download);
+    }
     if section == "identity"
         && solstone_core_entity::sync_configured_principal(
             &journal_root,
@@ -860,6 +924,10 @@ type ConfigBlockingResult = Result<
         Map<String, Value>,
         Vec<String>,
         Vec<String>,
+        Option<String>,
+        Option<String>,
+        bool,
+        bool,
     ),
     Box<Response>,
 >;
@@ -869,6 +937,10 @@ struct ConfigMutationValues {
     changed_fields: Map<String, Value>,
     old_auto_download: bool,
     new_auto_download: bool,
+    old_identity_language: Option<String>,
+    new_identity_language: Option<String>,
+    old_ocr_auto_download: bool,
+    new_ocr_auto_download: bool,
     previous_identity_names: Vec<String>,
     previous_identity_emails: Vec<String>,
 }
@@ -894,6 +966,11 @@ fn apply_settings_config_mutation(
     let old_auto_download =
         solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(config)
             .auto_download;
+    let old_identity_language =
+        solstone_core_journal_config::configured_language_from_config(config)
+            .map(ToOwned::to_owned);
+    let old_ocr_auto_download =
+        solstone_core_journal_config::ocr_packs::read_journal_ocr_pack_policy(config).auto_download;
     let transcribe_language_change = if section_for_write == "transcribe"
         && let Some(raw_lang) = data_for_write
             .get(solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY)
@@ -1062,6 +1139,60 @@ fn apply_settings_config_mutation(
                 }
                 continue;
             }
+            if section_for_write == "ocr"
+                && *key == solstone_core_journal_config::ocr_packs::OCR_PACKS_KEY
+            {
+                if let Some(auto_download) = data_for_write
+                    .get(*key)
+                    .and_then(Value::as_object)
+                    .and_then(|obj| {
+                        obj.get(
+                            solstone_core_journal_config::ocr_packs::OCR_PACKS_AUTO_DOWNLOAD_KEY,
+                        )
+                    })
+                    .and_then(Value::as_bool)
+                {
+                    let old = target.get(*key).cloned();
+                    let synthetic = Map::from_iter([(
+                        solstone_core_journal_config::ocr_packs::OCR_SECTION_KEY.to_owned(),
+                        Value::Object(target.clone()),
+                    )]);
+                    let mut policy = match solstone_core_journal_config::ocr_packs::read_journal_ocr_pack_policy_strict(&synthetic) {
+                        Ok(policy) => policy,
+                        Err(_) => {
+                            return JournalConfigMutation {
+                                changed: false,
+                                value: Err(text(
+                                    locale,
+                                    "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                                )),
+                            };
+                        }
+                    };
+                    policy.auto_download = auto_download;
+                    let mut wrapped = synthetic;
+                    if solstone_core_journal_config::ocr_packs::apply_journal_ocr_pack_policy(
+                        &mut wrapped,
+                        &policy,
+                    ) {
+                        match wrapped
+                            .remove(solstone_core_journal_config::ocr_packs::OCR_SECTION_KEY)
+                            .and_then(|v| match v {
+                                Value::Object(map) => Some(map),
+                                _ => None,
+                            }) {
+                            Some(updated_ocr) => *target = updated_ocr,
+                            None => target.clear(),
+                        }
+                        changed_fields.insert(
+                            (*key).to_owned(),
+                            json!({"old": old, "new": target.get(*key).cloned()}),
+                        );
+                        changed = true;
+                    }
+                }
+                continue;
+            }
             if let Some(value) = data_for_write.get(*key) {
                 let old = target.get(*key).cloned();
                 if old.as_ref() != Some(value) {
@@ -1104,9 +1235,22 @@ fn apply_settings_config_mutation(
     {
         changed |= validation.remove("plaud").is_some();
     }
+    if section_for_write == "ocr"
+        && config
+            .get(solstone_core_journal_config::ocr_packs::OCR_SECTION_KEY)
+            .and_then(Value::as_object)
+            .is_some_and(Map::is_empty)
+    {
+        config.remove(solstone_core_journal_config::ocr_packs::OCR_SECTION_KEY);
+    }
     let new_auto_download =
         solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(config)
             .auto_download;
+    let new_identity_language =
+        solstone_core_journal_config::configured_language_from_config(config)
+            .map(ToOwned::to_owned);
+    let new_ocr_auto_download =
+        solstone_core_journal_config::ocr_packs::read_journal_ocr_pack_policy(config).auto_download;
     JournalConfigMutation {
         changed,
         value: Ok(ConfigMutationValues {
@@ -1114,6 +1258,10 @@ fn apply_settings_config_mutation(
             changed_fields,
             old_auto_download,
             new_auto_download,
+            old_identity_language,
+            new_identity_language,
+            old_ocr_auto_download,
+            new_ocr_auto_download,
             previous_identity_names,
             previous_identity_emails,
         }),
@@ -1173,6 +1321,25 @@ pub fn project_public_config(mut config: Map<String, Value>) -> Result<Map<Strin
             "transcribe".to_owned(),
             project_transcribe(transcribe, false),
         );
+    }
+    // Project portable ocr.packs policy ONLY when non-default so frozen English corpus
+    // digests stay byte-identical.
+    if config.contains_key(solstone_core_journal_config::ocr_packs::OCR_SECTION_KEY) {
+        let ocr_policy =
+            solstone_core_journal_config::ocr_packs::read_journal_ocr_pack_policy(&config);
+        if ocr_policy.is_default() {
+            config.remove(solstone_core_journal_config::ocr_packs::OCR_SECTION_KEY);
+        } else {
+            config.insert(
+                solstone_core_journal_config::ocr_packs::OCR_SECTION_KEY.to_owned(),
+                json!({
+                    "packs": {
+                        "auto_download": ocr_policy.auto_download,
+                        "disabled_packs": ocr_policy.disabled_list(),
+                    }
+                }),
+            );
+        }
     }
     // An unset switch on a computer stays unset; a phone journal always says
     // it can't run photo suggestions, so its page offers no switch.

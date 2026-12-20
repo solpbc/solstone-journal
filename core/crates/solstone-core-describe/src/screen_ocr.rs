@@ -25,10 +25,10 @@ pub(crate) use solstone_core_depict::screen_ocr_helper::{
     response_binding_matches, write_worker_message,
 };
 pub(crate) use solstone_core_depict::screen_ocr_helper::{
-    InstalledHelperResolver, MAX_REGIONS, ResolvedWorkerFactory, png_sha256, validate_png,
+    JournalOcrResolver, MAX_REGIONS, ResolvedWorkerFactory, png_sha256, validate_png,
 };
 pub use solstone_core_depict::screen_ocr_helper::{
-    OcrFailure, OcrWorker, OcrWorkerFactory, RawOccurrence, installed_ocr_worker,
+    OcrFailure, OcrWorker, OcrWorkerFactory, RawOccurrence, installed_ocr_worker_for_journal,
     read_still_ocr_text,
 };
 use solstone_core_describe_categories::CATEGORIES_META;

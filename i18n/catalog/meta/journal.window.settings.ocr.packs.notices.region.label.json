@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: notices region label.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (notices region label).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "894f50c5efc9d01d0ea8492c84a56e26da0dd640617b4607365fb9e15760884f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

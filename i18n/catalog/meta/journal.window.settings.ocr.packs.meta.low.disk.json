@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: meta low disk.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (meta low disk).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2d7ddb3bc9be37357b472578d6d9c4cde984874e53ee068925a81e288566ee1b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

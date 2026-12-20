@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: error unavailable.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (error unavailable).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "45be6a51b806c8ca1db74664ebd36f4470a2cffaa58d5781288e8eba008ff2d9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

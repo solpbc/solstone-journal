@@ -214,11 +214,12 @@ pub struct DescribeOptions<'a> {
 
 /// The frames [`run`] would describe, without describing them.
 pub fn frames(
+    journal: &Path,
     video: &Path,
     config: WinnowConfig,
     capture: &CaptureContext,
 ) -> crate::DescribeResult {
-    let resolver = screen_ocr::InstalledHelperResolver;
+    let resolver = screen_ocr::JournalOcrResolver::for_journal(journal);
     let mut ocr = screen_ocr::ResolvedWorkerFactory::new(&resolver);
     let phone = capture
         .meta
@@ -245,7 +246,7 @@ pub fn run_with_factory(
     options: DescribeOptions<'_>,
     factory: &dyn DescribeSessionFactory,
 ) -> Result<(), RunError> {
-    let resolver = screen_ocr::InstalledHelperResolver;
+    let resolver = screen_ocr::JournalOcrResolver::for_journal(options.journal);
     let mut ocr = screen_ocr::ResolvedWorkerFactory::new(&resolver);
     run_with_clients(
         options,
@@ -297,7 +298,7 @@ fn run_with_decoder(
     factory: &dyn DescribeSessionFactory,
     decode: impl FnOnce() -> crate::DescribeResult,
 ) -> Result<(), RunError> {
-    let resolver = screen_ocr::InstalledHelperResolver;
+    let resolver = screen_ocr::JournalOcrResolver::for_journal(options.journal);
     let mut ocr_factory = screen_ocr::ResolvedWorkerFactory::new(&resolver);
     run_prepared(
         options,

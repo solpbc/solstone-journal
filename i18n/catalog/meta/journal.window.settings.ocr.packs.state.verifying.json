@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state verifying.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state verifying).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5250b8522b8ea05bc3d6e48684831a6d5c80edf8bed661d64f5b2f2d7eb599db",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

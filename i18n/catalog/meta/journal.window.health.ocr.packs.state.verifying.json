@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Regional screen and PDF text files: state verifying.",
+  "context": "Journal window, status view. Regional screen and PDF text files (state verifying).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "13e93676c94df2ce0c1d471c42336933a763ade5acb0e3250e1365bed6d13252",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

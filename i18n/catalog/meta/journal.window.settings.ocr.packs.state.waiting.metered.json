@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state waiting metered.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state waiting metered).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d03b857ba9d99a672a66c7fe2e84a768d635c6d6915660b1af14fd0b1c75b528",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -178,7 +178,7 @@ pub fn prepare_sense_installed(
     mime: &str,
     bytes: &[u8],
 ) -> Result<PreparedAttachment, SenseAttachmentFailure> {
-    let mut local = InstalledLocalPdfOcr::default();
+    let mut local = InstalledLocalPdfOcr::for_journal(journal);
     let mut ocr = |png: &[u8]| {
         local.recognize_png(png).map_err(|err| match err {
             PdfPageOcrError::NotInstalled => SenseAttachmentFailure::ReaderUnavailable {

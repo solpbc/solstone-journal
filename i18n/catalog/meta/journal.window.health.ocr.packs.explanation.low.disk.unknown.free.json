@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Regional screen and PDF text files: explanation low disk unknown free.",
+  "context": "Journal window, status view. Regional screen and PDF text files (explanation low disk unknown free).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "required",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2c750f22fa4f64ba1adbb032fca75016ff94fe95f1657a014a52ea43849a0b85",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

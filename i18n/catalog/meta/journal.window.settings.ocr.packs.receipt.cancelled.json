@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: receipt cancelled.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (receipt cancelled).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c43ffe7c8ecfb9633c1b74b6ba596549033fe40c8e405cb258565f5fdf6dbc86",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

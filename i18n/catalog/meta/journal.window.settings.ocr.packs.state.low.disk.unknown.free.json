@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state low disk unknown free.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state low disk unknown free).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "required",
+      "type": "string"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b03efe67314aa83f4bbc13368b0cea2b903c3329cbdf3222209931989729f5f7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

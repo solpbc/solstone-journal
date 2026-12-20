@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: remove confirm commit.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (remove confirm commit).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "640d426872272001ec607ef6f6b642428ea28f90619625a9853f0da78fd05612",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

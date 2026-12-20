@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state ready.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state ready).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "disk_used",
+      "type": "string"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5a8eb8e1d956899d7867e184b9e42f88aab1f86b306a37e0256328bbfefdee79",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

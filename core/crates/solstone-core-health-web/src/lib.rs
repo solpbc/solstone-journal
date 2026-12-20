@@ -70,6 +70,22 @@ pub fn routes_with_clock_and_speech(
     speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
     speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
 ) -> Router {
+    routes_with_clock_speech_and_ocr(
+        journal_root,
+        clock,
+        speech_catalog,
+        speech_readiness,
+        Arc::new(solstone_core_system::ocr_packs::DarkHostOcrPackBackend { read_only: false }),
+    )
+}
+
+pub fn routes_with_clock_speech_and_ocr(
+    journal_root: PathBuf,
+    clock: Clock,
+    speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+    ocr_backend: Arc<dyn solstone_core_system::ocr_packs::HostOcrPackBackend>,
+) -> Router {
     let state_root = journal_root.clone();
     let state_clock = clock.clone();
     let media_root = journal_root.clone();
@@ -90,6 +106,8 @@ pub fn routes_with_clock_and_speech(
     let speech_packs_root = journal_root.clone();
     let speech_packs_catalog = speech_catalog;
     let speech_packs_readiness = speech_readiness;
+    let ocr_packs_root = journal_root.clone();
+    let ocr_packs_backend = ocr_backend;
     let router = Router::new();
     #[cfg(any(unix, windows))]
     let router = router.merge(storage_privacy::routes(journal_root.clone()));
@@ -141,6 +159,10 @@ pub fn routes_with_clock_and_speech(
                     Arc::clone(&speech_packs_readiness),
                 )
             }),
+        )
+        .route(
+            "/app/health/api/ocr-packs",
+            get(move || ocr_packs(ocr_packs_root.clone(), Arc::clone(&ocr_packs_backend))),
         )
         .route(
             "/app/health/api/brain/check",
@@ -225,6 +247,20 @@ async fn speech_packs(
             std::env::consts::OS,
             std::env::consts::ARCH,
         );
+        Json(payload).into_response()
+    })
+    .await
+}
+
+async fn ocr_packs(
+    root: PathBuf,
+    backend: Arc<dyn solstone_core_system::ocr_packs::HostOcrPackBackend>,
+) -> Response {
+    spawn_blocking_response(OwnerReadRole::HealthOcrPacks, move || {
+        let config = solstone_core_journal_config::read_journal_config(&root)
+            .ok()
+            .and_then(|read| read.config);
+        let payload = backend.probe_health(&root, config.as_ref());
         Json(payload).into_response()
     })
     .await

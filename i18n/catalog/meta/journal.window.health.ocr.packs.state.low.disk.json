@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Regional screen and PDF text files: state low disk.",
+  "context": "Journal window, status view. Regional screen and PDF text files (state low disk).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "95bd05ac189d875dc68065e65fd6a3fbefff9d67b6220ee0c6ecf950cf4cb13d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

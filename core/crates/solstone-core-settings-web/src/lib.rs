@@ -60,6 +60,8 @@ mod http;
 mod icons;
 mod keys;
 mod logs;
+pub mod ocr_packs;
+pub use ocr_packs::OcrPacksService;
 mod oura;
 mod owner_voice;
 pub use oura::{
@@ -117,6 +119,22 @@ pub fn routes_with_speech_packs(
     config_lock_options: LockOptions,
     speech_packs: SpeechPacksService,
 ) -> Router {
+    routes_with_speech_packs_and_ocr(
+        journal_root,
+        target_use,
+        config_lock_options,
+        speech_packs,
+        OcrPacksService::dark(false),
+    )
+}
+
+pub fn routes_with_speech_packs_and_ocr(
+    journal_root: PathBuf,
+    target_use: solstone_core_journal_io::whole_journal_restore::TargetUseOwner,
+    config_lock_options: LockOptions,
+    speech_packs: SpeechPacksService,
+    ocr_packs: OcrPacksService,
+) -> Router {
     let email_service =
         email::EmailService::live_with_target_use(journal_root.clone(), target_use.clone());
     routes_with_services(
@@ -125,6 +143,7 @@ pub fn routes_with_speech_packs(
         config_lock_options,
         email_service,
         speech_packs,
+        ocr_packs,
     )
 }
 
@@ -142,6 +161,7 @@ pub(crate) fn routes_with_email_service(
         config_lock_options,
         email_service,
         SpeechPacksService::dark(),
+        OcrPacksService::dark(false),
     )
 }
 
@@ -151,15 +171,34 @@ pub(crate) fn routes_with_services(
     config_lock_options: LockOptions,
     email_service: email::EmailService,
     speech_packs: SpeechPacksService,
+    ocr_packs: OcrPacksService,
 ) -> Router {
     let config_get_root = journal_root.clone();
     let journal_language_root = journal_root.clone();
     let config_put_root = journal_root.clone();
     let config_put_target = target_use.clone();
     let config_put_speech = speech_packs.clone();
+    let config_put_ocr = ocr_packs.clone();
     let config_post_root = journal_root.clone();
     let config_post_target = target_use.clone();
     let config_post_speech = speech_packs.clone();
+    let config_post_ocr = ocr_packs.clone();
+    let ocr_status_root = journal_root.clone();
+    let ocr_status_service = ocr_packs.clone();
+    let ocr_notices_root = journal_root.clone();
+    let ocr_notices_service = ocr_packs.clone();
+    let ocr_install_root = journal_root.clone();
+    let ocr_install_target = target_use.clone();
+    let ocr_install_service = ocr_packs.clone();
+    let ocr_retry_root = journal_root.clone();
+    let ocr_retry_target = target_use.clone();
+    let ocr_retry_service = ocr_packs.clone();
+    let ocr_cancel_root = journal_root.clone();
+    let ocr_cancel_target = target_use.clone();
+    let ocr_cancel_service = ocr_packs.clone();
+    let ocr_remove_root = journal_root.clone();
+    let ocr_remove_target = target_use.clone();
+    let ocr_remove_service = ocr_packs;
     let convey_root = journal_root.clone();
     let transcribe_root = journal_root.clone();
     let transcribe_speech = speech_packs.clone();
@@ -377,22 +416,24 @@ pub(crate) fn routes_with_services(
                 config::get(response_locale(locale), config_get_root.clone())
             })
             .put(move |locale: Option<Extension<ResponseLocale>>, body| {
-                config::update_with_speech_packs(
+                config::update_with_speech_packs_and_ocr(
                     response_locale(locale),
                     config_put_root.clone(),
                     config_put_target.clone(),
                     config_lock_options,
                     config_put_speech.clone(),
+                    config_put_ocr.clone(),
                     body,
                 )
             })
             .post(move |locale: Option<Extension<ResponseLocale>>, body| {
-                config::update_with_speech_packs(
+                config::update_with_speech_packs_and_ocr(
                     response_locale(locale),
                     config_post_root.clone(),
                     config_post_target.clone(),
                     config_lock_options,
                     config_post_speech.clone(),
+                    config_post_ocr.clone(),
                     body,
                 )
             }),
@@ -483,6 +524,64 @@ pub(crate) fn routes_with_services(
                     speech_notices_service.clone(),
                     path,
                 )
+            }),
+        )
+        .route(
+            "/app/settings/api/ocr-packs",
+            get(move || ocr_packs::status(ocr_status_root.clone(), ocr_status_service.clone())),
+        )
+        .route(
+            "/app/settings/api/ocr-packs/install",
+            post(move |body| {
+                ocr_packs::install(
+                    ocr_install_root.clone(),
+                    ocr_install_target.clone(),
+                    config_lock_options,
+                    ocr_install_service.clone(),
+                    body,
+                )
+            }),
+        )
+        .route(
+            "/app/settings/api/ocr-packs/retry",
+            post(move |body| {
+                ocr_packs::retry(
+                    ocr_retry_root.clone(),
+                    ocr_retry_target.clone(),
+                    config_lock_options,
+                    ocr_retry_service.clone(),
+                    body,
+                )
+            }),
+        )
+        .route(
+            "/app/settings/api/ocr-packs/cancel",
+            post(move |body| {
+                ocr_packs::cancel(
+                    ocr_cancel_root.clone(),
+                    ocr_cancel_target.clone(),
+                    config_lock_options,
+                    ocr_cancel_service.clone(),
+                    body,
+                )
+            }),
+        )
+        .route(
+            "/app/settings/api/ocr-packs/remove",
+            post(move |body| {
+                ocr_packs::remove(
+                    ocr_remove_root.clone(),
+                    ocr_remove_target.clone(),
+                    config_lock_options,
+                    ocr_remove_service.clone(),
+                    body,
+                )
+            }),
+        )
+        .route(
+            "/app/settings/api/ocr-packs/notices/{tag}",
+            get(move |path| {
+                ocr_packs::notices(ocr_notices_root.clone(), ocr_notices_service.clone(), path)
             }),
         )
         .route(

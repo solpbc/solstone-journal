@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: meta not installed auto.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (meta not installed auto).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fbd0de41ebb7fdc37cee35fc27bc8768069e1bdce6b9cc9e0b270a284a721f6f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

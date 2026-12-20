@@ -2742,6 +2742,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "solstone-core-ocr-packs"
+version = "2.0.115"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solstone-core-artifact-download",
+ "solstone-core-assets",
+ "solstone-core-installation-identity",
+ "solstone-core-journal-config",
+ "solstone-core-journal-io",
+ "thiserror 2.0.21",
+ "toml_edit",
+]
+
+[[package]]
 name = "solstone-core-parakeet-wire"
 version = "2.0.115"
 dependencies = [
@@ -3038,6 +3054,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-local",
  "solstone-core-local-endpoint",
+ "solstone-core-ocr-packs",
  "solstone-core-parakeet-wire",
  "solstone-core-processing-record",
  "solstone-core-segment",

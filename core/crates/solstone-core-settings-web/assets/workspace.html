@@ -3084,7 +3084,7 @@ button:focus:not(:focus-visible) {
 .trash-bar-actions { margin-left: auto; display: flex; gap: .5em; }
 /* A control whose write is out stays focusable and drawn, dimmed; a switch
    draws through its slider, since its box is invisible. */
-:is(#section-notices, #section-trash, #section-storage, #section-localaccess, #section-transcription, #section-vision, #section-facets, #settings-facet-detail-view, #trashConfirmModal, #cleanupLogsModal, #ownerVoiceConsentModal, #facesClearModal, #facetCreateModal, #customActivityModal) :is([aria-busy="true"], [aria-busy="true"] + .slider) { opacity: .8; cursor: progress; }
+:is(#section-profile, #section-notices, #section-trash, #section-storage, #section-localaccess, #section-transcription, #section-vision, #section-facets, #settings-facet-detail-view, #trashConfirmModal, #cleanupLogsModal, #ownerVoiceConsentModal, #facesClearModal, #facetCreateModal, #customActivityModal) :is([aria-busy="true"], [aria-busy="true"] + .slider) { opacity: .8; cursor: progress; }
 #section-notices [data-notice-pause][aria-disabled="true"]:not([aria-busy="true"]) { opacity: .6; cursor: not-allowed; }
 
 .speech-readiness-card {
@@ -3386,6 +3386,31 @@ button:focus:not(:focus-visible) {
   font-size: 0.9em;
   color: var(--ink-soft);
   font-weight: 500;
+}
+
+.ocr-pack-strip {
+  margin: -0.75em 0 1.5em;
+}
+
+.speech-readiness-card--ready .speech-pack-remove-confirm,
+.speech-readiness-card--ready .speech-pack-notices-text {
+  background: var(--paper);
+}
+
+#ocrPackStatus [lang="hi"],
+#ocrPackStatus [lang="te"],
+#ocrPackStatus [lang="th"],
+#ocrPackStatus [lang="my"] {
+  line-height: 1.65;
+}
+
+@media (max-width: 480px) {
+  #ocrPackStatus .speech-pack-btn,
+  #ocrPackStatus .speech-pack-btn-primary,
+  #ocrPackStatus .speech-pack-btn-danger,
+  #ocrPackStatus .speech-pack-fold summary {
+    min-height: 46px;
+  }
 }
 
 .speech-pack-fold-body {
@@ -3742,6 +3767,8 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
         <small id="journalLanguageHelp">{{journal.window.settings.journal.language.help}}</small>
         <small id="journalLanguageSavedReceipt" role="status" style="display:none; margin-top: 0.35em;"></small>
       </div>
+
+      <div id="ocrPackStatus" class="speech-readiness-card ocr-pack-strip" hidden></div>
       </form>
     </section>
 
@@ -4979,6 +5006,11 @@ function disposeSettings() {
   } catch (error) {
     if (!(error instanceof ReferenceError)) throw error;
   }
+  try {
+    stopOcrPackPollTimer();
+  } catch (error) {
+    if (!(error instanceof ReferenceError)) throw error;
+  }
 }
 // A mount that throws part-way runs it too.
 ctx.onDispose(disposeSettings);
@@ -5003,13 +5035,16 @@ const saveTimeouts = new Map();
 ctx.on(window, 'pagehide', () => {
   sendPendingSaves({ keepalive: true });
   try { stopSpeechPacksPollTimer(); } catch (_) {}
+  try { stopOcrPackPollTimer(); } catch (_) {}
 });
 ctx.on(window.document, 'visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     sendPendingSaves({ keepalive: true });
     try { stopSpeechPacksPollTimer(); } catch (_) {}
+    try { stopOcrPackPollTimer(); } catch (_) {}
   } else {
     try { syncSpeechPacksPollTimer(); } catch (_) {}
+    try { syncOcrPackPollTimer(); } catch (_) {}
   }
 });
 let logNextCursor = null;
@@ -5638,6 +5673,10 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
     if (sectionId === 'transcription') syncSpeechPacksPollTimer();
     else stopSpeechPacksPollTimer();
   } catch (_) {}
+  try {
+    if (sectionId === 'profile') syncOcrPackPollTimer();
+    else stopOcrPackPollTimer();
+  } catch (_) {}
 
   // Update URL hash
   if (updateHash) {
@@ -6018,6 +6057,7 @@ async function loadConfig() {
     configData = journalConfig;
     populateFields(configData);
     loadJournalLanguage();
+    loadOcrPackStatus({ quiet: true });
     ownerVoice.stored = configData?.transcribe?.owner_voice_only === true;
     ownerVoice.known = true;
     renderOwnerVoice();
@@ -6353,6 +6393,7 @@ async function sendField(el, section, key, value, how) {
             receipt.style.display = 'block';
           }
           try { loadTranscribeBackends({ quiet: true }); } catch (_) {}
+          try { loadOcrPackStatus({ quiet: true, languageSwitched: true }); } catch (_) {}
         }
         if (section === 'identity' && key === 'timezone') {
           const receipt = document.getElementById('timezoneSavedReceipt');
@@ -10972,6 +11013,760 @@ function renderSpeechPacksSection(speechPacks) {
   container.replaceChildren(...nodes);
   container.hidden = false;
   syncSpeechPacksPollTimer();
+}
+
+// ========== PROFILE: REGIONAL SCREEN AND PDF TEXT PACKS ==========
+
+let latestOcrPack = null;
+let ocrPackRequestSeq = 0;
+let ocrPackPollTimer = null;
+let ocrPackRemoveConfirmOpen = false;
+let ocrPackActionInFlight = false;
+let ocrPackReceipt = '';
+let ocrPackApplicableLatched = false;
+let ocrPackRenderedKey = '';
+const ocrPackNoticesCache = new Map();
+
+function formatOcrBytes(bytes) {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n < 0) return '';
+  if (n === 0) return '0 MB';
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+  if (n >= 1e8) return `${Math.round(n / 1e6)} MB`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)} MB`;
+  if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
+  return `${Math.round(n)} B`;
+}
+
+function resolveOcrPackTag(data) {
+  const raw = String(data?.language_tag || data?.tag || '').trim();
+  if (raw) {
+    const base = raw.split('-')[0].toLowerCase();
+    if (FIXED_SPEECH_AUTONYMS[raw]) return raw;
+    if (FIXED_SPEECH_AUTONYMS[base]) return base;
+    return raw;
+  }
+  const packId = String(data?.pack_id || '').trim();
+  if (packId === 'devanagari') return 'hi';
+  return packId;
+}
+
+function stopOcrPackPollTimer() {
+  if (ocrPackPollTimer) {
+    ctx.clearInterval(ocrPackPollTimer);
+    ocrPackPollTimer = null;
+  }
+}
+
+function ocrPackHasActiveWork(data) {
+  return Boolean(data && data.applicable === true && (data.state === 'downloading' || data.state === 'verifying'));
+}
+
+function syncOcrPackPollTimer() {
+  const section = document.getElementById('section-profile');
+  const isSectionActive = Boolean(section && section.classList.contains('active'));
+  const visible = document.visibilityState !== 'hidden' && !settingsDisposed;
+  if (isSectionActive && visible && ocrPackHasActiveWork(latestOcrPack)) {
+    if (!ocrPackPollTimer) {
+      ocrPackPollTimer = ctx.setInterval(() => {
+        if (settingsDisposed || document.visibilityState === 'hidden') {
+          stopOcrPackPollTimer();
+          return;
+        }
+        loadOcrPackStatus({ quiet: true });
+      }, 3000);
+    }
+  } else {
+    stopOcrPackPollTimer();
+  }
+}
+
+function hideOcrPackStatus() {
+  stopOcrPackPollTimer();
+  latestOcrPack = null;
+  ocrPackRemoveConfirmOpen = false;
+  ocrPackReceipt = '';
+  ocrPackRenderedKey = '';
+  const container = document.getElementById('ocrPackStatus');
+  if (!container) return;
+  const active = document.activeElement;
+  if (active && typeof active.closest === 'function' && active.closest('#ocrPackStatus') === container) {
+    const target = document.getElementById('field-journal-language');
+    if (target && !target.closest('[hidden]')) {
+      try { target.focus(); } catch (_) {}
+    }
+  }
+  container.hidden = true;
+  container.removeAttribute('data-ocr-pack-tag');
+  container.removeAttribute('data-ocr-pack-state');
+  container.replaceChildren();
+}
+
+function ocrPackCardClass(state) {
+  if (state === 'ready') return 'speech-readiness-card speech-readiness-card--ready ocr-pack-strip';
+  if (state === 'failed' || state === 'low_disk' || state === 'unavailable' || state === 'unknown') {
+    return 'speech-readiness-card speech-readiness-card--unavailable ocr-pack-strip';
+  }
+  return 'speech-readiness-card ocr-pack-strip';
+}
+
+function mapOcrPackErrorMessage(err, langName) {
+  const status = Number(err?.status || 0);
+  const code = String(err?.body?.reason_code || err?.reason_code || '');
+  if (status === 405 || code === 'read_only') {
+    return window.JournalI18n.render('journal.window.shell.guard.read.only');
+  }
+  if (code === 'stale_operation') {
+    return window.JournalI18n.render('journal.window.settings.ocr.packs.error.stale.operation');
+  }
+  if (code === 'journal_binding_mismatch') {
+    return window.JournalI18n.render('journal.window.settings.ocr.packs.error.journal.changed');
+  }
+  if (code === 'metered_hold') {
+    return window.JournalI18n.render('journal.window.settings.ocr.packs.error.metered.hold');
+  }
+  if (code === 'low_disk') {
+    return window.JournalI18n.render('journal.window.settings.ocr.packs.error.low.disk', [['language', langName]]);
+  }
+  if (code === 'busy' || code === 'restore_in_progress') {
+    return window.JournalI18n.render('journal.window.settings.ocr.packs.error.busy');
+  }
+  return window.JournalI18n.render('journal.window.settings.ocr.packs.error.unavailable');
+}
+
+function buildOcrPackButton(label, action, opts = {}) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = opts.variant === 'primary'
+    ? 'speech-pack-btn-primary'
+    : opts.variant === 'danger'
+      ? 'speech-pack-btn-danger'
+      : 'speech-pack-btn';
+  btn.textContent = label;
+  btn.setAttribute('data-ocr-action', action);
+  if (opts.tag) btn.setAttribute('data-ocr-pack-tag', opts.tag);
+  if (opts.bindingId) btn.setAttribute('data-journal-binding-id', opts.bindingId);
+  if (opts.allowMetered) btn.setAttribute('data-allow-metered', 'true');
+  if (opts.operationId) btn.setAttribute('data-operation-id', opts.operationId);
+  btn.addEventListener('click', () => {
+    void handleOcrPackAction(btn, action, opts);
+  });
+  return btn;
+}
+
+async function handleOcrPackAction(btn, action, opts = {}) {
+  if (settingsDisposed) return;
+  const data = latestOcrPack;
+  const tag = opts.tag || resolveOcrPackTag(data);
+  const autonym = resolveSpeechAutonym(tag);
+
+  if (action === 'reload') {
+    await loadOcrPackStatus({ quiet: false });
+    return;
+  }
+  if (action === 'open-remove') {
+    ocrPackRemoveConfirmOpen = true;
+    renderOcrPackStatus(latestOcrPack);
+    const keepBtn = document.querySelector('#ocrPackStatus [data-ocr-action="cancel-remove"]');
+    if (keepBtn) try { keepBtn.focus(); } catch (_) {}
+    return;
+  }
+  if (action === 'cancel-remove') {
+    ocrPackRemoveConfirmOpen = false;
+    renderOcrPackStatus(latestOcrPack);
+    const removeBtn = document.querySelector('#ocrPackStatus [data-ocr-action="open-remove"]');
+    if (removeBtn) try { removeBtn.focus(); } catch (_) {}
+    return;
+  }
+
+  if (ocrPackActionInFlight) return;
+  ocrPackActionInFlight = true;
+  if (window.SolFocus?.setBusy) window.SolFocus.setBusy(btn, true);
+
+  const bindingId = String(opts.bindingId || data?.journal_binding_id || '');
+  const apiTag = String(data?.pack_id || tag || '');
+  let endpoint = '';
+  let payload = { tag: apiTag, expected_journal_binding_id: bindingId };
+  if (action === 'download') {
+    endpoint = '/app/settings/api/ocr-packs/install';
+    payload.allow_metered = Boolean(opts.allowMetered);
+  } else if (action === 'retry') {
+    endpoint = '/app/settings/api/ocr-packs/retry';
+    payload.allow_metered = Boolean(opts.allowMetered);
+  } else if (action === 'cancel') {
+    endpoint = '/app/settings/api/ocr-packs/cancel';
+    payload.expected_operation_id = String(opts.operationId || data?.operation_id || '');
+  } else if (action === 'confirm-remove') {
+    endpoint = '/app/settings/api/ocr-packs/remove';
+  }
+
+  try {
+    const resp = await settingsFetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    let body = {};
+    try { body = await resp.json(); } catch (_) {}
+    if (!resp.ok) {
+      const err = new Error(body?.error || `HTTP ${resp.status}`);
+      err.status = resp.status;
+      err.body = body;
+      throw err;
+    }
+    if (settingsDisposed) return;
+
+    if (action === 'download' || action === 'retry') {
+      ocrPackRemoveConfirmOpen = false;
+      if (body?.state === 'ready') {
+        ocrPackReceipt = window.JournalI18n.render('journal.window.settings.ocr.packs.receipt.ready', [['language', autonym]]);
+      } else {
+        ocrPackReceipt = window.JournalI18n.render('journal.window.settings.ocr.packs.receipt.download.started', [['language', autonym]]);
+      }
+    } else if (action === 'cancel') {
+      ocrPackRemoveConfirmOpen = false;
+      ocrPackReceipt = window.JournalI18n.render('journal.window.settings.ocr.packs.receipt.cancelled', [['language', autonym]]);
+    } else if (action === 'confirm-remove') {
+      ocrPackRemoveConfirmOpen = false;
+      const reclaimed = Number(body?.reclaimed_bytes || 0);
+      const packSizeStr = formatOcrBytes(data?.total_bytes || data?.size_bytes || data?.disk_used_bytes || 0);
+      if (body?.deferred_reclaim === true) {
+        ocrPackReceipt = window.JournalI18n.render('journal.window.settings.ocr.packs.receipt.removed.deferred', [['language', autonym]]);
+      } else if (reclaimed > 0) {
+        ocrPackReceipt = window.JournalI18n.render('journal.window.settings.ocr.packs.receipt.removed.freed', [
+          ['language', autonym],
+          ['reclaimable', formatOcrBytes(reclaimed)],
+        ]);
+      } else if (body?.shared_with_other_journals === true) {
+        ocrPackReceipt = window.JournalI18n.render('journal.window.settings.ocr.packs.receipt.removed.shared.journal', [
+          ['language', autonym],
+          ['pack_size', packSizeStr],
+        ]);
+      } else {
+        ocrPackReceipt = window.JournalI18n.render('journal.window.settings.ocr.packs.receipt.removed.shared', [
+          ['language', autonym],
+        ]);
+      }
+    }
+
+    await loadOcrPackStatus({ quiet: true, preserveReceipt: true });
+    focusOcrPackReceipt();
+  } catch (err) {
+    if (settingsDisposed) return;
+    ocrPackRemoveConfirmOpen = false;
+    ocrPackReceipt = mapOcrPackErrorMessage(err, autonym);
+    await loadOcrPackStatus({ quiet: true, preserveReceipt: true });
+    focusOcrPackReceipt();
+  } finally {
+    ocrPackActionInFlight = false;
+    if (window.SolFocus?.setBusy) window.SolFocus.setBusy(btn, false);
+  }
+}
+
+function focusOcrPackReceipt() {
+  const statusEl = document.querySelector('#ocrPackStatus [data-role="ocr-pack-status"]');
+  if (statusEl && !statusEl.hidden) {
+    try { statusEl.focus(); } catch (_) {}
+  }
+}
+
+function buildOcrPackNoticesFold(tag, apiTag, bindingId, autonym) {
+  const details = document.createElement('details');
+  details.className = 'speech-pack-fold';
+  details.setAttribute('data-role', 'ocr-pack-notices');
+
+  const summary = document.createElement('summary');
+  summary.textContent = window.JournalI18n.render('journal.window.settings.ocr.packs.action.notices');
+  details.appendChild(summary);
+
+  const foldBody = document.createElement('div');
+  foldBody.className = 'speech-pack-fold-body';
+  foldBody.setAttribute('data-role', 'ocr-pack-notices-body');
+
+  const originNote = document.createElement('p');
+  originNote.className = 'speech-pack-meta';
+  originNote.setAttribute('data-role', 'ocr-pack-origin-note');
+  originNote.textContent = window.JournalI18n.render('journal.window.settings.ocr.packs.notices.origin');
+  foldBody.appendChild(originNote);
+
+  const pre = document.createElement('pre');
+  pre.className = 'speech-pack-notices-text';
+  pre.setAttribute('tabindex', '0');
+  pre.setAttribute(
+    'aria-label',
+    window.JournalI18n.render('journal.window.settings.ocr.packs.notices.region.label', [['language', autonym]])
+  );
+  pre.hidden = true;
+  foldBody.appendChild(pre);
+
+  const errNote = document.createElement('p');
+  errNote.className = 'speech-pack-meta';
+  errNote.setAttribute('data-role', 'ocr-pack-notices-error');
+  errNote.hidden = true;
+  foldBody.appendChild(errNote);
+
+  details.appendChild(foldBody);
+
+  const cacheKey = `${bindingId}|${apiTag || tag}`;
+  details.addEventListener('toggle', async () => {
+    if (!details.open || settingsDisposed) return;
+    if (ocrPackNoticesCache.has(cacheKey)) {
+      errNote.hidden = true;
+      pre.textContent = ocrPackNoticesCache.get(cacheKey);
+      pre.hidden = false;
+      return;
+    }
+    errNote.hidden = true;
+    try {
+      const resp = await settingsFetch(`/app/settings/api/ocr-packs/notices/${encodeURIComponent(apiTag || tag)}`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const doc = await resp.json();
+      if (settingsDisposed) return;
+      const text = String(doc?.text || '');
+      if (!text) throw new Error('empty notices');
+      ocrPackNoticesCache.set(cacheKey, text);
+      pre.textContent = text;
+      pre.hidden = false;
+      errNote.hidden = true;
+    } catch (_) {
+      if (settingsDisposed) return;
+      pre.hidden = true;
+      errNote.textContent = window.JournalI18n.render('journal.window.settings.ocr.packs.error.notices.unavailable');
+      errNote.hidden = false;
+    }
+  });
+
+  return details;
+}
+
+function renderOcrPackStatus(data) {
+  const container = document.getElementById('ocrPackStatus');
+  if (!container) return;
+  if (!data || data.applicable !== true) {
+    hideOcrPackStatus();
+    return;
+  }
+
+  latestOcrPack = data;
+  const tag = resolveOcrPackTag(data);
+  const apiTag = String(data.pack_id || tag || '');
+  const autonym = resolveSpeechAutonym(tag);
+  const langSpan = makeSpeechLangSpan(tag, autonym);
+  const state = String(data.state || 'unknown');
+  const readOnly = data.read_only === true;
+  const bindingId = String(data.journal_binding_id || '');
+  const operationId = data.operation_id ? String(data.operation_id) : '';
+  const metered = data.metered_connection === 'metered';
+  const autoDownload = data.auto_download !== false;
+  const totalBytes = Number(data.total_bytes || data.size_bytes || 0);
+  const downloadedBytes = Number(data.downloaded_bytes || 0);
+  const resumableBytes = Number(data.resumable_bytes || downloadedBytes || 0);
+  const diskUsedBytes = Number(data.disk_used_bytes || totalBytes || 0);
+  const reclaimableBytes = Number(data.reclaimable_bytes || 0);
+  const sizeStr = formatOcrBytes(totalBytes || diskUsedBytes);
+  const renderKey = `${bindingId}|${apiTag || tag}`;
+  const packChanged = ocrPackRenderedKey !== renderKey;
+  if (packChanged) {
+    ocrPackRemoveConfirmOpen = false;
+    ocrPackRenderedKey = renderKey;
+  }
+  if (state !== 'ready') {
+    ocrPackRemoveConfirmOpen = false;
+  }
+
+  // Capture focus inside main content before patching so 3s polls never drop focus.
+  let savedFocusSelector = null;
+  const existingMain = container.querySelector('[data-role="ocr-pack-main"]');
+  const activeEl = document.activeElement;
+  if (!packChanged && existingMain && activeEl && typeof activeEl.closest === 'function' && activeEl.closest('[data-role="ocr-pack-main"]') === existingMain) {
+    const act = activeEl.getAttribute('data-ocr-action');
+    const role = activeEl.getAttribute('data-role');
+    if (act) savedFocusSelector = `[data-ocr-action="${act}"]`;
+    else if (role) savedFocusSelector = `[data-role="${role}"]`;
+  }
+
+  container.className = ocrPackCardClass(state);
+  container.setAttribute('data-ocr-pack-tag', tag);
+  container.setAttribute('data-ocr-pack-state', state);
+
+  const mainEl = existingMain && !packChanged ? existingMain : document.createElement('div');
+  mainEl.setAttribute('data-role', 'ocr-pack-main');
+  mainEl.style.display = 'flex';
+  mainEl.style.flexDirection = 'column';
+  mainEl.style.gap = '8px';
+
+  const mainNodes = [];
+
+  // 1. Header
+  const head = document.createElement('div');
+  head.className = 'speech-pack-row-head';
+  const title = document.createElement('span');
+  title.className = 'speech-pack-title';
+  title.setAttribute('data-role', 'ocr-pack-title');
+  renderSpeechI18nMarkup(title, 'journal.window.settings.ocr.packs.title', [], { fixed: { language: langSpan } });
+  head.appendChild(title);
+  mainNodes.push(head);
+
+  // 2. Primary status sentence + optional progress + optional meta
+  const bodyP = document.createElement('p');
+  bodyP.setAttribute('data-role', 'ocr-pack-body');
+  let progressEl = null;
+  let metaP = null;
+  const buttons = [];
+
+  const setMeta = (id, args = [], useLang = false) => {
+    metaP = document.createElement('p');
+    metaP.className = 'speech-pack-meta';
+    metaP.setAttribute('data-role', 'ocr-pack-meta');
+    if (useLang) {
+      renderSpeechI18nMarkup(metaP, id, args, { fixed: { language: langSpan } });
+    } else {
+      metaP.textContent = window.JournalI18n.render(id, args);
+    }
+  };
+
+  if (state === 'ready') {
+    renderSpeechI18nMarkup(bodyP, 'journal.window.settings.ocr.packs.state.ready', [['disk_used', formatOcrBytes(diskUsedBytes)]], { fixed: { language: langSpan } });
+    if (data.shared_with_other_journals === true) {
+      setMeta('journal.window.settings.ocr.packs.meta.shared.journal');
+    }
+    if (!readOnly && !ocrPackRemoveConfirmOpen) {
+      buttons.push(buildOcrPackButton(
+        window.JournalI18n.render('journal.window.settings.ocr.packs.action.remove'),
+        'open-remove',
+        { tag, bindingId }
+      ));
+    }
+  } else if (state === 'downloading') {
+    const recStr = formatOcrBytes(downloadedBytes);
+    const totStr = formatOcrBytes(totalBytes);
+    progressEl = document.createElement('progress');
+    progressEl.className = 'speech-progress';
+    progressEl.setAttribute('data-role', 'ocr-pack-progress');
+    progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.ocr.packs.state.downloading', [['language', autonym]]));
+    if (downloadedBytes > 0 && totalBytes > 0) {
+      renderSpeechI18nMarkup(bodyP, 'journal.window.settings.ocr.packs.state.downloading', [['received', recStr], ['total', totStr]], { fixed: { language: langSpan } });
+      progressEl.setAttribute('value', String(downloadedBytes));
+      progressEl.setAttribute('max', String(totalBytes));
+      progressEl.setAttribute('aria-valuetext', `${recStr} / ${totStr}`);
+    } else if (downloadedBytes > 0) {
+      renderSpeechI18nMarkup(bodyP, 'journal.window.settings.ocr.packs.state.downloading.received.only', [['received', recStr]], { fixed: { language: langSpan } });
+    } else {
+      renderSpeechI18nMarkup(bodyP, 'journal.window.settings.ocr.packs.state.downloading.preparing', [], { fixed: { language: langSpan } });
+    }
+    setMeta('journal.window.settings.ocr.packs.meta.downloading');
+    if (!readOnly && operationId) {
+      buttons.push(buildOcrPackButton(
+        window.JournalI18n.render('journal.window.settings.ocr.packs.action.cancel'),
+        'cancel',
+        { tag, bindingId, operationId }
+      ));
+    }
+  } else if (state === 'verifying') {
+    renderSpeechI18nMarkup(bodyP, 'journal.window.settings.ocr.packs.state.verifying', [], { fixed: { language: langSpan } });
+    progressEl = document.createElement('progress');
+    progressEl.className = 'speech-progress';
+    progressEl.setAttribute('data-role', 'ocr-pack-progress');
+    progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.ocr.packs.state.verifying', [['language', autonym]]));
+    setMeta('journal.window.settings.ocr.packs.meta.downloading');
+    if (!readOnly && operationId) {
+      buttons.push(buildOcrPackButton(
+        window.JournalI18n.render('journal.window.settings.ocr.packs.action.cancel'),
+        'cancel',
+        { tag, bindingId, operationId }
+      ));
+    }
+  } else if (state === 'waiting_metered') {
+    bodyP.textContent = window.JournalI18n.render('journal.window.settings.ocr.packs.state.waiting.metered', [['size', sizeStr]]);
+    setMeta('journal.window.settings.ocr.packs.meta.waiting.metered', [], true);
+    if (!readOnly) {
+      buttons.push(buildOcrPackButton(
+        window.JournalI18n.render('journal.window.settings.ocr.packs.action.download.anyway'),
+        'download',
+        { variant: 'primary', tag, bindingId, allowMetered: true }
+      ));
+    }
+  } else if (state === 'offline') {
+    const savedStr = formatOcrBytes(resumableBytes);
+    if (!autoDownload) {
+      bodyP.textContent = resumableBytes > 0
+        ? window.JournalI18n.render('journal.window.settings.ocr.packs.state.offline.manual', [['saved', savedStr]])
+        : window.JournalI18n.render('journal.window.settings.ocr.packs.state.offline.manual.zero.saved');
+    } else {
+      bodyP.textContent = resumableBytes > 0
+        ? window.JournalI18n.render('journal.window.settings.ocr.packs.state.offline', [['saved', savedStr]])
+        : window.JournalI18n.render('journal.window.settings.ocr.packs.state.offline.zero.saved');
+    }
+    setMeta('journal.window.settings.ocr.packs.meta.fallback', [], true);
+    if (!readOnly) {
+      if (metered) {
+        buttons.push(buildOcrPackButton(
+          window.JournalI18n.render('journal.window.settings.ocr.packs.action.download.anyway'),
+          'retry',
+          { variant: 'primary', tag, bindingId, allowMetered: true }
+        ));
+      } else {
+        buttons.push(buildOcrPackButton(
+          window.JournalI18n.render('journal.window.settings.ocr.packs.action.retry'),
+          'retry',
+          { tag, bindingId }
+        ));
+      }
+      if (operationId) {
+        buttons.push(buildOcrPackButton(
+          window.JournalI18n.render('journal.window.settings.ocr.packs.action.cancel'),
+          'cancel',
+          { tag, bindingId, operationId }
+        ));
+      }
+    }
+  } else if (state === 'low_disk') {
+    const reqStr = formatOcrBytes(data.required_bytes ?? totalBytes);
+    const hasFree = data.available_bytes != null && Number.isFinite(Number(data.available_bytes));
+    if (hasFree) {
+      renderSpeechI18nMarkup(
+        bodyP,
+        'journal.window.settings.ocr.packs.state.low.disk',
+        [['required', reqStr], ['free', formatOcrBytes(data.available_bytes)]],
+        { fixed: { language: langSpan } }
+      );
+    } else {
+      renderSpeechI18nMarkup(
+        bodyP,
+        'journal.window.settings.ocr.packs.state.low.disk.unknown.free',
+        [['required', reqStr]],
+        { fixed: { language: langSpan } }
+      );
+    }
+    setMeta('journal.window.settings.ocr.packs.meta.low.disk', [], true);
+    if (!readOnly) {
+      buttons.push(buildOcrPackButton(
+        window.JournalI18n.render(metered
+          ? 'journal.window.settings.ocr.packs.action.download.anyway'
+          : 'journal.window.settings.ocr.packs.action.retry'),
+        'retry',
+        { variant: 'primary', tag, bindingId, allowMetered: metered }
+      ));
+    }
+  } else if (state === 'failed') {
+    renderSpeechI18nMarkup(bodyP, 'journal.window.settings.ocr.packs.state.failed', [], { fixed: { language: langSpan } });
+    setMeta('journal.window.settings.ocr.packs.meta.failed', [], true);
+    if (!readOnly) {
+      buttons.push(buildOcrPackButton(
+        window.JournalI18n.render(metered
+          ? 'journal.window.settings.ocr.packs.action.download.anyway'
+          : 'journal.window.settings.ocr.packs.action.retry'),
+        'retry',
+        { variant: 'primary', tag, bindingId, allowMetered: metered }
+      ));
+    }
+  } else if (state === 'removed') {
+    renderSpeechI18nMarkup(bodyP, 'journal.window.settings.ocr.packs.state.removed', [], { fixed: { language: langSpan } });
+    setMeta('journal.window.settings.ocr.packs.meta.removed', [['size', sizeStr]], true);
+    if (!readOnly) {
+      buttons.push(buildOcrPackButton(
+        window.JournalI18n.render(metered
+          ? 'journal.window.settings.ocr.packs.action.download.anyway'
+          : 'journal.window.settings.ocr.packs.action.download'),
+        'download',
+        { variant: 'primary', tag, bindingId, allowMetered: metered }
+      ));
+    }
+  } else if (state === 'not_installed') {
+    renderSpeechI18nMarkup(
+      bodyP,
+      autoDownload
+        ? 'journal.window.settings.ocr.packs.state.not.installed.auto'
+        : 'journal.window.settings.ocr.packs.state.not.installed.manual',
+      [['size', sizeStr]],
+      { fixed: { language: langSpan } }
+    );
+    if (autoDownload) {
+      setMeta('journal.window.settings.ocr.packs.meta.not.installed.auto');
+    } else {
+      setMeta('journal.window.settings.ocr.packs.meta.not.installed.manual', [], true);
+    }
+    if (!readOnly) {
+      buttons.push(buildOcrPackButton(
+        window.JournalI18n.render(metered
+          ? 'journal.window.settings.ocr.packs.action.download.anyway'
+          : 'journal.window.settings.ocr.packs.action.download'),
+        'download',
+        { variant: (!autoDownload || metered) ? 'primary' : 'secondary', tag, bindingId, allowMetered: metered }
+      ));
+    }
+  } else {
+    renderSpeechI18nMarkup(bodyP, 'journal.window.settings.ocr.packs.state.unknown', [], { fixed: { language: langSpan } });
+    setMeta('journal.window.settings.ocr.packs.meta.fallback', [], true);
+    buttons.push(buildOcrPackButton(
+      window.JournalI18n.render('journal.window.settings.ocr.packs.action.try.again'),
+      'reload',
+      { tag }
+    ));
+  }
+
+  mainNodes.push(bodyP);
+  if (progressEl) mainNodes.push(progressEl);
+  if (metaP) mainNodes.push(metaP);
+
+  // 5. Live receipt region
+  const statusP = document.createElement('p');
+  statusP.className = 'speech-packs-status-msg';
+  statusP.setAttribute('data-role', 'ocr-pack-status');
+  statusP.setAttribute('role', 'status');
+  statusP.setAttribute('aria-live', 'polite');
+  statusP.setAttribute('tabindex', '-1');
+  if (ocrPackReceipt) {
+    statusP.textContent = ocrPackReceipt;
+    statusP.hidden = false;
+  } else {
+    statusP.textContent = '';
+    statusP.hidden = true;
+  }
+  mainNodes.push(statusP);
+
+  // 6. Action bar
+  if (buttons.length > 0) {
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'speech-pack-actions';
+    actionsDiv.setAttribute('data-role', 'ocr-pack-actions');
+    buttons.forEach(b => actionsDiv.appendChild(b));
+    mainNodes.push(actionsDiv);
+  }
+
+  // 7. Inline 3-beat remove confirmation (ready state only, writable view only)
+  if (state === 'ready' && !readOnly && ocrPackRemoveConfirmOpen) {
+    const confirmBox = document.createElement('div');
+    confirmBox.className = 'speech-pack-remove-confirm';
+    confirmBox.setAttribute('role', 'region');
+    confirmBox.setAttribute('data-role', 'ocr-pack-remove-confirm');
+    confirmBox.setAttribute(
+      'aria-label',
+      window.JournalI18n.render('journal.window.settings.ocr.packs.remove.confirm.title', [['language', autonym]])
+    );
+    confirmBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        void handleOcrPackAction(confirmBox, 'cancel-remove', { tag, bindingId });
+      }
+    });
+
+    const confirmTitle = document.createElement('p');
+    confirmTitle.className = 'speech-pack-remove-title';
+    renderSpeechI18nMarkup(confirmTitle, 'journal.window.settings.ocr.packs.remove.confirm.title', [], { fixed: { language: langSpan } });
+    confirmBox.appendChild(confirmTitle);
+
+    const safeP = document.createElement('p');
+    safeP.setAttribute('data-role', 'ocr-remove-safe');
+    safeP.textContent = window.JournalI18n.render('journal.window.settings.ocr.packs.remove.confirm.safe');
+    confirmBox.appendChild(safeP);
+
+    const spaceP = document.createElement('p');
+    spaceP.setAttribute('data-role', 'ocr-remove-space');
+    if (reclaimableBytes > 0) {
+      renderSpeechI18nMarkup(spaceP, 'journal.window.settings.ocr.packs.remove.confirm.frees', [['reclaimable', formatOcrBytes(reclaimableBytes)]], { fixed: { language: langSpan } });
+    } else if (data.shared_with_other_journals === true) {
+      renderSpeechI18nMarkup(spaceP, 'journal.window.settings.ocr.packs.remove.confirm.shared.journal', [['pack_size', sizeStr]], { fixed: { language: langSpan } });
+    } else {
+      renderSpeechI18nMarkup(spaceP, 'journal.window.settings.ocr.packs.remove.confirm.shared.generic', [], { fixed: { language: langSpan } });
+    }
+    confirmBox.appendChild(spaceP);
+
+    const optOutP = document.createElement('p');
+    optOutP.setAttribute('data-role', 'ocr-remove-optout');
+    renderSpeechI18nMarkup(optOutP, 'journal.window.settings.ocr.packs.remove.confirm.opt.out', [], { fixed: { language: langSpan } });
+    confirmBox.appendChild(optOutP);
+
+    const confirmActions = document.createElement('div');
+    confirmActions.className = 'speech-pack-actions';
+    confirmActions.appendChild(buildOcrPackButton(
+      window.JournalI18n.render('journal.window.settings.ocr.packs.remove.confirm.commit', [['language', autonym]]),
+      'confirm-remove',
+      { variant: 'danger', tag, bindingId }
+    ));
+    confirmActions.appendChild(buildOcrPackButton(
+      window.JournalI18n.render('journal.window.settings.ocr.packs.remove.confirm.keep', [['language', autonym]]),
+      'cancel-remove',
+      { tag, bindingId }
+    ));
+    confirmBox.appendChild(confirmActions);
+    mainNodes.push(confirmBox);
+  }
+
+  mainEl.replaceChildren(...mainNodes);
+
+  // 8. Collapsed offline attribution disclosure (preserved across 3s poll ticks!)
+  let noticesFold = !packChanged ? container.querySelector('details[data-role="ocr-pack-notices"]') : null;
+  if (!noticesFold && data.notice_available !== false && state !== 'unknown') {
+    noticesFold = buildOcrPackNoticesFold(tag, apiTag, bindingId, autonym);
+  }
+
+  if (packChanged || !existingMain) {
+    const children = [mainEl];
+    if (noticesFold) children.push(noticesFold);
+    container.replaceChildren(...children);
+  } else if (noticesFold && noticesFold.parentNode !== container) {
+    container.appendChild(noticesFold);
+  }
+
+  container.hidden = false;
+  if (savedFocusSelector) {
+    const restored = mainEl.querySelector(savedFocusSelector);
+    if (restored) try { restored.focus(); } catch (_) {}
+  }
+  syncOcrPackPollTimer();
+}
+
+async function loadOcrPackStatus(options = {}) {
+  if (settingsDisposed) return null;
+  const seq = ++ocrPackRequestSeq;
+  if (options.languageSwitched) {
+    ocrPackRemoveConfirmOpen = false;
+    ocrPackReceipt = '';
+  } else if (!options.preserveReceipt) {
+    ocrPackReceipt = '';
+  }
+
+  try {
+    const resp = await settingsFetch('/app/settings/api/ocr-packs');
+    if (settingsDisposed || seq !== ocrPackRequestSeq) return null;
+    if (resp.status === 404) {
+      if (!ocrPackApplicableLatched) hideOcrPackStatus();
+      return null;
+    }
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    if (settingsDisposed || seq !== ocrPackRequestSeq) return null;
+    if (!data || typeof data !== 'object' || data.applicable !== true) {
+      ocrPackApplicableLatched = false;
+      hideOcrPackStatus();
+      return data;
+    }
+    ocrPackApplicableLatched = true;
+    renderOcrPackStatus(data);
+    return data;
+  } catch (err) {
+    if (settingsDisposed || seq !== ocrPackRequestSeq) return null;
+    const selectedLang = String(document.getElementById('field-journal-language')?.value || configData?.identity?.language || '').trim();
+    const baseLang = selectedLang.split('-')[0].toLowerCase();
+    const likelyRegional = baseLang === 'hi' || baseLang === 'te' || baseLang === 'th';
+    if (ocrPackApplicableLatched || likelyRegional) {
+      renderOcrPackStatus({
+        applicable: true,
+        read_only: latestOcrPack?.read_only === true,
+        language_tag: latestOcrPack?.language_tag || selectedLang || 'hi',
+        pack_id: latestOcrPack?.pack_id || '',
+        state: 'unknown',
+        notice_available: false,
+      });
+    } else {
+      hideOcrPackStatus();
+    }
+    if (!options.quiet) {
+      window.logError(err, { context: 'settings: loadOcrPackStatus failed' });
+    }
+    return null;
+  }
 }
 
 async function loadTranscribeBackends(options = {}) {

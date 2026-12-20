@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: meta fallback.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (meta fallback).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "37fd2d6571b0231fe29379e2d6138229b889e7f2739755907acf778b639aff70",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Status view. Regional screen and PDF text files: open settings.",
+  "context": "Journal window, status view. Regional screen and PDF text files (open settings).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a163623c298cdc46ea6cef7a58960955eb85f1827b804c213a48f02218728c8e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

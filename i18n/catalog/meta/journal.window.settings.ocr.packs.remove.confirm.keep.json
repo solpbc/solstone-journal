@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: remove confirm keep.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (remove confirm keep).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b7070206372e4e628ee704c98c4f2d4127bb22c6533cc84520a019f8665f4f3b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

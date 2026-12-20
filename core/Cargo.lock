@@ -7879,6 +7879,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-local",
  "solstone-core-local-endpoint",
+ "solstone-core-ocr-packs",
  "solstone-core-parakeet-wire",
  "solstone-core-processing-record",
  "solstone-core-segment",

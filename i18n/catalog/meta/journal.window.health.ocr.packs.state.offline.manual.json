@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Regional screen and PDF text files: state offline manual.",
+  "context": "Journal window, status view. Regional screen and PDF text files (state offline manual).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d97ac7c5cd0fb910f01e9b0466b649d90792b003634ede9e742ce100a814de8b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

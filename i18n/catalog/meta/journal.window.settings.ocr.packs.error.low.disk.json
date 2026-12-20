@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: error low disk.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (error low disk).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ee2e3637d8fde97d0e1004fa128f99b99c592e83bbee9424275b3be4365fa238",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: remove confirm safe.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (remove confirm safe).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c0c5391f5a0114264100f5a06a4d99f53e61e477d77e7ed146d9ab1a092d39b7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

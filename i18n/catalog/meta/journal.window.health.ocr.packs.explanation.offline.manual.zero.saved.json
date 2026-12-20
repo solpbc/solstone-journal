@@ -1,0 +1,16 @@
+{
+  "description": "Status view. Regional screen and PDF text files: explanation offline manual zero saved.",
+  "context": "Journal window, status view. Regional screen and PDF text files (explanation offline manual zero saved).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7fdf9ac828d492082ce4a91f38c8e1655e68968f96983d3d34c794f50ec4359d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

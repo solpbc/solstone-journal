@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state downloading received only.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state downloading received only).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "received",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9c6738e521d0d8cf0bc9cb0ee98ba98c4bb71aecb2ad18411c3a8b978236f674",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

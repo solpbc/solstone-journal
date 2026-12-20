@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state offline zero saved.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state offline zero saved).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d59ed989374eed636071dd780c7d435b47e30f5b42b8211fde5142750d3867a1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

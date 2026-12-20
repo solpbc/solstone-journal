@@ -441,6 +441,10 @@ pub struct EmbeddedConveyHandle {
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     speech_pack_service:
         Option<Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>>,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    ocr_pack_task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    ocr_pack_service: Option<Arc<solstone_core_system::ocr_packs::LiveHostOcrPackService>>,
     renewal_shutdown: tokio::sync::watch::Sender<bool>,
     backup_deps: solstone_core_backup_web::BackupWebDeps,
     /// The journal whose calendar background work this handle retires.
@@ -538,6 +542,13 @@ impl EmbeddedConveyHandle {
         {
             join_embedded_renewal(&self.speech_pack_task).await;
             if let Some(service) = self.speech_pack_service.clone() {
+                let _ = tokio::task::spawn_blocking(move || {
+                    service.shutdown_and_join_bounded(Duration::from_secs(3));
+                })
+                .await;
+            }
+            join_embedded_renewal(&self.ocr_pack_task).await;
+            if let Some(service) = self.ocr_pack_service.clone() {
                 let _ = tokio::task::spawn_blocking(move || {
                     service.shutdown_and_join_bounded(Duration::from_secs(3));
                 })
@@ -669,6 +680,8 @@ pub async fn bind_embedded_device_door_with_root(
     let speech_bundle = SpeechShellBundle::production_host(&journal_root, false);
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let live_speech = speech_bundle.live_service.clone();
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let live_ocr = speech_bundle.live_ocr.clone();
     let app = router_with_roots_and_options(
         journal_root.clone(),
         None,
@@ -691,6 +704,8 @@ pub async fn bind_embedded_device_door_with_root(
         Some(startup),
         #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         live_speech,
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        live_ocr,
     )
     .await
 }
@@ -718,6 +733,8 @@ async fn bind_embedded_with_dependencies(
     let speech_bundle = SpeechShellBundle::production_host(&journal_root, false);
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let live_speech = speech_bundle.live_service.clone();
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let live_ocr = speech_bundle.live_ocr.clone();
     let app = router_with_roots_and_options(
         journal_root.clone(),
         None,
@@ -740,11 +757,14 @@ async fn bind_embedded_with_dependencies(
         startup,
         #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         live_speech,
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        live_ocr,
     )
     .await
 }
 
 #[cfg(feature = "host")]
+#[allow(clippy::too_many_arguments)]
 async fn bind_embedded_router(
     journal_root: PathBuf,
     address: std::net::SocketAddrV4,
@@ -753,6 +773,9 @@ async fn bind_embedded_router(
     startup: Option<EmbeddedStartup>,
     #[cfg(any(target_os = "linux", target_os = "macos", windows))] live_speech: Option<
         Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>,
+    >,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))] live_ocr: Option<
+        Arc<solstone_core_system::ocr_packs::LiveHostOcrPackService>,
     >,
 ) -> Result<EmbeddedConveyHandle, ConveyServeError> {
     use solstone_core_sol_link::ledger::AuthorizedClientsRead;
@@ -943,6 +966,8 @@ async fn bind_embedded_router(
     let location_changes = location_recovery.subscribe();
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let speech_pack_stop = renewal_stop.clone();
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let ocr_pack_stop = renewal_stop.clone();
     let location_task = tokio::spawn(async move {
         let _recovery = location_recovery;
         solstone_core_map_web::run_maintenance_until_stopped(
@@ -960,6 +985,13 @@ async fn bind_embedded_router(
             speech_pack_stop,
         ))
     });
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let ocr_pack_task = live_ocr.as_ref().map(|service| {
+        tokio::spawn(ocr_pack_coordinator_task(
+            Arc::clone(service),
+            ocr_pack_stop,
+        ))
+    });
     let handle = EmbeddedConveyHandle {
         service_handoffs,
         owner_router,
@@ -975,6 +1007,10 @@ async fn bind_embedded_router(
         speech_pack_task: tokio::sync::Mutex::new(speech_pack_task),
         #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         speech_pack_service: live_speech,
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        ocr_pack_task: tokio::sync::Mutex::new(ocr_pack_task),
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        ocr_pack_service: live_ocr,
         renewal_shutdown,
         backup_deps,
         calendar_root,
@@ -1453,6 +1489,8 @@ fn run_convey_bound(
     let speech_bundle = SpeechShellBundle::production_host(&journal_root, false);
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let live_speech = speech_bundle.live_service.clone();
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let live_ocr = speech_bundle.live_ocr.clone();
     let loopback_router = {
         // Setup retains this executor to join native restore work on status, retry and stop.
         let _entered = runtime.enter();
@@ -1505,13 +1543,13 @@ fn run_convey_bound(
             authorization_sender,
         ))
         .map_err(|error| error.to_string())?;
-    // Spawn the speech-pack coordinator ONLY AFTER bind_with_authorization succeeds so early
-    // loopback bind failures never leak an orphan background task. RAII guard guarantees clean
-    // coordinator stop and bounded worker join on every exit path.
+    // Spawn the speech-pack and OCR-pack coordinators ONLY AFTER bind_with_authorization
+    // succeeds so early loopback bind failures never leak orphan background tasks. RAII guard
+    // guarantees clean coordinator stop and bounded worker join on every exit path.
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-    let mut speech_guard = live_speech.map(|service| {
+    let mut speech_guard = (live_speech.is_some() || live_ocr.is_some()).then(|| {
         let _entered = runtime.enter();
-        SpeechPackCoordinatorGuard::spawn(service)
+        SpeechPackCoordinatorGuard::spawn(live_speech, live_ocr)
     });
     // The door outcome is the ONLY signal an operator gets that linked devices can
     // reach this journal, and until now `serve` computed it and `run_convey` dropped
@@ -1880,10 +1918,21 @@ struct SpeechShellBundle {
     wake_sink: Option<Arc<dyn solstone_core_system::speech_routing::SpeechWakeSink>>,
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     live_service: Option<Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>>,
+    ocr_backend: Arc<dyn solstone_core_system::ocr_packs::HostOcrPackBackend>,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    live_ocr: Option<Arc<solstone_core_system::ocr_packs::LiveHostOcrPackService>>,
 }
 
 impl SpeechShellBundle {
     fn dark() -> Self {
+        Self::dark_with_read_only(false)
+    }
+
+    fn dark_read_only() -> Self {
+        Self::dark_with_read_only(true)
+    }
+
+    fn dark_with_read_only(read_only: bool) -> Self {
         Self {
             catalog: solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
             readiness: Arc::new(solstone_core_system::speech_routing::DarkHostSpeechReadiness),
@@ -1894,6 +1943,11 @@ impl SpeechShellBundle {
             wake_sink: None,
             #[cfg(any(target_os = "linux", target_os = "macos", windows))]
             live_service: None,
+            ocr_backend: Arc::new(solstone_core_system::ocr_packs::DarkHostOcrPackBackend {
+                read_only,
+            }),
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            live_ocr: None,
         }
     }
 
@@ -1901,6 +1955,22 @@ impl SpeechShellBundle {
     fn production_host(journal_root: &FsPath, read_only: bool) -> Self {
         #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         {
+            let (ocr_backend, live_ocr): (
+                Arc<dyn solstone_core_system::ocr_packs::HostOcrPackBackend>,
+                Option<Arc<solstone_core_system::ocr_packs::LiveHostOcrPackService>>,
+            ) = match solstone_core_system::ocr_packs::LiveHostOcrPackService::production_host(
+                journal_root.to_path_buf(),
+                read_only,
+            ) {
+                Ok(service) => {
+                    let live = (!read_only).then(|| Arc::clone(&service));
+                    (service, live)
+                }
+                Err(_) => (
+                    Arc::new(solstone_core_system::ocr_packs::DarkHostOcrPackBackend { read_only }),
+                    None,
+                ),
+            };
             let catalog = solstone_core_journal_config::speech_language::ReleaseCatalog::default();
             match solstone_core_system::speech_routing::LiveHostSpeechPackService::production_host(
                 journal_root.to_path_buf(),
@@ -1925,15 +1995,22 @@ impl SpeechShellBundle {
                         wake_coordinator,
                         wake_sink,
                         live_service,
+                        ocr_backend,
+                        live_ocr,
                     }
                 }
-                Err(_) => Self::dark(),
+                Err(_) => {
+                    let mut dark = Self::dark_with_read_only(read_only);
+                    dark.ocr_backend = ocr_backend;
+                    dark.live_ocr = live_ocr;
+                    dark
+                }
             }
         }
         #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
         {
-            let _ = (journal_root, read_only);
-            Self::dark()
+            let _ = journal_root;
+            Self::dark_with_read_only(read_only)
         }
     }
 }
@@ -1944,8 +2021,10 @@ impl SpeechShellBundle {
 ))]
 struct SpeechPackCoordinatorGuard {
     stop: tokio::sync::watch::Sender<bool>,
-    task: Option<tokio::task::JoinHandle<()>>,
-    service: Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>,
+    speech_task: Option<tokio::task::JoinHandle<()>>,
+    speech_service: Option<Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>>,
+    ocr_task: Option<tokio::task::JoinHandle<()>>,
+    ocr_service: Option<Arc<solstone_core_system::ocr_packs::LiveHostOcrPackService>>,
     stopped: bool,
 }
 
@@ -1955,14 +2034,27 @@ struct SpeechPackCoordinatorGuard {
 ))]
 impl SpeechPackCoordinatorGuard {
     fn spawn(
-        service: Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>,
+        speech_service: Option<
+            Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>,
+        >,
+        ocr_service: Option<Arc<solstone_core_system::ocr_packs::LiveHostOcrPackService>>,
     ) -> Self {
         let (stop, stop_rx) = tokio::sync::watch::channel(false);
-        let task = tokio::spawn(speech_pack_coordinator_task(Arc::clone(&service), stop_rx));
+        let speech_task = speech_service.as_ref().map(|service| {
+            tokio::spawn(speech_pack_coordinator_task(
+                Arc::clone(service),
+                stop_rx.clone(),
+            ))
+        });
+        let ocr_task = ocr_service
+            .as_ref()
+            .map(|service| tokio::spawn(ocr_pack_coordinator_task(Arc::clone(service), stop_rx)));
         Self {
             stop,
-            task: Some(task),
-            service,
+            speech_task,
+            speech_service,
+            ocr_task,
+            ocr_service,
             stopped: false,
         }
     }
@@ -1973,12 +2065,18 @@ impl SpeechPackCoordinatorGuard {
         }
         self.stopped = true;
         let _ = self.stop.send(true);
-        if let Some(task) = self.task.take() {
+        if let Some(task) = self.speech_task.take() {
             task.abort();
         }
-        let _ = self
-            .service
-            .shutdown_and_join_bounded(Duration::from_secs(3));
+        if let Some(task) = self.ocr_task.take() {
+            task.abort();
+        }
+        if let Some(service) = &self.speech_service {
+            let _ = service.shutdown_and_join_bounded(Duration::from_secs(3));
+        }
+        if let Some(service) = &self.ocr_service {
+            let _ = service.shutdown_and_join_bounded(Duration::from_secs(3));
+        }
     }
 }
 
@@ -1989,6 +2087,117 @@ impl SpeechPackCoordinatorGuard {
 impl Drop for SpeechPackCoordinatorGuard {
     fn drop(&mut self) {
         self.shutdown_sync();
+    }
+}
+
+#[cfg(all(
+    feature = "host",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+async fn ocr_pack_coordinator_task(
+    service: Arc<solstone_core_system::ocr_packs::LiveHostOcrPackService>,
+    mut stop: tokio::sync::watch::Receiver<bool>,
+) {
+    use solstone_core_callosum::{
+        CallosumConnectionPhase, CallosumReceiveEvent, CallosumSocketConnection,
+    };
+    use solstone_core_system::ocr_packs::{
+        OCR_PACK_DEMAND_EVENT, OCR_PACK_DEMAND_TRACT, OcrPackReconcileStepOutcome,
+    };
+
+    if *stop.borrow() || service.is_read_only() {
+        return;
+    }
+
+    // Boot startup reconciliation (retires stale jobs/metered overrides, finishes deferred GC)
+    // followed by one convergence step for the journal's configured language.
+    let svc_boot = Arc::clone(&service);
+    let mut needs_retry = tokio::task::spawn_blocking(move || {
+        svc_boot.reconcile_startup();
+        matches!(
+            svc_boot.reconcile_active_pack_step(),
+            OcrPackReconcileStepOutcome::TransientOffline
+        )
+    })
+    .await
+    .unwrap_or(false);
+
+    let run_step = |svc: &Arc<solstone_core_system::ocr_packs::LiveHostOcrPackService>| {
+        let svc = Arc::clone(svc);
+        async move {
+            tokio::task::spawn_blocking(move || {
+                matches!(
+                    svc.reconcile_active_pack_step(),
+                    OcrPackReconcileStepOutcome::TransientOffline
+                )
+            })
+            .await
+            .unwrap_or(false)
+        }
+    };
+
+    let wake = service.wake_notify();
+    let socket_path = service.journal_root().join("health").join("callosum.sock");
+    let mut connection = Some({
+        let mut conn = CallosumSocketConnection::new(&socket_path, serde_json::Map::new());
+        conn.start();
+        conn
+    });
+    let mut backoff_secs: u64 = 5;
+
+    loop {
+        if *stop.borrow() {
+            break;
+        }
+        let reconnect_wait = connection.is_none();
+
+        tokio::select! {
+            _ = stop.changed() => {
+                if *stop.borrow() {
+                    break;
+                }
+            }
+            _ = wake.notified() => {
+                backoff_secs = 5;
+                needs_retry = run_step(&service).await;
+            }
+            message = async {
+                match connection.as_mut() {
+                    Some(conn) => conn.next_event().await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                match message {
+                    Some(CallosumReceiveEvent::Continuity {
+                        phase: CallosumConnectionPhase::Connected,
+                        ..
+                    }) => {
+                        backoff_secs = 5;
+                        needs_retry = run_step(&service).await;
+                    }
+                    Some(CallosumReceiveEvent::Envelope { envelope, .. })
+                        if envelope.tract == OCR_PACK_DEMAND_TRACT
+                            && envelope.event == OCR_PACK_DEMAND_EVENT =>
+                    {
+                        backoff_secs = 5;
+                        needs_retry = run_step(&service).await;
+                    }
+                    Some(_) => {}
+                    None => {
+                        connection = None;
+                    }
+                }
+            }
+            _ = tokio::time::sleep(Duration::from_secs(2)), if reconnect_wait => {
+                let mut conn = CallosumSocketConnection::new(&socket_path, serde_json::Map::new());
+                conn.start();
+                connection = Some(conn);
+            }
+            _ = tokio::time::sleep(Duration::from_secs(backoff_secs)), if needs_retry => {
+                needs_retry = run_step(&service).await;
+                backoff_secs = (backoff_secs.saturating_mul(2)).min(60);
+            }
+        }
     }
 }
 
@@ -2305,6 +2514,11 @@ pub fn router_with_speech_packs_for_test(
         wake_sink,
         #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         live_service: None,
+        ocr_backend: Arc::new(solstone_core_system::ocr_packs::DarkHostOcrPackBackend {
+            read_only: false,
+        }),
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        live_ocr: None,
     };
     router_with_roots_and_options(
         journal_root,
@@ -2340,8 +2554,48 @@ pub fn read_only_router_with_speech_packs_for_test(
         wake_sink: None,
         #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         live_service: None,
+        ocr_backend: Arc::new(solstone_core_system::ocr_packs::DarkHostOcrPackBackend {
+            read_only: true,
+        }),
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        live_ocr: None,
     };
     read_only_router_with_roots_and_speech(journal_root, None, fixed_now, allow_hosts, speech)
+}
+
+/// Test hook: compose the full Convey router with an injected OCR pack backend across Settings and Health.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn router_with_ocr_packs_for_test(
+    journal_root: PathBuf,
+    ocr_backend: Arc<dyn solstone_core_system::ocr_packs::HostOcrPackBackend>,
+) -> Router {
+    let mut bundle = SpeechShellBundle::dark();
+    bundle.ocr_backend = ocr_backend;
+    router_with_roots_and_options(
+        journal_root,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        false,
+        bundle,
+    )
+}
+
+/// Test hook: compose the read-only Convey router with an injected read-only OCR pack backend.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn read_only_router_with_ocr_packs_for_test(
+    journal_root: PathBuf,
+    ocr_backend: Arc<dyn solstone_core_system::ocr_packs::HostOcrPackBackend>,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+) -> Router {
+    let mut bundle = SpeechShellBundle::dark_read_only();
+    bundle.ocr_backend = ocr_backend;
+    read_only_router_with_roots_and_speech(journal_root, None, fixed_now, allow_hosts, bundle)
 }
 
 fn read_only_router_with_roots(
@@ -2355,7 +2609,7 @@ fn read_only_router_with_roots(
         payload_roots,
         fixed_now,
         allow_hosts,
-        SpeechShellBundle::dark(),
+        SpeechShellBundle::dark_read_only(),
     )
 }
 
@@ -3162,7 +3416,7 @@ fn router_with_roots_and_options(
         .merge(folders_source::router())
         .merge(sources_catalog::router(import_route.clone()))
         .merge(solstone_core_entities::api_router(journal_root.clone()))
-        .merge(solstone_core_settings_web::routes_with_speech_packs(
+        .merge(solstone_core_settings_web::routes_with_speech_packs_and_ocr(
             journal_root.clone(),
             target_use.clone(),
             solstone_core_journal_io::LockOptions::default(),
@@ -3176,8 +3430,11 @@ fn router_with_roots_and_options(
                 os: std::env::consts::OS,
                 arch: std::env::consts::ARCH,
             },
+            solstone_core_settings_web::OcrPacksService {
+                backend: Arc::clone(&speech.ocr_backend),
+            },
         ))
-        .merge(solstone_core_health_web::routes_with_clock_and_speech(
+        .merge(solstone_core_health_web::routes_with_clock_speech_and_ocr(
             journal_root.clone(),
             match fixed_now {
                 Some(ts) => solstone_core_health_web::Clock::fixed(ts),
@@ -3185,6 +3442,7 @@ fn router_with_roots_and_options(
             },
             speech.catalog.clone(),
             Arc::clone(&speech.readiness),
+            Arc::clone(&speech.ocr_backend),
         ))
         .merge(solstone_core_profile_web::routes(journal_root.clone()))
         .merge(solstone_core_stats_web::routes_with_talent_roots(
@@ -4894,6 +5152,287 @@ mod tests {
             "expected failure message to surface places error, got: {err}"
         );
     }
+
+    #[cfg(all(
+        feature = "host",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    #[tokio::test]
+    async fn ocr_packs_convey_end_to_end_and_read_only_contract() {
+        use axum::http::Method;
+        use solstone_core_system::ocr_packs::{HostOcrPackBackend, LiveHostOcrPackService};
+
+        async fn req_json(
+            app: Router,
+            method: Method,
+            uri: &str,
+            body: Option<serde_json::Value>,
+        ) -> (StatusCode, serde_json::Value) {
+            let mut builder = Request::builder()
+                .method(method)
+                .uri(uri)
+                .header("host", "127.0.0.1:8765");
+            let mut req = if let Some(payload) = body {
+                builder = builder.header("content-type", "application/json");
+                builder.body(Body::from(payload.to_string())).unwrap()
+            } else {
+                builder.body(Body::empty()).unwrap()
+            };
+            req.extensions_mut()
+                .insert(solstone_core_convey_http::identity::AccessBasis::Localhost);
+            let resp = app.oneshot(req).await.unwrap();
+            let status = resp.status();
+            let bytes = to_bytes(resp.into_body(), 1024 * 1024).await.unwrap();
+            let json = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
+            (status, json)
+        }
+
+        let tmp = tempfile::tempdir().unwrap();
+        let journal = tmp.path().join("journal");
+        fs::create_dir_all(journal.join("config")).unwrap();
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"setup":{"completed_at":1},"identity":{"language":"en-US"}}"#,
+        )
+        .unwrap();
+
+        let svc = LiveHostOcrPackService::for_fixture_test(
+            journal.clone(),
+            tmp.path().join("cache"),
+            tmp.path().join("state"),
+            "inst-ocr-test",
+            false,
+            false,
+            100 * 1024 * 1024,
+            false,
+        );
+        let app = super::router_with_ocr_packs_for_test(journal.clone(), svc.clone());
+
+        // 1. Default en-US: applicable=false, visible=false, zero cache dir created.
+        let (st, settings_en) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/settings/api/ocr-packs",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{settings_en}");
+        assert_eq!(settings_en["applicable"], false);
+        let (st, health_en) =
+            req_json(app.clone(), Method::GET, "/app/health/api/ocr-packs", None).await;
+        assert_eq!(st, StatusCode::OK, "{health_en}");
+        assert_eq!(health_en["applicable"], false);
+        assert_eq!(health_en["visible"], false);
+        assert!(!tmp.path().join("cache").exists());
+
+        // 2. Switch identity.language to `te`: Settings applicable=true, state=not_installed.
+        let (st, _) = req_json(
+            app.clone(),
+            Method::PUT,
+            "/app/settings/api/config",
+            Some(serde_json::json!({
+                "section": "identity",
+                "data": { "language": "te" }
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+
+        let (st, settings_te) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/settings/api/ocr-packs",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{settings_te}");
+        assert_eq!(settings_te["applicable"], true);
+        assert_eq!(settings_te["pack_id"], "te");
+        assert_eq!(settings_te["state"], "not_installed");
+        let binding = settings_te["journal_binding_id"]
+            .as_str()
+            .expect("binding id")
+            .to_owned();
+
+        // 3. Notices work via embedded fallback even before download.
+        let (st, notices_before) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/settings/api/ocr-packs/notices/te",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{notices_before}");
+        assert_eq!(notices_before["source"], "embedded_fallback");
+
+        // 4. Config rejects `disabled_packs` via PUT (must go through remove/install).
+        let (st, bad_cfg) = req_json(
+            app.clone(),
+            Method::PUT,
+            "/app/settings/api/config",
+            Some(serde_json::json!({
+                "section": "ocr",
+                "data": { "packs": { "disabled_packs": ["te"] } }
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{bad_cfg}");
+
+        // 5. Config accepts `ocr.packs.auto_download = false`, and projects it.
+        let (st, _) = req_json(
+            app.clone(),
+            Method::PUT,
+            "/app/settings/api/config",
+            Some(serde_json::json!({
+                "section": "ocr",
+                "data": { "packs": { "auto_download": false } }
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        let (st, cfg_after) =
+            req_json(app.clone(), Method::GET, "/app/settings/api/config", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(cfg_after["ocr"]["packs"]["auto_download"], false);
+
+        // 6. Install through Settings -> completes Ready, Health stays calm (visible=false).
+        let (st, inst) = req_json(
+            app.clone(),
+            Method::POST,
+            "/app/settings/api/ocr-packs/install",
+            Some(serde_json::json!({
+                "tag": "te",
+                "expected_journal_binding_id": binding,
+                "allow_metered": false
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{inst}");
+        svc.join_background_workers();
+
+        let (st, settings_ready) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/settings/api/ocr-packs",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{settings_ready}");
+        assert_eq!(settings_ready["state"], "ready");
+        assert_eq!(settings_ready["auto_download"], false);
+
+        let (st, health_ready) =
+            req_json(app.clone(), Method::GET, "/app/health/api/ocr-packs", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(health_ready["applicable"], true);
+        assert_eq!(health_ready["visible"], false);
+
+        let (st, notices_after) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/settings/api/ocr-packs/notices/te",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{notices_after}");
+        assert_eq!(notices_after["source"], "installed_generation");
+
+        // 7. Cancel when not running returns 409 stale_operation.
+        let (st, cancel_stale) = req_json(
+            app.clone(),
+            Method::POST,
+            "/app/settings/api/ocr-packs/cancel",
+            Some(serde_json::json!({
+                "tag": "te",
+                "expected_operation_id": "op-stale",
+                "expected_journal_binding_id": binding
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::CONFLICT, "{cancel_stale}");
+        assert_eq!(cancel_stale["reason_code"], "stale_operation");
+
+        // 8. Remove persists disabled_packs + reclaims bytes, then retry returns 409 journal_opted_out.
+        let (st, removed) = req_json(
+            app.clone(),
+            Method::POST,
+            "/app/settings/api/ocr-packs/remove",
+            Some(serde_json::json!({
+                "tag": "te",
+                "expected_journal_binding_id": binding
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{removed}");
+        assert!(removed["reclaimed_bytes"].as_u64().unwrap_or(0) > 0);
+        assert_eq!(removed["deferred_reclaim"], false);
+
+        let (st, retry_opted_out) = req_json(
+            app.clone(),
+            Method::POST,
+            "/app/settings/api/ocr-packs/retry",
+            Some(serde_json::json!({
+                "tag": "te",
+                "expected_journal_binding_id": binding
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::CONFLICT, "{retry_opted_out}");
+        assert_eq!(retry_opted_out["reason_code"], "journal_opted_out");
+
+        // 9. Read-only router serves GETs cleanly, rejects POST with 405 read_only, zero disk writes.
+        let ro_cache = tmp.path().join("ro-cache");
+        let ro_state = tmp.path().join("ro-state");
+        let ro_svc = LiveHostOcrPackService::for_fixture_test(
+            journal.clone(),
+            ro_cache.clone(),
+            ro_state.clone(),
+            "inst-ocr-ro",
+            true,
+            false,
+            100 * 1024 * 1024,
+            false,
+        );
+        let ro_binding = ro_svc.journal_binding_id(&journal).unwrap();
+        let ro_app = super::read_only_router_with_ocr_packs_for_test(
+            journal.clone(),
+            ro_svc,
+            None,
+            vec!["127.0.0.1".to_owned()],
+        );
+
+        let (st, ro_settings) = req_json(
+            ro_app.clone(),
+            Method::GET,
+            "/app/settings/api/ocr-packs",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{ro_settings}");
+        assert_eq!(ro_settings["read_only"], true);
+        let (st, ro_health) = req_json(
+            ro_app.clone(),
+            Method::GET,
+            "/app/health/api/ocr-packs",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{ro_health}");
+        let (st, ro_post) = req_json(
+            ro_app,
+            Method::POST,
+            "/app/settings/api/ocr-packs/install",
+            Some(serde_json::json!({
+                "tag": "te",
+                "expected_journal_binding_id": ro_binding
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::METHOD_NOT_ALLOWED, "{ro_post}");
+        assert_eq!(ro_post["reason_code"], "read_only");
+        assert!(!ro_cache.exists());
+        assert!(!ro_state.exists());
+    }
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -5676,6 +6215,8 @@ sha256 = "{}"
             std::net::SocketAddrV4::new(std::net::Ipv4Addr::LOCALHOST, 0),
             app,
             backup,
+            None,
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
             None,
             #[cfg(any(target_os = "linux", target_os = "macos", windows))]
             None,

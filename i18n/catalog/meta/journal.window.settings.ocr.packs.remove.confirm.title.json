@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: remove confirm title.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (remove confirm title).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2cc85fcb55d0d68ed8e3d248855774f8c764aaae328194c7b603d6dc7785c214",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Regional screen and PDF text files: row title.",
+  "context": "Journal window, status view. Regional screen and PDF text files (row title).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8e77c1da0faa9bf213a770054872e7c0958bbfe2b28787d8e2390d254058a39e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: error busy.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (error busy).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e5155ef16ca1dc5f2a81311ad321962e87501d3ad3e470472eccb7053b1dd9d1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state unknown.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state unknown).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cc01ced99a7e0670e0974e663eb8ee3693c44b0dab001a11a85b0eef9d2d5797",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

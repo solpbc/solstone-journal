@@ -973,6 +973,28 @@ h2.card-title {
   line-height: 1.65;
 }
 
+#ocrPackHealthStatus {
+  margin-top: 0.75em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+#ocrPackHealthStatus[hidden] {
+  display: none;
+}
+
+.ocr-pack-health-item .speech-packs-state {
+  color: var(--ink);
+}
+
+#ocrPackHealthStatus [lang="hi"],
+#ocrPackHealthStatus [lang="te"],
+#ocrPackHealthStatus [lang="th"],
+#ocrPackHealthStatus [lang="my"] {
+  line-height: 1.65;
+}
+
 .idle-card {
   text-align: left;
   padding: 1.5em;
@@ -2189,6 +2211,10 @@ h2.card-title {
     <div id="speechPacksStatus" hidden>
       <p id="speechPacksLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
       <div id="speechPacksList"></div>
+    </div>
+    <div id="ocrPackHealthStatus" hidden>
+      <p id="ocrPackHealthLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="ocrPackHealthRow"></div>
     </div>
   </section>
 

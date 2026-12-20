@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: receipt download started.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (receipt download started).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "deb7c3c1bedfbcdf68789d40bbd596fc7e317aefdc5e57834c7c9d576600a4f7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

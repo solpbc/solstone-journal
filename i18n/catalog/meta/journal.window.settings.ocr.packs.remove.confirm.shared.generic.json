@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: remove confirm shared generic.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (remove confirm shared generic).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5d9990faa2e7ce0811607600e02fe07f7b0826b42ad2fbb6747c0b80e0af0d78",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -4002,3 +4002,122 @@ test('held work summary includes retryable queued holds and verdict routing resp
   env.click(env.verdictLine.querySelector('a'));
   assert.strictEqual(env.list.open, true, 'multi-day backlog with set-aside holds opens processingHolds');
 });
+
+test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /app/settings/#profile link, non-tick aria-live, unknown.free, latched failure, and focus recovery', async () => {
+  const env = createSpeechEnvironment();
+  env.context.setInterval = (fn, delay) => ({ fn, delay, active: true });
+  env.context.clearInterval = (t) => { if (t) t.active = false; };
+  const title = env.doc.createElement('h2');
+  title.className = 'card-title';
+  env.brain.prepend(title);
+
+  // 1. 404 on old server keeps #ocrPackHealthStatus hidden with 0 logged errors.
+  env.context.getJson = async () => {
+    const err = new Error('HTTP 404');
+    err.status = 404;
+    throw err;
+  };
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  let host = env.doc.getElementById('ocrPackHealthStatus');
+  assert.ok(!host || host.hidden === true, '404 keeps #ocrPackHealthStatus hidden');
+  assert.strictEqual(env.loggedErrors.length, 0);
+
+  // 2. Default locale (applicable: false) and calm ready (visible: false) keep row hidden.
+  env.context.getJson = async () => ({ applicable: false, visible: false });
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  host = env.doc.getElementById('ocrPackHealthStatus');
+  assert.ok(!host || host.hidden === true);
+
+  env.context.getJson = async () => ({ applicable: true, visible: false, pack_id: 'hi', language_tag: 'hi', state: 'ready' });
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  host = env.doc.getElementById('ocrPackHealthStatus');
+  assert.ok(!host || host.hidden === true, 'ready hides #ocrPackHealthStatus');
+
+  // 3. Downloading uses calm tone (never attention/danger), 1-decimal MB, /app/settings/#profile, 0 live writes on byte tick!
+  let payload = {
+    applicable: true,
+    visible: true,
+    pack_id: 'hi',
+    language_tag: 'hi',
+    state: 'downloading',
+    downloaded_bytes: 3900000,
+    total_bytes: 7897077,
+    size_bytes: 7897077,
+    auto_download: true,
+  };
+  env.context.getJson = async () => payload;
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  host = env.doc.getElementById('ocrPackHealthStatus');
+  const live = env.doc.getElementById('ocrPackHealthLive');
+  assert.ok(host && host.hidden === false);
+  const row1 = host.querySelector('.ocr-pack-health-item');
+  assert.ok(row1.classList.contains('speech-packs-tone-calm'), 'downloading uses calm tone');
+  assert.ok(!row1.classList.contains('speech-packs-tone-attention'), 'never uses urgent danger tone');
+  assert.strictEqual(row1.querySelector('a[data-role="open-profile-settings"]').getAttribute('href'), '/app/settings/#profile');
+  assert.ok(row1.querySelector('[data-role="ocr-health-explanation"]').textContent.includes('7.9 MB'));
+
+  let liveWrites = 0;
+  const origDesc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(live), 'textContent');
+  Object.defineProperty(live, 'textContent', {
+    get() { return origDesc.get.call(this); },
+    set(v) { liveWrites += 1; origDesc.set.call(this, v); },
+  });
+
+  payload = { ...payload, downloaded_bytes: 5500000 };
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  assert.strictEqual(liveWrites, 0, 'byte-only progress tick emits 0 aria-live writes');
+
+  // 4. Discrete transition to low_disk with available_bytes: null uses unknown.free & warm amber unavailable tone.
+  payload = {
+    applicable: true,
+    visible: true,
+    pack_id: 'hi',
+    language_tag: 'hi',
+    state: 'low_disk',
+    required_bytes: 20000000,
+    available_bytes: null,
+  };
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  assert.strictEqual(liveWrites, 1, 'discrete state change emits 1 aria-live write');
+  const rowLowDisk = host.querySelector('.ocr-pack-health-item');
+  assert.ok(rowLowDisk.classList.contains('speech-packs-tone-unavailable'));
+  assert.ok(!rowLowDisk.classList.contains('speech-packs-tone-attention'));
+  assert.strictEqual(
+    rowLowDisk.querySelector('[data-role="ocr-health-explanation"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.ocr.packs.explanation.low.disk.unknown.free', [['required', '20.0 MB']]),
+  );
+
+  // 5. Offline in manual mode uses offline.manual copy (never promises auto-retry).
+  payload = {
+    applicable: true,
+    visible: true,
+    pack_id: 'hi',
+    language_tag: 'hi',
+    state: 'offline',
+    auto_download: false,
+    resumable_bytes: 0,
+  };
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  assert.strictEqual(
+    host.querySelector('[data-role="ocr-health-explanation"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.ocr.packs.explanation.offline.manual.zero.saved'),
+  );
+
+  // 6. Transient 500 after applicable: true latches unavailable, and hiding rescues focus to #brain .card-title.
+  env.context.getJson = async () => {
+    const err = new Error('HTTP 500');
+    err.status = 500;
+    throw err;
+  };
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  assert.strictEqual(host.hidden, false);
+  assert.strictEqual(host.querySelector('.ocr-pack-health-item').getAttribute('data-ocr-pack-state'), 'unknown');
+
+  const link = host.querySelector('a');
+  link.focus();
+  assert.strictEqual(env.doc.activeElement, link);
+  env.context.getJson = async () => ({ applicable: true, visible: false, pack_id: 'hi', language_tag: 'hi', state: 'ready' });
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  assert.strictEqual(host.hidden, true);
+  assert.strictEqual(env.doc.activeElement, title, 'hiding #ocrPackHealthStatus rescues focus to #brain .card-title');
+});

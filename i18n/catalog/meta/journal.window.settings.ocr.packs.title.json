@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: title.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (title).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6f6ed5be63471071b9ba13fbdfe6c3d96591f79ba925a78d338a81de53dcdc32",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

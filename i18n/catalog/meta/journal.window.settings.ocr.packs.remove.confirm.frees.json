@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: remove confirm frees.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (remove confirm frees).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "reclaimable",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3ad4d36632b417c152c27959f7b639292c8a4581694d056c50b60ea41195a730",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: meta waiting metered.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (meta waiting metered).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d1656df7573f96c74b02883311061940132034ff27d0caca668412d6bc9addd2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

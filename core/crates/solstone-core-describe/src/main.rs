@@ -137,7 +137,7 @@ fn run(arguments: impl IntoIterator<Item = OsString>) -> Result<(), CliError> {
             let config = read_config(&journal)?;
             let capture = pipeline::CaptureContext::from_environment_detail()
                 .map_err(|e| CliError::Internal(e.render(locale)))?;
-            let result = pipeline::frames(&arguments.video_path, config.winnow, &capture);
+            let result = pipeline::frames(&journal, &arguments.video_path, config.winnow, &capture);
             if result.decode_failed {
                 return Err(CliError::Decode(solstone_core_cli_copy::display_for(
                     locale,

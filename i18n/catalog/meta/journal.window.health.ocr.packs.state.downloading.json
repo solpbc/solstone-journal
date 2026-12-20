@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Regional screen and PDF text files: state downloading.",
+  "context": "Journal window, status view. Regional screen and PDF text files (state downloading).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "855ab5ea9af9bbbe9a4112d8aeab3e70beb919549c77d888852409891710f61c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

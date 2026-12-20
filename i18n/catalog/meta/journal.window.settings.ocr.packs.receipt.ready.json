@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: receipt ready.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (receipt ready).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0bcfb274986fbdc50f12277b0e67757d4191b55364e9a7711e43b4b78239fe4a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

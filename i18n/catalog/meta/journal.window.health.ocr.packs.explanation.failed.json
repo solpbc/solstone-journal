@@ -1,0 +1,16 @@
+{
+  "description": "Status view. Regional screen and PDF text files: explanation failed.",
+  "context": "Journal window, status view. Regional screen and PDF text files (explanation failed).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "75954c7341a028dd4762741637f96bc3c7a7d7f9993f2252e788e456a83ae775",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

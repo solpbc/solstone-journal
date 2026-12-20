@@ -122,7 +122,7 @@ impl FolderPdfReader for SystemFolderPdfReader {
         let worker =
             solstone_core_import_sources::document::installed_pdf_worker(PDF_WORKER_TIMEOUT)
                 .map_err(PdfReadError::Unavailable)?;
-        let mut ocr = InstalledLocalPdfOcr::default();
+        let mut ocr = InstalledLocalPdfOcr::for_journal(journal_root);
         extract_folder_pdf_with(journal_root, bytes, worker.as_ref(), &mut ocr)
     }
 }

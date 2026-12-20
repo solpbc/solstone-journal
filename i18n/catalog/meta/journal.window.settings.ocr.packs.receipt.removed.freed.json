@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: receipt removed freed.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (receipt removed freed).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "reclaimable",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8472ba0fc128770f58454ecd7e3bad7346aa32f0730f80c1a5fc5ee29bfb1280",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

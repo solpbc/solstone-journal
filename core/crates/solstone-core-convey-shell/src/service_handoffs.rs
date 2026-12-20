@@ -642,6 +642,8 @@ mod tests {
             None,
             #[cfg(any(target_os = "linux", target_os = "macos", windows))]
             None,
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            None,
         )
         .await
         .unwrap()

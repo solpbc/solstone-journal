@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: state not installed manual.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (state not installed manual).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fd818aa9671f3f36c8339ebc1a7ebcfe1e6cb785dba95516cbd95d001d686d59",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

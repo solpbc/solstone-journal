@@ -10,6 +10,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - you can connect Lunch Money on the sources view and choose which accounts to bring into your journal. read summaries on the transcripts view and open transaction details for amounts. agents need separate permission to read the summaries and the raw rows.
 - open "memories" from "more" to browse your day by hour. you can see photos, read snippets of conversations and filter by source. "transcripts" is still where you left it.
+- when your journal's language is set to Hindi, Telugu, or Thai, your journal's computer now downloads local screen and PDF text files in the background (about 7.9 MB from updates.solstone.app) so new screen text and scanned PDFs in that language are searchable offline. you can check status, view attribution and licenses, or remove the files in settings under profile. other languages stay on the built-in files with no extra download.
 
 ### Fixed
 

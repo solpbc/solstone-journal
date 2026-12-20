@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Regional screen and PDF text files: explanation unknown.",
+  "context": "Journal window, status view. Regional screen and PDF text files (explanation unknown).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "49c4bc70008c0f35bdb2614b342f9cccfb69841f814ee770038d2935950572fe",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

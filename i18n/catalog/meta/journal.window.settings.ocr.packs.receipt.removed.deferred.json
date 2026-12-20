@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: receipt removed deferred.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (receipt removed deferred).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e55838e707e85235b0d2dae55b884443cb0790ba90ce276972cfe5ba87db9b75",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

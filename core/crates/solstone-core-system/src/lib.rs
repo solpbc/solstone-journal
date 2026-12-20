@@ -13,6 +13,7 @@ pub mod direct_door;
 pub mod error;
 pub mod lifecycle;
 pub mod memory_admission;
+pub mod ocr_packs;
 pub mod operational_log_parse;
 pub mod owner_activity;
 pub mod owner_ask;

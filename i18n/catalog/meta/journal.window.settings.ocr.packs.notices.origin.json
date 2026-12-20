@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: notices origin.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (notices origin).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f3b7af62e6328a3b274f04e71a19737613bd83ac4394116be61e754fd2d16b11",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

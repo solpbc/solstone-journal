@@ -10399,6 +10399,46 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6f6273657276652e6c6f63616c2e7265706
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6f6273657276652e756e6b6e6f776e2e7265706f7274696e67 = can't identify your journal's computer yet. showing { $stream }.
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6661696c6564 = open profile settings to retry.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b = your journal's computer needs about { $required } free ({ $free } free right now). free up space there, then retry in profile settings.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = couldn't check free space on your journal's computer; needs about { $required } free. check free space there, then retry in profile settings.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = your journal's computer couldn't reach updates.solstone.app. { $saved } saved so far; it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c = { $saved } saved so far. open profile settings to retry once your journal's computer is back online.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = open profile settings to retry once your journal's computer is back online.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e = local status for { $language } couldn't be read right now.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e77616974696e672e6d657465726564 = automatic downloads pause when your journal's computer is on a metered connection. connect it to an unmetered network and start the download in profile settings, or choose download anyway there.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6f70656e2e73657474696e6773 = open profile settings
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e726f772e7469746c65 = { $language } screen and PDF text files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = downloading { $language } screen and PDF text files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = downloading { $language } screen and PDF text files ({ $received } downloaded)
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6661696c6564 = { $language } screen and PDF text download couldn't finish
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6c6f772e6469736b = not enough free space for { $language } screen and PDF text files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e65 = waiting to retry { $language } text download
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = couldn't reach updates.solstone.app for { $language } text files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e756e6b6e6f776e = couldn't check { $language } screen and PDF text files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e766572696679696e67 = checking { $language } screen and PDF text files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = { $language } text download paused on metered network
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e6f7074696f6e2e6c6162656c2e616c6c2e7365727669636573 = all services
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6f7074696f6e2e6c6162656c2e616c6c2e73747265616d73 = all streams
@@ -19925,6 +19965,122 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6d61696e74656e616e63652e74696d6
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6d61696e74656e616e63652e74696d652e6c6162656c = daily maintenance time
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6d61696e74656e616e63652e74696d652e7a6f6e65 = uses your journal's time zone.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e63616e63656c = cancel download
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f6164 = download
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f61642e616e79776179 = download anyway
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e6e6f7469636573 = attribution and licenses
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e72656d6f7665 = remove
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7265747279 = retry
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7472792e616761696e = try again
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e62757379 = your journal's computer is busy with these files right now. try again in a moment.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6a6f75726e616c2e6368616e676564 = this settings view was showing a different journal. refreshed with the latest status.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6c6f772e6469736b = not enough free space on your journal's computer for { $language } screen and PDF text files. free up space there, then retry.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6d6574657265642e686f6c64 = your journal's computer is on a metered connection. choose download anyway to run this download now.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6e6f74696365732e756e617661696c61626c65 = couldn't load attribution and licenses right now.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e7374616c652e6f7065726174696f6e = that download changed before your request arrived. refreshed with the latest status.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e756e617661696c61626c65 = couldn't reach screen and PDF text controls on your journal's computer right now. try again in a moment.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e646f776e6c6f6164696e67 = your journal keeps working while this finishes. nothing downloads to other devices you view your journal from, and you don't need to keep this page open.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6661696c6564 = retry to repair the download. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e66616c6c6261636b = until these files are ready, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6c6f772e6469736b = free up space on your journal's computer, then retry. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6175746f = your journal's computer downloads them automatically in the background. nothing downloads to other devices you view your journal from.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6d616e75616c = automatic downloads are off for this journal. download them so new { $language } screen text and scanned PDFs are searchable.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e72656d6f766564 = automatic downloads won't bring them back unless you download them here (about { $size }). without them, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e7368617265642e6a6f75726e616c = these files are also used by another journal on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e77616974696e672e6d657465726564 = connect it to an unmetered network and choose download here, or choose download anyway now. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e6f726967696e = these files download from updates.solstone.app, operated by sol pbc; those requests leave the same kind of logs as visiting any website. no screens, PDFs, or journal identifiers are sent.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e726567696f6e2e6c6162656c = { $language } attribution and licenses
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e63616e63656c6c6564 = download cancelled. automatic downloads are off for { $language } screen and PDF text in this journal.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e646f776e6c6f61642e73746172746564 = started downloading { $language } screen and PDF text files on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e7265616479 = { $language } screen and PDF text files are ready on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6465666572726564 = turned off { $language } screen and PDF text for this journal. your journal's computer will free the space next time your journal restarts.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6672656564 = removed { $language } screen and PDF text files and freed about { $reclaimable } on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e736861726564 = turned off { $language } screen and PDF text for this journal (0 MB freed).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e7368617265642e6a6f75726e616c = turned off { $language } screen and PDF text for this journal (0 MB freed; another journal on your journal's computer still uses the shared { $pack_size } files).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e636f6d6d6974 = remove { $language } files
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6672656573 = removes { $language } screen and PDF text files and frees about { $reclaimable } on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = keep { $language } files
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = automatic downloads won't reinstall them until you choose download here. without them, new { $language } screen text and scanned PDFs won't be reliably searchable.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = your screens, PDFs, and existing searchable text stay untouched.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e67656e65726963 = turns off { $language } screen and PDF text for this journal (0 MB freed).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e6a6f75726e616c = turns off { $language } screen and PDF text for this journal. the shared { $pack_size } files stay on disk (0 MB freed) because another journal on your journal's computer still uses them.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7469746c65 = remove { $language } screen and PDF text files?
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = downloading { $language } screen and PDF text files on your journal's computer ({ $received } of { $total }).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e707265706172696e67 = preparing { $language } screen and PDF text files on your journal's computer…
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = downloading { $language } screen and PDF text files on your journal's computer ({ $received } downloaded).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6661696c6564 = couldn't prepare { $language } screen and PDF text files on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b = your journal's computer needs about { $required } free for { $language } screen and PDF text files ({ $free } free right now).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = couldn't check free space on your journal's computer; needs about { $required } free for { $language } screen and PDF text files.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f = { $language } screen and PDF text files aren't installed on your journal's computer yet (about { $size }).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c = { $language } screen and PDF text files aren't installed on your journal's computer yet (about { $size }).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e65 = paused: your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = paused: your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). retry when your journal's computer is back online.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = paused: your journal's computer couldn't reach updates.solstone.app. retry when your journal's computer is back online.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e7a65726f2e7361766564 = paused: your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e7265616479 = ready on your journal's computer ({ $disk_used }). works offline for { $language } screen text and scanned PDFs.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e72656d6f766564 = { $language } screen and PDF text files were turned off for this journal.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e756e6b6e6f776e = couldn't check { $language } screen and PDF text files on your journal's computer right now.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e766572696679696e67 = checking { $language } screen and PDF text files on your journal's computer…
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = paused on a metered connection on your journal's computer (about { $size }).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e7469746c65 = { $language } screen and PDF text
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6f7074696f6e2e6c6162656c2e61626f7574 = about
 

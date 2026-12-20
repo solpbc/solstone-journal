@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: receipt removed shared.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (receipt removed shared).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bc31b4798f53482eff9324bd8c0b1cb2ed37cbfb8a1a2290ee2b0b128dc7bdec",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

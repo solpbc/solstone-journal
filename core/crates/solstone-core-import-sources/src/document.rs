@@ -286,13 +286,24 @@ pub trait PdfPageOcr {
     fn recognize_png(&mut self, png: &[u8]) -> Result<String, PdfPageOcrError>;
 }
 
-/// Lazily launches the installed desktop local OCR worker once and reuses it across
-/// every scanned page in the document.
-#[derive(Default)]
+/// Lazily launches the installed desktop local OCR worker scoped to `journal_root`
+/// once and reuses it across every scanned page in the document.
 pub struct InstalledLocalPdfOcr {
+    #[cfg_attr(not(feature = "local-attachment-ocr"), allow(dead_code))]
+    journal_root: PathBuf,
     #[cfg(feature = "local-attachment-ocr")]
     worker:
         Option<Result<Option<Box<dyn solstone_core_depict::screen_ocr_helper::OcrWorker>>, String>>,
+}
+
+impl InstalledLocalPdfOcr {
+    pub fn for_journal(journal_root: impl Into<PathBuf>) -> Self {
+        Self {
+            journal_root: journal_root.into(),
+            #[cfg(feature = "local-attachment-ocr")]
+            worker: None,
+        }
+    }
 }
 
 impl PdfPageOcr for InstalledLocalPdfOcr {
@@ -301,8 +312,10 @@ impl PdfPageOcr for InstalledLocalPdfOcr {
         {
             if self.worker.is_none() {
                 self.worker = Some(
-                    solstone_core_depict::screen_ocr_helper::installed_ocr_worker()
-                        .map_err(|err| format!("local OCR worker failed ({})", err.code())),
+                    solstone_core_depict::screen_ocr_helper::installed_ocr_worker_for_journal(
+                        &self.journal_root,
+                    )
+                    .map_err(|err| format!("local OCR worker failed ({})", err.code())),
                 );
             }
             let result = match self.worker.as_mut() {
@@ -1499,7 +1512,7 @@ pub fn prepare_document_import(
     worker: &dyn PdfWorker,
     model: &dyn DocumentModelClient,
 ) -> PreparedDocumentImport {
-    let mut ocr = InstalledLocalPdfOcr::default();
+    let mut ocr = InstalledLocalPdfOcr::for_journal(request.journal_root);
     prepare_document_import_with_ocr(request, worker, model, &mut ocr)
 }
 

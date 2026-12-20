@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. Regional screen and PDF text files: meta shared journal.",
+  "context": "Journal window, settings view. Regional screen and PDF text files (meta shared journal).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1b3897e35c8346b03fbe0dc224c519997588b4d0610f025c3ea3bdebba08742f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

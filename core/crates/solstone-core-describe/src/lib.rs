@@ -33,8 +33,8 @@ pub use decode::{
 };
 pub use hash::format_dhash;
 pub use screen_ocr::{
-    MobileOcrGap, OcrFailure, OcrWorker, OcrWorkerFactory, RawOccurrence, installed_ocr_worker,
-    read_still_ocr_text,
+    MobileOcrGap, OcrFailure, OcrWorker, OcrWorkerFactory, RawOccurrence,
+    installed_ocr_worker_for_journal, read_still_ocr_text,
 };
 pub use settings::{DescribeSettings, read_config, read_config_in};
 
