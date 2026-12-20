@@ -31504,6 +31504,8 @@ journal.window.search.glow.label = glow
 
 journal.window.search.glow.modality.typed = typed
 
+journal.window.search.glow.modality.tapped = tapped
+
 journal.window.search.glow.modality.rear = rear camera
 
 journal.window.search.glow.modality.front = front camera
@@ -31525,6 +31527,8 @@ journal.window.transcripts.glow.tab.frames = camera frames
 journal.window.transcripts.glow.speaker.you = you
 
 journal.window.transcripts.glow.typed.label = typed
+
+journal.window.transcripts.glow.tapped.label = tapped
 
 journal.window.transcripts.glow.frame.rear = rear camera
 
@@ -31570,6 +31574,8 @@ journal.window.transcripts.glow.delete.erase.title = erase this glow now
 journal.window.transcripts.glow.delete.part.frames = camera frames
 
 journal.window.transcripts.glow.delete.part.typed = typed words
+
+journal.window.transcripts.glow.delete.part.tapped = tapped notes
 
 journal.window.transcripts.glow.delete.learning.note.both = moving this glow to trash also removes what it taught your journal about your voice and face. restoring it brings everything back.
 

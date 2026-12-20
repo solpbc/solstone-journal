@@ -663,7 +663,7 @@ pub fn fold_glow_item_states(
         DataState::Empty,
     ] {
         if item_states.contains(&candidate) {
-            if candidate == DataState::Empty && !glow.text.is_empty() {
+            if candidate == DataState::Empty && glow.has_written_content() {
                 return DataState::Analyzed;
             }
             return candidate;
@@ -2419,6 +2419,53 @@ mod tests {
             glow_data_state(dir.path(), &typing_only, now),
             DataState::Analyzed
         );
+
+        // 1b. Watch tap-only and empty-voice + tapped-notes -> Analyzed;
+        //     pending/failed/failed_final voice + tapped-notes preserves voice state.
+        let make_watch_glow = |media: serde_json::Value| -> Glow {
+            serde_json::from_value(json!({
+                "source": "glow",
+                "device": "watch",
+                "owner": true,
+                "id": "12345678-abcd-4abc-8def-113456789013",
+                "opened_at": "2026-12-12T09:00:00.000-07:00",
+                "duration_ms": 5000,
+                "text": "",
+                "typing_ms": [],
+                "text_at_ms": null,
+                "notes": [{
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "at_ms": 0,
+                    "text": "i feel calm",
+                    "category": "feel",
+                    "parts": ["feel", "calm"]
+                }],
+                "media": media,
+            }))
+            .unwrap()
+        };
+        let watch_tap_only = make_watch_glow(json!([]));
+        assert_eq!(
+            glow_data_state(dir.path(), &watch_tap_only, now),
+            DataState::Analyzed
+        );
+        let watch_with_voice =
+            make_watch_glow(json!([{"kind": "voice", "file": "glow-0.gwav", "at_ms": 0}]));
+        assert_eq!(
+            fold_glow_item_states(&watch_with_voice, &[DataState::Empty]),
+            DataState::Analyzed
+        );
+        for non_empty_state in [
+            DataState::Pending,
+            DataState::Failed,
+            DataState::FailedFinal,
+        ] {
+            assert_eq!(
+                fold_glow_item_states(&watch_with_voice, &[non_empty_state]),
+                non_empty_state,
+                "non-empty voice state {non_empty_state:?} must not collapse to Analyzed when notes exist"
+            );
+        }
 
         // 2. Unprocessed raw -> Pending; active marker -> Analyzing; corrupt/stale marker -> Failed.
         let dir = tempfile::tempdir().unwrap();

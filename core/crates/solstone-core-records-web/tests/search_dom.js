@@ -566,8 +566,9 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
   ]);
   assert.strictEqual(typedCard.querySelectorAll('.search-speaker').length, 0, 'typed hit must never render .search-speaker');
 
-  // 3. Rear and front camera frame hits show their localized modality spans and zero .search-speaker.
+  // 3. Rear, front, and watch-tapped hits show their localized modality spans and zero .search-speaker.
   for (const [modality, key] of [
+    ['tapped', 'journal.window.search.glow.modality.tapped'],
     ['rear', 'journal.window.search.glow.modality.rear'],
     ['front', 'journal.window.search.glow.modality.front'],
   ]) {

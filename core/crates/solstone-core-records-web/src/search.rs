@@ -488,6 +488,7 @@ fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str, locale: &str) 
     let modality = match channel {
         "owner spoke" => "voice",
         "owner typed" => "typed",
+        "owner tapped from watch" => "tapped",
         "front" | "rear" => channel,
         _ => return None,
     };
@@ -540,6 +541,23 @@ fn glow_search_owner_hit() {
             && !text_val.contains("<script>")
             && text_val.contains("café")
     );
+
+    let mut tapped_hit = json!({});
+    glow_hit(
+        &mut tapped_hit,
+        "20261212/phone_watch_glow/235958_1/glow.json",
+        "[glow 23:59:58 +0ms owner tapped from watch] i'm with Maya",
+        "Maya",
+        ENGLISH,
+    )
+    .unwrap();
+    assert_eq!(tapped_hit["modality"], "tapped");
+    assert_eq!(
+        tapped_hit["glow_url"],
+        "/app/transcripts/20261212?stream=phone_watch_glow#235958_1"
+    );
+    let tapped_text = tapped_hit["text"].as_str().unwrap();
+    assert!(!tapped_text.contains("owner tapped from watch") && tapped_text.contains("Maya"));
 }
 
 fn owner_memory_descriptor(

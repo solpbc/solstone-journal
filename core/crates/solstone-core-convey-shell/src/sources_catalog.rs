@@ -667,7 +667,8 @@ fn canonical_device_source_slug(raw_key: &str, platform: &str) -> Option<String>
         return None;
     }
     let normalized = match trimmed.as_str() {
-        "glow" if !cfg!(feature = "glow-dev") => return None,
+        "glow" | "watch-glow" if !cfg!(feature = "glow-dev") => return None,
+        "glow" | "watch-glow" => "glow",
         "audio" => "audio",
         "screen" => "screen",
         "location" => "location",
@@ -1860,6 +1861,65 @@ mod tests {
                 "glow card omitted when glow-dev is off"
             );
             assert_eq!(active_sources, vec!["aaa_custom"]);
+        }
+
+        // Watch-glow alone folds into the canonical "glow" source when glow-dev is enabled,
+        // and stays completely hidden when glow-dev is off.
+        let watch_journal = fresh_journal();
+        let watch_link = watch_journal.path().join("link");
+        fs::create_dir_all(&watch_link).unwrap();
+        fs::write(
+            watch_link.join("authorized_clients.json"),
+            serde_json::to_vec(&json!([{
+                "fingerprint": cid,
+                "device_label": "my iphone",
+                "paired_at": "2026-08-13T00:00:00Z",
+                "instance_id": "ios-inst",
+                "role": "observer",
+                "network": "home",
+                "kind": "cert"
+            }]))
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            watch_link.join("devices.json"),
+            serde_json::to_vec(&json!({
+                cid: {
+                    "last_seen_at": "2026-12-04T10:00:00Z",
+                    "sources": {
+                        "watch-glow": { "last_accepted_ingest_at": "2026-12-04T09:53:00Z" }
+                    }
+                }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let watch_payload =
+            build_catalog_payload(watch_journal.path(), None, ENGLISH, now, false, false);
+        let watch_device = watch_payload["devices"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|d| d["client_id"] == cid)
+            .expect("watch device entry");
+        let watch_active: Vec<&str> = watch_device["active_sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        if cfg!(feature = "glow-dev") {
+            assert_eq!(watch_active, vec!["glow"]);
+            let card = watch_payload["device_sources"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|s| s["slug"] == "glow")
+                .expect("glow card");
+            assert_eq!(card["active_on"], json!([cid]));
+        } else {
+            assert!(watch_active.is_empty(), "{watch_active:?}");
         }
     }
 

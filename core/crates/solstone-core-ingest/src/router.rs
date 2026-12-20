@@ -667,6 +667,7 @@ fn parse_envelope_body(
 ) -> Result<Envelope, (ReasonCode, String)> {
     // A generic sender cannot create or amend an owner-marked recording.
     if source.eq_ignore_ascii_case("glow")
+        || source.eq_ignore_ascii_case("watch-glow")
         || raw_files.iter().any(|raw| {
             let name = raw.filename.to_ascii_lowercase();
             name.starts_with("glow.")

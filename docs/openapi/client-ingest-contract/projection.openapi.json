@@ -1554,6 +1554,12 @@
       "GlowFinish": {
         "additionalProperties": false,
         "properties": {
+          "device": {
+            "enum": [
+              "watch"
+            ],
+            "type": "string"
+          },
           "duration_ms": {
             "minimum": 0,
             "type": "integer"
@@ -1646,6 +1652,25 @@
         ],
         "type": "object"
       },
+      "GlowNotesChunk": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "contentEncoding": "base64",
+            "minLength": 4,
+            "type": "string"
+          },
+          "kind": {
+            "const": "notes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "data"
+        ],
+        "type": "object"
+      },
       "GlowPart": {
         "additionalProperties": false,
         "properties": {
@@ -1665,6 +1690,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/GlowWritingChunk"
+                },
+                {
+                  "$ref": "#/components/schemas/GlowNotesChunk"
                 }
               ]
             },
@@ -1710,6 +1738,81 @@
           "id",
           "index",
           "sha256"
+        ],
+        "type": "object"
+      },
+      "GlowTappedNote": {
+        "additionalProperties": false,
+        "properties": {
+          "at_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "category": {
+            "enum": [
+              "feel",
+              "body",
+              "moment",
+              "mind"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "maxLength": 96,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "via_recent": {
+            "type": "boolean"
+          },
+          "word": {
+            "$ref": "#/components/schemas/GlowTappedWord"
+          }
+        },
+        "required": [
+          "id",
+          "at_ms",
+          "text",
+          "category",
+          "parts"
+        ],
+        "type": "object"
+      },
+      "GlowTappedWord": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "person",
+              "place",
+              "project",
+              "thing"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
         ],
         "type": "object"
       },
@@ -2744,7 +2847,7 @@
   "info": {
     "description": "Linked-device ingest. Check capabilities before calling declared operations.",
     "title": "Linked-device v3 ingest client contract",
-    "version": "16.3.0",
+    "version": "16.4.0",
     "x-generated": true,
     "x-generated-by": "solstone-core-repository-contracts"
   },
@@ -5100,7 +5203,7 @@
     "max_decoded_item_bytes": 2097152,
     "max_request_bytes": 4194304,
     "minimum_without_text_ms": 3000,
-    "parts": "Send consecutive indices from zero. Hash exact JSON bodies with SHA-256. For parts_sha256 hash the concatenation of the binary 32-byte part digests in index order. Use lowercase hex on the wire. Reject empty material, zero samples and short glows without final text. Silent samples count.",
+    "parts": "Send consecutive indices from zero. Hash exact JSON bodies with SHA-256. For parts_sha256 hash the concatenation of the binary 32-byte part digests in index order. Use lowercase hex on the wire. Reject empty material, zero samples and short glows without final text or tapped notes. Silent samples count.",
     "protocol_version": 3,
     "replay": "Acknowledge only the exact id, index when present and request body hash. Retry finish first after losing its response. Durably retire only after matching finish receipt. Return exact receipts on identical replay, including after re-pair or trash. Never republish. Discard unfinished staging on revocation or idle expiry. Restart at zero on glow_incomplete or a new pairing. Hold on every refusal. Retry glow_ahead when the journal day catches up.",
     "scenes": {
@@ -5133,6 +5236,36 @@
         "unit": "samples"
       },
       "sample_rate_hz": 16000
+    },
+    "watch": {
+      "admission": "Require glow_watch in capabilities for the current confirmed pairing before sending watch glows. Hold watch glows queued safely when a journal reports glow without glow_watch; never downgrade structured tapped notes into plain writing.",
+      "capability": "glow_watch",
+      "categories": [
+        "feel",
+        "body",
+        "moment",
+        "mind"
+      ],
+      "close_wait_fallback_ms": 300000,
+      "composition": "Phone clients merge watch voice clips and tapped notes within a 5-minute window on the same local calendar day into one glow segment, discarding continuous voice stretches under 1000 ms from quick mode switches. Split across local midnight or gaps over 5 minutes with a shared X-Solstone-Glow-Session UUIDv4. Hold live windows until watch signals close or rollover, or until the 5-minute crash-recovery fallback elapses. Watch-to-phone local transport is owned by each platform app.",
+      "composition_window_ms": 300000,
+      "device": "watch",
+      "mode_switch_voice_discard_ms": 1000,
+      "note_part_max_utf16_units": 96,
+      "note_parts_max": 8,
+      "note_parts_min": 1,
+      "note_text_max_utf16_units": 256,
+      "note_word_max_utf16_units": 64,
+      "notes": "After all media, concatenate decoded notes chunks in part and item order before parsing UTF-8 JSONL (no CR, at most one trailing LF, no empty lines, 1 to 256 GlowTappedNote records, at most 262144 bytes per part and cumulative across parts). Never mix writing and notes. Reject front/rear camera items and writing when device is watch; reject notes when device is omitted. Require lowercase UUIDv4 unique note ids, non-decreasing at_ms within duration_ms, trimmed control-free strings, and parts[0] equal to category. Carry non-localized English menu path tokens in parts without duplicating word.value; carry the owner-visible sentence in text. Non-empty notes bypass minimum_without_text_ms so duration_ms may be 0.",
+      "notes_max_bytes": 262144,
+      "notes_max_count": 256,
+      "stream_source": "watch-glow",
+      "word_kinds": [
+        "person",
+        "place",
+        "project",
+        "thing"
+      ]
     },
     "word_max_utf16_units": 48,
     "words": "Trimmed lowercase fragments without controls. An empty array resets a fresh scene to built-in words. Before the first generation send an empty list. Keep the verified cache on failure.",

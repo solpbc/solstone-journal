@@ -196,7 +196,7 @@ pub fn load_stream_labels(journal: &Path) -> StreamLabelTable {
     for (stem, record) in records {
         if !solstone_core_format::GLOW_ENABLED
             && record.cid.is_some()
-            && record.source.as_deref() == Some("glow")
+            && matches!(record.source.as_deref(), Some("glow" | "watch-glow"))
         {
             continue;
         }
@@ -430,6 +430,9 @@ fn classify_bound_source(
         "glow" if solstone_core_format::GLOW_ENABLED => {
             let device_word = resolve_platform_device_word(record, description, ledger_entry);
             (device_word, Some(WhatWord::Glow))
+        }
+        "watch-glow" if solstone_core_format::GLOW_ENABLED => {
+            (Some(DeviceWord::Watch), Some(WhatWord::Glow))
         }
         // An empty source is what ingest stores when a client names none: the
         // device's own recording, with nothing read about what it recorded.
@@ -3409,6 +3412,92 @@ mod tests {
             assert!(!after.contains_key("iphone_b_glow"));
             assert!(!after.contains_key("glow_alpha"));
             assert!(!after.contains_key("mac_glow"));
+        }
+    }
+
+    #[test]
+    fn watch_glow_renders_your_watch_glow_and_never_discloses_into_watch_audio() {
+        let root = make_journal();
+        describe_with_owner(
+            root.path(),
+            &[
+                (
+                    "sha256:phone_a",
+                    None,
+                    Some("Personal"),
+                    Some("ios"),
+                    Some("phone"),
+                ),
+                (
+                    "sha256:phone_b",
+                    None,
+                    Some("Work"),
+                    Some("android"),
+                    Some("phone"),
+                ),
+            ],
+        );
+        write_stream(
+            root.path(),
+            "phone_a_watch_audio",
+            "observer",
+            Some("sha256:phone_a"),
+            Some("watch-audio"),
+            None,
+        );
+        let before = agent_stream_labels(&load_stream_labels(root.path()));
+        assert_eq!(before["phone_a_watch_audio"], "your watch · audio");
+
+        // Add a second phone's watch-glow stream; watch-audio on phone A must stay
+        // unperturbed in agent_stream_labels (zero Glow disclosure across DeviceWord::Watch).
+        write_stream(
+            root.path(),
+            "phone_b_watch_glow",
+            "observer",
+            Some("sha256:phone_b"),
+            Some("watch-glow"),
+            None,
+        );
+        let table = load_stream_labels(root.path());
+        let after = agent_stream_labels(&table);
+        assert_eq!(
+            after["phone_a_watch_audio"], "your watch · audio",
+            "watch-glow on phone B must never add parenthetical/ordinal to watch-audio on phone A"
+        );
+        if solstone_core_format::GLOW_ENABLED {
+            assert_eq!(after["phone_b_watch_glow"], "your watch (Work) · glow");
+            let owner = rendered_stream_labels(&table).unwrap();
+            assert_eq!(owner["phone_b_watch_glow"], "your watch (Work) · glow");
+
+            // Single-watch owner renders bare "your watch · glow" without parenthetical.
+            let single = make_journal();
+            describe_with_owner(
+                single.path(),
+                &[(
+                    "sha256:phone_solo",
+                    None,
+                    Some("Personal"),
+                    Some("ios"),
+                    Some("phone"),
+                )],
+            );
+            write_stream(
+                single.path(),
+                "solo_watch_glow",
+                "observer",
+                Some("sha256:phone_solo"),
+                Some("watch-glow"),
+                None,
+            );
+            let solo_table = load_stream_labels(single.path());
+            assert_eq!(
+                rendered_stream_labels(&solo_table).unwrap()["solo_watch_glow"],
+                "your watch · glow"
+            );
+        } else {
+            assert!(!after.contains_key("phone_b_watch_glow"));
+            let owner = rendered_stream_labels(&table).unwrap();
+            assert!(!owner.contains_key("phone_b_watch_glow"));
         }
     }
 

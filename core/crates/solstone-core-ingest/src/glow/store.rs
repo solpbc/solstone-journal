@@ -205,6 +205,17 @@ pub(super) fn accept(
     }
     let mut end = Finish::parse(bytes)?;
     end.session_id = session;
+    let stream_source = end.stream_source();
+    // Hold the watch-glow source-mutation lock inside the glow lock ("glow" < "watch-glow"
+    // matches continuity::takeover_sources' sorted BTreeSet order, preventing AB-BA deadlock)
+    // so Watch Glow /finish serializes against device takeover on watch-glow-only devices.
+    let _watch_lock = if stream_source == "watch-glow" {
+        let lock = hold_source_mutation(root, "watch-glow").map_err(|_| Unavailable)?;
+        admit(root, cid)?;
+        Some(lock)
+    } else {
+        None
+    };
     let path = root.join(RECEIVED).join(&end.id);
     let reply = json!({"id":end.id,"sha256":hash});
     let prior = load(&path)?;
@@ -252,7 +263,7 @@ pub(super) fn accept(
         &target,
         hints(),
         &receipt.cid,
-        "glow",
+        stream_source,
     )
     .map_err(|_| Unavailable)?;
     AuthorizationLedger::new(root)
@@ -263,7 +274,7 @@ pub(super) fn accept(
                 day: receipt.day.clone(),
                 name: receipt.key.clone(),
             },
-            Some("glow"),
+            Some(stream_source),
         )
         .map_err(|_| Unavailable)?;
     // A listener may open the segment before notify returns. Publication is
@@ -281,7 +292,7 @@ pub(super) fn accept(
         .notifier
         .notify(&IngestNotice {
             cid: &receipt.cid,
-            source: "glow",
+            source: stream_source,
             day: &receipt.day,
             stream: &receipt.stream,
             segment: &receipt.key,
@@ -309,8 +320,8 @@ fn reserve(root: &Path, cid: &str, end: &Finish) -> Result<(String, String, Path
     private(&reservations)?;
     for n in 0..100000 {
         let key = end.key(n);
-        let bound =
-            bind_ingest_stream(root, &day, &key, cid, "glow", &hints()).map_err(|_| Unavailable)?;
+        let bound = bind_ingest_stream(root, &day, &key, cid, end.stream_source(), &hints())
+            .map_err(|_| Unavailable)?;
         let path = bound.segment.path();
         let token = reservations.join(digest(format!("{day}/{}/{key}", bound.stream).as_bytes()));
         if exists(&token)?
@@ -451,7 +462,7 @@ fn publish(
         outcome: "accepted".to_owned(),
         protocol_version: 3,
         cid: cid.to_owned(),
-        source: "glow".to_owned(),
+        source: end.stream_source().to_owned(),
         stream: r.stream.clone(),
         day: r.day.clone(),
         segment: r.key.clone(),

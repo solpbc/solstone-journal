@@ -8625,14 +8625,109 @@ test('glow delete and erase modals handle single open glow, omitted learning not
     stream: 'phone_glow',
     day: '20261210',
     data_state: { glow: 'analyzed' },
-    parts: { audio: false, camera_frames: false, typed_words: true },
+    parts: { audio: false, camera_frames: false, typed_words: true, tapped_notes: false },
     taught_voice: false,
     taught_face: false,
     glow: { id: 'g-2', opened_at: '2026-12-10T11:20:00.000-07:00', duration_ms: 30000, items: [{ modality: 'typed', owner: true, at_ms: 0, text: 'typed only' }] },
   });
   $('trDeleteBtn').dispatchEvent({ type: 'click' });
+  const typedOnlyParts = $('trDeleteSegmentModalBody').querySelectorAll('.tr-delete-segment-list li').map((li) => li.textContent);
+  assert.ok(typedOnlyParts.includes(TRASH_COPY.parts.typedWords));
+  assert.ok(!typedOnlyParts.includes(TRASH_COPY.parts.tappedNotes));
   assert.strictEqual($('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-learning'), null, 'learning note omitted when neither taught');
   $('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
+
+  // 2b. Watch glow rendering (tapped micro-label, class reuse, data-glow-modality) and
+  //     tap-only vs mixed watch delete modal parts & learning note.
+  const watchSegs = [
+    { key: '120000_1', stream: 'watch_glow_stream', start: '12:00', end: '12:01', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
+    { key: '121000_30', stream: 'watch_glow_stream', start: '12:10', end: '12:11', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
+  ];
+  const watchEnv = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, watchSegs, {
+    journalFormat: seededJournalFormat(
+      { watch_glow_stream: 'your watch · glow' },
+      { watch_glow_stream: { what: 'glow', imported: false } },
+    ),
+  });
+  const w$ = (id) => watchEnv.doc.getElementById(id);
+  getZoomPills(watchEnv.doc)[0].dispatchEvent({ type: 'click' });
+  await watchEnv.releasePendingSegmentGets('analyzed', {
+    segment_key: '120000_1',
+    kind: 'glow',
+    stream: 'watch_glow_stream',
+    day: '20261210',
+    data_state: { glow: 'analyzed' },
+    parts: { audio: false, camera_frames: false, typed_words: false, tapped_notes: true },
+    taught_voice: false,
+    taught_face: false,
+    glow: {
+      id: 'g-watch-tap',
+      opened_at: '2026-12-10T12:00:00.000-07:00',
+      duration_ms: 0,
+      items: [{
+        modality: 'tapped',
+        owner: true,
+        at_ms: 0,
+        text: "i'm with Maya",
+        category: 'moment',
+        parts: ['moment', 'i_m_with'],
+        word: { kind: 'person', value: 'Maya' },
+      }],
+    },
+  });
+  const tappedRows = w$('trPanel').querySelectorAll('.tr-entry-glow-tapped');
+  assert.strictEqual(tappedRows.length, 1);
+  assert.ok(tappedRows[0].className.includes('tr-entry-glow-typed'), 'reuses typed glow CSS block styling');
+  assert.strictEqual(tappedRows[0].getAttribute('data-glow-modality'), 'tapped');
+  assert.strictEqual(
+    tappedRows[0].querySelector('.tr-glow-typed-label').textContent,
+    i18n.render('journal.window.transcripts.glow.tapped.label'),
+  );
+  assert.strictEqual(tappedRows[0].querySelector('.tr-glow-typed-text').textContent, "i'm with Maya");
+  w$('trDeleteBtn').dispatchEvent({ type: 'click' });
+  assert.ok(
+    w$('trDeleteSegmentModalBody').textContent.includes(
+      i18n.render('journal.window.transcripts.glow.heading', [['device', 'your watch']]),
+    ),
+  );
+  const watchTapParts = w$('trDeleteSegmentModalBody').querySelectorAll('.tr-delete-segment-list li').map((li) => li.textContent);
+  assert.ok(watchTapParts.includes(TRASH_COPY.parts.tappedNotes));
+  assert.ok(!watchTapParts.includes(TRASH_COPY.parts.audio));
+  assert.ok(!watchTapParts.includes(TRASH_COPY.parts.cameraFrames));
+  assert.ok(!watchTapParts.includes(TRASH_COPY.parts.typedWords));
+  assert.strictEqual(w$('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-learning'), null);
+  w$('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
+
+  getZoomPills(watchEnv.doc)[1].dispatchEvent({ type: 'click' });
+  await watchEnv.releasePendingSegmentGets('analyzed', {
+    segment_key: '121000_30',
+    kind: 'glow',
+    stream: 'watch_glow_stream',
+    day: '20261210',
+    data_state: { glow: 'analyzed' },
+    parts: { audio: true, camera_frames: false, typed_words: false, tapped_notes: true },
+    taught_voice: true,
+    taught_face: false,
+    glow: {
+      id: 'g-watch-mixed',
+      opened_at: '2026-12-10T12:10:00.000-07:00',
+      duration_ms: 15000,
+      items: [
+        { modality: 'voice', owner: true, at_ms: 0, text: 'headed out', audio_url: '/a.gwav', seek_ms: 0, state: 'analyzed' },
+        { modality: 'tapped', owner: true, at_ms: 3000, text: 'i feel calm', category: 'feel', parts: ['feel', 'calm'] },
+      ],
+    },
+  });
+  w$('trDeleteBtn').dispatchEvent({ type: 'click' });
+  const watchMixedParts = w$('trDeleteSegmentModalBody').querySelectorAll('.tr-delete-segment-list li').map((li) => li.textContent);
+  assert.ok(watchMixedParts.includes(TRASH_COPY.parts.audio));
+  assert.ok(watchMixedParts.includes(TRASH_COPY.parts.tappedNotes));
+  assert.ok(!watchMixedParts.includes(TRASH_COPY.parts.typedWords));
+  assert.strictEqual(
+    w$('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-learning').textContent,
+    i18n.render('journal.window.transcripts.glow.delete.learning.note.voice'),
+  );
+  w$('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
 
   // 3. Select-mode multi-select containing an UNSELECTED glow (key 111500_30) + audio segment (113000_60):
   //    blocks all 3 action buttons while loading, survives concurrent readDialogImports re-render, focuses Cancel, and handles failure + retry!

@@ -184,6 +184,7 @@
         photos: window.JournalI18n.render('journal.window.sources.folders.kind.photos'),
         cameraFrames: window.JournalI18n.render('journal.window.transcripts.glow.delete.part.frames'),
         typedWords: window.JournalI18n.render('journal.window.transcripts.glow.delete.part.typed'),
+        tappedNotes: window.JournalI18n.render('journal.window.transcripts.glow.delete.part.tapped'),
       },
       photoLibraryStays: window.JournalI18n.render('journal.window.transcripts.consent.trash.photo.library.stays'),
       folderStays: window.JournalI18n.render('journal.window.transcripts.folder.delete.reassurance'),
@@ -5161,9 +5162,13 @@
     }
 
     function buildGlowTypedEntry(data, item) {
+      const isTapped = item && item.modality === 'tapped';
       const entry = document.createElement('div');
-      entry.className = 'tr-entry tr-entry-glow-typed';
+      entry.className = isTapped
+        ? 'tr-entry tr-entry-glow-typed tr-entry-glow-tapped'
+        : 'tr-entry tr-entry-glow-typed';
       entry.setAttribute('role', 'listitem');
+      entry.setAttribute('data-glow-modality', isTapped ? 'tapped' : 'typed');
 
       const timeEl = document.createElement('span');
       timeEl.className = 'tr-entry-time';
@@ -5174,7 +5179,9 @@
 
       const label = document.createElement('div');
       label.className = 'tr-glow-typed-label';
-      label.textContent = window.JournalI18n.render('journal.window.transcripts.glow.typed.label');
+      label.textContent = window.JournalI18n.render(
+        isTapped ? 'journal.window.transcripts.glow.tapped.label' : 'journal.window.transcripts.glow.typed.label'
+      );
 
       const textEl = document.createElement('div');
       textEl.className = 'tr-glow-typed-text';
@@ -5481,7 +5488,7 @@
         } else if (item.modality === 'voice') {
           list.appendChild(buildGlowVoiceEntry(data, item, onSeek));
           i += 1;
-        } else if (item.modality === 'typed') {
+        } else if (item.modality === 'typed' || item.modality === 'tapped') {
           list.appendChild(buildGlowTypedEntry(data, item));
           i += 1;
         } else {
@@ -11004,6 +11011,7 @@
           audio: Boolean(detail.parts?.audio) || items.some(item => item && item.modality === 'voice'),
           cameraFrames: Boolean(detail.parts?.camera_frames) || items.some(item => item && item.modality === 'frame'),
           typedWords: Boolean(detail.parts?.typed_words) || items.some(item => item && item.modality === 'typed'),
+          tappedNotes: Boolean(detail.parts?.tapped_notes) || items.some(item => item && item.modality === 'tapped'),
         };
       }
       if (isFolderSegment(seg)) {
@@ -11054,6 +11062,7 @@
         ...(any('audio') ? ['audio'] : []),
         ...(any('cameraFrames') ? ['cameraFrames'] : []),
         ...(any('typedWords') ? ['typedWords'] : []),
+        ...(any('tappedNotes') ? ['tappedNotes'] : []),
         ...(any('screen') ? ['screen'] : []),
         ...(any('photo') ? ['photo'] : []),
         ...(any('screenshot') ? ['screenshot'] : []),

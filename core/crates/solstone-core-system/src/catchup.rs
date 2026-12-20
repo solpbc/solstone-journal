@@ -1104,11 +1104,13 @@ fn push_raw_input_entries(
     // Use the visible transcript, not attempts, lock files, or original
     // expiry. A recovered utterance must invalidate the old day exactly once.
     if let Some(g) = solstone_core_segment::glow::load(segment_dir)
-        && g.voice_runs().iter().any(|r| {
-            r[0].recording
-                || (r.len() > 1
-                    && solstone_core_segment::glow::runs::accepted(segment_dir, r) == Some(true))
-        })
+        && (g.has_written_content()
+            || g.voice_runs().iter().any(|r| {
+                r[0].recording
+                    || (r.len() > 1
+                        && solstone_core_segment::glow::runs::accepted(segment_dir, r)
+                            == Some(true))
+            }))
         && let Some(lines) = solstone_core_segment::glow::lines(segment_dir)
     {
         let mut digest = Sha256::new();
@@ -3719,5 +3721,88 @@ mod tests {
             fp_doc,
             "unlinking raw att_* after settlement must not alter fingerprint"
         );
+    }
+
+    #[test]
+    fn raw_input_fingerprint_includes_watch_tapped_glow_without_churn() {
+        use sha2::{Digest, Sha256};
+
+        let bed = Bed::new("watch-glow-fingerprint");
+        let day = "20261220";
+        let stream = "phone_watch_glow";
+        let key = "091500_1";
+        let id = "33333333-3333-4333-8333-333333333333";
+        let fp_empty = read_raw_input_fingerprint(&bed.root, day).unwrap();
+
+        let write_watch = |text: &str| {
+            let manifest = serde_json::json!({
+                "id": id,
+                "source": "glow",
+                "device": "watch",
+                "owner": true,
+                "opened_at": "2026-12-20T09:15:00.000-07:00",
+                "duration_ms": 0,
+                "text": "",
+                "text_at_ms": null,
+                "typing_ms": [],
+                "notes": [{
+                    "id": "44444444-4444-4444-8444-444444444444",
+                    "at_ms": 0,
+                    "text": text,
+                    "category": "feel",
+                    "parts": ["feel", "calm"]
+                }],
+                "media": []
+            })
+            .to_string();
+            let digest = format!("{:x}", Sha256::digest(manifest.as_bytes()));
+            let event = serde_json::json!({
+                "record_type": "device_ingest",
+                "source": "watch-glow",
+                "cid": "phone",
+                "segment": key,
+                "day": day,
+                "stream": stream,
+                "files": [{"written": "glow.json", "size": manifest.len(), "sha256": digest}]
+            })
+            .to_string();
+            let receipt = serde_json::json!({
+                "done": true,
+                "day": day,
+                "stream": stream,
+                "key": key,
+                "cid": "phone"
+            })
+            .to_string();
+            bed.write(
+                format!("chronicle/{day}/{stream}/{key}/glow.json"),
+                manifest.as_bytes(),
+            );
+            bed.write(
+                format!("chronicle/{day}/{stream}/{key}/events.jsonl"),
+                format!("{event}\n").as_bytes(),
+            );
+            bed.write(format!("config/glow/received/{id}"), receipt.as_bytes());
+        };
+
+        let seg_dir = bed.root.join("chronicle").join(day).join(stream).join(key);
+        write_watch("i feel calm");
+        let fp_one = read_raw_input_fingerprint(&bed.root, day).unwrap();
+        let seg_fp = read_segment_input_fingerprint(&bed.root, day, &seg_dir).unwrap();
+        if solstone_core_segment::glow::ENABLED {
+            assert_ne!(
+                fp_one, fp_empty,
+                "tap-only watch glow must advance day fingerprint"
+            );
+            let fp_one_again = read_raw_input_fingerprint(&bed.root, day).unwrap();
+            assert_eq!(fp_one_again, fp_one);
+            write_watch("i feel grateful");
+            let fp_two = read_raw_input_fingerprint(&bed.root, day).unwrap();
+            let seg_fp_two = read_segment_input_fingerprint(&bed.root, day, &seg_dir).unwrap();
+            assert_ne!(fp_two, fp_one);
+            assert_ne!(seg_fp_two, seg_fp);
+        } else {
+            assert_eq!(fp_one, fp_empty);
+        }
     }
 }

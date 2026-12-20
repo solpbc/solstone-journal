@@ -1272,6 +1272,37 @@ fn process_segment(
             if (camera && !sources.percepts) || (!camera && !sources.transcripts) {
                 continue;
             }
+            let channel_label = if let Some(tap) = &line.tap {
+                let sanitize = |s: &str| {
+                    s.chars()
+                        .map(|c| match c {
+                            ']' | '[' | '|' => ' ',
+                            _ => c,
+                        })
+                        .collect::<String>()
+                };
+                let mut fields = vec![
+                    line.channel.to_owned(),
+                    format!("category: {}", tap.category.as_str()),
+                    format!(
+                        "path: {}",
+                        tap.parts
+                            .iter()
+                            .map(|p| sanitize(p))
+                            .collect::<Vec<_>>()
+                            .join(" > ")
+                    ),
+                ];
+                if let Some(word) = &tap.word {
+                    fields.push(format!("{}: {}", word.kind.as_str(), sanitize(&word.value)));
+                }
+                if tap.via_recent {
+                    fields.push("via: recent".to_owned());
+                }
+                fields.join(" | ")
+            } else {
+                line.channel.to_owned()
+            };
             let mut item = entry(
                 start,
                 end,
@@ -1283,7 +1314,7 @@ fn process_segment(
                     "[{} +{}ms {}] {}{}",
                     line.clock,
                     line.at_ms,
-                    line.channel,
+                    channel_label,
                     if camera { "" } else { "You: " },
                     line.text
                 ),

@@ -400,3 +400,108 @@ fn glow_differing_capture_zone_reads_ingest_utc_offset() {
     .unwrap();
     assert!(fetched_home.get("capture_zone").is_none());
 }
+
+#[test]
+fn watch_glow_tapped_notes_respect_glows_permission_and_watch_provenance() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    let watch_stream = "phone_watch_glow";
+    let watch_id = "00000000-0000-4000-8000-000000000777";
+    let secret_note = "quartzlanternwatchnote";
+    let dir = root
+        .join("chronicle")
+        .join(DAY)
+        .join(watch_stream)
+        .join(SEGMENT);
+    fs::create_dir_all(&dir).unwrap();
+    fs::create_dir_all(root.join("config/glow/received")).unwrap();
+    fs::create_dir_all(root.join("streams")).unwrap();
+    fs::write(
+        root.join("streams").join(format!("{watch_stream}.json")),
+        json!({
+            "name": watch_stream,
+            "kind": "device",
+            "created_at": 1_757_840_400_u64,
+            "seq": 1,
+            "cid": "sha256:phone_watch",
+            "source": "watch-glow"
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let manifest = json!({
+        "id": watch_id,
+        "source": "glow",
+        "device": "watch",
+        "owner": true,
+        "opened_at": "2026-09-14T09:00:00Z",
+        "duration_ms": 0,
+        "text": "",
+        "text_at_ms": null,
+        "typing_ms": [],
+        "notes": [{
+            "id": "11111111-1111-4111-8111-111111111777",
+            "at_ms": 0,
+            "text": secret_note,
+            "category": "mind",
+            "parts": ["mind", "good_idea"]
+        }],
+        "media": []
+    })
+    .to_string();
+    fs::write(dir.join("glow.json"), &manifest).unwrap();
+    fs::write(
+        root.join("config/glow/received").join(watch_id),
+        json!({"done": true, "day": DAY, "stream": watch_stream, "key": SEGMENT, "cid": "sha256:phone_watch"})
+            .to_string(),
+    )
+    .unwrap();
+    let event = json!({
+        "record_type": "device_ingest",
+        "day": DAY,
+        "segment": SEGMENT,
+        "stream": watch_stream,
+        "source": "watch-glow",
+        "cid": "sha256:phone_watch",
+        "files": [{
+            "submitted": "glow.json",
+            "written": "glow.json",
+            "size": manifest.len(),
+            "sha256": format!("{:x}", Sha256::digest(manifest.as_bytes()))
+        }]
+    });
+    fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    // Without glows permission, watch-tapped notes leak zero words or provenance across search & transcripts.
+    let denied_perms: Vec<&str> = permission_words().filter(|s| *s != "glows").collect();
+    grant(root, denied_perms);
+    let denied_search = probe(&journal, "search", json!({"query": secret_note})).unwrap();
+    assert!(
+        !denied_search.to_string().contains(secret_note),
+        "{denied_search}"
+    );
+    let denied_list = probe(&journal, "list_transcripts", json!({"day": DAY})).unwrap();
+    assert!(
+        denied_list["transcripts"].as_array().unwrap().is_empty(),
+        "{denied_list}"
+    );
+    assert!(
+        !denied_list.to_string().contains("your watch · glow"),
+        "{denied_list}"
+    );
+
+    // With glows permission, watch-tapped note appears under "your watch · glow" provenance.
+    grant(root, vec!["glows"]);
+    let allowed_search = probe(&journal, "search", json!({"query": secret_note})).unwrap();
+    assert!(
+        allowed_search.to_string().contains(secret_note),
+        "{allowed_search}"
+    );
+    let allowed_list = probe(&journal, "list_transcripts", json!({"day": DAY})).unwrap();
+    let list_wire = allowed_list.to_string();
+    assert!(list_wire.contains("your watch · glow"), "{list_wire}");
+    let reference = allowed_list["transcripts"][0]["reference"].clone();
+    let fetched = probe(&journal, "get_transcript", json!({"reference": reference})).unwrap();
+    assert!(fetched.to_string().contains(secret_note), "{fetched}");
+}

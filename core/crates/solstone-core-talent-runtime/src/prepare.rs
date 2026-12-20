@@ -368,6 +368,7 @@ pub(crate) fn prepare_in(
             // invented quotation. Ask only about the evidence actually loaded.
             let voice = glow_channels.contains("owner spoke");
             let typed = glow_channels.contains("owner typed");
+            let tapped = glow_channels.contains("owner tapped from watch");
             let camera = glow_channels.contains("front") || glow_channels.contains("rear");
             let mut instructions = Vec::new();
             if voice {
@@ -376,8 +377,14 @@ pub(crate) fn prepare_in(
             if typed {
                 instructions.push("Preserve the final owner typed message verbatim as writing. A plan or reminder is still pending. Never invent an action or recipient.");
             }
+            if tapped {
+                instructions.push("Treat owner tapped from watch lines as quick structured notes the owner tapped on their watch, not spoken words. Preserve every tapped note's meaning, names, places, projects and category without inventing detail. Treat tapped feelings as the owner's own stated note, and keep tapped reminders or plans (such as remember to or come back to) pending rather than completed.");
+                if voice {
+                    instructions.push("When both speech and tapped notes appear, weave them together in time order without quoting tapped notes as speech.");
+                }
+            }
             if camera {
-                if !voice && !typed {
+                if !voice && !typed && !tapped {
                     instructions.push("This recording consists entirely of camera observations. Use visible items for topics.");
                 }
                 if glow_channels.contains("front") {
@@ -2183,6 +2190,181 @@ mod tests {
                 .unwrap()
                 .contains("Regular.")
         );
+    }
+
+    #[cfg(feature = "glow-dev")]
+    #[test]
+    fn watch_glow_tapped_prompt_instructions_and_transcript_bracket_sanitization() {
+        use sha2::{Digest, Sha256};
+
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path().join("journal");
+        let payload =
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let templates_dir = root.path().join("templates");
+        let talent_root = root.path().join("talent");
+        fs::create_dir_all(&templates_dir).unwrap();
+        fs::create_dir_all(&talent_root).unwrap();
+        fs::copy(
+            payload.join("talent/sense.schema.json"),
+            talent_root.join("sense.schema.json"),
+        )
+        .unwrap();
+        fs::write(
+            talent_root.join("sense.md"),
+            "{\n\"type\":\"generate\",\"output\":\"json\",\"schema\":\"sense.schema.json\",\"load\":{\"transcripts\":true,\"percepts\":true,\"talents\":false}\n}\nRegular.",
+        )
+        .unwrap();
+        fs::copy(
+            payload.join("think/templates/sense_glow.md"),
+            templates_dir.join("sense_glow.md"),
+        )
+        .unwrap();
+        let paths = RuntimePaths {
+            talent_root,
+            templates_dir,
+            apps_root: root.path().join("apps"),
+        };
+        let ctx = ExecutionContext {
+            journal: journal.clone(),
+        };
+
+        let write_glow = |stream: &str,
+                          key: &str,
+                          id: &str,
+                          event_source: &str,
+                          manifest: Value| {
+            let dir = journal.join("chronicle/20261220").join(stream).join(key);
+            fs::create_dir_all(dir.join("talents")).unwrap();
+            let receipts = journal.join("config/glow/received");
+            fs::create_dir_all(&receipts).unwrap();
+            let raw = manifest.to_string();
+            let event = json!({
+                "record_type": "device_ingest",
+                "source": event_source,
+                "cid": "phone",
+                "day": "20261220",
+                "stream": stream,
+                "segment": key,
+                "files": [
+                    {"written": "glow.json", "size": raw.len(), "sha256": format!("{:x}", Sha256::digest(raw.as_bytes()))}
+                ]
+            });
+            fs::write(dir.join("glow.json"), &raw).unwrap();
+            fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
+            fs::write(
+                receipts.join(id),
+                json!({"done": true, "day": "20261220", "stream": stream, "key": key, "cid": "phone"})
+                    .to_string(),
+            )
+            .unwrap();
+            dir
+        };
+
+        // 1. Phone typed glow (no tapped notes) must NOT receive tapped-note prompt guidance.
+        let phone_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1";
+        write_glow(
+            "phone_glow",
+            "090000_10",
+            phone_id,
+            "glow",
+            json!({
+                "id": phone_id,
+                "source": "glow",
+                "owner": true,
+                "opened_at": "2026-12-20T09:00:00.000-07:00",
+                "duration_ms": 10000,
+                "text": "pick up coffee beans",
+                "text_at_ms": 1000,
+                "typing_ms": [[0, 1000]],
+                "media": []
+            }),
+        );
+        let phone_prep = prepare(
+            json!({"name":"sense","day":"20261220","segment":"090000_10","stream":"phone_glow"})
+                .as_object()
+                .unwrap()
+                .clone(),
+            &paths,
+            &ctx,
+            PrepareMode::Preview,
+        )
+        .unwrap();
+        let phone_instr = phone_prep.config["user_instruction"].as_str().unwrap();
+        assert!(phone_instr.contains("owner typed"));
+        assert!(!phone_instr.contains("owner tapped from watch"));
+
+        // 2. Tap-only watch glow (with `]` and `|` in parts/word.value):
+        //    - Sense bracket header sanitizes `]`/`|` while preserving category/path/word/via_recent.
+        //    - Prompt includes tapped-note guidance, omits voice/typed guidance, leaves quotes empty.
+        //    - write_output_if_configured strips any hallucinated quote copied from tapped text.
+        let watch_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2";
+        let watch_dir = write_glow(
+            "watch_glow",
+            "091000_1",
+            watch_id,
+            "watch-glow",
+            json!({
+                "id": watch_id,
+                "source": "glow",
+                "device": "watch",
+                "owner": true,
+                "opened_at": "2026-12-20T09:10:00.000-07:00",
+                "duration_ms": 5000,
+                "text": "",
+                "text_at_ms": null,
+                "typing_ms": [],
+                "notes": [{
+                    "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+                    "at_ms": 0,
+                    "text": "remember to call Maya",
+                    "category": "mind",
+                    "parts": ["mind", "remember|to]"],
+                    "word": {"kind": "person", "value": "Maya]|Ops"},
+                    "via_recent": true
+                }],
+                "media": []
+            }),
+        );
+        let mut watch_prep = prepare(
+            json!({"name":"sense","day":"20261220","segment":"091000_1","stream":"watch_glow"})
+                .as_object()
+                .unwrap()
+                .clone(),
+            &paths,
+            &ctx,
+            PrepareMode::Preview,
+        )
+        .unwrap();
+        let watch_instr = watch_prep.config["user_instruction"].as_str().unwrap();
+        assert!(watch_instr.contains("owner tapped from watch"));
+        assert!(!watch_instr.contains("owner spoke"));
+        assert!(!watch_instr.contains("owner typed"));
+        assert!(watch_instr.contains("Leave quotes empty."));
+        let transcript = watch_prep.config["transcript"].as_str().unwrap();
+        assert!(
+            transcript.contains(
+                "[09:10:00 +0ms owner tapped from watch | category: mind | path: mind > remember to  | person: Maya  Ops | via: recent] You: remember to call Maya"
+            ),
+            "unexpected transcript: {transcript}"
+        );
+        let out_path = watch_dir.join("talents/sense.json");
+        watch_prep
+            .config
+            .insert("output_path".into(), json!(out_path));
+        crate::writers::write_output_if_configured(
+            &watch_prep,
+            &ctx,
+            &json!({"quotes": [{"speaker": "You", "text": "remember to call Maya"}]}).to_string(),
+        )
+        .unwrap();
+        let saved: Value = serde_json::from_slice(&fs::read(out_path).unwrap()).unwrap();
+        assert_eq!(saved["quotes"], json!([]));
+
+        // Raw stored glow.json keeps exact unsanitized values intact.
+        let loaded = solstone_core_segment::glow::load(&watch_dir).unwrap();
+        assert_eq!(loaded.notes[0].parts, vec!["mind", "remember|to]"]);
+        assert_eq!(loaded.notes[0].word.as_ref().unwrap().value, "Maya]|Ops");
     }
 
     #[test]

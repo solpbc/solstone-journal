@@ -191,7 +191,7 @@ fn status_body(
         capabilities.push(solstone_core_format::photo_collection::FOLDER_PHOTOS_CAPABILITY);
     }
     #[cfg(feature = "glow-dev")]
-    capabilities.push("glow");
+    capabilities.extend(["glow", "glow_watch"]);
     #[cfg(feature = "tiles-dev")]
     capabilities.push("tiles");
     let mut body = json!({
@@ -986,6 +986,10 @@ mod tests {
             let capabilities = body["capabilities"].as_array().unwrap();
             assert_eq!(
                 capabilities.iter().any(|v| v == "glow"),
+                cfg!(feature = "glow-dev")
+            );
+            assert_eq!(
+                capabilities.iter().any(|v| v == "glow_watch"),
                 cfg!(feature = "glow-dev")
             );
             assert!(!capabilities.iter().any(|value| value == "photos_library"));

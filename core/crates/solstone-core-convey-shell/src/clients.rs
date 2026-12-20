@@ -661,7 +661,9 @@ fn source_delivery_json(journal: &std::path::Path, client: &ClientAssessment) ->
         client
             .source_delivery
             .iter()
-            .filter(|(source, _)| cfg!(feature = "glow-dev") || source.as_str() != "glow")
+            .filter(|(source, _)| {
+                cfg!(feature = "glow-dev") || !matches!(source.as_str(), "glow" | "watch-glow")
+            })
             .map(|(source, row)| {
                 let mut value = json!({
                     "state": source_delivery_state(row.state),
@@ -2605,5 +2607,43 @@ mod tests {
         assert!(row["ingest_rejection"].is_null());
         assert_eq!(row["source_delivery"][""]["state"], "unknown");
         assert!(row["source_delivery"][""]["ingest_rejection"].is_null());
+    }
+
+    #[tokio::test]
+    async fn api_clients_gates_watch_glow_source_delivery_on_glow_dev() {
+        let cid = "sha256:7777777777777777777777777777777777777777777777777777777777777777";
+        let journal = EstablishedJournal::new();
+        journal.write_ledger(json!([{
+            "fingerprint": cid,
+            "device_label": "my iphone",
+            "paired_at": "2026-08-13T00:00:00Z",
+            "instance_id": "ios-inst"
+        }]));
+        journal.write_activity(json!({
+            cid: {
+                "last_seen_at": "2026-08-13T00:10:00Z",
+                "last_accepted_ingest_at": "2026-08-13T00:09:00Z",
+                "sources": {
+                    "audio": { "last_accepted_ingest_at": "2026-08-13T00:08:00Z" },
+                    "watch-glow": { "last_accepted_ingest_at": "2026-08-13T00:09:00Z" }
+                }
+            }
+        }));
+        let app = crate::router(journal.0.path().to_path_buf());
+        let (status, body) = request(
+            app,
+            Request::get("/app/network/api/clients")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let delivery = body["clients"][0]["source_delivery"].as_object().unwrap();
+        assert!(delivery.contains_key("audio"));
+        assert_eq!(
+            delivery.contains_key("watch-glow"),
+            cfg!(feature = "glow-dev"),
+            "{delivery:?}"
+        );
     }
 }

@@ -1690,8 +1690,11 @@ fn extract_glow_preview(
         );
     }
 
+    let mut media_lines: Vec<(u64, PreviewLine)> = Vec::new();
+    let mut seen_media_texts: std::collections::HashSet<String> =
+        lines.iter().map(|l| l.text.clone()).collect();
     for item in &analysis.media {
-        if lines.len() >= max_lines {
+        if media_lines.len() >= max_lines {
             break;
         }
         // Match `src/glow.rs:detail` — never read `.gtext` unless `glow_item_data_state`
@@ -1711,7 +1714,7 @@ fn extract_glow_preview(
         }
         let is_voice = item.kind == "voice";
         for row in rows.iter().skip(1) {
-            if lines.len() >= max_lines {
+            if media_lines.len() >= max_lines {
                 break;
             }
             let Some(text) = row
@@ -1722,6 +1725,9 @@ fn extract_glow_preview(
             else {
                 continue;
             };
+            if !seen_media_texts.insert(text.clone()) {
+                continue;
+            }
             let seek_ms = if is_voice {
                 solstone_core_segment::glow::seek_ms(&Value::Object(row.clone()))
             } else {
@@ -1732,9 +1738,8 @@ fn extract_glow_preview(
             let clock = Some(format_hhmmss(
                 seg_start_sec.saturating_add((at_ms / 1000) as u32),
             ));
-            push_unique_line(
-                lines,
-                max_lines,
+            media_lines.push((
+                at_ms,
                 PreviewLine {
                     text,
                     provenance: if is_voice { "recorded" } else { "described" },
@@ -1749,7 +1754,43 @@ fn extract_glow_preview(
                         Some("frames")
                     },
                 },
-            );
+            ));
+        }
+    }
+
+    if analysis.notes.is_empty() {
+        for (_, line) in media_lines {
+            push_unique_line(lines, max_lines, line);
+        }
+    } else {
+        let mut combined = media_lines;
+        for note in &analysis.notes {
+            let text = clean_line(&note.text);
+            if text.is_empty() {
+                continue;
+            }
+            let offset_sec = Some((note.at_ms / 1000) as u32);
+            let clock = Some(format_hhmmss(
+                seg_start_sec.saturating_add((note.at_ms / 1000) as u32),
+            ));
+            combined.push((
+                note.at_ms,
+                PreviewLine {
+                    text,
+                    provenance: "recorded",
+                    modality: "glow".to_owned(),
+                    offset_sec,
+                    clock,
+                    tab: has_tabs.then_some("glow"),
+                },
+            ));
+        }
+        combined.sort_by_key(|(at_ms, _)| *at_ms);
+        for (_, line) in combined {
+            if lines.len() >= max_lines {
+                break;
+            }
+            push_unique_line(lines, max_lines, line);
         }
     }
 }

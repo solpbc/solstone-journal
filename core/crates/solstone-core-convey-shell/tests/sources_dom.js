@@ -207,6 +207,20 @@ test('rows follow the named order and fold only the mapped keys', () => {
   assert.strictEqual(root.textContent.includes('cert'), false);
 });
 
+test('watch-glow folds into the glow row with the newest timestamp', () => {
+  const root = render(ok([client('phone', {
+    last_accepted_ingest_at: iso(NOW - 4 * MIN),
+    source_delivery: {
+      glow: at(NOW - 20 * MIN),
+      'watch-glow': at(NOW - 4 * MIN),
+    },
+    reported: { platform: 'ios', device_type: 'phone' },
+  })]));
+  assert.deepStrictEqual(rowLabels(root), ['glow']);
+  assert.strictEqual(cell(root, 'glow', 'phone'), sources.relative(NOW - 4 * MIN, NOW, ZONE));
+  assert.strictEqual(rowLabels(root).indexOf('watch-glow'), -1);
+});
+
 test('an unparseable sibling does not blank a parseable one', () => {
   const root = render(ok([client('studio', {
     last_accepted_ingest_at: iso(NOW - 8 * MIN),

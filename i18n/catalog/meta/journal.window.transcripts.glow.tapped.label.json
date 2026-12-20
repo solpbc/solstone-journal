@@ -1,0 +1,16 @@
+{
+  "description": "Micro-heading above a watch-tapped note block inside a glow.",
+  "context": "Journal window, transcripts view. Micro-heading for tapped notes in a watch glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e1b1cf1cf99b7d7426f8676a87afc4d8c56d5cf813ef80a492151ef03f2e4b96",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -4868,6 +4868,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/GlowWritingChunk"
+                },
+                {
+                  "$ref": "#/components/schemas/GlowNotesChunk"
                 }
               ]
             },
@@ -4931,6 +4934,100 @@
         ],
         "additionalProperties": false
       },
+      "GlowNotesChunk": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "notes"
+          },
+          "data": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "minLength": 4
+          }
+        },
+        "required": [
+          "kind",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "GlowTappedWord": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "place",
+              "project",
+              "thing"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "GlowTappedNote": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "feel",
+              "body",
+              "moment",
+              "mind"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "word": {
+            "$ref": "#/components/schemas/GlowTappedWord"
+          },
+          "via_recent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "at_ms",
+          "text",
+          "category",
+          "parts"
+        ],
+        "additionalProperties": false
+      },
       "GlowWriting": {
         "type": "object",
         "properties": {
@@ -4967,6 +5064,12 @@
           "source": {
             "type": "string",
             "const": "glow"
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "watch"
+            ]
           },
           "id": {
             "type": "string",
@@ -9955,7 +10058,37 @@
     "timing": "Use the local opening date in opened_at. Floor monotonic elapsed offsets and duration to milliseconds. Retain actual gaps. Voice starts at at_ms and ends at at_ms + floor(samples / 16). Stop before typing or close, before rounding. No overlapping voice or typing. A final frame may share the closing millisecond.",
     "camera": "One upright JPEG per visible lens per elapsed second, indexed by floor(at_ms / 1000). No replacement for missed frames.",
     "writing": "After all media, concatenate decoded writing chunks in part and item order before parsing one GlowWriting record. Omit when typing never occurred. Ordered half-open intervals within duration_ms may touch or have zero length. Place text at the last end. Empty text means erased.",
-    "parts": "Send consecutive indices from zero. Hash exact JSON bodies with SHA-256. For parts_sha256 hash the concatenation of the binary 32-byte part digests in index order. Use lowercase hex on the wire. Reject empty material, zero samples and short glows without final text. Silent samples count.",
+    "watch": {
+      "capability": "glow_watch",
+      "device": "watch",
+      "stream_source": "watch-glow",
+      "notes_max_bytes": 262144,
+      "notes_max_count": 256,
+      "note_text_max_utf16_units": 256,
+      "note_parts_min": 1,
+      "note_parts_max": 8,
+      "note_part_max_utf16_units": 96,
+      "note_word_max_utf16_units": 64,
+      "categories": [
+        "feel",
+        "body",
+        "moment",
+        "mind"
+      ],
+      "word_kinds": [
+        "person",
+        "place",
+        "project",
+        "thing"
+      ],
+      "composition_window_ms": 300000,
+      "mode_switch_voice_discard_ms": 1000,
+      "close_wait_fallback_ms": 300000,
+      "admission": "Require glow_watch in capabilities for the current confirmed pairing before sending watch glows. Hold watch glows queued safely when a journal reports glow without glow_watch; never downgrade structured tapped notes into plain writing.",
+      "notes": "After all media, concatenate decoded notes chunks in part and item order before parsing UTF-8 JSONL (no CR, at most one trailing LF, no empty lines, 1 to 256 GlowTappedNote records, at most 262144 bytes per part and cumulative across parts). Never mix writing and notes. Reject front/rear camera items and writing when device is watch; reject notes when device is omitted. Require lowercase UUIDv4 unique note ids, non-decreasing at_ms within duration_ms, trimmed control-free strings, and parts[0] equal to category. Carry non-localized English menu path tokens in parts without duplicating word.value; carry the owner-visible sentence in text. Non-empty notes bypass minimum_without_text_ms so duration_ms may be 0.",
+      "composition": "Phone clients merge watch voice clips and tapped notes within a 5-minute window on the same local calendar day into one glow segment, discarding continuous voice stretches under 1000 ms from quick mode switches. Split across local midnight or gaps over 5 minutes with a shared X-Solstone-Glow-Session UUIDv4. Hold live windows until watch signals close or rollover, or until the 5-minute crash-recovery fallback elapses. Watch-to-phone local transport is owned by each platform app."
+    },
+    "parts": "Send consecutive indices from zero. Hash exact JSON bodies with SHA-256. For parts_sha256 hash the concatenation of the binary 32-byte part digests in index order. Use lowercase hex on the wire. Reject empty material, zero samples and short glows without final text or tapped notes. Silent samples count.",
     "replay": "Acknowledge only the exact id, index when present and request body hash. Retry finish first after losing its response. Durably retire only after matching finish receipt. Return exact receipts on identical replay, including after re-pair or trash. Never republish. Discard unfinished staging on revocation or idle expiry. Restart at zero on glow_incomplete or a new pairing. Hold on every refusal. Retry glow_ahead when the journal day catches up."
   },
   "x-glow-fixtures": {
@@ -10008,6 +10141,81 @@
           ],
           "text": "café"
         }
+      },
+      {
+        "name": "watch_tapped",
+        "device": "watch",
+        "parts": [
+          {
+            "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77182\",\"index\":0,\"items\":[{\"kind\":\"notes\",\"data\":\"eyJpZCI6IjdhOWI0YzJkLTFlM2YtNGE1Yi04YzZkLTllMGYxYTJiM2M0ZCIsImF0X21zIjowLCJ0ZXh0IjoiaSdtIHdpdGggTWF5YSIsImNhdGVnb3J5IjoibW9tZW50IiwicGFydHMiOlsibW9tZW50IiwiaV9tX3dpdGgiXSwid29yZCI6eyJraW5kIjoicGVyc29uIiwidmFsdWUiOiJNYXlhIn19Cg==\"}]}",
+            "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77182\",\"index\":0,\"sha256\":\"e46ef52297531c9962d0c23461a96382cb6aee60cda1f6f2fd6f32c434fc449e\"}"
+          }
+        ],
+        "finish": {
+          "body": "{\"v\":1,\"source\":\"glow\",\"device\":\"watch\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77182\",\"owner\":true,\"opened_at\":\"2026-12-12T23:59:58.000-07:00\",\"duration_ms\":0,\"parts\":1,\"parts_sha256\":\"652f2a8505b27b7031e9e4415e99293a3fa21e06880c62094a91a585f98b43dc\"}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77182\",\"sha256\":\"cb45571f0cf3970adf4178700bf40203715a0fab8fac72d16288c9bb2e43d70e\"}"
+        },
+        "notes": [
+          {
+            "id": "7a9b4c2d-1e3f-4a5b-8c6d-9e0f1a2b3c4d",
+            "at_ms": 0,
+            "text": "i'm with Maya",
+            "category": "moment",
+            "parts": [
+              "moment",
+              "i_m_with"
+            ],
+            "word": {
+              "kind": "person",
+              "value": "Maya"
+            }
+          }
+        ]
+      },
+      {
+        "name": "watch_mixed",
+        "device": "watch",
+        "parts": [
+          {
+            "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"index\":0,\"items\":[{\"kind\":\"voice\",\"at_ms\":0,\"data\":\"UklGRmQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUAAAAD/////////////////////////////////////////////////////////////////////////////////////\"},{\"kind\":\"notes\",\"data\":\"eyJpZCI6IjhiMGM1ZDNlLTJmNGEtNGI2Yy05ZDdlLTBmMWEyYjNjNGQ1ZSIsImF0X21zIjoxMDAwLCJ0ZXh0IjoiaSBmZWVsIGNhbG0iLCJjYXRlZ29yeSI6ImZlZWwiLCJwYXJ0cyI6WyJmZWVsIiwiY2FsbSJdfQp7ImlkIjoiOWMxZDZlNGYtM2E1Yi00YzdkLThlOGYtMWEyYjNjNGQ1ZTZmIiwiYXRfbXMiOjQyMDAsInRleHQiOiJpJ20gYXQgQ2Fmww==\"}]}",
+            "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"index\":0,\"sha256\":\"3122e0697300964e998bf2d831dc2908c350697829cabfd5fe327207c95d5678\"}"
+          },
+          {
+            "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"index\":1,\"items\":[{\"kind\":\"notes\",\"data\":\"qSBOb3J0aCIsImNhdGVnb3J5IjoibW9tZW50IiwicGFydHMiOlsibW9tZW50IiwiaV9tX2F0Il0sIndvcmQiOnsia2luZCI6InBsYWNlIiwidmFsdWUiOiJDYWbDqSBOb3J0aCJ9LCJ2aWFfcmVjZW50Ijp0cnVlfQo=\"}]}",
+            "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"index\":1,\"sha256\":\"2f129c0394b92f46248831b7cb27cd6d05fb3c8a4628a3afb47ed1a7e80d73f4\"}"
+          }
+        ],
+        "finish": {
+          "body": "{\"v\":1,\"source\":\"glow\",\"device\":\"watch\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"owner\":true,\"opened_at\":\"2026-12-12T23:59:58.000-07:00\",\"duration_ms\":5000,\"parts\":2,\"parts_sha256\":\"51ad8d96a14311a0d6862af9845872fc3ab1b06d8c2b5db8ba94506ca074f4a1\"}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"sha256\":\"426e5f67fb381498ed71a8537fb8c0d4631f59346cc22a900abc14bb075bd465\"}"
+        },
+        "notes": [
+          {
+            "id": "8b0c5d3e-2f4a-4b6c-9d7e-0f1a2b3c4d5e",
+            "at_ms": 1000,
+            "text": "i feel calm",
+            "category": "feel",
+            "parts": [
+              "feel",
+              "calm"
+            ]
+          },
+          {
+            "id": "9c1d6e4f-3a5b-4c7d-8e8f-1a2b3c4d5e6f",
+            "at_ms": 4200,
+            "text": "i'm at Café North",
+            "category": "moment",
+            "parts": [
+              "moment",
+              "i_m_at"
+            ],
+            "word": {
+              "kind": "place",
+              "value": "Café North"
+            },
+            "via_recent": true
+          }
+        ]
       }
     ],
     "refusals": [
@@ -10020,6 +10228,26 @@
         "status": 400,
         "reason_code": "glow_invalid",
         "condition": "zero samples"
+      },
+      {
+        "status": 400,
+        "reason_code": "glow_invalid",
+        "condition": "notes without device watch"
+      },
+      {
+        "status": 400,
+        "reason_code": "glow_invalid",
+        "condition": "watch camera or writing item"
+      },
+      {
+        "status": 400,
+        "reason_code": "glow_invalid",
+        "condition": "invalid tapped note category or parts prefix"
+      },
+      {
+        "status": 400,
+        "reason_code": "glow_invalid",
+        "condition": "duplicate tapped note id"
       },
       {
         "status": 403,

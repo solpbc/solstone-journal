@@ -34,19 +34,119 @@ pub struct Media {
     #[serde(skip)]
     camera_proof: Option<(u64, String)>,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GlowDevice {
+    Watch,
+}
+
+impl GlowDevice {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Watch => "watch",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TappedCategory {
+    Feel,
+    Body,
+    Moment,
+    Mind,
+}
+
+impl TappedCategory {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Feel => "feel",
+            Self::Body => "body",
+            Self::Moment => "moment",
+            Self::Mind => "mind",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TappedWordKind {
+    Person,
+    Place,
+    Project,
+    Thing,
+}
+
+impl TappedWordKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Person => "person",
+            Self::Place => "place",
+            Self::Project => "project",
+            Self::Thing => "thing",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TappedWord {
+    pub kind: TappedWordKind,
+    pub value: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TappedNote {
+    pub id: String,
+    pub at_ms: u64,
+    pub text: String,
+    pub category: TappedCategory,
+    pub parts: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub word: Option<TappedWord>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub via_recent: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TappedNoteMeta {
+    pub category: TappedCategory,
+    pub parts: Vec<String>,
+    pub word: Option<TappedWord>,
+    pub via_recent: bool,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Glow {
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_id: Option<String>,
     pub source: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device: Option<GlowDevice>,
     pub owner: bool,
     pub opened_at: String,
     pub duration_ms: u64,
     pub text: String,
     pub text_at_ms: Option<u64>,
     pub typing_ms: Vec<[u64; 2]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<TappedNote>,
     pub media: Vec<Media>,
+}
+
+impl Glow {
+    pub fn has_written_content(&self) -> bool {
+        !self.text.is_empty() || !self.notes.is_empty()
+    }
+
+    pub const fn expected_event_source(&self) -> &'static str {
+        match self.device {
+            Some(GlowDevice::Watch) => "watch-glow",
+            None => "glow",
+        }
+    }
 }
 fn read(path: &Path) -> Option<Vec<u8>> {
     fs::symlink_metadata(path)
@@ -82,6 +182,11 @@ fn publication(dir: &Path) -> Option<(Glow, Value)> {
     let glow: Glow = serde_json::from_slice(&bytes).ok()?;
     if !glow.owner
         || glow.source != "glow"
+        || (!glow.notes.is_empty() && glow.device != Some(GlowDevice::Watch))
+        || (glow.device == Some(GlowDevice::Watch)
+            && (!glow.text.is_empty()
+                || !glow.typing_ms.is_empty()
+                || glow.media.iter().any(|m| m.kind != "voice")))
         || glow.id.len() != 36
         || !glow.id.bytes().all(|c| c.is_ascii_hexdigit() || c == b'-')
     {
@@ -101,13 +206,14 @@ fn publication(dir: &Path) -> Option<(Glow, Value)> {
     {
         return None;
     }
+    let expected_source = glow.expected_event_source();
     let events = read(&dir.join("events.jsonl"))?;
     let event = events
         .split(|b| *b == b'\n')
         .filter_map(|line| serde_json::from_slice::<Value>(line).ok())
         .find(|row| {
             row["record_type"] == "device_ingest"
-                && row["source"] == "glow"
+                && row["source"] == expected_source
                 && row["cid"] == receipt["cid"]
                 && row["segment"] == receipt["key"]
                 && row["day"] == receipt["day"]
@@ -476,6 +582,7 @@ pub struct FrameEvidence {
 
 pub struct Line {
     pub frame: Option<FrameEvidence>,
+    pub tap: Option<TappedNoteMeta>,
     pub channel: &'static str,
     pub text: String,
     pub at_ms: u64,
@@ -522,36 +629,55 @@ fn read_lines(dir: &Path, include_frames: bool) -> Option<Reading> {
         .ok()?
         .as_millisecond();
     let mut result = Vec::new();
-    let mut add =
-        |at: u64, channel: &'static str, mut text: &str, frame: Option<&FrameEvidence>| {
-            if at > g.duration_ms || text.trim().is_empty() {
-                return false;
-            }
-            let Some(clock) = dir.file_name().and_then(|s| s.to_str()).and_then(|key| {
-                solstone_core_format::content::screen_text::screen_text_clock(
-                    key,
-                    start.rem_euclid(1000) + at as i64,
-                )
-            }) else {
-                return false;
-            };
-            while !text.is_empty() {
-                let split = text.floor_char_boundary(8192);
-                let (part, rest) = text.split_at(split);
-                text = rest;
-                result.push(Line {
-                    frame: frame.cloned(),
-                    channel,
-                    text: part.to_owned(),
-                    at_ms: at,
-                    time_ms: start.saturating_add(at as i64),
-                    clock: clock.clone(),
-                });
-            }
-            true
+    let mut add = |at: u64,
+                   channel: &'static str,
+                   mut text: &str,
+                   frame: Option<&FrameEvidence>,
+                   tap: Option<&TappedNoteMeta>| {
+        if at > g.duration_ms || text.trim().is_empty() {
+            return false;
+        }
+        let Some(clock) = dir.file_name().and_then(|s| s.to_str()).and_then(|key| {
+            solstone_core_format::content::screen_text::screen_text_clock(
+                key,
+                start.rem_euclid(1000) + at as i64,
+            )
+        }) else {
+            return false;
         };
+        while !text.is_empty() {
+            let split = text.floor_char_boundary(8192);
+            let (part, rest) = text.split_at(split);
+            text = rest;
+            result.push(Line {
+                frame: frame.cloned(),
+                tap: tap.cloned(),
+                channel,
+                text: part.to_owned(),
+                at_ms: at,
+                time_ms: start.saturating_add(at as i64),
+                clock: clock.clone(),
+            });
+        }
+        true
+    };
     if let Some(at) = g.text_at_ms {
-        add(at, "owner typed", &g.text, None);
+        add(at, "owner typed", &g.text, None, None);
+    }
+    for note in &g.notes {
+        let meta = TappedNoteMeta {
+            category: note.category,
+            parts: note.parts.clone(),
+            word: note.word.clone(),
+            via_recent: note.via_recent,
+        };
+        add(
+            note.at_ms,
+            "owner tapped from watch",
+            &note.text,
+            None,
+            Some(&meta),
+        );
     }
     let mut covered = std::collections::HashSet::new();
     let mut replacements = std::collections::HashMap::new();
@@ -631,6 +757,7 @@ fn read_lines(dir: &Path, include_frames: bool) -> Option<Reading> {
                     channel,
                     text,
                     frame.as_ref(),
+                    None,
                 );
             }
         }

@@ -47,10 +47,12 @@ async fn glow_refuses_unlinked_and_generic_uploads() {
             "feature_unavailable"
         );
     }
-    let error = super::super::parse_envelope_body(Map::new(), "glow".to_owned(), vec![])
-        .err()
-        .unwrap();
-    assert_eq!(error.0, crate::model::ReasonCode::EnvelopeInvalid);
+    for reserved in ["glow", "Glow", "watch-glow", "Watch-Glow"] {
+        let error = super::super::parse_envelope_body(Map::new(), reserved.to_owned(), vec![])
+            .err()
+            .unwrap();
+        assert_eq!(error.0, crate::model::ReasonCode::EnvelopeInvalid);
+    }
 }
 
 #[cfg(feature = "glow-dev")]
@@ -797,14 +799,25 @@ mod enabled {
                     (201 - pass as u16, receipt)
                 );
                 if pass == 0 {
-                    let day = dir.path().join("chronicle/20261212");
-                    let stream = solstone_core_segment::lookup_stream(dir.path(), CID_A, "glow")
-                        .unwrap()
-                        .unwrap();
-                    let key = if case["name"] == "typed" {
-                        "235958_1"
+                    let is_watch = case["device"].as_str() == Some("watch");
+                    let expected_source = if is_watch { "watch-glow" } else { "glow" };
+                    let expected_needle = if is_watch {
+                        if case["name"] == "watch_tapped" {
+                            "Maya"
+                        } else {
+                            "Café North"
+                        }
                     } else {
-                        "235958_5"
+                        "café"
+                    };
+                    let day = dir.path().join("chronicle/20261212");
+                    let stream =
+                        solstone_core_segment::lookup_stream(dir.path(), CID_A, expected_source)
+                            .unwrap()
+                            .unwrap();
+                    let key = match case["name"].as_str().unwrap() {
+                        "typed" | "watch_tapped" => "235958_1",
+                        _ => "235958_5",
                     };
                     let owner = solstone_core_transcripts_web::router(
                         dir.path().into(),
@@ -827,6 +840,15 @@ mod enabled {
                         .unwrap();
                         if field == "segments" {
                             assert_eq!(view["segments"][0]["types"], json!(["glow"]), "{view}");
+                        } else if is_watch {
+                            assert_eq!(view["parts"]["tapped_notes"], true, "{view}");
+                            assert!(view["glow"]["items"].as_array().unwrap().iter().any(|row| {
+                                row["modality"] == "tapped"
+                                    && row["owner"] == true
+                                    && row["text"]
+                                        .as_str()
+                                        .is_some_and(|t| t.contains(expected_needle))
+                            }));
                         } else {
                             assert!(view["glow"]["items"].as_array().unwrap().iter().any(
                                 |row| row["text"] == "café"
@@ -840,7 +862,19 @@ mod enabled {
                         serde_json::from_slice(&std::fs::read(path.join("glow.json")).unwrap())
                             .unwrap();
                     let manifest = solstone_core_segment::glow::load(&path).unwrap();
-                    assert_eq!(manifest.text, "café");
+                    if is_watch {
+                        assert_eq!(
+                            manifest.device,
+                            Some(solstone_core_segment::glow::GlowDevice::Watch)
+                        );
+                        assert!(!manifest.notes.is_empty());
+                    } else {
+                        assert_eq!(manifest.device, None);
+                        assert!(manifest.notes.is_empty());
+                        assert!(saved.get("device").is_none());
+                        assert!(saved.get("notes").is_none());
+                        assert_eq!(manifest.text, "café");
+                    }
                     let root = dir.path();
                     let independent = day.join("import.test/070000_1");
                     std::fs::create_dir_all(&independent).unwrap();
@@ -853,7 +887,7 @@ mod enabled {
                             .failed,
                         0
                     );
-                    probe(root, "café", true);
+                    probe(root, expected_needle, true);
                     for m in &manifest.media {
                         let (handler, word) = match m.kind.as_str() {
                             "voice" => ("transcribe", "larkspur"),
@@ -895,10 +929,18 @@ mod enabled {
                         assert_eq!(result.is_ok(), allowed, "{result:?}");
                         if let Ok(page) = result {
                             assert_eq!(page.content_kinds, ["glows"]);
+                            let expected_marker = if is_watch {
+                                "owner tapped from watch]"
+                            } else {
+                                "owner typed] café"
+                            };
                             assert!(
+                                page.entries.iter().any(|e| {
+                                    e.text.contains(expected_marker)
+                                        && e.text.contains(expected_needle)
+                                }),
+                                "{:?}",
                                 page.entries
-                                    .iter()
-                                    .any(|e| e.text.contains("owner typed] café"))
                             );
                             assert!(page.entries.iter().all(|e| !e.text.contains("glow-")));
                         }
@@ -929,7 +971,7 @@ mod enabled {
                     assert_eq!(status, StatusCode::OK, "{result}");
                     assert!(solstone_core_segment::glow::load(&path).is_none());
                     assert!(!path.join("glow.json").exists());
-                    probe(root, "café", false);
+                    probe(root, expected_needle, false);
                     let hits = solstone_core_indexer_query::search(
                         root,
                         solstone_core_indexer_query::OwnerBoundary,
@@ -968,7 +1010,7 @@ mod enabled {
                             .failed,
                         0
                     );
-                    probe(root, "café", true);
+                    probe(root, expected_needle, true);
                     if let Some(media) = manifest.media.first() {
                         let audio = path.join(&media.file);
                         assert_eq!(
@@ -982,13 +1024,15 @@ mod enabled {
                     }
                     std::fs::write(
                         path.join("glow.json"),
-                        saved.to_string().replace("café", "cafè"),
+                        saved.to_string().replace(expected_needle, "tampered_value"),
                     )
                     .unwrap();
                     assert!(solstone_core_segment::glow::load(&path).is_none());
-                    probe(root, "café", false);
-                    assert_eq!(saved["text"], "café");
-                    assert_eq!(saved["text_at_ms"], 20);
+                    probe(root, expected_needle, false);
+                    if !is_watch {
+                        assert_eq!(saved["text"], "café");
+                        assert_eq!(saved["text_at_ms"], 20);
+                    }
                     assert_eq!(saved["owner"], true);
                     std::fs::remove_dir_all(path).unwrap();
                 }
@@ -1280,5 +1324,704 @@ mod enabled {
             json!({"glow": "pending"})
         );
         assert_eq!(detail_pending["data_state"], json!({"glow": "pending"}));
+    }
+
+    #[tokio::test]
+    async fn watch_glow_ingest_validation_custody_and_crash_recovery() {
+        use sha2::{Digest, Sha256};
+
+        let wav_b64 = "UklGRmQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUAAAAD/////////////////////////////////////////////////////////////////////////////////////";
+        let mut jpeg_buf = Vec::new();
+        image::RgbImage::from_pixel(2, 2, image::Rgb([10, 20, 30]))
+            .write_to(
+                &mut std::io::Cursor::new(&mut jpeg_buf),
+                image::ImageFormat::Jpeg,
+            )
+            .unwrap();
+        let jpeg_b64 = STANDARD.encode(&jpeg_buf);
+        let writing_b64 = STANDARD.encode(br#"{"typing_ms":[[0,10]],"text":"hi"}"#);
+
+        let sha_bin = |s: &str| Sha256::digest(s.as_bytes()).to_vec();
+        let parts_hash = |parts: &[String]| {
+            let mut h = Sha256::new();
+            for p in parts {
+                h.update(sha_bin(p));
+            }
+            format!("{:x}", h.finalize())
+        };
+        let make_part = |id: &str, index: usize, items: Value| {
+            json!({"v": 1, "source": "glow", "id": id, "index": index, "items": items}).to_string()
+        };
+        let make_finish = |id: &str,
+                           device: Option<&str>,
+                           opened_at: &str,
+                           duration_ms: u64,
+                           parts: &[String]| {
+            let mut body = json!({
+                "v": 1,
+                "source": "glow",
+                "id": id,
+                "owner": true,
+                "opened_at": opened_at,
+                "duration_ms": duration_ms,
+                "parts": parts.len(),
+                "parts_sha256": parts_hash(parts),
+            });
+            if let Some(d) = device {
+                body["device"] = json!(d);
+            }
+            body.to_string()
+        };
+        let note_line = |id: &str,
+                         at_ms: u64,
+                         text: &str,
+                         cat: &str,
+                         parts: Value,
+                         word: Option<Value>,
+                         via_recent: bool| {
+            let mut obj = json!({
+                "id": id,
+                "at_ms": at_ms,
+                "text": text,
+                "category": cat,
+                "parts": parts,
+            });
+            if let Some(w) = word {
+                obj["word"] = w;
+            }
+            if via_recent {
+                obj["via_recent"] = json!(true);
+            }
+            obj.to_string()
+        };
+
+        // 1. Positive: phone glow + watch glow on same phone CID bind separate streams
+        //    ("glow" vs "watch-glow") and isolate cleanly on GET /app/devices/ingest/segments/{day}.
+        let dir = root();
+        let spy = SpyNotifier::succeeding();
+        let app = app(dir.path(), spy.clone());
+
+        let phone_case = &cases()["cases"][0];
+        for p in phone_case["parts"].as_array().unwrap() {
+            assert_eq!(
+                send(&app, basis(CID_A), "part", p["body"].as_str().unwrap())
+                    .await
+                    .0,
+                201
+            );
+        }
+        assert_eq!(
+            send(
+                &app,
+                basis(CID_A),
+                "finish",
+                phone_case["finish"]["body"].as_str().unwrap()
+            )
+            .await
+            .0,
+            201
+        );
+
+        let watch_id = "db54e2b0-708d-4074-bab8-fd5578e77201";
+        let watch_jsonl = [
+            note_line(
+                "11111111-1111-4111-8111-111111111201",
+                0,
+                "i'm with Maya",
+                "moment",
+                json!(["moment", "i_m_with"]),
+                Some(json!({"kind":"person","value":"Maya"})),
+                false,
+            ),
+            note_line(
+                "11111111-1111-4111-8111-111111111202",
+                1200,
+                "i'm at Beacon",
+                "moment",
+                json!(["moment", "i_m_at"]),
+                Some(json!({"kind":"place","value":"Beacon"})),
+                false,
+            ),
+            note_line(
+                "11111111-1111-4111-8111-111111111203",
+                2400,
+                "working on Watch",
+                "mind",
+                json!(["mind", "working_on"]),
+                Some(json!({"kind":"project","value":"Watch"})),
+                false,
+            ),
+            note_line(
+                "11111111-1111-4111-8111-111111111204",
+                3600,
+                "thinking about bike",
+                "mind",
+                json!(["mind", "thinking_about"]),
+                Some(json!({"kind":"thing","value":"bike"})),
+                true,
+            ),
+        ]
+        .join("\n")
+            + "\n";
+        let wpart = make_part(
+            watch_id,
+            0,
+            json!([{"kind": "notes", "data": STANDARD.encode(watch_jsonl.as_bytes())}]),
+        );
+        let wfin = make_finish(
+            watch_id,
+            Some("watch"),
+            "2026-12-12T14:00:00.000-07:00",
+            3600,
+            std::slice::from_ref(&wpart),
+        );
+        let session_id = "68462fb6-30c7-420f-9efb-4acc0874b399";
+        assert_eq!(send(&app, basis(CID_A), "part", &wpart).await.0, 201);
+        assert_eq!(
+            send_session(&app, basis(CID_A), "finish", &wfin, Some(session_id))
+                .await
+                .0,
+            201
+        );
+
+        let phone_stream = solstone_core_segment::lookup_stream(dir.path(), CID_A, "glow")
+            .unwrap()
+            .unwrap();
+        let watch_stream = solstone_core_segment::lookup_stream(dir.path(), CID_A, "watch-glow")
+            .unwrap()
+            .unwrap();
+        assert_ne!(phone_stream, watch_stream);
+        assert_eq!(
+            spy.notices.lock().unwrap().last().unwrap().source,
+            "watch-glow"
+        );
+
+        // GET /app/devices/ingest/segments/{day}?source=watch-glow vs ?source=glow isolation.
+        for (src, expected_key) in [("glow", "235958_1"), ("watch-glow", "140000_4")] {
+            let mut req = Request::builder()
+                .uri(format!(
+                    "/app/devices/ingest/segments/20261212?source={src}"
+                ))
+                .method("GET")
+                .header("X-Solstone-Protocol-Version", "3")
+                .body(Body::empty())
+                .unwrap();
+            req.extensions_mut().insert(basis(CID_A));
+            let resp = app.clone().oneshot(req).await.unwrap();
+            assert_eq!(resp.status(), StatusCode::OK);
+            let body: Value =
+                serde_json::from_slice(&to_bytes(resp.into_body(), 524288).await.unwrap()).unwrap();
+            assert_eq!(body["total"], 1, "{src}: {body}");
+            assert_eq!(body["items"].as_array().unwrap().len(), 1, "{src}: {body}");
+            assert_eq!(body["items"][0]["key"], expected_key, "{src}: {body}");
+        }
+
+        // Voice-only watch glow (>= 3000ms) succeeds; voice-only watch glow (< 3000ms) fails 400.
+        let vw_ok_id = "db54e2b0-708d-4074-bab8-fd5578e77202";
+        let vw_ok_part = make_part(
+            vw_ok_id,
+            0,
+            json!([{"kind": "voice", "at_ms": 0, "data": wav_b64}]),
+        );
+        let vw_ok_fin = make_finish(
+            vw_ok_id,
+            Some("watch"),
+            "2026-12-12T14:10:00.000-07:00",
+            3000,
+            std::slice::from_ref(&vw_ok_part),
+        );
+        assert_eq!(send(&app, basis(CID_A), "part", &vw_ok_part).await.0, 201);
+        assert_eq!(send(&app, basis(CID_A), "finish", &vw_ok_fin).await.0, 201);
+
+        let vw_short_id = "db54e2b0-708d-4074-bab8-fd5578e77203";
+        let vw_short_part = make_part(
+            vw_short_id,
+            0,
+            json!([{"kind": "voice", "at_ms": 0, "data": wav_b64}]),
+        );
+        let vw_short_fin = make_finish(
+            vw_short_id,
+            Some("watch"),
+            "2026-12-12T14:11:00.000-07:00",
+            2999,
+            std::slice::from_ref(&vw_short_part),
+        );
+        assert_eq!(
+            send(&app, basis(CID_A), "part", &vw_short_part).await.0,
+            201
+        );
+        assert_eq!(
+            send(&app, basis(CID_A), "finish", &vw_short_fin).await.1["reason_code"],
+            "glow_invalid"
+        );
+
+        // Replay conflict if device field changes on finish.
+        let mut altered_fin: Value = serde_json::from_str(&wfin).unwrap();
+        altered_fin.as_object_mut().unwrap().remove("device");
+        assert_eq!(
+            send(&app, basis(CID_A), "finish", &altered_fin.to_string())
+                .await
+                .1["reason_code"],
+            "glow_conflict"
+        );
+
+        // 2. Part-level rejections (400 glow_invalid): media after notes, writing+notes mix,
+        //    per-part notes > 256 KiB.
+        let part_bad_id = "db54e2b0-708d-4074-bab8-fd5578e77210";
+        let valid_note_b64 = STANDARD.encode(
+            note_line(
+                "11111111-1111-4111-8111-111111111210",
+                0,
+                "i feel calm",
+                "feel",
+                json!(["feel", "calm"]),
+                None,
+                false,
+            )
+            .as_bytes(),
+        );
+        for bad_items in [
+            json!([{"kind": "notes", "data": valid_note_b64}, {"kind": "voice", "at_ms": 0, "data": wav_b64}]),
+            json!([{"kind": "writing", "data": writing_b64}, {"kind": "notes", "data": valid_note_b64}]),
+            json!([{"kind": "notes", "data": valid_note_b64}, {"kind": "writing", "data": writing_b64}]),
+            json!([{"kind": "notes", "data": STANDARD.encode(vec![b'a'; 262_145])}]),
+        ] {
+            let p = make_part(part_bad_id, 0, bad_items);
+            assert_eq!(
+                send(&app, basis(CID_A), "part", &p).await.1["reason_code"],
+                "glow_invalid"
+            );
+        }
+
+        // 3. Finish-level rejections (400 glow_invalid):
+        let valid_note_str = note_line(
+            "11111111-1111-4111-8111-111111111220",
+            0,
+            "i feel calm",
+            "feel",
+            json!(["feel", "calm"]),
+            None,
+            false,
+        );
+        let too_many_notes = (0..257)
+            .map(|i| {
+                note_line(
+                    &format!("11111111-1111-4111-8111-{i:012x}"),
+                    0,
+                    "i feel calm",
+                    "feel",
+                    json!(["feel", "calm"]),
+                    None,
+                    false,
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        let neg_cases: Vec<(&str, Option<&str>, u64, Vec<Value>)> = vec![
+            // notes without device="watch"
+            (
+                "notes_no_device",
+                None,
+                1000,
+                vec![json!([{"kind":"notes","data":STANDARD.encode(valid_note_str.as_bytes())}])],
+            ),
+            // watch with front camera frame
+            (
+                "watch_front",
+                Some("watch"),
+                5000,
+                vec![json!([{"kind":"front","at_ms":0,"data":jpeg_b64}])],
+            ),
+            // watch with rear camera frame
+            (
+                "watch_rear",
+                Some("watch"),
+                5000,
+                vec![json!([{"kind":"rear","at_ms":0,"data":jpeg_b64}])],
+            ),
+            // watch with writing
+            (
+                "watch_writing",
+                Some("watch"),
+                1000,
+                vec![json!([{"kind":"writing","data":writing_b64}])],
+            ),
+            // cumulative notes > 256 KiB across two parts
+            (
+                "notes_over_256k_cumulative",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(vec![b'x'; 200_000])}]),
+                    json!([{"kind":"notes","data":STANDARD.encode(vec![b'y'; 100_000])}]),
+                ],
+            ),
+            // CRLF
+            (
+                "crlf",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(format!("{valid_note_str}\r\n").as_bytes())}]),
+                ],
+            ),
+            // blank line
+            (
+                "blank_line",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(format!("{valid_note_str}\n\n").as_bytes())}]),
+                ],
+            ),
+            // > 256 notes
+            (
+                "over_256_notes",
+                Some("watch"),
+                1000,
+                vec![json!([{"kind":"notes","data":STANDARD.encode(too_many_notes.as_bytes())}])],
+            ),
+            // duplicate note id
+            (
+                "dup_id",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(format!("{valid_note_str}\n{valid_note_str}").as_bytes())}]),
+                ],
+            ),
+            // non-UUIDv4 id
+            (
+                "bad_uuid",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(note_line("not-a-uuid", 0, "i feel calm", "feel", json!(["feel","calm"]), None, false).as_bytes())}]),
+                ],
+            ),
+            // decreasing at_ms
+            (
+                "decreasing_at_ms",
+                Some("watch"),
+                5000,
+                vec![json!([{"kind":"notes","data":STANDARD.encode(format!(
+                    "{}\n{}",
+                    note_line("11111111-1111-4111-8111-111111111231", 2000, "a", "feel", json!(["feel"]), None, false),
+                    note_line("11111111-1111-4111-8111-111111111232", 1000, "b", "feel", json!(["feel"]), None, false),
+                ).as_bytes())}])],
+            ),
+            // at_ms > duration_ms
+            (
+                "at_ms_past_duration",
+                Some("watch"),
+                500,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(note_line("11111111-1111-4111-8111-111111111233", 501, "a", "feel", json!(["feel"]), None, false).as_bytes())}]),
+                ],
+            ),
+            // unknown/localized category
+            (
+                "bad_category",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(note_line("11111111-1111-4111-8111-111111111234", 0, "calm", "sentir", json!(["sentir"]), None, false).as_bytes())}]),
+                ],
+            ),
+            // parts[0] != category
+            (
+                "parts_prefix_mismatch",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(note_line("11111111-1111-4111-8111-111111111235", 0, "calm", "feel", json!(["body", "calm"]), None, false).as_bytes())}]),
+                ],
+            ),
+            // empty parts
+            (
+                "empty_parts",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(note_line("11111111-1111-4111-8111-111111111236", 0, "calm", "feel", json!([]), None, false).as_bytes())}]),
+                ],
+            ),
+            // > 8 parts
+            (
+                "too_many_parts",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(note_line("11111111-1111-4111-8111-111111111237", 0, "calm", "feel", json!(["feel","a","b","c","d","e","f","g","h"]), None, false).as_bytes())}]),
+                ],
+            ),
+            // unknown word.kind
+            (
+                "bad_word_kind",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(note_line("11111111-1111-4111-8111-111111111238", 0, "hi", "moment", json!(["moment"]), Some(json!({"kind":"pet","value":"Fido"})), false).as_bytes())}]),
+                ],
+            ),
+            // untrimmed text
+            (
+                "untrimmed_text",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(note_line("11111111-1111-4111-8111-111111111239", 0, " calm ", "feel", json!(["feel"]), None, false).as_bytes())}]),
+                ],
+            ),
+            // control char in word.value
+            (
+                "control_char_word",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(note_line("11111111-1111-4111-8111-111111111240", 0, "calm", "moment", json!(["moment"]), Some(json!({"kind":"person","value":"Maya\t"})), false).as_bytes())}]),
+                ],
+            ),
+            // unknown JSON field
+            (
+                "unknown_field",
+                Some("watch"),
+                1000,
+                vec![
+                    json!([{"kind":"notes","data":STANDARD.encode(br#"{"id":"11111111-1111-4111-8111-111111111241","at_ms":0,"text":"calm","category":"feel","parts":["feel"],"extra":1}"#)}]),
+                ],
+            ),
+        ];
+
+        for (idx, (label, device, dur, part_items)) in neg_cases.into_iter().enumerate() {
+            let id = format!("db54e2b0-708d-4074-bab8-fd5578e773{idx:02}");
+            let mut parts = Vec::new();
+            for (i, items) in part_items.into_iter().enumerate() {
+                let p = make_part(&id, i, items);
+                assert_eq!(
+                    send(&app, basis(CID_A), "part", &p).await.0,
+                    201,
+                    "{label} part {i}"
+                );
+                parts.push(p);
+            }
+            let fin = make_finish(&id, device, "2026-12-12T15:00:00.000-07:00", dur, &parts);
+            let (status, body) = send(&app, basis(CID_A), "finish", &fin).await;
+            assert_eq!(status, 400, "{label}: {body}");
+            assert_eq!(body["reason_code"], "glow_invalid", "{label}: {body}");
+        }
+
+        // 4. Mid-publish crash recovery (Receipt written with done: false, notify fails first):
+        //    identical /finish retry advances watch-glow, records devices.json, notifies with
+        //    source: "watch-glow", and returns 200 exact receipt.
+        let crash_dir = root();
+        let crash_spy = SpyNotifier::fail_next();
+        let crash_app = super::enabled::app(crash_dir.path(), crash_spy.clone());
+        let crash_id = "db54e2b0-708d-4074-bab8-fd5578e77401";
+        let crash_part = make_part(
+            crash_id,
+            0,
+            json!([{"kind":"notes","data":STANDARD.encode(valid_note_str.as_bytes())}]),
+        );
+        let crash_fin = make_finish(
+            crash_id,
+            Some("watch"),
+            "2026-12-12T16:00:00.000-07:00",
+            0,
+            std::slice::from_ref(&crash_part),
+        );
+        assert_eq!(
+            send(&crash_app, basis(CID_A), "part", &crash_part).await.0,
+            201
+        );
+        assert_eq!(
+            send(&crash_app, basis(CID_A), "finish", &crash_fin).await.0,
+            503
+        );
+        let pending_receipt: Value = serde_json::from_slice(
+            &std::fs::read(crash_dir.path().join("config/glow/received").join(crash_id)).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(pending_receipt["done"], false);
+        let (retry_status, retry_body) = send(&crash_app, basis(CID_A), "finish", &crash_fin).await;
+        assert_eq!(retry_status, 200, "{retry_body}");
+        assert_eq!(retry_body["id"], crash_id);
+        assert_eq!(crash_spy.notices.lock().unwrap()[0].source, "watch-glow");
+        let devices: Value = serde_json::from_slice(
+            &std::fs::read(crash_dir.path().join("link/devices.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(devices[CID_A]["sources"]["watch-glow"]["last_accepted_ingest_at"].is_string());
+
+        // 5. Trashed while done: false -> identical /finish retry returns 409 glow_conflict
+        //    without resurrecting the segment.
+        let trash_dir = root();
+        let trash_spy = SpyNotifier::fail_next();
+        let trash_app = super::enabled::app(trash_dir.path(), trash_spy);
+        let trash_id = "db54e2b0-708d-4074-bab8-fd5578e77402";
+        let trash_part = make_part(
+            trash_id,
+            0,
+            json!([{"kind":"notes","data":STANDARD.encode(valid_note_str.as_bytes())}]),
+        );
+        let trash_fin = make_finish(
+            trash_id,
+            Some("watch"),
+            "2026-12-12T16:05:00.000-07:00",
+            0,
+            std::slice::from_ref(&trash_part),
+        );
+        assert_eq!(
+            send(&trash_app, basis(CID_A), "part", &trash_part).await.0,
+            201
+        );
+        assert_eq!(
+            send(&trash_app, basis(CID_A), "finish", &trash_fin).await.0,
+            503
+        );
+        let r: Value = serde_json::from_slice(
+            &std::fs::read(trash_dir.path().join("config/glow/received").join(trash_id)).unwrap(),
+        )
+        .unwrap();
+        let seg_dir = trash_dir
+            .path()
+            .join("chronicle")
+            .join(r["day"].as_str().unwrap())
+            .join(r["stream"].as_str().unwrap())
+            .join(r["key"].as_str().unwrap());
+        std::fs::write(seg_dir.join("tombstone.json"), "{}").unwrap();
+        let (conflict_status, conflict_body) =
+            send(&trash_app, basis(CID_A), "finish", &trash_fin).await;
+        assert_eq!(conflict_status, 409, "{conflict_body}");
+        assert_eq!(conflict_body["reason_code"], "glow_conflict");
+        assert!(solstone_core_segment::glow::load(&seg_dir).is_none());
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[tokio::test]
+    async fn watch_glow_finish_serializes_on_watch_glow_source_mutation_lock() {
+        use sha2::{Digest, Sha256};
+        use solstone_core_journal_io::locking::{LockOptions, hold_lock};
+        use solstone_core_sol_link::ledger::AuthorizationLedger;
+        use std::time::{Duration, Instant};
+
+        let make_watch_payload = |id: &str, opened_at: &str| {
+            let note = json!({
+                "id": "e1000000-0000-4000-8000-000000000001",
+                "at_ms": 0,
+                "text": "i feel calm",
+                "category": "feel",
+                "parts": ["feel", "calm"]
+            })
+            .to_string();
+            let part = json!({
+                "v": 1,
+                "source": "glow",
+                "id": id,
+                "index": 0,
+                "items": [{"kind": "notes", "data": STANDARD.encode(format!("{note}\n").as_bytes())}]
+            })
+            .to_string();
+            let mut agg = Sha256::new();
+            agg.update(Sha256::digest(part.as_bytes()));
+            let finish = json!({
+                "v": 1,
+                "source": "glow",
+                "id": id,
+                "owner": true,
+                "opened_at": opened_at,
+                "duration_ms": 0,
+                "parts": 1,
+                "parts_sha256": format!("{:x}", agg.finalize()),
+                "device": "watch"
+            })
+            .to_string();
+            (part, finish)
+        };
+
+        // Wait until the spawned Watch Glow /finish holds the outer "glow" source-mutation
+        // lock, deterministically proving it passed the pre-lock admit() check and is parked
+        // waiting on "watch-glow".
+        async fn wait_until_glow_lock_held(journal_root: &Path) {
+            let target = journal_root.join("streams/.source-glow.mutation");
+            let probe = LockOptions {
+                timeout: Duration::from_millis(5),
+                poll_interval: Duration::from_millis(2),
+                ..LockOptions::default()
+            };
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while Instant::now() < deadline {
+                if hold_lock(&target, probe).is_err() {
+                    return;
+                }
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+            panic!("watch glow /finish never acquired outer glow source-mutation lock");
+        }
+
+        // 1. Revocation while "watch-glow" lock is held (simulating device takeover) must
+        //    fail closed after lock acquisition with 403 linked_device_required and no publication.
+        let lock_dir = root();
+        let lock_spy = SpyNotifier::succeeding();
+        let lock_app = super::enabled::app(lock_dir.path(), lock_spy);
+        let revoked_id = "db54e2b0-708d-4074-bab8-fd5578e77403";
+        let (revoked_part, revoked_fin) =
+            make_watch_payload(revoked_id, "2026-12-12T16:10:00.000-07:00");
+        assert_eq!(
+            send(&lock_app, basis(CID_A), "part", &revoked_part).await.0,
+            201
+        );
+        let watch_lock =
+            solstone_core_segment::hold_source_mutation(lock_dir.path(), "watch-glow").unwrap();
+        let app_revoked = lock_app.clone();
+        let fin_revoked = revoked_fin.clone();
+        let handle_revoked =
+            tokio::spawn(
+                async move { send(&app_revoked, basis(CID_A), "finish", &fin_revoked).await },
+            );
+        wait_until_glow_lock_held(lock_dir.path()).await;
+        assert!(
+            !handle_revoked.is_finished(),
+            "watch glow /finish must block while watch-glow source-mutation lock is held"
+        );
+        AuthorizationLedger::new(lock_dir.path())
+            .remove(CID_A)
+            .unwrap();
+        drop(watch_lock);
+        let (revoked_status, revoked_body) = handle_revoked.await.unwrap();
+        assert_eq!(revoked_status, 403, "{revoked_body}");
+        assert_eq!(revoked_body["reason_code"], "linked_device_required");
+        assert!(
+            !lock_dir
+                .path()
+                .join("config/glow/received")
+                .join(revoked_id)
+                .exists()
+        );
+        assert!(!lock_dir.path().join("chronicle/20261212").exists());
+
+        // 2. Positive release twin: releasing "watch-glow" without revocation publishes cleanly.
+        let ok_dir = root();
+        let ok_spy = SpyNotifier::succeeding();
+        let ok_app = super::enabled::app(ok_dir.path(), ok_spy.clone());
+        let ok_id = "db54e2b0-708d-4074-bab8-fd5578e77404";
+        let (ok_part, ok_fin) = make_watch_payload(ok_id, "2026-12-12T16:15:00.000-07:00");
+        assert_eq!(send(&ok_app, basis(CID_A), "part", &ok_part).await.0, 201);
+        let ok_watch_lock =
+            solstone_core_segment::hold_source_mutation(ok_dir.path(), "watch-glow").unwrap();
+        let app_ok = ok_app.clone();
+        let fin_ok = ok_fin.clone();
+        let handle_ok =
+            tokio::spawn(async move { send(&app_ok, basis(CID_A), "finish", &fin_ok).await });
+        wait_until_glow_lock_held(ok_dir.path()).await;
+        assert!(
+            !handle_ok.is_finished(),
+            "watch glow /finish must wait for watch-glow source-mutation lock release"
+        );
+        drop(ok_watch_lock);
+        let (ok_status, ok_body) = handle_ok.await.unwrap();
+        assert_eq!(ok_status, 201, "{ok_body}");
+        assert_eq!(ok_body["id"], ok_id);
+        assert_eq!(ok_spy.notices.lock().unwrap()[0].source, "watch-glow");
     }
 }

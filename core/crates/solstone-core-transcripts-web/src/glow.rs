@@ -211,6 +211,23 @@ pub(super) fn detail(
     {
         items.push(json!({"modality":"typed","owner":true,"at_ms":at,"text":glow.text}));
     }
+    for note in &glow.notes {
+        let mut row = json!({
+            "modality": "tapped",
+            "owner": true,
+            "at_ms": note.at_ms,
+            "text": note.text,
+            "category": note.category,
+            "parts": note.parts,
+        });
+        if let Some(word) = &note.word {
+            row["word"] = json!(word);
+        }
+        if note.via_recent {
+            row["via_recent"] = json!(true);
+        }
+        items.push(row);
+    }
     items.sort_by_key(|row| row["at_ms"].as_u64());
     let owner_zone = solstone_core_journal_config::owner_zone(root);
     let capture_zone = crate::capture_zone::capture_zone_view(
@@ -223,7 +240,7 @@ pub(super) fn detail(
     let mut payload = json!({"segment_key":key,"kind":"glow","stream":stream,"day":day,
      "capture_zone":capture_zone,
      "glow":{"id":glow.id,"opened_at":glow.opened_at,"duration_ms":glow.duration_ms,"items":items},
-     "parts":{"audio":audio,"camera_frames":camera,"typed_words":!glow.text.is_empty()},
+     "parts":{"audio":audio,"camera_frames":camera,"typed_words":!glow.text.is_empty(),"tapped_notes":!glow.notes.is_empty()},
      "taught_voice":solstone_core_speaker_resolve::glow::taught_voice(dir,original),"taught_face":solstone_core_entity::faceprints::glow::taught_face(dir,glow),
      "chunks":[],"audio_file":null,"video_files":[],"image_files":[],"md_files":[],"data_state":{"glow":folded_state.as_str()}});
     if let Some(code) = processing_reason_code(dir, glow, folded_state, &item_states) {
@@ -953,5 +970,72 @@ mod tests {
             assert_eq!(items[1]["text"], "Liz, can you call");
             assert_eq!(*marks(&items[1]), json!([{"at": 3, "name": "Lis Rivera"}]));
         }
+    }
+
+    #[test]
+    fn watch_glow_detail_emits_tapped_items_raw_metadata_and_parts_flag() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        write_owner_timezone(root, "America/Denver");
+        let dir = root.join("chronicle/20261220/watch_glow/091500_5");
+        fs::create_dir_all(&dir).unwrap();
+        let glow: Glow = serde_json::from_value(json!({
+            "source": "glow",
+            "device": "watch",
+            "owner": true,
+            "id": "watch-test",
+            "opened_at": "2026-12-20T09:15:00.000-07:00",
+            "duration_ms": 5000,
+            "text": "",
+            "typing_ms": [],
+            "text_at_ms": null,
+            "notes": [
+                {
+                    "id": "11111111-1111-4111-8111-111111111111",
+                    "at_ms": 0,
+                    "text": "i feel calm",
+                    "category": "feel",
+                    "parts": ["feel", "calm"]
+                },
+                {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "at_ms": 2500,
+                    "text": "i'm with Maya",
+                    "category": "moment",
+                    "parts": ["moment", "i_m_with|]"],
+                    "word": {"kind": "person", "value": "Maya]|Ops"},
+                    "via_recent": true
+                }
+            ],
+            "media": []
+        }))
+        .unwrap();
+        let view = detail(
+            root,
+            &dir,
+            "20261220",
+            "watch_glow",
+            "091500_5",
+            &glow,
+            Timestamp::now(),
+        );
+        assert_eq!(view["data_state"], json!({"glow": "analyzed"}));
+        assert_eq!(
+            view["parts"],
+            json!({"audio": false, "camera_frames": false, "typed_words": false, "tapped_notes": true})
+        );
+        let items = view["glow"]["items"].as_array().unwrap();
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0]["modality"], "tapped");
+        assert_eq!(items[0]["text"], "i feel calm");
+        assert!(items[0].get("word").is_none());
+        assert!(items[0].get("via_recent").is_none());
+        assert_eq!(items[1]["modality"], "tapped");
+        assert_eq!(items[1]["parts"], json!(["moment", "i_m_with|]"]));
+        assert_eq!(
+            items[1]["word"],
+            json!({"kind": "person", "value": "Maya]|Ops"})
+        );
+        assert_eq!(items[1]["via_recent"], true);
     }
 }

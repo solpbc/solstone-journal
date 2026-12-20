@@ -229,3 +229,81 @@ fn paging_and_visibility() {
         assert_eq!(get(ctx, "glows", dates())["coverage"], "no_data");
     });
 }
+
+#[test]
+fn glows_tile_read_surfaces_watch_tapped_notes_and_honors_permission() {
+    with_journal(|ctx| {
+        let root = ctx.journal_root;
+        let day = "20261010";
+        let stream = "watch_glow";
+        let key = "130000_1";
+        let id = "00000000-0000-4000-8000-000000000099";
+        let dir = root.join("chronicle").join(day).join(stream).join(key);
+        let receipts = root.join("config/glow/received");
+        fs::create_dir_all(&dir).unwrap();
+        fs::create_dir_all(&receipts).unwrap();
+        let manifest = json!({
+            "id": id,
+            "source": "glow",
+            "device": "watch",
+            "owner": true,
+            "opened_at": "2026-10-10T13:00:00Z",
+            "duration_ms": 0,
+            "text": "",
+            "text_at_ms": null,
+            "typing_ms": [],
+            "notes": [{
+                "id": "11111111-1111-4111-8111-111111111099",
+                "at_ms": 0,
+                "text": "Meet Maya at the trailhead.",
+                "category": "moment",
+                "parts": ["moment", "i_m_with"],
+                "word": {"kind": "person", "value": "Maya"}
+            }],
+            "media": []
+        })
+        .to_string();
+        fs::write(dir.join("glow.json"), &manifest).unwrap();
+        let event = json!({
+            "record_type": "device_ingest",
+            "day": day,
+            "segment": key,
+            "stream": stream,
+            "source": "watch-glow",
+            "cid": "phone",
+            "files": [{
+                "written": "glow.json",
+                "size": manifest.len(),
+                "sha256": format!("{:x}", Sha256::digest(manifest.as_bytes()))
+            }]
+        });
+        fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
+        fs::write(
+            receipts.join(id),
+            json!({"done": true, "day": day, "stream": stream, "key": key, "cid": "phone"})
+                .to_string(),
+        )
+        .unwrap();
+
+        let answer = get(ctx, "glows", dates());
+        assert_eq!(answer["coverage"], "exact", "{answer}");
+        assert_eq!(
+            answer["items"],
+            json!([{"day": "2026-10-10", "text": "Meet Maya at the trailhead."}]),
+            "{answer}"
+        );
+
+        // Non-glows tile reads (`transcriptLines`, `search`) must never surface watch-tapped notes.
+        let report = solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        assert_eq!(report.failed, 0);
+        let lines = get(ctx, "transcriptLines", dates()).to_string();
+        assert!(!lines.contains("trailhead") && !lines.contains("Maya"));
+        let mut search_params = dates();
+        search_params["q"] = json!("trailhead");
+        assert_eq!(get(ctx, "search", search_params)["returned"], 0);
+
+        // Trashing the watch glow hides it from `journal.v1.glows`.
+        fs::write(dir.join("tombstone.json"), "{}").unwrap();
+        assert_eq!(get(ctx, "glows", dates())["coverage"], "no_data");
+    });
+}

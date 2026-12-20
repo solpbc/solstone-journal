@@ -3015,6 +3015,138 @@ async fn browser_glow_overview_previews_tabs_and_gframe_thumb() {
     assert_eq!(w_typed["lines"][0]["text"], "quiet typed glow");
     assert!(w_typed["lines"][0].get("tab").is_none());
 
+    // Standalone tap-only watch glow -> preview lines emitted with tab omitted.
+    // Mixed watch glow with >= max_lines tapped notes AFTER voice -> chronological order keeps voice unstarved and sets tab: "glow" on tapped notes.
+    let write_watch_glow = |seg_dir: &Path,
+                            key: &str,
+                            id: &str,
+                            voice_at_ms: Option<u64>,
+                            notes: Value| {
+        fs::create_dir_all(seg_dir).unwrap();
+        fs::create_dir_all(root.join("config/glow/received")).unwrap();
+        let mut files = Vec::new();
+        let mut media = Vec::new();
+        if let Some(at_ms) = voice_at_ms {
+            let wav = b"watch-voice-bytes";
+            fs::write(seg_dir.join("glow-0.gwav"), wav).unwrap();
+            files.push(json!({"written":"glow-0.gwav","size":wav.len(),"sha256":sha256_hex(wav)}));
+            media.push(json!({"kind":"voice","file":"glow-0.gwav","at_ms":at_ms}));
+            let header = json!({
+                "raw": "glow-0.gwav",
+                "_solstone_processing": {
+                    "schema": solstone_core_processing_record::vocab::SCHEMA,
+                    "handler": "transcribe",
+                    "state": "analyzed",
+                    "input_size": wav.len()
+                }
+            });
+            fs::write(
+                seg_dir.join("glow-0.gtext"),
+                format!(
+                    "{header}\n{}\n{}\n{}\n{}\n",
+                    json!({"text":"heading out now","timing":{"start":0.0}}),
+                    json!({"text":"heading out now","timing":{"start":0.5}}),
+                    json!({"text":"heading out now","timing":{"start":1.0}}),
+                    json!({"text":"distinct follow up","timing":{"start":5.0}}),
+                ),
+            )
+            .unwrap();
+        }
+        let manifest = json!({
+            "id": id,
+            "source": "glow",
+            "device": "watch",
+            "owner": true,
+            "opened_at": format!("2026-03-04T{}:{}:00Z", &key[0..2], &key[2..4]),
+            "duration_ms": 15000,
+            "text": "",
+            "text_at_ms": null,
+            "typing_ms": [],
+            "notes": notes,
+            "media": media
+        })
+        .to_string();
+        files.push(json!({"written":"glow.json","size":manifest.len(),"sha256":sha256_hex(manifest.as_bytes())}));
+        fs::write(seg_dir.join("glow.json"), &manifest).unwrap();
+        fs::write(
+            seg_dir.join("events.jsonl"),
+            format!(
+                "{}\n",
+                json!({
+                    "record_type": "device_ingest",
+                    "source": "watch-glow",
+                    "cid": "phone",
+                    "day": day,
+                    "stream": "watch_glow",
+                    "segment": key,
+                    "files": files
+                })
+            ),
+        )
+        .unwrap();
+        fs::write(
+            root.join("config/glow/received").join(id),
+            json!({"done": true, "day": day, "stream": "watch_glow", "key": key, "cid": "phone"})
+                .to_string(),
+        )
+        .unwrap();
+    };
+    write_watch_glow(
+        &base.join("watch_glow/114000_1"),
+        "114000_1",
+        "00000000-0000-4000-8000-000000000091",
+        None,
+        json!([
+            {"id":"10000000-0000-4000-8000-000000000001","at_ms":0,"text":"i feel grateful","category":"feel","parts":["feel","grateful"]}
+        ]),
+    );
+    write_watch_glow(
+        &base.join("watch_glow/114500_15"),
+        "114500_15",
+        "00000000-0000-4000-8000-000000000092",
+        Some(0),
+        json!([
+            {"id":"10000000-0000-4000-8000-000000000002","at_ms":3000,"text":"i feel calm","category":"feel","parts":["feel","calm"]},
+            {"id":"10000000-0000-4000-8000-000000000003","at_ms":6000,"text":"i'm with Maya","category":"moment","parts":["moment","i_m_with"]},
+            {"id":"10000000-0000-4000-8000-000000000004","at_ms":9000,"text":"good idea","category":"mind","parts":["mind","good_idea"]}
+        ]),
+    );
+    write_watch_glow(
+        &base.join("watch_glow/115000_15"),
+        "115000_15",
+        "00000000-0000-4000-8000-000000000093",
+        Some(4000),
+        json!([
+            {"id":"10000000-0000-4000-8000-000000000005","at_ms":1000,"text":"early tap","category":"mind","parts":["mind","good_idea"]}
+        ]),
+    );
+    let (sww, bww, _) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/window/{day}?mode=window&from_min=660&to_min=720&max_lines=3"),
+    )
+    .await;
+    assert_eq!(sww, StatusCode::OK, "{bww}");
+    let w_items = bww["items"].as_array().unwrap();
+    let w_tap = w_items.iter().find(|i| i["key"] == "114000_1").unwrap();
+    assert_eq!(w_tap["lines"][0]["text"], "i feel grateful");
+    assert!(w_tap["lines"][0].get("tab").is_none());
+    let w_mix = w_items.iter().find(|i| i["key"] == "114500_15").unwrap();
+    assert_eq!(w_mix["lines"].as_array().unwrap().len(), 3);
+    assert_eq!(w_mix["lines"][0]["text"], "heading out now");
+    assert_eq!(w_mix["lines"][0]["tab"], "audio");
+    assert_eq!(w_mix["lines"][1]["text"], "i feel calm");
+    assert_eq!(w_mix["lines"][1]["tab"], "glow");
+    assert_eq!(w_mix["lines"][2]["text"], "distinct follow up");
+    assert_eq!(w_mix["lines"][2]["tab"], "audio");
+    let w_tap_first = w_items.iter().find(|i| i["key"] == "115000_15").unwrap();
+    assert_eq!(w_tap_first["lines"].as_array().unwrap().len(), 3);
+    assert_eq!(w_tap_first["lines"][0]["text"], "early tap");
+    assert_eq!(w_tap_first["lines"][0]["tab"], "glow");
+    assert_eq!(w_tap_first["lines"][1]["text"], "heading out now");
+    assert_eq!(w_tap_first["lines"][1]["tab"], "audio");
+    assert_eq!(w_tap_first["lines"][2]["text"], "distinct follow up");
+    assert_eq!(w_tap_first["lines"][2]["tab"], "audio");
+
     let (st, hdrs, bytes) = get_raw(
         test_router(root, now),
         &format!(

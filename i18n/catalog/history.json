@@ -150899,6 +150899,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.search.glow.modality.tapped",
+      "resource": "m6a6f75726e616c2e77696e646f772e7365617263682e676c6f772e6d6f64616c6974792e746170706564",
+      "namespace": "journal.window.search.glow.modality",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.search.glow.modality.typed",
       "resource": "m6a6f75726e616c2e77696e646f772e7365617263682e676c6f772e6d6f64616c6974792e7479706564",
       "namespace": "journal.window.search.glow.modality",
@@ -248484,6 +248496,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.transcripts.glow.delete.part.tapped",
+      "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e676c6f772e64656c6574652e706172742e746170706564",
+      "namespace": "journal.window.transcripts.glow.delete.part",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.transcripts.glow.delete.part.typed",
       "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e676c6f772e64656c6574652e706172742e7479706564",
       "namespace": "journal.window.transcripts.glow.delete.part",
@@ -248723,6 +248747,18 @@
       "id": "journal.window.transcripts.glow.tab.frames",
       "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e676c6f772e7461622e6672616d6573",
       "namespace": "journal.window.transcripts.glow.tab",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.transcripts.glow.tapped.label",
+      "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e676c6f772e7461707065642e6c6162656c",
+      "namespace": "journal.window.transcripts.glow.tapped",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

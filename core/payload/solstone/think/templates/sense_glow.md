@@ -12,7 +12,7 @@ Use no clock times. Offsets in milliseconds only give the order. Use only the su
 
 Choose the closest content_type. Use planning for an errand, writing for a written note and video for camera alone. Choose active density for a substantive note or change, low_change for a repeated view and idle for an empty record.
 
-Give each configured facet its level and concrete activity. Use high for the best match, medium for clear secondary relevance and low for unrelated facets. Set speculative_facet to null unless all levels are low. Include concise searchable topics starting with the owner's purpose. List only explicitly named people, companies, projects or tools. Exclude $preferred and $name. Use role mentioned and choose voice for speech, transcript for typing and screen for camera observations. Give the evidence in context.
+Give each configured facet its level and concrete activity. Use high for the best match, medium for clear secondary relevance and low for unrelated facets. Set speculative_facet to null unless all levels are low. Include concise searchable topics starting with the owner's purpose. List only explicitly named people, companies, projects or tools. Exclude $preferred and $name. Use role mentioned and choose voice for speech, transcript for typing or watch-tapped notes, and screen for camera observations. Give the evidence in context.
 
 $glow_quotes Set meeting_detected, recommend.screen_record and recommend.speaker_attribution to false. Leave speakers empty.
 

@@ -122,7 +122,7 @@ fn history(
                 }
                 continue;
             }
-            "glow" if cfg!(feature = "glow-dev") => "glow",
+            "glow" | "watch-glow" if cfg!(feature = "glow-dev") => "glow",
             "tmux" => "terminal",
             "browser" => {
                 if use_safari {
@@ -147,7 +147,9 @@ fn resolve(declaration: Option<&Declaration>, mut observed: History) -> Vec<Know
         let mut sources: Vec<_> = decl
             .sources
             .iter()
-            .filter(|s| s.source != "glow" || cfg!(feature = "glow-dev"))
+            .filter(|s| {
+                !matches!(s.source.as_str(), "glow" | "watch-glow") || cfg!(feature = "glow-dev")
+            })
             .map(|s| KnownSource {
                 source: s.source.clone(),
                 detail: s.detail.clone(),
@@ -519,5 +521,80 @@ mod tests {
                 "declared_at": null,
             }])
         );
+
+        // Observed and declared "watch-glow" fold into "glow" under glow-dev and stay hidden when off.
+        pair_device(
+            root,
+            "sha256:watch_obs",
+            "iPhone Watch",
+            Some(Platform::Ios),
+        );
+        AuthorizationLedger::new(root)
+            .record_accepted_ingest(
+                "sha256:watch_obs",
+                "2026-08-13T00:06:00Z",
+                AcceptedSegment {
+                    day: "20260813".to_owned(),
+                    name: "000600_1".to_owned(),
+                },
+                Some("watch-glow"),
+            )
+            .unwrap();
+        pair_device(
+            root,
+            "sha256:watch_decl",
+            "Android Watch",
+            Some(Platform::Android),
+        );
+        source_declarations::replace(
+            root,
+            "sha256:watch_decl",
+            vec![
+                Source {
+                    source: "audio".to_owned(),
+                    detail: None,
+                    state: State::On,
+                },
+                Source {
+                    source: "watch-glow".to_owned(),
+                    detail: None,
+                    state: State::On,
+                },
+            ],
+            "2026-08-13T00:07:00Z".to_owned(),
+        )
+        .unwrap();
+        let watch_snap = serde_json::to_value(snapshot(root, None).unwrap()).unwrap();
+        let watch_devices = watch_snap["devices"].as_array().unwrap();
+        let find_dev = |cid: &str| watch_devices.iter().find(|d| d["cid"] == cid).unwrap();
+        if cfg!(feature = "glow-dev") {
+            assert_eq!(
+                find_dev("sha256:watch_obs")["sources"],
+                json!([{
+                    "source": "glow",
+                    "detail": null,
+                    "state": null,
+                    "origin": "observed",
+                    "last_synced_at": "2026-08-13T00:06:00Z",
+                    "declared_at": null,
+                }])
+            );
+            assert!(
+                find_dev("sha256:watch_decl")["sources"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|s| s["source"] == "watch-glow")
+            );
+        } else {
+            assert_eq!(find_dev("sha256:watch_obs")["sources"], json!([]));
+            assert!(
+                find_dev("sha256:watch_decl")["sources"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|s| s["source"] != "watch-glow" && s["source"] != "glow")
+            );
+        }
     }
 }

@@ -4,8 +4,16 @@
 use super::{Failure::Invalid, Result};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
+use solstone_core_segment::glow::{GlowDevice, TappedNote};
 use std::collections::HashSet;
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
+
+const MAX_NOTES_BYTES: usize = 262_144;
+const MAX_NOTES_COUNT: usize = 256;
+const MAX_NOTE_TEXT_UTF16: usize = 256;
+const MAX_NOTE_PARTS: usize = 8;
+const MAX_NOTE_PART_UTF16: usize = 96;
+const MAX_NOTE_WORD_UTF16: usize = 64;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -23,6 +31,7 @@ enum Item {
     Rear { at_ms: u64, data: String },
     Voice { at_ms: u64, data: String },
     Writing { data: String },
+    Notes { data: String },
 }
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -31,6 +40,8 @@ pub(super) struct Finish {
     pub session_id: Option<String>,
     v: u8,
     source: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device: Option<GlowDevice>,
     pub id: String,
     owner: bool,
     pub opened_at: String,
@@ -78,6 +89,12 @@ impl Finish {
             return Err(Invalid);
         }
         Ok(value)
+    }
+    pub const fn stream_source(&self) -> &'static str {
+        match self.device {
+            Some(GlowDevice::Watch) => "watch-glow",
+            None => "glow",
+        }
     }
     pub fn day(&self) -> String {
         self.opened_at[..10].replace('-', "")
@@ -149,7 +166,60 @@ pub(super) struct Contents {
     last_voice: Option<usize>,
     next_sample: u64,
     writing: Vec<u8>,
+    notes: Vec<u8>,
     bins: HashSet<(&'static str, u64)>,
+}
+
+fn valid_trimmed_text(s: &str, max_utf16: usize) -> bool {
+    !s.is_empty()
+        && s.trim() == s
+        && !s.chars().any(char::is_control)
+        && s.encode_utf16().count() <= max_utf16
+}
+
+fn parse_notes(bytes: &[u8], duration_ms: u64) -> Result<Vec<TappedNote>> {
+    if bytes.is_empty() {
+        return Ok(Vec::new());
+    }
+    if bytes.len() > MAX_NOTES_BYTES || bytes.contains(&b'\r') {
+        return Err(Invalid);
+    }
+    let raw = std::str::from_utf8(bytes).map_err(|_| Invalid)?;
+    let body = raw.strip_suffix('\n').unwrap_or(raw);
+    if body.is_empty() {
+        return Err(Invalid);
+    }
+    let mut notes = Vec::new();
+    let mut seen_ids = HashSet::new();
+    let mut prev_at_ms = 0u64;
+    for line in body.split('\n') {
+        if line.is_empty() || notes.len() >= MAX_NOTES_COUNT {
+            return Err(Invalid);
+        }
+        let note: TappedNote = serde_json::from_str(line).map_err(|_| Invalid)?;
+        if !valid_id(&note.id)
+            || !seen_ids.insert(note.id.clone())
+            || note.at_ms < prev_at_ms
+            || note.at_ms > duration_ms
+            || !valid_trimmed_text(&note.text, MAX_NOTE_TEXT_UTF16)
+            || !(1..=MAX_NOTE_PARTS).contains(&note.parts.len())
+            || note.parts[0] != note.category.as_str()
+            || note
+                .parts
+                .iter()
+                .any(|part| !valid_trimmed_text(part, MAX_NOTE_PART_UTF16))
+        {
+            return Err(Invalid);
+        }
+        if let Some(word) = &note.word
+            && !valid_trimmed_text(&word.value, MAX_NOTE_WORD_UTF16)
+        {
+            return Err(Invalid);
+        }
+        prev_at_ms = note.at_ms;
+        notes.push(note);
+    }
+    Ok(notes)
 }
 
 impl Contents {
@@ -172,16 +242,33 @@ impl Contents {
                 Item::Rear { at_ms, data } => ("rear", at_ms, data),
                 Item::Voice { at_ms, data } => ("voice", at_ms, data),
                 Item::Writing { data } => ("writing", 0, data),
+                Item::Notes { data } => ("notes", 0, data),
             };
             let bytes = STANDARD.decode(data).map_err(|_| Invalid)?;
             if bytes.is_empty() || bytes.len() > 2097152 {
                 return Err(Invalid);
             }
             if kind == "writing" {
+                if !self.notes.is_empty() {
+                    return Err(Invalid);
+                }
                 self.writing.extend(bytes);
                 continue;
             }
-            if !self.writing.is_empty() {
+            if kind == "notes" {
+                if !self.writing.is_empty()
+                    || self
+                        .notes
+                        .len()
+                        .checked_add(bytes.len())
+                        .is_none_or(|n| n > MAX_NOTES_BYTES)
+                {
+                    return Err(Invalid);
+                }
+                self.notes.extend(bytes);
+                continue;
+            }
+            if !self.writing.is_empty() || !self.notes.is_empty() {
                 return Err(Invalid);
             }
             let mut payload = Payload::Original(&bytes);
@@ -257,6 +344,18 @@ impl Contents {
         Ok(())
     }
     pub fn manifest(mut self, end: &Finish) -> Result<Vec<u8>> {
+        match end.device {
+            Some(GlowDevice::Watch) => {
+                if !self.writing.is_empty() || self.media.iter().any(|m| m.kind != "voice") {
+                    return Err(Invalid);
+                }
+            }
+            None => {
+                if !self.notes.is_empty() {
+                    return Err(Invalid);
+                }
+            }
+        }
         let writing: Writing = if self.writing.is_empty() {
             Writing {
                 typing_ms: vec![],
@@ -269,7 +368,11 @@ impl Contents {
             }
             w
         };
-        if writing.text.is_empty() && (end.duration_ms < 3000 || self.media.is_empty()) {
+        let notes = parse_notes(&self.notes, end.duration_ms)?;
+        if writing.text.is_empty()
+            && notes.is_empty()
+            && (end.duration_ms < 3000 || self.media.is_empty())
+        {
             return Err(Invalid);
         }
         let mut intervals = Vec::new();
@@ -303,6 +406,12 @@ impl Contents {
         let mut manifest = serde_json::json!({"v":1,"id":end.id,"owner":true,"source":"glow",
      "opened_at":end.opened_at,"duration_ms":end.duration_ms,"media":self.media,
      "typing_ms":writing.typing_ms,"text":writing.text,"text_at_ms":writing.typing_ms.last().map(|i|i[1])});
+        if let Some(device) = end.device {
+            manifest["device"] = serde_json::json!(device);
+        }
+        if !notes.is_empty() {
+            manifest["notes"] = serde_json::json!(notes);
+        }
         if let Some(id) = &end.session_id {
             manifest["session_id"] = serde_json::json!(id);
         }

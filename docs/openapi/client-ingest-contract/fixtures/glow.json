@@ -47,6 +47,81 @@
           ]
         ]
       }
+    },
+    {
+      "device": "watch",
+      "finish": {
+        "body": "{\"v\":1,\"source\":\"glow\",\"device\":\"watch\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77182\",\"owner\":true,\"opened_at\":\"2026-12-12T23:59:58.000-07:00\",\"duration_ms\":0,\"parts\":1,\"parts_sha256\":\"652f2a8505b27b7031e9e4415e99293a3fa21e06880c62094a91a585f98b43dc\"}",
+        "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77182\",\"sha256\":\"cb45571f0cf3970adf4178700bf40203715a0fab8fac72d16288c9bb2e43d70e\"}"
+      },
+      "name": "watch_tapped",
+      "notes": [
+        {
+          "at_ms": 0,
+          "category": "moment",
+          "id": "7a9b4c2d-1e3f-4a5b-8c6d-9e0f1a2b3c4d",
+          "parts": [
+            "moment",
+            "i_m_with"
+          ],
+          "text": "i'm with Maya",
+          "word": {
+            "kind": "person",
+            "value": "Maya"
+          }
+        }
+      ],
+      "parts": [
+        {
+          "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77182\",\"index\":0,\"items\":[{\"kind\":\"notes\",\"data\":\"eyJpZCI6IjdhOWI0YzJkLTFlM2YtNGE1Yi04YzZkLTllMGYxYTJiM2M0ZCIsImF0X21zIjowLCJ0ZXh0IjoiaSdtIHdpdGggTWF5YSIsImNhdGVnb3J5IjoibW9tZW50IiwicGFydHMiOlsibW9tZW50IiwiaV9tX3dpdGgiXSwid29yZCI6eyJraW5kIjoicGVyc29uIiwidmFsdWUiOiJNYXlhIn19Cg==\"}]}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77182\",\"index\":0,\"sha256\":\"e46ef52297531c9962d0c23461a96382cb6aee60cda1f6f2fd6f32c434fc449e\"}"
+        }
+      ]
+    },
+    {
+      "device": "watch",
+      "finish": {
+        "body": "{\"v\":1,\"source\":\"glow\",\"device\":\"watch\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"owner\":true,\"opened_at\":\"2026-12-12T23:59:58.000-07:00\",\"duration_ms\":5000,\"parts\":2,\"parts_sha256\":\"51ad8d96a14311a0d6862af9845872fc3ab1b06d8c2b5db8ba94506ca074f4a1\"}",
+        "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"sha256\":\"426e5f67fb381498ed71a8537fb8c0d4631f59346cc22a900abc14bb075bd465\"}"
+      },
+      "name": "watch_mixed",
+      "notes": [
+        {
+          "at_ms": 1000,
+          "category": "feel",
+          "id": "8b0c5d3e-2f4a-4b6c-9d7e-0f1a2b3c4d5e",
+          "parts": [
+            "feel",
+            "calm"
+          ],
+          "text": "i feel calm"
+        },
+        {
+          "at_ms": 4200,
+          "category": "moment",
+          "id": "9c1d6e4f-3a5b-4c7d-8e8f-1a2b3c4d5e6f",
+          "parts": [
+            "moment",
+            "i_m_at"
+          ],
+          "text": "i'm at Café North",
+          "via_recent": true,
+          "word": {
+            "kind": "place",
+            "value": "Café North"
+          }
+        }
+      ],
+      "parts": [
+        {
+          "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"index\":0,\"items\":[{\"kind\":\"voice\",\"at_ms\":0,\"data\":\"UklGRmQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUAAAAD/////////////////////////////////////////////////////////////////////////////////////\"},{\"kind\":\"notes\",\"data\":\"eyJpZCI6IjhiMGM1ZDNlLTJmNGEtNGI2Yy05ZDdlLTBmMWEyYjNjNGQ1ZSIsImF0X21zIjoxMDAwLCJ0ZXh0IjoiaSBmZWVsIGNhbG0iLCJjYXRlZ29yeSI6ImZlZWwiLCJwYXJ0cyI6WyJmZWVsIiwiY2FsbSJdfQp7ImlkIjoiOWMxZDZlNGYtM2E1Yi00YzdkLThlOGYtMWEyYjNjNGQ1ZTZmIiwiYXRfbXMiOjQyMDAsInRleHQiOiJpJ20gYXQgQ2Fmww==\"}]}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"index\":0,\"sha256\":\"3122e0697300964e998bf2d831dc2908c350697829cabfd5fe327207c95d5678\"}"
+        },
+        {
+          "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"index\":1,\"items\":[{\"kind\":\"notes\",\"data\":\"qSBOb3J0aCIsImNhdGVnb3J5IjoibW9tZW50IiwicGFydHMiOlsibW9tZW50IiwiaV9tX2F0Il0sIndvcmQiOnsia2luZCI6InBsYWNlIiwidmFsdWUiOiJDYWbDqSBOb3J0aCJ9LCJ2aWFfcmVjZW50Ijp0cnVlfQo=\"}]}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77183\",\"index\":1,\"sha256\":\"2f129c0394b92f46248831b7cb27cd6d05fb3c8a4628a3afb47ed1a7e80d73f4\"}"
+        }
+      ]
     }
   ],
   "refusals": [
@@ -57,6 +132,26 @@
     },
     {
       "condition": "zero samples",
+      "reason_code": "glow_invalid",
+      "status": 400
+    },
+    {
+      "condition": "notes without device watch",
+      "reason_code": "glow_invalid",
+      "status": 400
+    },
+    {
+      "condition": "watch camera or writing item",
+      "reason_code": "glow_invalid",
+      "status": 400
+    },
+    {
+      "condition": "invalid tapped note category or parts prefix",
+      "reason_code": "glow_invalid",
+      "status": 400
+    },
+    {
+      "condition": "duplicate tapped note id",
       "reason_code": "glow_invalid",
       "status": 400
     },

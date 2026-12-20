@@ -36,6 +36,10 @@ impl Glow {
                 .typing_ms
                 .iter()
                 .any(|[s, e]| s < e && *s >= end(a) && *e <= b.at_ms)
+            && !self
+                .notes
+                .iter()
+                .any(|n| n.at_ms > a.at_ms && n.at_ms <= b.at_ms)
     }
 
     pub fn voice_runs(&self) -> Vec<Vec<&Media>> {
@@ -578,5 +582,224 @@ mod tests {
             &playback(&dir.join("glow-3.gwav")).unwrap()[44..],
             mark.repeat(2)
         );
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::disallowed_methods)]
+mod watch_tests {
+    use super::*;
+    use crate::{glow, test_support::TempDir};
+    use serde_json::json;
+    use std::fs;
+
+    #[test]
+    fn watch_glow_publication_compat_lines_and_runs_split_across_tapped_notes() {
+        use super::super::{
+            Glow, GlowDevice, TappedCategory, TappedNote, TappedWord, TappedWordKind,
+        };
+
+        // 1. Backward compat: phone Glow omits "device" and "notes", and pre-change JSON loads.
+        let legacy = json!({
+            "id": "00000000-0000-4000-8000-000000000010",
+            "source": "glow",
+            "owner": true,
+            "opened_at": "2026-01-01T12:00:00Z",
+            "duration_ms": 1000,
+            "text": "quiet thought",
+            "text_at_ms": 500,
+            "typing_ms": [[0, 500]],
+            "media": []
+        });
+        let parsed: Glow = serde_json::from_value(legacy).unwrap();
+        assert_eq!(parsed.device, None);
+        assert!(parsed.notes.is_empty());
+        let serialized: Value = serde_json::to_value(&parsed).unwrap();
+        assert!(serialized.get("device").is_none());
+        assert!(serialized.get("notes").is_none());
+
+        let write_seg =
+            |root: &Path, id: &str, event_source: &str, manifest: Value, wavs: &[(&str, &[u8])]| {
+                let day = "20260101";
+                let stream = "phone_watch_glow";
+                let key = "120000_60";
+                let dir = root.join("chronicle").join(day).join(stream).join(key);
+                let receipts = root.join("config/glow/received");
+                fs::create_dir_all(&dir).unwrap();
+                fs::create_dir_all(&receipts).unwrap();
+                let mut files = Vec::new();
+                for (name, bytes) in wavs {
+                    fs::write(dir.join(name), bytes).unwrap();
+                    files
+                        .push(json!({"written": name, "size": bytes.len(), "sha256": hash(bytes)}));
+                }
+                let raw = manifest.to_string();
+                files.push(
+                json!({"written": "glow.json", "size": raw.len(), "sha256": hash(raw.as_bytes())}),
+            );
+                fs::write(dir.join("glow.json"), &raw).unwrap();
+                let event = json!({
+                    "record_type": "device_ingest",
+                    "source": event_source,
+                    "cid": "phone",
+                    "segment": key,
+                    "day": day,
+                    "stream": stream,
+                    "files": files
+                });
+                fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
+                fs::write(
+                    receipts.join(id),
+                    json!({"done": true, "day": day, "stream": stream, "key": key, "cid": "phone"})
+                        .to_string(),
+                )
+                .unwrap();
+                dir
+            };
+
+        let note = TappedNote {
+            id: "11111111-1111-4111-8111-111111111111".to_owned(),
+            at_ms: 980,
+            text: "i'm with Maya".to_owned(),
+            category: TappedCategory::Moment,
+            parts: vec!["moment".to_owned(), "i_m_with".to_owned()],
+            word: Some(TappedWord {
+                kind: TappedWordKind::Person,
+                value: "Maya".to_owned(),
+            }),
+            via_recent: true,
+        };
+        let pcm = vec![1u8; 16_000 * 2];
+        let wav = [wav_header(pcm.len() as u32), pcm].concat();
+
+        // 2. Valid watch glow loads, splits unmarked voice runs even with 20 ms clock jitter
+        //    before end(a), and emits "owner tapped from watch" lines + clean render().
+        let root = TempDir::new();
+        let id = "00000000-0000-4000-8000-000000000011";
+        let dir = write_seg(
+            root.path(),
+            id,
+            "watch-glow",
+            json!({
+                "id": id,
+                "source": "glow",
+                "device": "watch",
+                "owner": true,
+                "opened_at": "2026-01-01T12:00:00Z",
+                "duration_ms": 5000,
+                "text": "",
+                "text_at_ms": null,
+                "typing_ms": [],
+                "notes": [note],
+                "media": [
+                    {"kind": "voice", "file": "glow-0.gwav", "at_ms": 0, "samples": 16000},
+                    {"kind": "voice", "file": "glow-1.gwav", "at_ms": 1100, "samples": 16000}
+                ]
+            }),
+            &[("glow-0.gwav", &wav), ("glow-1.gwav", &wav)],
+        );
+        if glow::ENABLED {
+            let g = glow::load(&dir).expect("valid watch glow loads");
+            assert_eq!(g.device, Some(GlowDevice::Watch));
+            assert!(g.has_written_content());
+            assert_eq!(
+                g.voice_runs().len(),
+                2,
+                "tapped note at 980ms splits 0..1000ms and 1100..2100ms"
+            );
+            let reading = glow::owner_lines(&dir).expect("owner lines");
+            assert_eq!(reading.lines.len(), 1);
+            assert_eq!(reading.lines[0].channel, "owner tapped from watch");
+            assert_eq!(reading.lines[0].text, "i'm with Maya");
+            assert_eq!(
+                reading.lines[0].render(),
+                "[glow 12:00:00 +980ms owner tapped from watch] i'm with Maya"
+            );
+            let tap = reading.lines[0].tap.as_ref().expect("tap metadata");
+            assert_eq!(tap.category, TappedCategory::Moment);
+            assert_eq!(tap.parts, vec!["moment", "i_m_with"]);
+            assert_eq!(tap.word.as_ref().unwrap().value, "Maya");
+            assert!(tap.via_recent);
+        } else {
+            assert!(glow::load(&dir).is_none());
+        }
+
+        // 3. Fail-closed publication checks.
+        for (idx, (event_source, manifest)) in [
+            (
+                "glow",
+                json!({
+                    "id": "00000000-0000-4000-8000-000000000012",
+                    "source": "glow",
+                    "device": "watch",
+                    "owner": true,
+                    "opened_at": "2026-01-01T12:00:00Z",
+                    "duration_ms": 1000,
+                    "text": "",
+                    "text_at_ms": null,
+                    "typing_ms": [],
+                    "notes": [note],
+                    "media": []
+                }),
+            ),
+            (
+                "glow",
+                json!({
+                    "id": "00000000-0000-4000-8000-000000000013",
+                    "source": "glow",
+                    "owner": true,
+                    "opened_at": "2026-01-01T12:00:00Z",
+                    "duration_ms": 1000,
+                    "text": "",
+                    "text_at_ms": null,
+                    "typing_ms": [],
+                    "notes": [note],
+                    "media": []
+                }),
+            ),
+            (
+                "watch-glow",
+                json!({
+                    "id": "00000000-0000-4000-8000-000000000014",
+                    "source": "glow",
+                    "device": "watch",
+                    "owner": true,
+                    "opened_at": "2026-01-01T12:00:00Z",
+                    "duration_ms": 1000,
+                    "text": "typed on watch",
+                    "text_at_ms": 500,
+                    "typing_ms": [[0, 500]],
+                    "notes": [],
+                    "media": []
+                }),
+            ),
+            (
+                "watch-glow",
+                json!({
+                    "id": "00000000-0000-4000-8000-000000000015",
+                    "source": "glow",
+                    "device": "watch",
+                    "owner": true,
+                    "opened_at": "2026-01-01T12:00:00Z",
+                    "duration_ms": 1000,
+                    "text": "",
+                    "text_at_ms": null,
+                    "typing_ms": [],
+                    "notes": [note],
+                    "media": [{"kind": "front", "file": "glow-0.gframe", "at_ms": 0}]
+                }),
+            ),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let bad_root = TempDir::new();
+            let bad_id = manifest["id"].as_str().unwrap().to_owned();
+            let bad_dir = write_seg(bad_root.path(), &bad_id, event_source, manifest, &[]);
+            assert!(
+                glow::load(&bad_dir).is_none(),
+                "invalid watch glow case {idx} must fail closed"
+            );
+        }
     }
 }
