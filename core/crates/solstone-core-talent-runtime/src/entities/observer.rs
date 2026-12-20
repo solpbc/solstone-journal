@@ -1047,12 +1047,15 @@ fn observer_outcome(
 /// in order, including committed batches, and reproduce the final report.
 /// If an entity was already detached at preparation, its omission cannot
 /// be distinguished from a truncated plan, so leave that record alone.
+/// The first `committed` batches are proven by their receipts instead: the
+/// rules that built them may have changed since, and they are never redone.
 pub(crate) fn retained_plan_matches(
     journal: &Path,
     day: &str,
     state: &ObserverState,
     output: &str,
     actions: &[crate::writers::PreparedDailyAction],
+    committed: usize,
 ) -> Option<()> {
     use crate::writers::PreparedDailyAction as Action;
     let (Action::Output { after, .. }, batches) = actions.split_last()? else {
@@ -1069,7 +1072,7 @@ pub(crate) fn retained_plan_matches(
     if combined.len() != batches.len() {
         return None;
     }
-    for ((id, operations), action) in combined.into_iter().zip(batches) {
+    for (index, ((id, operations), action)) in combined.into_iter().zip(batches).enumerate() {
         let Action::Observation { batch } = action else {
             return None;
         };
@@ -1089,7 +1092,9 @@ pub(crate) fn retained_plan_matches(
             &mut counts,
         )
         .ok()?;
-        retained_batch_matches(batch, &clean, day)?;
+        if index >= committed {
+            retained_batch_matches(batch, &clean, day)?;
+        }
         merge_counts(&mut counts, &batch.counts);
     }
     let saved: Value = serde_json::from_slice(after).ok()?;

@@ -1159,6 +1159,188 @@ mod tests {
         }
     }
 
+    #[test]
+    fn recovery_trusts_committed_batches_built_under_older_operation_rules() {
+        use crate::daily_recovery::finish_interrupted;
+        use crate::writers::{PreparedDailyAction as Action, daily};
+        use solstone_core_entity::{HistoryEntry, parse_observation_content};
+        use solstone_core_facets::ObservationChange;
+        use solstone_core_journal_io as io;
+        use solstone_core_system::daily_coverage::{CoverageState, UnitCoverage};
+        for scenario in ["recover", "tampered_committed", "diverged_started"] {
+            let root = tempfile::tempdir().unwrap();
+            let (context, prepared, id) = observer_fixture_noted_by(root.path(), "model");
+            let journal = &context.journal;
+            let append = |entity: &str, content: &str, day: &str| {
+                solstone_core_facets::apply_observation_change(
+                    journal,
+                    "work",
+                    entity,
+                    ObservationChange::Append {
+                        content: content.to_owned(),
+                        source_day: Some(day.to_owned()),
+                        relation: None,
+                        actor: "model",
+                    },
+                )
+                .unwrap();
+            };
+            // A note from a later day than the unit's, which current rules
+            // never replace in place.
+            append("ada", "Ships on Fridays", "20260912");
+            solstone_core_facets::attach_or_reactivate_entity(
+                journal, "work", "Person", "Bob", "Designer",
+            )
+            .unwrap();
+            fs::write(
+                journal.join("facets/work/entities/20260910_observer_suggestions.json"),
+                json!({"facet":"work","day":"20260910","entities":[
+                    {"entity_id":"ada","suggestions":[{"content":"Ships on Thursdays"}]},
+                    {"entity_id":"bob","suggestions":[{"content":"Likes sketches"}]},
+                ]})
+                .to_string(),
+            )
+            .unwrap();
+            let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+            let replace = json!({"op":"replace","target_id":2,"target_quote":"Ships on Fridays","content":"Ships on Thursdays"});
+            let add = json!({"op":"add","content":"Likes sketches"});
+            let response = json!({"entities":[
+                {"entity_id":"ada","decisions":[replace]},
+                {"entity_id":"bob","decisions":[add]},
+            ]})
+            .to_string();
+            // Rebuild the replacement the way the journal applied it before
+            // a replacement from an earlier day became an addition.
+            let mut ada = solstone_core_facets::prepare_observation_batch(
+                journal,
+                "work",
+                "ada",
+                &[replace],
+                Some("20260910"),
+            )
+            .unwrap();
+            assert_eq!((ada.counts.add, ada.counts.replace), (1, 0));
+            let mut rows = parse_observation_content(ada.before.as_deref().unwrap())
+                .unwrap()
+                .full_rows;
+            let row = &mut rows[1];
+            row.history.push(HistoryEntry {
+                content: row.content.clone(),
+                observed_at: row.observed_at,
+                source_day: row.source_day.clone(),
+                relation: row.relation.clone(),
+                by: row.by.clone(),
+            });
+            row.content = "Ships on Thursdays".into();
+            row.source_day = Some("20260910".into());
+            row.observed_at += 1;
+            row.raw_json = None;
+            ada.after = solstone_core_entity::serialize_observation_rows(&rows);
+            ada.counts = Default::default();
+            (ada.counts.replace, ada.counts.update) = (1, 1);
+            let mut bob = solstone_core_facets::prepare_observation_batch(
+                journal,
+                "work",
+                "bob",
+                &[add],
+                Some("20260910"),
+            )
+            .unwrap();
+            assert!(bob.before.is_none());
+            if scenario == "diverged_started" {
+                // The batch still to be written must match today's rules.
+                bob.after = bob.after.replace("Likes sketches", "Likes paintings");
+            }
+            // The first batch landed. The second started, then a later note
+            // from another day took the ID it planned.
+            solstone_core_facets::publish_observation_batch(journal, &ada, true, || Ok(()))
+                .unwrap();
+            append("bob", "Prefers mornings", "20260915");
+            let ada_path = journal.join("facets/work/entities/ada/observations.jsonl");
+            let bob_path = journal.join("facets/work/entities/bob/observations.jsonl");
+            let planned = parse_observation_content(&bob.after).unwrap().full_rows;
+            let mut occupant = parse_observation_content(&fs::read_to_string(&bob_path).unwrap())
+                .unwrap()
+                .full_rows;
+            occupant[0].observed_at = planned[0].observed_at + 1_000;
+            occupant[0].raw_json = None;
+            fs::write(
+                &bob_path,
+                solstone_core_entity::serialize_observation_rows(&occupant),
+            )
+            .unwrap();
+            let ada_bytes = fs::read(&ada_path).unwrap();
+            let bob_text = fs::read_to_string(&bob_path).unwrap();
+            let output = journal.join("facets/work/entities/20260910_observer_outcome.json");
+            let outcome = format!(
+                "{}\n",
+                json!({"add":1,"refused":0,"relation_unresolved":0,"replace":1,"skip":0,"unselected":0,"served_ids":["ada","bob"],"error":null,"ts":10})
+            );
+            let actions = vec![
+                Action::Observation { batch: ada.clone() },
+                Action::Observation { batch: bob },
+                daily::bind_output_action(journal, &output, outcome.as_bytes().to_vec(), true)
+                    .unwrap(),
+            ];
+            let mut record = DailyUnitRecord::new(id.clone(), "E", "C");
+            record.generated_result = Some(json!({"response":response}));
+            record.lock_token = Some("old".into());
+            record.use_id = Some("old".into());
+            record.packet_digest = Some(crate::daily_prepare::packet_digest(&packet));
+            record.frozen_packet = Some(packet);
+            for (i, state) in ["committed", "started"].into_iter().enumerate() {
+                record.receipts.push(json!({"kind":"owner_action","action_id":daily::action_key(i,&actions[i]).unwrap(),"token":"old","state":state}));
+            }
+            record.action_plan = Some(json!({"actions":actions,"no_output":false}));
+            if scenario == "tampered_committed" {
+                // A committed receipt proves only the batch it hashed.
+                record.action_plan.as_mut().unwrap()["actions"][0]["batch"]["counts"]["add"] =
+                    json!(1);
+            }
+            io::save_daily_unit_record(journal, &record).unwrap();
+            let unit = UnitCoverage {
+                identity: id.clone(),
+                evidence_revision: "E".into(),
+                contract_digest: "C".into(),
+                state: CoverageState::Outstanding,
+                reason_code: None,
+                earlier_version: None,
+                owed_by: Some("unconfirmed_write".into()),
+            };
+            if scenario != "recover" {
+                assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
+                assert_eq!(
+                    io::observe_daily_unit_record(journal, &id).unwrap(),
+                    Some(record)
+                );
+                assert_eq!(fs::read_to_string(&bob_path).unwrap(), bob_text);
+                assert!(!output.exists());
+                continue;
+            }
+            assert!(finish_interrupted(journal, &unit, &|| Ok(())));
+            assert_eq!(fs::read(&ada_path).unwrap(), ada_bytes);
+            let before = parse_observation_content(&bob_text).unwrap().full_rows;
+            let after = parse_observation_content(&fs::read_to_string(&bob_path).unwrap())
+                .unwrap()
+                .full_rows;
+            assert_eq!(after.len(), 2);
+            assert_eq!(after[0], before[0]);
+            assert_eq!(
+                (after[1].id, after[1].content.as_str()),
+                (2, "Likes sketches")
+            );
+            assert_eq!(after[1].source_day.as_deref(), Some("20260910"));
+            assert_eq!(fs::read(&output).unwrap(), outcome.as_bytes());
+            let saved = io::observe_daily_unit_record(journal, &id)
+                .unwrap()
+                .unwrap();
+            assert!(saved.is_reusable_for("E", "C"));
+            let settled = fs::read(&bob_path).unwrap();
+            assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
+            assert_eq!(fs::read(&bob_path).unwrap(), settled);
+        }
+    }
+
     #[cfg(feature = "full-tests")]
     #[test]
     fn recovery_preserves_later_owner_rows_and_stops_on_conflict() {

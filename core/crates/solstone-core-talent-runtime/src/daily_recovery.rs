@@ -166,12 +166,29 @@ fn validated(journal: &Path, record: &DailyUnitRecord) -> Option<daily_prepare::
                 let crate::contract::PrePostState::EntityObserver(snapshot) = state else {
                     return None;
                 };
+                // A committed receipt's ID hashes its action as the original
+                // run published it, and the publisher never redoes it. Replay
+                // would apply operation rules added since that run. The receipt
+                // loop below still binds every receipt to its action.
+                let committed = record
+                    .receipts
+                    .iter()
+                    .zip(prior)
+                    .enumerate()
+                    .take_while(|(i, (receipt, action))| {
+                        receipt["kind"] == "owner_action"
+                            && receipt["state"] == "committed"
+                            && daily::action_key(*i, action)
+                                .is_ok_and(|key| receipt["action_id"] == key)
+                    })
+                    .count();
                 crate::entities::observer::retained_plan_matches(
                     journal,
                     &identity.day,
                     snapshot,
                     &output,
                     &plan.actions,
+                    committed,
                 )?;
             }
             WriteIntent::EntitySuggest { output, .. }
