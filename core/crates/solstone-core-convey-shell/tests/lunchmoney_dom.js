@@ -28,11 +28,30 @@ module.exports = async function lunchMoneyCases(dir) {
     assert.ok(!h.root.textContent.includes('synthetic-secret'));
   };
   await h.settle();
-  h.root.querySelector('input[type="password"]').value = 'synthetic-secret';
-  await next();
+  const devLink = h.root.querySelector('a[href="https://my.lunchmoney.app/developers"]');
+  assert.ok(devLink, 'developers page link is rendered');
+  const form = h.root.querySelector('form');
+  assert.ok(form, 'token setup is wrapped in a form');
+  const tokenInput = h.root.querySelector('input[type="password"]');
+  const toggleBtn = h.root.querySelector('[data-pw-toggle]');
+  assert.ok(toggleBtn, 'token input has a show/hide toggle');
+  toggleBtn.click();
+  assert.strictEqual(tokenInput.getAttribute('type'), 'text');
+  assert.strictEqual(toggleBtn.getAttribute('aria-pressed'), 'true');
+  toggleBtn.click();
+  assert.strictEqual(tokenInput.getAttribute('type'), 'password');
+  assert.strictEqual(toggleBtn.getAttribute('aria-pressed'), 'false');
+
+  tokenInput.value = 'synthetic-secret';
+  form.dispatchEvent({ type: 'submit', preventDefault() {} });
+  await h.settle();
+  assert.ok(!h.root.textContent.includes('synthetic-secret'));
   assert.strictEqual(h.root.querySelectorAll('input[type="checkbox"]').length, 3);
   await next();
-  assert.ok(h.root.querySelector('[role="alert"]'));
+  assert.strictEqual(h.root.querySelectorAll('[role="alert"]').length, 1);
+  // Repeating a validation failure replaces the prior error instead of stacking alerts.
+  await next();
+  assert.strictEqual(h.root.querySelectorAll('[role="alert"]').length, 1);
   assert.strictEqual(calls.length, 1);
   h.root.querySelector('input[value="manual.7"]').checked = true;
   await next();

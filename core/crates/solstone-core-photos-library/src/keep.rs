@@ -309,6 +309,7 @@ pub(crate) fn update_device_last_upload(journal: &Path, cid: &str, now_iso: &str
             let _ = atomic_replace(&path, &out, PRIVATE_FILE);
         }
     }
+    crate::holding::invalidate_photos_dashboard_cache(journal);
 }
 
 /// One segment coordinate requested for chosen-set trash.
@@ -408,6 +409,10 @@ pub fn trash_chosen_photos(
                 }
             }
         }
+    }
+
+    if moved > 0 {
+        crate::holding::invalidate_photos_dashboard_cache(journal);
     }
 
     Ok(TrashPhotosResult {

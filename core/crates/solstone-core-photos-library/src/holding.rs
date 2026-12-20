@@ -89,6 +89,8 @@ const PHOTOS_PAGE_SIZE: usize = 60;
 const SQLITE_CACHE_SCHEMA_VERSION: &str = "3";
 const LEGACY_FLAT_OWNER_CID: &str = "__legacy__";
 const DECISIONS_CACHE_CAP: usize = 8;
+const DASHBOARD_CACHE_CAP: usize = 256;
+const DASHBOARD_CACHE_MIN_ITEMS: usize = 128;
 /// Presence window matching `solstone_core_sol_link::CLIENT_STALE_MS` (120 s).
 pub const DEVICE_CONNECTED_WINDOW_SECS: i64 = 120;
 const DEVICE_CONNECTED_WINDOW_MS: i64 = DEVICE_CONNECTED_WINDOW_SECS * 1_000;
@@ -96,9 +98,203 @@ const DEVICE_FUTURE_CLOCK_DRIFT_MS: i64 = 60_000;
 
 type DecisionsCacheEntries = Vec<(PathBuf, Arc<CachedDecisions>)>;
 
+#[derive(Clone)]
+struct CachedDashboardCounts {
+    fingerprint: [u8; 32],
+    generation: u64,
+    live_in_journal: usize,
+    has_apple_receipt: bool,
+    chosen_total: usize,
+    arrived: usize,
+    transferred: usize,
+    pending_analysis: usize,
+    in_journal_in_range: usize,
+    moved_to_trash: usize,
+    waiting_on_phone: usize,
+    ranges: BTreeMap<String, RangeEstimate>,
+    left_out: LeftOutBreakdown,
+}
+
+struct DashboardCacheSlot {
+    generation: u64,
+    entry: Option<Arc<CachedDashboardCounts>>,
+}
+
+type DashboardCacheEntries = Vec<(PathBuf, DashboardCacheSlot)>;
+
 static SELECTION_CACHE_GEN: AtomicU64 = AtomicU64::new(1);
 static DECISIONS_CACHE: LazyLock<Mutex<DecisionsCacheEntries>> =
     LazyLock::new(|| Mutex::new(Vec::new()));
+static DASHBOARD_COUNTS_CACHE: LazyLock<Mutex<DashboardCacheEntries>> =
+    LazyLock::new(|| Mutex::new(Vec::new()));
+
+pub(crate) fn invalidate_photos_dashboard_cache(journal: &Path) {
+    let key = dashboard_cache_key(journal);
+    if let Ok(mut cache) = DASHBOARD_COUNTS_CACHE.lock() {
+        if let Some((_, slot)) = cache.iter_mut().find(|(k, _)| k == &key) {
+            slot.generation = slot.generation.saturating_add(1);
+            slot.entry = None;
+        } else {
+            if cache.len() >= DASHBOARD_CACHE_CAP {
+                cache.remove(0);
+            }
+            cache.push((
+                key,
+                DashboardCacheSlot {
+                    generation: 1,
+                    entry: None,
+                },
+            ));
+        }
+    }
+}
+
+fn dashboard_cache_generation(key: &Path) -> u64 {
+    DASHBOARD_COUNTS_CACHE
+        .lock()
+        .ok()
+        .and_then(|cache| {
+            cache
+                .iter()
+                .find(|(k, _)| k == key)
+                .map(|(_, s)| s.generation)
+        })
+        .unwrap_or(0)
+}
+
+fn feed_path_stat(hasher: &mut Sha256, tag: &str, path: &Path) {
+    hasher.update(tag.as_bytes());
+    hasher.update([0]);
+    match fs::symlink_metadata(path) {
+        Ok(meta) => {
+            hasher.update([1]);
+            hasher.update(meta.len().to_le_bytes());
+            if let Ok(mtime) = meta.modified()
+                && let Ok(dur) = mtime.duration_since(UNIX_EPOCH)
+            {
+                hasher.update(dur.as_secs().to_le_bytes());
+                hasher.update(dur.subsec_nanos().to_le_bytes());
+            }
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::MetadataExt;
+                hasher.update(meta.ctime().to_le_bytes());
+                hasher.update(meta.ctime_nsec().to_le_bytes());
+                hasher.update(meta.ino().to_le_bytes());
+            }
+        }
+        Err(_) => hasher.update([0]),
+    }
+    hasher.update([0xff]);
+}
+
+fn dashboard_counts_fingerprint(
+    journal: &Path,
+    now_minute: i64,
+    profile_pics_enabled: bool,
+) -> [u8; 32] {
+    let mut hasher = Sha256::new();
+    hasher.update(b"photos-dash-v1:");
+    hasher.update(now_minute.to_le_bytes());
+    hasher.update([u8::from(profile_pics_enabled)]);
+
+    let root = holding_root(journal);
+    for (tag, path) in [
+        ("root", root.clone()),
+        ("state", root.join("state.json")),
+        ("decisions", root.join("selection/decisions.json")),
+        ("aliases", root.join("selection/aliases.json")),
+        ("wanted", root.join("wanted/state.json")),
+        ("turned_off", journal.join(TURNED_OFF_MARKER_REL)),
+        ("removals", journal.join("config/removals")),
+    ] {
+        feed_path_stat(&mut hasher, tag, &path);
+    }
+
+    let received_dir = journal.join("config/photos/received");
+    feed_path_stat(&mut hasher, "recv", &received_dir);
+    if let Ok(entries) = fs::read_dir(&received_dir) {
+        let mut shards: Vec<(String, PathBuf)> = entries
+            .filter_map(Result::ok)
+            .filter_map(|e| {
+                let name = e.file_name().to_str()?.to_owned();
+                (name.len() == 2 && name.bytes().all(|b| b.is_ascii_hexdigit()))
+                    .then(|| (name, e.path()))
+            })
+            .collect();
+        shards.sort_by(|a, b| a.0.cmp(&b.0));
+        for (name, path) in shards {
+            feed_path_stat(&mut hasher, &name, &path);
+        }
+    }
+
+    let chronicle = journal.join("chronicle");
+    feed_path_stat(&mut hasher, "chronicle", &chronicle);
+    if let Ok(entries) = fs::read_dir(&chronicle) {
+        let mut days: Vec<(String, PathBuf)> = entries
+            .filter_map(Result::ok)
+            .filter_map(|e| {
+                let name = e.file_name().to_str()?.to_owned();
+                (name.len() == 8 && name.bytes().all(|b| b.is_ascii_digit()))
+                    .then(|| (name, e.path().join("photos")))
+            })
+            .collect();
+        days.sort_by(|a, b| a.0.cmp(&b.0));
+        for (day, photos_dir) in days {
+            if photos_dir.is_dir() {
+                feed_path_stat(&mut hasher, &day, &photos_dir);
+            }
+        }
+    }
+
+    hasher.finalize().into()
+}
+
+fn dashboard_cache_key(journal: &Path) -> PathBuf {
+    fs::canonicalize(journal).unwrap_or_else(|_| journal.to_path_buf())
+}
+
+fn lookup_dashboard_counts(
+    key: &Path,
+    fingerprint: [u8; 32],
+    generation: u64,
+) -> Option<Arc<CachedDashboardCounts>> {
+    let cache = DASHBOARD_COUNTS_CACHE.lock().ok()?;
+    cache.iter().find_map(|(k, slot)| {
+        (k == key && slot.generation == generation)
+            .then(|| {
+                slot.entry
+                    .as_ref()
+                    .filter(|e| e.fingerprint == fingerprint && e.generation == generation)
+                    .map(Arc::clone)
+            })
+            .flatten()
+    })
+}
+
+fn store_dashboard_counts(key: PathBuf, entry: Arc<CachedDashboardCounts>) {
+    if let Ok(mut cache) = DASHBOARD_COUNTS_CACHE.lock() {
+        if let Some((_, slot)) = cache.iter_mut().find(|(k, _)| k == &key) {
+            if slot.generation > entry.generation {
+                return;
+            }
+            slot.generation = entry.generation;
+            slot.entry = Some(entry);
+            return;
+        }
+        if cache.len() >= DASHBOARD_CACHE_CAP {
+            cache.remove(0);
+        }
+        let generation = entry.generation;
+        cache.push((
+            key,
+            DashboardCacheSlot {
+                generation,
+                entry: Some(entry),
+            },
+        ));
+    }
+}
 
 /// Feature flag in `config/journal.json` (`photos_library.enabled`).
 /// ON by default: absent config or absent key reads as on, `false` or any
@@ -1045,10 +1241,12 @@ fn load_aliases(journal: &Path) -> Result<Option<AssetAliasesFile>, String> {
 }
 
 fn save_aliases(journal: &Path, aliases: &AssetAliasesFile) -> Result<(), String> {
-    write_json_compact_private(
+    let res = write_json_compact_private(
         &holding_root(journal).join("selection/aliases.json"),
         aliases,
-    )
+    );
+    invalidate_photos_dashboard_cache(journal);
+    res
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -1186,6 +1384,7 @@ fn decisions_cache_key(journal: &Path) -> PathBuf {
 
 fn invalidate_decisions_cache(journal: &Path) {
     SELECTION_CACHE_GEN.fetch_add(1, Ordering::AcqRel);
+    invalidate_photos_dashboard_cache(journal);
     let raw = holding_root(journal).join("selection/decisions.json");
     let canon = fs::canonicalize(&raw).ok();
     if let Ok(mut cache) = DECISIONS_CACHE.lock() {
@@ -2949,7 +3148,9 @@ pub(crate) fn load_holding_state(journal: &Path) -> Result<HoldingState, String>
 }
 
 fn save_holding_state(journal: &Path, state: &HoldingState) -> Result<(), String> {
-    write_json_private(&holding_root(journal).join("state.json"), state)
+    let res = write_json_private(&holding_root(journal).join("state.json"), state);
+    invalidate_photos_dashboard_cache(journal);
+    res
 }
 
 fn load_devices(journal: &Path) -> Result<DevicesFile, String> {
@@ -3072,7 +3273,9 @@ pub(crate) fn reconcile_selection(
 }
 
 pub(crate) fn save_wanted_state(journal: &Path, state: &WantedStateFile) -> Result<(), String> {
-    write_json_compact_private(&holding_root(journal).join("wanted/state.json"), state)
+    let res = write_json_compact_private(&holding_root(journal).join("wanted/state.json"), state);
+    invalidate_photos_dashboard_cache(journal);
+    res
 }
 
 pub fn load_decisions(journal: &Path) -> Result<Vec<AssetDecision>, String> {
@@ -3113,6 +3316,7 @@ fn write_selection_outputs_with_aliases(
             &out.decisions,
         ));
         store_decisions_cache(decisions_cache_key(journal), entry);
+        invalidate_photos_dashboard_cache(journal);
     } else {
         invalidate_decisions_cache(journal);
     }
@@ -6257,18 +6461,57 @@ pub fn dashboard_state_at(
     live_seen: Option<&BTreeMap<String, String>>,
     now: Timestamp,
 ) -> Result<PhotosDashboardState, String> {
+    dashboard_state_at_with_cache_min(journal, live_seen, now, DASHBOARD_CACHE_MIN_ITEMS)
+}
+
+fn dashboard_state_at_with_cache_min(
+    journal: &Path,
+    live_seen: Option<&BTreeMap<String, String>>,
+    now: Timestamp,
+    cache_min_items: usize,
+) -> Result<PhotosDashboardState, String> {
     let root = holding_root(journal);
     let (thinking_ready, band4_paused) = read_thinking_and_band4(journal);
-    let (apple_receipts, mut received) =
-        crate::collections::scan_received_apple_classification(journal);
-    let (live_in_journal, live_photo_coords) =
-        crate::collections::count_apple_live_photos_with_coords(journal, &apple_receipts);
-    received.seed_live_photos(&live_photo_coords);
     let capable_kinds = capable_device_kinds(journal);
+    let now_minute = now.as_second().div_euclid(60);
+    let cache_key = dashboard_cache_key(journal);
 
     if !root.is_dir() {
+        let generation = dashboard_cache_generation(&cache_key);
+        let fp = dashboard_counts_fingerprint(journal, now_minute, false);
+        let (live_in_journal, has_apple_receipt) = if let Some(hit) =
+            lookup_dashboard_counts(&cache_key, fp, generation)
+        {
+            (hit.live_in_journal, hit.has_apple_receipt)
+        } else {
+            let (apple_receipts, _received) =
+                crate::collections::scan_received_apple_classification(journal);
+            let (live_in_journal, _live_photo_coords) =
+                crate::collections::count_apple_live_photos_with_coords(journal, &apple_receipts);
+            if !apple_receipts.degraded && live_in_journal >= cache_min_items {
+                store_dashboard_counts(
+                    cache_key,
+                    Arc::new(CachedDashboardCounts {
+                        fingerprint: fp,
+                        generation,
+                        live_in_journal,
+                        has_apple_receipt: apple_receipts.has_apple_receipt,
+                        chosen_total: 0,
+                        arrived: 0,
+                        transferred: 0,
+                        pending_analysis: 0,
+                        in_journal_in_range: 0,
+                        moved_to_trash: 0,
+                        waiting_on_phone: 0,
+                        ranges: BTreeMap::new(),
+                        left_out: LeftOutBreakdown::default(),
+                    }),
+                );
+            }
+            (live_in_journal, apple_receipts.has_apple_receipt)
+        };
         let is_off = live_in_journal > 0
-            || apple_receipts.has_apple_receipt
+            || has_apple_receipt
             || journal.join(TURNED_OFF_MARKER_REL).is_file();
         return Ok(PhotosDashboardState {
             source: "photos".to_owned(),
@@ -6304,128 +6547,177 @@ pub fn dashboard_state_at(
     let profile_pics_enabled = can_run_others_face_check(journal);
     let state = load_holding_state(journal)?;
     let devices_file = load_devices(journal)?;
-    let cached = load_cached_decisions(journal)?;
-    let dash_aliases = load_aliases(journal).ok().flatten();
-    let wanted = load_wanted_state(journal)?;
     let has_active_choice = state.chosen_range.is_some();
-    let current_range_is_all = state.chosen_range.as_deref() == Some("all");
-    let current_start_ts = state
-        .range_start_at
-        .as_deref()
-        .map(|s| parse_utc_ts(Some(s)));
-    let current_end_ts = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
 
-    // Single pass across cached decisions for all 4 standard presets + active range.
-    const PRESETS: [&str; 4] = ["30d", "6m", "1y", "all"];
-    let mut preset_bounds = [None; 4];
-    for (idx, preset) in PRESETS.iter().enumerate() {
-        let (_, bound_iso, _) =
-            resolve_range_bounds(&RangeSpec::Preset((*preset).to_owned()), now)?;
-        preset_bounds[idx] = bound_iso.as_deref().map(|s| parse_utc_ts(Some(s)));
-    }
-    let mut preset_accs = [
-        PresetAccumulator::default(),
-        PresetAccumulator::default(),
-        PresetAccumulator::default(),
-        PresetAccumulator::default(),
-    ];
+    let generation = dashboard_cache_generation(&cache_key);
+    let fp = dashboard_counts_fingerprint(journal, now_minute, profile_pics_enabled);
 
-    let mut chosen_total = 0usize;
-    let mut arrived = 0usize;
-    let mut transferred = 0usize;
-    let mut pending_analysis = 0usize;
-    let mut in_journal_in_range = 0usize;
-    let mut moved_to_trash = 0usize;
-    let mut waiting_on_phone = 0usize;
-    let mut active_left_out_reasons: Vec<&str> = Vec::new();
+    let counts = if let Some(hit) = lookup_dashboard_counts(&cache_key, fp, generation) {
+        hit
+    } else {
+        // Run independent disk reads concurrently on cold miss.
+        let ((apple_receipts, mut received), cached_res, dash_aliases, wanted_res) =
+            std::thread::scope(|scope| {
+                let h_recv =
+                    scope.spawn(|| crate::collections::scan_received_apple_classification(journal));
+                let h_dec = scope.spawn(|| load_cached_decisions(journal));
+                let h_aliases = scope.spawn(|| load_aliases(journal).ok().flatten());
+                let h_wanted = scope.spawn(|| load_wanted_state(journal));
+                (
+                    h_recv.join().expect("received classification thread"),
+                    h_dec.join().expect("decisions load thread"),
+                    h_aliases.join().expect("aliases load thread"),
+                    h_wanted.join().expect("wanted state thread"),
+                )
+            });
+        let cached = cached_res?;
+        let wanted = wanted_res?;
+        let (live_in_journal, live_photo_coords) =
+            crate::collections::count_apple_live_photos_with_coords(journal, &apple_receipts);
+        received.seed_live_photos(&live_photo_coords);
 
-    let mut seen_cloud = HashSet::new();
-    for d in &cached.all {
-        if d.decision != DecisionKind::LeftOut
-            && d.cloud_id
-                .as_ref()
-                .is_some_and(|cloud| !seen_cloud.insert(cloud))
-        {
-            continue;
+        let current_range_is_all = state.chosen_range.as_deref() == Some("all");
+        let current_start_ts = state
+            .range_start_at
+            .as_deref()
+            .map(|s| parse_utc_ts(Some(s)));
+        let current_end_ts = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
+
+        // Single pass across cached decisions for all 4 standard presets + active range.
+        const PRESETS: [&str; 4] = ["30d", "6m", "1y", "all"];
+        let mut preset_bounds = [None; 4];
+        for (idx, preset) in PRESETS.iter().enumerate() {
+            let (_, bound_iso, _) =
+                resolve_range_bounds(&RangeSpec::Preset((*preset).to_owned()), now)?;
+            preset_bounds[idx] = bound_iso.as_deref().map(|s| parse_utc_ts(Some(s)));
         }
-        let wanted_status = wanted.status(&d.id, d.cloud_id.as_deref());
-        let receipt: Option<PhotoReceipt> =
-            if !received.is_empty() && d.decision != DecisionKind::LeftOut {
-                if let Some(entry) = dash_aliases.as_ref().and_then(|a| a.assets.get(&d.id))
-                    && !entry.device_local_ids.is_empty()
-                {
-                    let mut found = None;
-                    for (dev_cid, loc_id) in &entry.device_local_ids {
-                        if let Some(r) = received
-                            .lookup_for_device(
-                                dev_cid,
-                                &d.id,
-                                Some(loc_id.as_str()),
-                                d.cloud_id.as_deref(),
-                                state.had_unpaired_scanner,
-                            )
-                            .ok()
-                            .flatten()
-                        {
-                            found = Some(r);
-                            break;
-                        }
-                    }
-                    found
-                } else {
-                    received.lookup(&d.id, d.cloud_id.as_deref()).ok().flatten()
-                }
-            } else {
-                None
-            };
-        let is_received = receipt.is_some();
+        let mut preset_accs = [
+            PresetAccumulator::default(),
+            PresetAccumulator::default(),
+            PresetAccumulator::default(),
+            PresetAccumulator::default(),
+        ];
 
-        for (idx, acc) in preset_accs.iter_mut().enumerate() {
-            if decision_in_window_ts(d.captured_ts, preset_bounds[idx], None) {
-                acc.observe(
-                    d,
-                    wanted_status,
-                    is_received,
-                    has_active_choice,
-                    current_range_is_all,
-                    current_start_ts,
-                );
-            }
-        }
+        let mut chosen_total = 0usize;
+        let mut arrived = 0usize;
+        let mut transferred = 0usize;
+        let mut pending_analysis = 0usize;
+        let mut in_journal_in_range = 0usize;
+        let mut moved_to_trash = 0usize;
+        let mut waiting_on_phone = 0usize;
+        let mut active_left_out_reasons: Vec<&str> = Vec::new();
 
-        if has_active_choice
-            && !decision_in_window_ts(d.captured_ts, current_start_ts, current_end_ts)
-        {
-            continue;
-        }
-        if has_active_choice {
-            if let Some(WantedAssetStatus::Received { receipt: raw, .. }) = wanted_status
-                && receipt.is_none()
-                && crate::raw::raw_committed(journal, raw)
+        let mut seen_cloud = HashSet::new();
+        for d in &cached.all {
+            if d.decision != DecisionKind::LeftOut
+                && d.cloud_id
+                    .as_ref()
+                    .is_some_and(|cloud| !seen_cloud.insert(cloud))
             {
-                chosen_total += 1;
-                transferred += 1;
-                pending_analysis += 1;
                 continue;
             }
-            if receipt.is_some()
-                || matches!(
-                    wanted_status,
-                    Some(
-                        WantedAssetStatus::NoiseDropped { .. }
-                            | WantedAssetStatus::OthersNoFaceMatch { .. }
-                    )
-                )
-            {
-                transferred += 1;
+            let wanted_status = wanted.status(&d.id, d.cloud_id.as_deref());
+            let receipt: Option<PhotoReceipt> =
+                if !received.is_empty() && d.decision != DecisionKind::LeftOut {
+                    if let Some(entry) = dash_aliases.as_ref().and_then(|a| a.assets.get(&d.id))
+                        && !entry.device_local_ids.is_empty()
+                    {
+                        let mut found = None;
+                        for (dev_cid, loc_id) in &entry.device_local_ids {
+                            if let Some(r) = received
+                                .lookup_for_device(
+                                    dev_cid,
+                                    &d.id,
+                                    Some(loc_id.as_str()),
+                                    d.cloud_id.as_deref(),
+                                    state.had_unpaired_scanner,
+                                )
+                                .ok()
+                                .flatten()
+                            {
+                                found = Some(r);
+                                break;
+                            }
+                        }
+                        found
+                    } else {
+                        received.lookup(&d.id, d.cloud_id.as_deref()).ok().flatten()
+                    }
+                } else {
+                    None
+                };
+            let is_received = receipt.is_some();
+
+            for (idx, acc) in preset_accs.iter_mut().enumerate() {
+                if decision_in_window_ts(d.captured_ts, preset_bounds[idx], None) {
+                    acc.observe(
+                        d,
+                        wanted_status,
+                        is_received,
+                        has_active_choice,
+                        current_range_is_all,
+                        current_start_ts,
+                    );
+                }
             }
-        }
-        match d.decision {
-            DecisionKind::Keep => {
-                if has_active_choice {
+
+            if has_active_choice
+                && !decision_in_window_ts(d.captured_ts, current_start_ts, current_end_ts)
+            {
+                continue;
+            }
+            if has_active_choice {
+                if let Some(WantedAssetStatus::Received { receipt: raw, .. }) = wanted_status
+                    && receipt.is_none()
+                    && crate::raw::raw_committed(journal, raw)
+                {
                     chosen_total += 1;
-                    match (receipt.as_ref(), wanted_status) {
-                        (Some(rec), _) => {
+                    transferred += 1;
+                    pending_analysis += 1;
+                    continue;
+                }
+                if receipt.is_some()
+                    || matches!(
+                        wanted_status,
+                        Some(
+                            WantedAssetStatus::NoiseDropped { .. }
+                                | WantedAssetStatus::OthersNoFaceMatch { .. }
+                        )
+                    )
+                {
+                    transferred += 1;
+                }
+            }
+            match d.decision {
+                DecisionKind::Keep => {
+                    if has_active_choice {
+                        chosen_total += 1;
+                        match (receipt.as_ref(), wanted_status) {
+                            (Some(rec), _) => {
+                                arrived += 1;
+                                if received.is_live(rec) {
+                                    in_journal_in_range += 1;
+                                } else {
+                                    moved_to_trash += 1;
+                                }
+                            }
+                            (None, Some(WantedAssetStatus::NoiseDropped { .. })) => {
+                                arrived += 1;
+                                active_left_out_reasons.push("read_as_noise");
+                            }
+                            (None, Some(WantedAssetStatus::Gone { .. })) => {
+                                arrived += 1;
+                            }
+                            (None, _) => {
+                                waiting_on_phone += 1;
+                            }
+                        }
+                    }
+                }
+                DecisionKind::StageOthersFaceCheck => match (receipt.as_ref(), wanted_status) {
+                    (Some(rec), _) => {
+                        if has_active_choice {
+                            chosen_total += 1;
                             arrived += 1;
                             if received.is_live(rec) {
                                 in_journal_in_range += 1;
@@ -6433,85 +6725,98 @@ pub fn dashboard_state_at(
                                 moved_to_trash += 1;
                             }
                         }
-                        (None, Some(WantedAssetStatus::NoiseDropped { .. })) => {
-                            arrived += 1;
-                            active_left_out_reasons.push("read_as_noise");
-                        }
-                        (None, Some(WantedAssetStatus::Gone { .. })) => {
-                            arrived += 1;
-                        }
-                        (None, _) => {
-                            waiting_on_phone += 1;
-                        }
                     }
-                }
-            }
-            DecisionKind::StageOthersFaceCheck => match (receipt.as_ref(), wanted_status) {
-                (Some(rec), _) => {
-                    if has_active_choice {
-                        chosen_total += 1;
-                        arrived += 1;
-                        if received.is_live(rec) {
-                            in_journal_in_range += 1;
+                    (None, Some(WantedAssetStatus::NoiseDropped { .. })) => {
+                        active_left_out_reasons.push("read_as_noise");
+                    }
+                    (None, Some(WantedAssetStatus::OthersNoFaceMatch { reason, .. })) => {
+                        active_left_out_reasons.push(if reason.is_some() {
+                            d.reason.as_str()
                         } else {
-                            moved_to_trash += 1;
+                            "others_no_face_match"
+                        });
+                    }
+                    (
+                        None,
+                        Some(WantedAssetStatus::Gone { .. } | WantedAssetStatus::Landed { .. }),
+                    ) => {}
+                    (
+                        None,
+                        None
+                        | Some(
+                            WantedAssetStatus::Leased { .. }
+                            | WantedAssetStatus::IcloudWaiting { .. }
+                            | WantedAssetStatus::Received { .. },
+                        ),
+                    ) => {
+                        if has_active_choice && profile_pics_enabled {
+                            chosen_total += 1;
+                            waiting_on_phone += 1;
+                        } else {
+                            active_left_out_reasons.push(d.reason.as_str());
                         }
                     }
+                },
+                DecisionKind::LeftOut => {
+                    active_left_out_reasons.push(d.reason.as_str());
                 }
-                (None, Some(WantedAssetStatus::NoiseDropped { .. })) => {
-                    active_left_out_reasons.push("read_as_noise");
-                }
-                (None, Some(WantedAssetStatus::OthersNoFaceMatch { reason, .. })) => {
-                    active_left_out_reasons.push(if reason.is_some() {
-                        d.reason.as_str()
-                    } else {
-                        "others_no_face_match"
-                    });
-                }
-                (None, Some(WantedAssetStatus::Gone { .. } | WantedAssetStatus::Landed { .. })) => {
-                }
-                (
-                    None,
-                    None
-                    | Some(
-                        WantedAssetStatus::Leased { .. }
-                        | WantedAssetStatus::IcloudWaiting { .. }
-                        | WantedAssetStatus::Received { .. },
-                    ),
-                ) => {
-                    if has_active_choice && profile_pics_enabled {
-                        chosen_total += 1;
-                        waiting_on_phone += 1;
-                    } else {
-                        active_left_out_reasons.push(d.reason.as_str());
-                    }
-                }
-            },
-            DecisionKind::LeftOut => {
-                active_left_out_reasons.push(d.reason.as_str());
             }
         }
-    }
 
-    let mut ranges = BTreeMap::new();
-    for (idx, (preset, acc)) in PRESETS.iter().zip(preset_accs).enumerate() {
-        let covered = has_active_choice
-            && (current_range_is_all
-                || match (current_start_ts, preset_bounds[idx]) {
-                    (Some(cur), Some(cand)) => cur <= cand,
-                    _ => false,
-                });
-        ranges.insert((*preset).to_owned(), acc.finish(covered));
-    }
-    ranges.insert(
-        "none".to_owned(),
-        RangeEstimate {
-            covered: state.chosen_range.as_deref() == Some("none"),
-            ..RangeEstimate::default()
-        },
-    );
+        let mut ranges = BTreeMap::new();
+        for (idx, (preset, acc)) in PRESETS.iter().zip(preset_accs).enumerate() {
+            let covered = has_active_choice
+                && (current_range_is_all
+                    || match (current_start_ts, preset_bounds[idx]) {
+                        (Some(cur), Some(cand)) => cur <= cand,
+                        _ => false,
+                    });
+            ranges.insert((*preset).to_owned(), acc.finish(covered));
+        }
+        ranges.insert(
+            "none".to_owned(),
+            RangeEstimate {
+                covered: state.chosen_range.as_deref() == Some("none"),
+                ..RangeEstimate::default()
+            },
+        );
 
-    let left_out = aggregate_left_out_buckets(active_left_out_reasons);
+        let left_out = aggregate_left_out_buckets(active_left_out_reasons);
+
+        let built = Arc::new(CachedDashboardCounts {
+            fingerprint: fp,
+            generation,
+            live_in_journal,
+            has_apple_receipt: apple_receipts.has_apple_receipt,
+            chosen_total,
+            arrived,
+            transferred,
+            pending_analysis,
+            in_journal_in_range,
+            moved_to_trash,
+            waiting_on_phone,
+            ranges,
+            left_out,
+        });
+        if !apple_receipts.degraded
+            && pending_analysis == 0
+            && (cached.all.len() >= cache_min_items || live_in_journal >= cache_min_items)
+        {
+            store_dashboard_counts(cache_key, Arc::clone(&built));
+        }
+        built
+    };
+
+    let chosen_total = counts.chosen_total;
+    let arrived = counts.arrived;
+    let transferred = counts.transferred;
+    let pending_analysis = counts.pending_analysis;
+    let in_journal_in_range = counts.in_journal_in_range;
+    let moved_to_trash = counts.moved_to_trash;
+    let waiting_on_phone = counts.waiting_on_phone;
+    let live_in_journal = counts.live_in_journal;
+    let ranges = counts.ranges.clone();
+    let left_out = counts.left_out.clone();
 
     let other_device_committed_while_scanning = state.scan_active
         && state.scan_complete
@@ -6726,4 +7031,101 @@ pub fn list_landed_photos(
         items,
         next_cursor,
     })
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, reason = "test code")]
+mod dashboard_cache_tests {
+    use super::*;
+    use crate::types::AssetAlbumRef;
+
+    #[test]
+    fn dashboard_counts_cache_hits_and_invalidates_on_mutations() {
+        let tmp = tempfile::TempDir::new().unwrap();
+        let journal = tmp.path();
+        let now = Timestamp::from_second(1_772_650_000).unwrap();
+
+        let catalog = vec![
+            SmartAlbumCatalogEntry {
+                id: "sa-cbm".to_owned(),
+                subtype: crate::types::SMART_CAPTURED_BY_ME,
+                title: Some("Captured by Me".to_owned()),
+                count: 1,
+            },
+            SmartAlbumCatalogEntry {
+                id: "sa-saved".to_owned(),
+                subtype: crate::types::SMART_RECENTLY_SAVED,
+                title: Some("Recently Saved".to_owned()),
+                count: 0,
+            },
+            SmartAlbumCatalogEntry {
+                id: "sa-recents".to_owned(),
+                subtype: crate::types::SMART_RECENTS,
+                title: Some("Recents".to_owned()),
+                count: 1,
+            },
+        ];
+        let rows = vec![ScanAssetRow {
+            id: "asset-cache-1".to_owned(),
+            cloud_id: Some("cloud-cache-1".to_owned()),
+            captured_at: Some("2026-03-04T10:00:00Z".to_owned()),
+            media_type: "photo".to_owned(),
+            favorite: true,
+            width: Some(1600),
+            height: Some(1200),
+            albums: vec![AssetAlbumRef {
+                id: "sa-cbm".to_owned(),
+                kind: "smart".to_owned(),
+                subtype: crate::types::SMART_CAPTURED_BY_ME,
+                title: None,
+            }],
+            ..ScanAssetRow::default()
+        }];
+        scan_start(
+            journal,
+            "dev-1",
+            "Phone",
+            "iphone",
+            "authorized",
+            1,
+            catalog,
+        )
+        .unwrap();
+        scan_batch(journal, "dev-1", 0, rows, Some(1)).unwrap();
+        scan_finish(journal, "dev-1", Some(1), None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".to_owned())).unwrap();
+
+        let key = dashboard_cache_key(journal);
+        let gen0 = dashboard_cache_generation(&key);
+        let fp0 = dashboard_counts_fingerprint(journal, now.as_second().div_euclid(60), false);
+        assert!(lookup_dashboard_counts(&key, fp0, gen0).is_none());
+
+        let first = dashboard_state_at_with_cache_min(journal, None, now, 1).unwrap();
+        assert_eq!(first.progress.chosen_total, 1);
+        assert_eq!(first.progress.waiting_on_phone, 1);
+        assert!(lookup_dashboard_counts(&key, fp0, gen0).is_some());
+
+        // Repeat call hits cache with identical totals.
+        let second = dashboard_state_at_with_cache_min(journal, None, now, 1).unwrap();
+        assert_eq!(second.progress.chosen_total, 1);
+        assert_eq!(second.progress.waiting_on_phone, 1);
+
+        // Next minute changes the fingerprint.
+        let fp_next_min =
+            dashboard_counts_fingerprint(journal, (now.as_second() + 60).div_euclid(60), false);
+        assert_ne!(fp_next_min, fp0);
+
+        // Writing a removal marker changes the fingerprint immediately.
+        fs::create_dir_all(journal.join("config/removals")).unwrap();
+        fs::write(journal.join("config/removals/r1.json"), b"{}").unwrap();
+        let fp_removal =
+            dashboard_counts_fingerprint(journal, now.as_second().div_euclid(60), false);
+        assert_ne!(fp_removal, fp0);
+
+        // Explicit cache invalidation bumps generation so prior entries miss.
+        invalidate_photos_dashboard_cache(journal);
+        let gen1 = dashboard_cache_generation(&key);
+        assert!(gen1 > gen0);
+        assert!(lookup_dashboard_counts(&key, fp0, gen1).is_none());
+    }
 }

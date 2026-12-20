@@ -4,6 +4,7 @@
 (function (global) {
   'use strict';
   const endpoint = '/app/settings/api/lunchmoney';
+  const developersUrl = 'https://my.lunchmoney.app/developers';
   const msg = (key, args = []) => global.JournalI18n.render('journal.window.' + key, args);
   const t = key => msg('sources.lunchmoney.' + key);
   const action = key => msg('sources.selective.action.' + key);
@@ -34,34 +35,70 @@
     function note(parent, value) {
       parent.appendChild(make('p', 'ss-helper-note', value));
     }
-    function fail(parent, code) {
-      const key = ['token', 'selection', 'changed', 'limited'].includes(code) ? code : 'failed';
-      parent.appendChild(frame.renderNotice(doc, { text: t('error.' + key), tone: 'err' }));
+    function clearErrors(parent) {
+      if (!parent || typeof parent.querySelectorAll !== 'function') return;
+      parent.querySelectorAll('[data-lm-error]').forEach(el => el.remove());
     }
-    function button(parent, title, run, primary = false) {
-      const btn = parent.appendChild(make('button', primary ? 'ss-btn pri' : 'ss-btn', title, { type: 'button' }));
-      btn.addEventListener('click', async () => {
+    function fail(parent, code) {
+      clearErrors(parent);
+      const key = ['token', 'selection', 'changed', 'limited'].includes(code) ? code : 'failed';
+      const notice = frame.renderNotice(doc, { text: t('error.' + key), tone: 'err' });
+      notice.setAttribute('data-lm-error', 'true');
+      parent.appendChild(notice);
+    }
+    function runWithBusy(parent, btn, run) {
+      return async () => {
         if (busy || ended()) return;
+        clearErrors(parent);
         busy = true;
         btn.disabled = true;
         const working = parent.appendChild(make('span', 'ss-helper-note', msg('health.status.working'), { role: 'status' }));
         try { await run(); }
         catch (error) { if (!ended()) fail(parent, error.message); }
         finally { busy = false; btn.disabled = false; working.remove(); }
+      };
+    }
+    function button(parent, title, run, primary = false, type = 'button') {
+      const btn = parent.appendChild(make('button', primary ? 'ss-btn pri' : 'ss-btn', title, { type }));
+      const invoke = runWithBusy(parent, btn, run);
+      btn.addEventListener('click', (e) => {
+        if (type === 'submit' && e && typeof e.preventDefault === 'function') e.preventDefault();
+        invoke();
       });
-      return btn;
+      return { btn, invoke };
     }
     const actions = parent => parent.appendChild(make('div', 'ss-act-row'));
-    const cancel = row => button(row, action('cancel'), () => load());
+    const cancel = row => button(row, action('cancel'), () => load()).btn;
 
     function setup(body, back, expectedBudget) {
       note(body, t('trust'));
-      const label = body.appendChild(make('label', 'ss-toggle-title', t('token')));
-      const input = label.appendChild(make('input', 'ss-input', null, {
-        type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none',
+      const devNote = body.appendChild(make('p', 'ss-helper-note', null));
+      const devLink = frame.link(doc, 'ss-inline-link', t('developers.link'), developersUrl);
+      devLink.setAttribute('target', '_blank');
+      devLink.setAttribute('rel', 'noopener noreferrer');
+      devNote.appendChild(devLink);
+
+      const form = body.appendChild(make('form', 'ss-field-grp', null));
+      const field = form.appendChild(make('div', 'ss-field', null));
+      field.appendChild(make('label', 'ss-field-lbl', t('token'), { for: 'lunchmoney-token' }));
+      const pwWrap = field.appendChild(make('div', 'ss-pw-wrap', null));
+      const input = pwWrap.appendChild(make('input', 'ss-input', null, {
+        id: 'lunchmoney-token', type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none',
       }));
-      const row = actions(body);
-      button(row, t('choose'), async () => {
+      let showToken = false;
+      const pwToggle = pwWrap.appendChild(make('button', 'ss-pw-toggle', msg('sources.selective.action.show'), {
+        type: 'button', 'aria-pressed': 'false', 'data-pw-toggle': 'lunchmoney-token',
+      }));
+      pwToggle.addEventListener('click', () => {
+        showToken = !showToken;
+        input.setAttribute('type', showToken ? 'text' : 'password');
+        input.type = showToken ? 'text' : 'password';
+        pwToggle.setAttribute('aria-pressed', showToken ? 'true' : 'false');
+        pwToggle.textContent = msg(showToken ? 'sources.selective.action.hide' : 'sources.selective.action.show');
+      });
+
+      const row = actions(form);
+      const { invoke } = button(row, t('choose'), async () => {
         secret = input.value.trim();
         const preview = await request('preview', { token: secret });
         input.value = '';
@@ -70,7 +107,11 @@
           throw new Error('changed');
         }
         if (!ended()) choose(preview);
-      }, true);
+      }, true, 'submit');
+      form.addEventListener('submit', (e) => {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        invoke();
+      });
       if (back) cancel(row);
     }
 

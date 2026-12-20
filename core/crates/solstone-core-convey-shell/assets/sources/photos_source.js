@@ -735,10 +735,8 @@
       }
 
       const pickedCount = state.picked.size;
-      const bar = frame.el(doc, 'div', 'ph-picker-bar', { 'data-picker-bar': 'true' });
-      if (pickedCount === 0) {
-        bar.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.photos.picker.bar.empty')));
-      } else {
+      if (pickedCount > 0) {
+        const bar = frame.el(doc, 'div', 'ph-picker-bar', { 'data-picker-bar': 'true' });
         bar.appendChild(frame.text(doc, 'strong', null, t('journal.window.sources.photos.picker.bar.selected', [
           ['count', frame.formatCount(pickedCount)],
         ])));
@@ -763,8 +761,8 @@
         moveBtn.addEventListener('click', askTrashSelected);
         barActs.appendChild(moveBtn);
         bar.appendChild(barActs);
+        card.appendChild(bar);
       }
-      card.appendChild(bar);
 
       if (state.photosItems.length === 0) {
         if (state.photosLoaded) {

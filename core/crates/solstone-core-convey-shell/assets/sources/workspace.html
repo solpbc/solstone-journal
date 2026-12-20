@@ -1368,16 +1368,20 @@
     position: absolute;
     top: 4px;
     left: 4px;
+    width: 44px;
+    height: 44px;
     min-width: 44px;
     min-height: 44px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
   }
   .ph-pick-chk input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     margin: 0;
     accent-color: var(--orange-ink);
     cursor: pointer;
@@ -2229,7 +2233,7 @@
   }
   .sources-discovery-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 12px;
   }
   .sources-discovery-card {
@@ -2259,7 +2263,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
   .sources-discovery-device .sources-discovery-card-top {
     flex-direction: column;
@@ -2267,11 +2271,14 @@
     gap: 6px;
   }
   .sources-discovery-card-name {
+    font-family: var(--font-display);
     font-weight: 700;
-    font-size: 0.94rem;
+    font-size: 0.96rem;
     color: var(--ink);
+    min-width: 0;
   }
   .sources-discovery-chip {
+    flex-shrink: 0;
     font-size: 0.76rem;
     color: var(--ink-soft);
     background: var(--cream);
@@ -2357,6 +2364,7 @@
     .sources-page { padding: 1rem; }
     .sources-waiting, .sources-devices-band, .sources-folders, .sources-syncs, .sources-discovery, .sources-detail-card { padding: 16px; }
     .sources-device-grid, .sources-discovery-grid { grid-template-columns: 1fr; }
+    .sources-discovery-card-top { flex-wrap: wrap; }
     .sources-discovery-search { max-width: none; width: 100%; }
     .ss-input-grid, .ss-stat-row, .ss-est-units { grid-template-columns: 1fr; }
     dl.ss-facts-dl > div { grid-template-columns: 1fr; gap: 2px; }

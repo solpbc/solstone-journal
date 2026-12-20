@@ -980,6 +980,7 @@ pub(crate) fn retire_unavailable_keep(
                     .expect("kept disposition")
                     .remove("retry_after");
                 write_json(&dir, LIBRARY_PHOTO_RESULT, &proof)?;
+                crate::holding::invalidate_photos_dashboard_cache(journal);
             }
         }
         Ok(None) => {
@@ -1028,6 +1029,7 @@ pub(crate) fn retire_unavailable_keep(
                     &dir,
                     receipt.receipt_id.as_deref(),
                 )?;
+                crate::holding::invalidate_photos_dashboard_cache(journal);
             }
         }
         Err(_) => {}

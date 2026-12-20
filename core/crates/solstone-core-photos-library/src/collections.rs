@@ -260,6 +260,7 @@ fn sha256_hex(bytes: &[u8]) -> String {
 
 pub(crate) struct AppleReceiptScan {
     pub(crate) has_apple_receipt: bool,
+    pub(crate) degraded: bool,
     apple_by_coord: HashMap<PhotoSegmentCoordinate, bool>,
 }
 
@@ -282,6 +283,7 @@ pub(crate) fn scan_received_apple_classification(
 ) -> (AppleReceiptScan, crate::ReceivedLedgerSnapshot) {
     let mut scan = AppleReceiptScan {
         has_apple_receipt: false,
+        degraded: false,
         apple_by_coord: HashMap::new(),
     };
     let apple_hash = collection_ref_hash(&PhotoCollectionRef::default_apple_library());
@@ -313,6 +315,7 @@ pub(crate) fn scan_received_apple_classification(
                 }
             }
             if partial_error.is_some() {
+                scan.degraded = true;
                 return (
                     scan,
                     crate::ReceivedLedgerSnapshot::from_hashes(journal, HashSet::new()),
@@ -328,10 +331,13 @@ pub(crate) fn scan_received_apple_classification(
                 crate::ReceivedLedgerSnapshot::from_preloaded(journal, hashes, parsed, namespaces),
             )
         }
-        Err(_) => (
-            scan,
-            crate::ReceivedLedgerSnapshot::from_hashes(journal, HashSet::new()),
-        ),
+        Err(_) => {
+            scan.degraded = true;
+            (
+                scan,
+                crate::ReceivedLedgerSnapshot::from_hashes(journal, HashSet::new()),
+            )
+        }
     }
 }
 
