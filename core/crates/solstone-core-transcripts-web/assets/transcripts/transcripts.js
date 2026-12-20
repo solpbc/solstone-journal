@@ -2748,7 +2748,9 @@
       if (idx < 0) return;
       const nextIdx = idx + delta;
       if (nextIdx < 0 || nextIdx >= group.length) return;
-      selectSegment(group[nextIdx]);
+      const next = group[nextIdx];
+      const photos = browser?.active() && (activeTab || inFlightSegmentRequest?.tab) === 'image';
+      selectSegment(next, true, photos && next.types?.includes('image') ? 'image' : null);
     }
 
     function stackTimelineState(members) {
@@ -3403,6 +3405,8 @@
       const signal = currentSegmentAbort.signal;
       const segmentToken = seg.key;
 
+      // Move group navigation out of the pane before discarding its DOM.
+      if (browser?.active()) browser.resetFilm();
       // Clear old data, videos, tabs, and show loading message immediately
       stopAllAudioIn(panel);
       retargetUiState.clear();
@@ -9720,7 +9724,7 @@
 
     // What a read of the day drew from, to tell a changed day from the same one.
     function dayShape(data) {
-      return JSON.stringify([data.revision, data.audio || [], data.screen || [], data.segments || []]);
+      return JSON.stringify([data.revision, data.photo_groups || [], data.audio || [], data.screen || [], data.segments || []]);
     }
 
     // The owner is in the middle of something a redraw would disturb.
@@ -9811,6 +9815,7 @@
           resetSegmentSelection();
         }
         browser.sync('refresh');
+        updateMomentBar();
         if (changed) {
           if (replacement.location_only) selectLocationSegment(replacement, false);
           else selectSegment(replacement, false);

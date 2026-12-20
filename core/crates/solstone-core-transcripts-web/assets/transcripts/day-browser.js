@@ -340,9 +340,10 @@
       draw(true, seeking);
       (root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
     }
-    function open(r, keepMinute = false) {
+    function open(r, keepMinute = false, thumbnail = false) {
       if (r.event) return host.openBody(r.event);
-      const cue = cueFor(r);
+      const photo = thumbnail && r.seg.types?.includes('image');
+      const cue = photo ? null : cueFor(r);
       const minute = cue?.clock ? minutes(cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4)) : r.start;
       if (!current && inWindow(r, at, at + span) && cue?.clock && (minute < at || minute >= at + span)) {
         returnWindow = { at, cursor, scroll };
@@ -352,9 +353,8 @@
         if (!inWindow(r, at, at + span) || (cue?.clock && (minute < at || minute >= at + span))) position(minute);
         else cursor = Math.max(at, Math.min(at + span - 1, minute));
       }
-      if (mode === 'hours') mode = 'list';
       remember();
-      host.open(r.seg, cue?.tab, keepMinute ? null : cue?.clock);
+      host.open(r.seg, photo ? 'image' : cue?.tab, keepMinute ? null : cue?.clock);
       reading = true;
       writeAddress();
       reader.scrollTop = 0;
@@ -493,7 +493,7 @@
       stills.observe(img);
     }
     function tile(r, style, keep = false) {
-      const b = button('', () => open(r, keep), style);
+      const b = button('', () => open(r, keep, style === 'thumb'), style);
       if (choice(r)) b.setAttribute('aria-current', 'true');
       b.dataset.kind = r.kind;
       b.dataset.row = r.id;
@@ -522,6 +522,11 @@
         } else if (data?.incomplete || data?.state === 'failed') {
           words.append(element('small', 'by', host.stateLabel(r.seg) || render('missing')));
         }
+        // A generated description of a single still is available in the
+        // reader. Keep captions, stepped text and incomplete states visible.
+        const stillOnly = r.kind === 'image' && cue?.provenance === 'described'
+          && data.lines.length === 1 && data.state === 'ready' && !data.incomplete;
+        words.classList.toggle('tr-b-still-only', stillOnly);
         if (cue?.by) {
           const by = element('small', 'by', cue.by);
           if (style === 'row') label.append(by);
@@ -740,14 +745,22 @@
     // Keep the same navigation controls in both layouts. Put them back
     // beside the tabs when the selected picture or its pane goes away.
     function resetFilm() {
+      const focus = document.activeElement;
+      const inside = momentBar.contains(focus);
       films.replaceChildren();
       if (tabs?.parentElement === reader && momentBar.parentElement !== reader) tabs.before(momentBar);
+      if (inside && !momentBar.hidden) {
+        const control = momentBar.contains(focus) ? focus : momentBar.querySelector('button:not(:disabled)');
+        control?.focus({ preventScroll: true });
+      }
     }
     function placeFilm() {
+      const focus = document.activeElement;
       const shot = reader.querySelector('#tr-tabpanel-image.active .tr-entry-photo .tr-entry-shot-open');
       if (shot && films.childElementCount) {
         if (shot.nextElementSibling !== momentBar) shot.after(momentBar);
       } else if (tabs?.parentElement === reader && momentBar.parentElement !== reader) tabs.before(momentBar);
+      if (momentBar.contains(focus) && document.activeElement !== focus) focus.focus({ preventScroll: true });
       const chosen = films.querySelector('[aria-current="true"]');
       if (chosen) films.scrollLeft = chosen.offsetLeft - (films.clientWidth - chosen.offsetWidth) / 2;
     }
@@ -1000,7 +1013,7 @@
       weekRead?.abort();
       dialog.close();
     });
-    return { sync, placeFilm, active: () => active, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
+    return { sync, resetFilm, placeFilm, active: () => active, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
   }
 
   window.TranscriptBrowser = { mount };

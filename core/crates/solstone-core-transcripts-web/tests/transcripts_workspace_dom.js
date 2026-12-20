@@ -5127,7 +5127,7 @@ test('the day browser keeps photo groups scoped to visible members on the same s
     photo_groups: [{ stream: 'import.image', members: [...frames, { key: '114700_0' }] }],
   };
   const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=previews&from=660',
-    'analyzed', false, null, { dayAnswer: () => Promise.resolve({ ok: true, status: 200,
+    'analyzed', false, null, { journalClock: clockAt(), dayAnswer: () => Promise.resolve({ ok: true, status: 200,
       json: async () => JSON.parse(JSON.stringify(live)) }) });
   assert.strictEqual(env.doc.querySelectorAll('.tr-b-sheet').length, 1);
   assert.strictEqual(env.doc.querySelectorAll('.tr-b-sheet img').length, 2);
@@ -5142,6 +5142,19 @@ test('the day browser keeps photo groups scoped to visible members on the same s
   env.doc.querySelectorAll('.tr-b-views button')[2].dispatchEvent({ type: 'click' });
   assert.strictEqual(env.doc.querySelectorAll('.tr-b-hour').length, 24);
   assert.strictEqual(film().length, 2);
+  const refresh = async () => {
+    for (const callback of env.intervals.values()) callback();
+    await new Promise(r => setTimeout(r, 20));
+  };
+  live.photo_groups = [];
+  await refresh();
+  assert.strictEqual(film().length, 0);
+  assert.ok(env.doc.getElementById('trMomentBar').hidden);
+  live.photo_groups = [{ stream: 'import.image', members: frames }];
+  await refresh();
+  assert.strictEqual(film().length, 2);
+  assert.ok(!env.doc.getElementById('trMomentBar').hidden);
+  assert.ok(env.doc.getElementById('trMomentNext').disabled);
   env.doc.querySelector('.tr-b-back').dispatchEvent({ type: 'click' });
   assert.strictEqual(film().length, 0);
 });
