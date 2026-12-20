@@ -88,9 +88,9 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e6d697373696e67 = dies
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e7265717569726564 = wähle, wo dein Journal liegt
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e636c61696d6564 = setup has already started in the solstone app. open it to finish.
+m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e636c61696d6564 = die Ersteinrichtung hat in der solstone-App bereits begonnen. öffne die App, um die Ersteinrichtung abzuschließen.
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6469736d697373 = couldn't skip app setup. quit and reopen the journal app to check setup.
+m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6469736d697373 = die App-Ersteinrichtung konnte nicht übersprungen werden. beende die Journal-App und öffne sie erneut, um die Ersteinrichtung zu prüfen.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6661696c6564 = in der solstone-App ließ sich nicht fortfahren. versuch es noch einmal.
 
@@ -198,9 +198,9 @@ m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e7469746c65 = Kopplung
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e = Ort
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e63686f696365 = to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices.
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e63686f696365 = um das Journal zu wechseln, schließe die Ersteinrichtung in der solstone-App ab oder überspringe diesen Schritt. du kannst die App später unter Geräte koppeln.
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e6469736d697373 = skip app setup
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e6469736d697373 = App-Ersteinrichtung überspringen
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d = die Ersteinrichtung stoppt.
 

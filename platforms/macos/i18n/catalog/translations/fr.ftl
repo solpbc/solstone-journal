@@ -486,9 +486,9 @@ journal.mac.window.model.stopped = arrêté
 journal.mac.window.model.unknown = inconnu
 
 journal.mac.window.model.updates = mises à jour
-journal.mac.setup.handoff.choice = pour changer de journal, termine la configuration dans l’app { $product } ou passe cette étape. tu pourras associer l’app plus tard dans appareils.
+journal.mac.setup.handoff.choice = pour changer de journal, termine la configuration dans l’app { $product } ou passe cette étape. tu pourras associer l’app plus tard dans les appareils.
 journal.mac.setup.handoff.claimed = la configuration a déjà commencé dans l’app { $product }. ouvre-la pour terminer.
 journal.mac.setup.handoff.dismiss = passer la configuration de l’app
 journal.mac.setup.handoff.dismiss.failed = impossible de passer la configuration de l’app. quitte et rouvre l’app journal pour vérifier la configuration.
-journal.mac.setup.handoff.later = tu pourras associer l’app { $product } plus tard dans appareils.
+journal.mac.setup.handoff.later = tu pourras associer l’app { $product } plus tard dans les appareils.
 journal.mac.setup.handoff.locked = termine la configuration dans l’app { $product } avant de changer de journal.

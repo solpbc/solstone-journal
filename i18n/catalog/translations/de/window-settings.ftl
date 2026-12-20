@@ -5965,9 +5965,9 @@ journal.window.sources.lunchmoney.error.selection = wähle mindestens ein verfü
 
 journal.window.sources.lunchmoney.error.changed = dieses Token gehört zu einem anderen Budget. prüfe es und versuch es noch einmal.
 
-journal.window.sources.lunchmoney.error.limited = Lunch Money hat dein Journal gebeten zu warten. versuche es in ein paar Minuten erneut.
+journal.window.sources.lunchmoney.error.limited = Lunch Money hat dein Journal gebeten zu warten. versuch es in ein paar Minuten noch einmal.
 
-journal.window.sources.lunchmoney.error.failed = die Prüfung wurde nicht abgeschlossen. prüfe deine Verbindung und versuche es erneut.
+journal.window.sources.lunchmoney.error.failed = die Prüfung wurde nicht abgeschlossen. prüfe deine Verbindung und versuch es noch einmal.
 
 journal.window.sources.ha.name = Home Assistant
 
@@ -8176,7 +8176,7 @@ journal.window.settings.ocr.packs.meta.not.installed.manual = automatische Downl
 journal.window.settings.ocr.packs.meta.removed = automatische Downloads bringen sie nicht zurück, es sei denn, du lädst sie hier herunter (etwa { $size }). ohne sie sind neuer Bildschirmtext und gescannte PDFs in { $language } nicht zuverlässig durchsuchbar.
 journal.window.settings.ocr.packs.meta.shared.journal = diese Dateien werden auch von einem anderen Journal auf dem Computer deines Journals genutzt.
 journal.window.settings.ocr.packs.meta.waiting.metered = verbinde ihn mit einem nicht getakteten Netzwerk und wähle hier "herunterladen", oder wähle jetzt "trotzdem herunterladen". bis dahin sind neuer Bildschirmtext und gescannte PDFs in { $language } nicht zuverlässig durchsuchbar.
-journal.window.settings.ocr.packs.notices.origin = diese Dateien werden von updates.solstone.app heruntergeladen, betrieben von sol pbc; diese Anfragen hinterlassen dieselbe Art von Protokollen wie der Besuch jeder anderen Website. es werden keine Bildschirme, PDFs oder Journal-Kennungen gesendet.
+journal.window.settings.ocr.packs.notices.origin = diese Dateien werden von updates.solstone.app heruntergeladen, betrieben von sol pbc; diese Anfragen hinterlassen dieselbe Art von Protokollen wie der Besuch einer beliebigen Website. es werden keine Bildschirme, PDFs oder Journal-Kennungen gesendet.
 journal.window.settings.ocr.packs.notices.region.label = Namensnennung und Lizenzen für { $language }
 journal.window.settings.ocr.packs.receipt.cancelled = Download abgebrochen. automatische Downloads sind für Bildschirm- und PDF-Text in { $language } in diesem Journal ausgeschaltet.
 journal.window.settings.ocr.packs.receipt.download.started = Download der Bildschirm- und PDF-Textdateien für { $language } auf dem Computer deines Journals gestartet.

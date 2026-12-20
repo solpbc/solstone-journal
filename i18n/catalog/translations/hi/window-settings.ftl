@@ -5381,7 +5381,7 @@ journal.window.sources.lunchmoney.history = आपके चुने हुए 
 
 journal.window.sources.lunchmoney.cash = नकद
 
-journal.window.sources.lunchmoney.synced = सिंक किया गया
+journal.window.sources.lunchmoney.synced = सिंक हो गया
 
 journal.window.sources.lunchmoney.manual = मैन्युअल
 
@@ -7562,7 +7562,7 @@ journal.window.settings.ocr.packs.meta.not.installed.auto = आपके जर�
 journal.window.settings.ocr.packs.meta.not.installed.manual = इस जर्नल के लिए अपने आप डाउनलोड बंद हैं। इन्हें डाउनलोड करें ताकि नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF खोजे जा सकें।
 journal.window.settings.ocr.packs.meta.removed = जब तक आप इन्हें यहाँ डाउनलोड न करें, अपने आप डाउनलोड इन्हें वापस नहीं लाएँगे (करीब { $size })। इनके बिना, नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
 journal.window.settings.ocr.packs.meta.shared.journal = आपके जर्नल के कंप्यूटर पर एक दूसरा जर्नल भी इन फ़ाइलों का इस्तेमाल करता है।
-journal.window.settings.ocr.packs.meta.waiting.metered = इसे बिना डेटा सीमा वाले नेटवर्क से जोड़कर यहाँ "डाउनलोड करें" चुनें, या अभी "फिर भी डाउनलोड करें" चुनें। तब तक नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
+journal.window.settings.ocr.packs.meta.waiting.metered = इसे डेटा इस्तेमाल न मापने वाले नेटवर्क से जोड़कर यहाँ "डाउनलोड करें" चुनें, या अभी "फिर भी डाउनलोड करें" चुनें। तब तक नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
 journal.window.settings.ocr.packs.notices.origin = ये फ़ाइलें updates.solstone.app से डाउनलोड होती हैं, जो sol pbc के संचालन में है; इन अनुरोधों से वैसे ही लॉग बनते हैं जैसे किसी भी वेबसाइट पर जाने से बनते हैं। कोई स्क्रीन, PDF या जर्नल पहचानकर्ता नहीं भेजा जाता।
 journal.window.settings.ocr.packs.notices.region.label = { $language } श्रेय और लाइसेंस
 journal.window.settings.ocr.packs.receipt.cancelled = डाउनलोड रद्द किया गया। इस जर्नल में { $language } स्क्रीन और PDF टेक्स्ट के लिए अपने आप डाउनलोड बंद हैं।
@@ -7570,15 +7570,15 @@ journal.window.settings.ocr.packs.receipt.download.started = आपके जर
 journal.window.settings.ocr.packs.receipt.ready = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें तैयार हैं।
 journal.window.settings.ocr.packs.receipt.removed.deferred = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद कर दिया गया। अगली बार जर्नल रीस्टार्ट होने पर आपके जर्नल का कंप्यूटर यह जगह खाली कर देगा।
 journal.window.settings.ocr.packs.receipt.removed.freed = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें हटाई गईं और आपके जर्नल के कंप्यूटर पर करीब { $reclaimable } जगह खाली हुई।
-journal.window.settings.ocr.packs.receipt.removed.shared = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद कर दिया गया (0 MB खाली)।
-journal.window.settings.ocr.packs.receipt.removed.shared.journal = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद कर दिया गया (0 MB खाली; आपके जर्नल के कंप्यूटर पर कोई दूसरा जर्नल अब भी साझा { $pack_size } फ़ाइलों का इस्तेमाल करता है)।
+journal.window.settings.ocr.packs.receipt.removed.shared = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद कर दिया गया (0 MB जगह खाली हुई)।
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद कर दिया गया (0 MB जगह खाली हुई; आपके जर्नल के कंप्यूटर पर कोई दूसरा जर्नल अब भी साझा { $pack_size } फ़ाइलों का इस्तेमाल करता है)।
 journal.window.settings.ocr.packs.remove.confirm.commit = { $language } फ़ाइलें हटाएँ
 journal.window.settings.ocr.packs.remove.confirm.frees = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें हटाता है और आपके जर्नल के कंप्यूटर पर करीब { $reclaimable } जगह खाली करता है।
 journal.window.settings.ocr.packs.remove.confirm.keep = { $language } फ़ाइलें रखें
 journal.window.settings.ocr.packs.remove.confirm.opt.out = जब तक आप यहाँ "डाउनलोड करें" न चुनें, अपने आप डाउनलोड इन्हें फिर से इंस्टॉल नहीं करेंगे। इनके बिना, नए { $language } स्क्रीन टेक्स्ट और स्कैन किए गए PDF भरोसेमंद ढंग से खोजे नहीं जा सकेंगे।
 journal.window.settings.ocr.packs.remove.confirm.safe = आपकी स्क्रीन, PDF और पहले से मौजूद खोजने योग्य टेक्स्ट बिना किसी बदलाव के बने रहेंगे।
-journal.window.settings.ocr.packs.remove.confirm.shared.generic = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद करता है (0 MB खाली)।
-journal.window.settings.ocr.packs.remove.confirm.shared.journal = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद करता है। साझा { $pack_size } फ़ाइलें डिस्क पर बनी रहती हैं (0 MB खाली), क्योंकि आपके जर्नल के कंप्यूटर पर कोई दूसरा जर्नल अब भी इनका इस्तेमाल करता है।
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद करता है (0 MB जगह खाली होगी)।
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = इस जर्नल के लिए { $language } स्क्रीन और PDF टेक्स्ट बंद करता है। साझा { $pack_size } फ़ाइलें डिस्क पर बनी रहती हैं (0 MB जगह खाली होगी), क्योंकि आपके जर्नल के कंप्यूटर पर कोई दूसरा जर्नल अब भी इनका इस्तेमाल करता है।
 journal.window.settings.ocr.packs.remove.confirm.title = { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें हटाएँ?
 journal.window.settings.ocr.packs.state.downloading = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें डाउनलोड हो रही हैं ({ $total } में से { $received })।
 journal.window.settings.ocr.packs.state.downloading.preparing = आपके जर्नल के कंप्यूटर पर { $language } स्क्रीन और PDF टेक्स्ट फ़ाइलें तैयार हो रही हैं…

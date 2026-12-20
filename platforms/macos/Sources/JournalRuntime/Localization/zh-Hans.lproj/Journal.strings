@@ -382,21 +382,21 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e</key>
 	<string>回到 ⁨%1$@⁩ 里的 journal</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365</key>
-	<string>to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices.</string>
+	<string>要切换 journal，先在 solstone 应用中完成首次设置，或跳过该步骤。之后你可以在“设备”中配对该应用。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564</key>
-	<string>setup has already started in the solstone app. open it to finish.</string>
+	<string>首次设置已在 solstone 应用中开始。打开该应用完成设置。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570</key>
 	<string>solstone 应用正在完成另一次首次设置。在该应用中完成那次设置，或在此处打开这个 journal。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373</key>
-	<string>skip app setup</string>
+	<string>跳过应用设置</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564</key>
-	<string>couldn't skip app setup. quit and reopen the journal app to check setup.</string>
+	<string>无法跳过应用设置。退出并重新打开 journal 应用，查看首次设置。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67</key>
 	<string>solstone 应用已经连接到一个 journal。打开 solstone 应用以更改这个连接，或在这里打开这个 journal。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572</key>
-	<string>you can pair the solstone app later in devices.</string>
+	<string>之后你可以在“设备”中配对 solstone 应用。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564</key>
-	<string>finish setup in the solstone app before changing journals.</string>
+	<string>切换 journal 前，先在 solstone 应用中完成首次设置。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6e6f742e64656c697665726564</key>
 	<string>无法在 solstone 应用中继续首次设置。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>

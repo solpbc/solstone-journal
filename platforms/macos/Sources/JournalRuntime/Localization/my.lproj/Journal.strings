@@ -382,21 +382,21 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e</key>
 	<string>⁨%1$@⁩ ထဲရှိ ဂျာနယ်သို့ ပြန်သွား</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365</key>
-	<string>to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices.</string>
+	<string>ဂျာနယ် ပြောင်းရန် solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ သို့မဟုတ် ထိုအဆင့်ကို ကျော်ပါ။ အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564</key>
-	<string>setup has already started in the solstone app. open it to finish.</string>
+	<string>solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု စတင်ပြီးဖြစ်သည်။ အပြီးသတ်ရန် အက်ပ်ကို ဖွင့်ပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570</key>
 	<string>solstone အက်ပ်တွင် အခြား ကနဦး စီစဉ်သတ်မှတ်မှုတစ်ခုကို အပြီးသတ်နေပြီ။ ထိုနေရာတွင် အပြီးသတ်ပါ၊ သို့မဟုတ် ဤဂျာနယ်ကို ဤနေရာတွင် ဖွင့်ပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373</key>
-	<string>skip app setup</string>
+	<string>အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှု ကျော်</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564</key>
-	<string>couldn't skip app setup. quit and reopen the journal app to check setup.</string>
+	<string>အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှုကို ကျော်မရပါ။ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးရန် ဂျာနယ်အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67</key>
 	<string>solstone အက်ပ်သည် ဂျာနယ်တစ်ခုနှင့် ချိတ်ဆက်ထားပြီးဖြစ်သည်။ ချိတ်ဆက်မှု ပြောင်းရန် solstone အက်ပ်ကို ဖွင့်ပါ၊ သို့မဟုတ် ဤဂျာနယ်ကို ဤနေရာတွင် ဖွင့်ပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572</key>
-	<string>you can pair the solstone app later in devices.</string>
+	<string>solstone အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564</key>
-	<string>finish setup in the solstone app before changing journals.</string>
+	<string>ဂျာနယ် မပြောင်းမီ solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6e6f742e64656c697665726564</key>
 	<string>solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု ဆက်လုပ်မရပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>

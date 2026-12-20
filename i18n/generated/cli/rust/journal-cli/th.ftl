@@ -2754,7 +2754,7 @@ m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e61626f75742e636170 = 
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e6865616c746879 = งานดำเนินตามเวลาที่คาดไว้
 
-m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974 = thinking failed several times. your journal is waiting a few minutes before it tries again.
+m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974 = การคิดไม่สำเร็จหลายครั้ง journal ของคุณกำลังรออีกไม่กี่นาทีก่อนลองอีกครั้ง
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e7374617475732e756e617661696c61626c65 = ไม่มีข้อมูลสถานะตัวควบคุม
 
@@ -3192,9 +3192,9 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e73746174652e6e6f742e61637469766
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e7573616765 = usage: { "solstone journal config [-h] {show,journal} ..." }{ "\u000a" }{ "       " }{ "solstone journal config journal PATH [--move | --switch | --force] [--yes | --dry-run]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = move { $path } aside, then run '{ "solstone journal setup" }'
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = ย้าย { $path } ออกไปไว้ที่อื่น แล้วรัน "{ "solstone journal setup" }"
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: refused: { $wrapper } is not a managed wrapper (run '{ "solstone journal setup" }' to install the wrapper first)
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: ถูกปฏิเสธ: { $wrapper } ไม่ใช่ตัวครอบคำสั่งที่จัดการให้ (รัน "{ "solstone journal setup" }" เพื่อติดตั้งตัวครอบคำสั่งก่อน)
 
 m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e6275696c642e62756e646c652e62726f777365722e736368656d612e62797465732e64697665726765642e66726f6d = contract: ไบต์ของสคีมาเบราว์เซอร์ไม่ตรงกับ { "solstone-core-ingest-contract" }
 
@@ -7700,7 +7700,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e66696e616c697a6564 = ตั�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c70 = usage: { "solstone journal init [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }ตั้งค่า journal ใหม่จากเทอร์มินัลโดยไม่ต้องเปิดเบราว์เซอร์{ "\u000a" }{ "\u000a" }คำสั่งย่อย:{ "\u000a" }  { "status" }    แสดงความคืบหน้าการตั้งค่าปัจจุบันและเครื่องหมาย{ "\u000a" }  { "mark [--regenerate]" }      แสดงหรือสร้างเครื่องหมายที่เสนอใหม่{ "\u000a" }  { "lock <proposal-id>" }      ล็อกเครื่องหมายที่เสนออย่างถาวร{ "\u000a" }  { "thinking <choice>" }  บันทึกตัวเลือกการคิด ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  เสร็จสิ้นการตั้งค่า (ไม่บังคับ { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }ตัวเลือกการคิด:{ "\u000a" }  { "local" }         รันโมเดลบนคอมพิวเตอร์เครื่องนี้{ "\u000a" }  { "byo" }           ใช้โมเดลของคุณเอง{ "\u000a" }  { "confidential" }  ใช้ confidential processing{ "\u000a" }  { "later" }         เลือกภายหลัง{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }  { "--accept-mark" }      ล็อกเครื่องหมายที่เสนอในปัจจุบันหรือที่สร้างใหม่{ "\u000a" }  { "--proposal-id <id>" }  ล็อกรหัสข้อเสนอที่ระบุ{ "\u000a" }  { "--thinking <choice>" }     เลือกการคิด ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     กำหนดชื่อเขตเวลาแบบ IANA{ "\u000a" }  { "--json" }             แสดงผลเป็นข้อมูลที่เครื่องอ่านได้
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }set up a new journal from the terminal without opening a browser.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    show current setup progress, name, and mark{ "\u000a" }  { "name <name>" }      save the name your journal uses for you{ "\u000a" }  { "mark [--regenerate]" }      show or regenerate a mark proposal{ "\u000a" }  { "lock <proposal-id>" }      permanently lock the proposed mark{ "\u000a" }  { "thinking <choice>" }  save a thinking choice ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  finish setup (optional { "--name <name>" }, { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         run a model on this computer{ "\u000a" }  { "byo" }           use your own model{ "\u000a" }  { "confidential" }  use confidential processing{ "\u000a" }  { "later" }         choose later{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--name <name>" }          set the name your journal uses for you{ "\u000a" }  { "--accept-mark" }      lock the current or newly generated mark proposal{ "\u000a" }  { "--proposal-id <id>" }  lock a specific proposal ID{ "\u000a" }  { "--thinking <choice>" }     choose thinking ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     set an IANA time zone name{ "\u000a" }  { "--json" }             print machine-readable output
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }ตั้งค่า journal ใหม่จากเทอร์มินัลโดยไม่ต้องเปิดเบราว์เซอร์{ "\u000a" }{ "\u000a" }คำสั่งย่อย:{ "\u000a" }  { "status" }    แสดงความคืบหน้าการตั้งค่าปัจจุบัน ชื่อ และเครื่องหมาย{ "\u000a" }  { "name <name>" }      บันทึกชื่อที่ journal ใช้เรียกคุณ{ "\u000a" }  { "mark [--regenerate]" }      แสดงหรือสร้างเครื่องหมายที่เสนอใหม่{ "\u000a" }  { "lock <proposal-id>" }      ล็อกเครื่องหมายที่เสนออย่างถาวร{ "\u000a" }  { "thinking <choice>" }  บันทึกตัวเลือกการคิด ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  เสร็จสิ้นการตั้งค่า (ไม่บังคับ { "--name <name>" } { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }ตัวเลือกการคิด:{ "\u000a" }  { "local" }         รันโมเดลบนคอมพิวเตอร์เครื่องนี้{ "\u000a" }  { "byo" }           ใช้โมเดลของคุณเอง{ "\u000a" }  { "confidential" }  ใช้ confidential processing{ "\u000a" }  { "later" }         เลือกภายหลัง{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }  { "--name <name>" }          กำหนดชื่อที่ journal ใช้เรียกคุณ{ "\u000a" }  { "--accept-mark" }      ล็อกเครื่องหมายที่เสนอในปัจจุบันหรือที่สร้างใหม่{ "\u000a" }  { "--proposal-id <id>" }  ล็อกรหัสข้อเสนอที่ระบุ{ "\u000a" }  { "--thinking <choice>" }     เลือกการคิด ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     กำหนดชื่อเขตเวลาแบบ IANA{ "\u000a" }  { "--json" }             แสดงผลเป็นข้อมูลที่เครื่องอ่านได้
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564 = เครื่องหมายของ journal ของคุณถูกล็อกแล้ว จึงสร้างใหม่ไม่ได้
 
@@ -7710,19 +7710,19 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b6564 = ล�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b65642e6d69736d61746368 = เครื่องหมายของ journal ของคุณถูกล็อกไว้กับรหัสอื่นแล้ว ({ $current })
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = enter your name as plain text.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = ป้อนชื่อของคุณเป็นข้อความธรรมดา
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = enter a name, not a file path.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = ป้อนชื่อ ไม่ใช่พาธไฟล์
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = ป้อนชื่อที่คุณใช้เรียกตัว ไม่ใช่ป้ายกำกับทั่วไป journal ของคุณใช้ชื่อนี้เพื่อแยกคุณออกจากคนอื่น
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = enter the name you want your journal to use.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = ป้อนชื่อที่คุณต้องการให้ journal ใช้
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = saved name: { $name }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = บันทึกชื่อแล้ว: { $name }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b = เครื่องหมายของ journal ของคุณยังไม่ถูกล็อก ส่ง { "--accept-mark" } หรือ { "--proposal-id <id>" } หรือรัน { "solstone journal init mark" } ก่อน
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = no name is confirmed yet. pass { "--name <name>" } or run { "solstone journal init name <name>" } first.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = ยังไม่ได้ยืนยันชื่อ ส่งค่า { "--name <name>" } หรือรัน { "solstone journal init name <name>" } ก่อน
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e7468696e6b696e67 = ยังไม่มีตัวเลือกการคิดที่บันทึกไว้ ส่ง { "--thinking <local|byo|confidential|later>" }
 
@@ -7732,9 +7732,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b = ล�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b2e696e76616c6964 = ป้อน { "l" } เพื่อล็อก { "r" } เพื่อสร้างใหม่ หรือ { "q" } เพื่อออก
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = your name [{ $default }] (press Enter to keep):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = ชื่อของคุณ [{ $default }] (กด Enter เพื่อใช้ค่านี้):
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = your name (first name, or what you go by):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = ชื่อของคุณ (ชื่อตัว หรือชื่อที่คุณใช้เรียก):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e7468696e6b696e67 = เลือกการคิด ({ "local" }, { "byo" }, { "confidential" }, { "later" }):
 
@@ -7752,11 +7752,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564 = เครื่องหมาย: ยังไม่ได้ตั้งค่า
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = Name: { $name }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = ชื่อ: { $name }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = Name: not confirmed yet (suggested: { $name })
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = ชื่อ: ยังไม่ได้ยืนยัน (แนะนำ: { $name })
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = Name: not set yet
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = ชื่อ: ยังไม่ได้ตั้งค่า
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70656e64696e67 = การตั้งค่า: ยังไม่เสร็จ
 
@@ -7782,7 +7782,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e666c6167732e636f6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e696e76616c69642e7468696e6b696e67 = ไม่รู้จักตัวเลือกการคิด "{ $choice }" ตัวเลือกที่ใช้ได้: { "local" }, { "byo" } (โมเดลของคุณเอง) { "confidential" } (confidential processing) หรือ { "later" }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = pass a name after { "solstone journal init name" } (for example: { "solstone journal init name Ada" }).
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = ระบุชื่อต่อท้าย { "solstone journal init name" } (เช่น: { "solstone journal init name Ada" })
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e70726f706f73616c = ส่งรหัสข้อเสนอจาก { "solstone journal init mark" }
 
@@ -10056,7 +10056,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365 = พักการทำงานของอุปกรณ์ที่เชื่อมโยง (ยังใช้ไม่ได้)
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = open a served journal in your browser
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = เปิด journal ที่ให้บริการอยู่ในเบราว์เซอร์ของคุณ
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972 = เริ่มลิงก์จับคู่ แสดงข้อมูลยืนยันตัวตนพร้อมใช้เพื่อเข้าร่วม และเลือกให้รอได้
 
@@ -10532,27 +10532,27 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e726571756
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765 = ระบุคำสองคำของเครื่องหมายของ journal ของคุณ เช่น { "--mark \"bramble quokka\"" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: error: { $error }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: ข้อผิดพลาด: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = couldn't get a browser link from { "solstone link serve" }. try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = รับลิงก์เบราว์เซอร์จาก { "solstone link serve" } ไม่ได้ ลองอีกครั้ง{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }Open your served journal in your browser.{ "\u000a" }{ "\u000a" }positional arguments:{ "\u000a" }{ "  PATH" }{ "             " }Page to open (default: { "/" }){ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }เปิด journal ที่ให้บริการอยู่ในเบราว์เซอร์ของคุณ{ "\u000a" }{ "\u000a" }อาร์กิวเมนต์ตามตำแหน่ง:{ "\u000a" }{ "  PATH" }{ "             " }หน้าที่จะเปิด (ค่าเริ่มต้น: { "/" }){ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help" }{ "     " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  --label LABEL" }{ "  " }ป้ายชื่อชุดลิงก์ (ค่าเริ่มต้นคือลิงก์เดียวที่จับคู่แล้ว){ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = open this link in your browser within 30 seconds. it works once:{ "\u000a" }{ $url }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = เปิดลิงก์นี้ในเบราว์เซอร์ของคุณภายใน 30 วินาที ลิงก์นี้ใช้ได้ครั้งเดียว:{ "\u000a" }{ $url }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = open this link in your browser:{ "\u000a" }{ $url }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = เปิดลิงก์นี้ในเบราว์เซอร์ของคุณ:{ "\u000a" }{ $url }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = this link is being served by an older version. restart { "solstone link serve" }, then try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = ลิงก์นี้ให้บริการโดยเวอร์ชันเก่ากว่า เริ่ม { "solstone link serve" } ใหม่ แล้วลองอีกครั้ง{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = opened your journal in your browser.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = เปิด journal ของคุณในเบราว์เซอร์แล้ว{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } must start with { "/" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } ต้องขึ้นต้นด้วย { "/" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = this link isn't being served. start it with { "solstone link serve" }, then try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = ยังไม่ได้เปิดให้บริการลิงก์นี้ เริ่มด้วย { "solstone link serve" } แล้วลองอีกครั้ง{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = couldn't confirm that your account is serving this link, so no browser link was requested.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = ยืนยันไม่ได้ว่าบัญชีของคุณกำลังให้บริการลิงก์นี้ จึงไม่ได้ร้องขอลิงก์เบราว์เซอร์{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: error: { $error }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: ข้อผิดพลาด: { $error }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564 = จับคู่ไม่สำเร็จ: ช่วงเวลาจับคู่ปิดหรือหมดอายุแล้ว สร้างรหัสจับคู่ใหม่แล้วลองอีกครั้ง
 
@@ -10602,9 +10602,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964 = ข้อมูลยืนยันตัวตนของลิงก์ไม่ถูกต้อง รัน { "solstone link join" } ก่อน { "solstone link serve" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = couldn't create the private endpoint for this link, so { "solstone link serve" } didn't start. try again in a moment.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = สร้างเอนด์พอยต์ส่วนตัวสำหรับลิงก์นี้ไม่ได้ จึงไม่ได้เริ่ม { "solstone link serve" } ลองอีกครั้งในอีกสักครู่
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = another { "solstone link serve" } is already running for this link. stop it, then try again.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = มี { "solstone link serve" } อีกตัวทำงานอยู่สำหรับลิงก์นี้แล้ว หยุดตัวนั้น แล้วลองอีกครั้ง
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374 = กำลังส่งต่อ { "127.0.0.1:" }{ $port } -> { $mark } ผ่านการเชื่อมต่อโดยตรง{ "\u000a" }
 
@@ -10618,7 +10618,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c617
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564 = กำลังส่งต่อ { "127.0.0.1:" }{ $port } -> journal ของคุณผ่านรีเลย์เท่านั้น{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "         " }Link bundle label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback port to serve on (default: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Override the relay { "URL" }{ "\u000a" }{ "  --direct" }{ "              " }Direct only: reach the journal through a direct{ "\u000a" }{ "                        " }connection, never the relay. use when your journal is{ "\u000a" }{ "                        " }reachable directly (same network/vpn) to avoid relay{ "\u000a" }{ "                        " }dependency.{ "\u000a" }{ "  --relay-only" }{ "          " }Relay only: reach the journal through the relay,{ "\u000a" }{ "                        " }never a direct connection. use when direct connections{ "\u000a" }{ "                        " }must not be attempted, even if your journal is reachable{ "\u000a" }{ "                        " }locally.{ "\u000a" }{ "  --open" }{ "                " }Open access: any account on this computer can use{ "\u000a" }{ "                        " }the port. without it, { "solstone link serve" }{ "\u000a" }{ "                        " }answers only your account: { "solstone" } commands{ "\u000a" }{ "                        " }through the private endpoint, and your browser{ "\u000a" }{ "                        " }through { "solstone link open" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help" }{ "            " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  --label LABEL" }{ "         " }ป้ายชื่อชุดลิงก์{ "\u000a" }{ "  --port PORT" }{ "           " }พอร์ต loopback สำหรับให้บริการ (ค่าเริ่มต้น: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }ใช้ค่าแทน { "URL" } ของรีเลย์{ "\u000a" }{ "  --direct" }{ "              " }โดยตรงเท่านั้น: เชื่อมต่อกับ journal ผ่านการเชื่อมต่อ{ "\u000a" }{ "                        " }โดยตรง ไม่ผ่านรีเลย์ ใช้เมื่อเชื่อมต่อกับ journal{ "\u000a" }{ "                        " }ได้โดยตรง (เครือข่ายเดียวกัน/vpn) เพื่อเลี่ยงการพึ่งพา{ "\u000a" }{ "                        " }รีเลย์{ "\u000a" }{ "  --relay-only" }{ "          " }รีเลย์เท่านั้น: เชื่อมต่อกับ journal ผ่านรีเลย์{ "\u000a" }{ "                        " }ไม่ใช้การเชื่อมต่อโดยตรง ใช้เมื่อต้องไม่พยายามเชื่อมต่อ{ "\u000a" }{ "                        " }โดยตรง แม้จะเชื่อมต่อกับ journal ภายในเครื่องได้{ "\u000a" }{ "                        " }ก็ตาม{ "\u000a" }{ "  --open" }{ "                " }เปิดการเข้าถึง: บัญชีใดก็ได้บนคอมพิวเตอร์เครื่องนี้{ "\u000a" }{ "                        " }ใช้พอร์ตได้ หากไม่ระบุ { "solstone link serve" }{ "\u000a" }{ "                        " }จะตอบสนองเฉพาะบัญชีของคุณ: คำสั่ง { "solstone" }{ "\u000a" }{ "                        " }ผ่านเอนด์พอยต์ส่วนตัว และเบราว์เซอร์ของคุณ{ "\u000a" }{ "                        " }ผ่าน { "solstone link open" }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = ชุดข้อมูลลิงก์นี้ไม่มีรหัส journal จึงระบุชื่อไม่ได้ รัน { "solstone link join" } อีกครั้ง{ "\u000a" }
 
@@ -10628,7 +10628,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765 = { "--port" } ต้องอยู่ระหว่าง 1 ถึง 65535
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = this port answers only your account. to open your journal in a browser, run { "solstone link open" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = พอร์ตนี้ตอบสนองเฉพาะบัญชีของคุณ หากต้องการเปิด journal ในเบราว์เซอร์ ให้รัน { "solstone link open" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65 = ใช้รันไทม์ลิงก์แบบเนทีฟไม่ได้ ติดตั้ง { "solstone-core" } ใหม่แล้วลองอีกครั้ง
 
@@ -10654,9 +10654,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179 = พบ
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574 = { "\u000a" }{ "\u000a" }หากเพิ่งรีเซ็ต journal ของคุณ ให้จับคู่อุปกรณ์นี้อีกครั้ง
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Access: any account on this computer; private endpoint at { $endpoint }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = การเข้าถึง: บัญชีใดก็ได้บนคอมพิวเตอร์เครื่องนี้ เอนด์พอยต์ส่วนตัวที่ { $endpoint }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = Access: only your account, at { $endpoint }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = การเข้าถึง: เฉพาะบัญชีของคุณ ที่ { $endpoint }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72 = { "solstone link status" }: ข้อผิดพลาด: { $error }{ "\u000a" }
 
@@ -10670,7 +10670,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564 = สถานะ: หยุดแล้ว{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Status: unverified: something is at its private endpoint, but it couldn't be confirmed as yours{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = สถานะ: ยังไม่ยืนยัน: มีบางอย่างอยู่ที่เอนด์พอยต์ส่วนตัว แต่ยืนยันไม่ได้ว่าเป็นของคุณ{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72 = usage: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "solstone link status" }: ข้อผิดพลาด: { $error }{ "\u000a" }
 

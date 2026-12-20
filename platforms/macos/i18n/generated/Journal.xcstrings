@@ -12386,7 +12386,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+            "value": "um das Journal zu wechseln, schließe die Ersteinrichtung in der solstone-App ab oder überspringe diesen Schritt. du kannst die App später unter Geräte koppeln."
           }
         },
         "en-US": {
@@ -12398,49 +12398,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+            "value": "para cambiar de diario, termina la configuración inicial en la app de solstone u omite ese paso. puedes vincular la app más tarde en dispositivos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+            "value": "pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans les appareils."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+            "value": "जर्नल बदलने के लिए, solstone ऐप में सेटअप पूरा करें या वह चरण छोड़ें। बाद में \"डिवाइस\" में ऐप की जोड़ी बनाई जा सकती है।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+            "value": "per cambiare diario, completa la configurazione iniziale nell'app di solstone oppure salta quel passaggio. puoi abbinare l'app più tardi in dispositivi."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+            "value": "ဂျာနယ် ပြောင်းရန် solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ သို့မဟုတ် ထိုအဆင့်ကို ကျော်ပါ။ အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+            "value": "జర్నల్‌లను మార్చడానికి, solstone యాప్‌లో సెటప్ పూర్తి చేయండి లేదా ఆ దశను దాటవేయండి. మీరు యాప్‌ను తర్వాత పరికరాలు విభాగంలో పెయిరింగ్ చేయవచ్చు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+            "value": "หากต้องการเปลี่ยน journal ให้ตั้งค่าในแอป solstone ให้เสร็จหรือข้ามขั้นตอนนั้น คุณจับคู่แอปภายหลังได้ในหน้าอุปกรณ์"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices."
+            "value": "要切换 journal，先在 solstone 应用中完成首次设置，或跳过该步骤。之后你可以在“设备”中配对该应用。"
           }
         }
       }
@@ -12450,7 +12450,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "setup has already started in the solstone app. open it to finish."
+            "value": "die Ersteinrichtung hat in der solstone-App bereits begonnen. öffne die App, um die Ersteinrichtung abzuschließen."
           }
         },
         "en-US": {
@@ -12462,49 +12462,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "setup has already started in the solstone app. open it to finish."
+            "value": "la configuración inicial ya comenzó en la app de solstone. ábrela para terminar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "setup has already started in the solstone app. open it to finish."
+            "value": "la configuration a déjà commencé dans l’app solstone. ouvre-la pour terminer."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "setup has already started in the solstone app. open it to finish."
+            "value": "solstone ऐप में सेटअप पहले ही शुरू हो चुका है। इसे पूरा करने के लिए उसे खोलें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "setup has already started in the solstone app. open it to finish."
+            "value": "la configurazione iniziale è già iniziata nell'app di solstone. aprila per completarla."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "setup has already started in the solstone app. open it to finish."
+            "value": "solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု စတင်ပြီးဖြစ်သည်။ အပြီးသတ်ရန် အက်ပ်ကို ဖွင့်ပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "setup has already started in the solstone app. open it to finish."
+            "value": "solstone యాప్‌లో సెటప్ ఇప్పటికే స్టార్ట్ అయింది. పూర్తి చేయడానికి దాన్ని తెరవండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "setup has already started in the solstone app. open it to finish."
+            "value": "เริ่มตั้งค่าในแอป solstone แล้ว เปิดแอปเพื่อทำให้เสร็จ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "setup has already started in the solstone app. open it to finish."
+            "value": "首次设置已在 solstone 应用中开始。打开该应用完成设置。"
           }
         }
       }
@@ -12578,7 +12578,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "skip app setup"
+            "value": "App-Ersteinrichtung überspringen"
           }
         },
         "en-US": {
@@ -12590,49 +12590,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "skip app setup"
+            "value": "omitir configuración inicial de la app"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "skip app setup"
+            "value": "passer la configuration de l’app"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "skip app setup"
+            "value": "ऐप सेटअप छोड़ें"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "skip app setup"
+            "value": "salta la configurazione iniziale dell'app"
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "skip app setup"
+            "value": "အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှု ကျော်"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "skip app setup"
+            "value": "యాప్ సెటప్ దాటవేయండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "skip app setup"
+            "value": "ข้ามการตั้งค่าแอป"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "skip app setup"
+            "value": "跳过应用设置"
           }
         }
       }
@@ -12642,7 +12642,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+            "value": "die App-Ersteinrichtung konnte nicht übersprungen werden. beende die Journal-App und öffne sie erneut, um die Ersteinrichtung zu prüfen."
           }
         },
         "en-US": {
@@ -12654,49 +12654,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+            "value": "no se pudo omitir la configuración inicial de la app. sal de la app del diario y vuélvela a abrir para revisar la configuración inicial."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+            "value": "impossible de passer la configuration de l’app. quitte et rouvre l’app journal pour vérifier la configuration."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+            "value": "ऐप सेटअप छोड़ा नहीं जा सका। सेटअप जाँचने के लिए जर्नल ऐप बंद करके फिर से खोलें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+            "value": "non è stato possibile saltare la configurazione iniziale dell'app. esci dall'app del diario e riaprila per controllare la configurazione iniziale."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+            "value": "အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှုကို ကျော်မရပါ။ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးရန် ဂျာနယ်အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+            "value": "యాప్ సెటప్ దాటవేయడం సాధ్యం కాలేదు. సెటప్ సరిచూడటానికి జర్నల్ యాప్‌ను క్విట్ చేసి మళ్ళీ తెరవండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+            "value": "ข้ามการตั้งค่าแอปไม่ได้ ออกจากแอป journal แล้วเปิดใหม่เพื่อตรวจสอบการตั้งค่า"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't skip app setup. quit and reopen the journal app to check setup."
+            "value": "无法跳过应用设置。退出并重新打开 journal 应用，查看首次设置。"
           }
         }
       }
@@ -12770,7 +12770,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "you can pair the solstone app later in devices."
+            "value": "du kannst die solstone-App später unter Geräte koppeln."
           }
         },
         "en-US": {
@@ -12782,49 +12782,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "you can pair the solstone app later in devices."
+            "value": "puedes vincular la app de solstone más tarde en dispositivos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "you can pair the solstone app later in devices."
+            "value": "tu pourras associer l’app solstone plus tard dans les appareils."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "you can pair the solstone app later in devices."
+            "value": "बाद में \"डिवाइस\" में solstone ऐप की जोड़ी बनाई जा सकती है।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "you can pair the solstone app later in devices."
+            "value": "puoi abbinare l'app di solstone più tardi in dispositivi."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "you can pair the solstone app later in devices."
+            "value": "solstone အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "you can pair the solstone app later in devices."
+            "value": "మీరు solstone యాప్‌ను తర్వాత పరికరాలు విభాగంలో పెయిరింగ్ చేయవచ్చు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "you can pair the solstone app later in devices."
+            "value": "คุณจับคู่แอป solstone ภายหลังได้ในหน้าอุปกรณ์"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "you can pair the solstone app later in devices."
+            "value": "之后你可以在“设备”中配对 solstone 应用。"
           }
         }
       }
@@ -12834,7 +12834,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setup in the solstone app before changing journals."
+            "value": "schließe die Ersteinrichtung in der solstone-App ab, bevor du das Journal wechselst."
           }
         },
         "en-US": {
@@ -12846,49 +12846,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setup in the solstone app before changing journals."
+            "value": "termina la configuración inicial en la app de solstone antes de cambiar de diario."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setup in the solstone app before changing journals."
+            "value": "termine la configuration dans l’app solstone avant de changer de journal."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setup in the solstone app before changing journals."
+            "value": "जर्नल बदलने से पहले solstone ऐप में सेटअप पूरा करें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setup in the solstone app before changing journals."
+            "value": "completa la configurazione iniziale nell'app di solstone prima di cambiare diario."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setup in the solstone app before changing journals."
+            "value": "ဂျာနယ် မပြောင်းမီ solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setup in the solstone app before changing journals."
+            "value": "జర్నల్‌లను మార్చే ముందు solstone యాప్‌లో సెటప్ పూర్తి చేయండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setup in the solstone app before changing journals."
+            "value": "ตั้งค่าในแอป solstone ให้เสร็จก่อนเปลี่ยน journal"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setup in the solstone app before changing journals."
+            "value": "切换 journal 前，先在 solstone 应用中完成首次设置。"
           }
         }
       }

@@ -1314,7 +1314,7 @@ journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ 
 
 journal.cli.host.config.wrapper.next.move.path.aside.then.run = 先移开 { $path }，然后运行 "{ $literal_1 }"
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: 拒绝操作：{ $wrapper } 不是受管理的包装脚本（先运行 "{ $literal_1 }" 安装包装脚本）
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: 拒绝操作：{ $wrapper } 不是受管理的包装程序（先运行 "{ $literal_1 }" 安装包装程序）
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = 接口约定：浏览器模式的字节内容与 { $literal_1 } 不一致
 

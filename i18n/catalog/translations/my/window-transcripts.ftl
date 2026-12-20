@@ -4723,4 +4723,4 @@ journal.window.transcripts.transaction.retry = ဤငွေကြေး လု�
 journal.window.transcripts.transaction.rows = ငွေကြေး လုပ်ဆောင်မှု အသေးစိတ်
 journal.window.transcripts.transaction.source = Lunch Money
 journal.window.transcripts.transaction.summary = ထုတ်ပေးထားသည့် အနှစ်ချုပ်
-journal.window.transcripts.transaction.waiting = သင့်ဂျာနယ်သည် ဤငွေကြေး လုပ်ဆောင်မှုများကို အနှစ်မချုပ်ရသေးပါ။
+journal.window.transcripts.transaction.waiting = သင့်ဂျာနယ်သည် ဤငွေကြေး လုပ်ဆောင်မှုများကို အနှစ်ချုပ် မပေးရသေးပါ။

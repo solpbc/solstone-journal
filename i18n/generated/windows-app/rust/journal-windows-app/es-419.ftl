@@ -88,9 +88,9 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e6d697373696e67 = esa 
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e7265717569726564 = elige dónde vive tu diario
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e636c61696d6564 = setup has already started in the solstone app. open it to finish.
+m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e636c61696d6564 = la configuración inicial ya comenzó en la app de solstone. ábrela para terminar.
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6469736d697373 = couldn't skip app setup. quit and reopen the journal app to check setup.
+m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6469736d697373 = no se pudo omitir la configuración inicial de la app. sal de la app del diario y vuélvela a abrir para revisar la configuración inicial.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6661696c6564 = no se pudo continuar en la app de solstone. vuelve a intentarlo.
 
@@ -198,9 +198,9 @@ m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e7469746c65 = enlace d
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e = ubicación
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e63686f696365 = to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices.
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e63686f696365 = para cambiar de diario, termina la configuración inicial en la app de solstone u omite ese paso. puedes vincular la app más tarde en dispositivos.
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e6469736d697373 = skip app setup
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e6469736d697373 = omitir configuración inicial de la app
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d = la configuración inicial se detiene.
 

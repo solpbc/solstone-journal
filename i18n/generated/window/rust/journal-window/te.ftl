@@ -1200,9 +1200,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736f6369616c2e6c6162656c = సోషల్ మీడియా
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6465736372697074696f6e = includes amounts and currencies. merchant coordinates follow your places setting.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6465736372697074696f6e = మొత్తాలు, కరెన్సీలు ఇందులో ఉంటాయి. వ్యాపారి నిర్దేశాంకాలు మీ ప్రదేశాల సెట్టింగ్‌ను అనుసరిస్తాయి.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6c6162656c = raw transaction rows
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6c6162656c = ముడి లావాదేవీ వరుసలు
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e732e6465736372697074696f6e = మీ లావాదేవీల సారాంశాలు, మొత్తాలు లేకుండా.
 
@@ -3101,7 +3101,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e657261737572652e72756e6e696e672e636
    *[other] మీ బ్యాకప్‌ల నుండి తుడిచివేసిన { $things } అంశాలు తీసివేస్తోంది…
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e686973746f72792e64657461696c73 = about this backup
+m6a6f75726e616c2e77696e646f772e6261636b75702e686973746f72792e64657461696c73 = ఈ బ్యాకప్ గురించి
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6261636b75702e64657461696c732e696e2e6865616c7468 = స్థితిలో బ్యాకప్ వివరాలు →
 
@@ -3618,7 +3618,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e706172747
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e70617274732e636865636b65642e616c6c = ఈ వారం మీ బ్యాకప్ అంతా సరిచూయబడింది.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e706173736564 = no problems found in the data checked
+m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e706173736564 = సరిచూసిన డేటాలో సమస్యలు ఏవీ కనిపించలేదు
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e636865636b696e672e6261636b75702e737461747573 = బ్యాకప్ స్థితిని సరిచూస్తోంది…
 
@@ -6379,7 +6379,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6c61746
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e74697479 = { $entity_name } తో ఇంకా ఏమీ లేదు.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e746974792e736861726564 = no direct moments with { $entity_name } here yet. the connections above come from shared events.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e746974792e736861726564 = { $entity_name } తో ఇక్కడ ఇంకా నేరుగా క్షణాలు లేవు. పైనున్న కనెక్షన్‌లు ఉమ్మడి ఈవెంట్‌ల నుండి వచ్చాయి.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e72616e6765 = { $start_day } – { $end_day }
 
@@ -8107,19 +8107,19 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d6269677569747
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7175657374696f6e = "{ $ambiguous_name }" అనే పేరుకు సరిపోయే ఎంట్రీ ఏది?
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e7061727469616c = { $i18nCategory ->
-    [one] saved 1 choice as { $candidate_name }; { $i18nCategory-remaining_quantity ->
-        [one] 1 left in this group.
-       *[other] { $remaining } left in this group.
+    [one] 1 ఎంపిక "{ $candidate_name }" పేరుగా సేవ్ అయింది; ఈ సమూహంలో { $i18nCategory-remaining_quantity ->
+        [one] 1 మిగిలింది.
+       *[other] { $remaining } మిగిలాయి.
     }
-   *[other] saved { $resolved } choices as { $candidate_name }; { $i18nCategory-remaining_quantity ->
-        [one] 1 left in this group.
-       *[other] { $remaining } left in this group.
+   *[other] { $resolved } ఎంపికలు "{ $candidate_name }" పేరుగా సేవ్ అయ్యాయి; ఈ సమూహంలో { $i18nCategory-remaining_quantity ->
+        [one] 1 మిగిలింది.
+       *[other] { $remaining } మిగిలాయి.
     }
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e72656365697074 = { $i18nCategory ->
-    [one] saved 1 choice as { $candidate_name }.
-   *[other] saved { $resolved } choices as { $candidate_name }.
+    [one] 1 ఎంపిక "{ $candidate_name }" పేరుగా సేవ్ అయింది.
+   *[other] { $resolved } ఎంపికలు "{ $candidate_name }" పేరుగా సేవ్ అయ్యాయి.
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e627574746f6e2e6c6162656c2e7472792e616761696e = మళ్ళీ ప్రయత్నించండి
@@ -8397,7 +8397,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7265766965772e746
    *[other] సమీక్షించాల్సిన { $count } సూచనలు. మొదలుపెట్టడానికి ఒక సమూహాన్ని ఎంచుకోండి.
 }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = handled or set aside automatically; not included in the count above.
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = ఆటోమేటిక్‌గా నిర్వహించినవి లేదా పక్కన పెట్టినవి; పైనున్న సంఖ్యలో చేర్చబడలేదు.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e737065616b65722e6d657267652e7175657374696f6e = "{ $source_name }" మరియు "{ $target_name }" పేర్లు ఒకే వ్యక్తివి కావచ్చు. వారిని జత చేయాలా?
 
@@ -10399,45 +10399,45 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6f6273657276652e6c6f63616c2e7265706
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6f6273657276652e756e6b6e6f776e2e7265706f7274696e67 = మీ జర్నల్ కంప్యూటర్‌ను ఇంకా గుర్తించలేకపోయింది. { $stream } చూపిస్తోంది.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6661696c6564 = open profile settings to retry.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6661696c6564 = మళ్ళీ ప్రయత్నించడానికి ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b = your journal's computer needs about { $required } free ({ $free } free right now). free up space there, then retry in profile settings.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b = మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $required } ఖాళీ చోటు అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది). అక్కడ చోటు ఖాళీ చేసి, ప్రొఫైల్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = couldn't check free space on your journal's computer; needs about { $required } free. check free space there, then retry in profile settings.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = మీ జర్నల్ కంప్యూటర్‌లో ఖాళీ చోటు సరిచూడడం సాధ్యం కాలేదు; సుమారు { $required } ఖాళీ చోటు అవసరం. అక్కడ ఖాళీ చోటు సరిచూసి, ప్రొఫైల్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = your journal's computer couldn't reach updates.solstone.app. { $saved } saved so far; it will try again automatically.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. ఇప్పటివరకు { $saved } సేవ్ అయింది; ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c = { $saved } saved so far. open profile settings to retry once your journal's computer is back online.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c = ఇప్పటివరకు { $saved } సేవ్ అయింది. మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించడానికి ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = open profile settings to retry once your journal's computer is back online.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించడానికి ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e = local status for { $language } couldn't be read right now.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e = { $language } భాషకు సంబంధించిన లోకల్ స్థితిని ఇప్పుడు చదవడం సాధ్యం కాలేదు.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e77616974696e672e6d657465726564 = automatic downloads pause when your journal's computer is on a metered connection. connect it to an unmetered network and start the download in profile settings, or choose download anyway there.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e77616974696e672e6d657465726564 = మీ జర్నల్ కంప్యూటర్ డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో ఉన్నప్పుడు ఆటోమేటిక్ డౌన్‌లోడ్‌లు పాజ్ అవుతాయి. దాన్ని డేటా వినియోగాన్ని లెక్కించని నెట్‌వర్క్‌కు కనెక్ట్ చేసి ప్రొఫైల్ సెట్టింగ్‌లలో డౌన్‌లోడ్ స్టార్ట్ చేయండి, లేదా అక్కడ "ఎలాగైనా డౌన్‌లోడ్ చేయండి" ఎంచుకోండి.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6f70656e2e73657474696e6773 = open profile settings
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6f70656e2e73657474696e6773 = ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e726f772e7469746c65 = { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e726f772e7469746c65 = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = downloading { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = downloading { $language } screen and PDF text files ({ $received } downloaded)
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి ({ $received } డౌన్‌లోడ్ అయింది)
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6661696c6564 = { $language } screen and PDF text download couldn't finish
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6661696c6564 = { $language } స్క్రీన్, PDF టెక్స్ట్ డౌన్‌లోడ్ పూర్తి చేయలేకపోయింది
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6c6f772e6469736b = not enough free space for { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6c6f772e6469736b = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు తగినంత ఖాళీ చోటు లేదు
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e65 = waiting to retry { $language } text download
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e65 = { $language } టెక్స్ట్ డౌన్‌లోడ్‌ను మళ్ళీ ప్రయత్నించడానికి వేచి ఉంది
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = couldn't reach updates.solstone.app for { $language } text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = { $language } టెక్స్ట్ ఫైల్‌ల కోసం updates.solstone.app తో కనెక్ట్ కాలేకపోయింది
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e756e6b6e6f776e = couldn't check { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e756e6b6e6f776e = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సరిచూడడం సాధ్యం కాలేదు
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e766572696679696e67 = checking { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e766572696679696e67 = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సరిచూస్తోంది
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = { $language } text download paused on metered network
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = డేటా వినియోగాన్ని లెక్కించే నెట్‌వర్క్‌లో { $language } టెక్స్ట్ డౌన్‌లోడ్ పాజ్ అయింది
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6f7074696f6e2e6c6162656c2e616c6c2e7365727669636573 = అన్ని సేవలు
 
@@ -11331,13 +11331,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e7768617
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7374616c65 = పక్కన పెట్టబడిన పనిని చివరిసారి సరిచూసింది { $checked_at }. దాని స్థితిని మళ్ళీ సరిచూస్తోంది.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e616c6c = { $i18nCategory ->
-    [one] { $total } item on hold across your journal.
-   *[other] { $total } items on hold across your journal.
+    [one] మీ జర్నల్‌లో { $total } అంశం నిలిచి ఉంది.
+   *[other] మీ జర్నల్‌లో { $total } అంశాలు నిలిచి ఉన్నాయి.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e726574727961626c65 = { $i18nCategory ->
-    [one] { $total } item on hold across your journal · { $retryable } can be tried again.
-   *[other] { $total } items on hold across your journal · { $retryable } can be tried again.
+    [one] మీ జర్నల్‌లో { $total } అంశం నిలిచి ఉంది · { $retryable } మళ్ళీ ప్రయత్నించవచ్చు.
+   *[other] మీ జర్నల్‌లో { $total } అంశాలు నిలిచి ఉన్నాయి · { $retryable } మళ్ళీ ప్రయత్నించవచ్చు.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7461736b732e63757272656e74 = { $i18nCategory ->
@@ -11388,13 +11388,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e737
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e756e7265616461626c65 = { $i18nCategory ->
-    [one] { $checked } of { $total } day checked ({ $range }). { $i18nCategory-unreadable_quantity ->
-        [one] { $unreadable } item couldn't be read.
-       *[other] { $unreadable } items couldn't be read.
+    [one] { $total } రోజులో { $checked } సరిచూడబడింది ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } అంశాన్ని చదవడం సాధ్యం కాలేదు.
+       *[other] { $unreadable } అంశాలను చదవడం సాధ్యం కాలేదు.
     }
-   *[other] { $checked } of { $total } days checked ({ $range }). { $i18nCategory-unreadable_quantity ->
-        [one] { $unreadable } item couldn't be read.
-       *[other] { $unreadable } items couldn't be read.
+   *[other] { $total } రోజుల్లో { $checked } సరిచూడబడ్డాయి ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } అంశాన్ని చదవడం సాధ్యం కాలేదు.
+       *[other] { $unreadable } అంశాలను చదవడం సాధ్యం కాలేదు.
     }
 }
 
@@ -11955,7 +11955,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e7374617475732e756e617661696
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e776f726b2e6469642e6e6f742e66696e697368 = రాత్రి పనిలో కొంత పూర్తి కాలేదు.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e6261636b2e746f646179 = back to today
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e6261636b2e746f646179 = తిరిగి ఈ రోజుకు
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e6c696d6974 = ఒకసారికి { $selection_limit } అంశాల వరకు ఎంచుకోండి. ఏమీ తొలగించబడలేదు.
 
@@ -11967,8 +11967,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e73656c656
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e73656c656374696f6e2e6f7665722e636170 = { $selected_count } ఎంచుకున్నారు. ఒక్కసారి { $selection_limit } వరకు చేయవచ్చు.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636172642e6974656d732e746f74616c = { $i18nCategory ->
-    [one] { $total_count } item waiting
-   *[other] { $total_count } items waiting
+    [one] { $total_count } అంశం వేచి ఉంది
+   *[other] { $total_count } అంశాలు వేచి ఉన్నాయి
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636172642e706167652e746f74616c = { $i18nCategory ->
@@ -12178,7 +12178,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e68656164696e672e636
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e706167652e6974656d2e72616e6765 = { $total_items } లో { $first_item }–{ $last_item } అంశాలు
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e706167652e7469746c65 = originals to review
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e706167652e7469746c65 = సమీక్షించాల్సిన అసలు ప్రతులు
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726563656970742e64656c65746564 = { $i18nCategory ->
     [one] 1 అసలు ప్రతి తొలగించబడింది.
@@ -15586,7 +15586,7 @@ m6a6f75726e616c2e77696e646f772e6c6f6164696e672e696d706f7274 = దిగుమత
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e6d6170 = మ్యాప్ లోడ్ అవుతోంది…
 
-m6a6f75726e616c2e77696e646f772e6c6f6164696e672e6d656d6f72696573 = loading memories…
+m6a6f75726e616c2e77696e646f772e6c6f6164696e672e6d656d6f72696573 = జ్ఞాపకాలు లోడ్ అవుతున్నాయి…
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e6d6f7265 = మరిన్ని లోడ్ అవుతోంది…
 
@@ -15612,7 +15612,7 @@ m6a6f75726e616c2e77696e646f772e6c6f6164696e672e737570706f7274 = సపోర్�
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e7468696e6b696e67 = ఆలోచన సెట్టింగ్‌లు లోడ్ అవుతున్నాయి…
 
-m6a6f75726e616c2e77696e646f772e6c6f6164696e672e74687265616473 = loading threads…
+m6a6f75726e616c2e77696e646f772e6c6f6164696e672e74687265616473 = థ్రెడ్‌లు లోడ్ అవుతున్నాయి…
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e7472616e73637269707473 = ట్రాన్స్క్రిప్ట్‌లు లోడ్ అవుతున్నాయి…
 
@@ -19855,9 +19855,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656c732e6e6f726d616c2e6e6f726d616c = సాధారణం
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e68656c70 = with Burmese selected, your journal writes its summaries and write-ups in English. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e68656c70 = బర్మీస్ ఎంచుకుంటే, మీ జర్నల్ తన సారాంశాలు, వ్రాతలను ఇంగ్లీష్‌లో రాస్తుంది. ఇప్పటికే రాసినవి అలాగే ఉంటాయి; ఉల్లేఖనలు, ట్రాన్స్క్రిప్ట్‌లు అనువదించబడవు. ఈ స్క్రీన్‌ల భాష మారదు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e7361766564 = saved. Burmese is selected. new write-ups and summaries will be in English.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e7361766564 = సేవ్ అయింది. బర్మీస్ ఎంపిక అయింది. కొత్త వ్రాతలు, సారాంశాలు ఇంగ్లీష్‌లో ఉంటాయి.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e68656c70 = మీ జర్నల్ తన వ్రాతలు, సారాంశాల కోసం ఈ భాషను ఉపయోగిస్తుంది. ఇప్పటికే రాసినవి అలాగే ఉంటాయి. ఉల్లేఖనలు, ట్రాన్స్క్రిప్ట్‌లు అనువదించబడవు. ఈ స్క్రీన్‌ల భాష మారదు.
 
@@ -19970,121 +19970,121 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6d61696e74656e616e63652e74696d6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6d61696e74656e616e63652e74696d652e7a6f6e65 = మీ జర్నల్ టైమ్‌జోన్‌ను ఉపయోగిస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e63616e63656c = cancel download
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e63616e63656c = డౌన్‌లోడ్ రద్దు చేయండి
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f6164 = download
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f6164 = డౌన్‌లోడ్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f61642e616e79776179 = download anyway
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f61642e616e79776179 = ఎలాగైనా డౌన్‌లోడ్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e6e6f7469636573 = attribution and licenses
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e6e6f7469636573 = ఆపాదింపు, లైసెన్స్‌లు
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e72656d6f7665 = remove
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e72656d6f7665 = తీసివేయండి
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7265747279 = retry
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7265747279 = మళ్ళీ ప్రయత్నించండి
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7472792e616761696e = try again
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7472792e616761696e = మళ్ళీ ప్రయత్నించండి
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e62757379 = your journal's computer is busy with these files right now. try again in a moment.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e62757379 = మీ జర్నల్ కంప్యూటర్ ఇప్పుడు ఈ ఫైల్‌లతో బిజీగా ఉంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6a6f75726e616c2e6368616e676564 = this settings view was showing a different journal. refreshed with the latest status.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6a6f75726e616c2e6368616e676564 = ఈ సెట్టింగ్‌ల వీక్షణ వేరే జర్నల్‌ను చూపుతూ ఉండేది. తాజా స్థితితో రిఫ్రెష్ అయింది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6c6f772e6469736b = not enough free space on your journal's computer for { $language } screen and PDF text files. free up space there, then retry.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6c6f772e6469736b = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌ల కోసం మీ జర్నల్ కంప్యూటర్‌లో తగినంత ఖాళీ చోటు లేదు. అక్కడ చోటు ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6d6574657265642e686f6c64 = your journal's computer is on a metered connection. choose download anyway to run this download now.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6d6574657265642e686f6c64 = మీ జర్నల్ కంప్యూటర్ డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో ఉంది. ఈ డౌన్‌లోడ్‌ను ఇప్పుడే నడపడానికి "ఎలాగైనా డౌన్‌లోడ్ చేయండి" ఎంచుకోండి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6e6f74696365732e756e617661696c61626c65 = couldn't load attribution and licenses right now.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6e6f74696365732e756e617661696c61626c65 = ఆపాదింపు, లైసెన్స్‌లను ఇప్పుడు లోడ్ చేయడం సాధ్యం కాలేదు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e7374616c652e6f7065726174696f6e = that download changed before your request arrived. refreshed with the latest status.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e7374616c652e6f7065726174696f6e = మీ అభ్యర్థన చేరకముందే ఆ డౌన్‌లోడ్ మారింది. తాజా స్థితితో రిఫ్రెష్ అయింది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e756e617661696c61626c65 = couldn't reach screen and PDF text controls on your journal's computer right now. try again in a moment.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e756e617661696c61626c65 = మీ జర్నల్ కంప్యూటర్‌లోని స్క్రీన్, PDF టెక్స్ట్ నియంత్రణలతో ఇప్పుడు కనెక్ట్ కాలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e646f776e6c6f6164696e67 = your journal keeps working while this finishes. nothing downloads to other devices you view your journal from, and you don't need to keep this page open.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e646f776e6c6f6164696e67 = ఇది పూర్తయ్యే లోగా మీ జర్నల్ పని చేస్తూనే ఉంటుంది. మీరు మీ జర్నల్ చూసే ఇతర పరికరాలకు ఏదీ డౌన్‌లోడ్ కాదు, ఈ పేజీ తెరిచి ఉంచాల్సిన అవసరం కూడా లేదు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6661696c6564 = retry to repair the download. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6661696c6564 = డౌన్‌లోడ్‌ను బాగుచేయడానికి మళ్ళీ ప్రయత్నించండి. అప్పటివరకు, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e66616c6c6261636b = until these files are ready, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e66616c6c6261636b = ఈ ఫైల్‌లు సిద్ధమయ్యే వరకు, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6c6f772e6469736b = free up space on your journal's computer, then retry. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6c6f772e6469736b = మీ జర్నల్ కంప్యూటర్‌లో చోటు ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి. అప్పటివరకు, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6175746f = your journal's computer downloads them automatically in the background. nothing downloads to other devices you view your journal from.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6175746f = మీ జర్నల్ కంప్యూటర్ వాటిని బ్యాక్‌గ్రౌండ్‌లో ఆటోమేటిక్‌గా డౌన్‌లోడ్ చేస్తుంది. మీరు మీ జర్నల్ చూసే ఇతర పరికరాలకు ఏదీ డౌన్‌లోడ్ కాదు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6d616e75616c = automatic downloads are off for this journal. download them so new { $language } screen text and scanned PDFs are searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6d616e75616c = ఈ జర్నల్‌కు ఆటోమేటిక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు వెతికేందుకు అందుబాటులో ఉండాలంటే వాటిని డౌన్‌లోడ్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e72656d6f766564 = automatic downloads won't bring them back unless you download them here (about { $size }). without them, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e72656d6f766564 = మీరు ఇక్కడ డౌన్‌లోడ్ చేస్తేనే తప్ప (సుమారు { $size }) ఆటోమేటిక్ డౌన్‌లోడ్‌లు వాటిని మళ్ళీ తీసుకురావు. అవి లేకుండా, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e7368617265642e6a6f75726e616c = these files are also used by another journal on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e7368617265642e6a6f75726e616c = మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ కూడా ఈ ఫైల్‌లను వాడుతోంది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e77616974696e672e6d657465726564 = connect it to an unmetered network and choose download here, or choose download anyway now. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e77616974696e672e6d657465726564 = దాన్ని డేటా వినియోగాన్ని లెక్కించని నెట్‌వర్క్‌కు కనెక్ట్ చేసి ఇక్కడ "డౌన్‌లోడ్ చేయండి" ఎంచుకోండి, లేదా ఇప్పుడే "ఎలాగైనా డౌన్‌లోడ్ చేయండి" ఎంచుకోండి. అప్పటివరకు, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e6f726967696e = these files download from updates.solstone.app, operated by sol pbc; those requests leave the same kind of logs as visiting any website. no screens, PDFs, or journal identifiers are sent.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e6f726967696e = ఈ ఫైల్‌లు sol pbc నడిపే updates.solstone.app నుండి డౌన్‌లోడ్ అవుతాయి; ఆ అభ్యర్థనలు ఏ వెబ్‌సైట్‌ను చూసినప్పుడు వచ్చే లాంటి లాగ్‌లనే వదులుతాయి. స్క్రీన్‌లు, PDFలు లేదా జర్నల్ ఐడెంటిఫయర్‌లు ఏవీ పంపబడవు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e726567696f6e2e6c6162656c = { $language } attribution and licenses
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e726567696f6e2e6c6162656c = { $language } ఆపాదింపు, లైసెన్స్‌లు
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e63616e63656c6c6564 = download cancelled. automatic downloads are off for { $language } screen and PDF text in this journal.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e63616e63656c6c6564 = డౌన్‌లోడ్ రద్దయింది. ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆటోమేటిక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e646f776e6c6f61642e73746172746564 = started downloading { $language } screen and PDF text files on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e646f776e6c6f61642e73746172746564 = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌ల డౌన్‌లోడ్ స్టార్ట్ అయింది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e7265616479 = { $language } screen and PDF text files are ready on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e7265616479 = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు సిద్ధంగా ఉన్నాయి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6465666572726564 = turned off { $language } screen and PDF text for this journal. your journal's computer will free the space next time your journal restarts.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6465666572726564 = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ అయింది. మీ జర్నల్ తదుపరిసారి రీస్టార్ట్ అయినప్పుడు మీ జర్నల్ కంప్యూటర్ ఆ చోటును ఖాళీ చేస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6672656564 = removed { $language } screen and PDF text files and freed about { $reclaimable } on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6672656564 = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తీసివేసి, మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $reclaimable } ఖాళీ అయింది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e736861726564 = turned off { $language } screen and PDF text for this journal (0 MB freed).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e736861726564 = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ అయింది (0 MB ఖాళీ అయింది).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e7368617265642e6a6f75726e616c = turned off { $language } screen and PDF text for this journal (0 MB freed; another journal on your journal's computer still uses the shared { $pack_size } files).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e7368617265642e6a6f75726e616c = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ అయింది (0 MB ఖాళీ అయింది; మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ ఇంకా ఉమ్మడి { $pack_size } ఫైల్‌లను వాడుతోంది).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e636f6d6d6974 = remove { $language } files
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e636f6d6d6974 = { $language } ఫైల్‌లను తీసివేయండి
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6672656573 = removes { $language } screen and PDF text files and frees about { $reclaimable } on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6672656573 = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తీసివేసి, మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $reclaimable } ఖాళీ చేస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = keep { $language } files
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = { $language } ఫైల్‌లను ఉంచండి
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = automatic downloads won't reinstall them until you choose download here. without them, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = మీరు ఇక్కడ "డౌన్‌లోడ్ చేయండి" ఎంచుకునే వరకు ఆటోమేటిక్ డౌన్‌లోడ్‌లు వాటిని మళ్ళీ ఇన్‌స్టాల్ చేయవు. అవి లేకుండా, కొత్త { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFలు నమ్మకంగా వెతికేందుకు అందుబాటులో ఉండవు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = your screens, PDFs, and existing searchable text stay untouched.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = మీ స్క్రీన్‌లు, PDFలు, ఇప్పటికే ఉన్న వెతికేందుకు వీలైన టెక్స్ట్ అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e67656e65726963 = turns off { $language } screen and PDF text for this journal (0 MB freed).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e67656e65726963 = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ చేస్తుంది (0 MB ఖాళీ అవుతుంది).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e6a6f75726e616c = turns off { $language } screen and PDF text for this journal. the shared { $pack_size } files stay on disk (0 MB freed) because another journal on your journal's computer still uses them.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e6a6f75726e616c = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ చేస్తుంది. మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ ఇంకా వాటిని వాడుతున్నందున ఉమ్మడి { $pack_size } ఫైల్‌లు డిస్క్‌లోనే ఉంటాయి (0 MB ఖాళీ అవుతుంది).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7469746c65 = remove { $language } screen and PDF text files?
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7469746c65 = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తీసివేయాలా?
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = downloading { $language } screen and PDF text files on your journal's computer ({ $received } of { $total }).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి ({ $total } లో { $received }).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e707265706172696e67 = preparing { $language } screen and PDF text files on your journal's computer…
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e707265706172696e67 = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు సిద్ధమవుతున్నాయి…
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = downloading { $language } screen and PDF text files on your journal's computer ({ $received } downloaded).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి ({ $received } డౌన్‌లోడ్ అయింది).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6661696c6564 = couldn't prepare { $language } screen and PDF text files on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6661696c6564 = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సిద్ధం చేయడం సాధ్యం కాలేదు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b = your journal's computer needs about { $required } free for { $language } screen and PDF text files ({ $free } free right now).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు సుమారు { $required } ఖాళీ చోటు అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = couldn't check free space on your journal's computer; needs about { $required } free for { $language } screen and PDF text files.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = మీ జర్నల్ కంప్యూటర్‌లో ఖాళీ చోటు సరిచూడడం సాధ్యం కాలేదు; { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు సుమారు { $required } ఖాళీ చోటు అవసరం.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f = { $language } screen and PDF text files aren't installed on your journal's computer yet (about { $size }).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు ఇంకా మీ జర్నల్ కంప్యూటర్‌లో ఇన్‌స్టాల్ కాలేదు (సుమారు { $size }).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c = { $language } screen and PDF text files aren't installed on your journal's computer yet (about { $size }).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు ఇంకా మీ జర్నల్ కంప్యూటర్‌లో ఇన్‌స్టాల్ కాలేదు (సుమారు { $size }).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e65 = paused: your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). it will try again automatically.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e65 = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది ({ $saved } సేవ్ అయింది). ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = paused: your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). retry when your journal's computer is back online.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది ({ $saved } సేవ్ అయింది). మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = paused: your journal's computer couldn't reach updates.solstone.app. retry when your journal's computer is back online.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e7a65726f2e7361766564 = paused: your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e7a65726f2e7361766564 = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e7265616479 = ready on your journal's computer ({ $disk_used }). works offline for { $language } screen text and scanned PDFs.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e7265616479 = మీ జర్నల్ కంప్యూటర్‌లో సిద్ధంగా ఉంది ({ $disk_used }). { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFల కోసం ఆఫ్‌లైన్‌లో పని చేస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e72656d6f766564 = { $language } screen and PDF text files were turned off for this journal.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e72656d6f766564 = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు ఆఫ్ అయ్యాయి.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e756e6b6e6f776e = couldn't check { $language } screen and PDF text files on your journal's computer right now.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e756e6b6e6f776e = మీ జర్నల్ కంప్యూటర్‌లోని { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను ఇప్పుడు సరిచూడడం సాధ్యం కాలేదు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e766572696679696e67 = checking { $language } screen and PDF text files on your journal's computer…
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e766572696679696e67 = మీ జర్నల్ కంప్యూటర్‌లోని { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సరిచూస్తోంది…
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = paused on a metered connection on your journal's computer (about { $size }).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = మీ జర్నల్ కంప్యూటర్‌లో డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో పాజ్ అయింది (సుమారు { $size }).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e7469746c65 = { $language } screen and PDF text
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e7469746c65 = { $language } స్క్రీన్, PDF టెక్స్ట్
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6f7074696f6e2e6c6162656c2e61626f7574 = గురించి
 
@@ -22912,7 +22912,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e636f70792e6c6f61646
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e636f70792e73656c656374616c6c2e73656c6563742e616c6c = అన్నీ ఎంచుకోండి
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e61667465722e6175746f73617665 = saves automatically
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e61667465722e6175746f73617665 = ఆటోమేటిక్‌గా సేవ్ అవుతుంది
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e646179 = తుడిచివేసే తేదీ: { $erase_day }
 
@@ -25477,15 +25477,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e73746561647
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = కొత్త సందేశాల కోసం మీ మెయిల్‌బాక్స్‌ను సరిచూస్తోంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e64657461696c = unlock the keyring on the { $system } computer running your journal. your journal will use your saved sign-in to resume syncing automatically.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e64657461696c = మీ జర్నల్ నడుస్తున్న { $system } కంప్యూటర్‌లో కీరింగ్ అన్‌లాక్ చేయండి. సింక్ ఆటోమేటిక్‌గా కొనసాగించడానికి మీ జర్నల్ సేవ్ చేసిన సైన్-ఇన్‌ను వాడుతుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e68656c70 = how to unlock the keyring
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e68656c70 = కీరింగ్ ఎలా అన్‌లాక్ చేయాలి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e626f6479 = open your journal to see what needs your help.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e626f6479 = మీ సహాయం ఎక్కడ అవసరమో చూడటానికి మీ జర్నల్ తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e7469746c65 = sync paused
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e7469746c65 = సింక్ పాజ్ అయింది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e726f77 = unlock the keyring on { $system } to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e726f77 = సింక్ కొనసాగించడానికి { $system } కంప్యూటర్‌లో కీరింగ్ అన్‌లాక్ చేయండి.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = కాపీ అయింది
 
@@ -25855,25 +25855,25 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e73656e742e7370616e = { $earliest } నుండి ఈ రోజు వరకు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e63757272656e74 = your journal is keeping your Google sign-in in memory. if your journal restarts before it can save the sign-in securely, you'll need to sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e63757272656e74 = మీ జర్నల్ మీ Google సైన్-ఇన్‌ను మెమరీలో ఉంచుతోంది. సైన్-ఇన్‌ను సురక్షితంగా సేవ్ చేసేలోగా మీ జర్నల్ రీస్టార్ట్ అయితే, మీరు మళ్ళీ సైన్ ఇన్ చేయాలి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e64657461696c73 = how your sign-in is kept
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e64657461696c73 = మీ సైన్-ఇన్ ఎలా ఉంచబడుతుంది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e66696c65 = your journal saves this sign-in in an unencrypted file on { $system }. administrators and programs running under your journal's account can read it. your journal leaves it out of backups.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e66696c65 = మీ జర్నల్ ఈ సైన్-ఇన్‌ను { $system } కంప్యూటర్‌లో ఎన్‌క్రిప్ట్ చేయని ఫైల్‌లో సేవ్ చేస్తుంది. అడ్మినిస్ట్రేటర్‌లు, మీ జర్నల్ ఖాతాలో నడుస్తున్న ప్రోగ్రామ్‌లు దీన్ని చదవగలవు. మీ జర్నల్ దీన్ని బ్యాకప్‌ల నుండి మినహాయిస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e676f6f676c65 = protected storage isn't available on { $system }. if your journal restarts before it can save your Google sign-in securely, you'll need to sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e676f6f676c65 = { $system } కంప్యూటర్‌లో సురక్షిత నిల్వ అందుబాటులో లేదు. మీ Google సైన్-ఇన్‌ను సురక్షితంగా సేవ్ చేసేలోగా మీ జర్నల్ రీస్టార్ట్ అయితే, మీరు మళ్ళీ సైన్ ఇన్ చేయాలి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e68656c70 = how to keep your sign-in after a restart
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e68656c70 = రీస్టార్ట్ తర్వాత మీ సైన్-ఇన్‌ను ఎలా ఉంచుకోవాలి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f636b6564 = unlock the keyring on { $system } to keep your Google sign-in. if it stays locked until your journal restarts, you'll need to sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f636b6564 = మీ Google సైన్-ఇన్‌ను ఉంచుకోవడానికి { $system } కంప్యూటర్‌లో కీరింగ్ అన్‌లాక్ చేయండి. మీ జర్నల్ రీస్టార్ట్ అయ్యే వరకు అది లాక్ అయి ఉంటే, మీరు మళ్ళీ సైన్ ఇన్ చేయాలి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f7374 = your Google sign-in ended when your journal restarted. your journal couldn't save it securely. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f7374 = మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు మీ Google సైన్-ఇన్ ముగిసింది. మీ జర్నల్ దాన్ని సురక్షితంగా సేవ్ చేయలేకపోయింది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న మెయిల్ అలాగే ఉంటుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f73742e726f77 = your Google sign-in ended when your journal restarted. sign in again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f73742e726f77 = మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు మీ Google సైన్-ఇన్ ముగిసింది. సింక్ కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e756e6c6f636b = unlock the keyring on { $system } before signing in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e756e6c6f636b = సైన్ ఇన్ చేసే ముందు { $system } కంప్యూటర్‌లో కీరింగ్ అన్‌లాక్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e77616974 = your journal can't save a sign-in on { $system } right now. try again later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e77616974 = మీ జర్నల్ ఇప్పుడు { $system } కంప్యూటర్‌లో సైన్-ఇన్‌ను సేవ్ చేయలేకపోతోంది. తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7377697463682e62616e6e6572 = ప్రస్తుత మెయిల్‌బాక్స్: { $account }. మీరు కొత్త మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడం పూర్తి చేసిన తర్వాత మాత్రమే ఇది భర్తీ అవుతుంది.
 
@@ -26534,41 +26534,41 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e68612e776f726b696e67 = Home Assis
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c6564652e7768656e2e796f75722e646576696365732e6c6173742e61646465642e736f6d657468696e67 = మీ పరికరాలు చివరిసారిగా మీ జర్నల్‌కు ఏదైనా చేర్చిన సమయం.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e616464 = connect another budget
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e616464 = మరొక బడ్జెట్‌ను కనెక్ట్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63617368 = cash
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63617368 = నగదు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63686f6f7365 = choose accounts
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63686f6f7365 = ఖాతాలను ఎంచుకోండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6465736372697074696f6e = bring transactions from the accounts you choose into your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6465736372697074696f6e = మీరు ఎంచుకున్న ఖాతాల లావాదేవీలను మీ జర్నల్‌కు తీసుకురండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6368616e676564 = this token belongs to another budget. check the token and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6368616e676564 = ఈ టోకెన్ వేరే బడ్జెట్‌కు చెందినది. టోకెన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6661696c6564 = the check didn't finish. check your connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6661696c6564 = సరిచూడడం పూర్తి కాలేదు. మీ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6c696d69746564 = Lunch Money asked your journal to wait. try again in a few minutes.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6c696d69746564 = కొద్దిసేపు ఆగమని Lunch Money మీ జర్నల్‌ను కోరింది. కొన్ని నిమిషాల తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e73656c656374696f6e = choose at least one available account or cash.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e73656c656374696f6e = అందుబాటులో ఉన్న ఖాతాల్లో కనీసం ఒకదాన్ని లేదా నగదును ఎంచుకోండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e746f6b656e = check your token or create a new one in Lunch Money.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e746f6b656e = మీ టోకెన్‌ను సరిచూడండి లేదా Lunch Moneyలో కొత్తది సృష్టించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d617465 = review estimate
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d617465 = అంచనాను సమీక్షించండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e686973746f7279 = your full transaction history for the accounts you choose goes into your journal, newest first. your journal checks hourly after that. transactions you delete in Lunch Money can stay in your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e686973746f7279 = మీరు ఎంచుకున్న ఖాతాల పూర్తి లావాదేవీ చరిత్ర కొత్తవి ముందుగా ఉండేలా మీ జర్నల్‌లోకి వస్తుంది. ఆ తర్వాత మీ జర్నల్ ప్రతి గంటకు సరిచూస్తుంది. Lunch Moneyలో మీరు తొలగించిన లావాదేవీలు మీ జర్నల్‌లో అలాగే ఉండవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6d616e75616c = manual
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6d616e75616c = మాన్యువల్
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6e616d65 = Lunch Money
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e72656d6f7665 = disconnecting removes the saved token. transactions already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e72656d6f7665 = డిస్‌కనెక్ట్ చేస్తే సేవ్ చేసిన టోకెన్ తీసివేయబడుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న లావాదేవీలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e7374617274 = start syncing
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e7374617274 = సింక్ ప్రారంభించండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e73796e636564 = synced
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e73796e636564 = సింక్ అయింది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e746f6b656e = personal API token from the developers page in Lunch Money
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e746f6b656e = Lunch Money డెవలపర్ల పేజీలోని వ్యక్తిగత API టోకెన్
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e7472757374 = your bank and Lunch Money see bank transactions before your journal does. this token can change or delete transactions. your journal only reads them.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e7472757374 = బ్యాంక్ లావాదేవీలను మీ జర్నల్ కంటే ముందే మీ బ్యాంక్, Lunch Money చూస్తాయి. ఈ టోకెన్ లావాదేవీలను మార్చగలదు లేదా తొలగించగలదు. మీ జర్నల్ వాటిని చదవడం మాత్రమే చేస్తుంది.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6d6f6e7468732e6c6162656c2e617072696c = ఏప్రిల్
 
@@ -30354,9 +30354,9 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e726561736f6e2e756e6b6
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e76657269666965642e70726f7669646572 = మీ { $provider_name } కీ పని చేస్తోంది, సరిచూసినది { $checked_at }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e776f726b65642e64617465 = your { $provider_name } key worked on { $checked_at }
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e776f726b65642e64617465 = మీ { $provider_name } కీ { $checked_at } తేదీన పని చేసింది
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e776f726b65642e756e6461746564 = your { $provider_name } key worked at the last check. the date is unknown.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e776f726b65642e756e6461746564 = చివరిసారి సరిచూసినప్పుడు మీ { $provider_name } కీ పని చేసింది. తేదీ తెలియదు.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c6162656c2e7468696e6b696e672e6576656e7473 = ఆలోచన ఈవెంట్‌లు
 
@@ -30604,7 +30604,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616c6c2e636f6d706c657
    *[other] ఈ రోజు అన్ని { $runs_count } రన్‌లు పూర్తయ్యాయి.
 }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616e737765722e7472756e6361746564 = the model reached its limit before it finished the answer.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616e737765722e7472756e6361746564 = జవాబు పూర్తయ్యేలోగా మోడల్ తన పరిమితికి చేరుకుంది.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e6661636574 = ఫాసెట్
 
@@ -31448,15 +31448,15 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6c6f61642e6572726f722e68656164696e67 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f6164696e67 = టైల్‌లు లోడ్ అవుతున్నాయి…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = suggestion dismissed.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = సూచన వదిలివేయబడింది.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = tiles to try
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = ప్రయత్నించదగిన టైల్‌లు
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = choose a tile to add to your journal. it runs only when you open it.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = మీ జర్నల్‌కు చేర్చడానికి ఒక టైల్ ఎంచుకోండి. మీరు దాన్ని తెరిచినప్పుడే ఇది నడుస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = your journal downloads this public tile when you add it.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = మీరు దీన్ని చేర్చినప్పుడు మీ జర్నల్ ఈ పబ్లిక్ టైల్‌ను డౌన్‌లోడ్ చేస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = couldn't load tiles to try.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = ప్రయత్నించదగిన టైల్‌లను లోడ్ చేయడం సాధ్యం కాలేదు.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f726967696e2e6167656e74 = { $agent } చేసింది
 
@@ -31727,103 +31727,103 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e626f64792e776f726b6f75742
    *[other] { $workouts } వ్యాయామాలు
 }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6166746572 = next line
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6166746572 = తర్వాతి లైన్
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e616c6c = all sources
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e616c6c = అన్ని మూలాలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6174 = at { $time }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6174 = { $time } వద్ద
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6261636b = back to the day
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6261636b = రోజుకు తిరిగి వెళ్ళండి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6265666f7265 = previous line
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6265666f7265 = మునుపటి లైన్
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e626f6479 = body
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e626f6479 = శరీరం
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e63686f6f7365 = choose a time
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e63686f6f7365 = సమయం ఎంచుకోండి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e636c6f7365 = close
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e636c6f7365 = మూసివేయండి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e636f6d706172656572726f72 = couldn't compare these days
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e636f6d706172656572726f72 = ఈ రోజులను పోల్చడం సాధ్యం కాలేదు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e646179 = whole day
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e646179 = మొత్తం రోజు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6561726c696572 = earlier window
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6561726c696572 = మునుపటి సమయ పరిధి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472696573 = entries
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472696573 = ఎంట్రీలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e66696c7465726564 = nothing from this source here
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e66696c7465726564 = ఈ మూలం నుండి ఇక్కడ ఏమీ లేదు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e666f7572 = 4 hours
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e666f7572 = 4 గంటలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e667574757265 = next at { $time }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e667574757265 = { $time } వద్ద తర్వాతిది
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e676170 = no entries in this window
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e676170 = ఈ సమయ పరిధిలో ఎంట్రీలు లేవు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e67656e657261746564 = generated description
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e67656e657261746564 = రూపొందించిన వివరణ
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e676f = go
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e676f = వెళ్ళండి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e68616c66 = 30 minutes
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e68616c66 = 30 నిమిషాలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e686f7572 = 1 hour
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e686f7572 = 1 గంట
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e686f757273 = hours
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e686f757273 = గంటలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c61746572 = later window
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c61746572 = తర్వాతి సమయ పరిధి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c696e65 = preview line { $line } of { $total }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c696e65 = ప్రివ్యూ లైన్: { $total } లో { $line }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c697374 = list
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c697374 = జాబితా
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c6f6164696e67 = loading previews
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c6f6164696e67 = ప్రివ్యూలు లోడ్ అవుతున్నాయి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c6f636174696f6e6572726f72 = location didn't load
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c6f636174696f6e6572726f72 = లొకేషన్ లోడ్ కాలేదు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d696e757465 = jump to a minute
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d696e757465 = నిమిషానికి వెళ్ళండి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d697373696e67 = no preview
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d697373696e67 = ప్రివ్యూ లేదు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d6f7265 = show more
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d6f7265 = మరిన్ని చూపండి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e6561726279 = other entries at this time
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e6561726279 = ఈ సమయంలో ఇతర ఎంట్రీలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e657874 = next entry
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e657874 = తర్వాతి ఎంట్రీ
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e6f6e65 = no entries
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e6f6e65 = ఎంట్రీలు లేవు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6f76657276696577 = day overview
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6f76657276696577 = రోజు అవలోకనం
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70617374 = earlier at { $time }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70617374 = { $time } వద్ద మునుపటిది
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70686f746f73 = photos
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70686f746f73 = ఫోటోలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e706f736974696f6e = entry { $current } of { $total }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e706f736974696f6e = { $total } లో { $current } ఎంట్రీ
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726576 = previous entry
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726576 = మునుపటి ఎంట్రీ
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7072657669657773 = previews
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7072657669657773 = ప్రివ్యూలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726576696577736572726f72 = previews didn't load
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726576696577736572726f72 = ప్రివ్యూలు లోడ్ కాలేదు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726f6d7074 = choose an entry to read it here.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726f6d7074 = ఇక్కడ చదవడానికి ఎంట్రీని ఎంచుకోండి.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e71756172746572 = 15 minutes
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e71756172746572 = 15 నిమిషాలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7265747279 = try again
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7265747279 = మళ్ళీ ప్రయత్నించండి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73637265656e = screen text
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73637265656e = స్క్రీన్ టెక్స్ట్
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e736f7572636573 = sources
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e736f7572636573 = మూలాలు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e74696d65 = go to time
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e74696d65 = సమయానికి వెళ్ళండి
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e756e6b6e6f776e = source unknown
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e756e6b6e6f776e = మూలం తెలియదు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e756e74696d6564 = no time recorded
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e756e74696d6564 = సమయం నమోదు కాలేదు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7765656b = same time all week
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7765656b = వారమంతా ఇదే సమయం
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e77696e646f77 = time window
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e77696e646f77 = సమయ పరిధి
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62746e2e6c6162656c2e6661696c65642e6c6162656c2e7472792e616761696e = మళ్ళీ ప్రయత్నించండి
 
@@ -33297,19 +33297,19 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e746f6f6c7469702e6e6578742
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e746f6f6c7469702e70726576696f75732e6672616d652e6c6566742e6172726f77 = మునుపటి ఫ్రేమ్ (ఎడమ బాణం)
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e6661696c6564 = your journal couldn't summarize these transactions.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e6661696c6564 = ఈ లావాదేవీల సారాంశం తయారు చేయడం మీ జర్నల్‌కు సాధ్యం కాలేదు.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e6d69786564 = time unknown for some transactions
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e6d69786564 = కొన్ని లావాదేవీలకు సమయం తెలియదు
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e7265747279 = couldn't load these transactions. close and reopen the details to try again.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e7265747279 = ఈ లావాదేవీలను లోడ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించడానికి వివరాలను మూసివేసి మళ్ళీ తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e726f7773 = transaction details
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e726f7773 = లావాదేవీ వివరాలు
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e736f75726365 = Lunch Money
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e73756d6d617279 = generated summary
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e73756d6d617279 = రూపొందించిన సారాంశం
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e77616974696e67 = your journal hasn't summarized these transactions yet.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e77616974696e67 = మీ జర్నల్ ఇంకా ఈ లావాదేవీల సారాంశం తయారు చేయలేదు.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e6261636b2e6261636b = వెనుకకు
 
@@ -33583,11 +33583,11 @@ m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e6c6162656c = ఏజెం
 
 m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e736f75726365 = మీరు కనెక్ట్ చేసే ఏజెంట్‌లు
 
-m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6465736372697074696f6e = make your journal your Atmosphere personal data server, or connect an existing account.
+m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6465736372697074696f6e = మీ జర్నల్‌ను మీ Atmosphere పర్సనల్ డేటా సర్వర్‌గా చేసుకోండి, లేదా ఇప్పటికే ఉన్న ఖాతాను కనెక్ట్ చేయండి.
 
 m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6c6162656c = Atmosphere
 
-m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e736f75726365 = your journal and public Atmosphere directories
+m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e736f75726365 = మీ జర్నల్, పబ్లిక్ Atmosphere డైరెక్టరీలు
 
 m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6465736372697074696f6e = మీ జర్నల్ ఎన్‌క్రిప్ట్ చేసిన కాపీ, మీరు మాత్రమే చదవగలరు
 
@@ -33682,11 +33682,11 @@ m6a6f75726e616c2e77696e646f772e766965772e6d61702e6c6162656c = మ్యాప్
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e736f75726365 = మీ ఫోన్‌లోని solstone యాప్ నుండి, అక్కడ లొకేషన్ ఆన్ అయిన తర్వాత
 
-m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6465736372697074696f6e = photos, conversations and places from a day in your journal
+m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6465736372697074696f6e = మీ జర్నల్‌లోని ఒక రోజు ఫోటోలు, సంభాషణలు, ప్రదేశాలు
 
-m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6c6162656c = memories
+m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6c6162656c = జ్ఞాపకాలు
 
-m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e736f75726365 = from your devices and imports
+m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e736f75726365 = మీ పరికరాలు, దిగుమతుల నుండి
 
 m6a6f75726e616c2e77696e646f772e766965772e6d6f72652e6c6162656c = మరిన్ని
 

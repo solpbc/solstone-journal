@@ -2964,7 +2964,7 @@ m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e61626f75742e636170 = 
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e6865616c746879 = las tareas avanzan al ritmo previsto
 
-m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974 = thinking failed several times. your journal is waiting a few minutes before it tries again.
+m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974 = el razonamiento falló varias veces. tu diario espera unos minutos antes de volver a intentarlo.
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e7374617475732e756e617661696c61626c65 = el estado del supervisor no está disponible
 
@@ -3428,9 +3428,9 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e73746174652e6e6f742e61637469766
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e7573616765 = uso: { "solstone journal config [-h] {show,journal} ..." }{ "\u000a" }{ "       " }{ "solstone journal config journal PATH [--move | --switch | --force] [--yes | --dry-run]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = move { $path } aside, then run '{ "solstone journal setup" }'
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = mueve { $path } a un lado y luego ejecuta '{ "solstone journal setup" }'
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: refused: { $wrapper } is not a managed wrapper (run '{ "solstone journal setup" }' to install the wrapper first)
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: rechazado: { $wrapper } no es un envoltorio administrado (ejecuta '{ "solstone journal setup" }' para instalar el envoltorio primero)
 
 m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e6275696c642e62756e646c652e62726f777365722e736368656d612e62797465732e64697665726765642e66726f6d = contrato: los bytes del esquema del navegador ya no coinciden con { "solstone-core-ingest-contract" }
 
@@ -8110,7 +8110,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e66696e616c697a6564 = configur
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c70 = uso: { "solstone journal init [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }     { "solstone journal init <status|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }configura un diario nuevo desde la terminal sin abrir un navegador.{ "\u000a" }{ "\u000a" }subcomandos:{ "\u000a" }  { "status" }    muestra el avance de la configuración inicial y la marca{ "\u000a" }  { "mark [--regenerate]" }      muestra o genera otra propuesta de marca{ "\u000a" }  { "lock <proposal-id>" }      fija de forma permanente la marca propuesta{ "\u000a" }  { "thinking <choice>" }  guarda una opción de razonamiento ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  termina la configuración inicial (opcional: { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }opciones de razonamiento:{ "\u000a" }  { "local" }         ejecuta un modelo en esta computadora{ "\u000a" }  { "byo" }           usa tu propio modelo{ "\u000a" }  { "confidential" }  usa procesamiento confidencial{ "\u000a" }  { "later" }         decide después{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }  { "--accept-mark" }      fija la propuesta de marca actual o una recién generada{ "\u000a" }  { "--proposal-id <id>" }  fija un ID de propuesta específico{ "\u000a" }  { "--thinking <choice>" }     elige el razonamiento ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     define un nombre de zona horaria IANA{ "\u000a" }  { "--json" }             imprime la salida en formato legible por máquina
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }set up a new journal from the terminal without opening a browser.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    show current setup progress, name, and mark{ "\u000a" }  { "name <name>" }      save the name your journal uses for you{ "\u000a" }  { "mark [--regenerate]" }      show or regenerate a mark proposal{ "\u000a" }  { "lock <proposal-id>" }      permanently lock the proposed mark{ "\u000a" }  { "thinking <choice>" }  save a thinking choice ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  finish setup (optional { "--name <name>" }, { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         run a model on this computer{ "\u000a" }  { "byo" }           use your own model{ "\u000a" }  { "confidential" }  use confidential processing{ "\u000a" }  { "later" }         choose later{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--name <name>" }          set the name your journal uses for you{ "\u000a" }  { "--accept-mark" }      lock the current or newly generated mark proposal{ "\u000a" }  { "--proposal-id <id>" }  lock a specific proposal ID{ "\u000a" }  { "--thinking <choice>" }     choose thinking ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     set an IANA time zone name{ "\u000a" }  { "--json" }             print machine-readable output
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = uso: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }configura un diario nuevo desde la terminal sin abrir un navegador.{ "\u000a" }{ "\u000a" }subcomandos:{ "\u000a" }  { "status" }    muestra el avance actual de la configuración inicial, el nombre y la marca{ "\u000a" }  { "name <name>" }      guarda el nombre que tu diario usa para ti{ "\u000a" }  { "mark [--regenerate]" }      muestra o genera otra propuesta de marca{ "\u000a" }  { "lock <proposal-id>" }      fija de forma permanente la marca propuesta{ "\u000a" }  { "thinking <choice>" }  guarda una opción de razonamiento ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  termina la configuración inicial (opcional: { "--name <name>" }, { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }opciones de razonamiento:{ "\u000a" }  { "local" }         ejecuta un modelo en esta computadora{ "\u000a" }  { "byo" }           usa tu propio modelo{ "\u000a" }  { "confidential" }  usa procesamiento confidencial{ "\u000a" }  { "later" }         decide después{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }  { "--name <name>" }          define el nombre que tu diario usa para ti{ "\u000a" }  { "--accept-mark" }      fija la propuesta de marca actual o una recién generada{ "\u000a" }  { "--proposal-id <id>" }  fija un ID de propuesta específico{ "\u000a" }  { "--thinking <choice>" }     elige el razonamiento ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     define un nombre de zona horaria IANA{ "\u000a" }  { "--json" }             imprime la salida en formato legible por máquina
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564 = la marca de tu diario ya está fijada y no se puede generar otra.
 
@@ -8120,19 +8120,19 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b6564 = Marc
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b65642e6d69736d61746368 = la marca de tu diario ya está fijada con otro ID ({ $current }).
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = enter your name as plain text.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = ingresa tu nombre como texto sin formato.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = enter a name, not a file path.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = ingresa un nombre, no una ruta de archivo.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = ingresa un nombre por el que te conozcan, no una etiqueta genérica. tu diario lo usa para distinguirte de otras personas.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = enter the name you want your journal to use.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = ingresa el nombre que quieres que use tu diario.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = saved name: { $name }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = nombre guardado: { $name }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b = la marca de tu diario todavía no está fijada. pasa { "--accept-mark" } o { "--proposal-id <id>" }, o ejecuta { "solstone journal init mark" } primero.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = no name is confirmed yet. pass { "--name <name>" } or run { "solstone journal init name <name>" } first.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = todavía no hay ningún nombre confirmado. pasa { "--name <name>" } o ejecuta { "solstone journal init name <name>" } primero.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e7468696e6b696e67 = todavía no hay ninguna opción de razonamiento guardada. pasa { "--thinking <local|byo|confidential|later>" }.
 
@@ -8142,9 +8142,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b = ¿fi
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b2e696e76616c6964 = ingresa { "l" } para fijar, { "r" } para generar otra o { "q" } para salir.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = your name [{ $default }] (press Enter to keep):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = tu nombre [{ $default }] (presiona Enter para mantenerlo):
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = your name (first name, or what you go by):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = tu nombre (nombre de pila o como te llamen):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e7468696e6b696e67 = elige el razonamiento ({ "local" }, { "byo" }, { "confidential" }, { "later" }):
 
@@ -8162,11 +8162,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564 = Marca: sin configurar todavía
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = Name: { $name }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = Nombre: { $name }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = Name: not confirmed yet (suggested: { $name })
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = Nombre: sin confirmar todavía (sugerido: { $name })
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = Name: not set yet
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = Nombre: sin definir todavía
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70656e64696e67 = Configuración inicial: incompleta
 
@@ -8192,7 +8192,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e666c6167732e636f6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e696e76616c69642e7468696e6b696e67 = opción de razonamiento desconocida '{ $choice }'. opciones válidas: { "local" }, { "byo" } (tu propio modelo), { "confidential" } (procesamiento confidencial) o { "later" }.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = pass a name after { "solstone journal init name" } (for example: { "solstone journal init name Ada" }).
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = pasa un nombre después de { "solstone journal init name" } (por ejemplo: { "solstone journal init name Ada" }).
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e70726f706f73616c = pasa el ID de propuesta de { "solstone journal init mark" }.
 
@@ -10906,7 +10906,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365 = pausar dispositivos vinculados (todavía no disponible).
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = open a served journal in your browser
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = abrir un diario servido en tu navegador
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972 = Iniciar un enlace de vinculación, mostrar credenciales para unirse y esperar si se solicita.
 
@@ -11400,25 +11400,25 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765 = indica las dos
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: error: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = couldn't get a browser link from { "solstone link serve" }. try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = no se pudo obtener un enlace de { "solstone link serve" } para el navegador. vuelve a intentarlo.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }Open your served journal in your browser.{ "\u000a" }{ "\u000a" }positional arguments:{ "\u000a" }{ "  PATH" }{ "             " }Page to open (default: { "/" }){ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = uso: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }Abrir en tu navegador tu diario que se está sirviendo.{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  PATH" }{ "             " }Página que se va a abrir (predeterminado: { "/" }){ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help" }{ "     " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  --label LABEL" }{ "  " }Etiqueta del paquete de vinculación (predeterminado: el único enlace vinculado){ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = open this link in your browser within 30 seconds. it works once:{ "\u000a" }{ $url }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = abre este enlace en tu navegador en un plazo de 30 segundos. funciona una sola vez:{ "\u000a" }{ $url }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = open this link in your browser:{ "\u000a" }{ $url }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = abre este enlace en tu navegador:{ "\u000a" }{ $url }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = this link is being served by an older version. restart { "solstone link serve" }, then try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = este enlace lo está sirviendo una versión anterior. reinicia { "solstone link serve" } y vuelve a intentarlo.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = opened your journal in your browser.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = se abrió tu diario en tu navegador.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } must start with { "/" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } debe empezar con { "/" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = this link isn't being served. start it with { "solstone link serve" }, then try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = este enlace no se está sirviendo. inícialo con { "solstone link serve" } y vuelve a intentarlo.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = couldn't confirm that your account is serving this link, so no browser link was requested.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = no se pudo confirmar que tu cuenta esté sirviendo este enlace, así que no se solicitó ningún enlace para el navegador.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: error: { $error }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = uso: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: error: { $error }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564 = La vinculación falló: la ventana de vinculación está cerrada o vencida. Genera un código de vinculación nuevo y vuelve a intentarlo.
 
@@ -11468,9 +11468,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964 = Las credenciales de vinculación no son válidas. Ejecuta { "solstone link join" } antes de { "solstone link serve" }.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = couldn't create the private endpoint for this link, so { "solstone link serve" } didn't start. try again in a moment.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = no se pudo crear el punto de conexión privado para este enlace, así que { "solstone link serve" } no se inició. vuelve a intentarlo en un momento.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = another { "solstone link serve" } is already running for this link. stop it, then try again.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = ya hay otro { "solstone link serve" } en ejecución para este enlace. deténlo y vuelve a intentarlo.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374 = reenviando { "127.0.0.1:" }{ $port } -> { $mark } por conexión directa{ "\u000a" }
 
@@ -11484,7 +11484,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c617
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564 = reenviando { "127.0.0.1:" }{ $port } -> tu diario solo por el servidor de retransmisión{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "         " }Link bundle label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback port to serve on (default: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Override the relay { "URL" }{ "\u000a" }{ "  --direct" }{ "              " }Direct only: reach the journal through a direct{ "\u000a" }{ "                        " }connection, never the relay. use when your journal is{ "\u000a" }{ "                        " }reachable directly (same network/vpn) to avoid relay{ "\u000a" }{ "                        " }dependency.{ "\u000a" }{ "  --relay-only" }{ "          " }Relay only: reach the journal through the relay,{ "\u000a" }{ "                        " }never a direct connection. use when direct connections{ "\u000a" }{ "                        " }must not be attempted, even if your journal is reachable{ "\u000a" }{ "                        " }locally.{ "\u000a" }{ "  --open" }{ "                " }Open access: any account on this computer can use{ "\u000a" }{ "                        " }the port. without it, { "solstone link serve" }{ "\u000a" }{ "                        " }answers only your account: { "solstone" } commands{ "\u000a" }{ "                        " }through the private endpoint, and your browser{ "\u000a" }{ "                        " }through { "solstone link open" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = uso: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help" }{ "            " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  --label LABEL" }{ "         " }Etiqueta del paquete de vinculación{ "\u000a" }{ "  --port PORT" }{ "           " }Puerto local (loopback) en el que se sirve (predeterminado: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Reemplazar la { "URL" } del servidor de retransmisión{ "\u000a" }{ "  --direct" }{ "              " }Solo conexión directa: conecta con el diario mediante una{ "\u000a" }{ "                        " }conexión directa, nunca el servidor de retransmisión. úsalo{ "\u000a" }{ "                        " }cuando se pueda conectar directamente con tu diario (misma{ "\u000a" }{ "                        " }red/VPN) para evitar depender del servidor de retransmisión.{ "\u000a" }{ "  --relay-only" }{ "          " }Solo servidor de retransmisión: conecta con el diario mediante{ "\u000a" }{ "                        " }el servidor de retransmisión, nunca una conexión directa. úsalo{ "\u000a" }{ "                        " }cuando no se deban intentar conexiones directas, incluso si se{ "\u000a" }{ "                        " }puede conectar localmente con tu diario.{ "\u000a" }{ "  --open" }{ "                " }Acceso abierto: cualquier cuenta en esta computadora puede usar{ "\u000a" }{ "                        " }el puerto. sin esta opción, { "solstone link serve" }{ "\u000a" }{ "                        " }responde solo a tu cuenta: los comandos de { "solstone" }{ "\u000a" }{ "                        " }por el punto de conexión privado, y tu navegador{ "\u000a" }{ "                        " }mediante { "solstone link open" }.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = este paquete de vinculación no tiene id de diario, así que no se puede nombrar. vuelve a ejecutar { "solstone link join" }.{ "\u000a" }
 
@@ -11494,7 +11494,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765 = { "--port" } debe estar entre 1 y 65535
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = this port answers only your account. to open your journal in a browser, run { "solstone link open" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = este puerto responde solo a tu cuenta. para abrir tu diario en un navegador, ejecuta { "solstone link open" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65 = El entorno de ejecución nativo del enlace no está disponible. Vuelve a instalar { "solstone-core" } y vuelve a intentarlo.
 
@@ -11520,9 +11520,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179 = respon
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574 = { "\u000a" }{ "\u000a" }si hace poco restableciste tu diario, vuelve a vincular este dispositivo.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Access: any account on this computer; private endpoint at { $endpoint }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Acceso: cualquier cuenta en esta computadora; punto de conexión privado en { $endpoint }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = Access: only your account, at { $endpoint }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = Acceso: solo tu cuenta, en { $endpoint }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72 = { "solstone link status" }: error: { $error }{ "\u000a" }
 
@@ -11536,7 +11536,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564 = Estado: detenido{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Status: unverified: something is at its private endpoint, but it couldn't be confirmed as yours{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Estado: sin verificar: hay algo en su punto de conexión privado, pero no se pudo confirmar que sea tuyo{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72 = uso: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "solstone link status" }: error: { $error }{ "\u000a" }
 

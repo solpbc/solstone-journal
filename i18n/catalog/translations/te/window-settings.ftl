@@ -5938,7 +5938,7 @@ journal.window.sources.lunchmoney.history = మీరు ఎంచుకున�
 
 journal.window.sources.lunchmoney.cash = నగదు
 
-journal.window.sources.lunchmoney.synced = సింక్ అయ్యేది
+journal.window.sources.lunchmoney.synced = సింక్ అయింది
 
 journal.window.sources.lunchmoney.manual = మాన్యువల్
 
@@ -8174,7 +8174,7 @@ journal.window.settings.ocr.packs.action.remove = తీసివేయండి
 journal.window.settings.ocr.packs.action.retry = మళ్ళీ ప్రయత్నించండి
 journal.window.settings.ocr.packs.action.try.again = మళ్ళీ ప్రయత్నించండి
 journal.window.settings.ocr.packs.error.busy = మీ జర్నల్ కంప్యూటర్ ఇప్పుడు ఈ ఫైల్‌లతో బిజీగా ఉంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
-journal.window.settings.ocr.packs.error.journal.changed = ఈ సెట్టింగ్‌ల వీక్షణ వేరే జర్నల్‌ను చూపుతోంది. తాజా స్థితితో రిఫ్రెష్ అయింది.
+journal.window.settings.ocr.packs.error.journal.changed = ఈ సెట్టింగ్‌ల వీక్షణ వేరే జర్నల్‌ను చూపుతూ ఉండేది. తాజా స్థితితో రిఫ్రెష్ అయింది.
 journal.window.settings.ocr.packs.error.low.disk = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌ల కోసం మీ జర్నల్ కంప్యూటర్‌లో తగినంత ఖాళీ చోటు లేదు. అక్కడ చోటు ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.
 journal.window.settings.ocr.packs.error.metered.hold = మీ జర్నల్ కంప్యూటర్ డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో ఉంది. ఈ డౌన్‌లోడ్‌ను ఇప్పుడే నడపడానికి "ఎలాగైనా డౌన్‌లోడ్ చేయండి" ఎంచుకోండి.
 journal.window.settings.ocr.packs.error.notices.unavailable = ఆపాదింపు, లైసెన్స్‌లను ఇప్పుడు లోడ్ చేయడం సాధ్యం కాలేదు.
@@ -8192,7 +8192,7 @@ journal.window.settings.ocr.packs.meta.waiting.metered = దాన్ని డ�
 journal.window.settings.ocr.packs.notices.origin = ఈ ఫైల్‌లు sol pbc నడిపే updates.solstone.app నుండి డౌన్‌లోడ్ అవుతాయి; ఆ అభ్యర్థనలు ఏ వెబ్‌సైట్‌ను చూసినప్పుడు వచ్చే లాంటి లాగ్‌లనే వదులుతాయి. స్క్రీన్‌లు, PDFలు లేదా జర్నల్ ఐడెంటిఫయర్‌లు ఏవీ పంపబడవు.
 journal.window.settings.ocr.packs.notices.region.label = { $language } ఆపాదింపు, లైసెన్స్‌లు
 journal.window.settings.ocr.packs.receipt.cancelled = డౌన్‌లోడ్ రద్దయింది. ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆటోమేటిక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి.
-journal.window.settings.ocr.packs.receipt.download.started = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌ల డౌన్‌లోడ్ మొదలైంది.
+journal.window.settings.ocr.packs.receipt.download.started = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌ల డౌన్‌లోడ్ స్టార్ట్ అయింది.
 journal.window.settings.ocr.packs.receipt.ready = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు సిద్ధంగా ఉన్నాయి.
 journal.window.settings.ocr.packs.receipt.removed.deferred = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఆఫ్ అయింది. మీ జర్నల్ తదుపరిసారి రీస్టార్ట్ అయినప్పుడు మీ జర్నల్ కంప్యూటర్ ఆ చోటును ఖాళీ చేస్తుంది.
 journal.window.settings.ocr.packs.receipt.removed.freed = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తీసివేసి, మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $reclaimable } ఖాళీ అయింది.
@@ -8239,7 +8239,7 @@ journal.window.sources.email.storage.locked = మీ Google సైన్-ఇన�
 journal.window.sources.email.storage.lost = మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు మీ Google సైన్-ఇన్ ముగిసింది. మీ జర్నల్ దాన్ని సురక్షితంగా సేవ్ చేయలేకపోయింది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న మెయిల్ అలాగే ఉంటుంది.
 journal.window.sources.email.storage.lost.row = మీ జర్నల్ రీస్టార్ట్ అయినప్పుడు మీ Google సైన్-ఇన్ ముగిసింది. సింక్ కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి.
 journal.window.sources.email.storage.unlock = సైన్ ఇన్ చేసే ముందు { $system } కంప్యూటర్‌లో కీరింగ్ అన్‌లాక్ చేయండి.
-journal.window.sources.email.storage.wait = మీ జర్నల్ ఇప్పుడు { $system } కంప్యూటర్‌లో సైన్-ఇన్‌ను సేవ్ చేయలేదు. తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.email.storage.wait = మీ జర్నల్ ఇప్పుడు { $system } కంప్యూటర్‌లో సైన్-ఇన్‌ను సేవ్ చేయలేకపోతోంది. తర్వాత మళ్ళీ ప్రయత్నించండి.
 journal.window.sources.lunchmoney.trust = బ్యాంక్ లావాదేవీలను మీ జర్నల్ కంటే ముందే మీ బ్యాంక్, Lunch Money చూస్తాయి. ఈ టోకెన్ లావాదేవీలను మార్చగలదు లేదా తొలగించగలదు. మీ జర్నల్ వాటిని చదవడం మాత్రమే చేస్తుంది.
 journal.window.atmosphere.account = మీ Atmosphere సైన్-ఇన్ సెటప్ చేయండి
 journal.window.atmosphere.account.note = మీ Atmosphere ఖాతాలో సైన్ ఇన్ చేయడానికి ఈ ఈమెయిల్ చిరునామా, పాస్‌వర్డ్ వాడండి. మీ జర్నల్ ఈ ఖాతాను తన సొంత సర్వర్‌లో ఉంచుకుంటుంది.

@@ -2848,7 +2848,7 @@ m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e61626f75742e636170 = 
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e6865616c746879 = పనులు అనుకున్న సమయానికి సాగుతున్నాయి
 
-m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974 = thinking failed several times. your journal is waiting a few minutes before it tries again.
+m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974 = ఆలోచన పలుసార్లు విఫలమైంది. మళ్ళీ ప్రయత్నించడానికి ముందు మీ జర్నల్ కొన్ని నిమిషాలు వేచి ఉంది.
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e7374617475732e756e617661696c61626c65 = సూపర్‌వైజర్ స్థితి అందుబాటులో లేదు
 
@@ -3297,9 +3297,9 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e73746174652e6e6f742e61637469766
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e7573616765 = usage: { "solstone journal config [-h] {show,journal} ..." }{ "\u000a" }{ "       " }{ "solstone journal config journal PATH [--move | --switch | --force] [--yes | --dry-run]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = move { $path } aside, then run '{ "solstone journal setup" }'
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = { $path } పాత్‌ను పక్కకు తరలించండి, ఆపై '{ "solstone journal setup" }' నడపండి
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: refused: { $wrapper } is not a managed wrapper (run '{ "solstone journal setup" }' to install the wrapper first)
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: నిరాకరించబడింది: { $wrapper } నిర్వహిత ర్యాపర్ కాదు (ముందుగా ర్యాపర్‌ను ఇన్‌స్టాల్ చేయడానికి '{ "solstone journal setup" }' నడపండి)
 
 m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e6275696c642e62756e646c652e62726f777365722e736368656d612e62797465732e64697665726765642e66726f6d = ఒప్పందం: బ్రౌజర్ స్కీమా బైట్‌లు { "solstone-core-ingest-contract" } నుండి వేరయ్యాయి
 
@@ -7889,7 +7889,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e66696e616c697a6564 = సె�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c70 = usage: { "solstone journal init [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }బ్రౌజర్ తెరవకుండానే టెర్మినల్ నుండి కొత్త జర్నల్ సెటప్ చేయండి.{ "\u000a" }{ "\u000a" }సబ్‌కమాండ్‌లు:{ "\u000a" }  { "status" }    ప్రస్తుత సెటప్ ప్రోగ్రెస్, మార్క్ చూపండి{ "\u000a" }  { "mark [--regenerate]" }      మార్క్ ప్రతిపాదన చూపండి లేదా కొత్తది చేయండి{ "\u000a" }  { "lock <proposal-id>" }      ప్రతిపాదిత మార్క్‌ను శాశ్వతంగా లాక్ చేయండి{ "\u000a" }  { "thinking <choice>" }  ఆలోచన ఎంపిక సేవ్ చేయండి ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  సెటప్ పూర్తి చేయండి ({ "--timezone <iana>" } ఐచ్ఛికం){ "\u000a" }{ "\u000a" }ఆలోచన ఎంపికలు:{ "\u000a" }  { "local" }         ఈ కంప్యూటర్‌లో మోడల్ నడపండి{ "\u000a" }  { "byo" }           మీ సొంత మోడల్ వాడండి{ "\u000a" }  { "confidential" }  కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ వాడండి{ "\u000a" }  { "later" }         తర్వాత ఎంచుకోండి{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }  { "--accept-mark" }      ప్రస్తుత లేదా కొత్తగా తయారైన మార్క్ ప్రతిపాదనను లాక్ చేయండి{ "\u000a" }  { "--proposal-id <id>" }  నిర్దిష్ట ప్రతిపాదన IDని లాక్ చేయండి{ "\u000a" }  { "--thinking <choice>" }     ఆలోచన ఎంచుకోండి ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     IANA టైమ్‌జోన్ పేరు సెట్ చేయండి{ "\u000a" }  { "--json" }             యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }set up a new journal from the terminal without opening a browser.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    show current setup progress, name, and mark{ "\u000a" }  { "name <name>" }      save the name your journal uses for you{ "\u000a" }  { "mark [--regenerate]" }      show or regenerate a mark proposal{ "\u000a" }  { "lock <proposal-id>" }      permanently lock the proposed mark{ "\u000a" }  { "thinking <choice>" }  save a thinking choice ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  finish setup (optional { "--name <name>" }, { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         run a model on this computer{ "\u000a" }  { "byo" }           use your own model{ "\u000a" }  { "confidential" }  use confidential processing{ "\u000a" }  { "later" }         choose later{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--name <name>" }          set the name your journal uses for you{ "\u000a" }  { "--accept-mark" }      lock the current or newly generated mark proposal{ "\u000a" }  { "--proposal-id <id>" }  lock a specific proposal ID{ "\u000a" }  { "--thinking <choice>" }     choose thinking ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     set an IANA time zone name{ "\u000a" }  { "--json" }             print machine-readable output
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }బ్రౌజర్ తెరవకుండానే టెర్మినల్ నుండి కొత్త జర్నల్ సెటప్ చేయండి.{ "\u000a" }{ "\u000a" }సబ్‌కమాండ్‌లు:{ "\u000a" }  { "status" }    ప్రస్తుత సెటప్ ప్రోగ్రెస్, పేరు, మార్క్ చూపండి{ "\u000a" }  { "name <name>" }      మీ కోసం మీ జర్నల్ వాడే పేరును సేవ్ చేయండి{ "\u000a" }  { "mark [--regenerate]" }      మార్క్ ప్రతిపాదన చూపండి లేదా కొత్తది చేయండి{ "\u000a" }  { "lock <proposal-id>" }      ప్రతిపాదిత మార్క్‌ను శాశ్వతంగా లాక్ చేయండి{ "\u000a" }  { "thinking <choice>" }  ఆలోచన ఎంపిక సేవ్ చేయండి ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  సెటప్ పూర్తి చేయండి ({ "--name <name>" }, { "--timezone <iana>" } ఐచ్ఛికం){ "\u000a" }{ "\u000a" }ఆలోచన ఎంపికలు:{ "\u000a" }  { "local" }         ఈ కంప్యూటర్‌లో మోడల్ నడపండి{ "\u000a" }  { "byo" }           మీ సొంత మోడల్ వాడండి{ "\u000a" }  { "confidential" }  కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ వాడండి{ "\u000a" }  { "later" }         తర్వాత ఎంచుకోండి{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }  { "--name <name>" }          మీ కోసం మీ జర్నల్ వాడే పేరును సెట్ చేయండి{ "\u000a" }  { "--accept-mark" }      ప్రస్తుత లేదా కొత్తగా తయారైన మార్క్ ప్రతిపాదనను లాక్ చేయండి{ "\u000a" }  { "--proposal-id <id>" }  నిర్దిష్ట ప్రతిపాదన IDని లాక్ చేయండి{ "\u000a" }  { "--thinking <choice>" }     ఆలోచన ఎంచుకోండి ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     IANA టైమ్‌జోన్ పేరు సెట్ చేయండి{ "\u000a" }  { "--json" }             యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564 = మీ జర్నల్ మార్క్ ఇప్పటికే లాక్ అయింది, మళ్ళీ తయారు చేయలేరు.
 
@@ -7899,19 +7899,19 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b6564 = ల�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b65642e6d69736d61746368 = మీ జర్నల్ మార్క్ ఇప్పటికే వేరే ID ({ $current }) కు లాక్ అయింది.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = enter your name as plain text.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = మీ పేరును సాధారణ వచనంగా ఎంటర్ చేయండి.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = enter a name, not a file path.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = ఫైల్ పాత్ కాదు, పేరు ఎంటర్ చేయండి.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = సాధారణ లేబుల్ కాదు, మిమ్మల్ని పిలిచే పేరును ఎంటర్ చేయండి. ఇతరుల నుండి మిమ్మల్ని వేరుగా గుర్తించడానికి మీ జర్నల్ దాన్ని వాడుతుంది.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = enter the name you want your journal to use.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = మీ జర్నల్ వాడాలని మీరు కోరుకునే పేరును ఎంటర్ చేయండి.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = saved name: { $name }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = సేవ్ చేసిన పేరు: { $name }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b = మీ జర్నల్ మార్క్ ఇంకా లాక్ కాలేదు. { "--accept-mark" } లేదా { "--proposal-id <id>" } ఇవ్వండి, లేదా ముందు { "solstone journal init mark" } నడపండి.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = no name is confirmed yet. pass { "--name <name>" } or run { "solstone journal init name <name>" } first.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = ఇంకా పేరు నిర్ధారించబడలేదు. ముందుగా { "--name <name>" } ఇవ్వండి లేదా { "solstone journal init name <name>" } నడపండి.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e7468696e6b696e67 = ఇంకా ఆలోచన ఎంపిక సేవ్ కాలేదు. { "--thinking <local|byo|confidential|later>" } ఇవ్వండి.
 
@@ -7921,9 +7921,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b = ఈ 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b2e696e76616c6964 = లాక్ చేయడానికి { "l" }, కొత్తది తయారు చేయడానికి { "r" }, నిష్క్రమించడానికి { "q" } ఎంటర్ చేయండి.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = your name [{ $default }] (press Enter to keep):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = మీ పేరు [{ $default }] (ఉంచడానికి Enter నొక్కండి):
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = your name (first name, or what you go by):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = మీ పేరు (మొదటి పేరు, లేదా మిమ్మల్ని పిలిచే పేరు):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e7468696e6b696e67 = ఆలోచన ఎంచుకోండి ({ "local" }, { "byo" }, { "confidential" }, { "later" }):
 
@@ -7941,11 +7941,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564 = మార్క్: ఇంకా సెటప్ కాలేదు
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = Name: { $name }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = పేరు: { $name }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = Name: not confirmed yet (suggested: { $name })
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = పేరు: ఇంకా నిర్ధారించబడలేదు (సూచించినది: { $name })
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = Name: not set yet
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = పేరు: ఇంకా సెట్ చేయలేదు
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70656e64696e67 = సెటప్: పూర్తి కాలేదు
 
@@ -7971,7 +7971,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e666c6167732e636f6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e696e76616c69642e7468696e6b696e67 = తెలియని ఆలోచన ఎంపిక '{ $choice }'. చెల్లుబాటు అయ్యే ఎంపికలు: { "local" }, { "byo" } (మీ సొంత మోడల్), { "confidential" } (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్), లేదా { "later" }.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = pass a name after { "solstone journal init name" } (for example: { "solstone journal init name Ada" }).
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = { "solstone journal init name" } తర్వాత పేరు ఇవ్వండి (ఉదాహరణకు: { "solstone journal init name Ada" }).
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e70726f706f73616c = { "solstone journal init mark" } నుండి వచ్చిన ప్రతిపాదన ID ని ఇవ్వండి.
 
@@ -10413,7 +10413,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365 = లింక్ అయిన పరికరాలను పాజ్ చేయండి (ఇంకా అందుబాటులో లేదు).
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = open a served journal in your browser
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = సర్వ్ చేసిన జర్నల్‌ను మీ బ్రౌజర్‌లో తెరవండి
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972 = పెయిరింగ్ లింక్‌ను మొదలుపెట్టి, చేరడానికి క్రెడెన్షియల్స్ చూపండి. కావాలంటే వేచి ఉండండి.
 
@@ -10896,27 +10896,27 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e726571756
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765 = మీ జర్నల్ మార్క్‌లోని రెండు పదాలు ఇవ్వండి, { "--mark \"bramble quokka\"" } లాగా.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: error: { $error }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: లోపం: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = couldn't get a browser link from { "solstone link serve" }. try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = { "solstone link serve" } నుండి బ్రౌజర్ లింక్ పొందడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }Open your served journal in your browser.{ "\u000a" }{ "\u000a" }positional arguments:{ "\u000a" }{ "  PATH" }{ "             " }Page to open (default: { "/" }){ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }సర్వ్ చేసిన మీ జర్నల్‌ను మీ బ్రౌజర్‌లో తెరవండి.{ "\u000a" }{ "\u000a" }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ "\u000a" }{ "  PATH" }{ "             " }తెరవాల్సిన పేజీ (డిఫాల్ట్: { "/" }){ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  -h, --help" }{ "     " }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ "\u000a" }{ "  --label LABEL" }{ "  " }లింక్ బండిల్ లేబుల్ (ఒక్క పెయిర్ అయిన లింక్‌కు డిఫాల్ట్){ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = open this link in your browser within 30 seconds. it works once:{ "\u000a" }{ $url }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = ఈ లింక్‌ను 30 సెకన్లలో మీ బ్రౌజర్‌లో తెరవండి. ఇది ఒక్కసారే పని చేస్తుంది:{ "\u000a" }{ $url }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = open this link in your browser:{ "\u000a" }{ $url }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = ఈ లింక్‌ను మీ బ్రౌజర్‌లో తెరవండి:{ "\u000a" }{ $url }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = this link is being served by an older version. restart { "solstone link serve" }, then try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = ఈ లింక్‌ను పాత వెర్షన్ సర్వ్ చేస్తోంది. { "solstone link serve" } రీస్టార్ట్ చేసి, మళ్ళీ ప్రయత్నించండి.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = opened your journal in your browser.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = మీ జర్నల్‌ను మీ బ్రౌజర్‌లో తెరిచింది.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } must start with { "/" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } తప్పకుండా { "/" } తో మొదలవ్వాలి
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = this link isn't being served. start it with { "solstone link serve" }, then try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = ఈ లింక్ సర్వ్ కావడం లేదు. { "solstone link serve" } తో స్టార్ట్ చేసి, మళ్ళీ ప్రయత్నించండి.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = couldn't confirm that your account is serving this link, so no browser link was requested.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = ఈ లింక్‌ను మీ ఖాతానే సర్వ్ చేస్తోందని నిర్ధారించడం సాధ్యం కాలేదు, కాబట్టి బ్రౌజర్ లింక్ ఏదీ అడగలేదు.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: error: { $error }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: లోపం: { $error }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564 = పెయిరింగ్ విఫలమైంది: పెయిరింగ్ విండో మూసి ఉంది లేదా గడువు అయింది. కొత్త పెయిరింగ్ కోడ్ జనరేట్ చేసి మళ్ళీ ప్రయత్నించండి.
 
@@ -10966,9 +10966,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964 = లింక్ క్రెడెన్షియల్స్ చెల్లవు. { "solstone link serve" } కంటే ముందు { "solstone link join" } రన్ చేయండి.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = couldn't create the private endpoint for this link, so { "solstone link serve" } didn't start. try again in a moment.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = ఈ లింక్ కోసం ప్రైవేట్ endpoint సృష్టించడం సాధ్యం కాలేదు, కాబట్టి { "solstone link serve" } స్టార్ట్ కాలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = another { "solstone link serve" } is already running for this link. stop it, then try again.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = ఈ లింక్ కోసం మరో { "solstone link serve" } ఇప్పటికే నడుస్తోంది. దాన్ని ఆపి, మళ్ళీ ప్రయత్నించండి.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374 = { "127.0.0.1:" }{ $port } -> { $mark }: నేరుగా కనెక్ట్ చేసి ఫార్వార్డ్ చేస్తోంది{ "\u000a" }
 
@@ -10982,7 +10982,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c617
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564 = { "127.0.0.1:" }{ $port } ను -> మీ జర్నల్‌కు రిలే ద్వారా మాత్రమే ఫార్వార్డ్ చేస్తోంది{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "         " }Link bundle label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback port to serve on (default: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Override the relay { "URL" }{ "\u000a" }{ "  --direct" }{ "              " }Direct only: reach the journal through a direct{ "\u000a" }{ "                        " }connection, never the relay. use when your journal is{ "\u000a" }{ "                        " }reachable directly (same network/vpn) to avoid relay{ "\u000a" }{ "                        " }dependency.{ "\u000a" }{ "  --relay-only" }{ "          " }Relay only: reach the journal through the relay,{ "\u000a" }{ "                        " }never a direct connection. use when direct connections{ "\u000a" }{ "                        " }must not be attempted, even if your journal is reachable{ "\u000a" }{ "                        " }locally.{ "\u000a" }{ "  --open" }{ "                " }Open access: any account on this computer can use{ "\u000a" }{ "                        " }the port. without it, { "solstone link serve" }{ "\u000a" }{ "                        " }answers only your account: { "solstone" } commands{ "\u000a" }{ "                        " }through the private endpoint, and your browser{ "\u000a" }{ "                        " }through { "solstone link open" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  -h, --help" }{ "            " }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ "\u000a" }{ "  --label LABEL" }{ "         " }లింక్ బండిల్ లేబుల్{ "\u000a" }{ "  --port PORT" }{ "           " }సర్వ్ చేయాల్సిన Loopback పోర్ట్ (డిఫాల్ట్: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }రిలే { "URL" } URLను ఓవర్‌రైడ్ చేయండి{ "\u000a" }{ "  --direct" }{ "              " }నేరుగా మాత్రమే: రిలే ద్వారా కాకుండా నేరుగా{ "\u000a" }{ "                        " }జర్నల్‌కు కనెక్ట్ అవ్వండి. రిలేపై ఆధారపడకుండా{ "\u000a" }{ "                        " }మీ జర్నల్ నేరుగా కనెక్ట్ అవ్వగలిగినప్పుడు{ "\u000a" }{ "                        " }(అదే నెట్‌వర్క్/vpn) దీన్ని వాడండి.{ "\u000a" }{ "  --relay-only" }{ "          " }రిలే మాత్రమే: నేరుగా కాకుండా రిలే ద్వారానే{ "\u000a" }{ "                        " }జర్నల్‌కు కనెక్ట్ అవ్వండి. మీ జర్నల్ లోకల్‌గా{ "\u000a" }{ "                        " }కనెక్ట్ అవ్వగలిగినా నేరుగా కనెక్షన్ ప్రయత్నించకూడనప్పుడు{ "\u000a" }{ "                        " }దీన్ని వాడండి.{ "\u000a" }{ "  --open" }{ "                " }ఓపెన్ యాక్సెస్: ఈ కంప్యూటర్‌లోని ఏ ఖాతా అయినా{ "\u000a" }{ "                        " }ఈ పోర్ట్‌ను వాడవచ్చు. అది లేకుండా, { "solstone link serve" }{ "\u000a" }{ "                        " }మీ ఖాతాకు మాత్రమే స్పందిస్తుంది: ప్రైవేట్ endpoint{ "\u000a" }{ "                        " }ద్వారా { "solstone" } కమాండ్‌లు, { "solstone link open" } ద్వారా{ "\u000a" }{ "                        " }మీ బ్రౌజర్.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = ఈ లింక్ బండిల్‌కు జర్నల్ ఐడి లేదు, కాబట్టి దానికి పేరు పెట్టలేం. { "solstone link join" } మళ్ళీ రన్ చేయండి.{ "\u000a" }
 
@@ -10992,7 +10992,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765 = { "--port" } 1 నుండి 65535 మధ్య ఉండాలి
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = this port answers only your account. to open your journal in a browser, run { "solstone link open" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = ఈ పోర్ట్ మీ ఖాతాకు మాత్రమే స్పందిస్తుంది. బ్రౌజర్‌లో మీ జర్నల్‌ను తెరవడానికి { "solstone link open" } నడపండి.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65 = స్థానిక లింక్ రన్‌టైమ్ అందుబాటులో లేదు. { "solstone-core" } మళ్ళీ ఇన్‌స్టాల్ చేసి ప్రయత్నించండి.
 
@@ -11018,9 +11018,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179 = తె
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574 = { "\u000a" }{ "\u000a" }మీరు ఇటీవల మీ జర్నల్‌ను రీసెట్ చేసి ఉంటే, ఈ పరికరాన్ని మళ్ళీ పెయిరింగ్ చేయండి.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Access: any account on this computer; private endpoint at { $endpoint }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = యాక్సెస్: ఈ కంప్యూటర్‌లోని ఏ ఖాతా అయినా; ప్రైవేట్ endpoint: { $endpoint }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = Access: only your account, at { $endpoint }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = యాక్సెస్: మీ ఖాతా మాత్రమే, { $endpoint } వద్ద{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72 = { "solstone link status" }: లోపం: { $error }{ "\u000a" }
 
@@ -11034,7 +11034,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564 = స్థితి: ఆగింది{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Status: unverified: something is at its private endpoint, but it couldn't be confirmed as yours{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = స్థితి: ధృవీకరించబడలేదు: దీని ప్రైవేట్ endpoint వద్ద ఏదో ఉంది, కానీ అది మీదేనని నిర్ధారించడం సాధ్యం కాలేదు{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72 = usage: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "solstone link status" }: లోపం: { $error }{ "\u000a" }
 

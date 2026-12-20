@@ -550,6 +550,6 @@ journal.windows.lock.off = el PIN del panel está desactivado.
 
 journal.windows.lock.title = ¿borrar el PIN del panel?
 journal.windows.error.handoff.claimed = la configuración inicial ya comenzó en la app de solstone. ábrela para terminar.
-journal.windows.error.handoff.dismiss = no se pudo omitir la configuración de la app. sal de la app del diario y vuélvela a abrir para revisar la configuración inicial.
+journal.windows.error.handoff.dismiss = no se pudo omitir la configuración inicial de la app. sal de la app del diario y vuélvela a abrir para revisar la configuración inicial.
 journal.windows.location.handoff.choice = para cambiar de diario, termina la configuración inicial en la app de solstone u omite ese paso. puedes vincular la app más tarde en dispositivos.
-journal.windows.location.handoff.dismiss = omitir configuración de la app
+journal.windows.location.handoff.dismiss = omitir configuración inicial de la app

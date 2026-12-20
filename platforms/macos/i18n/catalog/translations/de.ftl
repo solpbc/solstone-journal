@@ -486,7 +486,7 @@ journal.mac.window.model.unknown = unbekannt
 
 journal.mac.window.model.updates = Aktualisierungen
 journal.mac.setup.handoff.choice = um das Journal zu wechseln, schließe die Ersteinrichtung in der { $product }-App ab oder überspringe diesen Schritt. du kannst die App später unter Geräte koppeln.
-journal.mac.setup.handoff.claimed = die Ersteinrichtung hat in der { $product }-App bereits begonnen. öffne sie, um sie abzuschließen.
+journal.mac.setup.handoff.claimed = die Ersteinrichtung hat in der { $product }-App bereits begonnen. öffne die App, um die Ersteinrichtung abzuschließen.
 journal.mac.setup.handoff.dismiss = App-Ersteinrichtung überspringen
 journal.mac.setup.handoff.dismiss.failed = die App-Ersteinrichtung konnte nicht übersprungen werden. beende die Journal-App und öffne sie erneut, um die Ersteinrichtung zu prüfen.
 journal.mac.setup.handoff.later = du kannst die { $product }-App später unter Geräte koppeln.

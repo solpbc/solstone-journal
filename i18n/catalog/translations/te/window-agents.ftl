@@ -3893,7 +3893,7 @@ journal.window.oauth.receipt.tiles.note = సూచనలు టైల్‌ల 
 journal.window.oauth.scope.required.after.code.tiles = కనీసం ఒక రకం సమాచారాన్ని ఎంచుకోండి, లేదా టైల్‌లను చదవడం మరియు సూచించడం ఎంచుకోండి. మీరు సమాచార రకాలను ఎంచుకుంటే, మీ జర్నల్‌లోని అన్ని ఫాసెట్‌లను ఎంచుకున్నట్టే ఉంచండి లేదా కనీసం ఒక ఫాసెట్‌ను ఎంచుకోండి.
 
 journal.window.oauth.reconnect.edit.heading.all = { $agent_name } కోసం అనుమతులు మార్చండి
-journal.window.agents.permission.kind.transaction.rows.description = మొత్తాలు, కరెన్సీలు ఇందులో ఉంటాయి. వ్యాపారి నిర్దేశాంకాలు మీ ప్రదేశాలు సెట్టింగ్‌ను అనుసరిస్తాయి.
+journal.window.agents.permission.kind.transaction.rows.description = మొత్తాలు, కరెన్సీలు ఇందులో ఉంటాయి. వ్యాపారి నిర్దేశాంకాలు మీ ప్రదేశాల సెట్టింగ్‌ను అనుసరిస్తాయి.
 journal.window.agents.permission.kind.transaction.rows.label = ముడి లావాదేవీ వరుసలు
 journal.window.thinking.keys.worked.date = మీ { $provider_name } కీ { $checked_at } తేదీన పని చేసింది
 journal.window.thinking.keys.worked.undated = చివరిసారి సరిచూసినప్పుడు మీ { $provider_name } కీ పని చేసింది. తేదీ తెలియదు.

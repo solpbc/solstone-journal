@@ -1224,9 +1224,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736f6369616c2e6c6162656c = réseaux sociaux
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6465736372697074696f6e = includes amounts and currencies. merchant coordinates follow your places setting.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6465736372697074696f6e = inclut les montants et les devises. les coordonnées géographiques des commerçants suivent ton paramètre "lieux".
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6c6162656c = raw transaction rows
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e2e726f77732e6c6162656c = lignes brutes de transaction
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7472616e73616374696f6e732e6465736372697074696f6e = résumés de tes transactions, sans les montants.
 
@@ -3156,7 +3156,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e657261737572652e72756e6e696e672e636
    *[other] retrait de { $things } éléments effacés de tes sauvegardes…
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e686973746f72792e64657461696c73 = about this backup
+m6a6f75726e616c2e77696e646f772e6261636b75702e686973746f72792e64657461696c73 = à propos de cette sauvegarde
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6261636b75702e64657461696c732e696e2e6865616c7468 = détails de sauvegarde dans l’état du système →
 
@@ -3676,7 +3676,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e706172747
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e70617274732e636865636b65642e616c6c = toute ta sauvegarde a été vérifiée cette semaine.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e706173736564 = no problems found in the data checked
+m6a6f75726e616c2e77696e646f772e6261636b75702e766572696669636174696f6e2e706173736564 = aucun problème trouvé dans les données vérifiées
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e76697369626c652e746578742e636865636b696e672e6261636b75702e737461747573 = vérification de l’état de la sauvegarde en cours…
 
@@ -6748,7 +6748,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6c61746
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e74697479 = rien avec { $entity_name } pour l’instant.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e746974792e736861726564 = no direct moments with { $entity_name } here yet. the connections above come from shared events.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e746974792e736861726564 = aucun moment direct avec { $entity_name } ici pour l’instant. les liens ci-dessus proviennent d’évènements partagés.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e72616e6765 = { $start_day } – { $end_day }
 
@@ -8541,19 +8541,27 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d6269677569747
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7175657374696f6e = quelle entrée correspond à "{ $ambiguous_name }" ?
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e7061727469616c = { $i18nCategory ->
-    [one] saved 1 choice as { $candidate_name }; { $i18nCategory-remaining_quantity ->
-        [one] 1 left in this group.
-       *[other] { $remaining } left in this group.
+    [one] { $resolved } choix enregistré comme { $candidate_name } ; { $i18nCategory-remaining_quantity ->
+        [one] { $remaining } restant dans ce groupe.
+        [many] { $remaining } restants dans ce groupe.
+       *[other] { $remaining } restants dans ce groupe.
     }
-   *[other] saved { $resolved } choices as { $candidate_name }; { $i18nCategory-remaining_quantity ->
-        [one] 1 left in this group.
-       *[other] { $remaining } left in this group.
+    [many] { $resolved } de choix enregistrés comme { $candidate_name } ; { $i18nCategory-remaining_quantity ->
+        [one] { $remaining } restant dans ce groupe.
+        [many] { $remaining } restants dans ce groupe.
+       *[other] { $remaining } restants dans ce groupe.
+    }
+   *[other] { $resolved } choix enregistrés comme { $candidate_name } ; { $i18nCategory-remaining_quantity ->
+        [one] { $remaining } restant dans ce groupe.
+        [many] { $remaining } restants dans ce groupe.
+       *[other] { $remaining } restants dans ce groupe.
     }
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7265736f6c7665642e72656365697074 = { $i18nCategory ->
-    [one] saved 1 choice as { $candidate_name }.
-   *[other] saved { $resolved } choices as { $candidate_name }.
+    [one] { $resolved } choix enregistré comme { $candidate_name }.
+    [many] { $resolved } de choix enregistrés comme { $candidate_name }.
+   *[other] { $resolved } choix enregistrés comme { $candidate_name }.
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e627574746f6e2e6c6162656c2e7472792e616761696e = réessayer
@@ -8866,7 +8874,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7265766965772e746
    *[other] { $count } suggestions à vérifier. choisis un groupe pour commencer.
 }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = handled or set aside automatically; not included in the count above.
+m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e7365742e61736964652e7375627469746c65 = traités ou mis de côté automatiquement ; exclus du nombre ci-dessus.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e737065616b65722e6d657267652e7175657374696f6e = "{ $source_name }" et "{ $target_name }" pourraient être la même personne qui parle. les fusionner ?
 
@@ -11012,45 +11020,45 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6f6273657276652e6c6f63616c2e7265706
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6f6273657276652e756e6b6e6f776e2e7265706f7274696e67 = impossible d’identifier l’ordinateur de ton journal pour l’instant. affichage de { $stream }.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6661696c6564 = open profile settings to retry.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6661696c6564 = ouvre les paramètres du profil pour réessayer.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b = your journal's computer needs about { $required } free ({ $free } free right now). free up space there, then retry in profile settings.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b = l’ordinateur de ton journal a besoin d’environ { $required } libres ({ $free } libres actuellement). libère de l’espace dessus, puis réessaie dans les paramètres du profil.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = couldn't check free space on your journal's computer; needs about { $required } free. check free space there, then retry in profile settings.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = impossible de vérifier l’espace disponible sur l’ordinateur de ton journal ; environ { $required } libres sont nécessaires. vérifie l’espace disponible dessus, puis réessaie dans les paramètres du profil.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = your journal's computer couldn't reach updates.solstone.app. { $saved } saved so far; it will try again automatically.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. { $saved } enregistrés jusqu’ici ; il réessaiera automatiquement.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c = { $saved } saved so far. open profile settings to retry once your journal's computer is back online.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c = { $saved } enregistrés jusqu’ici. ouvre les paramètres du profil pour réessayer une fois l’ordinateur de ton journal de nouveau en ligne.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = open profile settings to retry once your journal's computer is back online.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = ouvre les paramètres du profil pour réessayer une fois l’ordinateur de ton journal de nouveau en ligne.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. il réessaiera automatiquement.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e = local status for { $language } couldn't be read right now.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e = impossible de lire l’état local pour { $language } pour le moment.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e77616974696e672e6d657465726564 = automatic downloads pause when your journal's computer is on a metered connection. connect it to an unmetered network and start the download in profile settings, or choose download anyway there.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6578706c616e6174696f6e2e77616974696e672e6d657465726564 = les téléchargements automatiques se mettent en pause quand l’ordinateur de ton journal est sur une connexion limitée. connecte-le à un réseau non limité et lance le téléchargement dans les paramètres du profil, ou choisis "télécharger quand même" là-bas.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6f70656e2e73657474696e6773 = open profile settings
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e6f70656e2e73657474696e6773 = ouvrir les paramètres du profil
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e726f772e7469746c65 = { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e726f772e7469746c65 = fichiers de texte d’écran et de PDF en { $language }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = downloading { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = téléchargement des fichiers de texte d’écran et de PDF en { $language }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = downloading { $language } screen and PDF text files ({ $received } downloaded)
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = téléchargement des fichiers de texte d’écran et de PDF en { $language } ({ $received } téléchargés)
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6661696c6564 = { $language } screen and PDF text download couldn't finish
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6661696c6564 = le téléchargement du texte d’écran et du texte PDF en { $language } n’a pas pu se terminer
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6c6f772e6469736b = not enough free space for { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6c6f772e6469736b = pas assez d’espace disponible pour les fichiers de texte d’écran et de PDF en { $language }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e65 = waiting to retry { $language } text download
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e65 = en attente d’une nouvelle tentative de téléchargement du texte en { $language }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = couldn't reach updates.solstone.app for { $language } text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = impossible de joindre updates.solstone.app pour les fichiers texte en { $language }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e756e6b6e6f776e = couldn't check { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e756e6b6e6f776e = impossible de vérifier les fichiers de texte d’écran et de PDF en { $language }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e766572696679696e67 = checking { $language } screen and PDF text files
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e766572696679696e67 = vérification des fichiers de texte d’écran et de PDF en { $language }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = { $language } text download paused on metered network
+m6a6f75726e616c2e77696e646f772e6865616c74682e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = téléchargement du texte en { $language } en pause sur réseau limité
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6f7074696f6e2e6c6162656c2e616c6c2e7365727669636573 = tous les services
 
@@ -12049,13 +12057,15 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e7768617
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7374616c65 = dernière vérification des tâches mises de côté { $checked_at }. nouvelle vérification en cours.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e616c6c = { $i18nCategory ->
-    [one] { $total } item on hold across your journal.
-   *[other] { $total } items on hold across your journal.
+    [one] { $total } élément mis en attente dans tout ton journal.
+    [many] { $total } d’éléments mis en attente dans tout ton journal.
+   *[other] { $total } éléments mis en attente dans tout ton journal.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e726574727961626c65 = { $i18nCategory ->
-    [one] { $total } item on hold across your journal · { $retryable } can be tried again.
-   *[other] { $total } items on hold across your journal · { $retryable } can be tried again.
+    [one] { $total } élément mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
+    [many] { $total } d’éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
+   *[other] { $total } éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7461736b732e63757272656e74 = { $i18nCategory ->
@@ -12129,13 +12139,20 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e737
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e756e7265616461626c65 = { $i18nCategory ->
-    [one] { $checked } of { $total } day checked ({ $range }). { $i18nCategory-unreadable_quantity ->
-        [one] { $unreadable } item couldn't be read.
-       *[other] { $unreadable } items couldn't be read.
+    [one] vérification de { $checked } sur { $total } jour ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } élément n’a pas pu être lu.
+        [many] { $unreadable } d’éléments n’ont pas pu être lus.
+       *[other] { $unreadable } éléments n’ont pas pu être lus.
     }
-   *[other] { $checked } of { $total } days checked ({ $range }). { $i18nCategory-unreadable_quantity ->
-        [one] { $unreadable } item couldn't be read.
-       *[other] { $unreadable } items couldn't be read.
+    [many] vérification de { $checked } sur { $total } de jours ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } élément n’a pas pu être lu.
+        [many] { $unreadable } d’éléments n’ont pas pu être lus.
+       *[other] { $unreadable } éléments n’ont pas pu être lus.
+    }
+   *[other] vérification de { $checked } sur { $total } jours ({ $range }). { $i18nCategory-unreadable_quantity ->
+        [one] { $unreadable } élément n’a pas pu être lu.
+        [many] { $unreadable } d’éléments n’ont pas pu être lus.
+       *[other] { $unreadable } éléments n’ont pas pu être lus.
     }
 }
 
@@ -12743,7 +12760,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e7374617475732e756e617661696
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e776f726b2e6469642e6e6f742e66696e697368 = certaines tâches de la nuit n’ont pas abouti.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e6261636b2e746f646179 = back to today
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e6261636b2e746f646179 = retour à aujourd’hui
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e6c696d6974 = choisis jusqu’à { $selection_limit } éléments à la fois. rien n’a été supprimé.
 
@@ -12756,8 +12773,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e73656c656
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e62756c6b2e73656c656374696f6e2e6f7665722e636170 = sélection : { $selected_count }. une action porte sur { $selection_limit } éléments au maximum.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636172642e6974656d732e746f74616c = { $i18nCategory ->
-    [one] { $total_count } item waiting
-   *[other] { $total_count } items waiting
+    [one] { $total_count } élément en attente
+    [many] { $total_count } d’éléments en attente
+   *[other] { $total_count } éléments en attente
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636172642e706167652e746f74616c = { $i18nCategory ->
@@ -12996,7 +13014,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e68656164696e672e636
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e706167652e6974656d2e72616e6765 = éléments { $first_item } à { $last_item } sur { $total_items }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e706167652e7469746c65 = originals to review
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e706167652e7469746c65 = originaux à examiner
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726563656970742e64656c65746564 = { $i18nCategory ->
     [one] { $original_count } original supprimé.
@@ -16618,7 +16636,7 @@ m6a6f75726e616c2e77696e646f772e6c6f6164696e672e696d706f7274 = chargement des imp
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e6d6170 = chargement de la carte…
 
-m6a6f75726e616c2e77696e646f772e6c6f6164696e672e6d656d6f72696573 = loading memories…
+m6a6f75726e616c2e77696e646f772e6c6f6164696e672e6d656d6f72696573 = chargement des souvenirs…
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e6d6f7265 = chargement de plus…
 
@@ -16644,7 +16662,7 @@ m6a6f75726e616c2e77696e646f772e6c6f6164696e672e737570706f7274 = chargement de l�
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e7468696e6b696e67 = chargement des paramètres de réflexion…
 
-m6a6f75726e616c2e77696e646f772e6c6f6164696e672e74687265616473 = loading threads…
+m6a6f75726e616c2e77696e646f772e6c6f6164696e672e74687265616473 = chargement des fils…
 
 m6a6f75726e616c2e77696e646f772e6c6f6164696e672e7472616e73637269707473 = chargement des transcriptions…
 
@@ -21028,9 +21046,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656c732e6e6f726d616c2e6e6f726d616c = normale
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e68656c70 = with Burmese selected, your journal writes its summaries and write-ups in English. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e68656c70 = avec le birman sélectionné, ton journal rédige ses résumés et ses synthèses en anglais. ce qui est déjà écrit reste tel quel, et les citations et les transcriptions ne sont pas traduites. la langue de ces écrans ne change pas.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e7361766564 = saved. Burmese is selected. new write-ups and summaries will be in English.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e6275726d6573652e7361766564 = enregistré. le birman est sélectionné. les nouvelles synthèses et les nouveaux résumés seront en anglais.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e68656c70 = ton journal utilise cette langue pour ses synthèses et ses résumés. ce qui est déjà écrit reste tel quel, et les citations et les transcriptions ne sont pas traduites. la langue de ces écrans ne change pas.
 
@@ -21162,121 +21180,121 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6d61696e74656e616e63652e74696d6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6d61696e74656e616e63652e74696d652e7a6f6e65 = selon le fuseau horaire de ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e63616e63656c = cancel download
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e63616e63656c = annuler le téléchargement
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f6164 = download
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f6164 = télécharger
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f61642e616e79776179 = download anyway
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e646f776e6c6f61642e616e79776179 = télécharger quand même
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e6e6f7469636573 = attribution and licenses
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e6e6f7469636573 = crédits et licences
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e72656d6f7665 = remove
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e72656d6f7665 = retirer
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7265747279 = retry
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7265747279 = réessayer
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7472792e616761696e = try again
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e616374696f6e2e7472792e616761696e = réessayer
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e62757379 = your journal's computer is busy with these files right now. try again in a moment.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e62757379 = l’ordinateur de ton journal est occupé avec ces fichiers pour le moment. réessaie dans un instant.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6a6f75726e616c2e6368616e676564 = this settings view was showing a different journal. refreshed with the latest status.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6a6f75726e616c2e6368616e676564 = cette vue des paramètres affichait un autre journal. l’état a été actualisé.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6c6f772e6469736b = not enough free space on your journal's computer for { $language } screen and PDF text files. free up space there, then retry.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6c6f772e6469736b = pas assez d’espace disponible sur l’ordinateur de ton journal pour les fichiers de texte d’écran et de PDF en { $language }. libère de l’espace dessus, puis réessaie.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6d6574657265642e686f6c64 = your journal's computer is on a metered connection. choose download anyway to run this download now.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6d6574657265642e686f6c64 = l’ordinateur de ton journal est sur une connexion limitée. choisis "télécharger quand même" pour lancer ce téléchargement maintenant.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6e6f74696365732e756e617661696c61626c65 = couldn't load attribution and licenses right now.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e6e6f74696365732e756e617661696c61626c65 = impossible de charger les crédits et licences pour le moment.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e7374616c652e6f7065726174696f6e = that download changed before your request arrived. refreshed with the latest status.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e7374616c652e6f7065726174696f6e = ce téléchargement a changé avant l’arrivée de ta demande. l’état a été actualisé.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e756e617661696c61626c65 = couldn't reach screen and PDF text controls on your journal's computer right now. try again in a moment.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6572726f722e756e617661696c61626c65 = impossible de joindre les commandes de texte d’écran et de PDF sur l’ordinateur de ton journal pour le moment. réessaie dans un instant.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e646f776e6c6f6164696e67 = your journal keeps working while this finishes. nothing downloads to other devices you view your journal from, and you don't need to keep this page open.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e646f776e6c6f6164696e67 = ton journal continue de fonctionner pendant que cela se termine. rien n’est téléchargé sur les autres appareils depuis lesquels tu consultes ton journal, et tu n’as pas besoin de garder cette page ouverte.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6661696c6564 = retry to repair the download. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6661696c6564 = réessaie pour réparer le téléchargement. d’ici là, les nouveaux textes à l’écran et les PDF numérisés en { $language } ne pourront pas être recherchés de manière fiable.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e66616c6c6261636b = until these files are ready, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e66616c6c6261636b = tant que ces fichiers ne sont pas prêts, les nouveaux textes à l’écran et les PDF numérisés en { $language } ne pourront pas être recherchés de manière fiable.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6c6f772e6469736b = free up space on your journal's computer, then retry. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6c6f772e6469736b = libère de l’espace sur l’ordinateur de ton journal, puis réessaie. d’ici là, les nouveaux textes à l’écran et les PDF numérisés en { $language } ne pourront pas être recherchés de manière fiable.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6175746f = your journal's computer downloads them automatically in the background. nothing downloads to other devices you view your journal from.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6175746f = l’ordinateur de ton journal les télécharge automatiquement en arrière-plan. rien n’est téléchargé sur les autres appareils depuis lesquels tu consultes ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6d616e75616c = automatic downloads are off for this journal. download them so new { $language } screen text and scanned PDFs are searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e6e6f742e696e7374616c6c65642e6d616e75616c = les téléchargements automatiques sont désactivés pour ce journal. télécharge-les pour que les nouveaux textes à l’écran et les PDF numérisés en { $language } puissent être recherchés.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e72656d6f766564 = automatic downloads won't bring them back unless you download them here (about { $size }). without them, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e72656d6f766564 = les téléchargements automatiques ne les remettront pas tant que tu ne les auras pas téléchargés ici (environ { $size }). sans eux, les nouveaux textes à l’écran et les PDF numérisés en { $language } ne pourront pas être recherchés de manière fiable.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e7368617265642e6a6f75726e616c = these files are also used by another journal on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e7368617265642e6a6f75726e616c = ces fichiers sont aussi utilisés par un autre journal sur l’ordinateur de ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e77616974696e672e6d657465726564 = connect it to an unmetered network and choose download here, or choose download anyway now. until then, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6d6574612e77616974696e672e6d657465726564 = connecte-le à un réseau non limité et choisis "télécharger" ici, ou choisis "télécharger quand même" maintenant. d’ici là, les nouveaux textes à l’écran et les PDF numérisés en { $language } ne pourront pas être recherchés de manière fiable.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e6f726967696e = these files download from updates.solstone.app, operated by sol pbc; those requests leave the same kind of logs as visiting any website. no screens, PDFs, or journal identifiers are sent.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e6f726967696e = ces fichiers sont téléchargés depuis updates.solstone.app, exploité par sol pbc ; ces requêtes laissent le même type de logs que la visite de n’importe quel site web. aucun écran, aucun PDF et aucun identifiant de journal ne sont envoyés.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e726567696f6e2e6c6162656c = { $language } attribution and licenses
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e6e6f74696365732e726567696f6e2e6c6162656c = crédits et licences ({ $language })
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e63616e63656c6c6564 = download cancelled. automatic downloads are off for { $language } screen and PDF text in this journal.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e63616e63656c6c6564 = téléchargement annulé. les téléchargements automatiques sont désactivés pour le texte d’écran et de PDF en { $language } dans ce journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e646f776e6c6f61642e73746172746564 = started downloading { $language } screen and PDF text files on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e646f776e6c6f61642e73746172746564 = téléchargement des fichiers de texte d’écran et de PDF en { $language } démarré sur l’ordinateur de ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e7265616479 = { $language } screen and PDF text files are ready on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e7265616479 = les fichiers de texte d’écran et de PDF en { $language } sont prêts sur l’ordinateur de ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6465666572726564 = turned off { $language } screen and PDF text for this journal. your journal's computer will free the space next time your journal restarts.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6465666572726564 = texte d’écran et de PDF en { $language } désactivé pour ce journal. l’ordinateur de ton journal libérera l’espace au prochain redémarrage de ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6672656564 = removed { $language } screen and PDF text files and freed about { $reclaimable } on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e6672656564 = fichiers de texte d’écran et de PDF en { $language } retirés et environ { $reclaimable } libérés sur l’ordinateur de ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e736861726564 = turned off { $language } screen and PDF text for this journal (0 MB freed).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e736861726564 = texte d’écran et de PDF en { $language } désactivé pour ce journal (0 Mo libéré).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e7368617265642e6a6f75726e616c = turned off { $language } screen and PDF text for this journal (0 MB freed; another journal on your journal's computer still uses the shared { $pack_size } files).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e726563656970742e72656d6f7665642e7368617265642e6a6f75726e616c = texte d’écran et de PDF en { $language } désactivé pour ce journal (0 Mo libéré ; un autre journal sur l’ordinateur de ton journal utilise encore les fichiers partagés de { $pack_size }).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e636f6d6d6974 = remove { $language } files
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e636f6d6d6974 = retirer les fichiers en { $language }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6672656573 = removes { $language } screen and PDF text files and frees about { $reclaimable } on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6672656573 = retire les fichiers de texte d’écran et de PDF en { $language } et libère environ { $reclaimable } sur l’ordinateur de ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = keep { $language } files
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = garder les fichiers en { $language }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = automatic downloads won't reinstall them until you choose download here. without them, new { $language } screen text and scanned PDFs won't be reliably searchable.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = les téléchargements automatiques ne les réinstalleront pas tant que tu n’auras pas choisi "télécharger" ici. sans eux, les nouveaux textes à l’écran et les PDF numérisés en { $language } ne pourront pas être recherchés de manière fiable.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = your screens, PDFs, and existing searchable text stay untouched.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = tes écrans, tes PDF et le texte déjà interrogeable restent intacts.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e67656e65726963 = turns off { $language } screen and PDF text for this journal (0 MB freed).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e67656e65726963 = désactive le texte d’écran et de PDF en { $language } pour ce journal (0 Mo libéré).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e6a6f75726e616c = turns off { $language } screen and PDF text for this journal. the shared { $pack_size } files stay on disk (0 MB freed) because another journal on your journal's computer still uses them.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e6a6f75726e616c = désactive le texte d’écran et de PDF en { $language } pour ce journal. les fichiers partagés de { $pack_size } restent sur le disque (0 Mo libéré), car un autre journal sur l’ordinateur de ton journal les utilise encore.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7469746c65 = remove { $language } screen and PDF text files?
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e72656d6f76652e636f6e6669726d2e7469746c65 = retirer les fichiers de texte d’écran et de PDF en { $language } ?
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = downloading { $language } screen and PDF text files on your journal's computer ({ $received } of { $total }).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e67 = téléchargement des fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal ({ $received } sur { $total }).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e707265706172696e67 = preparing { $language } screen and PDF text files on your journal's computer…
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e707265706172696e67 = préparation des fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal…
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = downloading { $language } screen and PDF text files on your journal's computer ({ $received } downloaded).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = téléchargement des fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal ({ $received } téléchargés).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6661696c6564 = couldn't prepare { $language } screen and PDF text files on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6661696c6564 = impossible de préparer les fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b = your journal's computer needs about { $required } free for { $language } screen and PDF text files ({ $free } free right now).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b = l’ordinateur de ton journal a besoin d’environ { $required } libres pour les fichiers de texte d’écran et de PDF en { $language } ({ $free } libres actuellement).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = couldn't check free space on your journal's computer; needs about { $required } free for { $language } screen and PDF text files.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6c6f772e6469736b2e756e6b6e6f776e2e66726565 = impossible de vérifier l’espace disponible sur l’ordinateur de ton journal ; environ { $required } libres sont nécessaires pour les fichiers de texte d’écran et de PDF en { $language }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f = { $language } screen and PDF text files aren't installed on your journal's computer yet (about { $size }).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f = les fichiers de texte d’écran et de PDF en { $language } ne sont pas encore installés sur l’ordinateur de ton journal (environ { $size }).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c = { $language } screen and PDF text files aren't installed on your journal's computer yet (about { $size }).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c = les fichiers de texte d’écran et de PDF en { $language } ne sont pas encore installés sur l’ordinateur de ton journal (environ { $size }).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e65 = paused: your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). it will try again automatically.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e65 = en pause : l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app ({ $saved } enregistrés). il réessaiera automatiquement.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = paused: your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). retry when your journal's computer is back online.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c = en pause : l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app ({ $saved } enregistrés). réessaie quand l’ordinateur de ton journal sera de nouveau en ligne.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = paused: your journal's computer couldn't reach updates.solstone.app. retry when your journal's computer is back online.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e6d616e75616c2e7a65726f2e7361766564 = en pause : l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. réessaie quand l’ordinateur de ton journal sera de nouveau en ligne.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e7a65726f2e7361766564 = paused: your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e6f66666c696e652e7a65726f2e7361766564 = en pause : l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. il réessaiera automatiquement.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e7265616479 = ready on your journal's computer ({ $disk_used }). works offline for { $language } screen text and scanned PDFs.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e7265616479 = prêts sur l’ordinateur de ton journal ({ $disk_used }). fonctionne hors ligne pour le texte à l’écran et les PDF numérisés en { $language }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e72656d6f766564 = { $language } screen and PDF text files were turned off for this journal.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e72656d6f766564 = les fichiers de texte d’écran et de PDF en { $language } ont été désactivés pour ce journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e756e6b6e6f776e = couldn't check { $language } screen and PDF text files on your journal's computer right now.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e756e6b6e6f776e = impossible de vérifier les fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal pour le moment.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e766572696679696e67 = checking { $language } screen and PDF text files on your journal's computer…
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e766572696679696e67 = vérification des fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal…
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = paused on a metered connection on your journal's computer (about { $size }).
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e73746174652e77616974696e672e6d657465726564 = en pause sur une connexion limitée sur l’ordinateur de ton journal (environ { $size }).
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e7469746c65 = { $language } screen and PDF text
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6f63722e7061636b732e7469746c65 = texte d’écran et de PDF en { $language }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6f7074696f6e2e6c6162656c2e61626f7574 = à propos
 
@@ -24198,7 +24216,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e636f70792e6c6f61646
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e636f70792e73656c656374616c6c2e73656c6563742e616c6c = tout sélectionner
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e61667465722e6175746f73617665 = saves automatically
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e61667465722e6175746f73617665 = enregistrement automatique
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e65726173652e646179 = effacement le { $erase_day }
 
@@ -26886,15 +26904,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e73746561647
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e7374656164792e636865636b2e73746172746564 = recherche de nouveaux messages dans ta boîte mail.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e64657461696c = unlock the keyring on the { $system } computer running your journal. your journal will use your saved sign-in to resume syncing automatically.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e64657461696c = déverrouille le trousseau de clés sur l’ordinateur { $system } qui exécute ton journal. ton journal utilisera ta connexion enregistrée pour reprendre la synchronisation automatiquement.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e68656c70 = how to unlock the keyring
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e68656c70 = comment déverrouiller le trousseau de clés
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e626f6479 = open your journal to see what needs your help.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e626f6479 = ouvre ton journal pour voir ce qui a besoin de ton aide.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e7469746c65 = sync paused
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e707573682e7469746c65 = synchronisation en pause
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e726f77 = unlock the keyring on { $system } to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6b657972696e672e726f77 = déverrouille le trousseau de clés sur { $system } pour reprendre la synchronisation.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e636f64652e636f70696564 = copié
 
@@ -27272,25 +27290,25 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e6661637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e73656e742e7370616e = du { $earliest } à aujourd’hui
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e63757272656e74 = your journal is keeping your Google sign-in in memory. if your journal restarts before it can save the sign-in securely, you'll need to sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e63757272656e74 = ton journal garde ta connexion Google en mémoire vive. si ton journal redémarre avant de pouvoir l’enregistrer de façon sécurisée, tu devras te reconnecter.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e64657461696c73 = how your sign-in is kept
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e64657461696c73 = comment ta connexion est conservée
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e66696c65 = your journal saves this sign-in in an unencrypted file on { $system }. administrators and programs running under your journal's account can read it. your journal leaves it out of backups.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e66696c65 = ton journal enregistre cette connexion dans un fichier non chiffré sur { $system }. les administrateurs et les programmes exécutés sous le compte de ton journal peuvent le lire. ton journal l’exclut des sauvegardes.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e676f6f676c65 = protected storage isn't available on { $system }. if your journal restarts before it can save your Google sign-in securely, you'll need to sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e676f6f676c65 = aucun stockage protégé n’est disponible sur { $system }. si ton journal redémarre avant de pouvoir enregistrer ta connexion Google de façon sécurisée, tu devras te reconnecter.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e68656c70 = how to keep your sign-in after a restart
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e68656c70 = comment conserver ta connexion après un redémarrage
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f636b6564 = unlock the keyring on { $system } to keep your Google sign-in. if it stays locked until your journal restarts, you'll need to sign in again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f636b6564 = déverrouille le trousseau de clés sur { $system } pour conserver ta connexion Google. s’il reste verrouillé jusqu’au redémarrage de ton journal, tu devras te reconnecter.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f7374 = your Google sign-in ended when your journal restarted. your journal couldn't save it securely. mail already in your journal stays.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f7374 = ta connexion Google a pris fin quand ton journal a redémarré. ton journal n’a pas pu l’enregistrer de façon sécurisée. les e-mails déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f73742e726f77 = your Google sign-in ended when your journal restarted. sign in again to resume syncing.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e6c6f73742e726f77 = ta connexion Google a pris fin quand ton journal a redémarré. reconnecte-toi pour reprendre la synchronisation.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e756e6c6f636b = unlock the keyring on { $system } before signing in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e756e6c6f636b = déverrouille le trousseau de clés sur { $system } avant de te connecter.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e77616974 = your journal can't save a sign-in on { $system } right now. try again later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e73746f726167652e77616974 = ton journal ne peut pas enregistrer de connexion sur { $system } pour le moment. réessaie plus tard.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7377697463682e62616e6e6572 = boîte aux lettres actuelle : { $account }. le changement ne la remplace qu’une fois que tu as fini de connecter une nouvelle boîte aux lettres.
 
@@ -27980,41 +27998,41 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e68612e776f726b696e67 = vérificat
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c6564652e7768656e2e796f75722e646576696365732e6c6173742e61646465642e736f6d657468696e67 = la dernière fois où chaque appareil a ajouté quelque chose à ton journal.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e616464 = connect another budget
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e616464 = connecter un autre budget
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63617368 = cash
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63617368 = espèces
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63686f6f7365 = choose accounts
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63686f6f7365 = choisir les comptes
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6465736372697074696f6e = bring transactions from the accounts you choose into your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6465736372697074696f6e = importe dans ton journal les transactions des comptes que tu choisis.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6368616e676564 = this token belongs to another budget. check the token and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6368616e676564 = ce jeton correspond à un autre budget. vérifie-le et réessaie.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6661696c6564 = the check didn't finish. check your connection and try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6661696c6564 = la vérification n’a pas abouti. vérifie ta connexion et réessaie.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6c696d69746564 = Lunch Money asked your journal to wait. try again in a few minutes.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6c696d69746564 = Lunch Money a demandé à ton journal de patienter. réessaie dans quelques minutes.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e73656c656374696f6e = choose at least one available account or cash.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e73656c656374696f6e = choisis au moins un compte disponible ou les espèces.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e746f6b656e = check your token or create a new one in Lunch Money.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e746f6b656e = vérifie ton jeton ou crées-en un autre dans Lunch Money.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d617465 = review estimate
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d617465 = vérifier l’estimation
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e686973746f7279 = your full transaction history for the accounts you choose goes into your journal, newest first. your journal checks hourly after that. transactions you delete in Lunch Money can stay in your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e686973746f7279 = tout l’historique de transactions des comptes que tu choisis arrive dans ton journal, du plus récent au plus ancien. ton journal vérifie ensuite chaque heure. les transactions que tu supprimes dans Lunch Money peuvent rester dans ton journal.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6d616e75616c = manual
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6d616e75616c = manuel
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6e616d65 = Lunch Money
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e72656d6f7665 = disconnecting removes the saved token. transactions already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e72656d6f7665 = la déconnexion retire le jeton enregistré. les transactions déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e7374617274 = start syncing
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e7374617274 = démarrer la synchronisation
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e73796e636564 = synced
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e73796e636564 = synchronisé
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e746f6b656e = personal API token from the developers page in Lunch Money
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e746f6b656e = jeton API personnel de la page pour les développeurs de Lunch Money
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e7472757374 = your bank and Lunch Money see bank transactions before your journal does. this token can change or delete transactions. your journal only reads them.
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e7472757374 = ta banque et Lunch Money voient les transactions bancaires avant ton journal. ce jeton permet de modifier ou de supprimer des transactions. ton journal les lit uniquement.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6d6f6e7468732e6c6162656c2e617072696c = avril
 
@@ -32046,9 +32064,9 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e726561736f6e2e756e6b6
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e76657269666965642e70726f7669646572 = ta clé { $provider_name } fonctionne, vérifiée { $checked_at }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e776f726b65642e64617465 = your { $provider_name } key worked on { $checked_at }
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e776f726b65642e64617465 = ta clé { $provider_name } fonctionnait le { $checked_at }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e776f726b65642e756e6461746564 = your { $provider_name } key worked at the last check. the date is unknown.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e776f726b65642e756e6461746564 = ta clé { $provider_name } fonctionnait lors de la dernière vérification. la date est inconnue.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c6162656c2e7468696e6b696e672e6576656e7473 = évènements de réflexion
 
@@ -32328,7 +32346,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616c6c2e636f6d706c657
    *[other] { $runs_count } exécutions terminées ce jour-là (toutes).
 }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616e737765722e7472756e6361746564 = the model reached its limit before it finished the answer.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616e737765722e7472756e6361746564 = le modèle a atteint sa limite avant d’avoir terminé la réponse.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e636f6c756d6e2e6661636574 = facette
 
@@ -33198,15 +33216,15 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6c6f61642e6572726f722e68656164696e67 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f6164696e67 = chargement des tuiles…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = suggestion dismissed.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = suggestion ignorée.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = tiles to try
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = tuiles à essayer
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = choose a tile to add to your journal. it runs only when you open it.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = choisis une tuile à ajouter à ton journal. elle ne s’exécute que quand tu l’ouvres.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = your journal downloads this public tile when you add it.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = ton journal télécharge cette tuile publique quand tu l’ajoutes.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = couldn't load tiles to try.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = impossible de charger les tuiles à essayer.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f726967696e2e6167656e74 = faite par { $agent }
 
@@ -33490,103 +33508,103 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e626f64792e776f726b6f75742
    *[other] { $workouts } entraînements
 }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6166746572 = next line
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6166746572 = ligne suivante
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e616c6c = all sources
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e616c6c = toutes les sources
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6174 = at { $time }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6174 = à { $time }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6261636b = back to the day
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6261636b = retour à la journée
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6265666f7265 = previous line
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6265666f7265 = ligne précédente
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e626f6479 = body
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e626f6479 = corps
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e63686f6f7365 = choose a time
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e63686f6f7365 = choisir une heure
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e636c6f7365 = close
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e636c6f7365 = fermer
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e636f6d706172656572726f72 = couldn't compare these days
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e636f6d706172656572726f72 = impossible de comparer ces journées
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e646179 = whole day
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e646179 = journée entière
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6561726c696572 = earlier window
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6561726c696572 = plage précédente
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472696573 = entries
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e656e7472696573 = entrées
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e66696c7465726564 = nothing from this source here
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e66696c7465726564 = rien de cette source ici
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e666f7572 = 4 hours
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e666f7572 = 4 heures
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e667574757265 = next at { $time }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e667574757265 = suivante à { $time }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e676170 = no entries in this window
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e676170 = aucune entrée sur cette plage
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e67656e657261746564 = generated description
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e67656e657261746564 = description générée
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e676f = go
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e676f = y aller
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e68616c66 = 30 minutes
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e68616c66 = 30 minutes
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e686f7572 = 1 hour
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e686f7572 = 1 heure
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e686f757273 = hours
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e686f757273 = heures
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c61746572 = later window
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c61746572 = plage suivante
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c696e65 = preview line { $line } of { $total }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c696e65 = ligne d’aperçu { $line } sur { $total }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c697374 = list
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c697374 = liste
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c6f6164696e67 = loading previews
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c6f6164696e67 = chargement des aperçus
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c6f636174696f6e6572726f72 = location didn't load
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6c6f636174696f6e6572726f72 = la localisation ne s’est pas chargée
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d696e757465 = jump to a minute
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d696e757465 = aller à une minute
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d697373696e67 = no preview
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d697373696e67 = aucun aperçu
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d6f7265 = show more
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6d6f7265 = afficher plus
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e6561726279 = other entries at this time
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e6561726279 = autres entrées à cette heure
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e657874 = next entry
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e657874 = entrée suivante
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e6f6e65 = no entries
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6e6f6e65 = aucune entrée
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6f76657276696577 = day overview
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6f76657276696577 = vue d’ensemble de la journée
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70617374 = earlier at { $time }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70617374 = précédente à { $time }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70686f746f73 = photos
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e706f736974696f6e = entry { $current } of { $total }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e706f736974696f6e = entrée { $current } sur { $total }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726576 = previous entry
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726576 = entrée précédente
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7072657669657773 = previews
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7072657669657773 = aperçus
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726576696577736572726f72 = previews didn't load
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726576696577736572726f72 = les aperçus ne se sont pas chargés
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726f6d7074 = choose an entry to read it here.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e70726f6d7074 = choisis une entrée pour la lire ici.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e71756172746572 = 15 minutes
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e71756172746572 = 15 minutes
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7265747279 = try again
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7265747279 = réessayer
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73637265656e = screen text
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e73637265656e = texte à l’écran
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e736f7572636573 = sources
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e74696d65 = go to time
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e74696d65 = aller à l’heure
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e756e6b6e6f776e = source unknown
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e756e6b6e6f776e = source inconnue
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e756e74696d6564 = no time recorded
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e756e74696d6564 = aucune heure enregistrée
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7765656b = same time all week
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e7765656b = même heure toute la semaine
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e77696e646f77 = time window
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e77696e646f77 = plage horaire
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62746e2e6c6162656c2e6661696c65642e6c6162656c2e7472792e616761696e = réessayer
 
@@ -35146,19 +35164,19 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e746f6f6c7469702e6e6578742
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e746f6f6c7469702e70726576696f75732e6672616d652e6c6566742e6172726f77 = image précédente (flèche gauche)
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e6661696c6564 = your journal couldn't summarize these transactions.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e6661696c6564 = ton journal n’a pas pu résumer ces transactions.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e6d69786564 = time unknown for some transactions
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e6d69786564 = heure inconnue pour certaines transactions
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e7265747279 = couldn't load these transactions. close and reopen the details to try again.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e7265747279 = impossible de charger ces transactions. ferme puis rouvre les détails pour réessayer.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e726f7773 = transaction details
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e726f7773 = détails des transactions
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e736f75726365 = Lunch Money
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e73756d6d617279 = generated summary
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e73756d6d617279 = résumé généré
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e77616974696e67 = your journal hasn't summarized these transactions yet.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7472616e73616374696f6e2e77616974696e67 = ton journal n’a pas encore résumé ces transactions.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e74726173682e636f70792e6261636b2e6261636b = retour
 
@@ -35464,11 +35482,11 @@ m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e6c6162656c = agents
 
 m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e736f75726365 = les agents que tu connectes
 
-m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6465736372697074696f6e = make your journal your Atmosphere personal data server, or connect an existing account.
+m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6465736372697074696f6e = fais de ton journal ton serveur de données personnelles Atmosphere, ou connecte un compte existant.
 
 m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6c6162656c = Atmosphere
 
-m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e736f75726365 = your journal and public Atmosphere directories
+m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e736f75726365 = ton journal et les annuaires publics Atmosphere
 
 m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6465736372697074696f6e = une copie chiffrée de ton journal que tu es la seule personne à pouvoir lire
 
@@ -35566,11 +35584,11 @@ m6a6f75726e616c2e77696e646f772e766965772e6d61702e6c6162656c = carte
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e736f75726365 = depuis l’app solstone sur ton téléphone, une fois la localisation activée sur celui-ci
 
-m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6465736372697074696f6e = photos, conversations and places from a day in your journal
+m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6465736372697074696f6e = photos, conversations et lieux d’une journée dans ton journal
 
-m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6c6162656c = memories
+m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6c6162656c = souvenirs
 
-m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e736f75726365 = from your devices and imports
+m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e736f75726365 = depuis tes appareils et importations
 
 m6a6f75726e616c2e77696e646f772e766965772e6d6f72652e6c6162656c = plus
 

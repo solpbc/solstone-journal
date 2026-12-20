@@ -382,21 +382,21 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e</key>
 	<string>กลับไปยัง journal ใน ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365</key>
-	<string>to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices.</string>
+	<string>หากต้องการเปลี่ยน journal ให้ตั้งค่าในแอป solstone ให้เสร็จหรือข้ามขั้นตอนนั้น คุณจับคู่แอปภายหลังได้ในหน้าอุปกรณ์</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564</key>
-	<string>setup has already started in the solstone app. open it to finish.</string>
+	<string>เริ่มตั้งค่าในแอป solstone แล้ว เปิดแอปเพื่อทำให้เสร็จ</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570</key>
 	<string>แอป solstone กำลังตั้งค่าอีกรายการให้เสร็จ ตั้งค่าให้เสร็จที่นั่น หรือเปิด journal นี้ที่นี่</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373</key>
-	<string>skip app setup</string>
+	<string>ข้ามการตั้งค่าแอป</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564</key>
-	<string>couldn't skip app setup. quit and reopen the journal app to check setup.</string>
+	<string>ข้ามการตั้งค่าแอปไม่ได้ ออกจากแอป journal แล้วเปิดใหม่เพื่อตรวจสอบการตั้งค่า</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67</key>
 	<string>แอป solstone เชื่อมต่อกับ journal อยู่แล้ว เปิดแอป solstone เพื่อเปลี่ยนการเชื่อมต่อนั้น หรือเปิด journal นี้ที่นี่</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572</key>
-	<string>you can pair the solstone app later in devices.</string>
+	<string>คุณจับคู่แอป solstone ภายหลังได้ในหน้าอุปกรณ์</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564</key>
-	<string>finish setup in the solstone app before changing journals.</string>
+	<string>ตั้งค่าในแอป solstone ให้เสร็จก่อนเปลี่ยน journal</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6e6f742e64656c697665726564</key>
 	<string>ตั้งค่าต่อในแอป solstone ไม่ได้</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>

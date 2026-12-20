@@ -5059,9 +5059,9 @@ journal.window.sources.lunchmoney.start = ထပ်တူညှိမှု စ�
 
 journal.window.sources.lunchmoney.add = နောက်ထပ် ဘတ်ဂျက် ချိတ်ဆက်
 
-journal.window.sources.lunchmoney.remove = ချိတ်ဆက်မှု ဖြုတ်လျှင် သိမ်းထားသော တိုကင်ကို ဖယ်ရှားမည်။ သင့်ဂျာနယ်ထဲတွင် ရှိပြီးသား ငွေကြေး လုပ်ဆောင်မှုများ ဆက်ကျန်မည်။
+journal.window.sources.lunchmoney.remove = ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသော တိုကင်ကို ဖယ်ရှားမည်။ သင့်ဂျာနယ်ထဲတွင် ရှိပြီးသား ငွေကြေး လုပ်ဆောင်မှုများ ဆက်ကျန်မည်။
 
-journal.window.sources.lunchmoney.error.token = တိုကင်ကို စစ်ပါ သို့မဟုတ် Lunch Money တွင် အသစ်ဖန်တီးပါ။
+journal.window.sources.lunchmoney.error.token = တိုကင်ကို စစ်ဆေးပါ သို့မဟုတ် Lunch Money တွင် အသစ်ဖန်တီးပါ။
 
 journal.window.sources.lunchmoney.error.selection = အသုံးပြုနိုင်သော အကောင့် အနည်းဆုံးတစ်ခု သို့မဟုတ် ငွေသားကို ရွေးပါ။
 
@@ -7104,22 +7104,22 @@ journal.window.settings.ocr.packs.meta.not.installed.manual = ဤဂျာနယ
 journal.window.settings.ocr.packs.meta.removed = ဤနေရာတွင် ဒေါင်းလုဒ်မလုပ်ပါက အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းက ၎င်းတို့ကို ပြန်ထည့်သွင်းမည် မဟုတ်ပါ ({ $size } ခန့်)။ ၎င်းတို့ မရှိပါက { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို စိတ်ချရစွာ ရှာဖွေနိုင်မည် မဟုတ်ပါ။
 journal.window.settings.ocr.packs.meta.shared.journal = ဤဖိုင်များကို ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုကလည်း အသုံးပြုနေသည်။
 journal.window.settings.ocr.packs.meta.waiting.metered = ၎င်းကို ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်သို့ ချိတ်ဆက်ပြီး ဤနေရာတွင် "ဒေါင်းလုဒ်လုပ်" ကို ရွေးပါ၊ သို့မဟုတ် ယခု "မည်သို့ဖြစ်စေ ဒေါင်းလုဒ်လုပ်" ကို ရွေးပါ။ ထိုအချိန်အထိ { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို စိတ်ချရစွာ ရှာဖွေနိုင်မည် မဟုတ်ပါ။
-journal.window.settings.ocr.packs.notices.origin = ဤဖိုင်များကို sol pbc က လည်ပတ်သည့် updates.solstone.app မှ ဒေါင်းလုဒ်လုပ်သည်။ ထိုတောင်းဆိုမှုများသည် မည်သည့်ဝဘ်ဆိုက်ကိုမဆို ဝင်ကြည့်သည့်အခါ ကျန်သကဲ့သို့ ပုံမှန် ဝင်ရောက်မှုမှတ်တမ်းမျိုးသာ ကျန်သည်။ မျက်နှာပြင်များ၊ PDF များ သို့မဟုတ် ဂျာနယ် သတ်မှတ်အမှတ်အသားများကို မပို့ပါ။
+journal.window.settings.ocr.packs.notices.origin = ဤဖိုင်များကို sol pbc က လည်ပတ်သည့် updates.solstone.app မှ ဒေါင်းလုဒ်လုပ်သည်။ ထိုတောင်းဆိုမှုများသည် မည်သည့်ဝဘ်ဆိုက်ကိုမဆို ဝင်ကြည့်သကဲ့သို့ အမျိုးအစားတူ လုပ်ဆောင်မှုမှတ်တမ်းများ ချန်ထားသည်။ မျက်နှာပြင်များ၊ PDF များ သို့မဟုတ် ဂျာနယ် သတ်မှတ်အမှတ်အသားများကို မပို့ပါ။
 journal.window.settings.ocr.packs.notices.region.label = { $language } ရည်ညွှန်းချက်နှင့် လိုင်စင်များ
 journal.window.settings.ocr.packs.receipt.cancelled = ဒေါင်းလုဒ် ပယ်ဖျက်ပြီး။ ဤဂျာနယ်တွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားအတွက် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။
 journal.window.settings.ocr.packs.receipt.download.started = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ ဒေါင်းလုဒ်စတင်လိုက်သည်။
 journal.window.settings.ocr.packs.receipt.ready = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ အသင့်ဖြစ်ပြီ။
 journal.window.settings.ocr.packs.receipt.removed.deferred = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်လိုက်သည်။ သင့်ဂျာနယ် နောက်တစ်ကြိမ် ပြန်စသည့်အခါ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက နေရာကို ပြန်လွတ်စေမည်။
 journal.window.settings.ocr.packs.receipt.removed.freed = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို ဖယ်ရှားပြီး ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာ { $reclaimable } ခန့် ပြန်လွတ်သွားသည်။
-journal.window.settings.ocr.packs.receipt.removed.shared = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်)။
-journal.window.settings.ocr.packs.receipt.removed.shared.journal = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်၊ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုက မျှဝေသုံးသည့် { $pack_size } ဖိုင်များကို ဆက်သုံးနေဆဲဖြစ်သည်)။
+journal.window.settings.ocr.packs.receipt.removed.shared = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်လိုက်သည် (နေရာ 0 MB ပြန်လွတ်သွားသည်)။
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်လိုက်သည် (နေရာ 0 MB ပြန်လွတ်သွားသည်၊ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုက မျှဝေသုံးသည့် { $pack_size } ဖိုင်များကို ဆက်သုံးနေဆဲဖြစ်သည်)။
 journal.window.settings.ocr.packs.remove.confirm.commit = { $language } ဖိုင်များကို ဖယ်ရှား
 journal.window.settings.ocr.packs.remove.confirm.frees = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို ဖယ်ရှားပြီး ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာ { $reclaimable } ခန့် ပြန်လွတ်မည်။
 journal.window.settings.ocr.packs.remove.confirm.keep = { $language } ဖိုင်များကို ဆက်ထား
 journal.window.settings.ocr.packs.remove.confirm.opt.out = ဤနေရာတွင် "ဒေါင်းလုဒ်လုပ်" ကို မရွေးမချင်း အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းက ၎င်းတို့ကို ပြန်ထည့်သွင်းမည် မဟုတ်ပါ။ ၎င်းတို့ မရှိပါက { $language } မျက်နှာပြင်ပေါ်ရှိ စာသားအသစ်များနှင့် စကင်ဖတ်ထားသည့် PDF များကို စိတ်ချရစွာ ရှာဖွေနိုင်မည် မဟုတ်ပါ။
 journal.window.settings.ocr.packs.remove.confirm.safe = သင့်မျက်နှာပြင်များ၊ PDF များနှင့် ရှိပြီးသား ရှာဖွေနိုင်သည့် စာသားများကို မထိပါ။
-journal.window.settings.ocr.packs.remove.confirm.shared.generic = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်မည် (နေရာ 0 MB လွတ်မည်)။
-journal.window.settings.ocr.packs.remove.confirm.shared.journal = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်မည်။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုက ဆက်သုံးနေသဖြင့် မျှဝေသုံးသည့် { $pack_size } ဖိုင်များ ဒစ်ခ်ပေါ်တွင် ဆက်ရှိနေမည် (နေရာ 0 MB လွတ်မည်)။
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်မည် (နေရာ 0 MB ပြန်လွတ်မည်)။
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = ဤဂျာနယ်အတွက် { $language } မျက်နှာပြင်နှင့် PDF စာသားကို ပိတ်မည်။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုက ဆက်သုံးနေသဖြင့် မျှဝေသုံးသည့် { $pack_size } ဖိုင်များ ဒစ်ခ်ပေါ်တွင် ဆက်ရှိနေမည် (နေရာ 0 MB ပြန်လွတ်မည်)။
 journal.window.settings.ocr.packs.remove.confirm.title = { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များကို ဖယ်ရှားမည်လား။
 journal.window.settings.ocr.packs.state.downloading = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည် ({ $total } အနက် { $received })။
 journal.window.settings.ocr.packs.state.downloading.preparing = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } မျက်နှာပြင်နှင့် PDF စာသားဖိုင်များ ပြင်ဆင်နေသည်…

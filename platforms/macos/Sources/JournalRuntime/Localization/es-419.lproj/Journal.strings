@@ -382,21 +382,21 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e</key>
 	<string>volver al diario en ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365</key>
-	<string>to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices.</string>
+	<string>para cambiar de diario, termina la configuración inicial en la app de solstone u omite ese paso. puedes vincular la app más tarde en dispositivos.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564</key>
-	<string>setup has already started in the solstone app. open it to finish.</string>
+	<string>la configuración inicial ya comenzó en la app de solstone. ábrela para terminar.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570</key>
 	<string>la app de solstone ya está terminando otra configuración inicial. termínala ahí, o abre este diario aquí.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373</key>
-	<string>skip app setup</string>
+	<string>omitir configuración inicial de la app</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564</key>
-	<string>couldn't skip app setup. quit and reopen the journal app to check setup.</string>
+	<string>no se pudo omitir la configuración inicial de la app. sal de la app del diario y vuélvela a abrir para revisar la configuración inicial.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67</key>
 	<string>la app de solstone ya está conectada a un diario. abre la app de solstone para cambiar esa conexión, o abre este diario aquí.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572</key>
-	<string>you can pair the solstone app later in devices.</string>
+	<string>puedes vincular la app de solstone más tarde en dispositivos.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564</key>
-	<string>finish setup in the solstone app before changing journals.</string>
+	<string>termina la configuración inicial en la app de solstone antes de cambiar de diario.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6e6f742e64656c697665726564</key>
 	<string>no se pudo continuar la configuración inicial en la app de solstone.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>

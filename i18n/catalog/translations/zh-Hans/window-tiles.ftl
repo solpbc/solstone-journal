@@ -253,6 +253,6 @@ journal.window.view.tiles.label = 卡片
 journal.window.view.tiles.source = 基于开放标准 Web Tiles
 journal.window.tiles.offers.dismissed = 已忽略建议。
 journal.window.tiles.offers.heading = 可尝试的卡片
-journal.window.tiles.offers.note = 选择一张卡片添加到你的 journal。只有在你打开时它才会运行。
+journal.window.tiles.offers.note = 选择一张卡片添加到你的 journal。只有你打开它时，它才会运行。
 journal.window.tiles.offers.public = 添加时，你的 journal 会下载这张公开卡片。
 journal.window.tiles.offers.unavailable = 无法加载可尝试的卡片。

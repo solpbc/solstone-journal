@@ -548,7 +548,7 @@ journal.windows.updates.week = jede Woche
 journal.windows.what.happened = was passiert ist
 
 journal.windows.your.devices = deine Geräte
-journal.windows.error.handoff.claimed = die Ersteinrichtung hat in der solstone-App bereits begonnen. öffne sie, um sie abzuschließen.
+journal.windows.error.handoff.claimed = die Ersteinrichtung hat in der solstone-App bereits begonnen. öffne die App, um die Ersteinrichtung abzuschließen.
 journal.windows.error.handoff.dismiss = die App-Ersteinrichtung konnte nicht übersprungen werden. beende die Journal-App und öffne sie erneut, um die Ersteinrichtung zu prüfen.
 journal.windows.location.handoff.choice = um das Journal zu wechseln, schließe die Ersteinrichtung in der solstone-App ab oder überspringe diesen Schritt. du kannst die App später unter Geräte koppeln.
 journal.windows.location.handoff.dismiss = App-Ersteinrichtung überspringen

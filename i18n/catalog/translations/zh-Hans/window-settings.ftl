@@ -5191,11 +5191,11 @@ journal.window.sources.lunchmoney.synced = 已同步
 
 journal.window.sources.lunchmoney.manual = 手动
 
-journal.window.sources.lunchmoney.estimate = 查看估算
+journal.window.sources.lunchmoney.estimate = 检查估算
 
 journal.window.sources.lunchmoney.start = 开始同步
 
-journal.window.sources.lunchmoney.add = 连接其他预算
+journal.window.sources.lunchmoney.add = 连接另一个预算
 
 journal.window.sources.lunchmoney.remove = 断开连接会移除已保存的令牌。你的 journal 中已有的交易会保留。
 
@@ -7269,11 +7269,11 @@ journal.window.settings.ocr.packs.action.try.again = 重试
 journal.window.settings.ocr.packs.error.busy = 你的 journal 所在的电脑正在处理这些文件。过一会儿再试。
 journal.window.settings.ocr.packs.error.journal.changed = 此设置页面此前显示的是另一个 journal。已刷新为最新状态。
 journal.window.settings.ocr.packs.error.low.disk = 你的 journal 所在的电脑上可用空间不足，无法存放{ $language }屏幕和 PDF 文字文件。在那里腾出空间，然后重试。
-journal.window.settings.ocr.packs.error.metered.hold = 你的 journal 所在的电脑正使用按流量计费的连接。选择“仍然下载”以立即运行此次下载。
+journal.window.settings.ocr.packs.error.metered.hold = 你的 journal 所在的电脑正使用按流量计费的连接。选择“仍然下载”，立即开始这次下载。
 journal.window.settings.ocr.packs.error.notices.unavailable = 目前无法加载署名和许可。
 journal.window.settings.ocr.packs.error.stale.operation = 在你的请求到达前，该下载状态已发生变化。已刷新为最新状态。
 journal.window.settings.ocr.packs.error.unavailable = 目前无法访问你的 journal 所在的电脑上的屏幕和 PDF 文字控制功能。过一会儿再试。
-journal.window.settings.ocr.packs.meta.downloading = 完成期间，你的 journal 会继续正常运行。不会向你用于查看 journal 的其他设备下载任何内容，也无需保持此页面打开。
+journal.window.settings.ocr.packs.meta.downloading = 完成期间，你的 journal 会继续运行。不会向你用于查看 journal 的其他设备下载任何内容，也无需保持此页面打开。
 journal.window.settings.ocr.packs.meta.failed = 重试以修复下载。在此之前，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
 journal.window.settings.ocr.packs.meta.fallback = 在这些文件就绪之前，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
 journal.window.settings.ocr.packs.meta.low.disk = 在你的 journal 所在的电脑上腾出空间，然后重试。在此之前，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
@@ -7282,7 +7282,7 @@ journal.window.settings.ocr.packs.meta.not.installed.manual = 此 journal 已关
 journal.window.settings.ocr.packs.meta.removed = 除非你在此处下载（约 { $size }），否则自动下载不会重新获取这些文件。没有这些文件，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
 journal.window.settings.ocr.packs.meta.shared.journal = 这些文件也正由你的 journal 所在的电脑上的另一个 journal 使用。
 journal.window.settings.ocr.packs.meta.waiting.metered = 将其连接到不按流量计费的网络后在此处选择“下载”，或现在选择“仍然下载”。在此之前，新的{ $language }屏幕文字和扫描版 PDF 将无法可靠地搜索。
-journal.window.settings.ocr.packs.notices.origin = 这些文件从由 sol pbc 运营的 updates.solstone.app 下载；这些请求会留下与访问普通网站类似的日志。不会发送任何屏幕、PDF 或 journal 标识符。
+journal.window.settings.ocr.packs.notices.origin = 这些文件从由 sol pbc 运营的 updates.solstone.app 下载；这些请求会留下与访问任何网站时同一类的日志。不会发送任何屏幕、PDF 或 journal 标识符。
 journal.window.settings.ocr.packs.notices.region.label = { $language }署名和许可
 journal.window.settings.ocr.packs.receipt.cancelled = 下载已取消。此 journal 已关闭{ $language }屏幕和 PDF 文字的自动下载。
 journal.window.settings.ocr.packs.receipt.download.started = 已开始在你的 journal 所在的电脑上下载{ $language }屏幕和 PDF 文字文件。
@@ -7325,7 +7325,7 @@ journal.window.sources.email.keyring.push.title = 同步已暂停
 journal.window.sources.email.keyring.row = 解锁 { $system } 上的密钥环，即可继续同步。
 journal.window.sources.email.storage.current = 你的 journal 正将你的 Google 登录留在内存中。如果 journal 在安全保存这项登录前重启，你需要重新登录。
 journal.window.sources.email.storage.details = 这项登录的保存方式
-journal.window.sources.email.storage.file = 你的 journal 会将这项登录保存在 { $system } 上的未加密文件中。管理员以及在你的 journal 账户下运行的程序都能读取该文件。你的 journal 不会将其纳入备份。
+journal.window.sources.email.storage.file = 你的 journal 会将这项登录保存在 { $system } 上的未加密文件中。管理员以及在运行你的 journal 的系统账户下运行的程序都能读取该文件。你的 journal 不会将其纳入备份。
 journal.window.sources.email.storage.google = { $system } 上没有可用的受保护存储。如果 journal 在安全保存你的 Google 登录前重启，你需要重新登录。
 journal.window.sources.email.storage.help = 如何在重启后保留这项登录
 journal.window.sources.email.storage.locked = 解锁 { $system } 上的密钥环以保留你的 Google 登录。如果它在你的 journal 重启前一直保持锁定，你需要重新登录。

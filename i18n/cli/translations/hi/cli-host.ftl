@@ -1391,7 +1391,7 @@ journal.cli.host.config.state.not.active = सक्रिय नहीं
 
 journal.cli.host.config.usage = इस्तेमाल: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path } को अलग रखें, फिर '{ $literal_1 }' चलाएँ
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path } को एक तरफ़ ले जाएँ, फिर '{ $literal_1 }' चलाएँ
 
 journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: अस्वीकृत: { $wrapper } मैनेज किया गया रैपर नहीं है (पहले रैपर इंस्टॉल करने के लिए '{ $literal_1 }' चलाएँ)
 

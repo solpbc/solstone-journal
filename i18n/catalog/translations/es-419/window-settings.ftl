@@ -2446,11 +2446,11 @@ journal.window.sources.lunchmoney.error.token = revisa el token o crea uno nuevo
 
 journal.window.sources.lunchmoney.error.selection = elige al menos una cuenta disponible o efectivo.
 
-journal.window.sources.lunchmoney.error.changed = este token pertenece a otro presupuesto. revísalo e inténtalo de nuevo.
+journal.window.sources.lunchmoney.error.changed = este token pertenece a otro presupuesto. revísalo y vuelve a intentarlo.
 
-journal.window.sources.lunchmoney.error.limited = Lunch Money le pidió a tu diario que espere. inténtalo de nuevo en unos minutos.
+journal.window.sources.lunchmoney.error.limited = Lunch Money le pidió a tu diario que espere. vuelve a intentarlo en unos minutos.
 
-journal.window.sources.lunchmoney.error.failed = no se completó la revisión. revisa tu conexión e inténtalo de nuevo.
+journal.window.sources.lunchmoney.error.failed = no se completó la revisión. revisa tu conexión y vuelve a intentarlo.
 
 journal.window.sources.ha.name = Home Assistant
 

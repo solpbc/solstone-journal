@@ -4665,7 +4665,7 @@ journal.window.health.work.inspection.unreadable = { $quantity ->
 }
 journal.window.transcripts.browse.after = 下一行
 journal.window.transcripts.browse.all = 全部来源
-journal.window.transcripts.browse.at = { $time } 时
+journal.window.transcripts.browse.at = 在 { $time }
 journal.window.transcripts.browse.back = 返回当天
 journal.window.transcripts.browse.before = 上一行
 journal.window.transcripts.browse.body = 身体数据
@@ -4710,7 +4710,7 @@ journal.window.transcripts.browse.sources = 来源
 journal.window.transcripts.browse.time = 跳转到时间
 journal.window.transcripts.browse.unknown = 来源未知
 journal.window.transcripts.browse.untimed = 无时间记录
-journal.window.transcripts.browse.week = 本周同时段
+journal.window.transcripts.browse.week = 全周同一时间
 journal.window.transcripts.browse.window = 时间段
 journal.window.transcripts.transaction.failed = 你的 journal 无法为这些交易生成摘要。
 journal.window.transcripts.transaction.mixed = 部分交易的时间未知

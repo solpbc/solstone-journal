@@ -382,21 +382,21 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e</key>
 	<string>⁨%1$@⁩ वाले जर्नल पर वापस जाएँ</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365</key>
-	<string>to change journals, finish setup in the solstone app or skip that step. you can pair the app later in devices.</string>
+	<string>जर्नल बदलने के लिए, solstone ऐप में सेटअप पूरा करें या वह चरण छोड़ें। बाद में "डिवाइस" में ऐप की जोड़ी बनाई जा सकती है।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564</key>
-	<string>setup has already started in the solstone app. open it to finish.</string>
+	<string>solstone ऐप में सेटअप पहले ही शुरू हो चुका है। इसे पूरा करने के लिए उसे खोलें।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570</key>
 	<string>solstone ऐप पहले से एक और सेटअप पूरा कर रहा है। उसे वहीं पूरा करें या यह जर्नल यहाँ खोलें।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373</key>
-	<string>skip app setup</string>
+	<string>ऐप सेटअप छोड़ें</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564</key>
-	<string>couldn't skip app setup. quit and reopen the journal app to check setup.</string>
+	<string>ऐप सेटअप छोड़ा नहीं जा सका। सेटअप जाँचने के लिए जर्नल ऐप बंद करके फिर से खोलें।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67</key>
 	<string>solstone ऐप पहले से एक जर्नल से कनेक्ट है। वह कनेक्शन बदलने के लिए solstone ऐप खोलें या यह जर्नल यहाँ खोलें।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572</key>
-	<string>you can pair the solstone app later in devices.</string>
+	<string>बाद में "डिवाइस" में solstone ऐप की जोड़ी बनाई जा सकती है।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564</key>
-	<string>finish setup in the solstone app before changing journals.</string>
+	<string>जर्नल बदलने से पहले solstone ऐप में सेटअप पूरा करें।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6e6f742e64656c697665726564</key>
 	<string>solstone ऐप में सेटअप जारी नहीं रह सका।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>

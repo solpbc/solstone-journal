@@ -2754,7 +2754,7 @@ m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e61626f75742e636170 = 
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e6865616c746879 = အလုပ်များ သတ်မှတ်နှုန်းအတိုင်း လုပ်ဆောင်နေသည်။
 
-m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974 = thinking failed several times. your journal is waiting a few minutes before it tries again.
+m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974 = စဉ်းစားမှု အကြိမ်အနည်းငယ် မအောင်မြင်ခဲ့ပါ။ ထပ်မစမ်းမီ သင့်ဂျာနယ်က မိနစ်အနည်းငယ် စောင့်နေသည်။
 
 m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e7374617475732e756e617661696c61626c65 = ကြီးကြပ်စနစ် အခြေအနေ မရနိုင်ပါ။
 
@@ -3192,9 +3192,9 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e73746174652e6e6f742e61637469766
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e7573616765 = usage: { "solstone journal config [-h] {show,journal} ..." }{ "\u000a" }{ "       " }{ "solstone journal config journal PATH [--move | --switch | --force] [--yes | --dry-run]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = move { $path } aside, then run '{ "solstone journal setup" }'
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = { $path } ကို ဘေးသို့ ရွှေ့ပြီး '{ "solstone journal setup" }' ကို လုပ်ဆောင်ပါ
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: refused: { $wrapper } is not a managed wrapper (run '{ "solstone journal setup" }' to install the wrapper first)
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: ငြင်းပယ်သည်။ { $wrapper } သည် စီမံထားသော ကြားခံပရိုဂရမ် မဟုတ်ပါ (ကြားခံပရိုဂရမ်ကို ဦးစွာ ထည့်သွင်းရန် '{ "solstone journal setup" }' ကို လုပ်ဆောင်ပါ)
 
 m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e6275696c642e62756e646c652e62726f777365722e736368656d612e62797465732e64697665726765642e66726f6d = contract: ဘရောက်ဇာ schema ၏ ဘိုက်များက { "solstone-core-ingest-contract" } နှင့် ကွာသွားသည်။
 
@@ -7700,7 +7700,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e66696e616c697a6564 = ကန�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c70 = usage: { "solstone journal init [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }ဘရောက်ဇာ မဖွင့်ဘဲ တာမီနယ်မှ ဂျာနယ်အသစ်ကို စီစဉ်သတ်မှတ်ပါ။{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    လက်ရှိ စီစဉ်မှု တိုးတက်မှုနှင့် အမှတ်အသားကို ပြသည်{ "\u000a" }  { "mark [--regenerate]" }      အဆိုပြု အမှတ်အသားကို ပြသည် သို့မဟုတ် အသစ် ထုတ်သည်{ "\u000a" }  { "lock <proposal-id>" }      အဆိုပြု အမှတ်အသားကို အမြဲတမ်း သော့ခတ်သည်{ "\u000a" }  { "thinking <choice>" }  စဉ်းစားမှု ရွေးချယ်ချက်ကို သိမ်းသည် ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  စီစဉ်သတ်မှတ်မှု အပြီးသတ်သည် (ရွေးချယ်နိုင် { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         ဤကွန်ပျူတာပေါ်တွင် မော်ဒယ် လည်ပတ်သည်{ "\u000a" }  { "byo" }           ကိုယ်ပိုင် မော်ဒယ် သုံးသည်{ "\u000a" }  { "confidential" }  လျှို့ဝှက် စီမံလုပ်ဆောင်မှု သုံးသည်{ "\u000a" }  { "later" }         နောက်မှ ရွေးသည်{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--accept-mark" }      လက်ရှိ သို့မဟုတ် အသစ်ထုတ်သည့် အမှတ်အသား အဆိုပြုချက်ကို သော့ခတ်သည်{ "\u000a" }  { "--proposal-id <id>" }  သတ်မှတ် အဆိုပြု ID တစ်ခုကို သော့ခတ်သည်{ "\u000a" }  { "--thinking <choice>" }     စဉ်းစားမှု ရွေးချယ်သည် ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     IANA စံတော်ချိန်ဇုန် အမည် သတ်မှတ်သည်{ "\u000a" }  { "--json" }             စက်ဖတ်နိုင်သည့် ရလဒ် ထုတ်ပြသည်
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }set up a new journal from the terminal without opening a browser.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    show current setup progress, name, and mark{ "\u000a" }  { "name <name>" }      save the name your journal uses for you{ "\u000a" }  { "mark [--regenerate]" }      show or regenerate a mark proposal{ "\u000a" }  { "lock <proposal-id>" }      permanently lock the proposed mark{ "\u000a" }  { "thinking <choice>" }  save a thinking choice ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  finish setup (optional { "--name <name>" }, { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         run a model on this computer{ "\u000a" }  { "byo" }           use your own model{ "\u000a" }  { "confidential" }  use confidential processing{ "\u000a" }  { "later" }         choose later{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--name <name>" }          set the name your journal uses for you{ "\u000a" }  { "--accept-mark" }      lock the current or newly generated mark proposal{ "\u000a" }  { "--proposal-id <id>" }  lock a specific proposal ID{ "\u000a" }  { "--thinking <choice>" }     choose thinking ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     set an IANA time zone name{ "\u000a" }  { "--json" }             print machine-readable output
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }ဘရောက်ဇာ မဖွင့်ဘဲ တာမီနယ်မှ ဂျာနယ်အသစ်ကို စီစဉ်သတ်မှတ်ပါ။{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    လက်ရှိ စီစဉ်သတ်မှတ်မှု တိုးတက်မှု၊ အမည်နှင့် အမှတ်အသားကို ပြသည်{ "\u000a" }  { "name <name>" }      သင့်ဂျာနယ်က သင့်အတွက် သုံးမည့် အမည်ကို သိမ်းသည်{ "\u000a" }  { "mark [--regenerate]" }      အဆိုပြု အမှတ်အသားကို ပြသည် သို့မဟုတ် အသစ် ထုတ်သည်{ "\u000a" }  { "lock <proposal-id>" }      အဆိုပြု အမှတ်အသားကို အမြဲတမ်း သော့ခတ်သည်{ "\u000a" }  { "thinking <choice>" }  စဉ်းစားမှု ရွေးချယ်ချက်ကို သိမ်းသည် ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  စီစဉ်သတ်မှတ်မှု အပြီးသတ်သည် (ရွေးချယ်နိုင် { "--name <name>" }၊ { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         ဤကွန်ပျူတာပေါ်တွင် မော်ဒယ် လည်ပတ်သည်{ "\u000a" }  { "byo" }           ကိုယ်ပိုင် မော်ဒယ် သုံးသည်{ "\u000a" }  { "confidential" }  လျှို့ဝှက် စီမံလုပ်ဆောင်မှု သုံးသည်{ "\u000a" }  { "later" }         နောက်မှ ရွေးသည်{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--name <name>" }          သင့်ဂျာနယ်က သင့်အတွက် သုံးမည့် အမည်ကို သတ်မှတ်သည်{ "\u000a" }  { "--accept-mark" }      လက်ရှိ သို့မဟုတ် အသစ်ထုတ်သည့် အမှတ်အသား အဆိုပြုချက်ကို သော့ခတ်သည်{ "\u000a" }  { "--proposal-id <id>" }  သတ်မှတ် အဆိုပြု ID တစ်ခုကို သော့ခတ်သည်{ "\u000a" }  { "--thinking <choice>" }     စဉ်းစားမှု ရွေးချယ်သည် ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     IANA စံတော်ချိန်ဇုန် အမည် သတ်မှတ်သည်{ "\u000a" }  { "--json" }             စက်ဖတ်နိုင်သည့် ရလဒ် ထုတ်ပြသည်
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564 = ဂျာနယ်၏ အမှတ်အသားကို သော့ခတ်ထားပြီးသား ဖြစ်သဖြင့် အသစ် ထုတ်၍မရပါ။
 
@@ -7710,19 +7710,19 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b6564 = သ�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b65642e6d69736d61746368 = ဂျာနယ်၏ အမှတ်အသားကို အခြား ID ({ $current }) ဖြင့် သော့ခတ်ထားပြီးသား ဖြစ်သည်။
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = enter your name as plain text.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = သင့်အမည်ကို ရိုးရိုးစာသားအဖြစ် ထည့်ပါ။
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = enter a name, not a file path.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = ဖိုင်လမ်းကြောင်း မဟုတ်ဘဲ အမည်တစ်ခု ထည့်ပါ။
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = ယေဘုယျ အညွှန်း မဟုတ်ဘဲ သင် ခေါ်တွင်လေ့ရှိသည့် အမည်ကို ထည့်ပါ။ သင့်ဂျာနယ်က သင့်ကို အခြားသူများနှင့် ခွဲခြားသိရှိရန် ထိုအမည်ကို အသုံးပြုသည်။
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = enter the name you want your journal to use.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = သင့်ဂျာနယ်က အသုံးပြုစေလိုသည့် အမည်ကို ထည့်ပါ။
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = saved name: { $name }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = သိမ်းထားသည့် အမည်: { $name }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b = ဂျာနယ်၏ အမှတ်အသားကို မသော့ခတ်ရသေးပါ။ { "--accept-mark" } သို့မဟုတ် { "--proposal-id <id>" } ထည့်ပါ၊ သို့မဟုတ် { "solstone journal init mark" } ကို အရင် လုပ်ဆောင်ပါ။
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = no name is confirmed yet. pass { "--name <name>" } or run { "solstone journal init name <name>" } first.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = အမည်ကို အတည်မပြုရသေးပါ။ { "--name <name>" } ကို ထည့်ပါ၊ သို့မဟုတ် { "solstone journal init name <name>" } ကို အရင် လုပ်ဆောင်ပါ။
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e7468696e6b696e67 = စဉ်းစားမှု ရွေးချယ်ချက် မသိမ်းရသေးပါ။ { "--thinking <local|byo|confidential|later>" } ကို ထည့်ပါ။
 
@@ -7732,9 +7732,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b = ဤ�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b2e696e76616c6964 = သော့ခတ်ရန် { "l" }၊ အသစ်ထုတ်ရန် { "r" }၊ သို့မဟုတ် ထွက်ရန် { "q" } ကို ထည့်ပါ။
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = your name [{ $default }] (press Enter to keep):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = သင့်အမည် [{ $default }] (လက်ရှိအတိုင်း ထားရန် Enter နှိပ်ပါ):
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = your name (first name, or what you go by):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = သင့်အမည် (ပထမအမည် သို့မဟုတ် သင် ခေါ်တွင်လေ့ရှိသည့် အမည်):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e7468696e6b696e67 = စဉ်းစားမှု ရွေးချယ်ပါ ({ "local" }၊ { "byo" }၊ { "confidential" }၊ { "later" }):
 
@@ -7752,11 +7752,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564 = အမှတ်အသား: မသတ်မှတ်ရသေးပါ
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = Name: { $name }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = အမည်: { $name }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = Name: not confirmed yet (suggested: { $name })
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = အမည်: အတည်မပြုရသေးပါ (အကြံပြုချက်: { $name })
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = Name: not set yet
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = အမည်: မသတ်မှတ်ရသေးပါ
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70656e64696e67 = စီစဉ်သတ်မှတ်မှု: မပြီးဆုံးသေးပါ
 
@@ -7782,7 +7782,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e666c6167732e636f6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e696e76616c69642e7468696e6b696e67 = မသိသော စဉ်းစားမှု ရွေးစရာ '{ $choice }'။ မှန်ကန်သည့် ရွေးစရာများ: { "local" }၊ { "byo" } (ကိုယ်ပိုင် မော်ဒယ်)၊ { "confidential" } (လျှို့ဝှက် စီမံလုပ်ဆောင်မှု)၊ သို့မဟုတ် { "later" }။
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = pass a name after { "solstone journal init name" } (for example: { "solstone journal init name Ada" }).
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = { "solstone journal init name" } နောက်တွင် အမည်တစ်ခု ထည့်ပါ (ဥပမာ: { "solstone journal init name Ada" })။
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e70726f706f73616c = { "solstone journal init mark" } မှ အဆိုပြု ID ကို ထည့်ပါ။
 
@@ -10056,7 +10056,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365 = ချိတ်ဆက်ထားသည့် စက်များကို ခေတ္တရပ်ပါ (မရနိုင်သေးပါ)။
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = open a served journal in your browser
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = ဝန်ဆောင်မှုပေးနေသည့် ဂျာနယ်ကို ဘရောက်ဇာတွင် ဖွင့်ပါ
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972 = တွဲချိတ်လင့်ခ် စတင်ပါ။ ချိတ်ဆက်ရန် အဆင်သင့်ဖြစ်သည့် အထောက်အထားများကို ထုတ်ပြပါ။ လိုလျှင် စောင့်ပါ။
 
@@ -10532,27 +10532,27 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e726571756
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765 = { "--mark \"bramble quokka\"" } ကဲ့သို့ ဂျာနယ်အမှတ်အသား စကားလုံးနှစ်လုံးကို ထည့်ပါ။{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: error: { $error }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: အမှား: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = couldn't get a browser link from { "solstone link serve" }. try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = { "solstone link serve" } ထံမှ ဘရောက်ဇာ လင့်ခ် မရနိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }Open your served journal in your browser.{ "\u000a" }{ "\u000a" }positional arguments:{ "\u000a" }{ "  PATH" }{ "             " }Page to open (default: { "/" }){ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }ဝန်ဆောင်မှုပေးနေသည့် သင့်ဂျာနယ်ကို ဘရောက်ဇာတွင် ဖွင့်ပါ။{ "\u000a" }{ "\u000a" }နေရာအလိုက် ပေးသွင်းတန်ဖိုးများ:{ "\u000a" }{ "  PATH" }{ "             " }ဖွင့်မည့် စာမျက်နှာ (မူလသတ်မှတ်ချက်: { "/" }){ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  -h, --help" }{ "     " }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ "\u000a" }{ "  --label LABEL" }{ "  " }လင့်ခ် ဖိုင်အစု အညွှန်း (မူလအားဖြင့် တွဲချိတ်ထားသည့် တစ်ခုတည်းသော လင့်ခ်){ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = open this link in your browser within 30 seconds. it works once:{ "\u000a" }{ $url }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = ဤလင့်ခ်ကို စက္ကန့် 30 အတွင်း ဘရောက်ဇာတွင် ဖွင့်ပါ။ တစ်ကြိမ်သာ အသုံးပြုနိုင်သည်:{ "\u000a" }{ $url }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = open this link in your browser:{ "\u000a" }{ $url }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = ဤလင့်ခ်ကို ဘရောက်ဇာတွင် ဖွင့်ပါ:{ "\u000a" }{ $url }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = this link is being served by an older version. restart { "solstone link serve" }, then try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = ဤလင့်ခ်ကို ဗားရှင်းအဟောင်းတစ်ခုက ဝန်ဆောင်မှုပေးနေသည်။ { "solstone link serve" } ကို ပြန်စပြီး ထပ်စမ်းပါ။{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = opened your journal in your browser.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = သင့်ဂျာနယ်ကို ဘရောက်ဇာတွင် ဖွင့်ပြီးပါပြီ။{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } must start with { "/" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } သည် { "/" } ဖြင့် စတင်ရမည်
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = this link isn't being served. start it with { "solstone link serve" }, then try again.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = ဤလင့်ခ်ကို ဝန်ဆောင်မှုပေးနေခြင်း မရှိပါ။ { "solstone link serve" } ဖြင့် စတင်ပြီး ထပ်စမ်းပါ။{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = couldn't confirm that your account is serving this link, so no browser link was requested.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = သင့်အကောင့်က ဤလင့်ခ်ကို ဝန်ဆောင်မှုပေးနေကြောင်း အတည်မပြုနိုင်ခဲ့သဖြင့် ဘရောက်ဇာ လင့်ခ်ကို မတောင်းဆိုခဲ့ပါ။{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: error: { $error }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: အမှား: { $error }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564 = တွဲချိတ်၍မရပါ: တွဲချိတ်ရန် ဖွင့်ထားသည့် အချိန်ပိုင်း ပိတ်သွားသည် သို့မဟုတ် သက်တမ်းကုန်သွားသည်။ တွဲချိတ်ကုဒ်အသစ် ဖန်တီးပြီး ထပ်စမ်းပါ။
 
@@ -10602,9 +10602,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964 = လင့်ခ်အထောက်အထား မမှန်ပါ။ { "solstone link serve" } မသုံးမီ { "solstone link join" } ကို သုံးပါ။
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = couldn't create the private endpoint for this link, so { "solstone link serve" } didn't start. try again in a moment.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = ဤလင့်ခ်အတွက် သီးသန့် ချိတ်ဆက်ရာလိပ်စာကို မဖန်တီးနိုင်ခဲ့သဖြင့် { "solstone link serve" } မစတင်ခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = another { "solstone link serve" } is already running for this link. stop it, then try again.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = ဤလင့်ခ်အတွက် အခြား { "solstone link serve" } တစ်ခု လည်ပတ်နေပြီးဖြစ်သည်။ ၎င်းကို ရပ်ပြီး ထပ်စမ်းပါ။
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374 = တိုက်ရိုက် ချိတ်ဆက်မှုမှတစ်ဆင့် လွှဲပို့နေသည်: { "127.0.0.1:" }{ $port } -> { $mark }{ "\u000a" }
 
@@ -10618,7 +10618,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c617
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564 = ရီလေးမှတစ်ဆင့်သာ လွှဲပို့နေသည်: { "127.0.0.1:" }{ $port } -> သင့်ဂျာနယ်{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "         " }Link bundle label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback port to serve on (default: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Override the relay { "URL" }{ "\u000a" }{ "  --direct" }{ "              " }Direct only: reach the journal through a direct{ "\u000a" }{ "                        " }connection, never the relay. use when your journal is{ "\u000a" }{ "                        " }reachable directly (same network/vpn) to avoid relay{ "\u000a" }{ "                        " }dependency.{ "\u000a" }{ "  --relay-only" }{ "          " }Relay only: reach the journal through the relay,{ "\u000a" }{ "                        " }never a direct connection. use when direct connections{ "\u000a" }{ "                        " }must not be attempted, even if your journal is reachable{ "\u000a" }{ "                        " }locally.{ "\u000a" }{ "  --open" }{ "                " }Open access: any account on this computer can use{ "\u000a" }{ "                        " }the port. without it, { "solstone link serve" }{ "\u000a" }{ "                        " }answers only your account: { "solstone" } commands{ "\u000a" }{ "                        " }through the private endpoint, and your browser{ "\u000a" }{ "                        " }through { "solstone link open" }.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  -h, --help" }{ "            " }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ "\u000a" }{ "  --label LABEL" }{ "         " }လင့်ခ် ဖိုင်အစု အညွှန်း{ "\u000a" }{ "  --port PORT" }{ "           " }ဝန်ဆောင်မှုပေးမည့် loopback ပေါ့တ် (မူလသတ်မှတ်ချက်: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }ရီလေး { "URL" } ကို မူလသတ်မှတ်ချက်ထက် ကျော်သုံးပါ{ "\u000a" }{ "  --direct" }{ "              " }တိုက်ရိုက်သာ: ဂျာနယ်ကို တိုက်ရိုက်ချိတ်ဆက်မှုမှတစ်ဆင့်သာ{ "\u000a" }{ "                        " }ချိတ်ဆက်ပါ၊ ရီလေးကို မည်သည့်အခါမျှ မသုံးပါ။ ရီလေးအပေါ် မှီခိုမှုကို{ "\u000a" }{ "                        " }ရှောင်ရန် သင့်ဂျာနယ်ကို တိုက်ရိုက် ချိတ်ဆက်နိုင်သည့်အခါ (ကွန်ရက်တူ/vpn){ "\u000a" }{ "                        " }အသုံးပြုပါ။{ "\u000a" }{ "  --relay-only" }{ "          " }ရီလေးသာ: ဂျာနယ်ကို ရီလေးမှတစ်ဆင့်သာ ချိတ်ဆက်ပါ၊{ "\u000a" }{ "                        " }တိုက်ရိုက်ချိတ်ဆက်မှုကို မည်သည့်အခါမျှ မသုံးပါ။ သင့်ဂျာနယ်ကို စက်တွင်း၌{ "\u000a" }{ "                        " }ချိတ်ဆက်နိုင်လျှင်ပင် တိုက်ရိုက်ချိတ်ဆက်မှု မကြိုးစားရန် လိုအပ်သည့်အခါ{ "\u000a" }{ "                        " }အသုံးပြုပါ။{ "\u000a" }{ "  --open" }{ "                " }ဖွင့်ထားသည့် ဝင်ရောက်အသုံးပြုခွင့်: ဤကွန်ပျူတာရှိ မည်သည့် အကောင့်မဆို{ "\u000a" }{ "                        " }ပေါ့တ်ကို အသုံးပြုနိုင်သည်။ ၎င်း မပါပါက { "solstone link serve" } သည်{ "\u000a" }{ "                        " }သင့်အကောင့်ကိုသာ တုံ့ပြန်သည်: သီးသန့် ချိတ်ဆက်ရာလိပ်စာမှတစ်ဆင့်{ "\u000a" }{ "                        " }{ "solstone" } ကွန်မန်းများနှင့် { "solstone link open" } မှတစ်ဆင့်{ "\u000a" }{ "                        " }သင့်ဘရောက်ဇာတို့ ဖြစ်သည်။{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = ဤလင့်ခ်အထောက်အထားထဲတွင် ဂျာနယ် ID မပါသဖြင့် အမည် မသတ်မှတ်နိုင်ပါ။ { "solstone link join" } ကို ထပ်သုံးပါ။{ "\u000a" }
 
@@ -10628,7 +10628,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765 = { "--port" } သည် 1 မှ 65535 အတွင်း ဖြစ်ရမည်
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = this port answers only your account. to open your journal in a browser, run { "solstone link open" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = ဤပေါ့တ်သည် သင့်အကောင့်ကိုသာ တုံ့ပြန်သည်။ သင့်ဂျာနယ်ကို ဘရောက်ဇာတွင် ဖွင့်ရန် { "solstone link open" } ကို လုပ်ဆောင်ပါ။
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65 = စက်တွင်း လင့်ခ် လည်ပတ်စနစ်ကို မရနိုင်ပါ။ { "solstone-core" } ကို ပြန်ထည့်သွင်းပြီး ထပ်စမ်းပါ။
 
@@ -10654,9 +10654,9 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179 = ရီ
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574 = { "\u000a" }{ "\u000a" }မကြာသေးမီက ဂျာနယ်ကို မူလအခြေအနေသို့ ပြန်သတ်မှတ်ထားလျှင် ဤစက်ကို ထပ်တွဲချိတ်ပါ။
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Access: any account on this computer; private endpoint at { $endpoint }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = ဝင်ရောက်အသုံးပြုခွင့်: ဤကွန်ပျူတာရှိ မည်သည့် အကောင့်မဆို၊ သီးသန့် ချိတ်ဆက်ရာလိပ်စာ { $endpoint } တွင်{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = Access: only your account, at { $endpoint }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = ဝင်ရောက်အသုံးပြုခွင့်: သင့်အကောင့်သာ၊ { $endpoint } တွင်{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72 = { "solstone link status" }: အမှား: { $error }{ "\u000a" }
 
@@ -10670,7 +10670,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564 = အခြေအနေ: ရပ်ထားသည်{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Status: unverified: something is at its private endpoint, but it couldn't be confirmed as yours{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = အခြေအနေ: အတည်မပြုရသေးပါ: ၎င်း၏ သီးသန့် ချိတ်ဆက်ရာလိပ်စာတွင် တစ်ခုခု ရှိနေသော်လည်း သင့်အရာ ဖြစ်ကြောင်း အတည်မပြုနိုင်ခဲ့ပါ{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72 = usage: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "solstone link status" }: အမှား: { $error }{ "\u000a" }
 
