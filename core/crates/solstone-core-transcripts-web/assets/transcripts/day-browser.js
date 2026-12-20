@@ -713,6 +713,8 @@
     function draw(reset = false, reveal = false) {
       if (!active) return;
       const state = host.state();
+      const restoreSlider = !reset && document.activeElement?.classList.contains('tr-b-slider');
+      const expanded = !reset && root.querySelector('.tr-b-untimed')?.open;
       if (!reset) remember();
       cancelPreviews();
       root.replaceChildren();
@@ -782,7 +784,7 @@
       if (!onlyDates) list.append(mode === 'hours' ? hours(data) : ledger(data, incomplete));
       if (untimed.length) {
         const group = element('details', 'untimed');
-        group.open = untimed.some(choice) || !data.length;
+        group.open = Boolean(expanded) || untimed.some(choice) || !data.length;
         group.append(element('summary', '', render('untimed') + ' (' + untimed.length + ')'));
         for (const r of untimed) group.append(tile(r, 'row'));
         list.prepend(group);
@@ -810,6 +812,7 @@
       const thumb = root.querySelector('.tr-b-thumb[aria-current="true"]');
       if (thumb && reveal && thumb.clientWidth) thumb.parentNode.scrollLeft = thumb.offsetLeft - thumb.parentNode.clientWidth / 2 + thumb.clientWidth / 2;
       watchTiles();
+      if (restoreSlider) root.querySelector('.tr-b-slider')?.focus({ preventScroll: true });
     }
     function sync(reason) {
       const data = host.state();
