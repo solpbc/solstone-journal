@@ -911,7 +911,13 @@ module.exports = async function entitiesContractCases(manifestDir) {
     p.holds.push((call) => call.method === 'POST' && call.body?.ids?.[0] === 'id50');
     const hide = p.byId('journal-ids-panel').querySelector('[data-action="tidy-hide"]');
     assert.ok(hide, 'the panel offers its bulk hide');
-    hide.click();
+    assert.strictEqual(hide.disabled, true, 'look like an ID starts unselected');
+    const selectAll = p.byId('journal-ids-panel').querySelector('[data-action="ids-select-all"]');
+    assert.ok(selectAll, 'the panel offers selecting all ID-like items');
+    selectAll.click();
+    const hideReady = p.byId('journal-ids-panel').querySelector('[data-action="tidy-hide"]');
+    assert.strictEqual(hideReady.disabled, false, 'bulk hide enables after selection');
+    hideReady.click();
     await settle();
     p.clock.advance(200);
     await settle();

@@ -1714,8 +1714,33 @@ tr:hover .entity-delete-btn {
   background: transparent;
   color: var(--facet-color, var(--orange-ink));
   font-size: 0.9em;
-  padding: 0;
+  min-height: 44px;
+  padding: 0.45em 0;
   width: auto;
+}
+.entity-conn-more-bar {
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.entity-conn-more-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--orange-text-aa);
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  cursor: pointer;
+}
+.entity-conn-more-btn:hover { background: var(--cream); }
+.entity-conn-more-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.entity-conn-more-note {
+  color: var(--ink-soft);
+  font-size: 0.85em;
 }
 
 .entity-conn-row-head:hover {
@@ -2098,7 +2123,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--panel);
+  background: var(--paper);
   padding: 0.4em 0 0.6em;
   border-bottom: 1px solid var(--hairline);
   margin-bottom: 0.35em;
@@ -2158,8 +2183,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 @media (max-width: 700px) { .journal-tidy-toast { bottom: calc(var(--app-dock-height) + var(--chrome-gap)); } }
 .journal-tidy-toast-text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
 .journal-tidy-toast-small { flex-basis: 100%; margin: 0; font-size: 0.8em; opacity: 0.85; overflow-wrap: anywhere; }
-.journal-tidy-toast button { min-height: 2rem; padding: 0.2em 0.75em; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.journal-tidy-toast .journal-tidy-toast-close { border: 0; padding: 0 0.4em; font-size: 1.2em; line-height: 1; }
+.journal-tidy-toast button { min-height: 44px; min-width: 44px; padding: 0.45em 0.85em; display: inline-flex; align-items: center; justify-content: center; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.journal-tidy-toast .journal-tidy-toast-close { border: 0; padding: 0 0.5em; font-size: 1.2em; line-height: 1; }
 .journal-detail-id-note { margin: 0.5em 0 0; padding: 0.5em 0.75em; border-radius: 8px; background: var(--cream); color: var(--ink-soft); font-size: 0.9em; }
 @media (max-width: 768px) {
   .journal-browse { grid-template-columns: minmax(0, 1fr); gap: 0.75em; }
@@ -2324,13 +2349,16 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   margin-top: 0.45rem;
 }
 .facet-rel-btn {
-  padding: 0.25rem 0.55rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
   border: 1px solid var(--hairline-2);
   border-radius: 6px;
   background: var(--paper);
   color: var(--ink);
   font: inherit;
-  font-size: 0.8em;
+  font-size: 0.85em;
   cursor: pointer;
 }
 .facet-rel-btn:hover { background: var(--cream); }
@@ -4348,14 +4376,35 @@ let entityCadenceRequest = 0;
 // When the owner last spoke with or met a person, and the last message
 // between them, sit beside "last mentioned". The journal reads them from
 // different roles and neither stands in for the other, so each shows only
-// when it has a day.
+// when it has a day. Cache per entity id within the current view so indicator
+// redraws (such as notes count settling) reuse the read instead of firing twice.
+const entityCadenceCache = new Map();
+
+function fetchEntityCadenceOnce(entityId) {
+  if (!entityCadenceCache.has(entityId)) {
+    const promise = fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/cadence`)
+      .then(response => {
+        if (!response.ok) {
+          entityCadenceCache.delete(entityId);
+          return null;
+        }
+        return response.json();
+      })
+      .catch(() => {
+        entityCadenceCache.delete(entityId);
+        return null;
+      });
+    entityCadenceCache.set(entityId, promise);
+  }
+  return entityCadenceCache.get(entityId);
+}
+
 function renderEntityCadence(entity, indicatorsId) {
   const request = ++entityCadenceRequest;
   const container = document.getElementById(indicatorsId);
   container?.querySelector('[data-entity-cadence]')?.remove();
   if (!container || !entity?.id || entity.type !== 'Person' || entity.is_principal) return;
-  fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/cadence`)
-    .then(response => (response.ok ? response.json() : null))
+  fetchEntityCadenceOnce(entity.id)
     .then(cadence => {
       if (request !== entityCadenceRequest || !cadence) return;
       const parts = [];
@@ -5828,10 +5877,10 @@ async function fetchEntityConnJson(url) {
   return body;
 }
 
-function loadEntityNetwork(entityId) {
+function loadEntityNetwork(entityId, limit = ENTITY_CONN_NEIGHBOR_SHOWN) {
   const query = new URLSearchParams({
     entity: entityId,
-    limit: String(ENTITY_CONN_NEIGHBOR_SHOWN),
+    limit: String(limit),
     evidence_limit: '1',
   });
   return fetchEntityConnJson(`/app/entities/api/network?${query.toString()}`);
@@ -5859,13 +5908,13 @@ function isCurrentConnectionEntity(entityId) {
   return currentDetailEntity?.id === entityId;
 }
 
-async function renderConnectionsSection(entityId, containerId, isPrincipal) {
+async function renderConnectionsSection(entityId, containerId, isPrincipal, limit = ENTITY_CONN_NEIGHBOR_SHOWN) {
   const container = document.getElementById(containerId);
   if (!container || !entityId) return;
   container.innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
 
   try {
-    const network = await loadEntityNetwork(entityId);
+    const network = await loadEntityNetwork(entityId, limit);
     if (!isCurrentConnectionEntity(entityId)) return;
     if (network.resolved === null) {
       renderConnectionsAmbiguous(container);
@@ -5874,9 +5923,20 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal) {
 
     const referenceDay = network.reference_day || '';
     const neighbors = Array.isArray(network.neighbors)
-      ? network.neighbors.slice(0, ENTITY_CONN_NEIGHBOR_SHOWN)
+      ? network.neighbors.slice(0, limit)
       : [];
-    const withYouSlot = renderConnectionsNetwork(container, entityId, neighbors, referenceDay, isPrincipal);
+    const totalNeighbors = Number.isFinite(Number(network.total_neighbors))
+      ? Math.max(Number(network.total_neighbors), neighbors.length)
+      : neighbors.length;
+    const withYouSlot = renderConnectionsNetwork(
+      container,
+      entityId,
+      neighbors,
+      referenceDay,
+      isPrincipal,
+      totalNeighbors,
+      () => renderConnectionsSection(entityId, containerId, isPrincipal, Math.min(totalNeighbors, ENTITY_CONN_NEIGHBOR_MAX))
+    );
     let hasWithYou = false;
     let withYouFailed = false;
     let withYouIsSharedEvent = false;
@@ -5925,7 +5985,7 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal) {
     if (containerId === 'journal-detail-connections') {
       const connCountEl = document.getElementById('journal-tab-count-connections');
       if (connCountEl) {
-        connCountEl.textContent = String(neighbors.length + (hasWithYou ? 1 : 0));
+        connCountEl.textContent = String(totalNeighbors + (hasWithYou ? 1 : 0));
       }
     }
     if (network.horizon_day && network.horizon_earlier_days > 0) {
@@ -5992,7 +6052,7 @@ function renderConnectionsLoadFailed(container, entityId, containerId, isPrincip
   if (retryBtn) retryBtn.onclick = () => renderConnectionsSection(entityId, containerId, isPrincipal);
 }
 
-function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, isPrincipal) {
+function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, isPrincipal, totalNeighbors = neighbors.length, onShowMore = null) {
   container.innerHTML = '';
   const withYouSlot = document.createElement('div');
   withYouSlot.className = 'entity-conn-with-you';
@@ -6093,13 +6153,42 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
       details.append(disclosureSummary, list);
       container.appendChild(details);
     }
+
+    if (totalNeighbors > neighbors.length) {
+      const moreBar = document.createElement('div');
+      moreBar.className = 'entity-conn-more-bar';
+      if (neighbors.length < ENTITY_CONN_NEIGHBOR_MAX && typeof onShowMore === 'function') {
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'entity-conn-more-btn';
+        moreBtn.textContent = window.JournalI18n.render('journal.window.entities.connections.evidence.show.more', [
+          ...entityCountArgs('shown', neighbors.length),
+          ...entityCountArgs('total', totalNeighbors),
+        ]);
+        moreBtn.onclick = () => {
+          moreBtn.disabled = true;
+          onShowMore();
+        };
+        moreBar.appendChild(moreBtn);
+      } else {
+        const note = document.createElement('span');
+        note.className = 'entity-conn-more-note';
+        note.textContent = window.JournalI18n.render('journal.window.entities.connections.showing.count', [
+          ...entityCountArgs('shown', neighbors.length),
+          ...entityCountArgs('total', totalNeighbors),
+        ]);
+        moreBar.appendChild(note);
+      }
+      container.appendChild(moreBar);
+    }
   }
 
   return withYouSlot;
 }
 
-// The panel shows up to 15 neighbours directly from the network query.
+// The panel shows up to 15 neighbours initially, expanding up to the API's 100-neighbour cap.
 const ENTITY_CONN_NEIGHBOR_SHOWN = 15;
+const ENTITY_CONN_NEIGHBOR_MAX = 100;
 
 function renderWithYouBlock(container, entityId, history, referenceDay) {
   container.innerHTML = '';
@@ -11560,7 +11649,7 @@ function loadTidyGroups(options) {
   return tidyState.pending;
 }
 
-async function readTidyGroups({attempts = 1} = {}) {
+async function readTidyGroups({attempts = 1, resetCapture = false} = {}) {
   tidyState.loading = true;
   let lastErr = null;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
@@ -11572,7 +11661,7 @@ async function readTidyGroups({attempts = 1} = {}) {
       tidyState.dupsPageData = tidyState.dupsPage === 0 ? data : null;
       tidyState.error = null;
       tidyState.loading = false;
-      if (journalFolder === 'ids' && !tidyState.captured) captureIdSelection();
+      if (resetCapture || (journalFolder === 'ids' && !tidyState.captured)) captureIdSelection();
       if (tidyState.idsPage > 0 || tidyState.dupsPage > 0) await loadTidyPanelPages();
       renderJournalEntities();
       return true;
@@ -11597,13 +11686,13 @@ async function loadTidyPanelPages() {
 }
 
 /// After any hide, undo, merge or keep separate: refresh rows, folder counts
-/// and the band. This never decides what an action acts on.
+/// and the band. Capture resets only after fresh tidy-up data returns so a
+/// concurrent entity-list refresh never re-captures stale rows.
 async function refreshAfterTidyAction() {
-  tidyState.captured = null;
-  tidyState.unticked = new Set();
+  if (typeof entityCadenceCache !== 'undefined') entityCadenceCache.clear();
   await Promise.allSettled([
     loadJournalEntities({refresh: true, silent: true}),
-    loadTidyGroups({ force: true }),
+    loadTidyGroups({ force: true, resetCapture: true }),
   ]);
 }
 
@@ -11614,7 +11703,7 @@ function idMembers() {
 function captureIdSelection() {
   const members = idMembers();
   tidyState.captured = members ? members.slice() : null;
-  tidyState.unticked = new Set();
+  tidyState.unticked = new Set(tidyState.captured || []);
 }
 
 function idSelection() {
@@ -11822,7 +11911,7 @@ function renderIdsPanel() {
   hide.className = 'btn btn-primary';
   hide.dataset.action = 'tidy-hide';
   hide.textContent = window.JournalI18n.render('journal.window.entities.hide.selection.count', [...entityCountArgs('selected', ticked)]);
-  hide.disabled = running || ticked === 0 || Boolean(tidyState.op && tidyState.op.phase !== 'finished');
+  hide.disabled = running || ticked === 0 || Boolean(tidyState.op && tidyState.op.phase !== 'done' && tidyState.op.phase !== 'finished');
   hide.onclick = () => startBulkHide();
   actions.append(notNow, hide);
   sticky.append(actions);
@@ -11859,7 +11948,7 @@ function renderIdsPanel() {
       };
       tick.append(box);
       row.append(tick);
-      appendJournalRowCells(row, item, {notes: item.kept_notes_count, day: item.last_active_day});
+      appendJournalRowCells(row, item, {notes: item.kept_notes_count > 0 ? item.kept_notes_count : null, day: item.last_active_day});
       row.querySelector('.journal-row-name').onclick = () => navigateToEntity(item.folder);
       row.querySelector('.journal-row-name').style.cursor = 'pointer';
       rows.append(row);
@@ -12323,18 +12412,26 @@ function renderDupsPanel() {
   count.className = 'journal-tidy-count';
   count.dataset.tidyCount = 'duplicates';
   count.textContent = window.JournalI18n.render('journal.window.entities.list.selected.count', [...entityCountArgs('selected', t), ...entityCountArgs('total', members.length)]);
-  const selectAll = document.createElement('button');
-  selectAll.type = 'button';
-  selectAll.className = 'journal-tidy-link';
-  selectAll.dataset.action = 'dup-select-all';
-  selectAll.textContent = window.JournalI18n.render('journal.window.entities.list.select.all.count', [...entityCountArgs('total', members.length)]);
-  selectAll.disabled = busy;
-  selectAll.onclick = () => {
-    members.forEach(member => tidyState.dupSelected.add(dupKey(member.pair)));
-    tidyState.dupConfirm = null;
-    renderDupsPanel();
-  };
-  bar.append(count, selectAll);
+  const pageItems = tidyState.dupsPageData?.duplicates?.items;
+  const pageKeys = Array.isArray(pageItems)
+    ? pageItems.map(item => dupKey(item.pair)).filter(key => memberKeys.has(key))
+    : [];
+  const hasUnselectedOnPage = pageKeys.some(key => !tidyState.dupSelected.has(key));
+  bar.append(count);
+  if (pageKeys.length > 0 && hasUnselectedOnPage) {
+    const selectPage = document.createElement('button');
+    selectPage.type = 'button';
+    selectPage.className = 'journal-tidy-link';
+    selectPage.dataset.action = 'dup-select-page';
+    selectPage.textContent = window.JournalI18n.render('journal.window.entities.list.select.page.count', [...entityCountArgs('total', pageKeys.length)]);
+    selectPage.disabled = busy;
+    selectPage.onclick = () => {
+      pageKeys.forEach(key => tidyState.dupSelected.add(key));
+      tidyState.dupConfirm = null;
+      renderDupsPanel();
+    };
+    bar.append(selectPage);
+  }
   if (t > 0) {
     const clear = document.createElement('button');
     clear.type = 'button';
@@ -12416,7 +12513,6 @@ function renderDupsPanel() {
   }
   const rows = document.createElement('div');
   rows.className = 'journal-rows';
-  const pageItems = tidyState.dupsPageData?.duplicates?.items;
   if (!pageItems) {
     rows.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.entities.text.loading') });
   } else {

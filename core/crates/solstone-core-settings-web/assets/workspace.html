@@ -1360,8 +1360,10 @@ input:checked + .slider:before {
 
 .redact-add-input {
   flex: 1;
+  min-height: 44px;
+  box-sizing: border-box;
   font-size: 0.9em;
-  padding: 0.4em 0.75em;
+  padding: 0.55em 0.75em;
   border: 1px solid var(--hairline-2);
   border-radius: 6px;
   outline: none;
@@ -1372,10 +1374,14 @@ input:checked + .slider:before {
 }
 
 .redact-add-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: 1px dashed var(--hairline-2);
   border-radius: 20px;
-  padding: 0.4em 0.75em;
+  padding: 0.45em 0.9em;
   font-size: 0.85em;
   color: var(--ink-soft);
   cursor: pointer;
@@ -2176,7 +2182,10 @@ button:focus:not(:focus-visible) {
 
 .faces-more summary {
   cursor: pointer;
-  padding: 0.6em 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0.7em 0;
+  line-height: 1.5;
   color: var(--orange-text-aa);
 }
 
