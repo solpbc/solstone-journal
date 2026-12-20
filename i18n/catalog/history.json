@@ -189882,6 +189882,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.bluesky.confirm.est.gloss",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e676c6f7373",
+      "namespace": "journal.window.sources.bluesky.confirm.est",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.bluesky.confirm.est.gloss.before",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e676c6f73732e6265666f7265",
       "namespace": "journal.window.sources.bluesky.confirm.est.gloss",
@@ -189948,6 +189960,18 @@
     {
       "id": "journal.window.sources.bluesky.confirm.est.unknown.before",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e756e6b6e6f776e2e6265666f7265",
+      "namespace": "journal.window.sources.bluesky.confirm.est.unknown",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.bluesky.confirm.est.unknown.gloss",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e756e6b6e6f776e2e676c6f7373",
       "namespace": "journal.window.sources.bluesky.confirm.est.unknown",
       "owner": "journal",
       "tombstone": false,
@@ -190578,6 +190602,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.bluesky.err.storage",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6572722e73746f72616765",
+      "namespace": "journal.window.sources.bluesky.err",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.bluesky.err.unsupported",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6572722e756e737570706f72746564",
       "namespace": "journal.window.sources.bluesky.err",
@@ -190970,6 +191006,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.bluesky.row.action.choose",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e616374696f6e2e63686f6f7365",
+      "namespace": "journal.window.sources.bluesky.row.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.bluesky.row.action.connect",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e616374696f6e2e636f6e6e656374",
       "namespace": "journal.window.sources.bluesky.row.action",
@@ -191127,6 +191175,26 @@
       "id": "journal.window.sources.bluesky.row.retrying",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e7265747279696e67",
       "namespace": "journal.window.sources.bluesky.row",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "account",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.bluesky.row.setting.up",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73657474696e672e7570",
+      "namespace": "journal.window.sources.bluesky.row.setting",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

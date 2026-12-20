@@ -598943,6 +598943,13 @@
       ]
     },
     {
+      "id": "journal.window.sources.bluesky.confirm.est.gloss",
+      "source": "5afb3be53fdb8031fe020d186498479b7303ecce6ef4e7ce5ef301ad348ddc96",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.bluesky.confirm.est.gloss.before",
       "source": "4aab10ac1f8a6a78a4eb24dfc9e7b174da13ddf219fd16c42e53500a47d22d64",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -599251,6 +599258,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.sources.bluesky.confirm.est.unknown.gloss",
+      "source": "9a26553648ce694f3948deb3e959a3a0d587d47684af3dac78a8a1d0c87961a8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.sources.bluesky.confirm.est.unknown.title",
@@ -602043,6 +602057,13 @@
       ]
     },
     {
+      "id": "journal.window.sources.bluesky.err.storage",
+      "source": "2081cf2edf2d19f40bb5044db8dd106bc737c17fb95310e561751ede3d82497b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.bluesky.err.unsupported",
       "source": "01cd2acad1c5571a262acd41b476d307ba26df9ba3bdbd704ac467d0ba25af37",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -603717,6 +603738,13 @@
       ]
     },
     {
+      "id": "journal.window.sources.bluesky.row.action.choose",
+      "source": "80e02b092050eb06a5856ad5b66a5927e3ebb3925e22235e03673ff737844c76",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.bluesky.row.action.connect",
       "source": "6d83e2b1285de98cf13077dda202bc4f27fb4ca3c7adb3367f13c3ce86ac605f",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -604335,6 +604363,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.sources.bluesky.row.setting.up",
+      "source": "10b6cfe63dfee23278c82c5549d88f714a6479ad90dd687565eb1d27db0e1f9f",
+      "contract": "0ada387bd1b75ecf4753d1dc7d6149f7df06e41fe1cf308e797a271ac02b5f8d",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.sources.bluesky.row.steady.many",

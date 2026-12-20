@@ -102,6 +102,8 @@
       case 'offline':
       case 'network':
         return t('journal.window.sources.bluesky.err.network');
+      case 'storage':
+        return t('journal.window.sources.bluesky.err.storage');
       default:
         return t('journal.window.sources.bluesky.err.network');
     }
@@ -178,6 +180,68 @@
     return allCounts && verified.estimate !== null && verified.estimate !== undefined;
   }
 
+  function previewSettledFor(verified) {
+    return Boolean(verified && (verified.preview_done === true || previewComplete(verified)));
+  }
+
+  function previewSnapshotKey(v) {
+    if (!v || typeof v !== 'object') return '';
+    return JSON.stringify({
+      state: v.state || null,
+      did: v.did || null,
+      handle: v.handle || null,
+      pds: v.pds || null,
+      already_connected: Boolean(v.already_connected),
+      counts: v.counts || null,
+      unsupported_collections: v.unsupported_collections || null,
+      estimate: v.estimate || null,
+      preview_done: Boolean(v.preview_done),
+    });
+  }
+
+  const DRAFT_STORAGE_PREFIX = 'solstone.bluesky.confirmDraft.';
+
+  function readConfirmDraft(attemptId) {
+    if (!attemptId) return null;
+    try {
+      const storage = global.sessionStorage;
+      if (!storage || typeof storage.getItem !== 'function') return null;
+      const raw = storage.getItem(DRAFT_STORAGE_PREFIX + attemptId);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      const kinds = Array.isArray(parsed.kinds)
+        ? parsed.kinds.filter((k) => KIND_ORDER.includes(k))
+        : null;
+      const range = typeof parsed.range === 'string' && RANGE_ORDER.includes(parsed.range)
+        ? parsed.range
+        : null;
+      if (!kinds && !range) return null;
+      return { kinds, range };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveConfirmDraft(attemptId, kindsSet, range) {
+    if (!attemptId) return;
+    try {
+      const storage = global.sessionStorage;
+      if (!storage || typeof storage.setItem !== 'function') return;
+      const kinds = KIND_ORDER.filter((k) => kindsSet.has(k));
+      storage.setItem(DRAFT_STORAGE_PREFIX + attemptId, JSON.stringify({ kinds, range }));
+    } catch (_) {}
+  }
+
+  function clearConfirmDraft(attemptId) {
+    if (!attemptId) return;
+    try {
+      const storage = global.sessionStorage;
+      if (!storage || typeof storage.removeItem !== 'function') return;
+      storage.removeItem(DRAFT_STORAGE_PREFIX + attemptId);
+    } catch (_) {}
+  }
+
   function mount(ctx, root, frame) {
     const doc = global.document;
     const ended = () => !!ctx.disposed;
@@ -212,6 +276,8 @@
       signinPollTimer: 0,
       previewPollTimer: 0,
       activeModal: null,
+      openFolds: new Set(),
+      accountsSnapshot: '',
     };
 
     function reportReady(kind) {
@@ -274,7 +340,7 @@
     function schedulePreviewPollIfNeeded() {
       clearTimer('previewPollTimer');
       if (ended() || state.step !== 'confirm' || !state.verified || !state.pendingAttempt) return;
-      if (previewComplete(state.verified) || state.previewPolls >= PREVIEW_MAX_POLLS) {
+      if (previewSettledFor(state.verified) || state.previewPolls >= PREVIEW_MAX_POLLS) {
         state.previewSettled = true;
         return;
       }
@@ -288,14 +354,17 @@
         const res = await apiRequest('/signin/' + encodeURIComponent(attemptId), 'GET');
         if (!res || ended() || state.step !== 'confirm' || !state.pendingAttempt || state.pendingAttempt.id !== attemptId) return;
         if (res.ok && res.body && res.body.state === 'signed_in') {
+          const changed = previewSnapshotKey(state.verified) !== previewSnapshotKey(res.body);
           state.verified = res.body;
-          if (previewComplete(res.body) || state.previewPolls >= PREVIEW_MAX_POLLS) {
+          if (previewSettledFor(res.body) || state.previewPolls >= PREVIEW_MAX_POLLS) {
             state.previewSettled = true;
           }
-          render();
+          if (changed) render();
           schedulePreviewPollIfNeeded();
         } else if (res.body && res.body.state === 'expired') {
           state.previewSettled = true;
+          clearConfirmDraft(attemptId);
+          state.openFolds.delete('confirm-unsupported');
           state.step = 'list';
           state.verified = null;
           state.pendingAttempt = null;
@@ -337,11 +406,13 @@
       state.step = 'confirm';
       state.connectError = '';
       state.pasteError = '';
-      state.chosenKinds = new Set(KIND_ORDER);
-      state.chosenRange = 'all';
-      state.kindsError = false;
+      const attemptId = (state.pendingAttempt && state.pendingAttempt.id) || (body && body.attempt_id) || '';
+      const draft = readConfirmDraft(attemptId);
+      state.chosenKinds = draft && Array.isArray(draft.kinds) ? new Set(draft.kinds) : new Set(KIND_ORDER);
+      state.chosenRange = draft && draft.range ? draft.range : 'all';
+      state.kindsError = state.chosenKinds.size === 0;
       state.previewPolls = 0;
-      state.previewSettled = previewComplete(body);
+      state.previewSettled = previewSettledFor(body);
       render();
       schedulePreviewPollIfNeeded();
     }
@@ -378,10 +449,43 @@
       const res = await apiRequest('', 'GET');
       if (!res || ended()) return;
       if (res.ok && res.body && Array.isArray(res.body.accounts)) {
+        const nextSnapshot = JSON.stringify(res.body.accounts);
+        const accountsChanged = nextSnapshot !== state.accountsSnapshot;
+        state.accountsSnapshot = nextSnapshot;
         state.accounts = res.body.accounts;
         state.loadFailed = false;
-        reportReady(state.accounts.length > 0 ? 'content' : 'empty');
-        if (!isPoll || state.step === 'list') render();
+        const pending = res.body.pending_setup && typeof res.body.pending_setup === 'object'
+          ? res.body.pending_setup
+          : null;
+        reportReady(state.accounts.length > 0 || Boolean(pending) ? 'content' : 'empty');
+        if (!isPoll && state.step === 'list' && pending && pending.attempt_id) {
+          if (pending.state === 'signed_in') {
+            state.pendingAttempt = {
+              id: pending.attempt_id,
+              handle: pending.handle || pending.did || '',
+              startedAt: nowFn(),
+            };
+            enterVerifiedStep(pending);
+            scheduleSyncPollIfNeeded();
+            return;
+          }
+          if (pending.state === 'pending') {
+            state.pendingAttempt = {
+              id: pending.attempt_id,
+              handle: pending.handle || '',
+              authorizeUrl: pending.authorize_url || '',
+              expectedState: pending.expected_state || '',
+              redirectUri: pending.redirect_uri || '',
+              startedAt: nowFn(),
+            };
+            state.step = 'waiting';
+            render();
+            scheduleSigninPoll();
+            scheduleSyncPollIfNeeded();
+            return;
+          }
+        }
+        if (!isPoll || (state.step === 'list' && accountsChanged)) render();
         scheduleSyncPollIfNeeded();
       } else {
         if (!isPoll) {
@@ -393,6 +497,8 @@
     }
 
     async function cancelPendingSignIn(silent) {
+      const attempt = state.pendingAttempt;
+      const wasConfirm = state.step === 'confirm' && Boolean(attempt && attempt.id);
       clearTimer('signinPollTimer');
       clearTimer('previewPollTimer');
       if (state.brokerAbort) {
@@ -400,19 +506,37 @@
         state.brokerAbort = null;
         try { ab.abort(); } catch (_) {}
       }
-      const attempt = state.pendingAttempt;
+      if (wasConfirm) {
+        state.busy = true;
+        state.actionNotice = null;
+        render();
+        const res = await apiRequest('/signin/' + encodeURIComponent(attempt.id), 'DELETE');
+        if (ended()) return;
+        state.busy = false;
+        if (!res || (!res.ok && res.status !== 410)) {
+          const code = (res && res.body && (res.body.error_code || res.body.error)) || 'network';
+          state.actionNotice = { tone: 'err', text: errorMessageFor(code, attempt.handle) };
+          render();
+          schedulePreviewPollIfNeeded();
+          return;
+        }
+      }
+      if (attempt && attempt.id) clearConfirmDraft(attempt.id);
+      state.openFolds.delete('confirm-unsupported');
+      state.openFolds.delete('waiting-fallback');
       state.pendingAttempt = null;
       state.verified = null;
       state.step = 'list';
       state.pasteDraft = '';
       state.pasteError = '';
-      if (attempt && attempt.id) {
+      if (!wasConfirm && attempt && attempt.id) {
         await apiRequest('/signin/' + encodeURIComponent(attempt.id), 'DELETE').catch(() => {});
       }
       if (ended()) return;
       if (!silent) {
         state.connectError = t('journal.window.sources.bluesky.err.canceled');
       }
+      frame.notifyBadgesRefresh();
       render();
     }
 
@@ -628,6 +752,8 @@
       if (!res || !res.ok || !res.body) {
         const code = (res && res.body && (res.body.error_code || res.body.error)) || 'network';
         if (code === 'expired' || code === 'proof_required') {
+          clearConfirmDraft(state.pendingAttempt && state.pendingAttempt.id);
+          state.openFolds.delete('confirm-unsupported');
           state.step = 'list';
           state.pendingAttempt = null;
           state.verified = null;
@@ -638,6 +764,9 @@
         render();
         return;
       }
+      clearConfirmDraft(state.pendingAttempt && state.pendingAttempt.id);
+      state.openFolds.delete('confirm-unsupported');
+      state.openFolds.delete('waiting-fallback');
       state.pendingAttempt = null;
       state.verified = null;
       state.step = 'list';
@@ -645,6 +774,7 @@
       state.handleDraft = '';
       if (Array.isArray(res.body.accounts)) {
         state.accounts = res.body.accounts;
+        state.accountsSnapshot = JSON.stringify(res.body.accounts);
       }
       frame.notifyBadgesRefresh();
       render();
@@ -671,6 +801,7 @@
       state.busy = false;
       if (res && res.ok && res.body && Array.isArray(res.body.accounts)) {
         state.accounts = res.body.accounts;
+        state.accountsSnapshot = JSON.stringify(res.body.accounts);
         state.editingDid = null;
         frame.notifyBadgesRefresh();
         render();
@@ -712,6 +843,7 @@
       state.busy = false;
       if (res && res.ok && res.body && Array.isArray(res.body.accounts)) {
         state.accounts = res.body.accounts;
+        state.accountsSnapshot = JSON.stringify(res.body.accounts);
         frame.notifyBadgesRefresh();
         render();
         scheduleSyncPollIfNeeded();
@@ -747,6 +879,7 @@
           state.activeModal = null;
           if (res && res.ok && res.body && Array.isArray(res.body.accounts)) {
             state.accounts = res.body.accounts;
+            state.accountsSnapshot = JSON.stringify(res.body.accounts);
             if (state.editingDid === acct.did) state.editingDid = null;
             state.actionNotice = {
               tone: 'ok',
@@ -765,11 +898,25 @@
     }
 
     // ---- Rendering helpers ----
+    function createFold(foldId, summaryText, forceOpen) {
+      if (forceOpen) state.openFolds.add(foldId);
+      const fold = frame.el(doc, 'details', 'ss-fold', { 'data-fold-id': foldId });
+      if (state.openFolds.has(foldId)) {
+        fold.open = true;
+        fold.setAttribute('open', '');
+      }
+      fold.addEventListener('toggle', () => {
+        if (fold.open) state.openFolds.add(foldId);
+        else state.openFolds.delete(foldId);
+      });
+      fold.appendChild(frame.text(doc, 'summary', null, summaryText));
+      return fold;
+    }
+
     function renderTrustDisclosure() {
       const box = frame.el(doc, 'div', 'bsky-trust-box');
       box.appendChild(frame.text(doc, 'p', 'bsky-trust-surface', t('journal.window.sources.bluesky.trust.surface')));
-      const fold = frame.el(doc, 'details', 'ss-fold');
-      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.bluesky.trust.summary')));
+      const fold = createFold('trust', t('journal.window.sources.bluesky.trust.summary'));
       const body = frame.el(doc, 'div', 'ss-fold-body');
       const ul = frame.el(doc, 'ul', 'bsky-trust-list');
       ['b1', 'b2', 'b3', 'b4'].forEach((b) => {
@@ -852,6 +999,7 @@
         });
         openBtn.addEventListener('click', () => {
           if (typeof attempt.openUrl === 'function') attempt.openUrl(attempt.authorizeUrl);
+          else if (global.solstoneOutside && typeof global.solstoneOutside.openDelayed === 'function') global.solstoneOutside.openDelayed(attempt.authorizeUrl);
           else if (typeof global.open === 'function') global.open(attempt.authorizeUrl, '_blank', 'noopener,noreferrer');
         });
         act.appendChild(openBtn);
@@ -864,8 +1012,7 @@
       act.appendChild(cancelBtn);
       card.appendChild(act);
 
-      const fold = frame.el(doc, 'details', 'ss-fold');
-      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.bluesky.waiting.fallback.summary')));
+      const fold = createFold('waiting-fallback', t('journal.window.sources.bluesky.waiting.fallback.summary'), Boolean(state.pasteError));
       const foldBody = frame.el(doc, 'div', 'ss-fold-body');
       foldBody.appendChild(frame.text(doc, 'p', 'ss-fold-note', t('journal.window.sources.bluesky.waiting.fallback.body')));
       if (state.pasteError) {
@@ -953,11 +1100,13 @@
 
     function renderUnsupportedFold(list) {
       if (!Array.isArray(list) || list.length === 0) return null;
-      const fold = frame.el(doc, 'details', 'ss-fold');
-      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.bluesky.confirm.unsupported.summary', [['count', frame.formatCount(list.length)]])));
+      const fold = createFold(
+        'confirm-unsupported',
+        t('journal.window.sources.bluesky.confirm.unsupported.summary', [['count', frame.formatCount(list.length)]]),
+      );
       const body = frame.el(doc, 'div', 'ss-fold-body');
       body.appendChild(frame.text(doc, 'p', 'ss-fold-note', t('journal.window.sources.bluesky.confirm.unsupported.body')));
-      const ul = frame.el(doc, 'ul', 'ss-reason-list');
+      const ul = frame.el(doc, 'ul', 'ss-reason-list bsky-unsupported-list');
       list.forEach((entry) => {
         const li = frame.el(doc, 'li', null);
         const name = typeof entry === 'string' ? entry : (entry && entry.collection) || '';
@@ -974,7 +1123,7 @@
 
     function renderStatusGloss(beforeKey, afterKey) {
       const p = frame.el(doc, 'p', 'ss-helper-note');
-      p.appendChild(doc.createTextNode(t(beforeKey)));
+      p.appendChild(doc.createTextNode(t(beforeKey).trimEnd() + ' '));
       p.appendChild(frame.link(doc, 'ss-inline-link', t('journal.window.sources.email.choose.estimate.gloss2.link'), HEALTH_HREF));
       p.appendChild(doc.createTextNode(afterKey ? t(afterKey) : '.'));
       return p;
@@ -987,7 +1136,7 @@
       const verifiedBanner = frame.renderNotice(doc, {
         tone: 'ok',
         children: [
-          frame.text(doc, 'strong', null, t('journal.window.sources.bluesky.confirm.verified.heading')),
+          frame.text(doc, 'strong', 'bsky-notice-title', t('journal.window.sources.bluesky.confirm.verified.heading')),
           frame.text(doc, 'span', null, t('journal.window.sources.bluesky.confirm.verified.note')),
         ],
       });
@@ -1015,6 +1164,7 @@
         if (on) state.chosenKinds.add(kind);
         else state.chosenKinds.delete(kind);
         state.kindsError = state.chosenKinds.size === 0;
+        saveConfirmDraft(state.pendingAttempt && state.pendingAttempt.id, state.chosenKinds, state.chosenRange);
         render();
       }));
       kindsSec.appendChild(frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.bluesky.confirm.zero.note')));
@@ -1046,6 +1196,7 @@
         helperNote: t('journal.window.sources.bluesky.confirm.host.limit'),
         onChange: (val) => {
           state.chosenRange = val;
+          saveConfirmDraft(state.pendingAttempt && state.pendingAttempt.id, state.chosenKinds, state.chosenRange);
           render();
         },
       }));
@@ -1060,7 +1211,6 @@
           heading: t('journal.window.sources.bluesky.confirm.est.heading'),
           isZero: true,
           zeroLine: t('journal.window.sources.bluesky.confirm.range.future.sub'),
-          glossNodes: [renderStatusGloss('journal.window.sources.bluesky.confirm.est.gloss.before')],
         }));
       } else if (estMatchesChoice) {
         card.appendChild(frame.renderEstimateBand(doc, {
@@ -1071,14 +1221,14 @@
             t('journal.window.sources.bluesky.confirm.est.days', [['count', frame.formatCount(est.days || 0)]]),
             t('journal.window.sources.bluesky.confirm.est.thoughts', [['count', frame.formatCount(est.thoughts || 0)]]),
           ],
-          glossNodes: [renderStatusGloss('journal.window.sources.bluesky.confirm.est.gloss.before')],
+          glossNodes: [frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.bluesky.confirm.est.gloss'))],
         }));
       } else {
         card.appendChild(frame.renderEstimateBand(doc, {
           heading: t('journal.window.sources.bluesky.confirm.est.heading'),
           isZero: true,
           zeroLine: t('journal.window.sources.bluesky.confirm.est.unknown.title'),
-          glossNodes: [renderStatusGloss('journal.window.sources.bluesky.confirm.est.unknown.before')],
+          glossNodes: [frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.bluesky.confirm.est.unknown.gloss'))],
         }));
       }
 
@@ -1114,6 +1264,10 @@
         type: 'button',
         'data-action': 'cancel-confirm',
       });
+      if (state.busy) {
+        cancelBtn.disabled = true;
+        cancelBtn.setAttribute('disabled', 'disabled');
+      }
       cancelBtn.addEventListener('click', () => cancelPendingSignIn(true));
       act.appendChild(cancelBtn);
       card.appendChild(act);
@@ -1243,11 +1397,10 @@
 
       // Account details fold (DID + unsupported collections)
       const unsup = Array.isArray(acct.unsupported_collections) ? acct.unsupported_collections : [];
-      const detailsFold = frame.el(doc, 'details', 'ss-fold');
       const summaryText = unsup.length > 0
         ? t('journal.window.sources.bluesky.acct.details.with.unsupported', [['count', frame.formatCount(unsup.length)]])
         : t('journal.window.sources.bluesky.acct.details.summary');
-      detailsFold.appendChild(frame.text(doc, 'summary', null, summaryText));
+      const detailsFold = createFold('acct-details:' + (acct.did || ''), summaryText);
       const detBody = frame.el(doc, 'div', 'ss-fold-body');
       const didP = frame.el(doc, 'p', 'ss-fold-note');
       didP.appendChild(frame.text(doc, 'code', null, acct.did || ''));
@@ -1255,7 +1408,7 @@
       detBody.appendChild(didP);
       if (unsup.length > 0) {
         detBody.appendChild(frame.text(doc, 'p', 'ss-fold-note', t('journal.window.sources.bluesky.confirm.unsupported.body')));
-        const ul = frame.el(doc, 'ul', 'ss-reason-list');
+        const ul = frame.el(doc, 'ul', 'ss-reason-list bsky-unsupported-list');
         unsup.forEach((item) => {
           const li = frame.el(doc, 'li', null);
           const col = typeof item === 'string' ? item : (item && item.collection) || '';

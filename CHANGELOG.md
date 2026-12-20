@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Bluesky setup now stays in progress in the sources view if you leave before confirming, no longer links away to status from the confirmation step, and keeps expandable sections open while counts load.
 - an activity's story is less likely to tell an old command or message still showing on your screen, like an earlier exchange with an agent in a window you left open, as something new.
 - a command you type again, like a second `git pull`, now reads as new in your journal's summaries and activity stories even while the first one is still on screen. before, the second one could be passed over as something already showing.
 - when Google rejects a Gemini API key because of a key restriction (such as an IP, app, or API restriction), your journal now stops sending requests with that key and reports that Google didn't accept it until you replace the key or check it again. before, your journal treated the rejection as an unusable reply and kept retrying.

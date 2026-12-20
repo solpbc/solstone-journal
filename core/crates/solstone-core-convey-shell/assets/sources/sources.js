@@ -1949,27 +1949,10 @@
       });
     }
     const accounts = blueskyEntry.body.accounts;
-    if (accounts.length === 0) {
-      return f.renderSyncRow(doc, {
-        id: 'bluesky',
-        name: COPY.bluesky,
-        state: 'ready_to_set_up',
-        statusText: t('journal.window.sources.bluesky.row.ready'),
-        actionLabel: t('journal.window.sources.bluesky.row.action.connect'),
-        actionHref: BLUESKY_HREF,
-      });
-    }
+    const pending = blueskyEntry.body.pending_setup && typeof blueskyEntry.body.pending_setup === 'object'
+      ? blueskyEntry.body.pending_setup
+      : null;
     const connected = accounts.filter((a) => a && a.connected);
-    if (connected.length === 0) {
-      return f.renderSyncRow(doc, {
-        id: 'bluesky',
-        name: COPY.bluesky,
-        state: 'off',
-        statusText: t('journal.window.sources.bluesky.row.off'),
-        actionLabel: t('journal.window.sources.bluesky.action.reconnect'),
-        actionHref: BLUESKY_HREF,
-      });
-    }
     const subtitle = '';
     const attnAccts = connected.filter((a) => a.state === 'needs_attention' || a.phase === 'needs_attention');
     if (attnAccts.length > 0) {
@@ -1988,6 +1971,52 @@
         actionLabel: t('journal.window.sources.bluesky.row.action.open'),
         actionHref: BLUESKY_HREF,
         actionTone: 'attn',
+      });
+    }
+    if (pending && pending.state === 'signed_in') {
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        state: 'setting_up',
+        statusText: t('journal.window.sources.bluesky.row.setting.up', [
+          ['account', blueskyAccountLabel(pending)],
+        ]),
+        actionLabel: t('journal.window.sources.bluesky.row.action.choose'),
+        actionHref: BLUESKY_HREF,
+        actionTone: 'accent',
+      });
+    }
+    if (pending && pending.state === 'pending') {
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        state: 'setting_up',
+        statusText: t('journal.window.sources.bluesky.waiting.body', [
+          ['handle', pending.handle || ''],
+        ]),
+        actionLabel: t('journal.window.sources.bluesky.row.action.open'),
+        actionHref: BLUESKY_HREF,
+        actionTone: 'accent',
+      });
+    }
+    if (accounts.length === 0) {
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        state: 'ready_to_set_up',
+        statusText: t('journal.window.sources.bluesky.row.ready'),
+        actionLabel: t('journal.window.sources.bluesky.row.action.connect'),
+        actionHref: BLUESKY_HREF,
+      });
+    }
+    if (connected.length === 0) {
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        state: 'off',
+        statusText: t('journal.window.sources.bluesky.row.off'),
+        actionLabel: t('journal.window.sources.bluesky.action.reconnect'),
+        actionHref: BLUESKY_HREF,
       });
     }
     const syncingAcct = connected.find((a) => a.phase === 'syncing' || (a.progress && a.progress.active));

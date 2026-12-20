@@ -103,8 +103,232 @@ pub(crate) fn open(root: &Path) -> Result<Connection> {
       CREATE INDEX IF NOT EXISTS media_item ON media(item);
       CREATE TABLE IF NOT EXISTS suppressed(id TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS unreadable(did TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL,
-        epoch INTEGER NOT NULL, PRIMARY KEY(did,kind,id));")?;
+        epoch INTEGER NOT NULL, PRIMARY KEY(did,kind,id));
+      CREATE TABLE IF NOT EXISTS pending_setup(
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        id TEXT NOT NULL,
+        did TEXT NOT NULL,
+        handle TEXT,
+        pds TEXT NOT NULL,
+        counts TEXT NOT NULL,
+        unsupported TEXT,
+        estimate TEXT,
+        preview_done INTEGER NOT NULL DEFAULT 0,
+        verified_at TEXT NOT NULL
+      );")?;
     Ok(db)
+}
+
+fn has_table(db: &Connection, name: &str) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?)",
+        [name],
+        |r| r.get(0),
+    )?)
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct PendingSetup {
+    pub id: String,
+    pub identity: ResolvedIdentity,
+    pub counts: Value,
+    pub unsupported: Value,
+    pub estimate: Value,
+    pub preview_done: bool,
+}
+
+pub fn save_pending(
+    root: &Path,
+    id: &str,
+    identity: &ResolvedIdentity,
+    counts: &Value,
+    unsupported: &Value,
+    estimate: &Value,
+    preview_done: bool,
+) -> Result<()> {
+    let db = open(root)?;
+    let counts_raw = serde_json::to_string(counts).map_err(|_| Error::Invalid)?;
+    let unsupported_raw = if unsupported.is_null() {
+        None
+    } else {
+        Some(serde_json::to_string(unsupported).map_err(|_| Error::Invalid)?)
+    };
+    let estimate_raw = if estimate.is_null() {
+        None
+    } else {
+        Some(serde_json::to_string(estimate).map_err(|_| Error::Invalid)?)
+    };
+    let now = jiff::Timestamp::now().to_string();
+    db.execute(
+        "INSERT OR REPLACE INTO pending_setup(singleton,id,did,handle,pds,counts,unsupported,estimate,preview_done,verified_at)
+         VALUES (1,?,?,?,?,?,?,?,?,?)",
+        params![
+            id,
+            identity.did,
+            identity.handle,
+            identity.pds,
+            counts_raw,
+            unsupported_raw,
+            estimate_raw,
+            i64::from(preview_done),
+            now,
+        ],
+    )?;
+    Ok(())
+}
+
+pub fn update_pending_preview(
+    root: &Path,
+    id: &str,
+    counts: &Value,
+    unsupported: &Value,
+    estimate: &Value,
+    preview_done: bool,
+) -> Result<bool> {
+    if get_pending(root)?.is_none_or(|p| p.id != id) {
+        return Ok(false);
+    }
+    let db = open(root)?;
+    let counts_raw = serde_json::to_string(counts).map_err(|_| Error::Invalid)?;
+    let unsupported_raw = if unsupported.is_null() {
+        None
+    } else {
+        Some(serde_json::to_string(unsupported).map_err(|_| Error::Invalid)?)
+    };
+    let estimate_raw = if estimate.is_null() {
+        None
+    } else {
+        Some(serde_json::to_string(estimate).map_err(|_| Error::Invalid)?)
+    };
+    let updated = db.execute(
+        "UPDATE pending_setup SET counts=?, unsupported=?, estimate=?, preview_done=? WHERE singleton=1 AND id=?",
+        params![
+            counts_raw,
+            unsupported_raw,
+            estimate_raw,
+            i64::from(preview_done),
+            id,
+        ],
+    )?;
+    Ok(updated > 0)
+}
+
+pub fn get_pending(root: &Path) -> Result<Option<PendingSetup>> {
+    let Some(db) = reader(root)? else {
+        return Ok(None);
+    };
+    if !has_table(&db, "pending_setup")? {
+        return Ok(None);
+    }
+    struct PendingRow {
+        id: String,
+        did: String,
+        handle: Option<String>,
+        pds: String,
+        counts_raw: String,
+        unsupported_raw: Option<String>,
+        estimate_raw: Option<String>,
+        preview_done: i64,
+    }
+    let row = db
+        .query_row(
+            "SELECT id, did, handle, pds, counts, unsupported, estimate, preview_done
+             FROM pending_setup WHERE singleton=1",
+            [],
+            |r| {
+                Ok(PendingRow {
+                    id: r.get(0)?,
+                    did: r.get(1)?,
+                    handle: r.get(2)?,
+                    pds: r.get(3)?,
+                    counts_raw: r.get(4)?,
+                    unsupported_raw: r.get(5)?,
+                    estimate_raw: r.get(6)?,
+                    preview_done: r.get(7)?,
+                })
+            },
+        )
+        .optional()?;
+    let Some(PendingRow {
+        id,
+        did,
+        handle,
+        pds,
+        counts_raw,
+        unsupported_raw,
+        estimate_raw,
+        preview_done,
+    }) = row
+    else {
+        return Ok(None);
+    };
+    let counts = serde_json::from_str(&counts_raw).map_err(|_| Error::Storage)?;
+    let unsupported = match unsupported_raw {
+        Some(raw) => serde_json::from_str(&raw).map_err(|_| Error::Storage)?,
+        None => Value::Null,
+    };
+    let estimate = match estimate_raw {
+        Some(raw) => serde_json::from_str(&raw).map_err(|_| Error::Storage)?,
+        None => Value::Null,
+    };
+    Ok(Some(PendingSetup {
+        id,
+        identity: ResolvedIdentity { did, handle, pds },
+        counts,
+        unsupported,
+        estimate,
+        preview_done: preview_done != 0,
+    }))
+}
+
+pub fn clear_pending(root: &Path, id: &str) -> Result<bool> {
+    if get_pending(root)?.is_none_or(|p| p.id != id) {
+        return Ok(false);
+    }
+    let db = open(root)?;
+    let deleted = db.execute("DELETE FROM pending_setup WHERE singleton=1 AND id=?", [id])?;
+    Ok(deleted > 0)
+}
+
+pub fn confirm_pending(root: &Path, id: &str, selection: Selection) -> Result<Option<String>> {
+    if get_pending(root)?.is_none_or(|p| p.id != id) {
+        return Ok(None);
+    }
+    let mut db = open(root)?;
+    let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let row: Option<(String, Option<String>, String)> = tx
+        .query_row(
+            "SELECT did, handle, pds FROM pending_setup WHERE singleton=1 AND id=?",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()?;
+    let Some((did, handle, pds)) = row else {
+        return Ok(None);
+    };
+    let previous: Option<String> = tx
+        .query_row("SELECT selection FROM accounts WHERE did=?", [&did], |r| {
+            r.get(0)
+        })
+        .optional()?;
+    let previous = previous
+        .map(|raw| serde_json::from_str::<Selection>(&raw))
+        .transpose()
+        .map_err(|_| Error::Storage)?;
+    let selection = selection.checked(previous.as_ref())?;
+    let raw = serde_json::to_string(&selection).map_err(|_| Error::Invalid)?;
+    tx.execute(
+        "INSERT INTO accounts(did,handle,selection,pds) VALUES (?,?,?,?)
+         ON CONFLICT(did) DO UPDATE SET
+           handle=excluded.handle,pds=excluded.pds,paused=0,selection=excluded.selection,
+           connected=1,generation=generation+1,phase='partial',error=NULL,retry_at=NULL",
+        params![did, handle, raw, pds],
+    )?;
+    tx.execute("DELETE FROM pending_setup WHERE singleton=1 AND id=?", [id])?;
+    prepare_pages(&tx, &did, &selection)?;
+    schedule(root, &tx)?;
+    tx.commit()?;
+    Ok(Some(did))
 }
 
 pub(crate) fn reader(root: &Path) -> Result<Option<Connection>> {
@@ -358,8 +582,10 @@ fn is_actionable_error_code(code: Option<&str>) -> bool {
     )
 }
 
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum CatalogState {
     Available,
+    SettingUp,
     Connected,
     Paused,
     Disconnected,
@@ -369,22 +595,181 @@ pub fn catalog(root: &Path) -> Result<CatalogState> {
     let Some(db) = reader(root)? else {
         return Ok(CatalogState::Available);
     };
+    let has_pending = has_table(&db, "pending_setup")?
+        && db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM pending_setup WHERE singleton=1)",
+            [],
+            |r| r.get::<_, bool>(0),
+        )?;
     // Every query stops at its first indexed match, independently of history size.
-    Ok(db.query_row(
+    let acct_rank: i32 = db.query_row(
         "SELECT CASE
       WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1 AND phase='needs_attention' AND COALESCE(error,'') NOT IN ('unreadable_records','host_migration_failed','pds_unreachable','rate_limited')) THEN 1
       WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1 AND paused=0) THEN 2
       WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1) THEN 3
       WHEN EXISTS(SELECT 1 FROM accounts) THEN 4 ELSE 0 END",
         [],
-        |r| {
-            Ok(match r.get::<_, i32>(0)? {
-                1 => CatalogState::Attention,
-                2 => CatalogState::Connected,
-                3 => CatalogState::Paused,
-                4 => CatalogState::Disconnected,
-                _ => CatalogState::Available,
-            })
-        },
-    )?)
+        |r| r.get(0),
+    )?;
+    Ok(match acct_rank {
+        1 => CatalogState::Attention,
+        _ if has_pending => CatalogState::SettingUp,
+        2 => CatalogState::Connected,
+        3 => CatalogState::Paused,
+        4 => CatalogState::Disconnected,
+        _ => CatalogState::Available,
+    })
+}
+
+#[cfg(test)]
+mod pending_tests {
+    use super::*;
+
+    fn test_identity(did: &str, handle: Option<&str>) -> ResolvedIdentity {
+        ResolvedIdentity {
+            did: did.to_owned(),
+            handle: handle.map(ToOwned::to_owned),
+            pds: "https://bsky.social".to_owned(),
+        }
+    }
+
+    fn all_selection() -> Selection {
+        Selection {
+            kinds: Kind::ALL.into_iter().collect(),
+            since: None,
+            future_only: false,
+        }
+    }
+
+    #[test]
+    fn legacy_database_without_pending_setup_reads_cleanly_without_mutating() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join(DIRECTORY);
+        std::fs::create_dir_all(&dir).unwrap();
+        let db_path = dir.join("state.sqlite3");
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE accounts(
+                  did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
+                  generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
+                  phase TEXT NOT NULL DEFAULT 'partial', active_kind TEXT, last_success TEXT, error TEXT,
+                  pds TEXT, last_checked TEXT, paused INTEGER NOT NULL DEFAULT 0, erased INTEGER NOT NULL DEFAULT 0,
+                  unsupported TEXT NOT NULL DEFAULT '[]', retry_at INTEGER);
+                 CREATE TABLE items(
+                  id TEXT PRIMARY KEY, did TEXT NOT NULL, kind TEXT NOT NULL, cid TEXT NOT NULL,
+                  day TEXT NOT NULL, segment TEXT NOT NULL, epoch INTEGER NOT NULL, thread TEXT,
+                  held INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0);
+                 CREATE TABLE media(id TEXT PRIMARY KEY, item TEXT NOT NULL, cid TEXT NOT NULL,
+                  mime TEXT NOT NULL, bytes INTEGER NOT NULL, state TEXT NOT NULL, last_try INTEGER NOT NULL DEFAULT 0);
+                 CREATE TABLE unreadable(did TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL,
+                  epoch INTEGER NOT NULL, PRIMARY KEY(did,kind,id));",
+            )
+            .unwrap();
+        }
+        assert_eq!(get_pending(root.path()).unwrap(), None);
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::Available);
+        assert_eq!(status(root.path()).unwrap(), json!({"accounts": []}));
+        assert!(!clear_pending(root.path(), "missing").unwrap());
+        assert_eq!(
+            confirm_pending(root.path(), "missing", all_selection()).unwrap(),
+            None
+        );
+        let ro = Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+        assert!(!has_table(&ro, "pending_setup").unwrap());
+    }
+
+    #[test]
+    fn pending_setup_lifecycle_preview_guard_and_catalog_precedence() {
+        let root = tempfile::tempdir().unwrap();
+        let id1 = "att-1";
+        let alice = test_identity("did:plc:alice", Some("alice.bsky.social"));
+        let counts0 = json!({"post": null, "article": null, "repost": null, "like": null});
+        save_pending(
+            root.path(),
+            id1,
+            &alice,
+            &counts0,
+            &Value::Null,
+            &Value::Null,
+            false,
+        )
+        .unwrap();
+
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::SettingUp);
+        let p = get_pending(root.path()).unwrap().expect("pending exists");
+        assert_eq!(p.id, id1);
+        assert_eq!(p.identity, alice);
+        assert!(!p.preview_done);
+
+        let counts1 = json!({"post": 12, "article": 1, "repost": 0, "like": 5});
+        let unsup = json!([{"collection": "app.bsky.graph.follow", "count": null}]);
+        let est = json!({"segments": 18, "days": 4, "thoughts": 18, "selection": "all_history"});
+        assert!(update_pending_preview(root.path(), id1, &counts1, &unsup, &est, true).unwrap());
+        // Stale id cannot overwrite the current pending setup.
+        assert!(
+            !update_pending_preview(
+                root.path(),
+                "stale-id",
+                &counts0,
+                &Value::Null,
+                &Value::Null,
+                false
+            )
+            .unwrap()
+        );
+        let p2 = get_pending(root.path()).unwrap().expect("pending updated");
+        assert_eq!(p2.counts, counts1);
+        assert_eq!(p2.unsupported, unsup);
+        assert_eq!(p2.estimate, est);
+        assert!(p2.preview_done);
+
+        // Confirm atomically creates account and removes pending row.
+        let confirmed_did = confirm_pending(root.path(), id1, all_selection())
+            .unwrap()
+            .expect("confirmed");
+        assert_eq!(confirmed_did, "did:plc:alice");
+        assert_eq!(get_pending(root.path()).unwrap(), None);
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::Connected);
+        // Stale preview update cannot resurrect a confirmed setup.
+        assert!(
+            !update_pending_preview(root.path(), id1, &counts0, &Value::Null, &Value::Null, true)
+                .unwrap()
+        );
+        assert_eq!(get_pending(root.path()).unwrap(), None);
+
+        // Second pending setup takes SettingUp over Connected, and Attention beats SettingUp.
+        let bob = test_identity("did:plc:bob", Some("bob.example"));
+        save_pending(
+            root.path(),
+            "att-2",
+            &bob,
+            &counts0,
+            &Value::Null,
+            &Value::Null,
+            false,
+        )
+        .unwrap();
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::SettingUp);
+        {
+            let db = open(root.path()).unwrap();
+            db.execute(
+                "UPDATE accounts SET phase='needs_attention', error='account_unavailable' WHERE did='did:plc:alice'",
+                [],
+            )
+            .unwrap();
+        }
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::Attention);
+
+        // Disconnected account + pending setup -> SettingUp; clear_pending restores Disconnected.
+        disconnect(root.path(), "did:plc:alice").unwrap();
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::SettingUp);
+        assert!(clear_pending(root.path(), "att-2").unwrap());
+        assert!(
+            !update_pending_preview(root.path(), "att-2", &counts1, &unsup, &est, true).unwrap()
+        );
+        assert_eq!(get_pending(root.path()).unwrap(), None);
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::Disconnected);
+    }
 }

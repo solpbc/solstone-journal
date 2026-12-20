@@ -2431,6 +2431,132 @@ test('steady email row shows syncing instead of last checked when data.syncing i
   assert.ok(!syncingRow.textContent.includes(checkedPrefix), 'last checked omitted while syncing');
 });
 
+test('Bluesky pending setup renders setting_up row in syncs band, excludes discovery duplicate, and yields to needs_attention', () => {
+  const i18n = journalContext({}).JournalI18n;
+  const t = (key, args) => i18n.render(key, args || []);
+  const catalogWithAvailableBluesky = {
+    status: 200,
+    body: {
+      version: 1,
+      waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+      syncs: [
+        {
+          slug: 'bluesky',
+          name: 'Bluesky',
+          description: 'posts',
+          icon: 'message-circle',
+          status: 'available',
+          status_label: 'not connected',
+          href: '/app/sources/bluesky',
+          synonyms: ['atproto'],
+        },
+      ],
+      categories: [{ slug: 'all', label: 'all' }],
+      importers: [],
+      devices: [],
+      devices_unavailable: false,
+      device_sources: [],
+    },
+  };
+
+  // Baseline control: without pending_setup, available Bluesky lives in discovery and not in syncs.
+  const baselineRoot = render({
+    clients: ok([]),
+    bluesky: { status: 200, body: { accounts: [] } },
+    catalog: catalogWithAvailableBluesky,
+  });
+  const baselineDisc = baselineRoot.querySelector('.sources-discovery');
+  assert.notStrictEqual(baselineDisc, null, 'discovery band renders on baseline');
+  assert.notStrictEqual(
+    baselineDisc.querySelector('[data-discovery-slug="bluesky"]'),
+    null,
+    'baseline available Bluesky renders inside discovery band',
+  );
+  assert.strictEqual(baselineRoot.querySelector('[data-sync="bluesky"]'), null, 'available Bluesky hidden from syncs band');
+
+  // Signed-in pending_setup: shown in syncs band with setting_up pill and choose action, omitted from discovery.
+  const signedInRoot = render({
+    clients: ok([]),
+    bluesky: {
+      status: 200,
+      body: {
+        accounts: [],
+        pending_setup: {
+          attempt_id: 'att-1',
+          state: 'signed_in',
+          did: 'did:plc:abc',
+          handle: 'alice.example',
+          pds: 'https://bsky.social',
+        },
+      },
+    },
+    catalog: catalogWithAvailableBluesky,
+  });
+  const signedInRow = signedInRoot.querySelector('[data-sync="bluesky"]');
+  assert.notStrictEqual(signedInRow, null, 'Bluesky row shown in syncs band when signed_in pending_setup exists');
+  assert.strictEqual(signedInRow.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
+  assert.ok(signedInRow.textContent.includes(t('journal.window.sources.bluesky.row.setting.up', [['account', '@alice.example']])));
+  const chooseAction = signedInRow.querySelector('.sources-sync-action-bluesky');
+  assert.strictEqual(chooseAction.getAttribute('href'), '/app/sources/bluesky');
+  assert.strictEqual(chooseAction.textContent, t('journal.window.sources.bluesky.row.action.choose'));
+  const signedInDisc = signedInRoot.querySelector('.sources-discovery');
+  assert.notStrictEqual(signedInDisc, null, 'discovery band still renders');
+  assert.strictEqual(signedInDisc.querySelector('[data-discovery-slug="bluesky"]'), null, 'deduped out of discovery');
+
+  // Pending (in-flight loopback) setup: also shown as setting_up in syncs band even while catalog is available.
+  const pendingRoot = render({
+    clients: ok([]),
+    bluesky: {
+      status: 200,
+      body: {
+        accounts: [],
+        pending_setup: {
+          attempt_id: 'att-2',
+          state: 'pending',
+          handle: 'alice.bsky.social',
+        },
+      },
+    },
+    catalog: catalogWithAvailableBluesky,
+  });
+  const pendingRow = pendingRoot.querySelector('[data-sync="bluesky"]');
+  assert.notStrictEqual(pendingRow, null);
+  assert.strictEqual(pendingRow.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
+  assert.ok(pendingRow.textContent.includes(t('journal.window.sources.bluesky.waiting.body', [['handle', 'alice.bsky.social']])));
+  const pendingDisc = pendingRoot.querySelector('.sources-discovery');
+  assert.notStrictEqual(pendingDisc, null);
+  assert.strictEqual(pendingDisc.querySelector('[data-discovery-slug="bluesky"]'), null);
+
+  // Connected account needing attention still takes priority over pending_setup.
+  const attnRoot = render({
+    clients: ok([]),
+    bluesky: {
+      status: 200,
+      body: {
+        accounts: [
+          {
+            did: 'did:plc:broken',
+            handle: 'broken.example',
+            connected: true,
+            state: 'needs_attention',
+            phase: 'needs_attention',
+            error: { code: 'account_unavailable' },
+          },
+        ],
+        pending_setup: {
+          attempt_id: 'att-3',
+          state: 'signed_in',
+          did: 'did:plc:second',
+          handle: 'second.example',
+        },
+      },
+    },
+    catalog: catalogWithAvailableBluesky,
+  });
+  const attnRow = attnRoot.querySelector('[data-sync="bluesky"]');
+  assert.strictEqual(attnRow.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {

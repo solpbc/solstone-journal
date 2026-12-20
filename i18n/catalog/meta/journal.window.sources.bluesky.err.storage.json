@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when saving Bluesky setup or account changes to the journal fails because of a storage error.",
+  "context": "Journal window, /app/sources/bluesky inline errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2081cf2edf2d19f40bb5044db8dd106bc737c17fb95310e561751ede3d82497b",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

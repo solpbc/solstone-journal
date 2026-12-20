@@ -1,0 +1,16 @@
+{
+  "description": "Plain-text gloss sentence under the unknown estimate on the Bluesky setup confirmation screen (no navigation link).",
+  "context": "Journal window, /app/sources/bluesky estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9a26553648ce694f3948deb3e959a3a0d587d47684af3dac78a8a1d0c87961a8",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

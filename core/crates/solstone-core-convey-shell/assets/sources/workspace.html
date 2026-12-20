@@ -685,6 +685,11 @@
     padding: 3px 0;
     border-bottom: 1px solid var(--hairline);
     font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+  .ss-reason-list code {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .ss-reason-list li:last-child {
     border-bottom: 0;
@@ -692,6 +697,7 @@
   .ss-reason-list b {
     color: var(--ink);
     font-weight: 600;
+    flex-shrink: 0;
   }
   .ss-fold-note {
     margin: 8px 0 0;
@@ -2449,6 +2455,13 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.bsky-notice-title {
+  display: block;
+  margin-bottom: 2px;
+}
+.bsky-unsupported-list {
+  grid-template-columns: 1fr;
 }
 .bsky-confirm-block {
   padding-top: 12px;

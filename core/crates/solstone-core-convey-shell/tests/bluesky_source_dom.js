@@ -503,10 +503,17 @@ module.exports = async function blueskySourceCases(manifestDir) {
 
     const cards = env.root.querySelectorAll('.bsky-account-card');
     assert.strictEqual(cards.length, 2);
-    // Syncing card maps raw NSID `app.bsky.feed.post` to localized label and links to /app/health/
+    // Syncing card maps raw NSID `app.bsky.feed.post` to localized label and links to /app/health/ with a space before status
     assert.ok(cards[0].textContent.includes(env.t('journal.window.sources.bluesky.prog.col.post')));
     assert.strictEqual(cards[0].textContent.includes('app.bsky.feed.post'), false, 'raw NSID not shown directly in progress line');
-    assert.notStrictEqual(cards[0].querySelector('a[href="/app/health/"]'), null, 'links to /app/health/ for older processing pause');
+    const healthLink = cards[0].querySelector('a[href="/app/health/"]');
+    assert.notStrictEqual(healthLink, null, 'links to /app/health/ for older processing pause');
+    const expectedBefore = env.t('journal.window.sources.bluesky.prog.sep.before').trimEnd();
+    const expectedLinkText = env.t('journal.window.sources.email.choose.estimate.gloss2.link');
+    assert.ok(
+      cards[0].textContent.includes(expectedBefore + ' ' + expectedLinkText),
+      'space preserved before status link on syncing card',
+    );
     assert.ok(cards[0].textContent.includes(env.t('journal.window.sources.bluesky.fact.removed')));
     // DID fallback when handle is empty (never @null)
     assert.ok(cards[1].querySelector('h2').textContent === 'did:web:bob.example');
@@ -626,6 +633,237 @@ module.exports = async function blueskySourceCases(manifestDir) {
     assert.ok(env.root.textContent.includes(env.t('journal.window.sources.bluesky.err.network')));
 
     view.dispose();
+  });
+
+  await test('confirm step has no status link, preserves open and closed folds across polls and toggles, and skips unchanged poll rebuilds', async () => {
+    const env = makeEnv(manifestDir);
+    let pollStep = 0;
+    const baseVerified = {
+      attempt_id: 'att-fold',
+      state: 'signed_in',
+      did: 'did:plc:fold1',
+      handle: 'alice.example',
+      pds: 'https://pds.example',
+      granted_scope: 'atproto',
+      already_connected: false,
+      counts: { post: null, article: null, repost: null, like: null },
+      unsupported_collections: [
+        { collection: 'org.v-it.skill', count: null },
+        { collection: 'social.colibri.beta.actor.appview', count: null },
+      ],
+      estimate: null,
+      preview_done: false,
+    };
+    const updatedVerified = Object.assign({}, baseVerified, {
+      counts: { post: 42, article: 3, repost: 5, like: 11 },
+      estimate: { segments: 61, days: 19, thoughts: 61, selection: 'all_history' },
+      preview_done: true,
+    });
+    env.responders.push((url, method) => {
+      if (url === API && method === 'GET') {
+        return { status: 200, body: { accounts: [], pending_setup: baseVerified } };
+      }
+      if (url === API + '/signin/att-fold' && method === 'GET') {
+        pollStep += 1;
+        return { status: 200, body: pollStep === 1 ? baseVerified : updatedVerified };
+      }
+      return undefined;
+    });
+
+    const { ctx, ready } = env.makeCtx();
+    const view = env.mount(ctx);
+    await env.settle();
+
+    assert.deepStrictEqual(ready, ['content'], 'pending_setup reports content readiness');
+    assert.notStrictEqual(env.root.querySelector('[data-section="confirm"]'), null);
+
+    // Unknown-estimate branch: zero /app/health/ links, plain-text gloss present.
+    assert.strictEqual(env.root.querySelector('a[href="/app/health/"]'), null, 'confirm step never links to /app/health/');
+    assert.ok(env.root.textContent.includes(env.t('journal.window.sources.bluesky.confirm.est.unknown.gloss')));
+
+    // Expand the unsupported-collections fold and trust fold.
+    const unsupBefore = env.root.querySelector('[data-fold-id="confirm-unsupported"]');
+    const trustBefore = env.root.querySelector('[data-fold-id="trust"]');
+    assert.notStrictEqual(unsupBefore, null);
+    unsupBefore.open = true;
+    unsupBefore.setAttribute('open', '');
+    unsupBefore.fire({ type: 'toggle' });
+    trustBefore.open = true;
+    trustBefore.setAttribute('open', '');
+    trustBefore.fire({ type: 'toggle' });
+
+    // Poll 1 returns unchanged data: DOM node identity is preserved (no rebuild).
+    assert.strictEqual(await env.flushOneTimer(), true);
+    assert.strictEqual(env.root.querySelector('[data-fold-id="confirm-unsupported"]'), unsupBefore, 'unchanged preview poll does not rebuild DOM');
+    assert.strictEqual(unsupBefore.open, true);
+
+    // Poll 2 returns updated counts + estimate + preview_done: true.
+    assert.strictEqual(await env.flushOneTimer(), true);
+    assert.strictEqual(env.timers.size, 0, 'polling stops once preview_done is true');
+    const unsupAfterUpdate = env.root.querySelector('[data-fold-id="confirm-unsupported"]');
+    const trustAfterUpdate = env.root.querySelector('[data-fold-id="trust"]');
+    assert.strictEqual(unsupAfterUpdate.open, true, 'unsupported fold stays open after updated poll');
+    assert.strictEqual(unsupAfterUpdate.hasAttribute('open'), true);
+    assert.strictEqual(trustAfterUpdate.open, true, 'trust fold stays open after updated poll');
+
+    // Known-estimate branch: zero /app/health/ links, plain-text gloss present.
+    assert.strictEqual(env.root.querySelector('a[href="/app/health/"]'), null, 'known-estimate confirm has no /app/health/ link');
+    assert.ok(env.root.textContent.includes(env.t('journal.window.sources.bluesky.confirm.est.gloss')));
+
+    // Negative twin: closing a fold keeps it closed across checkbox/radio re-renders.
+    unsupAfterUpdate.open = false;
+    unsupAfterUpdate.removeAttribute('open');
+    unsupAfterUpdate.fire({ type: 'toggle' });
+    const futureRadio = env.root.querySelector('[data-range="future"]').querySelector('input');
+    futureRadio.checked = true;
+    futureRadio.fire({ type: 'change' });
+    const unsupAfterClose = env.root.querySelector('[data-fold-id="confirm-unsupported"]');
+    assert.strictEqual(unsupAfterClose.open, false, 'closed fold stays closed across re-renders');
+    assert.strictEqual(unsupAfterClose.hasAttribute('open'), false);
+    assert.strictEqual(env.root.querySelector('[data-fold-id="trust"]').open, true);
+
+    // Future-only branch: zero /app/health/ links and no older-history gloss.
+    assert.strictEqual(env.root.querySelector('a[href="/app/health/"]'), null, 'future-only confirm has no /app/health/ link');
+    assert.strictEqual(env.root.textContent.includes(env.t('journal.window.sources.bluesky.confirm.est.gloss')), false);
+
+    view.dispose();
+  });
+
+  await test('resumes pending waiting and signed_in setups, preserves sessionStorage draft, auto-opens pasteError fold, and preserves syncing folds', async () => {
+    const env = makeEnv(manifestDir);
+    const storeMap = new Map();
+    env.win.sessionStorage = {
+      getItem: (k) => (storeMap.has(k) ? storeMap.get(k) : null),
+      setItem: (k, v) => { storeMap.set(k, String(v)); },
+      removeItem: (k) => { storeMap.delete(k); },
+    };
+    const verifiedSetup = {
+      attempt_id: 'att-resume',
+      state: 'signed_in',
+      did: 'did:plc:resume1',
+      handle: 'resume.example',
+      pds: 'https://bsky.social',
+      granted_scope: 'atproto',
+      already_connected: false,
+      counts: { post: 10, article: 0, repost: 0, like: 5 },
+      unsupported_collections: [],
+      estimate: { segments: 15, days: 4, thoughts: 15, selection: 'all_history' },
+      preview_done: true,
+    };
+    let deleteResponses = [
+      { status: 503, body: { error_code: 'storage' } },
+      { status: 410, body: { state: 'expired' } },
+    ];
+    env.responders.push((url, method) => {
+      if (url === API && method === 'GET') {
+        return { status: 200, body: { accounts: [], pending_setup: verifiedSetup } };
+      }
+      if (url === API + '/signin/att-resume' && method === 'DELETE') {
+        return deleteResponses.shift() || { status: 200, body: { state: 'expired' } };
+      }
+      return undefined;
+    });
+
+    // Mount 1: tweak kinds and range -> saved in sessionStorage.
+    const view1 = env.mount(env.makeCtx().ctx);
+    await env.settle();
+    const likeCb = env.root.querySelector('[data-kind="like"]').querySelector('input');
+    likeCb.checked = false;
+    likeCb.fire({ type: 'change' });
+    const radio30d = env.root.querySelector('[data-range="30d"]').querySelector('input');
+    radio30d.checked = true;
+    radio30d.fire({ type: 'change' });
+    view1.dispose();
+
+    // Mount 2 (navigated away and returned): restores confirm step + draft kinds/range.
+    const view2 = env.mount(env.makeCtx().ctx);
+    await env.settle();
+    assert.notStrictEqual(env.root.querySelector('[data-section="confirm"]'), null);
+    assert.strictEqual(env.root.querySelector('[data-kind="like"]').querySelector('input').checked, false, 'draft kinds restored');
+    assert.strictEqual(env.root.querySelector('[data-range="30d"]').querySelector('input').checked, true, 'draft range restored');
+
+    // Failed DELETE (503 storage) keeps confirm step open, surfaces err.storage, and keeps draft.
+    const badgesBeforeFail = env.badgeEvents.length;
+    env.root.querySelector('[data-action="cancel-confirm"]').click();
+    await env.settle();
+    assert.notStrictEqual(env.root.querySelector('[data-section="confirm"]'), null, 'failed cancel keeps confirm open');
+    assert.ok(env.root.textContent.includes(env.t('journal.window.sources.bluesky.err.storage')), 'failed cancel surfaces storage error');
+    assert.strictEqual(storeMap.size, 1, 'failed cancel preserves sessionStorage draft');
+    assert.strictEqual(env.badgeEvents.length, badgesBeforeFail, 'failed cancel does not refresh badges as cleared');
+
+    // Subsequent 410 (already expired/cleared) exits confirm, clears draft, and notifies badges refresh.
+    const badgesBefore = env.badgeEvents.length;
+    env.root.querySelector('[data-action="cancel-confirm"]').click();
+    await env.settle();
+    assert.strictEqual(env.root.querySelector('[data-section="confirm"]'), null, '410 cancel exits confirm');
+    assert.strictEqual(storeMap.size, 0, 'cancel clears sessionStorage draft');
+    assert.ok(env.badgeEvents.length > badgesBefore, 'cancel refreshes shell badges');
+    view2.dispose();
+
+    // Resumable pending waiting state auto-opens waiting-fallback fold on pasteError and routes storage errors cleanly.
+    const envWait = makeEnv(manifestDir);
+    envWait.responders.push((url, method) => {
+      if (url === API && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            accounts: [],
+            pending_setup: {
+              attempt_id: 'att-wait',
+              state: 'pending',
+              handle: 'wait.example',
+              authorize_url: 'https://bsky.social/auth',
+              expected_state: 's',
+              redirect_uri: 'http://127.0.0.1:9999/callback',
+            },
+          },
+        };
+      }
+      if (url === API + '/callback' && method === 'POST') {
+        return { status: 503, body: { error_code: 'storage' } };
+      }
+      return undefined;
+    });
+    const viewWait = envWait.mount(envWait.makeCtx().ctx);
+    await envWait.settle();
+    assert.notStrictEqual(envWait.root.querySelector('[data-section="waiting"]'), null);
+    const pasteInput = envWait.root.querySelector('#bsky-redirect-paste');
+    pasteInput.value = 'http://127.0.0.1:9999/callback?state=s&code=1';
+    pasteInput.fire({ type: 'input' });
+    envWait.root.querySelector('[data-action="submit-callback"]').click();
+    await envWait.settle();
+    const waitFold = envWait.root.querySelector('[data-fold-id="waiting-fallback"]');
+    assert.strictEqual(waitFold.open, true, 'pasteError auto-opens waiting-fallback fold');
+    assert.ok(envWait.root.textContent.includes(envWait.t('journal.window.sources.bluesky.err.storage')));
+    viewWait.dispose();
+
+    // Unchanged active-sync poll does not rebuild DOM or close open account details fold.
+    const envSync = makeEnv(manifestDir);
+    const syncingAcct = mkAccount({
+      did: 'did:plc:syncfold',
+      handle: 'sync.example',
+      phase: 'syncing',
+      progress: { active: true, fetched: 12, target: 50, collection: 'app.bsky.feed.post' },
+    });
+    envSync.responders.push((url, method) => {
+      if (url === API && method === 'GET') return { status: 200, body: { accounts: [syncingAcct] } };
+      return undefined;
+    });
+    const viewSync = envSync.mount(envSync.makeCtx().ctx);
+    await envSync.settle();
+    const acctFold = envSync.root.querySelector('[data-fold-id="acct-details:did:plc:syncfold"]');
+    assert.notStrictEqual(acctFold, null);
+    acctFold.open = true;
+    acctFold.setAttribute('open', '');
+    acctFold.fire({ type: 'toggle' });
+    assert.strictEqual(await envSync.flushOneTimer(), true);
+    assert.strictEqual(
+      envSync.root.querySelector('[data-fold-id="acct-details:did:plc:syncfold"]'),
+      acctFold,
+      'unchanged active-sync poll keeps DOM node and open fold',
+    );
+    assert.strictEqual(acctFold.open, true);
+    viewSync.dispose();
   });
 
   return cases;

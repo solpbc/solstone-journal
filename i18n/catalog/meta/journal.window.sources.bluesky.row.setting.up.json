@@ -1,0 +1,21 @@
+{
+  "description": "Row summary on /app/sources/ when a Bluesky account is verified and waiting for the owner to choose what comes in.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "10b6cfe63dfee23278c82c5549d88f714a6479ad90dd687565eb1d27db0e1f9f",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
