@@ -1017,6 +1017,9 @@ async function createEnvironment(
       });
     }
 
+    if (urlStr.includes('/api/browser/compare/') && options.compareAnswer) {
+      return options.compareAnswer(signal);
+    }
     if (urlStr.includes('/api/browser/window/')) {
       const query = new URL(urlStr, initialUrl).searchParams;
       const picks = JSON.parse(query.get('picks'));
@@ -4923,11 +4926,13 @@ test('browser uses one overview and batches only preview reads, including identi
 
 test('browser is opt-in, and selecting a location uses the same reader', async () => {
   const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false,
-    [{ stream: 'phone', key: '092500_0', start: '09:25', end: '09:25', types: [], timing: 'moment', location_only: true }]);
+    [{ stream: 'phone', key: '092500_0', start: '09:25', end: '09:25', types: [], timing: 'moment', location_only: true, location_readings: 8 }]);
   assert.ok(!env.requested.some(s => s.includes('/api/browser/')));
   env.doc.getElementById('trBrowseToggle').dispatchEvent({ type: 'click' });
   await env.flushHashchanges();
   assert.strictEqual(new URL(env.window.location.href).searchParams.get('view'), 'list');
+  assert.ok(env.doc.querySelector('.tr-b-row').textContent.includes('8'));
+  assert.strictEqual(env.doc.querySelector('.tr-b-map-link').href, '/app/map/20200115#stream=phone&segment=092500_0');
   env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
   assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'phone');
   env.doc.getElementById('trBrowseToggle').dispatchEvent({ type: 'click' });
@@ -4978,6 +4983,80 @@ test('browser steps an unaligned window, and ignores delayed previews on either 
     assert.strictEqual(new URL(env.window.location.href).searchParams.get('at'), '690');
     assert.strictEqual(env.doc.querySelectorAll('.tr-b-row').length, 3);
   }
+});
+
+test('browser keeps a 90 minute range through a round trip to the original view', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=630&span=90');
+  const toggle = env.doc.getElementById('trBrowseToggle');
+  for (let i = 0; i < 2; i++) {
+    toggle.dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+  }
+  const query = new URL(env.window.location.href).searchParams;
+  assert.strictEqual(query.get('at'), '630');
+  assert.strictEqual(query.get('span'), '90');
+});
+
+test('changing view while the original day body is arriving discards both outcomes', async () => {
+  for (const fail of [true, false]) {
+    let finish;
+    const morning = { stream: 'room', key: '091500_300', start: '09:15', end: '09:20', types: ['audio'] };
+    const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, [morning], {
+      dayAnswer: (url, payload) => Promise.resolve({ ok: true, status: 200,
+        json: () => url.includes('/browser/') ? Promise.resolve(payload) : new Promise((resolve, reject) => {
+          finish = () => fail ? reject(new Error('old body')) : resolve({ ...payload, segments: [] });
+        }) }),
+    });
+    assert.ok(finish);
+    env.doc.getElementById('trBrowseToggle').dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+    const before = env.doc.querySelectorAll('.tr-b-row').length;
+    assert.ok(before > 0);
+    finish();
+    await env.flushHashchanges();
+    assert.strictEqual(env.doc.querySelectorAll('.tr-b-row').length, before);
+  }
+});
+
+test('history closes and cancels a delayed comparison before painting another interval', async () => {
+  let finish;
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&at=660', 'analyzed', false, null, {
+    compareAnswer: () => new Promise(resolve => {
+      finish = () => resolve({ ok: true, status: 200, json: async () => ({
+        days: [{ day: '20200114', count: 1, cues: [{ text: 'previous comparison' }] }]
+      }) });
+    }),
+  });
+  env.doc.querySelector('#trBrowse .tr-b-arrow').dispatchEvent({ type: 'click' });
+  env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
+  const dialog = env.doc.querySelector('.tr-b-dialog');
+  assert.ok(dialog.open);
+  env.history.back();
+  await env.flushHashchanges();
+  finish();
+  await env.flushHashchanges();
+  assert.ok(!dialog.open);
+  assert.ok(!dialog.textContent.includes('previous comparison'));
+});
+
+test('a clocked Glow frame opens the second card on its own tab', async () => {
+  const seg = { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow',
+    types: ['glow'], data_state: { glow: 'analyzed' } };
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&at=660&stream=phone_glow#111500_30/frames/111505',
+    'analyzed', false, [seg]);
+  await env.releasePendingSegmentGets('analyzed', {
+    ...seg, segment_key: seg.key, day: '20261210', parts: { camera_frames: true },
+    glow: {
+      id: 'g-frames', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000,
+      items: [1000, 5000].map(at_ms => ({ modality: 'frame', lens: 'rear', at_ms,
+        description: 'view', image_url: '/f.gframe', state: 'analyzed' })),
+    },
+  });
+  const pane = env.doc.querySelector('#tr-tabpanel-frames');
+  assert.ok(pane.classList.contains('active'));
+  const cards = pane.querySelectorAll('.tr-glow-frame-card');
+  assert.ok(!cards[0].classList.contains('tr-entry-active'));
+  assert.ok(cards[1].classList.contains('tr-entry-active'));
 });
 
 test('today refresh keeps a selected entry across arrivals and clears it on removal', async () => {

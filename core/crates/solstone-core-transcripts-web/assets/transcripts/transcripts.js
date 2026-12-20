@@ -1781,11 +1781,11 @@
           toMs: new Date(parts.year, parts.month, parts.date + 1, 0, 0, 0, 0).getTime(),
         };
       }
-      return fetchBodyWindow(
+      return forTheDay(fetchBodyWindow(
         new Date(windowSpan.fromMs).toISOString(),
         new Date(windowSpan.toMs).toISOString(),
         signal
-      );
+      ));
     }
 
     // `captureZone` is the segment's own, from its response: the segment's
@@ -4007,6 +4007,11 @@
       return !ds.audio && !ds.screen && !ds.image && !ds.markdown && !ds.browser;
     }
 
+    function locationMapHref(seg) {
+      const target = new URLSearchParams({ stream: seg.stream, segment: seg.key });
+      return `/app/map/${encodeURIComponent(day)}#${target}`;
+    }
+
     function renderLocationOnlyDetail(data) {
       const hasReadings = typeof data?.location_readings === 'number';
       const readings = hasReadings ? data.location_readings : null;
@@ -4015,8 +4020,7 @@
         desc = window.JournalI18n.render('journal.window.transcripts.location.only.readings', transcriptCount('readings', readings));
       }
       const countAttr = (hasReadings && readings > 0) ? ` data-location-count="${readings}"` : '';
-      const target = new URLSearchParams({ stream: selectedSegment.stream, segment: selectedSegment.key });
-      const mapHref = `/app/map/${encodeURIComponent(day)}#${target}`;
+      const mapHref = locationMapHref(selectedSegment);
       panel.innerHTML = `
         <div class="tr-location-only-detail" data-location-only="true">
           <div class="surface-state surface-state--empty">
@@ -8841,12 +8845,12 @@
         const frameIdx = findFrameIndex(entry);
 
         if (imageUrl) {
-          html += `<div class="tr-group-item" data-frame-idx="${frameIdx}" title="${escapeHtml(description)}" role="button" tabindex="0">`;
+          html += `<div class="tr-group-item" data-clock="${escapeHtml(entry.time || '')}" data-frame-idx="${frameIdx}" title="${escapeHtml(description)}" role="button" tabindex="0">`;
           html += `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(description || window.JournalI18n.render('journal.window.transcripts.status.text.screen.image'))}">`;
           html += `<span class="tr-group-item-badge">${escapeHtml(category)}</span>`;
           html += '</div>';
         } else if (videoUrl && frameId) {
-          html += `<div class="tr-group-item" data-frame-idx="${frameIdx}" title="${escapeHtml(description)}" role="button" tabindex="0">`;
+          html += `<div class="tr-group-item" data-clock="${escapeHtml(entry.time || '')}" data-frame-idx="${frameIdx}" title="${escapeHtml(description)}" role="button" tabindex="0">`;
           html += `<canvas class="loading" data-video-url="${escapeHtml(videoUrl)}" data-frame-id="${frameId}"></canvas>`;
           html += `<span class="tr-group-item-badge">${escapeHtml(category)}</span>`;
           html += '</div>';
@@ -9754,18 +9758,19 @@
     }
     function readTodayAgain() {
       if (document.hidden || todayRead || dayLoad !== 'ready' || day !== journalToday() || ownerMidAction()) return;
+      const epoch = dayEpoch;
       todayRead = dayFetch(dayURL())
         .then(r => {
           if (!r.ok) throw new Error(`day read answered ${r.status}`);
           return r.json();
         })
         .then(data => {
-          if (!ownerMidAction()) applyTodayAgain(data);
+          if (epoch === dayEpoch && !ownerMidAction()) applyTodayAgain(data);
         })
         .catch(err => {
-          if (err?.name !== 'AbortError') console.warn('transcripts: reading today again did not complete:', err);
+          if (epoch === dayEpoch && err?.name !== 'AbortError') console.warn('transcripts: reading today again did not complete:', err);
         })
-        .finally(() => { todayRead = null; });
+        .finally(() => { if (epoch === dayEpoch) todayRead = null; });
     }
 
     function listedImports(segments) {
@@ -9850,6 +9855,7 @@
 
     // Load combined transcript data
     function loadDayData() {
+      const epoch = dayEpoch;
       trashLink = null;
       dayLoad = 'pending';
       browser?.sync('pending');
@@ -9878,6 +9884,7 @@
         return r.json();
       })
       .then(data => {
+        if (epoch !== dayEpoch) return;
         // Apply dynamic timeline bounds from ranges
         renderDayZones(data.zones);
         const bounds = computeTimelineBounds(data);
@@ -10031,6 +10038,7 @@
         }
       })
       .catch(err => {
+        if (epoch !== dayEpoch) return;
         console.error('transcripts: day data load did not complete:', err);
         dayLoad = 'error';
         browser?.sync('error');
@@ -10372,7 +10380,10 @@
       }),
       clock: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
       untimed: isDateOnlyImport, identity: segmentChoiceId, kind: browseKind, label: browseLabel,
-      title: seg => importItemLabel(seg) || segmentTimelineState(seg).label || '',
+      title: seg => seg.locationRow && seg.location_readings > 0
+        ? window.JournalI18n.render('journal.window.transcripts.location.only.readings', transcriptCount('readings', seg.location_readings))
+        : importItemLabel(seg) || segmentTimelineState(seg).label || '',
+      locationMapHref,
       stateLabel: seg => segmentTimelineState(seg).label,
       read: dayRead,
       sourceLabel: source => source === '@body' ? window.JournalI18n.render('journal.window.transcripts.browse.body') : humanizeStreamName(source),

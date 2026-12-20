@@ -7,6 +7,7 @@
   'use strict';
 
   const spans = [15, 30, 60, 240, 1440];
+  const validSpan = value => Number.isInteger(value) && value >= 15 && value <= 1440 && value % 15 === 0;
   const modes = ['list', 'previews', 'hours'];
   const inWindow = (r, start, end) => r.start !== null && r.start < end && r.end > start;
   const clamp = (m, max) => Math.min(max, Math.max(0, m));
@@ -104,11 +105,13 @@
 
     function revealMoment(container, moment, reveal) {
       const key = moment.clock;
-      const selector = '.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)';
+      const selector = '.tr-group-item[data-clock],.tr-glow-frame-card-meta span,.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)';
       for (const stamp of container.querySelectorAll(selector)) {
-        const match = stamp.textContent.trim().match(/^(\d{2}):(\d{2})(?::(\d{2}))?/);
+        const match = (stamp.dataset.clock || stamp.textContent).trim().match(/^(\d{2}):(\d{2})(?::(\d{2}))?/);
         if (!match || !key.startsWith(match.slice(1).join(''))) continue;
-        const entry = stamp.closest('.tr-entry') || stamp;
+        const entry = stamp.closest('.tr-entry') || stamp.closest('.tr-glow-frame-card') || stamp;
+        const header = entry.closest('.tr-group')?.querySelector('.tr-group-header');
+        if (header?.getAttribute('aria-expanded') === 'false') header.click();
         reveal(container, entry);
         entry.classList.add('tr-entry-active');
         entry.scrollIntoView({ block: 'center' });
@@ -231,7 +234,7 @@
       applyMode(true);
       const { range } = host.state();
       mode = next;
-      span = spans.includes(+q.get('span')) ? +q.get('span') : 60;
+      span = validSpan(+q.get('span')) ? +q.get('span') : 60;
       const number = (key, fallback, max) => /^\d+$/.test(q.get(key)) ? clamp(Number(q.get(key)), max) : fallback;
       at = number('at', clamp(range.start, 1440 - span), 1440 - span);
       cursor = Math.max(at, number('minute', at, at + span - 1));
@@ -298,7 +301,7 @@
       detail.replaceChildren(...nodes);
       dialog.showModal();
     }
-    dialog.addEventListener('close', () => weekRead?.abort());
+    dialog.addEventListener('close', () => { if (!dialog.open) weekRead?.abort(); });
     function pickSource() {
       const choices = lane && !sources.includes(lane) ? [lane, ...sources] : sources;
       const options = ['', ...choices].map(source => {
@@ -426,6 +429,15 @@
       }
       paint();
       if (r.seg && style !== 'thumb') slots.set(b, { r, paint });
+      if (r.seg?.locationRow) {
+        const link = element('a', 'map-link', window.JournalI18n.render('journal.window.transcripts.link.label.open.in.map'));
+        link.href = host.locationMapHref(r.seg);
+        if (style === 'row') {
+          link.setAttribute('aria-label', link.textContent);
+          link.innerHTML = window.ConveyIcons.svg('map-pin');
+        }
+        return box('location', b, link);
+      }
       return b;
     }
 
@@ -556,14 +568,15 @@
       weekRead?.abort();
       weekRead = new AbortController();
       const { signal } = weekRead;
+      const interval = windowText();
       const params = new URLSearchParams({ from_min: at, to_min: at + span });
       if (lane) params.set('stream', lane);
       if (!dialog.open) showDialog('week');
       detail.replaceChildren(element('p', '', render('loading')));
       try {
         const response = await host.read('/app/transcripts/api/browser/compare/' + displayDay + '?' + params, { signal });
-        if (signal.aborted) return;
-        detail.replaceChildren(element('p', '', windowText()));
+        if (signal.aborted || !dialog.open) return;
+        detail.replaceChildren(element('p', '', interval));
         for (const d of response.days) {
           const b = button('', () => {
             dialog.close();
@@ -590,7 +603,7 @@
           detail.append(pressed(b, d.day === displayDay));
         }
       } catch (err) {
-        if (!signal.aborted) detail.replaceChildren(element('p', '', err.serverMessage || render('compareerror')),
+        if (!signal.aborted && dialog.open) detail.replaceChildren(element('p', '', err.serverMessage || render('compareerror')),
           button(render('retry'), compare));
       }
     }
@@ -710,10 +723,13 @@
     function sync(reason) {
       const data = host.state();
       const changed = data.day !== displayDay;
+      if (changed || ['history', 'refresh', 'pending'].includes(reason)) {
+        weekRead?.abort();
+        if (dialog.open) dialog.close();
+      }
       if (changed || reason === 'history') {
         displayDay = data.day;
         if (changed) {
-          dialog.close();
           preview.clear();
           failures.clear();
           scroll = stripLeft = 0;
@@ -757,7 +773,7 @@
       if (active) {
         collect(data);
         const length = data.range.end - data.range.start;
-        span = spans.includes(length) ? length : 60;
+        span = validSpan(length) ? length : 60;
         at = clamp(data.range.start, 1440 - span);
         cursor = current?.start ?? at;
         if (current?.start != null && !inWindow(current, at, at + span)) position(cursor);
