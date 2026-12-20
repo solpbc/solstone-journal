@@ -1,0 +1,13 @@
+This product includes the Telugu PP-OCRv5 mobile recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/te_PP-OCRv5_mobile_rec_onnx
+Revision: f1197c83430241c58c64b0952b3a80366d04eeba
+Recognizer model: inference.onnx, SHA-256 8238bfc46d4cffe720ed6706e3842802467343497428693ff2bfb4e6b3caa36b
+Dictionary source: inference.yml, SHA-256 acebbe53f1831bf28ddfed75aedf58225d7aa5d09100c1d5a9140a2a53b137ce
+Materialized dictionary: 540 newline-separated UTF-8 entries, final newline,
+SHA-256 42f83f5d3fdb50778e4fa5b66c58d99a59ab7792151c5e74f34b8ffd7b61c9d6
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/te_PP-OCRv5_mobile_rec_onnx/tree/f1197c83430241c58c64b0952b3a80366d04eeba

@@ -1,0 +1,13 @@
+This product includes the Arabic PP-OCRv5 mobile recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/arabic_PP-OCRv5_mobile_rec_onnx
+Revision: 14aaedcd75825982689ecf5cd64ab33ee083215a
+Recognizer model: inference.onnx, SHA-256 799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110
+Dictionary source: inference.yml, SHA-256 21368419e6c016c31db55d316d59e11c128e1913e6e6fe10287084710043d3a6
+Materialized dictionary: 747 newline-separated UTF-8 entries, final newline,
+SHA-256 7f92f7dbb9b75a4787a83bfb4f6d14a8ab515525130c9d40a9036f61cf6999e9
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/arabic_PP-OCRv5_mobile_rec_onnx/tree/14aaedcd75825982689ecf5cd64ab33ee083215a

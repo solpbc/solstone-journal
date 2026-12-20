@@ -1,0 +1,13 @@
+This product includes the Thai PP-OCRv5 mobile recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx
+Revision: 1d4adbbafb1034a2fd6618498575b81ea7b69f69
+Recognizer model: inference.onnx, SHA-256 27618be66018f8598ac0a526a593f9f1cebf794e7eded93428e8fb016e537f5f
+Dictionary source: inference.yml, SHA-256 f6ba7fefc38ca1ff398ddafa75d67d16e0b3757c4e6c833adffee98a981766c9
+Materialized dictionary: 524 newline-separated UTF-8 entries, final newline,
+SHA-256 57f5406f94bb6688fb7077f7be65f08bbd71cecf48c01ea26c522cb5c4836b7a
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx/tree/1d4adbbafb1034a2fd6618498575b81ea7b69f69

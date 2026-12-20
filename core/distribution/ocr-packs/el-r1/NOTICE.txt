@@ -1,0 +1,13 @@
+This product includes the Greek PP-OCRv5 mobile recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/el_PP-OCRv5_mobile_rec_onnx
+Revision: 8152b89d2ee0e1d4c92decab75fe75e5e3d836b6
+Recognizer model: inference.onnx, SHA-256 2acf17fcaea2bc81b878e311e6263b8885f48bb03796f75f9f30ed3242bbaa6d
+Dictionary source: inference.yml, SHA-256 17d85b2fe2d2f24cd4ab07bcbc33e0c126859b956ced36e281dc65e2d0c1f0bf
+Materialized dictionary: 354 newline-separated UTF-8 entries, final newline,
+SHA-256 31defc62c0c3ad3674a82da6192226a2ba98ef4ff014a7045cb88d59f9c3de31
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/el_PP-OCRv5_mobile_rec_onnx/tree/8152b89d2ee0e1d4c92decab75fe75e5e3d836b6

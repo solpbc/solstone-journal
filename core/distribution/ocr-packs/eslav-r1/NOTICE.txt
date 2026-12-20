@@ -1,0 +1,13 @@
+This product includes the East Slavic PP-OCRv5 mobile recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/eslav_PP-OCRv5_mobile_rec_onnx
+Revision: 9a32171fc5718746875e1a261818884517975013
+Recognizer model: inference.onnx, SHA-256 b3018ef2b09a0250b6e0c8e871c927098363e5fd4df890cc68e8358eb0aaf1bd
+Dictionary source: inference.yml, SHA-256 025039bac23eb4a308efcefa4d58eab3af440767815c6ba6938468bf6353ee5a
+Materialized dictionary: 517 newline-separated UTF-8 entries, final newline,
+SHA-256 3e95f1581557162870cacdba5af91a4c6be2890710d395b0c3c7578e7ee5e6eb
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/eslav_PP-OCRv5_mobile_rec_onnx/tree/9a32171fc5718746875e1a261818884517975013

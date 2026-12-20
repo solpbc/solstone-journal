@@ -1,0 +1,13 @@
+This product includes the Korean PP-OCRv5 mobile recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx
+Revision: 5c6f574b8e2230adf4287b33e736d71b9fabd28e
+Recognizer model: inference.onnx, SHA-256 92f0b7785e64fc9090106a241cf4c1eb97472824558272751b88a2a4476d3a08
+Dictionary source: inference.yml, SHA-256 f757fa1c40e99edcf27e9cce879b93eb2a51fa46f5ef39095689b8c37dd75998
+Materialized dictionary: 11,945 newline-separated UTF-8 entries, final newline,
+SHA-256 a88071c68c01707489baa79ebe0405b7beb5cca229f4fc94cc3ef992328802d7
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/tree/5c6f574b8e2230adf4287b33e736d71b9fabd28e

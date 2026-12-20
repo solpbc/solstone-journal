@@ -1,0 +1,345 @@
+# Declarative on-demand regional OCR recognizer packs (PP-OCRv5 mobile, CPU-only).
+# Base detector and default bundled recognizer remain pinned in recipe.toml.
+schema_version = 1
+
+[[pack]]
+pack_id = "devanagari"
+unit = "ocr-ppocrv5-devanagari"
+revision = "r1"
+enabled = true
+language_tags = ["hi", "mr", "ne", "sa"]
+excluded_language_tags = ["hi-Latn", "mr-Latn", "ne-Latn", "sa-Latn"]
+upstream_repo = "PaddlePaddle/devanagari_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "251aec19e36739540d35e2cc943f6aa7503b98e5"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 7912311
+sha256 = "cb789212ce96c69d3e74728ae4309d179281d68cb3945d0616b67cafab41c986"
+origin_key = "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "9bd172dd26440c8ce94d1cde5d5baea6aefdc7cf3c5c8492e0beedef656d4e54"
+size_bytes = 1943
+sha256 = "09c7440bfc5477e5c41052304b6b185aff8c4a5e8b2b4c23c1c706f6fe1ee9fc"
+materialized_entries = 568
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 842
+sha256 = "5721c7c0eeb42e4c376233527ae567887b4655c71d9fdf44fd84106417c0146c"
+origin_key = "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv5-devanagari/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "te"
+unit = "ocr-ppocrv5-te"
+revision = "r1"
+enabled = true
+language_tags = ["te"]
+excluded_language_tags = ["te-Latn"]
+upstream_repo = "PaddlePaddle/te_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "f1197c83430241c58c64b0952b3a80366d04eeba"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 7898759
+sha256 = "8238bfc46d4cffe720ed6706e3842802467343497428693ff2bfb4e6b3caa36b"
+origin_key = "assets/ocr-ppocrv5-te/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "acebbe53f1831bf28ddfed75aedf58225d7aa5d09100c1d5a9140a2a53b137ce"
+size_bytes = 1831
+sha256 = "42f83f5d3fdb50778e4fa5b66c58d99a59ab7792151c5e74f34b8ffd7b61c9d6"
+materialized_entries = 540
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-te/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 822
+sha256 = "d51fe2241a9283e783eea2cab46a86986652a08ab4dd7966f8442a5bf445df02"
+origin_key = "assets/ocr-ppocrv5-te/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "th"
+unit = "ocr-ppocrv5-th"
+revision = "r1"
+enabled = true
+language_tags = ["th"]
+excluded_language_tags = ["th-Latn"]
+upstream_repo = "PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "1d4adbbafb1034a2fd6618498575b81ea7b69f69"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 7891015
+sha256 = "27618be66018f8598ac0a526a593f9f1cebf794e7eded93428e8fb016e537f5f"
+origin_key = "assets/ocr-ppocrv5-th/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "f6ba7fefc38ca1ff398ddafa75d67d16e0b3757c4e6c833adffee98a981766c9"
+size_bytes = 1767
+sha256 = "57f5406f94bb6688fb7077f7be65f08bbd71cecf48c01ea26c522cb5c4836b7a"
+materialized_entries = 524
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-th/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 820
+sha256 = "e5e63986c8fc46792231f715add76216349528562561574e794658bd1ac72ef5"
+origin_key = "assets/ocr-ppocrv5-th/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv5-th/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "arabic"
+unit = "ocr-ppocrv5-arabic"
+revision = "r1"
+enabled = false
+language_tags = ["ar", "fa", "ur"]
+excluded_language_tags = ["ar-Latn", "fa-Latn", "ur-Latn"]
+upstream_repo = "PaddlePaddle/arabic_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "14aaedcd75825982689ecf5cd64ab33ee083215a"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 7998947
+sha256 = "799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110"
+origin_key = "assets/ocr-ppocrv5-arabic/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "21368419e6c016c31db55d316d59e11c128e1913e6e6fe10287084710043d3a6"
+size_bytes = 2369
+sha256 = "7f92f7dbb9b75a4787a83bfb4f6d14a8ab515525130c9d40a9036f61cf6999e9"
+materialized_entries = 747
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-arabic/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 830
+sha256 = "0286bafe676bb576487257d3d0bd344d79d6b182bc2d4f05af7ae66ef3db4ac8"
+origin_key = "assets/ocr-ppocrv5-arabic/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv5-arabic/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "korean"
+unit = "ocr-ppocrv5-korean"
+revision = "r1"
+enabled = false
+language_tags = ["ko"]
+excluded_language_tags = ["ko-Latn"]
+upstream_repo = "PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "5c6f574b8e2230adf4287b33e736d71b9fabd28e"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 13418787
+sha256 = "92f0b7785e64fc9090106a241cf4c1eb97472824558272751b88a2a4476d3a08"
+origin_key = "assets/ocr-ppocrv5-korean/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "f757fa1c40e99edcf27e9cce879b93eb2a51fa46f5ef39095689b8c37dd75998"
+size_bytes = 47451
+sha256 = "a88071c68c01707489baa79ebe0405b7beb5cca229f4fc94cc3ef992328802d7"
+materialized_entries = 11945
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-korean/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 833
+sha256 = "fd74cc780a33cd0ed8b7d10655238f5be79a67ffc06da7612331b1c4df21be47"
+origin_key = "assets/ocr-ppocrv5-korean/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "eslav"
+unit = "ocr-ppocrv5-eslav"
+revision = "r1"
+enabled = false
+language_tags = ["ru", "uk", "be"]
+excluded_language_tags = ["ru-Latn", "uk-Latn", "be-Latn"]
+upstream_repo = "PaddlePaddle/eslav_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "9a32171fc5718746875e1a261818884517975013"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 7887627
+sha256 = "b3018ef2b09a0250b6e0c8e871c927098363e5fd4df890cc68e8358eb0aaf1bd"
+origin_key = "assets/ocr-ppocrv5-eslav/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "025039bac23eb4a308efcefa4d58eab3af440767815c6ba6938468bf6353ee5a"
+size_bytes = 1663
+sha256 = "3e95f1581557162870cacdba5af91a4c6be2890710d395b0c3c7578e7ee5e6eb"
+materialized_entries = 517
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-eslav/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 833
+sha256 = "a464321e8fa049c9fdee8200d7ad97c7bedc731198a681583313cae2380bf4ca"
+origin_key = "assets/ocr-ppocrv5-eslav/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv5-eslav/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "cyrillic"
+unit = "ocr-ppocrv5-cyrillic"
+revision = "r1"
+enabled = false
+language_tags = ["bg", "mk", "kk", "ky", "mn", "tg", "sr", "sr-Cyrl", "uz-Cyrl"]
+excluded_language_tags = ["bg-Latn", "mk-Latn", "kk-Latn", "ky-Latn", "mn-Latn", "tg-Latn", "sr-Latn", "uz-Latn"]
+upstream_repo = "PaddlePaddle/cyrillic_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "2cef88145434beb8afa9dd82d77d799eb1ad7b29"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 8048799
+sha256 = "5371ee1ddaa7983cc62d0818d99e982b6804638c85e4f960d59a574094e172e5"
+origin_key = "assets/ocr-ppocrv5-cyrillic/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "5c76cc91fa98410178a09f498db10050d0ec1634a660053d3005ab7be581f501"
+size_bytes = 2781
+sha256 = "db40aa52ceb112055be80c694afdf655d5d2c4f7873704524cc16a447ca913ba"
+materialized_entries = 850
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-cyrillic/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 836
+sha256 = "0a3ad89a815ef25eeda83829303e6d5bf725b204b475feba935273484ab4b4b2"
+origin_key = "assets/ocr-ppocrv5-cyrillic/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv5-cyrillic/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "ta"
+unit = "ocr-ppocrv5-ta"
+revision = "r1"
+enabled = false
+language_tags = ["ta"]
+excluded_language_tags = ["ta-Latn"]
+upstream_repo = "PaddlePaddle/ta_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "0db89798af0d5218fad9ea7ace0557526e9077f1"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 7885691
+sha256 = "c6d2b682d2a0ea4cb1fccdba295976f93fd439964d16cdc666cadef531accbee"
+origin_key = "assets/ocr-ppocrv5-ta/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "88a28f5a1bb30cabe38a0985cb5e6619fa4f0c7c78e57a08274674228c5219a6"
+size_bytes = 1723
+sha256 = "85b541352ae18dc6ba6d47152d8bf8adff6b0266e605d2eef2990c1bf466117b"
+materialized_entries = 513
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-ta/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 821
+sha256 = "9b78a2dfa244af5d45425e14af2279db0b2e0907f2f1b4556fc2b7ff3836ef8d"
+origin_key = "assets/ocr-ppocrv5-ta/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv5-ta/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "el"
+unit = "ocr-ppocrv5-el"
+revision = "r1"
+enabled = false
+language_tags = ["el"]
+excluded_language_tags = ["el-Latn"]
+upstream_repo = "PaddlePaddle/el_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "8152b89d2ee0e1d4c92decab75fe75e5e3d836b6"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 7808735
+sha256 = "2acf17fcaea2bc81b878e311e6263b8885f48bb03796f75f9f30ed3242bbaa6d"
+origin_key = "assets/ocr-ppocrv5-el/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "17d85b2fe2d2f24cd4ab07bcbc33e0c126859b956ced36e281dc65e2d0c1f0bf"
+size_bytes = 1103
+sha256 = "31defc62c0c3ad3674a82da6192226a2ba98ef4ff014a7045cb88d59f9c3de31"
+materialized_entries = 354
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-el/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 821
+sha256 = "5ba347c06b6d43ea6786d638a074d472d695a8d90f17c40f68030bf844918d4e"
+origin_key = "assets/ocr-ppocrv5-el/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv5-el/r1/Apache-2.0.txt"

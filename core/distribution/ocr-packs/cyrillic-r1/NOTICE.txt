@@ -1,0 +1,13 @@
+This product includes the Cyrillic PP-OCRv5 mobile recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/cyrillic_PP-OCRv5_mobile_rec_onnx
+Revision: 2cef88145434beb8afa9dd82d77d799eb1ad7b29
+Recognizer model: inference.onnx, SHA-256 5371ee1ddaa7983cc62d0818d99e982b6804638c85e4f960d59a574094e172e5
+Dictionary source: inference.yml, SHA-256 5c76cc91fa98410178a09f498db10050d0ec1634a660053d3005ab7be581f501
+Materialized dictionary: 850 newline-separated UTF-8 entries, final newline,
+SHA-256 db40aa52ceb112055be80c694afdf655d5d2c4f7873704524cc16a447ca913ba
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/cyrillic_PP-OCRv5_mobile_rec_onnx/tree/2cef88145434beb8afa9dd82d77d799eb1ad7b29

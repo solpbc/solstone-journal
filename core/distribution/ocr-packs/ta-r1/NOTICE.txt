@@ -1,0 +1,13 @@
+This product includes the Tamil PP-OCRv5 mobile recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/ta_PP-OCRv5_mobile_rec_onnx
+Revision: 0db89798af0d5218fad9ea7ace0557526e9077f1
+Recognizer model: inference.onnx, SHA-256 c6d2b682d2a0ea4cb1fccdba295976f93fd439964d16cdc666cadef531accbee
+Dictionary source: inference.yml, SHA-256 88a28f5a1bb30cabe38a0985cb5e6619fa4f0c7c78e57a08274674228c5219a6
+Materialized dictionary: 513 newline-separated UTF-8 entries, final newline,
+SHA-256 85b541352ae18dc6ba6d47152d8bf8adff6b0266e605d2eef2990c1bf466117b
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/ta_PP-OCRv5_mobile_rec_onnx/tree/0db89798af0d5218fad9ea7ace0557526e9077f1

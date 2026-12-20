@@ -1,0 +1,13 @@
+This product includes the Devanagari PP-OCRv5 mobile recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/devanagari_PP-OCRv5_mobile_rec_onnx
+Revision: 251aec19e36739540d35e2cc943f6aa7503b98e5
+Recognizer model: inference.onnx, SHA-256 cb789212ce96c69d3e74728ae4309d179281d68cb3945d0616b67cafab41c986
+Dictionary source: inference.yml, SHA-256 9bd172dd26440c8ce94d1cde5d5baea6aefdc7cf3c5c8492e0beedef656d4e54
+Materialized dictionary: 568 newline-separated UTF-8 entries, final newline,
+SHA-256 09c7440bfc5477e5c41052304b6b185aff8c4a5e8b2b4c23c1c706f6fe1ee9fc
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/devanagari_PP-OCRv5_mobile_rec_onnx/tree/251aec19e36739540d35e2cc943f6aa7503b98e5

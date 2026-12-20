@@ -2534,6 +2534,7 @@ mod tests {
                 runtime_root: root.path().to_owned(),
                 runtime_library: root.path().join("unused-runtime"),
                 expected_ready: identity.clone(),
+                regional_pack: None,
             };
             let mut child = ProcessWorker::spawn_child(&helper).unwrap();
             let pid = child.id();

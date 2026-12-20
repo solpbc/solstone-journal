@@ -7,6 +7,9 @@
 //! `solstone-core` can run local OCR over stdin/stdout pipes without pulling in
 //! FFmpeg, ONNX Runtime, or `libloading`.
 
+use std::any::Any;
+use std::ffi::OsString;
+use std::fmt;
 use std::fs;
 use std::io::{self, Cursor, Read, Write};
 use std::path::{Path, PathBuf};
@@ -118,6 +121,29 @@ impl HelperReadyIdentity {
     }
 }
 
+#[derive(Clone)]
+pub struct RegionalPackOverride {
+    pub pack_id: String,
+    pub pack_dir: PathBuf,
+    lease: Option<Arc<dyn Any + Send + Sync>>,
+}
+
+impl fmt::Debug for RegionalPackOverride {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RegionalPackOverride")
+            .field("pack_id", &self.pack_id)
+            .field("pack_dir", &self.pack_dir)
+            .field("has_lease", &self.lease.is_some())
+            .finish()
+    }
+}
+
+impl RegionalPackOverride {
+    pub fn lease(&self) -> Option<Arc<dyn Any + Send + Sync>> {
+        self.lease.as_ref().map(Arc::clone)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ResolvedHelper {
     pub executable: PathBuf,
@@ -125,6 +151,31 @@ pub struct ResolvedHelper {
     pub runtime_root: PathBuf,
     pub runtime_library: PathBuf,
     pub expected_ready: HelperReadyIdentity,
+    pub regional_pack: Option<RegionalPackOverride>,
+}
+
+impl ResolvedHelper {
+    /// Attach an integrity-verified regional recognizer pack and bind its
+    /// expected recognizer/dictionary digests directly onto `expected_ready`
+    /// so `ResolvedWorkerFactory::recipe_id()`, `spawn_child()`, and
+    /// `ProcessWorker::launch()` all observe one identity.
+    pub fn with_regional_pack(
+        mut self,
+        pack_id: String,
+        pack_dir: PathBuf,
+        recognizer_sha256: String,
+        dictionary_sha256: String,
+        lease: Arc<dyn Any + Send + Sync>,
+    ) -> Self {
+        self.expected_ready.recognizer_sha256 = recognizer_sha256;
+        self.expected_ready.dictionary_sha256 = dictionary_sha256;
+        self.regional_pack = Some(RegionalPackOverride {
+            pack_id,
+            pack_dir,
+            lease: Some(lease),
+        });
+        self
+    }
 }
 
 /// The distribution crate supplies this boundary when it can resolve an
@@ -182,6 +233,7 @@ fn resolve_helper_bundle(
             settings: recipe.settings,
             limits: recipe.limits,
         },
+        regional_pack: None,
     })
 }
 
@@ -195,6 +247,13 @@ impl<'a> ResolvedWorkerFactory<'a> {
         Self {
             resolver,
             resolved: None,
+        }
+    }
+
+    pub fn from_resolved(resolver: &'a dyn HelperResolver, helper: ResolvedHelper) -> Self {
+        Self {
+            resolver,
+            resolved: Some(Some(helper)),
         }
     }
 
@@ -290,9 +349,39 @@ pub struct ProcessWorker {
     messages: Option<Receiver<WorkerFrame>>,
     stderr_overflow: Arc<AtomicBool>,
     threads: Vec<JoinHandle<()>>,
+    pack_lease: Option<Arc<dyn Any + Send + Sync>>,
     request_number: u64,
     failed: bool,
     inference_timeout: Duration,
+}
+
+pub(crate) fn helper_command_args(helper: &ResolvedHelper) -> Result<Vec<OsString>, OcrFailure> {
+    if !helper.executable.is_absolute()
+        || !helper.asset_dir.is_absolute()
+        || !helper.runtime_root.is_absolute()
+        || !helper.runtime_library.is_absolute()
+        || !valid_ready_identity(&helper.expected_ready)
+    {
+        return Err(OcrFailure::Unavailable);
+    }
+    let mut args = vec![
+        OsString::from("--asset-dir"),
+        helper.asset_dir.as_os_str().to_os_string(),
+        OsString::from("--runtime-root"),
+        helper.runtime_root.as_os_str().to_os_string(),
+        OsString::from("--runtime-library"),
+        helper.runtime_library.as_os_str().to_os_string(),
+    ];
+    if let Some(pack) = &helper.regional_pack {
+        if pack.pack_id.is_empty() || !pack.pack_dir.is_absolute() {
+            return Err(OcrFailure::Unavailable);
+        }
+        args.push(OsString::from("--pack-id"));
+        args.push(OsString::from(&pack.pack_id));
+        args.push(OsString::from("--pack-dir"));
+        args.push(pack.pack_dir.as_os_str().to_os_string());
+    }
+    Ok(args)
 }
 
 impl ProcessWorker {
@@ -305,31 +394,24 @@ impl ProcessWorker {
         startup_timeout: Duration,
         inference_timeout: Duration,
     ) -> Result<Self, OcrFailure> {
+        let pack_lease = helper
+            .regional_pack
+            .as_ref()
+            .and_then(RegionalPackOverride::lease);
         let child = Self::spawn_child(&helper)?;
-        Self::from_child(
+        Self::from_child_with_lease(
             child,
             helper.expected_ready,
+            pack_lease,
             startup_timeout,
             inference_timeout,
         )
     }
 
     pub fn spawn_child(helper: &ResolvedHelper) -> Result<Child, OcrFailure> {
-        if !helper.executable.is_absolute()
-            || !helper.asset_dir.is_absolute()
-            || !helper.runtime_root.is_absolute()
-            || !helper.runtime_library.is_absolute()
-            || !valid_ready_identity(&helper.expected_ready)
-        {
-            return Err(OcrFailure::Unavailable);
-        }
+        let args = helper_command_args(helper)?;
         Command::new(&helper.executable)
-            .arg("--asset-dir")
-            .arg(&helper.asset_dir)
-            .arg("--runtime-root")
-            .arg(&helper.runtime_root)
-            .arg("--runtime-library")
-            .arg(&helper.runtime_library)
+            .args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -339,23 +421,51 @@ impl ProcessWorker {
     }
 
     pub fn from_child(
-        mut child: Child,
+        child: Child,
         expected_ready: HelperReadyIdentity,
         startup_timeout: Duration,
         inference_timeout: Duration,
     ) -> Result<Self, OcrFailure> {
-        let stdin = child.stdin.take().ok_or_else(|| {
-            terminate_child(&mut child);
-            OcrFailure::Unavailable
-        })?;
-        let stdout = child.stdout.take().ok_or_else(|| {
-            terminate_child(&mut child);
-            OcrFailure::Unavailable
-        })?;
-        let stderr = child.stderr.take().ok_or_else(|| {
-            terminate_child(&mut child);
-            OcrFailure::Unavailable
-        })?;
+        Self::from_child_with_lease(
+            child,
+            expected_ready,
+            None,
+            startup_timeout,
+            inference_timeout,
+        )
+    }
+
+    pub fn from_child_with_lease(
+        mut child: Child,
+        expected_ready: HelperReadyIdentity,
+        pack_lease: Option<Arc<dyn Any + Send + Sync>>,
+        startup_timeout: Duration,
+        inference_timeout: Duration,
+    ) -> Result<Self, OcrFailure> {
+        let stdin = match child.stdin.take() {
+            Some(stdin) => stdin,
+            None => {
+                terminate_child(&mut child);
+                drop(pack_lease);
+                return Err(OcrFailure::Unavailable);
+            }
+        };
+        let stdout = match child.stdout.take() {
+            Some(stdout) => stdout,
+            None => {
+                terminate_child(&mut child);
+                drop(pack_lease);
+                return Err(OcrFailure::Unavailable);
+            }
+        };
+        let stderr = match child.stderr.take() {
+            Some(stderr) => stderr,
+            None => {
+                terminate_child(&mut child);
+                drop(pack_lease);
+                return Err(OcrFailure::Unavailable);
+            }
+        };
 
         let (request_tx, request_rx) = mpsc::sync_channel::<(WorkerHeader, Vec<u8>)>(1);
         let (message_tx, message_rx) = mpsc::sync_channel::<WorkerFrame>(1);
@@ -390,6 +500,7 @@ impl ProcessWorker {
             messages: Some(message_rx),
             stderr_overflow,
             threads: vec![stdout_thread, writer_thread, stderr_thread],
+            pack_lease,
             request_number: 0,
             failed: false,
             inference_timeout,
@@ -404,8 +515,9 @@ impl ProcessWorker {
         {
             return worker.fail(OcrFailure::Protocol);
         }
-        let identity = serde_json::from_slice::<HelperReadyIdentity>(&ready.1)
-            .map_err(|_| OcrFailure::Protocol)?;
+        let Ok(identity) = serde_json::from_slice::<HelperReadyIdentity>(&ready.1) else {
+            return worker.fail(OcrFailure::Protocol);
+        };
         if !valid_ready_identity(&identity) || identity != expected_ready {
             return worker.fail(OcrFailure::Protocol);
         }
@@ -444,6 +556,7 @@ impl ProcessWorker {
         for thread in self.threads.drain(..) {
             let _ = thread.join();
         }
+        drop(self.pack_lease.take());
     }
 
     pub fn is_terminated_after_failure(&self) -> bool {
@@ -708,4 +821,214 @@ fn hex(bytes: &[u8]) -> String {
         output.push(HEX[usize::from(byte & 0x0f)] as char);
     }
     output
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_identity(rec: char, dict: char) -> HelperReadyIdentity {
+        HelperReadyIdentity {
+            protocol_version: PROTOCOL_VERSION,
+            recipe_sha256: "1".repeat(64),
+            helper_sha256: "2".repeat(64),
+            detector_sha256: "3".repeat(64),
+            recognizer_sha256: rec.to_string().repeat(64),
+            dictionary_sha256: dict.to_string().repeat(64),
+            runtime_sha256: "6".repeat(64),
+            os: std::env::consts::OS.to_owned(),
+            arch: std::env::consts::ARCH.to_owned(),
+            settings: serde_json::json!({ "cpu_only": true }),
+            limits: serde_json::json!({ "max_png_bytes": MAX_PNG_BYTES }),
+        }
+    }
+
+    fn abs(name: &str) -> PathBuf {
+        #[cfg(windows)]
+        {
+            PathBuf::from(format!("C:\\{name}"))
+        }
+        #[cfg(not(windows))]
+        {
+            PathBuf::from(format!("/{name}"))
+        }
+    }
+
+    fn sample_helper() -> ResolvedHelper {
+        ResolvedHelper {
+            executable: abs("bin/solstone-screen-ocr-helper"),
+            asset_dir: abs("lib/assets"),
+            runtime_root: abs("lib/runtime"),
+            runtime_library: abs("lib/runtime/libort.so"),
+            expected_ready: sample_identity('4', '5'),
+            regional_pack: None,
+        }
+    }
+
+    struct StaticResolver(Option<ResolvedHelper>);
+
+    impl HelperResolver for StaticResolver {
+        fn resolve(&self) -> Option<ResolvedHelper> {
+            self.0.clone()
+        }
+    }
+
+    #[test]
+    fn with_regional_pack_updates_factory_recipe_id_and_cli_args() {
+        let bundled = sample_helper();
+        let regional = sample_helper().with_regional_pack(
+            "te".into(),
+            abs("cache/g-abcd"),
+            "a".repeat(64),
+            "b".repeat(64),
+            Arc::new(()),
+        );
+
+        let bundled_resolver = StaticResolver(Some(bundled.clone()));
+        let regional_resolver = StaticResolver(Some(regional.clone()));
+        let mut bundled_factory = ResolvedWorkerFactory::new(&bundled_resolver);
+        let mut regional_factory = ResolvedWorkerFactory::new(&regional_resolver);
+
+        assert_ne!(bundled_factory.recipe_id(), regional_factory.recipe_id());
+        assert_eq!(regional.expected_ready.recognizer_sha256, "a".repeat(64));
+        assert_eq!(regional.expected_ready.dictionary_sha256, "b".repeat(64));
+        assert_eq!(
+            regional.expected_ready.recipe_sha256,
+            bundled.expected_ready.recipe_sha256
+        );
+
+        let bundled_args = helper_command_args(&bundled).unwrap();
+        assert_eq!(bundled_args.len(), 6);
+        assert_eq!(bundled_args[0], "--asset-dir");
+        assert_eq!(bundled_args[2], "--runtime-root");
+        assert_eq!(bundled_args[4], "--runtime-library");
+
+        let regional_args = helper_command_args(&regional).unwrap();
+        assert_eq!(regional_args.len(), 10);
+        assert_eq!(regional_args[6], "--pack-id");
+        assert_eq!(regional_args[7], "te");
+        assert_eq!(regional_args[8], "--pack-dir");
+        assert_eq!(regional_args[9], abs("cache/g-abcd").as_os_str());
+
+        let mut empty_id = regional.clone();
+        empty_id.regional_pack.as_mut().unwrap().pack_id.clear();
+        assert_eq!(helper_command_args(&empty_id), Err(OcrFailure::Unavailable));
+
+        let mut relative_dir = regional;
+        relative_dir.regional_pack.as_mut().unwrap().pack_dir = PathBuf::from("relative/pack");
+        assert_eq!(
+            helper_command_args(&relative_dir),
+            Err(OcrFailure::Unavailable)
+        );
+    }
+
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[test]
+    fn process_worker_holds_pack_lease_until_strictly_after_child_reaped() {
+        use std::os::unix::fs::PermissionsExt;
+        use std::sync::Mutex;
+
+        struct DropOrderLease {
+            pid_file: PathBuf,
+            dropped: Arc<AtomicBool>,
+            child_dead_on_drop: Arc<Mutex<Option<bool>>>,
+        }
+
+        impl Drop for DropOrderLease {
+            fn drop(&mut self) {
+                let pid = fs::read_to_string(&self.pid_file)
+                    .ok()
+                    .and_then(|s| s.trim().parse::<u32>().ok());
+                let dead = pid.map(|pid| {
+                    !Command::new("/bin/kill")
+                        .args(["-0", &pid.to_string()])
+                        .output()
+                        .unwrap()
+                        .status
+                        .success()
+                });
+                *self.child_dead_on_drop.lock().unwrap() = dead;
+                self.dropped.store(true, Ordering::SeqCst);
+            }
+        }
+
+        let run_case = |mismatch: bool| {
+            let dir = tempfile::tempdir().unwrap();
+            let pid_file = dir.path().join("child.pid");
+            let helper_path = dir.path().join("fixture-helper");
+            let expected = sample_identity('a', 'b');
+            let emitted = if mismatch {
+                sample_identity('c', 'd')
+            } else {
+                expected.clone()
+            };
+            let mut ready_frame = Vec::new();
+            let ready_body = serde_json::to_vec(&emitted).unwrap();
+            write_worker_message(
+                &mut ready_frame,
+                &WorkerHeader::Ready {
+                    version: PROTOCOL_VERSION,
+                },
+                &ready_body,
+            )
+            .unwrap();
+            let escaped: String = ready_frame
+                .iter()
+                .map(|byte| format!("\\{byte:03o}"))
+                .collect();
+            fs::write(
+                &helper_path,
+                format!(
+                    "#!/bin/sh\necho $$ > '{}'\nprintf '{escaped}'\nexec /bin/sleep 30\n",
+                    pid_file.display()
+                ),
+            )
+            .unwrap();
+            fs::set_permissions(&helper_path, fs::Permissions::from_mode(0o700)).unwrap();
+
+            let dropped = Arc::new(AtomicBool::new(false));
+            let child_dead_on_drop = Arc::new(Mutex::new(None));
+            let lease: Arc<dyn Any + Send + Sync> = Arc::new(DropOrderLease {
+                pid_file: pid_file.clone(),
+                dropped: Arc::clone(&dropped),
+                child_dead_on_drop: Arc::clone(&child_dead_on_drop),
+            });
+            let helper = ResolvedHelper {
+                executable: helper_path,
+                asset_dir: dir.path().to_path_buf(),
+                runtime_root: dir.path().to_path_buf(),
+                runtime_library: dir.path().join("unused-ort"),
+                expected_ready: sample_identity('4', '5'),
+                regional_pack: None,
+            }
+            .with_regional_pack(
+                "te".into(),
+                dir.path().to_path_buf(),
+                expected.recognizer_sha256.clone(),
+                expected.dictionary_sha256.clone(),
+                lease,
+            );
+
+            let resolver = StaticResolver(None);
+            let mut factory = ResolvedWorkerFactory::from_resolved(&resolver, helper);
+            let created = factory.create();
+            drop(factory);
+
+            if mismatch {
+                assert!(matches!(created, Err(OcrFailure::Protocol)));
+                assert!(dropped.load(Ordering::SeqCst));
+                assert_eq!(*child_dead_on_drop.lock().unwrap(), Some(true));
+            } else {
+                let worker = created.unwrap().expect("worker created");
+                // Factory dropped, but ProcessWorker still holds the lease alive.
+                assert!(!dropped.load(Ordering::SeqCst));
+                drop(worker);
+                assert!(dropped.load(Ordering::SeqCst));
+                assert_eq!(*child_dead_on_drop.lock().unwrap(), Some(true));
+            }
+        };
+
+        run_case(false);
+        run_case(true);
+    }
 }

@@ -22,6 +22,8 @@ pub const CACHE_ROOT: &str = "target/screen-ocr-cache";
 pub const HELPER_MANIFEST: &str = "core/screen-ocr-helper/Cargo.toml";
 pub const HELPER_LOCK: &str = "core/screen-ocr-helper/Cargo.lock";
 pub const RECIPE: &str = "core/screen-ocr-helper/recipe.toml";
+pub const PACKS_MANIFEST: &str = "core/screen-ocr-helper/packs.toml";
+pub const OCR_PACKS_NOTICE_DIR: &str = "core/distribution/ocr-packs";
 pub const CARGO_NOTICES: &str = "core/distribution/screen-ocr-rust-NOTICES.txt";
 pub const CARGO_SOURCE_INDEX: &str = "core/distribution/screen-ocr-rust-sources.json";
 
@@ -189,6 +191,146 @@ struct CargoLockPackage {
     #[allow(dead_code)]
     version: Option<String>,
     source: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PacksManifest {
+    pub schema_version: u32,
+    #[serde(rename = "pack")]
+    pub packs: Vec<PackEntry>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PackEntry {
+    pub pack_id: String,
+    pub unit: String,
+    pub revision: String,
+    pub enabled: bool,
+    pub language_tags: Vec<String>,
+    #[serde(default)]
+    pub excluded_language_tags: Vec<String>,
+    pub upstream_repo: String,
+    pub upstream_revision: String,
+    pub recognizer: PackFile,
+    pub dictionary: PackDictionary,
+    pub notice: PackFile,
+    pub license: PackFile,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PackFile {
+    pub filename: String,
+    pub size_bytes: u64,
+    pub sha256: String,
+    pub origin_key: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PackDictionary {
+    pub filename: String,
+    pub source_filename: String,
+    pub source_sha256: String,
+    pub size_bytes: u64,
+    pub sha256: String,
+    pub materialized_entries: usize,
+    pub materialized_final_newline: bool,
+    pub origin_key: String,
+}
+
+impl PacksManifest {
+    pub fn load(bytes: &[u8]) -> Result<Self, String> {
+        let text = std::str::from_utf8(bytes).map_err(|_| "screen OCR packs.toml is not UTF-8")?;
+        let manifest: Self = toml_edit::de::from_str(text)
+            .map_err(|error| format!("screen OCR packs.toml: {error}"))?;
+        if manifest.schema_version != 1 {
+            return Err(format!(
+                "unsupported screen OCR packs.toml schema_version {}",
+                manifest.schema_version
+            ));
+        }
+        Ok(manifest)
+    }
+}
+
+/// Verify committed Apache-2.0.txt and per-pack NOTICE.txt files match `packs.toml`.
+pub fn verify_ocr_pack_notices(repo_root: &Path) -> Result<usize, String> {
+    verify_ocr_pack_notices_with_reader(|rel| {
+        fs::read(repo_root.join(rel)).map_err(|error| format!("read {rel}: {error}"))
+    })
+}
+
+fn verify_ocr_pack_notices_with_reader(
+    mut read_rel: impl FnMut(&str) -> Result<Vec<u8>, String>,
+) -> Result<usize, String> {
+    let manifest_bytes = read_rel(PACKS_MANIFEST)?;
+    let manifest = PacksManifest::load(&manifest_bytes)?;
+    if manifest.packs.is_empty() {
+        return Err("packs.toml declares zero packs".into());
+    }
+
+    let root_apache = read_rel("licenses/Apache-2.0.txt")?;
+    let license_rel = format!("{OCR_PACKS_NOTICE_DIR}/Apache-2.0.txt");
+    let license_bytes = read_rel(&license_rel)?;
+    if license_bytes != root_apache {
+        return Err(format!(
+            "{license_rel} drifted from canonical licenses/Apache-2.0.txt"
+        ));
+    }
+    let license_text = std::str::from_utf8(&license_bytes)
+        .map_err(|_| format!("{license_rel} is not valid UTF-8"))?;
+    if license_text.contains("Mozilla") {
+        return Err(format!("{license_rel} contains stray appendix boilerplate"));
+    }
+    let license_sha = sha256_hex(&license_bytes);
+    let license_size = license_bytes.len() as u64;
+
+    for pack in &manifest.packs {
+        if pack.license.size_bytes != license_size || pack.license.sha256 != license_sha {
+            return Err(format!(
+                "pack {} license metadata ({}, {}) does not match {license_rel} ({license_size}, {license_sha})",
+                pack.pack_id, pack.license.size_bytes, pack.license.sha256
+            ));
+        }
+        let notice_rel = format!(
+            "{OCR_PACKS_NOTICE_DIR}/{}-{}/NOTICE.txt",
+            pack.pack_id, pack.revision
+        );
+        let notice_bytes = read_rel(&notice_rel)?;
+        let notice_size = notice_bytes.len() as u64;
+        let notice_sha = sha256_hex(&notice_bytes);
+        if pack.notice.size_bytes != notice_size || pack.notice.sha256 != notice_sha {
+            return Err(format!(
+                "pack {} notice metadata ({}, {}) does not match {notice_rel} ({notice_size}, {notice_sha})",
+                pack.pack_id, pack.notice.size_bytes, pack.notice.sha256
+            ));
+        }
+        let notice_text = std::str::from_utf8(&notice_bytes)
+            .map_err(|_| format!("{notice_rel} is not valid UTF-8"))?;
+        let expected_url = format!(
+            "https://huggingface.co/{}/tree/{}",
+            pack.upstream_repo, pack.upstream_revision
+        );
+        for required in [
+            pack.upstream_repo.as_str(),
+            pack.upstream_revision.as_str(),
+            pack.recognizer.sha256.as_str(),
+            pack.dictionary.source_sha256.as_str(),
+            pack.dictionary.sha256.as_str(),
+            expected_url.as_str(),
+        ] {
+            if !notice_text.contains(required) {
+                return Err(format!(
+                    "{notice_rel} is missing pinned provenance token {required:?}"
+                ));
+            }
+        }
+    }
+
+    Ok(manifest.packs.len())
 }
 
 impl Recipe {
@@ -1376,5 +1518,37 @@ mod tests {
                 .map(|b| b.dest.as_str());
             assert_eq!(selected_dest, Some("bin/solstone-screen-ocr-helper"));
         }
+    }
+
+    #[test]
+    fn committed_ocr_pack_notices_match_packs_toml_and_fail_on_tamper() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .unwrap();
+        let count = verify_ocr_pack_notices(repo).expect("committed OCR pack notices must match");
+        assert!(count >= 9, "expected all 9 packs verified, got {count}");
+
+        // Negative control 1: 1-byte mutation in a pack NOTICE.txt must fail closed.
+        let notice_err = verify_ocr_pack_notices_with_reader(|rel| {
+            let mut bytes = fs::read(repo.join(rel)).map_err(|error| error.to_string())?;
+            if rel.ends_with("devanagari-r1/NOTICE.txt") {
+                bytes[0] ^= 0x01;
+            }
+            Ok(bytes)
+        })
+        .expect_err("tampered NOTICE.txt must fail");
+        assert!(notice_err.contains("devanagari"), "{notice_err}");
+
+        // Negative control 2: 1-byte mutation in Apache-2.0.txt must fail closed.
+        let license_err = verify_ocr_pack_notices_with_reader(|rel| {
+            let mut bytes = fs::read(repo.join(rel)).map_err(|error| error.to_string())?;
+            if rel.ends_with("ocr-packs/Apache-2.0.txt") {
+                bytes[0] ^= 0x01;
+            }
+            Ok(bytes)
+        })
+        .expect_err("tampered Apache-2.0.txt must fail");
+        assert!(license_err.contains("Apache-2.0.txt"), "{license_err}");
     }
 }
