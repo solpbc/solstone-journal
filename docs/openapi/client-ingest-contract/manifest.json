@@ -18,10 +18,13 @@
     }
   ],
   "bundle_schema_identity": "solstone.client-ingest-contract-bundle.schema.v1",
-  "bundle_semver": "16.4.0",
+  "bundle_semver": "16.5.0",
   "client_protocol_version": 3,
   "component_closure": [
     "GlowBundle",
+    "GlowWordKind",
+    "GlowTypedWord",
+    "GlowTypedWords",
     "GlowPart",
     "GlowMedia",
     "GlowWritingChunk",
@@ -99,19 +102,19 @@
     },
     {
       "path": "fixtures/glow.json",
-      "sha256": "026d63838150795832529bdc32c51b482741443040d21d52989adaa797ff4e74"
+      "sha256": "4ec78f720fcada1e93992fbe2e94b1396c3f714138c92f907062e5a0d590f2f2"
     },
     {
       "path": "fixtures/wire-behavior.json",
-      "sha256": "db5c07d3de02b0004e81075005a0f0b0d6e8a57cc6d9a0b8e89d698abb631438"
+      "sha256": "cd9ab3ac8ee45a6790d3944d2f90ab91add5893a3a39e023b261243caf0bd8bc"
     },
     {
       "path": "projection.openapi.json",
-      "sha256": "a03895e254c2beebb3d40f96d00a6e742f1a35a7db41674ec152e306e2e8bd59"
+      "sha256": "27f1b75a9b984cec6652e8421cb0a6ac71fcfabf67cd294c8b015f025e674499"
     },
     {
       "path": "vectors.json",
-      "sha256": "0198ef404af1da419105d9c18032c43750a9dafbd96774a816632d0d0b4dcfd3"
+      "sha256": "2eadb2ed438f95508d9ac4c2b92c46d98eeed1b35c06db58acfd3c376b8b03ee"
     }
   ],
   "generator_identity": "solstone.repository_contracts.client_ingest_contract_bundle.v1",
@@ -120,13 +123,14 @@
       "id": "openapi.client_ingest_authority",
       "path": "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json",
       "role": "openapi_source",
-      "sha256": "9966f4e0a11d4fc64171af434c47b7843e29a03503b5c6c1a85c0ad900281ec5"
+      "sha256": "2e4b7c6d30d9e23efecd74e76825bdf95c2cc9e297b849b91d604839b0e2bf51"
     }
   ],
   "openapi_document_version": "1.0.0",
   "openapi_spec_version": "3.1.0",
   "operation_ids": [
     "client.glowBundle",
+    "client.glowWords",
     "client.glowPart",
     "client.glowFinish",
     "client.ingestUpload",

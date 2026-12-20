@@ -25,14 +25,14 @@ use super::context::{
 };
 use super::decay::{
     HistoryEvent, ImportanceTier, LedgerEntry, MAX_WORDS, ModelDelta, ModelRefineItem,
-    ModelWordItem, WordKind, WordsLedger, apply_post_hook, half_life_days, normalize_word,
-    project_current_words,
+    ModelWordItem, ProjectionSuppressions, TypedWordsProjection, WireWordKind, WordKind,
+    WordsLedger, apply_post_hook, half_life_days, normalize_word, project_current_words,
 };
 use super::store::{
     FAILURE_BACKOFF_MS, OUTCOME_INVALID_OUTPUT, OUTCOME_OK, OUTCOME_QUIET, OUTCOME_REFUSED,
     WordsState, clear_in_flight_locked, current_path, ledger_path, publish_day_locked,
     record_corrupt_ledger_deferred_locked, record_failure_backoff_locked,
-    record_quiet_empty_locked, state_path, words_dir,
+    record_quiet_empty_locked, state_path, typed_path, words_dir,
 };
 use super::{
     PostDiscoveryAction, RefreshOutcome, plan_post_discovery_action,
@@ -413,6 +413,8 @@ fn s2_quiet_seven_day_gap_and_absent_day_dir_decays_deterministically() {
                     score: 0.88,
                     event: "reinforced:high".to_owned(),
                 }],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "sourdough".to_owned(),
@@ -426,6 +428,8 @@ fn s2_quiet_seven_day_gap_and_absent_day_dir_decays_deterministically() {
                     score: 0.38,
                     event: "added:low".to_owned(),
                 }],
+                entity_id: None,
+                display: None,
             },
         ],
     };
@@ -960,6 +964,8 @@ fn s6_planted_noise_ambiguous_names_refine_and_protected_drop() {
                 last_seen: "20261204".to_owned(),
                 days_seen: 1,
                 history: vec![],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "build-62".to_owned(),
@@ -969,6 +975,8 @@ fn s6_planted_noise_ambiguous_names_refine_and_protected_drop() {
                 last_seen: "20261204".to_owned(),
                 days_seen: 1,
                 history: vec![],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "deadline".to_owned(),
@@ -978,6 +986,8 @@ fn s6_planted_noise_ambiguous_names_refine_and_protected_drop() {
                 last_seen: "20261204".to_owned(),
                 days_seen: 1,
                 history: vec![],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "soulstone".to_owned(),
@@ -987,6 +997,8 @@ fn s6_planted_noise_ambiguous_names_refine_and_protected_drop() {
                 last_seen: "20261204".to_owned(),
                 days_seen: 2,
                 history: vec![],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "brains and noble".to_owned(),
@@ -996,6 +1008,8 @@ fn s6_planted_noise_ambiguous_names_refine_and_protected_drop() {
                 last_seen: "20261204".to_owned(),
                 days_seen: 1,
                 history: vec![],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "palm springs".to_owned(),
@@ -1005,6 +1019,8 @@ fn s6_planted_noise_ambiguous_names_refine_and_protected_drop() {
                 last_seen: "20261203".to_owned(),
                 days_seen: 2,
                 history: vec![],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "sourdough".to_owned(),
@@ -1014,6 +1030,8 @@ fn s6_planted_noise_ambiguous_names_refine_and_protected_drop() {
                 last_seen: "20261204".to_owned(),
                 days_seen: 1,
                 history: vec![],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "chamomille".to_owned(),
@@ -1027,6 +1045,8 @@ fn s6_planted_noise_ambiguous_names_refine_and_protected_drop() {
                     score: 0.50,
                     event: "added:low".to_owned(),
                 }],
+                entity_id: None,
+                display: None,
             },
         ],
     };
@@ -1228,6 +1248,8 @@ fn oversized_context_trims_under_24k_while_preserving_priority_sections() {
             last_seen: "20261205".to_owned(),
             days_seen: 6,
             history: vec![],
+            entity_id: None,
+            display: None,
         });
     }
     entries[0].word = "topanchor".to_owned();
@@ -1386,6 +1408,8 @@ fn lifecycle_backoff_refusal_crash_recovery_corrupt_ledger_upgrade_cold_start_an
                 last_seen: "20261205".to_owned(),
                 days_seen: 1,
                 history: vec![],
+                entity_id: None,
+                display: None,
             }],
         };
         fs::write(
@@ -1827,6 +1851,7 @@ fn secrecy_tree_walk_and_log_capture_with_debug_log_talent_requests() {
         root.join("facets/personal/experiences/20261207.jsonl"),
         current_path(root),
         ledger_path(root),
+        typed_path(root),
     ]
     .into_iter()
     .collect();
@@ -2034,6 +2059,8 @@ fn corrupt_state_with_valid_ledger_preserves_backoff_and_in_flight_blocks_duplic
             last_seen: "20261204".to_owned(),
             days_seen: 3,
             history: vec![],
+            entity_id: None,
+            display: None,
         }],
     };
     fs::write(
@@ -2124,6 +2151,8 @@ fn person_disambiguation_survives_quiet_day_and_owner_first_name_collision() {
                 last_seen: "20261205".to_owned(),
                 days_seen: 1,
                 history: vec![],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "alex chen".to_owned(),
@@ -2133,6 +2162,8 @@ fn person_disambiguation_survives_quiet_day_and_owner_first_name_collision() {
                 last_seen: "20261205".to_owned(),
                 days_seen: 1,
                 history: vec![],
+                entity_id: None,
+                display: None,
             },
         ],
     };
@@ -2269,6 +2300,8 @@ fn established_quiet_tick_retends_when_late_daily_completes_without_double_decay
             last_seen: "20261204".to_owned(),
             days_seen: 4,
             history: vec![],
+            entity_id: None,
+            display: None,
         }],
     };
     fs::write(ledger_path(root), serde_json::to_vec(&seed).unwrap()).unwrap();
@@ -2376,6 +2409,8 @@ fn refine_merge_preserves_min_first_seen_max_last_seen_max_importance_and_histor
                     score: 0.45,
                     event: "added:low".to_owned(),
                 }],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "chamomille".to_owned(),
@@ -2389,6 +2424,8 @@ fn refine_merge_preserves_min_first_seen_max_last_seen_max_importance_and_histor
                     score: 0.72,
                     event: "reinforced:medium".to_owned(),
                 }],
+                entity_id: None,
+                display: None,
             },
         ],
     };
@@ -2534,6 +2571,8 @@ fn failed_quiet_retend_preserves_eligibility_backs_off_and_retries_to_publish() 
                 last_seen: "20261204".to_owned(),
                 days_seen: 4,
                 history: vec![],
+                entity_id: None,
+                display: None,
             }],
         };
         fs::write(ledger_path(root), serde_json::to_vec(&seed).unwrap()).unwrap();
@@ -2741,6 +2780,8 @@ fn empty_and_wrong_key_model_json_rejected_as_invalid_output() {
             last_seen: "20261204".to_owned(),
             days_seen: 3,
             history: vec![],
+            entity_id: None,
+            display: None,
         }],
     };
     let saved_ledger = serde_json::to_vec(&seed).unwrap();
@@ -2951,6 +2992,8 @@ fn checkpoint_cancellation_mid_inference_performs_zero_disk_writes() {
                 last_seen: "20261204".to_owned(),
                 days_seen: 3,
                 history: vec![],
+                entity_id: None,
+                display: None,
             }],
         };
         let saved_ledger = serde_json::to_vec(&seed).unwrap();
@@ -3055,6 +3098,8 @@ fn apply_post_hook_blocks_ungrounded_echo_and_reinforces_grounded_prior_entry() 
                     score: 0.80,
                     event: "reinforced:high".to_owned(),
                 }],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "boulder".to_owned(),
@@ -3068,6 +3113,8 @@ fn apply_post_hook_blocks_ungrounded_echo_and_reinforces_grounded_prior_entry() 
                     score: 0.60,
                     event: "reinforced:medium".to_owned(),
                 }],
+                entity_id: None,
+                display: None,
             },
         ],
     };
@@ -3154,6 +3201,8 @@ fn racing_quiet_writer_cannot_clobber_published_quiet_day() {
             last_seen: "20261205".to_owned(),
             days_seen: 4,
             history: vec![],
+            entity_id: None,
+            display: None,
         }],
     };
     let published_bytes = serde_json::to_vec(&published).unwrap();
@@ -3181,7 +3230,7 @@ fn racing_quiet_writer_cannot_clobber_published_quiet_day() {
             &WordsLedger::default(),
             OUTCOME_QUIET,
             None,
-            false,
+            ProjectionSuppressions::default(),
             &|| Ok(()),
         )
         .unwrap()
@@ -3210,6 +3259,8 @@ fn crash_recovery_recovers_prior_projection_without_decaying_pending_daily_yeste
             last_seen: "20261204".to_owned(),
             days_seen: 1,
             history: vec![],
+            entity_id: None,
+            display: None,
         }],
     };
     let saved_ledger = serde_json::to_vec(&ledger).unwrap();
@@ -3604,6 +3655,8 @@ fn hidden_names_json_blocks_non_work_person_and_damaged_file_fails_closed() {
                     score: 0.88,
                     event: "reinforced:high".to_owned(),
                 }],
+                entity_id: None,
+                display: None,
             },
             LedgerEntry {
                 word: "cedar tea".to_owned(),
@@ -3617,6 +3670,8 @@ fn hidden_names_json_blocks_non_work_person_and_damaged_file_fails_closed() {
                     score: 0.72,
                     event: "reinforced:medium".to_owned(),
                 }],
+                entity_id: None,
+                display: None,
             },
         ],
     };
@@ -3822,4 +3877,622 @@ fn blocked_two_word_persons_are_rejected_before_first_name_collapse_even_when_gr
     assert_eq!(report.rejected_raw, 3);
     let words = project_current_words(&ledger);
     assert_eq!(words, vec!["cedar tea"]);
+}
+
+#[test]
+fn typed_glow_words_project_kind_display_entity_binding_and_persistence() {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let root = dir.path();
+
+    // Unique personal person -> binds entity_id and first-name display "Maya".
+    write_entity(
+        root,
+        "maya-lin",
+        json!({
+            "id": "maya-lin",
+            "name": "Maya Lin",
+            "type": "Person",
+            "description": "Close friend and potter."
+        }),
+        Some("personal"),
+    );
+    // Sole work-only person -> must NEVER bind entity_id even if "Alex" is mentioned.
+    write_entity(
+        root,
+        "alex-rivera",
+        json!({
+            "id": "alex-rivera",
+            "name": "Alex Rivera",
+            "type": "Person",
+            "description": "Institutional investor at a venture capital firm."
+        }),
+        None,
+    );
+    // Collision across personal + work-only -> "jordan" must NOT bind entity_id.
+    write_entity(
+        root,
+        "jordan-park",
+        json!({
+            "id": "jordan-park",
+            "name": "Jordan Park",
+            "type": "Person",
+            "description": "Childhood friend."
+        }),
+        Some("personal"),
+    );
+    write_entity(
+        root,
+        "jordan-vance",
+        json!({
+            "id": "jordan-vance",
+            "name": "Jordan Vance",
+            "type": "Person",
+            "description": "Professional acquaintance from recruiting."
+        }),
+        None,
+    );
+    // Eligible personal Project vs blocked/stopword projects.
+    write_entity(
+        root,
+        "cedar-boat",
+        json!({
+            "id": "cedar-boat",
+            "name": "Cedar Boat",
+            "type": "Project",
+            "description": "Hand-built wooden canoe in the garage."
+        }),
+        Some("personal"),
+    );
+    write_entity(
+        root,
+        "notes-proj",
+        json!({
+            "id": "notes-proj",
+            "name": "Notes",
+            "type": "Project",
+            "description": "Generic stopword project name."
+        }),
+        Some("personal"),
+    );
+    write_entity(
+        root,
+        "blocked-proj",
+        json!({
+            "id": "blocked-proj",
+            "name": "Hidden Craft",
+            "type": "Project",
+            "blocked": true
+        }),
+        Some("personal"),
+    );
+
+    write_experience(
+        root,
+        "personal",
+        "20261210",
+        json!({
+            "id": "exp_20261210_1",
+            "primary_facet": "personal",
+            "anchor_day": "20261210",
+            "started_at": "2026-12-10T14:00:00-07:00",
+            "ended_at": "2026-12-10T16:00:00-07:00",
+            "title": "Afternoon with Maya, Alex, and Jordan",
+            "summary": "Worked on Cedar Boat in Santa Fe with Maya and Jordan, met Alex, had Morning Coffee and Deep Sleep, walked past Istanbul and Straße. Also saw MAYA shouting and Notes and Hidden Craft.",
+            "locations": ["Santa Fe"],
+            "entities": ["maya-lin", "jordan-park", "cedar-boat", "notes-proj", "blocked-proj"]
+        }),
+    );
+
+    let owner = OwnerContext::load(root);
+    let catalog = load_entity_catalog(root, &owner);
+    let ctx = gather_day_context(root, "20261210", &WordsLedger::default(), &catalog, &owner);
+    assert!(
+        ctx.full_context.contains("## Projects Alive Today")
+            && ctx.full_context.contains("- Cedar Boat"),
+        "personal Project entity must appear in Projects Alive Today: {}",
+        ctx.full_context
+    );
+    assert!(
+        !ctx.full_context.contains("- Notes") && !ctx.full_context.contains("- Hidden Craft"),
+        "stopword and blocked projects must be excluded from Projects Alive Today"
+    );
+
+    let exec = |_: &GenerateRequest| {
+        generated_ok(
+            json!({
+                "words": [
+                    {"word": "maya", "importance": "high", "kind": "person"},
+                    {"word": "jordan", "importance": "medium", "kind": "person"},
+                    {"word": "cedar boat", "importance": "high", "kind": "project"},
+                    {"word": "santa fe", "importance": "high", "kind": "place"},
+                    {"word": "morning coffee", "importance": "low", "kind": "moment"},
+                    {"word": "deep sleep", "importance": "medium", "kind": "health"},
+                    {"word": "straße", "importance": "low", "kind": "place"}
+                ],
+                "refine": [],
+                "drop": []
+            })
+            .to_string(),
+        )
+    };
+    let outcome = refresh_for_day_with_executor(
+        root,
+        "20261210",
+        "2026-12-11T08:00:00Z".parse::<Timestamp>().unwrap(),
+        &exec,
+        &|| Ok(()),
+    )
+    .unwrap();
+    assert!(matches!(outcome, RefreshOutcome::Tended { .. }));
+
+    let typed: TypedWordsProjection =
+        serde_json::from_slice(&fs::read(typed_path(root)).unwrap()).unwrap();
+    assert_eq!(typed.v, 1);
+
+    let by_word: std::collections::BTreeMap<_, _> =
+        typed.entries.iter().map(|e| (e.word.as_str(), e)).collect();
+    // Unique personal person -> bound entity_id and first-name display "Maya" (not "Maya Lin" or "MAYA").
+    assert_eq!(by_word["maya"].display, "Maya");
+    assert_eq!(by_word["maya"].entity_id.as_deref(), Some("maya-lin"));
+    assert_eq!(by_word["maya"].kind.wire_kind(), WireWordKind::Person);
+
+    // Colliding first name (personal + work-only) -> entity_id MUST stay None.
+    assert_eq!(by_word["jordan"].display, "Jordan");
+    assert_eq!(by_word["jordan"].entity_id, None);
+
+    // Personal project -> kind Project, proper display, no entity_id.
+    assert_eq!(by_word["cedar boat"].kind, WordKind::Project);
+    assert_eq!(
+        by_word["cedar boat"].kind.wire_kind(),
+        WireWordKind::Project
+    );
+    assert_eq!(by_word["cedar boat"].display, "Cedar Boat");
+    assert_eq!(by_word["cedar boat"].entity_id, None);
+
+    // Place -> proper casing from surface text; Unicode sharp-s does not panic.
+    assert_eq!(by_word["santa fe"].display, "Santa Fe");
+    assert_eq!(by_word["straße"].display, "Straße");
+
+    // Moment & Health -> stay lowercase even when capitalized in today_text, and collapse to Thing on wire.
+    assert_eq!(by_word["morning coffee"].display, "morning coffee");
+    assert_eq!(
+        by_word["morning coffee"].kind.wire_kind(),
+        WireWordKind::Thing
+    );
+    assert_eq!(by_word["deep sleep"].display, "deep sleep");
+    assert_eq!(by_word["deep sleep"].kind.wire_kind(), WireWordKind::Thing);
+
+    // Verify sole work-only person never binds entity_id even if forced in apply_post_hook.
+    let (ledger_alex, _) = apply_post_hook(
+        &WordsLedger::default(),
+        "20261210",
+        Some(&ModelDelta {
+            words: vec![ModelWordItem {
+                word: "alex".to_owned(),
+                importance: ImportanceTier::Medium,
+                kind: WordKind::Person,
+            }],
+            refine: vec![],
+            drop: vec![],
+        }),
+        &catalog,
+        &owner,
+        "Met Alex for coffee.",
+        &BTreeSet::new(),
+    );
+    assert!(
+        ledger_alex
+            .entries
+            .iter()
+            .all(|e| e.entity_id.as_deref() != Some("alex-rivera")),
+        "work-only person must never bind entity_id"
+    );
+
+    // Verify refine re-derives display cleanly rather than preserving stale pre-refine text,
+    // and ALL-CAPS spans like "MAYA" never become shouting display.
+    let seed = WordsLedger {
+        version: 1,
+        last_tended_day: Some("20261210".to_owned()),
+        entries: vec![LedgerEntry {
+            word: "sante fe".to_owned(),
+            kind: WordKind::Place,
+            importance: 0.7,
+            first_seen: "20261210".to_owned(),
+            last_seen: "20261210".to_owned(),
+            days_seen: 2,
+            history: vec![],
+            entity_id: None,
+            display: Some("Sante Fe".to_owned()),
+        }],
+    };
+    let (refined, _) = apply_post_hook(
+        &seed,
+        "20261211",
+        Some(&ModelDelta {
+            words: vec![],
+            refine: vec![ModelRefineItem {
+                from: "sante fe".to_owned(),
+                to: "santa fe".to_owned(),
+            }],
+            drop: vec![],
+        }),
+        &catalog,
+        &owner,
+        "Drove through Santa Fe and İSTANBUL before sunset.",
+        &BTreeSet::new(),
+    );
+    assert_eq!(refined.entries[0].word, "santa fe");
+    assert_eq!(refined.entries[0].display.as_deref(), Some("Santa Fe"));
+
+    // All-caps-only surface text must not produce shouting display.
+    let (caps, _) = apply_post_hook(
+        &WordsLedger::default(),
+        "20261211",
+        Some(&ModelDelta {
+            words: vec![ModelWordItem {
+                word: "taos".to_owned(),
+                importance: ImportanceTier::Medium,
+                kind: WordKind::Place,
+            }],
+            refine: vec![],
+            drop: vec![],
+        }),
+        &catalog,
+        &owner,
+        "Visited TAOS at sunrise.",
+        &BTreeSet::new(),
+    );
+    assert_eq!(caps.entries[0].display, None);
+
+    // Legacy ledger.json without entity_id/display deserializes cleanly.
+    let legacy_json = json!({
+        "version": 1,
+        "last_tended_day": "20261209",
+        "entries": [{
+            "word": "maya",
+            "kind": "person",
+            "importance": 0.8,
+            "first_seen": "20261201",
+            "last_seen": "20261209",
+            "days_seen": 3
+        }]
+    });
+    let parsed: WordsLedger = serde_json::from_value(legacy_json).unwrap();
+    assert_eq!(parsed.entries[0].entity_id, None);
+    assert_eq!(parsed.entries[0].display, None);
+
+    // Lowercase mention before capitalized mention in the same day must not lock display to
+    // lowercase, and a legacy lowercase display upgrades once capitalized evidence appears.
+    let lowercase_seed = WordsLedger {
+        version: 1,
+        last_tended_day: Some("20261210".to_owned()),
+        entries: vec![LedgerEntry {
+            word: "taos".to_owned(),
+            kind: WordKind::Place,
+            importance: 0.7,
+            first_seen: "20261210".to_owned(),
+            last_seen: "20261210".to_owned(),
+            days_seen: 2,
+            history: vec![],
+            entity_id: None,
+            display: Some("taos".to_owned()),
+        }],
+    };
+    let (upgraded, _) = apply_post_hook(
+        &lowercase_seed,
+        "20261211",
+        Some(&ModelDelta {
+            words: vec![
+                ModelWordItem {
+                    word: "taos".to_owned(),
+                    importance: ImportanceTier::Medium,
+                    kind: WordKind::Place,
+                },
+                ModelWordItem {
+                    word: "mesa".to_owned(),
+                    importance: ImportanceTier::Medium,
+                    kind: WordKind::Place,
+                },
+            ],
+            refine: vec![],
+            drop: vec![],
+        }),
+        &catalog,
+        &owner,
+        "drove to taos then Taos, walked past mesa and Mesa at dusk.",
+        &BTreeSet::new(),
+    );
+    let up_map: std::collections::BTreeMap<_, _> = upgraded
+        .entries
+        .iter()
+        .map(|e| (e.word.as_str(), e.display.as_deref()))
+        .collect();
+    assert_eq!(up_map["taos"], Some("Taos"));
+    assert_eq!(up_map["mesa"], Some("Mesa"));
+
+    // Mismatched folder vs written entity id with a nameless detached_by: "hide" link must
+    // still hide the entity from unique_person_entities and personal_projects.
+    write_entity(
+        root,
+        "mismatched-elena-dir",
+        json!({
+            "id": "written-elena-id",
+            "name": "Elena Park",
+            "type": "Person",
+            "description": "Close friend."
+        }),
+        None,
+    );
+    let hide_link_dir = root.join("facets/personal/entities/written-elena-id");
+    fs::create_dir_all(&hide_link_dir).unwrap();
+    fs::write(
+        hide_link_dir.join("entity.json"),
+        json!({
+            "entity_id": "written-elena-id",
+            "detached": true,
+            "detached_by": "hide"
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let catalog_with_hidden = load_entity_catalog(root, &owner);
+    assert!(
+        !catalog_with_hidden
+            .unique_person_entities
+            .contains_key("elena")
+            && !catalog_with_hidden
+                .unique_person_entities
+                .contains_key("elena park"),
+        "mismatched folder/id entity hidden via nameless detached_by:hide must be excluded"
+    );
+    assert!(catalog_with_hidden.blocked_entities.contains("elena park"));
+}
+
+#[test]
+fn damaged_places_entities_and_hidden_names_fail_closed_without_slug_logging_or_ledger_wipe() {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let root = dir.path();
+
+    // Seed ledger with Person, Project, Place, and Moment entries.
+    let seed = WordsLedger {
+        version: 1,
+        last_tended_day: Some("20261209".to_owned()),
+        entries: vec![
+            LedgerEntry {
+                word: "maya".to_owned(),
+                kind: WordKind::Person,
+                importance: 0.9,
+                first_seen: "20261201".to_owned(),
+                last_seen: "20261209".to_owned(),
+                days_seen: 6,
+                history: vec![],
+                entity_id: Some("maya-lin".to_owned()),
+                display: Some("Maya".to_owned()),
+            },
+            LedgerEntry {
+                word: "cedar boat".to_owned(),
+                kind: WordKind::Project,
+                importance: 0.85,
+                first_seen: "20261201".to_owned(),
+                last_seen: "20261209".to_owned(),
+                days_seen: 6,
+                history: vec![],
+                entity_id: None,
+                display: Some("Cedar Boat".to_owned()),
+            },
+            LedgerEntry {
+                word: "santa fe".to_owned(),
+                kind: WordKind::Place,
+                importance: 0.8,
+                first_seen: "20261201".to_owned(),
+                last_seen: "20261209".to_owned(),
+                days_seen: 6,
+                history: vec![],
+                entity_id: None,
+                display: Some("Santa Fe".to_owned()),
+            },
+            LedgerEntry {
+                word: "downtown office".to_owned(),
+                kind: WordKind::Place,
+                importance: 0.75,
+                first_seen: "20261201".to_owned(),
+                last_seen: "20261209".to_owned(),
+                days_seen: 4,
+                history: vec![],
+                entity_id: None,
+                display: Some("Downtown Office".to_owned()),
+            },
+            LedgerEntry {
+                word: "cedar tea".to_owned(),
+                kind: WordKind::Moment,
+                importance: 0.7,
+                first_seen: "20261201".to_owned(),
+                last_seen: "20261209".to_owned(),
+                days_seen: 4,
+                history: vec![],
+                entity_id: None,
+                display: None,
+            },
+        ],
+    };
+    fs::create_dir_all(words_dir(root)).unwrap();
+    fs::write(ledger_path(root), serde_json::to_vec(&seed).unwrap()).unwrap();
+    // Simulate crash recovery (words-state.json behind ledger.json, typed.json absent)
+    // WITH corrupt places.json -> Place omitted from current.json and typed.json, NOT wiped from ledger!
+    fs::create_dir_all(root.join("solstone/apps/map")).unwrap();
+    fs::write(root.join("solstone/apps/map/places.json"), b"{ damaged").unwrap();
+    fs::write(
+        state_path(root),
+        serde_json::to_vec(&WordsState {
+            version: 1,
+            last_tended_day: Some("20261208".to_owned()),
+            ..WordsState::default()
+        })
+        .unwrap(),
+    )
+    .unwrap();
+
+    let recovered = run_quiet_tick(
+        root,
+        "2026-12-10T15:00:00Z".parse::<Timestamp>().unwrap(),
+        true,
+        &|| Ok(()),
+    )
+    .unwrap();
+    assert_eq!(
+        recovered,
+        RefreshOutcome::RecoveredProjection {
+            day: "20261209".to_owned()
+        }
+    );
+    let current_after_corrupt_places: Vec<String> =
+        serde_json::from_slice(&fs::read(current_path(root)).unwrap()).unwrap();
+    let typed_after_corrupt_places: TypedWordsProjection =
+        serde_json::from_slice(&fs::read(typed_path(root)).unwrap()).unwrap();
+    assert!(!current_after_corrupt_places.contains(&"santa fe".to_owned()));
+    assert!(
+        typed_after_corrupt_places
+            .entries
+            .iter()
+            .all(|e| e.kind != WordKind::Place)
+    );
+    assert!(current_after_corrupt_places.contains(&"cedar tea".to_owned()));
+    // Ledger MUST still hold "santa fe" (non-destructive).
+    let ledger_still_intact: WordsLedger =
+        serde_json::from_slice(&fs::read(ledger_path(root)).unwrap()).unwrap();
+    assert!(
+        ledger_still_intact
+            .entries
+            .iter()
+            .any(|e| e.word == "santa fe")
+    );
+
+    // Now write a valid places.json hiding "Downtown Office, Suite 400" (clean_location_label -> "downtown office")
+    // while keeping "Santa Fe" clear, and tend a quiet day -> "downtown office" is swept, "santa fe" reappears!
+    fs::write(
+        root.join("solstone/apps/map/places.json"),
+        serde_json::to_vec(&json!({
+            "version": 1,
+            "places": [{
+                "id": "p1",
+                "latitude": 35.68,
+                "longitude": -105.93,
+                "name": "Downtown Office, Suite 400",
+                "alias": "work",
+                "hidden": true
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let exec_unused = |_: &GenerateRequest| generated_ok("{}".to_owned());
+    refresh_for_day_with_executor(
+        root,
+        "20261210",
+        "2026-12-11T08:00:00Z".parse::<Timestamp>().unwrap(),
+        &exec_unused,
+        &|| Ok(()),
+    )
+    .unwrap();
+    let ledger_after_valid_places: WordsLedger =
+        serde_json::from_slice(&fs::read(ledger_path(root)).unwrap()).unwrap();
+    assert!(
+        ledger_after_valid_places
+            .entries
+            .iter()
+            .any(|e| e.word == "santa fe")
+    );
+    assert!(
+        !ledger_after_valid_places
+            .entries
+            .iter()
+            .any(|e| e.word == "downtown office"),
+        "hidden/work place must be swept via clean_location_label match"
+    );
+
+    // Malformed entity.json must fail closed for Person AND Project and NEVER log the entity slug.
+    let bad_dir = root.join("entities/bad_slug_sentinel");
+    fs::create_dir_all(&bad_dir).unwrap();
+    fs::write(bad_dir.join("entity.json"), b"{ corrupt").unwrap();
+    let cap = log_capture();
+    let log_start = cap.messages.lock().unwrap().len();
+    log::warn!("control_log_denominator_malformed_test");
+    refresh_for_day_with_executor(
+        root,
+        "20261211",
+        "2026-12-12T08:00:00Z".parse::<Timestamp>().unwrap(),
+        &exec_unused,
+        &|| Ok(()),
+    )
+    .unwrap();
+    let logs = {
+        let guard = cap.messages.lock().unwrap();
+        let start = log_start.min(guard.len());
+        guard[start..].join("\n")
+    };
+    assert!(logs.contains("control_log_denominator_malformed_test"));
+    assert!(
+        !logs.contains("bad_slug_sentinel"),
+        "malformed entity slug must never be logged: {logs}"
+    );
+    let current_after_malformed: Vec<String> =
+        serde_json::from_slice(&fs::read(current_path(root)).unwrap()).unwrap();
+    let typed_after_malformed: TypedWordsProjection =
+        serde_json::from_slice(&fs::read(typed_path(root)).unwrap()).unwrap();
+    assert!(!current_after_malformed.contains(&"maya".to_owned()));
+    assert!(!current_after_malformed.contains(&"cedar boat".to_owned()));
+    assert!(current_after_malformed.contains(&"cedar tea".to_owned()));
+    assert!(
+        typed_after_malformed
+            .entries
+            .iter()
+            .all(|e| e.kind != WordKind::Person && e.kind != WordKind::Project)
+    );
+    let ledger_after_malformed: WordsLedger =
+        serde_json::from_slice(&fs::read(ledger_path(root)).unwrap()).unwrap();
+    assert!(
+        ledger_after_malformed
+            .entries
+            .iter()
+            .all(|e| e.entity_id.is_none()),
+        "malformed entity must clear entity_id bindings"
+    );
+    fs::remove_dir_all(&bad_dir).unwrap();
+
+    // Damaged hidden-names.json must suppress Project in context, mutations, current.json, and typed.json.
+    write_entity(
+        root,
+        "cedar-boat",
+        json!({"id": "cedar-boat", "name": "Cedar Boat", "type": "Project"}),
+        Some("personal"),
+    );
+    write_experience(
+        root,
+        "personal",
+        "20261212",
+        json!({
+            "id": "exp_20261212_1",
+            "primary_facet": "personal",
+            "anchor_day": "20261212",
+            "started_at": "2026-12-12T10:00:00-07:00",
+            "ended_at": "2026-12-12T11:00:00-07:00",
+            "title": "Workshop",
+            "summary": "Worked on Cedar Boat with cedar tea.",
+            "locations": [],
+            "entities": ["cedar-boat"]
+        }),
+    );
+    fs::write(root.join("facets/personal/hidden-names.json"), b"{ broken").unwrap();
+    let owner = OwnerContext::load(root);
+    let damaged_catalog = load_entity_catalog(root, &owner);
+    assert!(damaged_catalog.hidden_names_damaged);
+    let ctx = gather_day_context(
+        root,
+        "20261212",
+        &ledger_after_valid_places,
+        &damaged_catalog,
+        &owner,
+    );
+    assert!(!ctx.full_context.contains("## Projects Alive Today"));
+    assert!(!ctx.full_context.contains("cedar boat (project"));
 }

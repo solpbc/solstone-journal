@@ -390,6 +390,8 @@ mod tests {
                 last_seen: "20261201".to_owned(),
                 days_seen: 7,
                 history: vec![],
+                entity_id: None,
+                display: None,
             }],
         };
         fs::write(ledger_path(root), serde_json::to_vec(&seed).unwrap()).unwrap();

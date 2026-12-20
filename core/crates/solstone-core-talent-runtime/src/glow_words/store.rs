@@ -17,7 +17,10 @@ use solstone_core_journal_io::{
 use solstone_core_time::parse_day;
 
 use super::context::unmuted_facets;
-use super::decay::{WordsLedger, project_current_words_filtered};
+use super::decay::{
+    ProjectionSuppressions, WordsLedger, project_current_words_with_suppressions,
+    project_typed_words_with_suppressions,
+};
 
 pub const PRIVATE_FILE_OPTIONS: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
 pub const PRIVATE_DIR_OPTIONS: StagedDirOptions = StagedDirOptions {
@@ -146,6 +149,11 @@ pub fn current_path(journal: &Path) -> PathBuf {
     words_dir(journal).join("current.json")
 }
 
+#[must_use]
+pub fn typed_path(journal: &Path) -> PathBuf {
+    words_dir(journal).join("typed.json")
+}
+
 pub(crate) fn read_state(journal: &Path) -> StateRead {
     let path = state_path(journal);
     let bytes = match fs::read(&path) {
@@ -214,11 +222,14 @@ pub(crate) fn write_state(journal: &Path, state: &WordsState) -> Result<(), Stri
 pub(crate) fn publish_projection_only(
     journal: &Path,
     ledger: &WordsLedger,
-    suppress_persons: bool,
+    suppressions: ProjectionSuppressions,
 ) -> Result<(), String> {
-    let words = project_current_words_filtered(ledger, suppress_persons);
+    let words = project_current_words_with_suppressions(ledger, suppressions);
     let current_bytes = serde_json::to_vec(&words)
         .map_err(|_| "glow words: failed to serialize projection".to_owned())?;
+    let typed = project_typed_words_with_suppressions(ledger, suppressions);
+    let typed_bytes = serde_json::to_vec(&typed)
+        .map_err(|_| "glow words: failed to serialize typed projection".to_owned())?;
     let dir = words_dir(journal);
     if dir
         .try_exists()
@@ -226,6 +237,8 @@ pub(crate) fn publish_projection_only(
     {
         atomic_replace(current_path(journal), &current_bytes, PRIVATE_FILE_OPTIONS)
             .map_err(|_| "glow words: failed to write current projection".to_owned())?;
+        atomic_replace(typed_path(journal), &typed_bytes, PRIVATE_FILE_OPTIONS)
+            .map_err(|_| "glow words: failed to write typed projection".to_owned())?;
     } else {
         let ledger_bytes = serde_json::to_vec(ledger)
             .map_err(|_| "glow words: failed to serialize ledger".to_owned())?;
@@ -239,6 +252,12 @@ pub(crate) fn publish_projection_only(
             atomic_replace(
                 staged.join("current.json"),
                 &current_bytes,
+                PRIVATE_FILE_OPTIONS,
+            )
+            .map_err(io::Error::other)?;
+            atomic_replace(
+                staged.join("typed.json"),
+                &typed_bytes,
                 PRIVATE_FILE_OPTIONS,
             )
             .map_err(io::Error::other)
@@ -255,7 +274,7 @@ pub(crate) fn publish_day_locked(
     ledger: &WordsLedger,
     outcome: &str,
     in_flight_until_ms: Option<i64>,
-    suppress_persons: bool,
+    suppressions: ProjectionSuppressions,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<bool, String> {
     let _lock = hold_private_state_lock(journal, checkpoint)?;
@@ -269,9 +288,12 @@ pub(crate) fn publish_day_locked(
 
     let ledger_bytes = serde_json::to_vec(ledger)
         .map_err(|_| "glow words: failed to serialize ledger".to_owned())?;
-    let words = project_current_words_filtered(ledger, suppress_persons);
+    let words = project_current_words_with_suppressions(ledger, suppressions);
     let current_bytes = serde_json::to_vec(&words)
         .map_err(|_| "glow words: failed to serialize projection".to_owned())?;
+    let typed = project_typed_words_with_suppressions(ledger, suppressions);
+    let typed_bytes = serde_json::to_vec(&typed)
+        .map_err(|_| "glow words: failed to serialize typed projection".to_owned())?;
 
     let dir = words_dir(journal);
     if dir
@@ -282,6 +304,8 @@ pub(crate) fn publish_day_locked(
             .map_err(|_| "glow words: failed to write ledger".to_owned())?;
         atomic_replace(current_path(journal), &current_bytes, PRIVATE_FILE_OPTIONS)
             .map_err(|_| "glow words: failed to write projection".to_owned())?;
+        atomic_replace(typed_path(journal), &typed_bytes, PRIVATE_FILE_OPTIONS)
+            .map_err(|_| "glow words: failed to write typed projection".to_owned())?;
     } else {
         publish_staged_dir_exclusive(&dir, PRIVATE_DIR_OPTIONS, |staged| {
             atomic_replace(
@@ -293,6 +317,12 @@ pub(crate) fn publish_day_locked(
             atomic_replace(
                 staged.join("current.json"),
                 &current_bytes,
+                PRIVATE_FILE_OPTIONS,
+            )
+            .map_err(io::Error::other)?;
+            atomic_replace(
+                staged.join("typed.json"),
+                &typed_bytes,
                 PRIVATE_FILE_OPTIONS,
             )
             .map_err(io::Error::other)

@@ -28,7 +28,11 @@ pub(super) fn read_archive(dir: &Path) -> Result<Option<Archive>> {
         .transpose()
 }
 fn read_state(dir: &Path) -> Result<FacesState> {
-    let state: FacesState = optional(&dir.join(STATE))?
+    read_state_at(&dir.join(STATE))
+}
+
+fn read_state_at(path: &Path) -> Result<FacesState> {
+    let state: FacesState = optional(path)?
         .map(|b| serde_json::from_slice(&b).map_err(err))
         .transpose()?
         .unwrap_or_default();
@@ -46,6 +50,38 @@ fn read_state(dir: &Path) -> Result<FacesState> {
         }
     }
     Ok(state)
+}
+
+/// Strictly read-only, folder-scoped lookup of an entity's authoritative
+/// confirmed portrait JPEG from `faces_state.json`. Performs no `entities/`
+/// directory scan, refuses symlinked components, and never writes `photo.jpg`.
+pub fn read_confirmed_photo_in_dir(journal: &Path, folder: &str) -> Result<Option<Vec<u8>>> {
+    if !crate::store::facet_links::is_folder_name(folder) {
+        return Err("invalid entity folder name".into());
+    }
+    let root = JournalRoot::open(journal).map_err(err)?;
+    let relative = PathBuf::from("entities").join(folder).join(STATE);
+    let Some(observed) =
+        solstone_core_journal_io::read_relative_file_bounded(&root, &relative, 16 * 1024 * 1024)
+            .map_err(err)?
+    else {
+        return Ok(None);
+    };
+    let state: FacesState = serde_json::from_slice(&observed.bytes).map_err(err)?;
+    if state.schema_version != 1 {
+        return Err("unsupported face owner-state version".into());
+    }
+    for photo in state
+        .decision
+        .photo
+        .iter()
+        .chain(state.last.iter().filter_map(|u| u.decision.photo.as_ref()))
+    {
+        if !valid_embedding(&photo.face.embedding) || photo.encoder.width != WIDTH {
+            return Err("invalid confirmed face anchor".into());
+        }
+    }
+    Ok(state.decision.photo.map(|photo| photo.jpeg))
 }
 fn apply_rejections(archive: &mut Archive, state: &FacesState) {
     for f in &mut archive.faces {

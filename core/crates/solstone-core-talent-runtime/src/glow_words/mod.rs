@@ -25,7 +25,7 @@ use solstone_core_generate_wire::PRIVATE_GLOW_WORDS_CONTEXT;
 use solstone_core_time::day_key;
 
 use self::context::{
-    OwnerContext, any_hidden_names_damaged, gather_day_context, load_entity_catalog,
+    OwnerContext, gather_day_context, load_entity_catalog, probe_projection_suppressions,
 };
 use self::decay::{ModelDelta, WordsLedger, apply_post_hook};
 use self::store::{
@@ -329,7 +329,7 @@ fn prepare_plan_locked(
         && let Some(ref ledger_day) = ledger.last_tended_day
         && state.last_tended_day.as_deref() < Some(ledger_day.as_str())
     {
-        publish_projection_only(journal, ledger, any_hidden_names_damaged(journal))?;
+        publish_projection_only(journal, ledger, probe_projection_suppressions(journal))?;
         state = WordsState {
             version: 1,
             last_tended_day: Some(ledger_day.clone()),
@@ -505,7 +505,7 @@ fn refresh_day_internal(
                 &next_ledger,
                 OUTCOME_QUIET,
                 publish_lease,
-                catalog.hidden_names_damaged,
+                catalog.suppressions(),
                 checkpoint,
             )? {
                 return Ok(if tended_days.is_empty() {
@@ -612,7 +612,7 @@ fn refresh_day_internal(
             &next_ledger,
             OUTCOME_OK,
             publish_lease,
-            catalog.hidden_names_damaged,
+            catalog.suppressions(),
             checkpoint,
         )? {
             return Ok(if tended_days.is_empty() {

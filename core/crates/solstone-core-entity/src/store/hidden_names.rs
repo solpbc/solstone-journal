@@ -341,6 +341,11 @@ impl HiddenKeys {
         &self.entities
     }
 
+    /// The normalized names the owner hid directly in this facet's `hidden-names.json`.
+    pub fn owner_names(&self) -> &HashSet<String> {
+        &self.owner
+    }
+
     /// Whether the link folder `folder` is marked by a hide.
     pub fn hides_folder(&self, folder: &str) -> bool {
         self.entities.iter().any(|entity| entity.folder == folder)

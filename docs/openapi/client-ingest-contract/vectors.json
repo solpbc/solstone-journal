@@ -260,6 +260,36 @@
         "/items/0/key",
         "/items/1/key"
       ]
+    },
+    {
+      "decision": {
+        "accepted": true,
+        "http_status": 200,
+        "kind": "typed_glow_words"
+      },
+      "fixture_id": "declared.client.glowWords.ok",
+      "id": "client.glowWords.ok",
+      "kind": "declared",
+      "pointers": [
+        "/v",
+        "/rev",
+        "/words/0/kind",
+        "/words/0/photo"
+      ]
+    },
+    {
+      "decision": {
+        "accepted": false,
+        "http_status": 503,
+        "kind": "refusal",
+        "reason_code": "journal_unavailable"
+      },
+      "fixture_id": "declared.client.glowWords.unavailable",
+      "id": "client.glowWords.unavailable",
+      "kind": "declared",
+      "pointers": [
+        "/reason_code"
+      ]
     }
   ]
 }

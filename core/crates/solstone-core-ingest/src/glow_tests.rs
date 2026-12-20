@@ -15,7 +15,11 @@ async fn send_session(
 ) -> (u16, Value) {
     let mut request = Request::builder()
         .uri(format!("/app/devices/ingest/glow/{op}"))
-        .method(if op == "bundle" { "GET" } else { "POST" })
+        .method(if op == "bundle" || op == "words" {
+            "GET"
+        } else {
+            "POST"
+        })
         .header("X-Solstone-Protocol-Version", "3")
         .header(header::CONTENT_TYPE, "application/json")
         .body(Body::from(body.to_owned()))
@@ -28,7 +32,7 @@ async fn send_session(
     request.extensions_mut().insert(access);
     let response = app.clone().oneshot(request).await.unwrap();
     let status = response.status().as_u16();
-    if status == 200 && op == "bundle" {
+    if status == 200 && (op == "bundle" || op == "words") {
         assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store")
     }
     let bytes = to_bytes(response.into_body(), 524288).await.unwrap();
@@ -39,7 +43,7 @@ async fn send_session(
 async fn glow_refuses_unlinked_and_generic_uploads() {
     let dir = root();
     let app = router(dir.path());
-    for op in ["bundle", "part", "finish"] {
+    for op in ["bundle", "words", "part", "finish"] {
         assert_eq!(send(&app, AccessBasis::Localhost, op, "").await.0, 403);
         #[cfg(not(feature = "glow-dev"))]
         assert_eq!(
@@ -2023,5 +2027,785 @@ mod enabled {
         assert_eq!(ok_status, 201, "{ok_body}");
         assert_eq!(ok_body["id"], ok_id);
         assert_eq!(ok_spy.notices.lock().unwrap()[0].source, "watch-glow");
+    }
+
+    async fn get_words_raw(
+        app: &axum::Router,
+        access: AccessBasis,
+        if_none_match: Option<&str>,
+        with_content_type: bool,
+    ) -> (u16, axum::http::HeaderMap, Vec<u8>) {
+        let mut builder = Request::builder()
+            .uri("/app/devices/ingest/glow/words")
+            .method("GET")
+            .header("X-Solstone-Protocol-Version", "3");
+        if with_content_type {
+            builder = builder.header(header::CONTENT_TYPE, "application/json");
+        }
+        if let Some(tag) = if_none_match {
+            builder = builder.header(header::IF_NONE_MATCH, tag);
+        }
+        let mut request = builder.body(Body::empty()).unwrap();
+        request.extensions_mut().insert(access);
+        let response = app.clone().oneshot(request).await.unwrap();
+        let status = response.status().as_u16();
+        let headers = response.headers().clone();
+        let bytes = to_bytes(response.into_body(), 512 * 1024).await.unwrap().to_vec();
+        (status, headers, bytes)
+    }
+
+    fn make_test_jpeg(width: u32, height: u32, seed: u8) -> Vec<u8> {
+        use image::{ImageBuffer, Rgb};
+        let img: ImageBuffer<Rgb<u8>, Vec<u8>> = ImageBuffer::from_fn(width, height, |x, y| {
+            // High-entropy deterministic pixel noise so 96x96 portraits stay near ~6-8 KiB.
+            let mut h = x
+                .wrapping_mul(0x9E37_79B9)
+                .wrapping_add(y.wrapping_mul(0x85EB_CA6B))
+                .wrapping_add(u32::from(seed).wrapping_mul(0xC2B2_AE35));
+            h ^= h >> 16;
+            h = h.wrapping_mul(0x7FEB_352D);
+            h ^= h >> 15;
+            h = h.wrapping_mul(0x846C_A68B);
+            h ^= h >> 16;
+            Rgb([h as u8, (h >> 8) as u8, (h >> 16) as u8])
+        });
+        let mut buf = Vec::new();
+        let mut cursor = std::io::Cursor::new(&mut buf);
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut cursor, 90)
+            .encode(
+                img.as_raw(),
+                width,
+                height,
+                image::ExtendedColorType::Rgb8,
+            )
+            .unwrap();
+        buf
+    }
+
+    fn write_entity_record(root: &Path, folder: &str, identity: Value, personal_facet: bool) {
+        let dir = root.join("entities").join(folder);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("entity.json"), serde_json::to_vec(&identity).unwrap()).unwrap();
+        if personal_facet {
+            let personal_dir = root.join("facets/personal");
+            std::fs::create_dir_all(&personal_dir).unwrap();
+            if !personal_dir.join("facet.json").exists() {
+                std::fs::write(
+                    personal_dir.join("facet.json"),
+                    r#"{"title":"Personal","muted":false}"#,
+                )
+                .unwrap();
+            }
+            let id = identity["id"].as_str().unwrap_or(folder);
+            let link_dir = personal_dir.join("entities").join(folder);
+            std::fs::create_dir_all(&link_dir).unwrap();
+            std::fs::write(
+                link_dir.join("entity.json"),
+                serde_json::to_vec(&json!({"entity_id": id})).unwrap(),
+            )
+            .unwrap();
+        }
+    }
+
+    fn write_confirmed_face(root: &Path, folder: &str, jpeg: Vec<u8>) {
+        use solstone_core_entity::faceprints::{
+            ChosenPhoto, Decision, Encoder, Face, FaceKey, FacesState, Metadata, Source, STATE,
+            WIDTH,
+        };
+        let mut embedding = vec![0.0_f32; WIDTH];
+        embedding[0] = 1.0;
+        let state = FacesState {
+            schema_version: 1,
+            decision: Decision {
+                photo: Some(ChosenPhoto {
+                    face: Face {
+                        embedding,
+                        metadata: Metadata {
+                            schema_version: 1,
+                            key: FaceKey {
+                                day: "20261210".to_owned(),
+                                stream: "photos".to_owned(),
+                                stream_layout: "named".to_owned(),
+                                segment_key: "120000_1".to_owned(),
+                                source_name: "photos".to_owned(),
+                                frame_id: 1,
+                                face_idx: 0,
+                            },
+                            activities: std::collections::BTreeSet::new(),
+                            source: Source::Photo,
+                            label_text: None,
+                            quality: 0.9,
+                            det_score: 0.99,
+                            face_w: 120.0,
+                            category: "photo".to_owned(),
+                            crop: None,
+                            added_at: "2026-12-10T12:00:00Z".to_owned(),
+                            rejected: false,
+                        },
+                    },
+                    encoder: Encoder {
+                        id: "test-enc".to_owned(),
+                        sha256: "a".repeat(64),
+                        width: WIDTH,
+                    },
+                    chosen_at: "2026-12-10T12:05:00Z".to_owned(),
+                    jpeg,
+                }),
+                dismissed_at: None,
+                dismissed_looks: vec![],
+                rejections: vec![],
+            },
+            last: None,
+        };
+        let dir = root.join("entities").join(folder);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(STATE), serde_json::to_vec(&state).unwrap()).unwrap();
+    }
+
+    #[tokio::test]
+    async fn glow_words_wire_shape_etag_corrupt_table_and_bundle_unchanged() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+
+        // Absent words dir -> 200 empty words with ETag + Cache-Control: no-store.
+        let (status, headers, bytes) = get_words_raw(&app, basis(CID_A), None, false).await;
+        assert_eq!(status, 200);
+        assert_eq!(headers[header::CACHE_CONTROL], "no-store");
+        let empty_etag = headers[header::ETAG].to_str().unwrap().to_owned();
+        let body: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(body["v"], 1);
+        assert_eq!(body["words"], json!([]));
+        assert!(body.get("photos").is_none());
+
+        // Conditional GET with matching strong/weak ETag -> 304 Not Modified.
+        for tag in [empty_etag.as_str(), &format!("W/{empty_etag}"), "*"] {
+            let (st, hdrs, b) = get_words_raw(&app, basis(CID_A), Some(tag), true).await;
+            assert_eq!(st, 304);
+            assert!(b.is_empty());
+            assert_eq!(hdrs[header::CACHE_CONTROL], "no-store");
+            assert_eq!(hdrs[header::ETAG].to_str().unwrap(), empty_etag);
+        }
+
+        // Golden fixture matches exact schema and WireWord field-order rev computation.
+        #[derive(serde::Deserialize, serde::Serialize)]
+        struct GoldenWireWord {
+            word: String,
+            kind: String,
+            display: String,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            photo: Option<String>,
+        }
+        let golden = &cases()["typed_words"]["response"];
+        let golden_words: Vec<GoldenWireWord> =
+            serde_json::from_value(golden["words"].clone()).unwrap();
+        let golden_words_bytes = serde_json::to_vec(&golden_words).unwrap();
+        let expected_rev = format!("{:x}", sha2::Sha256::digest(&golden_words_bytes));
+        assert_eq!(golden["rev"].as_str().unwrap(), expected_rev);
+
+        // Corrupt typed.json / missing files table -> 503 journal_unavailable.
+        let words_dir = dir.path().join("config/glow/words");
+        std::fs::create_dir_all(&words_dir).unwrap();
+        assert_eq!(get_words_raw(&app, basis(CID_A), None, false).await.0, 503);
+        let too_many_entries: Vec<Value> = (0..257)
+            .map(|i| json!({"word": format!("w{i:03}"), "display": format!("w{i:03}"), "kind": "theme"}))
+            .collect();
+        for bad in [
+            "{bad json".to_owned(),
+            json!({"v": 2, "entries": []}).to_string(),
+            json!({"v": 1, "entries": too_many_entries}).to_string(),
+            json!({"v": 1, "entries": [{"word": " A", "display": " A", "kind": "theme"}]}).to_string(),
+            json!({"v": 1, "entries": [{"word": "maya", "display": "Maya", "kind": "person"}, {"word": "maya", "display": "Maya", "kind": "person"}]}).to_string(),
+            json!({"v": 1, "entries": [{"word": "a\nb", "display": "a\nb", "kind": "theme"}]}).to_string(),
+            json!({"v": 1, "entries": [{"word": "maya", "display": "Different", "kind": "person"}]}).to_string(),
+            json!({"v": 1, "entries": [{"word": "🌙".repeat(25), "display": "🌙".repeat(25), "kind": "theme"}]}).to_string(),
+            json!({"v": 1, "entries": [{"word": "maya", "display": "Maya", "kind": "bogus"}]}).to_string(),
+            json!({"v": 1, "entries": [{"word": "maya", "display": "Maya", "kind": "person", "entity_id": ""}]}).to_string(),
+            json!({"v": 1, "entries": [{"word": "santa fe", "display": "Santa Fe", "kind": "place", "entity_id": "p1"}]}).to_string(),
+        ] {
+            std::fs::write(words_dir.join("typed.json"), bad).unwrap();
+            assert_eq!(
+                get_words_raw(&app, basis(CID_A), None, false).await.0,
+                503
+            );
+        }
+        // Corrupt Day-0 ledger.json fallback cases -> 503 journal_unavailable.
+        std::fs::remove_file(words_dir.join("typed.json")).unwrap();
+        for bad_ledger in [
+            "{bad ledger".to_owned(),
+            json!({"version": 2, "entries": []}).to_string(),
+            json!({"version": 1, "entries": [{"word": "maya", "kind": "person", "importance": "nan", "days_seen": 1}]}).to_string(),
+            json!({"version": 1, "entries": [{"word": " Bad", "kind": "theme", "importance": 0.5, "days_seen": 1}]}).to_string(),
+            json!({"version": 1, "entries": [{"word": "santa fe", "kind": "place", "importance": 0.5, "days_seen": 1, "entity_id": "p1"}]}).to_string(),
+        ] {
+            std::fs::write(words_dir.join("ledger.json"), bad_ledger).unwrap();
+            assert_eq!(
+                get_words_raw(&app, basis(CID_A), None, false).await.0,
+                503
+            );
+        }
+        std::fs::remove_file(words_dir.join("ledger.json")).unwrap();
+
+        // Valid typed.json covering all 6 internal kinds + confirmed person photo.
+        write_entity_record(
+            dir.path(),
+            "maya-lin",
+            json!({"id": "maya-lin", "name": "Maya Lin", "type": "Person"}),
+            true,
+        );
+        write_confirmed_face(dir.path(), "maya-lin", make_test_jpeg(200, 140, 7));
+        std::fs::write(
+            words_dir.join("current.json"),
+            serde_json::to_vec(&json!(["maya", "santa fe", "cedar boat", "coffee", "rest", "walk"])).unwrap(),
+        )
+        .unwrap();
+        std::fs::write(
+            words_dir.join("typed.json"),
+            serde_json::to_vec(&json!({
+                "v": 1,
+                "entries": [
+                    {"word": "maya", "display": "Maya", "kind": "person", "entity_id": "maya-lin"},
+                    {"word": "santa fe", "display": "Santa Fe", "kind": "place"},
+                    {"word": "cedar boat", "display": "Cedar Boat", "kind": "project"},
+                    {"word": "coffee", "display": "coffee", "kind": "moment"},
+                    {"word": "rest", "display": "rest", "kind": "theme"},
+                    {"word": "walk", "display": "walk", "kind": "health"}
+                ]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let (st_ok, hdrs_ok, body_bytes) = get_words_raw(&app, basis(CID_A), None, true).await;
+        assert_eq!(st_ok, 200);
+        let parsed: Value = serde_json::from_slice(&body_bytes).unwrap();
+        let top_keys: std::collections::BTreeSet<_> =
+            parsed.as_object().unwrap().keys().cloned().collect();
+        assert_eq!(
+            top_keys,
+            ["v", "rev", "words"].into_iter().map(str::to_owned).collect()
+        );
+        let words = parsed["words"].as_array().unwrap();
+        assert_eq!(words.len(), 6);
+        assert_eq!(words[0]["kind"], "person");
+        assert_eq!(words[0]["display"], "Maya");
+        assert!(words[0].get("entity_id").is_none());
+        assert!(words[0].get("importance").is_none());
+        let photo_bytes = STANDARD
+            .decode(words[0]["photo"].as_str().unwrap())
+            .unwrap();
+        assert!((1..=8192).contains(&photo_bytes.len()));
+        let decoded_img = image::load_from_memory(&photo_bytes).unwrap();
+        assert_eq!((decoded_img.width(), decoded_img.height()), (96, 96));
+        assert_eq!(words[1]["kind"], "place");
+        assert_eq!(words[2]["kind"], "project");
+        assert_eq!(words[3]["kind"], "thing");
+        assert_eq!(words[4]["kind"], "thing");
+        assert_eq!(words[5]["kind"], "thing");
+        for w in &words[1..] {
+            assert!(w.get("photo").is_none());
+        }
+
+        // Matching ETag returns 304; mismatched returns 200.
+        let etag_ok = hdrs_ok[header::ETAG].to_str().unwrap().to_owned();
+        assert_eq!(
+            get_words_raw(&app, basis(CID_A), Some(&etag_ok), false).await.0,
+            304
+        );
+        assert_eq!(
+            get_words_raw(&app, basis(CID_A), Some("\"stale\""), false).await.0,
+            200
+        );
+
+        // /bundle MUST remain byte-for-byte unchanged with exact keys {"v","stars","garden","words"}.
+        let (bst, bjson) = send(&app, basis(CID_A), "bundle", "").await;
+        assert_eq!(bst, 200);
+        let bkeys: std::collections::BTreeSet<_> =
+            bjson.as_object().unwrap().keys().cloned().collect();
+        assert_eq!(
+            bkeys,
+            ["v", "stars", "garden", "words"]
+                .into_iter()
+                .map(str::to_owned)
+                .collect()
+        );
+    }
+
+    #[tokio::test]
+    async fn glow_words_live_privacy_day0_merges_budget_and_readonly_single_scan() {
+        let dir = root();
+        std::fs::create_dir_all(dir.path().join("config")).unwrap();
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            r#"{"identity":{"name":"Samantha Lee","preferred":"Sammy"}}"#,
+        )
+        .unwrap();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+
+        // Day-0 fallback from legacy ledger.json (no typed.json, entity_id: None, display: None):
+        // - Unique personal Maya -> upgraded display "Maya" + confirmed photo
+        // - Sole work-only Alex -> stays lowercase with NO photo
+        // - Owner preferred "sammy" -> dropped even without is_principal entity
+        // - Hidden-by-name bare first name "elena" (only "Elena Vance" in hidden-names.json) -> dropped
+        write_entity_record(
+            dir.path(),
+            "maya-lin",
+            json!({"id": "maya-lin", "name": "Maya Lin", "type": "Person"}),
+            true,
+        );
+        write_confirmed_face(dir.path(), "maya-lin", make_test_jpeg(160, 160, 11));
+        write_entity_record(
+            dir.path(),
+            "alex-vc",
+            json!({"id": "alex-vc", "name": "Alex Rivera", "type": "Person", "description": "Institutional investor at a venture capital firm."}),
+            false,
+        );
+        write_confirmed_face(dir.path(), "alex-vc", make_test_jpeg(160, 160, 12));
+        std::fs::create_dir_all(dir.path().join("facets/personal")).unwrap();
+        std::fs::write(
+            dir.path().join("facets/personal/hidden-names.json"),
+            serde_json::to_vec(&json!({"names": [{"name": "Elena Vance", "hidden_at": "2026-12-10T00:00:00Z"}]})).unwrap(),
+        )
+        .unwrap();
+
+        let words_dir = dir.path().join("config/glow/words");
+        std::fs::create_dir_all(&words_dir).unwrap();
+        std::fs::write(
+            words_dir.join("ledger.json"),
+            serde_json::to_vec(&json!({
+                "version": 1,
+                "last_tended_day": "20261210",
+                "entries": [
+                    {"word": "maya", "kind": "person", "importance": 0.9, "first_seen": "20261201", "last_seen": "20261210", "days_seen": 5},
+                    {"word": "alex", "kind": "person", "importance": 0.8, "first_seen": "20261201", "last_seen": "20261210", "days_seen": 4},
+                    {"word": "sammy", "kind": "person", "importance": 0.7, "first_seen": "20261201", "last_seen": "20261210", "days_seen": 3},
+                    {"word": "elena", "kind": "person", "importance": 0.6, "first_seen": "20261201", "last_seen": "20261210", "days_seen": 2}
+                ]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let (st, hdrs_day0, body_day0) = get_words_raw(&app, basis(CID_A), None, false).await;
+        assert_eq!(st, 200);
+        let parsed: Value = serde_json::from_slice(&body_day0).unwrap();
+        let rows = parsed["words"].as_array().unwrap();
+        assert_eq!(rows.len(), 2, "owner and hidden bare first names dropped: {rows:?}");
+        assert_eq!(rows[0]["word"], "maya");
+        assert_eq!(rows[0]["display"], "Maya");
+        assert!(rows[0]["photo"].is_string());
+        assert_eq!(rows[1]["word"], "alex");
+        assert!(rows[1].get("photo").is_none(), "work-only person must never get photo");
+
+        // Turn faces.enabled = false -> Maya stays as word, photo disappears, ETag changes.
+        let etag_with_face = hdrs_day0[header::ETAG].to_str().unwrap().to_owned();
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            r#"{"identity":{"name":"Samantha Lee","preferred":"Sammy"},"faces":{"enabled":false}}"#,
+        )
+        .unwrap();
+        let (st_no_face, hdrs_no_face, body_no_face) =
+            get_words_raw(&app, basis(CID_A), Some(&etag_with_face), false).await;
+        assert_eq!(st_no_face, 200, "turning faces off must invalidate prior ETag");
+        assert_ne!(hdrs_no_face[header::ETAG].to_str().unwrap(), etag_with_face);
+        let parsed_nf: Value = serde_json::from_slice(&body_no_face).unwrap();
+        assert!(parsed_nf["words"][0].get("photo").is_none());
+
+        // Re-enable faces and test live hidden/work place, corrupt places.json, blocked project,
+        // merged entity, deleted entity, and malformed entity.json fail-closed.
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            r#"{"identity":{"name":"Samantha Lee","preferred":"Sammy"},"faces":{"enabled":true}}"#,
+        )
+        .unwrap();
+        write_entity_record(
+            dir.path(),
+            "survivor-nora",
+            json!({"id": "survivor-nora", "name": "Nora Chen", "type": "Person"}),
+            true,
+        );
+        write_confirmed_face(dir.path(), "survivor-nora", make_test_jpeg(160, 160, 21));
+        std::fs::write(
+            dir.path().join("entities/retired.json"),
+            serde_json::to_vec(&json!({
+                "version": 1,
+                "ids": {
+                    "old-nora": {"state": "merged", "dir": "old-nora", "successor": "survivor-nora", "at": "2026-12-10T00:00:00Z"},
+                    "gone-person": {"state": "deleted", "dir": "gone-person", "at": "2026-12-10T00:00:00Z"}
+                }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        write_entity_record(
+            dir.path(),
+            "blocked-proj",
+            json!({"id": "blocked-proj", "name": "Blocked Craft", "type": "Project", "blocked": true}),
+            false,
+        );
+        write_entity_record(
+            dir.path(),
+            "blocked-place",
+            json!({"id": "blocked-place", "name": "Secret Spot", "type": "Place", "blocked": true}),
+            false,
+        );
+        // Word-boundary cue check: "chiropractor" contains substring "actor" but is NOT a media cue.
+        write_entity_record(
+            dir.path(),
+            "chiro-friend",
+            json!({"id": "chiro-friend", "name": "Tessa Quinn", "type": "Person", "description": "Friendly chiropractor and neighbor."}),
+            true,
+        );
+        write_confirmed_face(dir.path(), "chiro-friend", make_test_jpeg(160, 160, 31));
+        std::fs::create_dir_all(dir.path().join("solstone/apps/map")).unwrap();
+        std::fs::write(
+            dir.path().join("solstone/apps/map/places.json"),
+            serde_json::to_vec(&json!({
+                "version": 1,
+                "places": [{
+                    "id": "p1",
+                    "latitude": 35.68,
+                    "longitude": -105.93,
+                    "name": "Downtown Office, Suite 400",
+                    "alias": "work",
+                    "hidden": true
+                }]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        std::fs::write(
+            words_dir.join("typed.json"),
+            serde_json::to_vec(&json!({
+                "v": 1,
+                "entries": [
+                    {"word": "nora", "display": "Nora", "kind": "person", "entity_id": "old-nora"},
+                    {"word": "tessa", "display": "tessa", "kind": "person"},
+                    {"word": "gone", "display": "Gone", "kind": "person", "entity_id": "gone-person"},
+                    {"word": "blocked craft", "display": "Blocked Craft", "kind": "project"},
+                    {"word": "secret spot", "display": "Secret Spot", "kind": "place"},
+                    {"word": "downtown office", "display": "Downtown Office", "kind": "place"},
+                    {"word": "santa fe", "display": "Santa Fe", "kind": "place"},
+                    {"word": "coffee", "display": "coffee", "kind": "moment"}
+                ]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let (st_live, _, body_live) = get_words_raw(&app, basis(CID_A), None, false).await;
+        assert_eq!(st_live, 200);
+        let live_words: Value = serde_json::from_slice(&body_live).unwrap();
+        let live_names: Vec<&str> = live_words["words"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| w["word"].as_str().unwrap())
+            .collect();
+        assert_eq!(live_names, vec!["nora", "tessa", "santa fe", "coffee"]);
+        assert!(
+            live_words["words"][0]["photo"].is_string(),
+            "merged entity must follow live_merge_successor_in to survivor photo"
+        );
+        assert_eq!(live_words["words"][1]["display"], "Tessa");
+        assert!(
+            live_words["words"][1]["photo"].is_string(),
+            "chiropractor must not falsely trigger media cue 'actor'"
+        );
+
+        // Blocking the merge survivor immediately drops "nora".
+        write_entity_record(
+            dir.path(),
+            "survivor-nora",
+            json!({"id": "survivor-nora", "name": "Nora Chen", "type": "Person", "blocked": true}),
+            true,
+        );
+        let (_, _, body_blocked) = get_words_raw(&app, basis(CID_A), None, false).await;
+        let blocked_names: Vec<String> = serde_json::from_slice::<Value>(&body_blocked).unwrap()
+            ["words"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| w["word"].as_str().unwrap().to_owned())
+            .collect();
+        assert_eq!(blocked_names, vec!["tessa", "santa fe", "coffee"]);
+
+        // Corrupt places.json fails closed for Place while keeping Person and Thing.
+        std::fs::write(dir.path().join("solstone/apps/map/places.json"), b"{ bad").unwrap();
+        let (_, _, body_bad_places) = get_words_raw(&app, basis(CID_A), None, false).await;
+        let bad_place_names: Vec<String> =
+            serde_json::from_slice::<Value>(&body_bad_places).unwrap()["words"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|w| w["word"].as_str().unwrap().to_owned())
+                .collect();
+        assert_eq!(bad_place_names, vec!["tessa", "coffee"]);
+    }
+
+    #[tokio::test]
+    async fn glow_words_single_scan_readonly_no_write_and_256k_budget() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        let words_dir = dir.path().join("config/glow/words");
+        std::fs::create_dir_all(&words_dir).unwrap();
+
+        let mut entries = Vec::new();
+        for i in 0..30u8 {
+            let id = format!("person-{i:02}");
+            // 48 UTF-16 code units of 3-byte BMP hiragana (144 UTF-8 bytes) so 256 words + 24
+            // photos exceed 262,144 bytes and genuinely trigger the photo-budget truncation guard.
+            let suffix = format!(
+                "{}{}",
+                char::from_u32(0x3042 + u32::from(i / 10)).unwrap(),
+                char::from_u32(0x3042 + u32::from(i % 10)).unwrap()
+            );
+            let word = format!("{}{suffix}", "あ".repeat(46));
+            write_entity_record(
+                dir.path(),
+                &id,
+                json!({"id": id, "name": word, "type": "Person"}),
+                true,
+            );
+            write_confirmed_face(dir.path(), &id, make_test_jpeg(192, 192, i.wrapping_add(1)));
+            entries.push(json!({
+                "word": word,
+                "display": word,
+                "kind": "person",
+                "entity_id": id,
+            }));
+        }
+        for i in 0..226usize {
+            let suffix = format!(
+                "{}{}{}",
+                char::from_u32(0x3042 + (i / 100) as u32).unwrap(),
+                char::from_u32(0x3042 + ((i / 10) % 10) as u32).unwrap(),
+                char::from_u32(0x3042 + (i % 10) as u32).unwrap()
+            );
+            let label = format!("{}{suffix}", "い".repeat(45));
+            entries.push(json!({
+                "word": label,
+                "display": label,
+                "kind": "moment",
+            }));
+        }
+        std::fs::write(
+            words_dir.join("typed.json"),
+            serde_json::to_vec(&json!({"v": 1, "entries": entries})).unwrap(),
+        )
+        .unwrap();
+
+        // Make person-00 directory read-only on Unix to prove GET never writes photo.jpg.
+        #[cfg(unix)]
+        let ro_dir = {
+            use std::os::unix::fs::PermissionsExt;
+            let p = dir.path().join("entities/person-00");
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o555)).unwrap();
+            p
+        };
+
+        // Call words::serve directly on this thread so thread-local ENTITIES_DIR_LISTINGS
+        // measures the actual listing count (non-vacuous: must equal exactly 1).
+        solstone_core_entity::test_instrumentation::reset_test_counters();
+        let direct_resp = crate::glow::words::serve_for_test(dir.path(), None);
+        let listings = solstone_core_entity::test_instrumentation::entities_dir_listing_count();
+        assert_eq!(direct_resp.status().as_u16(), 200);
+        assert_eq!(
+            listings, 1,
+            "expected exactly one entities/ directory listing, got {listings}"
+        );
+
+        let (st, _, body) = get_words_raw(&app, basis(CID_A), None, false).await;
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&ro_dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+
+        assert_eq!(st, 200);
+        assert!(
+            body.len() <= 256 * 1024,
+            "response exceeded 256 KiB cap: {}",
+            body.len()
+        );
+        assert!(
+            !dir.path().join("entities/person-00/photo.jpg").exists(),
+            "GET /words must never materialize photo.jpg on disk"
+        );
+        let parsed: Value = serde_json::from_slice(&body).unwrap();
+        let photos_count = parsed["words"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|w| w.get("photo").is_some())
+            .count();
+        assert!(
+            photos_count > 0 && photos_count < 24,
+            "256 KiB budget guard must truncate photos before 24; got photos={photos_count} body_len={}",
+            body.len()
+        );
+
+        // Symlinked faces_state.json pointing outside journal must be refused (no photo leaked).
+        #[cfg(unix)]
+        {
+            let outside = tempfile::NamedTempFile::new().unwrap();
+            std::fs::write(
+                outside.path(),
+                std::fs::read(dir.path().join("entities/person-00/faces_state.json")).unwrap(),
+            )
+            .unwrap();
+            let sym_state = dir.path().join("entities/person-01/faces_state.json");
+            std::fs::remove_file(&sym_state).unwrap();
+            std::os::unix::fs::symlink(outside.path(), &sym_state).unwrap();
+            let (st_sym, _, body_sym) = get_words_raw(&app, basis(CID_A), None, false).await;
+            assert_eq!(st_sym, 200);
+            let parsed_sym: Value = serde_json::from_slice(&body_sym).unwrap();
+            let person1_word = entries[1]["word"].as_str().unwrap();
+            let p1 = parsed_sym["words"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|w| w["word"] == person1_word)
+                .unwrap();
+            assert!(
+                p1.get("photo").is_none(),
+                "symlinked faces_state.json must not serve photo"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn glow_words_corrupt_hidden_names_detached_hide_and_malformed_entity_zero_log() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        let words_dir = dir.path().join("config/glow/words");
+        std::fs::create_dir_all(&words_dir).unwrap();
+
+        // Deleted-entity detached_by: "hide" link with no entity.json -> drops bare first name "marcus".
+        let det_link = dir.path().join("facets/personal/entities/marcus-reed");
+        std::fs::create_dir_all(&det_link).unwrap();
+        std::fs::write(
+            dir.path().join("facets/personal/facet.json"),
+            r#"{"title":"Personal","muted":false}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            det_link.join("entity.json"),
+            serde_json::to_vec(&json!({
+                "entity_id": "marcus-reed",
+                "name": "Marcus Reed",
+                "detached": true,
+                "detached_by": "hide"
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        // Mismatched folder vs written entity id with a nameless detached_by: "hide" link
+        // must drop both the person word and its confirmed portrait JPEG.
+        write_entity_record(
+            dir.path(),
+            "mismatched-elena-dir",
+            json!({"id": "written-elena-id", "name": "Elena Park", "type": "Person"}),
+            false,
+        );
+        write_confirmed_face(
+            dir.path(),
+            "mismatched-elena-dir",
+            make_test_jpeg(160, 160, 17),
+        );
+        let elena_hide_link = dir.path().join("facets/personal/entities/written-elena-id");
+        std::fs::create_dir_all(&elena_hide_link).unwrap();
+        std::fs::write(
+            elena_hide_link.join("entity.json"),
+            serde_json::to_vec(&json!({
+                "entity_id": "written-elena-id",
+                "detached": true,
+                "detached_by": "hide"
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        write_entity_record(
+            dir.path(),
+            "maya-lin",
+            json!({"id": "maya-lin", "name": "Maya Lin", "type": "Person"}),
+            true,
+        );
+        std::fs::write(
+            words_dir.join("typed.json"),
+            serde_json::to_vec(&json!({
+                "v": 1,
+                "entries": [
+                    {"word": "marcus", "display": "Marcus", "kind": "person"},
+                    {"word": "elena", "display": "Elena", "kind": "person", "entity_id": "written-elena-id"},
+                    {"word": "maya", "display": "Maya", "kind": "person", "entity_id": "maya-lin"},
+                    {"word": "cedar boat", "display": "Cedar Boat", "kind": "project"},
+                    {"word": "santa fe", "display": "Santa Fe", "kind": "place"},
+                    {"word": "coffee", "display": "coffee", "kind": "moment"}
+                ]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let (st0, _, body0) = get_words_raw(&app, basis(CID_A), None, false).await;
+        assert_eq!(st0, 200);
+        let names0: Vec<String> = serde_json::from_slice::<Value>(&body0).unwrap()["words"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| w["word"].as_str().unwrap().to_owned())
+            .collect();
+        assert_eq!(names0, vec!["maya", "cedar boat", "santa fe", "coffee"]);
+
+        // Corrupt hidden-names.json -> fails closed on Person AND Project while keeping Place and Thing.
+        std::fs::write(dir.path().join("facets/personal/hidden-names.json"), b"{ corrupt").unwrap();
+        let (st1, _, body1) = get_words_raw(&app, basis(CID_A), None, false).await;
+        assert_eq!(st1, 200);
+        let names1: Vec<String> = serde_json::from_slice::<Value>(&body1).unwrap()["words"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| w["word"].as_str().unwrap().to_owned())
+            .collect();
+        assert_eq!(names1, vec!["santa fe", "coffee"]);
+        std::fs::remove_file(dir.path().join("facets/personal/hidden-names.json")).unwrap();
+
+        // Malformed entity.json -> fails closed on Person AND Project, emitting zero slug/word logs.
+        ACTIVITY_LOGGER_INIT.call_once(|| {
+            let _ = log::set_logger(&ACTIVITY_LOGGER);
+            log::set_max_level(log::LevelFilter::Warn);
+        });
+        let log_start = ACTIVITY_LOGGER.messages.lock().unwrap().len();
+        log::warn!("control_glow_words_zero_log_denominator");
+        let bad_dir = dir.path().join("entities/bad_slug_sentinel");
+        std::fs::create_dir_all(&bad_dir).unwrap();
+        std::fs::write(bad_dir.join("entity.json"), b"{ damaged").unwrap();
+        let (st2, _, body2) = get_words_raw(&app, basis(CID_A), None, false).await;
+        assert_eq!(st2, 200);
+        let names2: Vec<String> = serde_json::from_slice::<Value>(&body2).unwrap()["words"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| w["word"].as_str().unwrap().to_owned())
+            .collect();
+        assert_eq!(names2, vec!["santa fe", "coffee"]);
+        let captured = {
+            let guard = ACTIVITY_LOGGER.messages.lock().unwrap();
+            let start = log_start.min(guard.len());
+            guard[start..].join("\n")
+        };
+        assert!(
+            captured.contains("control_glow_words_zero_log_denominator"),
+            "log capture denominator missing: {captured}"
+        );
+        for forbidden in ["bad_slug_sentinel", "maya", "cedar boat", "marcus"] {
+            assert!(
+                !captured.contains(forbidden),
+                "GET /words leaked {forbidden:?} in logs: {captured}"
+            );
+        }
     }
 }

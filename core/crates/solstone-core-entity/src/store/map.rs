@@ -12,7 +12,10 @@ use solstone_core_journal_io::{
 };
 
 use super::error::EntityStoreError;
-use super::identity::{IdentitySnapshot, read_entity_identity, read_entity_identity_at};
+use super::identity::{
+    IdentityObservation, IdentitySnapshot, observe_entity_identity, observe_entity_identity_at,
+    read_entity_identity, read_entity_identity_at,
+};
 
 /// In-memory lookup from effective identity id to its entity directory.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -161,6 +164,62 @@ pub(super) fn identity_groups(
     journal_root: &Path,
 ) -> Result<(IdentityGroups, Vec<IdentityMapLoser>), EntityStoreError> {
     identity_groups_in(journal_root, solstone_core_cli_copy::ENGLISH)
+}
+
+fn observe_contained_entity_identity(
+    journal_root: &Path,
+    entities_dir: &Path,
+    entity_dir: &str,
+) -> Result<IdentityObservation, EntityStoreError> {
+    let rel = format!("entities/{entity_dir}/entity.json");
+    resolve_journal_path(journal_root, &rel)?;
+    match inspect_contained_child_file(entities_dir, entity_dir, "entity.json") {
+        ContainedChildFile::Present(candidate) => {
+            observe_entity_identity_at(&candidate, entity_dir)
+        }
+        ContainedChildFile::Absent => {
+            #[cfg(any(test, feature = "test-hooks"))]
+            super::test_counters::test_instrumentation::increment_identity_read();
+            Ok(IdentityObservation::Absent)
+        }
+        ContainedChildFile::Fallback => observe_entity_identity(journal_root, entity_dir),
+    }
+}
+
+/// Single-pass entity scan that reports whether any folder held a malformed,
+/// unreadable, or path-rejected `entity.json` without logging folder slugs.
+pub(super) fn observe_identity_groups(
+    journal_root: &Path,
+) -> Result<(IdentityGroups, bool), EntityStoreError> {
+    let entities_dir = contained_path(journal_root, "entities")?;
+    #[cfg(any(test, feature = "test-hooks"))]
+    super::test_counters::test_instrumentation::increment_entities_dir_listing();
+    let mut groups = IdentityGroups::new();
+    let mut has_malformed = false;
+    for entry in list_dir_entries(&entities_dir)? {
+        if entry.kind != DirEntryKind::Directory {
+            continue;
+        }
+        let entity_dir = entry.name.to_string_lossy().into_owned();
+        match observe_contained_entity_identity(journal_root, &entities_dir, &entity_dir) {
+            Ok(IdentityObservation::Present(identity)) => groups
+                .entry(identity.entity_id().to_owned())
+                .or_default()
+                .push((entity_dir, identity)),
+            Ok(IdentityObservation::Absent) => {}
+            Ok(IdentityObservation::Malformed(_) | IdentityObservation::Unreadable(_)) | Err(_) => {
+                has_malformed = true;
+            }
+        }
+    }
+    for members in groups.values_mut() {
+        members.sort_by(|(left_dir, left), (right_dir, right)| {
+            source(left)
+                .cmp(&source(right))
+                .then_with(|| left_dir.cmp(right_dir))
+        });
+    }
+    Ok((groups, has_malformed))
 }
 
 fn read_contained_entity_identity(

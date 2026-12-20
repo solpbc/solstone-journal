@@ -2085,6 +2085,122 @@
         "x-capability": "glow"
       }
     },
+    "/app/devices/ingest/glow/words": {
+      "get": {
+        "operationId": "client.glowWords",
+        "description": "Read typed glow words and live-verified confirmed person portrait thumbnails.",
+        "parameters": [
+          {
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "const": 3
+            },
+            "in": "header"
+          },
+          {
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Typed glow words and confirmed person thumbnails",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowTypedWords"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Typed glow words unchanged for the supplied ETag",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "glow_invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "linked_device_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "feature_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "protocol_version_legacy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "journal_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          }
+        },
+        "x-availability": "declared",
+        "x-capability": "glow_typed_words"
+      }
+    },
     "/app/devices/ingest/glow/part": {
       "post": {
         "operationId": "client.glowPart",
@@ -4839,6 +4955,71 @@
           "words"
         ],
         "additionalProperties": false
+      },
+      "GlowWordKind": {
+        "type": "string",
+        "enum": [
+          "person",
+          "place",
+          "project",
+          "thing"
+        ]
+      },
+      "GlowTypedWord": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GlowWordKind"
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "photo": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "minLength": 4
+          }
+        },
+        "required": [
+          "word",
+          "kind",
+          "display"
+        ],
+        "additionalProperties": true
+      },
+      "GlowTypedWords": {
+        "type": "object",
+        "properties": {
+          "v": {
+            "type": "integer",
+            "const": 1
+          },
+          "rev": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlowTypedWord"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "v",
+          "rev",
+          "words"
+        ],
+        "additionalProperties": true
       },
       "GlowPart": {
         "type": "object",
@@ -10054,6 +10235,22 @@
     "admission": "Require glow in capabilities for the current confirmed pairing before sending. Never use generic ingest. Ignore stale responses after a pairing change. On 404 or 405 suspend requests and refresh status. Confirmed absence hides glow and holds the queue. Keep verified offline display on transient failure.",
     "cache": "Fetch on pairing or first availability. Wait one interval after a successful check, including across restarts. On failure retry with backoff on reconnect or owner retry. Verify both original CARs by length and SHA-256 before replacing the cache and at every open. Purge on unlink. Keep undelivered glows for the next confirmed pairing.",
     "words": "Trimmed lowercase fragments without controls. An empty array resets a fresh scene to built-in words. Before the first generation send an empty list. Keep the verified cache on failure.",
+    "typed_words": {
+      "capability": "glow_typed_words",
+      "max_words": 256,
+      "max_word_utf16_units": 48,
+      "max_photos": 24,
+      "max_photo_bytes": 8192,
+      "max_response_bytes": 262144,
+      "portrait_px": 96,
+      "kinds": [
+        "person",
+        "place",
+        "project",
+        "thing"
+      ],
+      "cache": "Require glow_typed_words in capabilities before calling GET /app/devices/ingest/glow/words. Fetch on pairing and at most once per 24 hours after a successful check using If-None-Match. Purge cached words and portraits on unlink or re-pair."
+    },
     "encoding": "UTF-8 JSON with padded standard base64. Use literal slashes. Freeze exact request bytes after close or recovery. Mint one UUIDv4 at open. Send only final text. Never truncate.",
     "timing": "Use the local opening date in opened_at. Floor monotonic elapsed offsets and duration to milliseconds. Retain actual gaps. Voice starts at at_ms and ends at at_ms + floor(samples / 16). Stop before typing or close, before rounding. No overlapping voice or typing. A final frame may share the closing millisecond.",
     "camera": "One upright JPEG per visible lens per elapsed second, indexed by floor(at_ms / 1000). No replacement for missed frames.",
@@ -10279,6 +10476,36 @@
         "reason_code": "feature_unavailable",
         "condition": "disabled"
       }
-    ]
+    ],
+    "typed_words": {
+      "etag": "\"cb746174c6d42978cfc1a322230c055f7c2dd4b4642e23fdde3c22b3bbdfb917\"",
+      "response": {
+        "v": 1,
+        "rev": "cb746174c6d42978cfc1a322230c055f7c2dd4b4642e23fdde3c22b3bbdfb917",
+        "words": [
+          {
+            "word": "maya",
+            "kind": "person",
+            "display": "Maya",
+            "photo": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8A0s8g/9k="
+          },
+          {
+            "word": "santa fe",
+            "kind": "place",
+            "display": "Santa Fe"
+          },
+          {
+            "word": "pottery",
+            "kind": "project",
+            "display": "Pottery"
+          },
+          {
+            "word": "morning coffee",
+            "kind": "thing",
+            "display": "morning coffee"
+          }
+        ]
+      }
+    }
   }
 }

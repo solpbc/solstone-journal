@@ -301,6 +301,69 @@
     },
     {
       "consumer_decision": {
+        "accepted": true
+      },
+      "id": "declared.client.glowWords.ok",
+      "kind": "declared",
+      "payload": {
+        "rev": "cb746174c6d42978cfc1a322230c055f7c2dd4b4642e23fdde3c22b3bbdfb917",
+        "v": 1,
+        "words": [
+          {
+            "display": "Maya",
+            "kind": "person",
+            "photo": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8A0s8g/9k=",
+            "word": "maya"
+          },
+          {
+            "display": "Santa Fe",
+            "kind": "place",
+            "word": "santa fe"
+          },
+          {
+            "display": "Pottery",
+            "kind": "project",
+            "word": "pottery"
+          },
+          {
+            "display": "morning coffee",
+            "kind": "thing",
+            "word": "morning coffee"
+          }
+        ]
+      },
+      "provenance": {
+        "capability": "glow_typed_words",
+        "http_status": 200,
+        "protocol_version": 3
+      },
+      "schema_validation": {
+        "valid": true
+      }
+    },
+    {
+      "consumer_decision": {
+        "accepted": false,
+        "reason_code": "journal_unavailable"
+      },
+      "id": "declared.client.glowWords.unavailable",
+      "kind": "declared",
+      "payload": {
+        "error": "Ingest request failed",
+        "reason_code": "journal_unavailable",
+        "status": "failed"
+      },
+      "provenance": {
+        "http_status": 503,
+        "protocol_version": 3,
+        "reason_code": "journal_unavailable"
+      },
+      "schema_validation": {
+        "valid": true
+      }
+    },
+    {
+      "consumer_decision": {
         "client_class": "delivered"
       },
       "id": "declared.client.ingestUpload.photos.ok",

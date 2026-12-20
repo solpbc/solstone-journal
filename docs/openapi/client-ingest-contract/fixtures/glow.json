@@ -186,5 +186,35 @@
       "status": 404
     }
   ],
-  "schema": "glow.v1"
+  "schema": "glow.v1",
+  "typed_words": {
+    "etag": "\"cb746174c6d42978cfc1a322230c055f7c2dd4b4642e23fdde3c22b3bbdfb917\"",
+    "response": {
+      "rev": "cb746174c6d42978cfc1a322230c055f7c2dd4b4642e23fdde3c22b3bbdfb917",
+      "v": 1,
+      "words": [
+        {
+          "display": "Maya",
+          "kind": "person",
+          "photo": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8A0s8g/9k=",
+          "word": "maya"
+        },
+        {
+          "display": "Santa Fe",
+          "kind": "place",
+          "word": "santa fe"
+        },
+        {
+          "display": "Pottery",
+          "kind": "project",
+          "word": "pottery"
+        },
+        {
+          "display": "morning coffee",
+          "kind": "thing",
+          "word": "morning coffee"
+        }
+      ]
+    }
+  }
 }

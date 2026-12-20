@@ -308,6 +308,7 @@ pub(crate) fn api_router_with_pdf_and_receipts(
     Router::new()
         .route("/app/devices/ingest", post(ingest_upload))
         .route("/app/devices/ingest/glow/bundle", get(glow_request))
+        .route("/app/devices/ingest/glow/words", get(glow_request))
         .route("/app/devices/ingest/glow/part", post(glow_request))
         .route("/app/devices/ingest/glow/finish", post(glow_request))
         .route("/app/devices/ingest/segments/{day}", get(ingest_segments))

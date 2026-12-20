@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-const BUNDLE_SEMVER: &str = "16.4.0";
+const BUNDLE_SEMVER: &str = "16.5.0";
 const BUNDLE_DIRECTORY: &str = "docs/openapi/client-ingest-contract";
 const AUTHORITY_PATH: &str =
     "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json";
@@ -30,12 +30,13 @@ const ARTIFACTS: [&str; 9] = [
     "fixtures/photo-collections.json",
     "consumer-audit.json",
 ];
-const OPERATION_SPECS: [(&str, &str, &str); 17] = [
+const OPERATION_SPECS: [(&str, &str, &str); 18] = [
     (
         "/app/devices/ingest/glow/bundle",
         "get",
         "client.glowBundle",
     ),
+    ("/app/devices/ingest/glow/words", "get", "client.glowWords"),
     ("/app/devices/ingest/glow/part", "post", "client.glowPart"),
     (
         "/app/devices/ingest/glow/finish",
@@ -111,6 +112,9 @@ const OPERATION_SPECS: [(&str, &str, &str); 17] = [
 ];
 const COMPONENT_CLOSURE: &[&str] = &[
     "GlowBundle",
+    "GlowWordKind",
+    "GlowTypedWord",
+    "GlowTypedWords",
     "GlowPart",
     "GlowMedia",
     "GlowWritingChunk",
@@ -503,6 +507,29 @@ fn behavior_vectors() -> Value {
         "kind": "declared",
         "pointers": ["/items/0/key", "/items/1/key"]
     }));
+    vectors.push(json!({
+        "decision": {
+            "accepted": true,
+            "http_status": 200,
+            "kind": "typed_glow_words"
+        },
+        "fixture_id": "declared.client.glowWords.ok",
+        "id": "client.glowWords.ok",
+        "kind": "declared",
+        "pointers": ["/v", "/rev", "/words/0/kind", "/words/0/photo"]
+    }));
+    vectors.push(json!({
+        "decision": {
+            "accepted": false,
+            "http_status": 503,
+            "kind": "refusal",
+            "reason_code": "journal_unavailable"
+        },
+        "fixture_id": "declared.client.glowWords.unavailable",
+        "id": "client.glowWords.unavailable",
+        "kind": "declared",
+        "pointers": ["/reason_code"]
+    }));
     json!({"schema": "solstone.client-ingest-contract-vectors.v2", "vectors": vectors})
 }
 
@@ -695,6 +722,39 @@ fn wire_behavior(authority: &Value) -> Value {
         "provenance":{"http_status":200,"protocol_version":3},
         "consumer_decision":{"accepted":true},
         "schema_validation":{"valid":true}
+    }));
+    fixtures.push(json!({
+        "id": "declared.client.glowWords.ok",
+        "kind": "declared",
+        "payload": authority["x-glow-fixtures"]["typed_words"]["response"],
+        "provenance": {
+            "http_status": 200,
+            "protocol_version": 3,
+            "capability": "glow_typed_words"
+        },
+        "consumer_decision": {
+            "accepted": true
+        },
+        "schema_validation": {"valid": true}
+    }));
+    fixtures.push(json!({
+        "id": "declared.client.glowWords.unavailable",
+        "kind": "declared",
+        "payload": {
+            "status": "failed",
+            "error": "Ingest request failed",
+            "reason_code": "journal_unavailable"
+        },
+        "provenance": {
+            "http_status": 503,
+            "protocol_version": 3,
+            "reason_code": "journal_unavailable"
+        },
+        "consumer_decision": {
+            "accepted": false,
+            "reason_code": "journal_unavailable"
+        },
+        "schema_validation": {"valid": true}
     }));
     fixtures.extend(photos_fixtures(authority));
     json!({"schema": "solstone.client-ingest-contract-fixtures.v2", "fixtures": fixtures})

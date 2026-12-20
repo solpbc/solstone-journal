@@ -5,7 +5,7 @@
 //! talent. Gathers today's human-meaningful evidence in priority order and
 //! appends decayed previous words strictly as reference.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -15,7 +15,7 @@ use solstone_core_entity::hidden_names::{HiddenKeys, facet_hidden_keys};
 use solstone_core_facets::{
     ActivityRecord, ExperienceRecord, activity_value_truthy, calendar_on_day,
     list_declared_facet_names, list_scoped_facet_entities_tolerant_with_resolved_ids,
-    load_activity_records_readable, load_experiences, observe_facet_declaration, read_identity_map,
+    load_activity_records_readable, load_experiences, observe_facet_declaration,
 };
 use solstone_core_format::content::{is_body_record, is_strava_reading};
 use solstone_core_location::accuracy::margin_m;
@@ -25,11 +25,10 @@ use solstone_core_location::places::{Alias as PlaceAlias, PlaceStore};
 use solstone_core_location::projection::{Reach, hidden_reach};
 use solstone_core_segment::{effective_activity_stream, list_segments, owner_deleted};
 
-use crate::experiences::prefilter::OwnerIdentity;
-
 use super::decay::{
-    PRUNE_FLOOR, WordsLedger, decay_score, is_hard_system_token, is_owner_self_name,
-    is_retail_chain_phrase, levenshtein,
+    GENERIC_STOPWORDS, HARD_SYSTEM_TOKENS, PRUNE_FLOOR, UNPEACEFUL_SUBTOKENS, WordsLedger,
+    decay_score, is_hard_system_token, is_owner_self_name, is_retail_chain_phrase,
+    is_valid_wire_word, levenshtein,
 };
 
 pub const MAX_CONTEXT_BYTES: usize = 24_000;
@@ -100,19 +99,50 @@ pub struct OwnerContext {
 impl OwnerContext {
     #[must_use]
     pub fn load(journal: &Path) -> Self {
-        let identity = OwnerIdentity::load(journal);
+        let cfg = solstone_core_journal_config::read_journal_config(journal)
+            .ok()
+            .and_then(|read| read.config)
+            .unwrap_or_default();
+        let ident = cfg.get("identity").and_then(Value::as_object);
+        let cfg_name = ident
+            .and_then(|o| o.get("name"))
+            .and_then(Value::as_str)
+            .and_then(|raw| solstone_core_journal_config::validate_owner_name(raw).ok());
+        let cfg_preferred = ident
+            .and_then(|o| o.get("preferred"))
+            .and_then(Value::as_str)
+            .and_then(|raw| solstone_core_journal_config::validate_owner_name(raw).ok());
+        let cfg_entity = ident
+            .and_then(|o| o.get("entity"))
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+
         let mut owner_names = BTreeSet::new();
         let mut owner_first_names = BTreeSet::new();
-        let mut owner_entity_id = identity.entity_id.clone();
+        let mut owner_entity_id = cfg_entity.unwrap_or_default();
+        let mut principal_name: Option<String> = None;
 
-        for alias in &identity.aliases {
-            let low = alias.trim().to_lowercase();
-            if !low.is_empty() && low != "owner" {
-                owner_names.insert(low);
+        if let Ok((entities, _)) =
+            solstone_core_entity::live_journal_entities_with_malformed_check(journal)
+        {
+            let principals: Vec<&solstone_core_entity::JournalEntity> = entities
+                .iter()
+                .map(|(_, e)| e)
+                .filter(|e| e.is_principal())
+                .collect();
+            if principals.len() == 1 && solstone_core_entity::is_admissible_person(principals[0]) {
+                principal_name = principals[0]
+                    .value
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .and_then(|raw| solstone_core_journal_config::validate_owner_name(raw).ok());
+                if owner_entity_id.is_empty() {
+                    owner_entity_id = principals[0].id.clone();
+                }
             }
-        }
-        if let Ok(entities) = solstone_core_entity::load_all_journal_entities(journal) {
-            for entity in entities.iter().filter(|e| e.is_principal()) {
+            for entity in principals {
                 if owner_entity_id.is_empty() {
                     owner_entity_id = entity.id.clone();
                 }
@@ -136,7 +166,45 @@ impl OwnerContext {
             }
         }
 
-        for candidate in [identity.preferred.as_str(), identity.full_name.as_str()] {
+        let full_name = cfg_name
+            .or(principal_name)
+            .or_else(|| cfg_preferred.clone())
+            .unwrap_or_default();
+        let preferred = cfg_preferred
+            .or_else(|| {
+                full_name
+                    .split_whitespace()
+                    .next()
+                    .and_then(|raw| solstone_core_journal_config::validate_owner_name(raw).ok())
+            })
+            .or_else(|| (!full_name.is_empty()).then(|| full_name.clone()))
+            .unwrap_or_default();
+
+        for raw in [full_name.as_str(), preferred.as_str()] {
+            let low = raw.trim().to_lowercase();
+            if !low.is_empty() && low != "owner" {
+                owner_names.insert(low);
+            }
+        }
+        if let Some(first) = full_name.split_whitespace().next() {
+            let low = first.trim().to_lowercase();
+            if !low.is_empty() && low != "owner" {
+                owner_names.insert(low);
+            }
+        }
+        if let Some(extra) = ident
+            .and_then(|o| o.get("aliases"))
+            .and_then(Value::as_array)
+        {
+            for item in extra.iter().filter_map(Value::as_str) {
+                let low = item.trim().to_lowercase();
+                if !low.is_empty() && low != "owner" {
+                    owner_names.insert(low);
+                }
+            }
+        }
+
+        for candidate in [preferred.as_str(), full_name.as_str()] {
             if let Some(first) = candidate.split_whitespace().next() {
                 let low = first.trim().to_lowercase();
                 if low != "owner" && low.chars().count() >= 5 {
@@ -151,7 +219,7 @@ impl OwnerContext {
         }
 
         Self {
-            display_name: identity.full_name,
+            display_name: full_name,
             owner_entity_id,
             owner_names,
             owner_first_names,
@@ -170,12 +238,57 @@ pub struct EntityCatalog {
     pub ambiguous_first_names: BTreeSet<String>,
     pub hidden_keys: Vec<HiddenKeys>,
     pub hidden_names_damaged: bool,
+    pub entities_damaged: bool,
+    pub hidden_places_damaged: bool,
+    pub hidden_or_work_places: BTreeSet<String>,
+    /// Uniquely bound eligible personal `Person` entities: normalized lowercase
+    /// word (full name or unambiguous personal first name) -> `(entity_id, display)`.
+    pub unique_person_entities: BTreeMap<String, (String, String)>,
+    /// Eligible personal `Project` entities: normalized lowercase name -> `(display, short_desc)`.
+    pub personal_projects: BTreeMap<String, (String, String)>,
+    /// Canonical display casing for eligible non-person entities and named places.
+    pub entity_display_names: BTreeMap<String, String>,
 }
 
 impl EntityCatalog {
     #[must_use]
     pub(crate) fn is_hidden_name(&self, name: &str) -> bool {
         self.hidden_keys.iter().any(|keys| keys.is_hidden(name))
+    }
+
+    #[must_use]
+    pub(crate) fn is_hidden_entity(&self, id: &str, folder: &str) -> bool {
+        self.hidden_keys.iter().any(|keys| {
+            keys.is_hidden(id)
+                || keys
+                    .entities()
+                    .iter()
+                    .any(|hidden| hidden.id == id || hidden.folder == folder)
+        })
+    }
+
+    #[must_use]
+    pub(crate) fn suppress_persons(&self) -> bool {
+        self.hidden_names_damaged || self.entities_damaged
+    }
+
+    #[must_use]
+    pub(crate) fn suppress_projects(&self) -> bool {
+        self.hidden_names_damaged || self.entities_damaged
+    }
+
+    #[must_use]
+    pub(crate) fn suppress_places(&self) -> bool {
+        self.hidden_places_damaged
+    }
+
+    #[must_use]
+    pub(crate) fn suppressions(&self) -> super::decay::ProjectionSuppressions {
+        super::decay::ProjectionSuppressions {
+            persons: self.suppress_persons(),
+            projects: self.suppress_projects(),
+            places: self.suppress_places(),
+        }
     }
 }
 
@@ -276,19 +389,102 @@ pub(crate) fn unmuted_facets(journal: &Path) -> Vec<String> {
 }
 
 pub(crate) fn any_hidden_names_damaged(journal: &Path) -> bool {
+    let declared = match list_declared_facet_names(journal) {
+        Ok(names) => names,
+        Err(_) => return true,
+    };
     let mut hidden_facets = BTreeSet::new();
     hidden_facets.insert("personal".to_owned());
-    for fac in unmuted_facets(journal) {
-        hidden_facets.insert(fac);
+    for facet in declared {
+        if facet == "bluesky" {
+            continue;
+        }
+        match observe_facet_declaration(journal, &facet) {
+            Ok(Some(decl)) if decl.muted == Some(true) => continue,
+            Ok(_) => {
+                hidden_facets.insert(facet);
+            }
+            Err(_) => return true,
+        }
     }
     hidden_facets
         .iter()
         .any(|fac| facet_hidden_keys(journal, fac).is_err())
 }
 
+pub(crate) fn any_entities_damaged(journal: &Path) -> bool {
+    match solstone_core_entity::live_journal_entities_with_malformed_check(journal) {
+        Ok((_, has_malformed)) => has_malformed,
+        Err(_) => true,
+    }
+}
+
+pub(crate) fn any_hidden_places_damaged(journal: &Path) -> bool {
+    PlaceStore::read_strict(journal).is_err()
+}
+
+pub(crate) fn probe_projection_suppressions(
+    journal: &Path,
+) -> super::decay::ProjectionSuppressions {
+    let hidden_or_entities = any_hidden_names_damaged(journal) || any_entities_damaged(journal);
+    super::decay::ProjectionSuppressions {
+        persons: hidden_or_entities,
+        projects: hidden_or_entities,
+        places: any_hidden_places_damaged(journal),
+    }
+}
+
+fn is_eligible_project_word(canon: &str, blocked: &BTreeSet<String>) -> bool {
+    if !is_valid_wire_word(canon) {
+        return false;
+    }
+    let words: Vec<&str> = canon.split_whitespace().collect();
+    if words.is_empty() || words.len() > 2 {
+        return false;
+    }
+    if HARD_SYSTEM_TOKENS.contains(&canon)
+        || GENERIC_STOPWORDS.contains(&canon)
+        || is_retail_chain_phrase(canon)
+        || blocked.contains(canon)
+    {
+        return false;
+    }
+    !canon
+        .split(|c: char| c.is_whitespace() || c == '-')
+        .filter(|t| !t.is_empty())
+        .any(|tok| {
+            HARD_SYSTEM_TOKENS.contains(&tok)
+                || UNPEACEFUL_SUBTOKENS.contains(&tok)
+                || blocked.contains(tok)
+        })
+}
+
 pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalog {
-    let facet_names = unmuted_facets(journal);
     let mut catalog = EntityCatalog::default();
+    let facet_names = match list_declared_facet_names(journal) {
+        Ok(names) => {
+            let mut out = Vec::new();
+            for facet in names {
+                if facet == "bluesky" {
+                    continue;
+                }
+                match observe_facet_declaration(journal, &facet) {
+                    Ok(Some(decl)) if decl.muted == Some(true) => continue,
+                    Ok(_) => out.push(facet),
+                    Err(_) => {
+                        log::warn!("glow words: facet declaration unreadable");
+                        catalog.hidden_names_damaged = true;
+                    }
+                }
+            }
+            out
+        }
+        Err(_) => {
+            log::warn!("glow words: facet list unreadable");
+            catalog.hidden_names_damaged = true;
+            Vec::new()
+        }
+    };
 
     let mut hidden_facets = BTreeSet::new();
     hidden_facets.insert("personal".to_owned());
@@ -305,59 +501,107 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
         }
     }
 
-    let entities = match solstone_core_entity::load_all_journal_entities(journal) {
-        Ok(entities) => entities,
-        Err(_) => {
-            log::warn!("glow words: entity catalog unreadable");
-            return catalog;
-        }
-    };
-
-    let mut facet_descs_by_id: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
-    let mut personal_attached_ids: BTreeSet<String> = BTreeSet::new();
-    match read_identity_map(journal) {
-        Ok(identity_map) => {
-            for fac in &facet_names {
-                match list_scoped_facet_entities_tolerant_with_resolved_ids(
-                    journal,
-                    fac,
-                    false,
-                    false,
-                    &identity_map.resolved,
-                ) {
-                    Ok(scoped_list) => {
-                        for scoped in scoped_list {
-                            if fac == "personal" {
-                                personal_attached_ids.insert(scoped.entity_id.clone());
-                            }
-                            if let Some(fdesc) = scoped
-                                .relationship
-                                .get("description")
-                                .and_then(Value::as_str)
-                            {
-                                let t = fdesc.trim();
-                                if !t.is_empty() {
-                                    facet_descs_by_id
-                                        .entry(scoped.entity_id)
-                                        .or_default()
-                                        .push((fac.clone(), t.to_owned()));
-                                }
+    match PlaceStore::read_strict(journal) {
+        Ok(store) => {
+            for place in &store.places {
+                if place.hidden || place.alias == Some(PlaceAlias::Work) {
+                    for raw in [place.name.as_deref(), place.owner_name().as_deref()]
+                        .into_iter()
+                        .flatten()
+                    {
+                        let trimmed = raw.trim();
+                        if !trimmed.is_empty() {
+                            catalog.hidden_or_work_places.insert(trimmed.to_lowercase());
+                            if let Some(cl) = clean_location_label(trimmed) {
+                                catalog.hidden_or_work_places.insert(cl.to_lowercase());
                             }
                         }
                     }
-                    Err(_) => {
-                        log::warn!("glow words: facet entity links unreadable");
+                } else if !place.dormant
+                    && let Some(name) = place.name.as_deref()
+                {
+                    let trimmed = name.trim();
+                    if !trimmed.is_empty() {
+                        catalog
+                            .entity_display_names
+                            .entry(trimmed.to_lowercase())
+                            .or_insert_with(|| trimmed.to_owned());
+                        if let Some(cl) = clean_location_label(trimmed) {
+                            catalog
+                                .entity_display_names
+                                .entry(cl.to_lowercase())
+                                .or_insert(cl);
+                        }
                     }
                 }
             }
         }
         Err(_) => {
-            log::warn!("glow words: entity identity map unreadable");
+            log::warn!("glow words: places store unreadable");
+            catalog.hidden_places_damaged = true;
+        }
+    }
+
+    let entities_with_folders =
+        match solstone_core_entity::live_journal_entities_with_malformed_check(journal) {
+            Ok((entities, has_malformed)) => {
+                if has_malformed {
+                    log::warn!("glow words: malformed entity identity detected");
+                    catalog.entities_damaged = true;
+                }
+                entities
+            }
+            Err(_) => {
+                log::warn!("glow words: entity catalog unreadable");
+                catalog.entities_damaged = true;
+                return catalog;
+            }
+        };
+
+    let resolved_ids: HashMap<String, String> = entities_with_folders
+        .iter()
+        .map(|(folder, entity)| (entity.id.clone(), folder.clone()))
+        .collect();
+
+    let mut facet_descs_by_id: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    let mut personal_attached_ids: BTreeSet<String> = BTreeSet::new();
+    for fac in &facet_names {
+        match list_scoped_facet_entities_tolerant_with_resolved_ids(
+            journal,
+            fac,
+            false,
+            false,
+            &resolved_ids,
+        ) {
+            Ok(scoped_list) => {
+                for scoped in scoped_list {
+                    if fac == "personal" {
+                        personal_attached_ids.insert(scoped.entity_id.clone());
+                    }
+                    if let Some(fdesc) = scoped
+                        .relationship
+                        .get("description")
+                        .and_then(Value::as_str)
+                    {
+                        let t = fdesc.trim();
+                        if !t.is_empty() {
+                            facet_descs_by_id
+                                .entry(scoped.entity_id)
+                                .or_default()
+                                .push((fac.clone(), t.to_owned()));
+                        }
+                    }
+                }
+            }
+            Err(_) => {
+                log::warn!("glow words: facet entity links unreadable");
+            }
         }
     }
 
     struct EntityRecord {
         id: String,
+        folder: String,
         name: String,
         etype: String,
         canon: String,
@@ -371,9 +615,9 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
     }
 
     let mut entity_richness: BTreeMap<String, usize> = BTreeMap::new();
-    let mut records = Vec::with_capacity(entities.len());
+    let mut records = Vec::with_capacity(entities_with_folders.len());
 
-    for entity in entities {
+    for (folder, entity) in entities_with_folders {
         let name = entity
             .value
             .get("name")
@@ -422,6 +666,7 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
 
         records.push(EntityRecord {
             id: entity.id.clone(),
+            folder,
             name,
             etype,
             canon,
@@ -435,7 +680,36 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
         });
     }
 
+    // Collision denominator across ALL live non-blocked, non-owner Person entities
+    // (including work-only and media persons) so we never misbind a shared name.
+    let mut all_live_person_full_ids: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut all_live_person_first_ids: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for rec in &records {
+        let is_owner_entity = rec.is_principal
+            || (!owner.owner_entity_id.is_empty() && rec.id == owner.owner_entity_id);
+        if rec.etype == "Person" && !rec.is_blocked && !is_owner_entity {
+            all_live_person_full_ids
+                .entry(rec.canon.clone())
+                .or_default()
+                .insert(rec.id.clone());
+            if let Some(first) = rec.name.split_whitespace().next() {
+                all_live_person_first_ids
+                    .entry(first.to_lowercase())
+                    .or_default()
+                    .insert(rec.id.clone());
+            }
+        }
+    }
+
     let mut first_name_fulls: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    struct BindablePerson {
+        id: String,
+        name: String,
+        canon: String,
+        has_personal_attach: bool,
+    }
+    let mut bindable_persons: Vec<BindablePerson> = Vec::new();
+    let mut candidate_projects: Vec<(String, String, String)> = Vec::new();
 
     for rec in records {
         let is_media = MEDIA_PUBLIC_ENTITY_RE.is_match(&rec.combined_desc);
@@ -445,6 +719,7 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
             && !rec.has_personal_attach
             && WORK_ONLY_PERSON_RE.is_match(&rec.combined_desc);
         let is_hidden_in_facet = catalog.is_hidden_name(&rec.name)
+            || catalog.is_hidden_entity(&rec.id, &rec.folder)
             || rec.akas.iter().any(|aka| catalog.is_hidden_name(aka));
 
         if rec.is_blocked || is_hidden_in_facet || is_media || is_work_org || is_work_only_person {
@@ -515,6 +790,28 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
                     .entry(first)
                     .or_insert_with(|| (rec.name.clone(), short_desc));
             }
+            bindable_persons.push(BindablePerson {
+                id: rec.id,
+                name: rec.name,
+                canon: rec.canon,
+                has_personal_attach: rec.has_personal_attach,
+            });
+        } else if rec.etype == "Project"
+            && rec.has_personal_attach
+            && !OPS_STRESS_ACTIVITY_RE.is_match(&rec.combined_desc)
+        {
+            let short_src = if !rec.personal_desc.is_empty() {
+                rec.personal_desc.as_str()
+            } else {
+                rec.combined_desc.as_str()
+            };
+            let short_desc = truncate_chars_ellipsis(short_src, 130);
+            candidate_projects.push((rec.canon, rec.name, short_desc));
+        } else if rec.etype == "Place" {
+            catalog
+                .entity_display_names
+                .entry(rec.canon)
+                .or_insert(rec.name);
         }
     }
 
@@ -526,6 +823,58 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
     for first in &catalog.ambiguous_first_names {
         catalog.person_descs.remove(first);
     }
+
+    if !catalog.suppress_persons() {
+        for person in bindable_persons {
+            if all_live_person_full_ids
+                .get(&person.canon)
+                .is_some_and(|ids| ids.len() == 1)
+                && !is_owner_self_name(&person.canon, owner, &catalog.distinct_other_persons)
+            {
+                let parts: Vec<&str> = person.name.split_whitespace().collect();
+                if parts.len() >= 2 {
+                    catalog.unique_person_entities.insert(
+                        person.canon.clone(),
+                        (person.id.clone(), person.name.clone()),
+                    );
+                    let first_raw = parts[0];
+                    let first = first_raw.to_lowercase();
+                    if person.has_personal_attach
+                        && all_live_person_first_ids
+                            .get(&first)
+                            .is_some_and(|ids| ids.len() == 1)
+                        && !catalog.ambiguous_first_names.contains(&first)
+                        && !is_owner_self_name(&first, owner, &catalog.distinct_other_persons)
+                    {
+                        catalog
+                            .unique_person_entities
+                            .insert(first, (person.id.clone(), first_raw.to_owned()));
+                    }
+                } else if person.has_personal_attach
+                    && all_live_person_first_ids
+                        .get(&person.canon)
+                        .is_some_and(|ids| ids.len() == 1)
+                {
+                    catalog.unique_person_entities.insert(
+                        person.canon.clone(),
+                        (person.id.clone(), person.name.clone()),
+                    );
+                }
+            }
+        }
+    }
+
+    if !catalog.suppress_projects() {
+        for (canon, name, short_desc) in candidate_projects {
+            if is_eligible_project_word(&canon, &catalog.blocked_entities) {
+                catalog
+                    .personal_projects
+                    .insert(canon.clone(), (name.clone(), short_desc));
+                catalog.entity_display_names.insert(canon, name);
+            }
+        }
+    }
+
     for (al, canon) in &catalog.alias_map {
         catalog
             .rev_aliases
@@ -896,6 +1245,7 @@ fn compose_sections(
     photo_lines: &[String],
     personal_live: &[String],
     creative_moments: &[String],
+    project_lines: &[String],
     all_places: &[String],
     people_lines: &[String],
     active_lines: &[String],
@@ -936,6 +1286,12 @@ fn compose_sections(
         today_sections.push(format!(
             "## Creative & Community Moments Today\n{}",
             creative_moments.join("\n")
+        ));
+    }
+    if !project_lines.is_empty() {
+        today_sections.push(format!(
+            "## Projects Alive Today\n{}",
+            project_lines.join("\n")
         ));
     }
     if !all_places.is_empty() {
@@ -1206,7 +1562,7 @@ pub fn gather_day_context(
         let is_personal_live = fac == "personal" && !is_meeting_or_work_call;
 
         if is_personal_live
-            && !catalog.hidden_names_damaged
+            && !catalog.suppress_persons()
             && let Some(parts) = act.get("participation").and_then(Value::as_array)
         {
             for p in parts {
@@ -1269,24 +1625,65 @@ pub fn gather_day_context(
         }
     }
 
-    let source_places = if !exp_places.is_empty() {
-        exp_places
-    } else {
-        gather_fallback_location_places(journal, day, &catalog.blocked_entities)
-    };
     let mut all_places: Vec<String> = Vec::new();
-    for place in source_places {
-        let low = place.to_lowercase();
-        if !place.is_empty()
-            && !all_places
-                .iter()
-                .any(|existing| existing.eq_ignore_ascii_case(&place))
-            && !catalog.blocked_entities.contains(&low)
-            && !is_retail_chain_phrase(&low)
-        {
-            all_places.push(place);
-            if all_places.len() >= 5 {
-                break;
+    if !catalog.suppress_places() {
+        let source_places = if !exp_places.is_empty() {
+            exp_places
+        } else {
+            gather_fallback_location_places(journal, day, &catalog.blocked_entities)
+        };
+        for place in source_places {
+            let low = place.to_lowercase();
+            if !place.is_empty()
+                && !all_places
+                    .iter()
+                    .any(|existing| existing.eq_ignore_ascii_case(&place))
+                && !catalog.blocked_entities.contains(&low)
+                && !catalog.hidden_or_work_places.contains(&low)
+                && !is_retail_chain_phrase(&low)
+            {
+                all_places.push(place);
+                if all_places.len() >= 5 {
+                    break;
+                }
+            }
+        }
+    }
+
+    let mut project_lines: Vec<String> = Vec::new();
+    if !catalog.suppress_projects() && !catalog.personal_projects.is_empty() {
+        let mut personal_haystack = String::new();
+        for slice in [
+            glow_lines.as_slice(),
+            exps.as_slice(),
+            personal_live.as_slice(),
+            creative_moments.as_slice(),
+            cal_events.as_slice(),
+            photo_lines.as_slice(),
+        ] {
+            for line in slice {
+                personal_haystack.push_str(&line.to_lowercase());
+                personal_haystack.push('\n');
+            }
+        }
+        if !personal_haystack.is_empty() {
+            for (canon, (disp, desc)) in &catalog.personal_projects {
+                let mentioned = super::decay::contains_word_bounded(&personal_haystack, canon)
+                    || catalog.rev_aliases.get(canon).is_some_and(|aliases| {
+                        aliases
+                            .iter()
+                            .any(|al| super::decay::contains_word_bounded(&personal_haystack, al))
+                    });
+                if mentioned {
+                    if desc.is_empty() {
+                        project_lines.push(format!("- {disp}"));
+                    } else {
+                        project_lines.push(format!("- {disp}: {desc}"));
+                    }
+                    if project_lines.len() >= 6 {
+                        break;
+                    }
+                }
             }
         }
     }
@@ -1387,7 +1784,19 @@ pub fn gather_day_context(
         .entries
         .iter()
         .filter_map(|entry| {
-            if catalog.hidden_names_damaged && entry.kind == super::decay::WordKind::Person {
+            if catalog.suppress_persons() && entry.kind == super::decay::WordKind::Person {
+                return None;
+            }
+            if catalog.suppress_projects() && entry.kind == super::decay::WordKind::Project {
+                return None;
+            }
+            if catalog.suppress_places() && entry.kind == super::decay::WordKind::Place {
+                return None;
+            }
+            if !catalog.suppress_places()
+                && entry.kind == super::decay::WordKind::Place
+                && catalog.hidden_or_work_places.contains(&entry.word)
+            {
                 return None;
             }
             let sc = decay_score(entry.importance, entry.days_seen, delta_days);
@@ -1438,14 +1847,15 @@ pub fn gather_day_context(
         &photo_lines,
         &personal_live,
         &creative_moments,
+        &project_lines,
         &all_places,
         &people_lines,
         &active_lines,
         &fading_lines,
     );
 
-    // Deterministic trimming ladder: keeps Glow captures, Body/Health, Places,
-    // People, and top Active ledger words intact while staying <= 24,000 bytes.
+    // Deterministic trimming ladder: keeps Glow captures, Body/Health, Projects,
+    // Places, People, and top Active ledger words intact while staying <= 24,000 bytes.
     if full_ctx.len() > MAX_CONTEXT_BYTES {
         creative_moments.truncate(2);
         personal_live.truncate(8);
@@ -1462,6 +1872,7 @@ pub fn gather_day_context(
             &photo_lines,
             &personal_live,
             &creative_moments,
+            &project_lines,
             &all_places,
             &people_lines,
             &active_lines,
@@ -1486,6 +1897,7 @@ pub fn gather_day_context(
             &photo_lines,
             &personal_live,
             &creative_moments,
+            &project_lines,
             &all_places,
             &people_lines,
             &active_lines,
@@ -1508,6 +1920,7 @@ pub fn gather_day_context(
             &photo_lines,
             &personal_live,
             &creative_moments,
+            &project_lines,
             &all_places,
             &people_lines,
             &active_lines,
@@ -1526,6 +1939,7 @@ pub fn gather_day_context(
             &photo_lines,
             &personal_live,
             &creative_moments,
+            &project_lines,
             &all_places,
             &people_lines,
             &active_lines,
@@ -1545,6 +1959,7 @@ pub fn gather_day_context(
             &photo_lines,
             &personal_live,
             &creative_moments,
+            &project_lines,
             &all_places,
             &people_lines,
             &active_lines,

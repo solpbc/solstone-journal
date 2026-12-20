@@ -1816,6 +1816,71 @@
         ],
         "type": "object"
       },
+      "GlowTypedWord": {
+        "additionalProperties": true,
+        "properties": {
+          "display": {
+            "maxLength": 48,
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GlowWordKind"
+          },
+          "photo": {
+            "contentEncoding": "base64",
+            "minLength": 4,
+            "type": "string"
+          },
+          "word": {
+            "maxLength": 48,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "kind",
+          "display"
+        ],
+        "type": "object"
+      },
+      "GlowTypedWords": {
+        "additionalProperties": true,
+        "properties": {
+          "rev": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "type": "integer"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/GlowTypedWord"
+            },
+            "maxItems": 256,
+            "minItems": 0,
+            "type": "array"
+          }
+        },
+        "required": [
+          "v",
+          "rev",
+          "words"
+        ],
+        "type": "object"
+      },
+      "GlowWordKind": {
+        "enum": [
+          "person",
+          "place",
+          "project",
+          "thing"
+        ],
+        "type": "string"
+      },
       "GlowWriting": {
         "additionalProperties": false,
         "properties": {
@@ -2847,7 +2912,7 @@
   "info": {
     "description": "Linked-device ingest. Check capabilities before calling declared operations.",
     "title": "Linked-device v3 ingest client contract",
-    "version": "16.4.0",
+    "version": "16.5.0",
     "x-generated": true,
     "x-generated-by": "solstone-core-repository-contracts"
   },
@@ -5018,6 +5083,122 @@
         "x-capability": "glow"
       }
     },
+    "/app/devices/ingest/glow/words": {
+      "get": {
+        "description": "Read typed glow words and live-verified confirmed person portrait thumbnails.",
+        "operationId": "client.glowWords",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowTypedWords"
+                }
+              }
+            },
+            "description": "Typed glow words and confirmed person thumbnails",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Typed glow words unchanged for the supplied ETag",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "glow_invalid"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "linked_device_required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "feature_unavailable"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "protocol_version_legacy"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "journal_unavailable"
+          }
+        },
+        "x-availability": "declared",
+        "x-capability": "glow_typed_words"
+      }
+    },
     "/app/devices/ingest/obsidian/vaults": {
       "get": {
         "description": "Synced Obsidian vaults from other currently paired devices. Device names reflect owner renames. A device that declares Obsidian off is omitted. Each listed vault has a real sync time.",
@@ -5219,6 +5400,22 @@
     "stage_idle_hours": 24,
     "status": "/api/system/status",
     "timing": "Use the local opening date in opened_at. Floor monotonic elapsed offsets and duration to milliseconds. Retain actual gaps. Voice starts at at_ms and ends at at_ms + floor(samples / 16). Stop before typing or close, before rounding. No overlapping voice or typing. A final frame may share the closing millisecond.",
+    "typed_words": {
+      "cache": "Require glow_typed_words in capabilities before calling GET /app/devices/ingest/glow/words. Fetch on pairing and at most once per 24 hours after a successful check using If-None-Match. Purge cached words and portraits on unlink or re-pair.",
+      "capability": "glow_typed_words",
+      "kinds": [
+        "person",
+        "place",
+        "project",
+        "thing"
+      ],
+      "max_photo_bytes": 8192,
+      "max_photos": 24,
+      "max_response_bytes": 262144,
+      "max_word_utf16_units": 48,
+      "max_words": 256,
+      "portrait_px": 96
+    },
     "voice": {
       "channels": 1,
       "container": "WAV",

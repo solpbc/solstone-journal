@@ -22,7 +22,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["theme", "moment", "person", "place", "health"],
+            "enum": ["theme", "moment", "person", "place", "project", "health"],
             "description": "Semantic category for balanced tending and evaluation."
           }
         }

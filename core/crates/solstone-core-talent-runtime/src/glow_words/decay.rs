@@ -318,7 +318,18 @@ pub enum WordKind {
     Moment,
     Person,
     Place,
+    Project,
     Health,
+}
+
+/// Wire category exposed on `GET /app/devices/ingest/glow/words`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WireWordKind {
+    Person,
+    Place,
+    Project,
+    Thing,
 }
 
 impl WordKind {
@@ -329,7 +340,18 @@ impl WordKind {
             Self::Moment => "moment",
             Self::Person => "person",
             Self::Place => "place",
+            Self::Project => "project",
             Self::Health => "health",
+        }
+    }
+
+    #[must_use]
+    pub const fn wire_kind(self) -> WireWordKind {
+        match self {
+            Self::Person => WireWordKind::Person,
+            Self::Place => WireWordKind::Place,
+            Self::Project => WireWordKind::Project,
+            Self::Theme | Self::Moment | Self::Health => WireWordKind::Thing,
         }
     }
 }
@@ -379,6 +401,32 @@ pub struct LedgerEntry {
     pub days_seen: u32,
     #[serde(default)]
     pub history: Vec<HistoryEvent>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entity_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TypedWordEntry {
+    pub word: String,
+    pub display: String,
+    pub kind: WordKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entity_id: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TypedWordsProjection {
+    pub v: u32,
+    pub entries: Vec<TypedWordEntry>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ProjectionSuppressions {
+    pub persons: bool,
+    pub projects: bool,
+    pub places: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -626,12 +674,134 @@ pub fn is_grounded_in_today(
     false
 }
 
-fn is_valid_wire_word(word: &str) -> bool {
+pub(crate) fn is_valid_wire_word(word: &str) -> bool {
     !word.is_empty()
         && word.trim() == word
         && !word.chars().any(char::is_control)
         && word.encode_utf16().count() <= MAX_WORD_UTF16_UNITS
         && word.to_lowercase() == word
+}
+
+fn is_all_caps_shouting(text: &str) -> bool {
+    let mut alpha = 0usize;
+    let mut has_lower = false;
+    for ch in text.chars() {
+        if ch.is_alphabetic() {
+            alpha += 1;
+            if ch.is_lowercase() {
+                has_lower = true;
+            }
+        }
+    }
+    alpha > 1 && !has_lower
+}
+
+pub(crate) fn is_valid_display_for_word(display: &str, word: &str) -> bool {
+    !display.is_empty()
+        && display.trim() == display
+        && !display.chars().any(char::is_control)
+        && display.encode_utf16().count() <= MAX_WORD_UTF16_UNITS
+        && display.to_lowercase() == word
+        && !is_all_caps_shouting(display)
+}
+
+fn trim_edge_punct(raw: &str) -> &str {
+    raw.trim_matches(|c: char| {
+        matches!(
+            c,
+            '.' | ','
+                | ';'
+                | ':'
+                | '!'
+                | '?'
+                | '"'
+                | '\''
+                | '`'
+                | '('
+                | ')'
+                | '['
+                | ']'
+                | '{'
+                | '}'
+        )
+    })
+}
+
+/// Unicode-safe surface-casing lookup directly against `today_body` without
+/// ever indexing `today_body` with byte offsets from a lowercased copy.
+#[must_use]
+pub(crate) fn extract_surface_display(word: &str, today_body: &str) -> Option<String> {
+    let target_tokens: Vec<&str> = word.split_whitespace().collect();
+    let count = target_tokens.len();
+    if count == 0 {
+        return None;
+    }
+    for line in today_body.lines() {
+        let tokens: Vec<&str> = line
+            .split_whitespace()
+            .map(trim_edge_punct)
+            .filter(|t| !t.is_empty())
+            .collect();
+        if tokens.len() < count {
+            continue;
+        }
+        for window in tokens.windows(count) {
+            let mut matched = true;
+            for (tok, target) in window.iter().zip(target_tokens.iter()) {
+                if tok.to_lowercase() != *target {
+                    matched = false;
+                    break;
+                }
+            }
+            if matched {
+                let candidate = window.join(" ");
+                if candidate != word && is_valid_display_for_word(&candidate, word) {
+                    return Some(candidate);
+                }
+            }
+        }
+    }
+    None
+}
+
+fn resolve_display_and_entity(
+    word: &str,
+    kind: WordKind,
+    existing_display: Option<&str>,
+    catalog: &EntityCatalog,
+    today_body: &str,
+) -> (Option<String>, Option<String>) {
+    let valid_existing = existing_display
+        .filter(|d| *d != word && is_valid_display_for_word(d, word))
+        .map(str::to_owned);
+    match kind {
+        WordKind::Person => {
+            if catalog.suppress_persons() {
+                return (valid_existing, None);
+            }
+            if let Some((entity_id, disp)) = catalog.unique_person_entities.get(word) {
+                let chosen_display = is_valid_display_for_word(disp, word)
+                    .then(|| disp.clone())
+                    .or(valid_existing)
+                    .or_else(|| extract_surface_display(word, today_body));
+                return (chosen_display, Some(entity_id.clone()));
+            }
+            let chosen_display =
+                valid_existing.or_else(|| extract_surface_display(word, today_body));
+            (chosen_display, None)
+        }
+        WordKind::Place | WordKind::Project => {
+            let chosen_display = catalog
+                .entity_display_names
+                .get(word)
+                .filter(|d| is_valid_display_for_word(d, word))
+                .cloned()
+                .or(valid_existing)
+                .or_else(|| extract_surface_display(word, today_body));
+            (chosen_display, None)
+        }
+        WordKind::Theme | WordKind::Moment | WordKind::Health => (None, None),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -810,7 +980,8 @@ pub fn apply_post_hook(
             ambig.insert(first);
         }
     }
-    let today_body_lower = strip_markdown_headers(today_text).to_lowercase();
+    let today_body = strip_markdown_headers(today_text);
+    let today_body_lower = today_body.to_lowercase();
 
     let delta_days = ledger
         .last_tended_day
@@ -837,13 +1008,33 @@ pub fn apply_post_hook(
             report.swept_hygiene += 1;
             continue;
         };
+        if entry.kind == WordKind::Place
+            && !catalog.hidden_places_damaged
+            && catalog.hidden_or_work_places.contains(&norm_existing)
+        {
+            report.swept_hygiene += 1;
+            continue;
+        }
         let mut updated = entry.clone();
+        let word_changed = norm_existing != entry.word;
         updated.word = norm_existing.clone();
         updated.importance = round4(decay_score(
             updated.importance,
             updated.days_seen,
             delta_days,
         ));
+        let prior_display = (!word_changed)
+            .then_some(entry.display.as_deref())
+            .flatten();
+        let (resolved_display, resolved_entity_id) = resolve_display_and_entity(
+            &norm_existing,
+            updated.kind,
+            prior_display,
+            catalog,
+            &today_body,
+        );
+        updated.display = resolved_display;
+        updated.entity_id = resolved_entity_id;
         if let Some((existing, _)) = by_word.get_mut(&norm_existing) {
             existing.importance = round4(existing.importance.max(updated.importance));
             if updated.first_seen < existing.first_seen {
@@ -853,6 +1044,12 @@ pub fn apply_post_hook(
                 existing.last_seen = updated.last_seen;
             }
             existing.days_seen = existing.days_seen.max(updated.days_seen);
+            if existing.display.is_none() {
+                existing.display = updated.display;
+            }
+            if existing.entity_id.is_none() {
+                existing.entity_id = updated.entity_id;
+            }
         } else {
             by_word.insert(norm_existing, (updated, false));
         }
@@ -890,7 +1087,10 @@ pub fn apply_post_hook(
             let Some(old_kind) = by_word.get(&src).map(|(e, _)| e.kind) else {
                 continue;
             };
-            if catalog.hidden_names_damaged && old_kind == WordKind::Person {
+            if (catalog.suppress_persons() && old_kind == WordKind::Person)
+                || (catalog.suppress_projects() && old_kind == WordKind::Project)
+                || (catalog.suppress_places() && old_kind == WordKind::Place)
+            {
                 continue;
             }
             let dst_lower = item.to.to_lowercase();
@@ -905,12 +1105,26 @@ pub fn apply_post_hook(
             ) else {
                 continue;
             };
+            if old_kind == WordKind::Place && catalog.hidden_or_work_places.contains(&dst) {
+                continue;
+            }
             if src == dst {
+                continue;
+            }
+            if let Some((existing, _)) = by_word.get(&dst)
+                && ((catalog.suppress_persons() && existing.kind == WordKind::Person)
+                    || (catalog.suppress_projects() && existing.kind == WordKind::Project)
+                    || (catalog.suppress_places() && existing.kind == WordKind::Place))
+            {
                 continue;
             }
             let Some((mut old, _)) = by_word.remove(&src) else {
                 continue;
             };
+            let raw_to_trimmed = item.to.trim();
+            let raw_to_display = (raw_to_trimmed != dst
+                && is_valid_display_for_word(raw_to_trimmed, &dst))
+            .then_some(raw_to_trimmed);
             if let Some((cur, touched)) = by_word.get_mut(&dst) {
                 cur.importance = round4(cur.importance.max(old.importance));
                 if old.first_seen < cur.first_seen {
@@ -920,6 +1134,22 @@ pub fn apply_post_hook(
                     cur.last_seen = old.last_seen;
                 }
                 cur.days_seen = cur.days_seen.max(old.days_seen);
+                let (disp, eid) = resolve_display_and_entity(
+                    &dst,
+                    cur.kind,
+                    cur.display.as_deref(),
+                    catalog,
+                    &today_body,
+                );
+                cur.display = disp.or_else(|| {
+                    matches!(
+                        cur.kind,
+                        WordKind::Person | WordKind::Place | WordKind::Project
+                    )
+                    .then(|| raw_to_display.map(str::to_owned))
+                    .flatten()
+                });
+                cur.entity_id = eid;
                 push_history(
                     &mut cur.history,
                     HistoryEvent {
@@ -931,6 +1161,17 @@ pub fn apply_post_hook(
                 *touched = true;
             } else {
                 old.word = dst.clone();
+                let (disp, eid) =
+                    resolve_display_and_entity(&dst, old.kind, None, catalog, &today_body);
+                old.display = disp.or_else(|| {
+                    matches!(
+                        old.kind,
+                        WordKind::Person | WordKind::Place | WordKind::Project
+                    )
+                    .then(|| raw_to_display.map(str::to_owned))
+                    .flatten()
+                });
+                old.entity_id = eid;
                 push_history(
                     &mut old.history,
                     HistoryEvent {
@@ -946,7 +1187,10 @@ pub fn apply_post_hook(
 
         let mut seen_today = BTreeSet::new();
         for item in &delta.words {
-            if catalog.hidden_names_damaged && item.kind == WordKind::Person {
+            if (catalog.suppress_persons() && item.kind == WordKind::Person)
+                || (catalog.suppress_projects() && item.kind == WordKind::Project)
+                || (catalog.suppress_places() && item.kind == WordKind::Place)
+            {
                 report.rejected_raw += 1;
                 continue;
             }
@@ -962,14 +1206,18 @@ pub fn apply_post_hook(
                 report.rejected_raw += 1;
                 continue;
             };
+            if item.kind == WordKind::Place && catalog.hidden_or_work_places.contains(&w) {
+                report.rejected_raw += 1;
+                continue;
+            }
             if !seen_today.insert(w.clone()) {
                 continue;
             }
-            if catalog.hidden_names_damaged
-                && by_word
-                    .get(&w)
-                    .is_some_and(|(cur, _)| cur.kind == WordKind::Person)
-            {
+            if by_word.get(&w).is_some_and(|(cur, _)| {
+                (catalog.suppress_persons() && cur.kind == WordKind::Person)
+                    || (catalog.suppress_projects() && cur.kind == WordKind::Project)
+                    || (catalog.suppress_places() && cur.kind == WordKind::Place)
+            }) {
                 report.rejected_raw += 1;
                 continue;
             }
@@ -990,6 +1238,15 @@ pub fn apply_post_hook(
                 cur.last_seen = day.to_owned();
                 cur.days_seen = cur.days_seen.saturating_add(1);
                 cur.kind = item.kind;
+                let (disp, eid) = resolve_display_and_entity(
+                    &w,
+                    item.kind,
+                    cur.display.as_deref(),
+                    catalog,
+                    &today_body,
+                );
+                cur.display = disp;
+                cur.entity_id = eid;
                 push_history(
                     &mut cur.history,
                     HistoryEvent {
@@ -1001,6 +1258,8 @@ pub fn apply_post_hook(
                 *touched = true;
                 report.reinforced += 1;
             } else {
+                let (disp, eid) =
+                    resolve_display_and_entity(&w, item.kind, None, catalog, &today_body);
                 by_word.insert(
                     w.clone(),
                     (
@@ -1016,6 +1275,8 @@ pub fn apply_post_hook(
                                 score: round3(sig),
                                 event: format!("added:{}", item.importance.as_str()),
                             }],
+                            entity_id: eid,
+                            display: disp,
                         },
                         true,
                     ),
@@ -1067,27 +1328,72 @@ pub(crate) fn sort_entries(entries: &mut [LedgerEntry]) {
 
 #[must_use]
 pub fn project_current_words(ledger: &WordsLedger) -> Vec<String> {
-    project_current_words_filtered(ledger, false)
+    project_current_words_with_suppressions(ledger, ProjectionSuppressions::default())
 }
 
 #[must_use]
 pub fn project_current_words_filtered(ledger: &WordsLedger, suppress_persons: bool) -> Vec<String> {
+    project_current_words_with_suppressions(
+        ledger,
+        ProjectionSuppressions {
+            persons: suppress_persons,
+            projects: suppress_persons,
+            places: false,
+        },
+    )
+}
+
+#[must_use]
+pub fn project_current_words_with_suppressions(
+    ledger: &WordsLedger,
+    suppressions: ProjectionSuppressions,
+) -> Vec<String> {
+    project_typed_words_with_suppressions(ledger, suppressions)
+        .entries
+        .into_iter()
+        .map(|entry| entry.word)
+        .collect()
+}
+
+#[must_use]
+pub fn project_typed_words_with_suppressions(
+    ledger: &WordsLedger,
+    suppressions: ProjectionSuppressions,
+) -> TypedWordsProjection {
     let mut sorted = ledger.entries.clone();
     sort_entries(&mut sorted);
     let mut seen = BTreeSet::new();
-    let mut out = Vec::new();
+    let mut entries = Vec::new();
     for entry in sorted {
-        if suppress_persons && entry.kind == WordKind::Person {
+        if (suppressions.persons && entry.kind == WordKind::Person)
+            || (suppressions.projects && entry.kind == WordKind::Project)
+            || (suppressions.places && entry.kind == WordKind::Place)
+        {
             continue;
         }
         let word = entry.word.trim().to_lowercase();
         if !is_valid_wire_word(&word) || !seen.insert(word.clone()) {
             continue;
         }
-        out.push(word);
-        if out.len() >= MAX_WORDS {
+        let display = entry
+            .display
+            .as_deref()
+            .filter(|d| is_valid_display_for_word(d, &word))
+            .map_or_else(|| word.clone(), str::to_owned);
+        let entity_id = (entry.kind == WordKind::Person)
+            .then_some(entry.entity_id)
+            .flatten()
+            .map(|id| id.trim().to_owned())
+            .filter(|id| !id.is_empty());
+        entries.push(TypedWordEntry {
+            word,
+            display,
+            kind: entry.kind,
+            entity_id,
+        });
+        if entries.len() >= MAX_WORDS {
             break;
         }
     }
-    out
+    TypedWordsProjection { v: 1, entries }
 }

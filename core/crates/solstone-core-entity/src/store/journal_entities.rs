@@ -160,6 +160,30 @@ pub fn live_journal_entities(
     live_journal_entities_in(journal_root, solstone_core_cli_copy::ENGLISH)
 }
 
+/// Read all live journal entities and their resolved folder names in a single
+/// pass without logging malformed entity directory slugs. Returns whether any
+/// entity identity record was malformed so privacy-sensitive callers can fail
+/// closed.
+pub fn live_journal_entities_with_malformed_check(
+    journal_root: &Path,
+) -> Result<(Vec<(String, JournalEntity)>, bool), EntityStoreError> {
+    let (groups, has_malformed) = super::map::observe_identity_groups(journal_root)?;
+    let entities = groups
+        .into_iter()
+        .filter_map(|(id, members)| {
+            let (dir, identity) = members.into_iter().next()?;
+            Some((
+                dir,
+                JournalEntity {
+                    id,
+                    value: identity.value().clone(),
+                },
+            ))
+        })
+        .collect();
+    Ok((entities, has_malformed))
+}
+
 fn live_journal_entities_in(
     journal_root: &Path,
     locale: &str,
@@ -255,9 +279,39 @@ fn string_list_field(value: &Value, field: &str) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::disallowed_methods)]
+
     use serde_json::json;
 
-    use super::{JournalEntity, is_admissible_person};
+    use super::{JournalEntity, is_admissible_person, live_journal_entities_with_malformed_check};
+
+    #[test]
+    fn live_journal_entities_with_malformed_check_flags_corrupt_and_non_object_json() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        std::fs::create_dir_all(root.join("entities/maya")).unwrap();
+        std::fs::write(
+            root.join("entities/maya/entity.json"),
+            r#"{"id":"maya","name":"Maya","type":"Person"}"#,
+        )
+        .unwrap();
+        std::fs::create_dir_all(root.join("entities/empty")).unwrap();
+
+        let (entities, malformed) = live_journal_entities_with_malformed_check(root).unwrap();
+        assert!(!malformed);
+        assert_eq!(entities.len(), 1);
+        assert_eq!(entities[0].0, "maya");
+
+        std::fs::create_dir_all(root.join("entities/corrupt")).unwrap();
+        std::fs::write(root.join("entities/corrupt/entity.json"), b"{ bad json").unwrap();
+        let (entities, malformed) = live_journal_entities_with_malformed_check(root).unwrap();
+        assert!(malformed);
+        assert_eq!(entities.len(), 1);
+
+        std::fs::write(root.join("entities/corrupt/entity.json"), b"[]").unwrap();
+        let (_, malformed) = live_journal_entities_with_malformed_check(root).unwrap();
+        assert!(malformed);
+    }
 
     #[test]
     fn admissible_person_requires_an_unblocked_exact_person_type() {
