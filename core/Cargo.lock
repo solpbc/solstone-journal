@@ -8277,6 +8277,7 @@ dependencies = [
  "solstone-core-journal-config",
  "solstone-core-journal-io",
  "solstone-core-journal-stats-cli",
+ "solstone-core-location",
  "solstone-core-npy",
  "solstone-core-observe-audio",
  "solstone-core-possible-names",

@@ -307,7 +307,7 @@ pub(crate) fn from_native(segment: DaySegment) -> TranscriptSegment {
     }
 }
 
-fn attach_social_summaries(root: &Path, day: &str, segments: &mut [TranscriptSegment]) {
+pub(crate) fn attach_social_summaries(root: &Path, day: &str, segments: &mut [TranscriptSegment]) {
     for segment in segments {
         if !segment.stream.starts_with("import.bluesky.") {
             continue;

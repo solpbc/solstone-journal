@@ -128,10 +128,11 @@ pub use safe_text::{
     sanitize_str_for_terminal_bounded, unsafe_ranges,
 };
 pub use scan::{
-    DaySegment, LocationSegmentRow, ScanResult, TimeRange, UnclaimedImageState,
-    fold_glow_item_states, glow_data_state, glow_item_data_state, holds_location_file,
-    is_audio_jsonl, is_location_only, list_location_only_segments, newest_segment_input_ms,
-    ranges_for_segment_keys, scan_day, unclaimed_image_state,
+    BrowserDayScan, DaySegment, LocationOnlySegment, LocationSegmentRow, ScanResult, TimeRange,
+    UnclaimedImageState, fold_glow_item_states, glow_data_state, glow_item_data_state,
+    holds_location_file, is_audio_jsonl, is_location_only, list_location_only_segments,
+    newest_segment_input_ms, ranges_for_segment_keys, scan_day, scan_day_with_location,
+    unclaimed_image_state,
 };
 pub use segment_state::{find_segment_dir, read_segment_data_state};
 pub use solstone_core_processing_record::jsonl_has_row_with_key;

@@ -33,6 +33,7 @@ image.workspace = true
 axum = { workspace = true, features = ["tokio"] }
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 getrandom.workspace = true
 jiff.workspace = true
 solstone-core-callosum.workspace = true
@@ -47,6 +48,7 @@ solstone-core-import.workspace = true
 solstone-core-journal-config.workspace = true
 solstone-core-journal-io.workspace = true
 solstone-core-journal-stats-cli.workspace = true
+solstone-core-location.workspace = true
 solstone-core-npy.workspace = true
 solstone-core-observe-audio.workspace = true
 solstone-core-possible-names.workspace = true
@@ -76,7 +78,6 @@ solstone-core-journal-io = { workspace = true, features = ["test-hooks"] }
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }
 jsonschema.workspace = true
 rusqlite.workspace = true
-sha2.workspace = true
 solstone-core-cli.workspace = true
 solstone-core-convey-shell.workspace = true
 solstone-core-depict.workspace = true

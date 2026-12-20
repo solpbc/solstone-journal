@@ -44,7 +44,7 @@ pub(crate) struct FileStat {
 }
 
 #[cfg(unix)]
-fn extract_file_stat(meta: &fs::Metadata) -> FileStat {
+pub(crate) fn extract_file_stat(meta: &fs::Metadata) -> FileStat {
     use std::os::unix::fs::MetadataExt;
     FileStat {
         len: meta.len(),
@@ -55,7 +55,7 @@ fn extract_file_stat(meta: &fs::Metadata) -> FileStat {
 }
 
 #[cfg(windows)]
-fn extract_file_stat(meta: &fs::Metadata) -> FileStat {
+pub(crate) fn extract_file_stat(meta: &fs::Metadata) -> FileStat {
     use std::os::windows::fs::MetadataExt;
     FileStat {
         len: meta.len(),
@@ -68,7 +68,7 @@ fn extract_file_stat(meta: &fs::Metadata) -> FileStat {
 }
 
 #[cfg(not(any(unix, windows)))]
-fn extract_file_stat(meta: &fs::Metadata) -> FileStat {
+pub(crate) fn extract_file_stat(meta: &fs::Metadata) -> FileStat {
     let mtime = meta
         .modified()
         .ok()
@@ -532,6 +532,7 @@ pub fn drop_inventory(identity: ObjectIdentity) {
     // retried after the first caller gave up waiting, waits until the first
     // has joined everything, then retires whatever was opened since.
     let _turn = RetireTurn::take(identity);
+    crate::browser::cache::retire_journal(identity);
     let worker = {
         let mut reg = INVENTORIES.lock().expect("inventories lock");
         reg.remove(&identity);
