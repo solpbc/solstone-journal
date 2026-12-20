@@ -1,0 +1,30 @@
+{
+  "description": "Peak daily token total shown in the axis below the 30-day token chart.",
+  "context": "Journal window. Stats view. Token activity 30-day chart axis.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "2fe8db75bef0309b5e1be0b411d3411a902dbb446a77aba65a75a03a935edcab",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

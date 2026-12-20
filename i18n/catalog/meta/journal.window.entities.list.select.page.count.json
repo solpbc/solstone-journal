@@ -1,0 +1,30 @@
+{
+  "description": "Entities view. Select every duplicate pair shown on the current page.",
+  "context": "Journal window. Entities view. Possible duplicates bulk action bar.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a98f8b03b48b3f499e34554a3ba238b7853d9ed40ab1789da4dd3763a19190bd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "total_quantity",
+    "type": "cardinal"
+  }
+}

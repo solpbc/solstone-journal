@@ -1895,11 +1895,11 @@ journal.window.entities.list.selected.count = { $selected_quantity ->
         [one] { $selected } of { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } ticked
+    } selected
        *[other] { $selected } of { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } ticked
+    } selected
     }
 
 journal.window.entities.list.sort.name = by name
@@ -10054,7 +10054,7 @@ journal.window.entities.visible.text.unhide = unhide
 
 journal.window.entities.visible.text.unhiding = unhiding…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = unticked ones stay as they are.
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = unselected ones stay as they are.
 
 journal.window.entities.visible.text.worth.a.look = worth a look
 
@@ -16509,8 +16509,8 @@ journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
 journal.window.transcripts.raw.json.summary = raw { $json_label }, { $summary }
 
 journal.window.transcripts.segment.range.entries = { $entries_quantity ->
-        [one] { $range } · { $entries } entry
-       *[other] { $range } · { $entries } entries
+        [one] { $range } · { $entries } item
+       *[other] { $range } · { $entries } items
     }
 
 journal.window.transcripts.show.everything = everything
@@ -25843,7 +25843,7 @@ journal.window.view.experiences.label = experiences
 
 journal.window.view.experiences.source = grouped by your journal from your activities, or started by you
 
-journal.window.year.copy.days.lede.experiences = each square is a day, colored by how many experiences it has. choose a day to open it in experiences.
+journal.window.year.copy.days.lede.experiences = each square is a day, colored by how many experiences it has.
 
 journal.window.year.source.or.date.unit.label.experience = experience
 
@@ -32563,3 +32563,35 @@ journal.window.health.ocr.packs.explanation.failed = open profile settings to re
 journal.window.health.ocr.packs.explanation.unknown = local status for { $language } couldn't be read right now.
 
 journal.window.health.ocr.packs.open.settings = open profile settings
+
+journal.window.transcripts.browse.entries.count = { $quantity ->
+        [one] { $count } entry
+       *[other] { $count } entries
+    }
+
+journal.window.sources.lunchmoney.developers.link = open the developers page in Lunch Money
+
+journal.window.entities.connections.showing.count = { $shown_quantity ->
+        [one] showing { $shown } of { $total_quantity ->
+        [one] { $total }
+       *[other] { $total }
+    }
+       *[other] showing { $shown } of { $total_quantity ->
+        [one] { $total }
+       *[other] { $total }
+    }
+    }
+
+journal.window.entities.list.select.page.count = { $total_quantity ->
+        [one] select { $total } on this page
+       *[other] select { $total } on this page
+    }
+
+journal.window.stats.tokens.rollup.peak = { $quantity ->
+        [one] peak: { $count } token
+       *[other] peak: { $count } tokens
+    }
+
+journal.window.facets.experiences.people.signin.required = sign in with Atmosphere above to link someone or start a group.
+
+journal.window.year.days.scroll.earlier = scroll left for earlier months

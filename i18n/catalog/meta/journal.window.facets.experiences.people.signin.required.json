@@ -1,0 +1,16 @@
+{
+  "description": "Short note explaining why link someone and start a group are disabled before signing in with Atmosphere.",
+  "context": "Journal window. Experiences view. People and groups tab.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7206fcc6683fdca96240d44f0d5c8206651c61a9de216373831ee1ea6b74ea5b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

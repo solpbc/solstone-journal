@@ -1,0 +1,16 @@
+{
+  "description": "Link to the Lunch Money developers page where the owner creates a personal API token.",
+  "context": "Journal window. Lunch Money source setup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bed3a31d2867e77fb4b38b8a02f2c37d01ae04f086eca7cd6832a9058a5a3215",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

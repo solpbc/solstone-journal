@@ -1,0 +1,16 @@
+{
+  "description": "Button label to scroll the year day grid left to reveal earlier months.",
+  "context": "Journal window. Year view. Days heatmap horizontal scroll cue.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "21b6fbdb302bbdc1a1f92b0e1731061e84a30ec2f791cbaa8e9dfb7ab88a28f5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
