@@ -566,6 +566,10 @@
   min-width: 0;
 }
 
+.exp-detail-pane:has(.exp-form-actions) {
+  padding-bottom: 0;
+}
+
 .exp-detail-placeholder {
   margin: auto 0;
   text-align: center;
@@ -1243,13 +1247,14 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
-  background: var(--cream-bright);
+  background: var(--paper);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 0.55rem;
-  padding: 0.75rem 0 0.25rem;
+  margin: 0 -1.4rem;
+  padding: 0.8rem 1.4rem 1.1rem;
   border-top: 1px solid var(--hairline);
 }
 
@@ -1291,6 +1296,15 @@
     border-top: 1px solid var(--hairline);
     padding: 1rem 1rem 4rem;
     display: none;
+  }
+
+  .exp-detail-pane:has(.exp-form-actions) {
+    padding-bottom: 0;
+  }
+
+  .exp-form-actions {
+    margin: 0 -1rem;
+    padding: 0.8rem 1rem 1rem;
   }
 
   .exp-shell--detail-open .exp-stream-pane,
@@ -2301,6 +2315,30 @@
     return html;
   }
 
+  function createActivityKey(it) {
+    return `${it.facet}|${it.stream || '_default'}|${it.id}`;
+  }
+
+  function visibleCreateActivities(d) {
+    const allItems = state.createActivities || [];
+    const hasPrimary = allItems.some((it) => it.facet === d.primaryFacet);
+    const hasOther = allItems.some((it) => it.facet !== d.primaryFacet);
+    const showAllFacets = Boolean(d.includeOtherFacets) || (!hasPrimary && hasOther);
+    const visibleEntries = [];
+    allItems.forEach((it, origIdx) => {
+      if (showAllFacets || it.facet === d.primaryFacet) {
+        visibleEntries.push({ it, origIdx });
+      }
+    });
+    return { visibleEntries, hasPrimary, hasOther, showAllFacets };
+  }
+
+  function pruneCreateSelection(d) {
+    const { visibleEntries } = visibleCreateActivities(d);
+    const allowed = new Set(visibleEntries.map((entry) => createActivityKey(entry.it)));
+    d.selectedKeys = new Set([...d.selectedKeys].filter((k) => allowed.has(k)));
+  }
+
   function renderCreateHtml() {
     const d = state.createDraft;
     const unmuted = (state.facets || []).filter((f) => !f.muted);
@@ -2322,36 +2360,48 @@
     });
     html += `</select></div>`;
 
-    // Activity checklist
+    // Activity checklist (aligned to selected facet, with cross-facet toggle when other facets have activities)
     html += `<div class="exp-field"><span class="exp-label">${esc(t('create.pick.activities'))}</span>`;
     if (state.createActivitiesLoading) {
       html += `<p class="exp-helper" role="status">${esc(t('loading'))}</p>`;
     } else if (!state.createActivities.length) {
       html += `<p class="exp-helper">${esc(t('create.no.activities'))}</p>`;
     } else {
-      const items = state.createActivities;
-      const keyOf = (it) => `${it.facet}|${it.stream || '_default'}|${it.id}`;
-      const rowHtml = (idx) => {
-        const it = items[idx];
+      const primaryTitle = facetTitle(d.primaryFacet);
+      const { visibleEntries, hasPrimary, hasOther } = visibleCreateActivities(d);
+      if (hasOther && hasPrimary) {
+        html += `<label class="exp-cross-toggle">`
+          + `<input type="checkbox" data-create-cross-facet${d.includeOtherFacets ? ' checked' : ''}>`
+          + `<span class="exp-cross-toggle-copy">`
+          + `<span class="exp-cross-toggle-label">${esc(t('activities.cross.toggle'))}</span>`
+          + `<span class="exp-helper">${esc(t('activities.cross.helper', [['facet_name', primaryTitle]]))}</span>`
+          + `</span></label>`;
+      } else if (hasOther && !hasPrimary) {
+        html += `<p class="exp-helper">${esc(t('activities.cross.helper', [['facet_name', primaryTitle]]))}</p>`;
+      }
+      const keyOf = createActivityKey;
+      const rowHtml = (visIdx) => {
+        const { it, origIdx } = visibleEntries[visIdx];
         const checked = d.selectedKeys.has(keyOf(it));
         const time = it.start ? (clockLabel(it.start) || it.start) : '';
         const meta = [facetTitle(it.facet), time].filter(Boolean).join(' · ');
         return `<label class="exp-check-row">`
-          + `<input type="checkbox" data-create-act-idx="${idx}"${checked ? ' checked' : ''}>`
+          + `<input type="checkbox" data-create-act-idx="${origIdx}"${checked ? ' checked' : ''}>`
           + `<span class="exp-act-row-main"><span class="exp-act-row-meta">${facetMarkHtml(it.facet)}<span>${esc(meta)}</span></span>`
           + `<span class="exp-act-row-title">${esc(it.title || it.description || it.id)}</span></span>`
           + `</label>`;
       };
+      const visibleItems = visibleEntries.map((entry) => entry.it);
       html += '<div class="exp-act-list">';
-      createActivityRuns(items).forEach((run) => {
+      createActivityRuns(visibleItems).forEach((run) => {
         if (run.idxs.length < CREATE_FOLD_MIN) {
-          run.idxs.forEach((idx) => { html += rowHtml(idx); });
+          run.idxs.forEach((visIdx) => { html += rowHtml(visIdx); });
           return;
         }
-        const first = items[run.idxs[0]];
-        const last = items[run.idxs[run.idxs.length - 1]];
+        const first = visibleItems[run.idxs[0]];
+        const last = visibleItems[run.idxs[run.idxs.length - 1]];
         const foldKey = keyOf(first);
-        const open = state.createFoldOpen.has(foldKey) || run.idxs.some((idx) => d.selectedKeys.has(keyOf(items[idx])));
+        const open = state.createFoldOpen.has(foldKey) || run.idxs.some((visIdx) => d.selectedKeys.has(keyOf(visibleItems[visIdx])));
         const summary = t('create.fold.summary', countArgs(run.idxs.length).concat([
           ['source', formatStream(first.stream)],
           ['start', first.start ? (clockLabel(first.start) || first.start) : ''],
@@ -2622,6 +2672,7 @@
       day,
       primaryFacet,
       facetTouched: Boolean(preset && preset.facet),
+      includeOtherFacets: false,
       selectedKeys,
       title: '',
       summary: '',
@@ -2859,7 +2910,10 @@
   async function handleCreateSubmit() {
     const d = state.createDraft;
     if (!d || state.savingCreate) return;
-    const picked = state.createActivities.filter((it) => d.selectedKeys.has(`${it.facet}|${it.stream || '_default'}|${it.id}`));
+    const { visibleEntries } = visibleCreateActivities(d);
+    const picked = visibleEntries
+      .map((entry) => entry.it)
+      .filter((it) => d.selectedKeys.has(createActivityKey(it)));
     if (!picked.length) {
       state.createError = t('create.validation.pick');
       renderDetail();
@@ -3264,6 +3318,14 @@
         if (target.hasAttribute('data-create-facet')) {
           state.createDraft.primaryFacet = target.value;
           state.createDraft.facetTouched = true;
+          pruneCreateSelection(state.createDraft);
+          renderDetail();
+          return;
+        }
+        if (target.hasAttribute('data-create-cross-facet')) {
+          state.createDraft.includeOtherFacets = Boolean(target.checked);
+          pruneCreateSelection(state.createDraft);
+          renderDetail();
           return;
         }
         if (target.hasAttribute('data-create-act-idx')) {

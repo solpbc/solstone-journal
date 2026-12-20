@@ -1144,12 +1144,17 @@
     if (S.status.notBuilt || S.links.notBuilt) return `<p class="exp-share-note exp-share-pad">${te('people.unbuilt')}</p>`;
     if (S.status.failed || S.links.failed) return `<p class="exp-error exp-share-pad" role="alert">${te('load.error')}</p>`;
     const links = S.links.data;
+    const signedIn = Boolean(S.status.data && S.status.data.signed_in);
     const people = links.filter((l) => l.kind !== 'group');
     const groups = links.filter((l) => l.kind === 'group');
+    const signInHint = !signedIn
+      ? `<p class="exp-share-muted">${te('people.signin.required')}</p>`
+      : '';
     const listHtml = accountHtml()
-      + `<section><div class="exp-share-sec-row"><h2 class="exp-share-sec-h">${te('people.people')}</h2><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-flow="person">${te('people.link.person')}</button></div>`
+      + signInHint
+      + `<section><div class="exp-share-sec-row"><h2 class="exp-share-sec-h">${te('people.people')}</h2><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-flow="person"${signedIn ? '' : ' disabled'}>${te('people.link.person')}</button></div>`
       + (people.length ? `<ul class="exp-share-lrows">${people.map(linkRowHtml).join('')}</ul>` : `<p class="exp-share-muted">${te('people.empty.people')}</p>`)
-      + `</section><section><div class="exp-share-sec-row"><h2 class="exp-share-sec-h">${te('people.groups')}</h2><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-flow="group">${te('people.start.group')}</button></div>`
+      + `</section><section><div class="exp-share-sec-row"><h2 class="exp-share-sec-h">${te('people.groups')}</h2><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-flow="group"${signedIn ? '' : ' disabled'}>${te('people.start.group')}</button></div>`
       + (groups.length ? `<ul class="exp-share-lrows">${groups.map(linkRowHtml).join('')}</ul>` : `<p class="exp-share-muted">${te('people.empty.groups')}</p>`)
       + `</section><section><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-flow="join">${te('people.join.invite')}</button></section>`;
     const open = Boolean(S.flow || linkById(S.peopleSel));
@@ -2309,8 +2314,9 @@
 .exp-share-detail { padding: 1rem 1.5rem 3rem; display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
 .exp-share-sec-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.4rem; }
 .exp-share-sec-h { margin: 0; font-size: 0.95rem; font-weight: 600; }
-.exp-share-acct { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0.85rem; border: 1px solid var(--hairline); border-radius: 8px; background: var(--cream-bright); }
-.exp-share-acct p { margin: 0; }
+.exp-share-acct { display: flex; flex-direction: column; gap: 0.65rem; padding: 0.85rem 0.95rem; border: 1px solid var(--hairline); border-radius: 8px; background: var(--cream-bright); }
+.exp-share-acct p { margin: 0; line-height: 1.45; }
+.exp-share-acct .exp-share-form { margin-top: 0.35rem; }
 .exp-share-lrow { appearance: none; width: 100%; text-align: left; display: flex; gap: 0.6rem; align-items: center; padding: 0.55rem 0.65rem; min-height: var(--touch-min, 44px); border: 1px solid var(--hairline); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
 .exp-share-lrow--on { border-color: var(--orange); background: var(--orange-wash); }
 .exp-share-mrow { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; padding: 0.4rem 0; border-bottom: 1px solid var(--hairline); }
