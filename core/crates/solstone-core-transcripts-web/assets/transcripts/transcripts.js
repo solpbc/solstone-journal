@@ -11663,19 +11663,22 @@
 
     // The day may still list an entry that disappeared before its detail arrived.
     function showSelectedTrash(seg, trash) {
-      if (!browser) {
-        panel.innerHTML = segmentInTrashHtml(trash);
-        panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
-        return;
-      }
-      const keep = row => row.stream !== seg.stream || row.key !== seg.key;
       closeOpenImageModal?.();
       currentSegmentAbort?.abort();
+      if (deleteSegmentModal.style.display !== 'none') closeDeleteSegmentModal(false);
       resetSegmentSelection();
+      const keep = row => row.stream !== seg.stream || row.key !== seg.key;
       allSegments = allSegments.filter(keep);
       locationSegments = locationSegments.filter(keep);
       trashLink = { stream: seg.stream, key: seg.key, trash };
-      browser.sync('receipt');
+      if (browser) {
+        browser.sync('receipt');
+      } else {
+        buildZoomSegments();
+        refreshSegmentIndicators();
+        panel.innerHTML = segmentInTrashHtml(trash);
+        panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+      }
     }
 
     async function showSegmentInTrash(stream, key) {

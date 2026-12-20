@@ -1948,6 +1948,20 @@ test('recover on the receipt restores the selected stream alongside its same-key
   assert.strictEqual(getZoomPills(env.doc).length, 3);
 });
 
+test('a Transcripts poll that finds a trashed recording retires its reader and actions', async () => {
+  const env = await createEnvironment(undefined, 'analyzing');
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets();
+  assert.ok(isDeleteBtnVisible(env.doc));
+  const poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolveStatus(200, { trash: { erase_at: '2020-01-22T09:00:00Z' } });
+  await poll;
+  assert.strictEqual(env.intervals.size, 0);
+  assert.ok(!isDeleteBtnVisible(env.doc));
+  assert.strictEqual(env.doc.querySelectorAll('#trTabs .tr-tab').length, 0);
+  assert.ok(env.doc.querySelector('#trPanel [data-open-trash]'));
+});
+
 test('no-speech analysis finishes polling and renders the terminal segment without navigation', async () => {
   const env = await createEnvironment(undefined, 'analyzing');
   getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
