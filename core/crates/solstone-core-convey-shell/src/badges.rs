@@ -330,6 +330,7 @@ pub(crate) fn badges_payload_at_with_speech(
     let sources_attention = email_attention
         + bluesky_attention
         + usize::from(solstone_core_settings_web::home_assistant_catalog_summary(root).2)
+        + usize::from(solstone_core_settings_web::lunchmoney_catalog_summary(root).2)
         + photos_attention
         + folder_photos_attention
         + non_photo_folders_attention

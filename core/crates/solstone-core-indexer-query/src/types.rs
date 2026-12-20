@@ -155,6 +155,8 @@ impl ConnectionBoundary {
             && solstone_core_format::content::conversation::unresolved_markdown(path))
             || !self.categories.contains(&category)
             || !self.selects_kind(category)
+            || (solstone_core_format::content::transactions::requires_rows(path, category)
+                && !self.categories.contains(&AdmittedCategory::TransactionRows))
             || solstone_core_format::content::kinds::additional_indexed_permission(path)
                 .is_some_and(|required| !self.categories.contains(&required))
         {
@@ -220,6 +222,16 @@ impl<'de> Deserialize<'de> for Order {
     }
 }
 
+/// Restrict a local search before matches are ranked or counted.
+/// Agent searches have their own connection boundary.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum TransactionSearch {
+    #[default]
+    All,
+    Only,
+    Exclude,
+}
+
 /// Filters and options for one read-only journal search.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct SearchRequest {
@@ -255,6 +267,8 @@ pub struct SearchRequest {
     /// must not inherit the owner's access by using an owner index handle.
     #[serde(skip)]
     pub glow_owner_text: bool,
+    #[serde(skip)]
+    pub transactions: TransactionSearch,
 }
 
 impl Default for SearchRequest {
@@ -275,6 +289,7 @@ impl Default for SearchRequest {
             order: Order::Relevance,
             body_owner_words: false,
             glow_owner_text: false,
+            transactions: Default::default(),
         }
     }
 }

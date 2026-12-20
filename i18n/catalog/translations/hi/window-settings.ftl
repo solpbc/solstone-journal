@@ -5369,6 +5369,40 @@ journal.window.sources.ha.grant = अपने घर के नेटवर्�
 
 journal.window.sources.ha.latest = सबसे नया पल
 
+journal.window.sources.lunchmoney.name = Lunch Money
+
+journal.window.sources.lunchmoney.description = चुने हुए खातों के लेन-देन अपनी डायरी में लाएँ।
+
+journal.window.sources.lunchmoney.token = Lunch Money के डेवलपर पेज से मिला निजी API टोकन
+
+journal.window.sources.lunchmoney.choose = खाते चुनें
+
+journal.window.sources.lunchmoney.history = आपकी डायरी सबसे नए लेन-देन से शुरू करके पूरा इतिहास लाती है। उसके बाद वह हर घंटे बदलाव देखती है। Lunch Money से हटाए गए लेन-देन डायरी में रह सकते हैं।
+
+journal.window.sources.lunchmoney.cash = नकद
+
+journal.window.sources.lunchmoney.synced = सिंक किया गया
+
+journal.window.sources.lunchmoney.manual = मैन्युअल
+
+journal.window.sources.lunchmoney.estimate = अनुमान देखें
+
+journal.window.sources.lunchmoney.start = सिंक शुरू करें
+
+journal.window.sources.lunchmoney.add = दूसरा बजट जोड़ें
+
+journal.window.sources.lunchmoney.remove = कनेक्शन हटाने पर सहेजा गया टोकन हट जाएगा। डायरी में पहले से मौजूद लेन-देन बने रहेंगे।
+
+journal.window.sources.lunchmoney.error.token = अपना टोकन जाँचें या Lunch Money में नया बनाएँ।
+
+journal.window.sources.lunchmoney.error.selection = कम से कम एक उपलब्ध खाता या नकद चुनें।
+
+journal.window.sources.lunchmoney.error.changed = यह टोकन किसी और बजट का है। इसे जाँचें और फिर कोशिश करें।
+
+journal.window.sources.lunchmoney.error.limited = Lunch Money ने डायरी से इंतज़ार करने को कहा है। कुछ मिनट बाद फिर कोशिश करें।
+
+journal.window.sources.lunchmoney.error.failed = जाँच पूरी नहीं हुई। अपना कनेक्शन जाँचें और फिर कोशिश करें।
+
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = अभी कोई नहीं

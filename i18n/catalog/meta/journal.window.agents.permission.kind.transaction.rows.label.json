@@ -1,0 +1,16 @@
+{
+  "description": "Consent label for raw transaction rows in the journal's agents view.",
+  "context": "Journal window, agents view. Consent label for raw transaction rows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "18de4c77dc36ee9ab1e32d3fac8b5883990a67fef008bfe8fb1016d6d8d79a62",
+  "max_length": 80,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Lunch Money error limited in the journal.",
+  "context": "Journal window. Lunch Money source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0ffc4d146bc13f8ecaeb51ca0ff4b9d11beeb57d165f960e67779df6a2137b94",
+  "max_length": 201,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

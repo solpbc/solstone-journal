@@ -111,6 +111,7 @@ const FACETS: ToolRequirement = ToolRequirement {
 };
 /// The kinds an activity's segments can supply verbatim source passages from.
 pub(crate) const ACTIVITY_SOURCE_KINDS: &[AdmittedCategory] = &[
+    AdmittedCategory::Transactions,
     AdmittedCategory::Transcripts,
     AdmittedCategory::Social,
     AdmittedCategory::Messages,

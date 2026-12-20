@@ -1,0 +1,16 @@
+{
+  "description": "Lunch Money token in the journal.",
+  "context": "Journal window. Lunch Money source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9c04b8fc48f3b65022422c165cae5f2f4fcd27734907f3fbccdd0403369a7abb",
+  "max_length": 174,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

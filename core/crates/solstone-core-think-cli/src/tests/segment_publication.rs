@@ -45,6 +45,50 @@ const DAY: &str = "20260813";
 const NOW: i64 = 1_786_615_200_000;
 
 #[test]
+fn transaction_publication_keeps_merchant_in_summary_and_entities_only() {
+    let (_journal, context) = fixture_journal();
+    solstone_core_facets::create_facet(context.journal.as_path(), "work", "Work", "", "", "", None)
+        .unwrap();
+    let segment = context.day_dir.join("lunchmoney.123").join("120000_300");
+    let talents = segment.join("talents");
+    fs::create_dir_all(&talents).unwrap();
+    let sense = serde_json::json!({"density":"active","content_type":"transactions","activity_summary":"",
+        "facets":[{"facet":"work","level":"medium","activity":""}],
+        "entities":[{"name":"Cedar Cafe","type":"Company","role":"mentioned","facet":"work"}]});
+    fs::write(
+        segment.join("transaction_rows.jsonl"),
+        r#"{"payee":"CEDAR CAFE"}"#,
+    )
+    .unwrap();
+    fs::write(segment.join("transaction_summary.md"), "Cedar Cafe").unwrap();
+    fs::write(talents.join("sense.json"), sense.to_string()).unwrap();
+    let mut log = RunLogWriter::open(&context.journal, DAY, "segment");
+    let mut publish = || {
+        write_sense_and_change(
+            &context,
+            &mut log,
+            "120000_300",
+            Some("lunchmoney.123"),
+            &segment,
+            sense.as_object().unwrap(),
+        )
+    };
+    publish().unwrap();
+    assert!(
+        fs::read_to_string(talents.join("facets.json"))
+            .unwrap()
+            .contains("work")
+    );
+    for name in ["activity.md", "sense.md", "topics.md"] {
+        assert!(!talents.join(name).exists());
+    }
+    fs::remove_file(segment.join("transaction_summary.md")).unwrap();
+    fs::remove_file(talents.join("facets.json")).unwrap();
+    assert!(publish().is_err());
+    assert!(!talents.join("facets.json").exists());
+}
+
+#[test]
 fn segment_publication_replaces_whatever_its_output_files_already_hold() {
     let (_journal, context) = fixture_journal();
     let segment = context.day_dir.join("default/120000_60");

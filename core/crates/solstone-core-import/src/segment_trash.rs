@@ -297,6 +297,7 @@ impl<'a> ImportSegments<'a> {
 struct NeedsHold<'h> {
     inner: Box<dyn Hold + 'h>,
     _folder: Option<solstone_core_journal_io::FileLock>,
+    _lunchmoney: Option<solstone_core_journal_io::FileLock>,
     journal: std::path::PathBuf,
     item: Item,
     restoring: bool,
@@ -388,6 +389,11 @@ impl Kind for ImportSegments<'_> {
         } else {
             None
         };
+        let lunchmoney =
+            matches!(&item.unit, Unit::Segment {stream,..} if stream.starts_with("lunchmoney."))
+                .then(|| solstone_core_segment::hold_source_mutation(journal, "lunchmoney"))
+                .transpose()
+                .map_err(|e| e.to_string())?;
         let inner = self.recordings.hold(journal, item)?;
         // Only a recover starting now is refused: one a stop left part way is
         // finished, never left stuck between the trash and the journal.
@@ -396,6 +402,7 @@ impl Kind for ImportSegments<'_> {
         Ok(Box::new(NeedsHold {
             inner,
             _folder: folder,
+            _lunchmoney: lunchmoney,
             journal: journal.to_path_buf(),
             item: item.clone(),
             restoring: matches!(

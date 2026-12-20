@@ -41,6 +41,7 @@ pub const PRODUCERS: &[(Family, &str)] = &[
         Family::BodyRecords,
         "import publication and full import scan token",
     ),
+    (Family::TransactionRows, "transaction sync publication"),
     (Family::ProtectedVideo, "ingest retained text publication"),
     (Family::DesktopActivity, "ingest retained text publication"),
     (

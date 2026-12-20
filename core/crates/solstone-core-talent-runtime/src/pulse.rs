@@ -308,11 +308,16 @@ fn completed_since(
     gaps: &mut Vec<Copy>,
 ) -> (Value, PulseWindowNote) {
     let window = config.get("cadence_window").and_then(Value::as_object);
-    let segment_units = window
+    let mut segment_units = window
         .and_then(|value| value.get("segments"))
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
+    segment_units.retain(|unit| {
+        !unit["stream"]
+            .as_str()
+            .is_some_and(|name| name.starts_with("lunchmoney."))
+    });
     let activity_units = window
         .and_then(|value| value.get("activities"))
         .and_then(Value::as_array)
@@ -396,6 +401,9 @@ fn read_segment_activity(
         gaps.push(Copy::MissingSegment { segment });
         return None;
     };
+    if segment_dir.join("transaction_rows.jsonl").is_file() {
+        return None;
+    }
     let activity = match fs::read_to_string(segment_dir.join("talents/activity.md")) {
         Ok(text) if !text.trim().is_empty() => text.trim().to_owned(),
         _ => {

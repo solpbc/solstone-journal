@@ -343,7 +343,8 @@
     const PLACES_PRECISION_WORDS = new Set(['places_full', 'places_approx', 'places_names']);
     // A grant that holds entities and predates the profile pics choice keeps them; only no_profile_pics takes them away.
     function grantedWords(read) {
-      const words = read.categories.filter(word => word !== 'no_profile_pics' && !PLACES_PRECISION_WORDS.has(word));
+      const words = read.categories.filter(word => word !== 'no_profile_pics' && !PLACES_PRECISION_WORDS.has(word)
+        && (word !== 'transaction_rows' || read.categories.includes('transactions')));
       if (words.includes('entities') && !words.includes('profile_pics') && !read.categories.includes('no_profile_pics')) words.push('profile_pics');
       return words;
     }

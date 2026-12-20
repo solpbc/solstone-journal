@@ -55,6 +55,8 @@ solstone/talent/solstone/SKILL.md
 solstone/talent/speaker_attribution.md
 solstone/talent/speaker_attribution.schema.json
 solstone/talent/story.schema.json
+solstone/talent/transactions.md
+solstone/talent/transactions.schema.json
 solstone/talent/weekly_reflection.md
 solstone/talent/work.md
 solstone/think/contract/layout.json

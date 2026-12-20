@@ -74,7 +74,20 @@ pub(crate) fn prepare_in(
             ))
         })?
         .to_owned();
-    let config = resolve_talent_config_in(locale, &name, paths, context)?;
+    // Keep the ordinary Sense scheduling and retry identity. This talent
+    // consumes typed evidence and never enters the shared transcript loader.
+    let transaction = crate::transactions::input(&context.journal, &name, &request)
+        .map_err(PrepareFailure::Refusal)?;
+    let config = resolve_talent_config_in(
+        locale,
+        if transaction.is_some() {
+            "transactions"
+        } else {
+            &name
+        },
+        paths,
+        context,
+    )?;
     reject_request_fields_in(locale, &config, &request, &name)?;
     let focused_facet = request.get("facet").and_then(Value::as_str);
     let mut composed = solstone_core_talent_cli::compose_talent_in(
@@ -159,6 +172,10 @@ pub(crate) fn prepare_in(
             Value::String("disabled".to_owned()),
         );
         return Ok(PreparedTalent::new(name, composed));
+    }
+    if let Some(input) = &transaction {
+        composed.remove("sources");
+        composed.insert("transcript".into(), Value::String(input.context()));
     }
     let sources = composed.get("sources").and_then(Value::as_object).cloned();
     let mut entry_sources = Vec::new();
@@ -479,6 +496,13 @@ pub(crate) fn prepare_in(
             None => instruction,
         };
         let mut instruction = instruction;
+        if story_talent
+            && matches!(name.as_str(), "work" | "conversation")
+            && let Some(payees) = crate::transactions::activity_context(&context.journal, &composed)
+        {
+            instruction.push_str("\n\n");
+            instruction.push_str(&payees);
+        }
         if composed
             .get("stream")
             .and_then(Value::as_str)
@@ -556,6 +580,7 @@ pub(crate) fn prepare_in(
     };
     crate::product_names::prepare(&context.journal, &name, &mut composed, &entry_sources);
     let mut prepared = PreparedTalent::new(name, composed);
+    prepared.transaction = transaction;
     prepared.story_document = story_document;
     prepared.participation_floor = participation_floor;
     prepared.topic_input_kinds = topic_input_kinds;

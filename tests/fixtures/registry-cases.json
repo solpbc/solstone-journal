@@ -840,6 +840,16 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/lunchmoney.123/120000_300/transaction_rows.jsonl",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/transaction_rows.jsonl",
+    "condition": "Path"
+  },
+  {
+    "path": "20260107/lunchmoney.123/120000_300/transaction_summary.md",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/transaction_summary.md",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/transactions/120000_0/transaction_transcript.md",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/transaction_transcript.md",
     "condition": "Path"

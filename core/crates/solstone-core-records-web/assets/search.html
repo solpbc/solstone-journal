@@ -1,5 +1,6 @@
 <style>
 .search-app{max-width:1000px;margin:16px auto;padding:32px 24px;color:var(--ink);background:var(--panel);border:1px solid var(--hairline);border-radius:var(--radius);overflow-wrap:anywhere}.search-app *{box-sizing:border-box}.search-app h1{font-family:var(--font-display);font-weight:var(--weight-display);font-size:2rem;margin:0 0 8px}.search-app p{line-height:1.6}.search-app label{display:block;font-weight:600;margin-bottom:6px}.search-app input,.search-app button,.search-app .search-link{font:inherit;min-height:46px;border:1px solid var(--hairline-2);border-radius:8px;padding:10px 14px}.search-app input{background:var(--paper);color:inherit;min-width:0;max-width:100%}.search-query-row{display:flex;gap:10px}.search-query-row input{flex:1}.search-app button{cursor:pointer;background:var(--paper);color:inherit}.search-app button[type=submit]{background:var(--orange);color:var(--ink-on-brand);font-weight:600}.search-app :focus-visible{outline:2px solid var(--focus);outline-offset:3px}.search-app a{color:var(--orange-text-aa)}.search-app summary{display:list-item;min-height:44px;cursor:pointer;padding:12px 0;box-sizing:border-box}.search-dates{display:flex;gap:16px;flex-wrap:wrap}.search-dates>div{flex:1;min-width:150px}.search-dates input{width:100%}.search-status{padding:16px 0;color:var(--ink-soft)}.search-day{margin:24px 0}.search-day h2{font-size:1.2rem;margin:0 0 4px}.search-day h2 a{display:inline-flex;align-items:center;min-height:44px}.search-result{padding:18px;background:var(--paper);border:1px solid var(--hairline);border-radius:10px;margin:12px 0}.search-meta{color:var(--ink-soft);font-size:.9rem;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.search-meta>span:not(.search-social-badge)+span:not(.search-social-badge)::before{content:'\00b7';margin-right:8px;color:var(--ink-faint)}.search-excerpt{margin:12px 0}.search-source{overflow-wrap:anywhere;font:inherit;max-height:60vh;overflow:auto;background:var(--cream);padding:16px;border-radius:8px;margin-top:10px}pre.search-source,.search-source-raw{white-space:pre-wrap;margin:8px 0 0;font:inherit;overflow-wrap:anywhere}.search-source-markdown{margin-top:8px;line-height:1.6}.search-source-markdown>:first-child{margin-top:0}.search-source-markdown>:last-child{margin-bottom:0}.search-source-markdown h1,.search-source-markdown h2,.search-source-markdown h3,.search-source-markdown h4{font-size:1.05rem;margin:14px 0 6px;line-height:1.3}.search-source-markdown ul,.search-source-markdown ol{margin:8px 0;padding-left:1.35rem}.search-source-markdown li{margin:3px 0}.search-source-markdown p{margin:8px 0}.search-source-markdown code{background:var(--paper);padding:1px 5px;border-radius:4px;font-size:.9em}.search-source-markdown pre{background:var(--paper);padding:10px 12px;border-radius:6px;overflow:auto}.search-source[hidden]{display:none}.search-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.search-paging{display:flex;gap:16px;flex-wrap:wrap;margin:28px 0}.search-error{color:var(--danger)}.search-index-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px;padding:12px 16px;border:1px solid var(--hairline-2);border-left:3px solid var(--warn);border-radius:10px;background:var(--warn-wash);color:var(--ink)}.search-index-banner[hidden]{display:none}.search-index-banner[data-state=behind]{border-left-color:var(--hairline-2);background:var(--cream)}.search-index-banner[data-state=failing],.search-index-banner[data-state=unreadable]{border-left-color:var(--danger);background:var(--danger-wash)}.search-index-banner-text{margin:0;flex:1 1 260px;line-height:1.5}.search-index-banner-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.search-index-banner-error{margin:4px 0 0;flex-basis:100%;font-size:.9rem;color:var(--danger)}.search-index-banner .search-banner-primary{background:var(--orange);color:var(--ink-on-brand);border-color:var(--orange);font-weight:600}.search-index-banner a{color:var(--orange-text-aa);text-decoration:underline;text-underline-offset:2px}.search-app mark{background:var(--warn-wash);color:inherit}.search-app details{margin:8px 0}.search-social-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px 14px;background:var(--cream);border:1px solid var(--hairline);border-radius:10px}.search-social-filter-label{font-size:.86rem;font-weight:600;color:var(--ink-soft);margin-right:4px}.search-app .search-social-chip{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--hairline-2);background:var(--paper);color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}.search-app .search-social-chip[aria-pressed=true]{background:var(--orange);color:var(--ink-on-brand);border-color:transparent}.search-social-badge{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;border:1px solid var(--hairline-2);background:var(--cream);color:var(--ink);font-size:.8rem;font-weight:600}.search-social-title{display:block;font-weight:700;color:var(--ink);margin:6px 0 0}@media(max-width:600px){.search-app{margin:12px 16px;padding:24px 16px}.search-app form{display:flex;flex-direction:column}.search-app form>label{order:1}.search-query-row{display:contents}.search-query-row input{order:2;width:100%;margin-bottom:4px}#search-date-options{order:3}.search-query-row button{order:4;width:100%;margin-top:4px}}
+.search-app label.search-transactions{display:flex;gap:8px;align-items:center;min-height:44px;margin:4px 0;cursor:pointer;order:2}.search-app .search-transactions input{min-height:0;width:18px;height:18px;accent-color:var(--orange-text-aa)}
 </style>
 <!-- view-contract -->
 <section class="search-app" id="journal-search">
@@ -8,6 +9,7 @@
 <form action="/app/search/" method="get" role="search" novalidate>
 <label for="journal-search-query">{{journal.window.search.query.label}}</label>
 <div class="search-query-row"><input id="journal-search-query" name="q" type="search" placeholder="{{journal.window.search.query.placeholder}}" autocomplete="off"><button type="submit">{{journal.window.search.query.submit}}</button></div>
+<label class="search-transactions"><input type="checkbox" name="transactions" value="true">{{journal.window.agents.permission.kind.transactions.label}}</label>
 <details id="search-date-options"><summary>{{journal.window.search.date.range}}</summary><div class="search-dates"><div><label for="search-from">{{journal.window.search.date.from}}</label><input id="search-from" name="from" type="date"></div><div><label for="search-to">{{journal.window.search.date.through}}</label><input id="search-to" name="to" type="date"></div></div></details>
 </form>
 <div class="search-index-banner" role="status" aria-live="polite" hidden></div>
@@ -26,6 +28,8 @@
  // are search's own history entries on the path it opened on.
  // The button that opens each matched entry, and what it opens.
  const ENTRIES=new WeakMap();
+ function isTransaction(hit){return /\/transaction_(rows\.jsonl|summary\.md|transcript\.md)$/.test(hit.path||'');}
+ function hasSearch(state){return Boolean(state.q.trim()||state.transactions);}
  function node(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e;}
  function dayLink(day){const a=node('a','',window.JournalFormat.day(day));a.href='/app/transcripts/'+encodeURIComponent(day);return a;}
  // G2-53: a whole-journal search rendered data.days in whatever order the
@@ -100,6 +104,8 @@
   if(isGlowHit(hit))return hit.glow_url;
   const path=String(hit.path||'');
   if(path.startsWith('entity_search:'))return '/app/entities/#'+encodeURIComponent(path.slice('entity_search:'.length));
+  const purchase=/^(?:chronicle\/)?(\d{8})\/([^/]+)\/([^/]+)\/transaction_(?:rows\.jsonl|summary\.md)$/.exec(path);
+  if(purchase)return '/app/transcripts/'+purchase[1]+'?stream='+encodeURIComponent(purchase[2])+'#'+encodeURIComponent(purchase[3])+'/transcript';
   const social=/^(?:chronicle\/)?(\d{8})\/(import\.bluesky\.[^/]+)\/([^/]+)\/(?:social_transcript\.md|items\/[^/]+\/[^/]+|social_[^/]+\.jsonl)$/.exec(path);
   if(social)return '/app/transcripts/'+social[1]+'?stream='+encodeURIComponent(social[2])+'#'+encodeURIComponent(social[3])+'/transcript';
   const screen=/^(?:chronicle\/)?(\d{8})\/([^/]+)\/([^/]+)\/talents\/screen_text\.md$/.exec(path);
@@ -236,13 +242,15 @@
   if(social)card.setAttribute('data-social-kind',String(social.item_kind||'post'));
   const conversation=hit.conversation_item;
   const conversationLabel=conversation?window.JournalFormat.conversationItem(conversation):'';
-  const itemLabel=conversationLabel||(hit.item?window.JournalFormat.importItem(hit.item):'');
+  const transaction=isTransaction(hit);
+  const transactionLabel=transaction?window.JournalI18n.render('journal.window.agents.permission.kind.transactions.label'):'';
+  const itemLabel=transactionLabel||conversationLabel||(hit.item?window.JournalFormat.importItem(hit.item):'');
   // Written items carry their own send time; one with none reads by date.
   const message=conversationLabel?hit.message:null;
   const sentTime=message&&message.sent_at?window.JournalFormat.time(message.sent_at):'';
   const socialTime=social&&social.published_at?window.JournalFormat.time(social.published_at):'';
   const untimedWritten=Boolean(conversationLabel)&&!sentTime&&!(conversation.first_sent_at||conversation.shared_at);
-  const dateOnly=untimedWritten||(!conversationLabel&&!social&&Boolean(itemLabel)&&window.JournalFormat.isDateOnlyImport(hit.item));
+  const dateOnly=transaction||untimedWritten||(!conversationLabel&&!social&&Boolean(itemLabel)&&window.JournalFormat.isDateOnlyImport(hit.item));
   const recordTime=sentTime||socialTime||(!dateOnly&&Number.isFinite(hit.ts)&&hit.ts>0?window.JournalFormat.time(hit.ts):'');
   const rawStream=String(hit.stream||'').trim();
   const memorySource=memoryPath(String(hit.path||''));
@@ -324,7 +332,7 @@
   if(passage){
    // A message opens in the reader at the passage, not as a stored record.
    const a=node('a','search-link',window.JournalI18n.render('journal.window.search.entry.open'));a.href=passage;actions.append(a);card.append(actions);
-  }else if(social&&destination){
+  }else if((social||transaction)&&destination){
    if(actions.childNodes.length)card.append(actions);
   }else if(path&&!path.startsWith('entity_search:')&&hit.entry_id){
    const button=node('button','',window.JournalI18n.render('journal.window.search.entry.open'));button.type='button';button.setAttribute('aria-expanded','false');const content=node('div','search-source');content.hidden=true;
@@ -350,7 +358,14 @@
  // reads. Data only, in memory. This script runs once in the life of the page,
  // so they outlive a move to another view and back.
  const HELD_LIMIT=8;const held=new Map();
- function hold(id,url,data){if(!id)return;held.delete(id);held.set(id,{url,data});while(held.size>HELD_LIMIT)held.delete(held.keys().next().value);}
+ function hold(id,url,data){
+  if(!id)return;
+  held.delete(id);
+  // Purchases can change between visits, even on an unfiltered search.
+  if(data.days.some(day=>day.results.some(isTransaction)))return;
+  held.set(id,{url,data});
+  while(held.size>HELD_LIMIT)held.delete(held.keys().next().value);
+ }
  function heldFor(id,url){const entry=id?held.get(id):null;return entry&&entry.url===url?entry.data:null;}
  // Where each of search's own history entries was scrolled to.
  const SCROLL_LIMIT=50;const scrolls=new Map();
@@ -361,7 +376,7 @@
   const q=params.get('q')||'',from=params.get('from')||'',to=params.get('to')||'';
   const offset=Math.max(0,Number.parseInt(params.get('offset')||'0',10)||0);
   const exactDay=Boolean(from&&from===to);
-  return {search,params,q,from,to,offset,exactDay,limit:exactDay?100:5};
+  return {search,params,q,from,to,offset,exactDay,transactions:params.get('transactions')==='true',limit:exactDay?100:5};
  }
  function focusQuietly(el){try{el.focus({preventScroll:true});}catch(_){el.focus();}}
 
@@ -390,6 +405,7 @@
   const query=root.querySelector('[name=q]');const from=root.querySelector('[name=from]');const to=root.querySelector('[name=to]');
   const status=root.querySelector('.search-status');const banner=root.querySelector('.search-index-banner');const results=root.querySelector('.search-results');const paging=root.querySelector('.search-paging');
   const dateOptions=root.querySelector('#search-date-options');
+  const transactions=root.querySelector('[name=transactions]');
   const initialStatus=status.textContent;
   // Search's own entries all keep the path it opened on; only the query moves.
   // A mount placed after the address had already moved on (a move made within
@@ -406,6 +422,7 @@
 
   function fill(state){
    query.value=state.q;from.value=state.from;to.value=state.to;
+   transactions.checked=state.transactions;
    // Keep date range collapsed unless a date filter is active so the first
    // fold stays compact on narrow phones.
    dateOptions.open=Boolean(state.from||state.to);
@@ -484,7 +501,7 @@
    if(running){abortRunning();running=null;}
    stopProgress();root.removeAttribute('aria-busy');
    status.classList.remove('search-error');
-   if(shown.q.trim()){pendingRerunAfterBuild=true;status.textContent='';}
+   if(hasSearch(shown)){pendingRerunAfterBuild=true;status.textContent='';}
   }
 
   async function fetchIndexStatus({fromPoll=false}={}){
@@ -503,15 +520,15 @@
      renderIndexBanner(data);
      if(pendingRerunAfterBuild){
       pendingRerunAfterBuild=false;
-      if(shown.q.trim())own(shown,'replace',{focus:false});
+      if(hasSearch(shown))own(shown,'replace',{focus:false});
      }
     }else if(data.state==='rebuilding'){
-     if(running&&shown.q.trim()){clearPendingSearchForBuild();report('content');}
+     if(running&&hasSearch(shown)){clearPendingSearchForBuild();report('content');}
      renderIndexBanner(data);
      startStatusPoll();
     }else{
      if(fromPoll)stopStatusPoll();
-     if(data.state==='absent'&&running&&shown.q.trim()){clearPendingSearchForBuild();report('content');}
+     if(data.state==='absent'&&running&&hasSearch(shown)){clearPendingSearchForBuild();report('content');}
      renderIndexBanner(data);
     }
    }catch(_){
@@ -538,7 +555,7 @@
     });
     if(!viewActive())return;
     bannerActionBusy=false;
-    if(mode==='update')pendingRerunAfterBuild=Boolean(shown.q.trim());
+    if(mode==='update')pendingRerunAfterBuild=hasSearch(shown);
     startStatusPoll();
     void fetchIndexStatus({fromPoll:true});
    }catch(err){
@@ -632,15 +649,16 @@
    const moved=holdFocus(ours);
    const settle=()=>{placeFocus(moved);if(scroll!==null)window.scrollTo(0,scroll);};
    results.replaceChildren();paging.replaceChildren();status.classList.remove('search-error');
-   if(!state.q.trim()){status.textContent=initialStatus;settle();report('content');return;}
+   if(!hasSearch(state)){status.textContent=initialStatus;settle();report('content');return;}
    if(state.from&&state.to&&state.from>state.to){status.textContent=window.JournalI18n.render('journal.window.search.date.invalid');status.classList.add('search-error');settle();report('error');return;}
    if(currentIndexStatus&&(currentIndexStatus.state==='absent'||currentIndexStatus.state==='rebuilding')){
     pendingRerunAfterBuild=true;status.textContent='';renderIndexBanner(currentIndexStatus);settle();report('content');return;
    }
    const p=new URLSearchParams({q:state.q.trim(),limit:String(state.limit),offset:String(state.offset),owner_view:'true'});
+   if(state.transactions)p.set('transactions','true');
    if(state.from)p.set('day_from',state.from.replaceAll('-',''));if(state.to)p.set('day_to',state.to.replaceAll('-',''));
    const url='/app/search/api/search?'+p;
-   const kept=restore?heldFor(id,url):null;
+   const kept=restore&&!state.transactions?heldFor(id,url):null;
    if(kept){hold(id,url,kept);draw(state,kept);settle();report(kept.total?'content':'empty');return;}
    const controller=window.SolStore.createAbort();running=controller;
    status.textContent=window.JournalI18n.render('journal.window.search.status.loading');root.setAttribute('aria-busy','true');
@@ -661,7 +679,7 @@
     if(!live(mine)||(error&&error.name==='AbortError'))return;
     if(error&&error.reasonCode==='index_absent'){
      status.textContent='';
-     pendingRerunAfterBuild=Boolean(state.q.trim());
+     pendingRerunAfterBuild=hasSearch(state);
      const absentInfo=currentIndexStatus&&currentIndexStatus.state==='rebuilding'
       ?currentIndexStatus
       :{...(currentIndexStatus||{}),state:'absent'};
@@ -706,14 +724,16 @@
 
   form.addEventListener('submit',(event)=>{
    event.preventDefault();
-   if(!query.value.trim()){
+   if(!query.value.trim()&&!transactions.checked){
     const statusEl=root.querySelector('.search-status');
     if(statusEl)statusEl.textContent=window.JournalI18n.render('journal.window.search.status.empty.query');
     if(typeof query.focus==='function')query.focus();
     return;
    }
    // The address the browser builds from this form, in its order.
-   const search='?'+new URLSearchParams([['q',query.value],['from',from.value],['to',to.value]]).toString();
+   const params=new URLSearchParams([['q',query.value],['from',from.value],['to',to.value]]);
+   if(transactions.checked)params.set('transactions','true');
+   const search='?'+params.toString();
    // On a phone the page no longer changes under the keyboard, so it would
    // stay up over the results: let go of the field and wait on <main>.
    const at=document.activeElement;
@@ -782,6 +802,7 @@
     }
    );
   });
+  transactions.addEventListener('change',abortRunning);
   query.addEventListener('input',abortRunning);from.addEventListener('input',abortRunning);to.addEventListener('input',abortRunning);
   ctx.onDispose(()=>{abortRunning();running=null;abortStatusRead();stopStatusPoll();epoch+=1;});
 

@@ -5926,6 +5926,40 @@ journal.window.sources.ha.grant = మీ ఇంటి నెట్‌వర్�
 
 journal.window.sources.ha.latest = తాజా క్షణం
 
+journal.window.sources.lunchmoney.name = Lunch Money
+
+journal.window.sources.lunchmoney.description = మీరు ఎంచుకున్న ఖాతాల లావాదేవీలను మీ జర్నల్‌కు తీసుకురండి.
+
+journal.window.sources.lunchmoney.token = Lunch Money డెవలపర్ల పేజీలోని వ్యక్తిగత API టోకెన్
+
+journal.window.sources.lunchmoney.choose = ఖాతాలను ఎంచుకోండి
+
+journal.window.sources.lunchmoney.history = మీ జర్నల్ కొత్త లావాదేవీలతో మొదలుపెట్టి మొత్తం చరిత్రను తీసుకొస్తుంది. ఆ తర్వాత ప్రతి గంటకూ మార్పులను తనిఖీ చేస్తుంది. Lunch Moneyలో తొలగించిన లావాదేవీలు మీ జర్నల్‌లో ఉండవచ్చు.
+
+journal.window.sources.lunchmoney.cash = నగదు
+
+journal.window.sources.lunchmoney.synced = సింక్ చేసినది
+
+journal.window.sources.lunchmoney.manual = మాన్యువల్
+
+journal.window.sources.lunchmoney.estimate = అంచనాను చూడండి
+
+journal.window.sources.lunchmoney.start = సింక్ ప్రారంభించండి
+
+journal.window.sources.lunchmoney.add = మరొక బడ్జెట్‌ను కనెక్ట్ చేయండి
+
+journal.window.sources.lunchmoney.remove = కనెక్షన్ తీసేస్తే సేవ్ చేసిన టోకెన్ తొలగిపోతుంది. మీ జర్నల్‌లో ఉన్న లావాదేవీలు అలాగే ఉంటాయి.
+
+journal.window.sources.lunchmoney.error.token = టోకెన్‌ను తనిఖీ చేయండి లేదా Lunch Moneyలో కొత్తది సృష్టించండి.
+
+journal.window.sources.lunchmoney.error.selection = అందుబాటులో ఉన్న ఖాతాల్లో కనీసం ఒకదాన్ని లేదా నగదును ఎంచుకోండి.
+
+journal.window.sources.lunchmoney.error.changed = ఈ టోకెన్ వేరే బడ్జెట్‌కు చెందినది. టోకెన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.
+
+journal.window.sources.lunchmoney.error.limited = కొద్దిసేపు ఆగమని Lunch Money మీ జర్నల్‌ను కోరింది. కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.
+
+journal.window.sources.lunchmoney.error.failed = తనిఖీ పూర్తి కాలేదు. కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.
+
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = ఇంకా ఏమీ లేదు

@@ -11728,6 +11728,65 @@ fn transcripts_entities_and_paired_listing_grants_round_trip() {
 }
 
 #[test]
+fn transaction_sources_respect_the_grant_of_the_reader() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let day = "20260309";
+    let stream = "lunchmoney.123";
+    let segment = "120000_300";
+    let dir = root.join("chronicle").join(day).join(stream).join(segment);
+    fs::create_dir_all(dir.join("talents")).unwrap();
+    fs::write(dir.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    fs::write(dir.join("transaction_rows.jsonl"),r#"{"date":"2026-03-09","payee":"Cedar Cafe","currency":"usd","amount":"4.7500","time":null}"#).unwrap();
+    fs::write(dir.join("transaction_summary.md"), "Lunch at Cedar Cafe").unwrap();
+    write_activity_line(
+        root,
+        "alpha",
+        day,
+        "act_reading",
+        "Book club",
+        100,
+        None,
+        Some(&[segment]),
+        None,
+        None,
+        Some(stream),
+        None,
+        None,
+    );
+    for (words, summary, raw) in [
+        (vec!["facets", "transcripts"], false, false),
+        (vec!["facets", "transactions"], true, false),
+        (
+            vec!["facets", "transactions", "transaction_rows"],
+            true,
+            true,
+        ),
+    ] {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: words.into_iter().map(str::to_owned).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+        let listed = probe(&journal, "list_activities", json!({"day":day})).unwrap();
+        let reference = listed["activities"][0]["reference"].as_str().unwrap();
+        let sources = probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference":reference}),
+        )
+        .unwrap();
+        let text = sources.to_string().replace('\\', "");
+        assert_eq!(text.contains("Cedar"), summary, "{text}");
+        assert_eq!(text.contains("4.7500"), raw, "{text}");
+    }
+}
+
+#[test]
 fn get_activity_sources_names_speakers_only_through_the_voice_gate() {
     let journal = base_activity_journal();
     let day = "20260309";

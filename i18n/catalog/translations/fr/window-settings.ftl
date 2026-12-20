@@ -5590,6 +5590,40 @@ journal.window.sources.ha.grant = connecte-toi depuis ton réseau domestique. Ho
 
 journal.window.sources.ha.latest = dernier moment
 
+journal.window.sources.lunchmoney.name = Lunch Money
+
+journal.window.sources.lunchmoney.description = ajoute à ton journal les transactions des comptes que tu choisis.
+
+journal.window.sources.lunchmoney.token = jeton API personnel de la page pour les développeurs de Lunch Money
+
+journal.window.sources.lunchmoney.choose = choisir les comptes
+
+journal.window.sources.lunchmoney.history = ton journal ajoute tout leur historique, du plus récent au plus ancien. il vérifie ensuite les changements chaque heure. les transactions supprimées dans Lunch Money peuvent rester dans ton journal.
+
+journal.window.sources.lunchmoney.cash = espèces
+
+journal.window.sources.lunchmoney.synced = synchronisé
+
+journal.window.sources.lunchmoney.manual = manuel
+
+journal.window.sources.lunchmoney.estimate = vérifier l’estimation
+
+journal.window.sources.lunchmoney.start = démarrer la synchronisation
+
+journal.window.sources.lunchmoney.add = connecter un autre budget
+
+journal.window.sources.lunchmoney.remove = la déconnexion supprime le jeton enregistré. les transactions déjà dans ton journal y restent.
+
+journal.window.sources.lunchmoney.error.token = vérifie ton jeton ou crées-en un autre dans Lunch Money.
+
+journal.window.sources.lunchmoney.error.selection = choisis au moins un compte disponible ou les espèces.
+
+journal.window.sources.lunchmoney.error.changed = ce jeton correspond à un autre budget. vérifie-le et réessaie.
+
+journal.window.sources.lunchmoney.error.limited = Lunch Money a demandé à ton journal de patienter. réessaie dans quelques minutes.
+
+journal.window.sources.lunchmoney.error.failed = la vérification n’a pas abouti. vérifie ta connexion et réessaie.
+
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = aucun pour l’instant

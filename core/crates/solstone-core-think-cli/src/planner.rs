@@ -9171,6 +9171,57 @@ mod tests {
     }
 
     #[test]
+    fn transaction_single_short_payee_schedules_today_and_in_import_history() {
+        let root = fixture("local");
+        let journal = root.path();
+        let stream = "lunchmoney.123.1";
+        let today = solstone_core_time::day_key(owner_today(journal));
+        for day in ["20200110", today.as_str()] {
+            let dir = journal
+                .join("chronicle")
+                .join(day)
+                .join(stream)
+                .join("000000_300");
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(
+                dir.join("transaction_rows.jsonl"),
+                r#"{"payee":"SQ *CAFE #123"}"#,
+            )
+            .unwrap();
+            let work = inspect_day(
+                journal,
+                day,
+                &queue(journal),
+                None,
+                DaySources {
+                    imports: &[],
+                    archive_coordinates: &BTreeSet::new(),
+                    roots: None,
+                    coverage_pass: None,
+                    day_health: None,
+                    ask: Default::default(),
+                },
+                WorkPolicy::read(journal).unwrap(),
+                &mut WorkInventory::default(),
+                &|| Ok(()),
+            )
+            .unwrap();
+            let task = work
+                .candidates
+                .iter()
+                .find(|c| c.request.reference.contains("000000_300"))
+                .expect("transaction segment work");
+            assert_eq!(
+                task.request.priority.unwrap().band == WorkBand::Import,
+                day == "20200110"
+            );
+            let command = task.request.cmd.as_wire();
+            assert!(command.iter().any(|arg| arg == stream));
+            assert!(command.iter().any(|arg| arg == "--repair-segment"));
+        }
+    }
+
+    #[test]
     fn content_folder_segment_from_past_day_schedules_in_import_band_and_preserves_owner_facet() {
         let root = fixture("local");
         for (slug, title) in [("work", "Work"), ("personal", "Personal")] {

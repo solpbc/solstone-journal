@@ -1,0 +1,16 @@
+{
+  "description": "Transaction segment in the shared reader.",
+  "context": "Transcripts and Memories. Transaction waiting.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e182e171c79f2b5c6c634c8a1da13f363ad43803054cbb407636f999591ba955",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

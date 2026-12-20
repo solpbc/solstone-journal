@@ -49,8 +49,10 @@ pub use garmin::{
 };
 mod bluesky;
 mod home_assistant;
+mod lunchmoney;
 pub use bluesky::catalog_summary as bluesky_catalog_summary;
 pub use home_assistant::catalog_summary as home_assistant_catalog_summary;
+pub use lunchmoney::catalog_summary as lunchmoney_catalog_summary;
 mod granola;
 pub use granola::catalog_status as granola_catalog_status;
 pub use granola::needs_attention as granola_needs_attention;
@@ -228,6 +230,7 @@ pub(crate) fn routes_with_services(
     let plaud_finish_root = journal_root.clone();
     let plaud_sync_root = journal_root.clone();
     let sync_get_root = journal_root.clone();
+    let lunch_routes = lunchmoney::routes(journal_root.clone());
     let home_routes = home_assistant::routes(journal_root.clone());
     let bluesky_routes = bluesky::routes(journal_root.clone());
     let oura_routes = oura::routes(journal_root.clone());
@@ -236,6 +239,7 @@ pub(crate) fn routes_with_services(
         .merge(oura_routes)
         .merge(bluesky_routes)
         .merge(home_routes)
+        .merge(lunch_routes)
         .route("/app/settings/", get(assets::shell))
         .route(
             "/app/settings/api/granola",

@@ -511,14 +511,19 @@ fn think(
         write_sense_and_change(context, log, segment, stream, &segment_dir, sense)?;
         return Ok(ModeResult::default());
     }
-    if solstone_core_talent_runtime::check_segment_has_no_input(
-        &context.journal,
-        &context.day,
-        segment,
-        stream,
-        &load,
-        Timestamp::now(),
-    ) {
+    // The transaction talent has typed input, even for a single short
+    // merchant. It never feeds raw rows through the transcript renderer.
+    let transaction = state.0.contains_key("transaction");
+    if !transaction
+        && solstone_core_talent_runtime::check_segment_has_no_input(
+            &context.journal,
+            &context.day,
+            segment,
+            stream,
+            &load,
+            Timestamp::now(),
+        )
+    {
         // Source-derived, not measured: thinking.py:1536-1584 writes a
         // schema-valid idle artifact and change record before terminalizing.
         let sense_json = empty_input_sense_output();
@@ -560,7 +565,9 @@ fn think(
     }
     // A silent segment whose screens describe carried over unchanged continues
     // its predecessor's Sense: asking the model again re-reads the same screen.
-    if !refresh && let Some(continued) = sense_continuation(context, segment, stream, &segment_dir)
+    if !transaction
+        && !refresh
+        && let Some(continued) = sense_continuation(context, segment, stream, &segment_dir)
     {
         let change =
             write_sense_and_change(context, log, segment, stream, &segment_dir, &continued)?;
@@ -588,6 +595,16 @@ fn think(
         }
         // Something changed between the check and the write, so Sense runs.
     }
+    let transaction_revision = transaction
+        .then(|| {
+            solstone_core_system::catchup::read_segment_input_fingerprint(
+                &context.journal,
+                &context.day,
+                &segment_dir,
+            )
+            .map_err(|error| error.to_string())
+        })
+        .transpose()?;
     let runtime = runtime()?;
     let sense_use = match dispatch_agent(
         context,
@@ -699,6 +716,32 @@ fn think(
         result.success + result.failed,
     ));
     if result.failed != 0 {
+        if let Some(before) = &transaction_revision
+            && segment_dir.is_dir()
+            && !is_deleted_segment(&segment_dir)
+        {
+            let claims = solstone_core_segment::output_attempt::OutputClaims::acquire(
+                [segment_dir.join("transaction_rows.jsonl")],
+                LockOptions::default(),
+            )
+            .map_err(|e| e.to_string())?;
+            let _commit = claims.commit(&segment_dir).map_err(|e| e.to_string())?;
+            if *before
+                == solstone_core_system::catchup::read_segment_input_fingerprint(
+                    &context.journal,
+                    &context.day,
+                    &segment_dir,
+                )
+                .map_err(|e| e.to_string())?
+            {
+                std::fs::create_dir_all(segment_dir.join("talents")).map_err(|e| e.to_string())?;
+                replace_json_checked(
+                    context,
+                    &segment_dir.join("talents/transaction_failed"),
+                    &Value::Bool(true),
+                )?;
+            }
+        }
         result.provider_blocked = sense_observed.iter().any(|(use_id, outcome)| {
             matches!(outcome, DrainOutcome::Fail { .. })
                 && use_log_blocking(&context.journal, use_id)
@@ -751,13 +794,20 @@ fn think(
         .and_then(Value::as_str)
         .unwrap_or_default();
     log_change(log, context, segment, change_class, stream);
-    if change_class == "redundant" && !refresh {
+    if !transaction && change_class == "redundant" && !refresh {
         log_skip(log, context, "*", segment, "change_redundant", stream);
         complete(log, context, segment, stream, result.clone());
         return Ok(result);
     }
     let mut total = result;
-    let mut agents = if density == "idle" && !refresh {
+    let mut agents = if transaction {
+        // Inline entity detection consumes the grounded Sense projection.
+        // Screen, document and speech talents have no evidence here.
+        for name in SEGMENT_FLOOR_TALENTS {
+            log_skip(log, context, name, segment, "not_applicable", stream);
+        }
+        by_name.get("entities:detection").into_iter().collect()
+    } else if density == "idle" && !refresh {
         // An idle segment keeps its Sense projection and activity-state update
         // but dispatches no further talents.
         log_skip(log, context, "*", segment, "density_idle", stream);
@@ -970,6 +1020,11 @@ fn thinking_is_current(
     stream: Option<&str>,
     segment_dir: &std::path::Path,
 ) -> bool {
+    if segment_dir.join("transaction_rows.jsonl").is_file()
+        && !segment_dir.join("transaction_summary.md").is_file()
+    {
+        return false;
+    }
     let Ok(newest_input_ms) = newest_segment_input_ms(segment_dir) else {
         return false;
     };
@@ -2343,7 +2398,7 @@ fn advance_live_activity_state(
     };
     let state_stream = named_stream(&segment_dir, &context.day);
     // A workout is body data: no activity state follows Strava's tiles.
-    if state_stream == Some(STRAVA_STREAM) {
+    if state_stream == Some(STRAVA_STREAM) || segment_dir.join("transaction_rows.jsonl").is_file() {
         return Ok(());
     }
     let coordinate = stream_coordinate(&segment_dir, &context.day);
@@ -2543,7 +2598,9 @@ fn replay_activity_state_selected(
         // The snapshot file is named from the directory the segment sits in,
         // never from the caller's stream argument, so it stays in the journal.
         let state_stream = named_stream(&segment_dir, &context.day);
-        if state_stream == Some(STRAVA_STREAM) {
+        if state_stream == Some(STRAVA_STREAM)
+            || segment_dir.join("transaction_rows.jsonl").is_file()
+        {
             continue;
         }
         let selected_coordinate =
@@ -3609,6 +3666,7 @@ pub(crate) fn ensure_historical_day_activities(
         if solstone_core_segment::is_body_only_segment(&seg)
             || solstone_core_segment::is_calendar_segment(&context.journal, &seg)
             || solstone_core_segment::is_deterministic_segment(&seg)
+            || seg.path().join("transaction_rows.jsonl").is_file()
             || is_deleted_segment(seg.path())
         {
             continue;
@@ -6177,6 +6235,36 @@ pub(crate) fn write_sense_and_change<W: std::io::Write>(
     if (context.cancel_checkpoint)() {
         return Err("thinking cancelled".into());
     }
+    // Recheck the worker's exact result under the same exclusion as row
+    // replacement. A sync may have invalidated it while Cortex was draining.
+    let transaction = sense.get("content_type").and_then(Value::as_str) == Some("transactions");
+    let claims = transaction
+        .then(|| {
+            solstone_core_segment::output_attempt::OutputClaims::acquire(
+                [segment.join("transaction_rows.jsonl")],
+                LockOptions::default(),
+            )
+        })
+        .transpose()
+        .map_err(|e| e.to_string())?;
+    let _commit = claims
+        .as_ref()
+        .map(|claims| claims.commit(segment))
+        .transpose()
+        .map_err(|e| e.to_string())?;
+    if transaction {
+        let stored =
+            std::fs::read(segment.join("talents/sense.json")).map_err(|e| e.to_string())?;
+        if !segment.join("transaction_rows.jsonl").is_file()
+            || !segment.join("transaction_summary.md").is_file()
+            || serde_json::from_slice::<Map<String, Value>>(&stored)
+                .as_ref()
+                .ok()
+                != Some(sense)
+        {
+            return Err("Transaction summary changed during facet assignment.".into());
+        }
+    }
     let mut sense = normalize_sense_subjects(sense);
     solstone_core_transcripts::ground_glow_quotes(segment, &mut sense);
     let sense = &sense;
@@ -6188,22 +6276,24 @@ pub(crate) fn write_sense_and_change<W: std::io::Write>(
     let mut published = BTreeSet::new();
     let mut assignment_published = false;
     let result: Result<Value, String> = (|| {
-        let activity_path = talents.join("activity.md");
-        replace_document_checked(
-            context,
-            &activity_path,
-            &solstone_core_format::content::partial_input_document(
-                solstone_core_format::stored_markdown::Document::plain(
-                    sense
-                        .get("activity_summary")
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_owned(),
+        if !transaction {
+            let activity_path = talents.join("activity.md");
+            replace_document_checked(
+                context,
+                &activity_path,
+                &solstone_core_format::content::partial_input_document(
+                    solstone_core_format::stored_markdown::Document::plain(
+                        sense
+                            .get("activity_summary")
+                            .and_then(Value::as_str)
+                            .unwrap_or_default()
+                            .to_owned(),
+                    ),
+                    sense,
                 ),
-                sense,
-            ),
-        )?;
-        published.insert(activity_path.clone());
+            )?;
+            published.insert(activity_path.clone());
+        }
 
         let sense_json_path = talents.join("sense.json");
         replace_json_checked(context, &sense_json_path, &Value::Object(sense.clone()))?;
@@ -6244,10 +6334,11 @@ pub(crate) fn write_sense_and_change<W: std::io::Write>(
         replace_json_checked(context, &density_json_path, &density)?;
         published.insert(density_json_path.clone());
 
-        if sense
-            .get("entities")
-            .and_then(Value::as_array)
-            .is_some_and(|entities| !entities.is_empty())
+        if !transaction
+            && sense
+                .get("entities")
+                .and_then(Value::as_array)
+                .is_some_and(|entities| !entities.is_empty())
         {
             use solstone_core_format::stored_markdown::{Document, Message};
             let mut document = Document::default();
@@ -6318,6 +6409,11 @@ pub(crate) fn write_sense_and_change<W: std::io::Write>(
         let change_json_path = segment.join("talents/change.json");
         replace_json_checked(context, &change_json_path, &change)?;
         published.insert(change_json_path.clone());
+        if transaction {
+            published.insert(segment.join("transaction_summary.md"));
+            published.insert(segment.join("transaction_rows.jsonl"));
+            return Ok(change);
+        }
         publish_segment_topics(
             context,
             log,

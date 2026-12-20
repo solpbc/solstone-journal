@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entries"],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["merchant", "facet"],
+        "properties": {
+          "merchant": {"type": "string"},
+          "facet": {"type": "string", "enum": ["__RUNTIME_FACETS__"]}
+        }
+      }
+    }
+  }
+}

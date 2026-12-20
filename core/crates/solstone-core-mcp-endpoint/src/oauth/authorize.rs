@@ -622,6 +622,10 @@ fn post_verified_choice(
                     categories: solstone_core_format::content::kinds::everything_permission_words()
                         .into_iter()
                         .filter(|word| word != "glows" || has_glows_version)
+                        .filter(|word| {
+                            word != "transaction_rows"
+                                || has_pair(pairs, "grant_version", "transaction_rows")
+                        })
                         .collect(),
                     scope: ReadScope::WholeJournal,
                 }),
@@ -1550,13 +1554,16 @@ mod tests {
             &oauth,
         ));
         let tx = hidden_transaction_id(&page);
+        assert!(page.contains(r#"name="grant_version" value="transaction_rows""#));
         let version = if page.contains(r#"name="grant_version" value="glows""#) {
             "&grant_version=glows"
         } else {
             ""
         };
         let response = post_authorize(
-            &post_request(&format!("transaction_id={tx}&preset=everything{version}")),
+            &post_request(&format!(
+                "transaction_id={tx}&preset=everything&grant_version=transaction_rows{version}"
+            )),
             SOURCE,
             &oauth,
         );
@@ -1584,6 +1591,7 @@ mod tests {
             .unwrap()
             .read
             .unwrap();
+        assert!(read.categories.iter().any(|s| s == "transaction_rows"));
         assert_eq!(
             read.categories.iter().any(|s| s == "glows"),
             cfg!(feature = "glow-dev")
@@ -1671,6 +1679,7 @@ mod tests {
             "places",
             "photos",
             "transactions",
+            "transaction_rows",
             "home",
             "audio_media",
         ] {
@@ -2033,7 +2042,7 @@ mod tests {
             read.categories,
             solstone_core_format::content::kinds::everything_permission_words()
                 .into_iter()
-                .filter(|word| word != "glows")
+                .filter(|word| word != "glows" && word != "transaction_rows")
                 .collect::<Vec<_>>()
         );
     }
@@ -3458,7 +3467,7 @@ mod tests {
         let legacy_categories: Vec<String> =
             solstone_core_format::content::kinds::everything_permission_words()
                 .into_iter()
-                .filter(|w| w != "glows")
+                .filter(|w| w != "glows" && w != "transaction_rows")
                 .collect();
         PermissionStore::open(&oauth.journal_root)
             .set_permission(
@@ -3487,6 +3496,8 @@ mod tests {
         );
         assert_eq!(confirm.status, 200);
         let confirm_html = body_text(&confirm);
+        assert!(confirm_html.contains(r#"value="transactions" checked"#));
+        assert!(confirm_html.contains(r#"value="transaction_rows">"#));
         if cfg!(feature = "glow-dev") {
             let cb_msg = confirm_html
                 .find(r#"name="category" value="messages""#)
@@ -3550,7 +3561,10 @@ mod tests {
             "reconnect confirmation keeps legacy categories"
         );
         assert!(
-            !after.categories.iter().any(|w| w == "glows"),
+            !after
+                .categories
+                .iter()
+                .any(|w| w == "glows" || w == "transaction_rows"),
             "reconnect confirmation must not silently add glows"
         );
     }

@@ -248,6 +248,74 @@ fn command(context: &context::ThinkContext, args: &[&str]) -> CliRun {
     .unwrap()
 }
 
+#[test]
+fn transactions_open_no_activity_on_live_or_historical_replay() {
+    let (_journal, _roots, context, recorder) = journal(&[("sense", SENSE)]);
+    let stream = "lunchmoney.123";
+    let now = jiff::Timestamp::now().as_millisecond() + 3_600_000;
+    let context = context.with_event_clock(Arc::new(move || now));
+    assert!(solstone_core_segment::is_backfill_stream(
+        &context.journal,
+        stream
+    ));
+    let path = segment_path(&context.journal, stream, TILE);
+    fs::create_dir_all(&path).unwrap();
+    fs::write(
+        path.join("transaction_rows.jsonl"),
+        r#"{"payee":"SQ *FOX"}"#,
+    )
+    .unwrap();
+    fs::write(path.join("transaction_summary.md"), "Fox").unwrap();
+    let mut sense = active("work", "reading");
+    sense["content_type"] = serde_json::json!("transactions");
+    write_sense(&context.journal, stream, TILE, &sense);
+    let capture = segment_path(&context.journal, "import.audio", TILE);
+    fs::create_dir_all(&capture).unwrap();
+    fs::write(capture.join("audio.jsonl"), "{}\n").unwrap();
+    write_sense(
+        &context.journal,
+        "import.audio",
+        TILE,
+        &active("work", "meeting"),
+    );
+    live(&context, stream, TILE);
+    let state =
+        solstone_core_system::activity_state::activity_state_path(&context.journal, Some(stream));
+    assert!(!state.exists());
+    segment::ensure_historical_day_activities(
+        &context,
+        &mut test_log(&context, "historical"),
+        1,
+        true,
+    )
+    .unwrap();
+    let rows = records(&context);
+    assert!(
+        rows.iter().any(|row| row["stream"] == "import.audio"),
+        "{rows:?}"
+    );
+    assert!(!rows.iter().any(|row| row["stream"] == stream));
+    let think = |live| {
+        segment::run(
+            &context,
+            &mut test_log(&context, "segment"),
+            TILE,
+            false,
+            Some(stream),
+            1,
+            None,
+            live,
+            &[],
+        )
+        .unwrap()
+    };
+    let first = think(false);
+    assert_eq!((first.success, first.failed), (1, 0));
+    let repeated = think(true);
+    assert_eq!((repeated.success, repeated.failed), (0, 0));
+    assert_eq!(recorder.requests.lock().unwrap().len(), 1);
+}
+
 /// A Strava activity left open from before is closed with no record, by the
 /// day's segment run and by a flush: both exit 0, nothing fails to persist and
 /// no second record appears. On the same day an open import activity and a

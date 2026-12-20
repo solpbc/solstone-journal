@@ -272,7 +272,7 @@ fn render_kind_item(locale: &str, spec: &KindSpec, selection: &ConsentSelection)
                 format!(
                     r#"<label class="check-row"><input type="checkbox" name="category" value="{word}"{chk}><span class="check-main"><span class="check-label">{label}</span><span class="check-desc">{desc}</span></span></label>"#,
                     word = child.stored_word,
-                    chk = checked(selection.categories.iter().any(|w| w == child.stored_word)),
+                    chk = checked(selection.categories.iter().any(|w| w == spec.stored_word) && selection.categories.iter().any(|w| w == child.stored_word)),
                     label = kind_label(locale, child),
                     desc = kind_description(locale, child),
                 )
@@ -456,6 +456,12 @@ fn reconnect_kinds_summary(locale: &str, selection: &ConsentSelection) -> String
                 parts.push(format!("{label} ({})", html(locale, prec_id)));
             } else {
                 parts.push(label);
+                if spec.stored_word == "transactions"
+                    && selection.categories.iter().any(|w| w == "transaction_rows")
+                    && let Some(child) = kind_by_word("transaction_rows")
+                {
+                    parts.push(kind_label(locale, child));
+                }
             }
         }
     }
@@ -568,7 +574,7 @@ pub(super) fn consent_page(
                 cust_chk = checked(selection.preset == ConsentPreset::Custom),
                 preset_everyday = html(locale, "journal.window.oauth.preset.everyday"),
                 grant_version = format_args!(
-                    "{}{}",
+                    r#"<input type="hidden" name="grant_version" value="transaction_rows">{}{}"#,
                     if cfg!(feature = "glow-dev") {
                         r#"<input type="hidden" name="grant_version" value="glows">"#
                     } else {

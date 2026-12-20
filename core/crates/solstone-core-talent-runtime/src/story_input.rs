@@ -156,7 +156,10 @@ pub(crate) fn prepare_in(
             segment.key() == key
                 && match stream {
                     Some(stream) => segment.stream().matches(stream),
-                    None => !solstone_core_segment::is_body_only_segment(segment),
+                    None => {
+                        !solstone_core_segment::is_body_only_segment(segment)
+                            && !segment.path().join("transaction_rows.jsonl").is_file()
+                    }
                 }
         });
         let Some(segment) = matches.next() else {

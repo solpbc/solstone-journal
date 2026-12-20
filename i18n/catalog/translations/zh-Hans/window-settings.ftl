@@ -5175,6 +5175,40 @@ journal.window.sources.ha.grant = 在你的家庭网络中登录。Home Assistan
 
 journal.window.sources.ha.latest = 最新时刻
 
+journal.window.sources.lunchmoney.name = Lunch Money
+
+journal.window.sources.lunchmoney.description = 将你选择的账户的交易添加到日记中。
+
+journal.window.sources.lunchmoney.token = Lunch Money 开发者页面上的个人 API 令牌
+
+journal.window.sources.lunchmoney.choose = 选择账户
+
+journal.window.sources.lunchmoney.history = 日记将从新到旧添加所有历史交易，之后每小时检查一次。在 Lunch Money 中删除的交易可能仍会保留在日记中。
+
+journal.window.sources.lunchmoney.cash = 现金
+
+journal.window.sources.lunchmoney.synced = 已同步
+
+journal.window.sources.lunchmoney.manual = 手动
+
+journal.window.sources.lunchmoney.estimate = 查看估算
+
+journal.window.sources.lunchmoney.start = 开始同步
+
+journal.window.sources.lunchmoney.add = 连接其他预算
+
+journal.window.sources.lunchmoney.remove = 断开连接会移除已保存的令牌。日记中已有的交易会保留。
+
+journal.window.sources.lunchmoney.error.token = 请检查令牌或在 Lunch Money 中创建新令牌。
+
+journal.window.sources.lunchmoney.error.selection = 请至少选择一个可用账户或现金。
+
+journal.window.sources.lunchmoney.error.changed = 此令牌属于其他预算。请检查令牌并重试。
+
+journal.window.sources.lunchmoney.error.limited = Lunch Money 要求日记稍等。请几分钟后重试。
+
+journal.window.sources.lunchmoney.error.failed = 未能完成检查。请检查网络连接并重试。
+
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = 还没有

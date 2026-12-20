@@ -1,0 +1,16 @@
+{
+  "description": "Lunch Money trust in the journal.",
+  "context": "Journal window. Lunch Money source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "62d025d31a452751c4a97821545195b096cf73988f88e9157c00a6e296ec4e0c",
+  "max_length": 447,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

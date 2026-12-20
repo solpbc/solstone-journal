@@ -192,7 +192,9 @@ pub(crate) fn read_body_aware_page(
     solstone_core_transcripts::SegmentTranscriptReadError,
 > {
     let renderer = |row: &BodyRow| render_row_for_connection(row, places_precision);
+    let merchant = |lat, lon| merchant_location(places_precision, lat, lon);
     let policy = solstone_core_transcripts::BodyReadPolicy {
+        render_merchant_location: &merchant,
         policy_tag: body_policy_tag(places_precision),
         render_row: &renderer,
     };
@@ -3017,6 +3019,25 @@ pub(crate) fn strava_line_needs_body(
 fn strava_day_shown(journal_root: &Path, day: &str) -> bool {
     solstone_core_format::content::body_hidden_days::read_hidden_days(journal_root).hides(day)
         == Some(false)
+}
+
+pub(crate) fn merchant_location(
+    places_precision: Option<PlacesPrecision>,
+    lat: f64,
+    lon: f64,
+) -> Option<String> {
+    match places_precision {
+        Some(PlacesPrecision::Full) => Some(format!("merchant location ({lat}, {lon})")),
+        Some(PlacesPrecision::Approx) => {
+            solstone_core_location::h3_cell::res8_cell(lat, lon).map(|cell| {
+                format!(
+                    "merchant area {} ({}, {})",
+                    cell.h3, cell.cell_lat, cell.cell_lon
+                )
+            })
+        }
+        Some(PlacesPrecision::NamesOnly) | None => None,
+    }
 }
 
 #[cfg(test)]

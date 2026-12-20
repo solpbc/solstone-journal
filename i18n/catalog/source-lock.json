@@ -34536,8 +34536,22 @@
       ]
     },
     {
+      "id": "journal.window.agents.permission.kind.transaction.rows.description",
+      "source": "80b665bc134044801ea4b9702187345726138a380251da14bbc256bacf608fb2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.agents.permission.kind.transaction.rows.label",
+      "source": "18de4c77dc36ee9ab1e32d3fac8b5883990a67fef008bfe8fb1016d6d8d79a62",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.agents.permission.kind.transactions.description",
-      "source": "5271f68ad0cbde963673cfad4bee9f66e05005c8d08b051685b2ae4ecd2e1fd8",
+      "source": "6ab1dfba014aec5360fab58ddb54e7ce29e7a03f6b1cb9ef49610e5ae3499134",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -638698,6 +638712,132 @@
       ]
     },
     {
+      "id": "journal.window.sources.lunchmoney.add",
+      "source": "7873f0053a312df356fc48edea981fd42866b9f352ef97adb414a3c62f26887c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.cash",
+      "source": "f1b9d51fc794673d2f7f0e300ad7c387c891b5aed67599d2a89e914b675bafff",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.choose",
+      "source": "3e9a746e9608e0a1827f0d1aec5ae34981653e5e48dad9f889c3e94f4bc9ecbf",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.description",
+      "source": "e5d83273d952d38ccd1e5a034a95aa6adc55cde0f1c2b55f4eaf9ed73d7f409e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.error.changed",
+      "source": "f13e0bf501ba22eaef0548d822c91fd00a686e5085185461d23dfba2bbd789ba",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.error.failed",
+      "source": "9a7c1b49abffa9323c56558604fe1d1b9378f04f4ef8a1dcbecf04afc8b64f99",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.error.limited",
+      "source": "0ffc4d146bc13f8ecaeb51ca0ff4b9d11beeb57d165f960e67779df6a2137b94",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.error.selection",
+      "source": "516b815678be62c03cd4ded3440a1f81eb8c681c130963b68a3a92017369db28",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.error.token",
+      "source": "53812b9d0259aff9da1dcd9558b77803adc32e836cbebc7f4a3366b536089613",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.estimate",
+      "source": "0cc86f6ec9f3a36c79fa579ae656c8564b0a88a486e1af447a29a794aab09331",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.history",
+      "source": "cb340a31c532af2b681777688833b88ceb4af505f9ba81f9a088ab38d2958be0",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.manual",
+      "source": "49cfa505d1d3bb0ed8275df2362219a7a3c1363550437599e68bb6683087519e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.name",
+      "source": "b57e7807d6683e44ccae6402c36e2c280f4d1a5a6fa380e7259721301d8c4c9a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.remove",
+      "source": "34446442cb88b867374f6eb5d70eff05d51d7836b1eb80dad4f4a00b495bbecd",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.start",
+      "source": "e6a1beaacbd04995e236049e66747e001278f502da72531498fa78eda96608de",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.synced",
+      "source": "d3d12e60e6d67c1365b77d27441c37b8413754af7fd37ae8beb9596e617ca2a4",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.token",
+      "source": "9c04b8fc48f3b65022422c165cae5f2f4fcd27734907f3fbccdd0403369a7abb",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.lunchmoney.trust",
+      "source": "62d025d31a452751c4a97821545195b096cf73988f88e9157c00a6e296ec4e0c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.months.label.april",
       "source": "0042f1f635eab3c27cc16da518d2c711ccdac99933c6fcb0f2ed489621ee5d99",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -815175,6 +815315,55 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.transcripts.transaction.failed",
+      "source": "86b1f1758a1723e39bcd0752a95d8f45e1d0e953d02577b7f350c64f4483cba3",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.transaction.mixed",
+      "source": "63fba7e067c52dbcd3399e409308ae4aca52ac9296fdf20ecaebc170e35be055",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.transaction.retry",
+      "source": "a7d82695928321a9d442eb9b871503f7edc640e4688d393a7309f23960aabc3e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.transaction.rows",
+      "source": "c780789e1fb07402800a82840d3d207d459573c51eb76201ae2fc54968081b32",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.transaction.source",
+      "source": "b57e7807d6683e44ccae6402c36e2c280f4d1a5a6fa380e7259721301d8c4c9a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.transaction.summary",
+      "source": "79e0cbc772bc60353cb3c7c27e74d69ac917b220fd89e5050285b904a53538d3",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.transaction.waiting",
+      "source": "e182e171c79f2b5c6c634c8a1da13f363ad43803054cbb407636f999591ba955",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.transcripts.trash.copy.back.back",

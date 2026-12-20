@@ -53,6 +53,9 @@ enum WrittenLookup {
 /// path-derived [`classify`]. Anything that exists must yield a usable written
 /// value or the file is [`ContentResolution::Unrecognized`].
 pub fn resolve_content_shape(content_path: &Path, rel: &str) -> ContentResolution {
+    if super::transactions::is_purchase_sense(rel) {
+        return ContentResolution::Unrecognized;
+    }
     if let Some(spec) = super::resolve_spec(rel)
         && matches!(
             spec.family,
@@ -60,6 +63,7 @@ pub fn resolve_content_shape(content_path: &Path, rel: &str) -> ContentResolutio
                 | Family::Workout
                 | Family::Glow
                 | Family::BodyRecords
+                | Family::TransactionRows
                 | Family::ProtectedVideo
                 | Family::DesktopActivity
                 | Family::ScreenText

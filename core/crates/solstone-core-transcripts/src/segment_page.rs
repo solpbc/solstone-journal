@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use solstone_core_format::content::conversation::{ConversationMedium, file_medium};
+use solstone_core_format::content::transactions;
 use solstone_core_format::content::{
     ContentResolution, Family, RawPerceptFamily, classify, produce_chunks,
     produce_raw_percept_chunks,
@@ -335,6 +336,7 @@ pub fn read_segment_transcript_page_leaving_out(
 /// invalidates stale continuation cursors.
 pub struct BodyReadPolicy<'a> {
     pub policy_tag: u8,
+    pub render_merchant_location: &'a dyn Fn(f64, f64) -> Option<String>,
     pub render_row: &'a dyn Fn(&solstone_core_format::content::body_records::BodyRow) -> String,
 }
 
@@ -416,7 +418,7 @@ pub fn read_segment_transcript_page_with_body_policy(
             path.extension().and_then(|ext| ext.to_str()) == Some("jsonl") && peek_untimed(path)
         })
         .collect();
-    let untimed = !untimed_files.is_empty();
+    let untimed = !untimed_files.is_empty() || transaction_time_unknown(segment);
     let (mut source_index, mut byte_offset, mut statement_ordinal) = match cursor {
         Some(cursor) if cursor.version != version => {
             return Err(SegmentTranscriptReadError::Changed);
@@ -695,7 +697,10 @@ pub fn permitted_segment_files_for_summary(
             Some(medium) => medium.required_permissions(),
             None => std::slice::from_ref(&ordinary),
         };
-        if !required.iter().all(|kind| permissions.contains(kind)) {
+        if !required.iter().all(|kind| permissions.contains(kind))
+            || (transactions::requires_rows(&relative, ordinary)
+                && !permissions.contains(&AdmittedCategory::TransactionRows))
+        {
             continue;
         }
         let kind = match medium {
@@ -820,7 +825,11 @@ fn permitted_transcript_files(
             Some(medium) => medium.required_permissions(),
             None => std::slice::from_ref(&ordinary),
         };
-        if permissions.is_some_and(|allowed| !required.iter().all(|kind| allowed.contains(kind))) {
+        if permissions.is_some_and(|allowed| {
+            !required.iter().all(|kind| allowed.contains(kind))
+                || (transactions::requires_rows(&relative, ordinary)
+                    && !allowed.contains(&AdmittedCategory::TransactionRows))
+        }) {
             return false;
         }
         if let Some(medium) = medium {
@@ -870,6 +879,25 @@ fn has_screen_description(segment: &Path) -> bool {
             .any(|name| fs::symlink_metadata(talents.join(name)).is_ok_and(|meta| meta.is_file()))
 }
 
+/// A date-only transaction occupies the noon bucket. Its storage clock
+/// does not establish the time of the purchase, even in a mixed bucket.
+pub fn transaction_time_unknown(segment: &Segment) -> bool {
+    let Ok(identity) = segment.record_identity() else {
+        return false;
+    };
+    if !identity.stream.starts_with("lunchmoney.") || !identity.name.starts_with("120000_") {
+        return false;
+    }
+    let Ok(rows) = read_bounded_utf8_path(&segment.path().join(transactions::ROWS)) else {
+        return true;
+    };
+    rows.lines().any(|line| {
+        serde_json::from_str::<Value>(line)
+            .ok()
+            .is_none_or(|row| !row["time"].is_string())
+    })
+}
+
 fn transcript_files(segment: &Path) -> Result<Vec<PathBuf>, SegmentTranscriptReadError> {
     let mut files = Vec::new();
     for entry in fs::read_dir(segment).map_err(|_| SegmentTranscriptReadError::Io)? {
@@ -878,6 +906,12 @@ fn transcript_files(segment: &Path) -> Result<Vec<PathBuf>, SegmentTranscriptRea
         let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
             continue;
         };
+        if name == transactions::SUMMARY
+            && !fs::symlink_metadata(segment.join(transactions::ROWS))
+                .is_ok_and(|m| m.is_file() && m.len() > 0)
+        {
+            continue;
+        }
         if is_transcript_name(name) || is_transcribe_output(&path) {
             let meta = fs::symlink_metadata(&path).map_err(|_| SegmentTranscriptReadError::Io)?;
             if !meta.file_type().is_file() {
@@ -940,6 +974,12 @@ fn source_version(
         path.file_name().and_then(|name| name.to_str())
             == Some(solstone_core_format::content::body_records::BODY_RECORDS_FILE)
     });
+    if files
+        .iter()
+        .any(|path| path.file_name().is_some_and(|n| n == transactions::ROWS))
+    {
+        body_policy_tag.hash(&mut hasher);
+    }
     if has_body_records && (withhold_womens_health || body_policy_tag != 0) {
         withhold_womens_health.hash(&mut hasher);
         body_policy_tag.hash(&mut hasher);
@@ -1209,6 +1249,18 @@ fn project_line(
     line: &str,
     body_policy: Option<&BodyReadPolicy<'_>>,
 ) -> String {
+    // Never fall through to the literal-line renderer on malformed or
+    // unrecognized rows. It would reveal all of the provider fields.
+    if name == transactions::ROWS {
+        let Ok(row) = serde_json::from_str::<serde_json::Map<String, Value>>(line) else {
+            return String::new();
+        };
+        return match body_policy {
+            Some(policy) => transactions::read_row(&row, policy.render_merchant_location),
+            None => transactions::row_text(&row),
+        }
+        .unwrap_or_default();
+    }
     let rel = format!("{segment_origin}/{name}");
     match classify(&rel) {
         ContentResolution::Indexed(Family::Audio)

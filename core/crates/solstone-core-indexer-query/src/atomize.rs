@@ -66,6 +66,61 @@ pub(super) fn compile_expression(text: &str) -> Option<String> {
     has_term.then_some(output)
 }
 
+/// The original amount remains a constraint on typed rows on every rung.
+/// Use the compiler's existing spelling for the rest of the journal.
+pub(super) fn transaction_amount(text: &str, expression: &str) -> Option<(String, String)> {
+    use solstone_core_format::content::transactions::canonical_amount;
+    let atoms = atoms(&normalize_compile_text(text));
+    if atoms
+        .iter()
+        .any(|a| !a.quoted && matches!(a.text.as_str(), "OR" | "NOT"))
+    {
+        return None;
+    }
+    let (atom, amount) = atoms.iter().find_map(|atom| {
+        // Leave ambiguous thousands separators to ordinary search.
+        let plain = atom.text.trim_matches(|c: char| {
+            (c.is_ascii_punctuation() && !matches!(c, '-' | '+')) || matches!(c, '€' | '£' | '¥')
+        });
+        let value = if plain.contains('.') {
+            canonical_amount(plain)?
+        } else {
+            let (whole, fraction) = plain.split_once(',')?;
+            if fraction.len() == 3 {
+                return None;
+            }
+            canonical_amount(&format!("{whole}.{fraction}"))?
+        };
+        Some((atom, value))
+    })?;
+    let spelling = if atom.quoted {
+        quote_atom(atom)
+    } else {
+        compile_expression(&atom.text)?
+    };
+    // 4.750 can be indexed as 4.7500 or its short currency spelling 4.75.
+    // Only a candidate has to match the prefix. Its live amount must equal
+    // the requested decimal, regardless of which tokens supplied the match.
+    let canonical = amount.trim_start_matches('-');
+    if atom.text.trim_start_matches(['$', '€', '£', '¥', '-', '+']) == canonical
+        && canonical
+            .split_once('.')
+            .is_some_and(|(_, digits)| digits.len() >= 2)
+    {
+        return Some((amount, expression.to_owned()));
+    }
+    let candidate = match expression.split_once(&spelling) {
+        // A prefix rung is already relaxed. The field check below still
+        // applies, even when the rung no longer includes the number.
+        Some((before, after)) if !after.starts_with('*') => {
+            let suffix = if canonical.contains('.') { "*" } else { "" };
+            format!("{before}\"{canonical}\"{suffix}{after}")
+        }
+        _ => expression.to_owned(),
+    };
+    Some((amount, candidate))
+}
+
 /// Return plain, indexable terms for the relaxation ladder.
 ///
 /// This deliberately shares the compiler's normalization and atomization. A

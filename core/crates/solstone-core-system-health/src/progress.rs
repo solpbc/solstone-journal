@@ -126,7 +126,12 @@ pub(crate) fn fold_segment_progress(
                     payload.use_id.clone(),
                 )
             }
-            HealthEvent::TalentSkip(_) if payload.reason.as_deref() == Some("no_config") => {
+            HealthEvent::TalentSkip(_)
+                if matches!(
+                    payload.reason.as_deref(),
+                    Some("no_config" | "not_applicable")
+                ) =>
+            {
                 if let Some(name) = payload.name.clone() {
                     unconfigured.entry(key).or_default().insert(name);
                 }

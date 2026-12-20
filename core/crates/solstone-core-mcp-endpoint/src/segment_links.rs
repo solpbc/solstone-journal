@@ -317,6 +317,10 @@ pub(crate) fn issue_segment_links_with_context(
                         ),
                         "reference": token,
                     });
+                    if solstone_core_transcripts::transaction_time_unknown(&candidate) {
+                        link_val["time"] = json!("");
+                        link_val["untimed"] = json!(true);
+                    }
                     owner_links.attach(
                         journal_root,
                         &mut link_val,

@@ -2418,6 +2418,40 @@ journal.window.sources.ha.grant = inicia sesión desde tu red doméstica. Home A
 
 journal.window.sources.ha.latest = momento más reciente
 
+journal.window.sources.lunchmoney.name = Lunch Money
+
+journal.window.sources.lunchmoney.description = trae a tu diario las transacciones de las cuentas que elijas.
+
+journal.window.sources.lunchmoney.token = token personal de API de la página para desarrolladores de Lunch Money
+
+journal.window.sources.lunchmoney.choose = elegir cuentas
+
+journal.window.sources.lunchmoney.history = tu diario trae todo el historial, empezando por lo más reciente. luego busca cambios cada hora. las transacciones que elimines en Lunch Money pueden quedar en tu diario.
+
+journal.window.sources.lunchmoney.cash = efectivo
+
+journal.window.sources.lunchmoney.synced = sincronizada
+
+journal.window.sources.lunchmoney.manual = manual
+
+journal.window.sources.lunchmoney.estimate = revisar estimación
+
+journal.window.sources.lunchmoney.start = iniciar sincronización
+
+journal.window.sources.lunchmoney.add = conectar otro presupuesto
+
+journal.window.sources.lunchmoney.remove = al desconectar, se quita el token guardado. las transacciones que ya están en tu diario se conservan.
+
+journal.window.sources.lunchmoney.error.token = revisa el token o crea uno nuevo en Lunch Money.
+
+journal.window.sources.lunchmoney.error.selection = elige al menos una cuenta disponible o efectivo.
+
+journal.window.sources.lunchmoney.error.changed = este token pertenece a otro presupuesto. revísalo e inténtalo de nuevo.
+
+journal.window.sources.lunchmoney.error.limited = Lunch Money le pidió a tu diario que espere. inténtalo de nuevo en unos minutos.
+
+journal.window.sources.lunchmoney.error.failed = no se completó la revisión. comprueba tu conexión e inténtalo de nuevo.
+
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = ninguno todavía

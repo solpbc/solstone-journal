@@ -133,6 +133,7 @@ const BACKENDS: &[&str] = &[
     "email",
     "bluesky",
     "home-assistant",
+    "lunchmoney",
 ];
 
 /// What a retired notes-folder form tells the owner instead of importing.

@@ -1,0 +1,16 @@
+{
+  "description": "Transaction segment in the shared reader.",
+  "context": "Transcripts and Memories. Transaction source.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b57e7807d6683e44ccae6402c36e2c280f4d1a5a6fa380e7259721301d8c4c9a",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

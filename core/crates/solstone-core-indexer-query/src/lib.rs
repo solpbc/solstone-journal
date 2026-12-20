@@ -62,6 +62,7 @@ pub use types::{
     ConnectionSearchRequest, ConnectionSearchResponse, ConnectionStartAfter, CountsResponse,
     CoverageResponse, CoverageState, IndexAccessError, IndexBuildCounts, IndexDegraded, NeedsOwner,
     Order, OwnerBoundary, QueryBoundary, SearchHit, SearchMetadata, SearchRequest, SearchResponse,
+    TransactionSearch,
 };
 pub use visual_stills::{VisualStillFtsHit, find_visual_still_token_hits};
 

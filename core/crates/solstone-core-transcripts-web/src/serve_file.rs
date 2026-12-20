@@ -62,6 +62,13 @@ pub(crate) async fn serve_file(
     // including tombstone, nosniff, and attachment disposition (case-insensitive for
     // Windows and macOS filesystems).
     let item_media = |rel: &Path| {
+        if rel
+            .file_name()
+            .and_then(|s| s.to_str())
+            .is_some_and(|name| name.eq_ignore_ascii_case("transaction_rows.jsonl"))
+        {
+            return true;
+        }
         let mut components = rel.iter();
         let Some(stream) = components.next() else {
             return false;

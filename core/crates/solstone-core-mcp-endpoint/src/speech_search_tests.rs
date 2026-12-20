@@ -2372,3 +2372,253 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
         assert!(fetch().is_err());
     }
 }
+
+#[test]
+fn transaction_reassignment_changes_admission_before_search_coverage() {
+    let journal = fixture("transaction-live-facets-");
+    let root = journal.path();
+    let dir = segment_dir(root, "20250220", "lunchmoney.123", "120000_300");
+    let facets = dir.join("talents/facets.json");
+    let row = json!({"id":42,"date":"2025-02-20","payee":"Cedar Cafe","amount":"4.7500","currency":"usd"});
+    fs::write(dir.join("transaction_rows.jsonl"), format!("{row}\n")).unwrap();
+    fs::write(dir.join("transaction_summary.md"), "Quiet lunch").unwrap();
+    fs::write(&facets, r#"[{"facet":"alpha"}]"#).unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    grant(
+        root,
+        &["transactions", "transaction_rows"],
+        ReadScope::Facets {
+            ids: vec![FACET_A.into()],
+        },
+    );
+    let search = |word: &str| probe(root, "search", json!({"query":word})).unwrap();
+    let found = search("4.75");
+    assert_eq!(found["returned"], 1, "{found}");
+    assert_eq!(search("Quiet")["returned"], 1);
+    let missing = search("94.27");
+    assert_eq!(
+        missing["coverage"]["live_examination_complete"], true,
+        "{missing}"
+    );
+    let verify_hidden = || {
+        for query in ["4.75", "Quiet"] {
+            let hidden = search(query);
+            assert_eq!(hidden["returned"], 0, "{hidden}");
+            for field in [
+                "coverage",
+                "truncated",
+                "has_more",
+                "next_cursor",
+                "relaxed",
+            ] {
+                assert_eq!(hidden[field], missing[field], "{field}: {hidden}");
+            }
+        }
+        assert!(
+            probe(
+                root,
+                "fetch",
+                json!({"reference":found["results"][0]["reference"]})
+            )
+            .is_err()
+        );
+    };
+    fs::remove_file(&facets).unwrap();
+    verify_hidden();
+    fs::write(&facets, r#"[{"facet":"beta"}]"#).unwrap();
+    verify_hidden();
+    fs::write(&facets, r#"[{"facet":"alpha"},{"facet":"beta"}]"#).unwrap();
+    verify_hidden();
+    fs::write(&facets, r#"[{"facet":"alpha"}]"#).unwrap();
+    assert_eq!(search("4.75")["returned"], 1);
+}
+
+#[test]
+fn transaction_search_never_relaxes_a_decimal_or_fetches_a_replacement_row() {
+    let journal = fixture("transaction-references-");
+    let root = journal.path();
+    let dir = segment_dir(root, "20250220", "lunchmoney.123", "120000_300");
+    let rows = dir.join("transaction_rows.jsonl");
+    let row = |id: i64, amount: &str| json!({"id":id,"date":"2025-02-20","payee":"Cedar Cafe","amount":amount,"currency":"usd"});
+    let write = |text: String| {
+        fs::write(&rows, text).unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    };
+    grant(
+        root,
+        &["transactions", "transaction_rows"],
+        ReadScope::WholeJournal,
+    );
+    let search =
+        |query: &str| probe(root, "search", json!({"query":query,"kind":"transactions"})).unwrap();
+    let fetch = |reference: &Value| probe(root, "fetch", json!({"reference":reference}));
+    write(format!("{}\n", row(42, "4.7501")));
+    for query in ["4.75", "Cedar 4.75", "$4.75", "Cedar $4.75?", "4,75"] {
+        let near = search(query);
+        assert_eq!(near["returned"], 0, "{near}");
+        assert_eq!(near["relaxed"], false, "{near}");
+    }
+    assert_eq!(search("4.7501")["returned"], 1);
+    let original = row(42, "4.7500");
+    let sibling = row(43, "7.1200");
+    write(format!("{original}\n{sibling}\n"));
+    for term in ["4.750", "Cedar $4.75?", "4,75"] {
+        assert_eq!(search(term)["returned"], 1, "{term}");
+    }
+    let exact = search("4.75");
+    assert_eq!(exact["returned"], 1, "{exact}");
+    let first = &exact["results"][0]["reference"];
+    assert!(fetch(first).is_ok());
+    // Move the purchase. Its sibling now occupies row zero at the old path.
+    let moved = segment_dir(root, "20250221", "lunchmoney.123", "120000_300");
+    let mut next_day = original.clone();
+    next_day["date"] = json!("2025-02-21");
+    fs::write(
+        moved.join("transaction_rows.jsonl"),
+        format!("{next_day}\n"),
+    )
+    .unwrap();
+    write(format!("{sibling}\n"));
+    assert!(fetch(first).is_err());
+    let second = search("7.12");
+    let second = &second["results"][0]["reference"];
+    assert!(fetch(second).is_ok());
+    // An identical projection belonging to another ID also changes identity.
+    write(format!("{}\n", row(44, "7.1200")));
+    assert!(fetch(second).is_err());
+    assert!(fetch(&search("7.12")["results"][0]["reference"]).is_ok());
+}
+
+#[test]
+fn transaction_rows_required_before_search_and_transcript_reads() {
+    let journal = fixture("transaction-grants-");
+    let root = journal.path();
+    let dir = segment_dir(root, "20250220", "lunchmoney.123", "120000_300");
+    let rows = dir.join("transaction_rows.jsonl");
+    let summary = dir.join("transaction_summary.md");
+    let row = json!({"id":42,"date":"2025-02-20","time":null,"payee":"Cedar Cafe","amount":"4.7500","currency":"usd","is_pending":false,"location":{"lat":39.739236,"lon":-104.990251},"notes":"secretmemo"});
+    fs::write(&rows, format!("{row}\n")).unwrap();
+    fs::write(dir.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    let legacy = segment_dir(root, "20250219", "bank", "080000_300");
+    fs::write(
+        legacy.join("transaction_transcript.md"),
+        "oldpurchase 825.17",
+    )
+    .unwrap();
+    let scan = || solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    scan();
+    let hits = |q: &str| {
+        probe(root, "search", json!({"query":q})).unwrap()["results"]
+            .as_array()
+            .unwrap()
+            .clone()
+    };
+    let day = || {
+        probe(root, "list_transcripts", json!({"day":"20250220"})).unwrap()["transcripts"]
+            .as_array()
+            .unwrap()
+            .clone()
+    };
+    let read = || {
+        probe(
+            root,
+            "get_transcript",
+            json!({"reference":day()[0]["reference"]}),
+        )
+        .unwrap()["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| solstone_core_format::markdown::plain_text_from_literal(v.as_str().unwrap()))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    let both = ["transactions", "transaction_rows"];
+    grant(root, &both, ReadScope::WholeJournal);
+    assert_eq!(hits("4.75").len(), 1);
+    assert!(read().contains("4.7500"), "{}", read());
+    fs::write(&summary, "Lunch at Cedar Cafe").unwrap();
+    scan();
+    for categories in [vec!["transcripts"], vec!["transcripts", "transaction_rows"]] {
+        grant(root, &categories, ReadScope::WholeJournal);
+        assert!(hits("4.75").is_empty() && hits("Cedar").is_empty());
+        assert!(day().is_empty());
+    }
+    grant(root, &["transactions"], ReadScope::WholeJournal);
+    assert!(hits("4.7500").is_empty() && hits("oldpurchase").is_empty());
+    assert_eq!(hits("Cedar").len(), 1);
+    assert!(read().contains("Cedar") && !read().contains("4.75"));
+    assert_eq!(day()[0]["untimed"], true);
+    grant(
+        root,
+        &both,
+        ReadScope::Facets {
+            ids: vec![FACET_A.into()],
+        },
+    );
+    assert_eq!(hits("4.75").len(), 1);
+    assert!(hits("oldpurchase").is_empty());
+    grant(
+        root,
+        &both,
+        ReadScope::Facets {
+            ids: vec![FACET_B.into()],
+        },
+    );
+    assert!(hits("4.75").is_empty() && day().is_empty());
+    grant(root, &both, ReadScope::WholeJournal);
+    let response = probe(
+        root,
+        "search",
+        json!({"query":"4.75","kind":"transactions"}),
+    )
+    .unwrap();
+    let reference = &response["results"][0]["reference"];
+    let fetch = || probe(root, "fetch", json!({"reference":reference}));
+    let fetched = fetch().unwrap();
+    assert!(
+        fetched.to_string().replace('\\', "").contains("4.7500"),
+        "{fetched}"
+    );
+    assert_eq!(hits("oldpurchase").len(), 1);
+    assert!(hits("39.739236").is_empty() && hits("secretmemo").is_empty());
+    assert!(!read().contains("39.739236") && !read().contains("secretmemo"));
+    fs::remove_file(&summary).unwrap();
+    fs::write(&rows, format!("{row}\n").replace("4.7500", "5.7500")).unwrap();
+    assert!(hits("4.75").is_empty(), "{:?}", hits("4.75"));
+    assert!(fetch().is_err(), "{:?}", fetch());
+    scan();
+    assert!(fetch().is_err());
+    assert_eq!(hits("5.75").len(), 1);
+    for precision in ["places_names", "places_approx", "places_full"] {
+        grant(
+            root,
+            &["transactions", "transaction_rows", "places", precision],
+            ReadScope::WholeJournal,
+        );
+        let shown = read();
+        assert_eq!(
+            shown.contains("39.739236"),
+            precision == "places_full",
+            "{shown}"
+        );
+        assert!(!shown.contains("secretmemo"));
+        let hit = hits("5.75");
+        assert!(!hit[0].to_string().contains("39.739236"));
+        let fetched = probe(root, "fetch", json!({"reference":hit[0]["reference"]})).unwrap();
+        assert_eq!(
+            fetched["text"].as_str().unwrap().contains("39.739236"),
+            precision == "places_full",
+            "{fetched}"
+        );
+        assert_eq!(
+            shown.contains("merchant area"),
+            precision == "places_approx",
+            "{shown}"
+        );
+    }
+    let old = &hits("5.75")[0]["reference"];
+    grant(root, &["transactions"], ReadScope::WholeJournal);
+    assert!(probe(root, "fetch", json!({"reference":old})).is_err());
+    assert!(day().is_empty());
+}

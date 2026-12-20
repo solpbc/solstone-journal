@@ -1,0 +1,16 @@
+{
+  "description": "Transaction segment in the shared reader.",
+  "context": "Transcripts and Memories. Transaction retry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a7d82695928321a9d442eb9b871503f7edc640e4688d393a7309f23960aabc3e",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

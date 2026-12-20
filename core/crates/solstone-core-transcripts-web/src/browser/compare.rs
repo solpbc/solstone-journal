@@ -394,7 +394,7 @@ fn build_compare_day(
                 continue;
             }
         }
-        visible.push(from_native(seg));
+        visible.push(from_native(journal_root, day, seg));
     }
 
     for seg in &mut visible {
@@ -455,6 +455,7 @@ fn build_compare_day(
             item: seg.item,
             conversation_items: seg.conversation_items,
             folder: seg.folder,
+            transaction_timing: seg.transaction_timing,
             social_item: seg.social_item,
             location_only: false,
             holds_location: false,
@@ -499,6 +500,7 @@ fn build_compare_day(
                 item: None,
                 conversation_items: Vec::new(),
                 folder: None,
+                transaction_timing: None,
                 social_item: None,
                 location_only: true,
                 holds_location: true,

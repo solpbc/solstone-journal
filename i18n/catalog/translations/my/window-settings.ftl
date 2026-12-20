@@ -5037,6 +5037,40 @@ journal.window.sources.ha.grant = သင့်အိမ်ကွန်ရက်�
 
 journal.window.sources.ha.latest = နောက်ဆုံး အခိုက်အတန့်
 
+journal.window.sources.lunchmoney.name = Lunch Money
+
+journal.window.sources.lunchmoney.description = ရွေးထားသော အကောင့်များမှ ငွေအဝင်အထွက်များကို သင့်ဂျာနယ်ထဲ ထည့်ပါ။
+
+journal.window.sources.lunchmoney.token = Lunch Money ၏ ဆော့ဖ်ဝဲရေးသားသူများ စာမျက်နှာမှ ကိုယ်ပိုင် API တိုကင်
+
+journal.window.sources.lunchmoney.choose = အကောင့်များ ရွေးပါ
+
+journal.window.sources.lunchmoney.history = ဂျာနယ်က နောက်ဆုံးစာရင်းမှ စပြီး မှတ်တမ်းအားလုံးကို ယူသည်။ ထို့နောက် တစ်နာရီတစ်ကြိမ် စစ်သည်။ Lunch Money တွင် ဖျက်လိုက်သော စာရင်းများ ဂျာနယ်ထဲ ကျန်နိုင်သည်။
+
+journal.window.sources.lunchmoney.cash = ငွေသား
+
+journal.window.sources.lunchmoney.synced = ချိန်ကိုက်ထားသည်
+
+journal.window.sources.lunchmoney.manual = ကိုယ်တိုင်ထည့်ထားသည်
+
+journal.window.sources.lunchmoney.estimate = ခန့်မှန်းချက်ကို စစ်ကြည့်ပါ
+
+journal.window.sources.lunchmoney.start = စတင်ချိန်ကိုက်ပါ
+
+journal.window.sources.lunchmoney.add = နောက်ထပ် ဘတ်ဂျက် ချိတ်ပါ
+
+journal.window.sources.lunchmoney.remove = ချိတ်ဆက်မှုဖြုတ်လျှင် သိမ်းထားသော တိုကင်ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲရှိ ငွေအဝင်အထွက်စာရင်းများ ကျန်မည်။
+
+journal.window.sources.lunchmoney.error.token = တိုကင်ကို စစ်ပါ သို့မဟုတ် Lunch Money တွင် အသစ်ဖန်တီးပါ။
+
+journal.window.sources.lunchmoney.error.selection = အသုံးပြုနိုင်သော အကောင့် အနည်းဆုံးတစ်ခု သို့မဟုတ် ငွေသားကို ရွေးပါ။
+
+journal.window.sources.lunchmoney.error.changed = ဤတိုကင်သည် အခြားဘတ်ဂျက်အတွက် ဖြစ်သည်။ တိုကင်ကို စစ်ပြီး ထပ်ကြိုးစားပါ။
+
+journal.window.sources.lunchmoney.error.limited = ခဏစောင့်ရန် Lunch Money က ဂျာနယ်ကို တောင်းဆိုထားသည်။ မိနစ်အနည်းငယ်ကြာမှ ထပ်ကြိုးစားပါ။
+
+journal.window.sources.lunchmoney.error.failed = စစ်ဆေးမှု မပြီးပါ။ ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်ကြိုးစားပါ။
+
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = မရှိသေးပါ

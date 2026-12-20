@@ -25105,7 +25105,11 @@ journal.window.health.work.band.paused = paused
 
 journal.window.agents.permission.kind.transactions.label = transactions
 
-journal.window.agents.permission.kind.transactions.description = receipts, orders, bookings, payments and transfers.
+journal.window.agents.permission.kind.transactions.description = summaries of your transactions, without amounts.
+
+journal.window.agents.permission.kind.transaction.rows.label = raw transaction rows
+
+journal.window.agents.permission.kind.transaction.rows.description = includes amounts and currencies. merchant coordinates follow your places setting.
 
 journal.window.entities.detail.last.spoke.or.met.date = last spoke or met: { $day }
 
@@ -31927,6 +31931,42 @@ journal.window.notifications.week.deleted.title = this week is no longer in your
 
 journal.window.notifications.week.deleted.body = that weekly reflection was deleted, so its summary was removed from this notification.
 
+journal.window.sources.lunchmoney.name = Lunch Money
+
+journal.window.sources.lunchmoney.description = bring transactions from the accounts you choose into your journal.
+
+journal.window.sources.lunchmoney.trust = your bank and Lunch Money see bank transactions before your journal does. this token can change or delete transactions. your journal only reads them.
+
+journal.window.sources.lunchmoney.token = personal API token from the developers page in Lunch Money
+
+journal.window.sources.lunchmoney.choose = choose accounts
+
+journal.window.sources.lunchmoney.history = your full transaction history for the accounts you choose goes into your journal, newest first. your journal checks hourly after that. transactions you delete in Lunch Money can stay in your journal.
+
+journal.window.sources.lunchmoney.cash = cash
+
+journal.window.sources.lunchmoney.synced = synced
+
+journal.window.sources.lunchmoney.manual = manual
+
+journal.window.sources.lunchmoney.estimate = review estimate
+
+journal.window.sources.lunchmoney.start = start syncing
+
+journal.window.sources.lunchmoney.add = connect another budget
+
+journal.window.sources.lunchmoney.remove = disconnecting removes the saved token. transactions already in your journal stay.
+
+journal.window.sources.lunchmoney.error.token = check your token or create a new one in Lunch Money.
+
+journal.window.sources.lunchmoney.error.selection = choose at least one available account or cash.
+
+journal.window.sources.lunchmoney.error.changed = this token belongs to another budget. check the token and try again.
+
+journal.window.sources.lunchmoney.error.limited = Lunch Money asked your journal to wait. try again in a few minutes.
+
+journal.window.sources.lunchmoney.error.failed = the check didn't finish. check your connection and try again.
+
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.description = bring arrivals, departures, door and lock changes, doorbell rings, alarms and power changes into your journal.
@@ -32349,3 +32389,17 @@ journal.window.view.memories.source = from your devices and imports
 journal.window.loading.memories = loading memories…
 
 journal.window.transcripts.browse.position = entry { $current } of { $total }
+
+journal.window.transcripts.transaction.source = Lunch Money
+
+journal.window.transcripts.transaction.summary = generated summary
+
+journal.window.transcripts.transaction.rows = transaction details
+
+journal.window.transcripts.transaction.waiting = your journal hasn't summarized these transactions yet.
+
+journal.window.transcripts.transaction.failed = your journal couldn't summarize these transactions.
+
+journal.window.transcripts.transaction.retry = couldn't load these transactions. close and reopen the details to try again.
+
+journal.window.transcripts.transaction.mixed = time unknown for some transactions

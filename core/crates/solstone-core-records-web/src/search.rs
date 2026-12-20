@@ -109,6 +109,8 @@ pub(crate) struct SearchQuery {
     pub(crate) day_to: Option<String>,
     #[serde(default)]
     pub(crate) owner_view: bool,
+    #[serde(default)]
+    pub(crate) transactions: bool,
 }
 
 async fn search_api(
@@ -239,6 +241,11 @@ fn search_response_with_index_in(
         order: Default::default(),
         body_owner_words: true,
         glow_owner_text: true,
+        transactions: if query.transactions {
+            solstone_core_indexer_query::TransactionSearch::Only
+        } else {
+            Default::default()
+        },
     };
     let reference = today(journal_root);
     // Possible names are found by the canonical name they label, and only
@@ -385,6 +392,11 @@ fn search_response_with_index_in(
                     "idx": hit.metadata.idx,
                     "score": hit.score,
                 });
+                // Corrections can change row ordinals. The segment reader
+                // resolves today's evidence without trusting an old ordinal.
+                if purchase_segment(&hit.metadata.path) {
+                    hit_obj["entry_id"] = Value::Null;
+                }
                 if let Some(item)=solstone_core_import::bluesky::reader::search_summary(journal_root,&hit.metadata.path) {
                     hit_obj["social_item"]=item;
                 }
@@ -614,13 +626,23 @@ async fn entry_api(
     entry_response(journal_root, query, locale, true).await
 }
 
+fn purchase_segment(path: &str) -> bool {
+    use solstone_core_format::content::transactions::{ROWS, SUMMARY};
+    matches!(path.rsplit('/').next(), Some(ROWS | SUMMARY))
+}
+
 async fn entry_response(
     journal_root: PathBuf,
     query: EntryQuery,
     locale: &'static str,
     owner_display: bool,
 ) -> Response {
-    if query.path.is_empty() || query.path.len() > 4096 || query.idx < 0 || query.entry_id <= 0 {
+    if query.path.is_empty()
+        || query.path.len() > 4096
+        || query.idx < 0
+        || query.entry_id <= 0
+        || purchase_segment(&query.path)
+    {
         return invalid_value(
             locale,
             text(locale, "journal.window.search.response.entry.invalid"),
@@ -2340,6 +2362,116 @@ mod facet_reader_tests {
             .await
             .expect("body");
         serde_json::from_slice(&bytes).expect("json body")
+    }
+
+    #[tokio::test]
+    async fn transaction_search_respects_mixed_timing_and_never_follows_a_replaced_ordinal() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let rel = "20250220/lunchmoney.123/120000_300";
+        let dir = root.join("chronicle").join(rel);
+        std::fs::create_dir_all(&dir).unwrap();
+        let rows = dir.join("transaction_rows.jsonl");
+        let untimed = r#"{"id":1,"date":"2025-02-20","time":null,"payee":"Cedar","amount":"4.7500","currency":"usd"}"#;
+        let timed = r#"{"id":2,"date":"2025-02-20","time":"12:02:00","payee":"Fir","amount":"8.7500","currency":"usd"}"#;
+        std::fs::write(&rows, format!("{untimed}\n{timed}")).unwrap();
+        std::fs::write(dir.join("transaction_timing.json"), r#"{"timing":"mixed"}"#).unwrap();
+        std::fs::write(dir.join("transaction_summary.md"), "Cedar and Fir").unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let search = |bucket: &str| {
+            search_response(
+                root.to_path_buf(),
+                SearchQuery {
+                    transactions: true,
+                    time_bucket: Some(bucket.into()),
+                    ..Default::default()
+                },
+            )
+        };
+        let all = body_to_json(search("")).await;
+        assert_eq!(all["total"], 3, "{all}");
+        assert!(
+            all["days"][0]["results"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|r| r["entry_id"].is_null())
+        );
+        let afternoon = body_to_json(search("afternoon")).await;
+        assert_eq!(afternoon["total"], 1, "{afternoon}");
+        assert_eq!(afternoon["days"][0]["results"][0]["idx"], 1);
+        let old = || {
+            entry_api(
+                root.into(),
+                Query(EntryQuery {
+                    path: format!("{rel}/transaction_rows.jsonl"),
+                    idx: 0,
+                    entry_id: 1,
+                }),
+                ENGLISH,
+            )
+        };
+        std::fs::write(&rows, timed).unwrap();
+        std::fs::write(dir.join("transaction_timing.json"), r#"{"timing":"timed"}"#).unwrap();
+        std::fs::write(dir.join("transaction_summary.md"), "Fir").unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        assert_eq!(body_to_json(search("afternoon")).await["total"], 2);
+        assert!(old().await.status().is_client_error());
+        std::fs::remove_file(rows).unwrap();
+        assert!(old().await.status().is_client_error());
+        assert_eq!(body_to_json(search("")).await["total"], 0);
+    }
+
+    #[tokio::test]
+    async fn transactions_filter_applies_before_counts_and_day_limit() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let day = root.join("chronicle/20250220");
+        for n in 0..6 {
+            let dir = day.join(format!("phone/100{n}00_60"));
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("note_transcript.md"), "Cedar").unwrap();
+        }
+        let dir = day.join("lunchmoney.123/120000_300");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("transaction_rows.jsonl"),r#"{"date":"2025-02-20","time":null,"payee":"Cedar Cafe","amount":"4.7500","currency":"usd"}"#).unwrap();
+        std::fs::write(dir.join("transaction_summary.md"), "Lunch at Cedar Cafe").unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let search = |q: &str, transactions: bool| {
+            search_response(
+                root.to_path_buf(),
+                SearchQuery {
+                    q: Some(q.into()),
+                    transactions,
+                    ..Default::default()
+                },
+            )
+        };
+        let mut evidence = SearchRequest::new("Cedar", Default::default());
+        evidence.transactions = solstone_core_indexer_query::TransactionSearch::Exclude;
+        let matches = solstone_core_indexer_query::search(
+            root,
+            OwnerBoundary,
+            &evidence,
+            "2025-02-21".parse().unwrap(),
+        )
+        .unwrap();
+        assert_eq!(matches.results.len(), 6);
+        let all = body_to_json(search("Cedar", false)).await;
+        assert_eq!(all["total"], 8, "{all}");
+        let filtered = body_to_json(search("Cedar", true)).await;
+        assert_eq!(filtered["total"], 2, "{filtered}");
+        assert_eq!(filtered["days"][0]["results"].as_array().unwrap().len(), 2);
+        assert_eq!(body_to_json(search("4.75", true)).await["total"], 1);
+        assert_eq!(body_to_json(search("", true)).await["total"], 2);
+        let rows = dir.join("transaction_rows.jsonl");
+        let original = std::fs::read_to_string(&rows).unwrap();
+        std::fs::write(&rows, original.replace("4.7500", "4.7501")).unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        assert_eq!(body_to_json(search("4.75", true)).await["total"], 0);
+        assert_eq!(body_to_json(search("4.7501", true)).await["total"], 1);
+        std::fs::remove_file(rows).unwrap();
+        assert_eq!(body_to_json(search("Cedar", true)).await["total"], 0);
     }
 
     #[tokio::test]

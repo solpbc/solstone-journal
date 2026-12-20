@@ -31,6 +31,7 @@ pub mod granola;
 pub mod heartbeat;
 pub mod home_assistant;
 pub mod import_trash;
+pub mod lunchmoney;
 pub mod made_from;
 pub mod metadata;
 pub mod originals;

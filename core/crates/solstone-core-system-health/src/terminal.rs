@@ -486,6 +486,14 @@ pub fn read_completed_since<S: HealthLogSource>(
             continue;
         }
         if let Some(segment) = unit.segment.filter(|value| !value.is_empty()) {
+            // Transaction summaries never trigger cadence work or Home.
+            if unit
+                .stream
+                .as_deref()
+                .is_some_and(|stream| stream.starts_with("lunchmoney."))
+            {
+                continue;
+            }
             segments
                 .entry((unit.day, unit.stream, segment))
                 .and_modify(|current| *current = (*current).max(ts))

@@ -118,7 +118,7 @@ fn build_day_overview(
                 continue;
             }
         }
-        visible.push(from_native(seg));
+        visible.push(from_native(journal_root, day, seg));
     }
 
     // Skip `normalize_markdown_only_segments` on private-photo-suppressed segments
@@ -200,6 +200,7 @@ fn build_day_overview(
                 item: seg.item,
                 conversation_items: seg.conversation_items,
                 folder: seg.folder,
+                transaction_timing: seg.transaction_timing,
                 social_item: seg.social_item,
                 location_only: false,
                 holds_location,
@@ -243,6 +244,7 @@ fn build_day_overview(
                 item: None,
                 conversation_items: Vec::new(),
                 folder: None,
+                transaction_timing: None,
                 social_item: None,
                 location_only: true,
                 holds_location: true,
@@ -403,6 +405,11 @@ pub(crate) fn classify_timing(
     day_date: Date,
     owner_tz: &TimeZone,
 ) -> (&'static str, String, String, Option<u32>, Option<u32>) {
+    // A shared summary can include an untimed purchase alongside a real
+    // noon purchase. Never offer that summary as evidence at the cursor.
+    if matches!(seg.transaction_timing, Some("date_only" | "mixed")) {
+        return ("date_only", String::new(), String::new(), None, None);
+    }
     // Notes and documents are always date-only (never plotted at 00:00).
     if seg
         .item

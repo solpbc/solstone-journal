@@ -285,11 +285,17 @@ pub(crate) fn visible_segments(
             !solstone_core_segment::photo_observation::library_photo_is_private(&dir)
                 || crate::segment_media::has_independent_recording(&dir)
         })
-        .map(from_native)
+        .map(|seg| from_native(root, day, seg))
         .collect()
 }
 
-pub(crate) fn from_native(segment: DaySegment) -> TranscriptSegment {
+pub(crate) fn from_native(root: &Path, day: &str, segment: DaySegment) -> TranscriptSegment {
+    let transaction_timing = crate::segment::transactions::is_source(&segment.stream).then(|| {
+        crate::segment::transactions::live_dir(root, day, &segment.stream, &segment.key)
+            .map_or("date_only", |dir| {
+                crate::segment::transactions::timing(&dir)
+            })
+    });
     TranscriptSegment {
         key: segment.key,
         stream: segment.stream,
@@ -303,6 +309,7 @@ pub(crate) fn from_native(segment: DaySegment) -> TranscriptSegment {
         conversation_items: Vec::new(),
         processing_reason_code: std::collections::BTreeMap::new(),
         folder: None,
+        transaction_timing,
         social_item: None,
     }
 }

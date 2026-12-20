@@ -592,7 +592,7 @@ fn settle_day(
         .filter(|entry| stream_coordinate(entry.path(), day) == stream)
         .filter_map(|entry| {
             let dir = entry.path().to_path_buf();
-            if is_deleted_segment(&dir) {
+            if is_deleted_segment(&dir) || dir.join("transaction_rows.jsonl").is_file() {
                 return None;
             }
             let key = entry.name().to_string_lossy().into_owned();

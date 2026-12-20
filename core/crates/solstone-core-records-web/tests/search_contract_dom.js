@@ -506,6 +506,19 @@ module.exports = async function searchContractCases(env) {
     assert.deepStrictEqual(p.ready, ['content']);
   });
 
+  await test('transactions can be browsed without search words', async () => {
+    const p = page('/app/search/');
+    await p.mount();
+    p.q('[name=transactions]').checked = true;
+    p.submit();
+    await settle();
+    const [call] = p.searches();
+    assert.ok(call.url.includes('transactions=true'), call.url);
+    assert.strictEqual(p.q('[name=transactions]').checked, true);
+    call.answer(ALPHA);
+    await settle();
+  });
+
   await test('an empty address reads nothing and is ready at once', async () => {
     const p = page('/app/search/');
     await p.mount();
@@ -660,6 +673,54 @@ module.exports = async function searchContractCases(env) {
     assert.strictEqual(p.searches().length, reads);
     assert.strictEqual(p.marks.length, 3, 'each restore is marked ready');
   });
+
+  await test('back to unfiltered results checks purchases again before displaying them', async () => {
+    const p = page('/app/search/?q=cedar');
+    await p.mount();
+    const mixed = day('20260403', 2);
+    mixed.results[1].path = '20260403/lunchmoney.123/120000_300/transaction_rows.jsonl';
+    mixed.results[1].text = 'Cedar Cafe 4.75';
+    p.searches()[0].answer(answer([mixed]));
+    await settle();
+    assert.ok(p.q('.search-results').textContent.includes('4.75'));
+    const results=p.q('.search-results');
+    assert.ok(results.querySelectorAll('a').some(a=>a.href.endsWith('/app/transcripts/20260403?stream=lunchmoney.123#120000_300/transcript')));
+    assert.strictEqual(results.querySelectorAll('.search-source').length,1,'only the recording can expand in place');
+    p.q('[name=q]').value = 'beta';
+    p.submit();
+    p.searches()[1].answer(BETA);
+    await settle();
+    p.window.history.back();
+    await settle();
+    assert.strictEqual(p.searches().length, 3);
+    assert.ok(!p.q('.search-results').textContent.includes('4.75'));
+    p.searches()[2].answer(answer([]));
+    await settle();
+    assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 0);
+  });
+
+  for (const state of ['absent', 'behind']) {
+    await test('transactions without search words rerun when the index was ' + state, async () => {
+      const p = page('/app/search/?q=&transactions=true');
+      await p.mount();
+      const status = () => p.calls.filter(c => c.url === '/app/search/api/status').at(-1);
+      if (state === 'behind') p.searches()[0].answer(answer([]));
+      status().answer({ state, pending_changes: 2 });
+      await settle();
+      if (state === 'absent') assert.ok(p.searches()[0].aborted);
+      const button = p.q('.search-index-banner').querySelector('button');
+      p.doc.dispatch(button, { type: 'click', button: 0 });
+      await settle();
+      p.calls.find(c => c.url === '/app/health/api/search/update').answer({ status: 'queued' });
+      await settle();
+      status().answer({ state: 'ready', pending_changes: 0 });
+      await settle();
+      assert.strictEqual(p.searches().length, 2);
+      assert.ok(p.searches()[1].url.includes('transactions=true'));
+      p.searches()[1].answer(answer([]));
+      await settle();
+    });
+  }
 
   await test('back to an entry whose answer is not held reads it again', async () => {
     const p = page('/app/search/?q=alpha');

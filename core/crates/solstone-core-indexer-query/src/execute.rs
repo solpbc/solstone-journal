@@ -568,6 +568,7 @@ fn owner_request_for_connection(request: &ConnectionSearchRequest) -> SearchRequ
         order: Order::Recency,
         body_owner_words: false,
         glow_owner_text: false,
+        transactions: Default::default(),
     }
 }
 
@@ -1102,6 +1103,23 @@ pub(crate) fn plan_from_outcome_with_boundary(
     } else {
         plan.where_clause.push_str(" AND (chunks.path NOT GLOB '*/glow.json' OR solstone_current_glow_chunk(chunks.path,chunks.idx,chunks.content))");
     }
+    if boundary.is_none() {
+        use crate::TransactionSearch;
+        match request.transactions {
+            TransactionSearch::Exclude => push_keyed(
+                &mut plan,
+                " AND NOT solstone_is_transaction(chunks.path)",
+                &[],
+            ),
+            TransactionSearch::Only => {
+                push_keyed(&mut plan, " AND solstone_is_transaction(chunks.path)", &[])
+            }
+            TransactionSearch::All => {}
+        }
+        if request.transactions != TransactionSearch::Exclude {
+            append_transaction_filter(&mut plan, &temporal.remaining_text);
+        }
+    }
     plan.where_clause.push_str(POSSIBLE_NAME_ROWS_ADMITTED);
     plan.where_clause.push_str(BODY_ENTRY_ROWS_ADMITTED);
     if speech_lines_only {
@@ -1110,7 +1128,12 @@ pub(crate) fn plan_from_outcome_with_boundary(
     if let Some(boundary) = boundary {
         // Empty Photos and Notes queries browse the original items (including week previews).
         let originals_only = boundary.has_kind_filter() && !plan.has_live_match_expression;
-        append_connection_prefilter(&mut plan, boundary, originals_only);
+        append_connection_prefilter_for_query(
+            &mut plan,
+            boundary,
+            originals_only,
+            &temporal.remaining_text,
+        );
     }
     plan
 }
@@ -1184,6 +1207,15 @@ fn append_connection_prefilter(
     boundary: &ConnectionBoundary,
     originals_only: bool,
 ) {
+    append_connection_prefilter_for_query(plan, boundary, originals_only, "")
+}
+
+fn append_connection_prefilter_for_query(
+    plan: &mut SqlPlan,
+    boundary: &ConnectionBoundary,
+    originals_only: bool,
+    query: &str,
+) {
     if boundary.categories().is_empty()
         || matches!(boundary.scope(), ConnectionScope::ChosenFacets { ids } if ids.is_empty())
     {
@@ -1204,6 +1236,18 @@ fn append_connection_prefilter(
     let mut clause = format!(
         "EXISTS (SELECT 1 FROM chunk_classification cc WHERE cc.path=chunks.path AND cc.eligible=1 AND cc.unclassified=0 AND (solstone_is_topic(chunks.path) OR solstone_indexed_permission(chunks.path,cc.category) IN ({placeholders}))"
     );
+    // Require the child before a match can consume a slot, influence
+    // relaxation or earn a count. A legacy text import's summary may also
+    // resolve to transactions through its manifest.
+    if !boundary
+        .categories()
+        .contains(&AdmittedCategory::TransactionRows)
+        && boundary
+            .categories()
+            .contains(&AdmittedCategory::Transactions)
+    {
+        clause.push_str(" AND (chunks.path GLOB '*/transaction_summary.md' OR solstone_indexed_permission(chunks.path,cc.category) IS NOT 'transactions')");
+    }
     let mut params = categories;
     match boundary.scope() {
         ConnectionScope::WholeJournal => {}
@@ -1251,6 +1295,21 @@ fn append_connection_prefilter(
             &[],
         );
     }
+    if boundary
+        .categories()
+        .contains(&AdmittedCategory::Transactions)
+    {
+        if matches!(boundary.scope(), ConnectionScope::ChosenFacets { .. }) {
+            // The cached assignment can outlive the source's facet file.
+            // Reject it before a row can affect counts or the recall ladder.
+            push_keyed(
+                plan,
+                " AND (NOT solstone_is_transaction(chunks.path) OR solstone_transaction_scope(chunks.path,chunks.stream))",
+                &[],
+            );
+        }
+        append_transaction_filter(plan, query);
+    }
 }
 
 /// Append one clause, over the keys alone, to both the plan and its keys.
@@ -1292,6 +1351,47 @@ fn kind_mask(kinds: impl IntoIterator<Item = AdmittedCategory>) -> i64 {
         .fold(0, |mask, kind| mask | (1 << kind as u32))
 }
 
+// The key-only plan cannot read content. Apply this to the full row,
+// including direct entry reads, alongside the existing live admissions.
+fn append_transaction_filter(plan: &mut SqlPlan, query: &str) {
+    let filter = if plan.has_live_match_expression && query.contains(['.', ',']) {
+        crate::atomize::transaction_amount(query, &plan.params[0])
+    } else {
+        None
+    };
+    let amount = filter.map(|(amount, candidate)| {
+        if candidate != plan.params[0] {
+            // Expand candidates for typed rows only. Other kinds must still
+            // match the unmodified query, including its relaxation rules.
+            let original = plan.params[0].clone();
+            let expanded = format!("({original}) OR ({candidate})");
+            plan.params[0] = expanded.clone();
+            if let Some(key) = &mut plan.key {
+                key.match_expression = Some(expanded);
+            }
+            append_filter(
+                plan,
+                "(chunks.path GLOB '*/transaction_rows.jsonl' OR \
+                 chunks.rowid IN (SELECT rowid FROM chunks WHERE chunks MATCH ?))",
+                original,
+            );
+        }
+        amount
+    });
+    plan.where_clause.push_str(
+        " AND (NOT (chunks.path GLOB '*/transaction_rows.jsonl' \
+         OR chunks.path GLOB '*/transaction_summary.md' \
+         OR chunks.path GLOB '*/transaction_transcript.md') \
+         OR solstone_current_transaction(chunks.path,chunks.idx,chunks.content,",
+    );
+    if let Some(amount) = amount {
+        plan.where_clause.push_str("?))");
+        plan.params.push(amount);
+    } else {
+        plan.where_clause.push_str("NULL))");
+    }
+}
+
 fn register_indexed_permissions(
     connection: &Connection,
     journal: Option<PathBuf>,
@@ -1307,6 +1407,38 @@ fn register_indexed_permissions(
             | FunctionFlags::SQLITE_DETERMINISTIC
             | FunctionFlags::SQLITE_DIRECTONLY,
         |ctx| Ok(segment_path(ctx.get_raw(0).as_str()?).is_some()),
+    )?;
+    connection.create_scalar_function(
+        "solstone_is_transaction",
+        1,
+        FunctionFlags::SQLITE_UTF8
+            | FunctionFlags::SQLITE_DETERMINISTIC
+            | FunctionFlags::SQLITE_DIRECTONLY,
+        |ctx| {
+            Ok(solstone_core_format::content::transactions::is_transaction(
+                ctx.get_raw(0).as_str()?,
+            ))
+        },
+    )?;
+    let transaction_root = journal.clone();
+    connection.create_scalar_function(
+        "solstone_current_transaction",
+        4,
+        FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DIRECTONLY,
+        move |ctx| {
+            let path = ctx.get_raw(0).as_str()?;
+            let idx = ctx.get_raw(1).as_i64()?;
+            let text = ctx.get_raw(2).as_str()?;
+            Ok(transaction_root.as_ref().is_some_and(|root| {
+                solstone_core_indexer_store::scan::current_transaction_chunk(
+                    root,
+                    path,
+                    idx,
+                    text,
+                    ctx.get_raw(3).as_str().ok(),
+                )
+            }))
+        },
     )?;
     let glow_root = journal.clone();
     connection.create_scalar_function(
@@ -1715,9 +1847,10 @@ impl QueryConnection {
     }
 }
 
+// A previous scan may still hold a purchase's internal Sense projection.
 fn visible_rows(clause: &str) -> String {
     format!(
-        "{clause} AND NOT ({AUTHORED_CHAT_PATH_PREDICATE}) AND {NOT_AFTER_TODAY} AND {BODY_DATA_ROWS_OPEN}"
+        "{clause} AND NOT ({AUTHORED_CHAT_PATH_PREDICATE}) AND {NOT_AFTER_TODAY} AND {BODY_DATA_ROWS_OPEN} AND path NOT GLOB '*/lunchmoney.*/*/talents/sense.json'"
     )
 }
 
@@ -2206,6 +2339,34 @@ fn open_index_reader(
         .execute_batch("PRAGMA busy_timeout=5000;")
         .map_err(|error| classify_sql_error(path.clone(), error))?;
     let mut connection = QueryConnection::new(connection, path)?;
+    if let QueryBoundary::Connection(grant) = boundary
+        && matches!(grant.scope(), ConnectionScope::ChosenFacets { .. })
+        && grant.categories().contains(&AdmittedCategory::Transactions)
+    {
+        use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
+        let root = journal.to_path_buf();
+        let grant = grant.clone();
+        // Resolve facet names once for this request. Read the assignment
+        // for the segment itself on each admission, including direct reads.
+        let declarations = std::cell::OnceCell::new();
+        connection
+            .connection
+            .create_scalar_function(
+                "solstone_transaction_scope",
+                2,
+                FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DIRECTONLY,
+                move |ctx| {
+                    let path = ctx.get_raw(0).as_str()?;
+                    let stream = ctx.get_raw(1).as_str().ok();
+                    let live =
+                        declarations.get_or_init(|| FacetDeclarationSet::from_journal(&root).ok());
+                    Ok(live.as_ref().is_some_and(|set| {
+                        grant.allows_scope(&classify_source(&root, path, stream, set))
+                    }))
+                },
+            )
+            .map_err(|error| connection.classify(error))?;
+    }
     connection.require_nonempty_chunks(boundary)?;
     Ok(connection)
 }
@@ -2273,6 +2434,8 @@ pub(crate) fn entry_row_predicate(
     };
     if let QueryBoundary::Connection(connection_boundary) = boundary {
         append_connection_prefilter(&mut plan, connection_boundary, false);
+    } else if solstone_core_format::content::transactions::is_transaction(path) {
+        append_transaction_filter(&mut plan, "");
     }
     let mut values = vec![Value::Text(path.to_string()), Value::Integer(idx)];
     values.extend(plan.params.into_iter().map(Value::Text));

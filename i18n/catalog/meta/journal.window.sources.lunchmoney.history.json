@@ -1,0 +1,16 @@
+{
+  "description": "Lunch Money history in the journal.",
+  "context": "Journal window. Lunch Money source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cb340a31c532af2b681777688833b88ceb4af505f9ba81f9a088ab38d2958be0",
+  "max_length": 420,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

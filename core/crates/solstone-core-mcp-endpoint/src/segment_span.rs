@@ -132,6 +132,9 @@ pub(crate) fn day_segments(
         }
         let clock = segment_clock(&name);
         if let Some((from, to)) = range {
+            if solstone_core_transcripts::transaction_time_unknown(&segment) {
+                continue;
+            }
             let Some(clock) = &clock else {
                 continue;
             };
@@ -213,6 +216,7 @@ pub(crate) fn day_gaps(
     let spans: Vec<(u32, u32)> = day_segments(journal_root, day, time_from, time_to, source)?
         .iter()
         .filter(|item| readable(journal_root, snapshot, &hides, facet, day, item))
+        .filter(|item| !solstone_core_transcripts::transaction_time_unknown(&item.segment))
         .filter_map(|item| {
             item.clock
                 .as_ref()
@@ -538,6 +542,9 @@ pub(crate) fn read_segment_span_with_links(
                 &item.name,
             );
             if untimed {
+                if solstone_core_transcripts::transaction_time_unknown(&item.segment) {
+                    section["time"] = json!("");
+                }
                 section["untimed"] = Value::Bool(true);
             }
             if resumed.is_some() {

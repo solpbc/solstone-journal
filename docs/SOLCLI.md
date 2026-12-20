@@ -293,14 +293,19 @@ read-only journal tools:
 a connection with [tile access](MCP_OAUTH.md#tile-access) also gets `read_tiles`
 and `edit_tile`.
 `list_activities` needs facets; `get_activity_sources` needs summaries (stored as
-`facets`) plus at least one activity source category (transcripts, messages,
-screen text, body, notes, documents or photos);
+`facets`) plus at least one activity source category (transcripts, messages, social media, glows,
+screen text, body, notes, documents, transactions or photos);
 `get_week` still needs the whole journal plus transcripts and facets. the endpoint exists only in builds compiled with the
 `journal-mcp-endpoint` Cargo feature. Every released journal is built with it
 (`core/distribution/shipped-core-features.txt`); a build without it starts none
 of the doors below. The [agent memory contract](MCP_OAUTH.md#agent-memories)
 describes saving, retries and recall. [agent suggestions](MCP_OAUTH.md#agent-suggestions)
 describes owner-reviewed corrections.
+
+`transactions` lets an agent read transaction summaries. To read individual
+purchases or earlier transaction transcripts, the agent also needs
+`transaction_rows`. Merchant coordinates follow the connection’s places
+precision and stay out of search.
 
 An agent reaches the endpoint through one of four doors. Each door has its own
 listener, and `solstone journal mcp pairing generate --door` names the door a pairing

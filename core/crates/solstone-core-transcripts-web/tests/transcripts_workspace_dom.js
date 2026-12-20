@@ -1076,6 +1076,9 @@ async function createEnvironment(
       });
     }
 
+    if (urlStr.endsWith('/transactions') && options.transactions) {
+      return Promise.resolve({ok:true, status:200, json: options.transactions});
+    }
     if (urlStr.includes('/app/transcripts/api/segment/')) {
       let resolveDeferred;
       let rejectDeferred;
@@ -1104,6 +1107,7 @@ async function createEnvironment(
                 stream: payloadOverride?.stream,
                 day: payloadOverride?.day,
                 glow: payloadOverride?.glow,
+                transaction: payloadOverride?.transaction,
                 parts: payloadOverride?.parts,
                 taught_voice: payloadOverride?.taught_voice,
                 taught_face: payloadOverride?.taught_face,
@@ -1339,6 +1343,59 @@ function isDeleteBtnVisible(doc) {
 
 const tests = [];
 const mountedViews = [];
+
+test('purchase details stay off the wire until opened, and a late answer cannot cross a selection', async () => {
+  const purchase = {
+    key: '120000_300', stream: 'lunchmoney.123', start: '12:00', end: '12:05',
+    types: ['transaction'], data_state: { transaction: 'analyzed' }, transaction_timing: 'date_only',
+  };
+  const other = { key: '120500_300', stream: 'room', start: '12:05', end: '12:10',
+    types: ['audio'], data_state: { audio: 'analyzed' } };
+  const rows = [{payee:'<Cedar>', amount:'4.7500', currency:'usd', time:null}];
+  let release;
+  const env = await createEnvironment(undefined, 'analyzed', false, [purchase, other], {
+    transactions: async () => rowsRead() === 1 ? rows : new Promise(resolve => { release = resolve; }),
+  });
+  const rowsRead = () => env.requested.filter(url => url.endsWith('/transactions')).length;
+  const pill = getZoomPills(env.doc).find(p => p.dataset.stream === purchase.stream);
+  assert.ok(pill.title.includes('time unknown') && !pill.title.includes('12:00'),pill.title);
+  pill.dispatchEvent({type:'click'});
+  await env.releasePendingSegmentGets('pending', {
+    transaction: {summary:null, timing:'date_only'}, data_state: {transaction:'pending'},
+  });
+  assert.equal(env.doc.querySelectorAll('.tr-panel > .surface-state').length,0);
+  assert.equal(env.doc.querySelectorAll('.tr-transactions').length,1);
+  const poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolve('analyzed', {
+    transaction: {summary: 'A purchase at Cedar.',timing:'date_only'}, data_state: purchase.data_state,
+  });
+  await poll;
+  assert.equal(env.doc.querySelectorAll('.tr-transactions').length,1);
+  const pane = env.doc.querySelector('.tr-transactions');
+  assert.ok(pane.textContent.includes('A purchase at Cedar.'));
+  const details = pane.querySelector('details');
+  assert.ok(!details.open);
+  assert.equal(rowsRead(),0);
+  const toggle = async (open) => {
+    details.open = open;
+    details.dispatchEvent({type:'toggle'});
+    await env.flushHashchanges();
+  };
+  await toggle(true);
+  assert.equal(rowsRead(),1);
+  assert.ok(details.textContent.includes('4.7500 USD'), details.textContent);
+  assert.ok(details.textContent.includes('time unknown'));
+  assert.ok(!details.querySelector('cedar'));
+  await toggle(false);
+  await toggle(true);
+  assert.equal(rowsRead(),2);
+  getZoomPills(env.doc).find(p => p.dataset.stream === other.stream).dispatchEvent({type:'click'});
+  release(rows);
+  await env.releasePendingSegmentGets();
+  assert.ok(!details.textContent.includes('4.7500 USD'));
+  assert.ok(!env.doc.querySelector('.tr-transactions'));
+});
+
 function test(name, fn) {
   tests.push({ name, fn });
 }

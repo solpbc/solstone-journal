@@ -833,6 +833,39 @@ pub(crate) fn apply_result_cancellable_typed(
     stream: Option<&str>,
     cancellation: &solstone_core_generate::Cancellation,
 ) -> Result<(), DetectionApplyError> {
+    let Some(path) = find_segment_dir(journal, day, segment_name, stream) else {
+        return Ok(());
+    };
+    // Sync takes this same claim before replacing a bucket or invalidating
+    // its derivatives. Only commit a still-current inline detection.
+    let claims = stream
+        .filter(|name| name.starts_with("lunchmoney."))
+        .map(|_| {
+            solstone_core_segment::output_attempt::OutputClaims::acquire(
+                [path.join("transaction_rows.jsonl")],
+                solstone_core_journal_io::LockOptions::default(),
+            )
+        })
+        .transpose()
+        .map_err(|e| DetectionApplyError::Failed(e.to_string()))?;
+    let _commit = claims
+        .as_ref()
+        .map(|claim| claim.commit(&path))
+        .transpose()
+        .map_err(|e| DetectionApplyError::Failed(e.to_string()))?;
+    if claims.is_some() {
+        let current = read_sense(&path).and_then(|sense| {
+            build_inline_detection_output(&segment_facets(&sense), &candidate_rows(&sense))
+        });
+        if !path.join("transaction_rows.jsonl").is_file()
+            || !path.join("transaction_summary.md").is_file()
+            || current.as_deref() != Some(output)
+        {
+            return Err(DetectionApplyError::Failed(
+                "Transaction evidence changed before entity detection.".into(),
+            ));
+        }
+    }
     let _trust =
         solstone_core_facets::hold_facet_trust_lock(journal).map_err(|error| match error {
             solstone_core_facets::FacetTrustLockError::Lock(
@@ -842,9 +875,6 @@ pub(crate) fn apply_result_cancellable_typed(
         })?;
     crate::writers::check_cancellation(cancellation).map_err(DetectionApplyError::Failed)?;
 
-    let Some(path) = find_segment_dir(journal, day, segment_name, stream) else {
-        return Ok(());
-    };
     let outcome = path.join("talents/detection_outcome.json");
     let (counts, error) = apply_detections(journal, output, day, &path, cancellation);
     let mut payload = serde_json::json!({
@@ -1329,6 +1359,38 @@ mod tests {
         assert!(
             matches!(gate(&prepared(config), &context).unwrap(), GateDecision::Skip(reason) if reason == "no_candidates")
         );
+    }
+
+    #[test]
+    fn transaction_detects_only_the_current_grounded_merchant() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+        let path = journal.join("chronicle/20260101/lunchmoney.123/120000_300");
+        fs::create_dir_all(path.join("talents")).unwrap();
+        fs::write(path.join("transaction_rows.jsonl"), r#"{"payee":"FOX"}"#).unwrap();
+        fs::write(path.join("transaction_summary.md"), "Fox").unwrap();
+        let sense = serde_json::json!({"facets":[{"facet":"work"}],"entities":[{"type":"Company","name":"Fox","facet":"work","context":"Listed as a transaction payee."}]});
+        fs::write(path.join("talents/sense.json"), sense.to_string()).unwrap();
+        let inline =
+            build_inline_detection_output(&segment_facets(&sense), &candidate_rows(&sense))
+                .unwrap();
+        let apply = || {
+            apply_result(
+                journal,
+                &inline,
+                "20260101",
+                "120000_300",
+                Some("lunchmoney.123"),
+            )
+        };
+        apply().unwrap();
+        let outcome: Value =
+            serde_json::from_slice(&fs::read(path.join("talents/detection_outcome.json")).unwrap())
+                .unwrap();
+        assert_eq!(outcome["wrote"], 1);
+        fs::remove_file(path.join("transaction_summary.md")).unwrap();
+        assert!(apply().is_err());
     }
 
     #[test]

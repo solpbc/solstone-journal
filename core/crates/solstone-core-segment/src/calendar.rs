@@ -31,6 +31,7 @@ pub const SYNCING_SOURCES: &[&str] = &[
     OBSIDIAN_SOURCE,
     SCREENSHOTS_SOURCE,
     "granola",
+    "lunchmoney",
     "email",
     "photos",
 ];
@@ -42,13 +43,14 @@ pub fn is_syncing_source_name(source: &str) -> bool {
 }
 
 /// Whether `stream` belongs to a syncing source (bound via `streams/<stream>.json`,
-/// `photos`, `import.email`, or a Granola source stream `import.granola.<id>`).
+/// `photos`, `import.email`, `lunchmoney.<id>` or `import.granola.<id>`).
 #[must_use]
 pub fn is_syncing_source_stream(journal: &Path, stream: &str) -> bool {
     if !is_safe_stream_component(stream) {
         return false;
     }
     if stream.starts_with("import.granola.")
+        || stream.starts_with("lunchmoney.")
         || stream == PHOTOS_SOURCE
         || stream == EMAIL_SYNC_STREAM
     {

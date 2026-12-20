@@ -58,6 +58,8 @@ pub(crate) struct TranscriptSegment {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) folder: Option<FolderSegmentSummary>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) transaction_timing: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) social_item: Option<serde_json::Value>,
 }
 

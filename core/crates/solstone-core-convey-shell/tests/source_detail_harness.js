@@ -51,6 +51,11 @@ class Elem extends Target {
     this.children.push(c);
     return c;
   }
+  remove() {
+    if (!this.parentNode) return;
+    this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+    this.parentNode = null;
+  }
   replaceChildren(...nodes) {
     this.children.forEach((c) => { c.parentNode = null; });
     this.children = [];

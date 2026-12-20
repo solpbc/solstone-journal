@@ -1719,6 +1719,7 @@ mod tests {
             conversation_items: Vec::new(),
             processing_reason_code: BTreeMap::new(),
             folder: None,
+            transaction_timing: None,
             social_item: None,
         };
         let value = serde_json::to_value(attach_visible_streams_to_ranges(
@@ -2184,6 +2185,7 @@ mod tests {
             conversation_items: Vec::new(),
             processing_reason_code: BTreeMap::new(),
             folder: None,
+            transaction_timing: None,
             social_item: None,
         };
 

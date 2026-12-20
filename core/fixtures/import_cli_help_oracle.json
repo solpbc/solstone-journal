@@ -7,8 +7,8 @@
       "exit": 0,
       "stderr": "",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stdout": "Syncable backends:\n  plaud\n  oura\n  granola\n  garmin\n  email\n  bluesky\n  home-assistant\n",
-      "stdout_sha256": "d5edbb750473aa0a4dbc1cb3bb0126c2a179f44616ae8263474c4a71da971bff",
+      "stdout": "Syncable backends:\n  plaud\n  oura\n  granola\n  garmin\n  email\n  bluesky\n  home-assistant\n  lunchmoney\n",
+      "stdout_sha256": "8405ee02bd7d972ac1fbfe89e46f822d2096c4b3f0fba7ce9bab4aa842c54e80",
       "supervisor": "gate_passed"
     },
     "gate_passed/help_long": {

@@ -84,7 +84,12 @@ fn segment_readiness_typed(
     }
     let directory = directory(journal, day, segment);
     let newest = crate::newest_segment_input_ms(&directory).map_err(ReadinessError::Health)?;
-    if !crate::segment_fully_sensed(&segment.data_state)
+    if segment
+        .data_state
+        .0
+        .get("transaction")
+        .is_some_and(|state| state != "analyzed")
+        || !crate::segment_fully_sensed(&segment.data_state)
         || !crate::segment_thinking_is_current(
             crate::lookup_segment_progress(progress, &segment.stream, &segment.key),
             newest,

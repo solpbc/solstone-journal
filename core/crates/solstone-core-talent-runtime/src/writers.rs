@@ -140,6 +140,9 @@ pub(crate) fn write_output_if_configured_cancellable(
     cancellation: &solstone_core_generate::Cancellation,
 ) -> Result<bool, String> {
     check_cancellation(cancellation)?;
+    if let Some(input) = &prepared.transaction {
+        return input.publish(&context.journal, output, cancellation);
+    }
     let document = (!crate::partial_input::is_json(prepared)).then(|| {
         crate::partial_input::markdown_document(
             output,

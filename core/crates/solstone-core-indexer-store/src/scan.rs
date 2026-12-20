@@ -3425,7 +3425,24 @@ fn index_file(
         )
     })?;
     let classification = classify_source(journal, rel, stream.as_deref(), &declarations);
-    let bucket = time_bucket(rel);
+    let mut bucket = time_bucket(rel);
+    // A date-only purchase can share the noon segment with a timed one.
+    // The summary describes both, so it needs clocks on every row.
+    if path
+        .file_name()
+        .is_some_and(|name| name == solstone_core_format::content::transactions::SUMMARY)
+    {
+        let timed = solstone_core_journal_io::read_regular_file_capped(
+            path.with_file_name("transaction_timing.json"),
+            1024,
+        )
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .is_some_and(|value| value["timing"] == "timed");
+        if !timed {
+            bucket.clear();
+        }
+    }
     let mut warnings = produced.warnings;
     warnings.extend(stream_lookup.warning);
 
@@ -3435,6 +3452,18 @@ fn index_file(
             continue;
         }
         let content = chunk.content.trim();
+        let bucket = if family == Family::TransactionRows {
+            chunk
+                .source
+                .as_ref()
+                .and_then(|fields| fields.get("time"))
+                .and_then(serde_json::Value::as_str)
+                .and_then(|time| time.parse::<jiff::civil::Time>().ok())
+                .map(|time| solstone_core_format::segment::hour_bucket(time.hour() as u32))
+                .unwrap_or_default()
+        } else {
+            bucket.as_str()
+        };
         conn.execute(
             "INSERT INTO chunks(content, path, day, facet, agent, stream, idx, time_bucket) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             params![
@@ -3667,7 +3696,18 @@ fn file_mtime_and_size(path: &Path) -> Result<(i64, i64), StoreError> {
             StoreError::Io(std::io::Error::new(std::io::ErrorKind::InvalidData, error))
         })?;
     let size = i64::try_from(meta.len()).unwrap_or(i64::MAX);
-    Ok((duration.as_secs() as i64, size))
+    // A transaction can be edited more than once in a second with no
+    // change of length. Retain the filesystem precision for those files.
+    let stamp = if path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(solstone_core_format::content::transactions::is_transaction)
+    {
+        i64::try_from(duration.as_nanos()).unwrap_or(i64::MAX)
+    } else {
+        duration.as_secs() as i64
+    };
+    Ok((stamp, size))
 }
 
 fn file_size_bytes(path: &Path) -> Result<i64, StoreError> {
@@ -3752,6 +3792,112 @@ fn original_read_label(read: &OriginalRead) -> solstone_core_cli_copy::MessageDe
             [],
         ),
     }
+}
+
+/// The projection and identity of the same observed purchase.
+pub struct TransactionRead {
+    pub text: String,
+    pub fingerprint: String,
+}
+
+pub fn read_transaction_row(
+    root: &Path,
+    path: &str,
+    idx: i64,
+    indexed: &str,
+    location: &dyn Fn(f64, f64) -> Option<String>,
+) -> Option<TransactionRead> {
+    let row = verified_transaction_row(root, path, idx, indexed)?;
+    let text = solstone_core_format::content::transactions::read_row(&row, location)?;
+    let id = row.get("id").and_then(serde_json::Value::as_i64);
+    let fingerprint = hex_encode(&digest_bytes(&serde_json::to_vec(&(id, indexed)).ok()?));
+    Some(TransactionRead { text, fingerprint })
+}
+
+fn verified_transaction_row(
+    root: &Path,
+    path: &str,
+    idx: i64,
+    indexed: &str,
+) -> Option<solstone_core_format::content::JsonObject> {
+    use solstone_core_format::content::transactions::{ROWS, current_row};
+    use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
+    let rel = path.strip_prefix("chronicle/").unwrap_or(path);
+    let (dir, name) = rel.rsplit_once('/')?;
+    if name != ROWS {
+        return None;
+    }
+    let directory = Path::new("chronicle").join(dir);
+    let journal = JournalRoot::open(root).ok()?;
+    let observed =
+        read_relative_file_bounded(&journal, &directory.join(name), 16 * 1024 * 1024).ok()??;
+    let row = current_row(
+        std::str::from_utf8(&observed.bytes).ok()?,
+        usize::try_from(idx).ok()?,
+        indexed,
+    )?;
+    if solstone_core_segment::owner_deleted(&root.join(directory)).ok()? {
+        return None;
+    }
+    Some(row)
+}
+
+/// A search row can lag behind a source edit, rebucketing or deletion.
+pub fn current_transaction_chunk(
+    root: &Path,
+    path: &str,
+    idx: i64,
+    text: &str,
+    amount: Option<&str>,
+) -> bool {
+    use solstone_core_format::content::transactions::{LEGACY, ROWS, SUMMARY};
+    use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
+    let rel = path.strip_prefix("chronicle/").unwrap_or(path);
+    let Some((dir, name)) = rel.rsplit_once('/') else {
+        return false;
+    };
+    let family = match name {
+        ROWS => {
+            return verified_transaction_row(root, path, idx, text).is_some_and(|row| {
+                amount.is_none_or(|expected| {
+                    row.get("amount")
+                        .and_then(serde_json::Value::as_str)
+                        .and_then(solstone_core_format::content::transactions::canonical_amount)
+                        .as_deref()
+                        == Some(expected)
+                })
+            });
+        }
+        SUMMARY if amount.is_some() => return false,
+        SUMMARY | LEGACY => Family::Markdown,
+        _ => return false,
+    };
+    let Ok(journal) = JournalRoot::open(root) else {
+        return false;
+    };
+    let directory = Path::new("chronicle").join(dir);
+    let read = |file: &str| {
+        read_relative_file_bounded(&journal, &directory.join(file), 16 * 1024 * 1024)
+            .ok()
+            .flatten()
+    };
+    if name == SUMMARY && read(ROWS).is_none_or(|row| row.bytes.is_empty()) {
+        return false;
+    }
+    let Some(observed) = read(name) else {
+        return false;
+    };
+    let Ok(source) = std::str::from_utf8(&observed.bytes) else {
+        return false;
+    };
+    solstone_core_format::content::produce_chunks(family, rel, source)
+        .chunks
+        .get(idx as usize)
+        .is_some_and(|chunk| chunk.content.trim() == text)
+        && matches!(
+            solstone_core_segment::owner_deleted(&root.join(directory)),
+            Ok(false)
+        )
 }
 
 /// Validate before ranking or counting. A stale row cannot stand in for

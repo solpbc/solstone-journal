@@ -675,6 +675,35 @@
   display: block;
 }
 
+.tr-transactions {
+  max-width: 64ch;
+  margin: 0 auto;
+  padding: clamp(8px, 3vw, 24px);
+  overflow-wrap: anywhere;
+}
+.tr-transactions small { color: var(--ink-soft); }
+.tr-transactions p { margin: 4px 0 20px; white-space: pre-line; }
+.tr-transactions summary { padding: 12px 0; cursor: pointer; border-top: 1px solid var(--hairline-2); }
+.tr-transactions ul { list-style: none; margin: 0; padding: 0; }
+.tr-transactions li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hairline-2);
+}
+.tr-transactions strong { font-variant-numeric: tabular-nums; direction: ltr; }
+.tr-transactions li :is(small, span) { grid-column: 1 / -1; }
+.tr-transaction-untimed {
+  min-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink);
+}
+
 .tr-state-stack {
   display: grid;
   gap: 12px;

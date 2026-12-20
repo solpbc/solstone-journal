@@ -20,6 +20,7 @@ pub enum Kind {
     Glows,
     Social,
     Transactions,
+    TransactionRows,
     Home,
     Notes,
     Documents,
@@ -167,6 +168,17 @@ pub const KINDS: &[KindSpec] = &[
         permission_copy: Some(PermissionCopy::catalog(
             "journal.window.agents.permission.kind.transactions.label",
             "journal.window.agents.permission.kind.transactions.description",
+        )),
+        checked_by_default: false,
+    },
+    KindSpec {
+        kind: Kind::TransactionRows,
+        stored_word: "transaction_rows",
+        permission: Some(AdmittedCategory::TransactionRows),
+        query_alias: None,
+        permission_copy: Some(PermissionCopy::catalog(
+            "journal.window.agents.permission.kind.transaction.rows.label",
+            "journal.window.agents.permission.kind.transaction.rows.description",
         )),
         checked_by_default: false,
     },
@@ -485,6 +497,7 @@ impl KindSpec {
             Kind::ProfilePics => Some("entities"),
             Kind::Screenshots => Some("screen_text"),
             Kind::WomensHealth => Some("body"),
+            Kind::TransactionRows => Some("transactions"),
             _ => None,
         }
     }
@@ -747,6 +760,9 @@ pub fn segment_file_permission(path: &str) -> AdmittedCategory {
     {
         return AdmittedCategory::Body;
     }
+    if super::transactions::is_transaction(path) {
+        return AdmittedCategory::Transactions;
+    }
     if path.ends_with(".jsonl") {
         if file_spec(path.strip_prefix("chronicle/").unwrap_or(path))
             .is_some_and(|spec| spec.kind == KindAssignment::Settled(Kind::Messages))
@@ -758,7 +774,6 @@ pub fn segment_file_permission(path: &str) -> AdmittedCategory {
     match path.rsplit('/').next().unwrap_or(path) {
         "note_transcript.md" => AdmittedCategory::Notes,
         "document_transcript.md" => AdmittedCategory::Documents,
-        "transaction_transcript.md" => AdmittedCategory::Transactions,
         "home_transcript.md" => AdmittedCategory::Home,
         "event_transcript.md" => AdmittedCategory::Calendar,
         "image_transcript.md" => AdmittedCategory::Photos,
@@ -1032,6 +1047,7 @@ mod tests {
                 (Kind::Glows, Some("glows")),
                 (Kind::Social, Some("social")),
                 (Kind::Transactions, Some("transactions")),
+                (Kind::TransactionRows, Some("transaction_rows")),
                 (Kind::Home, Some("home")),
                 (Kind::Entities, Some("entities")),
                 (Kind::ProfilePics, Some("profile_pics")),
@@ -1079,6 +1095,7 @@ mod tests {
             "audio_media",
             "messages",
             "transactions",
+            "transaction_rows",
             "entities",
             "profile_pics",
             "facets",

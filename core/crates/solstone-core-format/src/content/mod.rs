@@ -14,6 +14,7 @@ mod ai_chat;
 mod audio;
 pub mod body_records;
 pub mod granola;
+pub mod transactions;
 pub use audio::{BroadcastHeard, OTHER_VOICE, audio_speaker_label, broadcast_heard};
 mod browser;
 pub mod conversation;
@@ -158,6 +159,8 @@ pub enum Family {
     Workout,
     /// A body window's records. This family is path-selected only.
     BodyRecords,
+    /// One searchable, coordinate-free projection per transaction.
+    TransactionRows,
     /// A pause while a protected-video window was on screen. This family is path-selected only.
     ProtectedVideo,
     /// Desktop activity notes. This family is path-selected only.
@@ -208,6 +211,7 @@ impl Family {
             Self::AgentMemory => "AgentMemory",
             Self::Workout => "Workout",
             Self::BodyRecords => "BodyRecords",
+            Self::TransactionRows => "TransactionRows",
             Self::ProtectedVideo => "ProtectedVideo",
             Self::DesktopActivity => "DesktopActivity",
             Self::ScreenText => "ScreenText",
@@ -229,7 +233,7 @@ impl RawPerceptFamily {
 }
 
 #[cfg(test)]
-const ALL_FAMILIES: [Family; 25] = [
+const ALL_FAMILIES: [Family; 26] = [
     Family::Glow,
     Family::Markdown,
     Family::Event,
@@ -249,6 +253,7 @@ const ALL_FAMILIES: [Family; 25] = [
     Family::AgentMemory,
     Family::Workout,
     Family::BodyRecords,
+    Family::TransactionRows,
     Family::ProtectedVideo,
     Family::DesktopActivity,
     Family::ScreenText,
@@ -350,6 +355,8 @@ pub enum AdmittedCategory {
     Glows,
     Social,
     Transactions,
+    /// Explicit raw evidence option of transactions.
+    TransactionRows,
     Home,
     Entities,
     Facets,
@@ -943,8 +950,38 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         },
         segment: Some(SegmentRule::new(OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS)),
     },
+    FilePattern {
+        pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/transaction_rows.jsonl",
+        format: FileFormat::Content(Family::TransactionRows),
+        classification: ContentResolution::Indexed(Family::TransactionRows),
+        kind: KindAssignment::Settled(Kind::Transactions),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: Some(SegmentRule::new(OfferedTo::DASHBOARD_AGENT)),
+    },
+    FilePattern {
+        pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/transaction_summary.md",
+        format: FileFormat::Content(Family::Markdown),
+        classification: ContentResolution::Indexed(Family::Markdown),
+        kind: KindAssignment::Settled(Kind::Transactions),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: Some(SegmentRule::new(OfferedTo::DASHBOARD_AGENT)),
+    },
     // Deterministic transaction records (receipts, invoices, statements, order
-    // confirmations). Searchable and fetchable under the `transactions` grant,
+    // confirmations). Searchable and fetchable with transactions and its raw-row option,
     // never offered to talents, facets, entities, or places.
     FilePattern {
         pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/transaction_transcript.md",
@@ -2795,7 +2832,7 @@ fn valid_item_coordinate(rel: &str) -> bool {
 }
 
 pub fn classify(rel: &str) -> ContentResolution {
-    if !valid_item_coordinate(rel) {
+    if !valid_item_coordinate(rel) || transactions::is_purchase_sense(rel) {
         return ContentResolution::Unrecognized;
     }
     if let Some(row) = CONTENT_RESOLVER.resolve_spec_where(rel, |row| {
@@ -2824,7 +2861,7 @@ pub fn classify(rel: &str) -> ContentResolution {
 /// This deliberately ignores a sibling `shape.json`: sidecars select chunking,
 /// not who may see an already-indexed source.
 pub fn resolve_spec(rel: &str) -> Option<FamilyPattern> {
-    if !valid_item_coordinate(rel) {
+    if !valid_item_coordinate(rel) || transactions::is_purchase_sense(rel) {
         return None;
     }
     CONTENT_RESOLVER
@@ -2852,7 +2889,7 @@ pub fn file_spec(rel: &str) -> Option<&'static FilePattern> {
 }
 
 pub fn file_spec_with_facts(rel: &str, facts: FileFacts) -> Option<&'static FilePattern> {
-    if !valid_item_coordinate(rel) {
+    if !valid_item_coordinate(rel) || transactions::is_purchase_sense(rel) {
         return None;
     }
     let rel = rel.strip_prefix("chronicle/").unwrap_or(rel);
@@ -2929,6 +2966,7 @@ pub fn produce_chunks_by_shape_for_locale(
         // A manifest by itself has no authority to supply text.
         Family::Glow => ProducedChunks { chunks: vec![],agent_override:None,header:None,error:None,warnings:vec![] },
         Family::BodyRecords => body_records::render_for_locale(records, locale),
+        Family::TransactionRows => transactions::render(records),
         Family::Calendar => render_calendar(records),
         Family::PossibleNames => possible_names::render_for_locale(records, locale),
         Family::Audio => audio::render(rel_text, records),
@@ -3514,6 +3552,11 @@ mod tests {
             (Family::AgentMemory, "AgentMemory", "Indexed(AgentMemory)"),
             (Family::Workout, "Workout", "Indexed(Workout)"),
             (Family::BodyRecords, "BodyRecords", "Indexed(BodyRecords)"),
+            (
+                Family::TransactionRows,
+                "TransactionRows",
+                "Indexed(TransactionRows)",
+            ),
             (
                 Family::ProtectedVideo,
                 "ProtectedVideo",

@@ -56,6 +56,7 @@ mod story_messages;
 #[cfg(test)]
 mod story_source_conformance;
 mod terminal_reading;
+mod transactions;
 mod transcript;
 mod usage;
 pub mod weekly_reflection;
@@ -94,6 +95,7 @@ pub(crate) struct FramedRequest {
 pub struct PreparedTalent {
     pub name: String,
     pub config: Map<String, Value>,
+    transaction: Option<transactions::Input>,
     preview_language: Option<PreviewLanguage>,
     briefing_gaps: Vec<morning_briefing::Gap>,
     diagnostic_locale: Option<String>,
@@ -154,6 +156,7 @@ impl PreparedTalent {
         Self {
             name,
             config,
+            transaction: None,
             preview_language: None,
             briefing_gaps: Vec::new(),
             diagnostic_locale: None,

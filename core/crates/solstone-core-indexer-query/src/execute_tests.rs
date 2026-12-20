@@ -252,6 +252,154 @@ fn absent_index_is_classified_without_creating_it() {
 }
 
 #[test]
+fn transaction_decimal_checks_the_live_amount_before_counting_and_paging() {
+    let root = temp_root("decimal-field");
+    let dir = root.join("chronicle/20260107/lunchmoney.123/120000_300");
+    fs::create_dir_all(&dir).unwrap();
+    let rows = dir.join("transaction_rows.jsonl");
+    let row = |payee: &str, amount: &str| serde_json::json!({"date":"2026-01-07","payee":payee,"amount":amount,"currency":"usd"});
+    let near = row("Cafe", "4.7501");
+    let crossed = row("Store 4", "75.0000");
+    let first = row("First", "4.7500");
+    let last = row("Last", "4.75");
+    let run = |term: &str, offset: usize| {
+        let mut req = request(term);
+        req.relax = true;
+        req.counts = true;
+        req.limit = 1;
+        req.offset = offset;
+        req.transactions = crate::TransactionSearch::Only;
+        search(&root, &req, reference_date()).unwrap()
+    };
+    fs::write(&rows, format!("{near}\n{crossed}\n")).unwrap();
+    scan_journal(&root, true).unwrap();
+    for term in [
+        "4.75",
+        "4.750",
+        "4.7500",
+        "$4.750",
+        "Store 4.75",
+        "Cafe $4.75?",
+        "4,75",
+    ] {
+        assert_eq!(run(term, 0).total, Some(0), "{term}");
+    }
+    fs::write(&rows, format!("{near}\n{first}\n{last}\n{crossed}\n")).unwrap();
+    scan_journal(&root, true).unwrap();
+    for term in [
+        "4.75",
+        "4.750",
+        "4.7500",
+        "$4.750",
+        "4.7500000",
+        "$4.75?",
+        "4,75",
+    ] {
+        let page = run(term, 0);
+        assert_eq!(page.total, Some(2), "{term} {page:?}");
+        assert_eq!(page.counts.unwrap().total, 2);
+        let other = run(term, 1);
+        assert_ne!(page.results[0].id, other.results[0].id);
+        assert!(run(term, 2).results.is_empty());
+    }
+    assert_eq!(run("First 4.750", 0).total, Some(1));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn transaction_decimals_preserve_word_relaxation_on_other_kinds() {
+    let (root, connection) = seeded_root("decimal-text");
+    for (idx, text) in ["release notes", "a crowd", "about 4.75"]
+        .into_iter()
+        .enumerate()
+    {
+        insert(
+            &connection,
+            text,
+            "20260107/default/120000_300/note_transcript.md",
+            "20260107",
+            "",
+            "notes",
+            "default",
+            idx as i64,
+        );
+    }
+    drop(connection);
+    for term in ["release 2.0.115", "crowd 1,200", "crowd 1.200"] {
+        let mut req = request(term);
+        req.relax = true;
+        let page = search(&root, &req, reference_date()).unwrap();
+        assert!(page.relaxed, "{term}");
+        assert_eq!(page.results.len(), 1, "{term}");
+    }
+    assert!(
+        search(&root, &request("4.750"), reference_date())
+            .unwrap()
+            .results
+            .is_empty()
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn transaction_sense_stays_out_of_search_and_stale_entry_reads() {
+    let (root, connection) = seeded_root("transaction-sense");
+    let path = "20260107/lunchmoney.123/120000_300/talents/sense.json";
+    let file = root.join("chronicle").join(path);
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(&file, r#"{"activity_summary":"Cedar Cafe"}"#).unwrap();
+    fs::write(
+        file.with_file_name("shape.json"),
+        r#"{"sense.json":"Sense"}"#,
+    )
+    .unwrap();
+    assert!(!solstone_core_indexer_store::scan::publication_path_is_indexable(&root, &file));
+    // Simulate a row left behind until a rescan.
+    connection
+        .execute("INSERT INTO files(path,mtime) VALUES (?1,0)", [path])
+        .unwrap();
+    insert(
+        &connection,
+        "Cedar Cafe",
+        path,
+        "20260107",
+        "",
+        "sense",
+        "lunchmoney.123",
+        0,
+    );
+    insert(
+        &connection,
+        "Cedar Grove",
+        "20260107/default/120000_300/talents/sense.json",
+        "20260107",
+        "",
+        "sense",
+        "default",
+        0,
+    );
+    drop(connection);
+    let hits = search(&root, &request("Cedar"), reference_date()).unwrap();
+    assert_eq!(hits.results.len(), 1);
+    assert!(hits.results[0].text.contains("Grove"));
+    assert_eq!(
+        search_counts(&root, &request("Cedar"), reference_date())
+            .unwrap()
+            .total,
+        1
+    );
+    assert!(!hit_at(&root, path, 0).unwrap());
+    scan_journal(&root, true).unwrap();
+    let count: i64 = read_only(&root)
+        .query_row("SELECT COUNT(*) FROM chunks WHERE path=?", [path], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(count, 0);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn exact_hit_lookup_requires_both_indexed_path_and_chunk_index() {
     let (root, connection) = seeded_root("exact-hit");
     insert(
@@ -3681,6 +3829,7 @@ fn group_offset_populates_when_present_and_none_when_absent() {
         order: Order::Relevance,
         body_owner_words: false,
         glow_owner_text: false,
+        transactions: Default::default(),
     };
     let response = owner_index
         .search(&request, jiff::civil::date(2026, 1, 1))

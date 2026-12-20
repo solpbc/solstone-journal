@@ -107,7 +107,10 @@ pub fn discover_indexable_files(
     // left beside its tombstone. A row already indexed for it is then a
     // removal, so the next pass clears it.
     let mut deleted = HashMap::new();
-    day_files.retain(|rel: &String, _| !in_deleted_segment_cached(day_root, rel, &mut deleted));
+    day_files.retain(|rel: &String, _| {
+        !solstone_core_format::content::transactions::is_purchase_sense(rel)
+            && !in_deleted_segment_cached(day_root, rel, &mut deleted)
+    });
     files.extend(day_files);
     Ok(files)
 }
@@ -442,6 +445,7 @@ pub fn discover_index_status_files(
         }
     }
 
+    files.retain(|rel, _| !solstone_core_format::content::transactions::is_purchase_sense(rel));
     Ok(files)
 }
 

@@ -2156,7 +2156,69 @@
 
     // seg.stream is a raw internal identifier (e.g. "device_watch-audio",
     // "iphone.mobile") — never show it verbatim in owner-facing text.
+    function transactionTime(seg) {
+      if (seg?.transaction_timing === 'mixed') return window.JournalI18n.render('journal.window.transcripts.transaction.mixed');
+      if (seg?.transaction_timing === 'date_only') return window.JournalI18n.render('journal.window.transcripts.warning.time.unknown');
+      return '';
+    }
+
+    function renderTransactions(data, pane) {
+      const seg = selectedSegment;
+      const signal = currentSegmentAbort.signal;
+      const node = (tag, text) => {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        return el;
+      };
+      const summary = data.transaction.summary;
+      const section = document.createElement('section');
+      section.className = 'tr-transactions';
+      if (summary) {
+        section.appendChild(node('small', window.JournalI18n.render('journal.window.transcripts.transaction.summary')));
+      }
+      section.appendChild(node('p', summary || (data.data_state.transaction === 'failed'
+        ? window.JournalI18n.render('journal.window.transcripts.transaction.failed')
+        : window.JournalI18n.render('journal.window.transcripts.transaction.waiting'))));
+      const disclosure = document.createElement('details');
+      disclosure.appendChild(node('summary', window.JournalI18n.render('journal.window.transcripts.transaction.rows')));
+      const content = document.createElement('div');
+      content.setAttribute('aria-live', 'polite');
+      disclosure.appendChild(content);
+      section.appendChild(disclosure);
+      pane.appendChild(section);
+      let revision = 0;
+      disclosure.addEventListener('toggle', async () => {
+        const request = ++revision;
+        content.replaceChildren();
+        if (!disclosure.open) return;
+        const current = () => !signal.aborted && disclosure.isConnected && disclosure.open && revision === request;
+        content.textContent = window.JournalI18n.render('journal.window.transcripts.text.loading.segment');
+        try {
+          const rows = await dayRead(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}/transactions`, {
+            signal, fresh: true, cache: 'no-store',
+          });
+          if (!current()) return;
+          if (!Array.isArray(rows) || !rows.length) throw new Error();
+          const list = document.createElement('ul');
+          for (const row of rows) {
+            const item = document.createElement('li');
+            item.appendChild(node('bdi', row.payee || row.original_name || '—'));
+            item.appendChild(node('strong', [row.amount, row.currency?.toUpperCase()].join(' ')));
+            const time = row.time || window.JournalI18n.render('journal.window.transcripts.warning.time.unknown');
+            const pending = row.is_pending && window.JournalI18n.render('journal.window.transcripts.analysis.state.pending');
+            item.appendChild(node('small', [time, pending, row.category].filter(Boolean).join(' · ')));
+            if (row.notes) item.appendChild(node('span', row.notes));
+            list.appendChild(item);
+          }
+          content.replaceChildren(list);
+        } catch {
+          if (current()) content.textContent = window.JournalI18n.render('journal.window.transcripts.transaction.retry');
+        }
+      });
+    }
+
     function humanizeStreamName(stream) {
+      if (stream?.startsWith('lunchmoney.')) return window.JournalI18n.render('journal.window.transcripts.transaction.source');
       if (!stream) return '';
       return window.JournalFormat.stream(stream);
     }
@@ -2241,6 +2303,7 @@
     }
 
     function importItemLabel(seg) {
+      if (seg?.transaction_timing) return humanizeStreamName(seg.stream);
       const label = conversationLabel(seg);
       if (label) return label;
       return seg?.item ? window.JournalFormat.importItem(seg.item) : '';
@@ -2252,6 +2315,7 @@
     }
 
     function importItemWhen(seg) {
+      if (transactionTime(seg)) return transactionTime(seg);
       if (isDateOnlyImport(seg)) return window.JournalFormat.filedDay(day);
       const sent = conversationWhen(seg);
       if (sent) return sent;
@@ -2269,6 +2333,7 @@
     // device reported a zone other than the one this journal shows times in,
     // name it beside the range so the times read as what they are.
     function segmentRangeLabel(seg) {
+      if (transactionTime(seg)) return transactionTime(seg);
       if (seg.locationRow) return seg.start;
       if (isDateOnlyImport(seg)) return window.JournalFormat.filedDay(day);
       const sent = conversationWhen(seg);
@@ -2627,6 +2692,7 @@
     // the key above the rails use the same names, so a kind has one colour
     // wherever it is drawn.
     function pillKind(seg) {
+      if (seg.transaction_timing) return 'markdown';
       if (isGlowSegment(seg)) return 'glow';
       if (isFolderSegment(seg)) return 'screen';
       const types = seg.types || [];
@@ -3065,6 +3131,12 @@
             titleSpan + typeTitlePart + ' · ' + label + statusSuffix + ' (' + seg.stream + ')';
           if (itemLabel) pill.setAttribute('aria-label', datedImportLabel(itemLabel, ariaSpan) + ariaStatusSuffix);
           else pill.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.segment.accessible', [['details', ariaSpan + typeAriaPart + ', ' + label + ariaStatusSuffix]]));
+          if (transactionTime(seg)) {
+            pill.classList.add('tr-transaction-untimed');
+            pill.textContent = transactionTime(seg);
+            pill.title = datedImportLabel(label, transactionTime(seg)) + statusSuffix;
+            pill.setAttribute('aria-label', pill.title);
+          }
           pill.dataset.key = seg.key;
           pill.dataset.stream = seg.stream;
           pill.dataset.showKind = showKind(seg);
@@ -3451,6 +3523,7 @@
       return dayRead(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`, { signal, fresh })
         .then(data => {
           if (signal.aborted) return null;
+          if (data.transaction || data.trash) return data;
           const bodyPromise = isBodySummarySegment(seg)
             ? fetchDayBodyWindow(signal)
             : fetchSegmentBodyWindow(seg, signal, data.capture_zone);
@@ -3468,6 +3541,7 @@
             return;
           }
           renderLoadedSegmentData(data, requestedTabId);
+          if (data.transaction && data.data_state.transaction === 'pending') startAnalyzePoller(['transaction']);
           if (isGlowDetail(data)) {
             if (data.data_state?.glow) {
               applySegmentDataState(data.data_state, data.processing_reason_code);
@@ -3607,6 +3681,8 @@
       activeTab = null;
       screenDecoded = false;
 
+      if (data.transaction) return;
+
       const addTab = (tabId, label) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -3727,7 +3803,10 @@
         panel.appendChild(pane);
         tabPanes[tabId] = pane;
 
-        if (isGlowDetail(segmentData)) {
+        if (segmentData.transaction) {
+          pane.removeAttribute('role');
+          renderTransactions(segmentData, pane);
+        } else if (isGlowDetail(segmentData)) {
           if (tabId === 'glow') {
             if (!tabsContainer.classList.contains('visible')) {
               pane.removeAttribute('role');
@@ -9584,6 +9663,12 @@
       imageOnlySegments(segments).forEach(seg => {
         kindOf(addSegmentIndicator('image', parseTime(seg.start), parseTime(seg.end), 1, [seg.stream], 'analyzed', seg.think, seg), 'other');
       });
+      segments.filter(seg => seg.transaction_timing).forEach(seg => {
+        const el = addSegmentIndicator('markdown', parseTime(seg.start), parseTime(seg.end), 0, [seg.stream], seg.data_state.transaction, seg.think, seg);
+        el.title = datedImportLabel(importItemLabel(seg), importItemWhen(seg));
+        el.setAttribute('aria-label', el.title);
+        kindOf(el, showKind(seg));
+      });
       glowOnlySegments(segments).forEach(seg => {
         const state = seg.data_state?.glow || 'analyzed';
         const reason = modalityReasonCode(seg, 'glow');
@@ -10406,6 +10491,7 @@
       return pillKind(seg);
     }
     function browseLabel(seg) {
+      if (seg.transaction_timing) return humanizeStreamName(seg.stream);
       const kind = browseKind(seg);
       const type = ({ both: 'audio + screen', browser: 'pages', markdown: 'import', image: 'photo' })[kind] || kind;
       const device = humanizeStreamName(seg.stream);
@@ -11056,7 +11142,7 @@
       streamName.setAttribute('title', seg.stream);
       const dayLabel = isDateOnlyImport(seg) ? window.JournalFormat.filedDay(day) : window.JournalFormat.day(day).toLowerCase();
       const dayName = deleteDialogElement('strong', null, dayLabel);
-      const timeName = deleteDialogElement('strong', null, isLocRow || isScreenshotsStream(seg.stream) || isPhotoSegment(seg) ? seg.start : `${seg.start} - ${seg.end}`);
+      const timeName = deleteDialogElement('strong', null, transactionTime(seg) || (isLocRow || isScreenshotsStream(seg.stream) || isPhotoSegment(seg) ? seg.start : `${seg.start} - ${seg.end}`));
       meta.append(streamName, deleteDialogElement('span', null, ' · '), dayName);
       if (!isDateOnlyImport(seg)) meta.append(deleteDialogElement('span', null, ' · '), timeName);
 
@@ -11979,6 +12065,7 @@
 
     // ----- Select mode: several segments of this range, deleted together -----
     function segPickRange(seg) {
+      if (transactionTime(seg)) return transactionTime(seg);
       if (seg.item && !isDateOnlyImport(seg)) return importItemWhen(seg);
       // A screenshot is a moment, so its time alone.
       if (isScreenshotsStream(seg.stream)) return seg.start;

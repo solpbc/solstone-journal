@@ -656,6 +656,7 @@ mod tests {
             conversation_items: Vec::new(),
             processing_reason_code: std::collections::BTreeMap::new(),
             folder: None,
+            transaction_timing: None,
             social_item: None,
         }];
         crate::attach::attach_processing_reason_codes(

@@ -3114,7 +3114,9 @@ pub(crate) fn sources_of(
         );
         if let Some(link) = single_subject[0].segments.first().cloned() {
             segment_link_map.insert(admitted_transcripts.len(), link);
-        } else if let Some(clock) = solstone_core_transcripts::segment_clock(seg_key) {
+        } else if !segment_untimed
+            && let Some(clock) = solstone_core_transcripts::segment_clock(seg_key)
+        {
             let labels = screen_link_sources
                 .get_or_insert_with(|| crate::dispatch::source_labels(journal_root));
             let mut link_val = json!({

@@ -844,6 +844,19 @@ fn run_sync(
 ) -> CliRun {
     match backend {
         "oura" => crate::body_commands::sync_oura(&body_command(options), journal_path),
+        "lunchmoney" => {
+            use solstone_core_import::lunchmoney as source;
+            let result = if options.save && !options.dry_run {
+                source::sync(journal_path, None)
+            } else {
+                Ok(())
+            };
+            match result.and_then(|()| source::status(journal_path)) {
+                Ok(_) if options.scheduled => success(String::new()),
+                Ok(value) => success(format!("{value}\n")),
+                Err(e) => failure("", e.code(), 1),
+            }
+        }
         "garmin" => crate::body_commands::sync_garmin(&body_command(options), journal_path),
         "plaud" => run_plaud_sync(journal_path, options),
         "home-assistant" => {
@@ -3174,6 +3187,19 @@ mod sync_effect_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lunchmoney_scheduled_dispatch_is_quiet_and_does_not_create_a_missing_source() {
+        let root = tempfile::tempdir().unwrap();
+        let args = ["--sync", "lunchmoney", "--save", "--scheduled"].map(String::from);
+        let CliOutcome::Rendered(result) = run_cli_with(&args, root.path(), |_| None, || true)
+        else {
+            panic!("expected scheduled sync")
+        };
+        assert_eq!(result.exit_code, 0, "{}", result.stderr);
+        assert!(result.stdout.is_empty() && result.stderr.is_empty());
+        assert!(!root.path().join("imports/lunchmoney").exists());
+    }
 
     #[test]
     fn a_cut_off_apple_export_is_refused_in_plain_words() {

@@ -5012,6 +5012,40 @@ journal.window.sources.ha.grant = ลงชื่อเข้าใช้บน�
 
 journal.window.sources.ha.latest = ช่วงเวลาล่าสุด
 
+journal.window.sources.lunchmoney.name = Lunch Money
+
+journal.window.sources.lunchmoney.description = นำธุรกรรมจากบัญชีที่คุณเลือกมาไว้ในสมุดบันทึก
+
+journal.window.sources.lunchmoney.token = โทเค็น API ส่วนตัวจากหน้านักพัฒนาของ Lunch Money
+
+journal.window.sources.lunchmoney.choose = เลือกบัญชี
+
+journal.window.sources.lunchmoney.history = สมุดบันทึกจะนำประวัติทั้งหมดเข้ามาโดยเริ่มจากรายการล่าสุด จากนั้นจะตรวจสอบทุกชั่วโมง ธุรกรรมที่ลบใน Lunch Money อาจยังอยู่ในสมุดบันทึก
+
+journal.window.sources.lunchmoney.cash = เงินสด
+
+journal.window.sources.lunchmoney.synced = ซิงค์แล้ว
+
+journal.window.sources.lunchmoney.manual = เพิ่มเอง
+
+journal.window.sources.lunchmoney.estimate = ตรวจสอบค่าประมาณ
+
+journal.window.sources.lunchmoney.start = เริ่มซิงค์
+
+journal.window.sources.lunchmoney.add = เชื่อมต่องบประมาณอื่น
+
+journal.window.sources.lunchmoney.remove = การยกเลิกการเชื่อมต่อจะลบโทเค็นที่บันทึกไว้ ธุรกรรมในสมุดบันทึกจะยังอยู่
+
+journal.window.sources.lunchmoney.error.token = ตรวจสอบโทเค็นหรือสร้างโทเค็นใหม่ใน Lunch Money
+
+journal.window.sources.lunchmoney.error.selection = เลือกอย่างน้อยหนึ่งบัญชีที่ใช้ได้หรือเลือกเงินสด
+
+journal.window.sources.lunchmoney.error.changed = โทเค็นนี้เป็นของงบประมาณอื่น ตรวจสอบโทเค็นแล้วลองอีกครั้ง
+
+journal.window.sources.lunchmoney.error.limited = Lunch Money ขอให้สมุดบันทึกของคุณรอ โปรดลองอีกครั้งในอีกสักครู่
+
+journal.window.sources.lunchmoney.error.failed = ตรวจสอบไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง
+
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = ยังไม่มี

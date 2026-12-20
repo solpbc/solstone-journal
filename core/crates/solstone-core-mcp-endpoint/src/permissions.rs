@@ -350,6 +350,9 @@ pub fn evaluate_connection_read(journal_root: &Path, connection_key: &str) -> Pe
     if !categories.contains(&AdmittedCategory::ScreenText) {
         categories.remove(&AdmittedCategory::Screenshots);
     }
+    if !categories.contains(&AdmittedCategory::Transactions) {
+        categories.remove(&AdmittedCategory::TransactionRows);
+    }
     if !categories.contains(&AdmittedCategory::Body) {
         categories.remove(&AdmittedCategory::WomensHealth);
     }

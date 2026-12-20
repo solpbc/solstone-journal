@@ -30,7 +30,8 @@ pub const KIND_DAILY_CATCHUP: &str = "daily-catchup";
 pub const KIND_SEGMENT_REPAIR: &str = "segment-repair";
 const SEGMENT_REPAIR_AT_ADMISSION: &str = "segment_repair_at_admission";
 
-const RAW_HASHED_NAMES: [&str; 5] = [
+const RAW_HASHED_NAMES: [&str; 6] = [
+    "transaction_rows.jsonl",
     "audio.json",
     "audio.jsonl",
     "chat.jsonl",

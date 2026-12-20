@@ -536,6 +536,26 @@ fn build_syncs(
             attention_code,
         },
     ));
+    let (state, attention_code, _) = solstone_core_settings_web::lunchmoney_catalog_summary(root);
+    syncs.push(sync_entry(
+        locale,
+        "lunchmoney",
+        "journal.window.sources.lunchmoney.name",
+        "journal.window.sources.lunchmoney.description",
+        "book-open",
+        &[
+            "lunch money",
+            "transactions",
+            "finance",
+            "bank",
+            "cash",
+            "cards",
+        ],
+        &CatalogSyncStatus {
+            state,
+            attention_code,
+        },
+    ));
     let photos = photos_catalog_status(root);
     let mapped_photos = CatalogSyncStatus {
         state: match photos.state {

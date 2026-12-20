@@ -1,0 +1,16 @@
+{
+  "description": "Lunch Money error token in the journal.",
+  "context": "Journal window. Lunch Money source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "53812b9d0259aff9da1dcd9558b77803adc32e836cbebc7f4a3366b536089613",
+  "max_length": 156,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

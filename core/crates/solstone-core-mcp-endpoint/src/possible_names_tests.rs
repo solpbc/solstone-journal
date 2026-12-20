@@ -604,7 +604,10 @@ fn a_glow_possible_name_needs_the_glows_category_as_well() {
     let rel = |dir: &Path| {
         format!(
             "{}/talents/possible_names.json",
-            dir.strip_prefix(journal.path()).unwrap().display()
+            dir.strip_prefix(journal.path())
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/")
         )
     };
     // (labels, indexed row, search hits) for the glow, then for the audio.

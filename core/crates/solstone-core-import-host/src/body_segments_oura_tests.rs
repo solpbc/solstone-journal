@@ -2309,6 +2309,7 @@ fn found(root: &Path, word: &str) -> Vec<String> {
         limit: 50,
         body_owner_words: true,
         glow_owner_text: false,
+        transactions: Default::default(),
         ..Default::default()
     };
     solstone_core_indexer_query::search(

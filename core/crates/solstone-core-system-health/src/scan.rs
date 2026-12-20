@@ -105,6 +105,7 @@ fn timeline_types(data_state: &DataStateMap) -> Vec<String> {
         return vec!["markdown".into()];
     }
     [
+        "transaction",
         "glow",
         "audio",
         "screen",
@@ -707,6 +708,25 @@ pub(crate) fn detect_data_state_in(
         ));
     }
     let files = segment_files(segment_path)?;
+    if files
+        .iter()
+        .any(|path| file_name(path) == Some("transaction_rows.jsonl"))
+    {
+        let state = if segment_path.join("transaction_summary.md").is_file() {
+            DataState::Analyzed
+        } else if segment_path.join("talents/transaction_failed").is_file() {
+            DataState::Failed
+        } else {
+            DataState::Pending
+        };
+        return Ok((
+            DataStateMap(BTreeMap::from([(
+                "transaction".into(),
+                state.as_str().into(),
+            )])),
+            BTreeMap::new(),
+        ));
+    }
     if solstone_core_segment::is_deterministic_dir(segment_path) {
         return Ok((
             DataStateMap(BTreeMap::from([(
@@ -1279,6 +1299,7 @@ pub fn newest_segment_input_ms(segment_path: &Path) -> Result<Option<i64>, Healt
                 .and_then(|name| name.to_str())
                 .is_some_and(|name| {
                     name != "events.jsonl"
+                        && name != "transaction_summary.md"
                         && name != "ingest.json"
                         && name != solstone_core_format::content::LIBRARY_PHOTO_RESULT
                         && name != solstone_core_format::content::LIBRARY_PHOTO_INPUT
@@ -2229,6 +2250,45 @@ mod tests {
             archive_audio_state(Some(root.path()), &segment, &placement, Timestamp::now()),
             DataState::Analyzed
         );
+    }
+
+    #[test]
+    fn transaction_evidence_is_ready_for_sense_even_when_short_or_retrying() {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let day = "20260910";
+        let dir = root.join("chronicle/20260910/lunchmoney.123/120000_300");
+        fs::create_dir_all(dir.join("talents")).unwrap();
+        let rows = dir.join("transaction_rows.jsonl");
+        fs::write(&rows, r#"{"payee":"SQ *CAFE #123"}"#).unwrap();
+        let fingerprint =
+            || solstone_core_system::catchup::read_raw_input_fingerprint(root, day).unwrap();
+        let before = fingerprint();
+        let modified = newest_segment_input_ms(&dir).unwrap();
+        assert!(modified.is_some());
+        let check = |state: &str| {
+            let (_, _, segments) =
+                scan_day(&FilesystemSegmentSource, root, day, Timestamp::now()).unwrap();
+            assert_eq!(segments.len(), 1);
+            let segment = &segments[0];
+            assert_eq!(segment.types, vec!["transaction"]);
+            assert_eq!(segment.data_state.0["transaction"], state);
+            assert!(crate::segment_fully_sensed(&segment.data_state));
+            assert_eq!(
+                crate::segment_readiness(root, day, segment, &std::collections::BTreeMap::new())
+                    .unwrap(),
+                crate::SegmentReadiness::Owed
+            );
+            assert_eq!(newest_segment_input_ms(&dir).unwrap(), modified);
+            assert_eq!(fingerprint(), before);
+        };
+        check("pending");
+        fs::write(dir.join("talents/transaction_failed"), "true").unwrap();
+        check("failed");
+        fs::write(dir.join("transaction_summary.md"), "Cafe").unwrap();
+        check("analyzed");
+        fs::write(rows, r#"{"payee":"SQ *DELI #123"}"#).unwrap();
+        assert_ne!(fingerprint(), before);
     }
 
     #[test]

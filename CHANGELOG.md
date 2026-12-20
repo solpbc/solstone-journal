@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- you can connect Lunch Money on the sources view and choose which accounts to bring into your journal. read summaries on the transcripts view and open transaction details for amounts. agents need separate permission to read the summaries and the raw rows.
 - open "memories" from "more" to browse your day by hour. you can see photos, read snippets of conversations and filter by source. "transcripts" is still where you left it.
 
 ### Fixed

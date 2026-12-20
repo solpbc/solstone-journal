@@ -494,9 +494,11 @@ fn resolve_activity(
 /// The segment an activity's span names. An activity names no stream, so a
 /// body window sharing the key never answers.
 fn span_segment<'a>(available: &'a [Segment], key: &str) -> Option<&'a Segment> {
-    available
-        .iter()
-        .find(|candidate| candidate.key() == key && !is_body_only_segment(candidate))
+    available.iter().find(|candidate| {
+        candidate.key() == key
+            && !is_body_only_segment(candidate)
+            && !candidate.path().join("transaction_rows.jsonl").is_file()
+    })
 }
 
 fn refusal(

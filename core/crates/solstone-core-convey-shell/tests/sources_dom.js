@@ -2446,6 +2446,7 @@ test('steady email row shows syncing instead of last checked when data.syncing i
   passed += await require(path.join(__dirname, 'garmin_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'bluesky_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require('./home_assistant_dom.js')(path.join(__dirname, '..'));
+  passed += await require('./lunchmoney_dom.js')(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'oura_source_dom.js'))(path.join(__dirname, '..'));
   console.log('DOM CASES: ' + passed + ' passed');
 })().catch((error) => {

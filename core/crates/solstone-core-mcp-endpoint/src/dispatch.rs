@@ -565,7 +565,9 @@ pub(crate) fn kind_reason(kind: AdmittedCategory) -> Reason {
         AdmittedCategory::Messages => Reason::ReadMessages,
         AdmittedCategory::Glows => Reason::OutsidePermission,
         AdmittedCategory::Social => Reason::ReadSocial,
-        AdmittedCategory::Transactions => Reason::ReadTransactions,
+        AdmittedCategory::Transactions | AdmittedCategory::TransactionRows => {
+            Reason::ReadTransactions
+        }
         AdmittedCategory::Home => Reason::ReadHome,
         AdmittedCategory::Entities => Reason::ReadEntities,
         AdmittedCategory::ProfilePics => Reason::ReadProfilePics,
@@ -624,10 +626,15 @@ fn fetch_target_missing_kind(
             };
             // The topic boundary does not disclose which inputs a saved reference may contain.
             let category = agent_indexed_permission(Some(journal_root), path)?;
-            [Some(category), additional_indexed_permission(path)]
-                .into_iter()
-                .flatten()
-                .find(|kind| !snapshot.categories.contains(kind))?
+            [
+                Some(category),
+                additional_indexed_permission(path),
+                solstone_core_format::content::transactions::requires_rows(path, category)
+                    .then_some(AdmittedCategory::TransactionRows),
+            ]
+            .into_iter()
+            .flatten()
+            .find(|kind| !snapshot.categories.contains(kind))?
         }
         #[cfg(feature = "social-memory-dev")]
         ReferenceTarget::SharedExperience { .. }
@@ -3557,6 +3564,22 @@ fn search(
                 }
                 continue;
             }
+            // A sibling can take the same row number after an edit.
+            let source_digest = if hit.metadata.path.ends_with("/transaction_rows.jsonl") {
+                let Some(row) = solstone_core_indexer_store::scan::read_transaction_row(
+                    journal_root,
+                    &hit.metadata.path,
+                    hit.metadata.idx,
+                    &hit.text,
+                    &|_, _| None,
+                ) else {
+                    live_dropped |= !probing_more;
+                    continue;
+                };
+                Some(row.fingerprint)
+            } else {
+                source_digest
+            };
             let hit_activity_id = record_identity.clone();
             let reference =
                 if let Some((ref exp_rec, ref facet_id, ref facet_dir, _)) = live_experience {
@@ -5017,6 +5040,28 @@ fn fetch_with_links(
                             .map_err(index_error)?) =>
                 {
                     return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
+                }
+                ActivityAdmit::NotActivity(content)
+                    if entry.path.ends_with("/transaction_rows.jsonl") =>
+                {
+                    let row = solstone_core_indexer_store::scan::read_transaction_row(
+                        journal_root,
+                        &entry.path,
+                        entry.idx,
+                        &content,
+                        &|lat, lon| {
+                            crate::body_source::merchant_location(
+                                snapshot.places_precision(),
+                                lat,
+                                lon,
+                            )
+                        },
+                    )
+                    .ok_or(DispatchError::Tool(ToolError::ReferenceNotFound))?;
+                    if entry.source_digest.as_ref() != Some(&row.fingerprint) {
+                        return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
+                    }
+                    (row.text, None, None)
                 }
                 // A possible name is re-checked for this connection now, as search did.
                 ActivityAdmit::NotActivity(content) if is_possible_names_path(&entry.path) => {
@@ -7589,6 +7634,9 @@ fn list_transcripts(
             }
             let clock = segment_clock(&name);
             if let Some((from_sec, to_sec)) = time_filter {
+                if solstone_core_transcripts::transaction_time_unknown(&segment) {
+                    continue;
+                }
                 let Some(ref clock) = clock else {
                     continue;
                 };
@@ -7853,12 +7901,18 @@ fn list_transcripts(
                 // How much was said, so a segment can be chosen without reading it.
                 "lines": page.entries.len(),
             });
+            if page.untimed && page.content_kinds.contains(&"transactions") {
+                seg_val["untimed"] = json!(true);
+                seg_val["time"] = json!("");
+            }
             if page.unresolved_conversation {
                 seg_val["conversation_state"] = json!("unresolved");
             }
             attach_source_facets(&mut seg_val, facet_ids, &listable_facets);
             owner_links.attach(journal_root, &mut seg_val, day, &stream, &name);
-            if let Some(clock) = &clock {
+            if let Some(clock) = &clock
+                && !page.content_kinds.contains(&"transactions")
+            {
                 seg_val["seconds"] = json!(
                     clock
                         .exclusive_end_seconds

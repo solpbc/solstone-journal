@@ -258,6 +258,10 @@ fn router_with_dependencies_and_speech(
             get(segment_item::get),
         )
         .route(
+            "/app/transcripts/api/segment/{day}/{stream}/{segment_key}/transactions",
+            get(segment::transactions::rows),
+        )
+        .route(
             "/app/transcripts/api/segment/{day}/{stream}/{segment_key}",
             get(segment::segment_content).delete(delete::delete_segment),
         )

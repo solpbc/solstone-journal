@@ -3939,3 +3939,114 @@ async fn bench_dense_real_and_synthetic() {
         );
     }
 }
+
+fn purchase_fixture(root: &Path) -> PathBuf {
+    write_journal_config(root, "UTC");
+    let dir = root
+        .join("chronicle")
+        .join("20260304")
+        .join("lunchmoney.123")
+        .join("120000_300");
+    write_file(
+        &dir.join("transaction_rows.jsonl"),
+        concat!(
+            r#"{"id":42,"date":"2026-03-04","time":null,"payee":"Cedar Cafe","currency":"usd","amount":"4.7500","is_pending":false,"external_id":"private-id"}"#,
+            "\n"
+        ),
+    );
+    dir
+}
+
+#[tokio::test]
+async fn purchase_rows_require_a_live_whole_segment_and_explicit_fetch() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    let dir = purchase_fixture(root);
+    let now = Timestamp::from_second(1_772_650_000).unwrap();
+    let uri = "/app/transcripts/api/segment/20260304/lunchmoney.123/120000_300/transactions";
+    let (status, headers, bytes) = get_raw(test_router(root, now), uri, &[]).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        headers[header::CACHE_CONTROL]
+            .to_str()
+            .unwrap()
+            .contains("no-store")
+    );
+    let rows: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(rows[0]["amount"], "4.7500");
+    assert!(rows[0]["time"].is_null());
+    assert!(!String::from_utf8(bytes).unwrap().contains("private-id"));
+    let hidden = || async {
+        let (status, _, body) = get_json(test_router(root, now), uri).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert!(!body.contains("4.7500"));
+    };
+    write_file(&dir.join("tombstone.json"), "{}");
+    hidden().await;
+    #[cfg(unix)]
+    {
+        fs::remove_file(dir.join("tombstone.json")).unwrap();
+        let path = dir.join("transaction_rows.jsonl");
+        let elsewhere = root.join("private");
+        fs::rename(&path, &elsewhere).unwrap();
+        std::os::unix::fs::symlink(elsewhere, path).unwrap();
+        hidden().await;
+    }
+}
+
+#[tokio::test]
+async fn purchases_never_supply_a_noon_cue_from_filing_time() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    let dir = purchase_fixture(root);
+    let now = Timestamp::from_second(1_772_650_000).unwrap();
+    let get = |uri: &'static str| async move {
+        let (status, body, raw) = get_json(test_router(root, now), uri).await;
+        assert_eq!(status, StatusCode::OK, "{raw}");
+        assert!(
+            !raw.contains("4.7500") && !raw.contains("private-id"),
+            "{raw}"
+        );
+        body
+    };
+    let detail = "/app/transcripts/api/segment/20260304/lunchmoney.123/120000_300";
+    let overview = "/app/transcripts/api/browser/day/20260304";
+    let shelf = "/app/transcripts/api/browser/window/20260304?mode=date_only";
+    let compare =
+        "/app/transcripts/api/browser/compare/20260304?from_min=720&to_min=725&days=20260304";
+    assert!(get(detail).await["transaction"]["summary"].is_null());
+    assert_eq!(get(shelf).await["items"][0]["preview_state"], "pending");
+    let text = "A purchase at Cedar Cafe.";
+    let summary = dir.join("transaction_summary.md");
+    write_file(&summary, text);
+    for timing in ["date_only", "mixed", "timed"] {
+        if timing != "date_only" {
+            write_file(
+                &dir.join("transaction_timing.json"),
+                json!({"timing":timing}).to_string(),
+            );
+        }
+        let cold = get(compare).await;
+        let day = get(overview).await;
+        let seg = &day["segments"][0];
+        assert_eq!(seg["transaction_timing"], timing);
+        assert_eq!(get(detail).await["transaction"]["summary"], text);
+        let warm = get(compare).await;
+        assert_eq!(cold, warm);
+        if timing == "timed" {
+            assert_eq!(seg["start_sec"], 43200);
+            assert!(warm.to_string().contains(text));
+        } else {
+            assert_eq!(seg["timing"], "date_only");
+            assert!(!warm.to_string().contains("lunchmoney"));
+            let preview = get(shelf).await;
+            let line = &preview["items"][0]["lines"][0];
+            assert_eq!(line["text"], text);
+            assert_eq!(line["provenance"], "described");
+            assert!(line.get("clock").is_none());
+        }
+    }
+    fs::remove_file(summary).unwrap();
+    assert!(get(detail).await["transaction"]["summary"].is_null());
+    assert!(!get(compare).await.to_string().contains(text));
+}

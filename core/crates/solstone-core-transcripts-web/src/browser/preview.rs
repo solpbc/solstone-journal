@@ -570,6 +570,49 @@ pub(crate) fn extract_segment_preview(
 ) -> ExtractedPreview {
     let dir = crate::segment_media::physical_segment_dir(journal_root, day, &seg.stream, &seg.key);
 
+    // A missing summary never authorizes falling back to other text or rows.
+    if crate::segment::transactions::is_source(&seg.stream) {
+        let prefix =
+            crate::segment::transactions::live_dir(journal_root, day, &seg.stream, &seg.key)
+                .filter(|dir| {
+                    seg.data_state
+                        .get("transaction")
+                        .is_some_and(|state| state == "analyzed")
+                        && Some(crate::segment::transactions::timing(dir)) == seg.transaction_timing
+                })
+                .and_then(|dir| crate::segment::transactions::summary(&dir))
+                .and_then(|path| read_bounded_prefix(&path));
+        let mut lines = Vec::new();
+        let mut partial = false;
+        if let Some(prefix) = prefix.filter(|p| !p.invalid_utf8_in_body) {
+            let text = clean_line(&prefix.text);
+            if !text.is_empty() {
+                partial = prefix.truncated || text.chars().count() > MAX_PREVIEW_LINE_CHARS;
+                lines.push(PreviewLine {
+                    text: truncate_chars(&text, MAX_PREVIEW_LINE_CHARS),
+                    provenance: "described",
+                    modality: "transaction".into(),
+                    offset_sec: None,
+                    clock: None,
+                    tab: None,
+                });
+            }
+        }
+        return ExtractedPreview {
+            preview_state: finalize_preview_state(
+                seg,
+                &lines,
+                lines.is_empty()
+                    && seg
+                        .data_state
+                        .get("transaction")
+                        .is_some_and(|s| s == "analyzed"),
+            ),
+            partial,
+            damaged: false,
+            lines,
+        };
+    }
     // Location-only segments: instantiate DayBeside lazily only when reached.
     if seg.location_only {
         let beside = lazy_beside.get_or_insert_with(|| DayBeside::read(journal_root, day));

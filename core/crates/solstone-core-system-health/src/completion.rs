@@ -15,8 +15,12 @@ use crate::{
 pub fn segment_fully_sensed(data_state: &DataStateMap) -> bool {
     data_state
         .0
-        .values()
-        .all(|state| SENSED_TERMINAL_STATES.contains(&state.as_str()))
+        .iter()
+        // A transaction has no media to decode. Its summary is owed by
+        // segment thinking itself, including after a failed generation.
+        .all(|(kind, state)| {
+            kind == "transaction" || SENSED_TERMINAL_STATES.contains(&state.as_str())
+        })
 }
 
 pub fn segment_requires_processing(segment: &SegmentInput) -> bool {

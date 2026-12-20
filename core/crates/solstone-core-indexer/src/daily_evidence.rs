@@ -113,6 +113,11 @@ fn collect(
         let name = name.to_str().ok_or_else(|| {
             solstone_core_cli_copy::render_for(locale, "journal.cli.reprocess.source.utf8", &[])
         })?;
+        // The entire purchase segment, including internal Sense and any
+        // later talent outputs, stays outside the day’s evidence.
+        if name.starts_with("lunchmoney.") && directory.parent() == Some(root) {
+            continue;
+        }
         if name.starts_with('.') || matches!(name, "health" | "logs" | "news") {
             continue;
         }
@@ -420,7 +425,8 @@ fn project_sources_inner(
     let mut sources = Vec::new();
     let mut shape_cache: HashMap<PathBuf, Option<Map<String, Value>>> = HashMap::new();
     for (rel, path) in files {
-        if output_path(&rel) || in_strava_tile(&rel) {
+        if output_path(&rel) || in_strava_tile(&rel) || content::transactions::is_transaction(&rel)
+        {
             continue;
         }
         let normalized = normalized_rel(&rel);
@@ -2038,6 +2044,37 @@ mod tests {
         fs::remove_file(root.join(output)).unwrap();
         assert_ne!(observed, observer(&root));
         assert_ne!(suggested, suggest(&root));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn transaction_sense_and_siblings_are_never_daily_evidence() {
+        let root = root("daily-transaction-sense");
+        let before = revision(&root, "morning_briefing", None);
+        let path = "chronicle/20260910/lunchmoney.123/120000_300";
+        for (name, text) in [
+            (
+                "transaction_rows.jsonl",
+                r#"{"date":"2026-09-10","payee":"Cedar Cafe","amount":"4.75","currency":"usd"}"#,
+            ),
+            ("transaction_summary.md", "Lunch at Cedar Cafe"),
+            (
+                "talents/sense.json",
+                r#"{"activity_summary":"Lunch at Cedar Cafe"}"#,
+            ),
+            ("talents/screen.json", "not valid JSON"),
+        ] {
+            write(&root, &format!("{path}/{name}"), text);
+        }
+        let projection = capture_day_projection(&root, "20260910").unwrap();
+        assert!(projection.sources.is_empty() && projection.chunks.is_empty());
+        assert_eq!(revision(&root, "morning_briefing", None), before);
+        write(
+            &root,
+            "chronicle/20260910/default/120000_300/talents/sense.json",
+            r#"{"activity_summary":"An ordinary meeting"}"#,
+        );
+        assert_ne!(revision(&root, "morning_briefing", None), before);
         fs::remove_dir_all(root).unwrap();
     }
 

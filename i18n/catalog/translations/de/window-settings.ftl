@@ -5935,6 +5935,40 @@ journal.window.sources.ha.grant = melde dich in deinem Heimnetzwerk an. Home Ass
 
 journal.window.sources.ha.latest = neuester Moment
 
+journal.window.sources.lunchmoney.name = Lunch Money
+
+journal.window.sources.lunchmoney.description = hol dir die Buchungen deiner ausgewählten Konten in dein Journal.
+
+journal.window.sources.lunchmoney.token = persönlicher API-Token von der Entwicklerseite in Lunch Money
+
+journal.window.sources.lunchmoney.choose = Konten auswählen
+
+journal.window.sources.lunchmoney.history = dein Journal holt den gesamten Verlauf, die neuesten Buchungen zuerst. danach prüft es stündlich auf Änderungen. in Lunch Money gelöschte Buchungen können im Journal bleiben.
+
+journal.window.sources.lunchmoney.cash = Bargeld
+
+journal.window.sources.lunchmoney.synced = synchronisiert
+
+journal.window.sources.lunchmoney.manual = manuell
+
+journal.window.sources.lunchmoney.estimate = Schätzung prüfen
+
+journal.window.sources.lunchmoney.start = Synchronisierung starten
+
+journal.window.sources.lunchmoney.add = weiteres Budget verbinden
+
+journal.window.sources.lunchmoney.remove = beim Trennen wird der gespeicherte Token entfernt. vorhandene Buchungen bleiben in deinem Journal.
+
+journal.window.sources.lunchmoney.error.token = prüfe deinen Token oder erstelle einen neuen in Lunch Money.
+
+journal.window.sources.lunchmoney.error.selection = wähle mindestens ein verfügbares Konto oder Bargeld.
+
+journal.window.sources.lunchmoney.error.changed = dieser Token gehört zu einem anderen Budget. prüfe ihn und versuche es erneut.
+
+journal.window.sources.lunchmoney.error.limited = Lunch Money hat dein Journal gebeten zu warten. versuche es in ein paar Minuten erneut.
+
+journal.window.sources.lunchmoney.error.failed = die Prüfung wurde nicht abgeschlossen. prüfe deine Verbindung und versuche es erneut.
+
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = noch nichts

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+pub(crate) mod transactions;
+
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::path::Path;
@@ -222,6 +224,10 @@ fn prepare_segment_localized_with(
                 "journal.window.transcripts.response.detail.segment.directory.not.found",
             ),
         ));
+    }
+    if transactions::is_source(stream) {
+        return transactions::detail(root, day, stream, key, now)
+            .ok_or_else(|| crate::browser::file_not_found_response(locale));
     }
     if let Some(glow) = solstone_core_segment::glow::load(&dir) {
         return Ok(crate::glow::detail(

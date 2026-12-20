@@ -233,6 +233,10 @@ fn owner_read_role_classification_table_exhaustiveness() {
             RouteClassification::Moved(OwnerReadRole::TranscriptsSegment),
         ),
         (
+            "/app/transcripts/api/segment/{day}/{stream}/{segment_key}/transactions",
+            RouteClassification::Moved(OwnerReadRole::TranscriptsSegment),
+        ),
+        (
             "/app/transcripts/api/location/{day}",
             RouteClassification::Moved(OwnerReadRole::TranscriptsLocation),
         ),
@@ -334,6 +338,10 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
         (
             "/app/settings/api/home-assistant",
+            RouteClassification::AlreadyIsolated,
+        ),
+        (
+            "/app/settings/api/lunchmoney",
             RouteClassification::AlreadyIsolated,
         ),
         (
@@ -566,7 +574,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
     ];
 
-    assert_eq!(table.len(), 133, "Must classify all 133 live GET routes");
+    assert_eq!(table.len(), 135, "Must classify all 135 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
@@ -624,6 +632,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/api/health/full",
             "/app/settings/api/bluesky",
             "/app/settings/api/home-assistant",
+            "/app/settings/api/lunchmoney",
             "/app/settings/api/bluesky/media/{id}",
             "/app/settings/api/bluesky/signin/{id}"
         ]),
