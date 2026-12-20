@@ -3463,13 +3463,7 @@
           }
           panel.classList.remove('loading');
           if (data && data.trash && !data.media) {
-            if (browser) {
-            link.trash = data.trash;
-            browser.sync('receipt');
-            return;
-          }
-          panel.innerHTML = segmentInTrashHtml(data.trash);
-            panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+            showSelectedTrash(seg, data.trash);
             return;
           }
           renderLoadedSegmentData(data, requestedTabId);
@@ -5760,18 +5754,12 @@
         if (retired() || !selectedSegment || selectedSegment.key !== seg.key || selectedSegment.stream !== seg.stream) {
           return;
         }
+        if (data?.trash && !data.glow && !data.media) {
+          stopAnalyzePoller();
+          showSelectedTrash(seg, data.trash);
+          return;
+        }
         if (analyzePollModalities.has('glow')) {
-          if (data && data.trash && !data.glow) {
-            stopAnalyzePoller();
-            if (browser) {
-            link.trash = data.trash;
-            browser.sync('receipt');
-            return;
-          }
-          panel.innerHTML = segmentInTrashHtml(data.trash);
-            panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
-            return;
-          }
           if (isGlowDetail(data)) {
             const items = Array.isArray(data.glow?.items) ? data.glow.items : [];
             const glowState = data.data_state?.glow;
@@ -10441,7 +10429,19 @@
         if (!trashLink) return null;
         const notice = document.createElement('div');
         notice.setAttribute('role', 'status');
-        if (trashLink.trash) {
+        if (trashLink.pending) {
+          notice.textContent = window.JournalI18n.render('journal.window.transcripts.text.loading.segment');
+        } else if (trashLink.failed) {
+          const link = trashLink;
+          notice.textContent = window.JournalI18n.render('journal.window.transcripts.owner.heading.couldn.t.load.this.segment');
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.textContent = window.JournalI18n.render('journal.window.transcripts.browse.retry');
+          retry.addEventListener('click', () => {
+            if (link === trashLink) showSegmentInTrash(link.stream, link.key);
+          });
+          notice.append(retry);
+        } else if (trashLink.trash) {
           notice.innerHTML = segmentInTrashHtml(trashLink.trash);
           notice.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
         } else {
@@ -11661,23 +11661,42 @@
       ]);
     }
 
-    function showSegmentInTrash(stream, key) {
-      const link = { stream, key };
+    // The day may still list an entry that disappeared before its detail arrived.
+    function showSelectedTrash(seg, trash) {
+      if (!browser) {
+        panel.innerHTML = segmentInTrashHtml(trash);
+        panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+        return;
+      }
+      const keep = row => row.stream !== seg.stream || row.key !== seg.key;
+      closeOpenImageModal?.();
+      currentSegmentAbort?.abort();
+      resetSegmentSelection();
+      allSegments = allSegments.filter(keep);
+      locationSegments = locationSegments.filter(keep);
+      trashLink = { stream: seg.stream, key: seg.key, trash };
+      browser.sync('receipt');
+    }
+
+    async function showSegmentInTrash(stream, key) {
+      const link = { stream, key, pending: !!stream };
       trashLink = link;
       browser?.sync('receipt');
       if (!stream) return;
-      dayRead(`/app/transcripts/api/segment/${day}/${encodeURIComponent(stream)}/${encodeURIComponent(key)}`)
-        .then((data) => {
-          if (!data || !data.trash || link !== trashLink || selectedSegment) return;
-          if (browser) {
-            link.trash = data.trash;
-            browser.sync('receipt');
-            return;
-          }
-          panel.innerHTML = segmentInTrashHtml(data.trash);
-          panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
-        })
-        .catch(() => {});
+      try {
+        const data = await dayRead(`/app/transcripts/api/segment/${day}/${encodeURIComponent(stream)}/${encodeURIComponent(key)}`);
+        link.trash = data?.trash;
+      } catch (error) {
+        link.failed = error.status !== 404;
+      }
+      if (link !== trashLink || selectedSegment) return;
+      link.pending = false;
+      if (browser) {
+        browser.sync('receipt');
+      } else if (link.trash) {
+        panel.innerHTML = segmentInTrashHtml(link.trash);
+        panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+      }
     }
 
     // A segment the page was opened at that waits in the trash.

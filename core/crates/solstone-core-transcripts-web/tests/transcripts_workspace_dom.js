@@ -5250,6 +5250,45 @@ test('a missing link gives its result in the day list, including a trash receipt
   }
 });
 
+test('a failed receipt lookup offers a retry instead of claiming the entry is absent', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?stream=phone#090000_60');
+  const notice = () => env.doc.querySelector('.tr-b-notice');
+  const pending = notice().textContent;
+  env.segmentGetRequests[0].resolveStatus(500, {});
+  await env.flushHashchanges();
+  assert.notStrictEqual(notice().textContent, pending);
+  notice().querySelector('[role="status"] button').dispatchEvent({ type: 'click' });
+  assert.strictEqual(notice().textContent, pending);
+  env.segmentGetRequests[1].resolveStatus(404, {});
+  await env.flushHashchanges();
+  assert.ok(!notice().querySelector('[role="status"] button'));
+  assert.ok(notice().textContent.includes('Segment not found'));
+});
+
+test('a trash receipt on first read or a later poll replaces the entry and clears its actions', async () => {
+  for (const poll of [false, true]) {
+    const segment = { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16',
+      kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } };
+    const env = await createEnvironment('https://journal.example/app/memories/20261210?from=660',
+      'pending', false, [segment], { audioRanges: [] });
+    env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+    if (poll) {
+      await env.releasePendingSegmentGets('pending', {
+        ...segment, segment_key: segment.key, day: '20261210', parts: { typed_words: true },
+        glow: { id: 'waiting', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000, items: [] },
+      });
+      assert.strictEqual(env.intervals.size, 1);
+      for (const callback of env.intervals.values()) callback();
+    }
+    await env.releasePendingSegmentGets('analyzed', { trash: { erase_at: '2026-12-17T09:00:00Z' } });
+    assert.ok(env.doc.querySelector('#trBrowse [data-open-trash]'));
+    assert.ok(!env.doc.querySelector('#trBrowse .tr-b-row'));
+    assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+    assert.ok(!isDeleteBtnVisible(env.doc));
+    assert.strictEqual(env.intervals.size, 0);
+  }
+});
+
 async function pendingNeighbour() {
   const other = { stream: 'photos', key: '114800_300', start: '11:48', end: '11:53', types: ['audio', 'image'] };
   const live = { segments: [SHOT_SEGMENTS[0], other] };

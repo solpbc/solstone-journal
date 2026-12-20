@@ -937,7 +937,7 @@
         restore();
       }
       collect(data);
-      if (reason === 'pending' || reason === 'ready') {
+      if (reason === 'pending' || reason === 'ready' || reason === 'receipt') {
         preview.clear();
         failures.clear();
       }
@@ -963,7 +963,8 @@
         position(data.today ? data.range.start : first?.start ?? data.range.start);
         writeAddress();
       }
-      draw(changed || reason === 'selection', changed || reason === 'selection' || reason === 'history' || reason === 'ready');
+      if (reason === 'receipt') scroll = 0;
+      draw(changed || reason === 'receipt' || reason === 'selection', changed || reason === 'selection' || reason === 'history' || reason === 'ready');
     }
     ctx.onDispose(() => {
       cancelPreviews();
