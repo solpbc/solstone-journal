@@ -291,14 +291,7 @@
       }
       writeAddress(true, Boolean(exclude));
       scroll = 0;
-      draw(true);
-      if (seeking) {
-        const target = shown.find(r => inWindow(r, cursor, cursor + 1))
-          || shown.find(r => r.start > cursor) || shown.at(-1);
-        const list = root.querySelector('.tr-b-scroll');
-        const el = Array.from(list.querySelectorAll('[data-row]')).find(b => b.dataset.row === target?.id);
-        if (el && list.clientHeight) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top;
-      }
+      draw(true, seeking);
       (root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
     }
     function open(r, keepMinute = false) {
@@ -804,7 +797,16 @@
       readerControls();
       list.scrollTop = scroll;
       const activeTile = list.querySelector('[aria-current="true"]');
-      if (activeTile && reveal && list.clientHeight) list.scrollTop += activeTile.getBoundingClientRect().top - list.getBoundingClientRect().top - 54;
+      if (reveal && list.clientHeight) {
+        if (activeTile) {
+          list.scrollTop += activeTile.getBoundingClientRect().top - list.getBoundingClientRect().top - 54;
+        } else if (cursor > at) {
+          const target = shown.find(r => inWindow(r, cursor, cursor + 1))
+            || shown.find(r => r.start > cursor) || shown.at(-1);
+          const el = Array.from(list.querySelectorAll('[data-row]')).find(b => b.dataset.row === target?.id);
+          if (el) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+        }
+      }
       const thumb = root.querySelector('.tr-b-thumb[aria-current="true"]');
       if (thumb && reveal && thumb.clientWidth) thumb.parentNode.scrollLeft = thumb.offsetLeft - thumb.parentNode.clientWidth / 2 + thumb.clientWidth / 2;
       watchTiles();
@@ -855,7 +857,7 @@
         position(data.today ? data.range.start : first?.start ?? data.range.start);
         writeAddress();
       }
-      draw(changed || reason === 'selection', changed || reason === 'selection' || reason === 'history');
+      draw(changed || reason === 'selection', changed || reason === 'selection' || reason === 'history' || reason === 'ready');
     }
     toggle.addEventListener('click', () => {
       const data = host.state();
