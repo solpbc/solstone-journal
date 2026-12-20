@@ -1004,7 +1004,8 @@ mod tests {
     }
 }
 
-#[cfg(all(test, unix, feature = "full-tests"))]
+#[cfg(all(test, feature = "full-tests"))]
+#[cfg(unix)]
 mod full_suite {
     use super::tests::{StaticResolver, sample_identity};
     use super::*;
