@@ -724,23 +724,30 @@ pub fn cluster_period_with_projection_and_memory(
             memory,
         );
     };
-    // The screen talent reads a desktop line already showing in the stream's
-    // segment before, or unchanged since an earlier frame, marked by when it
-    // first showed. Its terminal reading marks earlier work on its own.
-    let marked = (projection == PerceptProjection::ScreenTalent && sources.percepts).then(|| {
-        let prior = all_segments(root, day)
-            .into_iter()
-            .filter(|other| other.stream == segment.stream && other.key < segment.key)
-            .max_by(|left, right| left.key.cmp(&right.key));
-        screen_age::mark_span(
-            day,
-            prior.as_ref(),
-            std::slice::from_ref(&segment),
-            |name| PerceptFamily::Screen.matches(name),
-            screen_age::BEFORE_SEGMENT,
-            false,
-        )
-    });
+    // Sense and the screen talent read a desktop line already showing in the
+    // stream's segment before, or unchanged since an earlier frame, marked by
+    // when it first showed. Their terminal reading marks earlier work on its own.
+    // Only Sense reads a command typed again as new: measured, the screen talent
+    // then tells the earlier commands around it as new too.
+    let marked = (matches!(
+        projection,
+        PerceptProjection::ScreenTalent | PerceptProjection::TerminalSense
+    ) && sources.percepts)
+        .then(|| {
+            let prior = all_segments(root, day)
+                .into_iter()
+                .filter(|other| other.stream == segment.stream && other.key < segment.key)
+                .max_by(|left, right| left.key.cmp(&right.key));
+            screen_age::mark_span(
+                day,
+                prior.as_ref(),
+                std::slice::from_ref(&segment),
+                |name| PerceptFamily::Screen.matches(name),
+                screen_age::BEFORE_SEGMENT,
+                false,
+                projection == PerceptProjection::TerminalSense,
+            )
+        });
     let entries = process_segment(
         root,
         &segment,
@@ -1101,6 +1108,7 @@ fn span_entries(
             &found,
             |name| PerceptFamily::Screen.matches(name),
             screen_age::BEFORE_ACTIVITY,
+            true,
             true,
         )
     });
