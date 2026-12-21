@@ -233,14 +233,50 @@ pub(super) fn arm(owner_base: &Path, id: &str, task_path: &str) -> Result<(), St
 pub(super) fn clear(owner_base: &Path, id: &str) -> Result<(), String> {
     delete_entry(id)?;
     let path = script_path(owner_base, id)?;
-    match fs::remove_file(path) {
+    match remove_script(&path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        // A simultaneous start can leave the script delete-pending. Only
+        // observe it here: a new stop could already have armed a replacement.
+        Err(error)
+            if error.kind() == std::io::ErrorKind::PermissionDenied
+                && disappeared(|| fs::symlink_metadata(&path).map(|_| ())) =>
+        {
+            Ok(())
+        }
         Err(error) => Err(crate::host_display(
             "journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume",
             [("error", &error)],
         )),
     }
+}
+
+// std::fs::remove_file can retry by path after access denied. The second
+// open could see a replacement armed by a concurrent stop.
+#[allow(unsafe_code)]
+fn remove_script(path: &Path) -> std::io::Result<()> {
+    let name = wide(path.as_os_str());
+    if name[..name.len() - 1].contains(&0) {
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    // SAFETY: name is a live, NUL-terminated UTF-16 path for this call.
+    if unsafe { windows_sys::Win32::Storage::FileSystem::DeleteFileW(name.as_ptr()) } == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+fn disappeared(mut probe: impl FnMut() -> std::io::Result<()>) -> bool {
+    for attempt in 0..=5 {
+        match probe() {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return true,
+            Err(e) if e.kind() != std::io::ErrorKind::PermissionDenied => return false,
+            // A pending delete can still be visible in the directory listing.
+            _ if attempt < 5 => std::thread::sleep(std::time::Duration::from_millis(10)),
+            _ => return false,
+        }
+    }
+    false
 }
 
 pub(super) fn clear_run_value(id: &str) -> Result<(), String> {
@@ -250,6 +286,38 @@ pub(super) fn clear_run_value(id: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn concurrent_clear_requires_positive_absence() {
+        use std::io::ErrorKind::{NotFound, PermissionDenied};
+        let mut errors = [PermissionDenied, NotFound].into_iter();
+        assert!(disappeared(|| Err(errors.next().unwrap().into())));
+        let mut pending = [Ok(()), Err(NotFound.into())].into_iter();
+        assert!(disappeared(|| pending.next().unwrap()));
+        assert!(!disappeared(|| Ok(())));
+        assert!(!disappeared(|| Err(PermissionDenied.into())));
+    }
+
+    #[test]
+    fn competing_removes_leave_no_script() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("resume.vbs");
+        fs::write(&path, b"").unwrap();
+        std::thread::scope(|scope| {
+            let first = scope.spawn(|| remove_script(&path));
+            let second = remove_script(&path);
+            let first = first.join().unwrap();
+            assert!(first.is_ok() || second.is_ok());
+            for error in [first, second].into_iter().filter_map(Result::err) {
+                assert!(matches!(
+                    error.kind(),
+                    std::io::ErrorKind::NotFound | std::io::ErrorKind::PermissionDenied
+                ));
+                assert!(disappeared(|| fs::symlink_metadata(&path).map(|_| ())));
+            }
+        });
+        assert!(!path.try_exists().unwrap());
+    }
 
     #[test]
     fn hidden_resume_uses_only_the_owner_task_and_clears_pending_state() {
