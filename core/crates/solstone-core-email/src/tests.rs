@@ -3426,7 +3426,7 @@ fn sparse_uid_discovery_uses_esearch_or_dense_seq_fetch_and_handles_yahoo_uidonl
 }
 
 #[test]
-fn objectid_and_stalwart_objectid_plus_populate_immutable_oid_keys() {
+fn rfc8474_objectid_items_populate_immutable_oid_keys() {
     let replies = concat!(
         "* OK [CAPABILITY IMAP4rev1 OBJECTID] stalwart\r\n",
         "s1 OK login\r\n",
@@ -3449,6 +3449,251 @@ fn objectid_and_stalwart_objectid_plus_populate_immutable_oid_keys() {
     assert_eq!(hdrs[0].email_id.as_deref(), Some("M-abc123"));
     assert_eq!(hdrs[0].thread_id.as_deref(), Some("T-xyz789"));
     assert_eq!(hdrs[0].key, "oid:M-abc123");
+}
+
+const OBJECTID_PLUS_HEADER_ITEM: &str = "BODY[HEADER.FIELDS (MESSAGE-ID IN-REPLY-TO REFERENCES SUBJECT FROM TO CC DATE LIST-ID AUTO-SUBMITTED SENDER RETURN-PATH PRECEDENCE AUTHENTICATION-RESULTS ARC-AUTHENTICATION-RESULTS X-MICROSOFT-ORIGINAL-MESSAGE-ID X-GOOGLE-ORIGINAL-MESSAGE-ID X-PM-INTERNAL-ID)]";
+
+fn objectid_plus_fetch(seq: u32, uid: u32, objectid: &str, msgid: &str, subject: &str) -> String {
+    let headers =
+        format!("Message-ID: <{msgid}>\r\nFrom: maya@example.org\r\nSubject: {subject}\r\n\r\n");
+    format!(
+        "* {seq} FETCH (UID {uid} FLAGS (\\Seen) INTERNALDATE \"18-Nov-2026 10:0{uid}:00 +0000\" RFC822.SIZE 100 {objectid} BODYSTRUCTURE (\"TEXT\" \"PLAIN\" (\"CHARSET\" \"UTF-8\") NIL NIL \"7BIT\" 20 1) {OBJECTID_PLUS_HEADER_ITEM} {{{}}}\r\n{headers})\r\n",
+        headers.len()
+    )
+}
+
+const OBJECTID_PLUS_SESSION: &str = concat!(
+    "* OK [CAPABILITY IMAP4rev1 OBJECTID+] stalwart\r\n",
+    "s1 OK login\r\n",
+    "* CAPABILITY IMAP4rev1 OBJECTID+\r\n",
+    "s2 OK cap\r\n",
+    "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+    "s3 OK list\r\n",
+    "* 3 EXISTS\r\n* OK [UIDVALIDITY 30] ok\r\ns4 OK [READ-ONLY] done\r\n",
+);
+
+#[test]
+fn objectid_plus_compound_ids_give_each_message_its_own_key_past_an_untagged_enabled() {
+    let mut replies = OBJECTID_PLUS_SESSION.to_owned();
+    replies.push_str("* ENABLED OBJECTID+\r\n");
+    replies.push_str(&objectid_plus_fetch(
+        1,
+        1,
+        "OBJECTID (EMAILID Ma1 THREADID Ta)",
+        "one@ex.test",
+        "First",
+    ));
+    replies.push_str(&objectid_plus_fetch(
+        2,
+        2,
+        "OBJECTID (THREADID Ta EMAILID Mb2 MAILBOXID Fx)",
+        "two@ex.test",
+        "Second",
+    ));
+    replies.push_str(&objectid_plus_fetch(
+        3,
+        3,
+        "OBJECTID (EMAILID Mc3)",
+        "three@ex.test",
+        "Third",
+    ));
+    replies.push_str("s5 OK fetch\r\n");
+    let mut c = ImapClient::from_stream_with_config(
+        ScriptedReplay::new(&replies),
+        test_imap_cfg("maya@example.org", "secret"),
+    )
+    .unwrap();
+    let mb = c.list_mailboxes().unwrap().remove(0);
+    let hdrs = c.scan_uids(&mb, &[1, 2, 3]).unwrap();
+    let got: Vec<_> = hdrs
+        .iter()
+        .map(|h| {
+            (
+                h.key.as_str(),
+                h.thread_id.as_deref(),
+                h.message_id.as_deref(),
+                h.subject.as_deref(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        got,
+        vec![
+            ("oid:Ma1", Some("Ta"), Some("one@ex.test"), Some("First")),
+            ("oid:Mb2", Some("Ta"), Some("two@ex.test"), Some("Second")),
+            ("oid:Mc3", None, Some("three@ex.test"), Some("Third")),
+        ]
+    );
+}
+
+#[test]
+fn objectid_plus_liveness_reads_the_compound_email_id() {
+    let mut replies = OBJECTID_PLUS_SESSION.to_owned();
+    replies.push_str("* ENABLED OBJECTID+\r\n");
+    replies.push_str("* 1 FETCH (UID 1 FLAGS (\\Seen) OBJECTID (EMAILID Ma1 THREADID Ta))\r\n");
+    replies.push_str("s5 OK fetch\r\n");
+    let mut c = ImapClient::from_stream_with_config(
+        ScriptedReplay::new(&replies),
+        test_imap_cfg("maya@example.org", "secret"),
+    )
+    .unwrap();
+    let mb = c.list_mailboxes().unwrap().remove(0);
+    let tracked = crate::imap::TrackedMessage {
+        key: "oid:Ma1".to_owned(),
+        locations: vec![crate::model::Location {
+            mailbox: "Sent".to_owned(),
+            uid_validity: 30,
+            uid: 1,
+        }],
+        gm_msgid: None,
+        email_id: Some("Ma1".to_owned()),
+        message_id: Some("one@ex.test".to_owned()),
+    };
+    // Another message now answering at that UID is not this one. With no
+    // Message-ID to search by, it cannot be proven live or gone.
+    let other = crate::imap::TrackedMessage {
+        key: "oid:Mz9".to_owned(),
+        email_id: Some("Mz9".to_owned()),
+        message_id: None,
+        ..tracked.clone()
+    };
+    let statuses = c
+        .verify_live_messages(std::slice::from_ref(&mb), &[tracked, other], false)
+        .unwrap();
+    assert_eq!(
+        statuses.get("oid:Ma1"),
+        Some(&crate::imap::RemoteMessageStatus::Live)
+    );
+    assert_eq!(
+        statuses.get("oid:Mz9"),
+        Some(&crate::imap::RemoteMessageStatus::Unknown)
+    );
+}
+
+#[test]
+fn a_cache_merged_under_the_objectid_key_name_rescans_under_real_ids() {
+    use crate::cache::HeaderCache;
+    use crate::folders::FolderRole;
+    use crate::imap::{MailboxInfo, WireAudit};
+    use crate::model::{Header, Location, Part};
+
+    struct OneFolder {
+        headers: Vec<Header>,
+        scan_calls: usize,
+    }
+    impl OneFolder {
+        fn mailbox(&self) -> MailboxInfo {
+            MailboxInfo {
+                name: "Sent".to_owned(),
+                uid_validity: 30,
+                uid_next: 4,
+                exists: 3,
+                role: FolderRole::Sent,
+                is_gmail_all_mail: false,
+            }
+        }
+    }
+    impl ImapSource for OneFolder {
+        fn list_mailboxes(&mut self) -> crate::error::Result<Vec<MailboxInfo>> {
+            Ok(vec![self.mailbox()])
+        }
+        fn examine_mailbox(
+            &mut self,
+            _name: &str,
+            _role: FolderRole,
+        ) -> crate::error::Result<MailboxInfo> {
+            Ok(self.mailbox())
+        }
+        fn scan_page(
+            &mut self,
+            _mb: &MailboxInfo,
+            lo: u32,
+            hi: u32,
+        ) -> crate::error::Result<Vec<Header>> {
+            self.scan_calls += 1;
+            Ok(self
+                .headers
+                .iter()
+                .filter(|h| (lo..=hi).contains(&h.location.uid))
+                .cloned()
+                .collect())
+        }
+        fn fetch_texts(
+            &mut self,
+            reqs: &[(&Header, &Part)],
+        ) -> crate::error::Result<Vec<Option<String>>> {
+            Ok(vec![None; reqs.len()])
+        }
+        fn wire_audit(&self) -> WireAudit {
+            WireAudit::default()
+        }
+        fn logout(&mut self) -> crate::error::Result<()> {
+            Ok(())
+        }
+    }
+
+    let header = |uid: u32, email_id: &str| {
+        let mut h = Header {
+            location: Location {
+                mailbox: "Sent".to_owned(),
+                uid_validity: 30,
+                uid,
+            },
+            mailbox_role: FolderRole::Sent,
+            email_id: Some(email_id.to_owned()),
+            message_id: Some(format!("m{uid}@ex.test")),
+            subject: Some(format!("Note {uid}")),
+            size: 100,
+            attachment_names_checked: true,
+            ..Header::default()
+        };
+        h.key = h.compute_stable_key();
+        h
+    };
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let base = Timestamp::from_second(1_795_000_000).unwrap();
+    let mut source = OneFolder {
+        headers: vec![header(1, "Ma1"), header(2, "Mb2"), header(3, "Mc3")],
+        scan_calls: 0,
+    };
+    sync::connect_and_verify_config(
+        root,
+        &test_imap_cfg("maya@example.org", "secret"),
+        &mut source,
+        base,
+    )
+    .unwrap();
+    sync::run_header_scan(root, &mut source, base, &TimeZone::UTC, false).unwrap();
+
+    // What an earlier version left: every message merged under the key name.
+    let mut merged = header(1, "EMAILID");
+    assert_eq!(merged.key, "oid:EMAILID");
+    merged.alternate_locations = vec![header(2, "x").location, header(3, "x").location];
+    {
+        let mut cache = HeaderCache::open(&store::header_cache_path(root)).unwrap();
+        cache.clear_all().unwrap();
+        cache.put_page("Sent", 30, 3, 3, true, &[merged]).unwrap();
+    }
+
+    sync::run_header_scan(root, &mut source, base, &TimeZone::UTC, false).unwrap();
+    let keys = |root: &std::path::Path| -> BTreeSet<String> {
+        HeaderCache::open(&store::header_cache_path(root))
+            .unwrap()
+            .all()
+            .unwrap()
+            .into_iter()
+            .map(|h| h.key)
+            .collect()
+    };
+    let healed = BTreeSet::from(["oid:Ma1".into(), "oid:Mb2".into(), "oid:Mc3".into()]);
+    assert_eq!(keys(root), healed);
+
+    // A healthy cache is never started over.
+    let calls = source.scan_calls;
+    sync::run_header_scan(root, &mut source, base, &TimeZone::UTC, false).unwrap();
+    assert_eq!(source.scan_calls, calls);
+    assert_eq!(keys(root), healed);
 }
 
 #[test]

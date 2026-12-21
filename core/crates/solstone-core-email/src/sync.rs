@@ -913,7 +913,15 @@ fn run_header_scan_inner(
     state.folder_cap_warning = folder_cap_warning;
     store::write_state(root, &state)?;
 
+    // Earlier versions read an `OBJECTID+` server's `OBJECTID (EMAILID id THREADID id)`
+    // as the id `EMAILID`, so every message merged into one row under
+    // that key. Start such a cache over so each message is scanned again under
+    // its real id.
     let mut cache_reset = false;
+    if cache.get("oid:EMAILID")?.is_some() || cache.get("oid:THREADID")?.is_some() {
+        cache.clear_all()?;
+        cache_reset = true;
+    }
     let mut fetched_new_rows = false;
     let mut uid_validity_changed: BTreeSet<String> = BTreeSet::new();
 

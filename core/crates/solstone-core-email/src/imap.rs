@@ -1800,12 +1800,10 @@ impl<S: Read + Write> ImapClient<S> {
             if let Some(labels) = find_list(&items, "X-GM-LABELS") {
                 h.labels = labels.iter().filter_map(ImapVal::as_string_lossy).collect();
             }
-            if let Some(eid) =
-                find_object_id(&items, "EMAILID").or_else(|| find_object_id(&items, "OBJECTID"))
-            {
+            if let Some(eid) = object_id(&items, "EMAILID") {
                 h.email_id = Some(eid);
             }
-            if let Some(thrid) = find_object_id(&items, "THREADID") {
+            if let Some(thrid) = object_id(&items, "THREADID") {
                 h.thread_id = Some(thrid);
             }
             if let Some(bs) = find_value(&items, "BODYSTRUCTURE") {
@@ -1880,7 +1878,7 @@ impl<S: Read + Write> ImapClient<S> {
                     .filter_map(parse_fetch_items)
                     .any(|(hint, items)| {
                         find_u32(&items, "UID").or(hint) == Some(uid)
-                            && find_object_id(&items, item_name).as_deref() == Some(oid)
+                            && object_id(&items, "EMAILID").as_deref() == Some(oid)
                     });
                 return Ok(ok.then(|| AttachmentVerifyMode::ObjectId(item_name, oid.to_owned())));
             }
@@ -2101,8 +2099,8 @@ impl<S: Read + Write> ImapClient<S> {
                     {
                         continue;
                     }
-                    AttachmentVerifyMode::ObjectId(item, oid)
-                        if find_object_id(&items, item).as_deref() != Some(oid.as_str()) =>
+                    AttachmentVerifyMode::ObjectId(_, oid)
+                        if object_id(&items, "EMAILID").as_deref() != Some(oid.as_str()) =>
                     {
                         continue;
                     }
@@ -2217,7 +2215,7 @@ impl<S: Read + Write> ImapClient<S> {
                 let Some(uid) = find_u32(&items, "UID").or(hint) else {
                     continue;
                 };
-                let email_id = id_attr.and_then(|a| find_object_id(&items, a));
+                let email_id = id_attr.and_then(|_| object_id(&items, "EMAILID"));
                 let flags = find_list(&items, "FLAGS")
                     .map(|l| l.iter().filter_map(ImapVal::as_string_lossy).collect())
                     .unwrap_or_default();
@@ -3957,16 +3955,42 @@ fn find_str(items: &[(String, ImapVal)], key: &str) -> Option<String> {
     find_value(items, key).and_then(ImapVal::as_string_lossy)
 }
 
-/// Parse RFC 8474 `EMAILID (id)` / `THREADID (id)` or Stalwart `OBJECTID (id)` / bare atom.
-fn find_object_id(items: &[(String, ImapVal)], key: &str) -> Option<String> {
-    let val = find_value(items, key)?;
-    if let Some(list) = val.as_list() {
-        list.first()
-            .and_then(ImapVal::as_string_lossy)
-            .filter(|s| !s.is_empty())
-    } else {
-        val.as_string_lossy().filter(|s| !s.is_empty())
+/// Read the `EMAILID` or `THREADID` object id from one FETCH item list.
+///
+/// RFC 8474 servers send each id as its own item: `EMAILID (id)`. `OBJECTID+`
+/// servers send one `OBJECTID` item holding key-value pairs in any order, such
+/// as `OBJECTID (EMAILID id THREADID id)`, and unknown keys are ignored. A
+/// single-value `OBJECTID (id)` or bare atom still reads as the email id.
+fn object_id(items: &[(String, ImapVal)], name: &str) -> Option<String> {
+    let non_empty = |v: &ImapVal| v.as_string_lossy().filter(|s| !s.is_empty());
+    if let Some(val) = find_value(items, name) {
+        return match val.as_list() {
+            Some(list) => list.first().and_then(non_empty),
+            None => non_empty(val),
+        };
     }
+    let val = find_value(items, "OBJECTID")?;
+    let Some(list) = val.as_list() else {
+        return if name == "EMAILID" {
+            non_empty(val)
+        } else {
+            None
+        };
+    };
+    if list.len() == 1 {
+        return if name == "EMAILID" {
+            non_empty(&list[0])
+        } else {
+            None
+        };
+    }
+    list.chunks_exact(2)
+        .find(|pair| {
+            pair[0]
+                .as_string_lossy()
+                .is_some_and(|key| key.eq_ignore_ascii_case(name))
+        })
+        .and_then(|pair| non_empty(&pair[1]))
 }
 
 fn find_u32(items: &[(String, ImapVal)], key: &str) -> Option<u32> {
@@ -4687,6 +4711,85 @@ mod attachment_tests {
                 .unwrap(),
             [0, 255, 16, 128]
         );
+    }
+
+    #[test]
+    fn objectid_plus_compound_id_verifies_attachment_identity_and_rejects_another_message() {
+        let fetch = |ident_id: &str| {
+            let cfg = ImapConnectionConfig {
+                provider: crate::store::PROVIDER_IMAP.to_owned(),
+                account: "alice@example.org".into(),
+                account_subject: None,
+                username: "alice@example.org".into(),
+                password: "secret".into(),
+                auth_mode: AuthMode::Password,
+                oauth_access_token: None,
+                oauth_provider_id: None,
+                oauth_issuer: None,
+                host: "imap.example.org".into(),
+                port: 993,
+                tls_mode: TlsMode::ImplicitTls,
+                ca_cert_pem: None,
+                cert_sha256: None,
+                sent_folder_override: None,
+                extra_owner_aliases: Vec::new(),
+            };
+            let replies = format!(
+                concat!(
+                    "* OK [CAPABILITY IMAP4rev1 OBJECTID+] stalwart\r\n",
+                    "s1 OK login\r\n",
+                    "* CAPABILITY IMAP4rev1 OBJECTID+\r\n",
+                    "s2 OK caps\r\n",
+                    "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+                    "s3 OK list\r\n",
+                    "* 1 EXISTS\r\n* OK [UIDVALIDITY 77] ok\r\ns4 OK [READ-ONLY] examined\r\n",
+                    "* ENABLED OBJECTID+\r\n",
+                    "* 1 FETCH (UID 9 OBJECTID (THREADID T1 EMAILID {}))\r\n",
+                    "s5 OK ident\r\n",
+                    "* 1 FETCH (UID 9 OBJECTID (EMAILID Ma1 THREADID T1) BODY[2] {{8}}\r\nAP8QgA==)\r\n",
+                    "s6 OK body\r\n"
+                ),
+                ident_id
+            );
+            let mut client = ImapClient::from_stream_with_config(
+                Replay {
+                    input: Cursor::new(replies.into_bytes()),
+                    output: vec![],
+                },
+                cfg,
+            )
+            .unwrap();
+            let part = Part {
+                mime: "application/pdf".into(),
+                path: vec![2],
+                encoding: Some("base64".into()),
+                size: 8,
+                ..Part::default()
+            };
+            let header = Header {
+                key: "oid:Ma1".into(),
+                email_id: Some("Ma1".into()),
+                size: 512,
+                mailbox_role: FolderRole::Sent,
+                location: Location {
+                    uid: 9,
+                    uid_validity: 77,
+                    mailbox: "Sent".into(),
+                },
+                tree: part.clone(),
+                ..Header::default()
+            };
+            let bytes = client.fetch_attachment(&header, &part, 64, 64).unwrap();
+            let sent = String::from_utf8(client.reader.get_ref().inner.output.clone()).unwrap();
+            (bytes, sent)
+        };
+        let (bytes, sent) = fetch("Ma1");
+        assert_eq!(bytes.unwrap(), [0, 255, 16, 128]);
+        assert!(sent.ends_with(
+            "s5 UID FETCH 9 (UID OBJECTID)\r\ns6 UID FETCH 9 (UID OBJECTID BODY.PEEK[2]<0.65>)\r\n"
+        ));
+        assert!(!sent.contains("EMAILID"));
+        assert_eq!(fetch("Mz9").0, None);
     }
 
     #[test]
