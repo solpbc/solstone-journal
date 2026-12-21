@@ -9,6 +9,9 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[features]
+glow-dev = ["solstone-core-segment/glow-dev"]
+
 [dependencies]
 jiff.workspace = true
 log.workspace = true
@@ -39,6 +42,7 @@ solstone-core-window-catalog.workspace = true
 [dev-dependencies]
 rusqlite.workspace = true
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }
+sha2.workspace = true
 tempfile = "3.24.0"
 
 [lints]

@@ -30,6 +30,21 @@ pub struct SegmentCandidate {
     pub data_state: solstone_core_system_health::DataStateMap,
     pub reported_tz: Option<String>,
     pub reported_offset_seconds: Option<i32>,
+    /// Processing state of a Glow's voice items alone; `None` for a segment
+    /// that is not a Glow, or a Glow with nothing spoken into it.
+    pub glow_voice: Option<String>,
+}
+
+impl SegmentCandidate {
+    /// What the journal knows about speech in this segment: its audio, or
+    /// the voice in a Glow. `None` when nothing with sound arrived.
+    fn speech_state(&self) -> Option<&str> {
+        self.data_state
+            .0
+            .get("audio")
+            .or(self.glow_voice.as_ref())
+            .map(String::as_str)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -153,6 +168,20 @@ pub fn winning_segment(input: &FirstMinutesInput) -> Option<WinningSegment> {
             candidate_index: idx,
         }
     })
+}
+
+/// The words spoken into a published Glow, from its verified transcripts
+/// only: typed text, tapped notes and camera descriptions are never words.
+fn read_glow_words(dir: &std::path::Path) -> Option<String> {
+    let reading = solstone_core_segment::glow::owner_lines(dir)?;
+    let spoken: Vec<&str> = reading
+        .lines
+        .iter()
+        .filter(|line| line.channel == "owner spoke")
+        .map(|line| line.text.trim())
+        .filter(|text| !text.is_empty())
+        .collect();
+    (!spoken.is_empty()).then(|| spoken.join(" "))
 }
 
 fn read_segment_words(dir: &std::path::Path) -> Option<String> {
@@ -498,7 +527,7 @@ fn project_first_minutes_in(input: &FirstMinutesInput, locale: &str) -> Value {
         } else if let Some(segs) = &input.segments {
             if segs.is_empty() {
                 (serde_json::json!({"state": "waiting"}), Value::Bool(false))
-            } else if !segs.iter().any(|c| c.data_state.0.contains_key("audio")) {
+            } else if !segs.iter().any(|c| c.speech_state().is_some()) {
                 (serde_json::json!({"state": "no_audio"}), Value::Bool(false))
             } else {
                 struct AudioCand<'a> {
@@ -509,7 +538,7 @@ fn project_first_minutes_in(input: &FirstMinutesInput, locale: &str) -> Value {
 
                 let mut audio_candidates = Vec::new();
                 for (idx, cand) in segs.iter().enumerate() {
-                    if !cand.data_state.0.contains_key("audio") {
+                    if cand.speech_state().is_none() {
                         continue;
                     }
                     let Some(inst) = candidate_instant(input, cand) else {
@@ -534,8 +563,11 @@ fn project_first_minutes_in(input: &FirstMinutesInput, locale: &str) -> Value {
 
                     let mut heard_proof = None;
                     for ac in &audio_candidates {
-                        if ac.candidate.data_state.0.get("audio").map(String::as_str)
-                            != Some("analyzed")
+                        // A Glow's verified reader returns only transcribed
+                        // speech, so one analyzed recording is heard even
+                        // while another in the same Glow is not settled.
+                        if ac.candidate.speech_state() != Some("analyzed")
+                            && ac.candidate.glow_voice.is_none()
                         {
                             continue;
                         }
@@ -569,12 +601,7 @@ fn project_first_minutes_in(input: &FirstMinutesInput, locale: &str) -> Value {
                         )
                     } else {
                         let newest = &audio_candidates[0];
-                        let audio_val = newest
-                            .candidate
-                            .data_state
-                            .0
-                            .get("audio")
-                            .map(String::as_str);
+                        let audio_val = newest.candidate.speech_state();
                         match audio_val {
                             Some("pending") | Some("analyzing") => (
                                 serde_json::json!({
@@ -797,28 +824,36 @@ pub fn read_first_minutes_with(
                     Ok((_, _, segs)) => {
                         for seg in segs {
                             if bound_stream_names.contains(&seg.stream) {
-                                let (reported_tz, reported_offset_seconds) =
-                                    if let Some(segment_dir) =
-                                        solstone_core_system_health::find_segment_dir(
+                                let segment_dir = solstone_core_system_health::find_segment_dir(
+                                    context.journal_root(),
+                                    &day,
+                                    &seg.key,
+                                    Some(&seg.stream),
+                                );
+                                let (reported_tz, reported_offset_seconds) = segment_dir
+                                    .as_deref()
+                                    .and_then(|dir| {
+                                        solstone_core_callosum::read_reported_zone(
                                             context.journal_root(),
-                                            &day,
-                                            &seg.key,
-                                            Some(&seg.stream),
+                                            dir,
                                         )
-                                    {
-                                        if let Some(zone) =
-                                            solstone_core_callosum::read_reported_zone(
-                                                context.journal_root(),
-                                                &segment_dir,
-                                            )
-                                        {
-                                            (zone.tz, zone.utc_offset_seconds)
-                                        } else {
-                                            (None, None)
-                                        }
-                                    } else {
-                                        (None, None)
-                                    };
+                                    })
+                                    .map_or((None, None), |zone| {
+                                        (zone.tz, zone.utc_offset_seconds)
+                                    });
+                                let glow_voice = if seg.data_state.0.contains_key("glow") {
+                                    segment_dir.as_deref().and_then(|dir| {
+                                        let glow = solstone_core_segment::glow::load(dir)?;
+                                        solstone_core_system_health::glow_voice_data_state(
+                                            dir,
+                                            &glow,
+                                            context.now_utc,
+                                        )
+                                    })
+                                } else {
+                                    None
+                                }
+                                .map(|state| state.as_str().to_owned());
 
                                 candidates.push(SegmentCandidate {
                                     day: day.clone(),
@@ -827,6 +862,7 @@ pub fn read_first_minutes_with(
                                     data_state: seg.data_state,
                                     reported_tz,
                                     reported_offset_seconds,
+                                    glow_voice,
                                 });
                             }
                         }
@@ -872,7 +908,11 @@ pub fn read_first_minutes_with(
             &cand.key,
             Some(&cand.stream),
         )?;
-        read_segment_words(&dir)
+        if cand.glow_voice.is_some() {
+            read_glow_words(&dir)
+        } else {
+            read_segment_words(&dir)
+        }
     });
 
     let mut input = FirstMinutesInput {
@@ -1215,6 +1255,7 @@ mod tests {
             data_state: sensed_state.clone(),
             reported_tz: Some("UTC".into()),
             reported_offset_seconds: Some(0),
+            glow_voice: None,
         };
         let candidate_late = SegmentCandidate {
             day: "20260929".into(),
@@ -1223,6 +1264,7 @@ mod tests {
             data_state: sensed_state.clone(),
             reported_tz: Some("UTC".into()),
             reported_offset_seconds: Some(0),
+            glow_voice: None,
         };
 
         let mut progress_map = BTreeMap::new();
@@ -1645,6 +1687,7 @@ mod tests {
             data_state: sensed_state.clone(),
             reported_tz: None,
             reported_offset_seconds: Some(5 * 3600),
+            glow_voice: None,
         };
         // Candidate 2: wall clock 08:00:00, no reported zone (uses owner_zone UTC) -> UTC 08:00:00
         let candidate_owner = SegmentCandidate {
@@ -1654,6 +1697,7 @@ mod tests {
             data_state: sensed_state.clone(),
             reported_tz: None,
             reported_offset_seconds: None,
+            glow_voice: None,
         };
 
         let input = FirstMinutesInput {
@@ -1690,6 +1734,7 @@ mod tests {
             data_state: sensed_state.clone(),
             reported_tz: Some("UTC".into()),
             reported_offset_seconds: Some(0),
+            glow_voice: None,
         };
 
         // earliest_progress: None with fully sensed segment -> returns segment, thinking: "none"
@@ -1725,6 +1770,7 @@ mod tests {
             data_state: DataStateMap(empty_state),
             reported_tz: Some("UTC".into()),
             reported_offset_seconds: Some(0),
+            glow_voice: None,
         };
         let input_not_sensed = FirstMinutesInput {
             now_ms: 1_000_000,
@@ -1803,6 +1849,7 @@ mod tests {
             data_state: DataStateMap(BTreeMap::from([("audio".into(), "analyzed".into())])),
             reported_tz: Some("UTC".into()),
             reported_offset_seconds: Some(0),
+            glow_voice: None,
         };
 
         let base_input = || FirstMinutesInput {
@@ -2015,6 +2062,7 @@ mod tests {
                 data_state: DataStateMap(BTreeMap::from([("audio".into(), "analyzed".into())])),
                 reported_tz: Some("UTC".into()),
                 reported_offset_seconds: Some(0),
+                glow_voice: None,
             });
         }
 
@@ -2102,6 +2150,7 @@ mod tests {
                 data_state: DataStateMap(BTreeMap::from([("audio".into(), "pending".into())])),
                 reported_tz: Some("UTC".into()),
                 reported_offset_seconds: Some(0),
+                glow_voice: None,
             },
             SegmentCandidate {
                 day: "20261011".into(),
@@ -2110,6 +2159,7 @@ mod tests {
                 data_state: DataStateMap(BTreeMap::from([("audio".into(), "analyzed".into())])),
                 reported_tz: Some("UTC".into()),
                 reported_offset_seconds: Some(0),
+                glow_voice: None,
             },
         ];
         let pending_passed = Rc::new(RefCell::new(false));
@@ -2336,5 +2386,238 @@ mod tests {
             out["proof"]["href"],
             "/app/transcripts/20261010?stream=paired_stream#120000_300"
         );
+    }
+
+    #[test]
+    fn glow_voice_proof_states() {
+        let glow_cand = |voice: Option<&str>| SegmentCandidate {
+            day: "20261010".into(),
+            key: "110000_60".into(),
+            stream: "phone_glow".into(),
+            data_state: DataStateMap(BTreeMap::from([("glow".into(), "analyzed".into())])),
+            reported_tz: Some("UTC".into()),
+            reported_offset_seconds: Some(0),
+            glow_voice: voice.map(str::to_owned),
+        };
+        let project = |voice: Option<&str>, words: Option<&'static str>| {
+            let mut input = FirstMinutesInput {
+                now_ms: 1_800_000_000_000,
+                owner_zone: TimeZone::UTC,
+                capture: json!({"registry": "registry_complete", "clients": [{"cid": "c1"}], "unassessed": []}),
+                reported_platforms: None,
+                ledger_platforms: BTreeMap::new(),
+                bound_streams: Some(vec![BoundStream {
+                    name: "phone_glow".into(),
+                    cid: Some("c1".into()),
+                    platform_allocation: None,
+                }]),
+                segments: Some(vec![glow_cand(voice)]),
+                earliest_progress: None,
+                brain_state: "ready".into(),
+                brain_reason: None,
+                brain_progressing: false,
+                ui_lane: None,
+                segment_words: no_segment_words(),
+            };
+            input.segment_words = Box::new(move |_| words.map(str::to_owned));
+            project_first_minutes(&input)
+        };
+
+        // Typed, tapped or photo only: nothing with sound arrived.
+        let out = project(None, Some("never read"));
+        assert_eq!(out["proof"]["state"], "no_audio");
+        assert_eq!(out["checks"]["heard"], false);
+
+        let out = project(Some("analyzed"), Some("spoken words"));
+        assert_eq!(out["proof"]["state"], "heard");
+        assert_eq!(out["proof"]["text"], "spoken words");
+        assert_eq!(
+            out["proof"]["href"],
+            "/app/transcripts/20261010?stream=phone_glow#110000_60"
+        );
+        assert_eq!(out["checks"]["heard"], true);
+
+        // One recording written out while another failed: the words count.
+        let out = project(Some("failed_final"), Some("spoken words"));
+        assert_eq!(out["proof"]["state"], "heard");
+
+        for (voice, state) in [
+            ("pending", "transcribing"),
+            ("analyzing", "transcribing"),
+            ("failed", "failed"),
+            ("failed_final", "failed"),
+            ("empty", "nothing_heard"),
+        ] {
+            let out = project(Some(voice), None);
+            assert_eq!(out["proof"]["state"], state, "{voice}");
+            assert_eq!(out["checks"]["heard"], false, "{voice}");
+        }
+    }
+
+    #[cfg(feature = "glow-dev")]
+    mod glow_reader {
+        use super::*;
+        use sha2::{Digest, Sha256};
+
+        const CID: &str = "sha256:paired_watch_phone";
+        const STREAM: &str = "phone_glow";
+        const DAY: &str = "20261010";
+        const KEY: &str = "120000_60";
+
+        fn sha(bytes: &[u8]) -> String {
+            format!("{:x}", Sha256::digest(bytes))
+        }
+
+        fn journal() -> (tempfile::TempDir, HomeContext) {
+            let temp = tempfile::tempdir().unwrap();
+            let root = temp.path();
+            let completed_at = 1_000_000_000_000i64;
+            std::fs::create_dir_all(root.join("config/glow/received")).unwrap();
+            std::fs::write(
+                root.join("config/journal.json"),
+                json!({"identity": {"timezone": "UTC"}, "setup": {"completed_at": completed_at}})
+                    .to_string(),
+            )
+            .unwrap();
+            std::fs::create_dir_all(root.join("link")).unwrap();
+            std::fs::write(
+                root.join("link/authorized_clients.json"),
+                json!([{
+                    "fingerprint": CID, "device_label": "Phone",
+                    "paired_at": "2026-10-10T00:00:00Z", "instance_id": "inst",
+                    "role": "", "kind": "cert", "platform": "ios"
+                }])
+                .to_string(),
+            )
+            .unwrap();
+            std::fs::create_dir_all(root.join("streams")).unwrap();
+            std::fs::write(
+                root.join(format!("streams/{STREAM}.json")),
+                json!({
+                    "name": STREAM, "kind": "observer", "host": null, "platform": null,
+                    "created_at": 1000000000000u64, "last_day": null, "last_segment": null,
+                    "seq": 0, "cid": CID, "source": ""
+                })
+                .to_string(),
+            )
+            .unwrap();
+            let ctx = HomeContext::with_zone(
+                root,
+                jiff::Timestamp::from_millisecond(completed_at + 86_400_000).unwrap(),
+                TimeZone::UTC,
+            );
+            (temp, ctx)
+        }
+
+        /// Publish one Glow as ingest does; `voice` is a recording and the
+        /// transcript state and words its `.gtext` carries.
+        fn publish(root: &Path, manifest: Value, voice: Option<(&str, Option<&str>)>) {
+            let dir = root.join("chronicle").join(DAY).join(STREAM).join(KEY);
+            std::fs::create_dir_all(&dir).unwrap();
+            let mut files = Vec::new();
+            let mut manifest = manifest;
+            manifest["media"] = json!([]);
+            if let Some((state, words)) = voice {
+                let raw = b"RIFF-voice-bytes";
+                std::fs::write(dir.join("glow-0.gwav"), raw).unwrap();
+                files
+                    .push(json!({"written": "glow-0.gwav", "size": raw.len(), "sha256": sha(raw)}));
+                manifest["media"] = json!([{"kind": "voice", "file": "glow-0.gwav", "at_ms": 0}]);
+                let header = json!({"raw": "glow-0.gwav", "_solstone_processing": {
+                    "schema": "solstone.processing.v1", "handler": "transcribe",
+                    "state": state, "input_size": raw.len(),
+                }});
+                let mut gtext = format!("{header}\n");
+                if let Some(words) = words {
+                    gtext.push_str(&json!({"text": words, "timing": {"start": 0.5}}).to_string());
+                    gtext.push('\n');
+                }
+                std::fs::write(dir.join("glow-0.gtext"), gtext).unwrap();
+            }
+            let id = manifest["id"].as_str().unwrap().to_owned();
+            let source = if manifest["device"] == "watch" {
+                "watch-glow"
+            } else {
+                "glow"
+            };
+            let bytes = manifest.to_string();
+            std::fs::write(dir.join("glow.json"), &bytes).unwrap();
+            files.push(json!({"written": "glow.json", "size": bytes.len(), "sha256": sha(bytes.as_bytes())}));
+            let event = json!({
+                "record_type": "device_ingest", "source": source, "cid": CID,
+                "segment": KEY, "day": DAY, "stream": STREAM, "files": files
+            });
+            std::fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
+            std::fs::write(
+                root.join("config/glow/received").join(id),
+                json!({"done": true, "day": DAY, "stream": STREAM, "key": KEY, "cid": CID})
+                    .to_string(),
+            )
+            .unwrap();
+        }
+
+        fn manifest(extra: Value) -> Value {
+            let mut m = json!({
+                "id": "00000000-0000-4000-8000-0000000000a1", "source": "glow", "owner": true,
+                "opened_at": "2026-10-10T12:00:00Z", "duration_ms": 60000,
+                "text": "", "typing_ms": [], "media": []
+            });
+            for (k, v) in extra.as_object().unwrap() {
+                m[k] = v.clone();
+            }
+            m
+        }
+
+        #[test]
+        fn spoken_glow_is_heard_with_only_its_spoken_words() {
+            let (_temp, ctx) = journal();
+            publish(
+                ctx.journal_root(),
+                manifest(
+                    json!({"text": "TYPED_SENTINEL_9f3", "text_at_ms": 1000, "typing_ms": [[0, 1000]]}),
+                ),
+                Some(("analyzed", Some("SPOKEN_SENTINEL_9f3"))),
+            );
+            let out = read_first_minutes_with(&ctx, false, no_setup_progress);
+            assert_eq!(
+                out["first_segment"]["href"],
+                format!("/app/transcripts/{DAY}?stream={STREAM}#{KEY}")
+            );
+            assert_eq!(out["proof"]["state"], "heard");
+            assert_eq!(out["proof"]["text"], "SPOKEN_SENTINEL_9f3");
+            assert_eq!(out["checks"]["heard"], true);
+        }
+
+        #[test]
+        fn watch_glow_with_a_tapped_note_and_silence_found_no_speech() {
+            let (_temp, ctx) = journal();
+            publish(
+                ctx.journal_root(),
+                manifest(json!({"device": "watch", "notes": [{
+                    "id": "n1", "at_ms": 2000, "text": "TAPPED_SENTINEL_9f3",
+                    "category": "feel", "parts": ["calm"]
+                }]})),
+                Some(("empty", None)),
+            );
+            let out = read_first_minutes_with(&ctx, false, no_setup_progress);
+            assert_eq!(out["proof"]["state"], "nothing_heard");
+            assert_eq!(out["checks"]["heard"], false);
+        }
+
+        #[test]
+        fn typed_glow_has_no_sound() {
+            let (_temp, ctx) = journal();
+            publish(
+                ctx.journal_root(),
+                manifest(
+                    json!({"text": "TYPED_SENTINEL_9f3", "text_at_ms": 1000, "typing_ms": [[0, 1000]]}),
+                ),
+                None,
+            );
+            let out = read_first_minutes_with(&ctx, false, no_setup_progress);
+            assert!(out["first_segment"].is_object());
+            assert_eq!(out["proof"]["state"], "no_audio");
+            assert_eq!(out["checks"]["heard"], false);
+        }
     }
 }

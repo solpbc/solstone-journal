@@ -640,6 +640,16 @@ pub fn glow_item_data_state(
     }
 }
 
+/// Worst-first order for folding per-item Glow media states.
+const GLOW_ITEM_PRECEDENCE: [DataState; 6] = [
+    DataState::Failed,
+    DataState::Analyzing,
+    DataState::Pending,
+    DataState::FailedFinal,
+    DataState::Analyzed,
+    DataState::Empty,
+];
+
 /// Fold already-derived per-item Glow media states into one segment-level
 /// `DataState` order-independently using the standard precedence
 /// (`Failed > Analyzing > Pending > FailedFinal > Analyzed > Empty`).
@@ -654,14 +664,7 @@ pub fn fold_glow_item_states(
     if glow.media.is_empty() || item_states.is_empty() {
         return DataState::Analyzed;
     }
-    for candidate in [
-        DataState::Failed,
-        DataState::Analyzing,
-        DataState::Pending,
-        DataState::FailedFinal,
-        DataState::Analyzed,
-        DataState::Empty,
-    ] {
+    for candidate in GLOW_ITEM_PRECEDENCE {
         if item_states.contains(&candidate) {
             if candidate == DataState::Empty && glow.has_written_content() {
                 return DataState::Analyzed;
@@ -689,6 +692,28 @@ pub fn glow_data_state(
         .map(|item| glow_item_data_state(segment_path, item, now))
         .collect();
     fold_glow_item_states(glow, &states)
+}
+
+/// Processing state of a Glow's voice items alone, folded with the same
+/// precedence as [`glow_data_state`]. `None` when the Glow has no voice item.
+///
+/// Unlike the segment-level fold, typed text and tapped notes never lift a
+/// silent recording: a voice item that found no speech stays `Empty`.
+pub fn glow_voice_data_state(
+    segment_path: &Path,
+    glow: &solstone_core_segment::glow::Glow,
+    now: Timestamp,
+) -> Option<DataState> {
+    let states: Vec<DataState> = glow
+        .analysis()
+        .media
+        .iter()
+        .filter(|item| item.kind == "voice")
+        .map(|item| glow_item_data_state(segment_path, item, now))
+        .collect();
+    GLOW_ITEM_PRECEDENCE
+        .into_iter()
+        .find(|candidate| states.contains(candidate))
 }
 
 pub(crate) fn detect_data_state_in(
@@ -2843,6 +2868,78 @@ mod tests {
                 now,
             ),
             DataState::FailedFinal
+        );
+    }
+
+    #[test]
+    fn glow_voice_data_state_folds_voice_items_only() {
+        use serde_json::json;
+        use solstone_core_segment::glow::Glow;
+
+        let now = Timestamp::now();
+        let glow = |text: &str, media: serde_json::Value| -> Glow {
+            serde_json::from_value(json!({
+                "source": "glow", "owner": true,
+                "id": "12345678-abcd-4abc-8def-113456789012",
+                "opened_at": "2026-12-12T09:00:00.000-07:00",
+                "duration_ms": 5000, "text": text, "typing_ms": [],
+                "text_at_ms": null, "media": media,
+            }))
+            .unwrap()
+        };
+        let empty_transcript = |dir: &Path, name: &str, len: usize| {
+            let header = json!({"raw": name.replace("gtext", "gwav"), "_solstone_processing": {
+                "schema": vocab::SCHEMA, "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_EMPTY, "input_size": len,
+            }});
+            fs::write(dir.join(name), format!("{header}\n")).unwrap();
+        };
+
+        // No voice item: typed only, or a photo only.
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(
+            glow_voice_data_state(dir.path(), &glow("typed", json!([])), now),
+            None
+        );
+        fs::write(dir.path().join("glow-0.gframe"), b"frame").unwrap();
+        let photo = glow(
+            "",
+            json!([{"kind": "front", "file": "glow-0.gframe", "at_ms": 0}]),
+        );
+        assert_eq!(glow_voice_data_state(dir.path(), &photo, now), None);
+
+        // A silent recording beside typed text stays empty here, where the
+        // segment-level fold reports the Glow analyzed.
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("glow-0.gwav"), b"silence").unwrap();
+        empty_transcript(dir.path(), "glow-0.gtext", b"silence".len());
+        let silent = glow(
+            "typed",
+            json!([{"kind": "voice", "file": "glow-0.gwav", "at_ms": 0}]),
+        );
+        assert_eq!(
+            glow_data_state(dir.path(), &silent, now),
+            DataState::Analyzed
+        );
+        assert_eq!(
+            glow_voice_data_state(dir.path(), &silent, now),
+            Some(DataState::Empty)
+        );
+
+        // An unprocessed voice item beside a settled photo reads pending.
+        fs::write(dir.path().join("glow-1.gwav"), b"later").unwrap();
+        fs::write(dir.path().join("glow-2.gframe"), b"frame").unwrap();
+        let mixed = glow(
+            "",
+            json!([
+                {"kind": "voice", "file": "glow-0.gwav", "at_ms": 0},
+                {"kind": "voice", "file": "glow-1.gwav", "at_ms": 3000},
+                {"kind": "front", "file": "glow-2.gframe", "at_ms": 4000}
+            ]),
+        );
+        assert_eq!(
+            glow_voice_data_state(dir.path(), &mixed, now),
+            Some(DataState::Pending)
         );
     }
 }
