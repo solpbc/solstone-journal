@@ -2034,7 +2034,7 @@ journal.window.network.local.network.firewall.note = si windows no preguntó y u
 
 journal.window.network.local.network.firewall.blocked = windows está impidiendo que los dispositivos de tu red se conecten con tu diario.
 
-journal.window.network.local.network.firewall.blocked.note = windows tiene una regla de bloqueo de entrada para journal, que puede permanecer después de elegir Cancelar. un administrador tiene que abrir { $windowsRules } y quitar las reglas de bloqueo de este diario para { $executable }, y luego permitir journal en el firewall. después, vuelve a cargar esta vista.
+journal.window.network.local.network.firewall.blocked.note = windows tiene una regla de bloqueo de entrada para journal, que puede permanecer después de elegir Cancelar. un administrador tiene que abrir { $windowsRules } y quitar las reglas de bloqueo para { $executable } de este diario, y luego permitir journal en el firewall. después, vuelve a cargar esta vista.
 
 journal.window.network.local.network.close.cta = cerrar a los dispositivos en tu red
 
@@ -8696,8 +8696,8 @@ journal.window.network.reach.bar.closed = cerrado para otros dispositivos en tu 
 journal.window.network.reach.bar.hosted = accesible desde cualquier lugar · red privada
 journal.window.network.reach.bar.local = accesible en tu propia red
 journal.window.network.reach.bar.settings = configuración de conexión
-journal.window.sources.bluesky.confirm.est.gloss = el historial anterior se procesa de lo más reciente a lo más antiguo y cede paso al trabajo de hoy en tu diario. puedes pausarlo en estado.
-journal.window.sources.bluesky.confirm.est.unknown.gloss = tu diario contará segmentos, días y pensamientos mientras lee el historial de la cuenta. el historial anterior cede paso al trabajo de hoy y se puede pausar en estado.
+journal.window.sources.bluesky.confirm.est.gloss = el historial anterior se procesa de lo más reciente a lo más antiguo y cede el paso al trabajo de hoy en tu diario. puedes pausarlo en estado.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = tu diario contará segmentos, días y pensamientos mientras lee el historial de la cuenta. el historial anterior cede el paso al trabajo de hoy y se puede pausar en estado.
 journal.window.sources.bluesky.err.storage = no se pudo guardar esto en tu diario. revisa que tu diario tenga espacio libre y vuelve a intentarlo.
 journal.window.sources.bluesky.row.action.choose = elegir qué entra
 journal.window.sources.bluesky.row.setting.up = sesión iniciada como { $account }. elige qué entra antes de guardar nada.
@@ -8731,7 +8731,7 @@ journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
 }
 journal.window.sources.lunchmoney.inactive = inactiva
 journal.window.sources.lunchmoney.syncing = trayendo transacciones…
-journal.window.sources.lunchmoney.syncing.checking = buscando cambios recientes…
+journal.window.sources.lunchmoney.syncing.checking = revisando cambios recientes…
 journal.window.sources.lunchmoney.syncing.year = { $quantity ->
     [one] trayendo { $year } (1 transacción hasta ahora)…
     [many] trayendo { $year } ({ $count } de transacciones hasta ahora)…

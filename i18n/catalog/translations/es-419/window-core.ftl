@@ -5145,4 +5145,4 @@ journal.window.shared.status.pane.post.failed = no se pudo completar esa acción
 journal.window.shared.status.pane.security.device.update.generic = la app de solstone en { $device_name } no tiene una corrección de seguridad.
 journal.window.shared.status.pane.security.journal.update.generic = tu diario no tiene una corrección de seguridad.
 journal.window.shared.status.pane.security.unnamed.device.update.generic = la app de solstone en uno de tus dispositivos no tiene una corrección de seguridad.
-journal.window.year.days.scroll.earlier = desplaza a la izquierda para ver meses anteriores
+journal.window.year.days.scroll.earlier = desplazar a la izquierda para ver meses anteriores

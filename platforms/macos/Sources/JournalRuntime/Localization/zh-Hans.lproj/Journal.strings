@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479</key>
-	<string>couldn't open Terminal. try again.</string>
+	<string>无法打开“终端”。重试。</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7465726d696e616c2e6d697373696e67</key>
-	<string>couldn't find Terminal on this mac.</string>
+	<string>在这台 mac 上找不到“终端”。</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7469746c65</key>
 	<string>无法打开管理员终端</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6d656e752e6974656d2e7469746c65</key>
@@ -77,11 +77,11 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e737461747573</key>
 	<string>状态 ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e686f6d65</key>
-	<string>this mac</string>
+	<string>这台 mac</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e6c6f63616c</key>
-	<string>local network</string>
+	<string>局域网</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e626f6479</key>
-	<string>couldn't load your devices right now. try again shortly.</string>
+	<string>目前无法加载你的设备。稍后重试。</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e7469746c65</key>
 	<string>设备尚未就绪</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72756e6e696e672e626f6479</key>
@@ -418,17 +418,17 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e756e617661696c61626c65</key>
 	<string>应用位于当前位置时，无法启用登录时启动。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e696e76616c6964</key>
-	<string>enter your name as plain text.</string>
+	<string>以纯文本形式输入你的姓名。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564</key>
-	<string>enter the name you want your journal to use.</string>
+	<string>输入你希望 journal 使用的姓名。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70</key>
-	<string>your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.</string>
+	<string>你的 journal 会在摘要和转写中使用它，也用它来分辨哪一个是你的声音。你可以随时在设置中更改。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c</key>
-	<string>your name</string>
+	<string>你的姓名</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65</key>
 	<string>我们在这台 mac 上创建你的 journal</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572</key>
-	<string>first name, or what you go by</string>
+	<string>名字，或平时大家对你的称呼</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d6163</key>
 	<string>在这台 mac 上</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d61632e6465736372697074696f6e</key>

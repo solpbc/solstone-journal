@@ -8666,14 +8666,14 @@ journal.window.network.device.delivery.attention.source = { $source }: il tuo di
 journal.window.network.device.details.heading = dettagli
 journal.window.network.device.fact.paired = abbinato
 journal.window.network.device.fact.type = tipo
-journal.window.network.device.forgetting = rimozione dalla memoria in corso…
+journal.window.network.device.forgetting = dimenticanza in corso…
 journal.window.network.device.label.saved = salvato.
 journal.window.network.device.label.saving = salvataggio in corso…
 journal.window.network.device.name.heading = nome
 journal.window.network.device.not.found = questo dispositivo non è più abbinato al tuo diario.
 journal.window.network.device.remove.heading = rimuovi dal tuo diario
 journal.window.network.device.security.body = l'app di solstone su { $device } usa la versione { $installed }, in cui manca una correzione di sicurezza. aggiornala alla { $fixed_in } o successiva.
-journal.window.network.device.security.body.no.version = l'app di solstone su { $device } non ha una correzione di sicurezza. aggiornala alla { $fixed_in } o successiva.
+journal.window.network.device.security.body.no.version = all'app di solstone su { $device } manca una correzione di sicurezza. aggiornala alla { $fixed_in } o successiva.
 journal.window.network.device.security.recovery = { $kind ->
     [mac] aggiorna l'app di solstone su quel mac per rimuovere questo avviso.
     [iphone] aggiorna l'app di solstone su quell'iphone per rimuovere questo avviso.
@@ -8692,7 +8692,7 @@ journal.window.network.reach.bar.hosted = raggiungibile da ovunque · rete priva
 journal.window.network.reach.bar.local = raggiungibile sulla tua rete
 journal.window.network.reach.bar.settings = impostazioni di connessione
 journal.window.sources.bluesky.confirm.est.gloss = la cronologia meno recente viene elaborata dalla più recente e cede il passo al lavoro di oggi del diario. puoi metterla in pausa in stato.
-journal.window.sources.bluesky.confirm.est.unknown.gloss = il tuo diario conterà segmenti, giorni e pensieri mentre legge la cronologia dell'account. la cronologia meno recente cede il passo al lavoro di oggi e può essere messa in pausa in stato.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = il tuo diario conterà segmenti, giorni e ragionamenti mentre legge la cronologia dell'account. la cronologia meno recente cede il passo al lavoro di oggi e può essere messa in pausa in stato.
 journal.window.sources.bluesky.err.storage = non è stato possibile salvare questo nel tuo diario. controlla che il tuo diario abbia spazio libero e riprova.
 journal.window.sources.bluesky.row.action.choose = scegli che cosa entra
 journal.window.sources.bluesky.row.setting.up = accesso effettuato come { $account }. scegli che cosa entra prima che venga salvato qualcosa.
@@ -8701,7 +8701,7 @@ journal.window.sources.folders.photos.estimate.gloss.two = i giorni meno recenti
 journal.window.sources.lunchmoney.back = cambia conti
 journal.window.sources.lunchmoney.backfill.incomplete = la cronologia precedente è ancora in attesa di entrare. il tuo diario riprenderà da dove si era interrotto al prossimo controllo, oppure puoi controllare ora.
 journal.window.sources.lunchmoney.developers.link = apri la pagina per sviluppatori in Lunch Money
-journal.window.sources.lunchmoney.error.expired = questa sessione di configurazione iniziale è scaduta. inserisci di nuovo il tuo token per continuare.
+journal.window.sources.lunchmoney.error.expired = questa sessione di configurazione è scaduta. inserisci di nuovo il tuo token per continuare.
 journal.window.sources.lunchmoney.error.timeout = Lunch Money ha impiegato troppo tempo a rispondere. riprova tra un momento.
 journal.window.sources.lunchmoney.estimate.approx = stima approssimativa basata su un campione di un budget grande.
 journal.window.sources.lunchmoney.estimate.count = { $quantity ->
@@ -8716,21 +8716,21 @@ journal.window.sources.lunchmoney.estimate.span = { $quantity ->
     [many] { $count } di transazioni (da { $oldest } a { $newest })
    *[other] { $count } transazioni (da { $oldest } a { $newest })
 }
-journal.window.sources.lunchmoney.estimate.unknown = questo budget è abbastanza grande che il tuo diario non ha potuto stimare questa scelta da un campione. puoi comunque avviare la sincronizzazione e il tuo diario farà entrare la cronologia dalla più recente.
+journal.window.sources.lunchmoney.estimate.unknown = questo budget è così grande che il tuo diario non ha potuto stimare questa scelta da un campione. puoi comunque avviare la sincronizzazione e il tuo diario farà entrare la cronologia dalla più recente.
 journal.window.sources.lunchmoney.estimate.zero = niente di nuovo da far entrare da questi conti.
-journal.window.sources.lunchmoney.estimating = controllo dei conti selezionati in corso…
+journal.window.sources.lunchmoney.estimating = controllo dei conti selezionati in corso...
 journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
-    [one] controllo del { $year } in corso… 1 transazione trovata finora
-    [many] controllo del { $year } in corso… { $count } di transazioni trovate finora
-   *[other] controllo del { $year } in corso… { $count } transazioni trovate finora
+    [one] controllo del { $year } in corso... 1 transazione trovata finora
+    [many] controllo del { $year } in corso... { $count } di transazioni trovate finora
+   *[other] controllo del { $year } in corso... { $count } transazioni trovate finora
 }
 journal.window.sources.lunchmoney.inactive = inattivo
-journal.window.sources.lunchmoney.syncing = importazione delle transazioni in corso…
-journal.window.sources.lunchmoney.syncing.checking = controllo delle modifiche recenti in corso…
+journal.window.sources.lunchmoney.syncing = importazione delle transazioni in corso...
+journal.window.sources.lunchmoney.syncing.checking = controllo delle modifiche recenti in corso...
 journal.window.sources.lunchmoney.syncing.year = { $quantity ->
-    [one] importazione del { $year } in corso (1 transazione finora)…
-    [many] importazione del { $year } in corso ({ $count } di transazioni finora)…
-   *[other] importazione del { $year } in corso ({ $count } transazioni finora)…
+    [one] importazione del { $year } in corso (1 transazione finora)...
+    [many] importazione del { $year } in corso ({ $count } di transazioni finora)...
+   *[other] importazione del { $year } in corso ({ $count } transazioni finora)...
 }
 journal.window.sources.photos.estimate.gloss2 = i giorni meno recenti vengono elaborati dai più recenti, dopo i giorni recenti. puoi mettere in pausa o riprendere la cronologia meno recente quando vuoi in stato.
 journal.window.sources.source.or.date.unit.label.other = altre fonti

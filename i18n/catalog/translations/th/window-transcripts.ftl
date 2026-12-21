@@ -4731,5 +4731,5 @@ journal.window.notifications.kind.security = ความปลอดภัย
 journal.window.transcripts.browse.entries.count = { $quantity ->
     *[other] { $count } รายการ
 }
-journal.window.transcripts.glow.delete.part.tapped = โน้ตที่แตะเลือก
-journal.window.transcripts.glow.tapped.label = แตะเลือก
+journal.window.transcripts.glow.delete.part.tapped = โน้ตที่แตะ
+journal.window.transcripts.glow.tapped.label = โน้ตที่แตะ

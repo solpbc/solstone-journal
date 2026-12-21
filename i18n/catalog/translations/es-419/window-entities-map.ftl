@@ -755,17 +755,17 @@ journal.window.entities.list.selected.count = { $selected_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
-    } seleccionada
+    } en la selección
     [many] { $selected } de { $total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
-    } seleccionadas
+    } en la selección
    *[other] { $selected } de { $total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
-    } seleccionadas
+    } en la selección
 }
 
 journal.window.entities.list.sort.name = por nombre

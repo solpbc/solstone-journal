@@ -4881,7 +4881,7 @@ journal.window.view.memories.description = మీ జర్నల్‌లోన
 journal.window.view.memories.label = జ్ఞాపకాలు
 journal.window.view.memories.source = మీ పరికరాలు, దిగుమతుల నుండి
 
-journal.window.home.visible.text.say.something.next = . ఏదైనా చెప్పండి, తర్వాత దానిలో కనిపిస్తుంది.
+journal.window.home.visible.text.say.something.next = . ఏదైనా చెప్పండి, తర్వాతి దానిలో కనిపిస్తుంది.
 journal.window.items.error.more = మరిన్ని అంశాలను లోడ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.window.search.glow.modality.tapped = ట్యాప్ చేసినవి
 journal.window.shared.app.label.disable = డిసేబుల్ చేయండి

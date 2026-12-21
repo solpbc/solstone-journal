@@ -4729,7 +4729,7 @@ journal.window.health.glance.devices.security = { $quantity ->
 journal.window.health.status.not.adding = 未在添加
 journal.window.notifications.kind.security = 安全
 journal.window.transcripts.browse.entries.count = { $quantity ->
-   *[other] { $count } 条
+   *[other] { $count } 个条目
 }
-journal.window.transcripts.glow.delete.part.tapped = 点选的笔记
-journal.window.transcripts.glow.tapped.label = 点选
+journal.window.transcripts.glow.delete.part.tapped = 轻点的笔记
+journal.window.transcripts.glow.tapped.label = 轻点

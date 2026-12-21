@@ -8090,8 +8090,8 @@ journal.window.atmosphere.withdraw.name.receipt = @{ $handle } a été retiré d
 
 journal.window.devices.inspect.aria = examiner { $device }
 journal.window.devices.security.update.needed = mise à jour de sécurité nécessaire
-journal.window.devices.security.version.running = version { $installed } · mettre à jour vers { $fixed_in } ou ultérieure
-journal.window.devices.security.version.target = mettre à jour vers { $fixed_in } ou ultérieure
+journal.window.devices.security.version.running = version { $installed } · mettre à jour vers la version { $fixed_in } ou ultérieure
+journal.window.devices.security.version.target = mettre à jour vers la version { $fixed_in } ou ultérieure
 journal.window.network.device.alerts.label = alertes
 journal.window.network.device.alerts.manage = gérer dans les paramètres
 journal.window.network.device.alerts.registered = enregistré

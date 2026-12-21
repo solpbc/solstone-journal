@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479</key>
-	<string>couldn't open Terminal. try again.</string>
+	<string>Terminal नहीं खुल सका। फिर कोशिश करें।</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7465726d696e616c2e6d697373696e67</key>
-	<string>couldn't find Terminal on this mac.</string>
+	<string>इस Mac पर Terminal नहीं मिला।</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7469746c65</key>
 	<string>एडमिन टर्मिनल नहीं खुल सका</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6d656e752e6974656d2e7469746c65</key>
@@ -77,11 +77,11 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e737461747573</key>
 	<string>स्थिति ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e686f6d65</key>
-	<string>this mac</string>
+	<string>यह Mac</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e6c6f63616c</key>
-	<string>local network</string>
+	<string>लोकल नेटवर्क</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e626f6479</key>
-	<string>couldn't load your devices right now. try again shortly.</string>
+	<string>आपके डिवाइस अभी लोड नहीं हो सके। थोड़ी देर में फिर कोशिश करें।</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e7469746c65</key>
 	<string>डिवाइस तैयार नहीं हैं</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72756e6e696e672e626f6479</key>
@@ -418,17 +418,17 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e756e617661696c61626c65</key>
 	<string>ऐप इस जगह से लॉग इन पर शुरू नहीं हो सकता।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e696e76616c6964</key>
-	<string>enter your name as plain text.</string>
+	<string>अपना नाम सामान्य टेक्स्ट में लिखें।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564</key>
-	<string>enter the name you want your journal to use.</string>
+	<string>वह नाम लिखें जिसे आपका जर्नल इस्तेमाल करे।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70</key>
-	<string>your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.</string>
+	<string>आपका जर्नल इसका इस्तेमाल सार और बातचीत के टेक्स्ट में, और यह पहचानने के लिए करता है कि कौन-सी आवाज़ आपकी है। इसे सेटिंग्स में कभी भी बदला जा सकता है।</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c</key>
-	<string>your name</string>
+	<string>आपका नाम</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65</key>
 	<string>आइए, इस Mac पर आपका जर्नल बनाएँ</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572</key>
-	<string>first name, or what you go by</string>
+	<string>पहला नाम, या आपका प्रचलित नाम</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d6163</key>
 	<string>इस Mac पर</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d61632e6465736372697074696f6e</key>

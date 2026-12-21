@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479</key>
-	<string>couldn't open Terminal. try again.</string>
+	<string>Terminal తెరవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7465726d696e616c2e6d697373696e67</key>
-	<string>couldn't find Terminal on this mac.</string>
+	<string>ఈ macలో Terminal కనిపించలేదు.</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7469746c65</key>
 	<string>అడ్మిన్ టర్మినల్ తెరవలేకపోయింది</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6d656e752e6974656d2e7469746c65</key>
@@ -77,11 +77,11 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e737461747573</key>
 	<string>స్థితి ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e686f6d65</key>
-	<string>this mac</string>
+	<string>ఈ mac</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e6c6f63616c</key>
-	<string>local network</string>
+	<string>లోకల్ నెట్‌వర్క్</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e626f6479</key>
-	<string>couldn't load your devices right now. try again shortly.</string>
+	<string>ప్రస్తుతం మీ పరికరాలను లోడ్ చేయడం సాధ్యం కాలేదు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e7469746c65</key>
 	<string>పరికరాలు సిద్ధంగా లేవు</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72756e6e696e672e626f6479</key>
@@ -418,17 +418,17 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e756e617661696c61626c65</key>
 	<string>ఈ యాప్ లొకేషన్ నుండి లాగిన్ వద్ద స్టార్ట్ అందుబాటులో లేదు.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e696e76616c6964</key>
-	<string>enter your name as plain text.</string>
+	<string>మీ పేరును సాధారణ వచనంగా నమోదు చేయండి.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564</key>
-	<string>enter the name you want your journal to use.</string>
+	<string>మీ జర్నల్ వాడాల్సిన పేరును నమోదు చేయండి.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70</key>
-	<string>your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.</string>
+	<string>మీ జర్నల్ దీన్ని సారాంశాలు, ట్రాన్స్క్రిప్ట్‌లలో, ఏ గొంతు మీదో గుర్తించడానికి వాడుతుంది. సెట్టింగ్‌లలో దీన్ని ఎప్పుడైనా మార్చవచ్చు.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c</key>
-	<string>your name</string>
+	<string>మీ పేరు</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65</key>
 	<string>ఈ mac లో మీ జర్నల్‌ను సృష్టిద్దాం</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572</key>
-	<string>first name, or what you go by</string>
+	<string>మొదటి పేరు, లేదా మిమ్మల్ని పిలిచే పేరు</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d6163</key>
 	<string>ఈ mac లో</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d61632e6465736372697074696f6e</key>

@@ -5663,7 +5663,7 @@ journal.window.health.glance.devices.security = { $quantity ->
     [many] l’app solstone sur { $count } d’appareils a besoin d’une mise à jour de sécurité : { $devices }.
    *[other] l’app solstone sur { $count } appareils a besoin d’une mise à jour de sécurité : { $devices }.
 }
-journal.window.health.status.not.adding = aucun ajout
+journal.window.health.status.not.adding = pas d’ajout en cours
 journal.window.notifications.kind.security = sécurité
 journal.window.transcripts.browse.entries.count = { $quantity ->
     [one] { $count } entrée

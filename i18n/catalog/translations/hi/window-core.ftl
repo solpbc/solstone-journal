@@ -2390,8 +2390,8 @@ journal.window.home.status.device.quiet = { $device } · { $age } से कु�
 journal.window.home.status.device.turned.away = { $device } · अपलोड स्वीकार नहीं हुए
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-    [one] { $count } डिवाइस से अभी कुछ नहीं जुड़ा
-   *[other] { $count } डिवाइसों से अभी कुछ नहीं जुड़ा
+    [one] { $count } डिवाइस से अभी तक कुछ नहीं जोड़ा गया
+   *[other] { $count } डिवाइसों से अभी तक कुछ नहीं जोड़ा गया
 }
 
 journal.window.home.status.devices.none = अभी तक किसी डिवाइस की जोड़ी नहीं बनी है।

@@ -8444,7 +8444,7 @@ journal.window.atmosphere.withdraw.name.confirm.title = @{ $handle } dauerhaft a
 journal.window.atmosphere.withdraw.name.receipt = @{ $handle } wurde aus dem DNS entfernt und dauerhaft stillgelegt. deine Server-, Journal- und Diensteportal-Einstellungen wurden nicht geändert.
 
 journal.window.devices.inspect.aria = { $device } ansehen
-journal.window.devices.security.update.needed = Sicherheitsupdate nötig
+journal.window.devices.security.update.needed = Sicherheitsaktualisierung nötig
 journal.window.devices.security.version.running = läuft mit { $installed } · auf { $fixed_in } oder neuer aktualisieren
 journal.window.devices.security.version.target = auf { $fixed_in } oder neuer aktualisieren
 journal.window.network.device.alerts.label = Hinweise

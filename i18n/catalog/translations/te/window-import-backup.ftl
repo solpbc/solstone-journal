@@ -2392,7 +2392,7 @@ journal.window.import.guide.apple.health.line11 = దిగుమతి చే�
 
 journal.window.import.guide.apple.health.line13 = ఈ దిగుమతి వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె స్పందన రేటు, ఇతర కొలతలు, అడుగులు, దూరం వంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు వంటి నమోదులను చదువుతుంది. ఎగుమతులో మిగతావి దిగుమతి కావు. వదిలేసిన నమోదు రకాలు సారాంశంలో కనిపిస్తాయి. దిగుమతి అయిన డేటా మీ జర్నల్ ఫోల్డర్‌లో ఉంటుంది. ఫోల్డర్‌తో పాటు అది కాపీ అవుతుంది. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటుంది. దిగుమతి తర్వాత ఎగుమతి ఫైల్‌ను ఉంచదు.
 
-journal.window.import.guide.apple.health.line15 = అదే ఎగుమతిని మళ్ళీ దిగుమతి చేస్తే మీరు తొలగించినది మాత్రమే తిరిగి వస్తుంది; కొత్త ఎగుమతి కొత్తవాటిని కూడా చేరుస్తుంది. శరీరం వ్యూలో మీరు దాచిన రోజు దాగే ఉంటుంది.
+journal.window.import.guide.apple.health.line15 = అదే ఎగుమతిని మళ్ళీ దిగుమతి చేస్తే మీరు తొలగించినది మాత్రమే తిరిగి వస్తుంది; కొత్త ఎగుమతి కొత్తవాటిని కూడా చేరుస్తుంది. శరీరం వ్యూలో మీరు దాచిన రోజు దాగి ఉంటుంది.
 
 journal.window.import.guide.apple.health.line3 = మీ iphoneలో { $slot1 } యాప్ తెరవండి
 
@@ -2693,7 +2693,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = ఇది తుడిచివేయబడలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = శరీరం వ్యూలో మీరు దాచిన రోజు మళ్ళీ దిగుమతి చేసినా సింక్ చేసినా దాగే ఉంటుంది.
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = శరీరం వ్యూలో మీరు దాచిన రోజు మళ్ళీ దిగుమతి చేసినా సింక్ చేసినా దాగి ఉంటుంది.
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ఇది ఇంకా దిగుమతి అవుతోంది, కాబట్టి తరలించబడలేదు. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -3372,8 +3372,8 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 journal.window.import.response.apple.insufficient.space = ఈ దిగుమతికి దాదాపు{ $slot1 }{ $need }{ $slot2 }ఖాళీ కావాలి, ఈ డిస్క్‌లో{ $slot3 }{ $free }{ $slot4 }ఖాళీ ఉంది, సిస్టమ్ చెప్పినట్టు. దాదాపు{ $slot5 }{ $difference } ఖాళీ చేసి, తర్వాత దాన్ని స్టార్ట్ చేయండి.
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-    [one] 1 HEIC ఫోటోను మినహాయించాం. HEIC ఫోటోలను చేర్చడానికి మీ iphone, ipad లేదా macలోని solstone యాప్ ద్వారా ఫోల్డర్‌ను దిగుమతి చేయండి.
-   *[other] { $count } HEIC ఫోటోలను మినహాయించాం. HEIC ఫోటోలను చేర్చడానికి మీ iphone, ipad లేదా macలోని solstone యాప్ ద్వారా ఫోల్డర్‌ను దిగుమతి చేయండి.
+    [one] 1 HEIC ఫోటో మినహాయించబడింది. HEIC ఫోటోలను చేర్చడానికి మీ iphone, ipad లేదా macలోని solstone యాప్ ద్వారా ఫోల్డర్‌ను దిగుమతి చేయండి.
+   *[other] { $count } HEIC ఫోటోలు మినహాయించబడ్డాయి. HEIC ఫోటోలను చేర్చడానికి మీ iphone, ipad లేదా macలోని solstone యాప్ ద్వారా ఫోల్డర్‌ను దిగుమతి చేయండి.
 }
 
 journal.window.import.response.error.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
@@ -4507,13 +4507,13 @@ journal.window.stored.body.summary.strava.kept.filed =
     }
 
 journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
-    [one] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్నందున 1 వ్యాయామాన్ని ఉన్న చోటే ఉంచాము.
-   *[other] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్నందున { $count } వ్యాయామాలను ఉన్న చోటే ఉంచాము.
+    [one] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్నందున 1 వ్యాయామం ఉన్న చోటే ఉండిపోయింది.
+   *[other] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్నందున { $count } వ్యాయామాలు ఉన్న చోటే ఉండిపోయాయి.
 }
 
 journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
-    [one] దాని రోజున కార్యకలాపాల వ్యూలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది, అందువల్ల 1 వ్యాయామాన్ని ఉన్న చోటే ఉంచాము. మళ్ళీ దిగుమతి చేస్తే మరోసారి ప్రయత్నిస్తుంది.
-   *[other] వాటి రోజున కార్యకలాపాల వ్యూలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది, అందువల్ల { $count } వ్యాయామాలను ఉన్న చోటే ఉంచాము. మళ్ళీ దిగుమతి చేస్తే మరోసారి ప్రయత్నిస్తుంది.
+    [one] దాని రోజున కార్యకలాపాల వ్యూలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది, అందువల్ల 1 వ్యాయామం ఉన్న చోటే ఉండిపోయింది. మళ్ళీ దిగుమతి చేస్తే మరోసారి ప్రయత్నిస్తుంది.
+   *[other] వాటి రోజున కార్యకలాపాల వ్యూలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది, అందువల్ల { $count } వ్యాయామాలు ఉన్న చోటే ఉండిపోయాయి. మళ్ళీ దిగుమతి చేస్తే మరోసారి ప్రయత్నిస్తుంది.
 }
 
 journal.window.stored.body.summary.strava.listed.moved =

@@ -706,7 +706,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = hai nascosto i
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = è ancora nel tuo diario, e resta nascosto quando lo importi o lo sincronizzi di nuovo.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la ricerca e la vista delle attività lo escludono, e gli agenti connessi non possono accedervi. con esso resta nascosta anche la notte che inizia quel giorno, anche dopo mezzanotte.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la ricerca e la vista delle attività lo escludono, e gli agenti connessi non possono raggiungerlo. con esso resta nascosta anche la notte che inizia quel giorno, anche dopo mezzanotte.
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = mostra di nuovo questo giorno
 

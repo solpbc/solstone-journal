@@ -2225,7 +2225,7 @@ journal.window.home.status.device.quiet = { $device } · ไม่ได้ส�
 journal.window.home.status.device.turned.away = { $device } · การอัปโหลดถูกปฏิเสธ
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-    *[other] อุปกรณ์ { $count } เครื่องที่ยังไม่มีข้อมูลเพิ่มเติม
+    *[other] อุปกรณ์ { $count } เครื่องที่ยังไม่ได้เพิ่มข้อมูล
 }
 
 journal.window.home.status.devices.none = ยังไม่มีอุปกรณ์ที่จับคู่
@@ -4574,7 +4574,7 @@ journal.window.view.memories.source = จากอุปกรณ์และร
 
 journal.window.home.visible.text.say.something.next =  ลองพูดอะไรสักอย่าง แล้วจะแสดงในรอบถัดไป
 journal.window.items.error.more = โหลดรายการเพิ่มเติมไม่ได้ ลองอีกครั้ง
-journal.window.search.glow.modality.tapped = แตะเลือก
+journal.window.search.glow.modality.tapped = โน้ตที่แตะ
 journal.window.shared.app.label.disable = ปิดใช้งาน
 journal.window.shared.import.item.source.apple.journal = Apple Journal
 journal.window.shared.import.item.source.apple.notes = Apple Notes

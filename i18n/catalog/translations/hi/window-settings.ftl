@@ -4370,8 +4370,8 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 journal.window.sources.devices.scope.generic = उस डिवाइस पर solstone ऐप में बदलें कि क्या साझा किया जाए।
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-    [one] { $count } डिवाइस से अभी कुछ नहीं जुड़ा
-   *[other] { $count } डिवाइसों से अभी कुछ नहीं जुड़ा
+    [one] { $count } डिवाइस से अभी तक कुछ नहीं जोड़ा गया
+   *[other] { $count } डिवाइसों से अभी तक कुछ नहीं जोड़ा गया
 }
 
 journal.window.sources.discovery.device.active = { $devices } पर इस्तेमाल में

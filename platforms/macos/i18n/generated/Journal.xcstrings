@@ -6,7 +6,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't open Terminal. try again."
+            "value": "Terminal konnte nicht geöffnet werden. versuch es noch einmal."
           }
         },
         "en-US": {
@@ -18,49 +18,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't open Terminal. try again."
+            "value": "no se pudo abrir Terminal. vuelve a intentarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't open Terminal. try again."
+            "value": "impossible d’ouvrir Terminal. réessaie."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't open Terminal. try again."
+            "value": "Terminal नहीं खुल सका। फिर कोशिश करें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't open Terminal. try again."
+            "value": "non è stato possibile aprire Terminale. riprova."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't open Terminal. try again."
+            "value": "Terminal ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't open Terminal. try again."
+            "value": "Terminal తెరవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't open Terminal. try again."
+            "value": "เปิด Terminal ไม่ได้ ลองอีกครั้ง"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't open Terminal. try again."
+            "value": "无法打开“终端”。重试。"
           }
         }
       }
@@ -70,7 +70,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't find Terminal on this mac."
+            "value": "Terminal wurde auf diesem Mac nicht gefunden."
           }
         },
         "en-US": {
@@ -82,49 +82,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't find Terminal on this mac."
+            "value": "no se pudo encontrar Terminal en esta mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't find Terminal on this mac."
+            "value": "Terminal est introuvable sur ce mac."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't find Terminal on this mac."
+            "value": "इस Mac पर Terminal नहीं मिला।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't find Terminal on this mac."
+            "value": "non è stato possibile trovare Terminale su questo mac."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't find Terminal on this mac."
+            "value": "ဤ mac ပေါ်တွင် Terminal ကို ရှာမတွေ့ပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't find Terminal on this mac."
+            "value": "ఈ macలో Terminal కనిపించలేదు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't find Terminal on this mac."
+            "value": "ไม่พบ Terminal บน mac เครื่องนี้"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't find Terminal on this mac."
+            "value": "在这台 mac 上找不到“终端”。"
           }
         }
       }
@@ -2374,7 +2374,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "this mac"
+            "value": "dieser Mac"
           }
         },
         "en-US": {
@@ -2386,49 +2386,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "this mac"
+            "value": "esta mac"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "this mac"
+            "value": "ce mac"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "this mac"
+            "value": "यह Mac"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "this mac"
+            "value": "questo mac"
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "this mac"
+            "value": "ဤ mac"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "this mac"
+            "value": "ఈ mac"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "this mac"
+            "value": "mac เครื่องนี้"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "this mac"
+            "value": "这台 mac"
           }
         }
       }
@@ -2438,7 +2438,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "local network"
+            "value": "lokales Netzwerk"
           }
         },
         "en-US": {
@@ -2450,49 +2450,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "local network"
+            "value": "red local"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "local network"
+            "value": "réseau local"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "local network"
+            "value": "लोकल नेटवर्क"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "local network"
+            "value": "rete locale"
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "local network"
+            "value": "စက်တွင်း ကွန်ရက်"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "local network"
+            "value": "లోకల్ నెట్‌వర్క్"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "local network"
+            "value": "เครือข่ายภายใน"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "local network"
+            "value": "局域网"
           }
         }
       }
@@ -2502,7 +2502,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't load your devices right now. try again shortly."
+            "value": "deine Geräte konnten gerade nicht geladen werden. versuch es gleich noch einmal."
           }
         },
         "en-US": {
@@ -2514,49 +2514,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't load your devices right now. try again shortly."
+            "value": "no se pudieron cargar tus dispositivos en este momento. vuelve a intentarlo en unos instantes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't load your devices right now. try again shortly."
+            "value": "impossible de charger tes appareils pour l’instant. réessaie dans un instant."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't load your devices right now. try again shortly."
+            "value": "आपके डिवाइस अभी लोड नहीं हो सके। थोड़ी देर में फिर कोशिश करें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't load your devices right now. try again shortly."
+            "value": "non è stato possibile caricare i tuoi dispositivi in questo momento. riprova tra poco."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't load your devices right now. try again shortly."
+            "value": "သင့်စက်များကို ယခု ဖွင့်မရပါ။ ခဏနေပြီး ထပ်စမ်းပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't load your devices right now. try again shortly."
+            "value": "ప్రస్తుతం మీ పరికరాలను లోడ్ చేయడం సాధ్యం కాలేదు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't load your devices right now. try again shortly."
+            "value": "ตอนนี้โหลดอุปกรณ์ของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't load your devices right now. try again shortly."
+            "value": "目前无法加载你的设备。稍后重试。"
           }
         }
       }
@@ -13538,7 +13538,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter your name as plain text."
+            "value": "gib deinen Namen als Klartext ein."
           }
         },
         "en-US": {
@@ -13550,49 +13550,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter your name as plain text."
+            "value": "escribe tu nombre como texto sin formato."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter your name as plain text."
+            "value": "saisis ton nom en texte brut."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter your name as plain text."
+            "value": "अपना नाम सामान्य टेक्स्ट में लिखें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter your name as plain text."
+            "value": "inserisci il tuo nome come testo semplice."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter your name as plain text."
+            "value": "သင့်အမည်ကို ရိုးရိုးစာသားအဖြစ် ထည့်ပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter your name as plain text."
+            "value": "మీ పేరును సాధారణ వచనంగా నమోదు చేయండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter your name as plain text."
+            "value": "ป้อนชื่อของคุณเป็นข้อความธรรมดา"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter your name as plain text."
+            "value": "以纯文本形式输入你的姓名。"
           }
         }
       }
@@ -13602,7 +13602,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter the name you want your journal to use."
+            "value": "gib den Namen ein, den dein Journal verwenden soll."
           }
         },
         "en-US": {
@@ -13614,49 +13614,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter the name you want your journal to use."
+            "value": "escribe el nombre que quieres que use tu diario."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter the name you want your journal to use."
+            "value": "saisis le nom que tu veux que ton journal utilise."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter the name you want your journal to use."
+            "value": "वह नाम लिखें जिसे आपका जर्नल इस्तेमाल करे।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter the name you want your journal to use."
+            "value": "inserisci il nome che vuoi che il tuo diario usi."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter the name you want your journal to use."
+            "value": "သင့်ဂျာနယ်တွင် အသုံးပြုစေလိုသည့် အမည်ကို ထည့်ပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter the name you want your journal to use."
+            "value": "మీ జర్నల్ వాడాల్సిన పేరును నమోదు చేయండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter the name you want your journal to use."
+            "value": "ป้อนชื่อที่ต้องการให้ journal ของคุณใช้"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "enter the name you want your journal to use."
+            "value": "输入你希望 journal 使用的姓名。"
           }
         }
       }
@@ -13666,7 +13666,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            "value": "dein Journal verwendet das in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst es jederzeit in den Einstellungen ändern."
           }
         },
         "en-US": {
@@ -13678,49 +13678,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            "value": "tu diario lo usa en resúmenes y transcripciones, y para saber qué voz es la tuya. puedes cambiarlo en cualquier momento en configuración."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            "value": "ton journal l’utilise dans les résumés et les transcriptions, et pour reconnaître ta voix. tu peux le modifier à tout moment dans les paramètres."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            "value": "आपका जर्नल इसका इस्तेमाल सार और बातचीत के टेक्स्ट में, और यह पहचानने के लिए करता है कि कौन-सी आवाज़ आपकी है। इसे सेटिंग्स में कभी भी बदला जा सकता है।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            "value": "il tuo diario lo usa nei riepiloghi e nelle trascrizioni, e per capire qual è la tua voce. puoi cambiarlo in qualsiasi momento nelle impostazioni."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            "value": "သင့်ဂျာနယ်သည် ဤအမည်ကို အနှစ်ချုပ်များနှင့် အသံမှ ကူးထားသည့်စာများတွင် သုံးသလို မည်သည့်အသံသည် သင့်အသံဖြစ်ကြောင်း ခွဲခြားရန်လည်း သုံးသည်။ ဆက်တင်များတွင် အချိန်မရွေး ပြောင်းနိုင်သည်။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            "value": "మీ జర్నల్ దీన్ని సారాంశాలు, ట్రాన్స్క్రిప్ట్‌లలో, ఏ గొంతు మీదో గుర్తించడానికి వాడుతుంది. సెట్టింగ్‌లలో దీన్ని ఎప్పుడైనా మార్చవచ్చు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            "value": "journal ของคุณใช้ชื่อนี้ในสรุปและข้อความถอดเสียง และเพื่อแยกแยะว่าเสียงไหนเป็นเสียงของคุณ คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            "value": "你的 journal 会在摘要和转写中使用它，也用它来分辨哪一个是你的声音。你可以随时在设置中更改。"
           }
         }
       }
@@ -13730,7 +13730,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "your name"
+            "value": "dein Name"
           }
         },
         "en-US": {
@@ -13742,49 +13742,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "your name"
+            "value": "tu nombre"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "your name"
+            "value": "ton nom"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "your name"
+            "value": "आपका नाम"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "your name"
+            "value": "il tuo nome"
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "your name"
+            "value": "သင့်အမည်"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "your name"
+            "value": "మీ పేరు"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "your name"
+            "value": "ชื่อของคุณ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "your name"
+            "value": "你的姓名"
           }
         }
       }
@@ -13858,7 +13858,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "first name, or what you go by"
+            "value": "Vorname oder Name, mit dem man dich nennt"
           }
         },
         "en-US": {
@@ -13870,49 +13870,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "first name, or what you go by"
+            "value": "nombre de pila o cómo te llaman"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "first name, or what you go by"
+            "value": "prénom, ou nom d’usage"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "first name, or what you go by"
+            "value": "पहला नाम, या आपका प्रचलित नाम"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "first name, or what you go by"
+            "value": "nome, o come preferisci che ti chiamino"
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "first name, or what you go by"
+            "value": "ရှေ့အမည် သို့မဟုတ် သင့်ကို ခေါ်သည့် အမည်"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "first name, or what you go by"
+            "value": "మొదటి పేరు, లేదా మిమ్మల్ని పిలిచే పేరు"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "first name, or what you go by"
+            "value": "ชื่อจริง หรือชื่อที่คุณใช้เรียก"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "first name, or what you go by"
+            "value": "名字，或平时大家对你的称呼"
           }
         }
       }

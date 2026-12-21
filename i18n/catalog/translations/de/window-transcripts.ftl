@@ -5194,11 +5194,11 @@ journal.window.transcripts.transaction.summary = generierte Zusammenfassung
 journal.window.transcripts.transaction.waiting = dein Journal hat diese Buchungen noch nicht zusammengefasst.
 
 journal.window.health.action.pause.backfill.save.failed = diese Einstellung konnte gerade nicht gespeichert werden.
-journal.window.health.glance.device.security = die solstone-App auf { $device } braucht ein Sicherheitsupdate.
+journal.window.health.glance.device.security = die solstone-App auf { $device } braucht eine Sicherheitsaktualisierung.
 journal.window.health.glance.devices.inspect = Gerät ansehen
 journal.window.health.glance.devices.security = { $quantity ->
-    [one] die solstone-App auf 1 Gerät braucht ein Sicherheitsupdate: { $devices }.
-   *[other] die solstone-App auf { $count } Geräten braucht ein Sicherheitsupdate: { $devices }.
+    [one] die solstone-App auf 1 Gerät braucht eine Sicherheitsaktualisierung: { $devices }.
+   *[other] die solstone-App auf { $count } Geräten braucht eine Sicherheitsaktualisierung: { $devices }.
 }
 journal.window.health.status.not.adding = fügt nichts hinzu
 journal.window.notifications.kind.security = Sicherheit

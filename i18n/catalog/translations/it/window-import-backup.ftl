@@ -1254,7 +1254,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = la chia
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = il servizio di rete privata non è disponibile adesso. riprova tra poco.
 
-journal.window.handoff.spl.outcome.guidance.revoked = il consenso non è stato concesso. avvia una nuova configurazione iniziale quando vuoi.
+journal.window.handoff.spl.outcome.guidance.revoked = il consenso non è stato concesso. avvia una nuova configurazione quando vuoi.
 
 journal.window.handoff.spl.private.link.already.enabled.detail = la tua rete privata è già attiva
 
@@ -1300,7 +1300,7 @@ journal.window.import.body.facet.apple.ask.named = vuoi archiviare i tuoi allena
 
 journal.window.import.body.facet.apple.ask.unmute = la tua faccetta del corpo è silenziata. vuoi riattivarla per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
-journal.window.import.body.facet.apple.files.named = questo archivia tutto ciò che è in questa esportazione sotto { $facet_name }, compreso ciò che è già nella vista delle attività. l'anteprima indica quanti elementi, al massimo, potrebbero spostarsi.
+journal.window.import.body.facet.apple.files.named = questo archivia tutto ciò che è in questa esportazione sotto { $facet_name }, compreso ciò che è già nella vista delle attività. l'anteprima indica quanti, al massimo, potrebbero spostarsi.
 
 journal.window.import.body.facet.apple.no.means = se dici no, i nuovi allenamenti e il sonno non compaiono nella vista delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e la vista del corpo li mostrano comunque.
 
@@ -3709,7 +3709,7 @@ journal.window.stored.body.summary.strava.facet.chosen.none = non hai scelto nes
 
 journal.window.stored.body.summary.strava.facet.default = i nuovi allenamenti sono archiviati sotto la faccetta { $facet }, quella che hai scelto per le importazioni da Strava.
 
-journal.window.stored.body.summary.strava.facet.unset = i nuovi allenamenti non hanno una faccetta, perché non ne è stata scelta una per questa importazione e non ne è impostata una per le importazioni da Strava, oppure quella impostata è disattivata o assente: un allenamento senza faccetta non è in elenco nella vista delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e la vista del corpo lo mostrano ancora.
+journal.window.stored.body.summary.strava.facet.unset = i nuovi allenamenti non hanno una faccetta, perché non ne è stata scelta una per questa importazione e non ne è impostata una per le importazioni da Strava, oppure quella impostata è silenziata o assente: un allenamento senza faccetta non è in elenco nella vista delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e la vista del corpo lo mostrano ancora.
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
     [one] 1 allenamento è ora archiviato sotto { $facet }.

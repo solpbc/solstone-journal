@@ -80,7 +80,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e6e6f2e726561736f6e = il dia
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e72756e = non è stato possibile eseguire { "solstone journal" }: { $error }
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e72756e2e6661696c6564 = couldn't run the journal command. try again.
+m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e72756e2e6661696c6564 = non è stato possibile eseguire il comando journal. riprova.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e646f776e6c6f61642e6368616e676564 = quel scaricamento non è quello sullo schermo
 
@@ -88,7 +88,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e666c6f772e696e74656e74 = intento di
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e6d697373696e67 = quella cartella non c'è
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e7069636b65722e6661696c6564 = couldn't open the folder picker. try again.
+m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e7069636b65722e6661696c6564 = non è stato possibile aprire la finestra di selezione della cartella. riprova.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e7265717569726564 = scegli dove si trova il tuo diario
 
@@ -118,7 +118,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e6f66666c696e65 = il
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e726573706f6e7365 = il tuo diario ha risposto { $status }
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e756e6578706563746564 = your journal didn't answer as expected. try again.
+m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e756e6578706563746564 = il tuo diario non ha risposto come previsto. riprova.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e6d61726b2e6368616e676564 = quella marca non è quella sullo schermo
 
@@ -144,7 +144,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e616374696f6e73 = le azi
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e = termina la configurazione iniziale nell'app di solstone prima di cambiare diario.
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e2e756e7265616461626c65 = couldn't check app setup status, so you can't change journals right now. close and reopen the journal app to check again. if this stays locked, contact support.
+m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e2e756e7265616461626c65 = non è stato possibile controllare lo stato della configurazione iniziale dell'app, quindi ora non puoi cambiare diario. chiudi e riapri l'app journal per controllare di nuovo. se resta bloccato, contatta il supporto.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079 = JSON dei testi di configurazione non valido: { $error }
 
@@ -152,7 +152,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e73657175656e6365 = la s
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617274 = avvio della configurazione non riuscito: { $error }
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e73746172742e6661696c6564 = couldn't start setup. try again.
+m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e73746172742e6661696c6564 = non è stato possibile avviare la configurazione iniziale. riprova.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617465 = non è stato possibile leggere lo stato di configurazione iniziale del diario
 
@@ -162,15 +162,15 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e77616974 = la configura
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e = windows non è riuscito ad aprire { $target }
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e2e6661696c6564 = couldn't open that folder.
+m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e2e6661696c6564 = non è stato possibile aprire quella cartella.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e = non è stato possibile aprire l'elenco delle app di avvio (errore di windows { $opened })
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e2e6661696c6564 = couldn't open the sign-in list. try again.
+m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e2e6661696c6564 = non è stato possibile aprire l'elenco di avvio. riprova.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465 = non è stato possibile modificare l'elenco delle app di avvio (errore di windows { $result })
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e77726974652e6661696c6564 = couldn't change the sign-in list. try again.
+m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e77726974652e6661696c6564 = non è stato possibile modificare l'elenco di avvio. riprova.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e6d697373696e67 = il diario non ha riportato nessuno stato
 
@@ -180,7 +180,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e737465702e73617665 = non è stato p
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7465726d696e616c2e6f70656e = non è stato possibile aprire un terminale: { $error }
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e7465726d696e616c2e6f70656e2e6661696c6564 = couldn't open a terminal. try again.
+m6a6f75726e616c2e77696e646f77732e6572726f722e7465726d696e616c2e6f70656e2e6661696c6564 = non è stato possibile aprire un terminale. riprova.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e63686f696365 = scelta di ragionamento sconosciuta
 
@@ -188,7 +188,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e756e617661696c616
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e = non è stato possibile aprire la finestra dell'app del diario.{ "\u000a" }{ $reason }
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e2e67656e65726963 = the journal app couldn't open its window. restart the journal app and try again.
+m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e2e67656e65726963 = l'app journal non ha potuto aprire la sua finestra. riavvia l'app journal e riprova.
 
 m6a6f75726e616c2e77696e646f77732e6865616c7468 = stato
 
@@ -288,7 +288,7 @@ m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c702e77696e6
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564 = non è stato possibile modificare l'accesso al tuo diario per i dispositivi sulla tua rete. riprova.
 
-m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6c6f61642e6661696c6564 = couldn't check whether your journal is open to devices on your network.
+m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6c6f61642e6661696c6564 = non è stato possibile controllare se il tuo diario è aperto ai dispositivi sulla tua rete.
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6e6f742e726561636861626c65 = i dispositivi non possono connettersi al tuo diario in questo momento.
 
@@ -416,19 +416,19 @@ m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e74657874 = si trova
 
 m6a6f75726e616c2e77696e646f77732e73657475702e6c6f63616c2e64657363 = le richieste al modello restano su questo PC. "continua" avvia il download.
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e696e76616c6964 = enter your name as plain text.
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e696e76616c6964 = inserisci il tuo nome come testo semplice.
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e70617468 = enter a name, not a file path.
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e70617468 = inserisci un nome, non un percorso di file.
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e706c616365686f6c646572 = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e706c616365686f6c646572 = inserisci un nome con cui ti fai chiamare, non un'etichetta generica. il tuo diario lo usa per distinguerti dagli altri.
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e7265717569726564 = enter the name you want your journal to use.
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e7265717569726564 = inserisci il nome che vuoi che il tuo diario usi.
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e68656c70 = your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e68656c70 = il tuo diario lo usa nei riepiloghi e nelle trascrizioni, e per capire qual è la tua voce. puoi cambiarlo in qualsiasi momento nelle impostazioni.
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6c6162656c = your name
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6c6162656c = il tuo nome
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e706c616365686f6c646572 = first name, or what you go by
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e706c616365686f6c646572 = nome, o come preferisci che ti chiamino
 
 m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063 = su questo PC
 
@@ -460,7 +460,8 @@ m6a6f75726e616c2e77696e646f77732e7369676e696e2e6661696c6564 = avvio all'accesso 
 
 m6a6f75726e616c2e77696e646f77732e73697a652e6279746573 = { $i18nCategory ->
     [one] { NUMBER($quantity, useGrouping: 0) } byte
-   *[other] { NUMBER($quantity, useGrouping: 0) } bytes
+    [many] { NUMBER($quantity, useGrouping: 0) } di byte
+   *[other] { NUMBER($quantity, useGrouping: 0) } byte
 }
 
 m6a6f75726e616c2e77696e646f77732e73697a652e6762 = { $value } GB
@@ -499,7 +500,7 @@ m6a6f75726e616c2e77696e646f77732e756e6b6e6f776e = sconosciuto
 
 m6a6f75726e616c2e77696e646f77732e756e6e616d65642e646576696365 = dispositivo senza nome
 
-m6a6f75726e616c2e77696e646f77732e757064617465732e616374696f6e2e6661696c6564 = couldn't complete that update action. try again.
+m6a6f75726e616c2e77696e646f77732e757064617465732e616374696f6e2e6661696c6564 = non è stato possibile completare quell'azione di aggiornamento. riprova.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e636865636b = cerca aggiornamenti automaticamente
 
@@ -575,7 +576,7 @@ m6a6f75726e616c2e77696e646f77732e757064617465732e6d6f6e7468 = ogni mese
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e6e657665722e636865636b6564 = aggiornamenti mai cercati
 
-m6a6f75726e616c2e77696e646f77732e757064617465732e70726566732e736176652e6661696c6564 = couldn't save your update settings. check your app settings file and try again.
+m6a6f75726e616c2e77696e646f77732e757064617465732e70726566732e736176652e6661696c6564 = non è stato possibile salvare le impostazioni di aggiornamento. controlla il file delle impostazioni dell'app e riprova.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379 = non vengono inviati dati di utilizzo. un controllo recupera l'elenco delle versioni. uno scaricamento in secondo piano avviene solo su una connessione non limitata.
 

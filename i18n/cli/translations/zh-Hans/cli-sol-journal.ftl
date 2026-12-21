@@ -2993,11 +2993,11 @@ journal.cli.sol.skills.identity.root = 无法从 { $path } 推导根令牌：{ $
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = 存储目录不具备模式 { $mode }
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = 此安装无法在当前电脑账户配置下使用。
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = 此安装无法在当前电脑配置档下使用。
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = 存储文件不具备模式 { $mode }
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = 此安装无法在当前电脑账户配置下使用。
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = 此安装无法在当前电脑配置档下使用。
 
 journal.cli.sol.skills.install.done = 已安装 { $agent } { $skill } -> { $path }
 

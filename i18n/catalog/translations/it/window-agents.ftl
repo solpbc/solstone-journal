@@ -4022,7 +4022,7 @@ journal.window.thinking.keys.worked.undated = la tua chiave { $provider_name } h
 journal.window.thinking.runs.answer.truncated = il modello ha raggiunto il suo limite prima di terminare la risposta.
 
 journal.window.agents.activity.outcome.refused = rifiutato
-journal.window.agents.activity.outcome.served = servito
+journal.window.agents.activity.outcome.served = consegnato
 journal.window.agents.activity.outcome.stored = salvato
 journal.window.stats.day.state.unknown = stato non disponibile
 journal.window.stats.reprocess.saved = richiesta salvata.

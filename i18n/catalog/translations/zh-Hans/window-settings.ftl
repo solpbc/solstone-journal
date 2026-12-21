@@ -7587,8 +7587,8 @@ journal.window.network.reach.bar.closed = 不对网络中的其他设备开放
 journal.window.network.reach.bar.hosted = 可从任何地方连上 · 专用网络
 journal.window.network.reach.bar.local = 可在你自己的网络中连上
 journal.window.network.reach.bar.settings = 连接设置
-journal.window.sources.bluesky.confirm.est.gloss = 较早的历史按从新到旧的顺序处理，排在今天的 journal 工作之后。你可以随时在状态页暂停。
-journal.window.sources.bluesky.confirm.est.unknown.gloss = 你的 journal 读取该账户的历史时，会统计段数、天数和思考次数。较早的历史排在今天的工作之后，你可以随时在状态页暂停。
+journal.window.sources.bluesky.confirm.est.gloss = 较早的历史按从新到旧的顺序处理，排在今天的 journal 工作之后。你可以在状态页暂停。
+journal.window.sources.bluesky.confirm.est.unknown.gloss = 你的 journal 读取该账户的历史时，会统计段数、天数和思考次数。较早的历史排在今天的工作之后，你可以在状态页暂停。
 journal.window.sources.bluesky.err.storage = 无法在你的 journal 中保存此内容。检查你的 journal 是否有可用空间，然后重试。
 journal.window.sources.bluesky.row.action.choose = 选择要导入的内容
 journal.window.sources.bluesky.row.setting.up = 已作为 { $account } 登录。在保存任何内容前，先选择要导入的内容。
@@ -7597,9 +7597,9 @@ journal.window.sources.folders.photos.estimate.gloss.two = 较早的日期按从
 journal.window.sources.lunchmoney.back = 更改账户
 journal.window.sources.lunchmoney.backfill.incomplete = 较早的历史仍在等待进入。你的 journal 会在下次检查时从中断处继续，你也可以立即检查。
 journal.window.sources.lunchmoney.developers.link = 打开 Lunch Money 的开发者页面
-journal.window.sources.lunchmoney.error.expired = 此次首次设置会话已超时。重新输入你的令牌以继续。
+journal.window.sources.lunchmoney.error.expired = 此次设置会话已超时。重新输入你的令牌以继续。
 journal.window.sources.lunchmoney.error.timeout = Lunch Money 响应时间过长。稍后重试。
-journal.window.sources.lunchmoney.estimate.approx = 基于大额预算样本的粗略估算。
+journal.window.sources.lunchmoney.estimate.approx = 对规模较大的预算抽样后的粗略估算。
 journal.window.sources.lunchmoney.estimate.count = { $quantity ->
    *[other] { $count } 笔交易
 }

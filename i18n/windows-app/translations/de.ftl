@@ -571,5 +571,5 @@ journal.windows.setup.name.error.required = gib den Namen ein, den dein Journal 
 journal.windows.setup.name.help = dein Journal verwendet das in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst es jederzeit in den Einstellungen ändern.
 journal.windows.setup.name.label = dein Name
 journal.windows.setup.name.placeholder = Vorname oder Name, mit dem man dich nennt
-journal.windows.updates.action.failed = diese Aktualisierung konnte nicht abgeschlossen werden. versuch es noch einmal.
+journal.windows.updates.action.failed = diese Aktion zur Aktualisierung konnte nicht abgeschlossen werden. versuch es noch einmal.
 journal.windows.updates.prefs.save.failed = deine Aktualisierungseinstellungen konnten nicht gespeichert werden. prüfe die Einstellungsdatei der App und versuch es noch einmal.

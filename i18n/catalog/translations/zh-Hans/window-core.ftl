@@ -4759,7 +4759,7 @@ journal.window.view.memories.source = 来自你的设备和导入内容
 
 journal.window.home.visible.text.say.something.next = 。说点什么，它就会出现在下一段里。
 journal.window.items.error.more = 无法加载更多项。重试。
-journal.window.search.glow.modality.tapped = 点选
+journal.window.search.glow.modality.tapped = 轻点
 journal.window.shared.app.label.disable = 停用
 journal.window.shared.import.item.source.apple.journal = Apple Journal
 journal.window.shared.import.item.source.apple.notes = 备忘录

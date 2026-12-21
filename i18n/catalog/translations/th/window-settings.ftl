@@ -4052,7 +4052,7 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 journal.window.sources.devices.scope.generic = เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนอุปกรณ์นั้น
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-    *[other] อุปกรณ์ { $count } เครื่องที่ยังไม่มีข้อมูลเพิ่มเติม
+    *[other] อุปกรณ์ { $count } เครื่องที่ยังไม่ได้เพิ่มข้อมูล
 }
 
 journal.window.sources.discovery.device.active = ใช้อยู่บน { $devices }

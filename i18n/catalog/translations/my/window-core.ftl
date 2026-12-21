@@ -706,7 +706,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ဤရက်�
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ဂျာနယ်ထဲတွင် ရှိနေဆဲဖြစ်ပြီး ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူပြန်ညှိလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = ရှာဖွေမှုနှင့် လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ယင်းကို ချန်ထားပြီး ချိတ်ဆက်ထားသည့် အေးဂျင့်များ ဝင်ရောက်မရနိုင်ပါ။ ဤရက်တွင် စတင်သည့် ညတစ်ညသည် သန်းခေါင်ကျော်အထိ ယင်းနှင့်အတူ ဖျောက်ထားမည်။
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = ရှာဖွေမှုနှင့် လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ယင်းကို ချန်ထားပြီး ချိတ်ဆက်ထားသည့် အေးဂျင့်များသည် ယင်းကို ဝင်ရောက်မရနိုင်ပါ။ ဤရက်တွင် စတင်သည့် ညကို ယင်းနှင့်အတူ ဖျောက်ထားပြီး သန်းခေါင်ကျော်ပိုင်းကိုပါ ဖျောက်ထားသည်။
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = ဤရက်ကို ပြန်ပြ
 
@@ -4577,7 +4577,7 @@ journal.window.view.memories.source = သင့်စက်များနှင
 
 journal.window.home.visible.text.say.something.next = ။ တစ်ခုခု ပြောကြည့်ပါ၊ နောက်တစ်ကြိမ်တွင် ပေါ်လာမည်။
 journal.window.items.error.more = နောက်ထပ် အရာများ ဖွင့်မရခဲ့ပါ။ ထပ်စမ်းပါ။
-journal.window.search.glow.modality.tapped = နှိပ်ရွေးထားသည့်
+journal.window.search.glow.modality.tapped = နှိပ်ထည့်ထားသည့် မှတ်စု
 journal.window.shared.app.label.disable = ပိတ်ထား
 journal.window.shared.import.item.source.apple.journal = Apple Journal
 journal.window.shared.import.item.source.apple.notes = Apple Notes

@@ -1684,7 +1684,7 @@ journal.window.import.body.facet.apple.ask.named = कसरत, नींद �
 
 journal.window.import.body.facet.apple.ask.unmute = शरीर का आपका पहलू म्यूट है। उसे अपनी कसरतों, नींद और शरीर के दूसरे डेटा के लिए फिर चालू करें?
 
-journal.window.import.body.facet.apple.files.named = इससे इस एक्सपोर्ट का सारा डेटा { $facet_name } में रखा जाएगा, जिसमें गतिविधियाँ व्यू पर पहले से दिख रहा डेटा भी शामिल है। प्रीव्यू बताता है कि उसमें से ज़्यादा से ज़्यादा कितना डेटा दूसरी जगह जा सकता है।
+journal.window.import.body.facet.apple.files.named = इससे इस एक्सपोर्ट का सारा डेटा { $facet_name } में रखा जाएगा, जिसमें गतिविधियाँ व्यू पर पहले से दिख रहा डेटा भी शामिल है। प्रीव्यू बताता है कि उसमें से ज़्यादा से ज़्यादा कितने इस पहलू में आ सकते हैं।
 
 journal.window.import.body.facet.apple.no.means = नहीं चुनने पर नई कसरतें और नींद गतिविधियाँ व्यू पर नहीं दिखेंगी, और सिर्फ़ कुछ पहलुओं तक सीमित एजेंट उन्हें नहीं देख पाएँगे। खोज और शरीर व्यू में वे फिर भी दिखती हैं।
 
@@ -1698,7 +1698,7 @@ journal.window.import.body.facet.shared.ask.named = कसरत आपके �
 
 journal.window.import.body.facet.shared.ask.unmute = शरीर का पहलू म्यूट है। कसरत के लिए म्यूट हटाएँ?
 
-journal.window.import.body.facet.shared.files.named = इससे इस डाउनलोड की हर कसरत { $facet_name } में रखी जाएगी, जिसमें गतिविधियाँ व्यू पर पहले से दिख रही कसरत भी शामिल है। प्रीव्यू बताता है कि उनमें से कितनी दूसरी जगह जाएँगी।
+journal.window.import.body.facet.shared.files.named = इससे इस डाउनलोड की हर कसरत { $facet_name } में रखी जाएगी, जिसमें गतिविधियाँ व्यू पर पहले से दिख रही कसरत भी शामिल है। प्रीव्यू बताता है कि उनमें से कितनी इस पहलू में जाएँगी।
 
 journal.window.import.body.facet.shared.heading = पहलू
 
@@ -4355,8 +4355,8 @@ journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
-    [one] { $count } कसरत जहाँ थी वहीं रही, क्योंकि आपका जर्नल उसके दिन के गतिविधियाँ व्यू की सूची नहीं पढ़ सका। दोबारा इंपोर्ट करने पर फिर कोशिश होगी।
-   *[other] { $count } कसरतें जहाँ थीं वहीं रहीं, क्योंकि आपका जर्नल उनके दिन के गतिविधियाँ व्यू की सूची नहीं पढ़ सका। दोबारा इंपोर्ट करने पर फिर कोशिश होगी।
+    [one] { $count } कसरत जहाँ थी वहीं रही, क्योंकि आपका जर्नल उसके दिन पर गतिविधियाँ व्यू में जो दर्ज है, उसे नहीं पढ़ सका। दोबारा इंपोर्ट करने पर फिर कोशिश होगी।
+   *[other] { $count } कसरतें जहाँ थीं वहीं रहीं, क्योंकि आपका जर्नल उनके दिन पर गतिविधियाँ व्यू में जो दर्ज है, उसे नहीं पढ़ सका। दोबारा इंपोर्ट करने पर फिर कोशिश होगी।
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
@@ -4443,8 +4443,8 @@ journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
 journal.window.stored.body.summary.strava.records.refused = इस बार सभी कसरतें गतिविधियाँ व्यू पर नहीं दिखाई जा सकीं। दोबारा इंपोर्ट करने पर फिर कोशिश होगी।
 
 journal.window.stored.body.summary.strava.records.written = { $quantity ->
-    [one] { $count } कसरत अब अपने दिन के गतिविधियाँ व्यू पर दिखती है।
-   *[other] { $count } कसरतें अब अपने दिनों के गतिविधियाँ व्यू पर दिखती हैं।
+    [one] { $count } कसरत अब अपने दिन के लिए गतिविधियाँ व्यू पर दिखती है।
+   *[other] { $count } कसरतें अब अपने दिनों के लिए गतिविधियाँ व्यू पर दिखती हैं।
 }
 
 journal.window.stored.body.summary.strava.replaced = { $quantity ->

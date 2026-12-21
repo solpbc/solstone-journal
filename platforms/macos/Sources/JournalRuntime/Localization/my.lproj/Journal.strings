@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479</key>
-	<string>couldn't open Terminal. try again.</string>
+	<string>Terminal ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7465726d696e616c2e6d697373696e67</key>
-	<string>couldn't find Terminal on this mac.</string>
+	<string>ဤ mac ပေါ်တွင် Terminal ကို ရှာမတွေ့ပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7469746c65</key>
 	<string>စီမံခန့်ခွဲရေး တာမီနယ်ကို ဖွင့်မရပါ</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6d656e752e6974656d2e7469746c65</key>
@@ -77,11 +77,11 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e737461747573</key>
 	<string>အခြေအနေ ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e686f6d65</key>
-	<string>this mac</string>
+	<string>ဤ mac</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e6c6f63616c</key>
-	<string>local network</string>
+	<string>စက်တွင်း ကွန်ရက်</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e626f6479</key>
-	<string>couldn't load your devices right now. try again shortly.</string>
+	<string>သင့်စက်များကို ယခု ဖွင့်မရပါ။ ခဏနေပြီး ထပ်စမ်းပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e7469746c65</key>
 	<string>စက်များ အဆင်သင့်မဖြစ်သေးပါ</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72756e6e696e672e626f6479</key>
@@ -418,17 +418,17 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e756e617661696c61626c65</key>
 	<string>အက်ပ်ရှိသည့် ဤနေရာမှ စနစ်ထဲ ဝင်ရောက်ချိန် စတင်ရန် မရပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e696e76616c6964</key>
-	<string>enter your name as plain text.</string>
+	<string>သင့်အမည်ကို ရိုးရိုးစာသားအဖြစ် ထည့်ပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564</key>
-	<string>enter the name you want your journal to use.</string>
+	<string>သင့်ဂျာနယ်တွင် အသုံးပြုစေလိုသည့် အမည်ကို ထည့်ပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70</key>
-	<string>your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.</string>
+	<string>သင့်ဂျာနယ်သည် ဤအမည်ကို အနှစ်ချုပ်များနှင့် အသံမှ ကူးထားသည့်စာများတွင် သုံးသလို မည်သည့်အသံသည် သင့်အသံဖြစ်ကြောင်း ခွဲခြားရန်လည်း သုံးသည်။ ဆက်တင်များတွင် အချိန်မရွေး ပြောင်းနိုင်သည်။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c</key>
-	<string>your name</string>
+	<string>သင့်အမည်</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65</key>
 	<string>ဤ mac ပေါ်တွင် ဂျာနယ် ဖန်တီးလိုက်ရအောင်</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572</key>
-	<string>first name, or what you go by</string>
+	<string>ရှေ့အမည် သို့မဟုတ် သင့်ကို ခေါ်သည့် အမည်</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d6163</key>
 	<string>ဤ mac ပေါ်တွင်</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d61632e6465736372697074696f6e</key>

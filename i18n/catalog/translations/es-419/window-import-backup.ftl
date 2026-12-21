@@ -502,7 +502,7 @@ journal.window.handoff.spl.relay.rejected.with.status = el servidor de retransmi
 
 journal.window.import.body.facet.apple.ask.named = ¿guardar tus entrenamientos, tu sueño y otros datos del cuerpo en la faceta que llamaste { $facet_name }?
 
-journal.window.import.body.facet.apple.files.named = esto archiva todo lo que contiene esta exportación en { $facet_name }, incluido lo que ya aparece en la vista de actividades. la vista previa indica cuántas de esas entradas podrían moverse, como máximo.
+journal.window.import.body.facet.apple.files.named = esto archiva todo lo que contiene esta exportación en { $facet_name }, incluido lo que ya aparece en la vista de actividades. la vista previa indica cuántos de esos podrían moverse, como máximo.
 
 journal.window.import.body.facet.shared.ask.named = ¿archivar tus entrenamientos bajo la faceta que nombraste { $facet_name }?
 
@@ -1043,9 +1043,9 @@ journal.window.import.progress.repeat.image = importar otra imagen
 journal.window.import.progress.stage.saving = Guardando…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-    [one] { $count } en pausa · { $health_link_start }revisar en estado{ $health_link_end }
-    [many] { $count } en pausa · { $health_link_start }revisar en estado{ $health_link_end }
-   *[other] { $count } en pausa · { $health_link_start }revisar en estado{ $health_link_end }
+    [one] { $count } retenido · { $health_link_start }revisar en estado{ $health_link_end }
+    [many] { $count } de retenidos · { $health_link_start }revisar en estado{ $health_link_end }
+   *[other] { $count } retenidos · { $health_link_start }revisar en estado{ $health_link_end }
 }
 
 journal.window.import.progress.thinking.ready =

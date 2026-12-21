@@ -4741,5 +4741,5 @@ journal.window.transcripts.browse.entries.count = {
     $quantity ->
     *[other] ထည့်သွင်းချက် { $count } ခု
 }
-journal.window.transcripts.glow.delete.part.tapped = နှိပ်ရွေးထားသည့် မှတ်စုများ
-journal.window.transcripts.glow.tapped.label = နှိပ်ရွေးထားသည့်
+journal.window.transcripts.glow.delete.part.tapped = နှိပ်ထည့်ထားသည့် မှတ်စုများ
+journal.window.transcripts.glow.tapped.label = နှိပ်ထည့်ထားသည့် မှတ်စု
