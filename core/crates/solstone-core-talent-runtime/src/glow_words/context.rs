@@ -14,8 +14,8 @@ use serde_json::Value;
 use solstone_core_entity::hidden_names::{HiddenKeys, facet_hidden_keys};
 use solstone_core_facets::{
     ActivityRecord, ExperienceRecord, activity_value_truthy, calendar_on_day,
-    list_declared_facet_names, list_scoped_facet_entities_tolerant_with_resolved_ids,
-    load_activity_records_readable, load_experiences, observe_facet_declaration,
+    list_scoped_facet_entities_tolerant_with_resolved_ids, load_activity_records_readable,
+    load_experiences, observe_declared_facet_inventory,
 };
 use solstone_core_format::content::{is_body_record, is_strava_reading};
 use solstone_core_location::accuracy::margin_m;
@@ -365,46 +365,47 @@ fn is_safe_typo_alias(alias: &str, canon: &str, etype: &str) -> bool {
 }
 
 pub(crate) fn unmuted_facets(journal: &Path) -> Vec<String> {
-    let declared = match list_declared_facet_names(journal) {
-        Ok(names) => names,
-        Err(_) => {
-            log::warn!("glow words: facet list unreadable");
-            return Vec::new();
-        }
-    };
-    let mut out = Vec::new();
-    for facet in declared {
-        if facet == "bluesky" {
-            continue;
-        }
-        match observe_facet_declaration(journal, &facet) {
-            Ok(Some(decl)) if decl.muted == Some(true) => continue,
-            Ok(_) => out.push(facet),
-            Err(_) => {
+    match observe_declared_facet_inventory(journal) {
+        Ok(inventory) => {
+            if inventory
+                .malformed
+                .iter()
+                .chain(inventory.unreadable.iter())
+                .any(|fac| fac != "bluesky")
+            {
                 log::warn!("glow words: facet declaration unreadable");
             }
+            inventory
+                .enabled
+                .into_iter()
+                .filter(|fac| fac != "bluesky")
+                .collect()
+        }
+        Err(_) => {
+            log::warn!("glow words: facet list unreadable");
+            Vec::new()
         }
     }
-    out
 }
 
 pub(crate) fn any_hidden_names_damaged(journal: &Path) -> bool {
-    let declared = match list_declared_facet_names(journal) {
-        Ok(names) => names,
+    let inventory = match observe_declared_facet_inventory(journal) {
+        Ok(inv) => inv,
         Err(_) => return true,
     };
+    if inventory
+        .malformed
+        .iter()
+        .chain(inventory.unreadable.iter())
+        .any(|fac| fac != "bluesky")
+    {
+        return true;
+    }
     let mut hidden_facets = BTreeSet::new();
     hidden_facets.insert("personal".to_owned());
-    for facet in declared {
-        if facet == "bluesky" {
-            continue;
-        }
-        match observe_facet_declaration(journal, &facet) {
-            Ok(Some(decl)) if decl.muted == Some(true) => continue,
-            Ok(_) => {
-                hidden_facets.insert(facet);
-            }
-            Err(_) => return true,
+    for facet in inventory.enabled {
+        if facet != "bluesky" {
+            hidden_facets.insert(facet);
         }
     }
     hidden_facets
@@ -461,35 +462,31 @@ fn is_eligible_project_word(canon: &str, blocked: &BTreeSet<String>) -> bool {
 
 pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalog {
     let mut catalog = EntityCatalog::default();
-    let facet_names = match list_declared_facet_names(journal) {
-        Ok(names) => {
-            let mut out = Vec::new();
-            for facet in names {
-                if facet == "bluesky" {
-                    continue;
-                }
-                match observe_facet_declaration(journal, &facet) {
-                    Ok(Some(decl)) if decl.muted == Some(true) => continue,
-                    Ok(_) => out.push(facet),
-                    Err(_) => {
-                        log::warn!("glow words: facet declaration unreadable");
-                        catalog.hidden_names_damaged = true;
-                    }
+    let mut enabled_facets = Vec::new();
+    let mut hidden_facets = BTreeSet::new();
+    hidden_facets.insert("personal".to_owned());
+    match observe_declared_facet_inventory(journal) {
+        Ok(inventory) => {
+            if inventory
+                .malformed
+                .iter()
+                .chain(inventory.unreadable.iter())
+                .any(|fac| fac != "bluesky")
+            {
+                log::warn!("glow words: facet declaration unreadable");
+                catalog.hidden_names_damaged = true;
+            }
+            for fac in inventory.enabled {
+                if fac != "bluesky" {
+                    hidden_facets.insert(fac.clone());
+                    enabled_facets.push(fac);
                 }
             }
-            out
         }
         Err(_) => {
             log::warn!("glow words: facet list unreadable");
             catalog.hidden_names_damaged = true;
-            Vec::new()
         }
-    };
-
-    let mut hidden_facets = BTreeSet::new();
-    hidden_facets.insert("personal".to_owned());
-    for fac in &facet_names {
-        hidden_facets.insert(fac.clone());
     }
     for fac in &hidden_facets {
         match facet_hidden_keys(journal, fac) {
@@ -565,7 +562,7 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
 
     let mut facet_descs_by_id: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     let mut personal_attached_ids: BTreeSet<String> = BTreeSet::new();
-    for fac in &facet_names {
+    for fac in &enabled_facets {
         match list_scoped_facet_entities_tolerant_with_resolved_ids(
             journal,
             fac,

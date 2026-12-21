@@ -2807,5 +2807,110 @@ mod enabled {
                 "GET /words leaked {forbidden:?} in logs: {captured}"
             );
         }
+        std::fs::remove_dir_all(&bad_dir).unwrap();
+
+        // Corrupt non-personal facet.json -> observe_declared_facet_inventory classifies it as
+        // malformed, failing closed on Person AND Project while preserving Place and Thing.
+        let corrupt_facet_dir = dir.path().join("facets/friends");
+        std::fs::create_dir_all(&corrupt_facet_dir).unwrap();
+        std::fs::write(corrupt_facet_dir.join("facet.json"), b"{ corrupt").unwrap();
+        let (st3, _, body3) = get_words_raw(&app, basis(CID_A), None, false).await;
+        assert_eq!(st3, 200);
+        let names3: Vec<String> = serde_json::from_slice::<Value>(&body3).unwrap()["words"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| w["word"].as_str().unwrap().to_owned())
+            .collect();
+        assert_eq!(names3, vec!["santa fe", "coffee"]);
+        std::fs::remove_dir_all(&corrupt_facet_dir).unwrap();
+
+        // Negative portrait guard: eligible Person with `decision.photo: None`, a populated `last`
+        // undo photo, AND a stale `entities/<folder>/photo.jpg` on disk must serve with NO photo.
+        {
+            use solstone_core_entity::faceprints::{
+                ChosenPhoto, Decision, Encoder, Face, FaceKey, FacesState, Metadata, Source, STATE,
+                Undo, WIDTH,
+            };
+            let mut embedding = vec![0.0_f32; WIDTH];
+            embedding[0] = 1.0;
+            let stale_jpeg = make_test_jpeg(160, 160, 42);
+            let undo_state = FacesState {
+                schema_version: 1,
+                decision: Decision {
+                    photo: None,
+                    dismissed_at: None,
+                    dismissed_looks: vec![],
+                    rejections: vec![],
+                },
+                last: Some(Undo {
+                    token: "undo-1".to_owned(),
+                    decision: Decision {
+                        photo: Some(ChosenPhoto {
+                            face: Face {
+                                embedding,
+                                metadata: Metadata {
+                                    schema_version: 1,
+                                    key: FaceKey {
+                                        day: "20261210".to_owned(),
+                                        stream: "photos".to_owned(),
+                                        stream_layout: "named".to_owned(),
+                                        segment_key: "120000_1".to_owned(),
+                                        source_name: "photos".to_owned(),
+                                        frame_id: 1,
+                                        face_idx: 0,
+                                    },
+                                    activities: std::collections::BTreeSet::new(),
+                                    source: Source::Photo,
+                                    label_text: None,
+                                    quality: 0.9,
+                                    det_score: 0.99,
+                                    face_w: 120.0,
+                                    category: "photo".to_owned(),
+                                    crop: None,
+                                    added_at: "2026-12-10T12:00:00Z".to_owned(),
+                                    rejected: false,
+                                },
+                            },
+                            encoder: Encoder {
+                                id: "test-enc".to_owned(),
+                                sha256: "b".repeat(64),
+                                width: WIDTH,
+                            },
+                            chosen_at: "2026-12-10T12:05:00Z".to_owned(),
+                            jpeg: stale_jpeg.clone(),
+                        }),
+                        dismissed_at: None,
+                        dismissed_looks: vec![],
+                        rejections: vec![],
+                    },
+                }),
+            };
+            let maya_dir = dir.path().join("entities/maya-lin");
+            std::fs::write(
+                maya_dir.join(STATE),
+                serde_json::to_vec(&undo_state).unwrap(),
+            )
+            .unwrap();
+            std::fs::write(maya_dir.join("photo.jpg"), &stale_jpeg).unwrap();
+        }
+        assert_eq!(
+            solstone_core_entity::faceprints::read_confirmed_photo_in_dir(dir.path(), "maya-lin")
+                .unwrap(),
+            None
+        );
+        let (st4, _, body4) = get_words_raw(&app, basis(CID_A), None, false).await;
+        assert_eq!(st4, 200);
+        let parsed4: Value = serde_json::from_slice(&body4).unwrap();
+        let maya_row = parsed4["words"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|w| w["word"] == "maya")
+            .unwrap();
+        assert!(
+            maya_row.get("photo").is_none(),
+            "decision.photo: None must omit photo even when undo last photo and stale photo.jpg exist"
+        );
     }
 }

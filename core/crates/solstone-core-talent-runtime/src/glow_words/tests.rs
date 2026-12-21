@@ -20,13 +20,14 @@ use solstone_core_generate::{
 use solstone_core_generate_wire::PRIVATE_GLOW_WORDS_CONTEXT;
 
 use super::context::{
-    MAX_CONTEXT_BYTES, OwnerContext, clean_location_label, gather_day_context,
+    EntityCatalog, MAX_CONTEXT_BYTES, OwnerContext, clean_location_label, gather_day_context,
     gather_fallback_location_places, load_entity_catalog,
 };
 use super::decay::{
     HistoryEvent, ImportanceTier, LedgerEntry, MAX_WORDS, ModelDelta, ModelRefineItem,
     ModelWordItem, ProjectionSuppressions, TypedWordsProjection, WireWordKind, WordKind,
     WordsLedger, apply_post_hook, half_life_days, normalize_word, project_current_words,
+    project_typed_words_with_suppressions,
 };
 use super::store::{
     FAILURE_BACKOFF_MS, OUTCOME_INVALID_OUTPUT, OUTCOME_OK, OUTCOME_QUIET, OUTCOME_REFUSED,
@@ -4495,4 +4496,76 @@ fn damaged_places_entities_and_hidden_names_fail_closed_without_slug_logging_or_
     );
     assert!(!ctx.full_context.contains("## Projects Alive Today"));
     assert!(!ctx.full_context.contains("cedar boat (project"));
+    fs::remove_file(root.join("facets/personal/hidden-names.json")).unwrap();
+
+    // Corrupt non-personal facet.json -> observe_declared_facet_inventory marks hidden names damaged.
+    let friends_dir = root.join("facets/friends");
+    fs::create_dir_all(&friends_dir).unwrap();
+    fs::write(friends_dir.join("facet.json"), b"{ corrupt").unwrap();
+    assert!(super::context::any_hidden_names_damaged(root));
+    let corrupt_facet_catalog = load_entity_catalog(root, &owner);
+    assert!(corrupt_facet_catalog.hidden_names_damaged);
+    assert!(corrupt_facet_catalog.suppress_persons());
+    assert!(corrupt_facet_catalog.suppress_projects());
+    fs::remove_dir_all(&friends_dir).unwrap();
+
+    // Cross-kind ledger merge & projection: a Theme colliding with a Person must never inherit
+    // Person casing (`display`) or `entity_id`.
+    let colliding = WordsLedger {
+        version: 1,
+        last_tended_day: Some("20261211".to_owned()),
+        entries: vec![
+            LedgerEntry {
+                word: "robin".to_owned(),
+                kind: WordKind::Theme,
+                importance: 0.7,
+                first_seen: "20261201".to_owned(),
+                last_seen: "20261211".to_owned(),
+                days_seen: 3,
+                history: vec![],
+                entity_id: None,
+                display: Some("Robin".to_owned()),
+            },
+            LedgerEntry {
+                word: "Robin".to_owned(),
+                kind: WordKind::Person,
+                importance: 0.6,
+                first_seen: "20261202".to_owned(),
+                last_seen: "20261211".to_owned(),
+                days_seen: 2,
+                history: vec![],
+                entity_id: Some("robin-entity".to_owned()),
+                display: Some("Robin".to_owned()),
+            },
+        ],
+    };
+    let projected =
+        project_typed_words_with_suppressions(&colliding, ProjectionSuppressions::default());
+    let robin_proj = projected
+        .entries
+        .iter()
+        .find(|e| e.word == "robin")
+        .unwrap();
+    assert_eq!(robin_proj.kind, WordKind::Theme);
+    assert_eq!(robin_proj.display, "robin");
+    assert!(robin_proj.entity_id.is_none());
+
+    let mut person_catalog = EntityCatalog::default();
+    person_catalog.unique_person_entities.insert(
+        "robin".to_owned(),
+        ("robin-entity".to_owned(), "Robin".to_owned()),
+    );
+    let (merged, _) = apply_post_hook(
+        &colliding,
+        "20261212",
+        None,
+        &person_catalog,
+        &owner,
+        "Saw a robin in the yard.",
+        &BTreeSet::new(),
+    );
+    let robin_merged = merged.entries.iter().find(|e| e.word == "robin").unwrap();
+    assert_eq!(robin_merged.kind, WordKind::Theme);
+    assert!(robin_merged.display.is_none());
+    assert!(robin_merged.entity_id.is_none());
 }

@@ -24,8 +24,7 @@ use solstone_core_entity::{
     live_merge_successor_in,
 };
 use solstone_core_facets::{
-    list_declared_facet_names, list_scoped_facet_entities_tolerant_with_resolved_ids,
-    observe_facet_declaration,
+    list_scoped_facet_entities_tolerant_with_resolved_ids, observe_declared_facet_inventory,
 };
 use solstone_core_location::places::{Alias as PlaceAlias, PlaceStore};
 
@@ -417,20 +416,19 @@ fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
 
     let mut hidden_facets = BTreeSet::new();
     hidden_facets.insert("personal".to_owned());
-    match list_declared_facet_names(root) {
-        Ok(names) => {
-            for fac in names {
-                if fac == "bluesky" {
-                    continue;
-                }
-                match observe_facet_declaration(root, &fac) {
-                    Ok(Some(decl)) if decl.muted == Some(true) => continue,
-                    Ok(_) => {
-                        hidden_facets.insert(fac);
-                    }
-                    Err(_) => {
-                        hidden_damaged = true;
-                    }
+    match observe_declared_facet_inventory(root) {
+        Ok(inventory) => {
+            if inventory
+                .malformed
+                .iter()
+                .chain(inventory.unreadable.iter())
+                .any(|fac| fac != "bluesky")
+            {
+                hidden_damaged = true;
+            }
+            for fac in inventory.enabled {
+                if fac != "bluesky" {
+                    hidden_facets.insert(fac);
                 }
             }
         }

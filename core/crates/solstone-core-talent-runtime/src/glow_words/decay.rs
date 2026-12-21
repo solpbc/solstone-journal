@@ -1044,10 +1044,19 @@ pub fn apply_post_hook(
                 existing.last_seen = updated.last_seen;
             }
             existing.days_seen = existing.days_seen.max(updated.days_seen);
-            if existing.display.is_none() {
+            if existing.display.is_none()
+                && existing.kind == updated.kind
+                && matches!(
+                    existing.kind,
+                    WordKind::Person | WordKind::Place | WordKind::Project
+                )
+            {
                 existing.display = updated.display;
             }
-            if existing.entity_id.is_none() {
+            if existing.entity_id.is_none()
+                && existing.kind == WordKind::Person
+                && updated.kind == WordKind::Person
+            {
                 existing.entity_id = updated.entity_id;
             }
         } else {
@@ -1375,11 +1384,14 @@ pub fn project_typed_words_with_suppressions(
         if !is_valid_wire_word(&word) || !seen.insert(word.clone()) {
             continue;
         }
-        let display = entry
-            .display
-            .as_deref()
-            .filter(|d| is_valid_display_for_word(d, &word))
-            .map_or_else(|| word.clone(), str::to_owned);
+        let display = matches!(
+            entry.kind,
+            WordKind::Person | WordKind::Place | WordKind::Project
+        )
+        .then_some(entry.display.as_deref())
+        .flatten()
+        .filter(|d| is_valid_display_for_word(d, &word))
+        .map_or_else(|| word.clone(), str::to_owned);
         let entity_id = (entry.kind == WordKind::Person)
             .then_some(entry.entity_id)
             .flatten()

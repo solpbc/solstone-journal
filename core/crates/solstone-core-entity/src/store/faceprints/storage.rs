@@ -27,15 +27,8 @@ pub(super) fn read_archive(dir: &Path) -> Result<Option<Archive>> {
         .map(|b| codec::read(&b))
         .transpose()
 }
-fn read_state(dir: &Path) -> Result<FacesState> {
-    read_state_at(&dir.join(STATE))
-}
-
-fn read_state_at(path: &Path) -> Result<FacesState> {
-    let state: FacesState = optional(path)?
-        .map(|b| serde_json::from_slice(&b).map_err(err))
-        .transpose()?
-        .unwrap_or_default();
+fn parse_state(bytes: &[u8]) -> Result<FacesState> {
+    let state: FacesState = serde_json::from_slice(bytes).map_err(err)?;
     if state.schema_version != 1 {
         return Err("unsupported face owner-state version".into());
     }
@@ -50,6 +43,13 @@ fn read_state_at(path: &Path) -> Result<FacesState> {
         }
     }
     Ok(state)
+}
+
+fn read_state(dir: &Path) -> Result<FacesState> {
+    match optional(&dir.join(STATE))? {
+        Some(bytes) => parse_state(&bytes),
+        None => Ok(FacesState::default()),
+    }
 }
 
 /// Strictly read-only, folder-scoped lookup of an entity's authoritative
@@ -67,20 +67,7 @@ pub fn read_confirmed_photo_in_dir(journal: &Path, folder: &str) -> Result<Optio
     else {
         return Ok(None);
     };
-    let state: FacesState = serde_json::from_slice(&observed.bytes).map_err(err)?;
-    if state.schema_version != 1 {
-        return Err("unsupported face owner-state version".into());
-    }
-    for photo in state
-        .decision
-        .photo
-        .iter()
-        .chain(state.last.iter().filter_map(|u| u.decision.photo.as_ref()))
-    {
-        if !valid_embedding(&photo.face.embedding) || photo.encoder.width != WIDTH {
-            return Err("invalid confirmed face anchor".into());
-        }
-    }
+    let state = parse_state(&observed.bytes)?;
     Ok(state.decision.photo.map(|photo| photo.jpeg))
 }
 fn apply_rejections(archive: &mut Archive, state: &FacesState) {
