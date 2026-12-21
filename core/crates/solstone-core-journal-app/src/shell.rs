@@ -90,16 +90,20 @@ pub fn alert(title: &str, text: &str) {
 
 /// The system folder picker, starting at `start` when it exists.
 pub fn pick_folder(owner: isize, start: Option<&Path>) -> Result<Option<PathBuf>, String> {
+    let failed = |error: windows::core::Error| {
+        log::warn!("opening windows folder picker failed: {error:?}");
+        crate::i18n::text("error.folder.picker.failed")
+    };
     // SAFETY: COM is initialized on this (the window's) thread by the window
     // library; every interface is released when it drops, and the returned
     // path buffer is freed with CoTaskMemFree as the API requires.
     unsafe {
-        let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)
-            .map_err(|error| error.to_string())?;
-        let options = dialog.GetOptions().map_err(|error| error.to_string())?;
+        let dialog: IFileOpenDialog =
+            CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).map_err(failed)?;
+        let options = dialog.GetOptions().map_err(failed)?;
         dialog
             .SetOptions(options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM)
-            .map_err(|error| error.to_string())?;
+            .map_err(failed)?;
         if let Some(start) = start.filter(|path| path.is_dir()) {
             let start = wide(start);
             if let Ok(item) =
@@ -112,10 +116,8 @@ pub fn pick_folder(owner: isize, start: Option<&Path>) -> Result<Option<PathBuf>
             // Cancel comes back as an error; it is not one.
             return Ok(None);
         }
-        let item = dialog.GetResult().map_err(|error| error.to_string())?;
-        let name = item
-            .GetDisplayName(SIGDN_FILESYSPATH)
-            .map_err(|error| error.to_string())?;
+        let item = dialog.GetResult().map_err(failed)?;
+        let name = item.GetDisplayName(SIGDN_FILESYSPATH).map_err(failed)?;
         let path = PathBuf::from(std::ffi::OsString::from_wide(name.as_wide()));
         CoTaskMemFree(Some(name.0 as *const c_void));
         Ok(Some(path))
@@ -139,7 +141,8 @@ pub fn open_admin_terminal(bin: &Path, home: &Path) -> Result<(), String> {
         .spawn()
         .map(drop)
         .map_err(|error| {
-            crate::i18n::strings("error.terminal.open", &[("error", &error.to_string())])
+            log::warn!("opening admin terminal failed: {error}");
+            crate::i18n::text("error.terminal.open.failed")
         })
 }
 

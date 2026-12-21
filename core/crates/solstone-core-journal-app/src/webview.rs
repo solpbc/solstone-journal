@@ -46,10 +46,6 @@ pub struct Page {
     webview: ICoreWebView2,
 }
 
-fn error(error: impl std::fmt::Debug) -> String {
-    format!("{error:?}")
-}
-
 impl Page {
     /// Fill the window `hwnd` with the app's `pages`.
     /// `on_message` gets each message the page posts; `on_link` gets an
@@ -75,22 +71,26 @@ impl Page {
         // each handler is reference-counted by WebView2 for as long as it is
         // registered.
         unsafe {
-            let webview = controller.CoreWebView2().map_err(error)?;
-            let settings = webview.Settings().map_err(error)?;
-            settings.SetAreDevToolsEnabled(false).map_err(error)?;
+            let webview = controller.CoreWebView2().map_err(window_failed)?;
+            let settings = webview.Settings().map_err(window_failed)?;
+            settings
+                .SetAreDevToolsEnabled(false)
+                .map_err(window_failed)?;
             settings
                 .SetAreDefaultContextMenusEnabled(false)
-                .map_err(error)?;
-            settings.SetIsStatusBarEnabled(false).map_err(error)?;
+                .map_err(window_failed)?;
+            settings
+                .SetIsStatusBarEnabled(false)
+                .map_err(window_failed)?;
             if let Ok(settings) = settings.cast::<ICoreWebView2Settings3>() {
                 settings
                     .SetAreBrowserAcceleratorKeysEnabled(false)
-                    .map_err(error)?;
+                    .map_err(window_failed)?;
             }
             if let Ok(settings) = settings.cast::<ICoreWebView2Settings8>() {
                 settings
                     .SetIsReputationCheckingRequired(false)
-                    .map_err(error)?;
+                    .map_err(window_failed)?;
             }
 
             let mut token = Default::default();
@@ -98,7 +98,7 @@ impl Page {
             let filter = HSTRING::from(format!("{origin}/*"));
             webview
                 .AddWebResourceRequestedFilter(&filter, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)
-                .map_err(error)?;
+                .map_err(window_failed)?;
             let responder = environment.clone();
             webview
                 .add_WebResourceRequested(
@@ -140,7 +140,7 @@ impl Page {
                     })),
                     &mut token,
                 )
-                .map_err(error)?;
+                .map_err(window_failed)?;
             // Messages from the page.
             webview
                 .add_WebMessageReceived(
@@ -162,7 +162,7 @@ impl Page {
                     })),
                     &mut token,
                 )
-                .map_err(error)?;
+                .map_err(window_failed)?;
             // Only the app's own pages, in this window.
             webview
                 .add_NavigationStarting(
@@ -175,7 +175,7 @@ impl Page {
                     })),
                     &mut token,
                 )
-                .map_err(error)?;
+                .map_err(window_failed)?;
             webview
                 .add_NewWindowRequested(
                     &NewWindowRequestedEventHandler::create(Box::new(move |_, args| {
@@ -187,17 +187,17 @@ impl Page {
                     })),
                     &mut token,
                 )
-                .map_err(error)?;
+                .map_err(window_failed)?;
 
             let page = Self {
                 controller,
                 webview,
             };
             page.fit(hwnd.0 as isize, false);
-            page.controller.SetIsVisible(true).map_err(error)?;
+            page.controller.SetIsVisible(true).map_err(window_failed)?;
             page.webview
                 .Navigate(&HSTRING::from(format!("{origin}{start}")))
-                .map_err(error)?;
+                .map_err(window_failed)?;
             Ok(page)
         }
     }
@@ -296,7 +296,7 @@ fn create_environment(data_dir: &Path) -> Result<ICoreWebView2Environment, Strin
         .map_err(window_failed)?;
     }
     wait_with_pump(receiver)
-        .map_err(error)?
+        .map_err(window_failed)?
         .map_err(window_failed)
 }
 
@@ -321,9 +321,11 @@ fn create_controller(
                     },
                 )),
             )
-            .map_err(error)?;
+            .map_err(window_failed)?;
     }
-    wait_with_pump(receiver).map_err(error)?.map_err(error)
+    wait_with_pump(receiver)
+        .map_err(window_failed)?
+        .map_err(window_failed)
 }
 
 /// What the owner reads when Windows has no web view runtime to draw with.

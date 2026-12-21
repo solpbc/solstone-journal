@@ -1,0 +1,16 @@
+{
+  "description": "Fallback validation error when the owner enters a file path instead of a name during setup.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 96,
+  "source_revision": "60c8b299b436ddcb823c9a708c50145e54114e61797be749e8c78632ff3127df",
+  "risk": "routine",
+  "auto_merge": true
+}

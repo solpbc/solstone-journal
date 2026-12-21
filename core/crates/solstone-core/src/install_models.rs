@@ -754,7 +754,8 @@ where
                 };
                 if !line.is_empty()
                     && (last_at.is_none_or(|at| at.elapsed() >= OBSERVE_PROGRESS_INTERVAL)
-                        || (line.contains("verifying") && last_line.as_ref() != Some(&line)))
+                        || (state.install_state == "verifying"
+                            && last_line.as_ref() != Some(&line)))
                 {
                     eprintln!("{line}");
                     last_line = Some(line);

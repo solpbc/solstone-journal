@@ -12,7 +12,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-process.on('unhandledRejection', () => {});
+const unhandledRejections = [];
+process.on('unhandledRejection', (reason) => {
+  unhandledRejections.push(String(reason?.stack || reason));
+});
 
 function argValue(flag) {
   const idx = process.argv.indexOf(flag);
@@ -606,13 +609,21 @@ await import(pathToFileURL(resolve(bundlePath)).href);
 const bundle = globalThis.SolstoneI18nBundles['journal-windows-app'];
 const t = (k, args = {}) => bundle.render('en-US', 'journal.windows.' + k, Object.entries(args), { useIsolating: false });
 
-// Load static index.html title + loading copy canary.
+// Load static index.html title + loading copy + aria-label canary directly from template.
 const titleRendered = t('title');
+const htmlRendered = html.replace(/\{\{title\}\}/g, titleRendered).replace(/\{\{locale\}\}/g, 'en-US');
+const titleMatch = htmlRendered.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+if (!titleMatch) throw new Error('index.html missing <title>');
+entries.push({ id: 'init.loading.title:document_title', scope: 'ui', text: titleMatch[1].trim() });
+const sidebarAriaMatch = htmlRendered.match(/<nav[^>]*id="sidebar"[^>]*aria-label="([^"]*)"/i);
+if (sidebarAriaMatch) {
+  entries.push({ id: 'init.loading.title:sidebar_aria', scope: 'ui', text: sidebarAriaMatch[1] });
+}
 loadingP.textContent = titleRendered;
 sidebar.setAttribute('aria-label', titleRendered);
-const hasNoscript = /<noscript[\s>]/i.test(html);
+const hasNoscript = /<noscript[\s>]/i.test(htmlRendered);
 if (hasNoscript) {
-  entries.push({ id: 'init.loading.noscript', scope: 'ui', text: html.match(/<noscript[^>]*>([\s\S]*?)<\/noscript>/i)?.[1] ?? '' });
+  entries.push({ id: 'init.loading.noscript', scope: 'ui', text: htmlRendered.match(/<noscript[^>]*>([\s\S]*?)<\/noscript>/i)?.[1] ?? '' });
 }
 
 // Canary checks.
@@ -662,7 +673,7 @@ pushFlow('setup', { setup_running: true, busy: true });
 await flush();
 record('setup.running', firstrun);
 
-pushFlow('setup', { setup_failed: true, error: '⟦fx-doctor-detail⟧' });
+pushFlow('setup', { setup_failed: true, error: t('error.setup.unfinished') });
 await flush();
 record('setup.failed', firstrun);
 
@@ -709,8 +720,8 @@ pushFlow('thinking', {
   speech_retry: true,
   thinking_retry: true,
   downloads: {
-    speech: { state: 'error', attempt_id: 'fx-att-1', bytes_done: 0, bytes_total: 1000, error: { code: 'fx-err-01' } },
-    thinking: { state: 'error', attempt_id: 'fx-att-1', bytes_done: 0, bytes_total: 4096, error: { code: 'fx-err-01' } },
+    speech: { state: 'error', attempt_id: 'fx-att-1', bytes_done: 0, bytes_total: 1000, error: { code: 'fx-err-01', detail: t('error.journal.offline') } },
+    thinking: { state: 'error', attempt_id: 'fx-att-1', bytes_done: 0, bytes_total: 4096, error: { code: 'fx-err-01', detail: t('error.journal.unexpected') } },
   },
 });
 await flush();
@@ -733,7 +744,7 @@ record('home.stopped', paneEl);
 
 nextStatus = statusBody('running', true);
 window.journalApp.receive({ type: 'status', status: nextStatus });
-window.journalApp.receive({ type: 'models', ready: false });
+pushFlow('home', { models: { showing: true, detail: t('models.missing'), pending: false } });
 await flush();
 record('home.models_missing', paneEl);
 
@@ -789,19 +800,41 @@ window.journalApp.receive({ type: 'flow', view: baseFlow('home'), can_change_jou
 await flush();
 record('location.busy', paneEl, 'dom_location_path');
 
-// Handoff dismiss error state.
+// Handoff dismiss error state: trigger real #dismiss-handoff click with active dismiss_handoff_id.
 dismissHandoffHandler = async () => {
   const err = new Error(t('error.handoff.dismiss'));
   err.code = 'fx-err-01';
   throw err;
 };
-window.journalApp.receive({ type: 'flow', view: baseFlow('home', { continuation_pending: true }), can_change_journal: false, can_change_journal_reason: 'continuation' });
+window.journalApp.receive({
+  type: 'flow',
+  view: baseFlow('home', { continuation_pending: true, dismiss_handoff_id: 'fx-handoff-1' }),
+  can_change_journal: false,
+  can_change_journal_reason: 'continuation',
+});
 await flush();
+const dismissBtn = paneEl.querySelector('#dismiss-handoff');
+if (!dismissBtn) {
+  throw new Error(`missing #dismiss-handoff button in location.handoff_error: ${paneEl.textContent}`);
+}
+dismissBtn.click();
+await flush(10);
 record('location.handoff_error', paneEl, 'dom_location_path');
 
-// PIN reset section.
+// Folder open failure in Explorer (openHandler rejection -> state.folderError).
 window.journalApp.receive({ type: 'flow', view: baseFlow('home'), can_change_journal: true, can_change_journal_reason: null });
 await flush();
+openHandler = async () => {
+  throw new Error('');
+};
+if (!clickButton(paneEl, t('show.in.explorer'))) {
+  throw new Error(`missing show.in.explorer button on location pane: ${paneEl.textContent}`);
+}
+await flush(10);
+record('location.folder_open_error', paneEl, 'dom_location_path');
+openHandler = async () => ({});
+
+// PIN reset section.
 clickButton(paneEl, t('lock.action'));
 await flush();
 record('location.pin_reset', paneEl, 'dom_location_path');
@@ -974,7 +1007,7 @@ await flush();
 
 conveyHandler = async (args) => {
   if (args.path === '/app/network/pair-start') {
-    const err = new Error('⟦fx-reason-alpha⟧');
+    const err = new Error(t('error.journal.unexpected'));
     err.code = 'fx-err-01';
     throw err;
   }
@@ -1105,7 +1138,55 @@ for (const [scenario, view] of updateStates) {
   record(scenario, paneEl);
 }
 
+// Trigger real update action failure and prefs save failure.
+window.journalApp.receive({
+  type: 'update',
+  view: { phase: 'idle', current: '2.0.116', last_checked_at: null, auto_check: true, auto_download: false, interval: 'week' },
+});
+await flush();
+updateActionHandler = async () => {
+  throw new Error('');
+};
+if (!clickButton(paneEl, t('updates.check.now'))) {
+  throw new Error(`missing updates.check.now button on updates pane: ${paneEl.textContent}`);
+}
+await flush(10);
+record('updates.action_error', paneEl);
+
+updateActionHandler = async () => {
+  throw new Error(t('updates.prefs.save.failed'));
+};
+const autoCheckInput = paneEl.querySelector('input');
+if (!autoCheckInput) {
+  throw new Error(`missing auto-check input on updates pane: ${paneEl.textContent}`);
+}
+autoCheckInput.checked = !autoCheckInput.checked;
+autoCheckInput.dispatchEvent('change');
+await flush(10);
+record('updates.prefs_error', paneEl);
+updateActionHandler = async () => nextUpdate;
+
 // Assert behavioral regression invariants alongside pseudo-locale extraction.
+const modelsMissingTexts = entries.filter(e => e.id === 'home.models_missing:text').map(e => e.text);
+if (!modelsMissingTexts.includes(t('models.missing'))) {
+  throw new Error(`home.models_missing did not render modelsBlock: ${JSON.stringify(modelsMissingTexts)}`);
+}
+const handoffErrTexts = entries.filter(e => e.id === 'location.handoff_error:text').map(e => e.text);
+if (!handoffErrTexts.includes(t('error.handoff.dismiss'))) {
+  throw new Error(`location.handoff_error did not render dismissal error: ${JSON.stringify(handoffErrTexts)}`);
+}
+const folderErrTexts = entries.filter(e => e.id === 'location.folder_open_error:text').map(e => e.text);
+if (!folderErrTexts.includes(t('error.shell.open.failed'))) {
+  throw new Error(`location.folder_open_error did not render shellOpenFailed: ${JSON.stringify(folderErrTexts)}`);
+}
+const updateActErrTexts = entries.filter(e => e.id === 'updates.action_error:text').map(e => e.text);
+if (!updateActErrTexts.includes(t('updates.action.failed'))) {
+  throw new Error(`updates.action_error did not render updates.action.failed: ${JSON.stringify(updateActErrTexts)}`);
+}
+const updatePrefsErrTexts = entries.filter(e => e.id === 'updates.prefs_error:text').map(e => e.text);
+if (!updatePrefsErrTexts.includes(t('updates.prefs.save.failed'))) {
+  throw new Error(`updates.prefs_error did not render updates.prefs.save.failed: ${JSON.stringify(updatePrefsErrTexts)}`);
+}
 const runStartingText = (() => {
   const idx = entries.findIndex(e => e.id === 'run.starting:text');
   return entries.filter(e => e.id === 'run.starting:text').map(e => e.text);
@@ -1139,6 +1220,9 @@ if (iconNameTexts.some(x => x.includes('FxIconAlpha') || x.includes('FxIconBeta'
 }
 
 for (const handle of pendingTimers) origClearInterval(handle);
+if (unhandledRejections.length > 0) {
+  throw new Error(`unhandled promise rejections during DOM sweep:\n${unhandledRejections.join('\n')}`);
+}
 writeFileSync(
   resolve(reportPath),
   JSON.stringify({ canaries, scenarios: [...scenarios].sort(), entries }, null, 2) + '\n',

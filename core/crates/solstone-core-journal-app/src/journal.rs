@@ -57,9 +57,10 @@ fn command(args: &[&str]) -> Command {
 /// Run `solstone journal <args>` to the end. `Err` carries the command's own last
 /// line of explanation, which is written for the owner.
 pub fn run(args: &[&str]) -> Result<String, String> {
-    let output = command(args)
-        .output()
-        .map_err(|error| crate::i18n::strings("error.cli.run", &[("error", &error.to_string())]))?;
+    let output = command(args).output().map_err(|error| {
+        log::warn!("running solstone journal command failed: {error}");
+        crate::i18n::text("error.cli.run.failed")
+    })?;
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     if output.status.success() {
         return Ok(stdout);
@@ -141,8 +142,10 @@ pub fn models_ready() -> Result<(), String> {
 /// Read setup copy without requiring a journal, as `solstone journal setup-copy --json` does.
 pub fn setup_copy() -> Result<serde_json::Value, String> {
     let text = run(&["setup-copy", "--json"])?;
-    serde_json::from_str(&text)
-        .map_err(|error| crate::i18n::strings("error.setup.copy", &[("error", &error.to_string())]))
+    serde_json::from_str(&text).map_err(|error| {
+        log::warn!("parsing setup-copy JSON failed: {error}");
+        crate::i18n::text("error.setup.state")
+    })
 }
 
 pub fn set_starts_at_sign_in(on: bool) -> Result<(), String> {
@@ -174,7 +177,8 @@ pub fn setup(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     let mut child = cmd.spawn().map_err(|error| {
-        crate::i18n::strings("error.setup.start", &[("error", &error.to_string())])
+        log::warn!("spawning solstone journal setup failed: {error}");
+        crate::i18n::text("error.setup.start.failed")
     })?;
     let stderr = child.stderr.take();
     let stderr_reader = std::thread::spawn(move || {
@@ -193,7 +197,8 @@ pub fn setup(
         }
     }
     let status = child.wait().map_err(|error| {
-        crate::i18n::strings("error.setup.wait", &[("error", &error.to_string())])
+        log::warn!("waiting for solstone journal setup failed: {error}");
+        crate::i18n::text("error.setup.unfinished")
     })?;
     let stderr = stderr_reader.join().unwrap_or_default();
     if status.success() {

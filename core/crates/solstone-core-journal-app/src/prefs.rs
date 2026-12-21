@@ -252,9 +252,34 @@ pub fn update_last_checked_at(checked_at: u64) {
     }
 }
 
+#[cfg(all(test, feature = "full-tests"))]
 pub fn update_settings(auto_check: bool, auto_download: bool, interval: CheckInterval) -> Prefs {
+    match try_update_settings(auto_check, auto_download, interval) {
+        Ok(record) => record,
+        Err(_) => {
+            let owner_choices = compute_owner_choices(None, auto_check, auto_download, interval);
+            Prefs {
+                auto_check,
+                auto_download,
+                interval,
+                policy: Some(POLICY_DAILY_BACKGROUND.to_owned()),
+                last_checked_at: None,
+                icon_mark: None,
+                owner_choices,
+                known_journal_roots: Vec::new(),
+            }
+        }
+    }
+}
+
+pub fn try_update_settings(
+    auto_check: bool,
+    auto_download: bool,
+    interval: CheckInterval,
+) -> Result<Prefs, String> {
     let _guard = PREFS_LOCK.lock().expect("prefs lock");
     let path = prefs_path();
+    let save_err = || crate::i18n::text("updates.prefs.save.failed");
     match read_disk(&path) {
         DiskState::Loaded(mut record) => {
             record.owner_choices =
@@ -263,8 +288,11 @@ pub fn update_settings(auto_check: bool, auto_download: bool, interval: CheckInt
             record.auto_download = auto_download;
             record.interval = interval;
             record.policy = Some(POLICY_DAILY_BACKGROUND.to_owned());
-            write_file(&path, &record);
-            record
+            if write_file(&path, &record) {
+                Ok(record)
+            } else {
+                Err(save_err())
+            }
         }
         DiskState::Missing => {
             let owner_choices = compute_owner_choices(None, auto_check, auto_download, interval);
@@ -278,22 +306,13 @@ pub fn update_settings(auto_check: bool, auto_download: bool, interval: CheckInt
                 owner_choices,
                 known_journal_roots: Vec::new(),
             };
-            write_file(&path, &record);
-            record
-        }
-        DiskState::Unreadable => {
-            let owner_choices = compute_owner_choices(None, auto_check, auto_download, interval);
-            Prefs {
-                auto_check,
-                auto_download,
-                interval,
-                policy: Some(POLICY_DAILY_BACKGROUND.to_owned()),
-                last_checked_at: None,
-                icon_mark: None,
-                owner_choices,
-                known_journal_roots: Vec::new(),
+            if write_file(&path, &record) {
+                Ok(record)
+            } else {
+                Err(save_err())
             }
         }
+        DiskState::Unreadable => Err(save_err()),
     }
 }
 

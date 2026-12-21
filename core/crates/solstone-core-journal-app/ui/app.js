@@ -36,8 +36,10 @@ const COPY = {
   otherAccountTitle: t('other.account.title'),
   otherAccountBody: t('other.account.body'),
   health: t('health'),
-  healthy: t('healthy'),
   unknown: t('unknown'),
+  statusFailed: t('status.failed'),
+  unexpectedError: t('error.journal.unexpected'),
+  folderPickerFailed: t('error.folder.picker.failed'),
   location: t('location'),
   showInExplorer: t('show.in.explorer'),
   locationCopy: {
@@ -259,7 +261,7 @@ window.journalApp = {
         } else {
           const text = typeof message.error === 'string' ? message.error : String(message.error ?? '');
           if (state.flow) renderFlow({ ...state.flow, busy: false, error: text });
-          else $('loading').replaceChildren(el('p', { class: 'error' }, document.createTextNode(text)));
+          else $('loading').replaceChildren(el('p', { class: 'error', role: 'alert' }, document.createTextNode(text)));
         }
       }
       if (message.ok) {
@@ -457,10 +459,13 @@ async function dismissHandoff(id, root) {
   }
 }
 
-// `error.setup.continuation` takes zero Fluent arguments, so JS `useIsolating`
-// and Rust's RTL-only isolating render identical strings for exact equality.
+// `error.setup.continuation` and `error.setup.continuation.unreadable` take zero Fluent
+// arguments, so JS and Rust render identical strings for exact equality.
 function clearStaleContinuationError(wasLocked, flow = state.flow) {
   if (wasLocked && !continuationLocked(flow) && state.folderError === COPY.locationCopy.continuationLock) {
+    state.folderError = null;
+  }
+  if (!continuationUnreadable(flow) && state.folderError === COPY.locationCopy.continuationUnreadable) {
     state.folderError = null;
   }
 }
@@ -543,7 +548,7 @@ async function startNewJournalAction() {
     if (reply?.flow) renderFlow(reply.flow);
   } catch (error) {
     state.folderBusy = false;
-    state.folderError = error.message || String(error);
+    state.folderError = error?.message || COPY.unexpectedError;
     render();
   }
 }
@@ -574,7 +579,7 @@ async function switchJournalAction(targetPath, fromSetup = false) {
     if (reply?.flow) renderFlow(reply.flow);
   } catch (error) {
     state.folderBusy = false;
-    state.folderError = error.message || String(error);
+    state.folderError = error?.message || COPY.unexpectedError;
     if (fromSetup && state.flow) renderFlow(state.flow);
     else render();
   }
@@ -846,7 +851,7 @@ function renderFirstRun(step) {
     const locationInput = el('input', { type: 'text', value: firstRun.location, 'aria-label': COPY.location });
     locationInput.addEventListener('change', async () => {
       firstRun.location = locationInput.value;
-      firstRun.holdsJournal = await call('holdsJournal', { path: firstRun.location });
+      firstRun.holdsJournal = await call('holdsJournal', { path: firstRun.location }).catch(() => false);
       renderFirstRun('location');
     });
     put(card,
@@ -855,15 +860,21 @@ function renderFirstRun(step) {
         el('h2', {}, COPY.location),
         el('div', { class: 'row' }, locationInput,
           el('button', { type: 'button', on: { click: async () => {
-            const picked = await call('pickFolder', { start: firstRun.location });
-            if (picked) {
-              firstRun.location = picked.path;
-              firstRun.holdsJournal = picked.holds_journal;
+            try {
+              const picked = await call('pickFolder', { start: firstRun.location });
+              if (picked) {
+                firstRun.location = picked.path;
+                firstRun.holdsJournal = picked.holds_journal;
+                firstRun.error = null;
+                renderFirstRun('location');
+              }
+            } catch (error) {
+              firstRun.error = error?.message || COPY.folderPickerFailed;
               renderFirstRun('location');
             }
           } } }, COPY.chooseLocation)),
         firstRun.holdsJournal ? el('p', { class: 'faint' }, COPY.journalFound) : null),
-      firstRun.error ? el('p', { class: 'error' }, firstRun.error) : null,
+      firstRun.error ? el('p', { class: 'error', role: 'alert' }, firstRun.error) : null,
       el('div', { class: 'actions' },
         el('button', { type: 'button', class: 'primary', on: { click: runSetup } }, COPY.continueButton)),
     );
@@ -1326,7 +1337,7 @@ function renderSetupStatusError(check) {
   );
   const lead = el('div', { class: 'setup-lead' });
   const card = el('div', { class: 'setup-card' },
-    el('p', { class: 'error' }, document.createTextNode(error.message || String(error))),
+    el('p', { class: 'error', role: 'alert' }, document.createTextNode(error?.message || COPY.unexpectedError)),
     el('button', {
       type: 'button',
       class: 'primary',
@@ -1534,7 +1545,7 @@ function renderFlow(view) {
           el('span', { class: 'setup-switch-help' }, document.createTextNode(COPY.setup.signIn))
         )
       ),
-      view.error ? el('p', { class: 'error' }, document.createTextNode(view.error)) : null
+      view.error ? el('p', { class: 'error', role: 'alert' }, document.createTextNode(view.error)) : null
     );
 
     footerPrimary = el('button', {
@@ -1583,7 +1594,7 @@ function renderFlow(view) {
     });
     locationInput.addEventListener('change', async () => {
       firstRun.location = locationInput.value;
-      firstRun.holdsJournal = await call('holdsJournal', { path: firstRun.location });
+      firstRun.holdsJournal = await call('holdsJournal', { path: firstRun.location }).catch(() => false);
       renderFlow(state.flow);
     });
 
@@ -1593,10 +1604,16 @@ function renderFlow(view) {
       disabled: Boolean(view.busy),
       on: {
         click: async () => {
-          const picked = await call('pickFolder', { start: firstRun.location });
-          if (picked) {
-            firstRun.location = picked.path;
-            firstRun.holdsJournal = picked.holds_journal;
+          try {
+            const picked = await call('pickFolder', { start: firstRun.location });
+            if (picked) {
+              firstRun.location = picked.path;
+              firstRun.holdsJournal = picked.holds_journal;
+              firstRun.error = null;
+              renderFlow(state.flow);
+            }
+          } catch (error) {
+            firstRun.error = error?.message || COPY.folderPickerFailed;
             renderFlow(state.flow);
           }
         }
@@ -1607,7 +1624,7 @@ function renderFlow(view) {
       el('h2', { class: 'setup-card-h' }, document.createTextNode(COPY.setup.folderLabel)),
       el('div', { class: 'row setup-folder-row' }, locationInput, pickBtn),
       firstRun.holdsJournal ? el('p', { class: 'faint' }, document.createTextNode(COPY.journalFound)) : null,
-      view.error ? el('p', { class: 'error' }, document.createTextNode(view.error)) : null
+      (view.error || firstRun.error) ? el('p', { class: 'error', role: 'alert' }, document.createTextNode(view.error || firstRun.error)) : null
     );
 
     footerPrimary = el('button', {
@@ -1705,7 +1722,7 @@ function renderFlow(view) {
       markMissing
         ? (view.busy
           ? el('progress', { 'aria-label': markCopy.title || COPY.setupTitle })
-          : (!markLocked && markCopy.error ? el('p', { class: 'error' }, document.createTextNode(markCopy.error)) : null))
+          : (!markLocked && markCopy.error ? el('p', { class: 'error', role: 'alert' }, document.createTextNode(markCopy.error)) : null))
         : markBox
     );
     if (!markLocked && markCopy.try_another) {
@@ -1846,6 +1863,7 @@ function renderFlow(view) {
       card.append(el('p', {}, document.createTextNode(thinkingCopy.choose_later)));
     }
 
+    const choiceGroup = el('div', { role: 'radiogroup', 'aria-label': COPY.setup.thinkingTitle });
     for (const choice of choices) {
       if (choice.id === 'local' && !showLocal) continue;
       const isSelected = selectedChoice === choice.id;
@@ -1862,7 +1880,7 @@ function renderFlow(view) {
         ? COPY.setup.localDesc
         : (typeof choice.description === 'string' && choice.description.length > 0 ? choice.description : null);
 
-      card.append(el('button', {
+      choiceGroup.append(el('button', {
         type: 'button',
         class: 'setup-choice',
         role: 'radio',
@@ -1888,6 +1906,7 @@ function renderFlow(view) {
         )
       ));
     }
+    card.append(choiceGroup);
 
     if (isTightOrBlocked
       && typeof thinkingCopy.spare_computer_summary === 'string' && thinkingCopy.spare_computer_summary.length > 0
@@ -1925,7 +1944,7 @@ function renderFlow(view) {
     }
 
     if (view.error) {
-      card.append(el('p', { class: 'error' }, document.createTextNode(view.error)));
+      card.append(el('p', { class: 'error', role: 'alert' }, document.createTextNode(view.error)));
     }
 
     footerDownloads = renderFooterDownloads(view);
@@ -2057,7 +2076,7 @@ listeners.setup.push(({ progress }) => {
 function renderSidebar() {
   const list = $('panes');
   list.replaceChildren(...Object.entries(COPY.panes).map(([key, title]) =>
-    el('li', {}, el('button', {
+    el('li', { role: 'presentation' }, el('button', {
       type: 'button', role: 'tab', 'aria-selected': String(state.pane === key),
       on: { click: () => openPane(key) },
     }, title))));
@@ -2073,6 +2092,7 @@ function openPane(key) {
     state.folderError = null;
   }
   if (key !== 'devices') closePairing();
+  state.updateActionError = null;
   state.pane = key;
   state.message = key === 'home' ? state.message : null;
   if (key === 'journal' && state.status?.service?.journal) {
@@ -2082,22 +2102,29 @@ function openPane(key) {
       if (epoch !== state.journalEpoch) return;
       state.diskBytes = bytes;
       render();
-    });
+    }).catch(() => {});
   }
   if (key === 'devices') loadDevices();
-  if (key === 'updates') call('update', { action: 'view' }).then(view => { state.update = view; render(); });
+  if (key === 'updates') {
+    call('update', { action: 'view' })
+      .then(view => { state.update = view; render(); })
+      .catch(error => {
+        state.updateActionError = error?.message || COPY.updates.actionFailed;
+        if (state.pane === 'updates') render();
+      });
+  }
   render();
 }
 
 function statusLine() {
   const key = display();
-  return el('p', { class: `status ${key}` }, COPY.display[key] ?? key);
+  return el('p', { class: `status ${key}` }, COPY.display[key] ?? COPY.unknown);
 }
 
 function message() {
   if (syncRetryNeeded) {
     return el('div', { class: 'field' },
-      state.message ? el('p', { class: 'error' }, state.message) : null,
+      state.message ? el('p', { class: 'error', role: 'alert' }, state.message) : null,
       el('button', {
         type: 'button',
         on: { click: () => retrySyncSignIn() }
@@ -2109,7 +2136,7 @@ function message() {
 
 function flowError() {
   const text = state.flow?.error;
-  return text ? el('p', { class: 'error' }, document.createTextNode(text)) : null;
+  return text ? el('p', { class: 'error', role: 'alert' }, document.createTextNode(text)) : null;
 }
 
 function info(label, value) {
@@ -2316,9 +2343,11 @@ const panes = {
       }, COPY.locationCopy.dismissHandoff))
       : null;
     const showFolderError = Boolean(state.folderError)
-      && !(lockedByContinuation && state.folderError === COPY.locationCopy.continuationLock);
+      && !(lockedByContinuation && state.folderError === COPY.locationCopy.continuationLock)
+      && !(lockedByUnreadable && state.folderError === COPY.locationCopy.continuationUnreadable);
     return [
       el('h1', {}, COPY.panes.journal),
+      message(),
       info(COPY.location, journalPath),
       el('div', { class: 'actions tight' },
         el('button', {
@@ -2383,6 +2412,7 @@ const panes = {
         el('h2', {}, document.createTextNode(COPY.locationCopy.otherJournals)),
         !journalPath ? lockNote : null,
         !journalPath ? skip : null,
+        !journalPath && showFolderError ? el('p', { class: 'error', role: 'alert' }, document.createTextNode(state.folderError)) : null,
         el('ul', { class: 'other-journals' }, ...others.map(entry => {
           const confirming = state.switchConfirmPath === entry.path;
           return el('li', { 'data-journal-path': entry.path },
@@ -2604,7 +2634,7 @@ function deviceRow(device) {
     row.append(el('div', { class: 'confirm', role: 'alertdialog', 'aria-label': COPY.removeTitle(name) },
       el('h2', {}, COPY.removeTitle(name)),
       el('p', { class: 'muted' }, COPY.removeBody(name)),
-      state.removing.error ? el('p', { class: 'error' }, state.removing.error) : null,
+      state.removing.error ? el('p', { class: 'error', role: 'alert' }, state.removing.error) : null,
       el('div', { class: 'actions tight' },
         el('button', { type: 'button', class: 'danger', disabled: busy, on: { click: () => removeDevice(device) } }, COPY.remove),
         el('button', { type: 'button', disabled: busy, on: { click: () => { state.removing = null; render(); } } }, COPY.cancel))));
@@ -2686,7 +2716,13 @@ async function setNetwork(open) {
   state.confirmClose = false;
   try {
     state.network = await call('convey', { method: 'GET', path: '/app/network/api/local-network', port: port() });
-  } catch { /* the section keeps what it last read */ }
+    state.networkLoadFailed = false;
+  } catch {
+    if (changed) {
+      state.network = null;
+      state.networkLoadFailed = true;
+    }
+  }
   render(true);
   return changed;
 }
@@ -2699,7 +2735,7 @@ function renderDevices() {
   }
   if (pairing.phase) return [...body, message(), pairingPanel()];
   if (state.devicesError) {
-    body.push(el('p', { class: 'error' }, state.devicesError),
+    body.push(el('p', { class: 'error', role: 'alert' }, state.devicesError),
       el('button', { type: 'button', on: { click: loadDevices } }, COPY.tryAgain),
       message());
     return body;
@@ -3014,14 +3050,21 @@ function relative(seconds) {
 function renderUpdates() {
   const u = COPY.updates;
   const view = state.update;
-  const body = [el('h1', {}, COPY.panes.updates)];
-  if (!view) return body;
+  const body = [el('h1', {}, COPY.panes.updates), message()];
+  if (!view) {
+    if (state.updateActionError) {
+      body.push(el('p', { class: 'error', role: 'alert' }, state.updateActionError));
+    }
+    return body;
+  }
 
   const action = (label, act, primary) => el('button', {
     type: 'button', class: primary ? 'primary' : null,
     on: {
       click: () => {
+        const hadError = Boolean(state.updateActionError);
         state.updateActionError = null;
+        if (hadError && state.pane === 'updates') render();
         call('update', { action: act }).catch(error => {
           state.updateActionError = error?.message || u.actionFailed;
           if (state.pane === 'updates') render();
@@ -3190,6 +3233,7 @@ function renderUpdates() {
 
 listeners.update.push(({ view }) => {
   state.update = view;
+  state.updateActionError = null;
   if (state.pane === 'updates') render();
 });
 
@@ -3236,6 +3280,7 @@ function render(force = false) {
     pane.replaceChildren(
       el('h2', {}, document.createTextNode(COPY.otherAccountTitle)),
       el('p', {}, document.createTextNode(COPY.otherAccountBody)),
+      ...[message()].filter(Boolean),
       el('div', { class: 'actions spaced' },
         el('button', {
           type: 'button',
@@ -3268,7 +3313,7 @@ async function continueStartup() {
     await refreshStatus(true);
   } catch (error) {
     $('loading').replaceChildren(
-      el('p', { class: 'error' }, document.createTextNode(error.message || t('status.failed'))),
+      el('p', { class: 'error', role: 'alert' }, document.createTextNode(error.message || t('status.failed'))),
       el('button', {
         type: 'button',
         on: { click: () => continueStartup() },
@@ -3279,7 +3324,7 @@ async function continueStartup() {
 
   if (typeof state.status?.service?.installed !== 'boolean') {
     $('loading').replaceChildren(
-      el('p', { class: 'error' }, document.createTextNode(state.message || t('status.failed'))),
+      el('p', { class: 'error', role: 'alert' }, document.createTextNode(state.message || t('status.failed'))),
       el('button', {
         type: 'button',
         on: { click: () => continueStartup() },
@@ -3346,5 +3391,5 @@ async function main() {
 }
 
 main().catch(error => {
-  $('loading').replaceChildren(el('p', { class: 'error' }, error.message));
+  $('loading').replaceChildren(el('p', { class: 'error', role: 'alert' }, error?.message || COPY.statusFailed));
 });

@@ -184,8 +184,9 @@ impl Convey {
             Err(error) => {
                 // Fail closed on owner_sid() / socket-path errors; never silently
                 // downgrade to unverified loopback TCP.
+                log::warn!("resolving local journal transport failed: {error}");
                 let mut client = Self::with_tcp_locale(port, "en-US");
-                client.init_error = Some(error.to_string());
+                client.init_error = Some(crate::i18n::text("error.journal.offline"));
                 client
             }
         }
@@ -278,12 +279,15 @@ impl Convey {
         &self,
         response: Result<ureq::http::Response<ureq::Body>, ureq::Error>,
     ) -> Result<Value, Refusal> {
-        let mut response = response.map_err(|error| error.to_string())?;
+        let mut response = response.map_err(|error| {
+            log::warn!("journal request failed: {error}");
+            crate::i18n::text("error.journal.offline")
+        })?;
         let status = response.status().as_u16();
-        let text = response
-            .body_mut()
-            .read_to_string()
-            .map_err(|error| error.to_string())?;
+        let text = response.body_mut().read_to_string().map_err(|error| {
+            log::warn!("reading journal response body failed: {error}");
+            crate::i18n::text("error.journal.unexpected")
+        })?;
         let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
         if (200..300).contains(&status) {
             return Ok(value);
@@ -395,7 +399,10 @@ impl Convey {
             .get(format!("{}/init", self.request_base))
             .header("Accept", "text/html")
             .call()
-            .map_err(|error| error.to_string())?;
+            .map_err(|error| {
+                log::warn!("journal /init probe transport failed: {error}");
+                crate::i18n::text("error.journal.offline")
+            })?;
         match response.status().as_u16() {
             300..=399 => Ok(InitProbe::Complete),
             200 => Ok(InitProbe::Incomplete),

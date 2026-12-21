@@ -1,0 +1,16 @@
+{
+  "description": "Fallback validation error when the owner enters a generic placeholder label instead of their name during setup.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 160,
+  "source_revision": "319d70a5269b95b7e6781c09fdfca8c6340a5bb25919a2490bbbd25ff65db168",
+  "risk": "routine",
+  "auto_merge": true
+}

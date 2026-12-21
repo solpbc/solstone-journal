@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the Windows folder picker cannot be opened.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 96,
+  "source_revision": "2537ab27bfd2ac136dfc8ac4eccffc1fca5a6457289545eb419527f952ba1093",
+  "risk": "routine",
+  "auto_merge": true
+}

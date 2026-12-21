@@ -28,6 +28,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import shutil
 import socket
@@ -178,8 +179,6 @@ SCOPED_ALLOWED_TOKENS = {
         "Users", "FxOwner", "journal", "alt", "tmp",
     }),
     "cli_json": frozenset({
-        "ok", "warn", "warning", "fail", "failed", "skip", "skipped",
-        "blocked", "unknown", "advisory", "blocker",
         "platform", "memory", "disk", "gpu", "ram", "ced", "rfdetr",
         "linux", "windows", "darwin", "amd64", "arm64", "x86_64", "aarch64",
     }),
@@ -213,6 +212,8 @@ SCOPED_ALLOWED_TOKENS = {
         "service_status", "skill_state", "speakers_analyze_installation",
         "storage_privacy", "supervisor_conflict", "task_pace",
         "task_queue_holds", "unretryable_transcribe_input", "vad_runtime_ready",
+        # OS identifier emitted in doctor verbose platform summary.
+        "linux", "windows", "macos", "darwin",
     }),
     "cli_status": frozenset({
         "SOLSTONE_JOURNAL", "default", "env", "config", "cwd",
@@ -281,23 +282,49 @@ CLI_HELP_EXTRA_TOKENS = frozenset({
 })
 
 
-def load_cli_protected_slot_tokens(root: Path) -> frozenset[str]:
-    """Collect protected_slots tokens from i18n/cli/meta/*.json for doctor/check scopes."""
-    tokens: set[str] = set()
-    meta_dir = root / "i18n/cli/meta"
-    for meta_path in sorted(meta_dir.glob("*.json")):
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        for slot in meta.get("protected_slots", []):
-            if slot.get("kind") == "whitespace":
-                continue
-            val = slot.get("value", "")
-            for m in ASCII_WORD_RE.finditer(val):
-                tok = m.group(0).strip(".,:;!?()[]{}\"'`<>|=+*&^%$#@~\\")
-                if tok:
-                    tokens.add(tok)
+# Per-entry technical slot literals emitted by specific doctor/check commands
+# (compiler-protected slots or Rust slot tokens; scoped strictly to their entry IDs).
+DOCTOR_ENTRY_TECHNICAL_PHRASES: dict[str, tuple[str, ...]] = {
+    "core.check.text:stdout": ("solstone journal install-models",),
+    "core.check.json:rfdetr.detail": ("solstone journal install-models",),
+    "core.doctor.verbose:stdout": (
+        "rollup=no_senders",
+        "certificate cid",
+        "parakeet-cpp",
+        "Speakers-analyze",
+        "VAD",
+        "transcribe",
+        "reason_code",
+    ),
+    "core.doctor.json:capture_health.detail": ("rollup=no_senders",),
+    "core.doctor.json:client_binding.detail": ("certificate cid",),
+    "core.doctor.json:default_stt_ready.detail": ("parakeet-cpp",),
+    "core.doctor.json:default_stt_ready.fix": ("parakeet-cpp",),
+    "core.doctor.json:parakeet_cpp_stt_ready.detail": ("parakeet-cpp",),
+    "core.doctor.json:speakers_analyze_installation.detail": ("Speakers-analyze",),
+    "core.doctor.json:vad_runtime_ready.detail": ("VAD",),
+    "core.doctor.json:unretryable_transcribe_input.detail": ("transcribe", "reason_code"),
+}
+
+
+def host_os_tokens() -> frozenset[str]:
+    """Collect the running host's OS distro words dynamically (never hardcoded to one build host)."""
+    tokens: set[str] = {platform.system().lower()}
+    os_release = Path("/etc/os-release")
+    if os_release.is_file():
+        for line in os_release.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith(("ID=", "NAME=", "PRETTY_NAME=", "ID_LIKE=")):
+                val = line.split("=", 1)[1].strip().strip('"')
+                for m in ASCII_WORD_RE.finditer(val):
+                    tok = m.group(0).strip(".,:;!?()[]{}\"'")
+                    if tok:
+                        tokens.add(tok)
     return frozenset(tokens)
+
+
 MIN_DOM_ENTRIES = 120
 MIN_DOM_SCENARIOS = 40
+MIN_CLI_ENTRIES = 45
 MIN_CLI_SCENARIOS = 15
 
 REQUIRED_DOM_SCENARIOS = frozenset({
@@ -331,6 +358,7 @@ REQUIRED_DOM_SCENARIOS = frozenset({
     "location.continuation_unreadable",
     "location.busy",
     "location.handoff_error",
+    "location.folder_open_error",
     "location.pin_reset",
     "run.running",
     "run.stopped",
@@ -373,6 +401,8 @@ REQUIRED_DOM_SCENARIOS = frozenset({
     "updates.failed_download",
     "updates.failed_install",
     "updates.failed_stop",
+    "updates.action_error",
+    "updates.prefs_error",
 })
 
 REQUIRED_CLI_SCENARIOS = frozenset({
@@ -963,8 +993,8 @@ def run_cli_probes(root: Path, cli_bundle_dir: Path, stage_dir: Path) -> tuple[l
     entries: list[dict] = []
     scenarios: set[str] = set()
     violations: list[dict] = []
-    cli_protected_tokens = load_cli_protected_slot_tokens(root)
     host_name = socket.gethostname()
+    os_tokens = host_os_tokens()
     payload_root = str(root / "core/payload")
 
     for scenario, scope, cmd, journal_path, parse_json in probes:
@@ -978,6 +1008,24 @@ def run_cli_probes(root: Path, cli_bundle_dir: Path, stage_dir: Path) -> tuple[l
             check=False,
         )
         scenarios.add(scenario)
+        if proc.returncode < 0 or proc.returncode == 101 or "panicked at " in proc.stderr:
+            violations.append({
+                "id": f"{scenario}:crash",
+                "scope": scope,
+                "unbalanced": False,
+                "hits": [f"exit={proc.returncode}"],
+                "text": (proc.stderr or proc.stdout)[:400],
+            })
+            continue
+        if not proc.stdout.strip() and not proc.stderr.strip():
+            violations.append({
+                "id": f"{scenario}:empty",
+                "scope": scope,
+                "unbalanced": False,
+                "hits": ["empty-output"],
+                "text": "",
+            })
+            continue
         temp_paths = (
             str(absent_journal),
             str(empty_journal),
@@ -1014,22 +1062,10 @@ def run_cli_probes(root: Path, cli_bundle_dir: Path, stage_dir: Path) -> tuple[l
                 cleaned = re.sub(r"/(?:home|var|tmp)/[^\s,;)\"'⟦⟧]*", " ", cleaned)
                 for p in temp_paths:
                     cleaned = cleaned.replace(p, " ")
-                extra = frozenset({host_name})
-                if scope == "cli_help":
-                    extra = extra | CLI_HELP_EXTRA_TOKENS | cli_protected_tokens
-                elif scope in ("cli_doctor", "cli_json"):
-                    extra = extra | cli_protected_tokens
-                    if entry["id"] in (
-                        "core.doctor.verbose:stdout",
-                        "core.doctor.json:default_stt_ready.detail",
-                        "core.doctor.json:speakers_analyze_installation.detail",
-                        "core.doctor.json:unretryable_transcribe_input.detail",
-                    ):
-                        extra = extra | frozenset({"helper", "helper-not-executable", "corrupt_input"})
-                elif scenario in ("core.check.text", "journal.about.offline"):
-                    extra = extra | cli_protected_tokens | frozenset({"journal", host_name, "fedora"})
                 if scenario == "core.check.text":
                     # `ced.detail` in `core.check.text` comes from EXTERNAL_SOURCE_FIELDS.
+                    cleaned = cleaned.replace("solstone journal check", " ")
+                    cleaned = cleaned.replace("INSTALL.md", " ")
                     cleaned = cleaned.replace(
                         "unsupported-location",
                         " ",
@@ -1041,12 +1077,30 @@ def run_cli_probes(root: Path, cli_bundle_dir: Path, stage_dir: Path) -> tuple[l
                     # `search_index` and `brain` rows read from i18n/catalog/ (EXTERNAL_SOURCE_FIELDS).
                     cleaned = cleaned.replace("search is up to date with your journal.", " ")
                     cleaned = cleaned.replace("not checked yet", " ")
-                if scenario == "core.doctor.verbose":
                     cleaned = cleaned.replace("solstone journal install-provider parakeet", " ")
                     cleaned = cleaned.replace("solstone journal doctor", " ")
                 if scenario == "core.doctor.json":
                     cleaned = cleaned.replace("solstone journal install-provider parakeet", " ")
                     cleaned = cleaned.replace("solstone journal doctor", " ")
+                for tech_phrase in DOCTOR_ENTRY_TECHNICAL_PHRASES.get(entry["id"], ()):
+                    cleaned = re.sub(
+                        r"(?<![A-Za-z0-9_])" + re.escape(tech_phrase) + r"(?![A-Za-z0-9_])",
+                        " ",
+                        cleaned,
+                    )
+                extra = frozenset({host_name})
+                if scope == "cli_help":
+                    extra = extra | CLI_HELP_EXTRA_TOKENS
+                elif scope in ("cli_doctor", "cli_json"):
+                    if entry["id"] in (
+                        "core.doctor.verbose:stdout",
+                        "core.doctor.json:default_stt_ready.detail",
+                        "core.doctor.json:speakers_analyze_installation.detail",
+                        "core.doctor.json:unretryable_transcribe_input.detail",
+                    ):
+                        extra = extra | frozenset({"helper", "helper-not-executable", "corrupt_input"})
+                elif scenario in ("core.check.text", "journal.about.offline"):
+                    extra = extra | os_tokens | frozenset({"journal", host_name})
                 unbalanced = check_unbalanced_brackets(entry["text"])
                 hits = find_unbracketed_hits(cleaned, scope=scope, extra_allowed=extra)
                 if unbalanced or hits:
@@ -1229,6 +1283,12 @@ def run_check(args: argparse.Namespace) -> int:
 
         missing_dom = sorted(REQUIRED_DOM_SCENARIOS - dom_scenarios)
         bad_canaries = sorted(k for k in ("windows_bundle", "setup_copy") if not dom_canaries.get(k))
+        if not args.skip_cli:
+            cli_pseudo_hits = sum(
+                1 for e in cli_entries if "⟦" in e.get("text", "") and "⟧" in e.get("text", "")
+            )
+            if cli_pseudo_hits < 10:
+                bad_canaries.append(f"cli_bundle(hits={cli_pseudo_hits}<10)")
         missing_cli = [] if args.skip_cli else sorted(REQUIRED_CLI_SCENARIOS - cli_scenarios)
 
         print(
@@ -1254,6 +1314,8 @@ def run_check(args: argparse.Namespace) -> int:
             print(f"error: too few DOM entries ({len(dom_entries)} < {MIN_DOM_ENTRIES})", file=sys.stderr)
         if len(dom_scenarios) < MIN_DOM_SCENARIOS:
             print(f"error: too few DOM scenarios ({len(dom_scenarios)} < {MIN_DOM_SCENARIOS})", file=sys.stderr)
+        if not args.skip_cli and len(cli_entries) < MIN_CLI_ENTRIES:
+            print(f"error: too few CLI entries ({len(cli_entries)} < {MIN_CLI_ENTRIES})", file=sys.stderr)
         if not args.skip_cli and len(cli_scenarios) < MIN_CLI_SCENARIOS:
             print(f"error: too few CLI scenarios ({len(cli_scenarios)} < {MIN_CLI_SCENARIOS})", file=sys.stderr)
 
@@ -1301,6 +1363,7 @@ def run_check(args: argparse.Namespace) -> int:
             or bool(missing_cli)
             or len(dom_entries) < MIN_DOM_ENTRIES
             or len(dom_scenarios) < MIN_DOM_SCENARIOS
+            or (not args.skip_cli and len(cli_entries) < MIN_CLI_ENTRIES)
             or (not args.skip_cli and len(cli_scenarios) < MIN_CLI_SCENARIOS)
         )
         strict_fail = (

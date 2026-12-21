@@ -1,0 +1,16 @@
+{
+  "description": "Shown when opening an admin terminal fails.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 96,
+  "source_revision": "4832a21cac8ca4302b78c458376789f1a0b40e830b010069cd00fc8d2e19ba46",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Fallback validation error when the owner leaves their name blank during setup.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 96,
+  "source_revision": "103a62cec6143da3dc6321d1abcdcbdc91ab9cc129c5289b58225a01e6eb1e5e",
+  "risk": "routine",
+  "auto_merge": true
+}

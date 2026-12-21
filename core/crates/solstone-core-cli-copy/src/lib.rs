@@ -12,6 +12,9 @@ mod compiled {
     ));
 }
 
+#[cfg(all(pseudo_locale_cli, not(debug_assertions)))]
+compile_error!("pseudo_locale_cli must never be compiled into release builds");
+
 #[cfg(pseudo_locale_cli)]
 #[allow(clippy::all, dead_code)]
 mod compiled {

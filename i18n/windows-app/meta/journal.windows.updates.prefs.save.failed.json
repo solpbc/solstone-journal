@@ -1,0 +1,16 @@
+{
+  "description": "Shown on the updates pane when saving update settings fails.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 128,
+  "source_revision": "902c734e031793e12e21377186cae91110c42c9bb2bf488157819451b9b87849",
+  "risk": "routine",
+  "auto_merge": true
+}

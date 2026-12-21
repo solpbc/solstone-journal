@@ -12,6 +12,10 @@ fn main() {
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
     {
+        assert!(
+            env::var("PROFILE").as_deref() != Ok("release"),
+            "SOLSTONE_PSEUDO_CLI_CATALOG_DIR is forbidden in release builds"
+        );
         let staged = out.join("pseudo_cli");
         if staged.exists() {
             fs::remove_dir_all(&staged).expect("clear staged pseudo CLI catalog");

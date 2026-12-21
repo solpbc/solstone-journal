@@ -326,3 +326,21 @@ journal.windows.setup.name.label = your name
 journal.windows.setup.name.placeholder = first name, or what you go by
 
 journal.windows.setup.name.help = your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.
+
+journal.windows.setup.name.error.required = enter the name you want your journal to use.
+
+journal.windows.setup.name.error.path = enter a name, not a file path.
+
+journal.windows.setup.name.error.invalid = enter your name as plain text.
+
+journal.windows.setup.name.error.placeholder = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+
+journal.windows.error.cli.run.failed = couldn't run the journal command. try again.
+
+journal.windows.error.setup.start.failed = couldn't start setup. try again.
+
+journal.windows.error.folder.picker.failed = couldn't open the folder picker. try again.
+
+journal.windows.error.terminal.open.failed = couldn't open a terminal. try again.
+
+journal.windows.updates.prefs.save.failed = couldn't save your update settings. check your app settings file and try again.

@@ -481,7 +481,16 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
             });
         }
         crate::setup_flow::Effect::OpenSolstoneDownload => {
-            let _ = shell::open("https://solstone.app/download/windows");
+            if let Err(err) = shell::open("https://solstone.app/download/windows") {
+                log::warn!("opening solstone download page failed: {err}");
+                let expected_gen = context.session.borrow().generation;
+                context.proxy.send_event(UserEvent::Flow(
+                    crate::setup_flow::Event::BrowserOpenFailed {
+                        generation: expected_gen,
+                        message: crate::i18n::text("browser.failed"),
+                    },
+                ));
+            }
         }
         crate::setup_flow::Effect::WatchRestore { generation } => {
             let Some(port) = port else {
@@ -520,10 +529,18 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
             let Some(port) = port else {
                 return;
             };
-            let _ = open_journal_page(
+            if let Err(message) = open_journal_page(
                 &format!("http://127.0.0.1:{port}"),
                 crate::setup_flow::APP_HOME_PATH,
-            );
+            ) {
+                let expected_gen = context.session.borrow().generation;
+                context.proxy.send_event(UserEvent::Flow(
+                    crate::setup_flow::Event::BrowserOpenFailed {
+                        generation: expected_gen,
+                        message,
+                    },
+                ));
+            }
         }
         crate::setup_flow::Effect::Browser(crate::setup_flow::BrowserEffect::OpenRestore) => {
             let Some(port) = port else {
@@ -553,11 +570,16 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
 
 /// Open one of the journal's pages in the owner's browser, by a one-time link
 /// when the journal can make one, so the page opens whatever the port decides.
+/// Never surfaces the URL (which may carry `?auth=<token>`) in error text.
 fn open_journal_page(base: &str, path: &str) -> Result<(), String> {
-    match crate::convey::mint_link(path) {
-        Some(url) => shell::open(&url),
-        None => shell::open(&format!("{base}{path}")),
-    }
+    let target = match crate::convey::mint_link(path) {
+        Some(url) => url,
+        None => format!("{base}{path}"),
+    };
+    shell::open(&target).map_err(|_| {
+        log::warn!("opening journal page {path} in browser failed");
+        crate::i18n::text("browser.failed")
+    })
 }
 
 fn dismissible_id(session: &crate::setup_flow::Session) -> Option<String> {
@@ -1259,8 +1281,10 @@ fn handle(context: &Context, window: &Window, message: &str) {
                 }),
                 Some("prefs") => {
                     let (auto_check, auto_download, interval) = prefs::parse_prefs_args(&args);
-                    updater.set_prefs(auto_check, auto_download, interval);
-                    context.reply(&id, Ok(updater.view()));
+                    let reply = updater
+                        .try_set_prefs(auto_check, auto_download, interval)
+                        .map(|()| updater.view());
+                    context.reply(&id, reply);
                 }
                 _ => context.reply(&id, Ok(updater.view())),
             }

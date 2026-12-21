@@ -1,0 +1,16 @@
+{
+  "description": "Shown when starting journal setup fails.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 96,
+  "source_revision": "e8725920e7be5666ea81922566e72a069e1dbb8cc4c29cc65bda71e11b77890b",
+  "risk": "routine",
+  "auto_merge": true
+}

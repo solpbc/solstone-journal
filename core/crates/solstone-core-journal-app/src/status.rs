@@ -37,12 +37,13 @@ impl ServiceStatus {
             .rev()
             .find(|line| line.trim_start().starts_with('{'))
             .ok_or_else(|| crate::i18n::text("error.status.missing"))?;
-        let status: Self = serde_json::from_str(line).map_err(|error| error.to_string())?;
+        let status: Self = serde_json::from_str(line).map_err(|error| {
+            log::warn!("parsing journal status JSON failed: {error}");
+            crate::i18n::text("status.failed")
+        })?;
         if status.schema != APP_STATUS_SCHEMA {
-            return Err(crate::i18n::strings(
-                "error.status.schema",
-                &[("schema", &status.schema)],
-            ));
+            log::warn!("unexpected journal status schema: {}", status.schema);
+            return Err(crate::i18n::text("status.failed"));
         }
         Ok(status)
     }

@@ -1,0 +1,16 @@
+{
+  "description": "Shown when launching the journal command fails.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 96,
+  "source_revision": "ae2e616d91b7ce8d2950e3ef6d9919432d775312ca338c79ac23ce36ee18df17",
+  "risk": "routine",
+  "auto_merge": true
+}

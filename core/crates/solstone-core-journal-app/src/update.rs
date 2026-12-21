@@ -2721,13 +2721,24 @@ impl Updater {
         }
     }
 
+    #[cfg(all(test, feature = "full-tests"))]
     pub fn set_prefs(&self, auto_check: bool, auto_download: bool, interval: CheckInterval) {
-        let updated = prefs::update_settings(auto_check, auto_download, interval);
+        let _ = self.try_set_prefs(auto_check, auto_download, interval);
+    }
+
+    pub fn try_set_prefs(
+        &self,
+        auto_check: bool,
+        auto_download: bool,
+        interval: CheckInterval,
+    ) -> Result<(), String> {
+        let updated = prefs::try_update_settings(auto_check, auto_download, interval)?;
         {
             let mut inner = self.inner.lock().expect("update state");
             inner.prefs = updated;
         }
         self.push();
+        Ok(())
     }
 
     /// Whether a scheduled check is due now.

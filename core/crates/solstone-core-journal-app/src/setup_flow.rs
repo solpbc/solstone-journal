@@ -201,6 +201,10 @@ pub enum Event {
         generation: u64,
         message: String,
     },
+    BrowserOpenFailed {
+        generation: u64,
+        message: String,
+    },
     RejectFolder {
         message: String,
     },
@@ -1701,6 +1705,18 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.waiting_for_restore = false;
             next.error = Some(message.clone());
         }
+        Event::BrowserOpenFailed {
+            generation,
+            message,
+        } => {
+            if *generation != next.generation {
+                return Step {
+                    session: next,
+                    effects,
+                };
+            }
+            next.error = Some(message.clone());
+        }
         Event::RejectFolder { message } => {
             if matches!(next.phase, Phase::Folder | Phase::Setup) && !next.setup_running {
                 next.error = Some(message.clone());
@@ -1715,23 +1731,17 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
 }
 
 fn copy_name_error(copy: Option<&Value>, error: OwnerNameError) -> String {
-    let (key, fallback) = match error {
-        OwnerNameError::Empty => (
-            "/name/error_required",
-            "enter the name you want your journal to use.",
-        ),
-        OwnerNameError::PathShaped => ("/name/error_path", "enter a name, not a file path."),
-        OwnerNameError::ControlChars => ("/name/error_invalid", "enter your name as plain text."),
-        OwnerNameError::Placeholder => (
-            "/name/error_placeholder",
-            "enter a name you go by, not a generic label. your journal uses it to tell you apart from others.",
-        ),
+    let (pointer, fallback_key) = match error {
+        OwnerNameError::Empty => ("/name/error_required", "setup.name.error.required"),
+        OwnerNameError::PathShaped => ("/name/error_path", "setup.name.error.path"),
+        OwnerNameError::ControlChars => ("/name/error_invalid", "setup.name.error.invalid"),
+        OwnerNameError::Placeholder => ("/name/error_placeholder", "setup.name.error.placeholder"),
     };
-    copy.and_then(|c| c.pointer(key))
+    copy.and_then(|c| c.pointer(pointer))
         .and_then(Value::as_str)
         .filter(|s| !s.trim().is_empty())
-        .unwrap_or(fallback)
-        .to_owned()
+        .map(str::to_owned)
+        .unwrap_or_else(|| crate::i18n::text(fallback_key))
 }
 
 fn string_or_null(value: Option<&Value>) -> Option<Option<&str>> {
