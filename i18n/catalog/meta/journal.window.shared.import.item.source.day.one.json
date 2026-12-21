@@ -1,0 +1,16 @@
+{
+  "description": "The source of an entry imported from Day One. A product name.",
+  "context": "Journal window. Transcripts and search display the kind and provenance of a filed import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c14ef236655bfcf995fc4411743f8b8c7808b8ab57c5dcdd3558be25b88dd8a3",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

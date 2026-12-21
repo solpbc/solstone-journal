@@ -1,0 +1,16 @@
+{
+  "description": "The source of a note imported from Google Keep. A product name.",
+  "context": "Journal window. Transcripts and search display the kind and provenance of a filed import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c11d2118294e9a3359e768d83242ecf1d1427b5da5fd19e7f67fa2212ee22597",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

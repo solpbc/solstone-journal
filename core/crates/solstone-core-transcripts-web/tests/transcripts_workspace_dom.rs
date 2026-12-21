@@ -17,6 +17,10 @@ fn transcripts_workspace_dom_contract() {
         ),
         Ok(_) => {}
     }
+    let registered_items = serde_json::to_string(
+        &solstone_core_format::content::kinds::DashboardImportItem::all_registered(),
+    )
+    .expect("serialize registered dashboard import items");
     let output = Command::new("node")
         .arg("--expose-gc")
         .arg(format!(
@@ -24,6 +28,7 @@ fn transcripts_workspace_dom_contract() {
             env!("CARGO_MANIFEST_DIR")
         ))
         .arg(env!("CARGO_MANIFEST_DIR"))
+        .arg(registered_items)
         .output()
         .expect("transcripts workspace DOM harness starts");
     let stdout = String::from_utf8_lossy(&output.stdout);

@@ -1346,8 +1346,8 @@
       if (flow.data.import_json?.confirmation_required && hint !== 'google_takeout') {
         const checked = flow.data.import_json.bulk_keep_original ? ' checked' : '';
         if (hint === 'day_one' && (flow.data.import_json.bulk_selection?.from || flow.data.import_json.bulk_selection?.through)) pieces.push(`<p class="import-field-hint">${escapeHtml(window.JournalI18n.render('journal.window.import.guide.day.one.copy', []))}</p>`);
-        pieces.push(`<label class="import-option-group"><input type="checkbox" data-bulk-original${checked}> `
-          + escapeHtml(window.JournalI18n.render(hint === 'day_one' ? 'journal.window.import.bulk.keep.zip' : 'journal.window.import.bulk.keep.file', [])) + '</label>');
+        pieces.push(`<label class="import-option-group import-option-check"><input type="checkbox" data-bulk-original${checked}><span>`
+          + escapeHtml(window.JournalI18n.render(hint === 'day_one' ? 'journal.window.import.bulk.keep.zip' : 'journal.window.import.bulk.keep.file', [])) + '</span></label>');
       }
       for (const choice of flow.choices || []) {
         if (choice.type === 'text' || choice.type === 'date') {

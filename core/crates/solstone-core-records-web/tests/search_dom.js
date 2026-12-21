@@ -9,6 +9,7 @@ const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/jo
 
 const manifestDir = process.argv[2];
 assert.ok(manifestDir, 'manifest directory argument is required');
+const registeredImportItems = process.argv[3] ? JSON.parse(process.argv[3]) : null;
 
 const dateFormatSource = fs.readFileSync(
   path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static/date_format.js'),
@@ -604,6 +605,61 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
   }, '/app/transcripts/20261212');
   assert.strictEqual(regularCard.querySelectorAll('button').length, 1);
   assert.strictEqual(regularCard.querySelectorAll('.search-source').length, 1);
+});
+
+test('every DashboardImportItem emitted by kinds.rs renders cleanly in search with distinct source labels', () => {
+  const env = seededSearch();
+  assert.ok(
+    Array.isArray(registeredImportItems) && registeredImportItems.length > 0,
+    'registered DashboardImportItem JSON argument is required'
+  );
+  const bySource = new Map();
+  for (const item of registeredImportItems) {
+    const label = env.window.JournalFormat.importItem(item);
+    assert.ok(label && label.trim().length > 0, `empty importItem label for ${JSON.stringify(item)}`);
+    const stream = item.source === 'imported' ? 'import.text' : `import.${item.source}`;
+    const card = env.window.renderHit({
+      day: '20261215',
+      stream,
+      path: `20261215/${stream}/090000_300/note_transcript.md`,
+      agent_label: 'FILE-LABEL',
+      segment: '090000_300',
+      time: '09:00:00',
+      text: 'imported <strong>memory</strong>',
+      ts: 1775199600000,
+      entry_id: 7,
+      idx: 0,
+      item,
+    }, '/app/transcripts/20261215');
+    const metadata = card.querySelector('.search-meta').querySelectorAll('span').map((s) => s.textContent);
+    assert.ok(metadata.includes(label), `expected ${label} in search metadata for ${JSON.stringify(item)}: ${metadata.join(' | ')}`);
+    // Extract the source portion after the middle-dot separator (or full label) so distinct sources must differ.
+    if (!bySource.has(item.source)) bySource.set(item.source, label);
+  }
+  assert.ok(bySource.size >= 10, `expected at least 10 distinct sources, got ${bySource.size}`);
+  for (const source of ['old_blogs', 'apple_notes', 'day_one', 'google_keep', 'daylio', 'apple_journal']) {
+    assert.ok(bySource.has(source), `missing registered source ${source}`);
+  }
+  // Distinct note-kind sources must produce distinct rendered labels (prevents a constant stub passing).
+  const noteLabels = registeredImportItems
+    .filter((item) => item.kind === 'notes')
+    .map((item) => env.window.JournalFormat.importItem(item));
+  assert.strictEqual(new Set(noteLabels).size, noteLabels.length, `duplicate note labels: ${noteLabels.join(', ')}`);
+
+  // Negative twins: unknown and prototype-property sources fail safely without throwing.
+  for (const bad of ['unmapped_future_source', 'toString', 'constructor', '__proto__']) {
+    assert.strictEqual(env.window.JournalFormat.importItem({ kind: 'notes', source: bad }), '');
+    const card = env.window.renderHit({
+      day: '20261215',
+      stream: 'import.oura',
+      path: '20261215/import.oura/090000_300/note_transcript.md',
+      text: 'fallback <strong>hit</strong>',
+      ts: 1775199600000,
+      item: { kind: 'notes', source: bad },
+    }, '/app/transcripts/20261215');
+    const metadata = card.querySelector('.search-meta').querySelectorAll('span').map((s) => s.textContent);
+    assert.ok(metadata.includes('LABEL-THREE'), `expected stream label fallback for ${bad}: ${metadata.join(' | ')}`);
+  }
 });
 
 require('./search_contract_dom.js')({ manifestDir, searchHtml, dateFormatSource, test: asyncTest })

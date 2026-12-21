@@ -130,6 +130,7 @@
     // body sources
     apple_health: 'Apple Health',
     oura: 'Oura',
+    garmin: 'Garmin',
     strava: 'Strava',
     ics: 'journal.window.shared.date.format.import.ics',
     document: 'journal.window.shared.date.format.import.document',
@@ -146,6 +147,9 @@
     apple_notes: 'Apple Notes',
     old_blogs: 'old blogs',
     apple_journal: 'Apple Journal',
+    day_one: 'Day One',
+    google_keep: 'Google Keep',
+    daylio: 'Daylio',
     bluesky: 'Bluesky',
     granola: 'Granola',
     email: 'Email',
@@ -497,11 +501,23 @@
     screen_text: 'screenshot',
     photos: 'photo',
   };
+  const IMPORT_ITEM_SOURCES = {
+    imported: 'imported',
+    obsidian: 'obsidian',
+    evernote: 'evernote',
+    pdf: 'pdf',
+    old_blogs: 'old.blogs',
+    apple_notes: 'apple.notes',
+    day_one: 'day.one',
+    google_keep: 'google.keep',
+    daylio: 'daylio',
+    apple_journal: 'apple.journal',
+  };
 
   function importItem(item) {
-    if (!item || !Object.hasOwn(IMPORT_ITEM_KINDS, item.kind)) return '';
+    if (!item || !Object.hasOwn(IMPORT_ITEM_KINDS, item.kind) || !Object.hasOwn(IMPORT_ITEM_SOURCES, item.source)) return '';
     const kind = window.JournalI18n.render(IMPORT_ITEM_COPY + 'kind.' + IMPORT_ITEM_KINDS[item.kind]);
-    const source = window.JournalI18n.render(IMPORT_ITEM_COPY + 'source.' + item.source);
+    const source = window.JournalI18n.render(IMPORT_ITEM_COPY + 'source.' + IMPORT_ITEM_SOURCES[item.source]);
     return window.JournalI18n.render(IMPORT_ITEM_COPY + 'label', [['kind', kind], ['source', source]]);
   }
 

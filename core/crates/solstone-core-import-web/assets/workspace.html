@@ -3944,6 +3944,7 @@ const IMPORT_SOURCE_NAMES = {
   strava: window.JournalI18n.render('journal.window.import.source.strava.name'), evernote: window.JournalI18n.render('journal.window.import.source.evernote.name'), quick: window.JournalI18n.render('journal.window.import.import.source.names.quick.quick.import'), plaud: window.JournalI18n.render('journal.window.import.label.source.plaud'), audio: window.JournalI18n.render('journal.window.import.import.source.names.audio.audio.folder'), text: window.JournalI18n.render('journal.window.import.import.source.names.text.text'),
   old_blogs: window.JournalI18n.render('journal.window.import.source.blog.name'),
   obsidian: window.JournalI18n.render('journal.window.import.label.source.obsidian'), apple_health: window.JournalI18n.render('journal.window.import.source.apple.health.name'), apple_notes: window.JournalI18n.render('journal.window.import.source.apple.notes.name'), apple_journal: window.JournalI18n.render('journal.window.import.source.apple.journal.name'), google_takeout: window.JournalI18n.render('journal.window.import.keep.name'), oura: window.JournalI18n.render('journal.window.import.label.source.oura'),
+  day_one: window.JournalI18n.render('journal.window.import.source.day.one.name'),
   daylio: window.JournalI18n.render('journal.window.import.source.daylio.name'),
 };
 // The Import page's own word for a source, wherever it has one. An importer's
@@ -9305,8 +9306,29 @@ else initImportWorkspace();
   max-width: 440px;
 }
 .import-option-group label { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+.import-option-group.import-option-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.import-option-group.import-option-check input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.import-option-group.import-option-check input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 .import-option-group select,
-.import-option-group input {
+.import-option-group input:not([type="checkbox"]):not([type="radio"]) {
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--hairline-2);
@@ -9316,7 +9338,7 @@ else initImportWorkspace();
   font: inherit;
 }
 .import-option-group select:focus,
-.import-option-group input:focus {
+.import-option-group input:not([type="checkbox"]):not([type="radio"]):focus {
   outline: none;
   border-color: var(--focus);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 10%, transparent);

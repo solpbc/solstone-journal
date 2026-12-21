@@ -1,0 +1,16 @@
+{
+  "description": "The source of a note imported from Apple Notes. A product name.",
+  "context": "Journal window. Transcripts and search display the kind and provenance of a filed import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cd6efb619f9c527993b78f8916f360b88677508d8953d27d7941c3e11f0ccd7f",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

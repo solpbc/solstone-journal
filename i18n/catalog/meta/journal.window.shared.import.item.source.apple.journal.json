@@ -1,0 +1,16 @@
+{
+  "description": "The source of an entry imported from Apple Journal. A product name.",
+  "context": "Journal window. Transcripts and search display the kind and provenance of a filed import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "62f8ffc256a5d87610dd970f9a24a92b08adbb095a502eab32e74a8f9eb0bf25",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

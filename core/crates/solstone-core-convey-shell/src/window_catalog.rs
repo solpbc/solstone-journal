@@ -137,4 +137,92 @@ mod tests {
             ended_access
         );
     }
+
+    fn parse_js_string_map(
+        source: &str,
+        const_name: &str,
+    ) -> std::collections::BTreeMap<String, String> {
+        let anchor = format!("const {const_name} = {{");
+        let start = source
+            .find(&anchor)
+            .unwrap_or_else(|| panic!("{const_name} missing from date_format.js"))
+            + anchor.len();
+        let end = source[start..]
+            .find("};")
+            .unwrap_or_else(|| panic!("{const_name} closing brace missing in date_format.js"));
+        let mut map = std::collections::BTreeMap::new();
+        for line in source[start..start + end].lines() {
+            let trimmed = line.trim().trim_end_matches(',');
+            if trimmed.is_empty() || trimmed.starts_with("//") {
+                continue;
+            }
+            let (raw_key, raw_val) = trimmed
+                .split_once(':')
+                .unwrap_or_else(|| panic!("unexpected entry in {const_name}: {trimmed}"));
+            let key = raw_key.trim().trim_matches('\'').trim_matches('"');
+            let val = raw_val.trim().trim_matches('\'').trim_matches('"');
+            assert!(
+                !key.is_empty() && !val.is_empty(),
+                "empty key or value in {const_name}: {trimmed}"
+            );
+            map.insert(key.to_owned(), val.to_owned());
+        }
+        map
+    }
+
+    #[test]
+    fn dashboard_import_items_map_to_packaged_window_catalog_messages() {
+        let registered =
+            solstone_core_format::content::kinds::DashboardImportItem::all_registered();
+        assert!(
+            !registered.is_empty(),
+            "DashboardImportItem::all_registered() returned empty"
+        );
+        let date_format_js = include_str!("../assets/static/date_format.js");
+        let kinds = parse_js_string_map(date_format_js, "IMPORT_ITEM_KINDS");
+        let sources = parse_js_string_map(date_format_js, "IMPORT_ITEM_SOURCES");
+        assert!(!kinds.is_empty(), "IMPORT_ITEM_KINDS parsed empty");
+        assert!(!sources.is_empty(), "IMPORT_ITEM_SOURCES parsed empty");
+
+        let mut rendered_by_source = std::collections::BTreeMap::new();
+        for item in &registered {
+            let kind_suffix = kinds.get(item.kind).unwrap_or_else(|| {
+                panic!("missing IMPORT_ITEM_KINDS entry for kind {:?}", item.kind)
+            });
+            let source_suffix = sources.get(item.source).unwrap_or_else(|| {
+                panic!(
+                    "missing IMPORT_ITEM_SOURCES entry for source {:?}",
+                    item.source
+                )
+            });
+            let kind_text = text(
+                ENGLISH,
+                &format!("journal.window.shared.import.item.kind.{kind_suffix}"),
+            );
+            let source_text = text(
+                ENGLISH,
+                &format!("journal.window.shared.import.item.source.{source_suffix}"),
+            );
+            assert!(!kind_text.trim().is_empty(), "blank kind for {item:?}");
+            assert!(!source_text.trim().is_empty(), "blank source for {item:?}");
+            let label = strings(
+                ENGLISH,
+                "journal.window.shared.import.item.label",
+                [
+                    ("kind", kind_text.as_str()),
+                    ("source", source_text.as_str()),
+                ],
+            );
+            assert!(!label.trim().is_empty(), "blank label for {item:?}");
+            rendered_by_source.insert(item.source, source_text);
+        }
+
+        let unique_labels: std::collections::BTreeSet<&str> =
+            rendered_by_source.values().map(String::as_str).collect();
+        assert_eq!(
+            unique_labels.len(),
+            rendered_by_source.len(),
+            "distinct DashboardImportItem sources must render distinct labels: {rendered_by_source:?}"
+        );
+    }
 }

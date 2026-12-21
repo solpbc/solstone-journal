@@ -14413,11 +14413,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6534 = sul tuo mac, apri { "Journal" }, scegli { "File > Export" } e salva la cartella { "AppleJournalEntries" }.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6535 = comprimi la cartella { "AppleJournalEntries" } in .zip per caricarla qui, o scegli o rilascia la cartella nell'app di solstone su mac.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6535 = compress the { "AppleJournalEntries" } folder to a .zip to upload here, or import the folder through the solstone app on your iphone, ipad or mac.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6537 = prima di importare
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = questa importazione legge voci, spunti, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere foto HEIC, importa su un mac tramite l'app di solstone, che le converte in JPEG prima che entrino nel tuo diario. il caricamento diretto salta le foto HEIC e ti dice quante ne sono rimaste fuori.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = this import reads your entries, prompts, moods, places, workout cards, photos and voice recordings. voice recordings are transcribed in the background. to include HEIC photos, import the folder through the solstone app on your iphone, ipad or mac, which converts them to JPEG before they go into your journal. uploading a .zip directly skips HEIC photos and tells you how many were left out.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e636861746770742e6c696e6531 = esporta la tua cronologia { "ChatGPT" }
 
@@ -15416,9 +15416,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e77616974696e672e6f6
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e696e73756666696369656e742e7370616365 = servono circa{ " " }{ $need }{ " " }liberi e il disco ha{ " " }{ $free }{ " " }liberi, come riporta il sistema. libera circa{ " " }{ $difference }, poi avviala.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e6a6f75726e616c2e686569632e736b6970706564 = { $i18nCategory ->
-    [one] 1 foto HEIC è rimasta fuori. importa tramite l'app di solstone su un mac per includere le foto HEIC.
-    [many] { $count } di foto HEIC sono rimaste fuori. importa tramite l'app di solstone su un mac per includere le foto HEIC.
-   *[other] { $count } foto HEIC sono rimaste fuori. importa tramite l'app di solstone su un mac per includere le foto HEIC.
+    [one] 1 HEIC photo was left out. import the folder through the solstone app on your iphone, ipad or mac to include HEIC photos.
+   *[other] { $count } HEIC photos were left out. import the folder through the solstone app on your iphone, ipad or mac to include HEIC photos.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e612e72657175697265642e6669656c642e69732e6d697373696e67 = manca un campo obbligatorio.
@@ -25363,9 +25362,17 @@ m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e6b696e642e7
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e6c6162656c = { $kind } · { $source }
 
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6170706c652e6a6f75726e616c = Apple Journal
+
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6170706c652e6e6f746573 = Apple Notes
+
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e63686174677074 = ChatGPT
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e636c61756465 = Claude
+
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6461792e6f6e65 = Day One
+
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6461796c696f = Daylio
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e656d61696c = email
 
@@ -25373,9 +25380,13 @@ m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f7572636
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e67656d696e69 = Gemini
 
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e676f6f676c652e6b656570 = Google Keep
+
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e696d706f72746564 = da un'importazione
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6f6273696469616e = Obsidian
+
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6f6c642e626c6f6773 = old blogs
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e706466 = PDF
 

@@ -9,6 +9,7 @@ const { journalContext, loadWindowCatalog } = require('../../solstone-core-conve
 
 const crateDir = process.argv[2];
 assert.ok(crateDir, 'crate directory argument is required');
+const registeredImportItems = process.argv[3] ? JSON.parse(process.argv[3]) : null;
 
 class ClassList {
   constructor(element) {
@@ -1454,6 +1455,126 @@ test('filed entries leave the timed rail and stay reachable by picker and histor
   await env.flushHashchanges();
   await env.releasePendingSegmentGets('analyzed', content);
   assert.ok(env.doc.querySelector('#tr-tabpanel-transcript').innerHTML.includes('this is the note body'));
+});
+
+test('every registered DashboardImportItem renders cleanly in transcripts and unknown sources fall back without blank labels', async () => {
+  assert.ok(
+    Array.isArray(registeredImportItems) && registeredImportItems.length > 0,
+    'registered DashboardImportItem JSON argument is required'
+  );
+  const segments = [];
+  const streamLabels = {};
+  const streamSays = {};
+  registeredImportItems.forEach((item, index) => {
+    const minute = String(index).padStart(2, '0');
+    const stream = item.source === 'imported' ? `import.text` : `import.${item.source}`;
+    streamLabels[stream] = `SEEDED-${index}`;
+    streamSays[stream] = { what: null, imported: true };
+    segments.push({
+      key: `08${minute}00_300`,
+      stream,
+      start: `08:${minute}`,
+      end: `08:${minute}`,
+      types: ['markdown'],
+      data_state: { markdown: 'analyzed' },
+      item,
+    });
+  });
+  // Negative twins: unknown and prototype-property item.source must not throw or render blank labels.
+  const unknownSegs = [
+    {
+      key: '095000_300',
+      stream: 'import.future_unmapped',
+      start: '09:50',
+      end: '09:50',
+      types: ['markdown'],
+      data_state: { markdown: 'analyzed' },
+      item: { kind: 'notes', source: 'unmapped_future_source' },
+    },
+    {
+      key: '095500_300',
+      stream: 'import.proto_guard',
+      start: '09:55',
+      end: '09:55',
+      types: ['markdown'],
+      data_state: { markdown: 'analyzed' },
+      item: { kind: 'notes', source: 'toString' },
+    },
+  ];
+  streamLabels['import.future_unmapped'] = 'FUTURE-FALLBACK';
+  streamSays['import.future_unmapped'] = { what: null, imported: true };
+  streamLabels['import.proto_guard'] = 'PROTO-FALLBACK';
+  streamSays['import.proto_guard'] = { what: null, imported: true };
+
+  const env = await createEnvironment(undefined, 'analyzed', false, [...segments, ...unknownSegs], {
+    postResponse: () => ({ status: 200, body: { imports: [] } }),
+    journalFormat: seededJournalFormat(streamLabels, streamSays),
+  });
+
+  const dayButtons = env.doc.querySelectorAll('.tr-day-imports button');
+  assert.ok(dayButtons.length > 0, 'date-only imports render in .tr-day-imports');
+  for (const btn of dayButtons) {
+    const strong = btn.querySelector('strong');
+    assert.ok(strong && strong.textContent.trim().length > 0, `blank .tr-day-imports button label: ${btn.innerHTML}`);
+  }
+  const picker = env.doc.getElementById('trSegmentPicker');
+  const options = picker.querySelectorAll('option');
+
+  const seenNoteLabels = new Set();
+  for (const seg of segments) {
+    const expectedLabel = env.window.JournalFormat.importItem(seg.item);
+    assert.ok(expectedLabel && expectedLabel.trim().length > 0, `empty importItem label for ${JSON.stringify(seg.item)}`);
+    const opt = options.find((o) => o.value.includes(seg.key));
+    assert.ok(opt, `missing picker option for ${seg.key} (${seg.item.source})`);
+    assert.ok(opt.textContent.includes(expectedLabel), `picker option missing ${expectedLabel}: ${opt.textContent}`);
+    if (seg.item.kind === 'notes') {
+      assert.ok(
+        dayButtons.some((btn) => btn.querySelector('strong')?.textContent === expectedLabel),
+        `missing .tr-day-imports button for ${expectedLabel}`
+      );
+      seenNoteLabels.add(expectedLabel);
+    }
+  }
+  const registeredNoteCount = registeredImportItems.filter((item) => item.kind === 'notes').length;
+  assert.strictEqual(seenNoteLabels.size, registeredNoteCount, 'distinct note sources must render distinct labels');
+
+  // Verify fallback buttons and tab label for unknown/prototype sources.
+  assert.ok(
+    dayButtons.some((btn) => btn.querySelector('strong')?.textContent === 'FUTURE-FALLBACK'),
+    'unknown item.source falls back to stream label in .tr-day-imports'
+  );
+  assert.ok(
+    dayButtons.some((btn) => btn.querySelector('strong')?.textContent === 'PROTO-FALLBACK'),
+    'prototype item.source falls back to stream label in .tr-day-imports'
+  );
+
+  // Select one of the 6 new importers (day_one) and one unknown-source segment and verify tab/reader rendering.
+  const dayOneSeg = segments.find((seg) => seg.item.source === 'day_one');
+  assert.ok(dayOneSeg, 'day_one must be in registered items');
+  const dayOneOpt = options.find((o) => o.value.includes(dayOneSeg.key));
+  picker.value = dayOneOpt.value;
+  picker.dispatchEvent({ type: 'change' });
+  await env.releasePendingSegmentGets('analyzed', {
+    item: dayOneSeg.item,
+    data_state: { markdown: 'analyzed', audio: 'analyzed' },
+    chunks: [{ type: 'markdown', time: '08:00:00', markdown: 'day one entry' }],
+  });
+  const dayOneTab = env.doc.querySelector('#tr-tab-transcript');
+  assert.strictEqual(dayOneTab.textContent, env.window.JournalFormat.importItem(dayOneSeg.item));
+
+  const unknownOpt = options.find((o) => o.value.includes(unknownSegs[0].key));
+  picker.value = unknownOpt.value;
+  picker.dispatchEvent({ type: 'change' });
+  await env.releasePendingSegmentGets('analyzed', {
+    item: unknownSegs[0].item,
+    data_state: { markdown: 'analyzed', audio: 'analyzed' },
+    chunks: [{ type: 'markdown', time: '09:50:00', markdown: 'unknown source entry' }],
+  });
+  const fallbackTab = env.doc.querySelector('#tr-tab-transcript');
+  assert.ok(
+    fallbackTab && fallbackTab.textContent.trim().length > 0,
+    'unknown item.source must fall back to non-empty transcript tab label'
+  );
 });
 
 test('segment picker selects the right stream and follows browser back', async () => {

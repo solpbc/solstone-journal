@@ -1,0 +1,16 @@
+{
+  "description": "The source of an entry imported from Daylio. A product name.",
+  "context": "Journal window. Transcripts and search display the kind and provenance of a filed import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "061192bcf1e6cd85bae210d8c5f4f965195b60c2b123b43027d6f378757c3acc",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

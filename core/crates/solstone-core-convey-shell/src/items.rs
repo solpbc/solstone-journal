@@ -3816,6 +3816,7 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
         "import.apple_journal" => "Apple Journal".to_owned(),
         "import.day_one" => "Day One".to_owned(),
         "import.daylio" => "Daylio".to_owned(),
+        "import.google_keep" => "Google Keep".to_owned(),
         "import.kindle" => "Kindle".to_owned(),
         "import.plaud" => "Plaud".to_owned(),
         "import.limitless" => "Limitless".to_owned(),
@@ -6500,5 +6501,14 @@ mod tests {
                 .any(|item| item["segment"] == "193106_300"),
             "quick-imported audio recording does not land in notes"
         );
+    }
+
+    #[test]
+    fn friendly_import_stream_label_names_google_keep_distinct_from_generic_import() {
+        let generic = friendly_import_stream_label("import.unrecognized", "en-US");
+        let label = friendly_import_stream_label("import.google_keep", "en-US");
+        assert!(!label.is_empty());
+        assert_ne!(label, generic);
+        assert_eq!(label, "Google Keep");
     }
 }

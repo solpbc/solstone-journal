@@ -314,6 +314,13 @@ module.exports = async function savedStartCases(crateDir) {
           if (this._html.includes('data-review-facet-select')) {
             this.children.set('data-review-facet-select', makeEl('select'));
           }
+          if (this._html.includes('data-bulk-original')) {
+            const box = makeEl('input');
+            box.type = 'checkbox';
+            box.checked = /data-bulk-original\s+checked\b/.test(this._html);
+            box.setAttribute('data-bulk-original', '');
+            this.children.set('data-bulk-original', box);
+          }
           for (const match of this._html.matchAll(/data-bulk-choice="([^"]+)"/g)) {
             const key = match[1];
             const isSelect = this._html.includes(`select data-bulk-choice="${key}"`);
@@ -652,6 +659,61 @@ module.exports = async function savedStartCases(crateDir) {
     assert.ok(sseRunning.includes('importing conversations') && sseRunning.includes('aria-valuenow="40"'));
     const exp = h.window.ImportDetail.renderExpiredRecovery();
     assert.ok(exp.metaHtml.includes('expired') && exp.bodyHtml.includes('/app/import/'));
+    cases += 1;
+  }
+
+  // Case: Bulk review keep-a-copy checkbox uses dedicated inline checkbox class without affecting text/date/select choices.
+  {
+    const file = saved();
+    Object.assign(file.import_json, {
+      source_hint: 'day_one',
+      confirmation_required: true,
+      bulk_keep_original: false,
+      bulk_selection: { from: '2026-01-01', filter: 'all' },
+    });
+    const projection = {
+      schema: 'solstone.import.size.v1', ready: true, entries: 3, days: 2, recordings: 2,
+      plan_digest: 'digest_check', review_lines: ['3 entries added.'], estimated_thoughts: 1,
+      bulk_choices: [
+        { key: 'from', label: 'From date', type: 'date', selected: '2026-01-01' },
+        { key: 'filter', label: 'Journal', type: 'select', selected: 'all', options: [{ value: 'all', label: 'All' }] },
+      ],
+    };
+    file.import_json.preview = { token: 'token-check', size: projection };
+    const h = richHarness(async url => url.endsWith('/preview')
+      ? { preview_token: 'token-check-2', size: projection }
+      : { ok: true });
+    h.render(file);
+    const optionsHtml = h.q('data-saved-start-options').innerHTML;
+    assert.match(
+      optionsHtml,
+      /<label class="import-option-group import-option-check"><input type="checkbox" data-bulk-original><span>[^<]+<\/span><\/label>/,
+      `checkbox must use dedicated import-option-check row class: ${optionsHtml}`
+    );
+    assert.match(
+      optionsHtml,
+      /<label class="import-option-group">From date<input type="date" data-bulk-choice="from"/,
+      'date choice retains plain import-option-group class'
+    );
+    assert.match(
+      optionsHtml,
+      /<label class="import-option-group">Journal<select data-bulk-choice="filter"/,
+      'select choice retains plain import-option-group class'
+    );
+    const originalBox = h.q('data-bulk-original');
+    assert.ok(originalBox, 'bulk original checkbox is wired');
+    assert.strictEqual(originalBox.checked, false);
+    originalBox.checked = true;
+    await originalBox.onchange();
+    assert.ok(
+      h.calls.some(c => c.url.endsWith('/meta') && c.body.bulk_keep_original === true),
+      'toggling checkbox persists bulk_keep_original via /meta'
+    );
+    assert.strictEqual(
+      h.calls.filter(c => c.url.endsWith('/preview')).length,
+      1,
+      'toggling checkbox triggers re-preview'
+    );
     cases += 1;
   }
 

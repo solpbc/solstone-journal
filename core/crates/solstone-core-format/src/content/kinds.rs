@@ -569,6 +569,19 @@ impl DashboardImportItem {
         Self::from_spec(file_spec(path)?)
     }
 
+    /// Every distinct `(kind, source)` item the registered content patterns can emit.
+    pub fn all_registered() -> Vec<Self> {
+        let mut items = Vec::new();
+        for spec in super::INDEX_FAMILY_PATTERNS {
+            if let Some(item) = Self::from_spec(spec)
+                && !items.contains(&item)
+            {
+                items.push(item);
+            }
+        }
+        items
+    }
+
     fn from_spec(spec: &FilePattern) -> Option<Self> {
         // Use the matched registry row, not the input stream, to select the
         // imports this view covers. A chat export can have the same kind and
@@ -818,6 +831,17 @@ mod tests {
 
     #[test]
     fn dashboard_imports_use_the_registered_kind_and_only_the_selected_sources() {
+        let registered = DashboardImportItem::all_registered();
+        assert!(!registered.is_empty());
+        let unique_pairs: std::collections::BTreeSet<(&str, &str)> = registered
+            .iter()
+            .map(|item| (item.kind, item.source))
+            .collect();
+        assert_eq!(
+            unique_pairs.len(),
+            registered.len(),
+            "all_registered() must not emit duplicate (kind, source) pairs"
+        );
         for (stream, name, permission, source) in [
             (
                 "import.text",
@@ -874,6 +898,24 @@ mod tests {
                 "apple_journal",
             ),
             (
+                "import.day_one",
+                "note_transcript.md",
+                AdmittedCategory::Notes,
+                "day_one",
+            ),
+            (
+                "import.daylio",
+                "note_transcript.md",
+                AdmittedCategory::Notes,
+                "daylio",
+            ),
+            (
+                "import.google_keep",
+                "note_transcript.md",
+                AdmittedCategory::Notes,
+                "google_keep",
+            ),
+            (
                 "import.obsidian",
                 "note_transcript.md",
                 AdmittedCategory::Notes,
@@ -888,14 +930,19 @@ mod tests {
         ] {
             let segment = format!("20260407/{stream}/123456_300");
             let path = format!("{segment}/{name}");
-            let expected = Some(DashboardImportItem {
+            let item = DashboardImportItem {
                 kind: permission.as_str(),
                 source,
-            });
+            };
+            let expected = Some(item);
             assert_eq!(DashboardImportItem::from_file(&path), expected);
             assert_eq!(
                 DashboardImportItem::from_segment_files(&segment, [name]),
                 expected
+            );
+            assert!(
+                registered.contains(&item),
+                "missing {item:?} from DashboardImportItem::all_registered()"
             );
         }
 

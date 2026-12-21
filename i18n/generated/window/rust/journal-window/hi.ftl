@@ -13502,11 +13502,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6534 = अपने Mac पर { "Journal" } खोलें, { "File > Export" } चुनें और { "AppleJournalEntries" } फ़ोल्डर सहेजें।
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6535 = यहाँ अपलोड करने के लिए { "AppleJournalEntries" } फ़ोल्डर को .zip में कंप्रेस करें, या Mac पर solstone ऐप में फ़ोल्डर चुनें या छोड़ें।
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6535 = compress the { "AppleJournalEntries" } folder to a .zip to upload here, or import the folder through the solstone app on your iphone, ipad or mac.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6537 = इंपोर्ट करने से पहले
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = यह इंपोर्ट आपकी प्रविष्टियाँ, प्रॉम्प्ट, मूड, जगहें, कसरत कार्ड, फ़ोटो और वॉइस रिकॉर्डिंग पढ़ता है। वॉइस रिकॉर्डिंग बैकग्राउंड में टेक्स्ट में बदली जाती हैं। HEIC फ़ोटो शामिल करने के लिए Mac पर solstone ऐप से इंपोर्ट करें, जो उन्हें जर्नल में जाने से पहले JPEG में बदलता है। सीधे अपलोड करने पर HEIC फ़ोटो छूट जाती हैं और यह बताया जाता है कि कितनी फ़ोटो छूट गईं।
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = this import reads your entries, prompts, moods, places, workout cards, photos and voice recordings. voice recordings are transcribed in the background. to include HEIC photos, import the folder through the solstone app on your iphone, ipad or mac, which converts them to JPEG before they go into your journal. uploading a .zip directly skips HEIC photos and tells you how many were left out.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e636861746770742e6c696e6531 = अपना { "ChatGPT" } इतिहास एक्सपोर्ट करें
 
@@ -14405,8 +14405,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e77616974696e672e6f6
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e696e73756666696369656e742e7370616365 = इस इंपोर्ट के लिए लगभग{ " " }{ $need }{ " " }जगह खाली चाहिए। सिस्टम के मुताबिक डिस्क पर{ " " }{ $free }{ " " }खाली है। लगभग{ " " }{ $difference } जगह खाली करें, फिर इंपोर्ट शुरू करें।
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e6a6f75726e616c2e686569632e736b6970706564 = { $i18nCategory ->
-    [one] { $count } HEIC फ़ोटो छूट गई। HEIC फ़ोटो शामिल करने के लिए Mac पर solstone ऐप से इंपोर्ट करें।
-   *[other] { $count } HEIC फ़ोटो छूट गईं। HEIC फ़ोटो शामिल करने के लिए Mac पर solstone ऐप से इंपोर्ट करें।
+    [one] 1 HEIC photo was left out. import the folder through the solstone app on your iphone, ipad or mac to include HEIC photos.
+   *[other] { $count } HEIC photos were left out. import the folder through the solstone app on your iphone, ipad or mac to include HEIC photos.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e612e72657175697265642e6669656c642e69732e6d697373696e67 = एक ज़रूरी फ़ील्ड मौजूद नहीं है।
@@ -23980,9 +23980,17 @@ m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e6b696e642e7
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e6c6162656c = { $kind } · { $source }
 
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6170706c652e6a6f75726e616c = Apple Journal
+
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6170706c652e6e6f746573 = Apple Notes
+
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e63686174677074 = ChatGPT
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e636c61756465 = Claude
+
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6461792e6f6e65 = Day One
+
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6461796c696f = Daylio
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e656d61696c = ईमेल
 
@@ -23990,9 +23998,13 @@ m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f7572636
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e67656d696e69 = Gemini
 
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e676f6f676c652e6b656570 = Google Keep
+
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e696d706f72746564 = इंपोर्ट किया गया
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6f6273696469616e = Obsidian
+
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6f6c642e626c6f6773 = old blogs
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e706466 = PDF
 

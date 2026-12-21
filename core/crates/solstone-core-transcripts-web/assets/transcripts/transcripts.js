@@ -3743,7 +3743,8 @@
         return;
       }
       const readsAsItem = isDateOnlyImport(selectedSegment) || isWrittenOrUnplaced(selectedSegment);
-      addTab('transcript', readsAsItem ? importItemLabel(selectedSegment) : window.JournalI18n.render('journal.window.transcripts.tab.transcript'));
+      const itemTabLabel = readsAsItem ? importItemLabel(selectedSegment) : '';
+      addTab('transcript', itemTabLabel || window.JournalI18n.render('journal.window.transcripts.tab.transcript'));
       // A Granola meeting brings words, not sound: there is no audio to show.
       if ((dataState.audio || hasSpeechAudio) && !data.granola) {
         addTab('audio', window.JournalI18n.render('journal.window.transcripts.visible.text.audio'));
@@ -9690,7 +9691,7 @@
       });
       segments.filter(seg => seg.transaction_timing).forEach(seg => {
         const el = addSegmentIndicator('markdown', parseTime(seg.start), parseTime(seg.end), 0, [seg.stream], seg.data_state.transaction, seg.think, seg);
-        el.title = datedImportLabel(importItemLabel(seg), importItemWhen(seg));
+        el.title = datedImportLabel(importItemLabel(seg) || humanizeStreamName(seg.stream), importItemWhen(seg));
         el.setAttribute('aria-label', el.title);
         kindOf(el, showKind(seg));
       });
@@ -10292,7 +10293,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.append(
-          deleteDialogElement('strong', null, importItemLabel(seg)),
+          deleteDialogElement('strong', null, importItemLabel(seg) || humanizeStreamName(seg.stream)),
           deleteDialogElement('span', 'tr-day-import-when', importItemWhen(seg)),
         );
         button.addEventListener('click', () => selectSegment(seg));

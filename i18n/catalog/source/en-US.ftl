@@ -19919,6 +19919,18 @@ journal.window.shared.import.item.source.evernote = Evernote
 
 journal.window.shared.import.item.source.pdf = PDF
 
+journal.window.shared.import.item.source.old.blogs = old blogs
+
+journal.window.shared.import.item.source.apple.notes = Apple Notes
+
+journal.window.shared.import.item.source.day.one = Day One
+
+journal.window.shared.import.item.source.google.keep = Google Keep
+
+journal.window.shared.import.item.source.daylio = Daylio
+
+journal.window.shared.import.item.source.apple.journal = Apple Journal
+
 journal.window.shared.import.item.label = { $kind } · { $source }
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
@@ -28644,17 +28656,17 @@ journal.window.import.guide.apple.journal.line3 = on your iphone or ipad, open {
 
 journal.window.import.guide.apple.journal.line4 = on your mac, open { $slot1 }, choose { $slot2 }, and save the { $slot3 } folder.
 
-journal.window.import.guide.apple.journal.line5 = compress the { $slot1 } folder to a .zip to upload it here, or choose or drop the folder in the solstone app on your mac.
+journal.window.import.guide.apple.journal.line5 = compress the { $slot1 } folder to a .zip to upload here, or import the folder through the solstone app on your iphone, ipad or mac.
 
 journal.window.import.guide.apple.journal.line7 = before you import
 
-journal.window.import.guide.apple.journal.line9 = this import reads your entries, prompts, moods, places, workout cards, photos and voice recordings. voice recordings are transcribed in the background. to include HEIC photos, import through the solstone app on a mac, which converts them to JPEG before they go into your journal. uploading directly skips HEIC photos and tells you how many were left out.
+journal.window.import.guide.apple.journal.line9 = this import reads your entries, prompts, moods, places, workout cards, photos and voice recordings. voice recordings are transcribed in the background. to include HEIC photos, import the folder through the solstone app on your iphone, ipad or mac, which converts them to JPEG before they go into your journal. uploading a .zip directly skips HEIC photos and tells you how many were left out.
 
 journal.window.import.guide.apple.journal.line11 = importing the same export again skips entries, photos and recordings that are already here, and a newer export adds what changed or is new. the export itself isn't kept after the import.
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-    [one] 1 HEIC photo was left out. import through the solstone app on a mac to include HEIC photos.
-   *[other] { $count } HEIC photos were left out. import through the solstone app on a mac to include HEIC photos.
+    [one] 1 HEIC photo was left out. import the folder through the solstone app on your iphone, ipad or mac to include HEIC photos.
+   *[other] { $count } HEIC photos were left out. import the folder through the solstone app on your iphone, ipad or mac to include HEIC photos.
 }
 
 journal.window.dashboard.lock.delete = delete
