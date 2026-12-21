@@ -45,12 +45,25 @@ pub(super) struct Source {
 }
 pub(super) fn open(root: &Path) -> Result<Connection> {
     create_directory_with_mode(&root.join(DIR), 0o700).map_err(|_| Error::Storage)?;
-    let db = Connection::open(root.join(DATABASE))?;
+    let mut db = Connection::open(root.join(DATABASE))?;
     db.busy_timeout(Duration::from_secs(5))?;
-    db.execute_batch("CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, data TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY, source TEXT, day TEXT, segment TEXT, at INTEGER, state TEXT NOT NULL, pending TEXT,presence INTEGER);
-      CREATE TABLE IF NOT EXISTS retired(grant TEXT PRIMARY KEY,home TEXT NOT NULL);
-      CREATE INDEX IF NOT EXISTS recent ON items(source,state,at)")?;
+    let ready: i64 = db.query_row(
+        "SELECT COUNT(*) FROM sqlite_master
+         WHERE (type='table' AND name IN ('sources','items','retired'))
+            OR (type='index' AND name='recent')",
+        [],
+        |r| r.get(0),
+    )?;
+    if ready < 4 {
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, data TEXT NOT NULL);
+              CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY, source TEXT, day TEXT, segment TEXT, at INTEGER, state TEXT NOT NULL, pending TEXT,presence INTEGER);
+              CREATE TABLE IF NOT EXISTS retired(grant TEXT PRIMARY KEY,home TEXT NOT NULL);
+              CREATE INDEX IF NOT EXISTS recent ON items(source,state,at)",
+        )?;
+        tx.commit()?;
+    }
     Ok(db)
 }
 fn reader(root: &Path) -> Result<Option<Connection>> {
@@ -66,6 +79,15 @@ fn reader(root: &Path) -> Result<Option<Connection>> {
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
     )?;
     db.busy_timeout(Duration::from_secs(5))?;
+    let ready: i64 = db.query_row(
+        "SELECT COUNT(*) FROM sqlite_master
+         WHERE type='table' AND name IN ('sources','items')",
+        [],
+        |r| r.get(0),
+    )?;
+    if ready < 2 {
+        return Ok(None);
+    }
     Ok(Some(db))
 }
 pub(super) fn sources(db: &Connection) -> Result<Vec<Source>> {
@@ -287,9 +309,16 @@ pub fn configured(root: &Path) -> Result<Vec<String>> {
     let Some(db) = reader(root)? else {
         return Ok(vec![]);
     };
-    if db.query_row("SELECT EXISTS (SELECT 1 FROM retired)", [], |r| {
-        r.get::<_, bool>(0)
-    })? {
+    let has_retired: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='retired')",
+        [],
+        |r| r.get(0),
+    )?;
+    if has_retired
+        && db.query_row("SELECT EXISTS (SELECT 1 FROM retired)", [], |r| {
+            r.get::<_, bool>(0)
+        })?
+    {
         cleanup(root, &open(root)?)?;
     }
     Ok(sources(&db)?
@@ -491,5 +520,139 @@ mod tests {
         assert!(!pending("person"));
         assert!(pending("door"));
         assert!(pending("other"));
+    }
+
+    fn sample_source(id: &str) -> Source {
+        serde_json::from_value(json!({
+            "id": id,
+            "grant": format!("grant-{id}"),
+            "home": {
+                "origin": "http://127.0.0.1:8123",
+                "addr": "127.0.0.1:8123",
+                "identity": null
+            },
+            "user": "owner",
+            "person": null,
+            "since": 1_700_000_000,
+            "presence_since": 1_700_000_000,
+            "progress": {},
+            "generation": 1,
+            "paused": false,
+            "connected": true,
+            "checked": null,
+            "earliest": null,
+            "issue": null,
+            "devices": 1,
+            "reconcile": 0
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn home_assistant_store_handles_zero_byte_partial_legacy_retired_atomic_init_and_corrupt() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(root.path().join(DIR)).unwrap();
+        let db_path = root.path().join(DATABASE);
+
+        // 1. Zero-byte DB reads cleanly as empty.
+        std::fs::write(&db_path, b"").unwrap();
+        assert_eq!(status(root.path()).unwrap(), json!({"accounts": []}));
+        assert!(configured(root.path()).unwrap().is_empty());
+
+        // 2. Partial DB with a seeded sources row (missing items) reads cleanly as empty.
+        std::fs::remove_file(&db_path).unwrap();
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch("CREATE TABLE sources(id TEXT PRIMARY KEY, data TEXT NOT NULL);")
+                .unwrap();
+            save(&db, &sample_source("ha-partial")).unwrap();
+        }
+        assert!(reader(root.path()).unwrap().is_none());
+        assert_eq!(status(root.path()).unwrap(), json!({"accounts": []}));
+        assert!(configured(root.path()).unwrap().is_empty());
+
+        // 3. Legacy schema with a seeded source row (no `retired` table) reads without mutating.
+        std::fs::remove_file(&db_path).unwrap();
+        let src = sample_source("ha-legacy");
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE sources(id TEXT PRIMARY KEY, data TEXT NOT NULL);
+                 CREATE TABLE items(id TEXT PRIMARY KEY, source TEXT, day TEXT, segment TEXT, at INTEGER, state TEXT NOT NULL, pending TEXT, presence INTEGER);",
+            )
+            .unwrap();
+            save(&db, &src).unwrap();
+        }
+        assert_eq!(configured(root.path()).unwrap(), vec!["ha-legacy"]);
+        let st = status(root.path()).unwrap();
+        assert_eq!(st["accounts"].as_array().unwrap().len(), 1);
+        assert_eq!(st["accounts"][0]["id"], "ha-legacy");
+        {
+            let ro =
+                Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+                    .unwrap();
+            let has_retired: bool = ro
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='retired')",
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert!(!has_retired, "legacy read must not mutate schema");
+        }
+
+        // 4. Positive twin: initialized DB with a `retired` grant row still runs cleanup in configured().
+        std::fs::remove_file(&db_path).unwrap();
+        {
+            let db = open(root.path()).unwrap();
+            save(&db, &src).unwrap();
+            retire(&db, "old-grant", &src.home).unwrap();
+        }
+        assert_eq!(configured(root.path()).unwrap(), vec!["ha-legacy"]);
+        {
+            let db = Connection::open(&db_path).unwrap();
+            let remaining: i64 = db
+                .query_row("SELECT COUNT(*) FROM retired", [], |r| r.get(0))
+                .unwrap();
+            assert_eq!(remaining, 0, "configured() must still drain retired rows");
+        }
+
+        // 5. Corrupt bytes fail closed.
+        std::fs::write(&db_path, b"not a sqlite database").unwrap();
+        assert!(status(root.path()).is_err());
+        assert!(configured(root.path()).is_err());
+
+        // 6. Rollback witness: conflicting table named `recent` breaks final CREATE INDEX `recent`
+        //    and must leave `sources` uncommitted.
+        std::fs::remove_file(&db_path).unwrap();
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch("CREATE TABLE recent(x INT);").unwrap();
+        }
+        assert!(open(root.path()).is_err());
+        {
+            let db = Connection::open(&db_path).unwrap();
+            let has_sources: bool = db
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='sources')",
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert!(
+                !has_sources,
+                "partial schema leaked earlier table `sources`"
+            );
+        }
+
+        // 7. Steady-state no-write-lock: already-initialized DB opens under held BEGIN IMMEDIATE.
+        std::fs::remove_file(&db_path).unwrap();
+        drop(open(root.path()).unwrap());
+        let mut holder = Connection::open(&db_path).unwrap();
+        let tx = holder
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .unwrap();
+        let _reopened = open(root.path()).unwrap();
+        drop(tx);
     }
 }

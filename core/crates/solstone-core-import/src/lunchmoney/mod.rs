@@ -133,12 +133,24 @@ struct Source {
 
 fn open(root: &Path) -> Result<Connection> {
     create_directory_with_mode(&root.join(DIR), 0o700).map_err(|_| Error::Storage)?;
-    let db = Connection::open(root.join(DATABASE))?;
+    let mut db = Connection::open(root.join(DATABASE))?;
     db.busy_timeout(Duration::from_secs(5))?;
-    db.execute_batch("CREATE TABLE IF NOT EXISTS sources(id INTEGER PRIMARY KEY, data TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS places(budget INTEGER, id INTEGER, day TEXT, segment TEXT, stamp TEXT, PRIMARY KEY(budget,id));
-        CREATE TABLE IF NOT EXISTS moves(budget INTEGER,id INTEGER,day TEXT,segment TEXT,stamp TEXT,PRIMARY KEY(budget,id));
-        CREATE TABLE IF NOT EXISTS dirty(budget INTEGER,day TEXT,segment TEXT,PRIMARY KEY(budget,day,segment))")?;
+    let ready: i64 = db.query_row(
+        "SELECT COUNT(*) FROM sqlite_master
+         WHERE type='table' AND name IN ('sources','places','moves','dirty')",
+        [],
+        |r| r.get(0),
+    )?;
+    if ready < 4 {
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS sources(id INTEGER PRIMARY KEY, data TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS places(budget INTEGER, id INTEGER, day TEXT, segment TEXT, stamp TEXT, PRIMARY KEY(budget,id));
+            CREATE TABLE IF NOT EXISTS moves(budget INTEGER,id INTEGER,day TEXT,segment TEXT,stamp TEXT,PRIMARY KEY(budget,id));
+            CREATE TABLE IF NOT EXISTS dirty(budget INTEGER,day TEXT,segment TEXT,PRIMARY KEY(budget,day,segment))",
+        )?;
+        tx.commit()?;
+    }
     Ok(db)
 }
 
@@ -170,6 +182,15 @@ fn read_only(root: &Path) -> Result<Option<Connection>> {
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
     )?;
     db.busy_timeout(Duration::from_secs(5))?;
+    let ready: i64 = db.query_row(
+        "SELECT COUNT(*) FROM sqlite_master
+         WHERE type='table' AND name IN ('sources','places','moves','dirty')",
+        [],
+        |r| r.get(0),
+    )?;
+    if ready < 4 {
+        return Ok(None);
+    }
     Ok(Some(db))
 }
 
@@ -1918,5 +1939,92 @@ mod tests {
         );
         let done = configured(root).unwrap().remove(0);
         assert!(done.checked.is_some());
+    }
+}
+
+#[cfg(test)]
+mod init_tests {
+    use super::*;
+
+    #[test]
+    fn lunchmoney_store_handles_zero_byte_partial_atomic_init_and_corrupt() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        std::fs::create_dir_all(root.join(DIR)).unwrap();
+        let db_path = root.join(DATABASE);
+
+        // 1. Zero-byte DB reads cleanly as empty.
+        std::fs::write(&db_path, b"").unwrap();
+        assert_eq!(status(root).unwrap(), json!({"budgets": []}));
+        assert!(configured(root).unwrap().is_empty());
+
+        // 2. Partial DB with a seeded sources row (missing places/moves/dirty) reads cleanly as empty.
+        std::fs::remove_file(&db_path).unwrap();
+        let sample = Source {
+            id: 42,
+            name: "Household".into(),
+            accounts: BTreeMap::new(),
+            connected: true,
+            paused: false,
+            generation: 1,
+            checked: None,
+            error: None,
+            backfill_before: None,
+            backfill_started: None,
+            backfill_windows_done: false,
+        };
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch("CREATE TABLE sources(id INTEGER PRIMARY KEY, data TEXT NOT NULL);")
+                .unwrap();
+            save(&db, &sample).unwrap();
+        }
+        assert!(read_only(root).unwrap().is_none());
+        assert_eq!(status(root).unwrap(), json!({"budgets": []}));
+        assert!(configured(root).unwrap().is_empty());
+
+        // 3. Corrupt bytes fail closed.
+        std::fs::write(&db_path, b"not a sqlite database").unwrap();
+        assert!(status(root).is_err());
+        assert!(configured(root).is_err());
+
+        // 4. Rollback witness: conflicting index named `dirty` leaves `sources` uncommitted.
+        std::fs::remove_file(&db_path).unwrap();
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch("CREATE TABLE dummy(x INT); CREATE INDEX dirty ON dummy(x);")
+                .unwrap();
+        }
+        assert!(open(root).is_err());
+        {
+            let db = Connection::open(&db_path).unwrap();
+            let has_sources: bool = db
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='sources')",
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert!(
+                !has_sources,
+                "partial schema leaked earlier table `sources`"
+            );
+        }
+
+        // 5. Initialized DB reads the seeded row cleanly and opens under held BEGIN IMMEDIATE.
+        std::fs::remove_file(&db_path).unwrap();
+        {
+            let db = open(root).unwrap();
+            save(&db, &sample).unwrap();
+        }
+        assert!(read_only(root).unwrap().is_some());
+        assert_eq!(configured(root).unwrap().len(), 1);
+        assert_eq!(status(root).unwrap()["budgets"][0]["id"], 42);
+        let mut holder = Connection::open(&db_path).unwrap();
+        let tx = holder
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .unwrap();
+        let _reopened = open(root).unwrap();
+        drop(tx);
     }
 }

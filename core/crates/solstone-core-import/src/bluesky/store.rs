@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use super::repository::Kind;
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -79,43 +79,57 @@ pub(crate) fn open(root: &Path) -> Result<Connection> {
     let dir = root.join(DIRECTORY);
     solstone_core_journal_io::create_directory_with_mode(&dir, 0o700)
         .map_err(|_| Error::Storage)?;
-    let db = Connection::open(dir.join("state.sqlite3"))?;
+    let mut db = Connection::open(dir.join("state.sqlite3"))?;
     db.busy_timeout(Duration::from_secs(5))?;
-    db.execute_batch("PRAGMA foreign_keys=ON;
-      CREATE TABLE IF NOT EXISTS accounts(
-        did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
-        generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
-        phase TEXT NOT NULL DEFAULT 'partial', active_kind TEXT,last_success TEXT, error TEXT,
-        pds TEXT, last_checked TEXT, paused INTEGER NOT NULL DEFAULT 0, erased INTEGER NOT NULL DEFAULT 0, unsupported TEXT NOT NULL DEFAULT '[]', retry_at INTEGER);
-      CREATE INDEX IF NOT EXISTS account_state ON accounts(connected,phase);
-      CREATE INDEX IF NOT EXISTS account_pause ON accounts(connected,paused);
-      CREATE TABLE IF NOT EXISTS publications(uri TEXT PRIMARY KEY, url TEXT NOT NULL,name TEXT);
-      CREATE TABLE IF NOT EXISTS pages(
-        did TEXT NOT NULL REFERENCES accounts(did), kind TEXT NOT NULL, cursor TEXT,
-        epoch INTEGER NOT NULL DEFAULT 1, head TEXT, finished INTEGER NOT NULL DEFAULT 0,
-        PRIMARY KEY(did,kind));
-      CREATE TABLE IF NOT EXISTS items(
-        id TEXT PRIMARY KEY, did TEXT NOT NULL, kind TEXT NOT NULL, cid TEXT NOT NULL,
-        day TEXT NOT NULL, segment TEXT NOT NULL, epoch INTEGER NOT NULL, thread TEXT, held INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0);
-      CREATE INDEX IF NOT EXISTS items_thread ON items(thread);
-      CREATE INDEX IF NOT EXISTS items_account ON items(did,kind,epoch);
-      CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY,item TEXT NOT NULL,cid TEXT NOT NULL,mime TEXT NOT NULL,bytes INTEGER NOT NULL,state TEXT NOT NULL,last_try INTEGER NOT NULL DEFAULT 0);
-      CREATE INDEX IF NOT EXISTS media_item ON media(item);
-      CREATE TABLE IF NOT EXISTS suppressed(id TEXT PRIMARY KEY);
-      CREATE TABLE IF NOT EXISTS unreadable(did TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL,
-        epoch INTEGER NOT NULL, PRIMARY KEY(did,kind,id));
-      CREATE TABLE IF NOT EXISTS pending_setup(
-        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
-        id TEXT NOT NULL,
-        did TEXT NOT NULL,
-        handle TEXT,
-        pds TEXT NOT NULL,
-        counts TEXT NOT NULL,
-        unsupported TEXT,
-        estimate TEXT,
-        preview_done INTEGER NOT NULL DEFAULT 0,
-        verified_at TEXT NOT NULL
-      );")?;
+    // PRAGMA foreign_keys is ignored inside a transaction; keep it outside.
+    db.execute_batch("PRAGMA foreign_keys=ON;")?;
+    let ready: i64 = db.query_row(
+        "SELECT COUNT(*) FROM sqlite_master
+         WHERE (type='table' AND name IN ('accounts','publications','pages','items','media','suppressed','unreadable','pending_setup'))
+            OR (type='index' AND name IN ('account_state','account_pause','items_thread','items_account','media_item'))",
+        [],
+        |r| r.get(0),
+    )?;
+    if ready < 13 {
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS accounts(
+                did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
+                generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
+                phase TEXT NOT NULL DEFAULT 'partial', active_kind TEXT,last_success TEXT, error TEXT,
+                pds TEXT, last_checked TEXT, paused INTEGER NOT NULL DEFAULT 0, erased INTEGER NOT NULL DEFAULT 0, unsupported TEXT NOT NULL DEFAULT '[]', retry_at INTEGER);
+              CREATE INDEX IF NOT EXISTS account_state ON accounts(connected,phase);
+              CREATE INDEX IF NOT EXISTS account_pause ON accounts(connected,paused);
+              CREATE TABLE IF NOT EXISTS publications(uri TEXT PRIMARY KEY, url TEXT NOT NULL,name TEXT);
+              CREATE TABLE IF NOT EXISTS pages(
+                did TEXT NOT NULL REFERENCES accounts(did), kind TEXT NOT NULL, cursor TEXT,
+                epoch INTEGER NOT NULL DEFAULT 1, head TEXT, finished INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY(did,kind));
+              CREATE TABLE IF NOT EXISTS items(
+                id TEXT PRIMARY KEY, did TEXT NOT NULL, kind TEXT NOT NULL, cid TEXT NOT NULL,
+                day TEXT NOT NULL, segment TEXT NOT NULL, epoch INTEGER NOT NULL, thread TEXT, held INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0);
+              CREATE INDEX IF NOT EXISTS items_thread ON items(thread);
+              CREATE INDEX IF NOT EXISTS items_account ON items(did,kind,epoch);
+              CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY,item TEXT NOT NULL,cid TEXT NOT NULL,mime TEXT NOT NULL,bytes INTEGER NOT NULL,state TEXT NOT NULL,last_try INTEGER NOT NULL DEFAULT 0);
+              CREATE INDEX IF NOT EXISTS media_item ON media(item);
+              CREATE TABLE IF NOT EXISTS suppressed(id TEXT PRIMARY KEY);
+              CREATE TABLE IF NOT EXISTS unreadable(did TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL,
+                epoch INTEGER NOT NULL, PRIMARY KEY(did,kind,id));
+              CREATE TABLE IF NOT EXISTS pending_setup(
+                singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+                id TEXT NOT NULL,
+                did TEXT NOT NULL,
+                handle TEXT,
+                pds TEXT NOT NULL,
+                counts TEXT NOT NULL,
+                unsupported TEXT,
+                estimate TEXT,
+                preview_done INTEGER NOT NULL DEFAULT 0,
+                verified_at TEXT NOT NULL
+              );",
+        )?;
+        tx.commit()?;
+    }
     Ok(db)
 }
 
@@ -338,6 +352,15 @@ pub(crate) fn reader(root: &Path) -> Result<Option<Connection>> {
     }
     let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     db.busy_timeout(Duration::from_secs(5))?;
+    let ready: i64 = db.query_row(
+        "SELECT COUNT(*) FROM sqlite_master
+         WHERE type='table' AND name IN ('accounts','items','media','unreadable')",
+        [],
+        |r| r.get(0),
+    )?;
+    if ready < 4 {
+        return Ok(None);
+    }
     Ok(Some(db))
 }
 
@@ -771,5 +794,124 @@ mod pending_tests {
         );
         assert_eq!(get_pending(root.path()).unwrap(), None);
         assert_eq!(catalog(root.path()).unwrap(), CatalogState::Disconnected);
+    }
+
+    #[test]
+    fn bluesky_store_handles_zero_byte_partial_legacy_rows_fk_atomic_init_and_corrupt() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join(DIRECTORY);
+        std::fs::create_dir_all(&dir).unwrap();
+        let db_path = dir.join("state.sqlite3");
+
+        // 1. Zero-byte DB reads cleanly as empty/available.
+        std::fs::write(&db_path, b"").unwrap();
+        assert_eq!(status(root.path()).unwrap(), json!({"accounts": []}));
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::Available);
+        assert_eq!(get_pending(root.path()).unwrap(), None);
+
+        // 2. Partial DB with a seeded accounts row (missing items/media/unreadable) reads cleanly as empty.
+        std::fs::remove_file(&db_path).unwrap();
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE accounts(
+                  did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
+                  generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
+                  phase TEXT NOT NULL DEFAULT 'partial', active_kind TEXT, last_success TEXT, error TEXT,
+                  pds TEXT, last_checked TEXT, paused INTEGER NOT NULL DEFAULT 0, erased INTEGER NOT NULL DEFAULT 0,
+                  unsupported TEXT NOT NULL DEFAULT '[]', retry_at INTEGER);",
+            )
+            .unwrap();
+            let sel = serde_json::to_string(&all_selection()).unwrap();
+            db.execute(
+                "INSERT INTO accounts(did,handle,connected,selection,pds) VALUES ('did:plc:partial','partial.bsky.social',1,?,'https://pds.example')",
+                [sel],
+            )
+            .unwrap();
+        }
+        assert!(reader(root.path()).unwrap().is_none());
+        assert_eq!(status(root.path()).unwrap(), json!({"accounts": []}));
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::Available);
+        assert_eq!(get_pending(root.path()).unwrap(), None);
+
+        // 3. Legacy schema with a seeded account row (no pending_setup) returns the row without mutating.
+        std::fs::remove_file(&db_path).unwrap();
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE accounts(
+                  did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
+                  generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
+                  phase TEXT NOT NULL DEFAULT 'partial', active_kind TEXT, last_success TEXT, error TEXT,
+                  pds TEXT, last_checked TEXT, paused INTEGER NOT NULL DEFAULT 0, erased INTEGER NOT NULL DEFAULT 0,
+                  unsupported TEXT NOT NULL DEFAULT '[]', retry_at INTEGER);
+                 CREATE TABLE items(
+                  id TEXT PRIMARY KEY, did TEXT NOT NULL, kind TEXT NOT NULL, cid TEXT NOT NULL,
+                  day TEXT NOT NULL, segment TEXT NOT NULL, epoch INTEGER NOT NULL, thread TEXT,
+                  held INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0);
+                 CREATE TABLE media(id TEXT PRIMARY KEY, item TEXT NOT NULL, cid TEXT NOT NULL,
+                  mime TEXT NOT NULL, bytes INTEGER NOT NULL, state TEXT NOT NULL, last_try INTEGER NOT NULL DEFAULT 0);
+                 CREATE TABLE unreadable(did TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL,
+                  epoch INTEGER NOT NULL, PRIMARY KEY(did,kind,id));",
+            )
+            .unwrap();
+            let sel = serde_json::to_string(&all_selection()).unwrap();
+            db.execute(
+                "INSERT INTO accounts(did,handle,connected,selection,pds) VALUES ('did:plc:legacy','legacy.bsky.social',1,?,'https://pds.example')",
+                [sel],
+            )
+            .unwrap();
+        }
+        let legacy_status = status(root.path()).unwrap();
+        assert_eq!(legacy_status["accounts"].as_array().unwrap().len(), 1);
+        assert_eq!(legacy_status["accounts"][0]["did"], "did:plc:legacy");
+        assert_eq!(catalog(root.path()).unwrap(), CatalogState::Connected);
+        assert_eq!(get_pending(root.path()).unwrap(), None);
+        {
+            let ro =
+                Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+                    .unwrap();
+            assert!(!has_table(&ro, "pending_setup").unwrap());
+        }
+
+        // 4. Corrupt bytes fail closed.
+        std::fs::write(&db_path, b"not a sqlite database").unwrap();
+        assert!(status(root.path()).is_err());
+        assert!(catalog(root.path()).is_err());
+        assert!(get_pending(root.path()).is_err());
+
+        // 5. Rollback witness: conflicting index named `pending_setup` leaves `accounts` uncommitted.
+        std::fs::remove_file(&db_path).unwrap();
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch("CREATE TABLE dummy(x INT); CREATE INDEX pending_setup ON dummy(x);")
+                .unwrap();
+        }
+        assert!(open(root.path()).is_err());
+        {
+            let db = Connection::open(&db_path).unwrap();
+            assert!(!has_table(&db, "accounts").unwrap());
+        }
+
+        // 6. Fresh + steady-state open enforce PRAGMA foreign_keys=ON and steady-state skips write lock.
+        std::fs::remove_file(&db_path).unwrap();
+        let fresh = open(root.path()).unwrap();
+        let fk_fresh: i64 = fresh
+            .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(fk_fresh, 1);
+        drop(fresh);
+
+        let mut holder = Connection::open(&db_path).unwrap();
+        let tx = holder
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .unwrap();
+        let steady = open(root.path()).unwrap();
+        let fk_steady: i64 = steady
+            .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(fk_steady, 1);
+        drop(steady);
+        drop(tx);
     }
 }

@@ -9,15 +9,27 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
-use rusqlite::{Connection, OpenFlags, params};
+use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
 use sha2::{Digest, Sha256};
 use solstone_core_format::folder::{FOLDER_ACTIVITY_FILE, StoredFolderActivity};
 use solstone_core_retention::receipt::Target;
 use solstone_core_trash::Item;
 
+const SQLITE_BUSY_TIMEOUT: Duration = Duration::from_secs(5);
+
 fn store(journal: &Path) -> PathBuf {
     journal.join("config/folder-erasure/versions.sqlite3")
+}
+
+fn has_erased_table(db: &Connection) -> Result<bool, String> {
+    db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='erased')",
+        [],
+        |row| row.get(0),
+    )
+    .map_err(|e| e.to_string())
 }
 
 /// Comparison state includes the previous text and belongs in the trash
@@ -87,9 +99,14 @@ impl ErasedVersions {
         if !path.try_exists().map_err(|e| e.to_string())? {
             return Ok(Self(None));
         }
-        Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
-            .map(|db| Self(Some(db)))
-            .map_err(|e| e.to_string())
+        let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .map_err(|e| e.to_string())?;
+        db.busy_timeout(SQLITE_BUSY_TIMEOUT)
+            .map_err(|e| e.to_string())?;
+        if !has_erased_table(&db)? {
+            return Ok(Self(None));
+        }
+        Ok(Self(Some(db)))
     }
 
     pub fn contains(&self, key: &str) -> Result<bool, String> {
@@ -163,7 +180,11 @@ pub(crate) fn remember_directories(
     )
     .map_err(|e| e.to_string())?;
     let mut db = Connection::open(path).map_err(|e| e.to_string())?;
-    let tx = db.transaction().map_err(|e| e.to_string())?;
+    db.busy_timeout(SQLITE_BUSY_TIMEOUT)
+        .map_err(|e| e.to_string())?;
+    let tx = db
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(|e| e.to_string())?;
     tx.execute_batch("CREATE TABLE IF NOT EXISTS erased (version TEXT NOT NULL, item TEXT NOT NULL, PRIMARY KEY(version, item)) WITHOUT ROWID;
         CREATE INDEX IF NOT EXISTS erased_by_item ON erased(item);").map_err(|e| e.to_string())?;
     {
@@ -204,9 +225,92 @@ pub(crate) fn prepare_permanent(journal: &Path, item: &Item, held: &Path) -> Res
 pub(crate) fn recover(journal: &Path, item: &Item) -> Result<(), String> {
     let path = store(journal);
     if path.try_exists().map_err(|e| e.to_string())? {
-        Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)
-            .and_then(|db| db.execute("DELETE FROM erased WHERE item = ?1", [&item.id]))
+        let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)
+            .map_err(|e| e.to_string())?;
+        db.busy_timeout(SQLITE_BUSY_TIMEOUT)
+            .map_err(|e| e.to_string())?;
+        if !has_erased_table(&db)? {
+            return Ok(());
+        }
+        db.execute("DELETE FROM erased WHERE item = ?1", [&item.id])
             .map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solstone_core_removals::{Action, Surface, Unit};
+    use solstone_core_trash::State;
+
+    fn dummy_item(id: &str) -> Item {
+        Item {
+            schema: 1,
+            id: id.to_owned(),
+            state: State::Attaching,
+            unit: Unit::Segment {
+                day: "20261220".to_owned(),
+                stream: "folder".to_owned(),
+                segment: "seg1".to_owned(),
+            },
+            action: Action::SegmentDelete,
+            surface: Surface::Cli,
+            trashed_at: "2026-12-20T00:00:00Z".to_owned(),
+            settled_at: None,
+            erase_at: "2027-01-19T00:00:00Z".to_owned(),
+            paths: Vec::new(),
+            bytes: 0,
+            pending: None,
+            label: None,
+            refs: Vec::new(),
+            needs: Vec::new(),
+            operation: None,
+            linked: false,
+            stretch: None,
+        }
+    }
+
+    #[test]
+    fn folder_erasure_handles_zero_byte_and_corrupt_databases() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let path = store(root);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let item = dummy_item("item-1");
+
+        // 1. Zero-byte DB: ErasedVersions::open + contains returns false, recover returns Ok(()).
+        fs::write(&path, b"").unwrap();
+        let erased = ErasedVersions::open(root).unwrap();
+        assert!(!erased.contains("k").unwrap());
+        recover(root, &item).unwrap();
+
+        // 2. Corrupt bytes fail closed on both open and recover.
+        fs::write(&path, b"not a sqlite database").unwrap();
+        assert!(ErasedVersions::open(root).is_err());
+        assert!(recover(root, &item).is_err());
+
+        // 3. Initialized DB configures a non-zero busy_timeout on read-only open.
+        fs::remove_file(&path).unwrap();
+        {
+            let db = Connection::open(&path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE erased (version TEXT NOT NULL, item TEXT NOT NULL, PRIMARY KEY(version, item)) WITHOUT ROWID;
+                 INSERT INTO erased VALUES ('v1', 'item-1');",
+            )
+            .unwrap();
+        }
+        let opened = ErasedVersions::open(root).unwrap();
+        assert!(opened.contains("v1").unwrap());
+        let timeout: i64 = opened
+            .0
+            .as_ref()
+            .unwrap()
+            .query_row("PRAGMA busy_timeout", [], |r| r.get(0))
+            .unwrap();
+        assert!(timeout > 0, "expected non-zero busy_timeout, got {timeout}");
+        drop(opened);
+        recover(root, &item).unwrap();
+        assert!(!ErasedVersions::open(root).unwrap().contains("v1").unwrap());
+    }
 }

@@ -78,7 +78,7 @@ pub fn preview(root: &Path, choice: &Choice, decisions: &[Decision]) -> Result<F
     let storage_key = store::read_account(root)?
         .map(|a| store::AccountIdentity::from_meta(&a).storage_key())
         .unwrap_or_default();
-    let db = read_db(root)?;
+    let db = read_db(root, "items")?;
     let mut exists = db
         .as_ref()
         .map(|db| db.prepare("SELECT EXISTS(SELECT 1 FROM items WHERE id=?1)"))
@@ -132,18 +132,26 @@ pub struct FileProgress {
     pub exchanges_total: i64,
 }
 
-fn read_db(root: &Path) -> Result<Option<Connection>> {
+fn read_db(root: &Path, required_table: &str) -> Result<Option<Connection>> {
     let path = store::config_dir(root).join("attachment-state.sqlite");
     if !path.is_file() {
         return Ok(None);
     }
     let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     db.busy_timeout(SQLITE_BUSY_TIMEOUT)?;
+    let ready: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?1)",
+        [required_table],
+        |r| r.get(0),
+    )?;
+    if !ready {
+        return Ok(None);
+    }
     Ok(Some(db))
 }
 
 pub(crate) fn progress(root: &Path, account: &str) -> Result<Option<FileProgress>> {
-    let Some(db) = read_db(root)? else {
+    let Some(db) = read_db(root, "reports")? else {
         return Ok(None);
     };
     Ok(db

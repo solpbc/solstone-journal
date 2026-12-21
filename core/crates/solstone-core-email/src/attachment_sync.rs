@@ -60,22 +60,32 @@ pub(super) fn sync_directory(dir: &Path) -> Result<()> {
 
 fn open_db(root: &Path) -> Result<Connection> {
     store::ensure_private_dir(&store::config_dir(root))?;
-    let db = Connection::open(db_path(root))?;
+    let mut db = Connection::open(db_path(root))?;
     // Set busy_timeout BEFORE any DDL so concurrent queue_item / sync opens wait cleanly.
     // Standard rollback journal (DELETE) avoids -wal/-shm hazards on read-only opens.
     db.busy_timeout(SQLITE_BUSY_TIMEOUT)?;
-    db.execute_batch(
-        "CREATE TABLE IF NOT EXISTS items (
-        id TEXT PRIMARY KEY, day TEXT NOT NULL, segment TEXT NOT NULL, info TEXT NOT NULL, installing INTEGER NOT NULL);
-        CREATE TABLE IF NOT EXISTS checked (
-        account TEXT NOT NULL, key TEXT NOT NULL, policy TEXT NOT NULL,
-        PRIMARY KEY(account,key));
-        CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, source_key TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS forecast_images (account TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(account,id));
-        CREATE TABLE IF NOT EXISTS reports (
-        account TEXT PRIMARY KEY, estimated INTEGER NOT NULL DEFAULT 0, actual INTEGER NOT NULL DEFAULT 0,
-        done INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0);",
+    let ready: i64 = db.query_row(
+        "SELECT COUNT(*) FROM sqlite_master
+         WHERE type='table' AND name IN ('items','checked','requests','forecast_images','reports')",
+        [],
+        |r| r.get(0),
     )?;
+    if ready < 5 {
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS items (
+            id TEXT PRIMARY KEY, day TEXT NOT NULL, segment TEXT NOT NULL, info TEXT NOT NULL, installing INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS checked (
+            account TEXT NOT NULL, key TEXT NOT NULL, policy TEXT NOT NULL,
+            PRIMARY KEY(account,key));
+            CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, source_key TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS forecast_images (account TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(account,id));
+            CREATE TABLE IF NOT EXISTS reports (
+            account TEXT PRIMARY KEY, estimated INTEGER NOT NULL DEFAULT 0, actual INTEGER NOT NULL DEFAULT 0,
+            done INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0);",
+        )?;
+        tx.commit()?;
+    }
     Ok(db)
 }
 
@@ -1234,4 +1244,227 @@ pub fn relocate_shared_items_before_removal(
         pending_raw_files,
         vacated_host_items,
     })
+}
+
+#[cfg(test)]
+mod init_race_tests {
+    use super::*;
+    use crate::model::{Location, MessageType, Part, RangePreset, Reference};
+    use crate::select::{ParentOutcome, RULES_VERSION};
+    use crate::store::{AccountMeta, AuthMode, PROVIDER_GMAIL};
+
+    fn seed_preview_fixture(root: &Path) -> (Choice, Vec<Decision>, String) {
+        let account = "owner@example.test";
+        let meta = AccountMeta {
+            provider: PROVIDER_GMAIL.to_owned(),
+            account: account.to_owned(),
+            account_subject: None,
+            username: None,
+            auth_mode: AuthMode::Password,
+            oauth_provider_id: None,
+            oauth_issuer: None,
+            host: None,
+            port: None,
+            tls_mode: None,
+            sent_folder_override: None,
+            extra_owner_aliases: Vec::new(),
+            owner_aliases: Vec::new(),
+            scanned_mailboxes: Vec::new(),
+            cert_sha256: None,
+            connected_at: "2026-12-20T00:00:00Z".to_owned(),
+            disconnected_at: None,
+            mailbox: "[Gmail]/All Mail".to_owned(),
+        };
+        store::write_account(root, &meta).unwrap();
+
+        let att_part = Part {
+            path: vec![2],
+            mime: "application/pdf".to_owned(),
+            disposition: Some("attachment".to_owned()),
+            filename: Some("notes.pdf".to_owned()),
+            size: 1024,
+            ..Part::default()
+        };
+        let header = Header {
+            key: "gm:101".to_owned(),
+            location: Location {
+                mailbox: "[Gmail]/All Mail".to_owned(),
+                uid_validity: 1,
+                uid: 101,
+            },
+            message_id: Some("<101@example.test>".to_owned()),
+            date_ms: Some(1_700_000_000_000),
+            tree: Part {
+                path: vec![],
+                mime: "multipart/mixed".to_owned(),
+                children: vec![
+                    Part {
+                        path: vec![1],
+                        mime: "text/plain".to_owned(),
+                        size: 32,
+                        ..Part::default()
+                    },
+                    att_part,
+                ],
+                ..Part::default()
+            },
+            ..Header::default()
+        };
+        let mut cache = HeaderCache::open(&store::header_cache_path(root)).unwrap();
+        cache
+            .put_page(
+                "[Gmail]/All Mail",
+                1,
+                101,
+                1,
+                true,
+                std::slice::from_ref(&header),
+            )
+            .unwrap();
+        drop(cache);
+
+        let choice = Choice {
+            attachments: AttachmentScope::Both,
+            keep_originals: false,
+            range: RangePreset::All,
+            types: MessageType::ALL.to_vec(),
+            since_ms: None,
+            confirmed_at_ms: 1_700_000_000_000,
+            updated_at: "2026-12-20T00:00:00Z".to_owned(),
+        };
+        let decisions = vec![Decision {
+            key: header.key.clone(),
+            reference: Reference::of(account, &header),
+            outcome: "selected".to_owned(),
+            message_type: Some(MessageType::NewMessages),
+            reason: None,
+            left_out_bucket: None,
+            parent: ParentOutcome {
+                outcome: "none".to_owned(),
+                ..ParentOutcome::default()
+            },
+            sent_ms: header.date_ms,
+            rules_version: RULES_VERSION,
+        }];
+        let cands = candidates(&header, None);
+        assert_eq!(cands.len(), 1);
+        let occ_id = occurrence_id(account, &header, &cands[0]);
+        (choice, decisions, occ_id)
+    }
+
+    #[test]
+    fn attachment_state_db_handles_zero_byte_partial_positive_and_corrupt_states() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let (choice, decisions, occ_id) = seed_preview_fixture(root);
+        let path = db_path(root);
+
+        // 1. Zero-byte DB (between Connection::open and first DDL commit).
+        fs::write(&path, b"").unwrap();
+        assert_eq!(progress(root, "owner@example.test").unwrap(), None);
+        let prev = preview(root, &choice, &decisions).unwrap();
+        assert_eq!(prev.sent.files, 1);
+        assert_eq!(prev.sent.remaining_files, 1);
+
+        // 2. Partial DB with items only (no reports): progress returns Ok(None).
+        fs::remove_file(&path).unwrap();
+        {
+            let db = Connection::open(&path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE items (
+                    id TEXT PRIMARY KEY, day TEXT NOT NULL, segment TEXT NOT NULL,
+                    info TEXT NOT NULL, installing INTEGER NOT NULL);",
+            )
+            .unwrap();
+            db.execute(
+                "INSERT INTO items VALUES (?1,'20261220','seg1','{}',0)",
+                [&occ_id],
+            )
+            .unwrap();
+        }
+        assert_eq!(progress(root, "owner@example.test").unwrap(), None);
+
+        // 3. open_db repairs partial schema into all 5 tables without losing existing items rows,
+        //    and preview's positive twin sees the already-processed attachment (remaining_files == 0).
+        {
+            let db = open_db(root).unwrap();
+            let count: i64 = db
+                .query_row(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table'
+                     AND name IN ('items','checked','requests','forecast_images','reports')",
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert_eq!(count, 5);
+        }
+        let prev_done = preview(root, &choice, &decisions).unwrap();
+        assert_eq!(prev_done.sent.files, 1);
+        assert_eq!(prev_done.sent.remaining_files, 0);
+
+        // 4. Symmetric partial DB with reports only (no items): preview succeeds cleanly.
+        fs::remove_file(&path).unwrap();
+        {
+            let db = Connection::open(&path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE reports (
+                    account TEXT PRIMARY KEY, estimated INTEGER NOT NULL DEFAULT 0,
+                    actual INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0,
+                    total INTEGER NOT NULL DEFAULT 0);",
+            )
+            .unwrap();
+        }
+        let prev_partial = preview(root, &choice, &decisions).unwrap();
+        assert_eq!(prev_partial.sent.files, 1);
+        assert_eq!(prev_partial.sent.remaining_files, 1);
+
+        // 5. Corrupt bytes fail closed (never masked as Ok(None)).
+        fs::write(&path, b"not a sqlite database").unwrap();
+        assert!(matches!(
+            progress(root, "owner@example.test"),
+            Err(EmailError::Sqlite(_))
+        ));
+        assert!(matches!(
+            preview(root, &choice, &decisions),
+            Err(EmailError::Sqlite(_))
+        ));
+    }
+
+    #[test]
+    fn attachment_state_open_db_rolls_back_on_last_table_conflict_and_skips_write_lock_when_ready()
+    {
+        // Rollback witness: conflicting index named `reports` causes final DDL to fail;
+        // atomic BEGIN IMMEDIATE must leave `items` uncommitted.
+        let conflict_dir = tempfile::tempdir().unwrap();
+        let conflict_root = conflict_dir.path();
+        store::ensure_private_dir(&store::config_dir(conflict_root)).unwrap();
+        {
+            let db = Connection::open(db_path(conflict_root)).unwrap();
+            db.execute_batch("CREATE TABLE dummy(x INT); CREATE INDEX reports ON dummy(x);")
+                .unwrap();
+        }
+        assert!(matches!(open_db(conflict_root), Err(EmailError::Sqlite(_))));
+        {
+            let db = Connection::open(db_path(conflict_root)).unwrap();
+            let has_items: bool = db
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='items')",
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert!(!has_items, "partial schema leaked earlier table `items`");
+        }
+
+        // Steady-state no-write-lock: an already-initialized DB opens without taking a write lock.
+        let ready_dir = tempfile::tempdir().unwrap();
+        let ready_root = ready_dir.path();
+        drop(open_db(ready_root).unwrap());
+        let mut holder = Connection::open(db_path(ready_root)).unwrap();
+        let tx = holder
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .unwrap();
+        let _reopened = open_db(ready_root).unwrap();
+        drop(tx);
+    }
 }

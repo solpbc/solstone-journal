@@ -8,9 +8,11 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
+use std::time::{Duration, Instant};
 
-use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
 
+use crate::attachment_sync::SQLITE_BUSY_TIMEOUT;
 use crate::error::{EmailError, Result};
 use crate::folders::FolderRole;
 use crate::imap::{ImapSource, MailboxInfo};
@@ -31,44 +33,104 @@ pub struct HeaderCache {
     conn: Connection,
 }
 
+fn is_sqlite_busy(err: &rusqlite::Error) -> bool {
+    matches!(
+        err,
+        rusqlite::Error::SqliteFailure(inner, _)
+            if matches!(
+                inner.code,
+                rusqlite::ErrorCode::DatabaseBusy | rusqlite::ErrorCode::DatabaseLocked
+            )
+    )
+}
+
+fn ensure_wal_mode(conn: &Connection) -> Result<()> {
+    let deadline = Instant::now() + SQLITE_BUSY_TIMEOUT;
+    loop {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        conn.busy_timeout(remaining)?;
+        let mode: String = match conn.query_row("PRAGMA journal_mode", [], |r| r.get(0)) {
+            Ok(mode) => mode,
+            Err(err) if is_sqlite_busy(&err) => {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                if remaining.is_zero() {
+                    return Err(err.into());
+                }
+                std::thread::sleep(remaining.min(Duration::from_millis(10)));
+                continue;
+            }
+            Err(err) => return Err(err.into()),
+        };
+        if mode.eq_ignore_ascii_case("wal") {
+            return Ok(());
+        }
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        conn.busy_timeout(remaining)?;
+        match conn.query_row("PRAGMA journal_mode=WAL", [], |r| r.get::<_, String>(0)) {
+            Ok(_) => return Ok(()),
+            Err(err) if is_sqlite_busy(&err) => {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                if remaining.is_zero() {
+                    return Err(err.into());
+                }
+                std::thread::sleep(remaining.min(Duration::from_millis(10)));
+            }
+            Err(err) => return Err(err.into()),
+        }
+    }
+}
+
 impl HeaderCache {
     pub fn open(path: &Path) -> Result<Self> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| EmailError::Storage(e.to_string()))?;
         }
-        let conn = Connection::open(path)?;
-        conn.execute_batch(
-            "PRAGMA journal_mode=WAL;
-             PRAGMA synchronous=NORMAL;
-             CREATE TABLE IF NOT EXISTS messages (
-                 key TEXT PRIMARY KEY,
-                 message_id TEXT,
-                 uid INTEGER NOT NULL DEFAULT 0,
-                 json TEXT NOT NULL
-             );
-             CREATE INDEX IF NOT EXISTS messages_by_id ON messages(message_id);
-             CREATE TABLE IF NOT EXISTS scan_state (
-                 mailbox TEXT PRIMARY KEY,
-                 uid_validity INTEGER NOT NULL,
-                 last_uid INTEGER NOT NULL,
-                 exists_count INTEGER NOT NULL DEFAULT 0,
-                 complete INTEGER NOT NULL DEFAULT 0
-             );
-             CREATE TABLE IF NOT EXISTS folder_locations (
-                 key TEXT NOT NULL,
-                 mailbox TEXT NOT NULL,
-                 uid_validity INTEGER NOT NULL,
-                 uid INTEGER NOT NULL,
-                 role TEXT NOT NULL DEFAULT 'other',
-                 PRIMARY KEY (key, mailbox)
-             );
-             CREATE INDEX IF NOT EXISTS folder_locations_by_mailbox
-                 ON folder_locations(mailbox);
-             CREATE TABLE IF NOT EXISTS folder_missing_listings (
-                 mailbox TEXT PRIMARY KEY,
-                 missing_count INTEGER NOT NULL DEFAULT 0
-             );",
+        let mut conn = Connection::open(path)?;
+        conn.busy_timeout(SQLITE_BUSY_TIMEOUT)?;
+        ensure_wal_mode(&conn)?;
+        conn.busy_timeout(SQLITE_BUSY_TIMEOUT)?;
+        conn.execute_batch("PRAGMA synchronous=NORMAL;")?;
+        let ready: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM sqlite_master
+             WHERE (type='table' AND name IN ('messages','scan_state','folder_locations','folder_missing_listings'))
+                OR (type='index' AND name IN ('messages_by_id','folder_locations_by_mailbox'))",
+            [],
+            |r| r.get(0),
         )?;
+        if ready < 6 {
+            let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            tx.execute_batch(
+                "CREATE TABLE IF NOT EXISTS messages (
+                     key TEXT PRIMARY KEY,
+                     message_id TEXT,
+                     uid INTEGER NOT NULL DEFAULT 0,
+                     json TEXT NOT NULL
+                 );
+                 CREATE INDEX IF NOT EXISTS messages_by_id ON messages(message_id);
+                 CREATE TABLE IF NOT EXISTS scan_state (
+                     mailbox TEXT PRIMARY KEY,
+                     uid_validity INTEGER NOT NULL,
+                     last_uid INTEGER NOT NULL,
+                     exists_count INTEGER NOT NULL DEFAULT 0,
+                     complete INTEGER NOT NULL DEFAULT 0
+                 );
+                 CREATE TABLE IF NOT EXISTS folder_locations (
+                     key TEXT NOT NULL,
+                     mailbox TEXT NOT NULL,
+                     uid_validity INTEGER NOT NULL,
+                     uid INTEGER NOT NULL,
+                     role TEXT NOT NULL DEFAULT 'other',
+                     PRIMARY KEY (key, mailbox)
+                 );
+                 CREATE INDEX IF NOT EXISTS folder_locations_by_mailbox
+                     ON folder_locations(mailbox);
+                 CREATE TABLE IF NOT EXISTS folder_missing_listings (
+                     mailbox TEXT PRIMARY KEY,
+                     missing_count INTEGER NOT NULL DEFAULT 0
+                 );",
+            )?;
+            tx.commit()?;
+        }
         Ok(Self { conn })
     }
 
@@ -701,5 +763,79 @@ mod missing_folder_tests {
         cache.reset_scan_cursor("Sent").unwrap();
         assert!(cache.cursor("Sent").unwrap().is_none());
         assert!(cache.get("k").unwrap().is_some());
+    }
+
+    #[test]
+    fn header_cache_open_sets_busy_timeout_wal_atomic_init_steady_state_and_corrupt_fail_closed() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("headers.sqlite");
+        let cache = HeaderCache::open(&path).unwrap();
+        let timeout: i64 = cache
+            .conn
+            .query_row("PRAGMA busy_timeout", [], |r| r.get(0))
+            .unwrap();
+        assert!(timeout > 0, "expected non-zero busy_timeout, got {timeout}");
+        let mode: String = cache
+            .conn
+            .query_row("PRAGMA journal_mode", [], |r| r.get(0))
+            .unwrap();
+        assert!(mode.eq_ignore_ascii_case("wal"), "got journal_mode={mode}");
+        let objects: i64 = cache
+            .conn
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master
+                 WHERE (type='table' AND name IN ('messages','scan_state','folder_locations','folder_missing_listings'))
+                    OR (type='index' AND name IN ('messages_by_id','folder_locations_by_mailbox'))",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(objects, 6);
+        drop(cache);
+
+        // Steady-state no-write-lock: opening while another connection holds BEGIN IMMEDIATE succeeds.
+        let mut holder = Connection::open(&path).unwrap();
+        let tx = holder
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .unwrap();
+        let _reopened = HeaderCache::open(&path).unwrap();
+        drop(tx);
+        drop(holder);
+
+        // Rollback witness: conflicting index on final table leaves `messages` uncommitted.
+        let conflict_path = dir.path().join("conflict.sqlite");
+        {
+            let db = Connection::open(&conflict_path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE dummy(x INT); CREATE INDEX folder_missing_listings ON dummy(x);",
+            )
+            .unwrap();
+        }
+        assert!(matches!(
+            HeaderCache::open(&conflict_path),
+            Err(EmailError::Sqlite(_))
+        ));
+        {
+            let db = Connection::open(&conflict_path).unwrap();
+            let has_messages: bool = db
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='messages')",
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert!(
+                !has_messages,
+                "partial schema leaked earlier table `messages`"
+            );
+        }
+
+        // Corrupt bytes fail closed immediately.
+        let corrupt_path = dir.path().join("corrupt.sqlite");
+        std::fs::write(&corrupt_path, b"not a sqlite database").unwrap();
+        assert!(matches!(
+            HeaderCache::open(&corrupt_path),
+            Err(EmailError::Sqlite(_))
+        ));
     }
 }
