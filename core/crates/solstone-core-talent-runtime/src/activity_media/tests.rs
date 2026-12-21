@@ -2248,3 +2248,355 @@ fn shipped_activity_media_prompt_sha_matches_prepare_preview() {
         .expect("prepared user_instruction");
     assert_eq!(installed_sha, super::prompt_sha256(preview_instruction));
 }
+
+#[test]
+fn activity_media_schema_bounds_agree_between_payload_and_fallback_and_survive_local_prep() {
+    let schema_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../payload/solstone/talent/activity_media.schema.json");
+    let shipped: Value =
+        serde_json::from_str(&fs::read_to_string(&schema_path).expect("read shipped schema"))
+            .expect("parse shipped schema");
+    let fallback = super::default_schema_value();
+
+    for (label, schema) in [("shipped", &shipped), ("fallback", &fallback)] {
+        assert_eq!(
+            schema["properties"]["decisions"]["maxItems"],
+            json!(MAX_STILLS_PER_PACKET),
+            "{label} decisions.maxItems"
+        );
+        assert_eq!(
+            schema["properties"]["decisions"]["items"]["properties"]["attachments"]["maxItems"],
+            json!(MAX_ACTIVITIES_PER_PACKET),
+            "{label} attachments.maxItems"
+        );
+        assert_eq!(
+            schema["properties"]["decisions"]["items"]["properties"]["attachments"]["items"]["properties"]
+                ["evidence_ids"]["maxItems"],
+            json!(super::MAX_EVIDENCE_IDS_PER_ATTACHMENT),
+            "{label} evidence_ids.maxItems"
+        );
+
+        let local = solstone_core_local::generate::prepare_local_schema(schema);
+        assert_eq!(
+            local["properties"]["decisions"]["maxItems"],
+            json!(MAX_STILLS_PER_PACKET),
+            "{label} local decisions.maxItems"
+        );
+        assert_eq!(
+            local["properties"]["decisions"]["items"]["properties"]["attachments"]["maxItems"],
+            json!(MAX_ACTIVITIES_PER_PACKET),
+            "{label} local attachments.maxItems"
+        );
+        assert_eq!(
+            local["properties"]["decisions"]["items"]["properties"]["attachments"]["items"]["properties"]
+                ["evidence_ids"]["maxItems"],
+            json!(super::MAX_EVIDENCE_IDS_PER_ATTACHMENT),
+            "{label} local evidence_ids.maxItems"
+        );
+    }
+
+    // Strip descriptive prose so shipped payload and fallback schema compare structurally.
+    fn strip_descriptions(value: &mut Value) {
+        match value {
+            Value::Object(map) => {
+                map.remove("description");
+                for child in map.values_mut() {
+                    strip_descriptions(child);
+                }
+            }
+            Value::Array(items) => items.iter_mut().for_each(strip_descriptions),
+            _ => {}
+        }
+    }
+    let mut shipped_norm = shipped.clone();
+    let mut fallback_norm = fallback.clone();
+    strip_descriptions(&mut shipped_norm);
+    strip_descriptions(&mut fallback_norm);
+    assert_eq!(shipped_norm, fallback_norm);
+}
+
+#[test]
+fn compact_wire_instruction_preserves_settled_provenance_and_handles_fallback_and_idempotency() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+    let talent_root = base.join("talent");
+    let apps_root = base.join("apps");
+    let templates_dir = base.join("think/templates");
+    let installed_sha = super::installed_prompt_sha256(&talent_root, &apps_root).unwrap();
+
+    // Idempotency helper check.
+    let once = super::wire_system_instruction("Matching rules.");
+    assert!(once.ends_with(super::COMPACT_JSON_OUTPUT_DIRECTIVE));
+    assert_eq!(super::wire_system_instruction(&once), once);
+
+    let tmp = tempdir().unwrap();
+    init_journal(tmp.path(), "UTC");
+    let day = "20260414";
+    write_activity_rows(
+        tmp.path(),
+        "work",
+        day,
+        &[json!({
+            "id": "a1",
+            "title": "Architecture review",
+            "stream": "watch",
+            "activity": "meeting",
+            "segments": ["090000_1800"]
+        })],
+    );
+    write_photo(
+        tmp.path(),
+        day,
+        "photos",
+        "090500_1",
+        b"photo-bytes-freshness",
+        Some("2026-04-14T09:05:00Z"),
+        Some(0),
+        "capture",
+        PhotoTimeProvenance::LibraryMetadata,
+        PhotoObservationState::Ready,
+        Some("Whiteboard architecture notes"),
+        None,
+        None,
+        &[],
+        true,
+    );
+
+    // 1. Fallback path (system_instruction: None) keeps default_prompt_sha256() while appending directive.
+    let fallback_plan = plan_day_media(
+        tmp.path(),
+        day,
+        DEFAULT_WINDOW_MIN,
+        None,
+        None,
+        D2_ENABLED,
+        "2026-04-14T10:00:00Z",
+    )
+    .unwrap();
+    assert_eq!(fallback_plan.prompt_sha, super::default_prompt_sha256());
+    assert!(
+        fallback_plan
+            .system_instruction
+            .ends_with(super::COMPACT_JSON_OUTPUT_DIRECTIVE)
+    );
+
+    // 2. Installed payload path through inspect_day_packets and apply_prompt_override.
+    let paths = crate::prepare::RuntimePaths {
+        talent_root: talent_root.clone(),
+        apps_root: apps_root.clone(),
+        templates_dir: templates_dir.clone(),
+    };
+    let packet_view = super::inspect_day_packets(tmp.path(), day, None, &paths).unwrap();
+    assert_eq!(packet_view["prompt_sha256"], json!(installed_sha));
+    assert!(
+        packet_view["system_instruction"]
+            .as_str()
+            .unwrap()
+            .ends_with(super::COMPACT_JSON_OUTPUT_DIRECTIVE)
+    );
+
+    let ctx = crate::ExecutionContext {
+        journal: tmp.path().to_path_buf(),
+    };
+    let mut prepared = crate::prepare::prepare(
+        Map::from_iter([
+            ("name".to_owned(), json!(super::TALENT)),
+            ("day".to_owned(), json!(day)),
+        ]),
+        &paths,
+        &ctx,
+        crate::prepare::PrepareMode::Preview,
+    )
+    .unwrap();
+    let pre = super::build(
+        &mut prepared,
+        &ctx,
+        &solstone_core_generate::Cancellation::never(),
+    )
+    .expect("unsettled cluster builds");
+    super::apply_prompt_override(&mut prepared, &pre).unwrap();
+    let framed = prepared.framed_request.as_ref().expect("framed request");
+    assert!(
+        framed
+            .system_instruction
+            .ends_with(super::COMPACT_JSON_OUTPUT_DIRECTIVE)
+    );
+
+    // 3. Pre-change settled provenance fixture: verify independently that `build_clusters`
+    //    produces the exact same (cluster_key, fingerprint) for the raw semantic instruction
+    //    versus `wire_system_instruction(&raw)` under `installed_sha`, then write raw pre-change
+    //    provenance JSON bytes directly to disk (independent of `write_provenance`).
+    let raw_instruction = prepared
+        .config
+        .get("user_instruction")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .expect("installed activity_media instruction")
+        .to_owned();
+    let schema_text = serde_json::to_string(&super::default_schema_value()).unwrap();
+    let discovery = super::discover::discover_day(
+        tmp.path(),
+        day,
+        DEFAULT_WINDOW_MIN,
+        POLICY_VERSION,
+        D2_ENABLED,
+        "2026-04-14T10:00:00Z",
+    )
+    .unwrap();
+    let clusters_raw = super::cluster::build_clusters(
+        &discovery,
+        POLICY_VERSION,
+        &installed_sha,
+        &raw_instruction,
+        &schema_text,
+        super::MAX_OUTPUT_TOKENS,
+    );
+    let clusters_wire = super::cluster::build_clusters(
+        &discovery,
+        POLICY_VERSION,
+        &installed_sha,
+        &super::wire_system_instruction(&raw_instruction),
+        &schema_text,
+        super::MAX_OUTPUT_TOKENS,
+    );
+    assert_eq!(clusters_raw.len(), 1);
+    assert_eq!(clusters_wire.len(), 1);
+    assert_eq!(clusters_raw[0].cluster_key, clusters_wire[0].cluster_key);
+    assert_eq!(
+        clusters_raw[0].fingerprint, clusters_wire[0].fingerprint,
+        "wire formatting directive must never alter settled cluster fingerprints"
+    );
+    let prov_file = super::provenance::provenance_path(tmp.path(), day).unwrap();
+    fs::create_dir_all(prov_file.parent().unwrap()).unwrap();
+    let pre_change_json = json!({
+        "policy_version": POLICY_VERSION,
+        "prompt_sha256": installed_sha,
+        "window_min": DEFAULT_WINDOW_MIN,
+        "fts_complete": true,
+        "deterministic_fingerprint": "",
+        "clusters": {
+            &clusters_raw[0].cluster_key: &clusters_raw[0].fingerprint
+        },
+        "settled": true,
+        "updated_at": "2026-04-14T10:00:00Z"
+    });
+    fs::write(
+        &prov_file,
+        serde_json::to_vec_pretty(&pre_change_json).unwrap(),
+    )
+    .unwrap();
+
+    assert!(
+        !day_needs_media_backfill(
+            tmp.path(),
+            day,
+            &installed_sha,
+            "20260415",
+            1_796_800_000_000
+        ),
+        "already-settled pre-change provenance must not re-enter backfill"
+    );
+    let mut prepared_fresh = crate::prepare::prepare(
+        Map::from_iter([
+            ("name".to_owned(), json!(super::TALENT)),
+            ("day".to_owned(), json!(day)),
+        ]),
+        &paths,
+        &ctx,
+        crate::prepare::PrepareMode::Preview,
+    )
+    .unwrap();
+    let skip = super::build(
+        &mut prepared_fresh,
+        &ctx,
+        &solstone_core_generate::Cancellation::never(),
+    )
+    .expect_err("settled pre-change cluster must skip as fresh");
+    assert!(
+        matches!(
+            skip,
+            crate::RuntimeOutcome::Skipped { ref reason, .. } if reason == "fresh"
+        ),
+        "expected Skipped(fresh), got {skip:?}"
+    );
+}
+
+#[test]
+fn failed_cluster_state_revision_unlocks_legacy_caps_and_recaps_at_current_revision() {
+    use solstone_core_segment::visual_still::CURRENT_MEDIA_FAILURE_REVISION;
+
+    let tmp = tempdir().unwrap();
+    let day = "20260414";
+    let sha = "abcdef0123456789";
+    let ckey = "20260414/photos/090500_1/original.jpg";
+    let fp = "fp-cluster-1";
+    let prov_path = super::provenance::provenance_path(tmp.path(), day).unwrap();
+    fs::create_dir_all(prov_path.parent().unwrap()).unwrap();
+
+    // 1. Legacy JSON fixture omitting `failure_revision` (deserializes as 0) with attempts == 8.
+    let legacy_rev0 = json!({
+        "policy_version": POLICY_VERSION,
+        "prompt_sha256": sha,
+        "window_min": DEFAULT_WINDOW_MIN,
+        "fts_complete": true,
+        "failed_clusters": {
+            ckey: {
+                "fingerprint": fp,
+                "attempts": MAX_CLUSTER_ATTEMPTS,
+                "last_error": "incomplete_json_length",
+                "updated_at": "2026-12-19T00:00:00Z"
+            }
+        },
+        "settled": false
+    });
+    fs::write(&prov_path, serde_json::to_vec_pretty(&legacy_rev0).unwrap()).unwrap();
+
+    let mut loaded = read_provenance(tmp.path(), day).expect("legacy provenance readable");
+    assert_eq!(loaded.failed_clusters[ckey].failure_revision, 0);
+    assert!(
+        !loaded.cluster_is_terminal_failure(POLICY_VERSION, sha, DEFAULT_WINDOW_MIN, ckey, fp),
+        "legacy revision-0 capped cluster must unlock"
+    );
+
+    // 2. Revision-1 capped cluster also unlocks at CURRENT_MEDIA_FAILURE_REVISION (2).
+    loaded
+        .failed_clusters
+        .get_mut(ckey)
+        .unwrap()
+        .failure_revision = 1;
+    assert!(
+        !loaded.cluster_is_terminal_failure(POLICY_VERSION, sha, DEFAULT_WINDOW_MIN, ckey, fp),
+        "revision-1 capped cluster must unlock at revision {CURRENT_MEDIA_FAILURE_REVISION}"
+    );
+
+    // 3. First new failure resets attempts to 1 and stamps CURRENT_MEDIA_FAILURE_REVISION.
+    let first = loaded.record_cluster_failure(
+        POLICY_VERSION,
+        sha,
+        DEFAULT_WINDOW_MIN,
+        ckey,
+        fp,
+        "incomplete_json_length",
+        "2026-12-20T18:00:00Z",
+    );
+    assert_eq!(first, 1);
+    assert_eq!(
+        loaded.failed_clusters[ckey].failure_revision,
+        CURRENT_MEDIA_FAILURE_REVISION
+    );
+    assert!(!loaded.cluster_is_terminal_failure(POLICY_VERSION, sha, DEFAULT_WINDOW_MIN, ckey, fp));
+
+    // 4. Subsequent failures increment and re-cap cleanly at MAX_CLUSTER_ATTEMPTS at revision 2.
+    for step in 2..=MAX_CLUSTER_ATTEMPTS {
+        let count = loaded.record_cluster_failure(
+            POLICY_VERSION,
+            sha,
+            DEFAULT_WINDOW_MIN,
+            ckey,
+            fp,
+            "incomplete_json_length",
+            "2026-12-20T18:05:00Z",
+        );
+        assert_eq!(count, step);
+    }
+    assert!(loaded.cluster_is_terminal_failure(POLICY_VERSION, sha, DEFAULT_WINDOW_MIN, ckey, fp));
+}

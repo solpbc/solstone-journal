@@ -3,6 +3,7 @@
   "properties": {
     "decisions": {
       "type": "array",
+      "maxItems": 8,
       "description": "One entry per evaluated visual still in the packet.",
       "items": {
         "type": "object",
@@ -13,6 +14,7 @@
           },
           "attachments": {
             "type": "array",
+            "maxItems": 12,
             "description": "Zero or more supported activity links for this still.",
             "items": {
               "type": "object",
@@ -32,6 +34,7 @@
                 },
                 "evidence_ids": {
                   "type": "array",
+                  "maxItems": 16,
                   "description": "Exact packet evidence anchor ids: at least one still-side (S*.*) and one activity-side (A*.*).",
                   "items": {
                     "type": "string"

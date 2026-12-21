@@ -43,8 +43,9 @@ pub const DEFAULT_MEDIA_LIVE_DEBOUNCE_MS: i64 = 120_000;
 /// Maximum consecutive failed attempts on one dirty-day marker before stopping backoff.
 pub const DEFAULT_MAX_MEDIA_DAY_ATTEMPTS: u32 = 8;
 /// Version of the activity-media failure cap. Legacy markers without `"failure_revision"`
-/// deserialize as `0`, allowing pre-fix capped days to retry once after an upgrade.
-pub const CURRENT_MEDIA_FAILURE_REVISION: u32 = 1;
+/// deserialize as `0`, and pre-fix markers carry an earlier revision, allowing previously
+/// capped days to retry once after a fix ships.
+pub const CURRENT_MEDIA_FAILURE_REVISION: u32 = 2;
 const RETRY_BACKOFF_MS: [i64; 5] = [120_000, 300_000, 900_000, 3_600_000, 21_600_000];
 
 /// Kind of visual still referenced by an activity link.
@@ -1653,31 +1654,65 @@ mod tests {
             DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
         ));
 
-        // Uncapped legacy marker (attempts: 5, failure_revision: 0) still respects next_retry_ms.
-        let uncapped_day = "20261206";
-        let retry_at = now_ms + 300_000;
-        let legacy_uncapped = format!(
-            r#"{{"day":"{uncapped_day}","updated_ms":{now_ms},"live_arrival":false,"attempts":5,"next_retry_ms":{retry_at},"reason":"recording_changed","last_error":"incomplete_json_length"}}"#
+        // Revision-1 capped marker (attempts: 8, failure_revision: 1) unlocks at revision 2.
+        let rev1_capped_day = "20261207";
+        let rev1_capped = format!(
+            r#"{{"day":"{rev1_capped_day}","updated_ms":{now_ms},"live_arrival":true,"attempts":{DEFAULT_MAX_MEDIA_DAY_ATTEMPTS},"failure_revision":1,"reason":"photo_observation_updated","last_error":"incomplete_json_length"}}"#
         );
         fs::write(
-            pending_dir.join(format!("{uncapped_day}.json")),
-            legacy_uncapped,
+            pending_dir.join(format!("{rev1_capped_day}.json")),
+            rev1_capped,
         )
         .unwrap();
-        let uncapped = read_pending_media_day(root.path(), uncapped_day).unwrap();
-        assert_eq!(uncapped.failure_revision, 0);
-        assert!(!uncapped.is_due(
+        let rev1 = read_pending_media_day(root.path(), rev1_capped_day).unwrap();
+        assert_eq!(rev1.failure_revision, 1);
+        assert!(rev1.is_due(
             today,
-            retry_at - 1,
+            now_ms,
             DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
             DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
         ));
-        assert!(uncapped.is_due(
-            today,
-            retry_at,
-            DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
-            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
-        ));
+        let rev1_retried = record_media_day_failure(
+            root.path(),
+            rev1_capped_day,
+            now_ms + 1_000,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+            "still_failing",
+        )
+        .unwrap();
+        assert_eq!(rev1_retried.attempts, 1);
+        assert_eq!(
+            rev1_retried.failure_revision,
+            CURRENT_MEDIA_FAILURE_REVISION
+        );
+
+        // Uncapped legacy markers (rev 0 and rev 1, attempts: 5) still respect next_retry_ms.
+        for (uncapped_day, rev_field) in
+            [("20261206", ""), ("20261208", r#""failure_revision":1,"#)]
+        {
+            let retry_at = now_ms + 300_000;
+            let legacy_uncapped = format!(
+                r#"{{"day":"{uncapped_day}","updated_ms":{now_ms},"live_arrival":false,"attempts":5,{rev_field}"next_retry_ms":{retry_at},"reason":"recording_changed","last_error":"incomplete_json_length"}}"#
+            );
+            fs::write(
+                pending_dir.join(format!("{uncapped_day}.json")),
+                legacy_uncapped,
+            )
+            .unwrap();
+            let uncapped = read_pending_media_day(root.path(), uncapped_day).unwrap();
+            assert!(!uncapped.is_due(
+                today,
+                retry_at - 1,
+                DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+                DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
+            ));
+            assert!(uncapped.is_due(
+                today,
+                retry_at,
+                DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+                DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
+            ));
+        }
     }
 
     #[test]

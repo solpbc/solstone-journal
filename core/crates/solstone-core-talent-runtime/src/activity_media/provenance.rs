@@ -14,11 +14,14 @@ use serde::{Deserialize, Serialize};
 use solstone_core_format::segment::is_date_key;
 use solstone_core_journal_io::durability::{ArtifactId, DurableObservation, observe_json_durable};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, contained_path};
-use solstone_core_segment::visual_still::{VisualStillKey, segment_still_is_ready_for_matching};
+use solstone_core_segment::visual_still::{
+    CURRENT_MEDIA_FAILURE_REVISION, VisualStillKey, segment_still_is_ready_for_matching,
+};
 
 const PRIVATE_FILE_MODE: u32 = 0o600;
-/// Maximum consecutive failed executions for the same cluster fingerprint before
-/// marking the cluster terminal until its input fingerprint changes or `--refresh`.
+/// Maximum consecutive failed executions for the same cluster fingerprint at the
+/// current failure revision before marking the cluster terminal until its input
+/// fingerprint changes, the failure revision advances, or `--refresh`.
 pub const MAX_CLUSTER_ATTEMPTS: u32 = 8;
 
 /// Failure diagnostic record for one cluster fingerprint.
@@ -26,6 +29,8 @@ pub const MAX_CLUSTER_ATTEMPTS: u32 = 8;
 pub struct FailedClusterState {
     pub fingerprint: String,
     pub attempts: u32,
+    #[serde(default)]
+    pub failure_revision: u32,
     pub last_error: String,
     pub updated_at: String,
 }
@@ -89,7 +94,8 @@ impl ActivityMediaProvenance {
                 .is_some_and(|fp| fp == fingerprint)
     }
 
-    /// Whether `cluster_key` reached terminal failure at this exact `fingerprint`.
+    /// Whether `cluster_key` reached terminal failure at this exact `fingerprint`
+    /// under the current [`CURRENT_MEDIA_FAILURE_REVISION`].
     #[must_use]
     pub fn cluster_is_terminal_failure(
         &self,
@@ -100,10 +106,11 @@ impl ActivityMediaProvenance {
         fingerprint: &str,
     ) -> bool {
         self.matches_version(policy_version, prompt_sha256, window_min)
-            && self
-                .failed_clusters
-                .get(cluster_key)
-                .is_some_and(|f| f.fingerprint == fingerprint && f.attempts >= MAX_CLUSTER_ATTEMPTS)
+            && self.failed_clusters.get(cluster_key).is_some_and(|f| {
+                f.fingerprint == fingerprint
+                    && f.attempts >= MAX_CLUSTER_ATTEMPTS
+                    && f.failure_revision >= CURRENT_MEDIA_FAILURE_REVISION
+            })
     }
 
     /// Reset stale map entries when policy, prompt, or window changed.
@@ -155,7 +162,12 @@ impl ActivityMediaProvenance {
     ) -> u32 {
         self.reset_if_version_changed(policy_version, prompt_sha256, window_min);
         let attempts = match self.failed_clusters.get(cluster_key) {
-            Some(prev) if prev.fingerprint == fingerprint => prev.attempts.saturating_add(1),
+            Some(prev)
+                if prev.fingerprint == fingerprint
+                    && prev.failure_revision >= CURRENT_MEDIA_FAILURE_REVISION =>
+            {
+                prev.attempts.saturating_add(1)
+            }
             _ => 1,
         };
         self.failed_clusters.insert(
@@ -163,6 +175,7 @@ impl ActivityMediaProvenance {
             FailedClusterState {
                 fingerprint: fingerprint.to_owned(),
                 attempts,
+                failure_revision: CURRENT_MEDIA_FAILURE_REVISION,
                 last_error: error.chars().take(240).collect(),
                 updated_at: now_iso.to_owned(),
             },

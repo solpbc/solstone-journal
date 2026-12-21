@@ -54,9 +54,32 @@ pub const POLICY_VERSION: &str = "activity-media-v1";
 pub const DEFAULT_WINDOW_MIN: u32 = 30;
 /// Maximum output tokens reserved when computing the `32,768` floor budget.
 pub const MAX_OUTPUT_TOKENS: u32 = 1024;
+/// Upper bound on `evidence_ids` per attachment (cluster rendering emits at most 14 distinct anchors).
+pub const MAX_EVIDENCE_IDS_PER_ATTACHMENT: usize = 16;
 /// Conservative launch default: D2 direct auto-attach stays disabled until holdout
 /// verification confirms `>= 95%` precision, `0` wrong-activity errors, and `N >= 10`.
 pub const D2_ENABLED: bool = false;
+
+/// Wire-level JSON formatting directive appended at framing time so nested-array
+/// responses serialize compactly without changing the semantic `prompt_sha256`
+/// hashed from `activity_media.md` (preserving already-settled historical days).
+pub const COMPACT_JSON_OUTPUT_DIRECTIVE: &str =
+    "Return compact single-line JSON with no extra whitespace or indentation.";
+
+/// Append [`COMPACT_JSON_OUTPUT_DIRECTIVE`] idempotently to a base instruction
+/// for wire framing and token budgeting.
+#[must_use]
+pub fn wire_system_instruction(base: &str) -> String {
+    let trimmed = base.trim_end();
+    if trimmed.contains(COMPACT_JSON_OUTPUT_DIRECTIVE) {
+        return trimmed.to_owned();
+    }
+    if trimmed.is_empty() {
+        COMPACT_JSON_OUTPUT_DIRECTIVE.to_owned()
+    } else {
+        format!("{trimmed}\n{COMPACT_JSON_OUTPUT_DIRECTIVE}")
+    }
+}
 
 /// Conservative fallback instruction used only when an installed talent payload
 /// is unavailable (production and `__activity-media-packet` load `activity_media.md`
@@ -78,12 +101,14 @@ pub fn default_schema_value() -> Value {
         "properties": {
             "decisions": {
                 "type": "array",
+                "maxItems": cluster::MAX_STILLS_PER_PACKET,
                 "items": {
                     "type": "object",
                     "properties": {
                         "still_id": { "type": "string" },
                         "attachments": {
                             "type": "array",
+                            "maxItems": cluster::MAX_ACTIVITIES_PER_PACKET,
                             "items": {
                                 "type": "object",
                                 "properties": {
@@ -99,6 +124,7 @@ pub fn default_schema_value() -> Value {
                                     },
                                     "evidence_ids": {
                                         "type": "array",
+                                        "maxItems": MAX_EVIDENCE_IDS_PER_ATTACHMENT,
                                         "items": { "type": "string" }
                                     },
                                     "rank_hint": { "type": "integer" }
@@ -273,6 +299,7 @@ pub fn plan_day_media(
     let schema_val = schema.unwrap_or_else(default_schema_value);
     let schema_text = serde_json::to_string(&schema_val).map_err(|err| err.to_string())?;
     let prompt_sha = prompt_sha256(&instruction);
+    let wire_instruction = wire_system_instruction(&instruction);
 
     let discovery = discover_day(
         journal_root,
@@ -288,7 +315,7 @@ pub fn plan_day_media(
         &discovery,
         POLICY_VERSION,
         &prompt_sha,
-        &instruction,
+        &wire_instruction,
         &schema_text,
         MAX_OUTPUT_TOKENS,
     );
@@ -297,7 +324,7 @@ pub fn plan_day_media(
         day: day.to_owned(),
         window_min,
         prompt_sha,
-        system_instruction: instruction,
+        system_instruction: wire_instruction,
         schema: schema_val,
         discovery,
         deterministic_fingerprint,

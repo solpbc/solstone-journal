@@ -2894,6 +2894,7 @@ mod tests {
             "core/crates/solstone-core-describe-categories/assets/categories/calendar.schema.json",
             "core/payload/solstone/apps/entities/talent/detection.schema.json",
             "core/payload/solstone/talent/sense.schema.json",
+            "core/payload/solstone/talent/activity_media.schema.json",
         ] {
             let text = std::fs::read_to_string(repository_root.join(relative)).expect(relative);
             let canonical: Value = serde_json::from_str(&text).expect(relative);
@@ -2906,6 +2907,12 @@ mod tests {
                 assert!(
                     sent.contains(bound),
                     "{relative}: {bound:?} does not reach the engine"
+                );
+            }
+            if relative.ends_with("activity_media.schema.json") {
+                assert_eq!(
+                    sent, declared,
+                    "{relative}: every array must declare an explicit bound (no fallback {LOCAL_SCHEMA_MAX_ITEMS})"
                 );
             }
         }

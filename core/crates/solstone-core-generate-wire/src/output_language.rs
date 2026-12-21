@@ -75,6 +75,7 @@ pub(crate) fn is_ascii_only_output_context(context: &str) -> bool {
             | "weekly_reflection"
             | "experiences_detect"
             | "entities:possible_names"
+            | "activity_media"
     )
 }
 
@@ -398,6 +399,7 @@ mod tests {
             "weekly_reflection",
             "experiences_detect",
             "entities:possible_names",
+            "activity_media",
             "import.document.vision",
             "observe.describe.browsing",
             "observe.describe.calendar",
@@ -553,12 +555,13 @@ mod tests {
             assert_eq!(applied.max_output_tokens, 256, "strava/{tag}");
         }
 
-        // All 8 ASCII-only ID/enum/int selectors and probes stay Borrowed and unscaled even on `te`.
+        // All 9 ASCII-only ID/enum/int selectors and probes stay Borrowed and unscaled even on `te`.
         let te = cfg(Some(json!("te")));
         for (ctx, base) in [
             ("linked_presence", 64_u64),
             ("entities:possible_names", 256),
             ("weekly_reflection", 384),
+            ("activity_media", 512),
             ("observe.extract.selection", 512),
             (HEALTH_BRAIN_GENERATE_CONTEXT, 512),
             ("settings.cloud.validate_key", 512),

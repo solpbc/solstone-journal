@@ -1529,13 +1529,21 @@ where
         };
         let is_eligible = is_bounded_retry_eligible(&response, schema_checked);
         if is_eligible && ordinal < VALIDATION_RETRY_ATTEMPTS {
-            if request.context == "screen" && cause == Some("incomplete_json_length") {
-                let retry = compact_screen_retry(request);
-                if log_input && let Some(mut event) = generate_input_event(&retry, batch) {
-                    event["ordinal"] = json!(ordinal + 1);
-                    emit_attempt(event);
+            if cause == Some("incomplete_json_length") {
+                let compacted = if request.context == "screen" {
+                    Some(compact_screen_retry(request))
+                } else if request.json_output || request.json_schema.is_some() {
+                    Some(compact_json_retry(request))
+                } else {
+                    None
+                };
+                if let Some(retry) = compacted {
+                    if log_input && let Some(mut event) = generate_input_event(&retry, batch) {
+                        event["ordinal"] = json!(ordinal + 1);
+                        emit_attempt(event);
+                    }
+                    retry_request = Some(retry);
                 }
-                retry_request = Some(retry);
             }
             emit_attempt(json!({
                 "event": "generate_attempt",
@@ -1570,6 +1578,8 @@ where
     Ok(last_response.expect("loop executed at least once"))
 }
 
+const COMPACT_JSON_RETRY_DIRECTIVE: &str = "The previous response reached the output ceiling before its JSON was complete. Return compact single-line JSON matching the schema with no indentation, extra whitespace, or rationale prose.";
+
 /// Keep the source and reply ceiling intact. Only the existing length retry
 /// changes shape; incomplete JSON is never repaired or published locally.
 fn compact_screen_retry(request: &GenerateRequest) -> GenerateRequest {
@@ -1590,9 +1600,34 @@ fn compact_screen_retry(request: &GenerateRequest) -> GenerateRequest {
          for every non-person entity and for people mentioned in text. Use attendee only for a \
          person visibly participating in a meeting or call. Preserve who did what, negation and \
          uncertainty. Do not invent outcomes \
-         or omit later activity to save space. Keep the required schema and voice.",
+         or omit later activity to save space. Keep the required schema and voice. \
+         Return compact single-line JSON with no extra whitespace or indentation.",
         request.max_output_tokens / 2
     ));
+    retry
+}
+
+/// Schema-agnostic compact-JSON retry for non-`screen` JSON talents that hit
+/// `incomplete_json_length`. Keeps input contents, schema, temperature, and
+/// output ceiling intact; checks idempotency strictly against
+/// [`COMPACT_JSON_RETRY_DIRECTIVE`] so an attempt-0 compact output hint never
+/// suppresses the retry recovery instruction.
+fn compact_json_retry(request: &GenerateRequest) -> GenerateRequest {
+    let mut retry = request.clone();
+    let existing = retry
+        .system_instruction
+        .as_deref()
+        .map(str::trim_end)
+        .unwrap_or("");
+    if existing.contains(COMPACT_JSON_RETRY_DIRECTIVE) {
+        return retry;
+    }
+    let next = if existing.is_empty() {
+        COMPACT_JSON_RETRY_DIRECTIVE.to_owned()
+    } else {
+        format!("{existing}\n\n{COMPACT_JSON_RETRY_DIRECTIVE}")
+    };
+    retry.system_instruction = Some(next);
     retry
 }
 
@@ -5176,8 +5211,8 @@ mod tests {
     }
 
     #[test]
-    fn compact_retry_is_only_for_screen_length_and_stays_bounded() {
-        for name in ["screen", "activity"] {
+    fn compact_length_retry_applies_to_screen_and_json_talents_and_stays_bounded() {
+        for name in ["screen", "activity", "activity_media"] {
             for cause in [
                 "incomplete_json_length",
                 "schema_validation_failed",
@@ -5221,15 +5256,17 @@ mod tests {
                 assert_eq!(calls.len(), if retry { 2 } else { 1 });
                 if retry {
                     let mut second = calls[1].clone();
-                    if name == "screen" && cause == "incomplete_json_length" {
+                    if cause == "incomplete_json_length" {
+                        let sys = second.system_instruction.as_deref().unwrap();
                         assert_ne!(second.system_instruction, request.system_instruction);
-                        assert!(
-                            second
-                                .system_instruction
-                                .as_ref()
-                                .unwrap()
-                                .starts_with("Existing instruction.")
-                        );
+                        assert!(sys.starts_with("Existing instruction."));
+                        if name == "screen" {
+                            assert!(sys.contains("narrative"));
+                            assert!(sys.contains("compact single-line JSON"));
+                        } else {
+                            assert!(sys.contains(COMPACT_JSON_RETRY_DIRECTIVE));
+                            assert!(!sys.contains("narrative"));
+                        }
                         second.system_instruction = request.system_instruction.clone();
                     }
                     assert_eq!(second, request);
@@ -5249,6 +5286,152 @@ mod tests {
                     !matches!(cause, "success" | "schema_validation_failed")
                 );
             }
+        }
+    }
+
+    #[test]
+    fn compact_json_retry_handles_attempt0_directive_none_system_idempotency_and_log_input() {
+        // 1. activity_media attempt 0 already ends with COMPACT_JSON_OUTPUT_DIRECTIVE:
+        //    retry MUST still append COMPACT_JSON_RETRY_DIRECTIVE (no substring collision).
+        let mut am_req = retry_test_request("activity_media");
+        let base_wire = activity_media::wire_system_instruction("Existing matching rules.");
+        am_req.system_instruction = Some(base_wire.clone());
+        let mut calls = Vec::new();
+        let mut events = Vec::new();
+        execute_logged_attempts(
+            &am_req,
+            Some(1),
+            true,
+            |ordinal, attempt| {
+                calls.push(attempt.clone());
+                let response = if ordinal == 0 {
+                    test_support::refused_response_value(
+                        Some("incomplete_json_length"),
+                        true,
+                        false,
+                        "test",
+                        "refused",
+                    )
+                } else {
+                    test_support::generated_response_value("{}", json!({"valid":true}))
+                };
+                Ok(
+                    solstone_core_generate::decode_one_shot_response(&response.to_string())
+                        .unwrap(),
+                )
+            },
+            |event| events.push(event),
+        )
+        .unwrap();
+        assert_eq!(calls.len(), 2);
+        let retry_sys = calls[1].system_instruction.as_deref().unwrap();
+        assert!(retry_sys.starts_with(&base_wire));
+        assert!(retry_sys.contains(COMPACT_JSON_RETRY_DIRECTIVE));
+        assert!(!retry_sys.contains("narrative"));
+        // Second application is strictly idempotent.
+        assert_eq!(compact_json_retry(&calls[1]), calls[1]);
+        // log_input == true emits generate_input at ordinal 1 matching the compacted retry.
+        let logged: Vec<_> = events
+            .iter()
+            .filter(|e| e["event"] == "generate_input")
+            .collect();
+        assert_eq!(logged.len(), 1);
+        assert_eq!(
+            (&logged[0]["ordinal"], &logged[0]["batch"]),
+            (&json!(1), &json!(1))
+        );
+        let replayed =
+            solstone_core_generate::decode_one_shot_request(&logged[0]["input"].to_string())
+                .unwrap();
+        assert_eq!(replayed, calls[1]);
+
+        // 2. Non-framed JSON talent (e.g. sense) starting with system_instruction: None
+        //    gets COMPACT_JSON_RETRY_DIRECTIVE cleanly with no leading blank separator,
+        //    and log_input == false emits zero generate_input events.
+        let mut sense_req = retry_test_request("sense");
+        sense_req.system_instruction = None;
+        let mut sense_calls = Vec::new();
+        let mut sense_events = Vec::new();
+        execute_logged_attempts(
+            &sense_req,
+            None,
+            false,
+            |ordinal, attempt| {
+                sense_calls.push(attempt.clone());
+                let response = if ordinal == 0 {
+                    test_support::refused_response_value(
+                        Some("incomplete_json_length"),
+                        true,
+                        false,
+                        "test",
+                        "refused",
+                    )
+                } else {
+                    test_support::generated_response_value("{}", json!({"valid":true}))
+                };
+                Ok(
+                    solstone_core_generate::decode_one_shot_response(&response.to_string())
+                        .unwrap(),
+                )
+            },
+            |event| sense_events.push(event),
+        )
+        .unwrap();
+        assert_eq!(sense_calls.len(), 2);
+        assert_eq!(
+            sense_calls[1].system_instruction.as_deref(),
+            Some(COMPACT_JSON_RETRY_DIRECTIVE)
+        );
+        assert!(sense_events.iter().all(|e| e["event"] != "generate_input"));
+
+        // 3. Negative twins: schema_validation_failed and non-JSON incomplete_json_length
+        //    must leave the request unmodified and emit zero extra generate_input events
+        //    even when log_input == true.
+        for (is_non_json, cause) in [
+            (false, "schema_validation_failed"),
+            (true, "incomplete_json_length"),
+        ] {
+            let mut req = retry_test_request("sense");
+            req.system_instruction = Some("Keep untouched.".into());
+            if is_non_json {
+                req.json_output = false;
+                req.json_schema = None;
+            }
+            let mut c = Vec::new();
+            let mut ev = Vec::new();
+            execute_logged_attempts(
+                &req,
+                Some(3),
+                true,
+                |ordinal, attempt| {
+                    c.push(attempt.clone());
+                    let response = if ordinal == 0 && cause == "schema_validation_failed" {
+                        test_support::generated_response_value("{}", json!({"valid":false}))
+                    } else if ordinal == 0 {
+                        test_support::refused_response_value(
+                            Some(cause),
+                            true,
+                            false,
+                            "test",
+                            "refused",
+                        )
+                    } else {
+                        test_support::generated_response_value("{}", json!({"valid":true}))
+                    };
+                    Ok(
+                        solstone_core_generate::decode_one_shot_response(&response.to_string())
+                            .unwrap(),
+                    )
+                },
+                |event| ev.push(event),
+            )
+            .unwrap();
+            assert_eq!(c.len(), 2);
+            assert_eq!(c[1], req, "is_non_json={is_non_json} cause={cause}");
+            assert!(
+                ev.iter().all(|e| e["event"] != "generate_input"),
+                "no generate_input expected when request unchanged (is_non_json={is_non_json} cause={cause})"
+            );
         }
     }
 

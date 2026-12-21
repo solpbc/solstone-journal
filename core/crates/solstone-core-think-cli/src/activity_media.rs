@@ -670,4 +670,257 @@ mod tests {
         assert_eq!(kept.updated_ms, run_started_ms + 1_000);
         assert_eq!(kept.reason.as_deref(), Some("late_photo_arrival"));
     }
+
+    #[test]
+    fn legacy_capped_day_and_cluster_unlock_on_upgrade_and_recap_at_current_revision() {
+        use std::sync::atomic::AtomicUsize;
+
+        use solstone_core_segment::visual_still::{
+            CURRENT_MEDIA_FAILURE_REVISION, DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+            DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+        };
+        use solstone_core_talent_config::TalentFilter;
+        use solstone_core_talent_runtime::activity_media::provenance::MAX_CLUSTER_ATTEMPTS;
+        use solstone_core_talent_runtime::activity_media::{
+            D2_ENABLED, DEFAULT_WINDOW_MIN, POLICY_VERSION, TALENT, installed_prompt_sha256,
+            instruction_from_talent_config, plan_day_media,
+        };
+
+        struct CountingCortex {
+            dispatches: Arc<AtomicUsize>,
+            succeed: bool,
+        }
+        impl CortexBoundary for CountingCortex {
+            fn dispatch(
+                &self,
+                _: &tokio::runtime::Runtime,
+                _: &CortexRequest,
+            ) -> Result<String, DispatchFailure> {
+                panic!("expected dispatch_prepared")
+            }
+            fn dispatch_prepared(
+                &self,
+                _: &tokio::runtime::Runtime,
+                _: &CortexRequest,
+                _: Option<&str>,
+                prepare: &mut (dyn FnMut(&str) -> std::io::Result<()> + Send),
+            ) -> Result<String, DispatchFailure> {
+                let n = self.dispatches.fetch_add(1, Ordering::SeqCst) + 1;
+                let id = format!("use-media-unlock-{n}");
+                prepare(&id).map_err(|_| DispatchFailure::Unavailable)?;
+                Ok(id)
+            }
+            fn wait(
+                &self,
+                _: &tokio::runtime::Runtime,
+                ids: &[String],
+                _: Option<std::time::Duration>,
+            ) -> Result<WaitForUsesReport, String> {
+                let end_state = if self.succeed {
+                    UseEndState::Finish
+                } else {
+                    UseEndState::Error
+                };
+                Ok(WaitForUsesReport {
+                    completed: ids
+                        .iter()
+                        .map(|id| {
+                            (
+                                id.clone(),
+                                UseCompletion {
+                                    end_state,
+                                    finish_fields: Default::default(),
+                                },
+                            )
+                        })
+                        .collect(),
+                    timed_out: Vec::new(),
+                })
+            }
+        }
+
+        let (talent_root, apps_root) = shipped_payload_roots();
+        let installed_sha = installed_prompt_sha256(&talent_root, &apps_root).unwrap();
+        let day = "20260414";
+        let now_ms = 1_796_865_000_000_i64;
+
+        // Helper to seed a journal with a pre-fix capped PendingMediaDay (rev 1, attempts 8)
+        // and a failed cluster at the requested failure_revision (None omits the field = rev 0).
+        let seed_capped = |cluster_rev: Option<u32>, pending_rev: u32| {
+            let tmp = tempfile::tempdir().unwrap();
+            seed_media_journal(tmp.path(), day, true);
+            let configs = solstone_core_talent_config::load_talent_configs(
+                &talent_root,
+                &apps_root,
+                None,
+                TalentFilter {
+                    r#type: None,
+                    schedule: None,
+                    include_disabled: false,
+                },
+            )
+            .unwrap();
+            let cfg = configs.into_iter().find(|c| c.key == TALENT).unwrap();
+            let inst = instruction_from_talent_config(&cfg).unwrap();
+            let plan = plan_day_media(
+                tmp.path(),
+                day,
+                DEFAULT_WINDOW_MIN,
+                Some(inst),
+                None,
+                D2_ENABLED,
+                "2026-04-14T10:00:00Z",
+            )
+            .unwrap();
+            assert_eq!(plan.clusters.len(), 1);
+            let cluster = &plan.clusters[0];
+
+            let pending_dir = tmp.path().join("health/activity-media-pending");
+            fs::create_dir_all(&pending_dir).unwrap();
+            fs::write(
+                pending_dir.join(format!("{day}.json")),
+                serde_json::to_vec_pretty(&json!({
+                    "day": day,
+                    "updated_ms": now_ms - 60_000,
+                    "live_arrival": true,
+                    "attempts": DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+                    "failure_revision": pending_rev,
+                    "reason": "photo_observation_updated",
+                    "last_error": "incomplete_json_length"
+                }))
+                .unwrap(),
+            )
+            .unwrap();
+
+            let mut fc_entry = json!({
+                "fingerprint": cluster.fingerprint,
+                "attempts": MAX_CLUSTER_ATTEMPTS,
+                "last_error": "incomplete_json_length",
+                "updated_at": "2026-12-19T00:00:00Z"
+            });
+            if let Some(rev) = cluster_rev {
+                fc_entry["failure_revision"] = json!(rev);
+            }
+            let prov_file = provenance_path(tmp.path(), day).unwrap();
+            fs::create_dir_all(prov_file.parent().unwrap()).unwrap();
+            fs::write(
+                &prov_file,
+                serde_json::to_vec_pretty(&json!({
+                    "policy_version": POLICY_VERSION,
+                    "prompt_sha256": installed_sha,
+                    "window_min": DEFAULT_WINDOW_MIN,
+                    "fts_complete": true,
+                    "failed_clusters": { &cluster.cluster_key: fc_entry },
+                    "settled": false
+                }))
+                .unwrap(),
+            )
+            .unwrap();
+            (tmp, cluster.cluster_key.clone())
+        };
+
+        // (a) Legacy capped day (rev 1) + legacy capped cluster (rev 0 omitted): unlocks, dispatches, clears.
+        {
+            let (tmp, _ckey) = seed_capped(None, 1);
+            let pending_before = read_pending_media_day(tmp.path(), day).unwrap();
+            assert!(pending_before.is_due(
+                "20261220",
+                now_ms,
+                DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+                DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
+            ));
+            let dispatches = Arc::new(AtomicUsize::new(0));
+            let context = ThinkContext::new_with_roots(
+                tmp.path(),
+                day.to_owned(),
+                tmp.path().join("chronicle").join(day),
+                now_ms,
+                Arc::new(move || now_ms),
+                talent_root.clone(),
+                apps_root.clone(),
+            )
+            .unwrap()
+            .with_boundary(Arc::new(CountingCortex {
+                dispatches: Arc::clone(&dispatches),
+                succeed: true,
+            }));
+            let mut log = RunLogWriter::open(tmp.path(), day, "media");
+            let outcome = super::run(&context, &mut log, false, None).unwrap();
+            assert_eq!(dispatches.load(Ordering::SeqCst), 1);
+            assert_eq!(outcome.success, 1);
+            assert_eq!(outcome.failed, 0);
+            let prov = read_provenance(tmp.path(), day).unwrap();
+            assert!(prov.failed_clusters.is_empty());
+            assert!(read_pending_media_day(tmp.path(), day).is_none());
+        }
+
+        // (b) Legacy capped day + cluster that fails again resets BOTH to attempts=1, failure_revision=2.
+        {
+            let (tmp, ckey) = seed_capped(None, 1);
+            let dispatches = Arc::new(AtomicUsize::new(0));
+            let context = ThinkContext::new_with_roots(
+                tmp.path(),
+                day.to_owned(),
+                tmp.path().join("chronicle").join(day),
+                now_ms,
+                Arc::new(move || now_ms),
+                talent_root.clone(),
+                apps_root.clone(),
+            )
+            .unwrap()
+            .with_boundary(Arc::new(CountingCortex {
+                dispatches: Arc::clone(&dispatches),
+                succeed: false,
+            }));
+            let mut log = RunLogWriter::open(tmp.path(), day, "media");
+            let outcome = super::run(&context, &mut log, false, None).unwrap();
+            assert_eq!(dispatches.load(Ordering::SeqCst), 1);
+            assert_eq!(outcome.failed, 1);
+            let prov = read_provenance(tmp.path(), day).unwrap();
+            let fc = prov
+                .failed_clusters
+                .get(&ckey)
+                .expect("cluster failure recorded");
+            assert_eq!(fc.attempts, 1);
+            assert_eq!(fc.failure_revision, CURRENT_MEDIA_FAILURE_REVISION);
+            let pending =
+                read_pending_media_day(tmp.path(), day).expect("pending failure recorded");
+            assert_eq!(pending.attempts, 1);
+            assert_eq!(pending.failure_revision, CURRENT_MEDIA_FAILURE_REVISION);
+        }
+
+        // (c) Fixture already capped at current revision (rev 2, attempts 8): skips with 0 dispatches.
+        {
+            let (tmp, _ckey) = seed_capped(
+                Some(CURRENT_MEDIA_FAILURE_REVISION),
+                CURRENT_MEDIA_FAILURE_REVISION,
+            );
+            let pending_before = read_pending_media_day(tmp.path(), day).unwrap();
+            assert!(!pending_before.is_due(
+                "20261220",
+                now_ms + 86_400_000,
+                DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+                DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
+            ));
+            let dispatches = Arc::new(AtomicUsize::new(0));
+            let context = ThinkContext::new_with_roots(
+                tmp.path(),
+                day.to_owned(),
+                tmp.path().join("chronicle").join(day),
+                now_ms,
+                Arc::new(move || now_ms),
+                talent_root,
+                apps_root,
+            )
+            .unwrap()
+            .with_boundary(Arc::new(CountingCortex {
+                dispatches: Arc::clone(&dispatches),
+                succeed: true,
+            }));
+            let mut log = RunLogWriter::open(tmp.path(), day, "media");
+            let outcome = super::run(&context, &mut log, false, None).unwrap();
+            assert_eq!(dispatches.load(Ordering::SeqCst), 0);
+            assert_eq!(outcome.success, 0);
+        }
+    }
 }
