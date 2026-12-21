@@ -9634,61 +9634,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "die Laufzeitumgebung des Journals konnte nicht vorbereitet werden"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal runtime couldn't be prepared"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "no se pudo preparar el entorno de ejecución del diario"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "impossible de préparer l’environnement d’exécution du journal"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "जर्नल का रनटाइम तैयार नहीं हो सका"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "non è stato possibile preparare l'ambiente di esecuzione del diario"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "ဂျာနယ် လည်ပတ်ပတ်ဝန်းကျင်ကို ပြင်ဆင်မရပါ။"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "జర్నల్ రన్‌టైమ్‌ను సిద్ధం చేయలేకపోయింది"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เตรียมรันไทม์ของ journal ไม่ได้"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法准备 journal 运行时"
+            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
           }
         }
       }
@@ -14237,66 +14237,66 @@
         }
       }
     },
-    "m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e736f6c73746f6e652e6a6f75726e616c2e73657475702e6661696c6564": {
+    "m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e6661696c6564": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "solstone journal setup fehlgeschlagen"
+            "value": "couldn't finish setting up your journal. try again."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "solstone journal setup failed"
+            "value": "couldn't finish setting up your journal. try again."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "solstone journal setup falló"
+            "value": "couldn't finish setting up your journal. try again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "échec de solstone journal setup"
+            "value": "couldn't finish setting up your journal. try again."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "solstone journal setup विफल"
+            "value": "couldn't finish setting up your journal. try again."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "solstone journal setup non riuscito"
+            "value": "couldn't finish setting up your journal. try again."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "solstone journal setup မအောင်မြင်ပါ"
+            "value": "couldn't finish setting up your journal. try again."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "solstone journal setup విఫలమైంది"
+            "value": "couldn't finish setting up your journal. try again."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "solstone journal setup ไม่สำเร็จ"
+            "value": "couldn't finish setting up your journal. try again."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "solstone journal setup 失败"
+            "value": "couldn't finish setting up your journal. try again."
           }
         }
       }

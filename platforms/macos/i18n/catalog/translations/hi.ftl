@@ -408,8 +408,6 @@ journal.mac.setup.reopen.in.browser.button = सेटअप पेज खोल
 
 journal.mac.setup.restore.from.backup = बैकअप से रीस्टोर करें
 
-journal.mac.setup.runner.solstone.journal.setup.failed = { $setup_command } विफल
-
 journal.mac.setup.set.up.solstone = { $product } सेट अप करें
 
 journal.mac.setup.setup.progress.not.saved = सेटअप की प्रगति सहेजी नहीं जा सकी।

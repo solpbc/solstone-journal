@@ -296,7 +296,7 @@ journal.mac.runtime.journal.child.containment.unresolved = your journal stopped,
 
 journal.mac.runtime.journal.drive.cannot.run = your journal can't run on this drive because the drive can't save files the way your journal needs. use a mac-formatted drive for your journal.
 
-journal.mac.runtime.journal.materialize.failed = journal runtime couldn't be prepared
+journal.mac.runtime.journal.materialize.failed = couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app.
 
 journal.mac.runtime.journal.readiness.timeout = journal didn't become ready in time
 
@@ -440,7 +440,7 @@ journal.mac.setup.reopen.in.browser.button = open the setup page
 
 journal.mac.setup.restore.from.backup = restore from a backup
 
-journal.mac.setup.runner.solstone.journal.setup.failed = { $setup_command } failed
+journal.mac.setup.runner.failed = couldn't finish setting up your journal. try again.
 
 journal.mac.setup.set.up.solstone = set up { $product }
 

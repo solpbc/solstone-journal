@@ -410,8 +410,6 @@ journal.mac.setup.reopen.in.browser.button = Ersteinrichtungsseite öffnen
 
 journal.mac.setup.restore.from.backup = aus einer Sicherung wiederherstellen
 
-journal.mac.setup.runner.solstone.journal.setup.failed = { $setup_command } fehlgeschlagen
-
 journal.mac.setup.set.up.solstone = { $product } einrichten
 
 journal.mac.setup.setup.progress.not.saved = der Fortschritt der Ersteinrichtung konnte nicht gespeichert werden.

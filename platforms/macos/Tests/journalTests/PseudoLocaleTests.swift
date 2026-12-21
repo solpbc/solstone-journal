@@ -458,7 +458,7 @@ struct PseudoLocaleTests {
         report.record("setupRunner.timedOut", JournalCopy.firstRunModelSetupTimedOut())
         report.record("setupRunner.duplicateCompletion", JournalCopy.firstRunModelSetupReportedCompletionTwice())
         report.record("setupRunner.missingCompletion", JournalCopy.firstRunModelSetupDidNotFinish())
-        report.record("setupRunner.failed", JournalCopy.setupRunnerSolstoneJournalSetupFailed())
+        report.record("setupRunner.failed", JournalCopy.setupRunnerFailed())
 
         for (label, value) in [
             ("backupSetupHint", JournalCopy.backupSetupHint()),

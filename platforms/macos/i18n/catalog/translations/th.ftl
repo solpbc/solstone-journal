@@ -409,8 +409,6 @@ journal.mac.setup.reopen.in.browser.button = เปิดหน้าตั้�
 
 journal.mac.setup.restore.from.backup = กู้คืนจากข้อมูลสำรอง
 
-journal.mac.setup.runner.solstone.journal.setup.failed = { $setup_command } ไม่สำเร็จ
-
 journal.mac.setup.set.up.solstone = ตั้งค่า { $product }
 
 journal.mac.setup.setup.progress.not.saved = บันทึกความคืบหน้าการตั้งค่าไม่ได้

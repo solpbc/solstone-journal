@@ -380,8 +380,6 @@ journal.mac.setup.reopen.in.browser.button = abrir la página de configuración 
 
 journal.mac.setup.restore.from.backup = restaurar desde una copia de seguridad
 
-journal.mac.setup.runner.solstone.journal.setup.failed = { $setup_command } falló
-
 journal.mac.setup.set.up.solstone = configurar { $product }
 
 journal.mac.setup.setup.progress.not.saved = no se pudo guardar el avance de la configuración inicial.

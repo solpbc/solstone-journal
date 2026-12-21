@@ -396,8 +396,6 @@ journal.mac.setup.reopen.in.browser.button = సెటప్ పేజీ తె
 
 journal.mac.setup.restore.from.backup = బ్యాకప్ నుండి రీస్టోర్ చేయండి
 
-journal.mac.setup.runner.solstone.journal.setup.failed = { $setup_command } విఫలమైంది
-
 journal.mac.setup.set.up.solstone = { $product } సెటప్ చేయండి
 
 journal.mac.setup.setup.progress.not.saved = సెటప్ ప్రోగ్రెస్ సేవ్ కాలేదు.

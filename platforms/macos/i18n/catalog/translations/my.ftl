@@ -378,8 +378,6 @@ journal.mac.setup.reopen.in.browser.button = ကနဦး စီစဉ်သတ�
 
 journal.mac.setup.restore.from.backup = အရန်မိတ္တူမှ ပြန်ယူ
 
-journal.mac.setup.runner.solstone.journal.setup.failed = { $setup_command } မအောင်မြင်ပါ
-
 journal.mac.setup.set.up.solstone = { $product } ကို ကနဦး စီစဉ်သတ်မှတ်
 
 journal.mac.setup.setup.progress.not.saved = ကနဦး စီစဉ်သတ်မှတ်မှု မည်မျှပြီးသွားသည်ကို သိမ်းမရပါ။

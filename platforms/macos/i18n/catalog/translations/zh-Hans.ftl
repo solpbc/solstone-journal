@@ -407,8 +407,6 @@ journal.mac.setup.reopen.in.browser.button = 打开首次设置页面
 
 journal.mac.setup.restore.from.backup = 从备份恢复
 
-journal.mac.setup.runner.solstone.journal.setup.failed = { $setup_command } 失败
-
 journal.mac.setup.set.up.solstone = 设置 { $product }
 
 journal.mac.setup.setup.progress.not.saved = 无法保存首次设置的进度。

@@ -992,13 +992,13 @@ final class JournalFirstRunModel {
                 return UICopy.JOURNAL_MATERIALIZE_FAILED
             case .subprocessLaunchFailed(let message):
                 Logger.journalApp.error("journal setup subprocess launch failed: \(message, privacy: .public)")
-                return JournalCopy.setupRunnerSolstoneJournalSetupFailed()
+                return JournalCopy.setupRunnerFailed()
             case .setupFailed(let errorCode, let message):
                 if errorCode != nil, !message.isEmpty {
                     return message
                 }
                 Logger.journalApp.error("journal setup failed without structured code: \(message, privacy: .public)")
-                return JournalCopy.setupRunnerSolstoneJournalSetupFailed()
+                return JournalCopy.setupRunnerFailed()
             case .timedOut:
                 return JournalCopy.firstRunModelSetupTimedOut()
             case .duplicateCompletion:

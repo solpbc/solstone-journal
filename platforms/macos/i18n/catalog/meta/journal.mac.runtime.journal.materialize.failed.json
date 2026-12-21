@@ -1,6 +1,6 @@
 {
-  "description": "runtime: JOURNAL_MATERIALIZE_FAILED",
-  "context": "runtime: JOURNAL_MATERIALIZE_FAILED",
+  "description": "Error shown when the journal app can't use the files it carries, so setup can't start.",
+  "context": "First-run setup error, shown above a try again button. The journal app is the app itself; your journal is the owner's journal.",
   "surfaces": [
     "native-app"
   ],
@@ -10,7 +10,7 @@
   "arguments": [],
   "format_intent": "text",
   "max_length": 2048,
-  "source_revision": "258195c30bc281986efce3d133d99a1c627c25426caf967a22991353e1814fd2",
+  "source_revision": "9273e94aed21a3e67791d9ef8ddb2075427d7627cd7812f95a3c6e637fe3c854",
   "risk": "routine",
   "auto_merge": true
 }

@@ -1,0 +1,16 @@
+{
+  "description": "Error shown when journal setup stops without a more specific reason.",
+  "context": "First-run setup error, shown above a try again button.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "d0b82b653f4f2b24b38d638ae9ab6ee7806034d9ccf00cc8ba68f3fc815c424d",
+  "risk": "routine",
+  "auto_merge": true
+}

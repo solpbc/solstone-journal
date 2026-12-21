@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- some setup errors in the journal app now tell you what to try next, instead of naming a command or saying "journal runtime couldn't be prepared".
+
 ## [2.0.117 (build 170)] - 2026-12-21
 
 ### Changed

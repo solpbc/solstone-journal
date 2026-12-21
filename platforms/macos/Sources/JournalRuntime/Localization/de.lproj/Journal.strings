@@ -296,7 +296,7 @@
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e64726976652e63616e6e6f742e72756e</key>
 	<string>dein Journal läuft auf diesem Laufwerk nicht, weil es Dateien nicht wie benötigt speichern kann. verwende für dein Journal ein Mac-formatiertes Laufwerk.</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e6d6174657269616c697a652e6661696c6564</key>
-	<string>die Laufzeitumgebung des Journals konnte nicht vorbereitet werden</string>
+	<string>couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app.</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e72656164696e6573732e74696d656f7574</key>
 	<string>das Journal wurde nicht rechtzeitig bereit</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e73657475702e6e65656465642e6265666f72652e75706772616465</key>
@@ -439,8 +439,8 @@
 	<string>Ersteinrichtungsseite öffnen</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e726573746f72652e66726f6d2e6261636b7570</key>
 	<string>aus einer Sicherung wiederherstellen</string>
-	<key>m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e736f6c73746f6e652e6a6f75726e616c2e73657475702e6661696c6564</key>
-	<string>solstone journal setup fehlgeschlagen</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e6661696c6564</key>
+	<string>couldn't finish setting up your journal. try again.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7365742e75702e736f6c73746f6e65</key>
 	<string>solstone einrichten</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e73657475702e70726f67726573732e6e6f742e7361766564</key>

@@ -3242,12 +3242,24 @@
       "selector": null
     },
     {
+      "id": "journal.mac.setup.runner.failed",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e6661696c6564",
+      "namespace": "journal.mac.setup.runner",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.mac.setup.runner.solstone.journal.setup.failed",
       "resource": "m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e736f6c73746f6e652e6a6f75726e616c2e73657475702e6661696c6564",
       "namespace": "journal.mac.setup.runner.solstone.journal.setup",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.mac.setup.runner.failed",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [

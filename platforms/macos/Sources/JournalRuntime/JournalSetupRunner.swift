@@ -159,7 +159,7 @@ public struct JournalSetupRunner: Sendable {
             let message = failure?.message
                 ?? lastUsefulLine(summary.stderr)
                 ?? summary.lastRenderedLine
-                ?? JournalCopy.setupRunnerSolstoneJournalSetupFailed()
+                ?? JournalCopy.setupRunnerFailed()
             throw JournalSetupRunnerError.setupFailed(errorCode: failure?.errorCode, message: message)
         }
 

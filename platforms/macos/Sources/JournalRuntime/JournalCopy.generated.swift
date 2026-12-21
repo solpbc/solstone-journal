@@ -878,8 +878,8 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e73657475702e726573746f72652e66726f6d2e6261636b7570", [])
     }
 
-    public static func setupRunnerSolstoneJournalSetupFailed() -> String {
-        render("m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e736f6c73746f6e652e6a6f75726e616c2e73657475702e6661696c6564", [])
+    public static func setupRunnerFailed() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e6661696c6564", [])
     }
 
     public static func setupSetUpSolstone() -> String {
