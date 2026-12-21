@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="/app/home/static/week.css">
 <style>
   .notices-page { max-width: 1100px; width: calc(100% - 32px); box-sizing: border-box; margin: 16px auto; padding: 28px 20px 40px; color: var(--ink); background: var(--panel); border-radius: 14px; container-type: inline-size; }
+  .notices-page h1 { font-family: var(--font-display); font-weight: var(--weight-display, 700); font-size: 1.65rem; line-height: 1.15; margin: 0 0 8px; }
   .notices-split { display: block; }
   .notices-list[hidden], .notices-detail[hidden] { display: none; }
   .notices-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 16px; }
@@ -17,7 +18,8 @@
     border-radius: var(--radius-sm);
     text-align: left;
   }
-  .notices-row { display: flex; flex-wrap: wrap; gap: 4px 12px; width: 100%; padding: 8px 12px; margin: 0 0 8px; cursor: pointer; }
+  .notices-row { display: flex; flex-wrap: wrap; gap: 4px 8px; width: 100%; padding: 8px 12px; margin: 0 0 8px; cursor: pointer; }
+  .notices-row .notices-read::before { content: '\00b7'; margin-right: 8px; color: var(--ink-faint); font-weight: 400; }
   .notices-action { display: inline-flex; align-items: center; padding: 0 14px; margin: 0 8px 8px 0; cursor: pointer; text-decoration: none; }
   .notices-toolbar .notices-action, .notices-actions .notices-action, .notices-undo .notices-action { margin: 0; }
   .notices-filter { border-color: transparent; background: transparent; color: var(--ink-soft); border-radius: 7px; }
@@ -30,7 +32,9 @@
   .notices-row[aria-pressed="true"] { background: var(--orange-wash); border-color: var(--orange-ink); }
   .notices-action:hover, .notices-row:hover { border-color: var(--orange-ink); }
   .notices-action:focus-visible, .notices-row:focus-visible { outline: 2px solid var(--focus, #B06A1A); outline-offset: 2px; }
-  a.notices-action { color: var(--orange-text-aa); }
+  a.notices-action { color: var(--ink); font-weight: 600; }
+  a.notices-action[data-action="open"] { background: var(--orange); border-color: var(--orange); color: var(--ink-on-brand); }
+  a.notices-action[data-action="open"]:hover { background: color-mix(in srgb, var(--orange) 86%, var(--surface-dark)); border-color: color-mix(in srgb, var(--orange) 86%, var(--surface-dark)); }
   .notices-back { margin: 0 0 10px; }
   .notices-back::before { content: '\2039'; margin-right: 6px; font-weight: 650; }
   .notices-kind, .notices-read, .notices-row .notices-title { font-weight: 400; }
@@ -38,8 +42,9 @@
   .notices-row[data-unread="true"] .notices-title,
   .notices-row[data-unread="true"] .notices-read { font-weight: 650; }
   .notices-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .notices-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .notices-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
   .notices-meta p { margin: 0; }
+  .notices-meta > * + *::before { content: '\00b7'; margin-right: 8px; color: var(--ink-faint); font-weight: 400; }
   .notices-message { outline: none; }
   .notices-message:not(.notices-week-bar) {
     background: var(--cream-bright);
@@ -68,8 +73,9 @@
   .notices-week-bar .notices-body { font-size: 14px; color: var(--ink-soft); line-height: 1.4; }
   .notices-week-bar .notices-actions { margin-top: 2px; }
   .notices-week-bar .notices-action { padding: 0 12px; font-size: 14px; }
-  .notices-week-bar [data-action="open-today"] { border-color: transparent; background: transparent; color: var(--orange-text-aa); padding: 0 8px; }
-  .notices-week-bar [data-action="open-today"][aria-disabled="true"] { color: var(--ink-faint); cursor: default; }
+  .notices-week-bar [data-action="open-today"] { border-color: transparent; background: transparent; color: var(--orange-text-aa); font-weight: 600; padding: 0 8px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .notices-week-bar [data-action="open-today"]:hover { text-decoration-thickness: 2px; }
+  .notices-week-bar [data-action="open-today"][aria-disabled="true"] { color: var(--ink-faint); text-decoration: none; cursor: default; }
   .notices-confirm {
     background: var(--danger-wash);
     border: 1px solid var(--danger);

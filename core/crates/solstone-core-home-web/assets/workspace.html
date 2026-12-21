@@ -238,6 +238,9 @@
 }
 
 a.pulse-device-chip {
+  min-height: var(--touch-min, 44px);
+  padding: 0.35rem 0.75rem;
+  box-sizing: border-box;
   text-decoration: none;
   cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease;
@@ -960,12 +963,20 @@ a.pulse-device-chip--failing {
 
 .pulse-activities-more {
   font: inherit;
+  font-weight: 600;
   color: var(--orange-text-aa);
   background: none;
   border: 0;
   padding: 0;
   cursor: pointer;
   min-height: var(--touch-min, 44px);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.pulse-activities-more:hover {
+  text-decoration-thickness: 2px;
 }
 
 .pulse-activities-more:focus-visible {
@@ -1468,7 +1479,6 @@ a.pulse-device-chip--failing {
   .pulse-vitals > a.pulse-vitals-health-link,
   .pulse-device-empty a,
   .pulse-device-utilities a,
-  a.pulse-device-chip--failing,
   .pulse-import-review-actions a,
   .pulse-shape-row a,
   .pulse-security-restart-btn,

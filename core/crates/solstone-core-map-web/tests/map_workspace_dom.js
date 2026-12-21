@@ -517,7 +517,7 @@ function makeClock() {
   };
 }
 
-async function run({ pathname, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null }) {
+async function run({ pathname, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null, journalFormat = null }) {
   const timers = clock || { setTimeout, clearTimeout };
   const elements = {
     'map-shell': element('map-shell'),
@@ -534,6 +534,7 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
   const documentListeners = listenBag();
   const window = { createViewReady: () => () => {},
     ...(journalClock ? { JournalClock: journalClock } : {}),
+    ...(journalFormat ? { JournalFormat: journalFormat } : {}),
     AppServices: { escapeHtml },
     SurfaceState: {
       loading: ({ text }) => `<loading>${escapeHtml(text)}</loading>`,
@@ -779,11 +780,12 @@ test('overnight records, visit details and device summaries date both endpoints'
 });
 
 test('a visit with no known ends shows neither end', async () => {
-  const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': day } });
+  const { workspace, elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': day } });
   const markup = elements['map-view-root'].innerHTML;
   assert.ok(markup.includes('<span class="map-row-time"></span>'), 'both ends unknown leave time empty');
   assert.ok(!markup.includes('…–'), 'no ellipsis placeholder');
-  assert.ok(markup.includes('Oct 1 18:14'), 'an arrival on the day before carries its day');
+  assert.ok(markup.includes(workspace.moment(day.entries[0].arrival, day.day)), 'an arrival on the day before carries its day');
+  assert.ok(workspace.moment(day.entries[0].arrival, day.day).startsWith('Oct 1 '), 'arrival includes prior day');
 });
 
 test('a time read on another clock carries its offset, once per range', async () => {
@@ -807,10 +809,15 @@ test('a time read on another clock carries its offset, once per range', async ()
         points: [[39.75, -105.22, 10], [39.76, -105.22, 10]], segments: [] },
     ],
   };
-  const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': zoned }, journalClock });
+  const { workspace, elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': zoned }, journalClock });
   const markup = elements['map-view-root'].innerHTML;
-  assert.ok(markup.includes('10:01–\u200b10:17'), 'the journal\'s own clock carries no offset');
-  assert.ok(markup.replaceAll('\u00a0', ' ').includes('08:13–\u200b08:20 UTC\u22127'), 'another clock names its offset once, at the end');
+  const localRange = workspace.entryTime(zoned.entries[0], '20261002');
+  const otherRange = workspace.entryTime(zoned.entries[1], '20261002');
+  assert.ok(localRange.length > 0 && localRange.includes('–\u200b'), localRange);
+  assert.ok(markup.includes(localRange) && !localRange.includes('UTC'), 'the journal\'s own clock carries no offset');
+  assert.strictEqual((otherRange.match(/UTC\u22127/g) || []).length, 1, 'another clock names its offset once, at the end');
+  assert.ok(otherRange.endsWith('UTC\u22127'), otherRange);
+  assert.ok(markup.replaceAll('\u00a0', ' ').includes(otherRange.replaceAll('\u00a0', ' ')), 'other-clock range renders in markup');
   assert.ok(!markup.includes('UTC\u22125'), 'the journal clock is never named');
 });
 
@@ -972,7 +979,9 @@ test('the week, places and a place page render from their own data', async () =>
   const pageMarkup = page.elements['map-view-root'].innerHTML;
   assert.ok(pageMarkup.includes('<option value="home" selected>home</option>'));
   assert.ok(pageMarkup.includes('<input type="checkbox" name="hidden">'), 'a place shown has its hide unchecked');
-  assert.ok(pageMarkup.includes('21:00–07:00 · a visit your device reported'));
+  const stayStart = page.workspace.moment({ day: '20261009', clock: '21:00' }, '20261009');
+  const stayEnd = page.workspace.moment({ day: '20261009', clock: '07:00' }, '20261009');
+  assert.ok(pageMarkup.includes(`${stayStart}–${stayEnd} · a visit your device reported`), pageMarkup);
 });
 
 function makeMonth(itemsByDay = {}, opts = {}) {
@@ -1563,10 +1572,12 @@ test('photo visits, open visit times, multi-device week rows, and place stay pag
   };
   const photoRes = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': photoDay } });
   const photoMarkup = photoRes.elements['map-view-root'].innerHTML;
-  assert.ok(photoMarkup.includes('from a photo · 08:20'), 'photo visit renders single timestamp attribution');
+  const photoTime = photoRes.workspace.moment(photoDay.entries[0].arrival, '20261002');
+  const openTime = photoRes.workspace.moment(photoDay.entries[1].arrival, '20261002');
+  assert.ok(photoMarkup.includes(`from a photo · ${photoTime}`), 'photo visit renders single timestamp attribution');
   assert.ok(photoMarkup.includes('the photo&#39;s location is within 12 m'), 'photo explanation uses photo wording');
-  assert.ok(photoMarkup.includes('from 10:00'), 'open-ended visit uses plain wording instead of trailing ellipsis');
-  assert.ok(!photoMarkup.includes('10:00–…'), 'no trailing ellipsis on open-ended visit');
+  assert.ok(photoMarkup.includes(`from ${openTime}`), 'open-ended visit uses plain wording instead of trailing ellipsis');
+  assert.ok(!photoMarkup.includes(`${openTime}–…`), 'no trailing ellipsis on open-ended visit');
 
   const multiWeek = {
     start: '20260928',
@@ -1609,8 +1620,9 @@ test('photo visits, open visit times, multi-device week rows, and place stay pag
   };
   const placeRes = await run({ pathname: '/app/map/place/0123456789ab', responses: { '/app/map/api/place/0123456789ab': busyPlace } });
   const placeMarkup = placeRes.elements['map-view-root'].innerHTML;
-  assert.ok(placeMarkup.includes('09:00 · from a photo'), 'photo stay on place page shows single time and photo label');
-  assert.ok(placeMarkup.includes('from 09:00 · a visit your device reported'), 'open stay uses plain wording and device label');
+  const nineClock = placeRes.workspace.moment({ day: '20261001', clock: '09:00' }, '20261001');
+  assert.ok(placeMarkup.includes(`${nineClock} · from a photo`), 'photo stay on place page shows single time and photo label');
+  assert.ok(placeMarkup.includes(`from ${nineClock} · a visit your device reported`), 'open stay uses plain wording and device label');
   assert.ok(placeMarkup.includes('show more (15 left)'), 'place page paginates stays at 40');
 });
 
@@ -2178,6 +2190,62 @@ test("a place's alias: a pick with no late blur leaves focus alone, and the wait
   clock.advance(0);
   assert.ok(view.document.activeElement === view.document.body, 'a later blur is left alone');
   view.ctx.teardown();
+});
+
+test('clock formatting delegates to JournalFormat.segmentTimeOfDay across day, place, and month views', async () => {
+  const journalFormat = {
+    segmentTimeOfDay(segment) {
+      const hh = Number(String(segment).slice(0, 2));
+      const mm = String(segment).slice(2, 4);
+      const suffix = hh >= 12 ? 'PM' : 'AM';
+      const hour12 = ((hh + 11) % 12) + 1;
+      return `${hour12}:${mm} ${suffix}`;
+    },
+  };
+  const dayRes = await run({
+    pathname: '/app/map/20261002',
+    responses: { '/app/map/api/day/20261002': day },
+    journalFormat,
+  });
+  const dayMarkup = dayRes.elements['map-view-root'].innerHTML;
+  assert.ok(dayMarkup.includes('Oct 1 6:14\u00a0PM'), dayMarkup);
+  assert.ok(dayMarkup.includes('7:44\u00a0AM'), dayMarkup);
+  assert.ok(!dayMarkup.includes('18:14'), '24-hour clock does not leak when JournalFormat formats 12-hour time');
+
+  const place = {
+    id: '0123456789ab', label: 'the reading room', owner_name: 'the reading room', name: 'the reading room',
+    alias: 'home', hidden: false, area: { label: 'near Denver, Colorado' }, words: null, dates: 1, first: '20261009',
+    last: '20261009', night_dates: 1, stays: [{ day: '20261009', start: '21:00', end: '07:00', kind: 'reported' }],
+  };
+  const placeRes = await run({
+    pathname: '/app/map/place/0123456789ab',
+    responses: { '/app/map/api/place/0123456789ab': place },
+    journalFormat,
+  });
+  const placeMarkup = placeRes.elements['map-view-root'].innerHTML;
+  assert.ok(placeMarkup.includes('9:00\u00a0PM–7:00\u00a0AM · a visit your device reported'), placeMarkup);
+
+  const monthData = makeMonth({
+    '20261002': {
+      items: [{
+        kind: 'visit',
+        device: 0,
+        arrival: { utc: '2026-10-02T14:30:00Z', clock: '14:30', day: '20261002' },
+        departure: { utc: '2026-10-02T16:15:00Z', clock: '16:15', day: '20261002' },
+        point: [39.75, -105.0, 40],
+      }],
+    },
+  });
+  const monthRes = await run({
+    pathname: '/app/map/month/202610',
+    responses: { '/app/map/api/month/202610': monthData },
+    journalFormat,
+  });
+  const areaBtn = monthRes.elements['map-view-root'].querySelector('[data-map-month-svg] [data-cell]');
+  assert.ok(areaBtn, 'month view renders an area hex');
+  areaBtn.click();
+  const monthMarkup = monthRes.elements['map-view-root'].innerHTML;
+  assert.ok(monthMarkup.includes('2:30\u00a0PM–4:15\u00a0PM'), monthMarkup);
 });
 
 (async () => {

@@ -14,8 +14,7 @@
 .map-shell[data-map-empty] .map-day-head,
 .map-shell[data-map-page] .map-day-head,
 .map-shell[data-map-empty] [data-date-nav],
-.map-shell[data-map-page] [data-date-nav],
-.map-shell[data-map-page] [data-date-nav-heading] {
+.map-shell[data-map-page] [data-date-nav] {
   display: none;
 }
 
@@ -61,12 +60,23 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-4);
+  gap: var(--space-1) clamp(0.65rem, 3.2vw, var(--space-4));
   margin: 0 0 var(--space-4);
   padding: 0.2rem 0.95rem;
   background: var(--paper);
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
+}
+
+@media (max-width: 420px) {
+  .map-page-nav {
+    gap: var(--space-1) 0.7rem;
+  }
+  .map-page-nav .map-link,
+  .map-page-nav .map-nav-current {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
 }
 
 .map-page-head .map-page-nav {
@@ -746,7 +756,7 @@ button.map-month-row:hover { background: var(--cream); }
 <div class="workspace-content map-shell" id="map-shell">
   <header class="map-page-head map-day-head">
     <div class="map-day-head-top">
-      <h1 class="map-title" data-date-nav-heading></h1>
+      <h1 class="map-title">{{journal.window.view.map.label}}</h1>
       <div data-date-nav></div>
     </div>
     <div id="map-day-nav"></div>
@@ -936,11 +946,29 @@ button.map-month-row:hover { background: var(--cream); }
     return window.JournalI18n.render(`journal.window.map.count.${kind}`, quantityArgs(count));
   }
 
+  function formatClock(hhmm) {
+    const raw = String(hhmm || "");
+    const match = /^(\d{2}):(\d{2})$/.exec(raw);
+    if (!match) return raw;
+    const h = Number(match[1]);
+    const m = Number(match[2]);
+    if (h > 23 || m > 59) return raw;
+    let formatted;
+    if (window.JournalFormat && typeof window.JournalFormat.segmentTimeOfDay === "function") {
+      formatted = window.JournalFormat.segmentTimeOfDay(`${match[1]}${match[2]}00_0`);
+    } else {
+      const locale = window.JournalI18n && window.JournalI18n.formatLocale;
+      formatted = new Date(2000, 0, 1, h, m).toLocaleString(locale, { hour: "numeric", minute: "2-digit" });
+    }
+    return String(formatted).replace(/\s+([APap]\.?[Mm]\.?)/g, "\u00a0$1");
+  }
+
   // A time on the day being shown reads as its clock; one on another day
   // carries that day, so a visit begun the evening before says so.
   function moment(time, day, withZone = true) {
     if (!time) return "";
-    const shown = time.day === day ? time.clock : window.JournalI18n.render('journal.window.map.date.time', [['day', String(shortDay(time.day))], ['clock', String(time.clock)]]);
+    const clockText = formatClock(time.clock);
+    const shown = time.day === day ? clockText : window.JournalI18n.render('journal.window.map.date.time', [['day', String(shortDay(time.day))], ['clock', String(clockText)]]);
     const zone = withZone ? otherClock(time) : "";
     return zone ? `${shown}\u00a0${zone}` : shown;
   }
@@ -985,7 +1013,7 @@ button.map-month-row:hover { background: var(--cream); }
 
   function pieceTime(segment) {
     const match = /^(\d{2})(\d{2})\d{2}_/.exec(String(segment || ""));
-    return match ? `${match[1]}:${match[2]}` : String(segment || "");
+    return match ? formatClock(`${match[1]}:${match[2]}`) : String(segment || "");
   }
 
   function bytes(value) {
@@ -1861,15 +1889,17 @@ button.map-month-row:hover { background: var(--cream); }
       const date = dayDate(stay.day);
       const dayText = String(stay.day || "").slice(0, 4) !== currentYear ? shortDayWithYear(stay.day) : shortDay(stay.day);
       const label = date ? window.JournalI18n.render('journal.window.map.date.short.weekday', [['weekday', String(SHORT_WEEKDAYS[date.getDay()])], ['date', String(dayText)]]) : stay.day;
+      const startClock = stay.start ? formatClock(stay.start) : "";
+      const endClock = stay.end ? formatClock(stay.end) : "";
       let when;
-      if (stay.kind === "photo" || (stay.start && stay.end && stay.start === stay.end)) {
-        when = stay.start || stay.end || "";
-      } else if (stay.start && !stay.end) {
-        when = window.JournalI18n.render('journal.window.map.time.since', [['start', String(stay.start)]]);
-      } else if (!stay.start && stay.end) {
-        when = window.JournalI18n.render('journal.window.map.time.until', [['end', String(stay.end)]]);
+      if (stay.kind === "photo" || (startClock && endClock && startClock === endClock)) {
+        when = startClock || endClock || "";
+      } else if (startClock && !endClock) {
+        when = window.JournalI18n.render('journal.window.map.time.since', [['start', String(startClock)]]);
+      } else if (!startClock && endClock) {
+        when = window.JournalI18n.render('journal.window.map.time.until', [['end', String(endClock)]]);
       } else {
-        when = `${stay.start || ""}–${stay.end || ""}`;
+        when = `${startClock}–${endClock}`;
       }
       return `<li><span class="map-muted"><a class="map-link" href="/app/map/${escapeHtml(stay.day)}">${escapeHtml(label)}</a></span>
         <span>${escapeHtml(when)} · ${escapeHtml(how)}</span></li>`;
@@ -2214,7 +2244,8 @@ button.map-month-row:hover { background: var(--cream); }
     }
     const clockStr = (m) => {
       const min = ((m % 1440) + 1440) % 1440;
-      return `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
+      const hhmm = `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+      return formatClock(hhmm);
     };
     const parts = mergedIntervals.map(([a, b]) => {
       if (a === lo && b === hi) return window.JournalI18n.render('journal.window.map.month.time.all.day');

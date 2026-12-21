@@ -139,17 +139,26 @@
 .week-prev-repeat a,
 .week-said-link {
   color: var(--orange-text-aa);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min, 44px);
 }
 .week-row-source,
+.week-row-peek a,
 .week-nav a,
-.week-prev-repeat a {
+.week-prev-repeat a,
+.week-said-link {
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 .week-row-source:hover,
+.week-row-peek a:hover,
 .week-nav a:hover,
-.week-prev-repeat a:hover {
+.week-prev-repeat a:hover,
+.week-said-link:hover {
   text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 .week-row-source:focus-visible, .week-row-peek a:focus-visible, .week-nav a:focus-visible, .week-prev-repeat a:focus-visible, .week-said-link:focus-visible,
 .week-undo-btn:focus-visible, .week-menu-btn:focus-visible, .week-menu-item:focus-visible {
@@ -183,14 +192,18 @@
   position: relative;
 }
 .week-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: 1px solid var(--hairline);
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 2px 8px;
   font-size: 1rem;
   cursor: pointer;
   color: var(--ink);
-  min-height: 28px;
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
 }
 .week-menu-dropdown {
   position: absolute;
@@ -211,6 +224,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
+  min-height: var(--touch-min, 44px);
   padding: 8px 12px;
   background: transparent;
   border: none;
@@ -233,6 +248,9 @@
   color: var(--ink-soft);
 }
 .week-undo-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min, 44px);
   background: transparent;
   border: none;
   color: var(--orange-text-aa);
@@ -240,6 +258,7 @@
   padding: 0;
   font-size: 0.9rem;
   text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .week-nav {
   display: flex;

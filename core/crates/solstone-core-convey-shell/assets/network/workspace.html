@@ -26,9 +26,11 @@
 
   <header class="link-header">
     <div id="link-status-panel" class="link-status-panel" aria-live="polite" aria-atomic="true">
-      <span id="link-status-dot" class="link-dot is-amber" aria-hidden="true"></span>
-      <span id="link-status-skeleton" class="skeleton-block link-status-skeleton" aria-hidden="true"></span>
-      <span id="link-status-text" hidden data-copy="STATUS_SENTENCES.checking"></span>
+      <span class="link-status-main">
+        <span id="link-status-dot" class="link-dot is-amber" aria-hidden="true"></span>
+        <span id="link-status-skeleton" class="skeleton-block link-status-skeleton" aria-hidden="true"></span>
+        <span id="link-status-text" hidden data-copy="STATUS_SENTENCES.checking"></span>
+      </span>
       <a id="link-reach-jump" class="link-reach-jump" href="#reach" hidden>{{journal.window.network.reach.bar.settings}}</a>
     </div>
   </header>
@@ -347,17 +349,20 @@ solstone-linux setup &lt; pairing-link.txt
   .link-dashboard { max-width: 880px; margin: 0 auto; padding: 1.5em; color: var(--ink); background: var(--panel); }
   .link-header { margin-bottom: 1.25em; }
   .link-status-panel { display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; color: var(--ink); font-size: 0.96rem; font-weight: 500; padding: 0.7em 1em; border: 1px solid var(--hairline); border-radius: 10px; background: var(--paper); }
-  .link-reach-jump { margin-left: auto; font-size: 0.86rem; font-weight: 600; color: var(--orange-text-aa); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
-  .link-reach-jump:hover { text-decoration: underline; }
+  .link-status-main { display: inline-flex; align-items: flex-start; gap: 0.6em; flex: 1 1 200px; min-width: 0; }
+  .link-status-main .link-dot { margin-top: 0.35em; }
+  .link-reach-jump { margin-left: auto; font-size: 0.86rem; font-weight: 600; color: var(--orange-text-aa); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
+  .link-reach-jump:hover { text-decoration-thickness: 2px; }
   .link-reach-jump:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
   .network-sections-flow { display: flex; flex-direction: column; gap: 1.5em; }
   .network-devices-section { margin: 0; }
   .network-devices-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 0.5em; }
   .network-devices-head .section-title { margin: 0; }
   .device-detail { display: flex; flex-direction: column; gap: 1rem; }
+  #device-detail-body { display: flex; flex-direction: column; gap: 1rem; }
   .device-detail-nav { display: flex; align-items: center; }
-  .device-detail-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px 0 0; color: var(--orange-text-aa); font-weight: 600; font-size: 0.94rem; text-decoration: none; }
-  .device-detail-back:hover { text-decoration: underline; }
+  .device-detail-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px 0 0; color: var(--orange-text-aa); font-weight: 600; font-size: 0.94rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .device-detail-back:hover { text-decoration-thickness: 2px; }
   .device-detail-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
   .device-detail-access-notice-bar { margin: 0; padding: 0.75em 1em; border-left: 3px solid var(--focus); background: var(--cream-bright); border-radius: 6px; scroll-margin-top: 24px; scroll-margin-bottom: 96px; }
   .device-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -370,8 +375,8 @@ solstone-linux setup &lt; pairing-link.txt
   .device-detail-card p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); }
   .device-detail-card--danger h2 { color: var(--danger-ink, var(--danger)); }
   .device-detail-card--danger .device-detail-card-lead { color: var(--ink); }
-  .device-detail-action-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; font-weight: 600; color: var(--orange-text-aa); text-decoration: none; }
-  .device-detail-action-link:hover { text-decoration: underline; }
+  .device-detail-action-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; font-weight: 600; color: var(--orange-text-aa); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .device-detail-action-link:hover { text-decoration-thickness: 2px; }
   .device-detail-facts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
   .device-detail-fact-row { display: grid; grid-template-columns: minmax(120px, 160px) 1fr; gap: 8px 14px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--hairline); }
   .device-detail-fact-row:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -3067,7 +3072,7 @@ solstone-linux setup &lt; pairing-link.txt
         factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.device.fact.paired')}</dt><dd>${escapeHtml(pairedDate)}</dd></div>`);
       }
       const lastAddedText = client.last_accepted_ingest_at
-        ? window.JournalFormat.timestamp(client.last_accepted_ingest_at)
+        ? window.JournalFormat.timestamp(client.last_accepted_ingest_at).toLocaleLowerCase(window.JournalI18n?.formatLocale)
         : window.JournalI18n.render('journal.window.network.window.state.text.nothing.yet');
       factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.last.added')}</dt><dd>${escapeHtml(lastAddedText)}</dd></div>`);
       const checkIn = window.NetworkRender.checkInLabel(client);

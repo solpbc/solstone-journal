@@ -2709,11 +2709,20 @@ html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-cover
   border-radius: 8px;
   color: inherit;
   text-decoration: none;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 .sol-device-card-head:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+.sol-device-card-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 .sol-device-card-id {
   display: inline-flex;
@@ -2752,6 +2761,7 @@ html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-cover
 .sol-device-pill {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   font-size: 0.76rem;
   font-weight: 600;
   padding: 2px 8px;
@@ -2769,6 +2779,14 @@ html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-cover
   background: var(--success-wash, color-mix(in srgb, var(--success) 12%, transparent));
   border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
 }
+.sol-device-pill--active::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  flex: 0 0 auto;
+}
 .sol-device-pill--neutral {
   color: var(--ink-soft);
   background: var(--cream);
@@ -2779,6 +2797,8 @@ html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-cover
   font-size: 1.15rem;
   line-height: 1;
   padding-left: 2px;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 .sol-device-card-head:hover .sol-device-card-chevron {
   color: var(--ink);

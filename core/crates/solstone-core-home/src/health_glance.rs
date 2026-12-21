@@ -458,7 +458,11 @@ fn capture_disposition(capture: &Value) -> CaptureDisposition {
         return CaptureDisposition::Unavailable;
     }
     if matches!(status, "stale" | "offline") {
-        return CaptureDisposition::Quiet;
+        return if any_assessed_client_active(capture) {
+            CaptureDisposition::Active
+        } else {
+            CaptureDisposition::Quiet
+        };
     }
     if status == "no_clients" {
         match capture.get("registry").and_then(Value::as_str) {
@@ -499,6 +503,16 @@ fn unassessed_has_reason(capture: &Value, reason: &str) -> bool {
         .is_some_and(|rows| {
             rows.iter()
                 .any(|row| row.get("reason").and_then(Value::as_str) == Some(reason))
+        })
+}
+
+fn any_assessed_client_active(capture: &Value) -> bool {
+    capture
+        .get("clients")
+        .and_then(Value::as_array)
+        .is_some_and(|rows| {
+            rows.iter()
+                .any(|row| row.get("status").and_then(Value::as_str) == Some("active"))
         })
 }
 
@@ -987,6 +1001,20 @@ mod tests {
         });
         assert_eq!(glance(&one)["verdict"], "calm");
         assert_eq!(glance(&one)["headline"], text(ENGLISH, QUIET_HEADLINE_ID));
+
+        let mixed_active_and_offline = json!({
+            "status": "offline",
+            "clients": [
+                client("active-device", "active", "active"),
+                client("idle-device", "offline", "offline"),
+            ],
+            "unassessed": [],
+            "registry": "registry_complete",
+        });
+        let mixed_g = glance(&mixed_active_and_offline);
+        assert_eq!(mixed_g["verdict"], "ok");
+        assert_eq!(mixed_g["severity"], "green");
+        assert_ne!(mixed_g["headline"], text(ENGLISH, QUIET_HEADLINE_ID));
     }
 
     #[test]

@@ -74,6 +74,11 @@
     return query ? `${PATH}?${query}` : PATH;
   }
 
+  function isNarrowListViewport() {
+    return typeof global.matchMedia === 'function'
+      && global.matchMedia('(max-width: 820px)').matches;
+  }
+
   function listApiUrl(state, offset) {
     const params = new URLSearchParams();
     if (state.scope && state.scope !== 'all') params.set('scope', state.scope);
@@ -220,29 +225,48 @@
 
   function renderReaderBody(doc, container, detailState, opts) {
     container.textContent = '';
+    function makeCloseBtn() {
+      if (!opts.onClose) return null;
+      const closeBtn = el(doc, 'button', opts.closeClass || 'items-btn', t('journal.window.items.reader.close'));
+      closeBtn.setAttribute('type', 'button');
+      closeBtn.addEventListener('click', opts.onClose);
+      return closeBtn;
+    }
     if (detailState.status === 'idle') {
       container.appendChild(el(doc, 'p', 'items-lede', t('journal.window.items.reader.choose')));
       return;
     }
     if (detailState.status === 'loading') {
+      const closeBtn = makeCloseBtn();
+      if (closeBtn) {
+        const actions = el(doc, 'div', 'items-reader-actions');
+        actions.appendChild(closeBtn);
+        container.appendChild(actions);
+      }
+      const loadingBody = el(doc, 'div', '');
       if (global.SurfaceState && typeof global.SurfaceState.loading === 'function') {
-        container.innerHTML = global.SurfaceState.loading({
+        loadingBody.innerHTML = global.SurfaceState.loading({
           text: t('journal.window.items.loading.detail'),
           busy: false,
         });
       } else {
-        container.appendChild(el(doc, 'p', 'items-lede', t('journal.window.items.loading.detail')));
+        loadingBody.appendChild(el(doc, 'p', 'items-lede', t('journal.window.items.loading.detail')));
       }
+      container.appendChild(loadingBody);
       return;
     }
     if (detailState.status === 'error' || !detailState.data) {
       const box = el(doc, 'div', 'items-state');
       box.setAttribute('role', 'alert');
       box.appendChild(el(doc, 'p', '', t('journal.window.items.error.item')));
+      const actions = el(doc, 'div', 'items-state-actions');
       const retry = el(doc, 'button', 'items-btn', t('journal.window.items.retry'));
       retry.setAttribute('type', 'button');
       retry.addEventListener('click', () => opts.retryItem());
-      box.appendChild(retry);
+      actions.appendChild(retry);
+      const closeBtn = makeCloseBtn();
+      if (closeBtn) actions.appendChild(closeBtn);
+      box.appendChild(actions);
       container.appendChild(box);
       return;
     }
@@ -279,12 +303,8 @@
       dayLink.setAttribute('href', d.day_href);
       actions.appendChild(dayLink);
     }
-    if (opts.onClose) {
-      const closeBtn = el(doc, 'button', opts.closeClass || 'items-btn', t('journal.window.items.reader.close'));
-      closeBtn.setAttribute('type', 'button');
-      closeBtn.addEventListener('click', opts.onClose);
-      actions.appendChild(closeBtn);
-    }
+    const closeBtn = makeCloseBtn();
+    if (closeBtn) actions.appendChild(closeBtn);
     head.appendChild(actions);
     container.appendChild(head);
 
@@ -705,6 +725,7 @@
 
     // Two-pane master-detail for documents, notes, transcripts.
     const split = el(doc, 'section', 'items-split');
+    split.setAttribute('data-has-selection', model.selectedId ? 'true' : 'false');
     const listCol = el(doc, 'div', 'items-list-col');
     listCol.setAttribute('role', 'listbox');
     listCol.setAttribute('aria-label', t('journal.window.items.list.label'));
@@ -833,6 +854,8 @@
       }
       const reader = root.querySelector('.items-reader');
       if (reader) {
+        const split = root.querySelector('.items-split');
+        if (split) split.setAttribute('data-has-selection', selectedId ? 'true' : 'false');
         renderReaderBody(doc, reader, detail, {
           retryItem: opts.retryItem,
           closeClass: 'items-btn items-reader-close',
@@ -849,6 +872,7 @@
 
     async function fetchDetail(id) {
       if (!id) {
+        itemSerial += 1;
         detail = { status: 'idle', id: null, data: null };
         if (!paintDetailOnly()) paint();
         return;
@@ -916,7 +940,7 @@
         const isGallery = body.kind === 'photos' || body.kind === 'screenshots';
         const hasSelected = selectedId && items.some((row) => row.id === selectedId);
         if (!hasSelected) {
-          selectedId = !isGallery && items.length > 0 ? items[0].id : null;
+          selectedId = !isGallery && !isNarrowListViewport() && items.length > 0 ? items[0].id : null;
         }
         paint();
         if (selectedId) {
@@ -991,6 +1015,7 @@
         }
       },
       closeReader() {
+        itemSerial += 1;
         selectedId = null;
         state = Object.assign({}, state, { item: null });
         ctx.history.replace(urlFor(state));

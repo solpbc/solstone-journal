@@ -268,6 +268,13 @@
     gap: 4px;
     margin-bottom: 12px;
   }
+  .sources-band-head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+  }
   .sources-section-title,
   .sources-syncs-title {
     margin: 0;
@@ -432,29 +439,30 @@
   .sources-rows {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 6px 0 0;
+    border-top: 1px solid var(--hairline);
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-direction: column;
+    gap: 4px;
   }
   .sources-rows li {
-    display: inline-flex;
+    display: flex;
     align-items: baseline;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--hairline);
-    background: var(--paper);
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
     font-size: 0.84rem;
-    line-height: 1.3;
+    line-height: 1.35;
   }
   .sources-row-label {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--ink);
   }
   .sources-cell {
-    color: var(--ink-soft);
+    color: var(--ink-faint);
+    font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .sources-device-scope {
     margin: auto 0 0;
@@ -643,21 +651,14 @@
     display: none;
   }
   details.ss-fold > summary::before {
-    content: "+";
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 4px;
-    border: 1px solid var(--hairline-2);
-    background: var(--cream);
-    font-size: 0.85rem;
+    content: '\25B8';
+    color: var(--ink-faint);
+    font-size: 0.9em;
     line-height: 1;
-    color: var(--ink);
+    flex: none;
   }
   details.ss-fold[open] > summary::before {
-    content: "-";
+    content: '\25BE';
   }
   .ss-fold-body {
     margin: 4px 0 6px;

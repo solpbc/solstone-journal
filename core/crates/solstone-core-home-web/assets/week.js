@@ -207,20 +207,27 @@
   function renderWeekHtml(model, opts) {
     let html = '<div class="week-dashboard" data-week-day="' + esc(model.day) + '">';
 
-    // Top Nav (above title): always carry a link back to today alongside prev/next week steps
-    html += '<div class="week-nav">';
-    html += '<a class="week-nav-today" href="/app/home">' + window.JournalI18n.renderHtml('journal.window.home.week.navigation.today') + '</a>';
-    if (model.prev_href || model.next_href) {
-      html += '<div class="week-nav-steps">';
-      if (model.prev_href) {
-        html += '<a class="week-nav-prev" href="' + esc(model.prev_href) + '">' + esc(model.prev_label) + '</a>';
+    // Top Nav (above title): carry a link back to today on standalone week views,
+    // and prev/next week steps everywhere. Embedded in Notifications, the parent
+    // bar already carries "open in today".
+    const embedded = Boolean(opts && opts.embedded);
+    if (!embedded || model.prev_href || model.next_href) {
+      html += '<div class="week-nav">';
+      if (!embedded) {
+        html += '<a class="week-nav-today" href="/app/home">' + window.JournalI18n.renderHtml('journal.window.home.week.navigation.today') + '</a>';
       }
-      if (model.next_href) {
-        html += '<a class="week-nav-next" href="' + esc(model.next_href) + '">' + esc(model.next_label) + '</a>';
+      if (model.prev_href || model.next_href) {
+        html += '<div class="week-nav-steps">';
+        if (model.prev_href) {
+          html += '<a class="week-nav-prev" href="' + esc(model.prev_href) + '">' + esc(model.prev_label) + '</a>';
+        }
+        if (model.next_href) {
+          html += '<a class="week-nav-next" href="' + esc(model.next_href) + '">' + esc(model.next_label) + '</a>';
+        }
+        html += '</div>';
       }
       html += '</div>';
     }
-    html += '</div>';
 
     // Header
     const titleTag = opts && opts.embedded ? 'h2' : 'h1';

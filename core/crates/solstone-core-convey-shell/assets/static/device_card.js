@@ -376,9 +376,10 @@
     const ms = parseMs(value);
     if (ms === null) return '';
     try {
+      const locale = formatLocale();
       const opts = { month: 'short', day: 'numeric', year: 'numeric' };
       if (timeZone) opts.timeZone = timeZone;
-      return new Intl.DateTimeFormat(formatLocale(), opts).format(new Date(ms));
+      return new Intl.DateTimeFormat(locale, opts).format(new Date(ms)).toLocaleLowerCase(locale);
     } catch (_) {
       return new Date(ms).toISOString().slice(0, 10);
     }
@@ -498,13 +499,14 @@
     head.setAttribute('data-device-link', shortId || '');
     head.setAttribute('aria-label', t('journal.window.devices.inspect.aria', [['device', name]]));
 
+    const mainWrap = makeEl(doc, 'span', 'sol-device-card-main');
     const idWrap = makeEl(doc, 'span', 'sol-device-card-id');
     const nameEl = makeEl(doc, 'span', mode === 'sources' ? 'sol-device-card-name sources-name' : 'sol-device-card-name client-name', name);
     idWrap.appendChild(nameEl);
     if (kindText) {
       idWrap.appendChild(makeEl(doc, 'span', mode === 'sources' ? 'sol-device-card-kind sources-kind' : 'sol-device-card-kind', kindText));
     }
-    head.appendChild(idWrap);
+    mainWrap.appendChild(idWrap);
 
     const rightWrap = makeEl(doc, 'span', 'sol-device-card-meta');
     if (hasSec) {
@@ -539,10 +541,13 @@
         rightWrap.appendChild(statusPill);
       }
     }
+    if (rightWrap.childNodes && rightWrap.childNodes.length > 0 || (rightWrap.children && rightWrap.children.length > 0)) {
+      mainWrap.appendChild(rightWrap);
+    }
+    head.appendChild(mainWrap);
     const chevron = makeEl(doc, 'span', 'sol-device-card-chevron', '\u203A');
     chevron.setAttribute('aria-hidden', 'true');
-    rightWrap.appendChild(chevron);
-    head.appendChild(rightWrap);
+    head.appendChild(chevron);
     card.appendChild(head);
 
     if (hasSec) {

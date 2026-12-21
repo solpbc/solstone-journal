@@ -9,7 +9,7 @@
 <form action="/app/search/" method="get" role="search" novalidate>
 <label for="journal-search-query">{{journal.window.search.query.label}}</label>
 <div class="search-query-row"><input id="journal-search-query" name="q" type="search" placeholder="{{journal.window.search.query.placeholder}}" autocomplete="off"><button type="submit">{{journal.window.search.query.submit}}</button></div>
-<label class="search-transactions"><input type="checkbox" name="transactions" value="true">{{journal.window.agents.permission.kind.transactions.label}}</label>
+<label class="search-transactions"><input type="checkbox" name="transactions" value="true">{{journal.window.search.transactions.only}}</label>
 <details id="search-date-options"><summary>{{journal.window.search.date.range}}</summary><div class="search-dates"><div><label for="search-from">{{journal.window.search.date.from}}</label><input id="search-from" name="from" type="date"></div><div><label for="search-to">{{journal.window.search.date.through}}</label><input id="search-to" name="to" type="date"></div></div></details>
 </form>
 <div class="search-index-banner" role="status" aria-live="polite" hidden></div>

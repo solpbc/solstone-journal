@@ -118,12 +118,14 @@
   display: inline-block;
   margin-bottom: 1rem;
   color: var(--orange-text-aa);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
   font-weight: 600;
 }
 
 .import-back-link:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .import-back-link:active {
@@ -465,16 +467,11 @@
 }
 
 .import-step-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-  background: var(--orange-wash);
-  color: var(--ink);
-  font-size: 0.78rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
+  display: block;
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
 }
 
 .import-guide-title {
@@ -1300,9 +1297,9 @@
   .import-table td.import-file-cell { grid-column: 1 / -1; grid-row: 1; overflow-wrap: anywhere; font-weight: 600; }
   .import-table td.status-cell { grid-column: 1 / -1; grid-row: 2; }
   .import-table td.import-day-cell { grid-column: 1 / -1; }
-  .import-table td.import-day-cell::before { content: 'imported to '; color: var(--ink-soft); }
+  .import-table td.import-day-cell[data-label]::before { content: attr(data-label) ' '; color: var(--ink-soft); }
   .import-table td.import-at-cell { grid-column: 1 / -1; font-size: .85em; color: var(--ink-soft); }
-  .import-table td.import-at-cell::before { content: 'imported at '; }
+  .import-table td.import-at-cell[data-label]::before { content: attr(data-label) ' '; }
   .import-table td.source-cell { overflow-wrap: anywhere; }
   .import-table tr[data-no-file="1"] td.import-file-cell,
   .import-table tr[data-no-day="1"] td.import-day-cell,
@@ -1647,6 +1644,10 @@
 
 .import-catalog-controls {
   margin-bottom: 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+  background: var(--panel);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1734,6 +1735,23 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   padding-bottom: 2px;
+  padding-right: 28px;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
+.import-catalog-facets[data-at-start="false"][data-at-end="false"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+}
+.import-catalog-facets[data-at-start="false"][data-at-end="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+}
+.import-catalog-facets[data-at-start="true"][data-at-end="true"],
+.import-catalog-facets:not([data-at-start])[data-at-end="true"] {
+  padding-right: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .import-catalog-facets::-webkit-scrollbar {
   display: none;
@@ -2563,6 +2581,7 @@ async function navigateTo(view, options = {}) {
   }
   if (catalogControls) {
     catalogControls.style.display = isGridView ? '' : 'none';
+    if (isGridView && typeof syncCatalogFacetEdges === 'function') syncCatalogFacetEdges();
   }
   if (waitingStrip) {
     waitingStrip.style.display = isGridView ? '' : 'none';
@@ -2750,6 +2769,21 @@ function brandCatalogSources() {
     .sort((a, b) => (a.catalog_rank ?? 999) - (b.catalog_rank ?? 999));
 }
 
+function syncCatalogFacetEdges() {
+  const host = document.getElementById('importCatalogFacets');
+  if (!host) return;
+  if (typeof host.scrollWidth !== 'number' || typeof host.clientWidth !== 'number' || host.clientWidth === 0) {
+    host.removeAttribute('data-at-start');
+    host.removeAttribute('data-at-end');
+    return;
+  }
+  const atStart = (host.scrollLeft || 0) <= 2;
+  const atEnd = host.scrollWidth <= host.clientWidth + 2
+    || ((host.scrollLeft || 0) + host.clientWidth) >= host.scrollWidth - 2;
+  host.setAttribute('data-at-start', atStart ? 'true' : 'false');
+  host.setAttribute('data-at-end', atEnd ? 'true' : 'false');
+}
+
 function renderCatalogFacets() {
   const host = document.getElementById('importCatalogFacets');
   if (!host) return;
@@ -2769,6 +2803,11 @@ function renderCatalogFacets() {
     const pressed = activeCatalogFacet === cat.slug ? 'true' : 'false';
     return `<button type="button" class="import-facet-pill" data-import-facet="${escapeHtml(cat.slug)}" aria-pressed="${pressed}">${escapeHtml(cat.label)}</button>`;
   }).join(''));
+  if (host.dataset && !host.dataset.edgeBound) {
+    host.dataset.edgeBound = '1';
+    host.addEventListener('scroll', syncCatalogFacetEdges, { passive: true });
+  }
+  syncCatalogFacetEdges();
 }
 
 function sourceMatchesCatalogQuery(source, terms) {
@@ -3909,7 +3948,13 @@ function renderImportRow(imp, picking = false) {
   // 'imported to' leads: it is the column that varies, and it is the fact the
   // owner came for. 'imported at' is constant across a bulk import, so it sits
   // last rather than first (G3-209).
-  html += '<td class="nowrap import-day-cell">';
+  const dayCellLabel = window.JournalI18n.render('journal.window.import.column.heading.imported.to');
+  const atCellLabel = window.JournalI18n.render(
+    imp.status === 'success'
+      ? 'journal.window.import.column.heading.imported.at'
+      : 'journal.window.import.history.label.added',
+  );
+  html += `<td class="nowrap import-day-cell" data-label="${escapeHtml(dayCellLabel)}">`;
   if (imp.target_day) {
     html += `<a href="/app/transcripts/${encodeURIComponent(imp.target_day)}" class="timestamp-link">${escapeHtml(targetDayDisplay)}</a>`;
   } else {
@@ -3926,7 +3971,7 @@ function renderImportRow(imp, picking = false) {
   }
   html += `<td class="status-cell"><span class="import-status ${statusClass}">${statusText}</span>${statusDetail}${noteInStatus ? noteHtml : ''}</td>`;
   html += `<td class="stats-cell import-stats-cell">${statsText}</td>`;
-  html += `<td class="nowrap import-at-cell">${importedAt}</td>`;
+  html += `<td class="nowrap import-at-cell" data-label="${escapeHtml(atCellLabel)}">${importedAt}</td>`;
   html += '</tr>';
   return html;
 }
@@ -8651,6 +8696,7 @@ function initImportWorkspace() {
     }
   };
   ctx.on(window, 'pagehide', teardown);
+  if (typeof syncCatalogFacetEdges === 'function') ctx.on(window, 'resize', syncCatalogFacetEdges);
   // A receipt's recover, pressed while this list is showing, reloads it.
   importListHooks = { ctx, recover: ids => recoverImports(ids, loadImports) };
 

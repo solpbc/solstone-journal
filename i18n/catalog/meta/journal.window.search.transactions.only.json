@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox label in the journal's search view to restrict results to financial transactions only.",
+  "context": "Journal window, search view. Checkbox label right below the search box.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "434d0a5f1733a7241e1a5c6cf2159a72ea26a41933e5987b202a8f24d6061086",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

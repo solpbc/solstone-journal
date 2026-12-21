@@ -633,7 +633,7 @@
     return t('journal.window.sources.photos.row.attention.access.nodevice');
   }
 
-  function paintSwitcher(doc, showManageDevices) {
+  function paintSwitcher(doc) {
     const header = el(doc, 'header', 'intake-switcher');
     header.appendChild(text(doc, 'h1', 'sr-only', COPY.title));
     const top = el(doc, 'div', 'intake-switcher-top');
@@ -645,9 +645,6 @@
     nav.appendChild(sourcesTab);
     nav.appendChild(importsTab);
     top.appendChild(nav);
-    if (showManageDevices) {
-      top.appendChild(link(doc, 'sources-manage', COPY.manage, NETWORK));
-    }
     header.appendChild(top);
     header.appendChild(text(doc, 'p', 'intake-switcher-lede', COPY.lede));
     return header;
@@ -1084,9 +1081,11 @@
     band.setAttribute('aria-labelledby', 'sources-devices-title');
 
     const head = el(doc, 'div', 'sources-band-head');
+    const headTop = el(doc, 'div', 'sources-band-head-top');
     const title = text(doc, 'h2', 'sources-section-title', COPY.devicesHeading);
     title.setAttribute('id', 'sources-devices-title');
-    head.appendChild(title);
+    headTop.appendChild(title);
+    head.appendChild(headTop);
     head.appendChild(text(doc, 'p', 'sources-section-lede', COPY.devicesLede));
     band.appendChild(head);
 
@@ -1110,6 +1109,9 @@
     }
     const dc = deviceCard || global.SolDeviceCard;
     const allClients = body.clients;
+    if (allClients.length > 0) {
+      headTop.appendChild(link(doc, 'sources-manage', COPY.manage, NETWORK));
+    }
     const clients = allClients.filter((client) => {
       if (dc && typeof dc.isPeerDevice === 'function' && dc.isPeerDevice(client)) return false;
       if (dc && typeof dc.isCliNoCapture === 'function' && dc.isCliNoCapture(client)) return false;
@@ -3036,9 +3038,7 @@
     root.textContent = '';
     const unpacked = unpackPayload(payload);
     const clientsEntry = unpacked.clients;
-    const clientsOk = !isPending(clientsEntry) && !failed(clientsEntry ? clientsEntry.status : 0, clientsEntry && clientsEntry.body);
-    const hasPairedDevices = clientsOk && clientsEntry.body.clients.length > 0;
-    root.appendChild(paintSwitcher(doc, hasPairedDevices));
+    root.appendChild(paintSwitcher(doc));
     const waitingStrip = paintWaiting(doc, root, unpacked, opts);
     if (waitingStrip) root.appendChild(waitingStrip);
     root.appendChild(paintDevices(doc, root, clientsEntry, opts));

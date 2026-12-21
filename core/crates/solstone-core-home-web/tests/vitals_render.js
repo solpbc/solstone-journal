@@ -362,7 +362,6 @@ async function issueReadCases() {
   assert(perSourceAndDeclaredQuietHtml.includes('href="/app/health/#registeredClientsCard"'), perSourceAndDeclaredQuietHtml);
   assert(perSourceAndDeclaredQuietHtml.includes('data-device-chip="quiet"'), perSourceAndDeclaredQuietHtml);
   assert(!perSourceAndDeclaredQuietHtml.includes('data-device-chip="awaiting"'), perSourceAndDeclaredQuietHtml);
-  assert(!perSourceAndDeclaredQuietHtml.includes('awaiting first upload'), perSourceAndDeclaredQuietHtml);
 
   // Crashed / crash-looping services in supervisor status
   receiveSupervisorStatus({

@@ -316,6 +316,9 @@ async fn replay_record(router: Router, root: &Path, expected: &Value) {
                     "CUR_SPEAKER_CANDIDATE_PAIR_MERGE_ACTION",
                     "merge candidates",
                 ),
+                ("CUR_SPEAKER_CANDIDATE_PAIR_SOURCE_LABEL", "candidate A"),
+                ("CUR_SPEAKER_CANDIDATE_PAIR_TARGET_LABEL", "candidate B"),
+                ("CUR_AMBIGUITY_BODY", "which entry matches \"{query}\"?"),
             ] {
                 if let Some(live) = copy.get(key) {
                     assert!(live.is_string());

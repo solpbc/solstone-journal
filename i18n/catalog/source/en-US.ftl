@@ -2360,7 +2360,7 @@ journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
        *[other] { $count } occurrences
     }
 
-journal.window.facets.curation.ambiguity.question = which entry matches "{ $ambiguous_name }"?
+journal.window.facets.curation.ambiguity.question = which one matches "{ $ambiguous_name }"?
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
         [one] showing { $shown } of { $total_quantity ->
@@ -10458,7 +10458,7 @@ journal.window.facets.curation.response.candidate.preview.status = cannot previe
 
 journal.window.facets.curation.response.copy.action.failed = that didn't go through. try again.
 
-journal.window.facets.curation.response.copy.ambiguity.body = which entry matches "{ $slot1 }"?
+journal.window.facets.curation.response.copy.ambiguity.body = which one matches "{ $slot1 }"?
 
 journal.window.facets.curation.response.copy.ambiguity.choose.action = choose { $slot1 }
 
@@ -10558,9 +10558,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = cosine
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = candidate A
+journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = voice 1
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = candidate B
+journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = voice 2
 
 journal.window.facets.curation.response.copy.speaker.dismiss.action = keep separate
 
@@ -12888,7 +12888,9 @@ journal.window.search.status.entry.failed = couldn't open this entry.{ $slot1 }{
 
 journal.window.search.status.index.rebuilding = search is rebuilding, so older days may be missing for now.
 
-journal.window.search.status.initial = search your whole journal. quote an "exact phrase", or narrow to a day range above for faster results.
+journal.window.search.status.initial = search your whole journal. quote an "exact phrase", or narrow to a date range above for faster results.
+
+journal.window.search.transactions.only = only transactions
 
 journal.window.search.status.loading = searching your journal…
 
@@ -20085,6 +20087,8 @@ journal.window.import.column.heading.imported.at = imported at
 
 journal.window.import.column.heading.imported.to = imported to
 
+journal.window.import.history.label.added = added
+
 journal.window.import.column.heading.source = source
 
 journal.window.import.column.heading.status = status
@@ -20912,7 +20916,7 @@ journal.window.import.visible.text.checking.import = checking import…
 
 journal.window.import.visible.text.completed = completed
 
-journal.window.import.visible.text.configure.and.start = configure and start
+journal.window.import.visible.text.configure.and.start = options
 
 journal.window.import.visible.text.contains.gaps = contains gaps
 
@@ -24489,7 +24493,7 @@ journal.window.home.status.device.active = { $device } · { $relative }
 
 journal.window.home.status.device.quiet = { $device } · quiet for { $age }
 
-journal.window.home.status.device.awaiting = { $device } · awaiting first upload
+journal.window.home.status.device.awaiting = { $device } · nothing added yet
 
 journal.window.home.status.device.turned.away = { $device } · uploads turned away
 
@@ -28946,7 +28950,7 @@ journal.window.import.source.day.one.upload.prompt = choose the { $slot3 } from 
 
 journal.window.import.guide.day.one.export = in { $slot1 }, export your journal as { $slot2 } and include the media you want to bring in. keep the export zipped.
 
-journal.window.import.guide.day.one.review = upload the { $slot1 } below. once your journal has checked it, choose a date range to see how many days the import will change.
+journal.window.import.guide.day.one.review = once your journal has checked the { $slot1 }, choose a date range to see how many days the import will change.
 
 journal.window.import.guide.day.one.copy = keeping the original saves the whole { $slot1 }, including entries outside the dates you choose.
 

@@ -361,6 +361,80 @@ test('mounted view loads list then auto-selects first document and handles popst
   assert.strictEqual(asked.length, 3);
 });
 
+test('narrow viewport skips auto-select, keeps close reachable on loading/error, and cancels in-flight detail on close', async () => {
+  const root = make('main');
+  const asked = [];
+  const prevMatchMedia = globalThis.matchMedia;
+  globalThis.matchMedia = (q) => ({ matches: q === '(max-width: 820px)' || q === '(max-width: 640px)' });
+  globalThis.document = {
+    createElement: make,
+    getElementById: (id) => (id === 'items-root' ? root : null),
+    activeElement: null,
+  };
+  globalThis.location = { search: '' };
+  globalThis.AppServices = { renderMarkdown: (md) => `<p>${md}</p>` };
+
+  let resolveSlowDetail = null;
+  let detailAttempt = 0;
+  const ctx = {
+    disposed: false,
+    fetch: async (url) => {
+      asked.push(url);
+      if (url.startsWith('/app/items/api/list?')) {
+        return { status: 200, json: async () => SAMPLE_LIST };
+      }
+      detailAttempt += 1;
+      if (detailAttempt === 1) {
+        return new Promise((resolve) => {
+          resolveSlowDetail = () => resolve({ status: 200, json: async () => SAMPLE_DETAIL });
+        });
+      }
+      return { status: 500, json: async () => ({}) };
+    },
+    ready: () => {},
+    on: () => {},
+    setTimeout: (fn) => { fn(); return 1; },
+    clearTimeout: () => {},
+    history: {
+      push: (u) => { globalThis.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; },
+      replace: (u) => { globalThis.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; },
+    },
+  };
+
+  try {
+    items.mount(ctx);
+    for (let i = 0; i < 6; i += 1) await new Promise((r) => setImmediate(r));
+    assert.strictEqual(asked.length, 1, 'narrow viewport fetches list without auto-selecting first item');
+    assert.strictEqual(root.querySelector('.items-split').getAttribute('data-has-selection'), 'false');
+
+    // Open first item -> enters loading state with reachable close button.
+    root.querySelectorAll('.items-row')[0].click();
+    assert.strictEqual(root.querySelector('.items-split').getAttribute('data-has-selection'), 'true');
+    const loadingClose = root.querySelector('.items-reader-close');
+    assert.ok(loadingClose, 'close control renders while item detail is loading');
+
+    // Closing while loading returns to list and ignores the late response.
+    loadingClose.click();
+    assert.strictEqual(root.querySelector('.items-split').getAttribute('data-has-selection'), 'false');
+    resolveSlowDetail();
+    for (let i = 0; i < 6; i += 1) await new Promise((r) => setImmediate(r));
+    assert.strictEqual(root.querySelector('.items-split').getAttribute('data-has-selection'), 'false');
+    assert.strictEqual(root.querySelector('.items-reader-title'), null, 'stale detail response does not overwrite closed reader');
+
+    // Opening second item -> fails with 500 -> error state keeps close reachable.
+    root.querySelectorAll('.items-row')[1].click();
+    for (let i = 0; i < 6; i += 1) await new Promise((r) => setImmediate(r));
+    assert.strictEqual(root.querySelector('.items-split').getAttribute('data-has-selection'), 'true');
+    const errorClose = root.querySelector('.items-reader-close');
+    assert.ok(errorClose, 'close control renders when item detail fetch fails');
+    errorClose.click();
+    assert.strictEqual(root.querySelector('.items-split').getAttribute('data-has-selection'), 'false');
+  } finally {
+    if (prevMatchMedia === undefined) delete globalThis.matchMedia;
+    else globalThis.matchMedia = prevMatchMedia;
+  }
+});
+
 chain.then(() => {
   console.log(`DOM CASES: ${cases} passed`);
 }, (error) => {

@@ -334,7 +334,7 @@
 .sg-receipt{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;border:1px solid var(--hairline);border-radius:8px;background:var(--cream-bright);padding:.6em 1em}.sg-receipt p{margin:0;flex:1;min-width:12em;line-height:1.45}.sg-updating{color:var(--ink-faint)}
 .sg-stale{border-left:3px solid var(--warn)}.sg-stale-lead{margin:.8em 0 0;line-height:1.5}.sg-chip{font-size:.75em;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--warn-wash);color:var(--ink);margin-left:.4em;vertical-align:.12em}
 .sg-earlier{border-top:1px solid var(--hairline);padding-top:.4em}.sg-earlier>summary{cursor:pointer;color:var(--ink-soft);font-weight:600;min-height:44px;display:flex;align-items:center}.sg-earlier ul{list-style:none;margin:0;padding:0}.sg-earlier li{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap;padding:.55em 0;border-top:1px solid var(--hairline);line-height:1.4}.sg-earlier li:first-child{border-top:0}.sg-earlier .what{flex:1;min-width:14em}.sg-earlier .meta{color:var(--ink-faint);font-size:.88em}.sg-earlier a{color:var(--orange-text-aa);text-underline-offset:2px;display:inline-flex;align-items:center;min-height:44px}
-@media (max-width:640px){.curation-shell{margin:12px 16px;padding:16px}.sg-grid{grid-template-columns:1fr;gap:.15em}.sg-grid dd{margin-bottom:.6em}.sg-lines{grid-template-columns:auto minmax(0,1fr)}.sg-lines .who,.sg-lines .said{grid-column:2}.sg-open{margin-left:0;justify-content:center}}
+@media (max-width:640px){.curation-shell{margin:8px;padding:14px 12px}.curation-group>summary{padding:14px 12px}.curation-group-items{padding:0 0 8px;gap:0}.curation-group-items .curation-item{border:0;border-top:1px solid var(--hairline);border-radius:0;padding:14px 12px}.curation-speaker-pair-samples ul{padding-left:0;list-style:none}.curation-listen-btn{width:auto}.sg-grid{grid-template-columns:1fr;gap:.15em}.sg-grid dd{margin-bottom:.6em}.sg-lines{grid-template-columns:auto minmax(0,1fr)}.sg-lines .who,.sg-lines .said{grid-column:2}.sg-open{margin-left:0;justify-content:center}}
 </style>
 
 <section class="curation-shell" data-curation-root>
@@ -436,12 +436,15 @@ window.CUR_COPY = CUR_COPY;
     const segment = sample?.segment_key ? String(sample.segment_key) : '';
     const dayHtml = day ? escapeHtml(window.JournalFormat.day(day)) : '';
     const streamHtml = stream ? `<span title="${escapeHtml(stream)}">${escapeHtml(window.JournalFormat.stream(stream))}</span>` : '';
-    const segmentHtml = segment
-      ? escapeHtml(
+    const rawSegmentTime = segment
+      ? (
           typeof window.JournalFormat?.segmentTimeOfDay === 'function'
             ? window.JournalFormat.segmentTimeOfDay(segment)
             : window.JournalFormat.segmentTime(segment)
         )
+      : '';
+    const segmentHtml = rawSegmentTime
+      ? escapeHtml(String(rawSegmentTime).replace(/\s+([APap]\.?[Mm]\.?)/g, '\u00a0$1'))
       : '';
     const readableHtml = [dayHtml, streamHtml, segmentHtml].filter(Boolean).join(' · ');
     const rawRows = [

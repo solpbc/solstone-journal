@@ -52,7 +52,8 @@
   function clock(iso, locale) {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat(locale || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    const loc = locale || (global.JournalI18n && global.JournalI18n.formatLocale) || undefined;
+    return new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }).format(date).toLocaleLowerCase(loc);
   }
 
   // Kind is the source name. A word is shown as itself. weekly uses the
@@ -428,7 +429,7 @@
           group.forEach((item) => {
             const unread = item.read ? text('journal.window.notifications.read') : text('journal.window.notifications.unread');
             const condition = stateLabel(item.state);
-            const state = condition ? ' ' + condition : '';
+            const state = condition ? ' \u00b7 ' + condition : '';
             listHtml += '<button type="button" class="notices-row" data-id="' + esc(item.id) + '" data-notice-focus="row-' + esc(item.id) + '" data-unread="' + (item.read ? 'false' : 'true') + '" aria-pressed="' + (item.id === openId ? 'true' : 'false') + '">'
               + sourceHtml(item.kind, 'span')
               + '<span class="notices-title">' + esc(item.title) + '</span>'
