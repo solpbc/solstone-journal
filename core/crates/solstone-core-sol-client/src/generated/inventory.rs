@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
-// authority-source-sha256: 9c827c1144523b66b551e37ac53e94f0d1258eb89e456cc15668817dd549c95e
+// authority-source-sha256: a480c4b90a5e69f4eed39bd361bd38ccf347fbca16cded40313768d46a8a56bc
 
 use crate::aggregate::{Handler, InventoryEntry};
 use crate::resident::ResidentHandler;
@@ -1425,7 +1425,7 @@ pub const ENTRIES: &[InventoryEntry] = &[
         surface: "sol-call",
         path: &["speakers", "owner-ready"],
         kind: "command",
-        help: "Check if owner voice detection should be surfaced to the user.",
+        help: "check if owner voice detection is ready to show.",
         authority_path: "core/native-sol/apps/speakers/native/authority.toml",
         params_json: "[]",
         entry_type: "http",

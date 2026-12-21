@@ -186,7 +186,7 @@ journal.windows.setup.title = setting up your journal
 journal.windows.show.in.explorer = show in File Explorer
 journal.windows.signin.failed = sign-in launch failed
 journal.windows.size.bytes = { $quantity ->
-        [one] { $quantity } bytes
+        [one] { $quantity } byte
        *[other] { $quantity } bytes
     }
 journal.windows.size.gb = { $value } GB
@@ -304,3 +304,25 @@ journal.windows.setup.folder.overlaps = this folder overlaps another journal on 
 journal.windows.setup.go.back.to.journal = go back to the journal in { $path }
 
 journal.windows.setup.restore.from.backup = restore from a backup
+
+journal.windows.error.journal.unexpected = your journal didn't answer as expected. try again.
+
+journal.windows.error.window.open.generic = the journal app couldn't open its window. restart the journal app and try again.
+
+journal.windows.error.signin.open.failed = couldn't open the sign-in list. try again.
+
+journal.windows.error.signin.write.failed = couldn't change the sign-in list. try again.
+
+journal.windows.error.setup.continuation.unreadable = couldn't check app setup status, so you can't change journals right now. close and reopen the journal app to check again. if this stays locked, contact support.
+
+journal.windows.error.shell.open.failed = couldn't open that folder.
+
+journal.windows.network.load.failed = couldn't check whether your journal is open to devices on your network.
+
+journal.windows.updates.action.failed = couldn't complete that update action. try again.
+
+journal.windows.setup.name.label = your name
+
+journal.windows.setup.name.placeholder = first name, or what you go by
+
+journal.windows.setup.name.help = your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.

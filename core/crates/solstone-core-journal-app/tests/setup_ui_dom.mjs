@@ -3037,9 +3037,21 @@ pass('flow can_change_journal sync across switch, stale-status epoch guard, focu
     throw new Error('omitted-reason-from-continuation: buttons did not stay disabled');
   }
 
-  // Unreadable continuation marker fails closed (buttons disabled) without showing the continuation note.
+  // Unreadable continuation marker fails closed (buttons disabled) and shows a truthful unreadable note, not the setup-continuation note.
   pushFlow({ can_change_journal: false, can_change_journal_reason: 'continuation_unreadable' });
-  assertNoNote('continuation-unreadable');
+  const unreadableNote = $('pane').querySelector('[data-folder-lock="continuation_unreadable"]');
+  if (!unreadableNote || unreadableNote.id !== 'folder-change-lock-note') {
+    throw new Error('continuation-unreadable: missing truthful unreadable note');
+  }
+  const unreadableText = globalThis.SolstoneI18nBundles['journal-windows-app'].render(
+    'en-US',
+    'journal.windows.error.setup.continuation.unreadable',
+    [],
+    { useIsolating: false },
+  );
+  if (unreadableNote.textContent !== unreadableText) {
+    throw new Error(`continuation-unreadable: unexpected note text ${unreadableNote.textContent}`);
+  }
   if (!startBtn()?.disabled || !switchBtn()?.disabled || !switchConfirmBtn()?.disabled) {
     throw new Error('continuation-unreadable: buttons did not stay disabled');
   }

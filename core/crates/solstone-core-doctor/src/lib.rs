@@ -101,7 +101,7 @@ mod tests {
     use super::*;
     use std::fs;
     const WARN_POINTER: &str =
-        "resolve the macOS supervisor topology warning before changing the journal service";
+        "resolve the macos supervisor conflict warning before changing your journal";
 
     fn context() -> checks::test_support::StagedContext {
         checks::test_support::context_with_prefix("solstone-doctor-test-")

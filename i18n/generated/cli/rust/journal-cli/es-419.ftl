@@ -2716,7 +2716,7 @@ m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e7265616
 
 m6a6f75726e616c2e636c692e646f63746f722e736572766963652e616273656e74 = no hay un servicio local del diario
 
-m6a6f75726e616c2e636c692e646f63746f722e736572766963652e636f6e666c6963742e7761726e696e67 = resuelve el aviso de topología del supervisor de macOS antes de cambiar el servicio del diario
+m6a6f75726e616c2e636c692e646f63746f722e736572766963652e636f6e666c6963742e7761726e696e67 = resolve the macos supervisor conflict warning before changing your journal
 
 m6a6f75726e616c2e636c692e646f63746f722e736572766963652e63726173682e6c697374 = bucle de fallos: { $services }
 
@@ -5543,9 +5543,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e61736b2e6d616b6
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e61736b2e756e6d757465 = tu faceta del cuerpo está silenciada. ¿la vuelves a activar para tus entrenamientos, tu sueño y otros datos del cuerpo?
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6d6f7665732e626f6479 = { $i18nCategory ->
-    [one] si dices que sí, se puede mover hasta 1 registro de { $from } que ya aparece en la página de actividades.
-    [many] si dices que sí, se pueden mover hasta { $count } registros de { $from } que ya aparecen en la página de actividades.
-   *[other] si dices que sí, se pueden mover hasta { $count } registros de { $from } que ya aparecen en la página de actividades.
+    [one] a yes can move up to 1 record already listed on the activities view, from { $from }.
+   *[other] a yes can move up to { $count } records already listed on the activities view, from { $from }.
 }
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6d6f7665732e737472617661 = { $i18nCategory ->
@@ -5554,9 +5553,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6d6f7665732e737
    *[other] si dices que sí, se moverán { $count } entrenamientos que ya están en { $from }.
 }
 
-m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6e6f2e6d65616e732e626f6479 = si dices que no, los nuevos entrenamientos y datos de sueño no aparecen en actividades. los agentes limitados a ciertas facetas no los verán. la búsqueda y la app del cuerpo sí los muestran.
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6e6f2e6d65616e732e626f6479 = if you say no, new workouts and sleep aren't listed on the activities view, and agents limited to some facets won't see them. search and the body view still show them.
 
-m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6e6f2e6d65616e732e737472617661 = si dices que no, los nuevos entrenamientos no aparecen en actividades ni se extraen personas o cosas de ellos. los agentes limitados a ciertas facetas no los verán. la búsqueda y la app del cuerpo sí los muestran.
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6e6f2e6d65616e732e737472617661 = if you say no, new workouts aren't listed on the activities view, no people or things come from them, and agents limited to some facets won't see them. search and the body view still show them.
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e70726f6d70742e796e = { $question } [y/n]
 
@@ -6073,9 +6072,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e73756d6d6172792e706
 m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e756e636f6e6669726d6564 = la importación de { $source } se guardó en tu diario, pero no se pudo confirmar que las entradas ya aparezcan en las búsquedas; vuelve a ejecutar el comando
 
 m6a6f75726e616c2e636c692e696d706f727465722e73697a652e6c69737465642e6d6f766573 = { $i18nCategory ->
-    [one] 1 entrenamiento que ya está en la página de actividades se movería a la faceta de esta importación desde { $from }
-    [many] { $count } entrenamientos que ya están en la página de actividades se moverían a la faceta de esta importación desde { $from }
-   *[other] { $count } entrenamientos que ya están en la página de actividades se moverían a la faceta de esta importación desde { $from }
+    [one] 1 workout already listed on the activities view would move to this import's facet from { $from }
+   *[other] { $count } workouts already listed on the activities view would move to this import's facet from { $from }
 }
 
 m6a6f75726e616c2e636c692e696d706f727465722e73697a652e7265636f7264696e67732e6163726f7373 = { $recordings } a lo largo de { $days }
@@ -10994,7 +10992,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6c6
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6d657267652e6e616d6573 = Fusionar una variante de nombre de hablante en una entidad canónica.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = Revisar si se te debe mostrar la detección de tu voz.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = check if owner voice detection is ready to show.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e70726573656e6365 = Mostrar quién estaba cerca de un clúster de voz desconocida que se descubrió.
 
@@ -11688,11 +11686,11 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e726f6f74 = no s
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e6469726563746f72792e646f65732e6e6f742e686176652e707269766174652e6d6f6465 = el directorio de almacenamiento no tiene el modo { "0700" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e6469726563746f72792e69732e6e6f742e6f776e65642e62792e7468652e63757272656e742e75736572 = el directorio de almacenamiento no es propiedad del usuario actual
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e6469726563746f72792e69732e6e6f742e6f776e65642e62792e7468652e63757272656e742e75736572 = this installation can't be used from this computer profile.
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e66696c652e646f65732e6e6f742e686176652e707269766174652e6d6f6465 = el archivo de almacenamiento no tiene el modo { "0600" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e66696c652e69732e6e6f742e6f776e65642e62792e7468652e63757272656e742e75736572 = el archivo de almacenamiento no es propiedad del usuario actual
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e66696c652e69732e6e6f742e6f776e65642e62792e7468652e63757272656e742e75736572 = this installation can't be used from this computer profile.
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e696e7374616c6c2e646f6e65 = se instaló { $agent } { $skill } -> { $path }
 

@@ -44,6 +44,8 @@ const COPY = {
     startNewJournal: t('location.start.new.journal'),
     startNewJournalHelp: t('location.start.new.journal.help'),
     continuationLock: t('error.setup.continuation'),
+    continuationUnreadable: t('error.setup.continuation.unreadable'),
+    shellOpenFailed: t('error.shell.open.failed'),
     handoffChoice: t('location.handoff.choice'),
     dismissHandoff: t('location.handoff.dismiss'),
     startNewJournalConfirmTitle: t('location.start.new.journal.confirm.title'),
@@ -117,6 +119,7 @@ const COPY = {
     closeCta: t('network.close.cta'),
     closeConfirm: t('network.close.confirm'),
     failed: t('network.failed'),
+    loadFailed: t('network.load.failed'),
   },
   tryAgain: t('try.again'),
   backupTitle: t('backup.title'),
@@ -161,6 +164,9 @@ const COPY = {
     thinkingLead: t('setup.thinking.lead'),
     onThisPc: t('setup.on.this.pc'),
     localDesc: t('setup.local.desc'),
+    nameLabel: t('setup.name.label'),
+    namePlaceholder: t('setup.name.placeholder'),
+    nameHelp: t('setup.name.help'),
     step: n => t('setup.step', { n: String(n) }),
   },
   // updates (the Mac app's update words)
@@ -210,6 +216,7 @@ const COPY = {
     week: t('updates.week'),
     month: t('updates.month'),
     privacy: t('updates.privacy'),
+    actionFailed: t('updates.action.failed'),
   },
 };
 
@@ -353,6 +360,8 @@ function clearJournalCaches() {
   state.devicesError = null;
   state.network = null;
   state.networkError = null;
+  state.networkLoadFailed = false;
+  state.updateActionError = null;
   state.confirmClose = false;
   state.removing = null;
   state.confirmNewJournal = false;
@@ -393,6 +402,11 @@ function continuationLocked(flow = state.flow) {
   return !canChangeJournal(flow)
     && (flow?.continuation_pending === true
       || state.folders?.can_change_journal_reason === 'continuation');
+}
+
+function continuationUnreadable() {
+  return !canChangeJournal()
+    && state.folders?.can_change_journal_reason === 'continuation_unreadable';
 }
 
 function dismissibleHandoffID() {
@@ -1670,9 +1684,9 @@ function renderFlow(view) {
     if (!markMissing) renderMarkCard(markBox, view.mark.render);
     const canCommit = canContinueMarkStep(view);
 
-    const nameLabelText = nameCopy.label || 'your name';
-    const namePlaceholderText = nameCopy.placeholder || 'first name, or what you go by';
-    const nameHelpText = nameCopy.help || 'your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.';
+    const nameLabelText = nameCopy.label || COPY.setup.nameLabel;
+    const namePlaceholderText = nameCopy.placeholder || COPY.setup.namePlaceholder;
+    const nameHelpText = nameCopy.help || COPY.setup.nameHelp;
 
     if (markLocked) {
       put(lead,
@@ -2268,6 +2282,7 @@ const panes = {
     const journalPath = state.status?.service?.journal ?? '';
     const allowed = canChangeJournal();
     const lockedByContinuation = continuationLocked();
+    const lockedByUnreadable = !lockedByContinuation && continuationUnreadable();
     const handoffID = dismissibleHandoffID();
     const refusal = handoffID && state.dismissHandoffError;
     const newConfirm = state.folders?.new_journal_confirm ?? (journalPath ? {
@@ -2276,16 +2291,20 @@ const panes = {
       hosted: false,
     } : null);
     const others = Array.isArray(state.folders?.other_journals) ? state.folders.other_journals : [];
-    const lockNoteId = lockedByContinuation && (journalPath || others.length > 0)
+    const lockNoteId = (lockedByContinuation || lockedByUnreadable) && (journalPath || others.length > 0)
       ? 'folder-change-lock-note'
       : null;
     const lockNote = lockNoteId
       ? el('p', {
           id: lockNoteId,
-          class: refusal ? 'error' : 'muted',
-          role: refusal ? 'alert' : null,
-          'data-folder-lock': 'continuation',
-        }, document.createTextNode(refusal?.message ?? (handoffID ? COPY.locationCopy.handoffChoice : COPY.locationCopy.continuationLock)))
+          class: (refusal || lockedByUnreadable) ? 'error' : 'muted',
+          role: (refusal || lockedByUnreadable) ? 'alert' : null,
+          'data-folder-lock': lockedByUnreadable ? 'continuation_unreadable' : 'continuation',
+        }, document.createTextNode(
+          lockedByUnreadable
+            ? COPY.locationCopy.continuationUnreadable
+            : (refusal?.message ?? (handoffID ? COPY.locationCopy.handoffChoice : COPY.locationCopy.continuationLock))
+        ))
       : null;
     const skip = handoffID && !refusal?.claimed ? el('div', { class: 'actions tight' },
       el('button', {
@@ -2308,7 +2327,11 @@ const panes = {
           on: {
             click: () => {
               if (!journalPath) return;
-              call('open', { target: 'folder', path: journalPath }).catch(() => {});
+              state.folderError = null;
+              call('open', { target: 'folder', path: journalPath }).catch(error => {
+                state.folderError = error?.message || COPY.locationCopy.shellOpenFailed;
+                render();
+              });
             }
           }
         }, COPY.showInExplorer)),
@@ -2420,7 +2443,7 @@ const panes = {
         el('button', { type: 'button', disabled: busy, on: { click: () => serviceAction('start') } }, COPY.start),
         el('button', { type: 'button', disabled: busy, on: { click: () => serviceAction('stop') } }, COPY.stop),
         el('button', { type: 'button', disabled: busy, on: { click: () => serviceAction('restart') } }, COPY.restart)),
-      info(COPY.health, key === 'running' ? COPY.healthy : (key === 'stopped' ? COPY.display.stopped : COPY.unknown)),
+      info(COPY.health, COPY.display[key] ?? COPY.unknown),
       el('pre', { class: 'about-block' }, about),
       el('button', { type: 'button', on: { click: async (event) => {
         const button = event.currentTarget;
@@ -2450,7 +2473,7 @@ const panes = {
     toggle.addEventListener('change', async () => {
       toggle.disabled = true;
       try {
-        state.status = await call('signIn', { on: toggle.checked });
+        applyStatus(await call('signIn', { on: toggle.checked }));
       } catch (error) {
         state.message = error.message;
       }
@@ -2509,6 +2532,7 @@ async function loadDevices() {
     state.devicesError = COPY.devicesLoadFailed;
   }
   state.network = network.status === 'fulfilled' ? network.value : null;
+  state.networkLoadFailed = network.status !== 'fulfilled';
   if (state.network?.open === true && state.network?.listening_on === 'local_network' && state.network?.bind_failed !== true) {
     state.networkError = null;
   }
@@ -2521,7 +2545,7 @@ function isPeerJournal(device) {
 
 function deviceName(device) {
   if (isPeerJournal(device)) return t('devices.peer');
-  const name = [device.display_label, device.device_label, device.observer_handle]
+  const name = [device.display_label, device.device_label]
     .map(value => String(value ?? '').trim()).find(Boolean);
   return name || COPY.unnamedDevice;
 }
@@ -2670,17 +2694,18 @@ async function setNetwork(open) {
 function renderDevices() {
   const body = [el('h1', {}, COPY.devicesTitle)];
   if (display() !== 'running') {
-    body.push(el('h2', {}, COPY.devicesNotRunningTitle), el('p', { class: 'muted' }, COPY.devicesNotRunningBody));
+    body.push(el('h2', {}, COPY.devicesNotRunningTitle), el('p', { class: 'muted' }, COPY.devicesNotRunningBody), message());
     return body;
   }
-  if (pairing.phase) return [...body, pairingPanel()];
+  if (pairing.phase) return [...body, message(), pairingPanel()];
   if (state.devicesError) {
     body.push(el('p', { class: 'error' }, state.devicesError),
-      el('button', { type: 'button', on: { click: loadDevices } }, COPY.tryAgain));
+      el('button', { type: 'button', on: { click: loadDevices } }, COPY.tryAgain),
+      message());
     return body;
   }
   if (state.devices == null) {
-    body.push(el('p', { class: 'muted' }, COPY.devicesLoading));
+    body.push(el('p', { class: 'muted' }, COPY.devicesLoading), message());
     return body;
   }
   const yours = sortedDevices(state.devices.filter(device => !isPeerJournal(device)));
@@ -2692,10 +2717,16 @@ function renderDevices() {
     if (rows.length) body.push(el('h2', {}, title), el('ul', { class: 'devices' }, rows.map(deviceRow)));
   }
   body.push(
+    message(),
     el('div', { class: 'actions' },
       el('button', { type: 'button', class: 'primary', on: { click: () => openPairing('device') } }, COPY.addDevice),
       el('button', { type: 'button', 'data-pairing': 'this-pc', on: { click: () => openPairing('this-pc') } }, COPY.pairThisPc)),
-    networkSection());
+    state.networkLoadFailed
+      ? el('section', { class: 'network' },
+          el('p', { class: 'error', role: 'alert' }, COPY.network.loadFailed),
+          el('div', { class: 'actions tight' },
+            el('button', { type: 'button', on: { click: loadDevices } }, COPY.tryAgain)))
+      : networkSection());
   return body;
 }
 
@@ -2704,7 +2735,7 @@ function renderDevices() {
 // One link at a time. `phase` is null while no link is open; `generation`
 // retires the answers to a link the owner has moved past.
 const pairing = { generation: 0, kind: null, phase: null, link: null, nonce: null, deadline: 0, copied: false,
-  relay: false, device: null, unpair: null };
+  relay: false, device: null, unpair: null, error: null };
 let pairingTimer = null;
 
 function stopPairingTimer() {
@@ -2716,7 +2747,7 @@ function closePairing() {
   stopPairingTimer();
   pairing.generation += 1;
   Object.assign(pairing, { kind: null, phase: null, link: null, nonce: null, copied: false,
-    relay: false, device: null, unpair: null });
+    relay: false, device: null, unpair: null, error: null });
 }
 
 function remainingSeconds() {
@@ -2727,7 +2758,7 @@ async function openPairing(kind) {
   stopPairingTimer();
   const generation = ++pairing.generation;
   Object.assign(pairing, { kind, phase: 'opening', link: null, nonce: null, copied: false,
-    relay: false, device: null, unpair: null });
+    relay: false, device: null, unpair: null, error: null });
   render(true);
   let material;
   try {
@@ -2736,6 +2767,7 @@ async function openPairing(kind) {
   } catch (error) {
     if (generation !== pairing.generation) return;
     pairing.phase = error.code === 'local_network_closed' ? 'network-closed' : 'failed';
+    pairing.error = typeof error?.message === 'string' && error.message.trim() ? error.message.trim() : null;
     render(true);
     return;
   }
@@ -2743,6 +2775,7 @@ async function openPairing(kind) {
   if (!material || typeof material.pair_link !== 'string' || !material.pair_link ||
       typeof material.nonce !== 'string' || !material.nonce || !(material.expires_in > 0)) {
     pairing.phase = 'failed';
+    pairing.error = null;
     render(true);
     return;
   }
@@ -2919,6 +2952,11 @@ function pairingPanel() {
   } else {
     put(panel,
       el('h2', {}, COPY.pairingFailedTitle),
+      pairing.error
+        ? el('details', { class: 'detail' },
+            el('summary', {}, COPY.whatHappened),
+            el('p', {}, pairing.error))
+        : null,
       el('div', { class: 'actions tight' },
         el('button', { type: 'button', on: { click: () => openPairing(pairing.kind) } }, COPY.tryAgain)));
   }
@@ -2981,11 +3019,22 @@ function renderUpdates() {
 
   const action = (label, act, primary) => el('button', {
     type: 'button', class: primary ? 'primary' : null,
-    on: { click: () => call('update', { action: act }).catch(() => {}) },
+    on: {
+      click: () => {
+        state.updateActionError = null;
+        call('update', { action: act }).catch(error => {
+          state.updateActionError = error?.message || u.actionFailed;
+          if (state.pane === 'updates') render();
+        });
+      }
+    },
   }, label);
 
   // 1. Installed version
   body.push(el('h2', {}, u.header(view.current ?? state.init?.app_version ?? '')));
+  if (state.updateActionError) {
+    body.push(el('p', { class: 'error', role: 'alert' }, state.updateActionError));
+  }
 
   // 2. Last completed check line in every phase including unavailable when last_checked_at is set
   if (view.last_checked_at || view.phase !== 'unavailable') {
@@ -3112,9 +3161,16 @@ function renderUpdates() {
       break;
   }
 
-  const prefs = (changes) => call('update', { action: 'prefs',
-    auto_check: view.auto_check, auto_download: view.auto_download, interval: view.interval, ...changes })
-    .then(next => { state.update = next; render(); });
+  const prefs = (changes) => {
+    state.updateActionError = null;
+    return call('update', { action: 'prefs',
+      auto_check: view.auto_check, auto_download: view.auto_download, interval: view.interval, ...changes })
+      .then(next => { state.update = next; render(); })
+      .catch(error => {
+        state.updateActionError = error?.message || u.actionFailed;
+        if (state.pane === 'updates') render();
+      });
+  };
   const autoCheck = el('input', { type: 'checkbox', checked: view.auto_check });
   autoCheck.addEventListener('change', () => prefs({ auto_check: autoCheck.checked }));
   const autoDownload = el('input', { type: 'checkbox', checked: view.auto_download });
@@ -3179,7 +3235,12 @@ function render(force = false) {
   if (display() === 'other-account') {
     pane.replaceChildren(
       el('h2', {}, document.createTextNode(COPY.otherAccountTitle)),
-      el('p', {}, document.createTextNode(COPY.otherAccountBody))
+      el('p', {}, document.createTextNode(COPY.otherAccountBody)),
+      el('div', { class: 'actions spaced' },
+        el('button', {
+          type: 'button',
+          on: { click: () => refreshStatus(true).catch(() => render()) },
+        }, document.createTextNode(COPY.tryAgain)))
     );
     return;
   }

@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on windows, the journal app now shows clearer messages instead of raw error codes or "unknown" status, explains why changing journals is locked when setup status can't be read, and reports errors from opening your folder, checking local network status, starting pairing, and using update actions or settings. on the command line, a few prompts and messages now use "activities view", "body view", and "computer profile".
 - Bluesky setup now stays in progress in the sources view if you leave before confirming, no longer links away to status from the confirmation step, and keeps expandable sections open while counts load.
 - an activity's story is less likely to tell an old command or message still showing on your screen, like an earlier exchange with an agent in a window you left open, as something new.
 - a command you type again, like a second `git pull`, now reads as new in your journal's summaries and activity stories even while the first one is still on screen. before, the second one could be passed over as something already showing.

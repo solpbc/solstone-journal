@@ -767,6 +767,18 @@
       "selector": null
     },
     {
+      "id": "journal.windows.error.journal.unexpected",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e756e6578706563746564",
+      "namespace": "journal.windows.error.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.error.mark.changed",
       "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e6d61726b2e6368616e676564",
       "namespace": "journal.windows.error.mark",
@@ -934,6 +946,18 @@
       "selector": null
     },
     {
+      "id": "journal.windows.error.setup.continuation.unreadable",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e2e756e7265616461626c65",
+      "namespace": "journal.windows.error.setup.continuation",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.error.setup.copy",
       "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079",
       "namespace": "journal.windows.error.setup",
@@ -1050,6 +1074,18 @@
       "selector": null
     },
     {
+      "id": "journal.windows.error.shell.open.failed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e2e6661696c6564",
+      "namespace": "journal.windows.error.shell.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.error.signin.open",
       "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e",
       "namespace": "journal.windows.error.signin",
@@ -1070,6 +1106,18 @@
       "selector": null
     },
     {
+      "id": "journal.windows.error.signin.open.failed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e2e6661696c6564",
+      "namespace": "journal.windows.error.signin.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.error.signin.write",
       "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465",
       "namespace": "journal.windows.error.signin",
@@ -1086,6 +1134,18 @@
           "max": null
         }
       ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.error.signin.write.failed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e77726974652e6661696c6564",
+      "namespace": "journal.windows.error.signin.write",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
       "protected_slots": [],
       "selector": null
     },
@@ -1201,6 +1261,18 @@
           "value": "\n"
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.error.window.open.generic",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e2e67656e65726963",
+      "namespace": "journal.windows.error.window.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {
@@ -1876,6 +1948,18 @@
       "id": "journal.windows.network.failed",
       "resource": "m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564",
       "namespace": "journal.windows.network",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.network.load.failed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6c6f61642e6661696c6564",
+      "namespace": "journal.windows.network.load",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -2681,6 +2765,42 @@
       "selector": null
     },
     {
+      "id": "journal.windows.setup.name.help",
+      "resource": "m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e68656c70",
+      "namespace": "journal.windows.setup.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.setup.name.label",
+      "resource": "m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6c6162656c",
+      "namespace": "journal.windows.setup.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.setup.name.placeholder",
+      "resource": "m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e706c616365686f6c646572",
+      "namespace": "journal.windows.setup.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.setup.on.this.pc",
       "resource": "m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063",
       "namespace": "journal.windows.setup.on.this",
@@ -3121,6 +3241,18 @@
       "id": "journal.windows.unnamed.device",
       "resource": "m6a6f75726e616c2e77696e646f77732e756e6e616d65642e646576696365",
       "namespace": "journal.windows.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.updates.action.failed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e757064617465732e616374696f6e2e6661696c6564",
+      "namespace": "journal.windows.updates.action",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

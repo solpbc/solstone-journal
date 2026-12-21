@@ -1,0 +1,16 @@
+{
+  "description": "Shown when writing or clearing the Windows startup registry entry fails.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 88,
+  "source_revision": "87141a565af1f263f68e9c7d5a7be0657cb2e3c1e9161961e31bdbbe6fd35788",
+  "risk": "routine",
+  "auto_merge": true
+}

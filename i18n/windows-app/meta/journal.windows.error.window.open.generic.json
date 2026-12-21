@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the Windows journal app fails to open its WebView window.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 160,
+  "source_revision": "0ff95f846818553a3a1fcf81f6a6dd383a59a873d911ed50487fff90f2e8f339",
+  "risk": "routine",
+  "auto_merge": true
+}

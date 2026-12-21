@@ -75,9 +75,10 @@ impl JournalChangeBlock {
 
     pub const fn error_key(self) -> &'static str {
         match self {
-            // Preserves existing backend refusal copy if a disabled-button race
-            // reaches `startNewJournal` or `switchJournal`.
-            Self::Continuation | Self::ContinuationUnreadable => "error.setup.continuation",
+            // Distinct unreadable copy so neither backend refusals nor the pane
+            // tell the owner to finish setup when the marker itself cannot be read.
+            Self::Continuation => "error.setup.continuation",
+            Self::ContinuationUnreadable => "error.setup.continuation.unreadable",
             Self::Busy => "error.operation.busy",
         }
     }
@@ -708,7 +709,7 @@ mod tests {
         );
         assert_eq!(
             JournalChangeBlock::ContinuationUnreadable.error_key(),
-            "error.setup.continuation"
+            "error.setup.continuation.unreadable"
         );
         assert_eq!(JournalChangeBlock::Busy.error_key(), "error.operation.busy");
     }

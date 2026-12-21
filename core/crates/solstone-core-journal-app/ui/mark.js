@@ -159,13 +159,6 @@ export function renderMarkCard(container, mark, confirmedLine, unavailable = fal
   container.setAttribute('role', known ? 'group' : 'img');
   container.classList.toggle('confirmed', Boolean(known && confirmedLine));
   container.append(chips, words);
-  if (known && mark.icon1.name && mark.icon2.name) {
-    const icons = [mark.icon1, mark.icon2].map(icon => `${icon.color.name} ${icon.name} ${icon.rot}°`);
-    const details = document.createElement('small');
-    details.textContent = [...icons, ...mark.words].join(' · ');
-    container.setAttribute('aria-label', details.textContent);
-    container.appendChild(details);
-  }
   if (known && confirmedLine) {
     const line = document.createElement('div');
     line.className = 'mark-confirmed';

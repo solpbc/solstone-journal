@@ -321,11 +321,12 @@ button.danger { border-color: var(--danger); color: var(--danger); }
   flex: none;
   background: var(--setup-footer);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   padding: 16px 32px;
   min-height: 64px;
-  gap: 16px;
+  gap: 12px 16px;
 }
 
 #firstrun[data-phase] h1 {
@@ -412,18 +413,22 @@ button.danger { border-color: var(--danger); color: var(--danger); }
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 1;
+  flex: 1 1 220px;
+  min-width: 0;
 }
 
 #firstrun[data-phase] .setup-download {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
   font-size: 13px;
 }
 
 #firstrun[data-phase] .setup-download-bar {
   width: 120px;
+  max-width: 100%;
+  flex: none;
   height: 6px;
   border-radius: 3px;
   background: var(--hairline-2);
@@ -433,6 +438,8 @@ button.danger { border-color: var(--danger); color: var(--danger); }
 
 #firstrun[data-phase] .setup-download-bar-indeterminate {
   width: 120px;
+  max-width: 100%;
+  flex: none;
   height: 6px;
   border-radius: 3px;
   background: var(--hairline-2);

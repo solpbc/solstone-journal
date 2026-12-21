@@ -3,12 +3,19 @@
 
 //! Render the journal's command-line catalog for the invoking process.
 
+#[cfg(not(pseudo_locale_cli))]
 #[allow(clippy::all, dead_code)]
 mod compiled {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../../i18n/generated/cli/rust/journal-cli/api.rs"
     ));
+}
+
+#[cfg(pseudo_locale_cli)]
+#[allow(clippy::all, dead_code)]
+mod compiled {
+    include!(concat!(env!("OUT_DIR"), "/pseudo_cli/api.rs"));
 }
 
 pub use compiled::Value;

@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the setup continuation marker cannot be read or parsed.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 320,
+  "source_revision": "d82a6bb3bf9df8a93f695d2b78093746b24e39ded2010978e2c87623e05578d8",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Shown on the devices pane when reading local network status fails.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 142,
+  "source_revision": "d47f52a7fa14014700d7151ae99ca236aa0e2058e30b6d7d798d083b4a4d8bf0",
+  "risk": "routine",
+  "auto_merge": true
+}

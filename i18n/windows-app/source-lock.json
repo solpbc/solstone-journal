@@ -3598,6 +3598,13 @@
       ]
     },
     {
+      "id": "journal.windows.error.journal.unexpected",
+      "source": "62f3e47ec8b43e31155bf8c44335dab621c1256c0ed793ce8d6146e207e31a21",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.windows.error.mark.changed",
       "source": "1b0dc4c463189a8ae095cca88ebb55f334cd35a005df9162a950ee4d09798b7c",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -4342,6 +4349,13 @@
       ]
     },
     {
+      "id": "journal.windows.error.setup.continuation.unreadable",
+      "source": "d82a6bb3bf9df8a93f695d2b78093746b24e39ded2010978e2c87623e05578d8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.windows.error.setup.copy",
       "source": "52550129cf9267a4840a340b771556e57ef994d1fb7c47b3693e9a000c05bd46",
       "contract": "cd8338c1064eb3d9bfc46b2711e69439e425fd8648ee88e9b2df7001e57ee8db",
@@ -4776,6 +4790,13 @@
       ]
     },
     {
+      "id": "journal.windows.error.shell.open.failed",
+      "source": "c5127f0c94969b322396738e0dc12388bb77f7edc6f939346775f222fc9ed44a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.windows.error.signin.open",
       "source": "40abbd58c815bbce6029fde6db3676e1bb85c3d364f1d37aea3103095a031c8e",
       "contract": "f34a86c3b8a58397e136925c927b65e2ae7f1390e616ef376e1496053ab028a5",
@@ -4838,6 +4859,13 @@
       ]
     },
     {
+      "id": "journal.windows.error.signin.open.failed",
+      "source": "ecee70a47bdd76e26db7a7392003f6c2c673301d6eca67785b7abeb1b35b8612",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.windows.error.signin.write",
       "source": "bcbe4b1502df97d574a878f5c96bf9ca667825e05f1a56025585c701ee3031c4",
       "contract": "7d8c7442699e328313d27e98a00057d33c61313c17bfa548519a32f4445f5a9d",
@@ -4898,6 +4926,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.windows.error.signin.write.failed",
+      "source": "87141a565af1f263f68e9c7d5a7be0657cb2e3c1e9161961e31bdbbe6fd35788",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.windows.error.status.missing",
@@ -5332,6 +5367,13 @@
           "protected": "f3d9ac8f045e6b6b50c6ec02dfbda32bc068ba045a991d32bf7c5c63cb60a62a"
         }
       ]
+    },
+    {
+      "id": "journal.windows.error.window.open.generic",
+      "source": "0ff95f846818553a3a1fcf81f6a6dd383a59a873d911ed50487fff90f2e8f339",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.windows.health",
@@ -8370,6 +8412,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.windows.network.load.failed",
+      "source": "d47f52a7fa14014700d7151ae99ca236aa0e2058e30b6d7d798d083b4a4d8bf0",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.windows.network.not.reachable",
@@ -12278,6 +12327,27 @@
       ]
     },
     {
+      "id": "journal.windows.setup.name.help",
+      "source": "04248e0813438cce890532bcd4f2780dc45d4a5f047271419f135d878e869cc2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.windows.setup.name.label",
+      "source": "7acf5e1022b630d252071045d74f8ac8fdf8f7c5ef9acfea9ef616de2cb80aa8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.windows.setup.name.placeholder",
+      "source": "d593157736fe98b3bc3e85cb43e159a11ec14280c5b39778553d33fd2d5ce46a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.windows.setup.on.this.pc",
       "source": "d3b8138c8f425cdf95ae23f742036f12483d854ab95fc621c00f39e6f8ac83ab",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -13147,7 +13217,7 @@
     },
     {
       "id": "journal.windows.size.bytes",
-      "source": "bc2e5705dece71530241af95d9f0d630246a7986fb0fcf20768055478f129946",
+      "source": "f810b6ce7332c5d227df042c99cabeb0af2b48dfd458838bbb28e53f055878b4",
       "contract": "b13a7cfe977efb192ccf75fd0753b985200c118e7b9ae49a9c3cf357de42b4c3",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -14322,6 +14392,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.windows.updates.action.failed",
+      "source": "c3c26e5ecc2aba019da6d4f29fb4d318bef42f30e7b33594244935ffcd4e1ab3",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.windows.updates.auto.check",

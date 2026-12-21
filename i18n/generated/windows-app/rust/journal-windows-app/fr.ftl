@@ -114,6 +114,8 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e6f66666c696e65 = le
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e726573706f6e7365 = ton journal a répondu { $status }
 
+m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e756e6578706563746564 = your journal didn't answer as expected. try again.
+
 m6a6f75726e616c2e77696e646f77732e6572726f722e6d61726b2e6368616e676564 = cette marque diffère de celle affichée
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e6f7065726174696f6e2e62757379 = une autre action est déjà en cours. attends qu’elle se termine, puis réessaie.
@@ -138,6 +140,8 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e616374696f6e73 = cette 
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e = termine la configuration dans l’app solstone avant de changer de journal.
 
+m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e2e756e7265616461626c65 = couldn't check app setup status, so you can't change journals right now. close and reopen the journal app to check again. if this stays locked, contact support.
+
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079 = JSON invalide du texte de configuration : { $error }
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e73657175656e6365 = le parcours de configuration initiale est indisponible dans cette version
@@ -152,9 +156,15 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e77616974 = la configura
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e = windows n’a pas pu ouvrir { $target }
 
+m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e2e6661696c6564 = couldn't open that folder.
+
 m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e = impossible d’ouvrir la liste d’ouverture de session (erreur windows { $opened })
 
+m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e2e6661696c6564 = couldn't open the sign-in list. try again.
+
 m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465 = impossible de modifier la liste d’ouverture de session (erreur windows { $result })
+
+m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e77726974652e6661696c6564 = couldn't change the sign-in list. try again.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e6d697373696e67 = le journal n’a donné aucun état
 
@@ -169,6 +179,8 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e63686f696365 = ch
 m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e756e617661696c61626c65 = la réflexion locale est indisponible sur cet appareil
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e = l’app journal n’a pas pu ouvrir sa fenêtre.{ "\u000a" }{ $reason }
+
+m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e2e67656e65726963 = the journal app couldn't open its window. restart the journal app and try again.
 
 m6a6f75726e616c2e77696e646f77732e6865616c7468 = état
 
@@ -267,6 +279,8 @@ m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c70 = l’ap
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c702e77696e646f7773 = l’app solstone sur ce PC peut toujours s’associer depuis ici. un autre appareil pourra aussi s’associer une fois ton réseau privé activé. pour associer un téléphone ou un autre ordinateur par ton propre réseau, ouvre-lui ton journal. windows peut alors te demander si journal peut utiliser le réseau. sur un compte standard, cette autorisation doit venir d’un administrateur.
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564 = impossible de modifier l’accès à ton journal pour les appareils de ton réseau. réessaie.
+
+m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6c6f61642e6661696c6564 = couldn't check whether your journal is open to devices on your network.
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6e6f742e726561636861626c65 = les appareils ne peuvent pas joindre ton journal pour l’instant.
 
@@ -394,6 +408,12 @@ m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e74657874 = réside 
 
 m6a6f75726e616c2e77696e646f77732e73657475702e6c6f63616c2e64657363 = les requêtes au modèle restent sur ce PC. le bouton "continuer" lance le téléchargement.
 
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e68656c70 = your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.
+
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6c6162656c = your name
+
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e706c616365686f6c646572 = first name, or what you go by
+
 m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063 = sur ce PC
 
 m6a6f75726e616c2e77696e646f77732e73657475702e726573746f72652e66726f6d2e6261636b7570 = restaurer depuis une sauvegarde
@@ -423,9 +443,8 @@ m6a6f75726e616c2e77696e646f77732e73686f772e696e2e6578706c6f726572 = afficher dan
 m6a6f75726e616c2e77696e646f77732e7369676e696e2e6661696c6564 = lancement à l’ouverture de session échoué
 
 m6a6f75726e616c2e77696e646f77732e73697a652e6279746573 = { $i18nCategory ->
-    [one] { NUMBER($quantity, useGrouping: 0) } octet
-    [many] { NUMBER($quantity, useGrouping: 0) } d’octets
-   *[other] { NUMBER($quantity, useGrouping: 0) } octets
+    [one] { NUMBER($quantity, useGrouping: 0) } byte
+   *[other] { NUMBER($quantity, useGrouping: 0) } bytes
 }
 
 m6a6f75726e616c2e77696e646f77732e73697a652e6762 = { $value } Go
@@ -463,6 +482,8 @@ m6a6f75726e616c2e77696e646f77732e7472792e616761696e = réessayer
 m6a6f75726e616c2e77696e646f77732e756e6b6e6f776e = inconnu
 
 m6a6f75726e616c2e77696e646f77732e756e6e616d65642e646576696365 = appareil sans nom
+
+m6a6f75726e616c2e77696e646f77732e757064617465732e616374696f6e2e6661696c6564 = couldn't complete that update action. try again.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e636865636b = vérifier les mises à jour automatiquement
 

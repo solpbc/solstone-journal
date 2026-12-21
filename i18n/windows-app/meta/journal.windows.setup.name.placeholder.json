@@ -1,0 +1,16 @@
+{
+  "description": "Fallback placeholder for the owner name field during setup when setup copy has not loaded it.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 58,
+  "source_revision": "d593157736fe98b3bc3e85cb43e159a11ec14280c5b39778553d33fd2d5ce46a",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -399,22 +399,30 @@ impl Convey {
         match response.status().as_u16() {
             300..=399 => Ok(InitProbe::Complete),
             200 => Ok(InitProbe::Incomplete),
-            status => Err(crate::i18n::strings(
-                "error.journal.response",
-                &[("status", &status.to_string())],
-            )),
+            status => {
+                log::warn!("journal /init probe returned unexpected HTTP status {status}");
+                Err(crate::i18n::text("error.journal.unexpected"))
+            }
         }
     }
 }
 
-/// The journal names a refusal for the owner in `detail` or `error`, and its
-/// kind in `reason_code`.
+/// The journal names a refusal for the owner in `error` (or legacy `detail`),
+/// and its kind in `reason_code`.
 fn refusal(status: u16, value: &Value) -> Refusal {
-    let message = ["detail", "error", "message"]
+    let message = ["error", "detail", "message"]
         .iter()
-        .find_map(|key| value.get(key).and_then(Value::as_str))
+        .find_map(|key| {
+            value
+                .get(key)
+                .and_then(Value::as_str)
+                .filter(|text| !text.trim().is_empty())
+        })
         .map_or_else(
-            || crate::i18n::strings("error.journal.response", &[("status", &status.to_string())]),
+            || {
+                log::warn!("journal refusal returned HTTP status {status} without message");
+                crate::i18n::text("error.journal.unexpected")
+            },
             str::to_owned,
         );
     Refusal {
@@ -458,10 +466,23 @@ mod tests {
         assert_eq!(closed.status, Some(409));
         assert_eq!(closed.reason_code.as_deref(), Some("local_network_closed"));
         assert_eq!(closed.message, "closed");
-        assert_eq!(
-            refusal(502, &json!(null)).message,
-            "your journal answered 502"
+        let paused = refusal(
+            403,
+            &json!({"reason_code": "paused", "error": "owner-safe message", "detail": ""}),
         );
+        assert_eq!(paused.message, "owner-safe message");
+        let preferred = refusal(
+            409,
+            &json!({"reason_code": "busy", "error": "owner message", "detail": "diagnostic detail"}),
+        );
+        assert_eq!(preferred.message, "owner message");
+        let fallback = refusal(502, &json!(null));
+        assert_eq!(fallback.status, Some(502));
+        assert_eq!(
+            fallback.message,
+            crate::i18n::text("error.journal.unexpected")
+        );
+        assert!(!fallback.message.contains("502"));
     }
 
     #[test]

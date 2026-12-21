@@ -1,0 +1,16 @@
+{
+  "description": "Fallback shown when opening the journal folder in File Explorer fails without a detailed message.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 52,
+  "source_revision": "c5127f0c94969b322396738e0dc12388bb77f7edc6f939346775f222fc9ed44a",
+  "risk": "routine",
+  "auto_merge": true
+}

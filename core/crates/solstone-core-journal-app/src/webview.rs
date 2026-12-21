@@ -331,7 +331,8 @@ fn webview_runtime_missing() -> String {
     crate::i18n::text("error.runtime.missing")
 }
 
-/// Any other reason the window could not be drawn, with Windows' own words.
+/// Any other reason the window could not be drawn. Details go to logs only.
 fn window_failed(reason: impl std::fmt::Debug) -> String {
-    crate::i18n::strings("error.window.open", &[("reason", &format!("{reason:?}"))])
+    log::error!("journal window could not open: {reason:?}");
+    crate::i18n::text("error.window.open.generic")
 }

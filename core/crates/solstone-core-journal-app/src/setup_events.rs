@@ -82,26 +82,17 @@ pub fn parse_doctor_failure_line(line: &str) -> Option<String> {
 fn execution_error_text(value: Option<&Value>) -> Option<String> {
     match value? {
         Value::Null => None,
-        Value::Object(obj) => {
-            let text = obj
-                .get("message")
-                .and_then(Value::as_str)
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .or_else(|| {
-                    obj.get("type")
-                        .and_then(Value::as_str)
-                        .map(str::trim)
-                        .filter(|s| !s.is_empty())
-                })
-                .unwrap_or("");
-            Some(text.to_owned())
-        }
+        Value::Object(obj) => obj
+            .get("message")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned),
         Value::String(text) => {
             let trimmed = text.trim();
             (!trimmed.is_empty()).then(|| trimmed.to_owned())
         }
-        other => Some(other.to_string()),
+        _ => None,
     }
 }
 
@@ -244,6 +235,18 @@ mod tests {
         assert_eq!(
             parse_doctor_failure_line(
                 r#"{"event":"check.completed","name":"writable","severity":"blocker","status":"ok","detail":"writable","fix":"","execution_error":null}"#
+            ),
+            None
+        );
+        assert_eq!(
+            parse_doctor_failure_line(
+                r#"{"event":"check.completed","name":"broken","severity":"blocker","status":"failed","detail":"","fix":"","execution_error":{"type":"InternalPanic","message":""}}"#
+            ),
+            None
+        );
+        assert_eq!(
+            parse_doctor_failure_line(
+                r#"{"event":"check.completed","name":"broken","severity":"blocker","status":"failed","detail":"","fix":"","execution_error":{"raw_code":500}}"#
             ),
             None
         );

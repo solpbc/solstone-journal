@@ -376,7 +376,7 @@ params = [
 [[entries]]
 path = ["speakers", "owner-ready"]
 kind = "command"
-help = "Check if owner voice detection should be surfaced to the user."
+help = "check if owner voice detection is ready to show."
 operation_id = "speakers.owner-ready"
 entry_type = "http"
 method = "POST"

@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the local journal returns an unreadable or unexpected HTTP status.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 100,
+  "source_revision": "62f3e47ec8b43e31155bf8c44335dab621c1256c0ed793ce8d6146e207e31a21",
+  "risk": "routine",
+  "auto_merge": true
+}

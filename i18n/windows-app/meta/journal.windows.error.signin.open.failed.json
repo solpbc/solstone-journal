@@ -1,0 +1,16 @@
+{
+  "description": "Shown when opening the Windows startup registry key fails.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 84,
+  "source_revision": "ecee70a47bdd76e26db7a7392003f6c2c673301d6eca67785b7abeb1b35b8612",
+  "risk": "routine",
+  "auto_merge": true
+}

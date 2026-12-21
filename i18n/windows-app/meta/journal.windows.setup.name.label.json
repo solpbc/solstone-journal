@@ -1,0 +1,16 @@
+{
+  "description": "Fallback label for the owner name field during setup when setup copy has not loaded it.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 29,
+  "source_revision": "7acf5e1022b630d252071045d74f8ac8fdf8f7c5ef9acfea9ef616de2cb80aa8",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -2621,7 +2621,7 @@ m6a6f75726e616c2e636c692e646f63746f722e73656e73652e64697370617463682e756e7265616
 
 m6a6f75726e616c2e636c692e646f63746f722e736572766963652e616273656e74 = no local journal service
 
-m6a6f75726e616c2e636c692e646f63746f722e736572766963652e636f6e666c6963742e7761726e696e67 = resolve the macOS supervisor topology warning before changing the journal service
+m6a6f75726e616c2e636c692e646f63746f722e736572766963652e636f6e666c6963742e7761726e696e67 = resolve the macos supervisor conflict warning before changing your journal
 
 m6a6f75726e616c2e636c692e646f63746f722e736572766963652e63726173682e6c697374 = crash-loop: { $services }
 
@@ -5396,8 +5396,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e61736b2e6d616b6
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e61736b2e756e6d757465 = your body facet is muted. turn it back on for your workouts, sleep and other body data?
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6d6f7665732e626f6479 = { $i18nCategory ->
-    [one] a yes can move up to 1 record already listed on the activities page, from { $from }.
-   *[other] a yes can move up to { $count } records already listed on the activities page, from { $from }.
+    [one] a yes can move up to 1 record already listed on the activities view, from { $from }.
+   *[other] a yes can move up to { $count } records already listed on the activities view, from { $from }.
 }
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6d6f7665732e737472617661 = { $i18nCategory ->
@@ -5405,9 +5405,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6d6f7665732e737
    *[other] a yes moves { $count } workouts already filed, from { $from }.
 }
 
-m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6e6f2e6d65616e732e626f6479 = if you say no, new workouts and sleep aren't listed on the activities page, and agents limited to some facets won't see them. search and the body app still show them.
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6e6f2e6d65616e732e626f6479 = if you say no, new workouts and sleep aren't listed on the activities view, and agents limited to some facets won't see them. search and the body view still show them.
 
-m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6e6f2e6d65616e732e737472617661 = if you say no, new workouts aren't listed on the activities page, no people or things come from them, and agents limited to some facets won't see them. search and the body app still show them.
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e6e6f2e6d65616e732e737472617661 = if you say no, new workouts aren't listed on the activities view, no people or things come from them, and agents limited to some facets won't see them. search and the body view still show them.
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e66616365742e70726f6d70742e796e = { $question } [y/n]
 
@@ -5900,8 +5900,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e73756d6d6172792e706
 m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e756e636f6e6669726d6564 = { $source } import saved to your journal, but it could not confirm the entries are ready to search; run it again
 
 m6a6f75726e616c2e636c692e696d706f727465722e73697a652e6c69737465642e6d6f766573 = { $i18nCategory ->
-    [one] 1 workout already listed on the activities page would move to this import's facet from { $from }
-   *[other] { $count } workouts already listed on the activities page would move to this import's facet from { $from }
+    [one] 1 workout already listed on the activities view would move to this import's facet from { $from }
+   *[other] { $count } workouts already listed on the activities view would move to this import's facet from { $from }
 }
 
 m6a6f75726e616c2e636c692e696d706f727465722e73697a652e7265636f7264696e67732e6163726f7373 = { $recordings } across { $days }
@@ -10501,7 +10501,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6c6
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6d657267652e6e616d6573 = Merge a speaker name variant into a canonical entity.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = Check if owner voice detection should be surfaced to the user.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = check if owner voice detection is ready to show.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e70726573656e6365 = Show who was around a discovered unknown voice cluster.
 
@@ -11186,11 +11186,11 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e726f6f74 = cann
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e6469726563746f72792e646f65732e6e6f742e686176652e707269766174652e6d6f6465 = storage directory does not have mode { "0700" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e6469726563746f72792e69732e6e6f742e6f776e65642e62792e7468652e63757272656e742e75736572 = storage directory is not owned by the current user
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e6469726563746f72792e69732e6e6f742e6f776e65642e62792e7468652e63757272656e742e75736572 = this installation can't be used from this computer profile.
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e66696c652e646f65732e6e6f742e686176652e707269766174652e6d6f6465 = storage file does not have mode { "0600" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e66696c652e69732e6e6f742e6f776e65642e62792e7468652e63757272656e742e75736572 = storage file is not owned by the current user
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6964656e746974792e73746f726167652e66696c652e69732e6e6f742e6f776e65642e62792e7468652e63757272656e742e75736572 = this installation can't be used from this computer profile.
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e696e7374616c6c2e646f6e65 = installed { $agent } { $skill } -> { $path }
 

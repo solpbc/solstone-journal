@@ -168,13 +168,14 @@ pub fn set_sign_in_launch(on: bool) -> Result<(), String> {
         )
     };
     if opened != 0 {
-        return Err(crate::i18n::strings(
-            "error.signin.open",
-            &[("opened", &opened.to_string())],
-        ));
+        log::warn!("opening sign-in registry key failed with windows error {opened}");
+        return Err(crate::i18n::text("error.signin.open.failed"));
     }
     let result = if on {
-        let exe = std::env::current_exe().map_err(|error| error.to_string())?;
+        let exe = std::env::current_exe().map_err(|error| {
+            log::warn!("resolving executable path for sign-in entry failed: {error}");
+            crate::i18n::text("error.signin.write.failed")
+        })?;
         let command = wide(format!("\"{}\" --sign-in", exe.display()));
         // SAFETY: `key` is open; the value bytes are the NUL-terminated UTF-16
         // command, and the length counts them in bytes.
@@ -200,10 +201,8 @@ pub fn set_sign_in_launch(on: bool) -> Result<(), String> {
     if result == 0 {
         Ok(())
     } else {
-        Err(crate::i18n::strings(
-            "error.signin.write",
-            &[("result", &result.to_string())],
-        ))
+        log::warn!("updating sign-in registry entry failed with windows error {result}");
+        Err(crate::i18n::text("error.signin.write.failed"))
     }
 }
 

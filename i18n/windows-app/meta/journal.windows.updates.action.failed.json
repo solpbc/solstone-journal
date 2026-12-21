@@ -1,0 +1,16 @@
+{
+  "description": "Shown on the updates pane when an update action or preference save fails.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 96,
+  "source_revision": "c3c26e5ecc2aba019da6d4f29fb4d318bef42f30e7b33594244935ffcd4e1ab3",
+  "risk": "routine",
+  "auto_merge": true
+}

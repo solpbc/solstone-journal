@@ -526,7 +526,7 @@ journal.cli.doctor.progress.check = { $seconds }s checking { $name }
 
 journal.cli.doctor.progress.hash = { $seconds }s verifying { $member }: { $hashed } of { $total } { $megabytes }
 
-journal.cli.doctor.service.conflict.warning = resolve the macOS supervisor topology warning before changing the journal service
+journal.cli.doctor.service.conflict.warning = resolve the macos supervisor conflict warning before changing your journal
 
 journal.cli.doctor.supervisor.conflict.repair = { $quantity ->
     [one] remove the foreign launcher targeting { $app_path }: { $commands }; then rerun { $doctor_command }
@@ -5234,11 +5234,11 @@ journal.cli.sol.skills.identity.root = cannot derive root token from { $path }: 
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = storage directory does not have mode { $mode }
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = storage directory is not owned by the current user
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = this installation can't be used from this computer profile.
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = storage file does not have mode { $mode }
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = storage file is not owned by the current user
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = this installation can't be used from this computer profile.
 
 journal.cli.sol.skills.install.done = installed { $agent } { $skill } -> { $path }
 
@@ -7756,7 +7756,7 @@ journal.cli.sol.help.command.speakers.link.import = Link an import participant n
 
 journal.cli.sol.help.command.speakers.merge.names = Merge a speaker name variant into a canonical entity.
 
-journal.cli.sol.help.command.speakers.owner.ready = Check if owner voice detection should be surfaced to the user.
+journal.cli.sol.help.command.speakers.owner.ready = check if owner voice detection is ready to show.
 
 journal.cli.sol.help.command.speakers.presence = Show who was around a discovered unknown voice cluster.
 
@@ -13139,8 +13139,8 @@ journal.cli.importer.size.recordings.across = { $recordings } across { $days }
 journal.cli.importer.size.skipped = { $count } skipped
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-    [one] 1 workout already listed on the activities page would move to this import's facet from { $from }
-   *[other] { $count } workouts already listed on the activities page would move to this import's facet from { $from }
+    [one] 1 workout already listed on the activities view would move to this import's facet from { $from }
+   *[other] { $count } workouts already listed on the activities view would move to this import's facet from { $from }
 }
 
 journal.cli.importer.force.day.notice = notice: this file dates to { $fresh }, and a previous import used { $stored }. this --force import will use { $planned }. existing segments are not moved.
@@ -13363,9 +13363,9 @@ journal.cli.importer.oura.connect.failed.callback = Oura's sign-in comes back to
 
 journal.cli.importer.oura.connect.failed.browser = a browser couldn't be opened here. run this at the journal's computer, not over a remote session.
 
-journal.cli.importer.body.facet.no.means.strava = if you say no, new workouts aren't listed on the activities page, no people or things come from them, and agents limited to some facets won't see them. search and the body app still show them.
+journal.cli.importer.body.facet.no.means.strava = if you say no, new workouts aren't listed on the activities view, no people or things come from them, and agents limited to some facets won't see them. search and the body view still show them.
 
-journal.cli.importer.body.facet.no.means.body = if you say no, new workouts and sleep aren't listed on the activities page, and agents limited to some facets won't see them. search and the body app still show them.
+journal.cli.importer.body.facet.no.means.body = if you say no, new workouts and sleep aren't listed on the activities view, and agents limited to some facets won't see them. search and the body view still show them.
 
 journal.cli.importer.body.facet.ask.existing = file your workouts, sleep and other body data under the facet you named { $facet }?
 
@@ -13379,8 +13379,8 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
 }
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-    [one] a yes can move up to 1 record already listed on the activities page, from { $from }.
-   *[other] a yes can move up to { $count } records already listed on the activities page, from { $from }.
+    [one] a yes can move up to 1 record already listed on the activities view, from { $from }.
+   *[other] a yes can move up to { $count } records already listed on the activities view, from { $from }.
 }
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]

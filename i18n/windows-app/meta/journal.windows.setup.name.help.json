@@ -1,0 +1,16 @@
+{
+  "description": "Fallback help line for the owner name field during setup when setup copy has not loaded it.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 250,
+  "source_revision": "04248e0813438cce890532bcd4f2780dc45d4a5f047271419f135d878e869cc2",
+  "risk": "routine",
+  "auto_merge": true
+}
