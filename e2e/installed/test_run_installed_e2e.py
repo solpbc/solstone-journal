@@ -665,6 +665,62 @@ class InstalledE2ETests(unittest.TestCase):
             self.assertIn("make check-installed-e2e-unit", proc.stdout)
             self.assertIn("run_installed_e2e.py", proc.stdout)
 
+    def test_changed_area_commands_includes_crates_whose_tests_read_the_changed_crate(self) -> None:
+        script = REPO_ROOT / "scripts/changed_area_commands.sh"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            env = {
+                key: value for key, value in os.environ.items() if key != "HOPPER_LID"
+            }
+            env.update(
+                {
+                    "GIT_AUTHOR_NAME": "Test",
+                    "GIT_AUTHOR_EMAIL": "test@example.com",
+                    "GIT_COMMITTER_NAME": "Test",
+                    "GIT_COMMITTER_EMAIL": "test@example.com",
+                }
+            )
+            crates = root / "core/crates"
+            for name in ("page-web", "shell", "unrelated"):
+                (crates / name).mkdir(parents=True)
+                (crates / name / "Cargo.toml").write_text(f'[package]\nname = "{name}"\n', encoding="utf-8")
+            (crates / "page-web/assets").mkdir()
+            (crates / "page-web/assets/workspace.html").write_text("<main></main>\n", encoding="utf-8")
+            (crates / "shell/tests").mkdir()
+            (crates / "shell/tests/page_dom.js").write_text(
+                "const html = read(path.join(crateDir, '../page-web/assets/workspace.html'));\n",
+                encoding="utf-8",
+            )
+            subprocess.run(["git", "-C", str(root), "init", "-q", "-b", "main"], env=env, check=True)
+            subprocess.run(["git", "-C", str(root), "add", "."], env=env, check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "init"], env=env, check=True)
+            base_sha = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            subprocess.run(
+                ["git", "-C", str(root), "update-ref", "refs/remotes/origin/main", base_sha],
+                check=True,
+            )
+            (crates / "page-web/assets/workspace.html").write_text("<main><p></p></main>\n", encoding="utf-8")
+            proc = subprocess.run(
+                ["sh", str(script)],
+                cwd=root,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            ci_full = [line for line in proc.stdout.splitlines() if "make ci-full PACKAGES=" in line]
+            self.assertEqual(len(ci_full), 1, proc.stdout)
+            packages = ci_full[0].split('PACKAGES="', 1)[1].split('"', 1)[0].split(",")
+            self.assertIn("page-web", packages)
+            self.assertIn("shell", packages)
+            self.assertNotIn("unrelated", packages)
+
     def test_security_and_correctness_regressions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

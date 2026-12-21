@@ -53,7 +53,24 @@ case " $packages " in
 	;;
 esac
 
-consumers="$payload_consumers$sense_consumers"
+# A test in one crate can read another crate's files by relative path: the
+# convey-shell DOM harnesses read the *-web crates' assets, and a few Rust tests
+# include_str! a sibling's sources. A change to the read crate owes the reader's
+# suites, which a list of touched crates alone never names.
+reader_consumers=""
+for package in $packages; do
+	readers=$(git grep --untracked -l -F "../$package/" -- 'core/crates/*/tests/*' 2>/dev/null \
+		| sed -n 's#^core/crates/\([^/]*\)/tests/.*#\1#p' | sort -u)
+	for reader in $readers; do
+		[ -f "core/crates/$reader/Cargo.toml" ] || continue
+		case " $packages$payload_consumers$sense_consumers$reader_consumers " in
+		*" $reader "*) ;;
+		*) reader_consumers="$reader_consumers $reader" ;;
+		esac
+	done
+done
+
+consumers="$payload_consumers$sense_consumers$reader_consumers"
 
 # A moved platform gate (#[cfg(windows)], cfg!(unix), target_os, ...) in a shared
 # crate changes what other targets compile, and make ci builds only this host's.
@@ -94,6 +111,7 @@ if [ -n "$packages$consumers" ]; then
 	say "Changed-area commands for the packages this tree changes against origin/main (make ci ran none of these):"
 	[ -n "$payload_consumers" ] && say "  (payload or fixture files changed, so the served-byte contract packages are included:$payload_consumers)"
 	[ -n "$sense_consumers" ] && say "  (solstone-core-processing-record changed, so its Sense dispatch/reentry consumer is included:$sense_consumers)"
+	[ -n "$reader_consumers" ] && say "  (tests in other crates read files from the changed packages, so their packages are included:$reader_consumers)"
 	[ -n "$packages" ] && say "  cargo clippy --manifest-path core/Cargo.toml$(for p in $packages; do printf ' -p %s' "$p"; done)${features:+ --features $features} --all-targets --locked -- -D warnings"
 	case " $packages " in
 	*" solstone-core-repository-contracts "*) suites="$packages$consumers" ;;
