@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.117 (build 170)] - 2026-12-21
+
+### Changed
+
+- updated the bundled journal to [2.0.117](https://solstone.app/releases#v2.0.117) →
+
 ### Fixed
 
-- setup, settings, and the journal menu now show plain messages instead of internal details when links fail to open, the journal refuses to start or save setup steps, or Terminal cannot open.
-- devices now labels connection networks consistently, omits unknown network codes, and shows a general retry message when the list cannot load without a specific error.
+- setup, settings, and the journal menu now show clearer messages when the journal can't start, a setup step can't be saved, or Terminal can't open, and say so when a link won't open.
+- the devices list now says "this mac" or "local network" instead of a raw network word, leaves the network out when it doesn't recognize it, and shows a general retry message when the list can't load without a specific error.
 - pairing errors no longer repeat the same heading twice.
 
 ## [2.0.116 (build 169)] - 2026-12-20
