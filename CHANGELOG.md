@@ -8,7 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- your journal now finds every message when it scans email on some mail servers, such as Stalwart, so you can choose from all of them. before, a scan of such an account found only one message while saying it was complete, and that message could show one email's subject with another's body. if your journal already scanned such an account, it scans it again on its own after this update, and the emails you chose come into your journal, each with its own body. an email already in your journal stays as it is, so one showing another email's body stays beside the correct copy. thanks @dvanduzer for the report (#439).
+- your journal now finds every message when it scans email on some mail servers, such as Stalwart, so you can choose from all of them. before, a scan of such an account found only one message while saying it was complete, and that message could show one email's subject with another's body. if your journal already scanned such an account, it scans it again on its own after this update, and the emails you chose come into your journal, each with its own body. your journal doesn't repair an email it already shows with another email's body. thanks @dvanduzer for the report (#439).
 
 ## [2.0.117] - 2026-12-21
 
