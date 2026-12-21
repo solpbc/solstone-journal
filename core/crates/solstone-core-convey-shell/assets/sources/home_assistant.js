@@ -13,7 +13,7 @@
     const doc = global.document;
     const make = (tag, cls, content, attrs) => frame.text(doc, tag, cls, content, attrs);
     let disposed = false;
-    let timer, attempt, native, reported = false;
+    let timer, attempt, native, nativeAttempt = null, reported = false;
     const ended = () => disposed || ctx.disposed;
     const schedule = (fn, ms) => (typeof ctx.setTimeout === 'function' ? ctx.setTimeout(fn, ms) : global.setTimeout(fn, ms));
     const unschedule = id => {
@@ -73,19 +73,19 @@
       button(parent, 'cancel', async () => {
         native?.abort();
         const pending = attempt;
-        attempt = null;
-        unschedule(timer);
-        timer = 0;
         if (pending) {
           try {
             await request('cancel', { attempt: pending });
           } catch (err) {
             if (err && err.message !== 'cancelled') {
-              attempt = pending;
               throw err;
             }
           }
         }
+        attempt = null;
+        nativeAttempt = null;
+        unschedule(timer);
+        timer = 0;
         if (!ended()) await load();
       });
     }
@@ -201,22 +201,29 @@
                   throw new Error('cancelled');
                 }
                 attempt = data.attempt;
+                nativeAttempt = data.attempt;
                 return { authorizeUrl: data.url, expectedState: data.expectedState, attemptId: attempt };
               },
-              finish: ({ attemptId, callbackUrl }) => request('return', { attempt: attemptId, callback: callbackUrl }),
+              finish: async ({ attemptId, callbackUrl }) => {
+                const res = await request('return', { attempt: attemptId, callback: callbackUrl });
+                nativeAttempt = null;
+                return res;
+              },
             });
             if (ended() || controller.signal.aborted) return;
             if (result.ok) {
+              nativeAttempt = null;
               const state = await request('progress', { attempt });
               if (!ended() && state.state === 'choose') choose(state, existing);
               return;
             }
             if (attempt) {
+              nativeAttempt = null;
               await request('cancel', { attempt });
               attempt = null;
             }
             if (result.outcome === 'cancelled') return;
-          } finally { native = null; }
+          } finally { native = null; nativeAttempt = null; }
         }
         const data = await request('start', params);
         if (!ended()) wait(data, existing);
@@ -309,9 +316,14 @@
     load();
     return { dispose() {
       disposed = true;
+      const pendingNative = nativeAttempt;
+      nativeAttempt = null;
       native?.abort();
       unschedule(timer);
       timer = 0;
+      if (pendingNative) {
+        request('cancel', { attempt: pendingNative }).catch(() => {});
+      }
     } };
   }
   global.SolSelectiveSync.registerDetail('home-assistant', { mount });

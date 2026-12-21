@@ -258,16 +258,22 @@
       }
     }
 
-    async function loadFacetOffer() {
+    function renderedFacetOffer(body) {
+      const offer = body && body.offer;
+      if (offer && typeof offer.state === 'string' && offer.state.startsWith('ask_')) {
+        return offer;
+      }
+      return null;
+    }
+
+    async function loadFacetOffer(forcePaint) {
       const res = await apiRequest(BODY_FACET_API, 'GET');
       if (ended() || !res) return;
-      const prevSig = JSON.stringify(state.facetOffer && state.facetOffer.offer ? state.facetOffer.offer : null);
+      const prevSig = JSON.stringify(renderedFacetOffer(state.facetOffer));
       state.facetOffer = (res.ok && res.body && res.body.offer) ? res.body : null;
-      const nextSig = JSON.stringify(state.facetOffer && state.facetOffer.offer ? state.facetOffer.offer : null);
+      const nextSig = JSON.stringify(renderedFacetOffer(state.facetOffer));
       state.lastKey = snapshotKey(state.data, state.facetOffer);
-      const nextState = state.facetOffer && state.facetOffer.offer && state.facetOffer.offer.state;
-      const showNext = typeof nextState === 'string' && nextState.startsWith('ask_');
-      if (prevSig === nextSig && !showNext) return;
+      if (!forcePaint && prevSig === nextSig) return;
       if (state.activeModal) {
         state.paintDeferred = true;
       } else {
@@ -297,7 +303,7 @@
           || (state.facetOffer && state.facetOffer.copy && state.facetOffer.copy.answer_failed)
           || t('journal.window.import.body.facet.shared.answer.failed');
         if (res.status === 409 && reasonCode === 'body_facet_offer_changed') {
-          await loadFacetOffer();
+          await loadFacetOffer(true);
           return;
         }
         paint();

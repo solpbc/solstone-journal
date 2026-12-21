@@ -5,7 +5,6 @@
   'use strict';
   const endpoint = '/app/settings/api/lunchmoney';
   const developersUrl = 'https://my.lunchmoney.app/developers';
-  const HEALTH_HREF = '/app/health/';
   const ESTIMATE_POLL_MS = 400;
   const SYNC_POLL_MS = 1500;
   const KNOWN_ERRORS = ['token', 'selection', 'changed', 'limited', 'timeout', 'expired'];
@@ -40,6 +39,7 @@
     let syncPollTimer = 0;
     let lastBadgeSig = null;
     let lastListKey = '';
+    let listSyncing = false;
 
     const ended = () => disposed || ctx.disposed;
     const schedule = (fn, ms) => (typeof ctx.setTimeout === 'function' ? ctx.setTimeout(fn, ms) : global.setTimeout(fn, ms));
@@ -58,24 +58,6 @@
       unschedule(syncPollTimer);
       syncPollTimer = 0;
       pollSeq += 1;
-    }
-
-    function cancelSetupSession() {
-      clearEstimateTimer();
-      estimatingActive = false;
-      activeEstimateJobId = null;
-      if (session && session.attempt) {
-        const attempt = session.attempt;
-        session = null;
-        ctx.fetch(endpoint, {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'setup_cancel', attempt }),
-        }).catch(() => {});
-      } else {
-        session = null;
-      }
     }
 
     function cancelInflightEstimate() {
@@ -200,6 +182,7 @@
 
     function setup(body, back, expectedBudget, initialError) {
       clearSyncTimer();
+      listSyncing = false;
       cancelInflightEstimate();
       session = null;
       view = 'setup';
@@ -271,6 +254,7 @@
     function choose(initialError) {
       if (!session) { load(); return; }
       clearSyncTimer();
+      listSyncing = false;
       clearEstimateTimer();
       estimatingActive = false;
       view = 'choose';
@@ -328,6 +312,7 @@
     function mountEstimatingView(initialProgress, resumedJobId) {
       if (!session) { load(); return; }
       clearSyncTimer();
+      listSyncing = false;
       clearEstimateTimer();
       view = 'estimating';
       navSeq += 1;
@@ -593,15 +578,15 @@
 
     function scheduleSyncPoll() {
       clearSyncTimer();
-      if (ended() || view !== 'list' || doc.visibilityState === 'hidden') return;
+      if (ended() || view !== 'list' || !listSyncing || doc.visibilityState === 'hidden') return;
       const seq = navSeq;
       const pSeq = pollSeq;
       syncPollTimer = schedule(async () => {
         syncPollTimer = 0;
-        if (ended() || view !== 'list' || seq !== navSeq || pSeq !== pollSeq || doc.visibilityState === 'hidden') return;
+        if (ended() || view !== 'list' || !listSyncing || seq !== navSeq || pSeq !== pollSeq || doc.visibilityState === 'hidden') return;
         try {
           const data = await request();
-          if (ended() || view !== 'list' || seq !== navSeq || pSeq !== pollSeq) return;
+          if (ended() || view !== 'list' || !listSyncing || seq !== navSeq || pSeq !== pollSeq) return;
           const nextKey = JSON.stringify(data);
           if (nextKey !== lastListKey) {
             renderList(data);
@@ -609,7 +594,7 @@
             scheduleSyncPoll();
           }
         } catch (_) {
-          if (!ended() && view === 'list' && seq === navSeq && pSeq === pollSeq) scheduleSyncPoll();
+          if (!ended() && view === 'list' && listSyncing && seq === navSeq && pSeq === pollSeq) scheduleSyncPoll();
         }
       }, SYNC_POLL_MS);
     }
@@ -622,6 +607,7 @@
       const budgets = Array.isArray(data && data.budgets) ? data.budgets : [];
       const active = budgets.filter(b => b.connected);
       const anySyncing = active.some(b => !b.paused && b.syncing);
+      listSyncing = anySyncing;
       const anyIncomplete = active.some(b => !b.paused && !b.error && b.backfill_incomplete);
       const pageState = !active.length ? 'ready_to_set_up'
         : active.every(b => b.paused) ? 'paused'
@@ -651,6 +637,7 @@
 
     async function load(error) {
       clearSyncTimer();
+      listSyncing = false;
       clearEstimateTimer();
       estimatingActive = false;
       activeEstimateJobId = null;
@@ -697,7 +684,7 @@
         if (ended()) return;
         if (doc.visibilityState === 'hidden') {
           clearSyncTimer();
-        } else if (view === 'list') {
+        } else if (view === 'list' && listSyncing) {
           scheduleSyncPoll();
         }
       });

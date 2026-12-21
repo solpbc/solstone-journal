@@ -455,5 +455,49 @@ module.exports = async function garminSourceCases(manifestDir) {
     h.dispose();
   });
 
+  await test('declined facet offer skips DOM rebuild, and async ask_* facet offer defers while disconnect modal is open', async () => {
+    let releaseDeclined;
+    const declinedGate = new Promise((resolve) => { releaseDeclined = resolve; });
+    const hDeclined = makeHarness(manifestDir, async (url) => {
+      if (url === GARMIN_FACET) {
+        await declinedGate;
+        return { status: 200, body: { offer: { state: 'declined', facet: null } } };
+      }
+      return { status: 200, body: { ...GARMIN_BASE, connected: true, last_sync: '2026-11-25T21:00:00Z', days_covered: 4 } };
+    });
+    await hDeclined.settle();
+    const checkBtn = hDeclined.root.querySelector('[data-garmin-action="check"]');
+    assert.notStrictEqual(checkBtn, null);
+    releaseDeclined();
+    await hDeclined.settle();
+    assert.strictEqual(
+      hDeclined.root.querySelector('[data-garmin-action="check"]'),
+      checkBtn,
+      'declined facet offer does not rebuild DOM unnecessarily',
+    );
+    hDeclined.dispose();
+
+    let releaseAsk;
+    const askGate = new Promise((resolve) => { releaseAsk = resolve; });
+    const hAsk = makeHarness(manifestDir, async (url) => {
+      if (url === GARMIN_FACET) {
+        await askGate;
+        return { status: 200, body: { offer: { state: 'ask_use_body', facet: 'body' }, facets: [{ name: 'body', title: 'Body' }], copy: { heading: 'Body facet', ask_use_body: 'Use Body?' } } };
+      }
+      return { status: 200, body: { ...GARMIN_BASE, connected: true, last_sync: '2026-11-25T21:00:00Z', days_covered: 4 } };
+    });
+    await hAsk.settle();
+    hAsk.root.querySelector('[data-garmin-action="disconnect"]').click();
+    await hAsk.settle();
+    assert.notStrictEqual(hAsk.root.querySelector('[data-modal="disconnect-garmin"]'), null);
+    releaseAsk();
+    await hAsk.settle();
+    assert.notStrictEqual(hAsk.root.querySelector('[data-modal="disconnect-garmin"]'), null, 'ask_* facet offer resolving while modal is open does not clobber modal');
+    hAsk.root.querySelector('[data-modal="disconnect-garmin"]').querySelector('[data-modal-cancel]').click();
+    await hAsk.settle();
+    assert.notStrictEqual(hAsk.root.querySelector('[data-garmin-facet-offer]'), null, 'deferred ask_* facet offer renders after modal cancel');
+    hAsk.dispose();
+  });
+
   return cases;
 };

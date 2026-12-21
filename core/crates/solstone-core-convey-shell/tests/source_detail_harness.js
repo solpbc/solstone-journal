@@ -165,6 +165,6 @@ module.exports = function makeHarness(manifestDir, handler, detailName, script) 
     t: (k, a) => win.JournalI18n.render(k, a || []),
     badgeRefreshes: () => badgeRefreshes,
     async settle() { for (let i = 0; i < 8; i += 1) await new Promise((r) => setImmediate(r)); },
-    dispose() { disposed = true; mounted.dispose(); },
+    dispose() { mounted.dispose(); disposed = true; },
   };
 };

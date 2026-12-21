@@ -1319,6 +1319,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
           body: baseSnap({
             state: 'on',
             substate: 'bringing_in',
+            selection_revision: pollCount >= 3 ? 2 : 1,
             counts: { selected: 20, received: pollCount >= 3 ? 12 : 8, in_journal: pollCount >= 3 ? 12 : 8, waiting_on_device: 8, left_out: 2, left_out_reasons: { videos: 2 } },
             dashboard: { chosen_range: '1y', reviewable_counts: { undated: 0, uncertain: 0, left_out: 2 } },
           }),
@@ -1366,9 +1367,11 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     t2.fn();
     await settle();
     assert.notStrictEqual(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'changed 2s poll does not destroy open modal');
+    assert.strictEqual(bringingReviewCalls, 1, 'review reload deferred while modal is open');
     hBring.root.querySelector('[data-modal="turn-off-folder-photos"] [data-modal-cancel]').click();
-    await flush();
+    await settle();
     assert.strictEqual(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]'), null);
+    assert.strictEqual(bringingReviewCalls, 2, 'deferred selection_revision review reload flushes on modal cancel');
     assert.strictEqual(hBring.root.querySelector('[data-fold-id="left-out"]').hasAttribute('open'), true, 'left-out fold survives deferred repaint');
 
     // Visibility hidden pauses polling; visible re-arms polling.

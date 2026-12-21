@@ -409,10 +409,9 @@ pub async fn cancel_sign_in(locale: &str, root: PathBuf, basis: AccessBasis) -> 
 }
 
 pub async fn disconnect(locale: &str, root: PathBuf, basis: AccessBasis) -> Response {
-    let Some(owner) = owner_for(basis) else {
+    if owner_for(basis).is_none() {
         return owner_required_response(locale);
-    };
-    let _ = plaud::cancel_active_attempt_for(&root, owner.as_deref());
+    }
     match tokio::task::spawn_blocking(move || plaud::disconnect(&root)).await {
         Ok(Ok(result)) => json_response(json!({
             "success": true,

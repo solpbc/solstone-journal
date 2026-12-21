@@ -78,11 +78,11 @@ struct Service {
 }
 
 pub fn needs_attention(root: &std::path::Path) -> bool {
-    OURA_AVAILABLE && catalog_status(root).state == crate::CatalogSyncState::Attention
+    OURA_AVAILABLE && disk_catalog_status(root).state == crate::CatalogSyncState::Attention
 }
 
-pub fn catalog_status(root: &std::path::Path) -> crate::CatalogSyncStatus {
-    let base = match connection_status(root) {
+fn disk_catalog_status(root: &std::path::Path) -> crate::CatalogSyncStatus {
+    match connection_status(root) {
         Ok((_, true)) => match read_sync_attention(root) {
             Ok(Some(code)) => crate::CatalogSyncStatus {
                 state: crate::CatalogSyncState::Attention,
@@ -114,7 +114,11 @@ pub fn catalog_status(root: &std::path::Path) -> crate::CatalogSyncStatus {
             state: crate::CatalogSyncState::Available,
             attention_code: None,
         },
-    };
+    }
+}
+
+pub fn catalog_status(root: &std::path::Path) -> crate::CatalogSyncStatus {
+    let base = disk_catalog_status(root);
     if base.state != crate::CatalogSyncState::Attention && has_live_pending(root) {
         return crate::CatalogSyncStatus {
             state: crate::CatalogSyncState::SettingUp,
@@ -312,13 +316,16 @@ async fn finish(
     Json(input): Json<Finish>,
 ) -> Response {
     run(move || {
-        let mut slot = service.pending.lock().map_err(|_| storage())?;
-        let pending = current(&slot, basis, &id)?;
-        let result = pending
-            .authorization
-            .callback_code(&input.callback_url)
-            .ok_or((StatusCode::BAD_REQUEST, "invalid_callback"))?;
-        let pending = slot.take().ok_or((StatusCode::NOT_FOUND, "attempt_gone"))?;
+        let (pending, result) = {
+            let mut slot = service.pending.lock().map_err(|_| storage())?;
+            let pending = current(&slot, basis, &id)?;
+            let result = pending
+                .authorization
+                .callback_code(&input.callback_url)
+                .ok_or((StatusCode::BAD_REQUEST, "invalid_callback"))?;
+            let pending = slot.take().ok_or((StatusCode::NOT_FOUND, "attempt_gone"))?;
+            (pending, result)
+        };
         let code = result.map_err(|e| (StatusCode::BAD_REQUEST, e.stage()))?;
         pending
             .authorization
@@ -349,8 +356,10 @@ async fn disconnect(
 ) -> Response {
     run(move || {
         owner(basis)?;
-        let mut slot = service.pending.lock().map_err(|_| storage())?;
-        *slot = None;
+        {
+            let mut slot = service.pending.lock().map_err(|_| storage())?;
+            *slot = None;
+        }
         disconnect_oura(&service.root).map_err(|_| storage())?;
         Ok(json!({"connected":false}))
     })

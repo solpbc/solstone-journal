@@ -243,6 +243,7 @@
         reviewCollapsedOpen: false,
         reviewFeedback: '',
         reviewBusyId: '',
+        reviewReloadDeferred: false,
         // Request generation, polling, folds & modal
         reqGen: 0,
         reviewReqGen: 0,
@@ -453,7 +454,8 @@
       const gen = ++s.reviewReqGen;
       s.reviewLoading = true;
       if (resetLimit) s.reviewVisibleCount = REVIEW_PAGE_SIZE;
-      paint();
+      if (s.activeModal) s.paintDeferred = true;
+      else paint();
       const res = await apiRequest(reviewUrl(bucket), 'GET');
       if (ended() || state !== s || !res || gen !== s.reviewReqGen) return;
       s.reviewLoading = false;
@@ -463,7 +465,8 @@
       } else {
         s.reviewItems = [];
       }
-      paint();
+      if (s.activeModal) s.paintDeferred = true;
+      else paint();
     }
 
     function syncReviewState(snap, forceReload) {
@@ -540,7 +543,10 @@
       const revChanged = Boolean(opts && opts.forceReviewReload)
         || (snap && snap.selection_revision !== prevRev);
       if (!state.activeModal) {
+        state.reviewReloadDeferred = false;
         syncReviewState(snap, revChanged);
+      } else if (revChanged) {
+        state.reviewReloadDeferred = true;
       }
       if (focusChooseRange && !state.activeModal) {
         const rangeInput = root.querySelector('input[name="folder-photos-range"]:checked')
@@ -741,7 +747,11 @@
         onCancel: () => {
           if (ended() || state !== s) return;
           if (s.activeModal === modal) s.activeModal = null;
+          const reloadReview = s.reviewReloadDeferred;
+          s.reviewReloadDeferred = false;
+          s.paintDeferred = false;
           paint();
+          if (s.snap) syncReviewState(s.snap, reloadReview);
         },
         onConfirm: async (close) => {
           if (ended() || state !== s) {
@@ -791,8 +801,10 @@
         onCancel: () => {
           if (ended() || state !== s) return;
           if (s.activeModal === modal) s.activeModal = null;
+          const reloadReview = s.reviewReloadDeferred;
+          s.reviewReloadDeferred = false;
           flushDeferredPaint();
-          if (s.snap) syncReviewState(s.snap, false);
+          if (s.snap) syncReviewState(s.snap, reloadReview);
         },
         onConfirm: async (close) => {
           if (ended() || state !== s) {

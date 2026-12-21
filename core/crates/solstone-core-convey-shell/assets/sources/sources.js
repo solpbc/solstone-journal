@@ -1781,7 +1781,7 @@
     });
   }
 
-  function paintPlaudRow(doc, plaudEntry, opts) {
+  function paintPlaudRow(doc, plaudEntry, opts, catalogPlaudStatus) {
     if (isPending(plaudEntry)) {
       return paintLoadingSyncRow(doc, 'plaud', COPY.plaud, t('journal.window.sources.syncs.action.open', [['source', COPY.plaud]]), PLAUD_HREF);
     }
@@ -1819,10 +1819,11 @@
       });
     }
 
-    if (!data.connected && data.pending_setup && data.pending_setup.attempt_id) {
+    if ((data.pending_setup && data.pending_setup.attempt_id) || catalogPlaudStatus === 'setting_up') {
       return f.renderSyncRow(doc, {
         id: 'plaud',
         name: COPY.plaud,
+        subtitle,
         state: 'setting_up',
         statusText: t('journal.window.settings.plaud.signin.waiting'),
         actionLabel: t('journal.window.sources.syncs.action.open', [['source', COPY.plaud]]),
@@ -2149,11 +2150,12 @@
           .map((sync) => String(sync.slug).toLowerCase())
         : [],
     );
+    const catalogPlaud = catalog?.body?.syncs?.find((source) => source && source.slug === 'plaud');
     const candidates = [
       paintPhotosRow(doc, photosEntry, opts),
       paintEmailRow(doc, emailEntry, opts),
       paintGranolaRow(doc, granolaEntry, opts),
-      paintPlaudRow(doc, plaudEntry, opts),
+      paintPlaudRow(doc, plaudEntry, opts, catalogPlaud ? catalogPlaud.status : null),
     ];
     for (const source of catalog?.body?.syncs || []) {
       if (['home-assistant', 'lunchmoney'].includes(source?.slug)) {

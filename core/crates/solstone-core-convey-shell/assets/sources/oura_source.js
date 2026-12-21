@@ -11,7 +11,14 @@
 
   function mount(ctx, root, frame) {
     const doc = global.document;
-    let attempt, status, active, timer, copyTimer, pasteActive = false, reported = false;
+    let disposed = false;
+    const ended = () => disposed || ctx.disposed;
+    let attempt, status, active, timer, pasteActive = false, reported = false;
+    const copyTimers = new Map();
+    const clearCopyTimers = () => {
+      copyTimers.forEach((id) => unschedule(id));
+      copyTimers.clear();
+    };
     const schedule = (fn, ms) => (typeof ctx.setTimeout === 'function' ? ctx.setTimeout(fn, ms) : global.setTimeout(fn, ms));
     const unschedule = (id) => {
       if (!id) return;
@@ -58,6 +65,7 @@
       return btn;
     }
     function screen(state) {
+      clearCopyTimers();
       const shell = frame.renderDetailShell(doc, { title: copy('name'), state, lede: copy('description') });
       root.replaceChildren(shell.card);
       return shell.body;
@@ -102,7 +110,7 @@
           pasteActive = false;
           attempt = null;
           if (frame && typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
-          if (!ctx.disposed) await load();
+          if (!ended()) await load();
         } catch (err) {
           feedback.textContent = copy(errorKey(err && err.message));
           cancelBtn.disabled = false;
@@ -127,7 +135,7 @@
           pasteActive = false;
           attempt = null;
           if (frame && typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
-          if (!ctx.disposed) await load();
+          if (!ended()) await load();
         } catch (err) {
           if (err && err.message === 'invalid_callback') {
             feedback.textContent = copy('invalid');
@@ -138,7 +146,7 @@
           }
           pasteActive = false;
           attempt = null;
-          if (!ctx.disposed) await load(errorKey(err && err.message));
+          if (!ended()) await load(errorKey(err && err.message));
         }
       });
       panel.appendChild(feedback);
@@ -163,7 +171,7 @@
     }
     async function load(notice, editApp = false) {
       try { status = await request(''); } catch (_) { status = null; }
-      if (ctx.disposed) return;
+      if (ended()) return;
       const attentionCode = status && status.connected && typeof status.attention_code === 'string'
         ? status.attention_code.trim()
         : '';
@@ -255,8 +263,11 @@
               copyFeedback.hidden = true;
               copyFeedback.textContent = '';
               copyBtn.textContent = copiedLabel;
-              unschedule(copyTimer);
-              copyTimer = schedule(() => { copyTimer = 0; copyBtn.textContent = copyLabel; }, 2000);
+              unschedule(copyTimers.get(copyBtn));
+              copyTimers.set(copyBtn, schedule(() => {
+                copyTimers.delete(copyBtn);
+                copyBtn.textContent = copyLabel;
+              }, 2000));
             } catch (error) {
               copyFeedback.textContent = copyFailedLabel;
               copyFeedback.hidden = false;
@@ -360,21 +371,29 @@
       } finally {
         unschedule(timer);
         timer = 0;
-        if (!(ctx.disposed && pasteActive)) {
+        if (!(ended() && pasteActive)) {
           try {
             await release(attempt, explicitCancel);
           } catch (err) {
-            if (!ctx.disposed && explicitCancel) notice = errorKey(err && err.message);
+            if (!ended() && explicitCancel) notice = errorKey(err && err.message);
           }
           pasteActive = false;
         }
         attempt = null;
         active = null;
       }
-      if (!ctx.disposed) await load(expired ? 'expired' : notice);
+      if (!ended()) await load(expired ? 'expired' : notice);
     }
     void load();
-    return { dispose() { unschedule(timer); timer = 0; unschedule(copyTimer); copyTimer = 0; if (active) active.abort(); } };
+    return {
+      dispose() {
+        disposed = true;
+        unschedule(timer);
+        timer = 0;
+        clearCopyTimers();
+        if (active) active.abort();
+      },
+    };
   }
   global.SolSelectiveSync.registerDetail('oura', { mount });
 })(typeof window !== 'undefined' ? window : globalThis);

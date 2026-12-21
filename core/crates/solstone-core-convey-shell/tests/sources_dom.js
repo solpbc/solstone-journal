@@ -2713,6 +2713,59 @@ test('Plaud pending_setup and Oura setting_up/paused map cleanly in /app/sources
     },
   });
   assert.strictEqual(pausedOuraRoot.querySelector('[data-sync="oura"]').querySelector('.ss-pill').getAttribute('data-state'), 'paused');
+
+  // Owner B multi-device Plaud row: catalog reports setting_up while /api/plaud omits Owner A's pending_setup.
+  const ownerBPlaudRoot = render({
+    clients: ok([]),
+    plaud: {
+      status: 200,
+      body: { connected: false, enabled: false, syncing: false, recordings: 0 },
+    },
+    catalog: {
+      status: 200,
+      body: {
+        version: 1,
+        waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+        syncs: [
+          { slug: 'plaud', name: 'Plaud', description: 'voice', icon: 'mic', status: 'setting_up', status_label: 'setting up', href: '/app/sources/plaud', synonyms: [] },
+        ],
+        categories: [{ slug: 'all', label: 'all' }],
+        importers: [],
+        devices: [],
+        devices_unavailable: false,
+        device_sources: [],
+      },
+    },
+  });
+  const ownerBPlaudRow = ownerBPlaudRoot.querySelector('[data-sync="plaud"]');
+  assert.notStrictEqual(ownerBPlaudRow, null, 'multi-device setting_up Plaud renders in syncs band');
+  assert.strictEqual(ownerBPlaudRow.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
+  assert.strictEqual(ownerBPlaudRoot.querySelector('.sources-discovery').querySelector('[data-discovery-slug="plaud"]'), null, 'multi-device setting_up Plaud omitted from discovery');
+
+  // Connected Plaud with active reconnect pending_setup also renders setting_up cleanly.
+  const reconnectPlaudRoot = render({
+    clients: ok([]),
+    plaud: {
+      status: 200,
+      body: {
+        connected: true,
+        enabled: true,
+        syncing: false,
+        recordings: 4,
+        pending_setup: {
+          attempt_id: 'plaud-reconn-1',
+          authorize_url: 'https://auth.plaud.test/reconn',
+          redirect_uri: 'http://127.0.0.1:41234/auth/callback',
+          mode: 'loopback',
+        },
+      },
+    },
+  });
+  assert.strictEqual(
+    reconnectPlaudRoot.querySelector('[data-sync="plaud"]').querySelector('.ss-pill').getAttribute('data-state'),
+    'setting_up',
+    'connected Plaud reconnect renders setting_up',
+  );
 });
 
 (async () => {

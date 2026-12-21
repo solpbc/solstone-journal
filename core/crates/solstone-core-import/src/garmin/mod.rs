@@ -624,7 +624,7 @@ pub fn catalog_state_at(
         let has_kept = read_state(root).ok().is_some_and(|st| {
             let imports_dir = root.join("imports");
             let has_live_run = st.runs.iter().any(|run| imports_dir.join(&run.id).is_dir());
-            has_live_run || (st.last_sync.is_some() && count_live_garmin_days(root) > 0)
+            has_live_run || (st.last_sync.is_some() && has_live_garmin_day(root))
         });
         return Some((
             if has_kept {
@@ -834,6 +834,32 @@ fn live_runs(root: &Path, recorded: &[RunRecord]) -> Vec<RunRecord> {
     runs.sort_by(|left, right| right.id.cmp(&left.id));
     runs.truncate(MAX_STORED_RUNS);
     runs
+}
+
+/// Short-circuiting check for at least one live `import.garmin` window under `chronicle/`.
+fn has_live_garmin_day(root: &Path) -> bool {
+    let Ok(days) = solstone_core_journal_io::day_dirs(root) else {
+        return false;
+    };
+    for day in days.into_keys() {
+        let dir = root.join("chronicle").join(&day).join("import.garmin");
+        let Ok(windows) = fs::read_dir(&dir) else {
+            continue;
+        };
+        let has_live = windows.flatten().any(|entry| {
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else {
+                return false;
+            };
+            !name.starts_with('.')
+                && entry.file_type().is_ok_and(|kind| kind.is_dir())
+                && !entry.path().join("tombstone.json").exists()
+        });
+        if has_live {
+            return true;
+        }
+    }
+    false
 }
 
 /// Directory-only count of distinct days holding at least one live `import.garmin` window.

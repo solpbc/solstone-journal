@@ -480,5 +480,64 @@ module.exports = async function lunchMoneyCases(dir) {
   assert.ok(h6.root.querySelector('#lunchmoney-token'), 'successful setup_cancel clears pending setup and returns to token setup');
   h6.dispose();
 
-  return 2;
+  // 11. visibilitychange never starts polling on an idle list or load error, and pauses/resumes only when syncing.
+  let idleGetCount = 0;
+  const h7 = harness(dir, (_url, method) => {
+    if (method === 'GET') {
+      idleGetCount += 1;
+      return {
+        body: {
+          budgets: [{ id: 123, name: 'Budget', accounts: { cash: '' }, connected: true, paused: false, checked: '2026-12-20T00:00:00Z', error: null, backfill_incomplete: false, syncing: false }],
+        },
+      };
+    }
+    return { body: {} };
+  }, 'lunchmoney', 'lunchmoney.js');
+  const t7 = installFakeTimers(h7.win);
+  await h7.settle();
+  assert.strictEqual(t7.pending(), 0, 'idle connected list schedules zero sync timers');
+  const getsBeforeVis = idleGetCount;
+  h7.doc.visibilityState = 'hidden';
+  h7.doc.dispatchEvent({ type: 'visibilitychange' });
+  h7.doc.visibilityState = 'visible';
+  h7.doc.dispatchEvent({ type: 'visibilitychange' });
+  await h7.settle();
+  assert.strictEqual(t7.pending(), 0, 'returning to idle connected list schedules zero sync timers');
+  assert.strictEqual(idleGetCount, getsBeforeVis, 'returning to idle connected list triggers no extra GET');
+  h7.dispose();
+
+  const h8 = harness(dir, () => ({ status: 503, body: { reason_code: 'timeout' } }), 'lunchmoney', 'lunchmoney.js');
+  const t8 = installFakeTimers(h8.win);
+  await h8.settle();
+  assert.strictEqual(t8.pending(), 0, 'load error screen schedules zero sync timers');
+  h8.doc.visibilityState = 'hidden';
+  h8.doc.dispatchEvent({ type: 'visibilitychange' });
+  h8.doc.visibilityState = 'visible';
+  h8.doc.dispatchEvent({ type: 'visibilitychange' });
+  await h8.settle();
+  assert.strictEqual(t8.pending(), 0, 'returning to load error screen schedules zero sync timers');
+  h8.dispose();
+
+  const h9 = harness(dir, (_url, method) => {
+    if (method === 'GET') {
+      return {
+        body: {
+          budgets: [{ id: 123, name: 'Budget', accounts: { cash: '' }, connected: true, paused: false, checked: null, error: null, backfill_incomplete: true, syncing: true }],
+        },
+      };
+    }
+    return { body: {} };
+  }, 'lunchmoney', 'lunchmoney.js');
+  const t9 = installFakeTimers(h9.win);
+  await h9.settle();
+  assert.strictEqual(t9.pending(), 1, 'syncing list schedules one poll timer');
+  h9.doc.visibilityState = 'hidden';
+  h9.doc.dispatchEvent({ type: 'visibilitychange' });
+  assert.strictEqual(t9.pending(), 0, 'hiding syncing list cancels poll timer');
+  h9.doc.visibilityState = 'visible';
+  h9.doc.dispatchEvent({ type: 'visibilitychange' });
+  assert.strictEqual(t9.pending(), 1, 'showing syncing list resumes poll timer');
+  h9.dispose();
+
+  return 3;
 };

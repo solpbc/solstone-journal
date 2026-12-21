@@ -52,8 +52,9 @@ pub fn needs_attention(root: &Path) -> bool {
     garmin::needs_attention(root, GARMIN_AVAILABLE)
 }
 
-/// Fast O(1) lock-free read-only catalog summary used by `/app/sources/api/catalog`.
-/// Returns `None` when `!GARMIN_AVAILABLE`.
+/// Lock-free read-only catalog summary used by `/app/sources/api/catalog` (O(1) on connected
+/// or fresh journals; short-circuiting chronicle fallback only when disconnected after a prior
+/// sync with no recorded live run directories). Returns `None` when `!GARMIN_AVAILABLE`.
 #[must_use]
 pub fn catalog_status_at(root: &Path, now: Timestamp) -> Option<crate::CatalogSyncStatus> {
     catalog_status_for(root, GARMIN_AVAILABLE, now)

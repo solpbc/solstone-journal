@@ -123,5 +123,50 @@ module.exports = async function homeAssistantCases(dir) {
   await h3.settle();
   assert.strictEqual(h3.root.querySelector('select'), null, 'successful cancel clears choose screen');
   h3.dispose();
-  return 2;
+
+  // 3. Navigating away (dispose) during a non-resumable native-broker HTTPS wait sends cancel so the server slot is freed.
+  const calls4 = [];
+  const h4 = harness(dir, (url, method, body) => {
+    assert.strictEqual(url, '/app/settings/api/home-assistant');
+    if (method === 'GET') return { body: { accounts: [] } };
+    calls4.push(body);
+    if (body.action === 'start') {
+      return {
+        body: {
+          url: 'https://ha.example/auth/authorize',
+          attempt: 'att-native-1',
+          expectedState: 'st-native',
+          redirect: body.redirect,
+        },
+      };
+    }
+    return { body: {} };
+  }, 'home-assistant', 'home_assistant.js');
+  h4.win.solstoneOAuthBroker = {
+    supportsNativeBroker: () => true,
+    run: async ({ start, signal }) => {
+      await start({ redirectUri: 'solstone://oauth/callback' });
+      return new Promise((resolve) => {
+        if (signal.aborted) { resolve({ ok: false, outcome: 'cancelled' }); return; }
+        signal.addEventListener('abort', () => resolve({ ok: false, outcome: 'cancelled' }), { once: true });
+      });
+    },
+  };
+  await h4.settle();
+  const httpsInput = h4.root.querySelector('input[type="url"]');
+  httpsInput.value = 'https://ha.example';
+  httpsInput.dispatchEvent({ type: 'input' });
+  h4.root.querySelector('.pri').click();
+  await h4.settle();
+  assert.strictEqual(calls4.filter(c => c.action === 'start').length, 1);
+  assert.strictEqual(calls4.filter(c => c.action === 'cancel').length, 0);
+  h4.dispose();
+  await h4.settle();
+  assert.deepStrictEqual(
+    calls4.filter(c => c.action === 'cancel'),
+    [{ action: 'cancel', attempt: 'att-native-1' }],
+    'dispose cancels non-resumable native-broker HTTPS wait',
+  );
+
+  return 3;
 };

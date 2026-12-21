@@ -673,7 +673,6 @@ fn check_owner_conflict(root: &Path, owner: Option<&str>) -> Result<(), PlaudBeg
         prune_expired_active(&mut guard);
         if let Some(existing) = guard.get(&key)
             && !existing.attempt.is_expired()
-            && !existing.attempt.gate.is_claimed()
             && existing.owner.as_deref() != owner
         {
             return Err(PlaudBeginError::Busy);
@@ -692,7 +691,6 @@ fn set_active_attempt_for(
         prune_expired_active(&mut guard);
         if let Some(existing) = guard.get(&key)
             && !existing.attempt.is_expired()
-            && !existing.attempt.gate.is_claimed()
             && existing.owner.as_deref() != owner
         {
             return Err(PlaudBeginError::Busy);
@@ -780,7 +778,8 @@ pub fn active_pending_for(journal_root: &Path, owner: Option<&str>) -> Option<Pl
     })
 }
 
-/// Return true if any live unclaimed Plaud sign-in attempt is active for `journal_root`.
+/// Return true if any live (unexpired) Plaud sign-in attempt is active for `journal_root`,
+/// including an attempt whose token exchange is currently in flight.
 #[must_use]
 pub fn has_active_attempt(journal_root: &Path) -> bool {
     let key = root_key(journal_root);
@@ -790,7 +789,7 @@ pub fn has_active_attempt(journal_root: &Path) -> bool {
     prune_expired_active(&mut guard);
     guard
         .get(&key)
-        .is_some_and(|entry| !entry.attempt.is_expired() && !entry.attempt.gate.is_claimed())
+        .is_some_and(|entry| !entry.attempt.is_expired())
 }
 
 /// Look up the currently active attempt matching `attempt_id` for `(journal_root, owner)`.
@@ -1332,12 +1331,29 @@ pub fn disconnect(journal_root: &Path) -> Result<PlaudDisconnectResult, String> 
     disconnect_with(journal_root, Arc::new(SsrfHttpsClient::new()))
 }
 
+fn cancel_active_attempt_for_root(journal_root: &Path) {
+    let key = root_key(journal_root);
+    if let Ok(mut guard) = ACTIVE_ATTEMPTS.lock() {
+        prune_expired_active(&mut guard);
+        if let Some(previous) = guard.remove(&key) {
+            previous.attempt.gate.cancel();
+            record_finished_with_meta(
+                key,
+                previous.owner,
+                &previous.attempt,
+                PlaudSignInOutcome::Cancelled,
+                None,
+            );
+        }
+    }
+}
+
 /// Disconnect Plaud using an explicit HTTP client (for tests).
 pub fn disconnect_with(
     journal_root: &Path,
     http: Arc<dyn OAuthHttpClient>,
 ) -> Result<PlaudDisconnectResult, String> {
-    cancel_active_attempt();
+    cancel_active_attempt_for_root(journal_root);
     let manager = OAuthCredentialManager::new(journal_root.to_path_buf(), service_id(), http);
     let sign_out = manager.sign_out(true).map_err(|err| err.to_string())?;
 
@@ -2718,6 +2734,30 @@ mod tests {
         );
         assert!(has_active_attempt(root_a.path()));
 
+        // In-flight claimed exchange (between try_claim and finish_and_clear) still blocks Owner B
+        // with Busy instead of letting Owner B overwrite Owner A's attempt or record Cancelled.
+        assert_eq!(
+            att1.gate.try_claim(ClaimSource::Loopback, now_unix_secs()),
+            ClaimResult::Claimed
+        );
+        assert_eq!(
+            begin_sign_in_with_for(
+                root_a.path(),
+                Some("owner-b"),
+                &http,
+                PLAUD_MCP_URL,
+                Some("solstone://oauth/callback"),
+            )
+            .unwrap_err(),
+            PlaudBeginError::Busy
+        );
+        assert_eq!(
+            attempt_status_for(root_a.path(), Some("owner-a"), &att1.attempt_id)
+                .map(|status| status.state),
+            Ok(PlaudAttemptState::Pending)
+        );
+        assert!(has_active_attempt(root_a.path()));
+
         // Owner A restarting replaces their own attempt cleanly (no Busy self-lockout).
         let att2 = begin_sign_in_with_for(
             root_a.path(),
@@ -2736,5 +2776,21 @@ mod tests {
         );
         assert!(!has_active_attempt(root_a.path()));
         assert!(active_pending_for(root_a.path(), Some("owner-a")).is_none());
+
+        // Disconnect clears any lingering active attempt for the disconnected journal root.
+        let _att3 = begin_sign_in_with_for(
+            root_a.path(),
+            Some("owner-a"),
+            &http,
+            PLAUD_MCP_URL,
+            Some("solstone://oauth/callback"),
+        )
+        .expect("owner-a start before disconnect");
+        assert!(has_active_attempt(root_a.path()));
+        let noop_http = Arc::new(MockHttp::new(|req| {
+            panic!("unexpected disconnect request: {}", req.url);
+        }));
+        disconnect_with(root_a.path(), noop_http).expect("disconnect clears active attempt");
+        assert!(!has_active_attempt(root_a.path()));
     }
 }
