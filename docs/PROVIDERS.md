@@ -35,7 +35,7 @@ models. See [Output and Context Budgets](#output-and-context-budgets).
 
 ## Supported Owner Choices
 
-The Thinking app exposes six owner choices:
+The Thinking view exposes six owner choices:
 
 - Bundled local, using MLX on macOS and llama-server on Linux and Windows.
 - An owner-supplied OpenAI-compatible URL, model id, and optional bearer key.
@@ -55,7 +55,7 @@ context window is handled.
 
 The ChatGPT choice uses the owner's own ChatGPT plan through OpenAI's Sign in
 with ChatGPT. Sign in on the journal's computer, with
-`solstone journal thinking chatgpt sign-in` or the Thinking app. If the browser is on
+`solstone journal thinking chatgpt sign-in` or the Thinking view. If the browser is on
 another device, paste the final browser address back instead. Requests go from
 the journal's computer to `api.openai.com` with the sign-in's OAuth access token,
 not an API key.
@@ -239,7 +239,7 @@ room for thinking on top of it (below).
 
 Thinking is off unless the owner turns it on for their own model, and it only
 ever adds room on top of a talent's ceiling; it never takes any away. The
-Thinking app stores the choice as `providers.byo_thinking_budget`: `8192`,
+Thinking view stores the choice as `providers.byo_thinking_budget`: `8192`,
 `16384` or `32768` turns it on at that budget, and absent, `0` or any other
 value is off. It applies to Generate calls on the OpenAI,
 Anthropic and Google presets and on a configured endpoint. Bundled local and

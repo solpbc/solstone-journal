@@ -718,7 +718,10 @@ fn catchup_backoff_with_confidential_access_ended_preserves_reason_code() {
     let day_view = day_value.as_object().unwrap();
     assert_eq!(
         backlog_day_reason_copy(day_view),
-        "confidential processing isn't active for this journal. open the thinking app to see why."
+        solstone_core_window_catalog::text(
+            solstone_core_window_catalog::ENGLISH,
+            "journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking"
+        )
     );
 }
 
@@ -754,7 +757,10 @@ fn repair_stuck_with_confidential_access_ended_preserves_reason_code() {
     let day_view = day_value.as_object().unwrap();
     assert_eq!(
         backlog_day_reason_copy(day_view),
-        "confidential processing isn't active for this journal. open the thinking app to see why."
+        solstone_core_window_catalog::text(
+            solstone_core_window_catalog::ENGLISH,
+            "journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking"
+        )
     );
 }
 

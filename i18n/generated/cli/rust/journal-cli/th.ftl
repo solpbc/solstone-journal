@@ -3710,7 +3710,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b732e6f6e6c792e7468726f7567682e736f6c73746f6e652e6d65 = ใช้ได้ผ่าน { "solstone.me" } เท่านั้น
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: ยังไม่ได้ตั้งค่า hostname สำหรับ journal นี้ ให้ตั้งค่าในแอปเอเจนต์ก่อน
+m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: no hostname is set up for this journal. set one up in the agents view first.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e746869732e6a6f75726e616c2e732e636f6e6669672e636f756c642e6e6f742e62652e72656164 = { "solstone journal mcp pairing generate" }: อ่านการกำหนดค่าของ journal นี้ไม่ได้
 
@@ -10452,7 +10452,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = ยืน�
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" }: ข้อผิดพลาด: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }ยืนยันเครื่องหมายของ journal สำหรับลิงก์ที่รอการยืนยัน{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help" }{ "     " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  --label LABEL" }{ "  " }ป้ายชื่อชุดข้อมูลลิงก์ (ค่าเริ่มต้นคือลิงก์เดียวที่จับคู่แล้ว){ "\u000a" }{ "  --mark MARK" }{ "    " }คำสองคำของเครื่องหมายที่แอปเครือข่ายใน journal ของคุณแสดง{ "\u000a" }{ "                 " }ต้องระบุเมื่อไม่มีเทอร์มินัลให้ถามคุณ{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirm the journal's mark for a link waiting on it.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = จับคู่แล้ว{ "\u000a" }
 
@@ -10468,7 +10468,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = ลิงก์จับคู่ชี้ไปยังที่อยู่นอกเครือข่ายภายในที่เครื่องนี้จะใช้เชื่อมต่อ
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help" }{ "     " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  --home HOME" }{ "    " }{ "URL" } ฐานของตัวรับ{ "\u000a" }{ "  --code CODE" }{ "    " }{ "URL" } ของลิงก์จับคู่{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }แท็กที่จะใช้เข้าร่วม (ไม่บังคับ){ "\u000a" }{ "  --label LABEL" }{ "  " }ป้ายชื่อข้อมูลยืนยันตัวตนในเครื่อง (ค่าเริ่มต้นคือชื่อโฮสต์ของเครื่องนี้){ "\u000a" }{ "  --mark MARK" }{ "    " }คำสองคำของเครื่องหมายที่แอปเครือข่ายใน journal ของคุณแสดง{ "\u000a" }{ "                 " }ต้องระบุเมื่อไม่มีเทอร์มินัลให้ถามคุณ{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --home HOME" }{ "    " }Receiver base { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }pair-link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optional tag to join as{ "\u000a" }{ "  --label LABEL" }{ "  " }Local credentials label (defaults to this machine's hostname){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = บทบาทไม่ถูกต้อง ต้องเป็นค่าใดค่าหนึ่ง: { "phone" }, { "observer" }{ "\u000a" }
 
@@ -10524,7 +10524,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e7665726966696
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = ยังไม่ได้จับคู่{ "\u000a" }คำของเครื่องหมายที่คุณระบุไม่ตรงกับเครื่องหมายของ journal จึงยังไม่ได้จับคู่เครื่องนี้ และข้อมูลที่เครื่องนี้เก็บไว้ไม่ได้ถูกส่งไปยัง journal นั้นผ่านลิงก์นี้ ตรวจคำทั้งสอง รับลิงก์จับคู่ใหม่จาก journal ของคุณ แล้วรัน { "solstone link join" } อีกครั้ง{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = อีกหนึ่งขั้นตอน: ตรวจเครื่องหมายของ journal ของคุณ{ "\u000a" }{ "\u000a" }{ "  " }เครื่องหมายของ journal ของคุณ: { $spoken }{ "\u000a" }{ "\u000a" }journal ของคุณแสดงเครื่องหมายนี้ในแอปเครือข่าย เครื่องหมายทั้งสองต้องตรงกันทุกคำ{ "\u000a" }ตรงกับที่ journal ของคุณแสดงไหม? พิมพ์ { "yes" } หรือ { "no" }:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = one more step: check your journal's mark.{ "\u000a" }{ "\u000a" }{ "  " }your journal's mark: { $spoken }{ "\u000a" }{ "\u000a" }your journal shows this same mark in its network view. it should match, exactly.{ "\u000a" }does this match your journal? type { "yes" } or { "no" }:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = อีกหนึ่งขั้นตอน: ตรวจเครื่องหมายของ journal ของคุณ{ "\u000a" }{ "\u000a" }{ "  " }เครื่องหมายของ journal ของคุณ: ยังดูไม่ได้ตอนนี้{ "\u000a" }{ "\u000a" }ตรวจสอบไม่ได้{ "\u000a" }เครื่องนี้ระบุเครื่องหมายของ journal ของคุณไม่ได้ จึงไม่มีเครื่องหมายให้เทียบ ใช้ { "continue" } เฉพาะเมื่อแน่ใจว่าลิงก์มาจาก journal ของคุณ{ "\u000a" }พิมพ์ { "continue" } เพื่อจับคู่ต่อ หรือ { "cancel" } เพื่อหยุด:{ "\u000a" }
 

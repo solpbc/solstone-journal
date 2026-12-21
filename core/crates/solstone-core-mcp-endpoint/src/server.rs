@@ -1275,7 +1275,7 @@ fn post_json_rpc_with_origin(
                             // Unlike the closed refusal, which looks the same whatever
                             // the cause, this one says why, so the agent can tell its
                             // person what to do. Only a fully verified credential gets it.
-                            "text": "this connection is paused. the owner can resume it in their journal's agents app. nothing was read or saved."
+                            "text": "this connection is paused. the owner can resume it in their journal's agents view. nothing was read or saved."
                         }]
                     }),
                 );
@@ -1330,7 +1330,7 @@ fn post_json_rpc_with_origin(
                         "paused": true,
                         "content": [{
                             "type": "text",
-                            "text": "this connection is paused. the owner can resume it in their journal's agents app. nothing was read or saved."
+                            "text": "this connection is paused. the owner can resume it in their journal's agents view. nothing was read or saved."
                         }]
                     }),
                 ));

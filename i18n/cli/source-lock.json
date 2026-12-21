@@ -107573,7 +107573,7 @@
     },
     {
       "id": "journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal",
-      "source": "f5c62174f3e0b2f24b28f6070de5b3d810fccd119f334e12165a512df2210e93",
+      "source": "b4f2728ba084523e3d1b0639f74c0afe0b150eb06d2aacd32ab5170c6cc476b3",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "53d92506a3d31bea8e858f3e4b824e975d2919c2deb1ad0ecf3c8172921739f1",
       "locales": [
@@ -299029,7 +299029,7 @@
     },
     {
       "id": "journal.cli.sol.link.confirm.help",
-      "source": "d676ca2d9349de280dc03934891557e0e217016a70e1625080ed4ba0c605b9f3",
+      "source": "20e3b8f426f3ed66fcfca42233968b64a5c395b6a4954c607f8df69ea9c4870b",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "da806d67650bc14060a9432a4c36a0f73b81200bdad89a3a3396b210ae869fb1",
       "locales": [
@@ -299525,7 +299525,7 @@
     },
     {
       "id": "journal.cli.sol.link.join.help",
-      "source": "ea0cac37d9a62b4d25a4b6cbde8f19d5b83175aec10fd9e200cf0929e7240b57",
+      "source": "b7cf6aa6fc147c4befa5ba6a801d0d2f9801d21ed074ae81383611eec5cd8ea9",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "df5f06d66c6d41b768078a5817f1204e3a08ff6947c99668d33e645654f404aa",
       "locales": [
@@ -301261,7 +301261,7 @@
     },
     {
       "id": "journal.cli.sol.link.mark.prompt.identified",
-      "source": "8dc58a9595074ff36bc5066f7185991a2c2c21fe0410234f1da1a94ce9b712c1",
+      "source": "cfad95ea1c06eca6308738d453348b8206cf317bd0e6422caf5f6026c7f4a543",
       "contract": "8535003928f7871bc9ac14bf8c85cf6f87c3ad41c941faad4a35873f085a05be",
       "protected": "35a353a3923ef4925d9197ab7d33008bd6d0a14f9f3a63a7c0d47f13e3acb8eb",
       "locales": [

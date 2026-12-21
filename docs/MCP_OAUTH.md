@@ -79,7 +79,7 @@ none while the connection is paused or its read grant is denied:
 `{"contents": [{"uri", "mimeType", "blob"}]}` with the bytes in base64. A read goes
 through the same grant, pause, content-category and option, facet and source-release checks
 as `tools/call`, is audited the same fail-closed way, and shows in the owner's
-agents app activity as `read_resource`. A paused connection's read gets error
+agents view activity as `read_resource`. A paused connection's read gets error
 `-32001` with `"reason": "paused"`; an address that is unknown or no longer
 available gets `-32002`. There are no public or unauthenticated media URLs.
 `resources/subscribe` is not supported.
@@ -196,7 +196,7 @@ the grant live for 30 days from then. A grant with no refresh for 30 days
 pauses instead of ending: it stays paired and its refresh token still rotates,
 but every tool call returns an error that says the connection is paused, and a
 refresh does not move a paused grant's deadline. Only the owner ends a pause, by
-resuming the connection in the agents app or by making a pairing code for that
+resuming the connection in the agents view or by making a pairing code for that
 agent that the agent then pairs with, and either one starts a fresh 30 days. The owner can
 pause any connection the same way, static bearer keys included. A refresh
 answered `invalid_grant` means this credential no longer works; pair again. Static bearer keys have no timed expiry and remain
@@ -215,7 +215,7 @@ Accepted residuals:
 - A guard an older binary reset stays reset until the next pause, resume, or permission save on that connection, so a second downgrade before then serves its reads.
 - A counter bump that loses the lock is a refused call that was not counted.
 - Once a takeover swap commits, a lost token response leaves the old instance dead and the new one without tokens, and the owner makes a new code.
-- Moving `journal/mcp-endpoint/agent-state.json` aside (see § State corruption) lifts every owner pause, and agents brought back from earlier agents recall none of their earlier notes, which stay in the journal, listed under earlier agents in the agents app.
+- Moving `journal/mcp-endpoint/agent-state.json` aside (see § State corruption) lifts every owner pause, and agents brought back from earlier agents recall none of their earlier notes, which stay in the journal, listed under earlier agents in the agents view.
 
 ## Redirects
 
@@ -288,7 +288,7 @@ lost, static tokens are not.
 `journal/mcp-endpoint/agent-state.json` holds owner pauses, the counts of
 attempts made while paused, and which earlier agent a reconnected agent
 continues. If it is unreadable or corrupt, every tool list and tool call gets
-`Access denied` (`-32001`, reason `no_permission`) and the agents app says it
+`Access denied` (`-32001`, reason `no_permission`) and the agents view says it
 can't read its agent settings. If that keeps happening, recover by moving the
 file aside. The residual list above says what that costs.
 
@@ -342,7 +342,7 @@ A bearer token's durable id and an OAuth consent identify separate sources.
 Renaming a connection or refreshing OAuth access preserves its source. Replacing
 a bearer token or authorizing a new OAuth consent creates a new source. Ordinary
 read-grant changes do not revoke own recall; revoking the credential does.
-The owner reads and deletes each source's memories in the agents app, including
+The owner reads and deletes each source's memories in the agents view, including
 memories from a source whose connection has gone.
 New originals use the owner's journal day. A retry retains its reserved day even
 if the timezone changes.

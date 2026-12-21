@@ -3828,7 +3828,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b732e6f6e6c792e7468726f7567682e736f6c73746f6e652e6d65 = Der Code funktioniert nur über { "solstone.me" }.
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: für dieses Journal ist kein Hostname eingerichtet. richte zuerst einen in der Agenten-App ein.
+m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: no hostname is set up for this journal. set one up in the agents view first.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e746869732e6a6f75726e616c2e732e636f6e6669672e636f756c642e6e6f742e62652e72656164 = { "solstone journal mcp pairing generate" }: die Konfiguration dieses Journals konnte nicht gelesen werden.
 
@@ -10816,7 +10816,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = die mark d
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" }: Fehler: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = Verwendung: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Bestätige die mark des Journals für einen Link, der darauf wartet.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  -h, --help" }{ "     " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  --label LABEL" }{ "  " }Link-Bundle-Label (standardmäßig der einzige gekoppelte Link){ "\u000a" }{ "  --mark MARK" }{ "    " }die zwei Wörter der mark, die die Netzwerk-App deines Journals anzeigt.{ "\u000a" }{ "                 " }nötig, wenn kein Terminal da ist, um dich zu fragen.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirm the journal's mark for a link waiting on it.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = gekoppelt.{ "\u000a" }
 
@@ -10832,7 +10832,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = Der Kopplungs-Link verweist auf eine Adresse außerhalb des lokalen Netzwerks dieses Geräts.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = Verwendung: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  -h, --help" }{ "     " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  --home HOME" }{ "    " }Empfänger-Basis { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }Kopplungs-Link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optionales Tag, unter dem beigetreten wird{ "\u000a" }{ "  --label LABEL" }{ "  " }Lokales Zugangsdaten-Label (standardmäßig der Hostname dieses Computers){ "\u000a" }{ "  --mark MARK" }{ "    " }die zwei Wörter der mark, die die Netzwerk-App deines Journals anzeigt.{ "\u000a" }{ "                 " }nötig, wenn kein Terminal da ist, um dich zu fragen.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --home HOME" }{ "    " }Receiver base { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }pair-link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optional tag to join as{ "\u000a" }{ "  --label LABEL" }{ "  " }Local credentials label (defaults to this machine's hostname){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = ungültige Rolle; erwartet wird eines von: { "phone" }, { "observer" }{ "\u000a" }
 
@@ -10888,7 +10888,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e7665726966696
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = nicht gekoppelt.{ "\u000a" }die Wörter der mark, die du angegeben hast, stimmen nicht mit der mark des Journals überein, dieser Computer ist also nicht gekoppelt, und nichts, was er behalten hat, ging über diesen Link an jenes Journal. prüfe die Wörter, hol einen frischen Kopplungs-Link von deinem Journal und führe { "solstone link join" } erneut aus.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = noch ein Schritt: prüfe die mark deines Journals.{ "\u000a" }{ "\u000a" }{ "  " }die mark deines Journals: { $spoken }{ "\u000a" }{ "\u000a" }dein Journal zeigt dieselbe mark in seiner Netzwerk-App. sie sollte genau übereinstimmen.{ "\u000a" }stimmt das mit deinem Journal überein? gib { "yes" } oder { "no" } ein:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = one more step: check your journal's mark.{ "\u000a" }{ "\u000a" }{ "  " }your journal's mark: { $spoken }{ "\u000a" }{ "\u000a" }your journal shows this same mark in its network view. it should match, exactly.{ "\u000a" }does this match your journal? type { "yes" } or { "no" }:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = noch ein Schritt: prüfe die mark deines Journals.{ "\u000a" }{ "\u000a" }{ "  " }die mark deines Journals: gerade nicht verfügbar{ "\u000a" }{ "\u000a" }die Überprüfung ist nicht gelungen.{ "\u000a" }die mark deines Journals konnte von diesem Computer nicht ermittelt werden, es gibt also nichts zu vergleichen. { "continue" } nur, wenn du sicher bist, dass der Link von deinem Journal gekommen ist.{ "\u000a" }gib { "continue" } ein, um trotzdem zu koppeln, oder { "cancel" }, um anzuhalten:{ "\u000a" }
 

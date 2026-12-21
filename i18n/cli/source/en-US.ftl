@@ -9086,7 +9086,7 @@ journal.cli.sol.link.confirm.done = your journal's mark is already confirmed. no
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: error: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirm the journal's mark for a link waiting on it.{ $line_break }{ $line_break }options:{ $line_break }{ $h_help }{ $space_5 }show this help message and exit{ $line_break }{ $label_label }{ $space_2 }Link bundle label (defaults to the only paired link){ $line_break }{ $mark_mark }{ $space_4 }the two words of the mark your journal's network app shows.{ $line_break }{ $space_17 }needed when there's no terminal to ask you on.{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirm the journal's mark for a link waiting on it.{ $line_break }{ $line_break }options:{ $line_break }{ $h_help }{ $space_5 }show this help message and exit{ $line_break }{ $label_label }{ $space_2 }Link bundle label (defaults to the only paired link){ $line_break }{ $mark_mark }{ $space_4 }the two words of the mark your journal's network view shows.{ $line_break }{ $space_17 }needed when there's no terminal to ask you on.{ $line_break }
 
 journal.cli.sol.link.confirm.success = paired.{ $line_break }
 
@@ -9100,7 +9100,7 @@ journal.cli.sol.link.join.code.malformed = Malformed pair-link. Use the full { $
 
 journal.cli.sol.link.join.code.nonlocal = Pair-link points at an address outside the local network this joiner will dial.
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }options:{ $line_break }{ $h_help }{ $space_5 }show this help message and exit{ $line_break }{ $home_home }{ $space_4 }Receiver base { $url }{ $line_break }{ $code_code }{ $space_4 }pair-link { $url }{ $line_break }{ $as_as_role }{ $space_3 }Optional tag to join as{ $line_break }{ $label_label }{ $space_2 }Local credentials label (defaults to this machine's hostname){ $line_break }{ $mark_mark }{ $space_4 }the two words of the mark your journal's network app shows.{ $line_break }{ $space_17 }needed when there's no terminal to ask you on.{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }options:{ $line_break }{ $h_help }{ $space_5 }show this help message and exit{ $line_break }{ $home_home }{ $space_4 }Receiver base { $url }{ $line_break }{ $code_code }{ $space_4 }pair-link { $url }{ $line_break }{ $as_as_role }{ $space_3 }Optional tag to join as{ $line_break }{ $label_label }{ $space_2 }Local credentials label (defaults to this machine's hostname){ $line_break }{ $mark_mark }{ $space_4 }the two words of the mark your journal's network view shows.{ $line_break }{ $space_17 }needed when there's no terminal to ask you on.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = invalid role; expected one of: { $phone }, { $observer }{ $line_break }
 
@@ -9154,7 +9154,7 @@ journal.cli.sol.link.mark.join.unverifiable = couldn't verify.{ $line_break }thi
 
 journal.cli.sol.link.mark.join.wrong = not paired.{ $line_break }the mark words you gave don't match the journal's mark, so this computer isn't paired, and nothing it has kept went to that journal through this link. check the words, get a fresh pairing link from your journal and run { $solstone_link_join } again.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = one more step: check your journal's mark.{ $line_break }{ $line_break }{ $space_2 }your journal's mark: { $spoken }{ $line_break }{ $line_break }your journal shows this same mark in its network app. it should match, exactly.{ $line_break }does this match your journal? type { $yes } or { $no }:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = one more step: check your journal's mark.{ $line_break }{ $line_break }{ $space_2 }your journal's mark: { $spoken }{ $line_break }{ $line_break }your journal shows this same mark in its network view. it should match, exactly.{ $line_break }does this match your journal? type { $yes } or { $no }:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = one more step: check your journal's mark.{ $line_break }{ $line_break }{ $space_2 }your journal's mark: unavailable right now{ $line_break }{ $line_break }couldn't verify.{ $line_break }this computer couldn't work out your journal's mark, so there's nothing to compare. { $continue } only if you're sure the link came from your journal.{ $line_break }type { $continue } to pair anyway, or { $cancel } to stop:{ $line_break }
 
@@ -10422,7 +10422,7 @@ journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = It 
 
 journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = It works only through { $literal_solstone_me }.
 
-journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: no hostname is set up for this journal. set one up in the agents app first.
+journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: no hostname is set up for this journal. set one up in the agents view first.
 
 journal.cli.host.mcp.pairing.at.pairing.generate.this.journal.s.config.could.not.be.read = { $command_solstone_journal_mcp_pairing_generate }: this journal's config could not be read.
 

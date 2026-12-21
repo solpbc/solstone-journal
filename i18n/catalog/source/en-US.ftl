@@ -9853,7 +9853,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = this entity is hidden, so its names can't change until it is unhidden
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = This entity is hidden. Unhide it in the entities app first.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = This entity is hidden. Unhide it in the entities view first.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } is required
 
@@ -14563,7 +14563,7 @@ journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.aga
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = a setting's missing. check your journal's setup
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = confidential processing isn't active for this journal. open the thinking app to see why.
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = confidential processing isn't active for this journal. open the thinking view to see why.
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = original raw media is missing or damaged. re-import it
 
@@ -21495,7 +21495,7 @@ journal.window.backup.detail.bin.directory = current executable is not in a { $b
 
 journal.window.backup.detail.package.root = package root directory not found
 
-journal.window.network.notice.pair.body = if you didn't pair it, unpair it in the network app.
+journal.window.network.notice.pair.body = if you didn't pair it, unpair it in the network view.
 
 journal.window.security.notice.restart.title = restart to finish a security update
 
@@ -21613,7 +21613,7 @@ journal.window.agents.activity.reason.whole.place = filtering by place needs who
 
 journal.window.agents.connection.label.unnamed = connected agent
 
-journal.window.agents.notice.connected.body = if you connected it, there's nothing to do. if not, disconnect it in the agents app.
+journal.window.agents.notice.connected.body = if you connected it, there's nothing to do. if not, disconnect it in the agents view.
 
 journal.window.agents.notice.connected.named.title = "{ $agent_name }" can now reach your journal
 
@@ -21679,21 +21679,21 @@ journal.window.oauth.connect.return = when you're done, it returns to { $return_
 
 journal.window.oauth.connect.return.and.scope = when you're done, it returns to { $return_host }. it can save and recall its own notes. other journal reads stay within what you choose.
 
-journal.window.oauth.error.agent.code = this code no longer works for the agent it was made for. make a new one in the agents app, then connect from your agent again.
+journal.window.oauth.error.agent.code = this code no longer works for the agent it was made for. make a new one in the agents view, then connect from your agent again.
 
 journal.window.oauth.error.attempts = too many wrong codes for this request. connect from your agent again.
 
-journal.window.oauth.error.code = this pairing code no longer works. make a new one in the agents app, then connect from your agent again.
+journal.window.oauth.error.code = this pairing code no longer works. make a new one in the agents view, then connect from your agent again.
 
-journal.window.oauth.error.expired = this request has expired or is no longer valid. connect from your agent again, with a new code from the agents app if yours is no longer open.
+journal.window.oauth.error.expired = this request has expired or is no longer valid. connect from your agent again, with a new code from the agents view if yours is no longer open.
 
 journal.window.oauth.error.facets = the chosen facets could not be verified; return to your journal and try again
 
 journal.window.oauth.error.form.size = authorization request exceeds its size limit
 
-journal.window.oauth.error.locked = too many wrong codes were entered. make a new code in the agents app, then connect from your agent again.
+journal.window.oauth.error.locked = too many wrong codes were entered. make a new code in the agents view, then connect from your agent again.
 
-journal.window.oauth.error.no.code = there's no open pairing code. make one in the agents app, then connect from your agent again.
+journal.window.oauth.error.no.code = there's no open pairing code. make one in the agents view, then connect from your agent again.
 
 journal.window.oauth.error.start = authorization request could not be started
 
@@ -21721,7 +21721,7 @@ journal.window.oauth.reconnect.heading = connect { $agent_name } again?
 
 journal.window.oauth.reconnect.scope = choose what { $agent_name } may see.
 
-journal.window.oauth.reconnect.scope.live = here's what { $agent_name } may see now. change what it may see here or later in the agents app.
+journal.window.oauth.reconnect.scope.live = here's what { $agent_name } may see now. change what it may see here or later in the agents view.
 
 journal.window.oauth.scope.choose.detail = { $client_name } can save its own notes. everything else stays within what you choose.
 
@@ -21745,7 +21745,7 @@ journal.window.oauth.scope.whole = your whole journal
 
 journal.window.oauth.scope.whole.detail = everything in your journal now, and anything added later, including facets you create later.
 
-journal.window.oauth.wrong.code = that code didn't match. enter it again, or make a new one in the agents app, then connect from your agent again.
+journal.window.oauth.wrong.code = that code didn't match. enter it again, or make a new one in the agents view, then connect from your agent again.
 
 journal.window.calendar.note.added = Calendar event added
 

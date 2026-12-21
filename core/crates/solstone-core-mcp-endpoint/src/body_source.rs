@@ -55,7 +55,7 @@ const MAX_ENTRIES_PER_PAGE: usize = solstone_core_transcripts::MAX_TRANSCRIPT_PA
 
 /// What an agent is told where an answer would have held or counted body data
 /// that its connection lacks the permission for.
-pub(crate) const BODY_NOT_GRANTED: &str = "this connection doesn't have the body permission. the owner can grant it in the journal's agents app.";
+pub(crate) const BODY_NOT_GRANTED: &str = "this connection doesn't have the body permission. the owner can grant it in the journal's agents view.";
 
 /// Whether this connection holds the body permission: what body imports
 /// brought in is read under it alone.

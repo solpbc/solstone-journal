@@ -3972,7 +3972,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b732e6f6e6c792e7468726f7567682e736f6c73746f6e652e6d65 = Le code fonctionne uniquement via { "solstone.me" }.
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" } : aucun nom d’hôte n’est configuré pour ce journal. configure-en d’abord un dans l’app des agents.
+m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: no hostname is set up for this journal. set one up in the agents view first.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e746869732e6a6f75726e616c2e732e636f6e6669672e636f756c642e6e6f742e62652e72656164 = { "solstone journal mcp pairing generate" } : impossible de lire la configuration de ce journal.
 
@@ -11318,7 +11318,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = la marque 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" } : erreur : { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirmer la marque du journal pour un lien en attente.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  -h, --help" }{ "     " }afficher cette aide et quitter{ "\u000a" }{ "  --label LABEL" }{ "  " }libellé du jeu d’identifiants (seul lien associé par défaut){ "\u000a" }{ "  --mark MARK" }{ "    " }les deux mots de la marque affichée dans l’app réseau de ton journal.{ "\u000a" }{ "                 " }nécessaires sans terminal pour te poser la question.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirm the journal's mark for a link waiting on it.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = association réussie.{ "\u000a" }
 
@@ -11334,7 +11334,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = Le lien d’association pointe vers une adresse hors du réseau local auquel cet appareil va se connecter.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  -h, --help" }{ "     " }afficher cette aide et quitter{ "\u000a" }{ "  --home HOME" }{ "    " }{ "URL" } de base du récepteur{ "\u000a" }{ "  --code CODE" }{ "    " }{ "URL" } du lien d’association{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }rôle facultatif pour l’association{ "\u000a" }{ "  --label LABEL" }{ "  " }libellé des identifiants locaux (nom d’hôte de cet ordinateur par défaut){ "\u000a" }{ "  --mark MARK" }{ "    " }les deux mots de la marque affichée dans l’app réseau de ton journal.{ "\u000a" }{ "                 " }nécessaires sans terminal pour te poser la question.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --home HOME" }{ "    " }Receiver base { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }pair-link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optional tag to join as{ "\u000a" }{ "  --label LABEL" }{ "  " }Local credentials label (defaults to this machine's hostname){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = rôle non valide. Valeurs acceptées : { "phone" }, { "observer" }{ "\u000a" }
 
@@ -11390,7 +11390,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e7665726966696
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = aucune association.{ "\u000a" }les mots que tu as indiqués ne correspondent pas à la marque du journal. Cet ordinateur n’a donc pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. Vérifie les mots, récupère un nouveau lien d’association dans ton journal et relance { "solstone link join" }.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = encore une étape : vérifie la marque de ton journal.{ "\u000a" }{ "\u000a" }{ "  " }marque de ton journal : { $spoken }{ "\u000a" }{ "\u000a" }ton journal affiche cette même marque dans son app réseau. Elle doit correspondre exactement.{ "\u000a" }est-ce que ça correspond à ton journal ? tape { "yes" } ou { "no" } :{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = one more step: check your journal's mark.{ "\u000a" }{ "\u000a" }{ "  " }your journal's mark: { $spoken }{ "\u000a" }{ "\u000a" }your journal shows this same mark in its network view. it should match, exactly.{ "\u000a" }does this match your journal? type { "yes" } or { "no" }:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = encore une étape : vérifie la marque de ton journal.{ "\u000a" }{ "\u000a" }{ "  " }marque de ton journal : indisponible pour l’instant{ "\u000a" }{ "\u000a" }vérification impossible.{ "\u000a" }cet ordinateur n’a pas pu déterminer la marque de ton journal. Il n’y a donc rien à comparer. Tape { "continue" } seulement si tu as la certitude que le lien provient de ton journal.{ "\u000a" }tape { "continue" } pour associer quand même, ou { "cancel" } pour arrêter :{ "\u000a" }
 

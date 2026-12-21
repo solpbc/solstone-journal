@@ -3972,7 +3972,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b732e6f6e6c792e7468726f7567682e736f6c73746f6e652e6d65 = Funziona solo tramite { "solstone.me" }.
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: nessun hostname è configurato per questo diario. configurane uno prima nell'app degli agenti.
+m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: no hostname is set up for this journal. set one up in the agents view first.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e746869732e6a6f75726e616c2e732e636f6e6669672e636f756c642e6e6f742e62652e72656164 = { "solstone journal mcp pairing generate" }: non è stato possibile leggere la configurazione di questo diario.
 
@@ -11318,7 +11318,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = la marca d
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" }: errore: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = uso: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Conferma la marca del diario per un link che la attende.{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  -h, --help" }{ "     " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  --label LABEL" }{ "  " }Etichetta del pacchetto di link (per impostazione predefinita l'unico link abbinato){ "\u000a" }{ "  --mark MARK" }{ "    " }le due parole della marca che mostra l'app di rete del tuo diario.{ "\u000a" }{ "                 " }serve quando non c'è un terminale su cui chiederti.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirm the journal's mark for a link waiting on it.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = abbinato.{ "\u000a" }
 
@@ -11334,7 +11334,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = Il link di abbinamento punta a un indirizzo fuori dalla rete locale di questo dispositivo.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = uso: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  -h, --help" }{ "     " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  --home HOME" }{ "    " }{ "URL" } di base del ricevitore{ "\u000a" }{ "  --code CODE" }{ "    " }{ "URL" } del link di abbinamento{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Tag facoltativo con cui unirsi{ "\u000a" }{ "  --label LABEL" }{ "  " }Etichetta delle credenziali locali (per impostazione predefinita il nome host di questa macchina){ "\u000a" }{ "  --mark MARK" }{ "    " }le due parole della marca che mostra l'app di rete del tuo diario.{ "\u000a" }{ "                 " }serve quando non c'è un terminale su cui chiederti.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --home HOME" }{ "    " }Receiver base { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }pair-link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optional tag to join as{ "\u000a" }{ "  --label LABEL" }{ "  " }Local credentials label (defaults to this machine's hostname){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = ruolo non valido; atteso uno tra: { "phone" }, { "observer" }{ "\u000a" }
 
@@ -11390,7 +11390,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e7665726966696
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = abbinamento non riuscito.{ "\u000a" }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è abbinato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. controlla le parole, ottieni un nuovo link di abbinamento dal tuo diario ed esegui di nuovo { "solstone link join" }.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = ancora un passo: controlla la marca del tuo diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca del tuo diario: { $spoken }{ "\u000a" }{ "\u000a" }il tuo diario mostra questa stessa marca nella propria app di rete. dovrebbe corrispondere, esattamente.{ "\u000a" }corrisponde alla marca del tuo diario? scrivi { "yes" } o { "no" }:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = one more step: check your journal's mark.{ "\u000a" }{ "\u000a" }{ "  " }your journal's mark: { $spoken }{ "\u000a" }{ "\u000a" }your journal shows this same mark in its network view. it should match, exactly.{ "\u000a" }does this match your journal? type { "yes" } or { "no" }:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = ancora un passo: controlla la marca del tuo diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca del tuo diario: non disponibile in questo momento{ "\u000a" }{ "\u000a" }non è stato possibile verificare.{ "\u000a" }non è stato possibile ricavare la marca del tuo diario su questo computer, quindi non c'è niente da confrontare. { "continue" } solo se hai la certezza che il link viene dal tuo diario.{ "\u000a" }scrivi { "continue" } per abbinare comunque, o { "cancel" } per interrompere:{ "\u000a" }
 

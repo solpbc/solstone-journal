@@ -2455,7 +2455,6 @@ mod tests {
     const SERVE_USAGE: &str = "usage: solstone link serve [-h] [--label LABEL] [--port PORT]\n                      [--relay-url RELAY_URL] [--direct | --relay-only]\n";
     const SERVE_HELP: &str = "usage: solstone link serve [-h] [--label LABEL] [--port PORT]\n                      [--relay-url RELAY_URL] [--direct | --relay-only] [--open]\n\noptions:\n  -h, --help            show this help message and exit\n  --label LABEL         Link bundle label\n  --port PORT           Loopback port to serve on (default: 5015)\n  --relay-url RELAY_URL\n                        Override the relay URL\n  --direct              Direct only: reach the journal through a direct\n                        connection, never the relay. use when your journal is\n                        reachable directly (same network/vpn) to avoid relay\n                        dependency.\n  --relay-only          Relay only: reach the journal through the relay,\n                        never a direct connection. use when direct connections\n                        must not be attempted, even if your journal is reachable\n                        locally.\n  --open                Open access: any account on this computer can use\n                        the port. without it, solstone link serve\n                        answers only your account: solstone commands\n                        through the private endpoint, and your browser\n                        through solstone link open.\n";
     const USAGE: &str = "usage: solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]\n                     [--label LABEL] [--mark MARK]\n";
-    const HELP: &str = "usage: solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]\n                     [--label LABEL] [--mark MARK]\n\noptions:\n  -h, --help     show this help message and exit\n  --home HOME    Receiver base URL\n  --code CODE    pair-link URL\n  --as AS_ROLE   Optional tag to join as\n  --label LABEL  Local credentials label (defaults to this machine's hostname)\n  --mark MARK    the two words of the mark your journal's network app shows.\n                 needed when there's no terminal to ask you on.\n";
     use std::cell::Cell;
     use std::collections::BTreeMap;
     use std::fs;
@@ -2824,9 +2823,12 @@ mod tests {
         let clock = FakeClock::at_unix(0);
         let output = run(&["--help"], &env, &root, &seam, &clock);
         assert_eq!(output.exit, 0);
-        assert!(output.stdout.starts_with(HELP));
+        let help = render_for("en-US", "journal.cli.sol.link.join.help", &[]);
+        assert!(output.stdout.starts_with(&help));
+        for option in ["--home", "--code", "--as", "--label", "--mark"] {
+            assert!(help.contains(option), "help lists {option}");
+        }
         assert!(output.stdout.contains("use the older connection only"));
-        assert_eq!(HELP.len(), 509);
         seam.assert_done();
     }
 

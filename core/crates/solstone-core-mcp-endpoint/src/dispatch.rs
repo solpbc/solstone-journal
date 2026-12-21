@@ -112,10 +112,10 @@ match. This is a complete answer, not an error.";
 // A list that left out a kind says so, so an empty one is never taken for an empty day.
 pub(crate) const LIST_TRANSCRIPTS_KINDS_WITHHELD: &str = "this connection doesn't have the permission for \
 each kind in withheld_kinds, so what this list covers of those kinds isn't shown. the owner can \
-grant them in the journal's agents app.";
+grant them in the journal's agents view.";
 pub(crate) const LIST_TRANSCRIPTS_EMPTY_KINDS_WITHHELD: &str = "No transcript segments this connection may \
 read. This list covers entries of the kinds in withheld_kinds, which this connection doesn't have \
-the permission for. The owner can grant them in the journal's agents app.";
+the permission for. The owner can grant them in the journal's agents view.";
 const LIST_TRANSCRIPTS_BODY_ELSEWHERE: &str = "No transcript segments, but this journal holds body data. List a day to see which body sources it holds in other_sources.";
 const LIST_TRANSCRIPTS_OTHER_SOURCES: &str = "No transcript segments, but this day holds body data. Pass a label from other_sources as source to list it.";
 const LIST_TRANSCRIPTS_WORKOUTS: &str = "This list leaves out Strava workouts, counted in omitted_workouts. No source label lists them: search finds a workout by its words, and list_activities lists the activity recorded for it, when it has one.";

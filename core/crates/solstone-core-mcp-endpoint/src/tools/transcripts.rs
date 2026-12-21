@@ -467,10 +467,10 @@ pub(crate) const NO_SUMMARY_NOTE: &str = "no readable entries matched this summa
 // taken for an empty range.
 pub(crate) const SUMMARY_KINDS_WITHHELD: &str = "this connection doesn't have the permission for each kind \
 in withheld_kinds, so these counts leave them out. the owner can grant them in the journal's \
-agents app.";
+agents view.";
 pub(crate) const NO_SUMMARY_NOTE_KINDS_WITHHELD: &str = "no entries this connection may read matched this \
 summary. the range holds entries of the kinds in withheld_kinds, which this connection doesn't \
-have the permission for. the owner can grant them in the journal's agents app.";
+have the permission for. the owner can grant them in the journal's agents view.";
 
 #[derive(Deserialize)]
 struct JsonlTextLine {

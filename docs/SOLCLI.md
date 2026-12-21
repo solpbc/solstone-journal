@@ -323,14 +323,14 @@ and hostname doors.
 
 ### Local and LAN doors
 
-The agents app turns each door on or off by writing `mcp_endpoint.local_door`
+The agents view turns each door on or off by writing `mcp_endpoint.local_door`
 or `mcp_endpoint.lan_door` in `config/journal.json`. An absent `local_door`
 means on; an absent `lan_door` means off. Both doors re-read the setting every
 second, so a change needs no restart.
 
 The local door speaks plain HTTP and binds only to `127.0.0.1`. The LAN door
 serves TLS with a certificate from a CA the journal generates for itself. The
-agents app shows the certificate fingerprint and offers the CA certificate for
+agents view shows the certificate fingerprint and offers the CA certificate for
 download, so an agent can trust the door. The LAN door refuses connections from
 addresses outside the private ranges above.
 
@@ -402,7 +402,7 @@ terminates directly inside the journal process using automated ACME issuance
 over the `tls-alpn-01` challenge. Raw public TCP forwarding targets
 `<journal>/mcp-endpoint/byo/ingress.sock` on macOS and Linux, and the loopback
 address `127.0.0.1:7661` on Windows. The process that
-copies those bytes can read them. On Windows the agents app applies a hostname
+copies those bytes can read them. On Windows the agents view applies a hostname
 change through the door's next state update rather than a cutover socket.
 Clients connect to `https://<hostname>/mcp`.
 
@@ -606,7 +606,7 @@ not the codebase. See [APPS.md](APPS.md).
 | `entities` | `core/native-sol/apps/entities/native/authority.toml` | list, move, detect, attach, update, aka, record-merge-candidate, merge-candidates, accept-merge-candidate, dismiss-merge-candidate, merge, ambiguities, resolve-ambiguity, resolve-ambiguity-group, entity-history, restore-version, network, history, overview, observations, observe, search, review, restore-review, sweep-review |
 | `speakers` | `core/native-sol/apps/speakers/native/authority.toml` | status, owner-ready, detect, tag-owner, confirm-owner, reject-owner, rebuild-owner, identify, identify-operation, identify-operations, identify-undo, suggest, discover, presence, sentences, day-segments, attribute-segment, correct, propagate-correction, merge-names, resolve-names, keep-separate-list, dismiss-cluster, dismissals, bootstrap, build-from-tags, seed-from-imports, link-import, backfill, backfill-status, backfill-resume, backfill-last-seen, repair, repair-status, repair-resume, wipe |
 | `transcripts` | `core/native-sol/apps/transcripts/native/authority.toml` | scan, read, segments, speakers, stats |
-| `settings` | `core/native-sol/apps/settings/native/authority.toml` | show, keys (show/set/clear/validate), identity (show/set), processing (show/set), transcribe (show/set-backend), convey status. Thinking provider selection lives in the Thinking app; local provider install lives at `solstone journal install-provider local`. |
+| `settings` | `core/native-sol/apps/settings/native/authority.toml` | show, keys (show/set/clear/validate), identity (show/set), processing (show/set), transcribe (show/set-backend), convey status. Thinking provider selection lives in the Thinking view; local provider install lives at `solstone journal install-provider local`. |
 | `awareness` | `core/native-sol/apps/awareness/native/authority.toml` | status, imports, log, log-read |
 | `link` | `core/native-sol/apps/network/native/authority.toml` | authorized-clients, list, local-network (close/open/status), observer-pause, pair, private-link (disable/setup/status), set-label, status, unpair |
 | `journal` | `core/native-sol/think/tools/native/journal/authority.toml` | agents, facet (create/delete/mute/rename/show/unmute/update), facets, import, imports, read, retention (config/list), search, storage-summary |

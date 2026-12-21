@@ -519,7 +519,7 @@ fn require_pairing_window(oauth: &OAuthRuntime) -> Result<(), HttpResponse> {
             403,
             "Forbidden",
             "access_denied",
-            "no pairing code is open; make one in your journal's agents app, then connect again",
+            "no pairing code is open; make one in your journal's agents view, then connect again",
         )),
         Err(_) => Err(registration_unavailable()),
     }

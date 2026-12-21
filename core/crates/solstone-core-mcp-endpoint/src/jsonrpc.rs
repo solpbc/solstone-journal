@@ -254,7 +254,7 @@ impl JsonRpcResponse {
         Self::error_with_data(
             id,
             -32001,
-            "this connection is paused. the owner can resume it in their journal's agents app. nothing was read or saved.",
+            "this connection is paused. the owner can resume it in their journal's agents view. nothing was read or saved.",
             json!({ "reason": "paused", "paused": true }),
         )
     }

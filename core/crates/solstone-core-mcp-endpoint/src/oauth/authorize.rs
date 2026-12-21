@@ -2572,7 +2572,12 @@ mod tests {
         // The twentieth wrong code locks the code, and says so rather than
         // sending the owner back to an agent that would find the door shut.
         assert_eq!(last.status, 429);
-        assert!(body_text(&last).contains("make a new code in the agents app"));
+        assert!(
+            body_text(&last).contains(&solstone_core_window_catalog::text(
+                solstone_core_window_catalog::ENGLISH,
+                "journal.window.oauth.error.locked"
+            ))
+        );
         let limited = post_authorize(
             &post_request("transaction_id=x&pairing_code=00000000"),
             SOURCE,
@@ -3173,9 +3178,10 @@ mod tests {
         );
         let resp_choice = post_authorize(&post_request(&body_choice), SOURCE, &oauth);
         let page_choice = body_text(&resp_choice);
-        assert!(page_choice.contains(
-            "this code no longer works for the agent it was made for. make a new one in the agents app, then connect from your agent again."
-        ));
+        assert!(page_choice.contains(&solstone_core_window_catalog::text(
+            solstone_core_window_catalog::ENGLISH,
+            "journal.window.oauth.error.agent.code"
+        )));
         assert_eq!(oauth.store.list_grants().unwrap().len(), 0);
 
         // Posting the same form again never falls through to an untargeted pairing.

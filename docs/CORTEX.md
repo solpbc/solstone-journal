@@ -327,7 +327,7 @@ The JSON frontmatter for a talent can include:
 ### Model Resolution
 
 Generate uses the single explicit `providers.active` provider/model
-selected in the Thinking app. If it is missing or invalid, the request fails
+selected in the Thinking view. If it is missing or invalid, the request fails
 closed. Key presence, tiers, backup maps, and talent frontmatter never select a
 different provider or model. Talent `disabled` metadata lives in
 the top-level `talent_overrides` map, keyed `talent.system.<name>` for a journal

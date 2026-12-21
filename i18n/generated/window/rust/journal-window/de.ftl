@@ -1097,7 +1097,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6e616d652e74696c65732e72756e = Tile
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6e6574776f726b2e63657274696669636174652e6167656e742e7661726961626c6573 = setze beim Start von Claude Code { $claude_variable } auf diese Datei. setze für Codex CLI { $codex_variable } darauf. lass die TLS-Prüfung an. nutze diese Einstellungen nur für den Agenten, der diese Adresse braucht: er vertraut jedem Zertifikat, das die CA deines Journals signiert. diese Einstellungen bringen deinen Browser nicht dazu, der CA zu vertrauen. wenn sich die Netzwerkadresse dieses Geräts ändert, nutze seine neue Adresse; dieselbe CA signiert sein neues Zertifikat.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6e6f746963652e636f6e6e65637465642e626f6479 = wenn du ihn verbunden hast, ist nichts zu tun. wenn nicht, trenne ihn in der Agenten-App.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6e6f746963652e636f6e6e65637465642e626f6479 = if you connected it, there's nothing to do. if not, disconnect it in the agents view.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6e6f746963652e636f6e6e65637465642e6e616d65642e7469746c65 = "{ $agent_name }" kann dein Journal jetzt erreichen
 
@@ -6758,7 +6758,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e746869732e656e746974792e69732e68696464656e2e736f2e6974732e6e616d65732e63616e2e74 = blende diese Entität wieder ein, um ihre Namen ändern zu können
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e746869732e656e746974792e69732e68696464656e2e756e686964652e69742e696e2e7468652e656e746974696573 = Diese Entität ist ausgeblendet. Blende sie zuerst in der Entitäten-App wieder ein.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e746869732e656e746974792e69732e68696464656e2e756e686964652e69742e696e2e7468652e656e746974696573 = This entity is hidden. Unhide it in the entities view first.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e746f2e66616365742e69732e7265717569726564 = { "to_facet" } ist erforderlich
 
@@ -17485,7 +17485,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e686f737465642e736574757
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e686f737465642e73657475702e6e6f7465 = das Relay leitet nur verschlüsselten Datenverkehr weiter, den es nicht lesen kann.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6e6f746963652e706169722e626f6479 = wenn du es nicht gekoppelt hast, entkopple es in der App "Netzwerk".
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6e6f746963652e706169722e626f6479 = if you didn't pair it, unpair it in the network view.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f6666657265642e62757379 = der Dienstvorgang läuft schon. versuch es in einem Moment noch einmal.
 
@@ -18129,23 +18129,23 @@ m6a6f75726e616c2e77696e646f772e6f617574682e636f6e6e6563742e776974682e65766572796
 
 m6a6f75726e616c2e77696e646f772e6f617574682e636f6e6e6563742e776974682e65766572797468696e67 = { $client_name } mit Zugriffsstufe "alles" verbinden
 
-m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6167656e742e636f6465 = dieser Code funktioniert für den Agenten nicht mehr, für den er erstellt wurde. erstell in der Agenten-App einen neuen, dann verbind erneut von deinem Agenten aus.
+m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6167656e742e636f6465 = this code no longer works for the agent it was made for. make a new one in the agents view, then connect from your agent again.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e617474656d707473 = zu viele falsche Codes für diese Anfrage. verbind erneut von deinem Agenten aus.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e636f6465 = dieser Kopplungscode funktioniert nicht mehr. erstell in der Agenten-App einen neuen, dann verbind erneut von deinem Agenten aus.
+m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e636f6465 = this pairing code no longer works. make a new one in the agents view, then connect from your agent again.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e65787069726564 = diese Anfrage ist abgelaufen oder gilt nicht mehr. verbind erneut von deinem Agenten aus, mit einem neuen Code aus der Agenten-App, wenn deiner nicht mehr offen ist.
+m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e65787069726564 = this request has expired or is no longer valid. connect from your agent again, with a new code from the agents view if yours is no longer open.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e666163657473 = die gewählten Facetten konnten nicht überprüft werden; geh zurück zu deinem Journal und versuch es noch einmal
 
 m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e666f726d2e73697a65 = die Autorisierungsanfrage überschreitet ihre Größengrenze
 
-m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6c6f636b6564 = es wurden zu viele falsche Codes eingegeben. erstell in der Agenten-App einen neuen Code, dann verbind erneut von deinem Agenten aus.
+m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6c6f636b6564 = too many wrong codes were entered. make a new code in the agents view, then connect from your agent again.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6c6f636b65642e68656164696e67 = dieser Kopplungscode ist gesperrt.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6e6f2e636f6465 = es gibt keinen offenen Kopplungscode. erstell in der Agenten-App einen, dann verbind erneut von deinem Agenten aus.
+m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e6e6f2e636f6465 = there's no open pairing code. make one in the agents view, then connect from your agent again.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e6572726f722e7374617274 = die Autorisierungsanfrage konnte nicht gestartet werden
 
@@ -18233,7 +18233,7 @@ m6a6f75726e616c2e77696e646f772e6f617574682e7265636f6e6e6563742e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e6f617574682e7265636f6e6e6563742e73636f7065 = wähl, was { $agent_name } sehen darf.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e7265636f6e6e6563742e73636f70652e6c697665 = das darf { $agent_name } jetzt sehen. ändere hier oder später in der Agenten-App, was es sehen darf.
+m6a6f75726e616c2e77696e646f772e6f617574682e7265636f6e6e6563742e73636f70652e6c697665 = here's what { $agent_name } may see now. change what it may see here or later in the agents view.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e63686f6f73652e64657461696c = { $client_name } kann eigene Notizen speichern. alles andere bleibt innerhalb dessen, was du wählst.
 
@@ -18265,7 +18265,7 @@ m6a6f75726e616c2e77696e646f772e6f617574682e737465702e74776f = Schritt 2 von 2
 
 m6a6f75726e616c2e77696e646f772e6f617574682e737465702e74776f2e7265636f6e6e656374 = Schritt 2 von 2 · erneut verbinden
 
-m6a6f75726e616c2e77696e646f772e6f617574682e77726f6e672e636f6465 = dieser Code stimmt nicht überein. gib ihn noch einmal ein oder erstell in der Agenten-App einen neuen, dann verbind erneut von deinem Agenten aus.
+m6a6f75726e616c2e77696e646f772e6f617574682e77726f6e672e636f6465 = that code didn't match. enter it again, or make a new one in the agents view, then connect from your agent again.
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v626f6479 = Körper anheften
 
@@ -29643,7 +29643,7 @@ m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e64617
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e612e73657474696e672e732e6d697373696e672e636865636b2e796f75722e6a6f75726e616c2e732e7365747570 = eine Einstellung fehlt. prüfe die Ersteinrichtung deines Journals
 
-m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e636f6e666964656e7469616c2e70726f63657373696e672e69736e2e742e6163746976652e666f722e746869732e6a6f75726e616c2e6f70656e2e7468652e7468696e6b696e67 = vertrauliche Verarbeitung ist für dieses Journal nicht aktiv. öffne die App Denken, um zu sehen, warum.
+m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e636f6e666964656e7469616c2e70726f63657373696e672e69736e2e742e6163746976652e666f722e746869732e6a6f75726e616c2e6f70656e2e7468652e7468696e6b696e67 = confidential processing isn't active for this journal. open the thinking view to see why.
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e6f726967696e616c2e7261772e6d656469612e69732e6d697373696e672e6f722e64616d616765642e72652e696d706f72742e6974 = unverarbeitete Originalmedien fehlen oder sind beschädigt. importiere sie erneut
 
