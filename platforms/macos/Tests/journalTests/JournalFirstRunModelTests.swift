@@ -645,21 +645,36 @@ struct JournalFirstRunModelTests {
 
     @Test func envelopeMessagePrefersOwnerErrorForServerFailureCodes() {
         let fixture = makeModel(startResults: [], probeResults: [])
-        for code in ["start_failed", "config_busy", "config_write_failed", "corrupt_config", "link_identity_error", "retry_failed"] {
+        for code in ["start_failed", "config_busy", "config_write_failed", "corrupt_config", "link_identity_error", "retry_failed", "restore_pending"] {
             let env = JournalDevicesErrorEnvelope(error: "owner-msg", reasonCode: code, detail: "raw-internal-detail")
-            #expect(fixture.model.envelopeMessage(env) == "owner-msg")
+            #expect(fixture.model.envelopeMessage(env, statusCode: 409) == "owner-msg")
+            let emptyErr = JournalDevicesErrorEnvelope(error: nil, reasonCode: code, detail: "raw-internal-detail")
+            #expect(fixture.model.envelopeMessage(emptyErr, statusCode: 409) != "raw-internal-detail")
         }
-        let workerCancel = JournalDevicesErrorEnvelope(error: "Internal Server Error", reasonCode: "cancel_failed", detail: "join panic")
-        #expect(fixture.model.envelopeMessage(workerCancel) == JournalFirstRunCopy.thinkingFailed)
+        let workerCancelEn = JournalDevicesErrorEnvelope(error: "Internal Server Error", reasonCode: "cancel_failed", detail: "join panic")
+        #expect(fixture.model.envelopeMessage(workerCancelEn, statusCode: 500) == JournalFirstRunCopy.thinkingFailed)
 
-        let ownerIdentity = JournalDevicesErrorEnvelope(error: "Internal Server Error", reasonCode: "owner_identity_failed", detail: "raw rust error")
-        #expect(fixture.model.envelopeMessage(ownerIdentity) == JournalFirstRunCopy.thinkingFailed)
+        // Non-English localized 500 error must still suppress raw detail.
+        let workerCancelDe = JournalDevicesErrorEnvelope(error: "Interner Serverfehler", reasonCode: "cancel_failed", detail: "join panic")
+        #expect(fixture.model.envelopeMessage(workerCancelDe, statusCode: 500) == JournalFirstRunCopy.thinkingFailed)
+
+        let spawnBlocking = JournalDevicesErrorEnvelope(error: "Interner Serverfehler", reasonCode: "spawn_blocking_failed", detail: "join panic")
+        #expect(fixture.model.envelopeMessage(spawnBlocking, statusCode: 500) == JournalFirstRunCopy.thinkingFailed)
+
+        let ownerIdentity = JournalDevicesErrorEnvelope(error: "Interner Serverfehler", reasonCode: "owner_identity_failed", detail: "raw rust error")
+        #expect(fixture.model.envelopeMessage(ownerIdentity, statusCode: 500) == JournalFirstRunCopy.thinkingFailed)
 
         let expectedCancel = JournalDevicesErrorEnvelope(error: "bad request", reasonCode: "cancel_failed", detail: "already finished")
-        #expect(fixture.model.envelopeMessage(expectedCancel) == "already finished")
+        #expect(fixture.model.envelopeMessage(expectedCancel, statusCode: 400) == "already finished")
 
         let choiceError = JournalDevicesErrorEnvelope(error: "bad request", reasonCode: "owner_name_invalid", detail: "enter a plain name")
-        #expect(fixture.model.envelopeMessage(choiceError) == "enter a plain name")
+        #expect(fixture.model.envelopeMessage(choiceError, statusCode: 400) == "enter a plain name")
+    }
+
+    @Test func nonServerErrorsUseLocalizedOwnerCopyInsteadOfRawErrorDescription() {
+        #expect(JournalSetupClientError.transport("raw tcp reset").localizedDescription == JournalCopy.connectionUnavailable())
+        #expect(JournalSetupClientError.decoding.localizedDescription == JournalCopy.connectionInvalidResponse())
+        #expect(JournalSetupClientError.wrongSchema.localizedDescription == JournalCopy.connectionInvalidResponse())
     }
 
 }

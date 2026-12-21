@@ -93,14 +93,14 @@ struct JournalSetupClientTests {
             error: "pending",
             reasonCode: "speech_admission_pending",
             detail: "wait"
-        ))) {
+        ), statusCode: 503)) {
             try await makeClient(store: admission).state()
         }
         await #expect(throws: JournalSetupClientError.server(.init(
             error: "conflict",
             reasonCode: "proposal_conflict",
             detail: "stale"
-        ))) {
+        ), statusCode: 409)) {
             try await makeClient(store: conflict).perform(.regenerateMark)
         }
     }

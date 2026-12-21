@@ -3,6 +3,7 @@
 
 import Foundation
 import JournalMarkKit
+import JournalRuntime
 
 protocol JournalSetupClienting: Sendable {
     func state() async throws -> JournalSetupState
@@ -62,14 +63,26 @@ enum JournalSetupAction: Equatable, Sendable {
     }
 }
 
-enum JournalSetupClientError: Error, Equatable {
+enum JournalSetupClientError: LocalizedError, Equatable {
     case invalidURL
     case redirect
     case unexpectedResponseURL
-    case server(JournalDevicesErrorEnvelope)
+    case server(JournalDevicesErrorEnvelope, statusCode: Int = 400)
     case transport(String)
     case decoding
     case wrongSchema
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidURL, .transport:
+            return JournalCopy.connectionUnavailable()
+        case .redirect, .unexpectedResponseURL, .decoding, .wrongSchema:
+            return JournalCopy.connectionInvalidResponse()
+        case .server(let envelope, _):
+            if let error = envelope.error, !error.isEmpty { return error }
+            return JournalCopy.connectionInvalidResponse()
+        }
+    }
 }
 
 struct JournalNetworkStatus: Decodable, Equatable, Sendable {
@@ -356,7 +369,7 @@ struct JournalSetupClient: JournalSetupClienting, Sendable {
         }
         guard (200..<300).contains(http.statusCode) else {
             if let envelope = try? JSONDecoder().decode(JournalDevicesErrorEnvelope.self, from: data) {
-                throw JournalSetupClientError.server(envelope)
+                throw JournalSetupClientError.server(envelope, statusCode: http.statusCode)
             }
             throw JournalSetupClientError.decoding
         }

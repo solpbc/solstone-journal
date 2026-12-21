@@ -438,8 +438,8 @@ struct JournalSettingsWindow: View {
                 Label(JournalCopy.settingsOpenBackup(), systemImage: "arrow.up.right.square")
             }
             .accessibilityIdentifier(AXID.Journal.Backup.openBackup)
-            if let openFailure = model.openFailure {
-                Text(openFailure).font(.callout)
+            if let failure = model.openFailure ?? model.localAccessFailure {
+                Text(failure).font(.callout)
             }
         }
     }

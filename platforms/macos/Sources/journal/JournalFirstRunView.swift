@@ -476,6 +476,11 @@ struct JournalFirstRunView: View {
                             .buttonStyle(.link)
                             .disabled(locked)
                             .frame(maxWidth: .infinity, alignment: .center)
+
+                            if let error = model.errorMessage, !error.isEmpty {
+                                SetupErrorText(error)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

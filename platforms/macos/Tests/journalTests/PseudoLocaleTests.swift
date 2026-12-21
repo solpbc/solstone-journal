@@ -106,15 +106,141 @@ struct PseudoLocaleTests {
             value.contains("⟦") && value.contains("⟧")
         }
 
-        func recordRender<V: View>(_ view: V, size: CGSize, to filename: String, appearance: NSAppearance.Name = .aqua) async throws {
+        func sanitizeTempPaths(_ value: String) -> String {
+            var out = value
+            for dir in tempDirs {
+                out = out.replacingOccurrences(of: dir.path, with: "/tmp/FxFolder")
+            }
+            let home = FileManager.default.homeDirectoryForCurrentUser.path
+            out = out.replacingOccurrences(of: home, with: "/tmp/FxFolder")
+            return out
+        }
+
+        func collectAccessibilityText(from root: AnyObject, prefix: String, scope: String = "ax_view") -> Int {
+            var visited = Set<ObjectIdentifier>()
+            var stack: [AnyObject] = [root]
+            var index = 0
+            var recorded = 0
+            while let current = stack.popLast() {
+                let oid = ObjectIdentifier(current)
+                if visited.contains(oid) { continue }
+                visited.insert(oid)
+
+                if let view = current as? NSView {
+                    let id = view.accessibilityIdentifier()
+                    let role = view.accessibilityRole()
+                    let isTextLike = role == .staticText || role == .button || role == .checkBox || role == .radioButton || role == .popUpButton || role == .link || role == .disclosureTriangle
+                    if let label = view.accessibilityLabel(), !label.isEmpty, label != id {
+                        report.record("\(prefix).ax[\(index)].label", sanitizeTempPaths(label), scope: scope)
+                        recorded += 1
+                    }
+                    if isTextLike, let title = view.accessibilityTitle(), !title.isEmpty, title != id {
+                        report.record("\(prefix).ax[\(index)].title", sanitizeTempPaths(title), scope: scope)
+                        recorded += 1
+                    }
+                    if role == .staticText, let value = view.accessibilityValue() as? String, !value.isEmpty {
+                        report.record("\(prefix).ax[\(index)].value", sanitizeTempPaths(value), scope: scope)
+                        recorded += 1
+                    }
+                    if let help = view.accessibilityHelp(), !help.isEmpty {
+                        report.record("\(prefix).ax[\(index)].help", sanitizeTempPaths(help), scope: scope)
+                        recorded += 1
+                    }
+                    if let btn = view as? NSButton, !btn.title.isEmpty {
+                        report.record("\(prefix).ax[\(index)].btn", sanitizeTempPaths(btn.title), scope: scope)
+                        recorded += 1
+                    }
+                    if let field = view as? NSTextField, !field.isEditable, !field.stringValue.isEmpty {
+                        report.record("\(prefix).ax[\(index)].field", sanitizeTempPaths(field.stringValue), scope: scope)
+                        recorded += 1
+                    }
+                    index += 1
+                    for sub in view.subviews { stack.append(sub) }
+                    if let children = view.accessibilityChildren() {
+                        for child in children { stack.append(child as AnyObject) }
+                    }
+                } else if let el = current as? NSAccessibilityElement {
+                    let id = el.accessibilityIdentifier()
+                    let role = el.accessibilityRole()
+                    let isTextLike = role == .staticText || role == .button || role == .checkBox || role == .radioButton || role == .popUpButton || role == .link || role == .disclosureTriangle
+                    if let label = el.accessibilityLabel(), !label.isEmpty, label != id {
+                        report.record("\(prefix).ax[\(index)].label", sanitizeTempPaths(label), scope: scope)
+                        recorded += 1
+                    }
+                    if isTextLike, let title = el.accessibilityTitle(), !title.isEmpty, title != id {
+                        report.record("\(prefix).ax[\(index)].title", sanitizeTempPaths(title), scope: scope)
+                        recorded += 1
+                    }
+                    if role == .staticText, let value = el.accessibilityValue() as? String, !value.isEmpty {
+                        report.record("\(prefix).ax[\(index)].value", sanitizeTempPaths(value), scope: scope)
+                        recorded += 1
+                    }
+                    if let help = el.accessibilityHelp(), !help.isEmpty {
+                        report.record("\(prefix).ax[\(index)].help", sanitizeTempPaths(help), scope: scope)
+                        recorded += 1
+                    }
+                    index += 1
+                    if let children = el.accessibilityChildren() {
+                        for child in children { stack.append(child as AnyObject) }
+                    }
+                } else if let proto = current as? NSAccessibilityProtocol {
+                    let id = proto.accessibilityIdentifier()
+                    let role = proto.accessibilityRole()
+                    let isTextLike = role == .staticText || role == .button || role == .checkBox || role == .radioButton || role == .popUpButton || role == .link || role == .disclosureTriangle
+                    if let label = proto.accessibilityLabel(), !label.isEmpty, label != id {
+                        report.record("\(prefix).ax[\(index)].label", sanitizeTempPaths(label), scope: scope)
+                        recorded += 1
+                    }
+                    if isTextLike, let title = proto.accessibilityTitle(), !title.isEmpty, title != id {
+                        report.record("\(prefix).ax[\(index)].title", sanitizeTempPaths(title), scope: scope)
+                        recorded += 1
+                    }
+                    if role == .staticText, let value = proto.accessibilityValue() as? String, !value.isEmpty {
+                        report.record("\(prefix).ax[\(index)].value", sanitizeTempPaths(value), scope: scope)
+                        recorded += 1
+                    }
+                    if let help = proto.accessibilityHelp(), !help.isEmpty {
+                        report.record("\(prefix).ax[\(index)].help", sanitizeTempPaths(help), scope: scope)
+                        recorded += 1
+                    }
+                    index += 1
+                    if let children = proto.accessibilityChildren() {
+                        for child in children { stack.append(child as AnyObject) }
+                    }
+                }
+            }
+            return recorded
+        }
+
+        var totalAxRecorded = 0
+        func recordRender<V: View>(_ view: V, size: CGSize, to filename: String, appearance: NSAppearance.Name = .aqua, scope: String = "ax_view") async throws {
+            let framed = view.frame(width: size.width, height: size.height)
             try await JournalSnapshotTests.render(
-                view.frame(width: size.width, height: size.height),
+                framed,
                 size: size,
                 outputDir: pngDir,
                 appearance: appearance,
                 validateContent: true,
                 to: filename
             )
+            let host = NSHostingView(rootView: framed.environment(\.colorScheme, appearance == .darkAqua ? .dark : .light))
+            host.appearance = NSAppearance(named: appearance)
+            host.frame = NSRect(origin: .zero, size: size)
+            let win = NSWindow(
+                contentRect: NSRect(origin: .zero, size: size),
+                styleMask: [.titled, .closable, .resizable],
+                backing: .buffered,
+                defer: false
+            )
+            win.contentView = host
+            win.layoutIfNeeded()
+            host.layoutSubtreeIfNeeded()
+            await Task.yield()
+            if let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+                host.cacheDisplay(in: host.bounds, to: rep)
+            }
+            totalAxRecorded += collectAccessibilityText(from: host, prefix: "view.\(filename)", scope: scope)
+            win.contentView = nil
             report.renders.append(filename)
         }
 
@@ -225,6 +351,14 @@ struct PseudoLocaleTests {
             DevicesCopy.openFreshLink,
             DevicesCopy.pairingFailedTitle,
             DevicesCopy.close,
+            DevicesCopy.pairedHeading("FxPhone"),
+            DevicesCopy.pairedHeadingUnnamed,
+            DevicesCopy.pairedNote,
+            DevicesCopy.pairedNoteAnywhere,
+            DevicesCopy.pairedDone,
+            DevicesCopy.pairedUnpair,
+            DevicesCopy.pairedRemoved,
+            DevicesCopy.pairedRemoveFailed,
             DevicesCopy.localNetworkClosed,
             DevicesCopy.localNetworkClosedNote,
             DevicesCopy.localNetworkClosingNote,
@@ -291,8 +425,85 @@ struct PseudoLocaleTests {
             ("handoffLater", JournalCopy.setupHandoffLater()),
             ("handoffDismiss", JournalCopy.setupHandoffDismiss()),
             ("handoffDismissFailed", JournalCopy.setupHandoffDismissFailed()),
+            ("restoreFromBackup", JournalFirstRunCopy.restoreFromBackup),
         ] {
             report.record("setup.\(label)", value)
+        }
+
+        report.markScenario("lock.copy")
+        for (label, value) in [
+            ("title", JournalCopy.lockTitle()),
+            ("body", JournalCopy.lockBody()),
+            ("action", JournalCopy.lockAction()),
+            ("clear", JournalCopy.lockClear()),
+            ("off", JournalCopy.lockOff()),
+            ("failed", JournalCopy.lockFailed()),
+        ] {
+            report.record("lock.\(label)", value)
+        }
+
+        for (label, err) in [
+            ("refused", LocalHTTPError.refused),
+            ("wrongJournal", LocalHTTPError.wrongJournal),
+            ("unavailable", LocalHTTPError.unavailable),
+            ("invalidResponse", LocalHTTPError.invalidResponse),
+            ("timedOut", LocalHTTPError.timedOut),
+            ("linkFailed", LocalHTTPError.linkFailed),
+        ] {
+            report.record("localHttp.\(label)", err.localizedDescription)
+        }
+        report.record("setupClient.transport", JournalSetupClientError.transport("raw socket error").localizedDescription)
+        report.record("setupClient.decoding", JournalSetupClientError.decoding.localizedDescription)
+        report.record("setupClient.wrongSchema", JournalSetupClientError.wrongSchema.localizedDescription)
+        report.record("setupRunner.timedOut", JournalCopy.firstRunModelSetupTimedOut())
+        report.record("setupRunner.duplicateCompletion", JournalCopy.firstRunModelSetupReportedCompletionTwice())
+        report.record("setupRunner.missingCompletion", JournalCopy.firstRunModelSetupDidNotFinish())
+        report.record("setupRunner.failed", JournalCopy.setupRunnerSolstoneJournalSetupFailed())
+
+        for (label, value) in [
+            ("backupSetupHint", JournalCopy.backupSetupHint()),
+            ("homeBrowserExplanation", JournalCopy.homeBrowserExplanation()),
+            ("homeUnconfigured", JournalCopy.homeUnconfigured()),
+            ("settingsBackup", JournalCopy.settingsBackup()),
+            ("settingsCopied", JournalCopy.settingsCopied()),
+            ("settingsCopy", JournalCopy.settingsCopy()),
+            ("settingsCopyFailed", JournalCopy.settingsCouldnTCopySelectTheTextAndCopyIt()),
+            ("settingsDiskUsed", JournalCopy.settingsDiskUsed()),
+            ("settingsHealth", JournalCopy.settingsHealth()),
+            ("settingsLaunchAtLogin", JournalCopy.settingsLaunchTheJournalWhenYouLogIn()),
+            ("settingsLocation", JournalCopy.settingsLocation()),
+            ("settingsOpenBackup", JournalCopy.settingsOpenBackup()),
+            ("settingsOpenYourJournal", JournalCopy.settingsOpenYourJournal()),
+            ("settingsRestart", JournalCopy.settingsRestart()),
+            ("settingsRunState", JournalCopy.settingsRunState()),
+            ("settingsRunStateLink", JournalCopy.settingsRunStateLink()),
+            ("settingsStart", JournalCopy.settingsStart()),
+            ("settingsStartup", JournalCopy.settingsStartup()),
+            ("settingsStop", JournalCopy.settingsStop()),
+            ("settingsUpdateAvail", JournalCopy.settingsTheJournalAppIsAvailable("9.9.9")),
+            ("settingsUpdateFailed", JournalCopy.settingsTheJournalUpdateCheckFailed()),
+            ("settingsUpdateFailedVer", JournalCopy.settingsUpdateFailedWithVersion("9.9.9")),
+            ("settingsUpdateAttention", JournalCopy.settingsUpdateNeedsAttention()),
+            ("settingsViewUpdates", JournalCopy.settingsViewJournalUpdates()),
+            ("settingsAtAGlance", JournalCopy.settingsYourJournalAtAGlance()),
+            ("settingsMarkNotRead", JournalCopy.settingsYourJournalMarkNotReadYet()),
+            ("windowBackup", JournalCopy.windowModelBackup()),
+            ("windowBlocked", JournalCopy.windowModelBlocked()),
+            ("windowDevices", JournalCopy.windowModelDevices()),
+            ("windowHealthy", JournalCopy.windowModelHealthy()),
+            ("windowHome", JournalCopy.windowModelHome()),
+            ("windowJournal", JournalCopy.windowModelJournal()),
+            ("windowLocation", JournalCopy.windowModelLocation()),
+            ("windowNotSet", JournalCopy.windowModelNotSet()),
+            ("windowRunState", JournalCopy.windowModelRunState()),
+            ("windowRunning", JournalCopy.windowModelRunning()),
+            ("windowStarting", JournalCopy.windowModelStarting()),
+            ("windowStartup", JournalCopy.windowModelStartup()),
+            ("windowStopped", JournalCopy.windowModelStopped()),
+            ("windowUnknown", JournalCopy.windowModelUnknown()),
+            ("windowUpdates", JournalCopy.windowModelUpdates()),
+        ] {
+            report.record("windowCopy.\(label)", value)
         }
 
         // 3. Window title configurator (catches hardcoded "journal").
@@ -309,12 +520,12 @@ struct PseudoLocaleTests {
         report.markScenario("window.title.home")
         report.record("window.title.home", probeWindow.title)
 
-        // 4. Devices model row detail lines (exercises real Rust network wire values "home", "local", and unknown).
+        // 4. Devices model row detail lines (exercises real Rust network wire values "home", "local", non-allowlisted unknown, and relative time > 60s).
         let now = Date(timeIntervalSince1970: 1_785_585_630)
         let devicesRows = [
             DeviceRow(displayLabel: "FxPhone", deviceLabel: "FxPhone", role: "phone", network: "home", pairedAt: nil, lastSeenAt: nil, fingerprint: "fx-phone-1"),
             DeviceRow(displayLabel: "FxLaptop", deviceLabel: "FxLaptop", role: "phone", network: "local", pairedAt: "2026-08-01T12:00:00Z", lastSeenAt: "2026-08-01T12:00:00Z", fingerprint: "fx-phone-2"),
-            DeviceRow(displayLabel: "FxPeer", role: "peer", network: "fx-reason-alpha", pairedAt: nil, lastSeenAt: "2026-08-01T12:00:00Z", fingerprint: "fx-peer-1"),
+            DeviceRow(displayLabel: "FxPeer", role: "peer", network: "wire_unknown_net", pairedAt: nil, lastSeenAt: "2026-08-01T10:00:00Z", fingerprint: "fx-peer-1"),
         ]
         let devicesModel = JournalDevicesModel(client: PseudoDevicesClient(devices: devicesRows), copyToClipboard: { _ in })
         devicesModel.devices = devicesRows
@@ -325,6 +536,7 @@ struct PseudoLocaleTests {
         report.markScenario("devices.network.local")
         report.record("devices.detail.local", devicesModel.detailLine(for: devicesRows[1], now: now), scope: "device_detail")
         report.markScenario("devices.network.unknown")
+        report.markScenario("devices.lastSeen.relative")
         report.record("devices.detail.unknown", devicesModel.detailLine(for: devicesRows[2], now: now), scope: "device_detail")
 
         // 5. Setup chrome download rows.
@@ -364,12 +576,24 @@ struct PseudoLocaleTests {
         noNameFixture.model.applySnapshotState(route: .ritual(.mark), setupState: markProposedState, setupCopy: setupCopyNoName, ownerNameInput: "")
         report.markScenario("setup.copy.name_nil")
         let startFailedEnvelope = JournalDevicesErrorEnvelope(error: JournalCopy.devicesNotReadyTitle(), reasonCode: "start_failed", detail: "raw join panic")
-        if let mapped = noNameFixture.model.envelopeMessage(startFailedEnvelope) {
+        if let mapped = noNameFixture.model.envelopeMessage(startFailedEnvelope, statusCode: 409) {
             report.record("setup.envelope.startFailed", mapped)
         }
         let linkIdentityEnvelope = JournalDevicesErrorEnvelope(error: JournalCopy.devicesNotReadyTitle(), reasonCode: "link_identity_error", detail: "/tmp/FxFolder permission denied")
-        if let mapped = noNameFixture.model.envelopeMessage(linkIdentityEnvelope) {
+        if let mapped = noNameFixture.model.envelopeMessage(linkIdentityEnvelope, statusCode: 409) {
             report.record("setup.envelope.linkIdentity", mapped)
+        }
+        let cancel500De = JournalDevicesErrorEnvelope(error: "Interner Serverfehler", reasonCode: "cancel_failed", detail: "raw join panic")
+        if let mapped = noNameFixture.model.envelopeMessage(cancel500De, statusCode: 500) {
+            report.record("setup.envelope.cancel500De", mapped)
+        }
+        let spawnBlocking = JournalDevicesErrorEnvelope(error: "Interner Serverfehler", reasonCode: "spawn_blocking_failed", detail: "raw join panic")
+        if let mapped = noNameFixture.model.envelopeMessage(spawnBlocking, statusCode: 500) {
+            report.record("setup.envelope.spawnBlocking", mapped)
+        }
+        let restorePending = JournalDevicesErrorEnvelope(error: JournalCopy.devicesNotReadyTitle(), reasonCode: "restore_pending", detail: "setup target use was refused")
+        if let mapped = noNameFixture.model.envelopeMessage(restorePending, statusCode: 409) {
+            report.record("setup.envelope.restorePending", mapped)
         }
         await noNameFixture.model.commitDisplayedMark()
         if let nameFailure = noNameFixture.model.nameFailure {
@@ -433,7 +657,8 @@ struct PseudoLocaleTests {
                     JournalSettingsWindow(model: windowModel, updateController: updateController, firstRunModel: firstRunForJournal.model, openURL: { _ in true })
                 },
                 size: windowSize,
-                to: "xa-window-\(name).png"
+                to: "xa-window-\(name).png",
+                scope: pane == .runState ? "ax_run_state" : "ax_view"
             )
         }
 
@@ -504,7 +729,8 @@ struct PseudoLocaleTests {
                 JournalSettingsWindow(model: blockedModel, updateController: updateController, openURL: { _ in true })
             },
             size: windowSize,
-            to: "xa-window-run-state-blocked.png"
+            to: "xa-window-run-state-blocked.png",
+            scope: "ax_run_state"
         )
 
         // Update attention states on Home and Updates.
@@ -532,6 +758,19 @@ struct PseudoLocaleTests {
             size: windowSize,
             to: "xa-window-updates-available.png"
         )
+
+        // Backup & Run State panes with openFailure / localAccessFailure rendered.
+        windowModel.localAccessFailure = LocalHTTPError.refused.localizedDescription
+        windowModel.selectedPane = .backup
+        try await recordRender(
+            ZStack {
+                background
+                JournalSettingsWindow(model: windowModel, updateController: updateController, openURL: { _ in true })
+            },
+            size: windowSize,
+            to: "xa-window-backup-local-failure.png"
+        )
+        windowModel.localAccessFailure = nil
 
         // 9. Devices pane states + RevokeConfirmSheet + Pairing window states.
         try await recordRender(
@@ -748,6 +987,10 @@ struct PseudoLocaleTests {
             to: "xa-setup-thinking-capable-dark.png",
             appearance: .darkAqua
         )
+
+        if totalAxRecorded > 0 {
+            report.markScenario("ax.walk.nonempty")
+        }
 
         let data = try JSONEncoder().encode(report)
         try data.write(to: URL(fileURLWithPath: reportPath))

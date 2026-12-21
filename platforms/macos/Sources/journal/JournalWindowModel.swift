@@ -372,13 +372,17 @@ final class JournalWindowModel {
                 let link = try await browserLink(path)
                 if openURL(link) {
                     openFailure = nil
+                    localAccessFailure = nil
                 } else {
                     Logger.journalApp.error("failed to open the journal at \(path, privacy: .public) in the browser")
                     openFailure = LocalHTTPError.linkFailed.localizedDescription
+                    localAccessFailure = nil
                 }
             } catch LocalHTTPError.linkFailed {
                 openFailure = LocalHTTPError.linkFailed.localizedDescription
+                localAccessFailure = nil
             } catch {
+                openFailure = nil
                 localAccessFailure = (error as? LocalHTTPError)?.localizedDescription ?? JournalCopy.connectionUnavailable()
                 identityRead = .unavailable
             }
@@ -493,6 +497,8 @@ final class JournalWindowModel {
     func startJournal() {
         guard let root = config.journalRoot else { return }
         cancelRunStateRefresh()
+        openFailure = nil
+        localAccessFailure = nil
         Task {
             _ = await supervisor.start(journalRoot: root)
             await refreshRunState()
@@ -501,6 +507,8 @@ final class JournalWindowModel {
 
     func stopJournal() {
         cancelRunStateRefresh()
+        openFailure = nil
+        localAccessFailure = nil
         Task {
             _ = await supervisor.stop()
             await refreshRunState()
@@ -509,6 +517,8 @@ final class JournalWindowModel {
 
     func restartJournal() {
         cancelRunStateRefresh()
+        openFailure = nil
+        localAccessFailure = nil
         Task {
             _ = await supervisor.restart()
             await refreshRunState()

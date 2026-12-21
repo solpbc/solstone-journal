@@ -845,6 +845,7 @@ final class JournalFirstRunModel {
             probe = try await initClient.probeSetupComplete()
         } catch {
             errorMessage = readableMessage(for: error)
+            route = .ritual(.setupProgress)
             return
         }
         switch probe {
@@ -986,10 +987,18 @@ final class JournalFirstRunModel {
             case .gateBlocked(let blockage):
                 return blockage.ownerMessage
             case .materializeFailed(let message),
-                 .runtimeDirectoryFailed(let message),
-                 .subprocessLaunchFailed(let message),
-                 .setupFailed(_, let message):
-                return message
+                 .runtimeDirectoryFailed(let message):
+                Logger.journalApp.error("journal setup materialize/runtime dir failed: \(message, privacy: .public)")
+                return UICopy.JOURNAL_MATERIALIZE_FAILED
+            case .subprocessLaunchFailed(let message):
+                Logger.journalApp.error("journal setup subprocess launch failed: \(message, privacy: .public)")
+                return JournalCopy.setupRunnerSolstoneJournalSetupFailed()
+            case .setupFailed(let errorCode, let message):
+                if errorCode != nil, !message.isEmpty {
+                    return message
+                }
+                Logger.journalApp.error("journal setup failed without structured code: \(message, privacy: .public)")
+                return JournalCopy.setupRunnerSolstoneJournalSetupFailed()
             case .timedOut:
                 return JournalCopy.firstRunModelSetupTimedOut()
             case .duplicateCompletion:
@@ -998,7 +1007,27 @@ final class JournalFirstRunModel {
                 return JournalCopy.firstRunModelSetupDidNotFinish()
             }
         }
-        return error.localizedDescription
+        if let localError = error as? LocalHTTPError {
+            return localError.localizedDescription
+        }
+        if let clientError = error as? JournalSetupClientError {
+            if case .server(let envelope, let statusCode) = clientError {
+                return envelopeMessage(envelope, statusCode: statusCode) ?? JournalFirstRunCopy.thinkingFailed
+            }
+            return clientError.localizedDescription
+        }
+        if let initError = error as? JournalInitClientError {
+            switch initError {
+            case .invalidResponse, .invalidProposalID:
+                return JournalCopy.connectionInvalidResponse()
+            case .invalidURL, .serverError:
+                return JournalCopy.connectionUnavailable()
+            case .invalidOperationForState(let detail), .identityNotLocked(let detail):
+                return firstNonEmpty(detail, JournalCopy.connectionUnavailable()) ?? JournalCopy.connectionUnavailable()
+            }
+        }
+        Logger.journalApp.error("unmapped first-run error: \(error.localizedDescription, privacy: .public)")
+        return JournalCopy.connectionUnavailable()
     }
 
     var isRefreshLoopRunning: Bool { refreshTask != nil }
@@ -1252,7 +1281,13 @@ final class JournalFirstRunModel {
         }
         let root = URL(fileURLWithPath: resolution.journalRootPath, isDirectory: true)
         guard config.journalRoot?.standardizedFileURL.path == root.path else { return }
-        guard await ensureSupervisor(root), stillCurrent(captured) else { return }
+        guard await ensureSupervisor(root) else {
+            if stillCurrent(captured) {
+                errorMessage = supervisorFailureMessage()
+            }
+            return
+        }
+        guard stillCurrent(captured) else { return }
         errorMessage = nil
         let opened: Bool
         do { opened = openURL(try await browserLink("/")) }
@@ -1297,6 +1332,7 @@ final class JournalFirstRunModel {
             return
         }
         guard beginUserAction(.mark) else { return }
+        errorMessage = nil
 
         defer { finishWholeOperation() }
         let captured = epoch
@@ -1347,8 +1383,8 @@ final class JournalFirstRunModel {
     private func handleNameSaveError(_ error: Error, captured: UInt64) async {
         guard failUserAction(captured, operation: .mark) else { return }
         if let clientError = error as? JournalSetupClientError,
-           case .server(let envelope) = clientError {
-            nameFailure = envelopeMessage(envelope)
+           case .server(let envelope, let statusCode) = clientError {
+            nameFailure = envelopeMessage(envelope, statusCode: statusCode)
                 ?? setupCopy?.name?.errorInvalid
                 ?? JournalCopy.setupNameErrorInvalid()
         } else {
@@ -1690,6 +1726,7 @@ final class JournalFirstRunModel {
         } catch {
             errorMessage = readableMessage(for: error)
             failedOperationToken(.setup)
+            route = .ritual(.setupProgress)
             return
         }
         guard stillCurrent(captured) else { return }
@@ -1778,6 +1815,7 @@ final class JournalFirstRunModel {
             probe = try await initClient.probeSetupComplete()
         } catch {
             errorMessage = readableMessage(for: error)
+            route = .ritual(.setupProgress)
             return
         }
         guard stillCurrent(captured) else { return }
@@ -2022,6 +2060,7 @@ final class JournalFirstRunModel {
 
     private func regenerateMark(userInitiated _: Bool) async {
         guard beginUserAction(.mark) else { return }
+        errorMessage = nil
 
         defer { finishWholeOperation() }
         await sendRegenerate(captured: epoch)
@@ -2052,10 +2091,14 @@ final class JournalFirstRunModel {
             return
         }
         guard let clientError = error as? JournalSetupClientError,
-              case .server(let envelope) = clientError else {
+              case .server(let envelope, let statusCode) = clientError else {
+            setupState = nil
+            errorMessage = readableMessage(for: error)
+            route = .ritual(.setupProgress)
+            stopRefresh()
             return
         }
-        markFailure = markEnvelopeMessage(envelope)
+        markFailure = markEnvelopeMessage(envelope, statusCode: statusCode)
         handoffError = nil
         errorMessage = nil
         operationError = .mark
@@ -2070,7 +2113,7 @@ final class JournalFirstRunModel {
         conflictStaysOnMark: Bool
     ) async {
         guard let clientError = error as? JournalSetupClientError,
-              case .server(let envelope) = clientError else {
+              case .server(let envelope, let statusCode) = clientError else {
             if failUserAction(captured, operation: operation) {
                 applyGenericFailure(operation, error: error)
             }
@@ -2099,17 +2142,17 @@ final class JournalFirstRunModel {
             }
         case "link_identity_error":
             if failUserAction(captured, operation: .mark) {
-                applyLinkIdentity(envelope)
+                applyLinkIdentity(envelope, statusCode: statusCode)
             }
         default:
             if failUserAction(captured, operation: operation) {
-                applyEnvelopeFailure(operation, envelope)
+                applyEnvelopeFailure(operation, envelope, statusCode: statusCode)
             }
         }
     }
 
-    private func applyLinkIdentity(_ envelope: JournalDevicesErrorEnvelope) {
-        markFailure = markEnvelopeMessage(envelope)
+    private func applyLinkIdentity(_ envelope: JournalDevicesErrorEnvelope, statusCode: Int? = nil) {
+        markFailure = markEnvelopeMessage(envelope, statusCode: statusCode)
         handoffError = nil
         errorMessage = nil
         route = .ritual(.mark)
@@ -2142,19 +2185,21 @@ final class JournalFirstRunModel {
 
     private func applyEnvelopeFailure(
         _ operation: JournalRitualOperationToken,
-        _ envelope: JournalDevicesErrorEnvelope
+        _ envelope: JournalDevicesErrorEnvelope,
+        statusCode: Int? = nil
     ) {
         switch operation {
         case .mark:
-            markFailure = markEnvelopeMessage(envelope)
+            markFailure = markEnvelopeMessage(envelope, statusCode: statusCode)
             handoffError = nil
             route = .ritual(.mark)
         case .thinkingSave, .thinkingFinalize, .thinkingDownload:
-            thinkingFailure = thinkingEnvelopeMessage(envelope)
+            thinkingFailure = thinkingEnvelopeMessage(envelope, statusCode: statusCode)
         case .speechDownload:
-            speechFailure = envelopeMessage(envelope) ?? setupCopy?.downloads.error
+            speechFailure = envelopeMessage(envelope, statusCode: statusCode) ?? setupCopy?.downloads.error
         case .setup:
-            errorMessage = envelopeMessage(envelope) ?? readableMessage(for: JournalSetupClientError.server(envelope))
+            errorMessage = envelopeMessage(envelope, statusCode: statusCode)
+                ?? JournalFirstRunCopy.thinkingFailed
         case .outbound:
             presentOutboundFailure()
         case .none:
@@ -2162,43 +2207,39 @@ final class JournalFirstRunModel {
         }
     }
 
-    private func markEnvelopeMessage(_ envelope: JournalDevicesErrorEnvelope) -> String {
-        if let message = envelopeMessage(envelope) {
+    private func markEnvelopeMessage(_ envelope: JournalDevicesErrorEnvelope, statusCode: Int? = nil) -> String {
+        if let message = envelopeMessage(envelope, statusCode: statusCode) {
             return message
         }
-        return setupCopy?.mark.error ?? ""
+        return setupCopy?.mark.error ?? JournalFirstRunCopy.thinkingFailed
     }
 
-    private func thinkingEnvelopeMessage(_ envelope: JournalDevicesErrorEnvelope) -> String {
-        envelopeMessage(envelope) ?? ""
+    private func thinkingEnvelopeMessage(_ envelope: JournalDevicesErrorEnvelope, statusCode: Int? = nil) -> String {
+        envelopeMessage(envelope, statusCode: statusCode) ?? JournalFirstRunCopy.thinkingFailed
     }
 
-    func envelopeMessage(_ envelope: JournalDevicesErrorEnvelope) -> String? {
+    func envelopeMessage(_ envelope: JournalDevicesErrorEnvelope, statusCode: Int? = nil) -> String? {
         let errorText = firstNonEmpty(envelope.error, nil)
         let detailText = firstNonEmpty(envelope.detail, nil)
+        let isServerError = (statusCode ?? 0) >= 500 || errorText?.lowercased() == "internal server error"
         switch envelope.reasonCode?.lowercased() {
+        case "spawn_blocking_failed", "owner_identity_failed":
+            // Server puts raw Rust JoinError/identity failures in `detail` (HTTP 500 across all locales).
+            return JournalFirstRunCopy.thinkingFailed
         case "start_failed":
-            // Server puts raw JoinError/start details in `detail` (and "Internal Server Error"
-            // in `error` on finalize worker failure). Prefer owner copy instead.
-            if errorText?.lowercased() == "internal server error" {
+            if isServerError {
                 return firstNonEmpty(setupCopy?.downloads.error, JournalFirstRunCopy.thinkingFailed)
             }
-            return errorText ?? detailText
-        case "config_busy", "config_write_failed", "corrupt_config", "link_identity_error", "retry_failed":
-            return errorText ?? detailText
+            return errorText ?? setupCopy?.downloads.error
+        case "config_busy", "config_write_failed", "corrupt_config", "link_identity_error", "retry_failed", "restore_pending":
+            return errorText
         case "cancel_failed":
-            // Server emits "Internal Server Error" + raw JoinError detail on worker failure,
-            // vs "bad request" + localized reason on expected cancellation refusal.
-            if errorText?.lowercased() == "internal server error" {
-                return firstNonEmpty(setupCopy?.downloads.error, JournalFirstRunCopy.thinkingFailed)
-            }
-            return detailText ?? errorText
-        case "owner_identity_failed":
-            // Server emits "Internal Server Error" + raw Rust error on English locale.
-            if errorText?.lowercased() == "internal server error" {
+            // HTTP 500 worker failure carries raw JoinError in `detail` (with localized `error` on non-English locales);
+            // 4xx carries an expected localized cancellation refusal in `detail`.
+            if isServerError {
                 return JournalFirstRunCopy.thinkingFailed
             }
-            return detailText ?? errorText
+            return detailText ?? JournalFirstRunCopy.thinkingFailed
         default:
             return detailText ?? errorText
         }

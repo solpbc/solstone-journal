@@ -97,15 +97,7 @@ ALLOWED_PHRASES = (
 ALLOWED_TOKENS = frozenset({
     "solstone",
     "vit",
-    "Finder",
-    "Terminal",
     "macOS",
-    "macos",
-    "iPhone",
-    "iPad",
-    "Safari",
-    "Chrome",
-    "Sparkle",
     "URL",
     "PDF",
     "HTTP",
@@ -125,7 +117,6 @@ ALLOWED_TOKENS = frozenset({
     "KiB",
     "MiB",
     "GiB",
-    "bytes",
     "ms",
     "go.solstone.app",
     "support@solstone.app",
@@ -144,10 +135,6 @@ ALLOWED_TOKENS = frozenset({
     "FxLib",
     "fx-journal.example",
     "fx-path",
-    "fx-err-01",
-    "fx-reason-alpha",
-    "fx-step-alpha",
-    "fx-log-alpha",
     "FxMarkWordAlpha",
     "FxMarkWordBeta",
     "FxIconAlpha",
@@ -186,8 +173,82 @@ SCOPED_ALLOWED_TOKENS = {
         "Oct",
         "Nov",
         "Dec",
+        "ago",
+        "second",
+        "seconds",
+        "minute",
+        "minutes",
+        "hour",
+        "hours",
+        "day",
+        "days",
+        "week",
+        "weeks",
+        "month",
+        "months",
+        "year",
+        "years",
+        "yesterday",
+    }),
+    "pairing_error": frozenset({
+        "fx-reason-alpha",
+    }),
+    "setup_error": frozenset({
+        "fx-err-01",
+        "fx-step-alpha",
+        "fx-log-alpha",
+    }),
+    "ax_view": frozenset({
+        # JournalMark.uiTestSample identity vocabulary (intentional untranslated mark words)
+        "amber",
+        "bug",
+        "lime",
+        "gem",
+        "afoot",
+        "unfixed",
+        # NSByteCountFormatter zero output and system date/relative formatters
+        "Zero",
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+        "ago",
+        "second",
+        "seconds",
+        "minute",
+        "minutes",
+        "hour",
+        "hours",
+        "day",
+        "days",
+        "week",
+        "weeks",
+        "month",
+        "months",
+        "year",
+        "years",
+        "yesterday",
+        "tmp",
+        # Synthetic error/step fixtures rendered in views
+        "fx-err-01",
+        "fx-reason-alpha",
+        "fx-step-alpha",
+        "fx-log-alpha",
+        "fx-health",
+        "fx-gate",
     }),
 }
+SCOPED_ALLOWED_TOKENS["ax_run_state"] = (
+    SCOPED_ALLOWED_TOKENS["ax_view"] | SCOPED_ALLOWED_TOKENS["about_tech"]
+)
 
 REQUIRED_SCENARIOS = frozenset({
     "canary.JournalRuntime",
@@ -204,6 +265,7 @@ REQUIRED_SCENARIOS = frozenset({
     "devices.network.home",
     "devices.network.local",
     "devices.network.unknown",
+    "devices.lastSeen.relative",
     "devices.notReady",
     "pairing.openFailed.duplicate",
     "pairing.openFailed.reason",
@@ -211,6 +273,8 @@ REQUIRED_SCENARIOS = frozenset({
     "admin.terminal.failure",
     "updates.journal",
     "about.block",
+    "lock.copy",
+    "ax.walk.nonempty",
 })
 
 BRACKET_RE = re.compile(r"⟦[^⟦⟧]*⟧")
@@ -220,8 +284,8 @@ PHRASE_RES = tuple(
     for p in ALLOWED_PHRASES
 )
 
-MIN_RENDER_COUNT = 30
-MIN_TOTAL_ENTRIES = 120
+MIN_RENDER_COUNT = 40
+MIN_TOTAL_ENTRIES = 240
 
 
 def transform_text_segment(segment: str) -> str:
@@ -308,11 +372,23 @@ def transform_stringsdict_node(node):
     for key, value in node.items():
         if isinstance(value, dict):
             out[key] = transform_stringsdict_node(value)
-        elif key in PLURAL_KEYS and isinstance(value, str):
+        elif (key in PLURAL_KEYS or key == "NSStringLocalizedFormatKey") and isinstance(value, str):
             out[key] = pseudo_localize_template(value)
         else:
             out[key] = value
     return out
+
+
+def _collect_stringsdict_leaves(node) -> list[str]:
+    leaves: list[str] = []
+    if not isinstance(node, dict):
+        return leaves
+    for key, value in node.items():
+        if isinstance(value, dict):
+            leaves.extend(_collect_stringsdict_leaves(value))
+        elif (key in PLURAL_KEYS or key == "NSStringLocalizedFormatKey") and isinstance(value, str):
+            leaves.append(value)
+    return leaves
 
 
 def transform_stringsdict_plist(data: bytes) -> tuple[bytes, int]:
@@ -326,24 +402,16 @@ def transform_stringsdict_plist(data: bytes) -> tuple[bytes, int]:
 def check_protected_slots(root: Path) -> list[str]:
     """Verify every non-whitespace protected_slots literal survives unmutated in en-XA."""
     meta_dir = root / "i18n/catalog/meta"
-    catalog_strings: dict[str, str] = {}
+    catalog_templates: dict[str, list[str]] = {}
     en_dir = root / "Sources/JournalRuntime/Localization/en-US.lproj"
     sp = en_dir / "Journal.strings"
     if sp.is_file():
         for k, v in plistlib.loads(sp.read_bytes()).items():
-            catalog_strings[k] = v
+            catalog_templates[k] = [v]
     sdp = en_dir / "Journal.stringsdict"
     if sdp.is_file():
         for k, v in plistlib.loads(sdp.read_bytes()).items():
-            catalog_strings[k] = json.dumps(v)
-
-    xp = root / "i18n/generated/InfoPlist.xcstrings"
-    if xp.is_file():
-        xc = json.loads(xp.read_text())
-        for k, entry in xc.get("strings", {}).items():
-            val = entry.get("localizations", {}).get("en-US", {}).get("stringUnit", {}).get("value")
-            if isinstance(val, str):
-                catalog_strings[k] = val
+            catalog_templates[k] = _collect_stringsdict_leaves(v)
 
     failures: list[str] = []
     for meta_path in sorted(meta_dir.glob("*.json")):
@@ -353,14 +421,15 @@ def check_protected_slots(root: Path) -> list[str]:
             continue
         msg_id = meta_path.stem
         res_key = "m" + msg_id.encode("utf-8").hex()
-        source = catalog_strings.get(res_key)
-        if source is None:
+        sources = catalog_templates.get(res_key)
+        if not sources:
             continue
-        xa = pseudo_localize_template(source)
-        for slot in slots:
-            val = slot.get("value", "")
-            if val and val in source and val not in xa:
-                failures.append(f"{msg_id}: protected slot {slot.get('name')}={val!r} mutated in {xa!r}")
+        for source in sources:
+            xa = pseudo_localize_template(source)
+            for slot in slots:
+                val = slot.get("value", "")
+                if val and val in source and val not in xa:
+                    failures.append(f"{msg_id}: protected slot {slot.get('name')}={val!r} mutated in {xa!r}")
     return failures
 
 
@@ -499,15 +568,27 @@ def resolve_testing_helper() -> Path:
 
 
 def self_test() -> int:
-    # Template wrapping happens BEFORE placeholder interpolation.
+    # Template wrapping happens BEFORE placeholder interpolation (trailing, mid-string, multi-arg).
     sample = pseudo_localize_template("no answer: %1$@")
     assert sample == "⟦nóó áánswéér:⟧ %1$@", f"unexpected: {sample!r}"
     assert find_unbracketed_hits(sample.replace("%1$@", "execution")) == ["execution"]
     assert find_unbracketed_hits(sample.replace("%1$@", "⟦rééáásóón⟧")) == []
 
-    # Nested .stringsdict refs stay intact.
+    multi = pseudo_localize_template("before %1$@ middle %2$lld after")
+    assert multi == "⟦bééfóóréé⟧ %1$@ ⟦mííddléé⟧ %2$lld ⟦ááftéér⟧", f"unexpected multi: {multi!r}"
+    rendered_multi = multi.replace("%1$@", "SYNTH_ARG").replace("%2$lld", "42")
+    stripped_multi = BRACKET_RE.sub(" ", rendered_multi)
+    assert "SYNTH_ARG" in stripped_multi and "42" in stripped_multi, f"arg lost after strip: {stripped_multi!r}"
+    assert find_unbracketed_hits(rendered_multi) == ["SYNTH_ARG"]
+
+    # Nested .stringsdict refs and NSStringLocalizedFormatKey stay intact while wrapping static text.
     nested = pseudo_localize_template("doctor: %1$#@total@")
     assert nested == "⟦dóóctóór:⟧ %1$#@total@", f"unexpected nested: {nested!r}"
+    sd_node = transform_stringsdict_node({
+        "NSStringLocalizedFormatKey": "prefix %1$#@q@ suffix",
+        "q": {"NSStringFormatSpecTypeKey": "NSStringPluralRuleType", "one": "%1$lld item", "other": "%1$lld items"},
+    })
+    assert sd_node["NSStringLocalizedFormatKey"] == "⟦prééfííx⟧ %1$#@q@ ⟦súúffííx⟧", sd_node
 
     # Setup copy preserves {size} and schema/id keys.
     setup_src = json.loads((ROOT / "Tests/JournalRuntimeTests/Fixtures/setup-copy.json").read_text(encoding="utf-8"))
@@ -517,10 +598,13 @@ def self_test() -> int:
     assert "⟦" in setup_xa["welcome"]["title"] and "⟧" in setup_xa["welcome"]["title"]
     assert setup_xa["thinking"]["choices"][0]["id"] == "local"
 
-    # Fixed marks stay verbatim inside brackets; common UI words are NEVER allowlisted.
+    # Fixed marks stay verbatim inside brackets; common UI/app words & unknown wire tokens are NEVER allowlisted.
     brand = pseudo_localize_template("the solstone app by sol pbc")
     assert "solstone" in brand and "sol pbc" in brand and brand.startswith("⟦") and brand.endswith("⟧"), brand
-    for word in ("status", "unavailable", "running", "journal", "home", "local", "enter", "name", "devices", "loading"):
+    for word in (
+        "status", "unavailable", "running", "journal", "home", "local", "enter", "name",
+        "devices", "loading", "bytes", "macos", "Terminal", "Finder", "Sparkle", "wire_unknown_net",
+    ):
         assert find_unbracketed_hits(word) == [word], f"common word leaked into allowlist: {word}"
 
     # Transform every committed JournalRuntime en-US .strings & .stringsdict without mutating disk.
