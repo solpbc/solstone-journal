@@ -708,6 +708,7 @@
       previewError: '',
       // Past syncs trash receipt
       runReceipt: null, // { messages, trashIds, recovered, recoverError }
+      openFolds: new Set(),
       // Polling handle
       pollTimer: 0,
       activeModal: null,
@@ -752,6 +753,7 @@
       state.oauthPasteInput = '';
       state.oauthPasteResolver = null;
       state.oauthAbortController = null;
+      state.openFolds.delete('oauth-paste');
       if (!keepExpiredCode) {
         state.oauthDeviceCode = null;
       }
@@ -770,6 +772,74 @@
         : (imapMode
           ? 'journal.window.sources.email.imap.steady.check.started'
           : 'journal.window.sources.email.steady.check.started'));
+    }
+
+    function emailDraftKey(snap) {
+      const acct = (snap && snap.account) ? String(snap.account) : '';
+      return 'solstone.email.chooseDraft.' + acct;
+    }
+
+    function readChooseDraft(snap) {
+      try {
+        const storage = global.sessionStorage;
+        if (!storage || typeof storage.getItem !== 'function') return null;
+        const raw = storage.getItem(emailDraftKey(snap));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        const range = typeof parsed.range === 'string' && RANGE_ORDER.indexOf(parsed.range) !== -1
+          ? parsed.range
+          : null;
+        const types = Array.isArray(parsed.types)
+          ? parsed.types.filter((mt) => TYPE_ORDER.indexOf(mt) !== -1)
+          : null;
+        const files = typeof parsed.files === 'string' && FILES_ORDER.indexOf(parsed.files) !== -1
+          ? parsed.files
+          : null;
+        const keepOriginals = typeof parsed.keepOriginals === 'boolean' ? parsed.keepOriginals : null;
+        if (range === null && types === null && files === null && keepOriginals === null) return null;
+        return { range, types, files, keepOriginals };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveChooseDraft() {
+      if (!state.status || state.status.phase !== 'awaiting_choice' || state.widenMode) return;
+      try {
+        const storage = global.sessionStorage;
+        if (!storage || typeof storage.setItem !== 'function') return;
+        storage.setItem(emailDraftKey(state.status), JSON.stringify({
+          range: state.selectedRange,
+          types: state.selectedTypes,
+          files: state.selectedFiles,
+          keepOriginals: Boolean(state.keepOriginals),
+        }));
+      } catch (_) {}
+    }
+
+    function clearChooseDraft(snap) {
+      try {
+        const storage = global.sessionStorage;
+        if (!storage || typeof storage.removeItem !== 'function') return;
+        storage.removeItem(emailDraftKey(snap || state.status));
+      } catch (_) {}
+    }
+
+    function createFold(foldId, summaryText, attrs, cls, forceOpen) {
+      const foldAttrs = Object.assign({ 'data-fold-id': foldId }, attrs || {});
+      const isOpen = Boolean(forceOpen || state.openFolds.has(foldId));
+      const fold = frame.el(doc, 'details', cls || 'ss-fold', foldAttrs);
+      if (isOpen) {
+        fold.open = true;
+        fold.setAttribute('open', '');
+      }
+      fold.addEventListener('toggle', () => {
+        if (fold.open) state.openFolds.add(foldId);
+        else state.openFolds.delete(foldId);
+      });
+      fold.appendChild(frame.text(doc, 'summary', null, summaryText));
+      return fold;
     }
 
     function closeModal() {
@@ -898,18 +968,22 @@
         }
       }
       if (snap && snap.phase === 'awaiting_choice' && prevPhase !== 'awaiting_choice') {
-        state.selectedRange = '30d';
-        state.selectedTypes = ['replies', 'new_messages', 'forwards'];
-        state.selectedFiles = FILES_NEW_DEFAULT;
-        state.keepOriginals = false;
+        const draft = readChooseDraft(snap);
+        state.selectedRange = (draft && draft.range) || '30d';
+        state.selectedTypes = (draft && draft.types) || ['replies', 'new_messages', 'forwards'];
+        state.selectedFiles = (draft && draft.files) || FILES_NEW_DEFAULT;
+        state.keepOriginals = draft && draft.keepOriginals !== null ? draft.keepOriginals : false;
         state.widenMode = false;
         state.reconnectMode = false;
         if (!fromPoll) state.switchMode = false;
         fetchPreview();
       } else if (snap && (snap.phase === 'steady' || snap.phase === 'scanning') && prevPhase !== snap.phase) {
+        clearChooseDraft(snap);
         state.widenMode = false;
         state.reconnectMode = false;
         if (!fromPoll) state.switchMode = false;
+      } else if (snap && snap.phase !== 'awaiting_choice' && prevPhase === 'awaiting_choice') {
+        clearChooseDraft(snap);
       }
       if (snap && (snap.state === 'needs_attention' || snap.phase === 'needs_attention') && !state.switchMode) {
         state.widenMode = false;
@@ -1077,7 +1151,26 @@
         : mapOAuthErrorCode(code);
     }
 
-    function cancelEmailOAuth(silent) {
+    async function cancelEmailOAuth(silent) {
+      const attemptId = state.oauthAttemptId;
+      const cancelUrl = signInEndpoints().cancel;
+      const cancelPayload = state.oauthKind === 'microsoft'
+        ? { attempt_id: attemptId }
+        : {};
+      if (!silent && attemptId) {
+        state.oauthBusy = true;
+        state.oauthError = '';
+        paint();
+        const res = await apiRequest(cancelUrl, 'POST', cancelPayload);
+        if (ended()) return;
+        if (!res || (!res.ok && res.status !== 404 && res.status !== 410)) {
+          state.oauthBusy = false;
+          const code = (res && res.body && (res.body.reason_code || res.body.code)) || 'unavailable';
+          signInFailed(code, res && res.body, false);
+          paint();
+          return;
+        }
+      }
       state.oauthSeq += 1;
       clearOAuthPoll();
       const ctrl = state.oauthAbortController;
@@ -1093,11 +1186,8 @@
       if (broker && typeof broker.cancelActive === 'function') {
         Promise.resolve(broker.cancelActive()).catch(() => {});
       }
-      if (state.oauthAttemptId) {
-        const cancelPayload = state.oauthKind === 'microsoft'
-          ? { attempt_id: state.oauthAttemptId }
-          : {};
-        apiRequest(signInEndpoints().cancel, 'POST', cancelPayload).catch(() => {});
+      if (silent && attemptId) {
+        apiRequest(cancelUrl, 'POST', cancelPayload).catch(() => {});
       }
       resetOAuthUi(false);
       if (!silent) {
@@ -1246,6 +1336,8 @@
           && res.body && res.body.reason && res.body.reason !== 'callback_invalid')) {
         state.oauthSeq += 1;
         resetOAuthUi(true);
+      } else {
+        state.openFolds.add('oauth-paste');
       }
       signInFailed(code, res.body, false);
       paint();
@@ -2325,6 +2417,7 @@
         if (selected) input.setAttribute('checked', 'checked');
         input.addEventListener('change', () => {
           state.selectedFiles = opt;
+          saveChooseDraft();
           paint();
         });
         left.appendChild(input);
@@ -2355,6 +2448,12 @@
           items.push({ label: t('journal.window.sources.email.files.already.synced'), count: c.already_synced });
         }
         const fold = frame.renderLeftOutDisclosure(doc, {
+          foldId: 'files-breakdown',
+          open: state.openFolds.has('files-breakdown'),
+          onToggle: (isOpen) => {
+            if (isOpen) state.openFolds.add('files-breakdown');
+            else state.openFolds.delete('files-breakdown');
+          },
           summary: t('journal.window.sources.email.files.found', [
             ['quantity', c.files],
             ['count', frame.formatCount(c.files)],
@@ -2375,6 +2474,7 @@
         if (state.keepOriginals) cb.setAttribute('checked', 'checked');
         cb.addEventListener('change', () => {
           state.keepOriginals = !state.keepOriginals;
+          saveChooseDraft();
           paint();
         });
         left.appendChild(cb);
@@ -2481,6 +2581,7 @@
         helperNote: isWiden ? '' : t('journal.window.sources.email.choose.range.helper'),
         onChange: (nextRange) => {
           state.selectedRange = nextRange;
+          saveChooseDraft();
           paint();
           fetchPreview();
         },
@@ -2503,6 +2604,7 @@
           const idx = state.selectedTypes.indexOf(mt);
           if (idx === -1) state.selectedTypes = state.selectedTypes.concat([mt]);
           else state.selectedTypes = state.selectedTypes.filter((x) => x !== mt);
+          saveChooseDraft();
           paint();
           fetchPreview();
         });
@@ -2819,8 +2921,11 @@
       if (state.oauthPasteMode) {
         renderPasteForm(box);
       } else {
-        const fold = frame.el(doc, 'details', 'ss-fold', { 'data-oauth-paste-fold': 'true' });
-        fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.oauth.paste.summary')));
+        const fold = createFold(
+          'oauth-paste',
+          t('journal.window.sources.email.oauth.paste.summary'),
+          { 'data-oauth-paste-fold': 'true' },
+        );
         const foldBody = frame.el(doc, 'div', 'ss-fold-body');
         renderPasteForm(foldBody);
         fold.appendChild(foldBody);
@@ -2854,8 +2959,11 @@
     }
 
     function storageDetails(parent, temporary) {
-      const fold = frame.el(doc, 'details', 'ss-fold', { 'data-sign-in-storage': 'true' });
-      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.storage.details')));
+      const fold = createFold(
+        'sign-in-storage',
+        t('journal.window.sources.email.storage.details'),
+        { 'data-sign-in-storage': 'true' },
+      );
       fold.appendChild(frame.text(doc, 'p', 'ss-fold-body', temporary
         ? t('journal.window.sources.email.storage.current')
         : storageText('journal.window.sources.email.storage.file')));
@@ -2884,8 +2992,11 @@
     // `how this works and how to revoke it` for Sign in with Google. The
     // storage line follows the host's custody tier.
     function renderGoogleTrustFold(parent, snap) {
-      const fold = frame.el(doc, 'details', 'ss-fold', { 'data-gmail-trust-fold': 'true' });
-      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.trust.summary')));
+      const fold = createFold(
+        'gmail-trust',
+        t('journal.window.sources.email.connect.trust.summary'),
+        { 'data-gmail-trust-fold': 'true' },
+      );
       const foldBody = frame.el(doc, 'div', 'ss-fold-body');
       const bullets = frame.el(doc, 'ul', 'ss-trust-bullets');
       [
@@ -2943,8 +3054,11 @@
 
     // `how this works and how to revoke it` for Sign in with Microsoft.
     function renderMicrosoftTrustFold(parent, snap) {
-      const fold = frame.el(doc, 'details', 'ss-fold', { 'data-microsoft-trust-fold': 'true' });
-      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.trust.summary')));
+      const fold = createFold(
+        'microsoft-trust',
+        t('journal.window.sources.email.connect.trust.summary'),
+        { 'data-microsoft-trust-fold': 'true' },
+      );
       const foldBody = frame.el(doc, 'div', 'ss-fold-body');
       const bullets = frame.el(doc, 'ul', 'ss-trust-bullets');
       [
@@ -3160,8 +3274,7 @@
         GOOGLE_APP_PASSWORDS_URL,
         { target: '_blank', rel: 'noopener noreferrer' }
       ));
-      const helpFold = frame.el(doc, 'details', 'ss-fold');
-      helpFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.help.summary')));
+      const helpFold = createFold('recover-help', t('journal.window.sources.email.connect.help.summary'));
       const helpBody = frame.el(doc, 'div', 'ss-fold-body');
       helpBody.appendChild(frame.text(doc, 'p', null, t(offered
         ? 'journal.window.sources.email.connect.help.body.offer'
@@ -3595,10 +3708,9 @@
       if (!gmailOffered) {
         trust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.connect.use.surface'), { 'data-email-use': 'true' }));
       }
-      const trustFold = frame.el(doc, 'details', 'ss-fold');
-      trustFold.appendChild(frame.text(doc, 'summary', null, t(gmailOffered
+      const trustFold = createFold('connect-trust', t(gmailOffered
         ? 'journal.window.sources.email.gmail.password.fold.summary'
-        : 'journal.window.sources.email.connect.trust.summary')));
+        : 'journal.window.sources.email.connect.trust.summary'));
       const trustBody = frame.el(doc, 'div', 'ss-fold-body');
       const bullets = frame.el(doc, 'ul', 'ss-trust-bullets');
       let bulletKeys;
@@ -3649,8 +3761,7 @@
         steps.appendChild(frame.text(doc, 'li', null, t('journal.window.sources.email.connect.guide.step3')));
         guide.appendChild(steps);
 
-        const helpFold = frame.el(doc, 'details', 'ss-fold');
-        helpFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.help.summary')));
+        const helpFold = createFold('connect-help', t('journal.window.sources.email.connect.help.summary'));
         const helpBody = frame.el(doc, 'div', 'ss-fold-body');
         helpBody.appendChild(frame.text(doc, 'p', null, t(gmailOffered
           ? 'journal.window.sources.email.connect.help.body.offer'
@@ -3811,10 +3922,13 @@
       form.appendChild(grid);
 
       if (imapMode) {
-        const advAttrs = { 'data-imap-advanced': 'true' };
-        if (state.promptPrimaryUsername) advAttrs.open = 'open';
-        const advFold = frame.el(doc, 'details', 'ss-fold', advAttrs);
-        advFold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.imap.advanced.summary')));
+        const advFold = createFold(
+          'imap-advanced',
+          t('journal.window.sources.email.connect.imap.advanced.summary'),
+          { 'data-imap-advanced': 'true' },
+          'ss-fold',
+          state.promptPrimaryUsername,
+        );
         const advBody = frame.el(doc, 'div', 'ss-fold-body');
         if (state.promptPrimaryUsername) {
           advBody.appendChild(frame.renderNotice(doc, {
@@ -4056,6 +4170,12 @@
 
       if (lo.total > 0) {
         body.appendChild(frame.renderLeftOutDisclosure(doc, {
+          foldId: 'choose-left-out',
+          open: state.openFolds.has('choose-left-out'),
+          onToggle: (isOpen) => {
+            if (isOpen) state.openFolds.add('choose-left-out');
+            else state.openFolds.delete('choose-left-out');
+          },
           summary: t('journal.window.sources.email.choose.left.out.summary', [['count', frame.formatCount(lo.total)]]),
           items: leftOutItems(lo),
           note: t('journal.window.sources.email.choose.left.out.note'),
@@ -4306,8 +4426,12 @@
           : 'journal.window.sources.email.steady.boundary1'))));
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.steady.boundary2')));
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.steady.boundary3')));
-      const fold = frame.el(doc, 'details', 'ss-boundary-fold');
-      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.steady.boundary.fold.summary')));
+      const fold = createFold(
+        'steady-boundary',
+        t('journal.window.sources.email.steady.boundary.fold.summary'),
+        null,
+        'ss-boundary-fold',
+      );
       fold.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.steady.boundary.fold.body')));
       notes.appendChild(fold);
       body.appendChild(notes);
@@ -4442,8 +4566,11 @@
       // Collapsed `past syncs` disclosure (per-run Trash, never whole-source delete)
       const runs = Array.isArray(snap.runs) ? snap.runs : [];
       if (runs.length > 0) {
-        const fold = frame.el(doc, 'details', 'ss-fold', { 'data-past-syncs': 'true' });
-        fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.runs.summary')));
+        const fold = createFold(
+          'past-syncs',
+          t('journal.window.sources.email.runs.summary'),
+          { 'data-past-syncs': 'true' },
+        );
         const foldBody = frame.el(doc, 'div', 'ss-fold-body');
         runs.forEach((run) => {
           const row = frame.el(doc, 'div', 'ss-batch-row', { 'data-run-id': run.id });

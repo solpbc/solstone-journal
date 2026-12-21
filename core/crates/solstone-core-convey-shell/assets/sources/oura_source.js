@@ -11,7 +11,13 @@
 
   function mount(ctx, root, frame) {
     const doc = global.document;
-    let attempt, status, active, timer, reported = false;
+    let attempt, status, active, timer, copyTimer, reported = false;
+    const schedule = (fn, ms) => (typeof ctx.setTimeout === 'function' ? ctx.setTimeout(fn, ms) : global.setTimeout(fn, ms));
+    const unschedule = (id) => {
+      if (!id) return;
+      if (typeof ctx.clearTimeout === 'function') ctx.clearTimeout(id);
+      else global.clearTimeout(id);
+    };
 
     function keepReturnVisible() {
       const address = doc.getElementById('oura-return');
@@ -171,7 +177,8 @@
               copyFeedback.hidden = true;
               copyFeedback.textContent = '';
               copyBtn.textContent = copiedLabel;
-              global.setTimeout(() => { copyBtn.textContent = copyLabel; }, 2000);
+              unschedule(copyTimer);
+              copyTimer = schedule(() => { copyTimer = 0; copyBtn.textContent = copyLabel; }, 2000);
             } catch (error) {
               copyFeedback.textContent = copyFailedLabel;
               copyFeedback.hidden = false;
@@ -211,7 +218,7 @@
       panel.appendChild(actions);
       let expired = false;
       button(actions, t('journal.window.sources.selective.action.cancel'), () => controller.abort());
-      timer = global.setTimeout(() => { expired = true; controller.abort(); }, 300000);
+      timer = schedule(() => { expired = true; controller.abort(); }, 300000);
       let notice;
       try {
         const preferences = [{ mode: 'loopback', host: 'localhost', path: '/callback', port: 8765 }];
@@ -266,7 +273,8 @@
       } catch (err) {
         if (!controller.signal.aborted) notice = errorKey(err.message);
       } finally {
-        global.clearTimeout(timer);
+        unschedule(timer);
+        timer = 0;
         await release(attempt);
         attempt = null;
         active = null;
@@ -274,7 +282,7 @@
       if (!ctx.disposed) await load(expired ? 'expired' : notice);
     }
     void load();
-    return { dispose() { if (active) active.abort(); } };
+    return { dispose() { unschedule(timer); timer = 0; unschedule(copyTimer); copyTimer = 0; if (active) active.abort(); } };
   }
   global.SolSelectiveSync.registerDetail('oura', { mount });
 })(typeof window !== 'undefined' ? window : globalThis);

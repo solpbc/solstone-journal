@@ -346,5 +346,28 @@ module.exports = async function granolaSourceCases(manifestDir) {
     h.dispose();
   });
 
+  await test('open disconnect modal survives changed sync poll and flushes deferred repaint on cancel', async () => {
+    let status = { connected: true, syncing: true, meetings: 5, last_sync: '2026-11-25T21:00:00Z', last_added: '2026-11-25T20:00:00Z', attention: null, attention_code: null };
+    const h = makeHarness(manifestDir, () => ({ status: 200, body: status }));
+    await h.settle();
+    assert.strictEqual(h.timers.size, 1);
+
+    h.root.querySelector('[data-granola-action="disconnect"]').click();
+    await h.settle();
+    assert.notStrictEqual(h.root.querySelector('[data-modal="disconnect-granola"]'), null);
+
+    // Sync poll returns changed state while modal is open: modal must stay open.
+    status = { ...status, syncing: false, meetings: 9 };
+    await h.fireTimers();
+    assert.notStrictEqual(h.root.querySelector('[data-modal="disconnect-granola"]'), null, 'changed sync poll does not clobber open modal');
+
+    // Closing modal flushes deferred repaint with updated count.
+    h.root.querySelector('[data-modal="disconnect-granola"]').querySelector('[data-modal-cancel]').click();
+    await h.settle();
+    assert.strictEqual(h.root.querySelector('[data-modal="disconnect-granola"]'), null);
+    assert.ok(h.root.textContent.includes('9'), 'deferred repaint flushed on modal cancel');
+    h.dispose();
+  });
+
   return cases;
 };

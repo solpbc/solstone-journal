@@ -191,12 +191,65 @@
       photosMonth: 'all',
       picked: new Map(), // key -> { day, stream, segment }
       trashReceiptCount: 0,
-      // Polling & modal handles
+      // Polling, folds & modal handles
       pollTimer: 0,
       stateSeq: 0,
+      lastSnapKey: '',
       paintDeferred: false,
       activeModal: null,
+      openFolds: new Set(),
     };
+
+    const DRAFT_KEY = 'solstone.photos.chooseDraft';
+    function readDraftRange() {
+      try {
+        const storage = global.sessionStorage;
+        if (!storage || typeof storage.getItem !== 'function') return null;
+        const val = storage.getItem(DRAFT_KEY);
+        return val && frame.RANGE_ORDER.indexOf(val) !== -1 ? val : null;
+      } catch (_) {
+        return null;
+      }
+    }
+    function saveDraftRange(val) {
+      try {
+        const storage = global.sessionStorage;
+        if (!storage || typeof storage.setItem !== 'function') return;
+        if (val) storage.setItem(DRAFT_KEY, String(val));
+      } catch (_) {}
+    }
+    function clearDraftRange() {
+      try {
+        const storage = global.sessionStorage;
+        if (!storage || typeof storage.removeItem !== 'function') return;
+        storage.removeItem(DRAFT_KEY);
+      } catch (_) {}
+    }
+
+    function createFold(foldId, summaryText) {
+      const fold = frame.el(doc, 'details', 'ss-fold', { 'data-fold-id': foldId });
+      if (state.openFolds.has(foldId)) {
+        fold.open = true;
+        fold.setAttribute('open', '');
+      }
+      fold.addEventListener('toggle', () => {
+        if (fold.open) state.openFolds.add(foldId);
+        else state.openFolds.delete(foldId);
+      });
+      fold.appendChild(frame.text(doc, 'summary', null, summaryText));
+      return fold;
+    }
+
+    function leftOutFoldOpts(foldId, opts) {
+      return Object.assign({}, opts, {
+        foldId: foldId,
+        open: state.openFolds.has(foldId),
+        onToggle: (isOpen) => {
+          if (isOpen) state.openFolds.add(foldId);
+          else state.openFolds.delete(foldId);
+        },
+      });
+    }
 
     function reportReady(kind) {
       if (state.reported || typeof ctx.ready !== 'function') return;
@@ -227,7 +280,7 @@
 
     function schedulePollIfNeeded() {
       clearPoll();
-      if (ended() || !state.snap) return;
+      if (ended() || !state.snap || doc.visibilityState === 'hidden') return;
       const sub = state.snap.substate;
       if (sub === 'scanning' || sub === 'bringing_in') {
         state.pollTimer = ctx.setTimeout(() => {
@@ -297,20 +350,27 @@
 
     function applyState(snap, fromPoll) {
       const prevSub = state.snap ? state.snap.substate : null;
+      const nextKey = JSON.stringify(snap);
+      const changed = nextKey !== state.lastSnapKey || state.loadFailed || state.disabled;
+      state.lastSnapKey = nextKey;
       state.snap = snap;
       state.disabled = false;
       state.loadFailed = false;
       if (snap && snap.substate === 'choose' && prevSub !== 'choose') {
-        state.selectedRange = '1y';
+        state.selectedRange = readDraftRange() || '1y';
         state.widenOpen = false;
+      } else if (snap && snap.substate !== 'choose') {
+        clearDraftRange();
       }
       if (snap && (snap.state === 'off' || snap.substate === 'bringing_in' || snap.substate === 'scanning')) {
         state.widenOpen = false;
       }
-      if (fromPoll && state.activeModal) {
-        state.paintDeferred = true;
-      } else {
-        paint();
+      if (!fromPoll || changed) {
+        if (fromPoll && state.activeModal) {
+          state.paintDeferred = true;
+        } else {
+          paint();
+        }
       }
       schedulePollIfNeeded();
       if (shouldShowPicker(snap) && !state.photosLoaded && !state.photosLoading) {
@@ -328,8 +388,10 @@
     function enterDisabledState() {
       clearPoll();
       closeModal();
+      clearDraftRange();
       state.disabled = true;
       state.snap = null;
+      state.lastSnapKey = '';
       state.loadFailed = false;
       state.errorMsg = '';
       paint();
@@ -347,6 +409,7 @@
       if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.state !== 'string') {
         if (!fromPoll) {
           state.loadFailed = true;
+          state.lastSnapKey = '';
           paint();
           reportReady('error');
         } else {
@@ -379,6 +442,7 @@
         else applyState(res.body, false);
       } else {
         state.errorMsg = t('journal.window.sources.photos.error.action');
+        state.lastSnapKey = '';
         paint();
         schedulePollIfNeeded();
       }
@@ -386,6 +450,7 @@
 
     function submitChooseRange() {
       runPostAction(CHOOSE_API, { range: state.selectedRange }, (body) => {
+        clearDraftRange();
         state.widenOpen = false;
         state.trashReceiptCount = 0;
         applyState(body);
@@ -1036,6 +1101,7 @@
         ),
         onChange: (val) => {
           state.selectedRange = val;
+          saveDraftRange(val);
           paint();
         },
       }));
@@ -1058,8 +1124,7 @@
       // Left-out breakdown disclosure
       const facesOn = snap.profile_pics_enabled === true;
       if (isNone) {
-        const fold = frame.el(doc, 'details', 'ss-fold');
-        fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.photos.leftout.none.summary')));
+        const fold = createFold('choose-none', t('journal.window.sources.photos.leftout.none.summary'));
         const foldBody = frame.el(doc, 'div', 'ss-fold-body');
         foldBody.appendChild(frame.text(doc, 'p', null, t(
           facesOn
@@ -1081,13 +1146,13 @@
             ['count', frame.formatCount(totalOut)],
             ['range', frame.rangeLabel(state.selectedRange)],
           ]);
-        body.appendChild(frame.renderLeftOutDisclosure(doc, {
+        body.appendChild(frame.renderLeftOutDisclosure(doc, leftOutFoldOpts('choose-left-out', {
           summary: summary,
           items: leftOutRows(selectedEst.left_out),
           note: t(facesOn
             ? 'journal.window.sources.photos.leftout.note.choose.faces'
             : 'journal.window.sources.photos.leftout.note.choose.nofaces'),
-        }));
+        })));
       }
 
       const selectedPhotos = countFor(selectedEst);
@@ -1392,7 +1457,7 @@
       if (snap.left_out && Number(snap.left_out.total || 0) > 0) {
         const totalOut = Number(snap.left_out.total || 0);
         const facesOn = snap.profile_pics_enabled === true;
-        body.appendChild(frame.renderLeftOutDisclosure(doc, {
+        body.appendChild(frame.renderLeftOutDisclosure(doc, leftOutFoldOpts('steady-left-out', {
           summary: t('journal.window.sources.photos.leftout.steady.summary', [
             ['quantity', totalOut],
             ['count', frame.formatCount(totalOut)],
@@ -1401,7 +1466,7 @@
           note: t(facesOn
             ? 'journal.window.sources.photos.leftout.note.steady.faces'
             : 'journal.window.sources.photos.leftout.note.steady.nofaces'),
-        }));
+        })));
       }
 
       const notes = frame.el(doc, 'div', 'ss-boundary-notes');
@@ -1641,6 +1706,17 @@
       if (shouldShowPicker(snap)) {
         root.appendChild(renderPickerCard());
       }
+    }
+
+    if (ctx && typeof ctx.on === 'function') {
+      ctx.on(doc, 'visibilitychange', () => {
+        if (ended()) return;
+        if (doc.visibilityState === 'hidden') {
+          clearPoll();
+        } else {
+          schedulePollIfNeeded();
+        }
+      });
     }
 
     fetchState(false);

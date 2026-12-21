@@ -284,6 +284,7 @@ function makeHarness(manifestDir, routes, locOpts) {
     document: doc,
     window: null,
     location,
+    sessionStorage: locOpts && locOpts.sessionStorage,
     Intl,
     Date,
     Number,
@@ -1256,6 +1257,128 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     assert.ok(h.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.attn.volume.offline'));
     assert.notStrictEqual(h.root.querySelector('[data-action="pause"]'), null, 'controls remain usable while drive is offline');
     h.dispose();
+  });
+
+  await test('choose omits /app/health/ and zero-backfill gloss, review fold toggle does not loop, modal survives 2s polls, and failed interpretation rolls back', async () => {
+    const store = new Map();
+    const sessionStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => { store.set(k, String(v)); },
+      removeItem: (k) => { store.delete(k); },
+    };
+
+    // 1. Choose: zero /app/health/, plain gloss on non-zero, omitted on none, sessionStorage draft survives remount, failed interpretation rolls back.
+    let failInterp = true;
+    const chooseSnap = baseSnap({ state: 'setting_up', substate: 'choose', interpretation: 'mixed' });
+    const hChoose = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: chooseSnap },
+      'POST /app/sources/api/folders/f-trips/photos/configure': () => (
+        failInterp ? { status: 500, body: { code: 'err' } } : { status: 200, body: baseSnap({ state: 'on', substate: 'steady', dashboard: { chosen_range: 'none' } }) }
+      ),
+    }, { sessionStorage });
+    await settle();
+    assert.strictEqual(hChoose.root.querySelectorAll('a[href="/app/health/"]').length, 0, 'choose must not render /app/health/ link');
+    assert.ok(hChoose.root.textContent.includes(hChoose.i18n.render('journal.window.sources.folders.photos.estimate.gloss.two')));
+
+    const noneRadio = hChoose.root.querySelector('input[name="folder-photos-range"][value="none"]');
+    noneRadio.checked = true;
+    noneRadio.fire({ type: 'change', target: noneRadio });
+    assert.strictEqual(hChoose.root.textContent.includes(hChoose.i18n.render('journal.window.sources.folders.photos.estimate.gloss.two')), false, 'none range omits older-history pause gloss');
+
+    const keepCb = hChoose.root.querySelector('input[data-choose-keep-originals]');
+    if (keepCb) {
+      keepCb.checked = true;
+      keepCb.fire({ type: 'change', target: keepCb });
+    }
+
+    // Failed live interpretation rolls back radio to 'mixed'.
+    const personalRadio = hChoose.root.querySelector('input[name="folder-photos-kind"][value="personal_photo_collection"]');
+    personalRadio.checked = true;
+    personalRadio.fire({ type: 'change', target: personalRadio });
+    await settle();
+    assert.strictEqual(hChoose.root.querySelector('input[name="folder-photos-kind"][value="mixed"]').checked, true, 'failed interpretation POST rolls back selectedInterpretation');
+    hChoose.dispose();
+
+    // Remount restores sessionStorage range draft.
+    const hRemount = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: chooseSnap },
+    }, { sessionStorage });
+    await settle();
+    assert.strictEqual(hRemount.root.querySelector('input[name="folder-photos-range"][value="none"]').checked, true, 'sessionStorage draft restores range');
+    hRemount.dispose();
+
+    // 2. Collapsed Reviewable Photos <details> recreated with `open` firing synthetic toggle does NOT loop;
+    // unchanged 2s poll skips rebuild; open modal survives changed 2s poll & flushes on cancel; visibilitychange pauses/resumes.
+    let pollCount = 0;
+    let bringingReviewCalls = 0;
+    const hBring = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': () => {
+        pollCount += 1;
+        return {
+          status: 200,
+          body: baseSnap({
+            state: 'on',
+            substate: 'bringing_in',
+            counts: { selected: 20, received: pollCount >= 3 ? 12 : 8, in_journal: pollCount >= 3 ? 12 : 8, waiting_on_device: 8, left_out: 2, left_out_reasons: { videos: 2 } },
+            dashboard: { chosen_range: '1y', reviewable_counts: { undated: 0, uncertain: 0, left_out: 2 } },
+          }),
+        };
+      },
+      'GET /app/sources/api/folders/f-trips/photos/review': () => {
+        bringingReviewCalls += 1;
+        return { status: 200, body: { candidates: [{ candidate_id: 'c-1', item_id: 'c-1', relative_path: 'a.jpg', bucket: 'left_out', captured_at: null }] } };
+      },
+    });
+    await settle();
+    assert.ok(hBring.root.querySelectorAll('a[href="/app/health/"]').length >= 1, 'committed bringing_in retains /app/health/ link');
+
+    // Open collapsed review fold; firing synthetic toggle on the recreated `<details open>` must NOT re-trigger fetchReview.
+    const revFold = hBring.root.querySelector('[data-fold-id="review-collapsed"]');
+    assert.notStrictEqual(revFold, null, 'bringing_in with only left_out renders collapsed reviewable photos fold');
+    revFold.open = true;
+    revFold.fire({ type: 'toggle', target: revFold });
+    await settle();
+    assert.strictEqual(bringingReviewCalls, 1, 'opening collapsed review fold fetches review once');
+    const recreatedRevFold = hBring.root.querySelector('[data-fold-id="review-collapsed"]');
+    assert.strictEqual(recreatedRevFold.open, true);
+    recreatedRevFold.fire({ type: 'toggle', target: recreatedRevFold });
+    await settle();
+    assert.strictEqual(bringingReviewCalls, 1, 'synthetic toggle on already-open recreated fold does not loop');
+
+    // Open left-out fold and verify unchanged poll skips rebuild; open Turn-Off modal and verify changed poll defers repaint until Cancel.
+    const loFold = hBring.root.querySelector('[data-fold-id="left-out"]');
+    assert.notStrictEqual(loFold, null);
+    loFold.open = true;
+    loFold.fire({ type: 'toggle', target: loFold });
+
+    const cardBefore = hBring.root.querySelector('.sources-detail-card');
+    const [tid1, t1] = [...hBring.timers.entries()][0];
+    hBring.timers.delete(tid1);
+    t1.fn();
+    await settle();
+    assert.strictEqual(hBring.root.querySelector('.sources-detail-card'), cardBefore, 'unchanged poll skips DOM rebuild');
+
+    hBring.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    assert.notStrictEqual(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]'), null);
+    const [tid2, t2] = [...hBring.timers.entries()][0];
+    hBring.timers.delete(tid2);
+    t2.fn();
+    await settle();
+    assert.notStrictEqual(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'changed 2s poll does not destroy open modal');
+    hBring.root.querySelector('[data-modal="turn-off-folder-photos"] [data-modal-cancel]').click();
+    await flush();
+    assert.strictEqual(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]'), null);
+    assert.strictEqual(hBring.root.querySelector('[data-fold-id="left-out"]').hasAttribute('open'), true, 'left-out fold survives deferred repaint');
+
+    // Visibility hidden pauses polling; visible re-arms polling.
+    hBring.doc.visibilityState = 'hidden';
+    hBring.doc.fire({ type: 'visibilitychange' });
+    assert.strictEqual(hBring.timers.size, 0, 'hidden tab pauses folder photos polling');
+    hBring.doc.visibilityState = 'visible';
+    hBring.doc.fire({ type: 'visibilitychange' });
+    assert.strictEqual(hBring.timers.size, 1, 'visible tab re-arms folder photos polling');
+    hBring.dispose();
   });
 
   return cases;

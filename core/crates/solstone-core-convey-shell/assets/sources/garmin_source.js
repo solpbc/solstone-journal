@@ -261,9 +261,18 @@
     async function loadFacetOffer() {
       const res = await apiRequest(BODY_FACET_API, 'GET');
       if (ended() || !res) return;
+      const prevSig = JSON.stringify(state.facetOffer && state.facetOffer.offer ? state.facetOffer.offer : null);
       state.facetOffer = (res.ok && res.body && res.body.offer) ? res.body : null;
+      const nextSig = JSON.stringify(state.facetOffer && state.facetOffer.offer ? state.facetOffer.offer : null);
       state.lastKey = snapshotKey(state.data, state.facetOffer);
-      paint();
+      const nextState = state.facetOffer && state.facetOffer.offer && state.facetOffer.offer.state;
+      const showNext = typeof nextState === 'string' && nextState.startsWith('ask_');
+      if (prevSig === nextSig && !showNext) return;
+      if (state.activeModal) {
+        state.paintDeferred = true;
+      } else {
+        paint();
+      }
     }
 
     async function answerFacet(answer) {
@@ -324,7 +333,11 @@
         frame.notifyBadgesRefresh();
       }
       if (!fromPoll || changed) {
-        paint();
+        if (fromPoll && state.activeModal) {
+          state.paintDeferred = true;
+        } else {
+          paint();
+        }
       }
       if (shouldLoadFacet) {
         state.facetLoadedForConnect = true;
@@ -395,7 +408,13 @@
         cancelLabel: t('journal.window.settings.button.label.cancel'),
         confirmLabel: t('journal.window.settings.button.label.disconnect'),
         danger: true,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => {
+          state.activeModal = null;
+          if (state.paintDeferred) {
+            state.paintDeferred = false;
+            paint();
+          }
+        },
         onConfirm: async (close) => {
           state.busy = 'disconnect';
           state.actionError = '';
@@ -472,7 +491,13 @@
         cancelLabel: t('journal.window.settings.button.label.cancel'),
         confirmLabel: t('journal.window.settings.garmin.runs.move.to.trash'),
         danger: true,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => {
+          state.activeModal = null;
+          if (state.paintDeferred) {
+            state.paintDeferred = false;
+            paint();
+          }
+        },
         onConfirm: async (close) => {
           state.busy = 'trash-run';
           state.trashingRun = run.id;
@@ -532,6 +557,7 @@
       if (ended()) return;
       const held = explicitFocusIds ? null : captureFocus();
       closeModal();
+      state.paintDeferred = false;
       root.textContent = '';
 
       const title = t('journal.window.sources.syncs.provider.garmin');

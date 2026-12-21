@@ -1045,11 +1045,11 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await p.mount();
     p.window.solRouter.start('sources', '<!-- view-contract -->');
 
-    // Capture post-router.start() baseline (excluding the mounted view's own popstate listener).
+    // Capture post-router.start() baseline (excluding the mounted view's own popstate and visibilitychange listeners).
     const firstView = p.view;
     const baseWindowKeys = p.windowKeys();
     const baseWinListeners = p.window.listenerCount() - 1;
-    const baseDocListeners = p.doc.listenerCount();
+    const baseDocListeners = p.doc.listenerCount() - 1;
 
     const statusA = '/app/sources/api/folders/f-1/photos/status?device_cid=sha256%3Adev1';
     assert.strictEqual(p.readsOf(statusA).length, 1);

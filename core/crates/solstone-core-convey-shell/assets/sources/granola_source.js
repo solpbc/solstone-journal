@@ -207,7 +207,11 @@
         frame.notifyBadgesRefresh();
       }
       if (!fromPoll || changed) {
-        paint();
+        if (fromPoll && state.activeModal) {
+          state.paintDeferred = true;
+        } else {
+          paint();
+        }
       }
       schedulePollIfNeeded();
       reportReady('content');
@@ -270,7 +274,13 @@
         cancelLabel: t('journal.window.settings.button.label.cancel'),
         confirmLabel: t('journal.window.settings.button.label.disconnect'),
         danger: true,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => {
+          state.activeModal = null;
+          if (state.paintDeferred) {
+            state.paintDeferred = false;
+            paint();
+          }
+        },
         onConfirm: async (close) => {
           state.busy = 'disconnect';
           state.actionError = '';
@@ -296,6 +306,7 @@
       if (ended()) return;
       const held = explicitFocusIds ? null : captureFocus();
       closeModal();
+      state.paintDeferred = false;
       root.textContent = '';
 
       const title = t('journal.window.sources.syncs.provider.granola');
@@ -413,7 +424,9 @@
         const guideShouldOpen = state.guideOpen === null ? mode === 'ready_to_set_up' : state.guideOpen;
         if (guideShouldOpen) guide.setAttribute('open', '');
         guide.open = guideShouldOpen;
-        guide.appendChild(frame.text(doc, 'summary', null, t('journal.window.settings.disclosure.label.how.to.get.your.key')));
+        guide.appendChild(frame.text(doc, 'summary', null, t('journal.window.settings.disclosure.label.how.to.get.your.key'), {
+          'data-focus-id': 'granola-guide',
+        }));
         guide.addEventListener('toggle', () => {
           state.guideOpen = Boolean(guide.open);
         });

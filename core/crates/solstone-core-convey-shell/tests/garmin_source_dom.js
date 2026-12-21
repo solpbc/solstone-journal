@@ -431,5 +431,29 @@ module.exports = async function garminSourceCases(manifestDir) {
     h.dispose();
   });
 
+  await test('open disconnect modal survives changed sync poll and unchanged facet offer load, flushing deferred repaint on cancel', async () => {
+    let status = { ...GARMIN_BASE, connected: true, syncing: true, last_sync: '2026-11-25T21:00:00Z', days_covered: 4, workouts: 1 };
+    const h = makeHarness(manifestDir, (url) => {
+      if (url === GARMIN_FACET) return { status: 200, body: { offer: { state: 'declined', facet: null } } };
+      return { status: 200, body: status };
+    });
+    await h.settle();
+    assert.strictEqual(h.timers.size, 1);
+
+    h.root.querySelector('[data-garmin-action="disconnect"]').click();
+    await h.settle();
+    assert.notStrictEqual(h.root.querySelector('[data-modal="disconnect-garmin"]'), null);
+
+    status = { ...status, syncing: false, days_covered: 11, workouts: 3 };
+    await h.fireTimers();
+    assert.notStrictEqual(h.root.querySelector('[data-modal="disconnect-garmin"]'), null, 'changed poll does not clobber open garmin modal');
+
+    h.root.querySelector('[data-modal="disconnect-garmin"]').querySelector('[data-modal-cancel]').click();
+    await h.settle();
+    assert.strictEqual(h.root.querySelector('[data-modal="disconnect-garmin"]'), null);
+    assert.ok(h.root.textContent.includes('11'), 'deferred repaint flushed on modal cancel');
+    h.dispose();
+  });
+
   return cases;
 };

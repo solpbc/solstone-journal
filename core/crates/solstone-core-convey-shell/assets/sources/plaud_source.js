@@ -260,7 +260,11 @@
         frame.notifyBadgesRefresh();
       }
       if (!fromPoll || changed) {
-        paint();
+        if (fromPoll && state.activeModal) {
+          state.paintDeferred = true;
+        } else {
+          paint();
+        }
       }
       schedulePollIfNeeded();
       reportReady('content');
@@ -390,10 +394,20 @@
           waitForCompletion: ({ attemptId, started, opened, signal }) => new Promise((resolve) => {
             let settled = false;
             let pollTimer = 0;
+            let consecutiveErrors = 0;
+            const MAX_POLL_ERRORS = 12;
+            let offVis = null;
             const done = (value) => {
               if (settled) return;
               settled = true;
-              if (pollTimer) ctx.clearTimeout(pollTimer);
+              if (pollTimer) {
+                ctx.clearTimeout(pollTimer);
+                pollTimer = 0;
+              }
+              if (typeof offVis === 'function') {
+                offVis();
+                offVis = null;
+              }
               if (signal && typeof signal.removeEventListener === 'function') {
                 signal.removeEventListener('abort', onAbort);
               }
@@ -409,9 +423,10 @@
             }
 
             const openAgain = (url) => {
-              if (global.solstoneOutside && typeof global.solstoneOutside.openUrl === 'function') {
-                global.solstoneOutside.openUrl(url);
-              } else if (typeof global.open === 'function') {
+              if (global.solstoneOutside && typeof global.solstoneOutside.openDelayed === 'function') {
+                if (global.solstoneOutside.openDelayed(url)) return;
+              }
+              if (typeof global.open === 'function') {
                 global.open(url, '_blank', 'noopener,noreferrer');
               }
             };
@@ -447,19 +462,46 @@
             };
             paint();
 
+            const scheduleAttemptPoll = () => {
+              if (settled || ended() || doc.visibilityState === 'hidden') return;
+              if (pollTimer) ctx.clearTimeout(pollTimer);
+              pollTimer = ctx.setTimeout(pollStatus, POLL_ATTEMPT_MS);
+            };
             const pollStatus = async () => {
-              if (settled || ended()) return;
+              pollTimer = 0;
+              if (settled || ended() || doc.visibilityState === 'hidden') return;
               const res = await apiRequest(SIGN_IN_API + '/' + encodeURIComponent(attemptId), 'GET');
               if (settled || ended()) return;
-              if (res && res.ok && res.body && res.body.state && res.body.state !== 'pending') {
-                done(res.body);
-                return;
+              if (res && res.ok && res.body) {
+                consecutiveErrors = 0;
+                if (res.body.state && res.body.state !== 'pending') {
+                  done(res.body);
+                  return;
+                }
+              } else {
+                consecutiveErrors += 1;
+                if (consecutiveErrors >= MAX_POLL_ERRORS) {
+                  done({ state: 'failed', error: t('journal.window.settings.plaud.signin.failed') });
+                  return;
+                }
               }
-              if (!settled && !ended()) {
-                pollTimer = ctx.setTimeout(pollStatus, POLL_ATTEMPT_MS);
-              }
+              scheduleAttemptPoll();
             };
-            pollTimer = ctx.setTimeout(pollStatus, POLL_ATTEMPT_MS);
+            if (ctx && typeof ctx.on === 'function') {
+              offVis = ctx.on(doc, 'visibilitychange', () => {
+                if (settled || ended()) return;
+                if (doc.visibilityState === 'hidden') {
+                  if (pollTimer) {
+                    ctx.clearTimeout(pollTimer);
+                    pollTimer = 0;
+                  }
+                } else {
+                  consecutiveErrors = 0;
+                  pollStatus();
+                }
+              });
+            }
+            scheduleAttemptPoll();
           }),
           onPasteFallback: ({ attemptId, authorizeUrl, submitCallbackUrl, openUrl, signal }) => new Promise((resolve) => {
             let settled = false;
@@ -577,7 +619,13 @@
         cancelLabel: t('journal.window.settings.button.label.cancel'),
         confirmLabel: t('journal.window.settings.button.label.disconnect'),
         danger: true,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => {
+          state.activeModal = null;
+          if (state.paintDeferred) {
+            state.paintDeferred = false;
+            paint();
+          }
+        },
         onConfirm: async (close) => {
           state.busy = 'disconnect';
           state.actionError = '';
@@ -601,6 +649,7 @@
       if (ended()) return;
       const held = explicitFocusIds ? null : captureFocus();
       closeModal();
+      state.paintDeferred = false;
       root.textContent = '';
 
       const title = t('journal.window.sources.syncs.provider.plaud');

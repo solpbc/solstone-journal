@@ -76,15 +76,16 @@ class Element extends Target {
     this.value = '';
     this.checked = false;
     this.disabled = false;
+    this.open = false;
   }
   get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
   get className() { return this.getAttribute('class') || ''; }
   set className(v) { this.setAttribute('class', v); }
   get id() { return this.getAttribute('id') || ''; }
-  setAttribute(k, v) { this.attrs.set(k, String(v)); }
+  setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'open') this.open = true; }
   getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
   hasAttribute(k) { return this.attrs.has(k); }
-  removeAttribute(k) { this.attrs.delete(k); }
+  removeAttribute(k) { this.attrs.delete(k); if (k === 'open') this.open = false; }
   get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
   set textContent(v) {
     [...this.childNodes].forEach((n) => this.removeChild(n));
@@ -180,8 +181,10 @@ function harness(manifestDir, handler, opts = {}) {
   if (opts.winExtras) Object.assign(win, opts.winExtras);
   if (opts.navigator) win.navigator = opts.navigator;
   if (opts.oauthBroker) win.solstoneOAuthBroker = opts.oauthBroker;
+  if (opts.sessionStorage) win.sessionStorage = opts.sessionStorage;
   const ctx = journalContext({
     window: win, document: doc, location: win.location, navigator: win.navigator,
+    sessionStorage: opts.sessionStorage,
     AbortController: globalThis.AbortController,
     URL: globalThis.URL,
     setTimeout: globalThis.setTimeout,
@@ -3946,6 +3949,232 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     await hOAuth.firePollTimer();
     assert.strictEqual(hOAuth.root.querySelector('[data-fact="in_journal"]').textContent.includes('4'), true, 're-armed poll catches up counts');
     hOAuth.handle.dispose();
+  });
+
+  await test('uncommitted choose/widen omit status trap links and zero-backfill pause gloss, while fetching keeps status link', async () => {
+    const i18n = journalContext({}).JournalI18n;
+    const mkPreview = (isZero) => ({
+      range: isZero ? 'none' : '30d',
+      types: ['replies', 'new_messages', 'forwards'],
+      ranges: { '30d': 14, '6m': 20, '1y': 20, all: 20, none: 0 },
+      range_deltas: { '30d': 14, '6m': 20, '1y': 20, all: 20, none: 0 },
+      types_in_selected_range: { replies: isZero ? 0 : 14, new_messages: 0, forwards: 0 },
+      selected_messages: isZero ? 0 : 14,
+      delta_messages: isZero ? 0 : 14,
+      estimate: isZero ? { segments: 0, days: 0, thoughts: 0 } : { segments: 12, days: 5, thoughts: 14 },
+      delta_estimate: isZero ? { segments: 0, days: 0, thoughts: 0 } : { segments: 12, days: 5, thoughts: 14 },
+      left_out: { total: 0 },
+      files: {
+        sent: { files: 3, already_synced: 0, unsupported: 1, too_large: 0, uncertain: 0, total_bytes: 1200000, remaining_files: 2 },
+        answered: { files: 0, already_synced: 0, unsupported: 0, too_large: 0, uncertain: 0, total_bytes: 0, remaining_files: 0 },
+      },
+    });
+    let phase = 'awaiting_choice';
+    const h = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'setting_up', phase: 'awaiting_choice', provider: 'gmail', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false,
+            scan: { complete: true, checked: 200, total: 200, sent_found: 20, eligible_sent: 20, earliest_month: 'january 2026', bodies_read: 0 },
+            sync: { active: false, done: 0, total: 0 },
+            accounting: { sent_total: 20, in_journal: 0, removed_by_owner: 0, outside_choice: 20, left_out: { total: 0 } },
+            runs: [],
+          },
+        };
+      }
+      if (url.startsWith('/app/sources/api/email/choice-preview') && method === 'GET') {
+        return { status: 200, body: mkPreview(url.includes('range=none')) };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+
+    // Non-zero uncommitted choose: zero /app/health/ links, plain-text gloss2 rendered.
+    assert.strictEqual(h.root.querySelectorAll('a[href="/app/health/"]').length, 0, 'choose must not render /app/health/ link');
+    assert.ok(h.root.textContent.includes(i18n.render('journal.window.sources.email.choose.estimate.gloss2')), 'non-zero choose renders plain gloss2');
+
+    // Open files-breakdown fold, toggle range to none: fold stays open and zero-backfill omits gloss2.
+    const sentFilesRadio = h.root.querySelector('input[name="email-files"][value="sent"]');
+    sentFilesRadio.checked = true;
+    sentFilesRadio.change();
+    await settle();
+    const breakdownFold = h.root.querySelector('[data-fold-id="files-breakdown"]');
+    assert.notStrictEqual(breakdownFold, null);
+    breakdownFold.open = true;
+    breakdownFold.fire({ type: 'toggle', target: breakdownFold });
+    const noneRadio = h.root.querySelector('input[name="email-range"][value="none"]');
+    noneRadio.checked = true;
+    noneRadio.change();
+    await settle();
+    assert.strictEqual(h.root.querySelectorAll('a[href="/app/health/"]').length, 0, 'zero-backfill choose has no /app/health/ link');
+    assert.strictEqual(h.root.textContent.includes(i18n.render('journal.window.sources.email.choose.estimate.gloss2')), false, 'zero-backfill omits pause gloss2');
+    assert.strictEqual(h.root.querySelector('[data-fold-id="files-breakdown"]').hasAttribute('open'), true, 'files-breakdown fold stays open across rerender');
+    h.handle.dispose();
+
+    // Committed fetching screen keeps /app/health/ status link.
+    phase = 'fetching';
+    const hFetch = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase, provider: 'gmail', account: 'maya.chen@gmail.com',
+            connected: true, syncing: true,
+            scan: { complete: true, checked: 200, total: 200, sent_found: 20, eligible_sent: 20, earliest_month: 'january 2026', bodies_read: 4 },
+            choice: { range: '30d', types: ['replies'], attachments: 'names', keep_originals: false, covered_ranges: ['30d'] },
+            sync: { active: true, done: 4, total: 20 },
+            accounting: { sent_total: 20, in_journal: 4, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } },
+            runs: [],
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.ok(hFetch.root.querySelectorAll('a[href="/app/health/"]').length >= 1, 'committed fetching retains /app/health/ link');
+    hFetch.handle.dispose();
+  });
+
+  await test('sessionStorage preserves awaiting_choice draft across remount, paste error auto-opens paste fold, and failed explicit cancel preserves waiting UI', async () => {
+    const store = new Map();
+    const sessionStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => { store.set(k, String(v)); },
+      removeItem: (k) => { store.delete(k); },
+    };
+    const mkChoiceHandler = () => async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'setting_up', phase: 'awaiting_choice', provider: 'gmail', account: 'draft@gmail.com',
+            connected: true, syncing: false,
+            scan: { complete: true, checked: 100, total: 100, sent_found: 10, eligible_sent: 10, earliest_month: 'january 2026', bodies_read: 0 },
+            sync: { active: false, done: 0, total: 0 },
+            accounting: { sent_total: 10, in_journal: 0, removed_by_owner: 0, outside_choice: 10, left_out: { total: 0 } },
+            runs: [],
+          },
+        };
+      }
+      if (url.startsWith('/app/sources/api/email/choice-preview') && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            range: '1y', types: ['replies', 'new_messages', 'forwards'],
+            ranges: { '30d': 4, '6m': 8, '1y': 10, all: 10, none: 0 },
+            range_deltas: { '30d': 4, '6m': 8, '1y': 10, all: 10, none: 0 },
+            types_in_selected_range: { replies: 10, new_messages: 0, forwards: 0 },
+            selected_messages: 10, delta_messages: 10,
+            estimate: { segments: 10, days: 4, thoughts: 10 },
+            delta_estimate: { segments: 10, days: 4, thoughts: 10 },
+            left_out: { total: 0 },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/choice' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            status: {
+              source: 'email', state: 'on', phase: 'steady', provider: 'gmail', account: 'draft@gmail.com',
+              connected: true, syncing: false,
+              scan: { complete: true }, choice: { range: '1y', types: ['replies', 'new_messages', 'forwards'], attachments: 'sent', keep_originals: true },
+              sync: { active: false, done: 10, total: 10 },
+              accounting: { sent_total: 10, in_journal: 10, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } },
+              runs: [],
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    };
+
+    const h1 = harness(manifestDir, mkChoiceHandler(), { sessionStorage });
+    await settle();
+    const r1y = h1.root.querySelector('input[name="email-range"][value="1y"]');
+    r1y.checked = true;
+    r1y.change();
+    await settle();
+    const fSent = h1.root.querySelector('input[name="email-files"][value="sent"]');
+    fSent.checked = true;
+    fSent.change();
+    await settle();
+    const keepCb = h1.root.querySelector('input[name="email-keep-originals"]');
+    keepCb.checked = true;
+    keepCb.change();
+    await settle();
+    h1.handle.dispose();
+
+    // Remount restores draft choices and clears draft on commit.
+    const h2 = harness(manifestDir, mkChoiceHandler(), { sessionStorage });
+    await settle();
+    assert.strictEqual(h2.root.querySelector('input[name="email-range"][value="1y"]').checked, true, 'draft range restored');
+    assert.strictEqual(h2.root.querySelector('input[name="email-files"][value="sent"]').checked, true, 'draft files restored');
+    assert.strictEqual(h2.root.querySelector('input[name="email-keep-originals"]').checked, true, 'draft keepOriginals restored');
+    h2.root.querySelector('[data-email-action="confirm-choice"]').click();
+    await settle();
+    assert.strictEqual(store.size, 0, 'draft cleared on commit');
+    h2.handle.dispose();
+
+    // Paste error auto-opens paste fold; failed explicit cancel keeps waiting UI and surfaces error.
+    const hWait = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', gmail_sign_in_offered: true,
+            sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+            connected: false, syncing: false,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/gmail/start' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'g-1',
+            authorize_url: 'https://accounts.google.com/o/oauth2/auth?state=abc',
+            expected_state: 'abc',
+            redirect_uri: 'http://127.0.0.1:49152/callback',
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/gmail/status/g-1' && method === 'GET') {
+        return { status: 200, body: { state: 'pending' } };
+      }
+      if (url === '/app/sources/api/email/gmail/finish/g-1' && method === 'POST') {
+        return { status: 400, body: { code: 'callback_invalid', reason: 'callback_invalid' } };
+      }
+      if (url === '/app/sources/api/email/gmail/cancel' && method === 'POST') {
+        return { status: 503, body: { code: 'unavailable' } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      useRealBroker: true,
+      location: { pathname: '/app/sources/email', href: 'http://127.0.0.1:5015/app/sources/email', protocol: 'http:', hostname: '127.0.0.1', origin: 'http://127.0.0.1:5015' },
+      winExtras: { open: () => ({ closed: false, close() {}, location: { href: '' } }) },
+    });
+    await settle();
+    hWait.root.querySelector('[data-email-action="gmail-connect"]').click();
+    await settle();
+    const pasteFold = hWait.root.querySelector('[data-oauth-paste-fold]');
+    assert.notStrictEqual(pasteFold, null);
+    assert.strictEqual(pasteFold.hasAttribute('open'), false, 'paste fold starts closed');
+    const pasteInput = hWait.root.querySelector('#email-oauth-callback-url');
+    pasteInput.input('http://127.0.0.1:9999/cb?bad=1');
+    hWait.root.querySelector('[data-email-action="oauth-paste-submit"]').click();
+    await settle();
+    assert.strictEqual(hWait.root.querySelector('[data-oauth-paste-fold]').hasAttribute('open'), true, 'non-terminal paste error opens paste fold');
+
+    // Explicit Cancel failing with 503 keeps waiting screen open and shows error.
+    hWait.root.querySelector('[data-email-action="oauth-cancel"]').click();
+    await settle();
+    assert.notStrictEqual(hWait.root.querySelector('[data-email-action="oauth-cancel"]'), null, 'failed cancel keeps waiting screen');
+    assert.notStrictEqual(hWait.root.querySelector('.ss-notice.err'), null, 'failed cancel shows inline error');
+    hWait.handle.dispose();
   });
 
   return cases;

@@ -2571,6 +2571,82 @@ test('Bluesky pending setup renders setting_up row in syncs band, excludes disco
   assert.strictEqual(attnRow.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
 });
 
+test('renderLeftOutDisclosure folds stay open across re-renders via opts.openFolds and search input preserves caret selection', () => {
+  const { doc, root } = documentFor();
+  doc.activeElement = null;
+  let selectionRestored = null;
+  const origCreate = doc.createElement;
+  doc.createElement = (tag) => {
+    const el = origCreate(tag);
+    el.open = false;
+    el.contains = (node) => {
+      if (node === el) return true;
+      return walk(el, []).includes(node);
+    };
+    el.focus = () => { doc.activeElement = el; };
+    if (String(tag).toLowerCase() === 'input') {
+      el.selectionStart = 0;
+      el.selectionEnd = 0;
+      el.setSelectionRange = (s, e) => {
+        el.selectionStart = s;
+        el.selectionEnd = e;
+        selectionRestored = [s, e];
+      };
+    }
+    return el;
+  };
+  root.contains = (node) => node === root || walk(root, []).includes(node);
+  root.focus = () => { doc.activeElement = root; };
+
+  const opts = { now: NOW, timeZone: ZONE, layout: 'wide', openFolds: new Set() };
+  const payload = {
+    clients: ok([]),
+    email: {
+      status: 200,
+      body: {
+        source: 'email', state: 'on', phase: 'steady', provider: 'gmail', account: 'alex@example.com',
+        connected: true, syncing: false,
+        scan: { complete: true },
+        sync: { active: false, last_added_at: iso(NOW - 10 * MIN) },
+        accounting: { sent_total: 20, in_journal: 15, removed_by_owner: 0, outside_choice: 0, left_out: { total: 5, calendar_responses: 5 } },
+      },
+    },
+    catalog: {
+      status: 200,
+      body: {
+        version: 1,
+        waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+        syncs: [
+          { slug: 'granola', name: 'Granola', description: 'notes', icon: 'file-text', status: 'available', status_label: 'not connected', href: '/app/sources/granola', synonyms: [] },
+        ],
+        categories: [{ slug: 'all', label: 'all' }],
+        importers: [],
+        devices: [],
+        devices_unavailable: false,
+        device_sources: [],
+      },
+    },
+  };
+  sources.render(doc, root, payload, opts);
+  const fold = root.querySelector('[data-fold-id="left-out-email"]');
+  assert.notStrictEqual(fold, null);
+  assert.strictEqual(fold.getAttribute('open'), null);
+  fold.open = true;
+  (fold.listeners.toggle || []).forEach((fn) => fn());
+  assert.strictEqual(opts.openFolds.has('email'), true);
+
+  const search = root.querySelector('.sources-discovery-search');
+  assert.notStrictEqual(search, null);
+  search.focus();
+  search.selectionStart = 2;
+  search.selectionEnd = 4;
+
+  // Re-render preserves both open fold and search input selection range.
+  sources.render(doc, root, payload, opts);
+  assert.strictEqual(root.querySelector('[data-fold-id="left-out-email"]').getAttribute('open'), '', 'left-out fold stays open across rerender');
+  assert.deepStrictEqual(selectionRestored, [2, 4], 'search input selection range preserved across rerender');
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {

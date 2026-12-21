@@ -15,6 +15,12 @@
     let disposed = false;
     let timer, attempt, native, reported = false;
     const ended = () => disposed || ctx.disposed;
+    const schedule = (fn, ms) => (typeof ctx.setTimeout === 'function' ? ctx.setTimeout(fn, ms) : global.setTimeout(fn, ms));
+    const unschedule = id => {
+      if (!id) return;
+      if (typeof ctx.clearTimeout === 'function') ctx.clearTimeout(id);
+      else global.clearTimeout(id);
+    };
     const format = value => value
       ? new Date(value).toLocaleString(undefined, { timeZone: ctx.timeZone }) : t('never');
 
@@ -68,7 +74,8 @@
         native?.abort();
         const pending = attempt;
         attempt = null;
-        global.clearTimeout(timer);
+        unschedule(timer);
+        timer = 0;
         try { if (pending) await request('cancel', { attempt: pending }); }
         finally { await load(); }
       });
@@ -139,7 +146,7 @@
           const result = await request('progress', { attempt });
           if (ended() || attempt !== data.attempt) return;
           if (result.state === 'choose') { choose(result, existing); return; }
-          timer = global.setTimeout(progress, 1800);
+          timer = schedule(progress, 1800);
         } catch (e) {
           if (!ended() && attempt === data.attempt) problem(p, e.message);
         }
@@ -275,7 +282,8 @@
     return { dispose() {
       disposed = true;
       native?.abort();
-      global.clearTimeout(timer);
+      unschedule(timer);
+      timer = 0;
       if (attempt) request('cancel', { attempt }).catch(() => {});
     } };
   }

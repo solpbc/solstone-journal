@@ -262,7 +262,18 @@
 
   function renderLeftOutDisclosure(doc, opts) {
     const fold = el(doc, 'details', 'ss-fold');
-    fold.appendChild(text(doc, 'summary', null, opts.summary));
+    if (opts.foldId) fold.setAttribute('data-fold-id', String(opts.foldId));
+    if (opts.open) {
+      fold.open = true;
+      fold.setAttribute('open', '');
+    }
+    if (typeof opts.onToggle === 'function') {
+      fold.addEventListener('toggle', () => {
+        opts.onToggle(Boolean(fold.open));
+      });
+    }
+    const summaryAttrs = opts.focusKey ? { 'data-focus-key': String(opts.focusKey) } : null;
+    fold.appendChild(text(doc, 'summary', null, opts.summary, summaryAttrs));
     const body = el(doc, 'div', 'ss-fold-body');
     if (Array.isArray(opts.items) && opts.items.length > 0) {
       const list = el(doc, 'ul', 'ss-reason-list');

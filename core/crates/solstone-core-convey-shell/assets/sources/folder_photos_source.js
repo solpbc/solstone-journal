@@ -243,12 +243,53 @@
         reviewCollapsedOpen: false,
         reviewFeedback: '',
         reviewBusyId: '',
-        // Request generation, polling, modal
+        // Request generation, polling, folds & modal
         reqGen: 0,
         reviewReqGen: 0,
         pollTimer: 0,
+        lastSnapKey: '',
+        paintDeferred: false,
         activeModal: null,
+        openFolds: new Set(),
       };
+    }
+
+    function draftStorageKey(s) {
+      return 'solstone.folderPhotos.chooseDraft.' + String(s.deviceCid || s.routeDeviceCid || '') + '.' + String(s.folderId || '');
+    }
+    function readChooseDraft(s) {
+      try {
+        const storage = global.sessionStorage;
+        if (!storage || typeof storage.getItem !== 'function') return null;
+        const raw = storage.getItem(draftStorageKey(s));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        const range = typeof parsed.range === 'string' && frame.RANGE_ORDER.indexOf(parsed.range) !== -1
+          ? parsed.range
+          : null;
+        const keepOriginals = typeof parsed.keepOriginals === 'boolean' ? parsed.keepOriginals : null;
+        return range === null && keepOriginals === null ? null : { range, keepOriginals };
+      } catch (_) {
+        return null;
+      }
+    }
+    function saveChooseDraft(s) {
+      try {
+        const storage = global.sessionStorage;
+        if (!storage || typeof storage.setItem !== 'function') return;
+        storage.setItem(draftStorageKey(s), JSON.stringify({
+          range: s.selectedRange,
+          keepOriginals: Boolean(s.chooseKeepOriginals),
+        }));
+      } catch (_) {}
+    }
+    function clearChooseDraft(s) {
+      try {
+        const storage = global.sessionStorage;
+        if (!storage || typeof storage.removeItem !== 'function') return;
+        storage.removeItem(draftStorageKey(s));
+      } catch (_) {}
     }
 
     let reported = false;
@@ -274,9 +315,16 @@
       }
     }
 
+    function flushDeferredPaint() {
+      if (state.paintDeferred && !state.activeModal) {
+        state.paintDeferred = false;
+        paint();
+      }
+    }
+
     function schedulePollIfNeeded() {
       clearPoll();
-      if (ended() || !state.snap) return;
+      if (ended() || !state.snap || doc.visibilityState === 'hidden') return;
       const sub = state.snap.substate;
       if (sub === 'scanning' || sub === 'bringing_in') {
         const s = state;
@@ -335,9 +383,11 @@
     function enterDisabledState() {
       clearPoll();
       closeModal();
+      clearChooseDraft(state);
       state.disabled = true;
       state.ambiguous = false;
       state.snap = null;
+      state.lastSnapKey = '';
       state.loadFailed = false;
       state.errorMsg = '';
       paint();
@@ -350,6 +400,7 @@
       state.ambiguous = true;
       state.disabled = false;
       state.snap = null;
+      state.lastSnapKey = '';
       state.loadFailed = false;
       state.errorMsg = '';
       paint();
@@ -437,8 +488,12 @@
     }
 
     function applyStatus(snap, opts) {
+      const fromPoll = Boolean(opts && opts.fromPoll);
       const prevSub = state.snap ? state.snap.substate : null;
       const prevRev = state.snap ? state.snap.selection_revision : null;
+      const nextKey = JSON.stringify(snap);
+      const changed = nextKey !== state.lastSnapKey || state.loadFailed || state.disabled || state.ambiguous;
+      state.lastSnapKey = nextKey;
       const dash = dashboardOf(snap);
       state.snap = snap;
       state.disabled = false;
@@ -448,12 +503,17 @@
         state.deviceCid = snap.collection.device_cid;
       }
       if (snap && snap.substate === 'choose' && prevSub !== 'choose') {
+        const draft = readChooseDraft(state);
         state.selectedInterpretation = snap.interpretation || 'mixed';
-        state.selectedRange = dash.has_legacy_folder_activity ? 'none' : '1y';
-        state.chooseKeepOriginals = Boolean(snap.keep_originals);
+        state.selectedRange = (draft && draft.range) || (dash.has_legacy_folder_activity ? 'none' : '1y');
+        state.chooseKeepOriginals = draft && draft.keepOriginals !== null
+          ? draft.keepOriginals
+          : Boolean(snap.keep_originals);
         state.widenOpen = false;
       } else if (snap && snap.substate === 'choose' && snap.interpretation && !state.updatingInterpretation) {
         state.selectedInterpretation = snap.interpretation;
+      } else if (snap && snap.substate !== 'choose') {
+        clearChooseDraft(state);
       }
       if (snap && (snap.state === 'off' || snap.substate === 'scanning' || snap.substate === 'scan_paused')) {
         state.widenOpen = false;
@@ -469,12 +529,20 @@
           state.widenRange = frame.firstUncoveredRange(snap.history_estimates);
         }
       }
-      paint();
+      if (!fromPoll || changed) {
+        if (fromPoll && state.activeModal) {
+          state.paintDeferred = true;
+        } else {
+          paint();
+        }
+      }
       schedulePollIfNeeded();
       const revChanged = Boolean(opts && opts.forceReviewReload)
         || (snap && snap.selection_revision !== prevRev);
-      syncReviewState(snap, revChanged);
-      if (focusChooseRange) {
+      if (!state.activeModal) {
+        syncReviewState(snap, revChanged);
+      }
+      if (focusChooseRange && !state.activeModal) {
         const rangeInput = root.querySelector('input[name="folder-photos-range"]:checked')
           || root.querySelector('input[name="folder-photos-range"]');
         if (rangeInput && typeof rangeInput.focus === 'function') rangeInput.focus();
@@ -505,6 +573,7 @@
       if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.state !== 'string') {
         if (!fromPoll) {
           s.loadFailed = true;
+          s.lastSnapKey = '';
           paint();
           reportReady('error');
         } else {
@@ -512,7 +581,7 @@
         }
         return;
       }
-      applyStatus(res.body, { forceReviewReload: !fromPoll });
+      applyStatus(res.body, { forceReviewReload: !fromPoll, fromPoll: fromPoll });
       reportReady('content');
     }
 
@@ -573,6 +642,7 @@
         return res.body;
       }
       setErrorFromResponse(res);
+      state.lastSnapKey = '';
       if (typeof options.onError === 'function') options.onError(res);
       paint();
       return null;
@@ -593,6 +663,9 @@
           onSuccess: (body) => {
             applyStatus(body, { forceReviewReload: true });
           },
+          onError: () => {
+            state.selectedInterpretation = (state.snap && state.snap.interpretation) || 'mixed';
+          },
         },
       );
     }
@@ -607,6 +680,7 @@
         },
         {
           onSuccess: (body) => {
+            clearChooseDraft(state);
             state.widenOpen = false;
             state.reviewFeedback = '';
             applyStatus(body, { forceReviewReload: true });
@@ -717,6 +791,8 @@
         onCancel: () => {
           if (ended() || state !== s) return;
           if (s.activeModal === modal) s.activeModal = null;
+          flushDeferredPaint();
+          if (s.snap) syncReviewState(s.snap, false);
         },
         onConfirm: async (close) => {
           if (ended() || state !== s) {
@@ -872,6 +948,12 @@
       const total = Number((counts && counts.left_out) || 0);
       if (total <= 0) return null;
       return frame.renderLeftOutDisclosure(doc, {
+        foldId: 'left-out',
+        open: state.openFolds.has('left-out'),
+        onToggle: (isOpen) => {
+          if (isOpen) state.openFolds.add('left-out');
+          else state.openFolds.delete('left-out');
+        },
         summary: t('journal.window.sources.folders.photos.leftout.summary', [
           ['quantity', cardinal(total)],
           ['count', frame.formatCount(total)],
@@ -1319,8 +1401,11 @@
 
       if (reviewCardStartsCollapsed(snap)) {
         const rc = reviewableCountsOf(snap);
-        const fold = frame.el(doc, 'details', 'ss-fold');
-        if (state.reviewCollapsedOpen) fold.setAttribute('open', 'open');
+        const fold = frame.el(doc, 'details', 'ss-fold', { 'data-fold-id': 'review-collapsed' });
+        if (state.reviewCollapsedOpen) {
+          fold.open = true;
+          fold.setAttribute('open', 'open');
+        }
         fold.appendChild(frame.text(
           doc,
           'summary',
@@ -1331,8 +1416,9 @@
           ]),
         ));
         fold.addEventListener('toggle', () => {
+          const wasOpen = state.reviewCollapsedOpen;
           state.reviewCollapsedOpen = Boolean(fold.open);
-          if (state.reviewCollapsedOpen) {
+          if (state.reviewCollapsedOpen && !wasOpen) {
             if (state.reviewLoadedTab !== state.reviewTab) {
               fetchReview(state.reviewTab || tabs[0].bucket, true);
             } else {
@@ -1363,6 +1449,9 @@
     // ---- Main Paint ----
 
     function paint() {
+      if (ended()) return;
+      closeModal();
+      state.paintDeferred = false;
       root.textContent = '';
 
       if (state.disabled) {
@@ -1589,6 +1678,7 @@
           helperNote: t('journal.window.sources.folders.photos.range.helper'),
           onChange: (val) => {
             state.selectedRange = val;
+            saveChooseDraft(state);
             paint();
           },
         }));
@@ -1617,6 +1707,7 @@
         if (state.chooseKeepOriginals) origChk.setAttribute('checked', 'checked');
         origChk.addEventListener('change', () => {
           state.chooseKeepOriginals = Boolean(origChk.checked);
+          saveChooseDraft(state);
         });
         origLbl.appendChild(origChk);
         const origCopy = frame.el(doc, 'span', 'ss-toggle-copy');
@@ -1883,6 +1974,14 @@
     }
 
     if (typeof ctx.on === 'function') {
+      ctx.on(doc, 'visibilitychange', () => {
+        if (ended()) return;
+        if (doc.visibilityState === 'hidden') {
+          clearPoll();
+        } else {
+          schedulePollIfNeeded();
+        }
+      });
       ctx.on(global, 'popstate', () => {
         if (ended()) return;
         const livePath = (global.location && global.location.pathname) || '';

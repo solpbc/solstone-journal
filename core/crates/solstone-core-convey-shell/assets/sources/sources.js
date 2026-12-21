@@ -1174,7 +1174,10 @@
       band.appendChild(grid);
       if (withoutActivity.length > 0) {
         const fold = el(doc, 'details', 'ss-fold sources-devices-unused');
-        if (opts && opts.unusedDevicesOpen) fold.open = true;
+        if (opts && opts.unusedDevicesOpen) {
+          fold.open = true;
+          fold.setAttribute('open', '');
+        }
         fold.addEventListener('toggle', () => {
           if (opts) opts.unusedDevicesOpen = Boolean(fold.open);
         });
@@ -1186,6 +1189,7 @@
             ['quantity', cardinal(withoutActivity.length)],
             ['count', String(withoutActivity.length)],
           ]),
+          { 'data-focus-key': 'sources-devices-unused' },
         );
         fold.appendChild(summary);
         const unusedGrid = el(doc, 'div', 'sources-cards sources-device-grid');
@@ -1380,6 +1384,15 @@
     const leftOut = lo.total > 0
       ? {
         total: lo.total,
+        foldId: 'left-out-email',
+        focusKey: 'sources-left-out-email',
+        open: Boolean(opts && opts.openFolds && opts.openFolds.has('email')),
+        onToggle: (isOpen) => {
+          if (!opts) return;
+          if (!opts.openFolds) opts.openFolds = new Set();
+          if (isOpen) opts.openFolds.add('email');
+          else opts.openFolds.delete('email');
+        },
         summary: t('journal.window.sources.email.row.left.out.summary', [['count', f.formatCount(lo.total)]]),
         items: [
           { label: t('journal.window.sources.email.reason.calendar'), count: lo.calendar_responses || 0 },
@@ -1659,6 +1672,15 @@
     const leftOut = Number(lo.total || 0) > 0
       ? {
         total: Number(lo.total || 0),
+        foldId: 'left-out-photos',
+        focusKey: 'sources-left-out-photos',
+        open: Boolean(opts && opts.openFolds && opts.openFolds.has('photos')),
+        onToggle: (isOpen) => {
+          if (!opts) return;
+          if (!opts.openFolds) opts.openFolds = new Set();
+          if (isOpen) opts.openFolds.add('photos');
+          else opts.openFolds.delete('photos');
+        },
         summary: t('journal.window.sources.photos.row.left.out.summary', [['count', f.formatCount(lo.total)]]),
         items: leftOutItems,
         note: t('journal.window.sources.photos.row.left.out.note'),
@@ -2959,16 +2981,22 @@
     'sources-sync-unavailable-garmin',
     'sources-sync-action-bluesky',
     'sources-sync-unavailable-bluesky',
+    'sources-sync-action-home-assistant',
+    'sources-sync-action-lunchmoney',
+    'sources-sync-action-oura',
   ];
 
   function focusedControl(doc, root) {
     const active = doc.activeElement;
     if (!active || active === root || !root.contains(active)) return active === root ? 'root' : null;
+    const selection = typeof active.selectionStart === 'number'
+      ? { selectionStart: active.selectionStart, selectionEnd: typeof active.selectionEnd === 'number' ? active.selectionEnd : active.selectionStart }
+      : null;
     const attrKey = typeof active.getAttribute === 'function' ? active.getAttribute('data-focus-key') : null;
-    if (attrKey) return { attrKey: attrKey };
+    if (attrKey) return Object.assign({ attrKey: attrKey }, selection);
     const classes = (active.className || '').split(/\s+/);
     const name = CONTROLS.find((value) => classes.indexOf(value) !== -1);
-    if (name) return name;
+    if (name) return selection ? Object.assign({ cls: name }, selection) : name;
     const waitingCls = classes.find((c) => c.startsWith('sources-waiting-action-'));
     return waitingCls || 'root';
   }
@@ -2984,11 +3012,16 @@
           break;
         }
       }
+    } else if (typeof held === 'object' && held.cls) {
+      again = root.querySelector('.' + held.cls);
     } else if (held !== 'root') {
       again = root.querySelector('.' + held);
     }
     const target = again || root;
     if (doc.activeElement !== target && typeof target.focus === 'function') target.focus();
+    if (again && typeof held === 'object' && typeof held.selectionStart === 'number' && typeof again.setSelectionRange === 'function') {
+      try { again.setSelectionRange(held.selectionStart, held.selectionEnd); } catch (_) {}
+    }
   }
 
   function render(doc, root, payload, opts) {

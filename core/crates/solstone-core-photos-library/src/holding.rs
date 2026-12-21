@@ -587,7 +587,7 @@ pub fn photos_catalog_status(journal: &Path) -> PhotosCatalogStatus {
             attention_reason: None,
         };
     }
-    if state.scan_active || state.scan_complete || state.scan_paused {
+    if state.scan_active || state.scan_complete {
         return PhotosCatalogStatus {
             state: PhotosCatalogState::SettingUp,
             attention_reason: None,

@@ -78,15 +78,16 @@ class Element extends Target {
     this.value = '';
     this.checked = false;
     this.disabled = false;
+    this.open = false;
   }
   get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
   get className() { return this.getAttribute('class') || ''; }
   set className(v) { this.setAttribute('class', v); }
   get id() { return this.getAttribute('id') || ''; }
-  setAttribute(k, v) { this.attrs.set(k, String(v)); }
+  setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'open') this.open = true; }
   getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
   hasAttribute(k) { return this.attrs.has(k); }
-  removeAttribute(k) { this.attrs.delete(k); }
+  removeAttribute(k) { this.attrs.delete(k); if (k === 'open') this.open = false; }
   get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
   set textContent(v) {
     [...this.childNodes].forEach((n) => this.removeChild(n));
@@ -190,6 +191,7 @@ function makeHarness(manifestDir, routes, opts) {
   const sandbox = journalContext({
     document: doc,
     window: null,
+    sessionStorage: opts && opts.sessionStorage,
     Intl,
     Date,
     Number,
@@ -1334,6 +1336,92 @@ module.exports = async function photosSourceDomCases(manifestDir) {
       'paintDeferred was cleared by paint() so cancel does not spuriously repaint'
     );
     h500.dispose();
+  });
+
+  await test('choose omits /app/health/ trap link and zero-backfill gloss, while bringing_in keeps status link; folds, unchanged polls, visibilitychange, and draft persist', async () => {
+    const store = new Map();
+    const sessionStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => { store.set(k, String(v)); },
+      removeItem: (k) => { store.delete(k); },
+    };
+
+    // 1. Choose omits /app/health/ link; non-zero renders plain gloss2; fold stays open across range toggles; none omits gloss2; draft persists across remount.
+    const chooseBody = baseState({ state: 'setting_up', substate: 'choose' });
+    const h1 = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': { status: 200, body: chooseBody },
+    }, { sessionStorage });
+    await settle();
+    assert.strictEqual(h1.root.querySelectorAll('a[href="/app/health/"]').length, 0, 'choose must not link to /app/health/');
+    assert.ok(h1.root.textContent.includes(h1.i18n.render('journal.window.sources.photos.estimate.gloss2')), 'non-zero choose renders plain gloss2');
+    const chooseFold = h1.root.querySelector('[data-fold-id="choose-left-out"]');
+    assert.notStrictEqual(chooseFold, null);
+    chooseFold.open = true;
+    chooseFold.fire({ type: 'toggle', target: chooseFold });
+    const sixRadio = h1.root.querySelector('[data-range="6m"] input');
+    sixRadio.checked = true;
+    sixRadio.fire({ type: 'change', target: sixRadio });
+    assert.strictEqual(h1.root.querySelector('[data-fold-id="choose-left-out"]').hasAttribute('open'), true, 'choose-left-out fold stays open across range change');
+    const noneRadio = h1.root.querySelector('[data-range="none"] input');
+    noneRadio.checked = true;
+    noneRadio.fire({ type: 'change', target: noneRadio });
+    assert.strictEqual(h1.root.querySelectorAll('a[href="/app/health/"]').length, 0);
+    assert.strictEqual(h1.root.textContent.includes(h1.i18n.render('journal.window.sources.photos.estimate.gloss2')), false, 'none range omits older-history pause gloss2');
+    h1.dispose();
+
+    const h2 = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': { status: 200, body: chooseBody },
+      'POST /app/sources/photos/api/choose-range': { status: 200, body: baseState({ state: 'on', substate: 'steady', choice: { range: 'none' } }) },
+    }, { sessionStorage });
+    await settle();
+    assert.strictEqual(h2.root.querySelector('[data-range="none"] input').checked, true, 'sessionStorage draft restores range on remount');
+    h2.root.querySelector('[data-action="choose-confirm"]').click();
+    await settle();
+    assert.strictEqual(store.size, 0, 'draft cleared after choose submit');
+    h2.dispose();
+
+    // 2. Bringing_in keeps /app/health/ link, skips DOM rebuild on unchanged poll, repaints on changed poll, and pauses on visibilitychange hidden.
+    let pollN = 0;
+    const hBring = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': () => {
+        pollN += 1;
+        return {
+          status: 200,
+          body: baseState({
+            state: 'on',
+            substate: 'bringing_in',
+            choice: { range: '1y', range_start_at: '2025-11-26T00:00:00Z', can_widen: true },
+            progress: { chosen_total: 40, arrived: pollN >= 3 ? 15 : 10, in_journal: pollN >= 3 ? 15 : 10, waiting_on_phone: 25, moved_to_trash_by_owner: 0 },
+          }),
+        };
+      },
+    });
+    await settle();
+    assert.ok(hBring.root.querySelectorAll('a[href="/app/health/"]').length >= 1, 'committed bringing_in retains /app/health/ link');
+
+    // Unchanged poll keeps exact DOM node identity.
+    const cardBefore = hBring.root.querySelector('[data-photos-substate]');
+    const [tid1, t1] = [...hBring.timers.entries()][0];
+    hBring.timers.delete(tid1);
+    t1.fn();
+    await settle();
+    assert.strictEqual(hBring.root.querySelector('[data-photos-substate]'), cardBefore, 'unchanged bringing_in poll skips DOM rebuild');
+
+    // Changed poll repaints with updated count.
+    const [tid2, t2] = [...hBring.timers.entries()][0];
+    hBring.timers.delete(tid2);
+    t2.fn();
+    await settle();
+    assert.ok(hBring.root.textContent.includes('15'), 'changed bringing_in poll repaints updated count');
+
+    // Visibility hidden clears poll timer; visible re-arms polling.
+    hBring.doc.visibilityState = 'hidden';
+    hBring.doc.fire({ type: 'visibilitychange' });
+    assert.strictEqual(hBring.timers.size, 0, 'hidden tab pauses polling');
+    hBring.doc.visibilityState = 'visible';
+    hBring.doc.fire({ type: 'visibilitychange' });
+    assert.strictEqual(hBring.timers.size, 1, 'visible tab re-arms polling');
+    hBring.dispose();
   });
 
   return cases;

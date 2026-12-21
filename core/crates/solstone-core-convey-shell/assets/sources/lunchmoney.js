@@ -39,6 +39,7 @@
     let estimatePollTimer = 0;
     let syncPollTimer = 0;
     let lastBadgeSig = null;
+    let lastListKey = '';
 
     const ended = () => disposed || ctx.disposed;
     const schedule = (fn, ms) => (typeof ctx.setTimeout === 'function' ? ctx.setTimeout(fn, ms) : global.setTimeout(fn, ms));
@@ -555,16 +556,21 @@
 
     function scheduleSyncPoll() {
       clearSyncTimer();
-      if (ended() || view !== 'list') return;
+      if (ended() || view !== 'list' || doc.visibilityState === 'hidden') return;
       const seq = navSeq;
       const pSeq = pollSeq;
       syncPollTimer = schedule(async () => {
         syncPollTimer = 0;
-        if (ended() || view !== 'list' || seq !== navSeq || pSeq !== pollSeq) return;
+        if (ended() || view !== 'list' || seq !== navSeq || pSeq !== pollSeq || doc.visibilityState === 'hidden') return;
         try {
           const data = await request();
           if (ended() || view !== 'list' || seq !== navSeq || pSeq !== pollSeq) return;
-          renderList(data);
+          const nextKey = JSON.stringify(data);
+          if (nextKey !== lastListKey) {
+            renderList(data);
+          } else {
+            scheduleSyncPoll();
+          }
         } catch (_) {
           if (!ended() && view === 'list' && seq === navSeq && pSeq === pollSeq) scheduleSyncPoll();
         }
@@ -575,6 +581,7 @@
       clearSyncTimer();
       view = 'list';
       navSeq += 1;
+      lastListKey = error ? '' : JSON.stringify(data);
       const budgets = Array.isArray(data && data.budgets) ? data.budgets : [];
       const active = budgets.filter(b => b.connected);
       const anySyncing = active.some(b => !b.paused && b.syncing);
@@ -626,6 +633,17 @@
       if (!ready && ctx.ready) { ctx.ready(data ? 'content' : 'error'); ready = true; }
       if (!data) return;
       renderList(data, error);
+    }
+
+    if (ctx && typeof ctx.on === 'function') {
+      ctx.on(doc, 'visibilitychange', () => {
+        if (ended()) return;
+        if (doc.visibilityState === 'hidden') {
+          clearSyncTimer();
+        } else if (view === 'list') {
+          scheduleSyncPoll();
+        }
+      });
     }
 
     load();

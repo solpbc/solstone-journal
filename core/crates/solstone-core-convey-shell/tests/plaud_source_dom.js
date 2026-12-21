@@ -510,5 +510,66 @@ module.exports = async function plaudSourceCases(manifestDir) {
     h3.dispose();
   });
 
+  await test('open disconnect modal survives changed sync poll, and loopback attempt poll pauses when hidden and bounds transport errors', async () => {
+    let status = { connected: true, enabled: true, syncing: true, recordings: 4, account_label: 'Owner', attention: null, attention_code: null };
+    const h = makeHarness(manifestDir, (url) => {
+      if (url === PLAUD) return { status: 200, body: status };
+      if (url === SYNC_PREFS) return { status: 200, body: { plaud: { available: true, enabled: true } } };
+      if (url === KEEP_ORIGINALS) return { status: 200, body: { keep_originals: { plaud: false } } };
+      return { status: 200, body: {} };
+    });
+    await h.settle();
+    h.root.querySelector('[data-plaud-action="disconnect"]').click();
+    await h.settle();
+    assert.notStrictEqual(h.root.querySelector('[data-modal="disconnect-plaud"]'), null);
+
+    status = { ...status, syncing: false, recordings: 11 };
+    await h.fireTimers();
+    assert.notStrictEqual(h.root.querySelector('[data-modal="disconnect-plaud"]'), null, 'changed sync poll does not clobber open plaud modal');
+
+    h.root.querySelector('[data-modal="disconnect-plaud"]').querySelector('[data-modal-cancel]').click();
+    await h.settle();
+    assert.strictEqual(h.root.querySelector('[data-modal="disconnect-plaud"]'), null);
+    assert.ok(h.root.textContent.includes('11'), 'deferred repaint flushed on modal cancel');
+    h.dispose();
+
+    // Loopback poll pauses on hidden, resumes on visible, and stops after 12 consecutive errors.
+    let statusChecks = 0;
+    const hLoop = makeHarness(manifestDir, (url, method) => {
+      if (url === PLAUD) return { status: 200, body: { connected: false, syncing: false, recordings: 0 } };
+      if (url === SYNC_PREFS) return { status: 200, body: { plaud: { available: true, enabled: true } } };
+      if (url === KEEP_ORIGINALS) return { status: 200, body: { keep_originals: { plaud: false } } };
+      if (url === PLAUD_SIGNIN && method === 'POST') {
+        return { status: 200, body: { attempt_id: 'att-err', authorize_url: 'https://auth.plaud.test/err', expected_state: 'st-e', redirect_uri: 'http://127.0.0.1:5015/cb' } };
+      }
+      if (url === `${PLAUD_SIGNIN}/att-err` && method === 'GET') {
+        statusChecks += 1;
+        return { status: 503, body: { error: 'unavailable' } };
+      }
+      return { status: 200, body: {} };
+    }, { origin: 'http://127.0.0.1:5015' });
+    await hLoop.settle();
+    hLoop.root.querySelector('[data-plaud-action="sign-in"]').click();
+    await hLoop.settle();
+    assert.strictEqual(hLoop.timers.size, 1);
+
+    hLoop.doc.visibilityState = 'hidden';
+    hLoop.doc.fire({ type: 'visibilitychange' });
+    assert.strictEqual(hLoop.timers.size, 0, 'hidden tab pauses loopback sign-in poll');
+
+    hLoop.doc.visibilityState = 'visible';
+    hLoop.doc.fire({ type: 'visibilitychange' });
+    await hLoop.settle();
+    assert.strictEqual(statusChecks, 1, 'visible tab resumes loopback sign-in poll immediately');
+
+    for (let i = 0; i < 15 && hLoop.timers.size > 0; i += 1) {
+      await hLoop.fireTimers();
+    }
+    assert.strictEqual(statusChecks, 12, 'bounded consecutive transport errors stop polling at 12');
+    assert.strictEqual(hLoop.timers.size, 0, 'no poll timer remains after bounded failure');
+    assert.notStrictEqual(hLoop.root.querySelector('.ss-notice.err'), null, 'bounded failure surfaces error notice');
+    hLoop.dispose();
+  });
+
   return cases;
 };
