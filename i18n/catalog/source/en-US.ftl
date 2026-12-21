@@ -32600,3 +32600,47 @@ journal.window.stats.tokens.rollup.peak = { $quantity ->
 journal.window.facets.experiences.people.signin.required = sign in with Atmosphere above to link someone or start a group.
 
 journal.window.year.days.scroll.earlier = scroll left for earlier months
+
+journal.window.sources.lunchmoney.inactive = inactive
+
+journal.window.sources.lunchmoney.back = change accounts
+
+journal.window.sources.lunchmoney.estimating = checking your selected accounts...
+
+journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
+        [one] checking { $year }... 1 transaction found so far
+       *[other] checking { $year }... { $count } transactions found so far
+    }
+
+journal.window.sources.lunchmoney.estimate.zero = nothing new to bring in from these accounts.
+
+journal.window.sources.lunchmoney.estimate.span = { $quantity ->
+        [one] 1 transaction ({ $oldest } to { $newest })
+       *[other] { $count } transactions ({ $oldest } to { $newest })
+    }
+
+journal.window.sources.lunchmoney.estimate.count = { $quantity ->
+        [one] 1 transaction
+       *[other] { $count } transactions
+    }
+
+journal.window.sources.lunchmoney.estimate.approx = rough estimate based on a sample of a large budget.
+
+journal.window.sources.lunchmoney.estimate.unknown = this budget is large enough that your journal couldn't estimate this choice from a sample. you can still start syncing, and your journal will bring in history newest first.
+
+journal.window.sources.lunchmoney.estimate.gloss = older transactions are processed newest first, behind today's activity. you can pause or resume older history any time on
+
+journal.window.sources.lunchmoney.syncing = bringing in transactions...
+
+journal.window.sources.lunchmoney.syncing.year = { $quantity ->
+        [one] bringing in { $year } (1 transaction so far)...
+       *[other] bringing in { $year } ({ $count } transactions so far)...
+    }
+
+journal.window.sources.lunchmoney.syncing.checking = checking for recent changes...
+
+journal.window.sources.lunchmoney.backfill.incomplete = earlier history is still waiting to come in. your journal will pick up where it left off on the next check, or you can check now.
+
+journal.window.sources.lunchmoney.error.timeout = Lunch Money took too long to respond. try again in a moment.
+
+journal.window.sources.lunchmoney.error.expired = this setup session timed out. enter your token again to continue.

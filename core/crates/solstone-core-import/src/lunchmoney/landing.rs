@@ -335,6 +335,47 @@ impl Mirror<'_> {
         Ok((save_to, remove_from))
     }
 
+    fn plan_estimate<'a>(
+        &self,
+        rows: &'a Rows,
+    ) -> Result<BTreeMap<Slot, BTreeMap<i64, Option<&'a Value>>>> {
+        let mut edits: BTreeMap<Slot, BTreeMap<i64, Option<&'a Value>>> = BTreeMap::new();
+        let mut find = self
+            .db
+            .prepare("SELECT day,segment,stamp FROM places WHERE budget=? AND id=?")?;
+        for (&id, row) in rows {
+            let previous = find
+                .query_row(params![self.budget, id], |r| {
+                    Ok((
+                        (r.get::<_, String>(0)?, r.get::<_, String>(1)?),
+                        r.get::<_, String>(2)?,
+                    ))
+                })
+                .optional()?;
+            let target = if let Some(((day, key), stamp)) = previous {
+                let old = Slot::saved(day, key)?;
+                if stamp
+                    .parse::<jiff::Timestamp>()
+                    .map_err(|_| Error::Storage)?
+                    > row.stamp
+                    || self.deleted(&old)?
+                {
+                    continue;
+                }
+                if old.bucket == row.bucket {
+                    old
+                } else {
+                    edits.entry(old).or_default().insert(id, None);
+                    self.available(&row.bucket)?
+                }
+            } else {
+                self.available(&row.bucket)?
+            };
+            edits.entry(target).or_default().insert(id, Some(&row.data));
+        }
+        Ok(edits)
+    }
+
     fn read(&self, slot: &Slot) -> Result<BTreeMap<i64, Value>> {
         let dir = resolve(self.root, &slot.qualify(&self.stream), &slot.bucket)?;
         read_rows(&dir.path().join(FILE))
@@ -412,27 +453,28 @@ fn mirror<'a>(root: &'a Path, db: &'a mut Connection, budget: i64) -> Mirror<'a>
     }
 }
 
-pub(super) fn estimate(root: &Path, budget: i64, rows: Rows) -> Result<usize> {
+pub(super) fn estimate(root: &Path, budget: i64, rows: &Rows) -> Result<(usize, usize)> {
     let Some(mut db) = read_only(root)? else {
-        return Ok(rows
-            .values()
-            .map(|r| &r.bucket)
-            .collect::<BTreeSet<_>>()
-            .len());
+        let mut segments = BTreeSet::new();
+        let mut days = BTreeSet::new();
+        for r in rows.values() {
+            if segments.insert(&r.bucket) {
+                days.insert(r.bucket.0.as_str());
+            }
+        }
+        return Ok((segments.len(), days.len()));
     };
     let mirror = mirror(root, &mut db, budget);
-    let (mut edits, removals) = mirror.plan(rows)?;
-    for (slot, patch) in removals {
-        edits.entry(slot).or_default().extend(patch);
-    }
+    let edits = mirror.plan_estimate(rows)?;
     let mut count = 0;
+    let mut days = BTreeSet::new();
     for (slot, patch) in edits {
         let mut existing = mirror.read(&slot)?;
         let mut changed = false;
         for (id, row) in patch {
             if let Some(r) = row {
-                changed |= existing.get(&id) != Some(&r.data);
-                existing.insert(id, r.data);
+                changed |= existing.get(&id) != Some(r);
+                existing.insert(id, r.clone());
             } else {
                 changed |= existing.remove(&id).is_some();
             }
@@ -440,9 +482,10 @@ pub(super) fn estimate(root: &Path, budget: i64, rows: Rows) -> Result<usize> {
         // A vacated window has nothing left for Sense to process.
         if changed && !existing.is_empty() {
             count += 1;
+            days.insert(slot.bucket.0);
         }
     }
-    Ok(count)
+    Ok((count, days.len()))
 }
 
 pub(super) fn repair_moves(root: &Path, db: &mut Connection, budget: i64) -> Result<()> {
@@ -500,6 +543,9 @@ mod tests {
             generation: 1,
             checked: None,
             error: None,
+            backfill_before: None,
+            backfill_started: None,
+            backfill_windows_done: false,
         };
         save(&db, &s).unwrap();
         (db, s)
@@ -515,24 +561,38 @@ mod tests {
                 (2, row(2, "2026-12-15", "Pier")),
             ])
         };
-        let first = review(root, 23, initial()).unwrap();
+        let first = review_exact(root, 23, &initial()).unwrap();
         assert_eq!(first["thoughts"], 1);
         assert_eq!(first["segments"], 1);
+        assert_eq!(first["days"], 1);
         assert!(!root.join(DATABASE).exists());
         let (mut db, s) = fixture(root);
         apply(root, &mut db, &s, initial()).unwrap();
-        let unchanged = review(root, 23, initial()).unwrap();
+        let unchanged = review_exact(root, 23, &initial()).unwrap();
         assert_eq!(unchanged["segments"], 0);
+        assert_eq!(unchanged["days"], 0);
         assert_eq!(unchanged["thoughts"], 0);
         let moved = || Rows::from([(1, row(1, "2026-12-16", "Maple"))]);
-        assert_eq!(estimate(root, 23, moved()).unwrap(), 2);
+        assert_eq!(estimate(root, 23, &moved()).unwrap(), (2, 2));
         apply(root, &mut db, &s, moved()).unwrap();
         let earlier = root.join("chronicle/20261215/lunchmoney.23/120000_300");
         std::fs::remove_file(earlier.join(FILE)).unwrap();
         std::fs::write(earlier.join("tombstone.json"), "{}").unwrap();
-        assert_eq!(estimate(root, 23, initial()).unwrap(), 0);
+        assert_eq!(estimate(root, 23, &initial()).unwrap(), (0, 0));
+        // Moving the sole transaction off 2026-12-16 vacates 2026-12-16 and creates only 1 changed day.
         let onward = Rows::from([(1, row(1, "2026-12-17", "Maple"))]);
-        assert_eq!(estimate(root, 23, onward).unwrap(), 1);
+        assert_eq!(estimate(root, 23, &onward).unwrap(), (1, 1));
+        // Two distinct 5-minute timed segments on one day count as 2 segments and 1 distinct day.
+        let mut morning = row(10, "2026-12-18", "Bakery");
+        morning.bucket.1 = "090500_300".into();
+        morning.data["time"] = json!("09:05:00");
+        let mut noon = row(11, "2026-12-18", "Bistro");
+        noon.bucket.1 = "120500_300".into();
+        noon.data["time"] = json!("12:05:00");
+        assert_eq!(
+            estimate(root, 23, &Rows::from([(10, morning), (11, noon)])).unwrap(),
+            (2, 1)
+        );
     }
 
     #[test]
@@ -728,7 +788,12 @@ mod tests {
                 (3, row(3, "2026-12-16", "Station")),
             ])
         };
-        sync_one(root, s.clone(), |_, _, _| Ok(collision())).unwrap();
+        sync_one(root, s.clone(), Duration::ZERO, |root, db, src| {
+            apply(root, db, src, collision())?;
+            src.checked = Some(jiff::Timestamp::now().as_second());
+            commit_checkpoint(db, src)
+        })
+        .unwrap();
         assert!(configured(root).unwrap()[0].checked.is_some());
         assert!(!second.join(FILE).exists());
         assert!(!first.join(FILE).exists());

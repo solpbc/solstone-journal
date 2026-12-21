@@ -1,0 +1,16 @@
+{
+  "description": "Qualifier noting that a very large Lunch Money budget estimate is sampled.",
+  "context": "Journal window. Lunch Money estimate review.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e8c52b475cb72d742bfce5f7058dd37727b2b29993cb5118ede3c47848dabfdc",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

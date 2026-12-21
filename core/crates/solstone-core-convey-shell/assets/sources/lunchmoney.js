@@ -5,72 +5,178 @@
   'use strict';
   const endpoint = '/app/settings/api/lunchmoney';
   const developersUrl = 'https://my.lunchmoney.app/developers';
+  const HEALTH_HREF = '/app/health/';
+  const ESTIMATE_POLL_MS = 400;
+  const SYNC_POLL_MS = 1500;
+  const KNOWN_ERRORS = ['token', 'selection', 'changed', 'limited', 'timeout', 'expired'];
   const msg = (key, args = []) => global.JournalI18n.render('journal.window.' + key, args);
-  const t = key => msg('sources.lunchmoney.' + key);
+  const t = (key, args = []) => msg('sources.lunchmoney.' + key, args);
   const action = key => msg('sources.selective.action.' + key);
   const state = key => msg('sources.catalog.sync.status.' + key);
+
+  function normalizeAccountItems(preview) {
+    if (Array.isArray(preview.account_items)) return preview.account_items;
+    return Object.entries(preview.accounts || {}).map(([key, name]) => ({
+      key,
+      name,
+      kind: key === 'cash' ? 'cash' : key.split('.')[0],
+      active: true,
+    }));
+  }
 
   function mount(ctx, root, frame) {
     const doc = global.document;
     const make = (tag, cls, content, attrs) => frame.text(doc, tag, cls, content, attrs);
     let disposed = false;
     let ready = false;
-    let secret = '';
-    let busy = false;
+    let busySeq = 0;
+    let view = 'list'; // 'list' | 'setup' | 'choose' | 'estimating' | 'review' | 'disconnect'
+    let navSeq = 0;
+    let pollSeq = 0;
+    let session = null; // { attempt, id, name, accountItems, selected: Set<string>, expectedBudget }
+    let estimatingActive = false;
+    let activeEstimateJobId = null;
+    let estimatePollTimer = 0;
+    let syncPollTimer = 0;
+    let lastBadgeSig = null;
+
     const ended = () => disposed || ctx.disposed;
+    const schedule = (fn, ms) => (typeof ctx.setTimeout === 'function' ? ctx.setTimeout(fn, ms) : global.setTimeout(fn, ms));
+    const unschedule = id => {
+      if (!id) return;
+      if (typeof ctx.clearTimeout === 'function') ctx.clearTimeout(id);
+      else global.clearTimeout(id);
+    };
+
+    function clearEstimateTimer() {
+      unschedule(estimatePollTimer);
+      estimatePollTimer = 0;
+    }
+
+    function clearSyncTimer() {
+      unschedule(syncPollTimer);
+      syncPollTimer = 0;
+      pollSeq += 1;
+    }
+
+    function cancelSetupSession() {
+      clearEstimateTimer();
+      estimatingActive = false;
+      activeEstimateJobId = null;
+      if (session && session.attempt) {
+        const attempt = session.attempt;
+        session = null;
+        ctx.fetch(endpoint, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'setup_cancel', attempt }),
+        }).catch(() => {});
+      } else {
+        session = null;
+      }
+    }
+
+    function cancelInflightEstimate() {
+      clearEstimateTimer();
+      if (estimatingActive && session && session.attempt) {
+        const attempt = session.attempt;
+        const jobId = activeEstimateJobId;
+        estimatingActive = false;
+        activeEstimateJobId = null;
+        if (jobId != null) {
+          ctx.fetch(endpoint, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'estimate_cancel', attempt, job_id: jobId }),
+          }).catch(() => {});
+        }
+      }
+    }
+
     async function request(command, params = {}) {
       const response = await ctx.fetch(endpoint, command ? {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: command, ...params }),
       } : { credentials: 'same-origin', cache: 'no-store' });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.reason_code);
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+      if (!response.ok) throw new Error((data && data.reason_code) || 'failed');
       return data;
     }
+
     function panel(status) {
       const shell = frame.renderDetailShell(doc, { title: t('name'), lede: t('description'), state: status });
       root.replaceChildren(shell.card);
       return shell.body;
     }
+
     function note(parent, value) {
       parent.appendChild(make('p', 'ss-helper-note', value));
     }
+
     function clearErrors(parent) {
       if (!parent || typeof parent.querySelectorAll !== 'function') return;
       parent.querySelectorAll('[data-lm-error]').forEach(el => el.remove());
     }
+
     function fail(parent, code) {
       clearErrors(parent);
-      const key = ['token', 'selection', 'changed', 'limited'].includes(code) ? code : 'failed';
+      const key = KNOWN_ERRORS.includes(code) ? code : 'failed';
       const notice = frame.renderNotice(doc, { text: t('error.' + key), tone: 'err' });
       notice.setAttribute('data-lm-error', 'true');
       parent.appendChild(notice);
     }
-    function runWithBusy(parent, btn, run) {
+
+    function runWithBusy(errorParent, btn, run) {
       return async () => {
-        if (busy || ended()) return;
-        clearErrors(parent);
-        busy = true;
+        if (busySeq === navSeq || ended()) return;
+        const mySeq = navSeq;
+        clearErrors(errorParent);
+        busySeq = mySeq;
         btn.disabled = true;
-        const working = parent.appendChild(make('span', 'ss-helper-note', msg('health.status.working'), { role: 'status' }));
+        const working = errorParent.appendChild(make('span', 'ss-helper-note', msg('health.status.working'), { role: 'status' }));
         try { await run(); }
-        catch (error) { if (!ended()) fail(parent, error.message); }
-        finally { busy = false; btn.disabled = false; working.remove(); }
+        catch (error) { if (!ended() && mySeq === navSeq) fail(errorParent, error.message); }
+        finally {
+          if (busySeq === mySeq) busySeq = 0;
+          btn.disabled = false;
+          working.remove();
+        }
       };
     }
-    function button(parent, title, run, primary = false, type = 'button') {
-      const btn = parent.appendChild(make('button', primary ? 'ss-btn pri' : 'ss-btn', title, { type }));
-      const invoke = runWithBusy(parent, btn, run);
+
+    function button(parent, title, run, primary = false, type = 'button', attrs, errorParent = parent) {
+      const btn = parent.appendChild(make('button', primary ? 'ss-btn pri' : 'ss-btn', title, { type, ...(attrs || {}) }));
+      const invoke = runWithBusy(errorParent, btn, run);
       btn.addEventListener('click', (e) => {
         if (type === 'submit' && e && typeof e.preventDefault === 'function') e.preventDefault();
         invoke();
       });
       return { btn, invoke };
     }
-    const actions = parent => parent.appendChild(make('div', 'ss-act-row'));
-    const cancel = row => button(row, action('cancel'), () => load()).btn;
 
-    function setup(body, back, expectedBudget) {
+    function plainButton(parent, title, onClick, primary = false, attrs) {
+      const btn = parent.appendChild(make('button', primary ? 'ss-btn pri' : 'ss-btn', title, { type: 'button', ...(attrs || {}) }));
+      btn.addEventListener('click', onClick);
+      return btn;
+    }
+
+    const actions = parent => parent.appendChild(make('div', 'ss-act-row'));
+    const cancelToList = row => plainButton(row, action('cancel'), () => {
+      cancelSetupSession();
+      load();
+    });
+
+    function setup(body, back, expectedBudget, initialError) {
+      clearSyncTimer();
+      cancelInflightEstimate();
+      session = null;
+      view = 'setup';
+      navSeq += 1;
+      const seq = navSeq;
+      if (initialError) fail(body, initialError);
       note(body, t('trust'));
       const devNote = body.appendChild(make('p', 'ss-helper-note', null));
       const devLink = frame.link(doc, 'ss-inline-link', t('developers.link'), developersUrl);
@@ -99,62 +205,302 @@
 
       const row = actions(form);
       const { invoke } = button(row, t('choose'), async () => {
-        secret = input.value.trim();
-        const preview = await request('preview', { token: secret });
+        const token = input.value.trim();
+        const params = expectedBudget ? { token, expected_id: expectedBudget } : { token };
+        const preview = await request('preview', params);
         input.value = '';
-        if (expectedBudget && expectedBudget !== preview.id) {
-          secret = '';
-          throw new Error('changed');
-        }
-        if (!ended()) choose(preview);
-      }, true, 'submit');
+        if (ended() || seq !== navSeq || view !== 'setup') return;
+        session = {
+          attempt: preview.attempt,
+          id: preview.id,
+          name: preview.name,
+          accountItems: normalizeAccountItems(preview),
+          selected: new Set(),
+          expectedBudget: expectedBudget || null,
+        };
+        choose();
+      }, true, 'submit', null, body);
       form.addEventListener('submit', (e) => {
         if (e && typeof e.preventDefault === 'function') e.preventDefault();
         invoke();
       });
-      if (back) cancel(row);
+      if (back) cancelToList(row);
     }
 
-    function choose(preview) {
+    function openExpiredSetup(expectedBudget) {
+      session = null;
       const body = panel('ready_to_set_up');
-      body.appendChild(make('h2', null, preview.name));
+      setup(body, true, expectedBudget, 'expired');
+    }
+
+    function accountLabel(key) {
+      if (key === 'cash') return t('cash');
+      const found = session && session.accountItems.find(item => item.key === key);
+      return found ? found.name : key;
+    }
+
+    function choose(initialError) {
+      if (!session) { load(); return; }
+      clearSyncTimer();
+      clearEstimateTimer();
+      estimatingActive = false;
+      view = 'choose';
+      navSeq += 1;
+      const body = panel('ready_to_set_up');
+      body.appendChild(make('h2', null, session.name));
       note(body, t('history'));
+      if (initialError) fail(body, initialError);
       const list = body.appendChild(make('div', 'ss-choice-list'));
-      const checks = Object.entries(preview.accounts).map(([key, name]) => {
+      const checks = session.accountItems.map(item => {
         const label = list.appendChild(make('label', 'ss-choice-row'));
-        const input = label.appendChild(make('input', null, null, { type: 'checkbox', value: key }));
-        label.appendChild(make('span', 'ss-choice-row-l', key === 'cash' ? t('cash') : name));
-        if (key !== 'cash') label.appendChild(make('span', 'ss-helper-note', t(key.split('.')[0])));
-        return { key, input };
+        const left = label.appendChild(make('span', 'ss-choice-row-l'));
+        const input = left.appendChild(make('input', null, null, { type: 'checkbox', value: item.key }));
+        input.checked = session.selected.has(item.key);
+        left.appendChild(make('span', 'ss-choice-row-t', item.key === 'cash' ? t('cash') : item.name));
+        const right = label.appendChild(make('span', 'ss-choice-row-r'));
+        if (item.key !== 'cash') {
+          right.appendChild(make('span', 'ss-choice-sub-tag', t(item.kind)));
+        }
+        if (item.active === false) {
+          right.appendChild(make('span', 'ss-pill st-off', t('inactive'), { 'data-account-inactive': 'true' }));
+        }
+        input.addEventListener('change', () => {
+          if (input.checked) session.selected.add(item.key);
+          else session.selected.delete(item.key);
+        });
+        return { key: item.key, input };
       });
       const row = actions(body);
-      button(row, t('estimate'), async () => {
-        const selected = checks.filter(c => c.input.checked).map(c => c.key);
-        if (!selected.length) throw new Error('selection');
-        const params = { token: secret, id: preview.id, selected };
-        const summary = await request('estimate', params);
-        if (ended()) return;
-        const review = panel('ready_to_set_up');
-        review.appendChild(make('h2', null, preview.name));
-        for (const key of selected) note(review, key === 'cash' ? t('cash') : preview.accounts[key]);
-        const estimate = key => msg('sources.selective.estimate.' + key, [
-          ['quantity', summary[key]], ['count', frame.formatCount(summary[key])],
-        ]);
-        review.appendChild(frame.renderEstimateBand(doc, { units: [estimate('segments'), estimate('thoughts')] }));
-        if (summary.paused) note(review, msg('import.bulk.paused'));
-        review.appendChild(frame.link(doc, 'ss-inline-link', msg('shell.status'), '/app/health/'));
-        note(review, t('trust'));
-        const controls = actions(review);
-        button(controls, t('start'), () => manage('connect', params), true);
-        cancel(controls);
+      plainButton(row, t('estimate'), () => {
+        clearErrors(body);
+        const chosen = checks.filter(c => c.input.checked).map(c => c.key);
+        session.selected = new Set(chosen);
+        if (!chosen.length) {
+          fail(body, 'selection');
+          return;
+        }
+        startEstimate();
       }, true);
-      cancel(row);
+      cancelToList(row);
+    }
+
+    function formatEstimateProgress(progress) {
+      if (progress && progress.current_year) {
+        const qty = Number(progress.transactions || 0);
+        return t('estimating.progress', [
+          ['quantity', qty],
+          ['year', String(progress.current_year)],
+          ['count', frame.formatCount(qty)],
+        ]);
+      }
+      return t('estimating');
+    }
+
+    function startEstimate() {
+      if (!session) { load(); return; }
+      clearSyncTimer();
+      clearEstimateTimer();
+      view = 'estimating';
+      navSeq += 1;
+      const seq = navSeq;
+      estimatingActive = true;
+      activeEstimateJobId = null;
+      const attempt = session.attempt;
+      const expectedBudget = session.expectedBudget;
+      const selected = Array.from(session.selected);
+
+      const body = panel('setting_up');
+      body.appendChild(make('h2', null, session.name));
+      for (const key of selected) note(body, accountLabel(key));
+      const statusEl = body.appendChild(make('p', 'ss-helper-note', t('estimating'), {
+        role: 'status',
+        'data-lm-progress': 'true',
+      }));
+      const row = actions(body);
+      plainButton(row, action('cancel'), () => {
+        if (!estimatingActive) return;
+        cancelInflightEstimate();
+        if (!ended() && session) choose();
+      }, false, { 'data-lm-cancel-estimate': 'true' });
+
+      const poll = async () => {
+        if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive || !session || session.attempt !== attempt) return;
+        try {
+          const st = await request('estimate_status', { attempt });
+          if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive || !session || session.attempt !== attempt) return;
+          if (st.state === 'running' || st.state === 'idle') {
+            statusEl.textContent = formatEstimateProgress(st.progress);
+            estimatePollTimer = schedule(poll, ESTIMATE_POLL_MS);
+          } else if (st.state === 'ready') {
+            clearEstimateTimer();
+            estimatingActive = false;
+            activeEstimateJobId = null;
+            showReview(st.estimate);
+          } else if (st.state === 'failed') {
+            clearEstimateTimer();
+            estimatingActive = false;
+            activeEstimateJobId = null;
+            choose(st.reason_code || 'failed');
+          } else if (st.state === 'expired') {
+            clearEstimateTimer();
+            estimatingActive = false;
+            activeEstimateJobId = null;
+            openExpiredSetup(expectedBudget);
+          } else if (st.state === 'cancelled') {
+            clearEstimateTimer();
+            estimatingActive = false;
+            activeEstimateJobId = null;
+            choose();
+          }
+        } catch (err) {
+          if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive) return;
+          clearEstimateTimer();
+          estimatingActive = false;
+          activeEstimateJobId = null;
+          if (err.message === 'expired') openExpiredSetup(expectedBudget);
+          else choose(err.message);
+        }
+      };
+
+      request('estimate_start', { attempt, selected }).then(started => {
+        const startedJobId = started && started.job_id != null ? started.job_id : null;
+        if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive || !session || session.attempt !== attempt) {
+          if (startedJobId != null) {
+            ctx.fetch(endpoint, {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'estimate_cancel', attempt, job_id: startedJobId }),
+            }).catch(() => {});
+          }
+          return;
+        }
+        activeEstimateJobId = startedJobId;
+        estimatePollTimer = schedule(poll, ESTIMATE_POLL_MS);
+      }).catch(err => {
+        if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive) return;
+        clearEstimateTimer();
+        estimatingActive = false;
+        activeEstimateJobId = null;
+        if (err.message === 'expired') openExpiredSetup(expectedBudget);
+        else choose(err.message);
+      });
+    }
+
+    function renderEstimateGloss(summary) {
+      const nodes = [];
+      if (summary.approximate && !summary.unknown) {
+        nodes.push(make('span', null, t('estimate.approx'), { 'data-lm-approx': 'true' }));
+      }
+      const p = frame.el(doc, 'p', 'ss-helper-note');
+      p.appendChild(make('span', null, t('estimate.gloss') + ' '));
+      p.appendChild(frame.link(doc, 'ss-inline-link', msg('sources.email.choose.estimate.gloss2.link'), HEALTH_HREF));
+      p.appendChild(make('span', null, '.'));
+      nodes.push(p);
+      return nodes;
+    }
+
+    function showReview(summary) {
+      if (!session) { load(); return; }
+      clearEstimateTimer();
+      estimatingActive = false;
+      view = 'review';
+      navSeq += 1;
+      const seq = navSeq;
+      const selected = Array.from(session.selected);
+      const review = panel('ready_to_set_up');
+      review.appendChild(make('h2', null, session.name));
+      for (const key of selected) note(review, accountLabel(key));
+
+      if (!summary.unknown && typeof summary.transactions === 'number' && summary.transactions > 0) {
+        const oldest = frame.formatMonthYear(summary.oldest_date, ctx.timeZone);
+        const newest = frame.formatMonthYear(summary.newest_date, ctx.timeZone);
+        const spanText = oldest && newest && oldest !== newest
+          ? t('estimate.span', [
+            ['quantity', summary.transactions],
+            ['count', frame.formatCount(summary.transactions)],
+            ['oldest', oldest],
+            ['newest', newest],
+          ])
+          : t('estimate.count', [
+            ['quantity', summary.transactions],
+            ['count', frame.formatCount(summary.transactions)],
+          ]);
+        review.appendChild(make('p', 'ss-helper-note', spanText, { 'data-lm-span': 'true' }));
+      }
+
+      const estimateUnit = key => msg('sources.selective.estimate.' + key, [
+        ['quantity', summary[key]], ['count', frame.formatCount(summary[key])],
+      ]);
+      const glossNodes = renderEstimateGloss(summary);
+      if (summary.unknown) {
+        review.appendChild(frame.renderEstimateBand(doc, {
+          isZero: true,
+          zeroLine: t('estimate.unknown'),
+          glossNodes,
+        }));
+      } else if (summary.segments === 0) {
+        review.appendChild(frame.renderEstimateBand(doc, {
+          isZero: true,
+          zeroLine: t('estimate.zero'),
+          glossNodes,
+        }));
+      } else {
+        review.appendChild(frame.renderEstimateBand(doc, {
+          isZero: false,
+          units: [estimateUnit('segments'), estimateUnit('days'), estimateUnit('thoughts')],
+          glossNodes,
+        }));
+      }
+      if (summary.paused) note(review, msg('import.bulk.paused'));
+      note(review, t('trust'));
+
+      const controls = actions(review);
+      button(controls, t('start'), async () => {
+        if (!session) return;
+        const attempt = session.attempt;
+        const expectedBudget = session.expectedBudget;
+        try {
+          const statusData = await request('connect', { attempt, selected });
+          if (ended() || seq !== navSeq || view !== 'review') return;
+          session = null;
+          renderList(statusData);
+        } catch (err) {
+          if (ended() || seq !== navSeq || view !== 'review') return;
+          if (err.message === 'expired') {
+            openExpiredSetup(expectedBudget);
+            return;
+          }
+          throw err;
+        }
+      }, true, 'button', null, review);
+      plainButton(controls, t('back'), () => choose(), false, { 'data-lm-back': 'true' });
+      cancelToList(controls);
     }
 
     async function manage(command, params) {
-      try { await request(command, params); }
-      catch (error) { if (!ended()) await load(error.message); return; }
-      if (!ended()) await load();
+      clearSyncTimer();
+      const seq = navSeq;
+      try {
+        const data = await request(command, params);
+        if (!ended() && seq === navSeq) renderList(data);
+      } catch (error) {
+        if (!ended() && seq === navSeq) await load(error.message);
+      }
+    }
+
+    function formatSyncStatus(b) {
+      const p = b.progress;
+      if (p && p.phase === 'checking') return t('syncing.checking');
+      if (p && p.current_year) {
+        const qty = Number(p.transactions || 0);
+        return t('syncing.year', [
+          ['quantity', qty],
+          ['year', String(p.current_year)],
+          ['count', frame.formatCount(qty)],
+        ]);
+      }
+      return t('syncing');
     }
 
     function budget(parent, b) {
@@ -166,48 +512,132 @@
         label: msg('sources.email.steady.fact.last.checked'),
         value: new Date(b.checked * 1000).toLocaleString(undefined, { timeZone: ctx.timeZone }),
       }]));
-      if (b.paused) note(body, state('paused'));
-      else if (b.error) fail(body, b.error);
+      if (b.paused) {
+        note(body, state('paused'));
+      } else if (b.syncing) {
+        body.appendChild(make('p', 'ss-helper-note', formatSyncStatus(b), {
+          role: 'status',
+          'data-lm-syncing': 'true',
+        }));
+      } else if (b.error) {
+        fail(body, b.error);
+      } else if (b.backfill_incomplete) {
+        const notice = frame.renderNotice(doc, { text: t('backfill.incomplete') });
+        notice.setAttribute('data-lm-incomplete', 'true');
+        body.appendChild(notice);
+      }
+
       const row = actions(body);
       const params = { id: b.id };
-      if (!b.paused) button(row, msg('sources.email.steady.action.check'), () => manage('sync', params), true);
+      if (!b.paused) {
+        const { btn } = button(row, msg('sources.email.steady.action.check'), () => manage('sync', params), true, 'button', { 'data-lm-check': String(b.id) });
+        if (b.syncing) {
+          btn.disabled = true;
+          btn.setAttribute('disabled', 'disabled');
+        }
+      }
       const toggle = b.paused ? 'resume' : 'pause';
       button(row, msg('sources.photos.action.' + toggle), () => manage(toggle, params));
-      button(row, msg('sources.syncs.action.reconnect'), () => setup(panel('ready_to_set_up'), true, b.id));
-      button(row, action('disconnect'), () => {
+      plainButton(row, msg('sources.syncs.action.reconnect'), () => {
+        clearSyncTimer();
+        setup(panel('ready_to_set_up'), true, b.id);
+      }, false, { 'data-lm-reconnect': String(b.id) });
+      plainButton(row, action('disconnect'), () => {
+        clearSyncTimer();
+        view = 'disconnect';
+        navSeq += 1;
         const confirmation = panel('on');
         confirmation.appendChild(make('h2', null, b.name));
         note(confirmation, t('remove'));
         const controls = actions(confirmation);
         button(controls, action('disconnect'), () => manage('disconnect', params), true);
-        cancel(controls);
-      });
+        cancelToList(controls);
+      }, false, { 'data-lm-disconnect': String(b.id) });
+    }
+
+    function scheduleSyncPoll() {
+      clearSyncTimer();
+      if (ended() || view !== 'list') return;
+      const seq = navSeq;
+      const pSeq = pollSeq;
+      syncPollTimer = schedule(async () => {
+        syncPollTimer = 0;
+        if (ended() || view !== 'list' || seq !== navSeq || pSeq !== pollSeq) return;
+        try {
+          const data = await request();
+          if (ended() || view !== 'list' || seq !== navSeq || pSeq !== pollSeq) return;
+          renderList(data);
+        } catch (_) {
+          if (!ended() && view === 'list' && seq === navSeq && pSeq === pollSeq) scheduleSyncPoll();
+        }
+      }, SYNC_POLL_MS);
+    }
+
+    function renderList(data, error) {
+      clearSyncTimer();
+      view = 'list';
+      navSeq += 1;
+      const budgets = Array.isArray(data && data.budgets) ? data.budgets : [];
+      const active = budgets.filter(b => b.connected);
+      const anySyncing = active.some(b => !b.paused && b.syncing);
+      const anyIncomplete = active.some(b => !b.paused && !b.error && b.backfill_incomplete);
+      const pageState = !active.length ? 'ready_to_set_up'
+        : active.every(b => b.paused) ? 'paused'
+        : active.some(b => b.error && !b.paused && !b.syncing) ? 'needs_attention'
+        : (anySyncing || anyIncomplete) ? 'setting_up'
+        : 'on';
+      const body = panel(pageState);
+      if (error && !active.some(b => b.error === error)) fail(body, error);
+      budgets.forEach(b => budget(body, b));
+      if (!active.length) {
+        setup(body, false);
+      } else {
+        plainButton(body, t('add'), () => {
+          clearSyncTimer();
+          setup(panel('ready_to_set_up'), true);
+        }, false, { 'data-lm-add': 'true' });
+      }
+      const badgeSig = pageState + ':' + active.length + ':' + active.filter(b => b.error && !b.paused).length;
+      if (badgeSig !== lastBadgeSig) {
+        lastBadgeSig = badgeSig;
+        frame.notifyBadgesRefresh?.();
+      }
+      if (anySyncing && view === 'list') {
+        scheduleSyncPoll();
+      }
     }
 
     async function load(error) {
-      secret = '';
+      clearSyncTimer();
+      clearEstimateTimer();
+      estimatingActive = false;
+      activeEstimateJobId = null;
+      session = null;
+      navSeq += 1;
+      const seq = navSeq;
       let data;
       try { data = await request(); }
       catch (problem) {
-        if (ended()) return;
+        if (ended() || seq !== navSeq) return;
+        view = 'list';
         const body = panel('unavailable');
         fail(body, problem.message);
-        button(body, action('try.again'), () => load());
+        plainButton(body, action('try.again'), () => load());
       }
-      if (ended()) return;
+      if (ended() || seq !== navSeq) return;
       if (!ready && ctx.ready) { ctx.ready(data ? 'content' : 'error'); ready = true; }
       if (!data) return;
-      const active = data.budgets.filter(b => b.connected);
-      const body = panel(!active.length ? 'ready_to_set_up' : active.every(b => b.paused) ? 'paused'
-        : active.some(b => b.error && !b.paused) ? 'needs_attention' : 'on');
-      if (error && !active.some(b => b.error === error)) fail(body, error);
-      data.budgets.forEach(b => budget(body, b));
-      if (!active.length) setup(body, false);
-      else button(body, t('add'), () => setup(panel('ready_to_set_up'), true));
-      frame.notifyBadgesRefresh?.();
+      renderList(data, error);
     }
+
     load();
-    return { dispose() { disposed = true; secret = ''; } };
+    return {
+      dispose() {
+        disposed = true;
+        clearSyncTimer();
+        cancelSetupSession();
+      },
+    };
   }
   global.SolSelectiveSync.registerDetail('lunchmoney', { mount });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when sampling a very large Lunch Money budget found no matching rows for a subset.",
+  "context": "Journal window. Lunch Money estimate review.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e7694545334f7b44ed9dd68f9c1c5d53ca64cc764c5708659d270b1d01e57559",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Message shown when no new Lunch Money transactions need to be brought in.",
+  "context": "Journal window. Lunch Money estimate review.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fcc7f9a344df1431186dc5229c18ebc43759532d9e2144174399448e2cc2551e",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

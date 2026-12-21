@@ -2126,7 +2126,7 @@
       if (['home-assistant', 'lunchmoney'].includes(source?.slug)) {
         candidates.push((frame || global.SolSelectiveSync).renderSyncRow(doc, {
           id: source.slug, name: source.name, statusText: source.status_label,
-          state: ({ connected: 'on', paused: 'paused', attention: 'needs_attention', disconnected: 'off' })[source.status] || 'ready_to_set_up',
+          state: ({ connected: 'on', setting_up: 'setting_up', paused: 'paused', attention: 'needs_attention', disconnected: 'off' })[source.status] || 'ready_to_set_up',
           actionLabel: t('journal.window.sources.syncs.action.open', [['source', source.name]]),
           actionHref: source.href, actionTone: source.status === 'attention' ? 'attn' : '',
         }));

@@ -1,0 +1,30 @@
+{
+  "description": "Transaction count found for the chosen Lunch Money accounts when all fall in one month.",
+  "context": "Journal window. Lunch Money estimate review.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "eb90b1e41644e0284fa6f05d9888a9e49f7723743b8ee327e0ac9baa9b836968",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

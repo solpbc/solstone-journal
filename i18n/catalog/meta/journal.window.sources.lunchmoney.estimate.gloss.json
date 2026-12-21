@@ -1,0 +1,16 @@
+{
+  "description": "Explanation beneath the Lunch Money estimate band leading into the status page link.",
+  "context": "Journal window. Lunch Money estimate review.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "51e7174ef25efec996ba16ff3582c685b3e2565aa2f4cba13174870f75b1586c",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

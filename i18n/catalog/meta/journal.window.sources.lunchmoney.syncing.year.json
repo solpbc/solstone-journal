@@ -1,0 +1,34 @@
+{
+  "description": "Progress line showing which year of Lunch Money history is being brought in.",
+  "context": "Journal window. Lunch Money connected budget status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "year",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "b86ba7a84c40735b724a820f00a78e4829c47e59ec39b3ebf1891f11adcbb084",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Badge indicating an inactive Lunch Money account in the account picker.",
+  "context": "Journal window. Lunch Money account picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3e33c159305779a887828be864964be0772d8c87f5108f0e5cad99e848257cd6",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Status line shown while Lunch Money transactions are syncing in the background.",
+  "context": "Journal window. Lunch Money connected budget status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9afefcded8f276995911dd96b9e47faa599fe6396fbec09a5d62cb2522937e9a",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

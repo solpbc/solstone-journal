@@ -1,0 +1,16 @@
+{
+  "description": "Status line shown while checking Lunch Money for recent changes.",
+  "context": "Journal window. Lunch Money connected budget status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e2f89934b82c687370b85e29e56a32496c8b1456fb9d774aef93b6402811f1a3",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

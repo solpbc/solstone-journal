@@ -1,0 +1,16 @@
+{
+  "description": "Status line shown while checking selected Lunch Money accounts for an estimate.",
+  "context": "Journal window. Lunch Money estimate progress.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d2de7aa6151af910a9dee43cf0aef756bc1fa5edf09105939ba6b5fd3074dc8d",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

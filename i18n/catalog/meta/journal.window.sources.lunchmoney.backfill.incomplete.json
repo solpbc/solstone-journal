@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when a connected Lunch Money budget still has older history waiting to sync.",
+  "context": "Journal window. Lunch Money connected budget status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "82079eedd51cb657ad3164b1f412f593ed834a921d802e1dcfffda1a132589c0",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

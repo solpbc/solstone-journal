@@ -1,0 +1,16 @@
+{
+  "description": "Error message when a Lunch Money setup session expires after inactivity.",
+  "context": "Journal window. Lunch Money source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "963fa1ed9eef537c07541e28e2660807e61ce87fdd13f13a48c40a953c7a3610",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Button returning from the Lunch Money estimate review to the account list.",
+  "context": "Journal window. Lunch Money estimate review.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4d6619c1db04fe72f5a29fc9f267166b366e478d55f5f040fd0bda109dbffa3d",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

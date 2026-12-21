@@ -1,0 +1,16 @@
+{
+  "description": "Error message when Lunch Money takes too long to respond.",
+  "context": "Journal window. Lunch Money source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "28310b9cdce4301f009d9e575c94f4202158f423312f12490304d9eee6dec6f9",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

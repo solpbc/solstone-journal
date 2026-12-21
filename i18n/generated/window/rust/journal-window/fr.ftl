@@ -28021,6 +28021,10 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e6c6564652e7768656e2e796f75722e646
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e616464 = connecter un autre budget
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6261636b = change accounts
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6261636b66696c6c2e696e636f6d706c657465 = earlier history is still waiting to come in. your journal will pick up where it left off on the next check, or you can check now.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63617368 = espèces
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e63686f6f7365 = choisir les comptes
@@ -28031,17 +28035,48 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e646576656c6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6368616e676564 = ce jeton correspond à un autre budget. vérifie-le et réessaie.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e65787069726564 = this setup session timed out. enter your token again to continue.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6661696c6564 = la vérification n’a pas abouti. vérifie ta connexion et réessaie.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e6c696d69746564 = Lunch Money a demandé à ton journal de patienter. réessaie dans quelques minutes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e73656c656374696f6e = choisis au moins un compte disponible ou les espèces.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e74696d656f7574 = Lunch Money took too long to respond. try again in a moment.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6572726f722e746f6b656e = vérifie ton jeton ou crées-en un autre dans Lunch Money.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d617465 = vérifier l’estimation
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174652e617070726f78 = rough estimate based on a sample of a large budget.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174652e636f756e74 = { $i18nCategory ->
+    [one] 1 transaction
+   *[other] { $count } transactions
+}
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174652e676c6f7373 = older transactions are processed newest first, behind today's activity. you can pause or resume older history any time on
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174652e7370616e = { $i18nCategory ->
+    [one] 1 transaction ({ $oldest } to { $newest })
+   *[other] { $count } transactions ({ $oldest } to { $newest })
+}
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174652e756e6b6e6f776e = this budget is large enough that your journal couldn't estimate this choice from a sample. you can still start syncing, and your journal will bring in history newest first.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174652e7a65726f = nothing new to bring in from these accounts.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174696e67 = checking your selected accounts...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174696e672e70726f6772657373 = { $i18nCategory ->
+    [one] checking { $year }... 1 transaction found so far
+   *[other] checking { $year }... { $count } transactions found so far
+}
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e686973746f7279 = tout l’historique de transactions des comptes que tu choisis arrive dans ton journal, du plus récent au plus ancien. ton journal vérifie ensuite chaque heure. les transactions que tu supprimes dans Lunch Money peuvent rester dans ton journal.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e696e616374697665 = inactive
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e6d616e75616c = manuel
 
@@ -28052,6 +28087,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e72656d6f766
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e7374617274 = démarrer la synchronisation
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e73796e636564 = synchronisé
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e73796e63696e67 = bringing in transactions...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e73796e63696e672e636865636b696e67 = checking for recent changes...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e73796e63696e672e79656172 = { $i18nCategory ->
+    [one] bringing in { $year } (1 transaction so far)...
+   *[other] bringing in { $year } ({ $count } transactions so far)...
+}
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e746f6b656e = jeton API personnel de la page pour les développeurs de Lunch Money
 
