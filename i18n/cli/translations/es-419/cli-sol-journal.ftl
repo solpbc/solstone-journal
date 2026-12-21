@@ -136,11 +136,11 @@ journal.cli.sol.skills.identity.root = no se puede derivar el token raíz de { $
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = el directorio de almacenamiento no tiene el modo { $mode }
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = el directorio de almacenamiento no es propiedad del usuario actual
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = esta instalación no se puede usar desde este perfil de la computadora.
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = el archivo de almacenamiento no tiene el modo { $mode }
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = el archivo de almacenamiento no es propiedad del usuario actual
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = esta instalación no se puede usar desde este perfil de la computadora.
 
 journal.cli.sol.skills.install.done = se instaló { $agent } { $skill } -> { $path }
 
@@ -2291,7 +2291,7 @@ journal.cli.sol.help.command.speakers.link.import = Asociar el nombre de un part
 
 journal.cli.sol.help.command.speakers.merge.names = Fusionar una variante de nombre de hablante en una entidad canónica.
 
-journal.cli.sol.help.command.speakers.owner.ready = Revisar si se te debe mostrar la detección de tu voz.
+journal.cli.sol.help.command.speakers.owner.ready = revisar si la detección de tu voz está lista para mostrarse.
 
 journal.cli.sol.help.command.speakers.presence = Mostrar quién estaba cerca de un clúster de voz desconocida que se descubrió.
 

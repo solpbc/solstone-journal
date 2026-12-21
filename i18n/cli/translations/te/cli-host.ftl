@@ -468,7 +468,7 @@ journal.cli.doctor.progress.check = { $seconds } సె { $name } సరిచ�
 
 journal.cli.doctor.progress.hash = { $seconds } సె { $member } ధృవీకరిస్తోంది: { $total } { $megabytes } లో { $hashed }
 
-journal.cli.doctor.service.conflict.warning = జర్నల్ సర్వీస్ మార్చే ముందు macOS సూపర్‌వైజర్ టోపాలజీ హెచ్చరికను పరిష్కరించండి
+journal.cli.doctor.service.conflict.warning = మీ జర్నల్ మార్చే ముందు macos సూపర్‌వైజర్ కాన్ఫ్లిక్ట్ హెచ్చరికను పరిష్కరించండి
 
 journal.cli.doctor.supervisor.conflict.repair = { $quantity ->
     [one] బయటి లాంచర్‌ను తీసివేయండి, టార్గెట్ { $app_path }: { $commands }; తర్వాత { $doctor_command } మళ్ళీ నడపండి

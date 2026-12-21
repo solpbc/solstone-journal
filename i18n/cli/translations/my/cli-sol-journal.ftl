@@ -2118,7 +2118,7 @@ journal.cli.sol.help.command.speakers.link.import = တင်သွင်းမ�
 
 journal.cli.sol.help.command.speakers.merge.names = ပြောသူ၏ အခြားခေါ်အမည်ကို စံသတ်မှတ်ထားသည့် အရာထဲ ပေါင်းပါ။
 
-journal.cli.sol.help.command.speakers.owner.ready = ပိုင်ရှင်အသံ ရှာတွေ့မှုကို ပိုင်ရှင်အား ပြသင့်မသင့် စစ်ပါ။
+journal.cli.sol.help.command.speakers.owner.ready = ပိုင်ရှင်အသံ ရှာဖွေတွေ့ရှိမှုကို ပြသရန် အဆင်သင့် ဖြစ်မဖြစ် စစ်ဆေးပါ။
 
 journal.cli.sol.help.command.speakers.presence = တွေ့ထားသည့် မသိရသော အသံအုပ်စုနှင့် အတူ မည်သူ ရှိခဲ့သည်ကို ပြပါ။
 
@@ -2716,11 +2716,11 @@ journal.cli.sol.skills.identity.root = { $path } မှ အမြစ်ဖို
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = သိုလှောင်ရာ ဖိုင်လမ်းညွှန်၏ ခွင့်ပြုချက်သည် { $mode } မဟုတ်ပါ
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = သိုလှောင်ရာ ဖိုင်လမ်းညွှန်ကို လက်ရှိ အသုံးပြုသူ မပိုင်ပါ
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = ဤထည့်သွင်းမှုကို ဤကွန်ပျူတာ ပရိုဖိုင်မှ သုံး၍ မရပါ။
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = သိုလှောင်ရာ ဖိုင်၏ ခွင့်ပြုချက်သည် { $mode } မဟုတ်ပါ
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = သိုလှောင်ရာ ဖိုင်ကို လက်ရှိ အသုံးပြုသူ မပိုင်ပါ
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = ဤထည့်သွင်းမှုကို ဤကွန်ပျူတာ ပရိုဖိုင်မှ သုံး၍ မရပါ။
 
 journal.cli.sol.skills.install.done = ထည့်သွင်းပြီး { $agent } { $skill } -> { $path }
 

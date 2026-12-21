@@ -887,7 +887,7 @@ journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
 
 journal.cli.doctor.service.absent = kein lokaler Journal-Dienst
 
-journal.cli.doctor.service.conflict.warning = behebe die Warnung zur macOS-Supervisor-Topologie, bevor du den Journal-Dienst änderst
+journal.cli.doctor.service.conflict.warning = behebe die Warnung zum macOS-Supervisor-Konflikt, bevor du dein Journal änderst
 
 journal.cli.doctor.service.crash.list = Absturzschleife: { $services }
 

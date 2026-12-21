@@ -69,7 +69,7 @@ journal.mac.devices.model.never.connected = ยังไม่เคยเชื
 
 journal.mac.devices.model.status = สถานะ { $status }
 
-journal.mac.devices.not.ready.body = ตั้งค่า journal ของคุณให้เสร็จ แล้วลองอีกครั้ง
+journal.mac.devices.not.ready.body = ตอนนี้โหลดอุปกรณ์ของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่
 
 journal.mac.devices.not.ready.title = อุปกรณ์ยังไม่พร้อม
 
@@ -490,3 +490,13 @@ journal.mac.setup.handoff.dismiss = ข้ามการตั้งค่า�
 journal.mac.setup.handoff.dismiss.failed = ข้ามการตั้งค่าแอปไม่ได้ ออกจากแอป journal แล้วเปิดใหม่เพื่อตรวจสอบการตั้งค่า
 journal.mac.setup.handoff.later = คุณจับคู่แอป { $product } ภายหลังได้ในหน้าอุปกรณ์
 journal.mac.setup.handoff.locked = ตั้งค่าในแอป { $product } ให้เสร็จก่อนเปลี่ยน journal
+
+journal.mac.admin.terminal.failure.body = เปิด Terminal ไม่ได้ ลองอีกครั้ง
+journal.mac.admin.terminal.failure.terminal.missing = ไม่พบ Terminal บน mac เครื่องนี้
+journal.mac.devices.network.home = mac เครื่องนี้
+journal.mac.devices.network.local = เครือข่ายภายใน
+journal.mac.setup.name.error.invalid = ป้อนชื่อของคุณเป็นข้อความธรรมดา
+journal.mac.setup.name.error.required = ป้อนชื่อที่ต้องการให้ journal ของคุณใช้
+journal.mac.setup.name.help = journal ของคุณใช้ชื่อนี้ในสรุปและข้อความถอดเสียง และเพื่อแยกแยะว่าเสียงไหนเป็นเสียงของคุณ คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า
+journal.mac.setup.name.label = ชื่อของคุณ
+journal.mac.setup.name.placeholder = ชื่อจริง หรือชื่อที่คุณใช้เรียก

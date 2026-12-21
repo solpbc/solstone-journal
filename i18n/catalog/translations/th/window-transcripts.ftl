@@ -346,7 +346,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = จัดการใน "เครือข่าย" →
 
-journal.window.health.glance.devices.not.adding.recently = ไม่ได้เพิ่มข้อมูลเมื่อเร็ว ๆ นี้
+journal.window.health.glance.devices.not.adding.recently = ต้องตรวจสอบ
 
 journal.window.health.glance.devices.pair.pair.a.device = จับคู่อุปกรณ์ →
 
@@ -577,7 +577,7 @@ journal.window.health.integrity.finding.search.body.rebuild = สร้างด
 
 journal.window.health.integrity.finding.search.body.repeated.rebuild = การสร้างใหม่ซ้ำอาจหมายถึงไดรฟ์ที่เก็บ journal ของคุณกำลังมีปัญหา หรือมีโปรแกรมอื่นซิงก์โฟลเดอร์เดียวกัน ตรวจสอบข้อผิดพลาดของไดรฟ์และตรวจว่าโฟลเดอร์ journal ของคุณอยู่นอกโฟลเดอร์ที่ซิงก์กับคลาวด์
 
-journal.window.health.integrity.finding.search.queued = กำลังสร้างดัชนีการค้นหาใหม่ในเบื้องหลัง คุณออกจากหน้านี้ได้
+journal.window.health.integrity.finding.search.queued = จัดคิวอัปเดตการค้นหาไว้ในเบื้องหลังแล้ว คุณออกจากหน้านี้ได้
 
 journal.window.health.integrity.finding.search.running = กำลังอัปเดตการค้นหาอยู่แล้ว
 
@@ -1353,8 +1353,8 @@ journal.window.health.vitals.services.active = { $quantity ->
     }
 
 journal.window.health.vitals.services.attention = { $quantity ->
-       *[other] ต้องตรวจสอบ { $count } รายการ
-    }
+    *[other] ต้องตรวจสอบ { $count } รายการ
+}
 
 journal.window.health.vitals.services.retrying = { $quantity ->
        *[other] กำลังลองอีกครั้ง { $count } รายการ
@@ -2917,29 +2917,29 @@ journal.window.transcripts.also.at.this.time = ในเวลาเดียว
 
 journal.window.transcripts.also.item = { $label } ({ $span })
 
-journal.window.transcripts.analysis.analyzing.audio = รับเสียงแล้ว · กำลังวิเคราะห์…
+journal.window.transcripts.analysis.analyzing.audio = เสียง · กำลังวิเคราะห์…
 
 journal.window.transcripts.analysis.analyzing.image = รูปภาพ · กำลังวิเคราะห์…
 
-journal.window.transcripts.analysis.analyzing.other = รับ { $modality } แล้ว · กำลังวิเคราะห์…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · กำลังวิเคราะห์…
 
-journal.window.transcripts.analysis.analyzing.screen = รับข้อมูลจากหน้าจอแล้ว · กำลังวิเคราะห์…
+journal.window.transcripts.analysis.analyzing.screen = หน้าจอ · กำลังวิเคราะห์…
 
-journal.window.transcripts.analysis.failed.audio = รับเสียงแล้ว · วิเคราะห์ไม่สำเร็จ
+journal.window.transcripts.analysis.failed.audio = เสียง · วิเคราะห์ไม่สำเร็จ
 
 journal.window.transcripts.analysis.failed.image = รูปภาพ · วิเคราะห์ไม่สำเร็จ
 
-journal.window.transcripts.analysis.failed.other = รับ { $modality } แล้ว · วิเคราะห์ไม่สำเร็จ
+journal.window.transcripts.analysis.failed.other = { $modality } · วิเคราะห์ไม่สำเร็จ
 
-journal.window.transcripts.analysis.failed.screen = รับข้อมูลจากหน้าจอแล้ว · วิเคราะห์ไม่สำเร็จ
+journal.window.transcripts.analysis.failed.screen = หน้าจอ · วิเคราะห์ไม่สำเร็จ
 
-journal.window.transcripts.analysis.pending.audio = รับเสียงแล้ว · รอวิเคราะห์
+journal.window.transcripts.analysis.pending.audio = เสียง · รอวิเคราะห์
 
 journal.window.transcripts.analysis.pending.image = รูปภาพ · รอวิเคราะห์
 
-journal.window.transcripts.analysis.pending.other = รับ { $modality } แล้ว · รอวิเคราะห์
+journal.window.transcripts.analysis.pending.other = { $modality } · รอวิเคราะห์
 
-journal.window.transcripts.analysis.pending.screen = รับข้อมูลจากหน้าจอแล้ว · รอวิเคราะห์
+journal.window.transcripts.analysis.pending.screen = หน้าจอ · รอวิเคราะห์
 
 journal.window.transcripts.analysis.request.failed = คำขอให้วิเคราะห์ไม่สำเร็จ
 
@@ -3157,7 +3157,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = สื่อต้นฉบับของช่วงนี้ที่อยู่ในถังขยะจะถูกลบถาวรไปด้วย
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = ไฟล์ที่เก็บจากการนำเข้า 1 รายการจะยังอยู่ใน journal ของคุณ เพราะยังมีช่วงอื่นมาจากไฟล์นี้ หากต้องการนำไฟล์ออก ให้ลบรายการนำเข้าในหน้านำเข้า
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = ไฟล์ที่เก็บจากการนำเข้า 1 รายการยังอยู่ใน journal ของคุณ เพราะยังมีช่วงอื่นมาจากไฟล์นี้ หากต้องการนำออก ให้ลบรายการนำเข้าในหน้านำเข้า
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = ไฟล์ต้นทางจะยังอยู่ใน journal ของคุณ เพราะยังมีช่วงอื่นมาจากไฟล์นี้ หากต้องการนำไฟล์ออก ให้ลบรายการนำเข้า
 
@@ -3246,10 +3246,10 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
     }
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-       *[other] ไฟล์ที่เก็บจากการนำเข้า { $imports } รายการจะยังอยู่ใน journal ของคุณ เพราะยังมีช่วงอื่นมาจากไฟล์เหล่านั้น หากต้องการนำไฟล์ใดออก ให้ลบรายการนำเข้าของไฟล์นั้นในหน้านำเข้า
-    }
+    *[other] ไฟล์ที่เก็บจากการนำเข้า { $imports } รายการยังอยู่ใน journal ของคุณ เพราะยังมีช่วงอื่นมาจากไฟล์เหล่านั้น หากต้องการนำไฟล์ใดออก ให้ลบรายการนำเข้าของไฟล์นั้นในหน้านำเข้า
+}
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } จะยังอยู่ใน journal ของคุณ เพราะยังมีช่วงอื่นมาจากไฟล์นี้ หากต้องการนำไฟล์ออก ให้ลบรายการนำเข้าของไฟล์นั้นในหน้านำเข้า
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } ยังอยู่ใน journal ของคุณ เพราะยังมีช่วงอื่นมาจากไฟล์นี้ หากต้องการนำออก ให้ลบรายการนำเข้าของไฟล์นั้นในหน้านำเข้า
 
 journal.window.transcripts.consent.trash.media.size = ขนาดสื่อดิบปัจจุบัน: { $media_size }
 
@@ -3820,8 +3820,8 @@ journal.window.transcripts.section.heading.location = ตำแหน่ง
 journal.window.transcripts.section.heading.transcripts = ข้อความถอดเสียง
 
 journal.window.transcripts.segment.range.entries = { $entries_quantity ->
-       *[other] { $range } · { $entries } รายการ
-    }
+    *[other] { $range } · { $entries } รายการ
+}
 
 journal.window.transcripts.show.everything = ทั้งหมด
 
@@ -4719,3 +4719,17 @@ journal.window.transcripts.transaction.rows = รายละเอียดธ�
 journal.window.transcripts.transaction.source = Lunch Money
 journal.window.transcripts.transaction.summary = สรุปที่สร้างขึ้น
 journal.window.transcripts.transaction.waiting = journal ของคุณยังไม่ได้สรุปธุรกรรมเหล่านี้
+
+journal.window.health.action.pause.backfill.save.failed = ตอนนี้บันทึกการตั้งค่านั้นไม่ได้
+journal.window.health.glance.device.security = แอป solstone บน { $device } ต้องอัปเดตความปลอดภัย
+journal.window.health.glance.devices.inspect = ตรวจดูอุปกรณ์
+journal.window.health.glance.devices.security = { $quantity ->
+    *[other] แอป solstone บนอุปกรณ์ { $count } เครื่องต้องอัปเดตความปลอดภัย: { $devices }
+}
+journal.window.health.status.not.adding = ไม่ได้เพิ่มข้อมูล
+journal.window.notifications.kind.security = ความปลอดภัย
+journal.window.transcripts.browse.entries.count = { $quantity ->
+    *[other] { $count } รายการ
+}
+journal.window.transcripts.glow.delete.part.tapped = โน้ตที่แตะเลือก
+journal.window.transcripts.glow.tapped.label = แตะเลือก

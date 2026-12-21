@@ -48,21 +48,21 @@ journal.window.agents.activity.reason.index.unreadable = 搜索索引无法读�
 
 journal.window.agents.activity.reason.invalid.arguments = 这个请求的参数不适用于此工具。
 
-journal.window.agents.activity.reason.missing.activity.source = 此连接无权访问转写、消息、屏幕文字、身体数据、笔记、文档或照片类别。
+journal.window.agents.activity.reason.missing.activity.source = 此连接没有交易、转写、社交媒体、消息、glow、屏幕文字、身体数据、笔记、文档或照片类别。
 
 journal.window.agents.activity.reason.missing.entities = 此连接无权访问实体类别。
 
-journal.window.agents.activity.reason.missing.facets = 此连接无权访问分面类别。
+journal.window.agents.activity.reason.missing.facets = 此连接没有摘要类别。
 
-journal.window.agents.activity.reason.missing.search = 此连接无权访问转写、消息、屏幕文字、身体数据、分面、笔记、文档、日历、地点或照片类别。
+journal.window.agents.activity.reason.missing.search = 此连接没有共享记忆、转写、社交媒体、消息、glow、交易、家庭、屏幕文字、身体数据、摘要、笔记、文档、日历、地点或照片类别。
 
-journal.window.agents.activity.reason.missing.segment = 此连接无权访问截图、转写、消息、身体数据、笔记、文档、日历或照片类别。
+journal.window.agents.activity.reason.missing.segment = 此连接没有截图、转写、社交媒体、消息、glow、交易、家庭、身体数据、笔记、文档、日历或照片类别。
 
-journal.window.agents.activity.reason.missing.suggestion = 此连接无权访问分面、实体、转写或身体数据类别。
+journal.window.agents.activity.reason.missing.suggestion = 此连接没有摘要、实体、转写或身体数据类别。
 
 journal.window.agents.activity.reason.missing.transcripts = 此连接无权访问转写类别。
 
-journal.window.agents.activity.reason.missing.week = 此连接无权访问转写和分面类别。
+journal.window.agents.activity.reason.missing.week = 此连接没有转写和摘要类别。
 
 journal.window.agents.activity.reason.no.read = 这个连接没有读取权限。
 
@@ -82,7 +82,7 @@ journal.window.agents.activity.reason.paused = 它已暂停，所以没有读取
 
 journal.window.agents.activity.reason.permission.changed = 响应还在准备时，这个连接的权限变了。
 
-journal.window.agents.activity.reason.person.or.activity = 按人或活动筛选需要分面权限。
+journal.window.agents.activity.reason.person.or.activity = 按人或活动过滤需要摘要权限。
 
 journal.window.agents.activity.reason.read.audio.media = 这个连接需要包含音频的权限。
 
@@ -411,11 +411,11 @@ journal.window.agents.connection.resume.named = 继续 { $agent_name }
 journal.window.agents.connection.revoke.key.confirmation = 撤销这个密钥？它已经读过的仍留在它自己那里。它的活动和记忆留在你的 journal。
 
 journal.window.agents.connection.route = { $route ->
-    [local] 它在运行你的 journal 的设备上连接。
-    [lan] 它在你的网络上连接。
-    [relay] 它通过 solstone.me 连接。
-    [byo] 它通过你自己的域名连接。
-    *[other] 它会连接。
+    [local] 在运行你的 journal 的设备上连接。
+    [lan] 在你的网络中连接。
+    [relay] 通过 solstone.me 连接。
+    [byo] 通过你自己的域名连接。
+   *[other] 建立连接。
 }
 
 journal.window.agents.connection.solstone.me.address.returned = 你的 solstone.me 地址 { $address } 已于 { $returned_at } 重新关联到这个 journal。如果这不是你操作的，在服务门户联系支持。如果智能体连不上你的 journal，用新的配对码重新连接。
@@ -730,7 +730,7 @@ journal.window.agents.permission.kind.glows.label = glow
 
 journal.window.agents.permission.kind.home.description = 来自 Home Assistant 的到达、离开、已命名区域、门、锁、门铃、警报和电源变化。
 
-journal.window.agents.permission.kind.home.label = 家
+journal.window.agents.permission.kind.home.label = 家庭
 journal.window.agents.permission.kind.messages.description = 已导入的聊天和 AI 聊天中写下并发送的文字、你选择保留的电子邮件，以及从这些文字中提取的详细信息。这里只列出邮件附件的名称，不包含附件内容。如果你的 journal 无法判断一段对话来自语音还是文字，智能体需要同时获得转写和消息的读取权限才能读取这段对话。
 
 journal.window.agents.permission.kind.messages.label = 消息
@@ -1769,7 +1769,7 @@ journal.window.network.expired.button = 此码已过期。显示新的
 
 journal.window.network.field.label.your.name.for.this.device = 你给这台设备的名称
 
-journal.window.network.heading.can.t.reach.pairing.service = 无法连接配对服务
+journal.window.network.heading.can.t.reach.pairing.service = 目前连不上你的 journal
 
 journal.window.network.heading.couldn.t.load.network = 无法加载网络
 
@@ -1801,7 +1801,7 @@ journal.window.network.local.network.failed = 无法更改你的 journal 是否�
 
 journal.window.network.local.network.firewall.blocked = windows 正在阻止你的网络上的设备连上你的 journal。
 
-journal.window.network.local.network.firewall.blocked.note = windows 有一条针对 journal 的入站阻止规则。即使选择“取消”，规则也可能保留。管理员需要打开 { $windowsRules }，移除针对这个 journal 的 { $executable } 的阻止规则，再允许 journal 通过防火墙。然后重新加载此页面。
+journal.window.network.local.network.firewall.blocked.note = windows 中有一条针对 journal 的入站“阻止”规则，选择“取消”后也可能保留。管理员需要打开 { $windowsRules }，移除针对此 journal 的 { $executable } 的“阻止”规则，然后允许 journal 通过防火墙。完成后，重新加载此视图。
 
 journal.window.network.local.network.firewall.note = 如果 windows 没有询问，而设备仍然连不上你的 journal，windows 里先前的选择可能正在阻止 journal。管理员可以在 { $windowsSecurity } 里的 { $windowsPath } 下允许它。
 
@@ -1849,7 +1849,7 @@ journal.window.network.mode.hosted.setup.note = 中继只转发它无法读取�
 
 journal.window.network.notice.pair.body = 如果不是你配对的，就在“网络”应用里解除配对。
 
-journal.window.network.offered.busy = 服务操作已在运行。过一会儿重试。
+journal.window.network.offered.busy = 该服务操作已在运行中。稍后重试。
 
 journal.window.network.operation.busy = 操作已在运行
 
@@ -2127,7 +2127,7 @@ journal.window.network.window.state.text.app.version = 应用版本
 
 journal.window.network.window.state.text.device.type = 设备类型
 
-journal.window.network.window.state.text.failed.to.unpair = 解除配对失败
+journal.window.network.window.state.text.failed.to.unpair = 无法解除这台设备的配对
 
 journal.window.network.window.state.text.nothing.yet = 还没有
 
@@ -3275,9 +3275,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = 端点已保存，�
 
 journal.window.thinking.error.confidential.platform = confidential processing 在你的 journal 所在的平台上还不可用。
 
-journal.window.thinking.error.generic = 出了点问题。重试。如果仍然如此，查看运行状况面板。
+journal.window.thinking.error.generic = 出了点问题。重试；如果持续发生，检查 journal 状态。
 
-journal.window.thinking.error.save = 这些设置无法保存。重试。如果持续发生，查看运行状况面板。
+journal.window.thinking.error.save = 这些设置无法保存。重试；如果持续发生，检查 journal 状态。
 
 journal.window.thinking.error.status.generic = 出了点问题。重试。如果持续发生，查看 journal 状态。
 
@@ -3977,9 +3977,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = 先选择要与此密钥一起使用的模型。
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = 无法关闭 confidential processing。重试。如果问题持续，查看运行状况仪表盘。
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = 无法关闭 confidential processing。重试；如果持续发生，检查 journal 状态。
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = 无法打开 confidential processing。重试。如果问题持续，查看运行状况仪表盘。
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = 无法打开 confidential processing。重试；如果持续发生，检查 journal 状态。
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = confidential processing 正在开启。前往服务门户完成开启。
 
@@ -4017,9 +4017,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = 值不能为空
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = 你的更改已保存，但你的 journal 无法确认这条日志。查看运行状况仪表盘。
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = 你的更改已保存，但你的 journal 无法确认这条日志。检查 journal 状态。
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = 无法检查你的密钥。重试；如果一直如此，查看运行状况仪表盘。
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = 无法检查你的密钥。重试；如果持续发生，检查 journal 状态。
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = 设置正由其他操作使用。重试。
 
@@ -4540,3 +4540,13 @@ journal.window.agents.permission.kind.transaction.rows.label = 原始交易明�
 journal.window.thinking.keys.worked.date = 你的 { $provider_name } 密钥于 { $checked_at } 可用
 journal.window.thinking.keys.worked.undated = 你的 { $provider_name } 密钥在上次检查时可用。日期未知。
 journal.window.thinking.runs.answer.truncated = 模型在完成回答前已达到上限。
+
+journal.window.agents.activity.outcome.refused = 已拒绝
+journal.window.agents.activity.outcome.served = 已提供
+journal.window.agents.activity.outcome.stored = 已保存
+journal.window.stats.day.state.unknown = 状态不可用
+journal.window.stats.reprocess.saved = 请求已保存。
+journal.window.stats.reprocess.unconfirmed = 无法确认该请求。重试。
+journal.window.stats.tokens.rollup.peak = { $quantity ->
+   *[other] 峰值：{ $count } 词元
+}

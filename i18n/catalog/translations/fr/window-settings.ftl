@@ -1607,7 +1607,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = une au
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = une autre opération utilise ces paramètres. impossible de les enregistrer pour l’instant. réessaie dans un instant.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = un problème est survenu. réessaie. si le problème persiste, consulte le tableau de bord de santé
+journal.window.settings.http.detail.something.went.wrong.try.again.and = une erreur est survenue. réessaie et, si le problème persiste, consulte l’état du système.
 
 journal.window.settings.http.detail.status = un problème est survenu. réessaie. si le problème persiste, vérifie l’état de ton journal.
 
@@ -4059,7 +4059,7 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = configure les jetons de service pour les imports. ton journal les garde dans sa configuration.
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = choisis les activités à reconnaître pour cette facette.
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = choisis les activités qui appartiennent à cette facette.
 
 journal.window.settings.visible.text.copied = copié
 
@@ -4590,10 +4590,10 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 journal.window.sources.devices.scope.generic = modifie ce qui est partagé dans l’app solstone sur cet appareil.
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-        [one] { $count } appareil en attente d’un premier envoi
-        [many] { $count } d’appareils en attente d’un premier envoi
-       *[other] { $count } appareils en attente d’un premier envoi
-    }
+    [one] { $count } appareil sans ajout pour l’instant
+    [many] { $count } d’appareils sans ajout pour l’instant
+   *[other] { $count } appareils sans ajout pour l’instant
+}
 
 journal.window.sources.discovery.device.active = utilisée sur { $devices }
 
@@ -8087,3 +8087,85 @@ journal.window.atmosphere.withdraw.name.confirm.reversibility = abandonner @{ $h
 journal.window.atmosphere.withdraw.name.confirm.safe = tes souvenirs de journal, ton identifiant permanent, tes publications, médias et Espaces restent intacts. abandonner un nom ne change rien dans le portail des services.
 journal.window.atmosphere.withdraw.name.confirm.title = abandonner @{ $handle } définitivement ?
 journal.window.atmosphere.withdraw.name.receipt = @{ $handle } a été retiré du DNS et mis hors usage définitivement. les paramètres de ton serveur, de ton journal et du portail des services n’ont pas été modifiés.
+
+journal.window.devices.inspect.aria = examiner { $device }
+journal.window.devices.security.update.needed = mise à jour de sécurité nécessaire
+journal.window.devices.security.version.running = version { $installed } · mettre à jour vers { $fixed_in } ou ultérieure
+journal.window.devices.security.version.target = mettre à jour vers { $fixed_in } ou ultérieure
+journal.window.network.device.alerts.label = alertes
+journal.window.network.device.alerts.manage = gérer dans les paramètres
+journal.window.network.device.alerts.registered = enregistré
+journal.window.network.device.back = retour au réseau
+journal.window.network.device.delivery.attention = ton journal n’a pas pu accepter les envois de cet appareil
+journal.window.network.device.delivery.attention.source = { $source } : ton journal n’a pas pu accepter les envois de cet appareil
+journal.window.network.device.details.heading = détails
+journal.window.network.device.fact.paired = associé
+journal.window.network.device.fact.type = type
+journal.window.network.device.forgetting = dissociation en cours…
+journal.window.network.device.label.saved = enregistré.
+journal.window.network.device.label.saving = enregistrement…
+journal.window.network.device.name.heading = nom
+journal.window.network.device.not.found = cet appareil n’est plus associé à ton journal.
+journal.window.network.device.remove.heading = retirer de ton journal
+journal.window.network.device.security.body = l’app solstone sur { $device } est en version { $installed }, à laquelle il manque un correctif de sécurité. mets-la à jour vers la version { $fixed_in } ou ultérieure.
+journal.window.network.device.security.body.no.version = il manque un correctif de sécurité à l’app solstone sur { $device }. mets-la à jour vers la version { $fixed_in } ou ultérieure.
+journal.window.network.device.security.recovery = { $kind ->
+    [mac] mets à jour l’app solstone sur ce mac pour faire disparaître cet avis.
+    [iphone] mets à jour l’app solstone sur cet iphone pour faire disparaître cet avis.
+    [ipad] mets à jour l’app solstone sur cet ipad pour faire disparaître cet avis.
+    [phone] mets à jour l’app solstone sur ce téléphone pour faire disparaître cet avis.
+    [tablet] mets à jour l’app solstone sur cette tablette pour faire disparaître cet avis.
+    [computer] mets à jour l’app solstone sur cet ordinateur pour faire disparaître cet avis.
+    [watch] mets à jour l’app solstone sur cette montre pour faire disparaître cet avis.
+   *[other] mets à jour l’app solstone sur cet appareil pour faire disparaître cet avis.
+}
+journal.window.network.device.sources.empty = rien n’a encore été partagé depuis cet appareil.
+journal.window.network.device.sources.heading = sources de cet appareil
+journal.window.network.device.sources.open = ouvrir les sources
+journal.window.network.reach.bar.closed = fermé aux autres appareils de ton réseau
+journal.window.network.reach.bar.hosted = joignable de n’importe où · réseau privé
+journal.window.network.reach.bar.local = joignable sur ton propre réseau
+journal.window.network.reach.bar.settings = paramètres de connexion
+journal.window.sources.bluesky.confirm.est.gloss = l’historique plus ancien est traité du plus récent au plus ancien et laisse la priorité au travail d’aujourd’hui dans ton journal. tu peux le mettre en pause dans l’état du système.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = ton journal comptera les segments, les jours et les réflexions en lisant l’historique du compte. l’historique plus ancien laisse la priorité au travail d’aujourd’hui et peut être mis en pause dans l’état du système.
+journal.window.sources.bluesky.err.storage = impossible d’enregistrer ceci dans ton journal. vérifie que ton journal dispose d’espace disponible et réessaie.
+journal.window.sources.bluesky.row.action.choose = choisir ce qui entre
+journal.window.sources.bluesky.row.setting.up = connexion active : { $account }. choisis ce qui entre avant que quoi que ce soit soit enregistré.
+journal.window.sources.email.choose.estimate.gloss2 = les e-mails plus anciens sont traités du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre ce traitement en pause ou le reprendre à tout moment dans l’état du système.
+journal.window.sources.folders.photos.estimate.gloss.two = les jours plus anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment dans l’état du système.
+journal.window.sources.lunchmoney.back = changer les comptes
+journal.window.sources.lunchmoney.backfill.incomplete = l’historique antérieur attend encore d’entrer. ton journal reprendra là où il s’est arrêté lors de la prochaine vérification, ou tu peux vérifier maintenant.
+journal.window.sources.lunchmoney.developers.link = ouvrir la page développeurs dans Lunch Money
+journal.window.sources.lunchmoney.error.expired = cette session de configuration a expiré. saisis de nouveau ton jeton pour continuer.
+journal.window.sources.lunchmoney.error.timeout = Lunch Money a mis trop de temps à répondre. réessaie dans un instant.
+journal.window.sources.lunchmoney.estimate.approx = estimation approximative basée sur un échantillon d’un grand budget.
+journal.window.sources.lunchmoney.estimate.count = { $quantity ->
+    [one] { $count } transaction
+    [many] { $count } de transactions
+   *[other] { $count } transactions
+}
+journal.window.sources.lunchmoney.estimate.gloss = les transactions plus anciennes sont traitées du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment dans
+journal.window.sources.lunchmoney.estimate.gloss.plain = les transactions plus anciennes sont traitées du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment dans l’état du système.
+journal.window.sources.lunchmoney.estimate.span = { $quantity ->
+    [one] { $count } transaction ({ $oldest } à { $newest })
+    [many] { $count } de transactions ({ $oldest } à { $newest })
+   *[other] { $count } transactions ({ $oldest } à { $newest })
+}
+journal.window.sources.lunchmoney.estimate.unknown = ce budget est suffisamment grand pour que ton journal ne puisse pas estimer ce choix à partir d’un échantillon. tu peux quand même lancer la synchronisation, et ton journal importera l’historique du plus récent au plus ancien.
+journal.window.sources.lunchmoney.estimate.zero = rien de nouveau à importer depuis ces comptes.
+journal.window.sources.lunchmoney.estimating = vérification des comptes sélectionnés...
+journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
+    [one] vérification de { $year }... { $count } transaction trouvée pour l’instant
+    [many] vérification de { $year }... { $count } de transactions trouvées pour l’instant
+   *[other] vérification de { $year }... { $count } transactions trouvées pour l’instant
+}
+journal.window.sources.lunchmoney.inactive = inactif
+journal.window.sources.lunchmoney.syncing = importation des transactions...
+journal.window.sources.lunchmoney.syncing.checking = recherche des modifications récentes...
+journal.window.sources.lunchmoney.syncing.year = { $quantity ->
+    [one] importation de { $year } ({ $count } transaction pour l’instant)...
+    [many] importation de { $year } ({ $count } de transactions pour l’instant)...
+   *[other] importation de { $year } ({ $count } transactions pour l’instant)...
+}
+journal.window.sources.photos.estimate.gloss2 = les jours plus anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment dans l’état du système.
+journal.window.sources.source.or.date.unit.label.other = autres sources

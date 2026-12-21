@@ -1193,11 +1193,11 @@ journal.window.entities.list.select.all.count = { $total_quantity ->
 }
 
 journal.window.entities.list.selected.count = { $selected_quantity ->
-    [one] { $total_quantity ->
+    [one] మొత్తం { $total_quantity ->
         [one] { $total }
        *[other] { $total }
     } లో { $selected } ఎంచుకున్నారు
-   *[other] { $total_quantity ->
+   *[other] మొత్తం { $total_quantity ->
         [one] { $total }
        *[other] { $total }
     } లో { $selected } ఎంచుకున్నారు
@@ -2023,7 +2023,7 @@ journal.window.entities.visible.text.unhide = మళ్ళీ చూపండి
 
 journal.window.entities.visible.text.unhiding = మళ్ళీ చూపిస్తోంది…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = టిక్ చేయనివి ఉన్నట్లే ఉంటాయి.
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = ఎంచుకోనివి ఉన్నట్లే ఉంటాయి.
 
 journal.window.entities.visible.text.worth.a.look = చూడదగ్గవి
 
@@ -2535,7 +2535,7 @@ journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to =
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = solstone కమాండ్‌తో మళ్ళీ చూపబడింది
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = శరీరం పేజీలో ఆ రోజును మళ్ళీ చూపండి
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = శరీరం వ్యూలో ఆ రోజును మళ్ళీ చూపండి
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = దేనిపై ఆధారపడి ఉంది
 
@@ -3193,11 +3193,10 @@ journal.window.facets.experiences.create.error = ఈ అనుభవాన్న
 
 journal.window.facets.experiences.create.facet = ఫాసెట్
 
-journal.window.facets.experiences.create.fold.summary =
-    { $quantity ->
-        [one] { $source } నుండి { $count } కార్యకలాపం, { $start } నుండి { $end } వరకు
-       *[other] { $source } నుండి { $count } కార్యకలాపాలు, { $start } నుండి { $end } వరకు
-    }
+journal.window.facets.experiences.create.fold.summary = { $quantity ->
+    [one] { $source } మూలం నుండి { $count } కార్యకలాపం, { $start } నుండి { $end } వరకు
+   *[other] { $source } మూలం నుండి { $count } కార్యకలాపాలు, { $start } నుండి { $end } వరకు
+}
 
 journal.window.facets.experiences.create.heading = కొత్త అనుభవం
 
@@ -5243,3 +5242,19 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
        *[other] { $resolved } ఎంపికలు "{ $candidate_name }" పేరుగా సేవ్ అయ్యాయి.
     }
 journal.window.facets.curation.set.aside.subtitle = ఆటోమేటిక్‌గా నిర్వహించినవి లేదా పక్కన పెట్టినవి; పైనున్న సంఖ్యలో చేర్చబడలేదు.
+
+journal.window.entities.connections.showing.count = { $shown_quantity ->
+    [one] మొత్తం { $total_quantity ->
+        [one] { $total }
+       *[other] { $total }
+    } లో { $shown } చూపిస్తోంది
+   *[other] మొత్తం { $total_quantity ->
+        [one] { $total }
+       *[other] { $total }
+    } లో { $shown } చూపిస్తోంది
+}
+journal.window.entities.list.select.page.count = { $total_quantity ->
+    [one] ఈ పేజీలో { $total } ఎంచుకోండి
+   *[other] ఈ పేజీలో { $total } ఎంచుకోండి
+}
+journal.window.facets.experiences.people.signin.required = ఒకరిని లింక్ చేయడానికి లేదా గ్రూప్ ప్రారంభించడానికి పైన Atmosphereతో సైన్ ఇన్ చేయండి.

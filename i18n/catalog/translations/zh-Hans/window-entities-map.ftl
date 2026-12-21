@@ -1055,8 +1055,8 @@ journal.window.entities.list.select.all.count = { $total_quantity ->
 }
 
 journal.window.entities.list.selected.count = { $selected_quantity ->
-    *[other] 已勾选 { $selected } 个，共 { $total_quantity ->
-        *[other] { $total }
+   *[other] 已选择 { $selected } 个，共 { $total_quantity ->
+       *[other] { $total }
     } 个
 }
 
@@ -1804,7 +1804,7 @@ journal.window.entities.visible.text.unhide = 取消隐藏
 
 journal.window.entities.visible.text.unhiding = 正在取消隐藏…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = 未勾选的保持原样。
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = 未选中的保持原样。
 
 journal.window.entities.visible.text.worth.a.look = 值得一看
 
@@ -2300,7 +2300,7 @@ journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to =
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = 通过 solstone 命令取消隐藏
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = 在身体页取消隐藏这一天
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = 在身体视图取消隐藏这一天
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = 它基于什么
 
@@ -2922,7 +2922,7 @@ journal.window.facets.experiences.create.error = 无法创建这条经历。没�
 journal.window.facets.experiences.create.facet = 分面
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
-    *[other] { $count } 个来自 { $source } 的活动，{ $start } 到 { $end }
+   *[other] { $count } 项来自 { $source } 的活动，{ $start } 至 { $end }
 }
 
 journal.window.facets.experiences.create.heading = 新建经历
@@ -4823,3 +4823,13 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
    *[other] 已将 { $resolved } 个选项保存为 { $candidate_name }。
 }
 journal.window.facets.curation.set.aside.subtitle = 已自动处理或暂放；未计入上方数量。
+
+journal.window.entities.connections.showing.count = { $shown_quantity ->
+   *[other] 显示 { $shown } / { $total_quantity ->
+       *[other] { $total }
+    }
+}
+journal.window.entities.list.select.page.count = { $total_quantity ->
+   *[other] 选择本页的 { $total } 项
+}
+journal.window.facets.experiences.people.signin.required = 在上方通过 Atmosphere 登录，即可关联他人或发起群组。

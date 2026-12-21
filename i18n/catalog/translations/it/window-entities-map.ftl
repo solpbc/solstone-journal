@@ -1171,22 +1171,22 @@ journal.window.entities.list.select.all.count = { $total_quantity ->
     }
 
 journal.window.entities.list.selected.count = { $selected_quantity ->
-        [one] selezione: { $selected } di { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-        [many] selezione: { $selected } di { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-       *[other] selezione: { $selected } di { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
+    [one] selezione: { $selected } di { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
     }
+    [many] selezione: { $selected } di { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+   *[other] selezione: { $selected } di { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+}
 
 journal.window.entities.list.sort.name = per nome
 
@@ -2088,7 +2088,7 @@ journal.window.entities.visible.text.unhide = mostra di nuovo
 
 journal.window.entities.visible.text.unhiding = ripristino della visibilità…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = le entità senza spunta restano come sono.
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = gli elementi non selezionati restano come sono.
 
 journal.window.entities.visible.text.worth.a.look = da vedere
 
@@ -2540,7 +2540,7 @@ journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to =
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = mostrata di nuovo con il comando di solstone
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = mostra di nuovo il giorno nella pagina del corpo
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = mostra di nuovo il giorno nella vista del corpo
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = su quali elementi si basa
 
@@ -5430,7 +5430,7 @@ journal.window.facets.experiences.create.fold.summary = { $quantity ->
     [one] { $count } attività da { $source }, da { $start } a { $end }
     [many] { $count } di attività da { $source }, da { $start } a { $end }
    *[other] { $count } attività da { $source }, da { $start } a { $end }
-    }
+}
 
 journal.window.facets.experiences.error.group.choose.space = questo gruppo elenca più spazi di ricordi condivisi. usa il link dello spazio desiderato.
 
@@ -5637,3 +5637,27 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
    *[other] hai salvato { $resolved } scelte come { $candidate_name }.
 }
 journal.window.facets.curation.set.aside.subtitle = gestiti o messi da parte automaticamente; non inclusi nel conteggio qui sopra.
+
+journal.window.entities.connections.showing.count = { $shown_quantity ->
+    [one] visualizzazione di { $shown } su { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+    [many] visualizzazione di { $shown } su { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+   *[other] visualizzazione di { $shown } su { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+}
+journal.window.entities.list.select.page.count = { $total_quantity ->
+    [one] seleziona { $total } in questa pagina
+    [many] seleziona { $total } in questa pagina
+   *[other] seleziona { $total } in questa pagina
+}
+journal.window.facets.experiences.people.signin.required = accedi con Atmosphere sopra per collegare qualcuno o avviare un gruppo.

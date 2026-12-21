@@ -1359,7 +1359,7 @@ journal.window.export.disambig.backup = బ్యాకప్: షెడ్య�
 
 journal.window.export.disambig.export = ఎగుమతి: మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా ఈ జర్నల్ నుంచి ఒకసారి తీసుకునే తరలించగల ZIP.
 
-journal.window.export.disambig.merge = జత: ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు మార్చకుండా, మరో జర్నల్ నుండి రోజులు, ఎంటిటీలు, ఫాసెట్‌లు, దిగుమతులను దీనిలో కలపండి. దిగుమతి పేజీలో ప్రారంభించండి.
+journal.window.export.disambig.merge = జత: ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు మార్చకుండా, మరో జర్నల్ నుండి రోజులు, ఎంటిటీలు, ఫాసెట్‌లు, దిగుమతులను దీనిలో కలపండి. దిగుమతుల వ్యూలో ప్రారంభించండి.
 
 journal.window.export.disambig.summary = ఎగుమతి, బ్యాకప్ లేదా జత?
 
@@ -1676,7 +1676,7 @@ journal.window.handoff.spl.outcome.guidance.malformed = సేవ రెస్�
 
 journal.window.handoff.spl.outcome.guidance.network.error = సేవకు కనెక్ట్ కాలేకపోయింది. నెట్‌వర్క్ యాక్సెస్ సరిచూసి, మళ్లీ ప్రయత్నించండి.
 
-journal.window.handoff.spl.outcome.guidance.pending = అభ్యర్థన పూర్తి అయ్యే వరకు ఆమోదం పేజీ తెరిచి ఉంచండి.
+journal.window.handoff.spl.outcome.guidance.pending = అభ్యర్థన పూర్తయ్యే వరకు ఆమోదం పేజీని తెరిచి ఉంచండి.
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = ఈ జర్నల్ మరో గుర్తింపు కింద ఇప్పటికే సెటప్ అయి ఉంది. దాన్ని రీసెట్ చేయడానికి సపోర్ట్‌ను సంప్రదించండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -1684,7 +1684,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = ఈ జ
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = ప్రైవేట్ నెట్‌వర్క్ సేవ ఇప్పుడు అందుబాటులో లేదు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.handoff.spl.outcome.guidance.revoked = సమ్మతి ఇవ్వలేదు. మీరు సిద్ధంగా ఉన్నప్పుడు కొత్త ఎనేబుల్ ప్రవాహం స్టార్ట్ చేయండి.
+journal.window.handoff.spl.outcome.guidance.revoked = సమ్మతి ఇవ్వలేదు. సిద్ధంగా ఉన్నప్పుడు కొత్త సెటప్ ప్రారంభించండి.
 
 journal.window.handoff.spl.private.link.already.enabled.detail = మీ ప్రైవేట్ నెట్‌వర్క్ ఇప్పటికే ఆన్‌లో ఉంది
 
@@ -1730,11 +1730,11 @@ journal.window.import.body.facet.apple.ask.named = మీ వ్యాయామ�
 
 journal.window.import.body.facet.apple.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
 
-journal.window.import.body.facet.apple.files.named = ఈ ఎగుమతులోని అంతా { $facet_name } కింద ఉంచబడుతుంది, కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్నది కూడా. ప్రివ్యూ వాటిలో గరిష్ఠంగా ఎన్ని తరలవచ్చో చెబుతుంది.
+journal.window.import.body.facet.apple.files.named = కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్నవాటితో సహా, ఈ ఎగుమతిలోనిదంతా { $facet_name } ఫాసెట్ కింద చేరుతుంది. వాటిలో గరిష్ఠంగా ఎన్ని తరలవచ్చో ప్రివ్యూ చెబుతుంది.
 
-journal.window.import.body.facet.apple.no.means = మీరు కాదు అంటే, కొత్త వ్యాయామాలు, నిద్ర కార్యకలాపాల పేజీలో కనిపించవు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు వాటిని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా వాటిని చూపుతాయి.
+journal.window.import.body.facet.apple.no.means = మీరు కాదు అంటే, కొత్త వ్యాయామాలు, నిద్ర కార్యకలాపాల వ్యూలో కనిపించవు, కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు వాటిని చూడలేవు. వెతుకులాట, శరీరం వ్యూ వాటిని ఇంకా చూపుతాయి.
 
-journal.window.import.body.facet.apple.none.hint = ఈ దిగుమతులోని కొత్త వ్యాయామాలు, నిద్ర కార్యకలాపాల పేజీలో కనిపించవు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు వాటిని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా వాటిని చూపుతాయి.
+journal.window.import.body.facet.apple.none.hint = ఈ దిగుమతిలోని కొత్త వ్యాయామాలు, నిద్ర కార్యకలాపాల వ్యూలో కనిపించవు, కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు వాటిని చూడలేవు. వెతుకులాట, శరీరం వ్యూ వాటిని ఇంకా చూపుతాయి.
 
 journal.window.import.body.facet.shared.answer.failed = మీ సమాధానం సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
@@ -1744,15 +1744,15 @@ journal.window.import.body.facet.shared.ask.named = మీ వ్యాయామ
 
 journal.window.import.body.facet.shared.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాల కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
 
-journal.window.import.body.facet.shared.files.named = ఈ డౌన్‌లోడ్‌లోని ప్రతి వ్యాయామం { $facet_name } కింద ఉంచబడుతుంది, కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్నవి కూడా. ప్రివ్యూ వాటిలో ఎన్ని తరలవచ్చో చెబుతుంది.
+journal.window.import.body.facet.shared.files.named = కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్నవాటితో సహా, ఈ డౌన్‌లోడ్‌లోని ప్రతి వ్యాయామం { $facet_name } ఫాసెట్ కింద చేరుతుంది. వాటిలో ఎన్ని తరలుతాయో ప్రివ్యూ చెబుతుంది.
 
 journal.window.import.body.facet.shared.heading = ఫాసెట్
 
 journal.window.import.body.facet.shared.no = కాదు
 
-journal.window.import.body.facet.shared.no.means = మీరు కాదు అంటే, కొత్త వ్యాయామాలు కార్యకలాపాల పేజీలో కనిపించవు. వాటి నుంచి వ్యక్తులు లేదా వస్తువులు గుర్తించబడవు. కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు వాటిని చూడలేరు. సెర్చ్, శరీరం యాప్ వాటిని ఇంకా చూపుతాయి.
+journal.window.import.body.facet.shared.no.means = మీరు కాదు అంటే, కొత్త వ్యాయామాలు కార్యకలాపాల వ్యూలో కనిపించవు, వాటి నుండి వ్యక్తులు లేదా వస్తువులు రావు, కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు వాటిని చూడలేవు. వెతుకులాట, శరీరం వ్యూ వాటిని ఇంకా చూపుతాయి.
 
-journal.window.import.body.facet.shared.none.hint = ఈ దిగుమతులోని కొత్త వ్యాయామాలు కార్యకలాపాల పేజీలో కనిపించవు, వాటి నుండి వ్యక్తులూ, వస్తువులూ రారు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు వాటిని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా వాటిని చూపుతాయి.
+journal.window.import.body.facet.shared.none.hint = ఈ దిగుమతిలోని కొత్త వ్యాయామాలు కార్యకలాపాల వ్యూలో కనిపించవు, వాటి నుండి వ్యక్తులు లేదా వస్తువులు రావు, కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు వాటిని చూడలేవు. వెతుకులాట, శరీరం వ్యూ వాటిని ఇంకా చూపుతాయి.
 
 journal.window.import.body.facet.shared.none.option = ఫాసెట్ లేదు
 
@@ -2392,7 +2392,7 @@ journal.window.import.guide.apple.health.line11 = దిగుమతి చే�
 
 journal.window.import.guide.apple.health.line13 = ఈ దిగుమతి వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె స్పందన రేటు, ఇతర కొలతలు, అడుగులు, దూరం వంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు వంటి నమోదులను చదువుతుంది. ఎగుమతులో మిగతావి దిగుమతి కావు. వదిలేసిన నమోదు రకాలు సారాంశంలో కనిపిస్తాయి. దిగుమతి అయిన డేటా మీ జర్నల్ ఫోల్డర్‌లో ఉంటుంది. ఫోల్డర్‌తో పాటు అది కాపీ అవుతుంది. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటుంది. దిగుమతి తర్వాత ఎగుమతి ఫైల్‌ను ఉంచదు.
 
-journal.window.import.guide.apple.health.line15 = అదే ఎగుమతిని మళ్ళీ దిగుమతి చేయడం మీరు తొలగించినది మాత్రమే తిరిగి తెస్తుంది, కొత్త ఎగుమతి కొత్తది కూడా చేరుస్తుంది. శరీరం పేజీలో మీరు దాచిన రోజు దాచి ఉంటుంది.
+journal.window.import.guide.apple.health.line15 = అదే ఎగుమతిని మళ్ళీ దిగుమతి చేస్తే మీరు తొలగించినది మాత్రమే తిరిగి వస్తుంది; కొత్త ఎగుమతి కొత్తవాటిని కూడా చేరుస్తుంది. శరీరం వ్యూలో మీరు దాచిన రోజు దాగే ఉంటుంది.
 
 journal.window.import.guide.apple.health.line3 = మీ iphoneలో { $slot1 } యాప్ తెరవండి
 
@@ -2414,11 +2414,11 @@ journal.window.import.guide.apple.journal.line3 = మీ iphone లేదా ipa
 
 journal.window.import.guide.apple.journal.line4 = మీ mac లో { $slot1 } తెరిచి, { $slot2 } ఎంచుకొని, { $slot3 } ఫోల్డర్‌ను సేవ్ చేయండి.
 
-journal.window.import.guide.apple.journal.line5 = { $slot1 } ఫోల్డర్‌ను .zip చేసి ఇక్కడ అప్‌లోడ్ చేయండి, లేదా mac లోని solstone యాప్‌లో దాన్ని ఎంచుకోండి లేదా డ్రాప్ చేయండి.
+journal.window.import.guide.apple.journal.line5 = ఇక్కడ అప్‌లోడ్ చేయడానికి { $slot1 } ఫోల్డర్‌ను .zipగా కంప్రెస్ చేయండి, లేదా మీ iphone, ipad లేదా macలోని solstone యాప్ ద్వారా ఫోల్డర్‌ను దిగుమతి చేయండి.
 
 journal.window.import.guide.apple.journal.line7 = దిగుమతి చేయడానికి ముందు
 
-journal.window.import.guide.apple.journal.line9 = ఈ దిగుమతి మీ ఎంట్రీలు, ప్రాంప్ట్‌లు, మూడ్‌లు, ప్రదేశాలు, వ్యాయామ కార్డులు, ఫోటోలు, గొంతు రికార్డింగ్‌లను చదువుతుంది. గొంతు రికార్డింగ్‌లు బ్యాక్‌గ్రౌండ్‌లో ట్రాన్స్‌క్రైబ్ అవుతాయి. HEIC ఫోటోలు రావాలంటే mac లోని solstone యాప్ ద్వారా దిగుమతి చేయండి; అది వాటిని JPEG గా మార్చి జర్నల్‌లో చేరుస్తుంది. నేరుగా అప్‌లోడ్ చేస్తే HEIC ఫోటోలను వదిలేసి, ఎన్ని వదిలేసిందో చూపిస్తుంది.
+journal.window.import.guide.apple.journal.line9 = ఈ దిగుమతి మీ ఎంట్రీలు, ప్రాంప్ట్‌లు, మూడ్‌లు, ప్రదేశాలు, వ్యాయామ కార్డులు, ఫోటోలు, గొంతు రికార్డింగ్‌లను చదువుతుంది. గొంతు రికార్డింగ్‌లు బ్యాక్‌గ్రౌండ్‌లో ట్రాన్స్క్రిప్ట్ అవుతాయి. HEIC ఫోటోలను చేర్చడానికి మీ iphone, ipad లేదా macలోని solstone యాప్ ద్వారా ఫోల్డర్‌ను దిగుమతి చేయండి; అవి మీ జర్నల్‌లోకి వెళ్ళే ముందు అది వాటిని JPEGగా మారుస్తుంది. నేరుగా .zip అప్‌లోడ్ చేస్తే అది HEIC ఫోటోలను మినహాయించి, ఎన్ని మినహాయించిందో చూపిస్తుంది.
 
 journal.window.import.guide.chatgpt.line1 = మీ { $slot1 } చరిత్రను ఎగుమతి చేయండి
 
@@ -2647,11 +2647,10 @@ journal.window.import.history.archive.unavailable =
        *[other] { $count } అందుబాటులో లేవు
     }
 
-journal.window.import.history.count.entries.unknown =
-    { $import_quantity ->
-        [one] { $imports } దిగుమతి, —.
-       *[other] { $imports } దిగుమతులు, —.
-    }
+journal.window.import.history.count.entries.unknown = { $import_quantity ->
+    [one] { $imports } దిగుమతి, సంఖ్య అందుబాటులో లేదు.
+   *[other] { $imports } దిగుమతులు, సంఖ్య అందుబాటులో లేదు.
+}
 
 journal.window.import.history.count.summary =
     { $import_quantity ->
@@ -2694,7 +2693,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = ఇది తుడిచివేయబడలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = శరీర పేజీలో మీరు దాచిన రోజు, మళ్ళీ దిగుమతి లేదా సింక్ చేసినా కనిపించదు.
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = శరీరం వ్యూలో మీరు దాచిన రోజు మళ్ళీ దిగుమతి చేసినా సింక్ చేసినా దాగే ఉంటుంది.
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ఇది ఇంకా దిగుమతి అవుతోంది, కాబట్టి తరలించబడలేదు. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -2844,7 +2843,7 @@ journal.window.import.link.label.import.another.source = మరో మూలం 
 
 journal.window.import.link.label.open.export = ఎగుమతి తెరవండి
 
-journal.window.import.link.label.see.it.in.the.body.app = శరీరం యాప్‌లో చూడండి →
+journal.window.import.link.label.see.it.in.the.body.app = శరీరం వ్యూలో చూడండి →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = మీ పరికరాలు చివరిసారి ఏదైనా చేర్చినప్పుడు చూడండి →
 
@@ -2996,11 +2995,10 @@ journal.window.import.preview.apple.mindful.label =
        *[other] మైండ్‌ఫుల్ సెషన్‌లు
     }
 
-journal.window.import.preview.apple.move.listed =
-    { $quantity ->
-        [one] మీరు అవును అంటే, కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్న { $count } నమోదు వరకు ఈ దిగుమతి ఫాసెట్‌కు తరలవచ్చు
-       *[other] మీరు అవును అంటే, కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్న { $count } నమోదులు వరకు ఈ దిగుమతి ఫాసెట్‌కు తరలవచ్చు
-    }
+journal.window.import.preview.apple.move.listed = { $quantity ->
+    [one] అవును అంటే, కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదు వరకు ఈ దిగుమతి ఫాసెట్‌కు తరలవచ్చు
+   *[other] అవును అంటే, కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదుల వరకు ఈ దిగుమతి ఫాసెట్‌కు తరలవచ్చు
+}
 
 journal.window.import.preview.apple.nights =
     { $quantity ->
@@ -3076,11 +3074,10 @@ journal.window.import.preview.skipped =
 
 journal.window.import.preview.storage.available = సుమారు { $needed } ఖాళీ అవసరం. { $free } ఖాళీ ఉంది
 
-journal.window.import.preview.workouts.move.listed =
-    { $quantity ->
-        [one] కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్న { $count } వ్యాయామం { $sources } నుండి ఈ దిగుమతి ఫాసెట్‌కు తరలుతుంది
-       *[other] కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్న { $count } వ్యాయామాలు { $sources } నుండి ఈ దిగుమతి ఫాసెట్‌కు తరలుతాయి
-    }
+journal.window.import.preview.workouts.move.listed = { $quantity ->
+    [one] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న { $count } వ్యాయామం { $sources } మూలాల నుండి ఈ దిగుమతి ఫాసెట్‌కు తరలుతుంది
+   *[other] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న { $count } వ్యాయామాలు { $sources } మూలాల నుండి ఈ దిగుమతి ఫాసెట్‌కు తరలుతాయి
+}
 
 journal.window.import.progress.archive.left.out =
     { $quantity ->
@@ -3159,9 +3156,9 @@ journal.window.import.progress.repeat.image = మరో చిత్రం ద�
 journal.window.import.progress.stage.saving = సేవ్ చేస్తోంది…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-        [one] { $count } నిలిచి ఉంది — { $health_link_start }స్థితి పేజీలో సమీక్షించండి{ $health_link_end }
-       *[other] { $count } నిలిచి ఉన్నాయి — { $health_link_start }స్థితి పేజీలో సమీక్షించండి{ $health_link_end }
-    }
+    [one] { $count } నిలిచి ఉంది · { $health_link_start }స్థితి వ్యూలో సమీక్షించండి{ $health_link_end }
+   *[other] { $count } నిలిచి ఉన్నాయి · { $health_link_start }స్థితి వ్యూలో సమీక్షించండి{ $health_link_end }
+}
 
 journal.window.import.progress.thinking.held.status =
     { $quantity ->
@@ -3374,11 +3371,10 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = ఈ దిగుమతికి దాదాపు{ $slot1 }{ $need }{ $slot2 }ఖాళీ కావాలి, ఈ డిస్క్‌లో{ $slot3 }{ $free }{ $slot4 }ఖాళీ ఉంది, సిస్టమ్ చెప్పినట్టు. దాదాపు{ $slot5 }{ $difference } ఖాళీ చేసి, తర్వాత దాన్ని స్టార్ట్ చేయండి.
 
-journal.window.import.response.apple.journal.heic.skipped =
-    { $quantity ->
-        [one] 1 HEIC ఫోటోను వదిలేసింది. HEIC ఫోటోలను చేర్చడానికి mac లోని solstone యాప్ ద్వారా దిగుమతి చేయండి.
-       *[other] { $count } HEIC ఫోటోలను వదిలేసింది. HEIC ఫోటోలను చేర్చడానికి mac లోని solstone యాప్ ద్వారా దిగుమతి చేయండి.
-    }
+journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
+    [one] 1 HEIC ఫోటోను మినహాయించాం. HEIC ఫోటోలను చేర్చడానికి మీ iphone, ipad లేదా macలోని solstone యాప్ ద్వారా ఫోల్డర్‌ను దిగుమతి చేయండి.
+   *[other] { $count } HEIC ఫోటోలను మినహాయించాం. HEIC ఫోటోలను చేర్చడానికి మీ iphone, ipad లేదా macలోని solstone యాప్ ద్వారా ఫోల్డర్‌ను దిగుమతి చేయండి.
+}
 
 journal.window.import.response.error.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
@@ -4200,11 +4196,10 @@ journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index }
 
 journal.window.stored.attachment.entry.numbered.video = { $title } (వీడియో { $index })
 
-journal.window.stored.body.summary.activities.no.facet =
-    { $quantity ->
-        [one] 1 వ్యాయామం, నిద్ర రాత్రి లేదా మైండ్‌ఫుల్ సెషన్ కార్యకలాపాల పేజీలో కనిపించదు, ఎందుకంటే మీ జర్నల్‌లో ఆ భాగానికి ఫాసెట్ లేదు.
-       *[other] వ్యాయామాలు, నిద్ర రాత్రులు, మైండ్‌ఫుల్ సెషన్‌లలో { $count } కార్యకలాపాల పేజీలో కనిపించవు, ఎందుకంటే మీ జర్నల్‌లో ఆ భాగాలకు ఫాసెట్ లేదు.
-    }
+journal.window.stored.body.summary.activities.no.facet = { $quantity ->
+    [one] మీ జర్నల్‌లోని ఆ భాగానికి ఫాసెట్ లేనందున, 1 వ్యాయామం, నిద్ర రాత్రి లేదా మైండ్‌ఫుల్ సెషన్ కార్యకలాపాల వ్యూలో కనిపించదు.
+   *[other] మీ జర్నల్‌లోని ఆ భాగాలకు ఫాసెట్ లేనందున, వ్యాయామాలు, నిద్ర రాత్రులు, మైండ్‌ఫుల్ సెషన్‌లలో { $count } కార్యకలాపాల వ్యూలో కనిపించవు.
+}
 
 journal.window.stored.body.summary.activities.refreshed =
     { $quantity ->
@@ -4290,11 +4285,10 @@ journal.window.stored.body.summary.kept.facet =
 
 journal.window.stored.body.summary.kept.unfiled = కొన్ని ముందటి నమోదులు ఫాసెట్ లేకుండా ఉండిపోయాయి. మీ జర్నల్ అంతా చదవగల ఏజెంట్ మాత్రమే వాటిని చదవగలదు.
 
-journal.window.stored.body.summary.listed.moved =
-    { $quantity ->
-        [one] కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్న 1 నమోదు ఈ దిగుమతి ఫాసెట్‌కు తరలింది, { $facets } నుండి.
-       *[other] కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్న { $count } నమోదులు ఈ దిగుమతి ఫాసెట్‌కు తరలాయి, { $facets } నుండి.
-    }
+journal.window.stored.body.summary.listed.moved = { $quantity ->
+    [one] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు { $facets } ఫాసెట్‌ల నుండి ఈ దిగుమతి ఫాసెట్‌కు తరలింది.
+   *[other] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదులు { $facets } ఫాసెట్‌ల నుండి ఈ దిగుమతి ఫాసెట్‌కు తరలాయి.
+}
 
 journal.window.stored.body.summary.listed.over.none.none.shown =
     { $quantity ->
@@ -4486,11 +4480,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = కొన్న�
 
 journal.window.stored.body.summary.strava.facet.chosen = ఈ దిగుమతికి మీరు { $facet } ఫాసెట్ ఎంచుకున్నారు.
 
-journal.window.stored.body.summary.strava.facet.chosen.none = ఈ దిగుమతికి మీరు ఫాసెట్ ఎంచుకోలేదు: ఫాసెట్ లేని వ్యాయామం కార్యకలాపాల పేజీలో కనిపించదు, దాని నుండి వ్యక్తులూ, వస్తువులూ రావు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు దాన్ని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా దాన్ని చూపుతాయి.
+journal.window.stored.body.summary.strava.facet.chosen.none = ఈ దిగుమతికి మీరు ఫాసెట్ ఎంచుకోలేదు: ఫాసెట్ లేని వ్యాయామం కార్యకలాపాల వ్యూలో కనిపించదు, దాని నుండి వ్యక్తులు లేదా వస్తువులు రావు, కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు దాన్ని చూడలేవు. వెతుకులాట, శరీరం వ్యూ దాన్ని ఇంకా చూపుతాయి.
 
 journal.window.stored.body.summary.strava.facet.default = కొత్త వ్యాయామాలు { $facet } ఫాసెట్ కింద ఉంచబడతాయి, Strava దిగుమతులకు మీరు ఎంచుకున్నది అది.
 
-journal.window.stored.body.summary.strava.facet.unset = కొత్త వ్యాయామాలకు ఫాసెట్ లేదు, ఎందుకంటే ఈ దిగుమతికి ఏదీ ఎంచుకోలేదు, Strava దిగుమతులకు ఏదీ సెట్ కాలేదు, లేదా సెట్ చేసింది మ్యూట్ అయి ఉంది లేదా పోయింది: ఫాసెట్ లేని వ్యాయామం కార్యకలాపాల పేజీలో కనిపించదు, దాని నుండి వ్యక్తులూ, వస్తువులూ రావు, కొన్ని ఫాసెట్‌లకు పరిమితమైన ఏజెంట్‌లు దాన్ని చూడవు. సెర్చ్, శరీరం యాప్ ఇంకా దాన్ని చూపుతుంది.
+journal.window.stored.body.summary.strava.facet.unset = కొత్త వ్యాయామాలకు ఫాసెట్ లేదు, ఎందుకంటే ఈ దిగుమతికి ఏదీ ఎంచుకోలేదు, Strava దిగుమతులకు ఏదీ సెట్ కాలేదు, లేదా సెట్ చేసింది మ్యూట్ అయి ఉంది లేదా లేదు: ఫాసెట్ లేని వ్యాయామం కార్యకలాపాల వ్యూలో కనిపించదు, దాని నుండి వ్యక్తులు లేదా వస్తువులు రావు, కొన్ని ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌లు దాన్ని చూడలేవు. వెతుకులాట, శరీరం వ్యూ దాన్ని ఇంకా చూపుతాయి.
 
 journal.window.stored.body.summary.strava.filed =
     { $quantity ->
@@ -4512,17 +4506,15 @@ journal.window.stored.body.summary.strava.kept.filed =
        *[other] { $count } వ్యాయామాలు { $facet } కిందే ఉన్నాయి, అక్కడ అవి ఇప్పటికే దాఖలు అయి ఉన్నాయి.
     }
 
-journal.window.stored.body.summary.strava.kept.sensed =
-    { $quantity ->
-        [one] 1 వ్యాయామం అది ఉన్న చోటే ఉంచబడింది, ఎందుకంటే అది కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉంది.
-       *[other] { $count } వ్యాయామాలు అవి ఉన్న చోటే ఉంచబడ్డాయి, ఎందుకంటే అవి కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్నాయి.
-    }
+journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
+    [one] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్నందున 1 వ్యాయామాన్ని ఉన్న చోటే ఉంచాము.
+   *[other] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్నందున { $count } వ్యాయామాలను ఉన్న చోటే ఉంచాము.
+}
 
-journal.window.stored.body.summary.strava.kept.unreadable =
-    { $quantity ->
-        [one] 1 వ్యాయామం అది ఉన్న చోటే ఉంచబడింది, ఎందుకంటే దాని రోజున కార్యకలాపాల పేజీలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
-       *[other] { $count } వ్యాయామాలు అవి ఉన్న చోటే ఉంచబడ్డాయి, ఎందుకంటే వాటి రోజున కార్యకలాపాల పేజీలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
-    }
+journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
+    [one] దాని రోజున కార్యకలాపాల వ్యూలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది, అందువల్ల 1 వ్యాయామాన్ని ఉన్న చోటే ఉంచాము. మళ్ళీ దిగుమతి చేస్తే మరోసారి ప్రయత్నిస్తుంది.
+   *[other] వాటి రోజున కార్యకలాపాల వ్యూలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది, అందువల్ల { $count } వ్యాయామాలను ఉన్న చోటే ఉంచాము. మళ్ళీ దిగుమతి చేస్తే మరోసారి ప్రయత్నిస్తుంది.
+}
 
 journal.window.stored.body.summary.strava.listed.moved =
     { $quantity ->
@@ -4614,19 +4606,17 @@ journal.window.stored.body.summary.strava.names.waiting.window =
        *[other] ఈసారి { $count } వ్యాయామాల పదాలు చదవబడలేదు: మీ ప్రాసెసింగ్ విండోలో మీరు దిగుమతి చేసినప్పుడు అవి చదవబడతాయి.
     }
 
-journal.window.stored.body.summary.strava.records.no.facet =
-    { $quantity ->
-        [one] 1 వ్యాయామానికి ఫాసెట్ లేదు, కాబట్టి అది కార్యకలాపాల పేజీలో జాబితాలో లేదు.
-       *[other] { $count } వ్యాయామాలకు ఫాసెట్ లేదు, కాబట్టి అవి కార్యకలాపాల పేజీలో జాబితాలో లేవు.
-    }
+journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
+    [one] 1 వ్యాయామానికి ఫాసెట్ లేదు, కాబట్టి అది కార్యకలాపాల వ్యూలో జాబితాలో లేదు.
+   *[other] { $count } వ్యాయామాలకు ఫాసెట్ లేదు, కాబట్టి అవి కార్యకలాపాల వ్యూలో జాబితాలో లేవు.
+}
 
-journal.window.stored.body.summary.strava.records.refused = ఈసారి కొన్ని వ్యాయామాలు కార్యకలాపాల పేజీలో పెట్టలేకపోయాయి. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
+journal.window.stored.body.summary.strava.records.refused = ఈసారి ప్రతి వ్యాయామాన్ని కార్యకలాపాల వ్యూలో జాబితా చేయడం సాధ్యం కాలేదు. మళ్ళీ దిగుమతి చేస్తే మరోసారి ప్రయత్నిస్తుంది.
 
-journal.window.stored.body.summary.strava.records.written =
-    { $quantity ->
-        [one] 1 వ్యాయామం తన రోజు కోసం కార్యకలాపాల పేజీలో కొత్తగా జాబితా అయింది.
-       *[other] { $count } వ్యాయామాలు తమ రోజుల కోసం కార్యకలాపాల పేజీలో కొత్తగా జాబితా అయ్యాయి.
-    }
+journal.window.stored.body.summary.strava.records.written = { $quantity ->
+    [one] 1 వ్యాయామం దాని రోజు కోసం కార్యకలాపాల వ్యూలో కొత్తగా జాబితా అయింది.
+   *[other] { $count } వ్యాయామాలు వాటి రోజుల కోసం కార్యకలాపాల వ్యూలో కొత్తగా జాబితా అయ్యాయి.
+}
 
 journal.window.stored.body.summary.strava.replaced =
     { $quantity ->

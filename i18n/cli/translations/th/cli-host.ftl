@@ -820,7 +820,7 @@ journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
 
 journal.cli.doctor.service.absent = ไม่มีบริการ journal บนเครื่อง
 
-journal.cli.doctor.service.conflict.warning = แก้ปัญหาตามคำเตือนเรื่องโครงสร้างตัวควบคุมบน macOS ก่อนเปลี่ยนบริการ journal
+journal.cli.doctor.service.conflict.warning = แก้ไขคำเตือนเรื่องตัวควบคุมบน macos ที่ขัดแย้งกันก่อนเปลี่ยน journal ของคุณ
 
 journal.cli.doctor.service.crash.list = หยุดทำงานซ้ำ: { $services }
 

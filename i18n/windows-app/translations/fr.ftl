@@ -415,10 +415,10 @@ journal.windows.show.in.explorer = afficher dans l’Explorateur de fichiers
 journal.windows.signin.failed = lancement à l’ouverture de session échoué
 
 journal.windows.size.bytes = { $quantity ->
-        [one] { $quantity } octet
-        [many] { $quantity } d’octets
-       *[other] { $quantity } octets
-    }
+    [one] { $quantity } octet
+    [many] { $quantity } d’octets
+   *[other] { $quantity } octets
+}
 
 journal.windows.size.gb = { $value } Go
 
@@ -553,3 +553,24 @@ journal.windows.error.handoff.claimed = la configuration a déjà commencé dans
 journal.windows.error.handoff.dismiss = impossible de passer la configuration de l’app. quitte et rouvre l’app journal pour vérifier la configuration.
 journal.windows.location.handoff.choice = pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans les appareils.
 journal.windows.location.handoff.dismiss = passer la configuration de l’app
+
+journal.windows.error.cli.run.failed = impossible d’exécuter la commande journal. réessaie.
+journal.windows.error.folder.picker.failed = impossible d’ouvrir le sélecteur de dossiers. réessaie.
+journal.windows.error.journal.unexpected = ton journal n’a pas répondu comme prévu. réessaie.
+journal.windows.error.setup.continuation.unreadable = impossible de vérifier l’état de configuration de l’app, tu ne peux donc pas changer de journal pour l’instant. ferme puis rouvre l’app journal pour vérifier à nouveau. si le blocage persiste, contacte l’assistance.
+journal.windows.error.setup.start.failed = impossible de démarrer la configuration. réessaie.
+journal.windows.error.shell.open.failed = impossible d’ouvrir ce dossier.
+journal.windows.error.signin.open.failed = impossible d’ouvrir la liste d’ouverture de session. réessaie.
+journal.windows.error.signin.write.failed = impossible de modifier la liste d’ouverture de session. réessaie.
+journal.windows.error.terminal.open.failed = impossible d’ouvrir un terminal. réessaie.
+journal.windows.error.window.open.generic = l’app journal n’a pas pu ouvrir sa fenêtre. redémarre l’app journal et réessaie.
+journal.windows.network.load.failed = impossible de vérifier si ton journal est ouvert aux appareils sur ton réseau.
+journal.windows.setup.name.error.invalid = saisis ton nom en texte brut.
+journal.windows.setup.name.error.path = saisis un nom, pas un chemin de fichier.
+journal.windows.setup.name.error.placeholder = saisis le nom que tu utilises, pas un libellé générique. ton journal s’en sert pour te distinguer des autres personnes.
+journal.windows.setup.name.error.required = saisis le nom que tu veux que ton journal utilise.
+journal.windows.setup.name.help = ton journal l’utilise dans les résumés et les transcriptions, et pour reconnaître ta voix. tu peux le modifier à tout moment dans les paramètres.
+journal.windows.setup.name.label = ton nom
+journal.windows.setup.name.placeholder = prénom, ou nom d’usage
+journal.windows.updates.action.failed = impossible d’effectuer cette action de mise à jour. réessaie.
+journal.windows.updates.prefs.save.failed = impossible d’enregistrer tes paramètres de mise à jour. vérifie le fichier de paramètres de l’app et réessaie.

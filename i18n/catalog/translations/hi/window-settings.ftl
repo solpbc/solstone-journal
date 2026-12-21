@@ -1431,7 +1431,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = से
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = सेटिंग्स अभी इस्तेमाल में थीं, इसलिए सहेजी नहीं जा सकीं। थोड़ी देर में फिर कोशिश करें।
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = कुछ गड़बड़ हुई। फिर कोशिश करें। गड़बड़ी बनी रहे, तो सिस्टम की स्थिति का डैशबोर्ड देखें।
+journal.window.settings.http.detail.something.went.wrong.try.again.and = कुछ गड़बड़ी हुई। फिर कोशिश करें, और समस्या बनी रहे तो स्थिति देखें।
 
 journal.window.settings.http.detail.status = कुछ गड़बड़ी हुई। फिर कोशिश करें। यह समस्या बार-बार आए तो जर्नल की स्थिति देखें।
 
@@ -3839,7 +3839,7 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = इंपोर्ट के लिए सेवा के टोकन कॉन्फ़िगर करें। टोकन आपके जर्नल के कॉन्फ़िगरेशन में रखे जाते हैं।
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = तय करें कि इस पहलू के लिए किन गतिविधियों को देखा जाए।
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = चुनें कि कौन-सी गतिविधियाँ इस पहलू में आती हैं।
 
 journal.window.settings.visible.text.copied = कॉपी हो गया
 
@@ -4370,9 +4370,9 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 journal.window.sources.devices.scope.generic = उस डिवाइस पर solstone ऐप में बदलें कि क्या साझा किया जाए।
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-        [one] 1 डिवाइस पहले अपलोड की प्रतीक्षा में
-       *[other] { $count } डिवाइस पहले अपलोड की प्रतीक्षा में
-    }
+    [one] { $count } डिवाइस से अभी कुछ नहीं जुड़ा
+   *[other] { $count } डिवाइसों से अभी कुछ नहीं जुड़ा
+}
 
 journal.window.sources.discovery.device.active = { $devices } पर इस्तेमाल में
 
@@ -7829,3 +7829,81 @@ journal.window.atmosphere.withdraw.name.confirm.reversibility = @{ $handle } छ
 journal.window.atmosphere.withdraw.name.confirm.safe = आपकी जर्नल यादें, स्थायी ID, पोस्ट, मीडिया और Spaces वैसे ही बने रहते हैं। नाम छोड़ने से सेवा पोर्टल में कुछ नहीं बदलता।
 journal.window.atmosphere.withdraw.name.confirm.title = @{ $handle } हमेशा के लिए छोड़ दें?
 journal.window.atmosphere.withdraw.name.receipt = @{ $handle } को DNS से हटाकर हमेशा के लिए रिटायर कर दिया गया है। आपके सर्वर, जर्नल और सेवा पोर्टल की सेटिंग्स नहीं बदली गईं।
+
+journal.window.devices.inspect.aria = { $device } जाँचें
+journal.window.devices.security.update.needed = सुरक्षा अपडेट चाहिए
+journal.window.devices.security.version.running = { $installed } चल रहा है · { $fixed_in } या बाद के वर्शन पर अपडेट करें
+journal.window.devices.security.version.target = { $fixed_in } या बाद के वर्शन पर अपडेट करें
+journal.window.network.device.alerts.label = अलर्ट
+journal.window.network.device.alerts.manage = सेटिंग्स में प्रबंधित करें
+journal.window.network.device.alerts.registered = रजिस्टर है
+journal.window.network.device.back = नेटवर्क पर वापस जाएँ
+journal.window.network.device.delivery.attention = आपका जर्नल इस डिवाइस से आए अपलोड स्वीकार नहीं कर सका
+journal.window.network.device.delivery.attention.source = { $source }: आपका जर्नल इस डिवाइस से आए अपलोड स्वीकार नहीं कर सका
+journal.window.network.device.details.heading = विवरण
+journal.window.network.device.fact.paired = जोड़ी बनी
+journal.window.network.device.fact.type = प्रकार
+journal.window.network.device.forgetting = जोड़ी हटाई जा रही है…
+journal.window.network.device.label.saved = सहेजा गया।
+journal.window.network.device.label.saving = सहेजा जा रहा है…
+journal.window.network.device.name.heading = नाम
+journal.window.network.device.not.found = इस डिवाइस की अब आपके जर्नल के साथ जोड़ी नहीं बनी है।
+journal.window.network.device.remove.heading = अपने जर्नल से हटाएँ
+journal.window.network.device.security.body = { $device } पर solstone ऐप { $installed } पर चल रहा है, जिसमें एक सुरक्षा सुधार नहीं है। इसे { $fixed_in } या बाद के वर्शन पर अपडेट करें।
+journal.window.network.device.security.body.no.version = { $device } पर solstone ऐप में एक सुरक्षा सुधार नहीं है। इसे { $fixed_in } या बाद के वर्शन पर अपडेट करें।
+journal.window.network.device.security.recovery = { $kind ->
+    [mac] यह सूचना हटाने के लिए उस Mac पर solstone ऐप अपडेट करें।
+    [iphone] यह सूचना हटाने के लिए उस iPhone पर solstone ऐप अपडेट करें।
+    [ipad] यह सूचना हटाने के लिए उस iPad पर solstone ऐप अपडेट करें।
+    [phone] यह सूचना हटाने के लिए उस फ़ोन पर solstone ऐप अपडेट करें।
+    [tablet] यह सूचना हटाने के लिए उस टैबलेट पर solstone ऐप अपडेट करें।
+    [computer] यह सूचना हटाने के लिए उस कंप्यूटर पर solstone ऐप अपडेट करें।
+    [watch] यह सूचना हटाने के लिए उस घड़ी पर solstone ऐप अपडेट करें।
+   *[other] यह सूचना हटाने के लिए उस डिवाइस पर solstone ऐप अपडेट करें।
+}
+journal.window.network.device.sources.empty = इस डिवाइस से अभी तक कुछ भी साझा नहीं किया गया है।
+journal.window.network.device.sources.heading = इस डिवाइस से डेटा स्रोत
+journal.window.network.device.sources.open = डेटा स्रोत खोलें
+journal.window.network.reach.bar.closed = आपके नेटवर्क के दूसरे डिवाइसों के लिए बंद है
+journal.window.network.reach.bar.hosted = कहीं से भी कनेक्ट हो सकता है · निजी नेटवर्क
+journal.window.network.reach.bar.local = आपके अपने नेटवर्क पर कनेक्ट हो सकता है
+journal.window.network.reach.bar.settings = कनेक्शन सेटिंग्स
+journal.window.sources.bluesky.confirm.est.gloss = पुराना इतिहास सबसे नए से शुरू होकर चलता है और आज के जर्नल के काम को प्राथमिकता देता है। इसे स्थिति में रोका जा सकता है।
+journal.window.sources.bluesky.confirm.est.unknown.gloss = खाते का इतिहास पढ़ते समय आपका जर्नल खंड, दिन और विश्लेषण चरण गिनेगा। पुराना इतिहास आज के काम को प्राथमिकता देता है और इसे स्थिति में रोका जा सकता है।
+journal.window.sources.bluesky.err.storage = यह आपके जर्नल में सहेजा नहीं जा सका। जाँचें कि आपके जर्नल में खाली जगह है और फिर कोशिश करें।
+journal.window.sources.bluesky.row.action.choose = चुनें कि क्या अंदर आए
+journal.window.sources.bluesky.row.setting.up = { $account } के रूप में साइन इन हैं। कुछ भी सहेजे जाने से पहले चुनें कि क्या अंदर आए।
+journal.window.sources.email.choose.estimate.gloss2 = आज की गतिविधि के बाद पुराने ईमेल की प्रोसेसिंग होती है, सबसे नए से शुरू करके। इसे किसी भी समय स्थिति में रोका या फिर शुरू किया जा सकता है।
+journal.window.sources.folders.photos.estimate.gloss.two = हाल के दिनों के बाद पुराने दिनों की प्रोसेसिंग होती है, सबसे नए से शुरू करके। पुराने इतिहास को किसी भी समय स्थिति में रोका या फिर शुरू किया जा सकता है।
+journal.window.sources.lunchmoney.back = खाते बदलें
+journal.window.sources.lunchmoney.backfill.incomplete = पहले का इतिहास अब भी अंदर आने की प्रतीक्षा में है। अगली जाँच पर आपका जर्नल वहीं से शुरू करेगा जहाँ रुका था, या आप अभी जाँच सकते हैं।
+journal.window.sources.lunchmoney.developers.link = Lunch Money में डेवलपर पेज खोलें
+journal.window.sources.lunchmoney.error.expired = इस सेटअप सत्र की समय सीमा पूरी हो गई। जारी रखने के लिए अपना टोकन फिर डालें।
+journal.window.sources.lunchmoney.error.timeout = Lunch Money से जवाब आने में बहुत देर लग गई। थोड़ी देर में फिर कोशिश करें।
+journal.window.sources.lunchmoney.estimate.approx = बड़े बजट के नमूने पर आधारित मोटा अनुमान।
+journal.window.sources.lunchmoney.estimate.count = { $quantity ->
+    [one] { $count } लेन-देन
+   *[other] { $count } लेन-देन
+}
+journal.window.sources.lunchmoney.estimate.gloss = आज की गतिविधि के बाद पुराने लेन-देन की प्रोसेसिंग होती है, सबसे नए से शुरू करके। किसी भी समय पुराना इतिहास रोकने या फिर शुरू करने के लिए देखें:
+journal.window.sources.lunchmoney.estimate.gloss.plain = आज की गतिविधि के बाद पुराने लेन-देन की प्रोसेसिंग होती है, सबसे नए से शुरू करके। पुराने इतिहास को किसी भी समय स्थिति में रोका या फिर शुरू किया जा सकता है।
+journal.window.sources.lunchmoney.estimate.span = { $quantity ->
+    [one] { $count } लेन-देन ({ $oldest } से { $newest })
+   *[other] { $count } लेन-देन ({ $oldest } से { $newest })
+}
+journal.window.sources.lunchmoney.estimate.unknown = यह बजट इतना बड़ा है कि आपका जर्नल नमूने से इस चुनाव का अनुमान नहीं लगा सका। आप फिर भी सिंक शुरू कर सकते हैं, और आपका जर्नल सबसे नए से शुरू करके इतिहास अंदर लाएगा।
+journal.window.sources.lunchmoney.estimate.zero = इन खातों से अंदर लाने के लिए कुछ नया नहीं है।
+journal.window.sources.lunchmoney.estimating = चुने गए खातों की जाँच जारी है…
+journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
+    [one] { $year } की जाँच जारी है… अब तक मिले लेन-देन: { $count }
+   *[other] { $year } की जाँच जारी है… अब तक मिले लेन-देन: { $count }
+}
+journal.window.sources.lunchmoney.inactive = निष्क्रिय
+journal.window.sources.lunchmoney.syncing = लेन-देन लाए जा रहे हैं…
+journal.window.sources.lunchmoney.syncing.checking = हाल के बदलावों की जाँच जारी है…
+journal.window.sources.lunchmoney.syncing.year = { $quantity ->
+    [one] { $year } लाया जा रहा है (अब तक { $count } लेन-देन)…
+   *[other] { $year } लाया जा रहा है (अब तक { $count } लेन-देन)…
+}
+journal.window.sources.photos.estimate.gloss2 = हाल के दिनों के बाद पुराने दिनों की प्रोसेसिंग होती है, सबसे नए से शुरू करके। पुराने इतिहास को किसी भी समय स्थिति में रोका या फिर शुरू किया जा सकता है।
+journal.window.sources.source.or.date.unit.label.other = अन्य डेटा स्रोत

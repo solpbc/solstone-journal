@@ -140,7 +140,7 @@ journal.window.network.accessible.name.devices = Geräte
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = wie deine Geräte dein Journal erreichen
 
-journal.window.network.address.home.address.hostname.unsupported = dafür ist eine IP-Adresse nötig — um dein Journal von überall über den Namen zu erreichen, schalte dein privates Netzwerk ein.
+journal.window.network.address.home.address.hostname.unsupported = dafür ist eine IP-Adresse nötig. um dein Journal von überall über den Namen zu erreichen, schalte dein privates Netzwerk ein.
 
 journal.window.network.address.home.invalid.port = verwende die Adresse, unter der dein Journal erreichbar ist, mit Port { $port }: entweder eine in deinem eigenen Netzwerk, wie 192.168.1.44:{ $port }, oder eine öffentliche Adresse, die du exportiert hast.
 
@@ -330,7 +330,7 @@ journal.window.network.expired.button = dieser Code ist abgelaufen. zeig einen n
 
 journal.window.network.field.label.your.name.for.this.device = dein Name für dieses Gerät
 
-journal.window.network.heading.can.t.reach.pairing.service = Kopplungsdienst nicht erreichbar
+journal.window.network.heading.can.t.reach.pairing.service = dein Journal ist gerade nicht erreichbar
 
 journal.window.network.heading.couldn.t.load.network = Netzwerk konnte nicht geladen werden
 
@@ -362,7 +362,7 @@ journal.window.network.local.network.failed = es ließ sich nicht ändern, ob de
 
 journal.window.network.local.network.firewall.blocked = Windows hindert Geräte in deinem Netzwerk daran, dein Journal zu erreichen.
 
-journal.window.network.local.network.firewall.blocked.note = Windows hat eine eingehende Sperrregel für journal, die nach "Abbrechen" bestehen bleiben kann. jemand mit Administratorrechten muss { $windowsRules } öffnen, die Sperrregeln für { $executable } dieses Journals entfernen und journal dann in der Firewall zulassen. lade danach die Seite neu.
+journal.window.network.local.network.firewall.blocked.note = Windows hat eine eingehende Sperrregel für journal, die nach "Abbrechen" bestehen bleiben kann. jemand mit Administratorrechten muss { $windowsRules } öffnen, die Sperrregeln für { $executable } dieses Journals entfernen und journal dann in der Firewall zulassen. lade danach diese Ansicht neu.
 
 journal.window.network.local.network.firewall.note = wenn Windows nicht gefragt hat und ein Gerät dein Journal immer noch nicht erreichen kann, blockiert eine frühere Auswahl in Windows vielleicht journal. jemand mit Administratorrechten kann journal in { $windowsSecurity } unter { $windowsPath } erlauben.
 
@@ -410,7 +410,7 @@ journal.window.network.mode.hosted.setup.note = das Relay leitet nur verschlüss
 
 journal.window.network.notice.pair.body = wenn du es nicht gekoppelt hast, entkopple es in der App "Netzwerk".
 
-journal.window.network.offered.busy = Der Dienstvorgang läuft schon. Versuch es in einem Moment noch einmal.
+journal.window.network.offered.busy = der Dienstvorgang läuft schon. versuch es in einem Moment noch einmal.
 
 journal.window.network.operation.busy = Vorgang läuft schon
 
@@ -688,7 +688,7 @@ journal.window.network.window.state.text.app.version = App-Version
 
 journal.window.network.window.state.text.device.type = Gerätetyp
 
-journal.window.network.window.state.text.failed.to.unpair = Das Entkoppeln ist nicht gelungen
+journal.window.network.window.state.text.failed.to.unpair = dieses Gerät konnte nicht entkoppelt werden
 
 journal.window.network.window.state.text.nothing.yet = noch nichts
 
@@ -2102,7 +2102,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = die Ko
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = die Einstellungen waren belegt und ließen sich gerade nicht speichern. versuch es gleich noch einmal.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = da ist etwas schiefgelaufen. versuch es erneut. prüfe bei weiteren Problemen den Zustand.
+journal.window.settings.http.detail.something.went.wrong.try.again.and = da ist etwas schiefgelaufen. versuch es noch einmal, und falls es bleibt, prüfe Zustand.
 
 journal.window.settings.http.detail.status = etwas ist schiefgegangen. Versuch es erneut. Wenn es wieder passiert, prüfe den Status deines Journals.
 
@@ -4405,7 +4405,7 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = Dienst-Token für Importe konfigurieren. Token werden in der Konfiguration deines Journals gespeichert.
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = lege fest, welche Aktivitäten für diese Facette erfasst werden.
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = wähle aus, welche Aktivitäten zu dieser Facette gehören.
 
 journal.window.settings.visible.text.copied = kopiert
 
@@ -4936,9 +4936,9 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 journal.window.sources.devices.scope.generic = ändere in der solstone-App auf dem Gerät, was geteilt wird.
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-        [one] 1 Gerät wartet auf das erste Hochladen
-       *[other] { $count } Geräte warten auf das erste Hochladen
-    }
+    [one] 1 Gerät, von dem noch nichts hinzugefügt wurde
+   *[other] { $count } Geräte, von denen noch nichts hinzugefügt wurde
+}
 
 journal.window.sources.discovery.device.active = verwendet auf { $devices }
 
@@ -8442,3 +8442,81 @@ journal.window.atmosphere.withdraw.name.confirm.reversibility = @{ $handle } auf
 journal.window.atmosphere.withdraw.name.confirm.safe = deine Journal-Erinnerungen, dauerhafte ID, Beiträge, Medien und Spaces bleiben unberührt. einen Namen aufzugeben ändert nichts im Diensteportal.
 journal.window.atmosphere.withdraw.name.confirm.title = @{ $handle } dauerhaft aufgeben?
 journal.window.atmosphere.withdraw.name.receipt = @{ $handle } wurde aus dem DNS entfernt und dauerhaft stillgelegt. deine Server-, Journal- und Diensteportal-Einstellungen wurden nicht geändert.
+
+journal.window.devices.inspect.aria = { $device } ansehen
+journal.window.devices.security.update.needed = Sicherheitsupdate nötig
+journal.window.devices.security.version.running = läuft mit { $installed } · auf { $fixed_in } oder neuer aktualisieren
+journal.window.devices.security.version.target = auf { $fixed_in } oder neuer aktualisieren
+journal.window.network.device.alerts.label = Hinweise
+journal.window.network.device.alerts.manage = in den Einstellungen verwalten
+journal.window.network.device.alerts.registered = registriert
+journal.window.network.device.back = zurück zu Netzwerk
+journal.window.network.device.delivery.attention = dein Journal konnte keine Uploads von diesem Gerät annehmen
+journal.window.network.device.delivery.attention.source = { $source }: dein Journal konnte keine Uploads von diesem Gerät annehmen
+journal.window.network.device.details.heading = Details
+journal.window.network.device.fact.paired = gekoppelt
+journal.window.network.device.fact.type = Typ
+journal.window.network.device.forgetting = wird vergessen…
+journal.window.network.device.label.saved = gespeichert.
+journal.window.network.device.label.saving = wird gespeichert…
+journal.window.network.device.name.heading = Name
+journal.window.network.device.not.found = dieses Gerät ist nicht mehr mit deinem Journal gekoppelt.
+journal.window.network.device.remove.heading = aus deinem Journal entfernen
+journal.window.network.device.security.body = die solstone-App auf { $device } läuft mit { $installed }, ihr fehlt ein Sicherheitsfix. aktualisiere sie auf { $fixed_in } oder neuer.
+journal.window.network.device.security.body.no.version = der solstone-App auf { $device } fehlt ein Sicherheitsfix. aktualisiere sie auf { $fixed_in } oder neuer.
+journal.window.network.device.security.recovery = { $kind ->
+    [mac] aktualisiere die solstone-App auf diesem Mac, um diesen Hinweis zu entfernen.
+    [iphone] aktualisiere die solstone-App auf diesem iPhone, um diesen Hinweis zu entfernen.
+    [ipad] aktualisiere die solstone-App auf diesem iPad, um diesen Hinweis zu entfernen.
+    [phone] aktualisiere die solstone-App auf diesem Telefon, um diesen Hinweis zu entfernen.
+    [tablet] aktualisiere die solstone-App auf diesem Tablet, um diesen Hinweis zu entfernen.
+    [computer] aktualisiere die solstone-App auf diesem Computer, um diesen Hinweis zu entfernen.
+    [watch] aktualisiere die solstone-App auf dieser Uhr, um diesen Hinweis zu entfernen.
+   *[other] aktualisiere die solstone-App auf diesem Gerät, um diesen Hinweis zu entfernen.
+}
+journal.window.network.device.sources.empty = von diesem Gerät wurde noch nichts geteilt.
+journal.window.network.device.sources.heading = Quellen von diesem Gerät
+journal.window.network.device.sources.open = Quellen öffnen
+journal.window.network.reach.bar.closed = für andere Geräte in deinem Netzwerk geschlossen
+journal.window.network.reach.bar.hosted = von überall erreichbar · privates Netzwerk
+journal.window.network.reach.bar.local = in deinem eigenen Netzwerk erreichbar
+journal.window.network.reach.bar.settings = Verbindungseinstellungen
+journal.window.sources.bluesky.confirm.est.gloss = älterer Verlauf wird von neu nach alt verarbeitet und lässt der heutigen Journal-Arbeit den Vortritt. du kannst ihn unter Zustand pausieren.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = dein Journal zählt Segmente, Tage und Gedanken, während es den Verlauf des Kontos liest. älterer Verlauf lässt der heutigen Arbeit den Vortritt und kann unter Zustand pausiert werden.
+journal.window.sources.bluesky.err.storage = das konnte nicht in deinem Journal gespeichert werden. prüfe, ob dein Journal freien Speicherplatz hat, und versuch es noch einmal.
+journal.window.sources.bluesky.row.action.choose = auswählen, was hereinkommt
+journal.window.sources.bluesky.row.setting.up = angemeldet als { $account }. wähle aus, was hereinkommt, bevor etwas gespeichert wird.
+journal.window.sources.email.choose.estimate.gloss2 = ältere E-Mails werden von neu nach alt hinter der heutigen Aktivität verarbeitet. du kannst sie jederzeit unter Zustand pausieren oder fortsetzen.
+journal.window.sources.folders.photos.estimate.gloss.two = ältere Tage werden von neu nach alt hinter den letzten Tagen verarbeitet. älteren Verlauf kannst du jederzeit unter Zustand pausieren oder fortsetzen.
+journal.window.sources.lunchmoney.back = Konten ändern
+journal.window.sources.lunchmoney.backfill.incomplete = älterer Verlauf wartet noch darauf, hereingenommen zu werden. dein Journal macht bei der nächsten Prüfung dort weiter, wo es aufgehört hat, oder du kannst jetzt prüfen.
+journal.window.sources.lunchmoney.developers.link = Entwicklerseite in Lunch Money öffnen
+journal.window.sources.lunchmoney.error.expired = für diese Einrichtungssitzung ist die Zeit abgelaufen. gib dein Token erneut ein, um fortzufahren.
+journal.window.sources.lunchmoney.error.timeout = Lunch Money hat zu lange für eine Antwort gebraucht. versuch es in einem Moment noch einmal.
+journal.window.sources.lunchmoney.estimate.approx = grobe Schätzung anhand einer Stichprobe eines großen Budgets.
+journal.window.sources.lunchmoney.estimate.count = { $quantity ->
+    [one] 1 Transaktion
+   *[other] { $count } Transaktionen
+}
+journal.window.sources.lunchmoney.estimate.gloss = ältere Transaktionen werden von neu nach alt hinter der heutigen Aktivität verarbeitet. älteren Verlauf kannst du jederzeit pausieren oder fortsetzen unter
+journal.window.sources.lunchmoney.estimate.gloss.plain = ältere Transaktionen werden von neu nach alt hinter der heutigen Aktivität verarbeitet. älteren Verlauf kannst du jederzeit unter Zustand pausieren oder fortsetzen.
+journal.window.sources.lunchmoney.estimate.span = { $quantity ->
+    [one] 1 Transaktion ({ $oldest } bis { $newest })
+   *[other] { $count } Transaktionen ({ $oldest } bis { $newest })
+}
+journal.window.sources.lunchmoney.estimate.unknown = dieses Budget ist so groß, dass dein Journal diese Auswahl nicht anhand einer Stichprobe schätzen konnte. du kannst den Abgleich trotzdem starten, und dein Journal holt den Verlauf von neu nach alt herein.
+journal.window.sources.lunchmoney.estimate.zero = aus diesen Konten gibt es nichts Neues hereinzuholen.
+journal.window.sources.lunchmoney.estimating = ausgewählte Konten werden geprüft...
+journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
+    [one] { $year } wird geprüft... bisher 1 Transaktion gefunden
+   *[other] { $year } wird geprüft... bisher { $count } Transaktionen gefunden
+}
+journal.window.sources.lunchmoney.inactive = inaktiv
+journal.window.sources.lunchmoney.syncing = Transaktionen werden hereingeholt...
+journal.window.sources.lunchmoney.syncing.checking = es wird nach aktuellen Änderungen gesucht...
+journal.window.sources.lunchmoney.syncing.year = { $quantity ->
+    [one] { $year } wird hereingeholt (bisher 1 Transaktion)...
+   *[other] { $year } wird hereingeholt (bisher { $count } Transaktionen)...
+}
+journal.window.sources.photos.estimate.gloss2 = ältere Tage werden von neu nach alt hinter den letzten Tagen verarbeitet. älteren Verlauf kannst du jederzeit unter Zustand pausieren oder fortsetzen.
+journal.window.sources.source.or.date.unit.label.other = andere Quellen

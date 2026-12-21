@@ -830,7 +830,7 @@ journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
 
 journal.cli.doctor.service.absent = 没有本机 journal 服务
 
-journal.cli.doctor.service.conflict.warning = 在更改 journal 服务之前，先解决 macOS 监督进程拓扑警告
+journal.cli.doctor.service.conflict.warning = 在更改你的 journal 前，先解决 macos 监督进程冲突警告
 
 journal.cli.doctor.service.crash.list = 崩溃循环：{ $services }
 

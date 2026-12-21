@@ -69,7 +69,7 @@ journal.mac.devices.model.never.connected = mai connesso
 
 journal.mac.devices.model.status = stato { $status }
 
-journal.mac.devices.not.ready.body = termina la configurazione iniziale del tuo diario, poi riprova.
+journal.mac.devices.not.ready.body = non è stato possibile caricare i tuoi dispositivi in questo momento. riprova tra poco.
 
 journal.mac.devices.not.ready.title = i dispositivi non sono pronti
 
@@ -492,3 +492,13 @@ journal.mac.setup.handoff.dismiss = salta la configurazione iniziale dell'app
 journal.mac.setup.handoff.dismiss.failed = non è stato possibile saltare la configurazione iniziale dell'app. esci dall'app del diario e riaprila per controllare la configurazione iniziale.
 journal.mac.setup.handoff.later = puoi abbinare l'app di { $product } più tardi in dispositivi.
 journal.mac.setup.handoff.locked = completa la configurazione iniziale nell'app di { $product } prima di cambiare diario.
+
+journal.mac.admin.terminal.failure.body = non è stato possibile aprire Terminale. riprova.
+journal.mac.admin.terminal.failure.terminal.missing = non è stato possibile trovare Terminale su questo mac.
+journal.mac.devices.network.home = questo mac
+journal.mac.devices.network.local = rete locale
+journal.mac.setup.name.error.invalid = inserisci il tuo nome come testo semplice.
+journal.mac.setup.name.error.required = inserisci il nome che vuoi che usi il tuo diario.
+journal.mac.setup.name.help = il tuo diario lo usa nei riepiloghi e nelle trascrizioni, e per capire qual è la tua voce. puoi cambiarlo in qualsiasi momento nelle impostazioni.
+journal.mac.setup.name.label = il tuo nome
+journal.mac.setup.name.placeholder = nome, o come preferisci che ti chiamino

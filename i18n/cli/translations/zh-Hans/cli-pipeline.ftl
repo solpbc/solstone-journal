@@ -965,16 +965,16 @@ journal.cli.importer.body.facet.ask.make.body = 为你的体能训练、睡眠�
 journal.cli.importer.body.facet.ask.unmute = 你的身体分面已静音。为你的体能训练、睡眠和其他身体数据取消静音？
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-   *[other] 如果回答“是”，最多可能会从 { $from } 移动 { $count } 条已列在活动页上的记录。
-    }
+   *[other] 如果回答“是”，最多可能会从 { $from } 移动 { $count } 条已列在活动视图上的记录。
+}
 
 journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] 如果回答“是”，会从 { $from } 移动 { $count } 次已归档的体能训练。
     }
 
-journal.cli.importer.body.facet.no.means.body = 如果你选否，新的体能训练和睡眠不会列在活动页上，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.cli.importer.body.facet.no.means.body = 如果你选否，新的体能训练和睡眠不会列在活动视图上，仅限某些分面的智能体也看不到它们。搜索和身体视图仍会显示它们。
 
-journal.cli.importer.body.facet.no.means.strava = 如果你选否，新的体能训练不会列在活动页上，也不会从中识别出人物或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.cli.importer.body.facet.no.means.strava = 如果你选否，新的体能训练不会列在活动视图上，也不会从中识别出人物或事物，仅限某些分面的智能体也看不到它们。搜索和身体视图仍会显示它们。
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -1443,8 +1443,8 @@ journal.cli.importer.registry.summary.pdf = 已导入 { $documents }
 journal.cli.importer.registry.unconfirmed = { $source } 导入已保存到你的 journal，但无法确认这些条目可以搜索；再运行一次
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-    *[other] 活动页上已列出的 { $count } 次体能训练会从 { $from } 移到这次导入的分面
-    }
+   *[other] 已列在活动视图上的 { $count } 次体能训练会从 { $from } 移到这次导入的分面
+}
 
 journal.cli.importer.size.recordings.across = { $recordings }，跨 { $days }
 

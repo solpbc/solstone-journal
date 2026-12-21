@@ -1277,7 +1277,7 @@ journal.window.export.disambig.backup = အရန်သိမ်းခြင်�
 
 journal.window.export.disambig.export = ထုတ်ယူခြင်း — ဤဂျာနယ်၏ တစ်ကြိမ်သုံး သယ်ယူနိုင်သည့် ZIP ဖိုင်။ ဆက်တင်များနှင့် အထောက်အထားများ ပါသည်။
 
-journal.window.export.disambig.merge = ပေါင်းစည်းခြင်း — အခြားဂျာနယ်မှ ရက်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများနှင့် ထည့်သွင်းမှုများကို ဤဂျာနယ်ထဲ ပေါင်းထည့်ပါ။ ဤဂျာနယ်၏ ဆက်တင်များနှင့် ချိတ်ဆက်မှုများ မပြောင်းပါ။ ထည့်သွင်းမှုစာမျက်နှာတွင် စတင်ပါ။
+journal.window.export.disambig.merge = ပေါင်းစည်း : အခြားဂျာနယ်မှ ရက်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများနှင့် ထည့်သွင်းမှုများကို ဤဂျာနယ်၏ ဆက်တင်များနှင့် ချိတ်ဆက်မှုများကို မပြောင်းဘဲ ဤဂျာနယ်ထဲသို့ ပေါင်းထည့်သည်။ ထည့်သွင်းမှု စာမျက်နှာတွင် စတင်ပါ။
 
 journal.window.export.disambig.summary = ထုတ်ယူမည်လား၊ အရန်သိမ်းမည်လား၊ ပေါင်းစည်းမည်လား။
 
@@ -1591,7 +1591,7 @@ journal.window.handoff.spl.outcome.guidance.malformed = ဝန်ဆောင်
 
 journal.window.handoff.spl.outcome.guidance.network.error = ဝန်ဆောင်မှုကို ချိတ်ဆက်၍ မရပါ။ ကွန်ရက် ချိတ်ဆက်နိုင်မနိုင် စစ်ပြီး ထပ်စမ်းပါ။
 
-journal.window.handoff.spl.outcome.guidance.pending = တောင်းဆိုမှု ပြီးသည်အထိ အတည်ပြုစာမျက်နှာကို ဖွင့်ထားပါ။
+journal.window.handoff.spl.outcome.guidance.pending = တောင်းဆိုချက် ပြီးဆုံးနေစဉ် ခွင့်ပြုချက် စာမျက်နှာကို ဖွင့်ထားပါ။
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = ဤဂျာနယ်ကို အခြားအထောက်အထားဖြင့် ပြင်ဆင်ထားပြီး ဖြစ်သည်။ ပြန်သတ်မှတ်ရန် အကူအညီဌာနကို ဆက်သွယ်ပြီး ထပ်စမ်းပါ။
 
@@ -1599,7 +1599,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = ဤဂ�
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = သီးသန့်ကွန်ရက် ဝန်ဆောင်မှုကို ယခု မသုံးနိုင်ပါ။ ခဏနေ ထပ်စမ်းပါ။
 
-journal.window.handoff.spl.outcome.guidance.revoked = သဘောတူခွင့်ပြုချက် မရပါ။ အဆင်သင့်ဖြစ်လျှင် ဖွင့်သုံးခြင်းကို အစမှ ပြန်စပါ။
+journal.window.handoff.spl.outcome.guidance.revoked = သဘောတူခွင့်ပြုချက် မပေးခဲ့ပါ။ အဆင်သင့်ဖြစ်လျှင် ကနဦး စီစဉ်သတ်မှတ်မှုအသစ် စတင်ပါ။
 
 journal.window.handoff.spl.private.link.already.enabled.detail = သီးသန့်ကွန်ရက်ကို ဖွင့်ထားပြီး ဖြစ်သည်
 
@@ -1645,11 +1645,11 @@ journal.window.import.body.facet.apple.ask.named = ကိုယ်လက်လ�
 
 journal.window.import.body.facet.apple.ask.unmute = ခန္ဓာကိုယ်ကဏ္ဍကို ရပ်နားထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် ပြန်ဖွင့်မည်လား။
 
-journal.window.import.body.facet.apple.files.named = ဤထုတ်ယူထားသည့်ဖိုင်ထဲရှိ အားလုံးကို { $facet_name } အောက်တွင် သိမ်းမည်။ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသား အချက်အလက်များလည်း ပါသည်။ ထိုအထဲမှ အများဆုံး မည်မျှ ရွှေ့နိုင်သည်ကို အစမ်းကြည့်ရာတွင် ပြထားသည်။
+journal.window.import.body.facet.apple.files.named = ဤထုတ်ယူဖိုင်ထဲရှိ အားလုံးကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် ရှိပြီးသားများ အပါအဝင် { $facet_name } အောက်တွင် စာရင်းသွင်းထားမည်။ ထိုအထဲမှ အများဆုံး မည်မျှ ရွှေ့နိုင်သည်ကို အစမ်းကြည့်ချက်တွင် ဖော်ပြထားသည်။
 
-journal.window.import.body.facet.apple.no.means = ခွင့်မပြုပါက ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များနှင့် အိပ်စက်မှုအသစ်များကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြသလို အချို့ကဏ္ဍများကိုသာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်မြင်ရမည်။
+journal.window.import.body.facet.apple.no.means = ငြင်းပယ်ပါက ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များနှင့် အိပ်စက်မှုအသစ်များကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြသလို အချို့ကဏ္ဍများသာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ် စာမျက်နှာတွင် ဆက်မြင်ရမည်။
 
-journal.window.import.body.facet.apple.none.hint = ဤထည့်သွင်းမှုမှ ကိုယ်လက်လေ့ကျင့်ခန်းနှင့် အိပ်စက်မှုအသစ်များကို လုပ်ဆောင်ချက်များတွင် မပြပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+journal.window.import.body.facet.apple.none.hint = ဤထည့်သွင်းမှုမှ ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များနှင့် အိပ်စက်မှုအသစ်များကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြသလို အချို့ကဏ္ဍများသာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ် စာမျက်နှာတွင် ဆက်မြင်ရမည်။
 
 journal.window.import.body.facet.shared.answer.failed = အဖြေကို မသိမ်းနိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
 
@@ -1659,15 +1659,15 @@ journal.window.import.body.facet.shared.ask.named = ကိုယ်လက်လ�
 
 journal.window.import.body.facet.shared.ask.unmute = ခန္ဓာကိုယ်ကဏ္ဍကို ရပ်နားထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်းများအတွက် ပြန်ဖွင့်မည်လား။
 
-journal.window.import.body.facet.shared.files.named = ဤဒေါင်းလုဒ်ထဲရှိ ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို { $facet_name } အောက်တွင် သိမ်းမည်။ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသားများလည်း ပါသည်။ ထိုအထဲမှ မည်မျှ ရွှေ့မည်ကို အစမ်းကြည့်ရာတွင် ပြထားသည်။
+journal.window.import.body.facet.shared.files.named = ဤဒေါင်းလုဒ်ထဲရှိ ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် ရှိပြီးသားများ အပါအဝင် { $facet_name } အောက်တွင် စာရင်းသွင်းထားမည်။ ထိုအထဲမှ မည်မျှ ရွှေ့မည်ကို အစမ်းကြည့်ချက်တွင် ဖော်ပြထားသည်။
 
 journal.window.import.body.facet.shared.heading = ကဏ္ဍ
 
 journal.window.import.body.facet.shared.no = မလုပ်ပါ
 
-journal.window.import.body.facet.shared.no.means = ခွင့်မပြုပါက ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြပါ။ ၎င်းတို့မှ လူများ သို့မဟုတ် အရာများကို မထုတ်ယူသလို အချို့ကဏ္ဍများကိုသာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်မြင်ရမည်။
+journal.window.import.body.facet.shared.no.means = ငြင်းပယ်ပါက ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြပါ။ ၎င်းတို့မှ လူများ သို့မဟုတ် အရာများ မထွက်လာသလို အချို့ကဏ္ဍများသာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ် စာမျက်နှာတွင် ဆက်မြင်ရမည်။
 
-journal.window.import.body.facet.shared.none.hint = ဤထည့်သွင်းမှုမှ ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များကို လုပ်ဆောင်ချက်များတွင် မပြပါ။ ၎င်းတို့မှ လူများ၊ အရာများကို မထုတ်ယူပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များ မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+journal.window.import.body.facet.shared.none.hint = ဤထည့်သွင်းမှုမှ ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြပါ။ ၎င်းတို့မှ လူများ သို့မဟုတ် အရာများ မထွက်လာသလို အချို့ကဏ္ဍများသာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ် စာမျက်နှာတွင် ဆက်မြင်ရမည်။
 
 journal.window.import.body.facet.shared.none.option = ကဏ္ဍ မထားပါ
 
@@ -2242,7 +2242,7 @@ journal.window.import.guide.apple.health.line11 = မထည့်သွင်း
 
 journal.window.import.guide.apple.health.line13 = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှု၊ သတိကပ် လေ့ကျင့်ချိန်၊ နှလုံးခုန်နှုန်းနှင့် အခြားတိုင်းတာချက်များ၊ ခြေလှမ်း၊ အကွာအဝေး စသည့် နေ့စဉ်စုစုပေါင်းများ၊ အစားအစာ၊ ရောဂါလက္ခဏာ စသည့် မှတ်တမ်းများကို ဖတ်သည်။ အခြားအရာအားလုံးကို ချန်ထားပြီး ကျော်သွားသည့် အခြားမှတ်တမ်းအမျိုးအစားများကို အနှစ်ချုပ်တွင် ဖော်ပြသည်။ ဂျာနယ်ဖိုင်တွဲတွင် သိမ်း၍ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ပါသွားမည်။ ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူတွင်လည်း ပါမည်။ ထုတ်ယူထားသည့်ဖိုင်ကို ထည့်သွင်းပြီးနောက် မသိမ်းပါ။
 
-journal.window.import.guide.apple.health.line15 = ယခင်ဖိုင်ကို ထပ်ထည့်သွင်းလျှင် ဖျက်ထားသည်များသာ ပြန်ပါမည်။ ဖိုင်အသစ်ထည့်လျှင် အသစ်များပါ ထပ်ဝင်မည်။ ခန္ဓာကိုယ်စာမျက်နှာတွင် ဖျောက်ထားသည့် ရက်များ ဆက်ဖျောက်ထားမည်။
+journal.window.import.guide.apple.health.line15 = တူညီသည့် ထုတ်ယူဖိုင်ကို ထပ်ထည့်သွင်းပါက ဖျက်ထားသည်များကိုသာ ပြန်ပါလာမည်။ အသစ်ထွက်သည့် ထုတ်ယူဖိုင်သည် အသစ်များကိုပါ ထပ်ထည့်သည်။ ခန္ဓာကိုယ် စာမျက်နှာတွင် ဖျောက်ထားသည့် ရက်သည် ဆက်လက် ဖျောက်ထားမည်။
 
 journal.window.import.guide.apple.health.line3 = iphone တွင် { $slot1 } အက်ပ်ကို ဖွင့်ပါ
 
@@ -2264,11 +2264,11 @@ journal.window.import.guide.apple.journal.line3 = iphone သို့မဟု�
 
 journal.window.import.guide.apple.journal.line4 = mac တွင် { $slot1 } ကို ဖွင့်ပါ၊ { $slot2 } ကို ရွေးပြီး { $slot3 } ဖိုင်တွဲကို သိမ်းပါ။
 
-journal.window.import.guide.apple.journal.line5 = ဤနေရာတွင် တင်ရန် { $slot1 } ဖိုင်တွဲကို .zip ချုံ့ပါ၊ သို့မဟုတ် mac ရှိ solstone အက်ပ်တွင် ဖိုင်တွဲ ရွေးပါ သို့မဟုတ် ဆွဲချပါ။
+journal.window.import.guide.apple.journal.line5 = ဤနေရာတွင် အပ်လုဒ်လုပ်ရန် { $slot1 } ဖိုင်တွဲကို .zip အဖြစ် ချုံ့ပါ၊ သို့မဟုတ် သင့် iphone၊ ipad သို့မဟုတ် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲကို ထည့်သွင်းပါ။
 
 journal.window.import.guide.apple.journal.line7 = မထည့်သွင်းမီ
 
-journal.window.import.guide.apple.journal.line9 = ဤထည့်သွင်းမှုသည် မှတ်တမ်းများ၊ မေးခွန်းများ၊ စိတ်ခံစားချက်များ၊ နေရာများ၊ ကိုယ်လက်လေ့ကျင့်ခန်း ကတ်များ၊ ဓာတ်ပုံများနှင့် အသံဖမ်းချက်များကို ဖတ်သည်။ အသံဖမ်းချက်များကို နောက်ကွယ်တွင် စာသားပြောင်းသည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ထည့်သွင်းပါ — ၎င်းက ဂျာနယ်ထဲ မထည့်မီ JPEG သို့ ပြောင်းပေးသည်။ တိုက်ရိုက်တင်ပါက HEIC ဓာတ်ပုံများကို ကျော်သွားပြီး မည်မျှ ချန်ထားခဲ့ကြောင်း ပြောပြမည်။
+journal.window.import.guide.apple.journal.line9 = ဤထည့်သွင်းမှုသည် သင့်ထည့်သွင်းချက်များ၊ တုံ့ပြန်ရန် တောင်းဆိုချက်များ၊ စိတ်ခံစားချက်များ၊ နေရာများ၊ ကိုယ်လက်လေ့ကျင့်ခန်း ကတ်များ၊ ဓာတ်ပုံများနှင့် အသံဖိုင်များကို ဖတ်သည်။ အသံဖိုင်များကို နောက်ကွယ်တွင် စာသားပြောင်းပေးသည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် သင့် iphone၊ ipad သို့မဟုတ် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲကို ထည့်သွင်းပါ။ ထိုအက်ပ်က သင့်ဂျာနယ်ထဲသို့ မထည့်မီ JPEG သို့ ပြောင်းပေးသည်။ .zip ဖိုင်ကို တိုက်ရိုက် အပ်လုဒ်လုပ်ပါက HEIC ဓာတ်ပုံများကို ကျော်သွားပြီး မည်မျှ ချန်ထားခဲ့ကြောင်း ဖော်ပြမည်။
 
 journal.window.import.guide.chatgpt.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
@@ -2486,8 +2486,9 @@ journal.window.import.history.archive.unavailable = { $quantity ->
     *[other] { $count } ခု မရနိုင်ပါ
 }
 
-journal.window.import.history.count.entries.unknown = { $import_quantity ->
-    *[other] ထည့်သွင်းမှု { $imports } ခု၊ —။
+journal.window.import.history.count.entries.unknown = {
+    $import_quantity ->
+    *[other] ထည့်သွင်းမှု { $imports } ခု၊ အရေအတွက် မရနိုင်ပါ။
 }
 
 journal.window.import.history.count.summary = { $import_quantity ->
@@ -2520,7 +2521,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = အပြီးမဖျက်ခဲ့ပါ။ ထပ်စမ်းပါ။
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = ခန္ဓာကိုယ်စာမျက်နှာတွင် ဖျောက်ထားသည့် ရက်သည် ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူညှိလျှင်လည်း ဆက်ဖျောက်ထားမည်။
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = ခန္ဓာကိုယ် စာမျက်နှာတွင် ဖျောက်ထားသည့် ရက်သည် ပြန်ထည့်သွင်းပါက သို့မဟုတ် ပြန်ထပ်တူညှိပါက ဆက်လက် ဖျောက်ထားမည်။
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ထည့်သွင်းနေဆဲဖြစ်၍ မရွှေ့ခဲ့ပါ။ ထည့်သွင်းပြီးမှ ထပ်စမ်းပါ။
 
@@ -2668,7 +2669,7 @@ journal.window.import.link.label.import.another.source = နောက်ထပ�
 
 journal.window.import.link.label.open.export = ထုတ်ယူရာ စာမျက်နှာ ဖွင့်
 
-journal.window.import.link.label.see.it.in.the.body.app = ခန္ဓာကိုယ်အက်ပ်တွင် ကြည့် →
+journal.window.import.link.label.see.it.in.the.body.app = ခန္ဓာကိုယ် စာမျက်နှာတွင် ကြည့် →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = စက်များမှ နောက်ဆုံး ထည့်ခဲ့သည့်အချိန် ကြည့် →
 
@@ -2806,8 +2807,9 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
     *[other] သတိကပ် လေ့ကျင့်မှုများ
     }
 
-journal.window.import.preview.apple.move.listed = { $quantity ->
-    *[other] သဘောတူလျှင် လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသား အချက်အလက် { $count } ခုအထိ ယခုထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့နိုင်သည်
+journal.window.import.preview.apple.move.listed = {
+    $quantity ->
+    *[other] ခွင့်ပြုပါက လုပ်ဆောင်ချက်စာမျက်နှာတွင် ရှိပြီးသား သိမ်းထားသည့် အချက်အလက် အများဆုံး { $count } ခုကို ဤထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့နိုင်သည်
 }
 
 journal.window.import.preview.apple.nights = { $quantity ->
@@ -2862,8 +2864,9 @@ journal.window.import.preview.skipped = { $quantity ->
 
 journal.window.import.preview.storage.available = နေရာလွတ် { $needed } ခန့် လိုပြီး { $free } လွတ်နေသည်
 
-journal.window.import.preview.workouts.move.listed = { $quantity ->
-    *[other] လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို { $sources } မှ ယခုထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့မည်
+journal.window.import.preview.workouts.move.listed = {
+    $quantity ->
+    *[other] လုပ်ဆောင်ချက်စာမျက်နှာတွင် ရှိပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို { $sources } မှ ဤထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့မည်
 }
 
 journal.window.import.progress.archive.left.out = { $quantity ->
@@ -2922,8 +2925,9 @@ journal.window.import.progress.repeat.image = နောက်ထပ် ပုံ
 
 journal.window.import.progress.stage.saving = သိမ်းနေသည်…
 
-journal.window.import.progress.thinking.held = { $quantity ->
-    *[other] { $count } ခု ဆိုင်းထားသည် — { $health_link_start }စနစ်ကျန်းမာရေးတွင် စစ်ဆေး{ $health_link_end }
+journal.window.import.progress.thinking.held = {
+    $quantity ->
+    *[other] { $count } ခု ဆိုင်းထားသည် · { $health_link_start }အခြေအနေတွင် ပြန်စစ်{ $health_link_end }
 }
 
 journal.window.import.progress.thinking.held.status = { $quantity ->
@@ -3076,8 +3080,8 @@ journal.window.import.response.apple.insufficient.space = စနစ်အရ ဤ
 
 journal.window.import.response.apple.journal.heic.skipped = {
     $quantity ->
-    *[other] HEIC ဓာတ်ပုံ { $count } ပုံကို ချန်ထားခဲ့သည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ထည့်သွင်းပါ။
-    }
+    *[other] HEIC ဓာတ်ပုံ { $count } ပုံကို ချန်ထားခဲ့သည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် သင့် iphone၊ ipad သို့မဟုတ် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲကို ထည့်သွင်းပါ။
+}
 
 journal.window.import.response.error.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
@@ -3875,9 +3879,10 @@ journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index }
 
 journal.window.stored.attachment.entry.numbered.video = { $title } (ဗီဒီယို { $index })
 
-journal.window.stored.body.summary.activities.no.facet = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိကပ် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခုကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြပါ။ သက်ဆိုင်ရာ ဂျာနယ် အပိုင်းများတွင် ကဏ္ဍမရှိပါ။
-    }
+journal.window.stored.body.summary.activities.no.facet = {
+    $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိကပ် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခုသည် သက်ဆိုင်ရာ ဂျာနယ်အပိုင်းများတွင် ကဏ္ဍမရှိသဖြင့် လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြပါ။
+}
 
 journal.window.stored.body.summary.activities.refreshed = { $quantity ->
     *[other] ဤထည့်သွင်းမှုတွင် ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိကပ် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခု၏ အချိန် သို့မဟုတ် အမျိုးအစား ပြောင်းခဲ့သည်။ ယခု ပြောင်းထားသည့်အတိုင်း ပြသည်။
@@ -3947,8 +3952,9 @@ journal.window.stored.body.summary.kept.facet = { $quantity ->
 
 journal.window.stored.body.summary.kept.unfiled = ယခင်ထည့်သွင်းချက်အချို့မှာ ကဏ္ဍ မရှိသေးပါ။ ဂျာနယ်တစ်ခုလုံး ဖတ်ခွင့်ရှိသည့် အေးဂျင့်ကသာ ၎င်းတို့ကို ဖတ်နိုင်သည်။
 
-journal.window.stored.body.summary.listed.moved = { $quantity ->
-    *[other] လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသား အချက်အလက် { $count } ခုကို { $facets } မှ ဤထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့ခဲ့သည်။
+journal.window.stored.body.summary.listed.moved = {
+    $quantity ->
+    *[other] လုပ်ဆောင်ချက်စာမျက်နှာတွင် ရှိပြီးသား သိမ်းထားသည့် အချက်အလက် { $count } ခုကို { $facets } မှ ဤထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့ခဲ့သည်။
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
@@ -4109,11 +4115,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = ယခင် က�
 
 journal.window.stored.body.summary.strava.facet.chosen = ဤထည့်သွင်းမှုအတွက် { $facet } ကဏ္ဍကို ရွေးထားသည်။
 
-journal.window.stored.body.summary.strava.facet.chosen.none = ဤထည့်သွင်းမှုအတွက် ကဏ္ဍ မရွေးခဲ့ပါ။ ကဏ္ဍမရှိသော ကိုယ်လက်လေ့ကျင့်ခန်းကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြပါ။ ၎င်းမှ လူများ၊ အရာများကို မထုတ်ယူပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များ မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+journal.window.stored.body.summary.strava.facet.chosen.none = ဤထည့်သွင်းမှုအတွက် ကဏ္ဍ မရွေးခဲ့ပါ။ ကဏ္ဍမရှိသည့် ကိုယ်လက်လေ့ကျင့်ခန်းကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြသလို ယင်းမှ လူများ သို့မဟုတ် အရာများ မထွက်လာပါ။ အချို့ကဏ္ဍများသာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ် စာမျက်နှာတွင် ဆက်မြင်ရမည်။
 
 journal.window.stored.body.summary.strava.facet.default = ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များကို Strava ထည့်သွင်းမှုများအတွက် ရွေးထားသည့် { $facet } ကဏ္ဍတွင် သိမ်းထားသည်။
 
-journal.window.stored.body.summary.strava.facet.unset = ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များတွင် ကဏ္ဍမရှိပါ။ ဤထည့်သွင်းမှုနှင့် Strava ထည့်သွင်းမှုများအတွက် ကဏ္ဍ မရွေးထား၍ ဖြစ်နိုင်သည်။ သတ်မှတ်ထားသည့် ကဏ္ဍကို ရပ်နားထား၍ သို့မဟုတ် မရှိတော့၍လည်း ဖြစ်နိုင်သည်။ ကဏ္ဍမရှိသည့် ကိုယ်လက်လေ့ကျင့်ခန်းကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြပါ။ ၎င်းမှ လူများ၊ အရာများကို မထုတ်ယူပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များ မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+journal.window.stored.body.summary.strava.facet.unset = ဤထည့်သွင်းမှုနှင့် Strava ထည့်သွင်းမှုများအတွက် ကဏ္ဍ မရွေးထား၍ သို့မဟုတ် သတ်မှတ်ထားသည့် ကဏ္ဍကို ရပ်နားထား၍ သို့မဟုတ် မရှိတော့၍ ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များတွင် ကဏ္ဍမရှိပါ။ ကဏ္ဍမရှိသည့် ကိုယ်လက်လေ့ကျင့်ခန်းကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြသလို ယင်းမှ လူများ သို့မဟုတ် အရာများ မထွက်လာပါ။ အချို့ကဏ္ဍများသာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ် စာမျက်နှာတွင် ဆက်မြင်ရမည်။
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
     *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခု { $facet } တွင် သိမ်းထားသည်။
@@ -4129,12 +4135,14 @@ journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
     *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခင်အတိုင်း { $facet } တွင် ဆက်သိမ်းထားသည်။
 }
 
-journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ပြထားပြီးဖြစ်၍ ယခင်နေရာတွင်သာ ဆက်ထားသည်။
+journal.window.stored.body.summary.strava.kept.sensed = {
+    $quantity ->
+    *[other] လုပ်ဆောင်ချက်စာမျက်နှာတွင် ဖော်ပြထားပြီးဖြစ်သဖြင့် ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခင်နေရာတွင်သာ ဆက်ထားသည်။
 }
 
-journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခင်နေရာတွင်သာ ဆက်ထားသည်။ သက်ဆိုင်ရာ နေ့၏ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ပြထားသည်များကို ဂျာနယ်က မဖတ်နိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+journal.window.stored.body.summary.strava.kept.unreadable = {
+    $quantity ->
+    *[other] သက်ဆိုင်ရာ နေ့၏ လုပ်ဆောင်ချက်စာမျက်နှာတွင် ဖော်ပြထားသည်များကို သင့်ဂျာနယ်က ဖတ်မရခဲ့သဖြင့် ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခင်နေရာတွင်သာ ဆက်ထားသည်။ ထပ်ထည့်သွင်းပါက ထပ်စမ်းမည်။
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
@@ -4199,14 +4207,16 @@ journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
     *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို ဤတစ်ကြိမ် မဖတ်ခဲ့ပါ။ စီမံလုပ်ဆောင်ချိန်အတွင်း ထည့်သွင်းလျှင် ဖတ်မည်။
 }
 
-journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်တွင် ကဏ္ဍမရှိ၍ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြပါ။
+journal.window.stored.body.summary.strava.records.no.facet = {
+    $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်တွင် ကဏ္ဍမရှိသဖြင့် လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြပါ။
 }
 
-journal.window.stored.body.summary.strava.records.refused = ဤတစ်ကြိမ်တွင် ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြနိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+journal.window.stored.body.summary.strava.records.refused = ဤတစ်ကြိမ်တွင် ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြနိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းပါက ထပ်စမ်းမည်။
 
-journal.window.stored.body.summary.strava.records.written = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို သက်ဆိုင်ရာရက်၏ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် အသစ် ပြထားသည်။
+journal.window.stored.body.summary.strava.records.written = {
+    $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို သက်ဆိုင်ရာရက်၏ လုပ်ဆောင်ချက်စာမျက်နှာတွင် အသစ် ဖော်ပြထားသည်။
 }
 
 journal.window.stored.body.summary.strava.replaced = { $quantity ->

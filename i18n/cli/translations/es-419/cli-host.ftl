@@ -482,7 +482,7 @@ journal.cli.doctor.progress.check = { $seconds } s revisando { $name }
 
 journal.cli.doctor.progress.hash = { $seconds } s verificando { $member }: { $hashed } de { $total } { $megabytes }
 
-journal.cli.doctor.service.conflict.warning = resuelve el aviso de topología del supervisor de macOS antes de cambiar el servicio del diario
+journal.cli.doctor.service.conflict.warning = resuelve el aviso de conflicto del supervisor de macos antes de cambiar tu diario
 
 journal.cli.doctor.supervisor.conflict.repair = { $quantity ->
     [one] quita el lanzador ajeno que apunta a { $app_path }: { $commands }; luego vuelve a ejecutar { $doctor_command }

@@ -69,7 +69,7 @@ journal.mac.devices.model.never.connected = कभी कनेक्ट नह�
 
 journal.mac.devices.model.status = स्थिति { $status }
 
-journal.mac.devices.not.ready.body = अपने जर्नल का शुरुआती सेटअप पूरा करें, फिर कोशिश करें।
+journal.mac.devices.not.ready.body = आपके डिवाइस अभी लोड नहीं हो सके। थोड़ी देर में फिर कोशिश करें।
 
 journal.mac.devices.not.ready.title = डिवाइस तैयार नहीं हैं
 
@@ -491,3 +491,13 @@ journal.mac.setup.handoff.dismiss = ऐप सेटअप छोड़ें
 journal.mac.setup.handoff.dismiss.failed = ऐप सेटअप छोड़ा नहीं जा सका। सेटअप जाँचने के लिए जर्नल ऐप बंद करके फिर से खोलें।
 journal.mac.setup.handoff.later = बाद में "डिवाइस" में { $product } ऐप की जोड़ी बनाई जा सकती है।
 journal.mac.setup.handoff.locked = जर्नल बदलने से पहले { $product } ऐप में सेटअप पूरा करें।
+
+journal.mac.admin.terminal.failure.body = Terminal नहीं खुल सका। फिर कोशिश करें।
+journal.mac.admin.terminal.failure.terminal.missing = इस Mac पर Terminal नहीं मिला।
+journal.mac.devices.network.home = यह Mac
+journal.mac.devices.network.local = लोकल नेटवर्क
+journal.mac.setup.name.error.invalid = अपना नाम सामान्य टेक्स्ट में लिखें।
+journal.mac.setup.name.error.required = वह नाम लिखें जिसे आपका जर्नल इस्तेमाल करे।
+journal.mac.setup.name.help = आपका जर्नल इसका इस्तेमाल सार और बातचीत के टेक्स्ट में, और यह पहचानने के लिए करता है कि कौन-सी आवाज़ आपकी है। इसे सेटिंग्स में कभी भी बदला जा सकता है।
+journal.mac.setup.name.label = आपका नाम
+journal.mac.setup.name.placeholder = पहला नाम, या आपका प्रचलित नाम

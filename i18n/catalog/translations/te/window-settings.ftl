@@ -140,7 +140,7 @@ journal.window.network.accessible.name.devices = పరికరాలు
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = మీ పరికరాలు మీ జర్నల్‌కు ఎలా కనెక్ట్ అవుతాయి
 
-journal.window.network.address.home.address.hostname.unsupported = దీనికి ఒక ip చిరునామా కావాలి — పేరుతో ఎక్కడి నుండైనా మీ జర్నల్‌ను చేరేందుకు, మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి
+journal.window.network.address.home.address.hostname.unsupported = దీనికి IP చిరునామా అవసరం. పేరుతో ఎక్కడి నుండైనా మీ జర్నల్‌తో కనెక్ట్ అవ్వడానికి, మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి.
 
 journal.window.network.address.home.invalid.port = మీ జర్నల్‌కు కనెక్ట్ అయ్యే చిరునామాను పోర్ట్ { $port }తో వాడండి. అది 192.168.1.44:{ $port } లాంటి మీ సొంత నెట్‌వర్క్ చిరునామా లేదా మీరు ఎక్స్‌పోర్ట్ చేసిన పబ్లిక్ చిరునామా కావచ్చు.
 
@@ -330,7 +330,7 @@ journal.window.network.expired.button = ఈ కోడ్ గడువు అయ�
 
 journal.window.network.field.label.your.name.for.this.device = ఈ పరికరానికి మీ పేరు
 
-journal.window.network.heading.can.t.reach.pairing.service = పెయిరింగ్ సేవకు కనెక్ట్ కావడం లేదు
+journal.window.network.heading.can.t.reach.pairing.service = ప్రస్తుతం మీ జర్నల్‌తో కనెక్ట్ కాలేకపోతోంది
 
 journal.window.network.heading.couldn.t.load.network = నెట్‌వర్క్‌ను లోడ్ చేయడం సాధ్యం కాలేదు
 
@@ -362,7 +362,7 @@ journal.window.network.local.network.failed = మీ నెట్‌వర్క
 
 journal.window.network.local.network.firewall.blocked = windows మీ నెట్‌వర్క్‌లోని పరికరాలను మీ జర్నల్‌కు కనెక్ట్ కానివ్వడం లేదు.
 
-journal.window.network.local.network.firewall.blocked.note = windows‌లో journal కోసం ఇన్‌బౌండ్ Block రూల్ ఉంది. "రద్దు చేయండి" ఎంచుకున్న తర్వాత కూడా అది ఉండవచ్చు. అడ్మినిస్ట్రేటర్ { $windowsRules } తెరిచి, ఈ జర్నల్‌కు చెందిన { $executable } కోసం ఉన్న Block రూల్‌లను తీసివేసి, ఫైర్‌వాల్‌లో journal‌ను అనుమతించాలి. తర్వాత ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
+journal.window.network.local.network.firewall.blocked.note = windowsలో journal కోసం ఇన్‌బౌండ్ Block రూల్ ఉంది; "రద్దు చేయండి" ఎంచుకున్న తర్వాత కూడా అది ఉండవచ్చు. అడ్మినిస్ట్రేటర్ { $windowsRules } తెరిచి, ఈ జర్నల్ { $executable } ఫైల్ కోసం ఉన్న Block రూల్‌లను తీసివేసి, ఫైర్‌వాల్‌లో journalను అనుమతించాలి. ఆ తర్వాత ఈ వ్యూను మళ్ళీ లోడ్ చేయండి.
 
 journal.window.network.local.network.firewall.note = windows అడగకపోతే, మరియు ఒక పరికరం ఇంకా మీ జర్నల్‌ను చేరుకోలేకపోతే, windows లో ముందటి ఎంపిక journal ను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ { $windowsSecurity } లో, { $windowsPath } కింద దాన్ని అనుమతించవచ్చు.
 
@@ -410,7 +410,7 @@ journal.window.network.mode.hosted.setup.note = రిలే తాను చద
 
 journal.window.network.notice.pair.body = మీరు దీన్ని పెయిరింగ్ చేయకపోతే, నెట్‌వర్క్ యాప్‌లో దీని పెయిరింగ్ తీసివేయండి.
 
-journal.window.network.offered.busy = సేవ ఆపరేషన్ ఇప్పటికే నడుస్తోంది. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.network.offered.busy = సేవ ఆపరేషన్ ఇప్పటికే నడుస్తోంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.network.operation.busy = ఆపరేషన్ ఇప్పటికే నడుస్తోంది
 
@@ -688,7 +688,7 @@ journal.window.network.window.state.text.app.version = యాప్ వెర్
 
 journal.window.network.window.state.text.device.type = పరికర రకం
 
-journal.window.network.window.state.text.failed.to.unpair = పెయిరింగ్ తీసివేయడం సాధ్యం కాలేదు
+journal.window.network.window.state.text.failed.to.unpair = ఈ పరికరం పెయిరింగ్ తీసివేయడం సాధ్యం కాలేదు
 
 journal.window.network.window.state.text.nothing.yet = ఇంకా ఏమీ లేదు
 
@@ -2102,7 +2102,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = సె
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = అవి బిజీగా ఉన్నాయి కాబట్టి ఆ సెట్టింగ్‌లను ఇప్పుడు సేవ్ చేయలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి. సమస్య కొనసాగితే స్థితి డాష్‌బోర్డ్‌ను సరిచూడండి.
+journal.window.settings.http.detail.something.went.wrong.try.again.and = ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి, కొనసాగితే స్థితిని సరిచూడండి.
 
 journal.window.settings.http.detail.status = ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
 
@@ -4421,7 +4421,7 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = దిగుమతుల కోసం సేవ టోకెన్‌లను కాన్ఫిగర్ చేయండి. టోకెన్‌లు మీ జర్నల్ కాన్ఫిగ్‌లో నిల్వ ఉంటాయి.
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = ఈ ఫాసెట్ కోసం ఏ కార్యకలాపాలను నమోదు చేయాలో ఎంచుకోండి.
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = ఈ ఫాసెట్‌కు ఏ కార్యకలాపాలు చెందుతాయో ఎంచుకోండి.
 
 journal.window.settings.visible.text.copied = కాపీ అయింది
 
@@ -4930,9 +4930,9 @@ journal.window.sources.devices.lede = ప్రతి పరికరం తా�
 journal.window.sources.devices.scope.generic = ఆ పరికరంలోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-        [one] మొదటి అప్‌లోడ్ కోసం వేచి ఉన్న 1 పరికరం
-       *[other] మొదటి అప్‌లోడ్ కోసం వేచి ఉన్న { $count } పరికరాలు
-    }
+    [one] ఇంకా ఏమీ చేర్చని 1 పరికరం
+   *[other] ఇంకా ఏమీ చేర్చని { $count } పరికరాలు
+}
 
 journal.window.sources.discovery.device.active = { $devices } లో వాడుకలో ఉంది
 
@@ -8455,3 +8455,81 @@ journal.window.atmosphere.withdraw.name.confirm.reversibility = @{ $handle } న
 journal.window.atmosphere.withdraw.name.confirm.safe = మీ జర్నల్ జ్ఞాపకాలు, శాశ్వత ID, పోస్ట్‌లు, మీడియా, Spaces మారవు. పేరు వదులుకోవడం వల్ల సేవల పోర్టల్‌లో ఏదీ మారదు.
 journal.window.atmosphere.withdraw.name.confirm.title = @{ $handle } ను శాశ్వతంగా వదులుకోవాలా?
 journal.window.atmosphere.withdraw.name.receipt = @{ $handle } DNS నుండి తీసివేయబడి, శాశ్వతంగా రిటైర్ అయింది. మీ సర్వర్, జర్నల్, సేవల పోర్టల్ సెట్టింగ్‌లు మార్చబడలేదు.
+
+journal.window.devices.inspect.aria = { $device } పరికరాన్ని పరిశీలించండి
+journal.window.devices.security.update.needed = భద్రతా అప్‌డేట్ అవసరం
+journal.window.devices.security.version.running = { $installed } నడుస్తోంది · { $fixed_in } లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి
+journal.window.devices.security.version.target = { $fixed_in } లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి
+journal.window.network.device.alerts.label = అలర్ట్‌లు
+journal.window.network.device.alerts.manage = సెట్టింగ్‌లలో నిర్వహించండి
+journal.window.network.device.alerts.registered = రిజిస్టర్ అయి ఉంది
+journal.window.network.device.back = నెట్‌వర్క్‌కు వెనుకకు
+journal.window.network.device.delivery.attention = ఈ పరికరం నుండి అప్‌లోడ్‌లను మీ జర్నల్ అంగీకరించలేకపోయింది
+journal.window.network.device.delivery.attention.source = { $source }: ఈ పరికరం నుండి అప్‌లోడ్‌లను మీ జర్నల్ అంగీకరించలేకపోయింది
+journal.window.network.device.details.heading = వివరాలు
+journal.window.network.device.fact.paired = పెయిర్ అయిన సమయం
+journal.window.network.device.fact.type = రకం
+journal.window.network.device.forgetting = మర్చిపోతోంది…
+journal.window.network.device.label.saved = సేవ్ అయింది.
+journal.window.network.device.label.saving = సేవ్ అవుతోంది…
+journal.window.network.device.name.heading = పేరు
+journal.window.network.device.not.found = ఈ పరికరం ఇక మీ జర్నల్‌తో పెయిర్ అయి లేదు.
+journal.window.network.device.remove.heading = మీ జర్నల్ నుండి తీసివేయండి
+journal.window.network.device.security.body = { $device } పరికరంలోని solstone యాప్‌లో { $installed } నడుస్తోంది; ఇందులో ఒక భద్రతా పరిష్కారం లేదు. దీన్ని { $fixed_in } లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
+journal.window.network.device.security.body.no.version = { $device } పరికరంలోని solstone యాప్‌లో ఒక భద్రతా పరిష్కారం లేదు. దీన్ని { $fixed_in } లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
+journal.window.network.device.security.recovery = { $kind ->
+    [mac] ఈ నోటీసును తీసివేయడానికి ఆ macలోని solstone యాప్‌ను అప్‌డేట్ చేయండి.
+    [iphone] ఈ నోటీసును తీసివేయడానికి ఆ iphoneలోని solstone యాప్‌ను అప్‌డేట్ చేయండి.
+    [ipad] ఈ నోటీసును తీసివేయడానికి ఆ ipadలోని solstone యాప్‌ను అప్‌డేట్ చేయండి.
+    [phone] ఈ నోటీసును తీసివేయడానికి ఆ ఫోన్‌లోని solstone యాప్‌ను అప్‌డేట్ చేయండి.
+    [tablet] ఈ నోటీసును తీసివేయడానికి ఆ టాబ్లెట్‌లోని solstone యాప్‌ను అప్‌డేట్ చేయండి.
+    [computer] ఈ నోటీసును తీసివేయడానికి ఆ కంప్యూటర్‌లోని solstone యాప్‌ను అప్‌డేట్ చేయండి.
+    [watch] ఈ నోటీసును తీసివేయడానికి ఆ వాచ్‌లోని solstone యాప్‌ను అప్‌డేట్ చేయండి.
+   *[other] ఈ నోటీసును తీసివేయడానికి ఆ పరికరంలోని solstone యాప్‌ను అప్‌డేట్ చేయండి.
+}
+journal.window.network.device.sources.empty = ఈ పరికరం నుండి ఇంకా ఏదీ పంచుకోలేదు.
+journal.window.network.device.sources.heading = ఈ పరికరం నుండి మూలాలు
+journal.window.network.device.sources.open = మూలాలు తెరవండి
+journal.window.network.reach.bar.closed = మీ నెట్‌వర్క్‌లోని ఇతర పరికరాలకు మూసి ఉంది
+journal.window.network.reach.bar.hosted = ఎక్కడి నుండైనా కనెక్ట్ అవ్వగలదు · ప్రైవేట్ నెట్‌వర్క్
+journal.window.network.reach.bar.local = మీ సొంత నెట్‌వర్క్‌లో కనెక్ట్ అవ్వగలదు
+journal.window.network.reach.bar.settings = కనెక్షన్ సెట్టింగ్‌లు
+journal.window.sources.bluesky.confirm.est.gloss = పాత చరిత్ర కొత్తవి ముందుగా నడుస్తుంది; ఈ రోజు జర్నల్ పనికి ప్రాధాన్యత ఇచ్చి తర్వాత సాగుతుంది. దీన్ని స్థితి వ్యూలో పాజ్ చేయవచ్చు.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = ఖాతా చరిత్రను చదివే కొద్దీ మీ జర్నల్ సెగ్మెంట్‌లు, రోజులు, ఆలోచనలను లెక్కిస్తుంది. పాత చరిత్ర ఈ రోజు పనికి ప్రాధాన్యత ఇచ్చి తర్వాత సాగుతుంది; దీన్ని స్థితి వ్యూలో పాజ్ చేయవచ్చు.
+journal.window.sources.bluesky.err.storage = మీ జర్నల్‌లో దీన్ని సేవ్ చేయడం సాధ్యం కాలేదు. మీ జర్నల్‌లో ఖాళీ చోటు ఉందో లేదో సరిచూసి మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.bluesky.row.action.choose = ఏది రావాలో ఎంచుకోండి
+journal.window.sources.bluesky.row.setting.up = { $account } ఖాతాతో సైన్ ఇన్ చేశారు. ఏదైనా సేవ్ అయ్యే ముందు ఏది రావాలో ఎంచుకోండి.
+journal.window.sources.email.choose.estimate.gloss2 = పాత మెయిల్ ఈ రోజు కార్యకలాపాల తర్వాత, కొత్తవి ముందుగా ప్రాసెస్ అవుతుంది. దీన్ని ఎప్పుడైనా స్థితి వ్యూలో పాజ్ చేయవచ్చు లేదా కొనసాగించవచ్చు.
+journal.window.sources.folders.photos.estimate.gloss.two = పాత రోజులు ఇటీవలి రోజుల తర్వాత, కొత్తవి ముందుగా ప్రాసెస్ అవుతాయి. పాత చరిత్రను ఎప్పుడైనా స్థితి వ్యూలో పాజ్ చేయవచ్చు లేదా కొనసాగించవచ్చు.
+journal.window.sources.lunchmoney.back = ఖాతాలు మార్చండి
+journal.window.sources.lunchmoney.backfill.incomplete = పాత చరిత్ర ఇంకా రావడానికి వేచి ఉంది. తదుపరి సరిచూపులో మీ జర్నల్ ఆగిన చోటు నుండి కొనసాగుతుంది, లేదా ఇప్పుడే సరిచూడవచ్చు.
+journal.window.sources.lunchmoney.developers.link = Lunch Moneyలో developers పేజీని తెరవండి
+journal.window.sources.lunchmoney.error.expired = ఈ సెటప్ సెషన్ గడువు అయింది. కొనసాగించడానికి మీ టోకెన్‌ను మళ్ళీ నమోదు చేయండి.
+journal.window.sources.lunchmoney.error.timeout = Lunch Money స్పందించడానికి చాలా సమయం పట్టింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.lunchmoney.estimate.approx = పెద్ద బడ్జెట్ నమూనా ఆధారంగా స్థూల అంచనా.
+journal.window.sources.lunchmoney.estimate.count = { $quantity ->
+    [one] 1 లావాదేవీ
+   *[other] { $count } లావాదేవీలు
+}
+journal.window.sources.lunchmoney.estimate.gloss = పాత లావాదేవీలు ఈ రోజు కార్యకలాపాల తర్వాత, కొత్తవి ముందుగా ప్రాసెస్ అవుతాయి. పాత చరిత్రను ఎప్పుడైనా పాజ్ చేయవచ్చు లేదా కొనసాగించవచ్చు, ఇక్కడ:
+journal.window.sources.lunchmoney.estimate.gloss.plain = పాత లావాదేవీలు ఈ రోజు కార్యకలాపాల తర్వాత, కొత్తవి ముందుగా ప్రాసెస్ అవుతాయి. పాత చరిత్రను ఎప్పుడైనా స్థితి వ్యూలో పాజ్ చేయవచ్చు లేదా కొనసాగించవచ్చు.
+journal.window.sources.lunchmoney.estimate.span = { $quantity ->
+    [one] 1 లావాదేవీ ({ $oldest } నుండి { $newest } వరకు)
+   *[other] { $count } లావాదేవీలు ({ $oldest } నుండి { $newest } వరకు)
+}
+journal.window.sources.lunchmoney.estimate.unknown = ఈ బడ్జెట్ చాలా పెద్దది కాబట్టి నమూనా నుండి ఈ ఎంపికను మీ జర్నల్ అంచనా వేయలేకపోయింది. మీరు ఇంకా సింక్ ప్రారంభించవచ్చు; మీ జర్నల్ చరిత్రను కొత్తవి ముందుగా తెస్తుంది.
+journal.window.sources.lunchmoney.estimate.zero = ఈ ఖాతాల నుండి తీసుకురావడానికి కొత్తదేమీ లేదు.
+journal.window.sources.lunchmoney.estimating = ఎంచుకున్న ఖాతాలను సరిచూస్తోంది...
+journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
+    [one] { $year } సరిచూస్తోంది... ఇప్పటివరకు 1 లావాదేవీ కనిపించింది
+   *[other] { $year } సరిచూస్తోంది... ఇప్పటివరకు { $count } లావాదేవీలు కనిపించాయి
+}
+journal.window.sources.lunchmoney.inactive = నిష్క్రియం
+journal.window.sources.lunchmoney.syncing = లావాదేవీలను తెస్తోంది...
+journal.window.sources.lunchmoney.syncing.checking = ఇటీవలి మార్పుల కోసం సరిచూస్తోంది...
+journal.window.sources.lunchmoney.syncing.year = { $quantity ->
+    [one] { $year } తెస్తోంది (ఇప్పటివరకు 1 లావాదేవీ)...
+   *[other] { $year } తెస్తోంది (ఇప్పటివరకు { $count } లావాదేవీలు)...
+}
+journal.window.sources.photos.estimate.gloss2 = పాత రోజులు ఇటీవలి రోజుల తర్వాత, కొత్తవి ముందుగా ప్రాసెస్ అవుతాయి. పాత చరిత్రను ఎప్పుడైనా స్థితి వ్యూలో పాజ్ చేయవచ్చు లేదా కొనసాగించవచ్చు.
+journal.window.sources.source.or.date.unit.label.other = ఇతర మూలాలు

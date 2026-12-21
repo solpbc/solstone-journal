@@ -1054,11 +1054,13 @@ journal.window.entities.list.select.all.count = { $total_quantity ->
     *[other] { $total } ခုလုံး ရွေး
     }
 
-journal.window.entities.list.selected.count = { $selected_quantity ->
-    *[other] { $total_quantity ->
-        *[other] { $total }
-        } ခုအနက် { $selected } ခု အမှန်ခြစ်ထားသည်
+journal.window.entities.list.selected.count = {
+    $selected_quantity ->
+    *[other] {
+        $total_quantity ->
+        *[other] { $total } ခုအနက် { $selected } ခု ရွေးထားသည်
     }
+}
 
 journal.window.entities.list.sort.name = အမည်အလိုက်
 
@@ -1804,7 +1806,7 @@ journal.window.entities.visible.text.unhide = ပြန်ပြ
 
 journal.window.entities.visible.text.unhiding = ပြန်ပြနေသည်…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = အမှန်မခြစ်ထားသည်များ ယခင်အတိုင်း ဆက်ရှိမည်။
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = မရွေးထားသည့်အရာများ ယခင်အတိုင်း ဆက်ရှိနေမည်။
 
 journal.window.entities.visible.text.worth.a.look = ကြည့်သင့်သည်
 
@@ -2921,9 +2923,10 @@ journal.window.facets.experiences.create.error = ဤအတွေ့အကြု�
 
 journal.window.facets.experiences.create.facet = ကဏ္ဍ
 
-journal.window.facets.experiences.create.fold.summary = { $quantity ->
+journal.window.facets.experiences.create.fold.summary = {
+    $quantity ->
     *[other] { $source } မှ လုပ်ဆောင်ချက် { $count } ခု၊ { $start } မှ { $end } အထိ
-    }
+}
 
 journal.window.facets.experiences.create.heading = အတွေ့အကြုံ အသစ်
 
@@ -4823,3 +4826,16 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
     *[other] ရွေးချယ်မှု { $resolved } ခုကို { $candidate_name } အဖြစ် သိမ်းပြီးပါပြီ။
 }
 journal.window.facets.curation.set.aside.subtitle = အလိုအလျောက် ကိုင်တွယ်ပြီး သို့မဟုတ် ဘေးဖယ်ထားသည်၊ အပေါ်ရှိ အရေအတွက်တွင် မပါဝင်ပါ။
+
+journal.window.entities.connections.showing.count = {
+    $shown_quantity ->
+    *[other] {
+        $total_quantity ->
+        *[other] စုစုပေါင်း { $total } ခုအနက် { $shown } ခု ပြနေသည်
+    }
+}
+journal.window.entities.list.select.page.count = {
+    $total_quantity ->
+    *[other] ဤစာမျက်နှာပေါ်ရှိ { $total } ခုကို ရွေး
+}
+journal.window.facets.experiences.people.signin.required = တစ်စုံတစ်ဦးကို ချိတ်ဆက်ရန် သို့မဟုတ် အဖွဲ့တစ်ခု စတင်ရန် အထက်တွင် Atmosphere ဖြင့် လက်မှတ်ထိုးဝင်ပါ။

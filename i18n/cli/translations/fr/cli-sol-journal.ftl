@@ -2706,7 +2706,7 @@ journal.cli.sol.help.command.speakers.link.import = Ajouter le nom d’un partic
 
 journal.cli.sol.help.command.speakers.merge.names = Fusionner une variante du nom d’une personne qui parle dans l’entité canonique.
 
-journal.cli.sol.help.command.speakers.owner.ready = Vérifier s’il faut montrer au propriétaire le résultat de la détection de sa voix.
+journal.cli.sol.help.command.speakers.owner.ready = vérifier si la détection de la voix du propriétaire est prête à être affichée.
 
 journal.cli.sol.help.command.speakers.presence = Indiquer qui était présent autour du groupe de voix inconnue.
 
@@ -3342,11 +3342,11 @@ journal.cli.sol.skills.identity.root = impossible de dériver le jeton de la rac
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = le répertoire de stockage n’a pas le mode { $mode }
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = le répertoire de stockage n’appartient pas au compte actuel
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = cette installation ne peut pas être utilisée depuis ce profil d’ordinateur.
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = le fichier de stockage n’a pas le mode { $mode }
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = le fichier de stockage n’appartient pas au compte actuel
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = cette installation ne peut pas être utilisée depuis ce profil d’ordinateur.
 
 journal.cli.sol.skills.install.done = { $agent } { $skill } installé -> { $path }
 

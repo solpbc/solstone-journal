@@ -1315,7 +1315,7 @@ journal.window.export.disambig.backup = Sicherung: regelmäßige verschlüsselte
 
 journal.window.export.disambig.export = Export: ein einmaliges, übertragbares ZIP dieses Journals, einschließlich deiner Einstellungen und Zugangsdaten.
 
-journal.window.export.disambig.merge = zusammenführen: übernimm Tage, Entitäten, Facetten und Importe aus einem anderen Journal in dieses. Die Einstellungen und Verbindungen dieses Journals bleiben unverändert. Beginne auf der Seite Import.
+journal.window.export.disambig.merge = zusammenführen: Tage, Entitäten, Facetten und Importe aus einem anderen Journal in dieses übernehmen, ohne die Einstellungen und Verbindungen dieses Journals zu ändern. beginne in der Ansicht Import.
 
 journal.window.export.disambig.summary = Export, Sicherung oder Zusammenführen?
 
@@ -1632,7 +1632,7 @@ journal.window.handoff.spl.outcome.guidance.malformed = Die Antwort des Dienstes
 
 journal.window.handoff.spl.outcome.guidance.network.error = Der Dienst war nicht erreichbar. Prüfe den Netzwerkzugang und versuch es noch einmal.
 
-journal.window.handoff.spl.outcome.guidance.pending = Lass die Freigabeseite offen, während die Anfrage fertig wird.
+journal.window.handoff.spl.outcome.guidance.pending = lass die Freigabeseite offen, während die Anfrage abgeschlossen wird.
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = dieses Journal ist schon unter einer anderen Identität eingerichtet. bitte den Support, sie zurückzusetzen, und versuch es erneut.
 
@@ -1640,7 +1640,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = der Sic
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = der Dienst für das private Netzwerk ist gerade nicht verfügbar. versuch es in Kürze noch einmal.
 
-journal.window.handoff.spl.outcome.guidance.revoked = Einwilligung nicht erteilt. Starte einen neuen Aktivierungsablauf, wenn du bereit bist.
+journal.window.handoff.spl.outcome.guidance.revoked = die Einwilligung wurde nicht erteilt. starte eine neue Ersteinrichtung, wenn du bereit bist.
 
 journal.window.handoff.spl.private.link.already.enabled.detail = dein privates Netzwerk ist bereits an
 
@@ -1686,11 +1686,11 @@ journal.window.import.body.facet.apple.ask.named = leg deine Trainings, deinen S
 
 journal.window.import.body.facet.apple.ask.unmute = deine Körperfacette ist stummgeschaltet. für Trainings, Schlaf- und andere Körperdaten wieder einschalten?
 
-journal.window.import.body.facet.apple.files.named = das legt alles in diesem Export unter { $facet_name } ab, auch was schon auf der Seite Aktivitäten steht. die Vorschau sagt, wie viele davon sich höchstens verschieben könnten.
+journal.window.import.body.facet.apple.files.named = das legt alles in diesem Export unter { $facet_name } ab, auch was schon in der Ansicht Aktivitäten steht. die Vorschau sagt, wie viele davon sich höchstens verschieben könnten.
 
-journal.window.import.body.facet.apple.no.means = bei nein fehlen neue Trainings und Schlafdaten unter Aktivitäten. Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.window.import.body.facet.apple.no.means = wenn du Nein sagst, werden neue Trainings und Schlafdaten nicht in der Ansicht Aktivitäten aufgeführt, und Agenten, die auf bestimmte Facetten beschränkt sind, sehen sie nicht. Suche und Ansicht Körper zeigen sie weiter.
 
-journal.window.import.body.facet.apple.none.hint = neue Trainings und Schlafdaten aus diesem Import fehlen unter Aktivitäten. Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.window.import.body.facet.apple.none.hint = neue Trainings und Schlafdaten aus diesem Import werden nicht in der Ansicht Aktivitäten aufgeführt, und Agenten, die auf bestimmte Facetten beschränkt sind, sehen sie nicht. Suche und Ansicht Körper zeigen sie weiter.
 
 journal.window.import.body.facet.shared.answer.failed = deine Antwort konnte nicht gespeichert werden. versuch es noch einmal.
 
@@ -1700,15 +1700,15 @@ journal.window.import.body.facet.shared.ask.named = deine Trainings in der Facet
 
 journal.window.import.body.facet.shared.ask.unmute = deine Körperfacette ist stummgeschaltet. für deine Trainings wieder einschalten?
 
-journal.window.import.body.facet.shared.files.named = das legt jedes Training in diesem Download unter { $facet_name } ab, auch solche, die schon auf der Seite Aktivitäten stehen. die Vorschau sagt, wie viele davon sich verschieben würden.
+journal.window.import.body.facet.shared.files.named = das legt jedes Training in diesem Download unter { $facet_name } ab, auch solche, die schon in der Ansicht Aktivitäten stehen. die Vorschau sagt, wie viele davon sich verschieben würden.
 
 journal.window.import.body.facet.shared.heading = Facette
 
 journal.window.import.body.facet.shared.no = nein
 
-journal.window.import.body.facet.shared.no.means = bei nein fehlen neue Trainings unter Aktivitäten. daraus entstehen keine Personen oder Dinge, und Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.window.import.body.facet.shared.no.means = wenn du Nein sagst, werden neue Trainings nicht in der Ansicht Aktivitäten aufgeführt, es entstehen daraus keine Personen oder Dinge, und Agenten, die auf bestimmte Facetten beschränkt sind, sehen sie nicht. Suche und Ansicht Körper zeigen sie weiter.
 
-journal.window.import.body.facet.shared.none.hint = neue Trainings aus diesem Import fehlen unter Aktivitäten. daraus entstehen keine Personen oder Dinge, und Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.window.import.body.facet.shared.none.hint = neue Trainings aus diesem Import werden nicht in der Ansicht Aktivitäten aufgeführt, es entstehen daraus keine Personen oder Dinge, und Agenten, die auf bestimmte Facetten beschränkt sind, sehen sie nicht. Suche und Ansicht Körper zeigen sie weiter.
 
 journal.window.import.body.facet.shared.none.option = keine Facette
 
@@ -2324,7 +2324,7 @@ journal.window.import.guide.apple.health.line11 = bevor du importierst
 
 journal.window.import.guide.apple.health.line13 = dieser Import liest Trainings, Schlaf, Achtsamkeitszeit, Herzfrequenz und andere Messwerte, Tagessummen wie Schritte und Distanz sowie Einträge zu Essen und Symptomen. alles Übrige im Export wird ausgelassen. die Zusammenfassung nennt die ausgelassenen Datentypen. die importierten Daten bleiben im Journalordner und werden mit ihm kopiert. falls du eine verschlüsselte Sicherung nutzt, enthält sie auch diese Daten. die Exportdatei selbst bleibt nach dem Import nicht erhalten.
 
-journal.window.import.guide.apple.health.line15 = denselben Export erneut zu importieren bringt nur zurück, was du gelöscht hast, und ein neuerer Export fügt auch hinzu, was neu ist. ein Tag, den du auf der Seite Körper verborgen hast, bleibt verborgen.
+journal.window.import.guide.apple.health.line15 = denselben Export erneut zu importieren bringt nur zurück, was du gelöscht hast, und ein neuerer Export fügt auch hinzu, was neu ist. ein Tag, den du in der Ansicht Körper verborgen hast, bleibt verborgen.
 
 journal.window.import.guide.apple.health.line3 = auf deinem iPhone öffne die { $slot1 }-App
 
@@ -2346,11 +2346,11 @@ journal.window.import.guide.apple.journal.line3 = öffne auf deinem iPhone oder 
 
 journal.window.import.guide.apple.journal.line4 = öffne auf deinem Mac { $slot1 }, wähle { $slot2 } und speichere den Ordner { $slot3 }.
 
-journal.window.import.guide.apple.journal.line5 = komprimiere den Ordner { $slot1 } als .zip, um ihn hier hochzuladen, oder wähle ihn in der solstone-App auf deinem Mac oder lege ihn dort ab.
+journal.window.import.guide.apple.journal.line5 = komprimiere den Ordner { $slot1 } zu einer .zip-Datei, um ihn hier hochzuladen, oder importiere den Ordner über die solstone-App auf deinem iPhone, iPad oder Mac.
 
 journal.window.import.guide.apple.journal.line7 = bevor du importierst
 
-journal.window.import.guide.apple.journal.line9 = dieser Import liest Einträge, Anregungen, Stimmungen, Orte, Trainingskarten, Fotos und Sprachaufnahmen. Sprachaufnahmen werden im Hintergrund transkribiert. um HEIC-Fotos einzubeziehen, importiere über die solstone-App auf einem Mac, die sie in JPEG umwandelt, bevor sie in dein Journal kommen. direktes Hochladen überspringt HEIC-Fotos und sagt dir, wie viele ausgelassen wurden.
+journal.window.import.guide.apple.journal.line9 = dieser Import liest deine Einträge, Anregungen, Stimmungen, Orte, Trainingskarten, Fotos und Sprachaufnahmen. Sprachaufnahmen werden im Hintergrund transkribiert. um HEIC-Fotos einzubeziehen, importiere den Ordner über die solstone-App auf deinem iPhone, iPad oder Mac, die sie in JPEG umwandelt, bevor sie in dein Journal gehen. direktes Hochladen einer .zip-Datei überspringt HEIC-Fotos und sagt dir, wie viele ausgelassen wurden.
 
 journal.window.import.guide.chatgpt.line1 = exportiere deinen { $slot1 }-Verlauf
 
@@ -2575,9 +2575,9 @@ journal.window.import.history.archive.unavailable = { $quantity ->
     }
 
 journal.window.import.history.count.entries.unknown = { $import_quantity ->
-        [one] { $imports } Import, —.
-       *[other] { $imports } Importe, —.
-    }
+    [one] { $imports } Import, Anzahl nicht verfügbar.
+   *[other] { $imports } Importe, Anzahl nicht verfügbar.
+}
 
 journal.window.import.history.count.summary = { $import_quantity ->
         [one] { $entry_quantity ->
@@ -2619,7 +2619,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = das wurde nicht endgültig gelöscht. versuch es noch einmal.
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = ein Tag, den du auf der Seite Körper verbirgst, bleibt beim erneuten Import oder Abgleich verborgen.
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = ein Tag, den du in der Ansicht Körper verbirgst, bleibt beim erneuten Import oder Abgleich verborgen.
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = das wurde nicht verschoben, weil es noch importiert wird. versuch es noch einmal, sobald es fertig ist.
 
@@ -2769,7 +2769,7 @@ journal.window.import.link.label.import.another.source = eine weitere Quelle imp
 
 journal.window.import.link.label.open.export = Export öffnen
 
-journal.window.import.link.label.see.it.in.the.body.app = in der Körper-App ansehen →
+journal.window.import.link.label.see.it.in.the.body.app = in der Ansicht Körper ansehen →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = sehen, wann deine Geräte zuletzt etwas hinzufügten →
 
@@ -2915,9 +2915,9 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-        [one] wenn du ja sagst, kann bis zu { $count } Datensatz aus der Aktivitätenansicht in die Facette dieses Imports wechseln
-       *[other] wenn du ja sagst, können bis zu { $count } Datensätze aus der Aktivitätenansicht in die Facette dieses Imports wechseln
-    }
+    [one] wenn du Ja sagst, kann bis zu { $count } Datensatz, der bereits in der Ansicht Aktivitäten aufgeführt ist, in die Facette dieses Imports wechseln
+   *[other] wenn du Ja sagst, können bis zu { $count } Datensätze, die bereits in der Ansicht Aktivitäten aufgeführt sind, in die Facette dieses Imports wechseln
+}
 
 journal.window.import.preview.apple.nights = { $quantity ->
         [one] { $count } Nacht aus Schlafphasen zusammengesetzt
@@ -2984,9 +2984,9 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = etwa { $needed } freier Speicher nötig, { $free } verfügbar
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-        [one] { $count } Training, das schon auf der Seite Aktivitäten aufgeführt ist, würde von { $sources } in die Facette dieses Imports wechseln
-       *[other] { $count } Trainings, die schon auf der Seite Aktivitäten aufgeführt sind, würden von { $sources } in die Facette dieses Imports wechseln
-    }
+    [one] { $count } Training, das schon in der Ansicht Aktivitäten aufgeführt ist, würde von { $sources } in die Facette dieses Imports wechseln
+   *[other] { $count } Trainings, die schon in der Ansicht Aktivitäten aufgeführt sind, würden von { $sources } in die Facette dieses Imports wechseln
+}
 
 journal.window.import.progress.archive.left.out = { $quantity ->
         [one] { $count } ausgelassen
@@ -3055,9 +3055,9 @@ journal.window.import.progress.repeat.image = ein weiteres Bild importieren
 journal.window.import.progress.stage.saving = Wird gespeichert…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-        [one] { $count } zurückgehalten — { $health_link_start }unter Zustand prüfen{ $health_link_end }
-       *[other] { $count } zurückgehalten — { $health_link_start }unter Zustand prüfen{ $health_link_end }
-    }
+    [one] { $count } zurückgehalten · { $health_link_start }unter Zustand prüfen{ $health_link_end }
+   *[other] { $count } zurückgehalten · { $health_link_start }unter Zustand prüfen{ $health_link_end }
+}
 
 journal.window.import.progress.thinking.held.status =
     { $quantity ->
@@ -3249,11 +3249,10 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = dieser Import braucht etwa{ $slot1 }{ $need }{ $slot2 }frei, und diese Festplatte hat{ $slot3 }{ $free }{ $slot4 }frei, wie das System es meldet. gib etwa{ $slot5 }{ $difference } frei, dann starte ihn.
 
-journal.window.import.response.apple.journal.heic.skipped = {
-        $quantity ->
-        [one] 1 HEIC-Foto wurde ausgelassen. importiere über die solstone-App auf einem Mac, um HEIC-Fotos einzubeziehen.
-       *[other] { $count } HEIC-Fotos wurden ausgelassen. importiere über die solstone-App auf einem Mac, um HEIC-Fotos einzubeziehen.
-    }
+journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
+    [one] 1 HEIC-Foto wurde ausgelassen. importiere den Ordner über die solstone-App auf deinem iPhone, iPad oder Mac, um HEIC-Fotos einzubeziehen.
+   *[other] { $count } HEIC-Fotos wurden ausgelassen. importiere den Ordner über die solstone-App auf deinem iPhone, iPad oder Mac, um HEIC-Fotos einzubeziehen.
+}
 
 journal.window.import.response.error.a.required.field.is.missing = ein erforderliches Feld fehlt.
 
@@ -4063,10 +4062,10 @@ journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index }
 
 journal.window.stored.attachment.entry.numbered.video = { $title } (Video { $index })
 
-journal.window.stored.body.summary.activities.no.facet =     { $quantity ->
-        [one] 1 Training, eine Schlafnacht oder eine Achtsamkeitssitzung ist nicht auf der Seite Aktivitäten aufgeführt, weil dieser Teil deines Journals keine Facette hat.
-       *[other] { $count } der Trainings, Schlafnächte und Achtsamkeitssitzungen sind nicht auf der Seite Aktivitäten aufgeführt, weil diese Teile deines Journals keine Facette haben.
-    }
+journal.window.stored.body.summary.activities.no.facet = { $quantity ->
+    [one] 1 Training, eine Schlafnacht oder eine Achtsamkeitssitzung ist nicht in der Ansicht Aktivitäten aufgeführt, weil dieser Teil deines Journals keine Facette hat.
+   *[other] { $count } der Trainings, Schlafnächte und Achtsamkeitssitzungen sind nicht in der Ansicht Aktivitäten aufgeführt, weil diese Teile deines Journals keine Facette haben.
+}
 
 journal.window.stored.body.summary.activities.refreshed =     { $quantity ->
         [one] 1 Training, eine Schlafnacht oder eine Achtsamkeitssitzung hat in diesem Import die Zeiten oder die Art geändert und zeigt jetzt die neuen.
@@ -4144,10 +4143,10 @@ journal.window.stored.body.summary.kept.facet =     { $quantity ->
 
 journal.window.stored.body.summary.kept.unfiled = einige frühere Einträge blieben ohne Facette. nur ein Agent, der dein ganzes Journal lesen kann, kann sie lesen.
 
-journal.window.stored.body.summary.listed.moved =     { $quantity ->
-        [one] 1 Datensatz, der schon auf der Seite Aktivitäten aufgelistet war, wurde zur Facette dieses Imports verschoben, von { $facets }.
-       *[other] { $count } Datensätze, die schon auf der Seite Aktivitäten aufgelistet waren, wurden zur Facette dieses Imports verschoben, von { $facets }.
-    }
+journal.window.stored.body.summary.listed.moved = { $quantity ->
+    [one] 1 Datensatz, der schon in der Ansicht Aktivitäten aufgelistet war, wurde von { $facets } zur Facette dieses Imports verschoben.
+   *[other] { $count } Datensätze, die schon in der Ansicht Aktivitäten aufgelistet waren, wurden von { $facets } zur Facette dieses Imports verschoben.
+}
 
 journal.window.stored.body.summary.listed.over.none.none.shown =     { $quantity ->
         [one] nichts, was schon aufgelistet war, wurde verschoben: 1 Datensatz wäre verschoben worden, und dir wurde keiner angezeigt.
@@ -4323,11 +4322,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = einige frühere T
 
 journal.window.stored.body.summary.strava.facet.chosen = du hast die Facette { $facet } für diesen Import gewählt.
 
-journal.window.stored.body.summary.strava.facet.chosen.none = du hast keine Facette für diesen Import gewählt: ein Training ohne Facette wird nicht auf der Seite Aktivitäten aufgelistet, es kommen keine Personen oder Dinge daraus, und Agenten, die auf einige Facetten beschränkt sind, sehen es nicht. die Suche und die Körper-App zeigen es weiterhin.
+journal.window.stored.body.summary.strava.facet.chosen.none = du hast keine Facette für diesen Import gewählt: ein Training ohne Facette wird nicht in der Ansicht Aktivitäten aufgelistet, es entstehen daraus keine Personen oder Dinge, und Agenten, die auf bestimmte Facetten beschränkt sind, sehen es nicht. Suche und Ansicht Körper zeigen es weiter.
 
 journal.window.stored.body.summary.strava.facet.default = neue Trainings werden unter der Facette { $facet } abgelegt, die du für Strava-Importe gewählt hast.
 
-journal.window.stored.body.summary.strava.facet.unset = neue Trainings haben keine Facette, weil für diesen Import keine gewählt wurde und für Strava-Importe keine gesetzt ist, oder die gesetzte stummgeschaltet oder weg ist: ein Training ohne Facette wird nicht auf der Seite Aktivitäten aufgelistet, es kommen keine Personen oder Dinge daraus, und Agenten, die auf einige Facetten beschränkt sind, sehen es nicht. die Suche und die Körper-App zeigen es weiterhin.
+journal.window.stored.body.summary.strava.facet.unset = neue Trainings haben keine Facette, weil für diesen Import keine gewählt wurde und für Strava-Importe keine gesetzt ist, oder die gesetzte stummgeschaltet oder weg ist: ein Training ohne Facette wird nicht in der Ansicht Aktivitäten aufgelistet, es entstehen daraus keine Personen oder Dinge, und Agenten, die auf bestimmte Facetten beschränkt sind, sehen es nicht. Suche und Ansicht Körper zeigen es weiter.
 
 journal.window.stored.body.summary.strava.filed =     { $quantity ->
         [one] 1 Training ist jetzt unter { $facet } abgelegt.
@@ -4346,15 +4345,15 @@ journal.window.stored.body.summary.strava.kept.filed =     { $quantity ->
        *[other] { $count } Trainings blieben unter { $facet }, wo sie schon abgelegt waren.
     }
 
-journal.window.stored.body.summary.strava.kept.sensed =     { $quantity ->
-        [one] 1 Training wurde dort gelassen, wo es war, weil es schon auf der Seite Aktivitäten aufgelistet ist.
-       *[other] { $count } Trainings wurden dort gelassen, wo sie waren, weil sie schon auf der Seite Aktivitäten aufgelistet sind.
-    }
+journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
+    [one] 1 Training wurde dort gelassen, wo es war, weil es schon in der Ansicht Aktivitäten aufgelistet ist.
+   *[other] { $count } Trainings wurden dort gelassen, wo sie waren, weil sie schon in der Ansicht Aktivitäten aufgelistet sind.
+}
 
-journal.window.stored.body.summary.strava.kept.unreadable =     { $quantity ->
-        [one] 1 Training wurde dort gelassen, wo es war, weil dein Journal nicht lesen konnte, was an seinem Tag auf der Seite Aktivitäten aufgelistet ist. wenn du erneut importierst, versucht dein Journal es noch einmal.
-       *[other] { $count } Trainings wurden dort gelassen, wo sie waren, weil dein Journal nicht lesen konnte, was an ihrem Tag auf der Seite Aktivitäten aufgelistet ist. wenn du erneut importierst, versucht dein Journal es noch einmal.
-    }
+journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
+    [one] 1 Training wurde dort gelassen, wo es war, weil dein Journal nicht lesen konnte, was an seinem Tag in der Ansicht Aktivitäten aufgelistet ist. ein erneuter Import versucht es noch einmal.
+   *[other] { $count } Trainings wurden dort gelassen, wo sie waren, weil dein Journal nicht lesen konnte, was an ihrem Tag in der Ansicht Aktivitäten aufgelistet ist. ein erneuter Import versucht es noch einmal.
+}
 
 journal.window.stored.body.summary.strava.listed.moved =     { $quantity ->
         [one] 1 Training wurde zur Facette dieses Imports verschoben, von { $facets }.
@@ -4432,17 +4431,17 @@ journal.window.stored.body.summary.strava.names.waiting.window =     { $quantity
        *[other] die Wörter von { $count } Trainings wurden diesmal nicht gelesen: sie werden gelesen, wenn du während deines Verarbeitungsfensters importierst.
     }
 
-journal.window.stored.body.summary.strava.records.no.facet =     { $quantity ->
-        [one] 1 Training hat keine Facette, also wird es nicht auf der Seite Aktivitäten aufgelistet.
-       *[other] { $count } Trainings haben keine Facette, also werden sie nicht auf der Seite Aktivitäten aufgelistet.
-    }
+journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
+    [one] 1 Training hat keine Facette, also wird es nicht in der Ansicht Aktivitäten aufgelistet.
+   *[other] { $count } Trainings haben keine Facette, also werden sie nicht in der Ansicht Aktivitäten aufgelistet.
+}
 
-journal.window.stored.body.summary.strava.records.refused = nicht jedes Training konnte diesmal auf der Seite Aktivitäten aufgelistet werden. ein erneuter Import versucht es noch einmal.
+journal.window.stored.body.summary.strava.records.refused = nicht jedes Training konnte diesmal in der Ansicht Aktivitäten aufgelistet werden. ein erneuter Import versucht es noch einmal.
 
-journal.window.stored.body.summary.strava.records.written =     { $quantity ->
-        [one] 1 Training ist neu auf der Seite Aktivitäten für seinen Tag aufgelistet.
-       *[other] { $count } Trainings sind neu auf der Seite Aktivitäten für ihre Tage aufgelistet.
-    }
+journal.window.stored.body.summary.strava.records.written = { $quantity ->
+    [one] 1 Training ist neu in der Ansicht Aktivitäten für seinen Tag aufgelistet.
+   *[other] { $count } Trainings sind neu in der Ansicht Aktivitäten für ihre Tage aufgelistet.
+}
 
 journal.window.stored.body.summary.strava.replaced =     { $quantity ->
         [one] 1 Training wurde erneut zur richtigen Zeit platziert, wo eine frühere Version deines Journals es zur falschen Zeit gesetzt hatte.

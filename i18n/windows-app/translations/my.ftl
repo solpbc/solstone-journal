@@ -364,9 +364,10 @@ journal.windows.show.in.explorer = File Explorer တွင် ပြ
 
 journal.windows.signin.failed = စနစ်ဝင်ချိန် စတင်မရပါ
 
-journal.windows.size.bytes = { $quantity ->
-       *[other] { $quantity } ဘိုက်
-    }
+journal.windows.size.bytes = {
+    $quantity ->
+    *[other] { $quantity } ဘိုက်
+}
 
 journal.windows.size.gb = { $value } GB
 
@@ -551,3 +552,24 @@ journal.windows.error.handoff.claimed = solstone အက်ပ်တွင် က
 journal.windows.error.handoff.dismiss = အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှုကို ကျော်မရပါ။ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးရန် ဂျာနယ်အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။
 journal.windows.location.handoff.choice = ဂျာနယ် ပြောင်းရန် solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ သို့မဟုတ် ထိုအဆင့်ကို ကျော်ပါ။ အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။
 journal.windows.location.handoff.dismiss = အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှု ကျော်
+
+journal.windows.error.cli.run.failed = ဂျာနယ် ကွန်မန်းကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+journal.windows.error.folder.picker.failed = ဖိုင်တွဲ ရွေးချယ်သည့် ဝင်းဒိုးကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+journal.windows.error.journal.unexpected = သင့်ဂျာနယ်သည် မျှော်လင့်ထားသည့်အတိုင်း မတုံ့ပြန်ခဲ့ပါ။ ထပ်စမ်းပါ။
+journal.windows.error.setup.continuation.unreadable = အက်ပ်၏ ကနဦး စီစဉ်သတ်မှတ်မှု အခြေအနေကို စစ်ဆေးမရသဖြင့် ယခု ဂျာနယ် ပြောင်း၍ မရပါ။ ပြန်စစ်ရန် ဂျာနယ်အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။ ဆက်လက် သော့ခတ်နေပါက ပံ့ပိုးကူညီမှုထံ ဆက်သွယ်ပါ။
+journal.windows.error.setup.start.failed = ကနဦး စီစဉ်သတ်မှတ်မှုကို စတင်မရပါ။ ထပ်စမ်းပါ။
+journal.windows.error.shell.open.failed = ထိုဖိုင်တွဲကို ဖွင့်မရပါ။
+journal.windows.error.signin.open.failed = စနစ်ထဲဝင်ချိန် ဖွင့်မည့် စာရင်းကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+journal.windows.error.signin.write.failed = စနစ်ထဲဝင်ချိန် ဖွင့်မည့် စာရင်းကို ပြောင်းမရပါ။ ထပ်စမ်းပါ။
+journal.windows.error.terminal.open.failed = တာမီနယ် ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+journal.windows.error.window.open.generic = ဂျာနယ်အက်ပ်သည် ၎င်း၏ ဝင်းဒိုးကို ဖွင့်မရခဲ့ပါ။ ဂျာနယ်အက်ပ်ကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။
+journal.windows.network.load.failed = သင့်ဂျာနယ်သည် သင့်ကွန်ရက်ပေါ်ရှိ စက်များကို ချိတ်ဆက်ခွင့် ဖွင့်ထားခြင်း ရှိမရှိ စစ်ဆေးမရပါ။
+journal.windows.setup.name.error.invalid = သင့်အမည်ကို ရိုးရိုးစာသားအဖြစ် ထည့်ပါ။
+journal.windows.setup.name.error.path = ဖိုင်လမ်းကြောင်း မဟုတ်ဘဲ အမည်တစ်ခု ထည့်ပါ။
+journal.windows.setup.name.error.placeholder = ယေဘုယျ အညွှန်း မဟုတ်ဘဲ သင် အသုံးပြုသည့် အမည်ကို ထည့်ပါ။ သင့်ဂျာနယ်သည် သင့်ကို အခြားသူများနှင့် ခွဲခြားရန် ဤအမည်ကို သုံးသည်။
+journal.windows.setup.name.error.required = သင့်ဂျာနယ်တွင် အသုံးပြုစေလိုသည့် အမည်ကို ထည့်ပါ။
+journal.windows.setup.name.help = သင့်ဂျာနယ်သည် ဤအမည်ကို အနှစ်ချုပ်များနှင့် အသံမှ ကူးထားသည့်စာများတွင် သုံးသလို မည်သည့်အသံသည် သင့်အသံဖြစ်ကြောင်း ခွဲခြားရန်လည်း သုံးသည်။ ဆက်တင်များတွင် အချိန်မရွေး ပြောင်းနိုင်သည်။
+journal.windows.setup.name.label = သင့်အမည်
+journal.windows.setup.name.placeholder = ရှေ့အမည် သို့မဟုတ် သင့်ကို ခေါ်သည့် အမည်
+journal.windows.updates.action.failed = ထိုအပ်ဒိတ် လုပ်ဆောင်ချက်ကို အပြီးသတ်မရပါ။ ထပ်စမ်းပါ။
+journal.windows.updates.prefs.save.failed = အပ်ဒိတ် ဆက်တင်များကို သိမ်းမရပါ။ အက်ပ်ဆက်တင်ဖိုင်ကို စစ်ဆေးပြီး ထပ်စမ်းပါ။

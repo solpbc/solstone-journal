@@ -130,7 +130,7 @@ journal.window.health.action.this.work.is.still.held.after.checking.its.source =
 
 journal.window.health.action.unknown.reprocess.flavor = Variante di rielaborazione sconosciuta
 
-journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = puoi rielaborare solo i giorni passati — oggi e i giorni futuri non sono ancora pronti.
+journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = puoi rielaborare solo i giorni passati. oggi e i giorni futuri non sono ancora pronti.
 
 journal.window.health.action.your.request.is.saved.it.will.run.when.your = la tua richiesta è salvata. verrà eseguita all'avvio del servizio in secondo piano del tuo diario.
 
@@ -394,7 +394,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = gestisci nella rete →
 
-journal.window.health.glance.devices.not.adding.recently = senza dati aggiunti di recente
+journal.window.health.glance.devices.not.adding.recently = richiede attenzione
 
 journal.window.health.glance.devices.pair.pair.a.device = abbina un dispositivo →
 
@@ -1179,9 +1179,9 @@ journal.window.health.vitals.services.active = { $quantity ->
     }
 
 journal.window.health.vitals.services.attention = { $quantity ->
-[one] { $count } richiede attenzione
-[many] { $count } richiedono attenzione
-*[other] { $count } richiedono attenzione
+    [one] { $count } richiede attenzione
+    [many] { $count } richiedono attenzione
+   *[other] { $count } richiedono attenzione
 }
 
 journal.window.health.vitals.services.retrying = { $quantity ->
@@ -2915,29 +2915,29 @@ journal.window.transcripts.also.at.this.time = anche a quest'ora:
 
 journal.window.transcripts.also.item = { $label }, { $span }
 
-journal.window.transcripts.analysis.analyzing.audio = audio osservato · analisi in corso…
+journal.window.transcripts.analysis.analyzing.audio = audio · analisi in corso…
 
 journal.window.transcripts.analysis.analyzing.image = foto · analisi in corso…
 
-journal.window.transcripts.analysis.analyzing.other = { $modality } osservato · analisi in corso…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · analisi in corso…
 
-journal.window.transcripts.analysis.analyzing.screen = schermo osservato · analisi in corso…
+journal.window.transcripts.analysis.analyzing.screen = schermo · analisi in corso…
 
-journal.window.transcripts.analysis.failed.audio = audio osservato · analisi non riuscita
+journal.window.transcripts.analysis.failed.audio = audio · analisi non riuscita
 
 journal.window.transcripts.analysis.failed.image = foto · analisi non riuscita
 
-journal.window.transcripts.analysis.failed.other = { $modality } osservato · analisi non riuscita
+journal.window.transcripts.analysis.failed.other = { $modality } · analisi non riuscita
 
-journal.window.transcripts.analysis.failed.screen = schermo osservato · analisi non riuscita
+journal.window.transcripts.analysis.failed.screen = schermo · analisi non riuscita
 
-journal.window.transcripts.analysis.pending.audio = audio osservato · analisi in sospeso
+journal.window.transcripts.analysis.pending.audio = audio · analisi in attesa
 
 journal.window.transcripts.analysis.pending.image = foto · analisi in sospeso
 
-journal.window.transcripts.analysis.pending.other = { $modality } osservato · analisi in sospeso
+journal.window.transcripts.analysis.pending.other = { $modality } · analisi in attesa
 
-journal.window.transcripts.analysis.pending.screen = schermo osservato · analisi in sospeso
+journal.window.transcripts.analysis.pending.screen = schermo · analisi in attesa
 
 journal.window.transcripts.analysis.request.failed = richiesta di analisi non riuscita
 
@@ -3143,7 +3143,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = i suoi contenuti originali nel cestino vengono cancellati con questo.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = il file conservato da 1 importazione resta nel tuo diario perché ne provengono altri segmenti. per rimuoverlo, elimina l'importazione dalla sua pagina.
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = il file conservato da 1 importazione resta nel tuo diario, perché ne provengono altri segmenti. per rimuoverlo, elimina l'importazione nella vista delle importazioni.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = il file da cui proviene resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina l'importazione.
 
@@ -3250,12 +3250,12 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
 }
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-[one] i file che { $imports } importazione ha conservato restano nel tuo diario, perché altri segmenti provengono ancora da essa. per rimuoverli, elimina l'importazione nella pagina di importazione.
-[many] i file che { $imports } di importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne uno, elimina la sua importazione nella pagina di importazione.
-*[other] i file che { $imports } importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne uno, elimina la sua importazione nella pagina di importazione.
+    [one] i file conservati da { $imports } importazione restano nel tuo diario, perché altri segmenti provengono ancora da essa. per rimuoverli, elimina l'importazione nella vista delle importazioni.
+    [many] i file conservati da { $imports } di importazioni restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne uno, elimina la sua importazione nella vista delle importazioni.
+   *[other] i file conservati da { $imports } importazioni restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne uno, elimina la sua importazione nella vista delle importazioni.
 }
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina la sua importazione nella pagina di importazione.
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina la sua importazione nella vista delle importazioni.
 
 journal.window.transcripts.consent.trash.media.size = dimensione attuale dei contenuti grezzi: { $media_size }
 
@@ -3756,10 +3756,10 @@ journal.window.transcripts.section.heading.location = posizione
 journal.window.transcripts.section.heading.transcripts = trascrizioni
 
 journal.window.transcripts.segment.range.entries = { $entries_quantity ->
-        [one] { $range } · { $entries } elemento
-        [many] { $range } · { $entries } di elementi
-       *[other] { $range } · { $entries } elementi
-    }
+    [one] { $range } · { $entries } elemento
+    [many] { $range } · { $entries } di elementi
+   *[other] { $range } · { $entries } elementi
+}
 
 journal.window.transcripts.show.everything = tutto
 
@@ -5151,7 +5151,7 @@ journal.window.health.integrity.finding.search.body.rebuild = ricostruisce la ri
 
 journal.window.health.integrity.finding.search.action.rebuild = ricostruisci la ricerca
 
-journal.window.health.integrity.finding.search.queued = ricostruzione della ricerca in secondo piano. puoi lasciare questa pagina.
+journal.window.health.integrity.finding.search.queued = aggiornamento della ricerca in coda in secondo piano. puoi lasciare questa vista.
 
 journal.window.health.integrity.finding.search.running = un aggiornamento della ricerca è già in corso.
 
@@ -5657,3 +5657,21 @@ journal.window.transcripts.transaction.rows = dettagli delle transazioni
 journal.window.transcripts.transaction.source = Lunch Money
 journal.window.transcripts.transaction.summary = riepilogo generato
 journal.window.transcripts.transaction.waiting = il tuo diario non ha ancora riassunto queste transazioni.
+
+journal.window.health.action.pause.backfill.save.failed = non è stato possibile salvare questa impostazione in questo momento.
+journal.window.health.glance.device.security = l'app di solstone su { $device } ha bisogno di un aggiornamento di sicurezza.
+journal.window.health.glance.devices.inspect = ispeziona dispositivo
+journal.window.health.glance.devices.security = { $quantity ->
+    [one] l'app di solstone su 1 dispositivo ha bisogno di un aggiornamento di sicurezza: { $devices }.
+    [many] l'app di solstone su { $count } di dispositivi ha bisogno di un aggiornamento di sicurezza: { $devices }.
+   *[other] l'app di solstone su { $count } dispositivi ha bisogno di un aggiornamento di sicurezza: { $devices }.
+}
+journal.window.health.status.not.adding = non aggiunge dati
+journal.window.notifications.kind.security = sicurezza
+journal.window.transcripts.browse.entries.count = { $quantity ->
+    [one] { $count } elemento
+    [many] { $count } di elementi
+   *[other] { $count } elementi
+}
+journal.window.transcripts.glow.delete.part.tapped = note aggiunte con un tocco
+journal.window.transcripts.glow.tapped.label = toccato

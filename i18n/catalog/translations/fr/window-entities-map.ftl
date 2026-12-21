@@ -1349,22 +1349,22 @@ journal.window.entities.list.select.all.count = { $total_quantity ->
     }
 
 journal.window.entities.list.selected.count = { $selected_quantity ->
-        [one] { $selected } cochée sur { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-        [many] { $selected } cochées sur { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
-       *[other] { $selected } cochées sur { $total_quantity ->
-            [one] { $total }
-            [many] { $total }
-           *[other] { $total }
-        }
+    [one] sélection : { $selected } sur { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
     }
+    [many] sélection : { $selected } sur { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+   *[other] sélection : { $selected } sur { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+}
 
 journal.window.entities.list.sort.name = par nom
 
@@ -2286,7 +2286,7 @@ journal.window.entities.visible.text.unhide = afficher à nouveau
 
 journal.window.entities.visible.text.unhiding = réaffichage en cours…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = les entités non cochées restent telles quelles.
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = les éléments non sélectionnés restent tels quels.
 
 journal.window.entities.visible.text.worth.a.look = à regarder
 
@@ -2810,7 +2810,7 @@ journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to =
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = affichée à nouveau avec la commande solstone
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = affiche à nouveau cette journée sur la page Corps
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = afficher à nouveau la journée dans la vue corps
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = sur quoi ça repose
 
@@ -3510,10 +3510,10 @@ journal.window.facets.experiences.create.error = impossible de créer cette exp�
 journal.window.facets.experiences.create.facet = facette
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
-        [one] { $count } activité de { $source }, de { $start } à { $end }
-        [many] { $count } d’activités de { $source }, de { $start } à { $end }
-       *[other] { $count } activités de { $source }, de { $start } à { $end }
-    }
+    [one] { $count } activité provenant de { $source }, de { $start } à { $end }
+    [many] { $count } d’activités provenant de { $source }, de { $start } à { $end }
+   *[other] { $count } activités provenant de { $source }, de { $start } à { $end }
+}
 
 journal.window.facets.experiences.create.heading = nouvelle expérience
 
@@ -5613,3 +5613,27 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
    *[other] { $resolved } choix enregistrés comme { $candidate_name }.
 }
 journal.window.facets.curation.set.aside.subtitle = traités ou mis de côté automatiquement ; exclus du nombre ci-dessus.
+
+journal.window.entities.connections.showing.count = { $shown_quantity ->
+    [one] affichage de { $shown } sur { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+    [many] affichage de { $shown } sur { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+   *[other] affichage de { $shown } sur { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+}
+journal.window.entities.list.select.page.count = { $total_quantity ->
+    [one] tout sélectionner sur cette page ({ $total })
+    [many] tout sélectionner sur cette page ({ $total })
+   *[other] tout sélectionner sur cette page ({ $total })
+}
+journal.window.facets.experiences.people.signin.required = connecte-toi avec Atmosphere ci-dessus pour lier une personne ou créer un groupe.

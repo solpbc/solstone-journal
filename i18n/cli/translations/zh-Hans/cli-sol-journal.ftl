@@ -2373,7 +2373,7 @@ journal.cli.sol.help.command.speakers.link.import = 把一个导入参与者名�
 
 journal.cli.sol.help.command.speakers.merge.names = 把一个说话人名称变体合并进规范实体。
 
-journal.cli.sol.help.command.speakers.owner.ready = 检查是否应把拥有者声音检测显示给拥有者。
+journal.cli.sol.help.command.speakers.owner.ready = 检查拥有者声音检测是否已准备好显示。
 
 journal.cli.sol.help.command.speakers.presence = 显示与已发现的未知声音聚类中的说话人同在的人。
 
@@ -2993,11 +2993,11 @@ journal.cli.sol.skills.identity.root = 无法从 { $path } 推导根令牌：{ $
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = 存储目录不具备模式 { $mode }
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = 存储目录不属于当前用户
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = 此安装无法在当前电脑账户配置下使用。
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = 存储文件不具备模式 { $mode }
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = 存储文件不属于当前用户
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = 此安装无法在当前电脑账户配置下使用。
 
 journal.cli.sol.skills.install.done = 已安装 { $agent } { $skill } -> { $path }
 

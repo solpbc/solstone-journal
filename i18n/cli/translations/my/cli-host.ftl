@@ -796,7 +796,7 @@ journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
 
 journal.cli.doctor.service.absent = စက်တွင်း ဂျာနယ် ဝန်ဆောင်မှု မရှိပါ။
 
-journal.cli.doctor.service.conflict.warning = ဂျာနယ် ဝန်ဆောင်မှုကို မပြောင်းမီ macOS ကြီးကြပ်စနစ် ဖွဲ့စည်းပုံဆိုင်ရာ သတိပေးချက်ကို ဖြေရှင်းပါ။
+journal.cli.doctor.service.conflict.warning = ဂျာနယ်ကို မပြောင်းမီ macOS ကြီးကြပ်စနစ် ထပ်တိုက်မှု သတိပေးချက်ကို ဖြေရှင်းပါ။
 
 journal.cli.doctor.service.crash.list = ထပ်ခါတလဲလဲ ပျက်နေသည်။ { $services }
 

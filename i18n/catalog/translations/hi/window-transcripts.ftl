@@ -134,7 +134,7 @@ journal.window.health.action.this.work.is.still.held.after.checking.its.source =
 
 journal.window.health.action.unknown.reprocess.flavor = दोबारा प्रोसेस करने का तरीका अज्ञात है
 
-journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = सिर्फ़ पिछले दिनों को दोबारा प्रोसेस किया जा सकता है। आज और आने वाले दिन अभी तैयार नहीं हैं।
+journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = सिर्फ़ पिछले दिनों को फिर से प्रोसेस किया जा सकता है। आज और आने वाले दिन अभी तैयार नहीं हैं।
 
 journal.window.health.action.your.request.is.saved.it.will.run.when.your = आपका अनुरोध सहेज लिया गया है। आपके जर्नल की बैकग्राउंड सेवा शुरू होने पर यह चलेगा।
 
@@ -389,7 +389,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = नेटवर्क में प्रबंधित करें →
 
-journal.window.health.glance.devices.not.adding.recently = हाल में डेटा नहीं जोड़ा
+journal.window.health.glance.devices.not.adding.recently = ध्यान देने की ज़रूरत
 
 journal.window.health.glance.devices.pair.pair.a.device = डिवाइस की जोड़ी बनाएँ →
 
@@ -647,7 +647,7 @@ journal.window.health.integrity.finding.search.body.rebuild = यह बैक�
 
 journal.window.health.integrity.finding.search.body.repeated.rebuild = इंडेक्स बार-बार बनाने की ज़रूरत का मतलब हो सकता है कि आपके जर्नल वाली ड्राइव खराब हो रही है या कोई दूसरा प्रोग्राम उसी फ़ोल्डर को सिंक कर रहा है। ड्राइव में त्रुटियाँ जाँचें और पक्का करें कि आपके जर्नल का फ़ोल्डर किसी क्लाउड-सिंक फ़ोल्डर के अंदर नहीं है।
 
-journal.window.health.integrity.finding.search.queued = बैकग्राउंड में खोज इंडेक्स फिर बन रहा है। आप यह पेज छोड़ सकते हैं।
+journal.window.health.integrity.finding.search.queued = खोज अपडेट बैकग्राउंड में कतार में रखा गया है। अब आप यह व्यू छोड़ सकते हैं।
 
 journal.window.health.integrity.finding.search.running = खोज का एक अपडेट पहले से जारी है।
 
@@ -1519,11 +1519,10 @@ journal.window.health.vitals.services.active =
        *[other] सक्रिय: { $count }
     }
 
-journal.window.health.vitals.services.attention =
-    { $quantity ->
-        [one] ध्यान देने की ज़रूरत: { $count }
-       *[other] ध्यान देने की ज़रूरत: { $count }
-    }
+journal.window.health.vitals.services.attention = { $quantity ->
+    [one] ध्यान देने की ज़रूरत: { $count }
+   *[other] ध्यान देने की ज़रूरत: { $count }
+}
 
 journal.window.health.vitals.services.retrying =
     { $quantity ->
@@ -3343,29 +3342,29 @@ journal.window.transcripts.also.at.this.time = इसी समय पर यह
 
 journal.window.transcripts.also.item = { $label }, { $span }
 
-journal.window.transcripts.analysis.analyzing.audio = ऑडियो मिला · विश्लेषण जारी है…
+journal.window.transcripts.analysis.analyzing.audio = ऑडियो · विश्लेषण जारी है…
 
 journal.window.transcripts.analysis.analyzing.image = फ़ोटो · विश्लेषण जारी है…
 
-journal.window.transcripts.analysis.analyzing.other = मिला डेटा: { $modality } · विश्लेषण जारी है…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · विश्लेषण जारी है…
 
-journal.window.transcripts.analysis.analyzing.screen = स्क्रीन का डेटा मिला · विश्लेषण जारी है…
+journal.window.transcripts.analysis.analyzing.screen = स्क्रीन · विश्लेषण जारी है…
 
-journal.window.transcripts.analysis.failed.audio = ऑडियो मिला · विश्लेषण नहीं हो सका
+journal.window.transcripts.analysis.failed.audio = ऑडियो · विश्लेषण नहीं हो सका
 
 journal.window.transcripts.analysis.failed.image = फ़ोटो · विश्लेषण नहीं हो सका
 
-journal.window.transcripts.analysis.failed.other = मिला डेटा: { $modality } · विश्लेषण नहीं हो सका
+journal.window.transcripts.analysis.failed.other = { $modality } · विश्लेषण नहीं हो सका
 
-journal.window.transcripts.analysis.failed.screen = स्क्रीन का डेटा मिला · विश्लेषण नहीं हो सका
+journal.window.transcripts.analysis.failed.screen = स्क्रीन · विश्लेषण नहीं हो सका
 
-journal.window.transcripts.analysis.pending.audio = ऑडियो मिला · विश्लेषण बाकी है
+journal.window.transcripts.analysis.pending.audio = ऑडियो · विश्लेषण बाकी है
 
 journal.window.transcripts.analysis.pending.image = फ़ोटो · विश्लेषण बाकी है
 
-journal.window.transcripts.analysis.pending.other = मिला डेटा: { $modality } · विश्लेषण बाकी है
+journal.window.transcripts.analysis.pending.other = { $modality } · विश्लेषण बाकी है
 
-journal.window.transcripts.analysis.pending.screen = स्क्रीन का डेटा मिला · विश्लेषण बाकी है
+journal.window.transcripts.analysis.pending.screen = स्क्रीन · विश्लेषण बाकी है
 
 journal.window.transcripts.analysis.request.failed = विश्लेषण का अनुरोध पूरा नहीं हो सका
 
@@ -3595,7 +3594,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = ट्रैश में पड़ा इसका मूल मीडिया इसके साथ पूरी तरह मिट जाएगा।
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 इंपोर्ट की रखी फ़ाइल आपके जर्नल में रहेगी क्योंकि उससे और खंड जुड़े हैं। उसे हटाने के लिए इंपोर्ट पेज पर इंपोर्ट मिटाएँ।
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 इंपोर्ट में रखी गई फ़ाइल आपके जर्नल में रहेगी, क्योंकि उससे और खंड जुड़े हैं। उसे हटाने के लिए इंपोर्ट व्यू पर वह इंपोर्ट मिटाएँ।
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = जिस फ़ाइल से यह आया है वह आपके जर्नल में रहेगी क्योंकि उससे और खंड जुड़े हैं। उसे हटाने के लिए इंपोर्ट मिटाएँ।
 
@@ -3701,13 +3700,12 @@ journal.window.transcripts.consent.trash.imports.set.pending.count =
        *[other] उन इंपोर्ट के ट्रैश में पड़े { $waiting_segments } और खंड भी पूरी तरह मिट जाएँगे।
     }
 
-journal.window.transcripts.consent.trash.imports.stay.count =
-    { $imports_quantity ->
-        [one] { $imports } इंपोर्ट की रखी हुई फ़ाइलें आपके जर्नल में रहेंगी क्योंकि उनसे और खंड जुड़े हैं। उन्हें हटाने के लिए इंपोर्ट पेज पर इंपोर्ट मिटाएँ।
-       *[other] { $imports } इंपोर्ट की रखी हुई फ़ाइलें आपके जर्नल में रहेंगी क्योंकि उनसे और खंड जुड़े हैं। कोई फ़ाइल हटाने के लिए इंपोर्ट पेज पर उसका इंपोर्ट मिटाएँ।
-    }
+journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
+    [one] { $imports } इंपोर्ट में रखी गई फ़ाइलें आपके जर्नल में रहेंगी, क्योंकि उनसे और खंड जुड़े हैं। उन्हें हटाने के लिए इंपोर्ट व्यू पर वह इंपोर्ट मिटाएँ।
+   *[other] { $imports } इंपोर्ट में रखी गई फ़ाइलें आपके जर्नल में रहेंगी, क्योंकि उनसे और खंड जुड़े हैं। किसी को हटाने के लिए इंपोर्ट व्यू पर उसका इंपोर्ट मिटाएँ।
+}
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } आपके जर्नल में रहेगी क्योंकि उससे और खंड जुड़े हैं। उसे हटाने के लिए इंपोर्ट पेज पर उसका इंपोर्ट मिटाएँ।
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } आपके जर्नल में रहेगा, क्योंकि उससे और खंड जुड़े हैं। उसे हटाने के लिए इंपोर्ट व्यू पर उसका इंपोर्ट मिटाएँ।
 
 journal.window.transcripts.consent.trash.media.size = मूल मीडिया का मौजूदा आकार: { $media_size }
 
@@ -4350,11 +4348,10 @@ journal.window.transcripts.section.heading.location = जगह
 
 journal.window.transcripts.section.heading.transcripts = बातचीत का टेक्स्ट
 
-journal.window.transcripts.segment.range.entries =
-    { $entries_quantity ->
-        [one] { $range } · { $entries } प्रविष्टि
-       *[other] { $range } · { $entries } प्रविष्टियाँ
-    }
+journal.window.transcripts.segment.range.entries = { $entries_quantity ->
+    [one] { $range } · { $entries } आइटम
+   *[other] { $range } · { $entries } आइटम
+}
 
 journal.window.transcripts.show.everything = सब कुछ
 
@@ -5319,3 +5316,19 @@ journal.window.transcripts.transaction.rows = लेन-देन का वि�
 journal.window.transcripts.transaction.source = Lunch Money
 journal.window.transcripts.transaction.summary = तैयार किया गया सार
 journal.window.transcripts.transaction.waiting = आपके जर्नल ने अभी तक इन लेन-देन का सार नहीं बनाया है।
+
+journal.window.health.action.pause.backfill.save.failed = वह सेटिंग अभी सहेजी नहीं जा सकी।
+journal.window.health.glance.device.security = { $device } पर solstone ऐप को सुरक्षा अपडेट चाहिए।
+journal.window.health.glance.devices.inspect = डिवाइस जाँचें
+journal.window.health.glance.devices.security = { $quantity ->
+    [one] { $count } डिवाइस पर solstone ऐप को सुरक्षा अपडेट चाहिए: { $devices }।
+   *[other] { $count } डिवाइसों पर solstone ऐप को सुरक्षा अपडेट चाहिए: { $devices }।
+}
+journal.window.health.status.not.adding = डेटा नहीं जोड़ रहा
+journal.window.notifications.kind.security = सुरक्षा
+journal.window.transcripts.browse.entries.count = { $quantity ->
+    [one] { $count } प्रविष्टि
+   *[other] { $count } प्रविष्टियाँ
+}
+journal.window.transcripts.glow.delete.part.tapped = टैप किए गए नोट
+journal.window.transcripts.glow.tapped.label = टैप किए गए

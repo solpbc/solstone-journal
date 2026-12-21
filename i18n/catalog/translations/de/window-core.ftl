@@ -168,7 +168,7 @@ journal.setup.installer.timed.out = Zeitüberschreitung bei der Zulassung des In
 
 journal.setup.installer.tree.not.reaped = Prozessbaum konnte nicht vollständig bereinigt werden: { $reason }; verbleibende Prozesse={ $survivors }
 
-journal.setup.journal.aborted = Ersteinrichtung von dir abgebrochen
+journal.setup.journal.aborted = Ersteinrichtung gestoppt
 
 journal.setup.journal.existing = { $setup }: kann im nicht-interaktiven Modus nicht fortfahren - { $path } enthält bereits Journaldaten.{ $line }Die Ersteinrichtung übernimmt ein vorhandenes Journal nicht automatisch.{ $paragraph }Versuch es mit einem dieser Befehle:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Für den interaktiven Modus:{ $indent }{ $verb }{ $paragraph }Führe { $explain } für die ganze Schrittliste aus.
 
@@ -696,9 +696,9 @@ journal.window.body.document.words.owner = in deinen Worten: { $words }
 
 journal.window.body.document.words.source = in den Worten der Quelle: { $words }
 
-journal.window.body.empty.workouts.import = hier ist noch nichts. hol deine Trainings aus einem Strava-Download auf der { $import_link_start }Ansicht Import{ $import_link_end } herein.
+journal.window.body.empty.workouts.import = hier ist noch nichts. hole deine Trainings aus einem Strava-Download in der { $import_link_start }Ansicht Import{ $import_link_end } herein.
 
-journal.window.body.empty.workouts.import.resources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health auf der Seite Import oder Daten von Oura über die Befehlszeile dieses Computers hereinholen. { $docs_link_start }über Körper-Importe lesen{ $docs_link_end }.
+journal.window.body.empty.workouts.import.resources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health in der Ansicht Import oder Daten von Oura über die Befehlszeile dieses Computers hereinholen. { $docs_link_start }über Körper-Importe lesen{ $docs_link_end }.
 
 journal.window.body.empty.workouts.sources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health in der Ansicht Import hereinholen oder in der Ansicht Quellen { $oura_link_start }Oura{ $oura_link_end } oder { $garmin_link_start }Garmin{ $garmin_link_end } verbinden.
 
@@ -728,7 +728,7 @@ journal.window.body.error.limit.minimum = limit muss mindestens 1 sein
 
 journal.window.body.error.month.invalid = Ungültiger Monat
 
-journal.window.body.error.unreadable = die Körper-App konnte dein Journal nicht lesen.
+journal.window.body.error.unreadable = die Ansicht Körper konnte dein Journal nicht lesen.
 
 journal.window.body.error.window.bounds = für das Zeitfenster müssen from und to gültige ISO-Zeitstempel sein.
 
@@ -779,7 +779,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = du hast die K�
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = es ist noch in deinem Journal, und es bleibt ausgeblendet, wenn du es erneut importierst oder abgleichst.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = Suche und Aktivitäten lassen es aus, und verbundene Agenten haben keinen Zugriff. eine Nacht, die an diesem Tag beginnt, bleibt auch nach Mitternacht ausgeblendet.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = Suche und Ansicht Aktivitäten lassen es aus, und verbundene Agenten können es nicht erreichen. eine Nacht, die an diesem Tag beginnt, wird mit ihm verborgen, auch nach Mitternacht.
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = diesen Tag wieder einblenden
 
@@ -1520,7 +1520,7 @@ journal.window.dashboard.lock.forgot = PIN vergessen?
 
 journal.window.dashboard.lock.heading = dein Journal-Dashboard ist gesperrt
 
-journal.window.dashboard.lock.import.hint = deine Importseite öffnet sich nach dem Entsperren.
+journal.window.dashboard.lock.import.hint = deine Ansicht Import öffnet sich nach dem Entsperren.
 
 journal.window.dashboard.lock.memories = deine Erinnerungen bleiben in deinem Journal.
 
@@ -2414,9 +2414,9 @@ journal.window.home.status.device.quiet = { $device } · seit { $age } ruhig
 journal.window.home.status.device.turned.away = { $device } · Uploads abgewiesen
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-        [one] 1 Gerät wartet auf den ersten Upload
-       *[other] { $count } Geräte warten auf den ersten Upload
-    }
+    [one] 1 Gerät, von dem noch nichts hinzugefügt wurde
+   *[other] { $count } Geräte, von denen noch nichts hinzugefügt wurde
+}
 
 journal.window.home.status.devices.none = es sind noch keine Geräte gekoppelt.
 
@@ -3419,7 +3419,7 @@ journal.window.search.query.placeholder = was möchtest du finden?
 
 journal.window.search.query.submit = suchen
 
-journal.window.search.response.agent.name = gib als Agent nur den Talentnamen an
+journal.window.search.response.agent.name = Agentenname darf nicht leer sein und keinen Pfad enthalten
 
 journal.window.search.response.date.format = { $field }{ $slot1 }muss { $slot2 } sein
 
@@ -4291,7 +4291,7 @@ journal.window.shell.pin.error.invalid = diese Einstellung konnte nicht gespeich
 
 journal.window.shell.pin.error.save = deine Einstellungen konnten nicht gespeichert werden.
 
-journal.window.shell.presentation.banner = PRÄSENTATION — mit Umschalt+P beenden
+journal.window.shell.presentation.banner = Präsentation · Umschalt+P zum Beenden
 
 journal.window.shell.rail.group.keeps = dein Journal
 
@@ -4604,7 +4604,7 @@ journal.window.year.copy.days.days = Tage
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl, die du unten wählst.
 
-journal.window.year.copy.days.lede.experiences = jedes Quadrat steht für einen Tag und ist je nach Anzahl der Erlebnisse eingefärbt. Wähle einen Tag, um ihn unter Erlebnisse zu öffnen.
+journal.window.year.copy.days.lede.experiences = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl der Erlebnisse.
 
 journal.window.year.copy.empty.action.see.your.sources = deine Quellen ansehen
 
@@ -4876,3 +4876,19 @@ journal.window.view.atmosphere.source = dein Journal und öffentliche Atmosphere
 journal.window.view.memories.description = Fotos, Gespräche und Orte eines Tages in deinem Journal
 journal.window.view.memories.label = Erinnerungen
 journal.window.view.memories.source = von deinen Geräten und aus Importen
+
+journal.window.home.visible.text.say.something.next = . sag etwas, und es erscheint im nächsten.
+journal.window.items.error.more = weitere Elemente konnten nicht geladen werden. versuch es noch einmal.
+journal.window.search.glow.modality.tapped = angetippt
+journal.window.shared.app.label.disable = deaktivieren
+journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.notes = Apple Notizen
+journal.window.shared.import.item.source.day.one = Day One
+journal.window.shared.import.item.source.daylio = Daylio
+journal.window.shared.import.item.source.google.keep = Google Keep
+journal.window.shared.import.item.source.old.blogs = alte Blogs
+journal.window.shared.status.pane.post.failed = diese Aktion konnte nicht abgeschlossen werden. versuch es noch einmal.
+journal.window.shared.status.pane.security.device.update.generic = der solstone-App auf { $device_name } fehlt ein Sicherheitsfix.
+journal.window.shared.status.pane.security.journal.update.generic = deinem Journal fehlt ein Sicherheitsfix.
+journal.window.shared.status.pane.security.unnamed.device.update.generic = der solstone-App auf einem deiner Geräte fehlt ein Sicherheitsfix.
+journal.window.year.days.scroll.earlier = für frühere Monate nach links scrollen

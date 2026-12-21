@@ -2372,7 +2372,7 @@ journal.cli.sol.help.command.speakers.link.import = เชื่อมชื่�
 
 journal.cli.sol.help.command.speakers.merge.names = รวมชื่อผู้พูดที่เขียนต่างกันเข้าในเอนทิตีหลัก
 
-journal.cli.sol.help.command.speakers.owner.ready = ตรวจว่าควรแสดงการตรวจพบเสียงเจ้าของให้เจ้าของเห็นหรือไม่
+journal.cli.sol.help.command.speakers.owner.ready = ตรวจสอบว่าการตรวจพบเสียงเจ้าของพร้อมแสดงหรือยัง
 
 journal.cli.sol.help.command.speakers.presence = แสดงว่าใครอยู่ใกล้กลุ่มเสียงที่ยังไม่รู้จักที่ตรวจพบ
 
@@ -2992,11 +2992,11 @@ journal.cli.sol.skills.identity.root = สร้างโทเค็นรา�
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = ไดเรกทอรีจัดเก็บไม่มีโหมด { $mode }
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = ไดเรกทอรีจัดเก็บไม่ได้เป็นของบัญชีที่กำลังใช้
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = ใช้การติดตั้งนี้จากโปรไฟล์คอมพิวเตอร์นี้ไม่ได้
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = ไฟล์จัดเก็บไม่มีโหมด { $mode }
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = ไฟล์จัดเก็บไม่ได้เป็นของบัญชีที่กำลังใช้
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = ใช้การติดตั้งนี้จากโปรไฟล์คอมพิวเตอร์นี้ไม่ได้
 
 journal.cli.sol.skills.install.done = ติดตั้ง { $agent } { $skill } แล้ว -> { $path }
 

@@ -48,21 +48,21 @@ journal.window.agents.activity.reason.index.unreadable = సెర్చ్ ఇ�
 
 journal.window.agents.activity.reason.invalid.arguments = అభ్యర్థన ఆర్గ్యుమెంట్‌లు ఈ టూల్‌కు చెల్లవు
 
-journal.window.agents.activity.reason.missing.activity.source = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు, సందేశాలు, స్క్రీన్ వచనం, శరీరం, నోట్‌లు, డాక్యుమెంట్‌లు లేదా ఫోటోల వర్గాల్లో దేనికీ అనుమతి లేదు
+journal.window.agents.activity.reason.missing.activity.source = ఈ కనెక్షన్‌కు లావాదేవీలు, ట్రాన్స్క్రిప్ట్‌లు, సోషల్ మీడియా, సందేశాలు, గ్లోలు, స్క్రీన్ వచనం, శరీరం, నోట్‌లు, డాక్యుమెంట్‌లు లేదా ఫోటోల వర్గం లేదు
 
 journal.window.agents.activity.reason.missing.entities = ఈ కనెక్షన్‌కు ఎంటిటీల వర్గం లేదు
 
-journal.window.agents.activity.reason.missing.facets = ఈ కనెక్షన్‌కు ఫాసెట్‌ల వర్గం లేదు
+journal.window.agents.activity.reason.missing.facets = ఈ కనెక్షన్‌కు సారాంశాల వర్గం లేదు
 
-journal.window.agents.activity.reason.missing.search = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు, సందేశాలు, స్క్రీన్ వచనం, శరీరం, ఫాసెట్‌లు, నోట్‌లు, డాక్యుమెంట్‌లు, క్యాలెండర్, ప్రదేశాలు లేదా ఫోటోల వర్గాల్లో దేనికీ అనుమతి లేదు
+journal.window.agents.activity.reason.missing.search = ఈ కనెక్షన్‌కు పంచుకున్న జ్ఞాపకాలు, ట్రాన్స్క్రిప్ట్‌లు, సోషల్ మీడియా, సందేశాలు, గ్లోలు, లావాదేవీలు, ఇల్లు, స్క్రీన్ వచనం, శరీరం, సారాంశాలు, నోట్‌లు, డాక్యుమెంట్‌లు, క్యాలెండర్, ప్రదేశాలు లేదా ఫోటోల వర్గం లేదు
 
-journal.window.agents.activity.reason.missing.segment = ఈ కనెక్షన్‌కు స్క్రీన్‌షాట్‌లు లేదా ట్రాన్స్క్రిప్ట్‌లు లేదా సందేశాలు లేదా శరీరం లేదా నోట్‌లు లేదా డాక్యుమెంట్‌లు లేదా క్యాలెండర్ లేదా ఫోటోల వర్గం లేదు
+journal.window.agents.activity.reason.missing.segment = ఈ కనెక్షన్‌కు స్క్రీన్‌షాట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, సోషల్ మీడియా, సందేశాలు, గ్లోలు, లావాదేవీలు, ఇల్లు, శరీరం, నోట్‌లు, డాక్యుమెంట్‌లు, క్యాలెండర్ లేదా ఫోటోల వర్గం లేదు
 
-journal.window.agents.activity.reason.missing.suggestion = ఈ కనెక్షన్‌కు ఫాసెట్‌లు లేదా ఎంటిటీలు లేదా ట్రాన్స్క్రిప్ట్‌లు లేదా శరీరం వర్గం లేదు
+journal.window.agents.activity.reason.missing.suggestion = ఈ కనెక్షన్‌కు సారాంశాలు, ఎంటిటీలు, ట్రాన్స్క్రిప్ట్‌లు లేదా శరీరం వర్గం లేదు
 
 journal.window.agents.activity.reason.missing.transcripts = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌ల వర్గం లేదు
 
-journal.window.agents.activity.reason.missing.week = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు మరియు ఫాసెట్‌ల వర్గం లేదు
+journal.window.agents.activity.reason.missing.week = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు, సారాంశాల వర్గం లేదు
 
 journal.window.agents.activity.reason.no.read = ఈ కనెక్షన్‌కు చదివే అనుమతి లేదు
 
@@ -82,7 +82,7 @@ journal.window.agents.activity.reason.paused = అది పాజ్ అయి 
 
 journal.window.agents.activity.reason.permission.changed = స్పందన సిద్ధం అవుతుండగా ఈ కనెక్షన్ అనుమతి మారింది
 
-journal.window.agents.activity.reason.person.or.activity = వ్యక్తి లేదా కార్యకలాపం ఆధారంగా ఫిల్టర్ చేయడానికి ఫాసెట్‌ల అనుమతి కావాలి
+journal.window.agents.activity.reason.person.or.activity = వ్యక్తి లేదా కార్యకలాపం ఆధారంగా ఫిల్టర్ చేయడానికి సారాంశాల అనుమతి అవసరం
 
 journal.window.agents.activity.reason.read.audio.media = ఆడియోను చేర్చడానికి ఈ కనెక్షన్‌కు అనుమతి అవసరం
 
@@ -427,12 +427,12 @@ journal.window.agents.connection.resume.named = { $agent_name } కొనసా�
 journal.window.agents.connection.revoke.key.confirmation = ఈ కీని రివోక్ చేయాలా? ఏజెంట్ ఇప్పటికే చదివినది దాని దగ్గరే ఉంటుంది. దాని కార్యకలాపం, జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి.
 
 journal.window.agents.connection.route = { $route ->
-        [local] అది మీ జర్నల్ నడుస్తున్న పరికరంలో కనెక్ట్ అవుతుంది.
-        [lan] అది మీ నెట్‌వర్క్‌లో కనెక్ట్ అవుతుంది.
-        [relay] అది solstone.me ద్వారా కనెక్ట్ అవుతుంది.
-        [byo] అది మీ సొంత డొమైన్ ద్వారా కనెక్ట్ అవుతుంది.
-       *[other] అది కనెక్ట్ అవుతుంది.
-    }
+    [local] ఇది మీ జర్నల్ నడుస్తున్న పరికరంలో కనెక్ట్ అవుతుంది.
+    [lan] ఇది మీ నెట్‌వర్క్‌లో కనెక్ట్ అవుతుంది.
+    [relay] ఇది solstone.me ద్వారా కనెక్ట్ అవుతుంది.
+    [byo] ఇది మీ సొంత డొమైన్ ద్వారా కనెక్ట్ అవుతుంది.
+   *[other] ఇది కనెక్ట్ అవుతుంది.
+}
 
 journal.window.agents.connection.solstone.me.address.returned = మీ solstone.me చిరునామా { $address } ఈ జర్నల్‌కు తిరిగి వచ్చింది ({ $returned_at }). అది మీరు కాకపోతే, సేవల పోర్టల్‌లో సపోర్ట్‌కు చెప్పండి. ఏజెంట్ మీ జర్నల్‌కు చేరలేకపోతే, కొత్త పెయిరింగ్ కోడ్‌తో దాన్ని మళ్ళీ కనెక్ట్ చేయండి.
 
@@ -2647,9 +2647,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = endpoint సేవ�
 
 journal.window.thinking.error.confidential.platform = మీ జర్నల్ ఉన్న చోట కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇంకా అందుబాటులో లేదు.
 
-journal.window.thinking.error.generic = ఏదో తప్పు జరిగింది - మళ్ళీ ప్రయత్నించండి, అలాగే కొనసాగితే స్థితి డాష్‌బోర్డ్‌ను సరిచూడండి
+journal.window.thinking.error.generic = ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి, కొనసాగితే జర్నల్ స్థితిని సరిచూడండి.
 
-journal.window.thinking.error.save = ఆ సెట్టింగ్‌లను సేవ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి. సమస్య కొనసాగితే స్థితి డాష్‌బోర్డ్‌ను సరిచూడండి.
+journal.window.thinking.error.save = ఆ సెట్టింగ్‌లను సేవ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి, కొనసాగితే జర్నల్ స్థితిని సరిచూడండి.
 
 journal.window.thinking.error.status.generic = ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
 
@@ -3394,9 +3394,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = ముందు మీ కీతో ఏ మోడల్ వాడాలో ఎంచుకోండి.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి, ఇలాగే జరుగుతూ ఉంటే స్థితి డాష్‌బోర్డ్ సరిచూడండి.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి, కొనసాగితే జర్నల్ స్థితిని సరిచూడండి.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆన్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి, ఇలాగే జరుగుతూ ఉంటే స్థితి డాష్‌బోర్డ్ సరిచూడండి.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆన్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి, కొనసాగితే జర్నల్ స్థితిని సరిచూడండి.
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇప్పటికే ఆన్ అవుతోంది. సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేయండి.
 
@@ -3434,9 +3434,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = విలువ ఖాళీగా ఉండకూడదు
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = మీ మార్పు సేవ్ అయింది, కానీ మీ జర్నల్ దాని లాగ్ ఎంట్రీని నిర్ధారించలేకపోయింది. స్థితి డాష్‌బోర్డ్ సరిచూడండి.
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = మీ మార్పు సేవ్ అయింది, కానీ మీ జర్నల్ దాని లాగ్ ఎంట్రీని నిర్ధారించలేకపోయింది. జర్నల్ స్థితిని సరిచూడండి.
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = మీ కీని సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి, ఇలాగే జరుగుతూ ఉంటే స్థితి డాష్‌బోర్డ్ సరిచూడండి.
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = మీ కీని సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి, కొనసాగితే జర్నల్ స్థితిని సరిచూడండి.
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = మీ సెట్టింగ్‌లు బిజీగా ఉన్నాయి. మళ్ళీ ప్రయత్నించండి.
 
@@ -3898,3 +3898,14 @@ journal.window.agents.permission.kind.transaction.rows.label = ముడి ల�
 journal.window.thinking.keys.worked.date = మీ { $provider_name } కీ { $checked_at } తేదీన పని చేసింది
 journal.window.thinking.keys.worked.undated = చివరిసారి సరిచూసినప్పుడు మీ { $provider_name } కీ పని చేసింది. తేదీ తెలియదు.
 journal.window.thinking.runs.answer.truncated = జవాబు పూర్తయ్యేలోగా మోడల్ తన పరిమితికి చేరుకుంది.
+
+journal.window.agents.activity.outcome.refused = తిరస్కరణ
+journal.window.agents.activity.outcome.served = అందించింది
+journal.window.agents.activity.outcome.stored = నిల్వ అయింది
+journal.window.stats.day.state.unknown = స్థితి అందుబాటులో లేదు
+journal.window.stats.reprocess.saved = అభ్యర్థన సేవ్ అయింది.
+journal.window.stats.reprocess.unconfirmed = ఆ అభ్యర్థనను నిర్ధారించడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.window.stats.tokens.rollup.peak = { $quantity ->
+    [one] గరిష్ఠం: { $count } టోకెన్
+   *[other] గరిష్ఠం: { $count } టోకెన్‌లు
+}

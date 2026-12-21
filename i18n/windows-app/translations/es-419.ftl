@@ -404,7 +404,7 @@ journal.windows.signin.failed = falló el arranque al iniciar sesión
 
 journal.windows.size.bytes = { $quantity ->
     [one] { $quantity } byte
-    [many] { $quantity } bytes
+    [many] { $quantity } de bytes
    *[other] { $quantity } bytes
 }
 
@@ -553,3 +553,24 @@ journal.windows.error.handoff.claimed = la configuración inicial ya comenzó en
 journal.windows.error.handoff.dismiss = no se pudo omitir la configuración inicial de la app. sal de la app del diario y vuélvela a abrir para revisar la configuración inicial.
 journal.windows.location.handoff.choice = para cambiar de diario, termina la configuración inicial en la app de solstone u omite ese paso. puedes vincular la app más tarde en dispositivos.
 journal.windows.location.handoff.dismiss = omitir configuración inicial de la app
+
+journal.windows.error.cli.run.failed = no se pudo ejecutar el comando del diario. vuelve a intentarlo.
+journal.windows.error.folder.picker.failed = no se pudo abrir el selector de carpetas. vuelve a intentarlo.
+journal.windows.error.journal.unexpected = tu diario no respondió como se esperaba. vuelve a intentarlo.
+journal.windows.error.setup.continuation.unreadable = no se pudo revisar el estado de configuración inicial de la app, así que no puedes cambiar de diario ahora. cierra y vuelve a abrir la app del diario para revisar de nuevo. si sigue bloqueado, contacta a soporte.
+journal.windows.error.setup.start.failed = no se pudo iniciar la configuración inicial. vuelve a intentarlo.
+journal.windows.error.shell.open.failed = no se pudo abrir esa carpeta.
+journal.windows.error.signin.open.failed = no se pudo abrir la lista de inicio de sesión. vuelve a intentarlo.
+journal.windows.error.signin.write.failed = no se pudo cambiar la lista de inicio de sesión. vuelve a intentarlo.
+journal.windows.error.terminal.open.failed = no se pudo abrir una terminal. vuelve a intentarlo.
+journal.windows.error.window.open.generic = la app del diario no pudo abrir su ventana. reinicia la app del diario y vuelve a intentarlo.
+journal.windows.network.load.failed = no se pudo revisar si tu diario está abierto para dispositivos de tu red.
+journal.windows.setup.name.error.invalid = escribe tu nombre como texto sin formato.
+journal.windows.setup.name.error.path = escribe un nombre, no una ruta de archivo.
+journal.windows.setup.name.error.placeholder = escribe un nombre con el que te conozcan, no una etiqueta genérica. tu diario lo usa para distinguirte de otras personas.
+journal.windows.setup.name.error.required = escribe el nombre que quieres que use tu diario.
+journal.windows.setup.name.help = tu diario lo usa en resúmenes y transcripciones, y para saber qué voz es la tuya. puedes cambiarlo en cualquier momento en configuración.
+journal.windows.setup.name.label = tu nombre
+journal.windows.setup.name.placeholder = nombre de pila o cómo te llaman
+journal.windows.updates.action.failed = no se pudo completar esa acción de actualización. vuelve a intentarlo.
+journal.windows.updates.prefs.save.failed = no se pudo guardar tu configuración de actualizaciones. revisa el archivo de configuración de la app y vuelve a intentarlo.

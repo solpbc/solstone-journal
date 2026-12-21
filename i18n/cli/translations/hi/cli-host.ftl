@@ -887,7 +887,7 @@ journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
 
 journal.cli.doctor.service.absent = कोई स्थानीय जर्नल सेवा नहीं है
 
-journal.cli.doctor.service.conflict.warning = जर्नल सेवा में बदलाव करने से पहले macOS सुपरवाइज़र की संरचना से जुड़ी चेतावनी सुलझाएँ।
+journal.cli.doctor.service.conflict.warning = अपने जर्नल में बदलाव करने से पहले macOS सुपरवाइज़र से जुड़ी चेतावनी हल करें
 
 journal.cli.doctor.service.crash.list = बार-बार क्रैश: { $services }
 

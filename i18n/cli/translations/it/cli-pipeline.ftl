@@ -989,9 +989,9 @@ journal.cli.importer.body.facet.ask.make.body = vuoi creare una faccetta del cor
 journal.cli.importer.body.facet.ask.unmute = la tua faccetta del corpo è silenziata. vuoi riattivarla per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-    [one] un sì può spostare fino a 1 voce già elencata nella pagina delle attività, da { $from }.
-    [many] un sì può spostare fino a { $count } di voci già elencate nella pagina delle attività, da { $from }.
-   *[other] un sì può spostare fino a { $count } voci già elencate nella pagina delle attività, da { $from }.
+    [one] un sì può spostare fino a 1 voce già elencata nella vista delle attività, da { $from }.
+    [many] un sì può spostare fino a { $count } di voci già elencate nella vista delle attività, da { $from }.
+   *[other] un sì può spostare fino a { $count } voci già elencate nella vista delle attività, da { $from }.
 }
 
 journal.cli.importer.body.facet.moves.strava = { $quantity ->
@@ -1000,9 +1000,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] un sì sposta { $count } allenamenti già archiviati, da { $from }.
 }
 
-journal.cli.importer.body.facet.no.means.body = se rispondi di no, i nuovi allenamenti e i nuovi dati sul sonno non appariranno nella pagina delle attività. gli agenti con accesso limitato ad alcune faccette non li vedranno. la ricerca e l'app del corpo continueranno a mostrarli.
+journal.cli.importer.body.facet.no.means.body = se dici no, i nuovi allenamenti e il sonno non vengono elencati nella vista delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e la vista del corpo li mostrano comunque.
 
-journal.cli.importer.body.facet.no.means.strava = se rispondi di no, i nuovi allenamenti non appariranno nella pagina delle attività. da lì non verranno ricavate persone o cose, e gli agenti con accesso limitato ad alcune faccette non li vedranno. la ricerca e l'app del corpo continueranno a mostrarli.
+journal.cli.importer.body.facet.no.means.strava = se dici no, i nuovi allenamenti non vengono elencati nella vista delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e la vista del corpo li mostrano comunque.
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -1519,9 +1519,9 @@ journal.cli.importer.registry.summary.pdf = importazione completata: { $document
 journal.cli.importer.registry.unconfirmed = l'importazione di { $source } è stata salvata nel tuo diario, ma non è stato possibile confermare che gli elementi siano disponibili nella ricerca; esegui di nuovo il comando
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-    [one] 1 allenamento già elencato nella pagina delle attività passerebbe alla faccetta di questa importazione da { $from }
-    [many] { $count } di allenamenti già elencati nella pagina delle attività passerebbero alla faccetta di questa importazione da { $from }
-   *[other] { $count } allenamenti già elencati nella pagina delle attività passerebbero alla faccetta di questa importazione da { $from }
+    [one] 1 allenamento già elencato nella vista delle attività passerebbe alla faccetta di questa importazione da { $from }
+    [many] { $count } di allenamenti già elencati nella vista delle attività passerebbero alla faccetta di questa importazione da { $from }
+   *[other] { $count } allenamenti già elencati nella vista delle attività passerebbero alla faccetta di questa importazione da { $from }
 }
 
 journal.cli.importer.size.recordings.across = { $recordings } nell'arco di { $days }

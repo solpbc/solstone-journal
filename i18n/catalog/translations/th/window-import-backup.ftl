@@ -1591,7 +1591,7 @@ journal.window.handoff.spl.outcome.guidance.malformed = อ่านการต
 
 journal.window.handoff.spl.outcome.guidance.network.error = เชื่อมต่อกับบริการไม่ได้ ตรวจสอบการเข้าถึงเครือข่ายแล้วลองอีกครั้ง
 
-journal.window.handoff.spl.outcome.guidance.pending = เปิดหน้าอนุมัติไว้จนกว่าคำขอจะเสร็จ
+journal.window.handoff.spl.outcome.guidance.pending = เปิดหน้าอนุมัติค้างไว้ระหว่างที่คำขอดำเนินการจนเสร็จ
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = journal นี้ตั้งค่าภายใต้ข้อมูลระบุตัวตนอื่นแล้ว ติดต่อฝ่ายช่วยเหลือเพื่อรีเซ็ต แล้วลองอีกครั้ง
 
@@ -1599,7 +1599,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = คี�
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = บริการเครือข่ายส่วนตัวใช้งานไม่ได้ในขณะนี้ ลองอีกครั้งในอีกสักครู่
 
-journal.window.handoff.spl.outcome.guidance.revoked = ยังไม่ได้รับความยินยอม เริ่มขั้นตอนเปิดใช้งานใหม่เมื่อพร้อม
+journal.window.handoff.spl.outcome.guidance.revoked = ไม่ได้รับความยินยอม เริ่มการตั้งค่าใหม่เมื่อพร้อม
 
 journal.window.handoff.spl.private.link.already.enabled.detail = เปิดเครือข่ายส่วนตัวของคุณอยู่แล้ว
 
@@ -1645,11 +1645,11 @@ journal.window.import.body.facet.apple.ask.named = จัดข้อมูล�
 
 journal.window.import.body.facet.apple.ask.unmute = facet ร่างกายของคุณปิดเสียงอยู่ เปิดอีกครั้งสำหรับการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไหม?
 
-journal.window.import.body.facet.apple.files.named = ระบบจะจัดทุกอย่างในไฟล์ส่งออกนี้ไว้ใน { $facet_name } รวมถึงรายการที่แสดงอยู่ในหน้ากิจกรรมแล้ว ตัวอย่างจะแสดงจำนวนรายการเหล่านั้นที่อาจย้ายได้มากที่สุด
+journal.window.import.body.facet.apple.files.named = การนำเข้านี้จะจัดทุกอย่างในไฟล์ส่งออกนี้ไว้ใน { $facet_name } รวมถึงรายการที่แสดงอยู่ในหน้ากิจกรรมแล้ว ตัวอย่างจะแสดงจำนวนรายการเหล่านั้นที่อาจย้ายได้มากที่สุด
 
-journal.window.import.body.facet.apple.no.means = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่และข้อมูลการนอนหลับใหม่จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.import.body.facet.apple.no.means = หากตอบไม่ การออกกำลังกายและการนอนหลับใหม่จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่จำกัดเฉพาะบาง facet จะไม่เห็นรายการเหล่านี้ แต่ค้นหาและหน้าร่างกายยังแสดงอยู่
 
-journal.window.import.body.facet.apple.none.hint = กิจกรรมออกกำลังกายใหม่และข้อมูลการนอนหลับใหม่จากการนำเข้านี้จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.import.body.facet.apple.none.hint = การออกกำลังกายและการนอนหลับใหม่ในการนำเข้านี้จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่จำกัดเฉพาะบาง facet จะไม่เห็นรายการเหล่านี้ แต่ค้นหาและหน้าร่างกายยังแสดงอยู่
 
 journal.window.import.body.facet.shared.answer.failed = บันทึกคำตอบไม่ได้ ลองอีกครั้ง
 
@@ -1659,15 +1659,15 @@ journal.window.import.body.facet.shared.ask.named = จัดข้อมูล�
 
 journal.window.import.body.facet.shared.ask.unmute = facet ร่างกายของคุณปิดเสียงอยู่ เปิดอีกครั้งสำหรับการออกกำลังกายไหม?
 
-journal.window.import.body.facet.shared.files.named = ระบบจะจัดข้อมูลการออกกำลังกายทั้งหมดในไฟล์ที่ดาวน์โหลดนี้ไว้ใน { $facet_name } รวมถึงรายการที่แสดงในหน้ากิจกรรมแล้ว ตัวอย่างจะแสดงว่ารายการเหล่านั้นจะย้ายกี่รายการ
+journal.window.import.body.facet.shared.files.named = การนำเข้านี้จะจัดข้อมูลการออกกำลังกายทั้งหมดในไฟล์ที่ดาวน์โหลดนี้ไว้ใน { $facet_name } รวมถึงรายการที่แสดงในหน้ากิจกรรมแล้ว ตัวอย่างจะแสดงว่ารายการเหล่านั้นจะย้ายกี่รายการ
 
 journal.window.import.body.facet.shared.heading = facet
 
 journal.window.import.body.facet.shared.no = ไม่
 
-journal.window.import.body.facet.shared.no.means = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากรายการเหล่านี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.import.body.facet.shared.no.means = หากตอบไม่ การออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม จะไม่มีข้อมูลผู้คนหรือสิ่งของจากรายการเหล่านี้ และเอเจนต์ที่จำกัดเฉพาะบาง facet จะไม่เห็น แต่ค้นหาและหน้าร่างกายยังแสดงอยู่
 
-journal.window.import.body.facet.shared.none.hint = กิจกรรมออกกำลังกายใหม่จากการนำเข้านี้จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากข้อมูลนี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.import.body.facet.shared.none.hint = การออกกำลังกายใหม่ในการนำเข้านี้จะไม่แสดงในหน้ากิจกรรม จะไม่มีข้อมูลผู้คนหรือสิ่งของจากข้อมูลนี้ และเอเจนต์ที่จำกัดเฉพาะบาง facet จะไม่เห็น แต่ค้นหาและหน้าร่างกายยังแสดงอยู่
 
 journal.window.import.body.facet.shared.none.option = ไม่มี facet
 
@@ -2233,7 +2233,7 @@ journal.window.import.guide.apple.health.line11 = ก่อนนำเข้า
 
 journal.window.import.guide.apple.health.line13 = การนำเข้านี้อ่านการออกกำลังกาย การนอนหลับ เวลาฝึกสติ อัตราการเต้นของหัวใจและค่าที่วัดอื่น ๆ ยอดรวมรายวัน เช่น จำนวนก้าวและระยะทาง รวมถึงรายการที่บันทึก เช่น อาหารและอาการ ข้อมูลอื่นในไฟล์ส่งออกจะถูกเว้นไว้ สรุปจะระบุประเภทข้อมูลอื่นที่ข้าม ข้อมูลที่นำเข้าจะเก็บในโฟลเดอร์ journal จึงไปกับทุกสำเนาของโฟลเดอร์ และรวมอยู่ในข้อมูลสำรองที่เข้ารหัสหากคุณใช้ ระบบจะไม่เก็บไฟล์ส่งออกหลังนำเข้า
 
-journal.window.import.guide.apple.health.line15 = การนำเข้าไฟล์ส่งออกเดิมอีกครั้งจะนำกลับมาเฉพาะสิ่งที่คุณลบ ไฟล์ส่งออกรุ่นใหม่จะเพิ่มข้อมูลใหม่ด้วย วันที่คุณซ่อนในหน้าร่างกายจะยังซ่อนอยู่
+journal.window.import.guide.apple.health.line15 = การนำเข้าไฟล์ส่งออกเดิมอีกครั้งจะนำกลับมาเฉพาะสิ่งที่คุณลบ ส่วนไฟล์ส่งออกที่ใหม่กว่าจะเพิ่มข้อมูลใหม่ด้วย วันที่คุณซ่อนในหน้าร่างกายจะยังซ่อนอยู่
 
 journal.window.import.guide.apple.health.line3 = เปิดแอป { $slot1 } บน iphone ของคุณ
 
@@ -2255,11 +2255,11 @@ journal.window.import.guide.apple.journal.line3 = บน iphone หรือ ipa
 
 journal.window.import.guide.apple.journal.line4 = บน mac เปิด { $slot1 } เลือก { $slot2 } แล้วบันทึกโฟลเดอร์ { $slot3 }
 
-journal.window.import.guide.apple.journal.line5 = บีบอัดโฟลเดอร์ { $slot1 } เป็น .zip เพื่ออัปโหลดที่นี่ หรือเลือกหรือวางโฟลเดอร์ในแอป solstone บน mac ของคุณ
+journal.window.import.guide.apple.journal.line5 = บีบอัดโฟลเดอร์ { $slot1 } เป็น .zip เพื่ออัปโหลดที่นี่ หรือนำเข้าโฟลเดอร์ผ่านแอป solstone บน iphone ipad หรือ mac ของคุณ
 
 journal.window.import.guide.apple.journal.line7 = ก่อนนำเข้า
 
-journal.window.import.guide.apple.journal.line9 = การนำเข้านี้อ่านรายการ ข้อความแจ้ง อารมณ์ สถานที่ การ์ดออกกำลังกาย รูปภาพ และเสียงบันทึก โดยจะถอดเสียงบันทึกในเบื้องหลัง หากต้องการรวมรูปภาพ HEIC ให้นำเข้าผ่านแอป solstone บน mac ซึ่งจะแปลงเป็น JPEG ก่อนรูปเข้า journal ของคุณ การอัปโหลดโดยตรงจะข้ามรูปภาพ HEIC และแจ้งจำนวนที่เว้นไว้แล้ว
+journal.window.import.guide.apple.journal.line9 = การนำเข้านี้อ่านรายการ ข้อความแจ้ง อารมณ์ สถานที่ การ์ดออกกำลังกาย รูปภาพ และไฟล์เสียงที่บันทึกไว้ โดยจะถอดเสียงในเบื้องหลัง หากต้องการรวมรูปภาพ HEIC ให้นำเข้าโฟลเดอร์ผ่านแอป solstone บน iphone ipad หรือ mac ของคุณ ซึ่งจะแปลงเป็น JPEG ก่อนรูปเข้า journal ของคุณ การอัปโหลดไฟล์ .zip โดยตรงจะข้ามรูปภาพ HEIC และแจ้งจำนวนที่เว้นไว้แล้ว
 
 journal.window.import.guide.chatgpt.line1 = ส่งออกประวัติจาก { $slot1 }
 
@@ -2478,8 +2478,8 @@ journal.window.import.history.archive.unavailable = { $quantity ->
     }
 
 journal.window.import.history.count.entries.unknown = { $import_quantity ->
-       *[other] การนำเข้า { $imports } รายการ · —
-    }
+    *[other] การนำเข้า { $imports } รายการ ไม่มีข้อมูลจำนวน
+}
 
 journal.window.import.history.count.summary = { $import_quantity ->
    *[other] { $entry_quantity ->
@@ -2511,7 +2511,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = รายการนี้ยังไม่ถูกลบถาวร ลองอีกครั้ง
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = วันที่คุณซ่อนในหน้าร่างกายจะยังซ่อนเมื่อนำเข้าหรือซิงก์อีกครั้ง
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = วันที่คุณซ่อนในหน้าร่างกายจะยังซ่อนอยู่เมื่อนำเข้าหรือซิงก์อีกครั้ง
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = รายการนี้ยังไม่ได้ย้าย เพราะกำลังนำเข้า ลองอีกครั้งเมื่อนำเข้าเสร็จ
 
@@ -2659,7 +2659,7 @@ journal.window.import.link.label.import.another.source = นำเข้าจ�
 
 journal.window.import.link.label.open.export = เปิดหน้าส่งออก
 
-journal.window.import.link.label.see.it.in.the.body.app = ดูในแอปร่างกาย →
+journal.window.import.link.label.see.it.in.the.body.app = ดูในหน้าร่างกาย →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = ดูว่าอุปกรณ์เพิ่มข้อมูลครั้งล่าสุดเมื่อใด →
 
@@ -2798,8 +2798,8 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-       *[other] การเลือก "ใช่" อาจย้ายข้อมูลที่แสดงในหน้ากิจกรรมแล้วได้สูงสุด { $count } รายการไปยัง facet ของการนำเข้านี้
-    }
+    *[other] การตอบใช่อาจย้ายรายการข้อมูลที่แสดงในหน้ากิจกรรมแล้วได้สูงสุด { $count } รายการ ไปยัง facet ของการนำเข้านี้
+}
 
 journal.window.import.preview.apple.nights = { $quantity ->
        *[other] รวมข้อมูลจากระยะการนอนหลับได้ { $count } คืน
@@ -2854,8 +2854,8 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = ต้องการพื้นที่ว่างประมาณ { $needed } ขณะนี้มีพื้นที่ว่าง { $free }
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-       *[other] การออกกำลังกายที่แสดงในหน้ากิจกรรมแล้ว { $count } รายการจะย้ายจาก { $sources } ไปยัง facet ของการนำเข้านี้
-    }
+    *[other] การออกกำลังกาย { $count } ครั้งที่แสดงในหน้ากิจกรรมแล้วจะย้ายจาก { $sources } ไปยัง facet ของการนำเข้านี้
+}
 
 journal.window.import.progress.archive.left.out = { $quantity ->
        *[other] เว้นไว้ { $count } รายการ
@@ -2914,8 +2914,8 @@ journal.window.import.progress.repeat.image = นำเข้ารูปภา�
 journal.window.import.progress.stage.saving = กำลังบันทึก…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-       *[other] พักไว้ { $count } รายการ — { $health_link_start }ตรวจทานในสถานะระบบ{ $health_link_end }
-    }
+    *[other] พักไว้ { $count } รายการ · { $health_link_start }ตรวจทานในสถานะ{ $health_link_end }
+}
 
 journal.window.import.progress.thinking.held.status = { $quantity ->
        *[other] พักไว้ { $count } รายการ · { $health_link_start }ตรวจทานในสถานะ{ $health_link_end }
@@ -3066,8 +3066,8 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 journal.window.import.response.apple.insufficient.space = ต้องใช้พื้นที่ว่างประมาณ{ $slot1 }{ $need }{ $slot2 }ระบบรายงานว่าดิสก์ว่าง{ $slot3 }{ $free }{ $slot4 }เพิ่มพื้นที่ว่างประมาณ{ $slot5 }{ $difference } แล้วเริ่มนำเข้า
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-       *[other] เว้นรูปภาพ HEIC ไว้ { $count } รูป นำเข้าผ่านแอป solstone บน mac เพื่อรวมรูปภาพ HEIC
-    }
+    *[other] เว้นรูปภาพ HEIC ไว้ { $count } รูป นำเข้าโฟลเดอร์ผ่านแอป solstone บน iphone ipad หรือ mac ของคุณเพื่อรวมรูปภาพ HEIC
+}
 
 journal.window.import.response.error.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
@@ -3866,8 +3866,8 @@ journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index }
 journal.window.stored.attachment.entry.numbered.video = { $title } (วิดีโอ { $index })
 
 journal.window.stored.body.summary.activities.no.facet = { $quantity ->
-       *[other] การออกกำลังกาย คืนที่นอนหลับ หรือการฝึกสติรวม { $count } รายการไม่แสดงในหน้ากิจกรรม เพราะข้อมูลส่วนนั้นของ journal ไม่มี facet
-    }
+    *[other] การออกกำลังกาย การนอนหลับ หรือการฝึกสติรวม { $count } รายการไม่แสดงในหน้ากิจกรรม เพราะส่วนนั้นของ journal ของคุณไม่มี facet
+}
 
 journal.window.stored.body.summary.activities.refreshed = { $quantity ->
        *[other] การออกกำลังกาย คืนที่นอนหลับ หรือการฝึกสติรวม { $count } รายการเปลี่ยนเวลาหรือประเภทในการนำเข้าครั้งนี้และแสดงค่าที่เปลี่ยนแล้ว
@@ -3938,8 +3938,8 @@ journal.window.stored.body.summary.kept.facet = { $quantity ->
 journal.window.stored.body.summary.kept.unfiled = รายการก่อนหน้านี้บางส่วนยังไม่มี facet มีเพียงเอเจนต์ที่อ่าน journal ของคุณได้ทั้งหมดเท่านั้นที่อ่านรายการเหล่านี้ได้
 
 journal.window.stored.body.summary.listed.moved = { $quantity ->
-       *[other] ข้อมูล { $count } รายการที่แสดงในหน้ากิจกรรมอยู่แล้วถูกย้ายจาก { $facets } ไปยัง facet ของการนำเข้านี้
-    }
+    *[other] รายการข้อมูล { $count } รายการที่แสดงในหน้ากิจกรรมอยู่แล้วย้ายจาก { $facets } ไปยัง facet ของการนำเข้านี้
+}
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
        *[other] ไม่มีการย้ายข้อมูลที่แสดงอยู่แล้ว เดิมจะย้าย { $count } รายการ แต่ไม่ได้แสดงรายการใดให้คุณเห็น
@@ -4099,11 +4099,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = ยังอั�
 
 journal.window.stored.body.summary.strava.facet.chosen = คุณเลือก facet { $facet } สำหรับการนำเข้านี้
 
-journal.window.stored.body.summary.strava.facet.chosen.none = คุณเลือกไม่ใช้ facet สำหรับการนำเข้านี้ การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากข้อมูลนั้น และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.stored.body.summary.strava.facet.chosen.none = คุณเลือกไม่ใช้ facet สำหรับการนำเข้านี้ การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม จะไม่มีข้อมูลผู้คนหรือสิ่งของจากรายการนั้น และเอเจนต์ที่จำกัดเฉพาะบาง facet จะไม่เห็น แต่ค้นหาและหน้าร่างกายยังแสดงอยู่
 
 journal.window.stored.body.summary.strava.facet.default = การออกกำลังกายใหม่จัดไว้ใน facet { $facet } ที่คุณเลือกสำหรับการนำเข้าจาก Strava
 
-journal.window.stored.body.summary.strava.facet.unset = การออกกำลังกายใหม่ไม่มี facet เพราะไม่ได้เลือกสำหรับการนำเข้านี้ และไม่ได้ตั้งค่าไว้สำหรับ Strava หรือ facet ที่ตั้งไว้ปิดเสียงอยู่หรือไม่มีแล้ว การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากข้อมูลนั้น และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.stored.body.summary.strava.facet.unset = การออกกำลังกายใหม่ไม่มี facet เพราะไม่ได้เลือกสำหรับการนำเข้านี้ และไม่ได้ตั้งค่าไว้สำหรับการนำเข้า Strava หรือ facet ที่ตั้งไว้ปิดเสียงอยู่หรือไม่มีแล้ว การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม จะไม่มีข้อมูลผู้คนหรือสิ่งของจากรายการนั้น และเอเจนต์ที่จำกัดเฉพาะบาง facet จะไม่เห็น แต่ค้นหาและหน้าร่างกายยังแสดงอยู่
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
        *[other] จัดข้อมูลการออกกำลังกาย { $count } รายการไว้ใน facet { $facet } แล้ว
@@ -4120,12 +4120,12 @@ journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
     }
 
 journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
-       *[other] การออกกำลังกาย { $count } รายการยังอยู่ที่เดิม เพราะแสดงในหน้ากิจกรรมอยู่แล้ว
-    }
+    *[other] การออกกำลังกาย { $count } ครั้งยังอยู่ที่เดิม เพราะแสดงในหน้ากิจกรรมอยู่แล้ว
+}
 
 journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
-       *[other] การออกกำลังกาย { $count } รายการยังอยู่ที่เดิม เพราะ journal อ่านข้อมูลที่แสดงในหน้ากิจกรรมของวันนั้นไม่ได้ การนำเข้าอีกครั้งจะลองใหม่
-    }
+    *[other] การออกกำลังกาย { $count } ครั้งยังอยู่ที่เดิม เพราะ journal ของคุณอ่านข้อมูลที่แสดงในหน้ากิจกรรมของวันนั้นไม่ได้ การนำเข้าอีกครั้งจะลองใหม่
+}
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
        *[other] ย้ายการออกกำลังกาย { $count } รายการจาก { $facets } ไปยัง facet ของการนำเข้านี้แล้ว
@@ -4190,14 +4190,14 @@ journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
     }
 
 journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
-       *[other] การออกกำลังกาย { $count } รายการไม่มี facet จึงไม่แสดงในหน้ากิจกรรม
-    }
+    *[other] การออกกำลังกาย { $count } ครั้งไม่มี facet จึงไม่แสดงในหน้ากิจกรรม
+}
 
 journal.window.stored.body.summary.strava.records.refused = ครั้งนี้แสดงการออกกำลังกายในหน้ากิจกรรมได้ไม่ครบ การนำเข้าอีกครั้งจะลองใหม่
 
 journal.window.stored.body.summary.strava.records.written = { $quantity ->
-       *[other] การออกกำลังกาย { $count } รายการเพิ่งแสดงในหน้ากิจกรรมของวันที่เกี่ยวข้อง
-    }
+    *[other] การออกกำลังกาย { $count } ครั้งแสดงในหน้ากิจกรรมของวันที่เกี่ยวข้องแล้ว
+}
 
 journal.window.stored.body.summary.strava.replaced = { $quantity ->
        *[other] จัดข้อมูลการออกกำลังกาย { $count } รายการใหม่ให้ตรงเวลาแล้ว เพราะ journal รุ่นก่อนจัดไว้ผิดเวลา

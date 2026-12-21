@@ -2559,7 +2559,7 @@ journal.cli.sol.help.command.speakers.link.import = इंपोर्ट मे
 
 journal.cli.sol.help.command.speakers.merge.names = वक्ता के नाम के एक रूप को मानक पहचानी गई इकाई में मिलाएँ।
 
-journal.cli.sol.help.command.speakers.owner.ready = जाँचें कि जर्नल के मालिक को उनकी आवाज़ की पहचान दिखानी चाहिए या नहीं।
+journal.cli.sol.help.command.speakers.owner.ready = जाँचें कि जर्नल के मालिक की आवाज़ की पहचान दिखाने के लिए तैयार है या नहीं।
 
 journal.cli.sol.help.command.speakers.presence = दिखाएँ कि मिले हुए अज्ञात आवाज़ समूह के आसपास कौन था।
 
@@ -3193,11 +3193,11 @@ journal.cli.sol.skills.identity.root = { $path } से रूट टोकन �
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = स्टोरेज डायरेक्टरी का मोड { $mode } नहीं है
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = मौजूदा उपयोगकर्ता स्टोरेज डायरेक्टरी का मालिक नहीं है
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = इस कंप्यूटर प्रोफ़ाइल से इस इंस्टॉलेशन का इस्तेमाल नहीं किया जा सकता।
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = स्टोरेज फ़ाइल का मोड { $mode } नहीं है
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = मौजूदा उपयोगकर्ता स्टोरेज फ़ाइल का मालिक नहीं है
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = इस कंप्यूटर प्रोफ़ाइल से इस इंस्टॉलेशन का इस्तेमाल नहीं किया जा सकता।
 
 journal.cli.sol.skills.install.done =
     { $agent } { $skill } इंस्टॉल हुआ -> { $path }

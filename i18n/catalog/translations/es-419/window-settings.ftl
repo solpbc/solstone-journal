@@ -2034,7 +2034,7 @@ journal.window.network.local.network.firewall.note = si windows no preguntó y u
 
 journal.window.network.local.network.firewall.blocked = windows está impidiendo que los dispositivos de tu red se conecten con tu diario.
 
-journal.window.network.local.network.firewall.blocked.note = windows tiene una regla de bloqueo de entrada para journal, que puede permanecer después de elegir Cancelar. un administrador tiene que abrir { $windowsRules } y quitar las reglas de bloqueo de este diario para { $executable }, luego permitir journal en el firewall. después, vuelve a cargar esta página.
+journal.window.network.local.network.firewall.blocked.note = windows tiene una regla de bloqueo de entrada para journal, que puede permanecer después de elegir Cancelar. un administrador tiene que abrir { $windowsRules } y quitar las reglas de bloqueo de este diario para { $executable }, y luego permitir journal en el firewall. después, vuelve a cargar esta vista.
 
 journal.window.network.local.network.close.cta = cerrar a los dispositivos en tu red
 
@@ -2082,7 +2082,7 @@ journal.window.network.accessible.name.devices = dispositivos
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = cómo se conectan tus dispositivos con tu diario
 
-journal.window.network.address.home.address.hostname.unsupported = esto necesita una dirección ip — para conectar con tu diario por nombre desde cualquier lugar, activa tu red privada
+journal.window.network.address.home.address.hostname.unsupported = esto necesita una dirección IP. para conectar con tu diario por nombre desde cualquier lugar, activa tu red privada.
 
 journal.window.network.button.label.cancel.edit = cancelar edición
 
@@ -2194,15 +2194,15 @@ journal.window.network.error.the.journal.is.stopping = el diario se está deteni
 
 journal.window.network.field.label.your.name.for.this.device = tu nombre para este dispositivo
 
-journal.window.network.heading.can.t.reach.pairing.service = No se puede conectar con el servicio de vinculación
+journal.window.network.heading.can.t.reach.pairing.service = no se puede conectar con tu diario ahora
 
-journal.window.network.heading.couldn.t.load.network = No se pudo cargar la red
+journal.window.network.heading.couldn.t.load.network = no se pudo cargar la red
 
 journal.window.network.heading.your.devices.couldn.t.be.loaded = no se pudieron cargar tus dispositivos.
 
 journal.window.network.local.network.agents.on = tu diario sigue abierto a los dispositivos de tu red mientras "agentes en tu red" está activado. se les cierra cuando lo desactivas en agentes.
 
-journal.window.network.offered.busy = La operación del servicio ya está en curso. Vuelve a intentarlo en un momento.
+journal.window.network.offered.busy = la operación del servicio ya está en curso. vuelve a intentarlo en un momento.
 
 journal.window.network.operation.busy = la operación ya está en curso
 
@@ -2290,7 +2290,7 @@ journal.window.network.window.state.text.app.version = versión de la app
 
 journal.window.network.window.state.text.device.type = tipo de dispositivo
 
-journal.window.network.window.state.text.failed.to.unpair = No se pudo desvincular
+journal.window.network.window.state.text.failed.to.unpair = no se pudo desvincular este dispositivo
 
 journal.window.network.window.state.text.nothing.yet = todavía no hay nada
 
@@ -2327,10 +2327,10 @@ journal.window.sources.devices.attention = algunos elementos de este dispositivo
 journal.window.sources.devices.attention.with.sources = tu diario tiene problemas para recibir { $sources } de este dispositivo.
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-        [one] 1 dispositivo en espera de la primera subida
-        [many] { $count } de dispositivos en espera de la primera subida
-       *[other] { $count } dispositivos en espera de la primera subida
-    }
+    [one] 1 dispositivo sin nada agregado todavía
+    [many] { $count } de dispositivos sin nada agregado todavía
+   *[other] { $count } dispositivos sin nada agregado todavía
+}
 
 journal.window.sources.email.error.storage = tu diario no pudo guardar lo que llegó del correo electrónico. revisa que tu diario tenga espacio libre y luego vuelve a intentarlo. los mensajes que ya están en tu diario se quedan.
 
@@ -3508,7 +3508,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = la con
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = no se pudo guardar esa configuración ahora mismo porque estaba en uso. vuelve a intentarlo en un momento.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = algo salió mal. vuelve a intentarlo. si vuelve a pasar, revisa el panel de estado.
+journal.window.settings.http.detail.something.went.wrong.try.again.and = algo salió mal. vuelve a intentarlo y, si sigue pasando, revisa estado.
 
 journal.window.settings.http.facet.not.found.facet.not.found = Faceta no encontrada
 
@@ -4108,7 +4108,7 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = configura tokens de servicio para importar. se guardan en la configuración de tu diario.
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = configura qué actividades se registran para esta faceta.
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = elige qué actividades pertenecen a esta faceta.
 
 journal.window.settings.visible.text.copied = copiado
 
@@ -8657,3 +8657,85 @@ journal.window.atmosphere.withdraw.name.confirm.reversibility = renunciar a @{ $
 journal.window.atmosphere.withdraw.name.confirm.safe = los recuerdos de tu diario, tu ID permanente, tus publicaciones, tu contenido multimedia y tus Spaces quedan intactos. renunciar a un nombre no cambia nada en el portal de servicios.
 journal.window.atmosphere.withdraw.name.confirm.title = ¿renunciar a @{ $handle } de forma permanente?
 journal.window.atmosphere.withdraw.name.receipt = se quitó @{ $handle } de DNS y se retiró de forma permanente. la configuración de tu servidor, tu diario y el portal de servicios no cambiaron.
+
+journal.window.devices.inspect.aria = inspeccionar { $device }
+journal.window.devices.security.update.needed = actualización de seguridad necesaria
+journal.window.devices.security.version.running = ejecutando { $installed } · actualizar a { $fixed_in } o posterior
+journal.window.devices.security.version.target = actualizar a { $fixed_in } o posterior
+journal.window.network.device.alerts.label = alertas
+journal.window.network.device.alerts.manage = administrar en configuración
+journal.window.network.device.alerts.registered = registrado
+journal.window.network.device.back = volver a red
+journal.window.network.device.delivery.attention = tu diario no pudo aceptar cargas desde este dispositivo
+journal.window.network.device.delivery.attention.source = { $source }: tu diario no pudo aceptar cargas desde este dispositivo
+journal.window.network.device.details.heading = detalles
+journal.window.network.device.fact.paired = vinculado
+journal.window.network.device.fact.type = tipo
+journal.window.network.device.forgetting = olvidando…
+journal.window.network.device.label.saved = guardado.
+journal.window.network.device.label.saving = guardando…
+journal.window.network.device.name.heading = nombre
+journal.window.network.device.not.found = este dispositivo ya no está vinculado con tu diario.
+journal.window.network.device.remove.heading = quitar de tu diario
+journal.window.network.device.security.body = la app de solstone en { $device } está ejecutando { $installed }, a la que le falta una corrección de seguridad. actualízala a { $fixed_in } o posterior.
+journal.window.network.device.security.body.no.version = la app de solstone en { $device } no tiene una corrección de seguridad. actualízala a { $fixed_in } o posterior.
+journal.window.network.device.security.recovery = { $kind ->
+    [mac] actualiza la app de solstone en esa mac para que desaparezca este aviso.
+    [iphone] actualiza la app de solstone en ese iphone para que desaparezca este aviso.
+    [ipad] actualiza la app de solstone en ese ipad para que desaparezca este aviso.
+    [phone] actualiza la app de solstone en ese teléfono para que desaparezca este aviso.
+    [tablet] actualiza la app de solstone en esa tablet para que desaparezca este aviso.
+    [computer] actualiza la app de solstone en esa computadora para que desaparezca este aviso.
+    [watch] actualiza la app de solstone en ese reloj para que desaparezca este aviso.
+   *[other] actualiza la app de solstone en ese dispositivo para que desaparezca este aviso.
+}
+journal.window.network.device.sources.empty = todavía no se compartió nada desde este dispositivo.
+journal.window.network.device.sources.heading = fuentes de este dispositivo
+journal.window.network.device.sources.open = abrir fuentes
+journal.window.network.reach.bar.closed = cerrado para otros dispositivos en tu red
+journal.window.network.reach.bar.hosted = accesible desde cualquier lugar · red privada
+journal.window.network.reach.bar.local = accesible en tu propia red
+journal.window.network.reach.bar.settings = configuración de conexión
+journal.window.sources.bluesky.confirm.est.gloss = el historial anterior se procesa de lo más reciente a lo más antiguo y cede paso al trabajo de hoy en tu diario. puedes pausarlo en estado.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = tu diario contará segmentos, días y pensamientos mientras lee el historial de la cuenta. el historial anterior cede paso al trabajo de hoy y se puede pausar en estado.
+journal.window.sources.bluesky.err.storage = no se pudo guardar esto en tu diario. revisa que tu diario tenga espacio libre y vuelve a intentarlo.
+journal.window.sources.bluesky.row.action.choose = elegir qué entra
+journal.window.sources.bluesky.row.setting.up = sesión iniciada como { $account }. elige qué entra antes de guardar nada.
+journal.window.sources.email.choose.estimate.gloss2 = el correo anterior se procesa de lo más reciente a lo más antiguo, detrás de la actividad de hoy. puedes pausarlo o reanudarlo en cualquier momento en estado.
+journal.window.sources.folders.photos.estimate.gloss.two = los días anteriores se procesan de lo más reciente a lo más antiguo, detrás de los días recientes. puedes pausar o reanudar el historial anterior en cualquier momento en estado.
+journal.window.sources.lunchmoney.back = cambiar cuentas
+journal.window.sources.lunchmoney.backfill.incomplete = todavía hay historial anterior en espera de entrar. tu diario continuará donde se quedó en la próxima revisión, o puedes revisar ahora.
+journal.window.sources.lunchmoney.developers.link = abrir la página de desarrolladores en Lunch Money
+journal.window.sources.lunchmoney.error.expired = esta sesión de configuración inicial venció. escribe tu token de nuevo para continuar.
+journal.window.sources.lunchmoney.error.timeout = Lunch Money tardó demasiado en responder. vuelve a intentarlo en un momento.
+journal.window.sources.lunchmoney.estimate.approx = estimación aproximada basada en una muestra de un presupuesto grande.
+journal.window.sources.lunchmoney.estimate.count = { $quantity ->
+    [one] 1 transacción
+    [many] { $count } de transacciones
+   *[other] { $count } transacciones
+}
+journal.window.sources.lunchmoney.estimate.gloss = las transacciones anteriores se procesan de la más reciente a la más antigua, detrás de la actividad de hoy. puedes pausar o reanudar el historial anterior en cualquier momento en
+journal.window.sources.lunchmoney.estimate.gloss.plain = las transacciones anteriores se procesan de la más reciente a la más antigua, detrás de la actividad de hoy. puedes pausar o reanudar el historial anterior en cualquier momento en estado.
+journal.window.sources.lunchmoney.estimate.span = { $quantity ->
+    [one] 1 transacción ({ $oldest } a { $newest })
+    [many] { $count } de transacciones ({ $oldest } a { $newest })
+   *[other] { $count } transacciones ({ $oldest } a { $newest })
+}
+journal.window.sources.lunchmoney.estimate.unknown = este presupuesto es lo bastante grande como para que tu diario no pudiera estimar esta selección a partir de una muestra. igual puedes empezar a sincronizar, y tu diario traerá el historial de lo más reciente a lo más antiguo.
+journal.window.sources.lunchmoney.estimate.zero = no hay nada nuevo para traer de estas cuentas.
+journal.window.sources.lunchmoney.estimating = revisando las cuentas seleccionadas…
+journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
+    [one] revisando { $year }… 1 transacción encontrada hasta ahora
+    [many] revisando { $year }… { $count } de transacciones encontradas hasta ahora
+   *[other] revisando { $year }… { $count } transacciones encontradas hasta ahora
+}
+journal.window.sources.lunchmoney.inactive = inactiva
+journal.window.sources.lunchmoney.syncing = trayendo transacciones…
+journal.window.sources.lunchmoney.syncing.checking = buscando cambios recientes…
+journal.window.sources.lunchmoney.syncing.year = { $quantity ->
+    [one] trayendo { $year } (1 transacción hasta ahora)…
+    [many] trayendo { $year } ({ $count } de transacciones hasta ahora)…
+   *[other] trayendo { $year } ({ $count } transacciones hasta ahora)…
+}
+journal.window.sources.photos.estimate.gloss2 = los días anteriores se procesan de lo más reciente a lo más antiguo, detrás de los días recientes. puedes pausar o reanudar el historial anterior en cualquier momento en estado.
+journal.window.sources.source.or.date.unit.label.other = otras fuentes

@@ -2808,10 +2808,10 @@ journal.cli.importer.size.recordings.across = { $recordings } a lo largo de { $d
 journal.cli.importer.size.skipped = omisiones: { $count }
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-        [one] 1 entrenamiento que ya está en la página de actividades se movería a la faceta de esta importación desde { $from }
-        [many] { $count } entrenamientos que ya están en la página de actividades se moverían a la faceta de esta importación desde { $from }
-       *[other] { $count } entrenamientos que ya están en la página de actividades se moverían a la faceta de esta importación desde { $from }
-    }
+    [one] 1 entrenamiento que ya aparece en la vista de actividades se movería a la faceta de esta importación desde { $from }
+    [many] { $count } de entrenamientos que ya aparecen en la vista de actividades se moverían a la faceta de esta importación desde { $from }
+   *[other] { $count } entrenamientos que ya aparecen en la vista de actividades se moverían a la faceta de esta importación desde { $from }
+}
 
 journal.cli.importer.force.day.notice = nota: la fecha de este archivo es { $fresh } y una importación anterior usó { $stored }. esta importación con --force usará { $planned }. los segmentos existentes no se mueven.
 
@@ -3036,9 +3036,9 @@ journal.cli.importer.oura.connect.failed.callback = El inicio de sesión de Oura
 
 journal.cli.importer.oura.connect.failed.browser = no se pudo abrir un navegador aquí. ejecuta esto en la computadora del diario, no por una sesión remota.
 
-journal.cli.importer.body.facet.no.means.strava = si dices que no, los nuevos entrenamientos no aparecen en actividades ni se extraen personas o cosas de ellos. los agentes limitados a ciertas facetas no los verán. la búsqueda y la app del cuerpo sí los muestran.
+journal.cli.importer.body.facet.no.means.strava = si dices que no, los nuevos entrenamientos no aparecen en la vista de actividades, no se extraen personas ni cosas de ellos y los agentes limitados a algunas facetas no los verán. la búsqueda y la vista del cuerpo sí los muestran.
 
-journal.cli.importer.body.facet.no.means.body = si dices que no, los nuevos entrenamientos y datos de sueño no aparecen en actividades. los agentes limitados a ciertas facetas no los verán. la búsqueda y la app del cuerpo sí los muestran.
+journal.cli.importer.body.facet.no.means.body = si dices que no, los nuevos entrenamientos y datos de sueño no aparecen en la vista de actividades, y los agentes limitados a algunas facetas no los verán. la búsqueda y la vista del cuerpo sí los muestran.
 
 journal.cli.importer.body.facet.ask.existing = ¿quieres clasificar tus entrenamientos, tu sueño y otros datos del cuerpo en la faceta que llamaste { $facet }?
 
@@ -3053,9 +3053,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
 }
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-    [one] si dices que sí, se puede mover hasta 1 registro de { $from } que ya aparece en la página de actividades.
-    [many] si dices que sí, se pueden mover hasta { $count } registros de { $from } que ya aparecen en la página de actividades.
-   *[other] si dices que sí, se pueden mover hasta { $count } registros de { $from } que ya aparecen en la página de actividades.
+    [one] si dices que sí, se puede mover hasta 1 registro que ya aparece en la vista de actividades, desde { $from }.
+    [many] si dices que sí, se pueden mover hasta { $count } de registros que ya aparecen en la vista de actividades, desde { $from }.
+   *[other] si dices que sí, se pueden mover hasta { $count } registros que ya aparecen en la vista de actividades, desde { $from }.
 }
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]

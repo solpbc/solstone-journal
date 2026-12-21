@@ -48,21 +48,21 @@ journal.window.agents.activity.reason.index.unreadable = der Suchindex konnte ni
 
 journal.window.agents.activity.reason.invalid.arguments = die Argumente der Anfrage waren für dieses Werkzeug nicht gültig
 
-journal.window.agents.activity.reason.missing.activity.source = diese Verbindung hat keine der Kategorien Transkripte, Nachrichten, Bildschirmtext, Körper, Notizen, Dokumente oder Fotos
+journal.window.agents.activity.reason.missing.activity.source = diese Verbindung hat keine der Kategorien Transaktionen, Transkripte, soziale Medien, Nachrichten, Glows, Bildschirmtext, Körper, Notizen, Dokumente oder Fotos
 
 journal.window.agents.activity.reason.missing.entities = diese Verbindung hat die Kategorie Entitäten nicht
 
-journal.window.agents.activity.reason.missing.facets = diese Verbindung hat die Kategorie Facetten nicht
+journal.window.agents.activity.reason.missing.facets = diese Verbindung hat die Kategorie Zusammenfassungen nicht
 
-journal.window.agents.activity.reason.missing.search = diese Verbindung hat keine der Kategorien Transkripte, Nachrichten, Bildschirmtext, Körper, Facetten, Notizen, Dokumente, Kalender, Orte oder Fotos
+journal.window.agents.activity.reason.missing.search = diese Verbindung hat keine der Kategorien geteilte Erinnerungen, Transkripte, soziale Medien, Nachrichten, Glows, Transaktionen, Zuhause, Bildschirmtext, Körper, Zusammenfassungen, Notizen, Dokumente, Kalender, Orte oder Fotos
 
-journal.window.agents.activity.reason.missing.segment = diese Verbindung hat die Kategorie Bildschirmfotos oder Transkripte oder Nachrichten oder Körper oder Notizen oder Dokumente oder Kalender oder Fotos nicht
+journal.window.agents.activity.reason.missing.segment = diese Verbindung hat keine der Kategorien Bildschirmfotos, Transkripte, soziale Medien, Nachrichten, Glows, Transaktionen, Zuhause, Körper, Notizen, Dokumente, Kalender oder Fotos
 
-journal.window.agents.activity.reason.missing.suggestion = diese Verbindung hat die Kategorie Facetten oder Entitäten oder Transkripte oder Körper nicht
+journal.window.agents.activity.reason.missing.suggestion = diese Verbindung hat keine der Kategorien Zusammenfassungen, Entitäten, Transkripte oder Körper
 
 journal.window.agents.activity.reason.missing.transcripts = diese Verbindung hat die Kategorie Transkripte nicht
 
-journal.window.agents.activity.reason.missing.week = diese Verbindung hat die Kategorie Transkripte und Facetten nicht
+journal.window.agents.activity.reason.missing.week = diese Verbindung hat nicht die Kategorien Transkripte und Zusammenfassungen
 
 journal.window.agents.activity.reason.no.read = diese Verbindung hat keine Leseberechtigung
 
@@ -82,7 +82,7 @@ journal.window.agents.activity.reason.paused = es war pausiert, also wurde nicht
 
 journal.window.agents.activity.reason.permission.changed = die Berechtigung dieser Verbindung hat sich geändert, während die Antwort vorbereitet wurde
 
-journal.window.agents.activity.reason.person.or.activity = filtern nach Person oder Aktivität braucht die Facetten-Berechtigung
+journal.window.agents.activity.reason.person.or.activity = Filtern nach Person oder Aktivität braucht die Berechtigung Zusammenfassungen
 
 journal.window.agents.activity.reason.read.audio.media = diese Verbindung braucht die Berechtigung, Audio einzuschließen
 
@@ -427,12 +427,12 @@ journal.window.agents.connection.resume.named = Zugriff für { $agent_name } for
 journal.window.agents.connection.revoke.key.confirmation = diesen Schlüssel widerrufen? was der Agent schon gelesen hat, bleibt bei ihm. seine Aktivität und seine Erinnerungen bleiben in deinem Journal.
 
 journal.window.agents.connection.route = { $route ->
-        [local] es verbindet sich auf dem Gerät, auf dem dein Journal läuft.
-        [lan] es verbindet sich in deinem Netzwerk.
-        [relay] es verbindet sich über solstone.me.
-        [byo] es verbindet sich über deine eigene Domain.
-       *[other] es verbindet sich.
-    }
+    [local] es verbindet sich auf dem Gerät, auf dem dein Journal läuft.
+    [lan] es verbindet sich in deinem Netzwerk.
+    [relay] es verbindet sich über solstone.me.
+    [byo] es verbindet sich über deine eigene Domain.
+   *[other] es verbindet sich.
+}
 
 journal.window.agents.connection.solstone.me.address.returned = deine solstone.me-Adresse { $address } gehört wieder zu diesem Journal ({ $returned_at }). wenn du das nicht veranlasst hast, melde es dem Support im Diensteportal. wenn ein Agent dein Journal nicht erreicht, verbinde ihn erneut mit einem neuen Kopplungscode.
 
@@ -2647,9 +2647,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = endpoint gespeicher
 
 journal.window.thinking.error.confidential.platform = vertrauliche Verarbeitung ist noch nicht verfügbar, wo dein Journal liegt.
 
-journal.window.thinking.error.generic = da ist etwas schiefgelaufen. versuch es erneut. falls das Problem bleibt, prüf die Zustandsübersicht.
+journal.window.thinking.error.generic = da ist etwas schiefgelaufen. versuch es noch einmal, und falls es immer wieder passiert, prüfe den Zustand deines Journals.
 
-journal.window.thinking.error.save = die Einstellungen konnten nicht gespeichert werden. versuch es erneut. falls das Problem bleibt, prüf die Zustandsübersicht.
+journal.window.thinking.error.save = diese Einstellungen konnten nicht gespeichert werden. versuch es noch einmal, und falls es immer wieder passiert, prüfe den Zustand deines Journals.
 
 journal.window.thinking.error.status.generic = etwas ist schiefgegangen. Versuch es erneut. Wenn es wieder passiert, prüfe den Status deines Journals.
 
@@ -3394,9 +3394,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = wähle zuerst, welches Modell du mit deinem Schlüssel nutzt.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = vertrauliche Verarbeitung konnte nicht ausgeschaltet werden. versuch es erneut. falls das Problem bleibt, prüf die Zustandsübersicht.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = vertrauliche Verarbeitung konnte nicht ausgeschaltet werden. versuch es noch einmal, und falls es immer wieder passiert, prüfe den Zustand deines Journals.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = vertrauliche Verarbeitung konnte nicht eingeschaltet werden. versuch es erneut. falls das Problem bleibt, prüf die Zustandsübersicht.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = vertrauliche Verarbeitung konnte nicht eingeschaltet werden. versuch es noch einmal, und falls es immer wieder passiert, prüfe den Zustand deines Journals.
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = die Aktivierung läuft bereits. schließ sie im Diensteportal ab.
 
@@ -3434,9 +3434,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = der Wert darf nicht leer sein
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = deine Änderung wurde gespeichert, aber dein Journal konnte den Protokolleintrag nicht bestätigen. prüf die Zustandsübersicht.
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = deine Änderung wurde gespeichert, aber dein Journal konnte ihren Protokolleintrag nicht bestätigen. prüfe den Zustand deines Journals.
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = dein Schlüssel konnte nicht geprüft werden. versuch es erneut. falls das Problem bleibt, prüf die Zustandsübersicht.
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = dein Schlüssel konnte nicht geprüft werden. versuch es noch einmal, und falls es immer wieder passiert, prüfe den Zustand deines Journals.
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = deine Einstellungen sind belegt. versuch es noch einmal.
 
@@ -3898,3 +3898,14 @@ journal.window.agents.permission.kind.transaction.rows.label = rohe Transaktions
 journal.window.thinking.keys.worked.date = dein { $provider_name }-Schlüssel hat am { $checked_at } funktioniert
 journal.window.thinking.keys.worked.undated = dein { $provider_name }-Schlüssel hat bei der letzten Prüfung funktioniert. das Datum ist unbekannt.
 journal.window.thinking.runs.answer.truncated = das Modell hat sein Limit erreicht, bevor es die Antwort beendet hat.
+
+journal.window.agents.activity.outcome.refused = abgelehnt
+journal.window.agents.activity.outcome.served = bereitgestellt
+journal.window.agents.activity.outcome.stored = gespeichert
+journal.window.stats.day.state.unknown = Status nicht verfügbar
+journal.window.stats.reprocess.saved = Anfrage gespeichert.
+journal.window.stats.reprocess.unconfirmed = diese Anfrage konnte nicht bestätigt werden. versuch es noch einmal.
+journal.window.stats.tokens.rollup.peak = { $quantity ->
+    [one] Spitze: { $count } Token
+   *[other] Spitze: { $count } Token
+}

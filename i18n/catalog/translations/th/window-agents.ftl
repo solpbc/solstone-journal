@@ -48,21 +48,21 @@ journal.window.agents.activity.reason.index.unreadable = อ่านดัช�
 
 journal.window.agents.activity.reason.invalid.arguments = อาร์กิวเมนต์ในคำขอใช้กับเครื่องมือนี้ไม่ได้
 
-journal.window.agents.activity.reason.missing.activity.source = การเชื่อมต่อนี้ไม่มีหมวดข้อความถอดเสียง ข้อความ ข้อความบนหน้าจอ ข้อมูลร่างกาย โน้ต เอกสาร หรือรูปภาพ
+journal.window.agents.activity.reason.missing.activity.source = การเชื่อมต่อนี้ไม่มีหมวดธุรกรรม ข้อความถอดเสียง โซเชียลมีเดีย ข้อความ glow ข้อความบนหน้าจอ ข้อมูลร่างกาย โน้ต เอกสาร หรือรูปภาพ
 
 journal.window.agents.activity.reason.missing.entities = การเชื่อมต่อนี้ไม่มีหมวดเอนทิตี
 
-journal.window.agents.activity.reason.missing.facets = การเชื่อมต่อนี้ไม่มีหมวด facet
+journal.window.agents.activity.reason.missing.facets = การเชื่อมต่อนี้ไม่มีหมวดสรุป
 
-journal.window.agents.activity.reason.missing.search = การเชื่อมต่อนี้ไม่มีหมวดข้อความถอดเสียง ข้อความ ข้อความบนหน้าจอ ข้อมูลร่างกาย facet โน้ต เอกสาร ปฏิทิน สถานที่ หรือรูปภาพ
+journal.window.agents.activity.reason.missing.search = การเชื่อมต่อนี้ไม่มีหมวดความทรงจำที่แชร์ ข้อความถอดเสียง โซเชียลมีเดีย ข้อความ glow ธุรกรรม บ้าน ข้อความบนหน้าจอ ข้อมูลร่างกาย สรุป โน้ต เอกสาร ปฏิทิน สถานที่ หรือรูปภาพ
 
-journal.window.agents.activity.reason.missing.segment = การเชื่อมต่อนี้ไม่มีหมวดภาพหน้าจอ ข้อความถอดเสียง ข้อความ ข้อมูลร่างกาย โน้ต เอกสาร ปฏิทิน หรือรูปภาพ
+journal.window.agents.activity.reason.missing.segment = การเชื่อมต่อนี้ไม่มีหมวดภาพหน้าจอ ข้อความถอดเสียง โซเชียลมีเดีย ข้อความ glow ธุรกรรม บ้าน ข้อมูลร่างกาย โน้ต เอกสาร ปฏิทิน หรือรูปภาพ
 
-journal.window.agents.activity.reason.missing.suggestion = การเชื่อมต่อนี้ไม่มีหมวด facet เอนทิตี ข้อความถอดเสียง หรือข้อมูลร่างกาย
+journal.window.agents.activity.reason.missing.suggestion = การเชื่อมต่อนี้ไม่มีหมวดสรุป เอนทิตี ข้อความถอดเสียง หรือข้อมูลร่างกาย
 
 journal.window.agents.activity.reason.missing.transcripts = การเชื่อมต่อนี้ไม่มีหมวดข้อความถอดเสียง
 
-journal.window.agents.activity.reason.missing.week = การเชื่อมต่อนี้ไม่มีหมวดข้อความถอดเสียงและ facet
+journal.window.agents.activity.reason.missing.week = การเชื่อมต่อนี้ไม่มีหมวดข้อความถอดเสียงและสรุป
 
 journal.window.agents.activity.reason.no.read = การเชื่อมต่อนี้ไม่มีสิทธิ์อ่าน
 
@@ -82,7 +82,7 @@ journal.window.agents.activity.reason.paused = หยุดไว้ชั่ว
 
 journal.window.agents.activity.reason.permission.changed = สิทธิ์ของการเชื่อมต่อนี้เปลี่ยนระหว่างเตรียมคำตอบ
 
-journal.window.agents.activity.reason.person.or.activity = การกรองตามบุคคลหรือกิจกรรมต้องมีสิทธิ์เข้าถึง facet
+journal.window.agents.activity.reason.person.or.activity = การกรองตามบุคคลหรือกิจกรรมต้องมีสิทธิ์เข้าถึงสรุป
 
 journal.window.agents.activity.reason.read.audio.media = การเชื่อมต่อนี้ต้องมีสิทธิ์เพิ่มเสียงในผลลัพธ์
 
@@ -416,7 +416,7 @@ journal.window.agents.connection.route = { $route ->
     [relay] เอเจนต์เชื่อมต่อผ่าน solstone.me
     [byo] เอเจนต์เชื่อมต่อผ่านโดเมนของคุณเอง
     *[other] เอเจนต์เชื่อมต่อ
-    }
+}
 
 journal.window.agents.connection.solstone.me.address.returned = ที่อยู่ solstone.me ของคุณ { $address } กลับมาที่ journal นี้เมื่อ { $returned_at } หากคุณไม่ได้ทำรายการนี้ ให้แจ้งทีมช่วยเหลือในหน้าบริการ หากเอเจนต์เข้าถึง journal ของคุณไม่ได้ ให้เชื่อมต่ออีกครั้งด้วยรหัสจับคู่ใหม่
 
@@ -1585,7 +1585,7 @@ journal.window.network.accessible.name.devices = อุปกรณ์
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = วิธีที่อุปกรณ์ของคุณเข้าถึง journal ของคุณ
 
-journal.window.network.address.home.address.hostname.unsupported = ต้องใช้ที่อยู่ ip หากต้องการเข้าถึง journal ด้วยชื่อจากที่ไหนก็ได้ ให้เปิดเครือข่ายส่วนตัว
+journal.window.network.address.home.address.hostname.unsupported = ต้องใช้ที่อยู่ IP หากต้องการเชื่อมต่อกับ journal ด้วยชื่อจากที่ไหนก็ได้ ให้เปิดเครือข่ายส่วนตัว
 
 journal.window.network.address.home.invalid.port = ใช้ที่อยู่ที่เชื่อมต่อกับ journal ของคุณได้พร้อมพอร์ต { $port } ใช้ที่อยู่ในเครือข่ายของคุณ เช่น 192.168.1.44:{ $port } หรือที่อยู่สาธารณะที่คุณเปิดไว้
 
@@ -1769,7 +1769,7 @@ journal.window.network.expired.button = รหัสหมดอายุแล�
 
 journal.window.network.field.label.your.name.for.this.device = ชื่อที่คุณตั้งให้อุปกรณ์นี้
 
-journal.window.network.heading.can.t.reach.pairing.service = ติดต่อบริการจับคู่ไม่ได้
+journal.window.network.heading.can.t.reach.pairing.service = ตอนนี้เชื่อมต่อกับ journal ของคุณไม่ได้
 
 journal.window.network.heading.couldn.t.load.network = โหลดเครือข่ายไม่ได้
 
@@ -1801,7 +1801,7 @@ journal.window.network.local.network.failed = เปลี่ยนการต�
 
 journal.window.network.local.network.firewall.blocked = windows กำลังบล็อกไม่ให้อุปกรณ์บนเครือข่ายของคุณเข้าถึง journal
 
-journal.window.network.local.network.firewall.blocked.note = windows มีกฎ Block สำหรับการเชื่อมต่อขาเข้าของ journal กฎนี้อาจคงอยู่หลังเลือก "ยกเลิก" ให้ผู้ดูแลระบบเปิด { $windowsRules } ลบกฎ Block ของ { $executable } สำหรับ journal นี้ แล้วอนุญาตให้ journal ผ่านไฟร์วอลล์ จากนั้นโหลดหน้านี้ใหม่
+journal.window.network.local.network.firewall.blocked.note = windows มีกฎ Block สำหรับการเชื่อมต่อขาเข้าของ journal ซึ่งอาจคงอยู่หลังเลือก "ยกเลิก" ผู้ดูแลระบบต้องเปิด { $windowsRules } และลบกฎ Block ของ { $executable } สำหรับ journal นี้ แล้วอนุญาตให้ journal ผ่านไฟร์วอลล์ จากนั้นโหลดหน้านี้ใหม่
 
 journal.window.network.local.network.firewall.note = หาก windows ไม่ได้ถามและอุปกรณ์ยังเชื่อมต่อกับ journal ของคุณไม่ได้ การตั้งค่าก่อนหน้าใน windows อาจกำลังบล็อก journal อยู่ ผู้ดูแลระบบอนุญาตได้ใน { $windowsSecurity } ที่ { $windowsPath }
 
@@ -1849,7 +1849,7 @@ journal.window.network.mode.hosted.setup.note = รีเลย์เพีย�
 
 journal.window.network.notice.pair.body = หากคุณไม่ได้จับคู่เอง ให้เลิกจับคู่ในแอปเครือข่าย
 
-journal.window.network.offered.busy = บริการกำลังดำเนินการอยู่ รอสักครู่แล้วลองอีกครั้ง
+journal.window.network.offered.busy = การดำเนินการของบริการกำลังทำงานอยู่ ลองอีกครั้งในอีกสักครู่
 
 journal.window.network.operation.busy = มีการดำเนินการอยู่แล้ว
 
@@ -2127,7 +2127,7 @@ journal.window.network.window.state.text.app.version = เวอร์ชัน�
 
 journal.window.network.window.state.text.device.type = ประเภทอุปกรณ์
 
-journal.window.network.window.state.text.failed.to.unpair = เลิกจับคู่ไม่สำเร็จ
+journal.window.network.window.state.text.failed.to.unpair = เลิกจับคู่อุปกรณ์นี้ไม่ได้
 
 journal.window.network.window.state.text.nothing.yet = ยังไม่มีอะไร
 
@@ -3275,9 +3275,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = บันทึก�
 
 journal.window.thinking.error.confidential.platform = confidential processing ยังไม่มีให้ใช้บนระบบที่เปิด journal ของคุณ
 
-journal.window.thinking.error.generic = มีบางอย่างผิดพลาด ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบแดชบอร์ดสถานะระบบ
+journal.window.thinking.error.generic = เกิดข้อผิดพลาด ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบสถานะของ journal
 
-journal.window.thinking.error.save = บันทึกการตั้งค่าไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบแดชบอร์ดสถานะระบบ
+journal.window.thinking.error.save = บันทึกการตั้งค่าเหล่านั้นไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบสถานะของ journal
 
 journal.window.thinking.error.status.generic = เกิดข้อผิดพลาด ลองอีกครั้ง หากยังเกิดอยู่ ให้ตรวจสอบสถานะ journal
 
@@ -3977,9 +3977,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = เลือกโมเดลที่จะใช้กับคีย์ก่อน
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = ปิด confidential processing ไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบแดชบอร์ดสถานะระบบ
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = ปิด confidential processing ไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบสถานะของ journal
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = เปิด confidential processing ไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบแดชบอร์ดสถานะระบบ
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = เปิด confidential processing ไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบสถานะของ journal
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = กำลังเปิดใช้ confidential processing อยู่แล้ว เปิดใช้งานให้เสร็จในหน้าบริการ
 
@@ -4017,9 +4017,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = ค่าต้องไม่ว่าง
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = บันทึกการเปลี่ยนแปลงแล้ว แต่ journal ยืนยันรายการในบันทึกการทำงานไม่ได้ ให้ตรวจสอบแดชบอร์ดสถานะระบบ
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = บันทึกการเปลี่ยนแปลงแล้ว แต่ journal ของคุณยืนยันรายการในบันทึกการทำงานไม่ได้ ตรวจสอบสถานะของ journal
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = ตรวจสอบคีย์ของคุณไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบแดชบอร์ดสถานะระบบ
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = ตรวจสอบคีย์ของคุณไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบสถานะของ journal
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = การตั้งค่ากำลังใช้งานอยู่ ลองอีกครั้ง
 
@@ -4540,3 +4540,13 @@ journal.window.agents.permission.kind.transaction.rows.label = แถวธุ�
 journal.window.thinking.keys.worked.date = คีย์ { $provider_name } ของคุณใช้ได้เมื่อวันที่ { $checked_at }
 journal.window.thinking.keys.worked.undated = คีย์ { $provider_name } ของคุณใช้ได้ในการตรวจสอบล่าสุด ไม่ทราบวันที่
 journal.window.thinking.runs.answer.truncated = โมเดลถึงขีดจำกัดก่อนสร้างคำตอบเสร็จ
+
+journal.window.agents.activity.outcome.refused = ปฏิเสธแล้ว
+journal.window.agents.activity.outcome.served = ส่งข้อมูลแล้ว
+journal.window.agents.activity.outcome.stored = เก็บไว้แล้ว
+journal.window.stats.day.state.unknown = ไม่มีข้อมูลสถานะ
+journal.window.stats.reprocess.saved = บันทึกคำขอแล้ว
+journal.window.stats.reprocess.unconfirmed = ยืนยันคำขอนั้นไม่ได้ ลองอีกครั้ง
+journal.window.stats.tokens.rollup.peak = { $quantity ->
+    *[other] สูงสุด: { $count } โทเค็น
+}

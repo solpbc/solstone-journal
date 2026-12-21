@@ -54,7 +54,7 @@ journal.mac.devices.model.never.connected = တစ်ခါမျှ မချ�
 
 journal.mac.devices.model.status = အခြေအနေ { $status }
 
-journal.mac.devices.not.ready.body = ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်ပြီးမှ ထပ်စမ်းပါ။
+journal.mac.devices.not.ready.body = သင့်စက်များကို ယခု ဖွင့်မရပါ။ ခဏနေပြီး ထပ်စမ်းပါ။
 
 journal.mac.devices.not.ready.title = စက်များ အဆင်သင့်မဖြစ်သေးပါ
 
@@ -490,3 +490,13 @@ journal.mac.setup.handoff.dismiss = အက်ပ် ကနဦး စီစဉ်
 journal.mac.setup.handoff.dismiss.failed = အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှုကို ကျော်မရပါ။ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးရန် ဂျာနယ်အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။
 journal.mac.setup.handoff.later = { $product } အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။
 journal.mac.setup.handoff.locked = ဂျာနယ် မပြောင်းမီ { $product } အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ။
+
+journal.mac.admin.terminal.failure.body = Terminal ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+journal.mac.admin.terminal.failure.terminal.missing = ဤ mac ပေါ်တွင် Terminal ကို ရှာမတွေ့ပါ။
+journal.mac.devices.network.home = ဤ mac
+journal.mac.devices.network.local = စက်တွင်း ကွန်ရက်
+journal.mac.setup.name.error.invalid = သင့်အမည်ကို ရိုးရိုးစာသားအဖြစ် ထည့်ပါ။
+journal.mac.setup.name.error.required = သင့်ဂျာနယ်တွင် အသုံးပြုစေလိုသည့် အမည်ကို ထည့်ပါ။
+journal.mac.setup.name.help = သင့်ဂျာနယ်သည် ဤအမည်ကို အနှစ်ချုပ်များနှင့် အသံမှ ကူးထားသည့်စာများတွင် သုံးသလို မည်သည့်အသံသည် သင့်အသံဖြစ်ကြောင်း ခွဲခြားရန်လည်း သုံးသည်။ ဆက်တင်များတွင် အချိန်မရွေး ပြောင်းနိုင်သည်။
+journal.mac.setup.name.label = သင့်အမည်
+journal.mac.setup.name.placeholder = ရှေ့အမည် သို့မဟုတ် သင့်ကို ခေါ်သည့် အမည်

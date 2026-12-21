@@ -750,24 +750,23 @@ journal.window.entities.list.select.all.count =
        *[other] seleccionar todas ({ $total })
     }
 
-journal.window.entities.list.selected.count =
-    { $selected_quantity ->
-        [one] { $selected } de { $total_quantity ->
+journal.window.entities.list.selected.count = { $selected_quantity ->
+    [one] { $selected } de { $total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
-    } marcada
-        [many] { $selected } de { $total_quantity ->
+    } seleccionada
+    [many] { $selected } de { $total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
-    } marcadas
-       *[other] { $selected } de { $total_quantity ->
+    } seleccionadas
+   *[other] { $selected } de { $total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
-    } marcadas
-    }
+    } seleccionadas
+}
 
 journal.window.entities.list.sort.name = por nombre
 
@@ -3365,7 +3364,7 @@ journal.window.entities.visible.text.unhide = volver a mostrar
 
 journal.window.entities.visible.text.unhiding = volviendo a mostrar…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = las que no están marcadas se quedan como están.
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = las que no están seleccionadas se quedan como están.
 
 journal.window.entities.visible.text.worth.a.look = merece un vistazo
 
@@ -3693,7 +3692,7 @@ journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to =
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = volvió a mostrarse con el comando de solstone
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = vuelve a mostrar el día en la página del cuerpo
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = volver a mostrar el día en la vista del cuerpo
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = en qué se basa
 
@@ -5576,7 +5575,7 @@ journal.window.facets.experiences.sheet.review.help = tu diario agregó esto. ma
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
     [one] { $count } actividad de { $source }, de { $start } a { $end }
-    [many] { $count } actividades de { $source }, de { $start } a { $end }
+    [many] { $count } de actividades de { $source }, de { $start } a { $end }
    *[other] { $count } actividades de { $source }, de { $start } a { $end }
 }
 
@@ -5785,3 +5784,27 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
    *[other] se guardaron { $resolved } opciones como { $candidate_name }.
 }
 journal.window.facets.curation.set.aside.subtitle = se gestionaron o apartaron automáticamente; no se incluyen en el conteo de arriba.
+
+journal.window.entities.connections.showing.count = { $shown_quantity ->
+    [one] mostrando { $shown } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+    [many] mostrando { $shown } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+   *[other] mostrando { $shown } de { $total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }
+}
+journal.window.entities.list.select.page.count = { $total_quantity ->
+    [one] seleccionar { $total } en esta página
+    [many] seleccionar { $total } en esta página
+   *[other] seleccionar { $total } en esta página
+}
+journal.window.facets.experiences.people.signin.required = inicia sesión con Atmosphere arriba para vincular a alguien o iniciar un grupo.

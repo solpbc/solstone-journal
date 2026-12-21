@@ -48,21 +48,21 @@ journal.window.agents.activity.reason.index.unreadable = खोज इंडे�
 
 journal.window.agents.activity.reason.invalid.arguments = अनुरोध के आर्ग्युमेंट इस टूल के लिए मान्य नहीं थे
 
-journal.window.agents.activity.reason.missing.activity.source = इस कनेक्शन को बातचीत का टेक्स्ट, संदेश, स्क्रीन का टेक्स्ट, शरीर, नोट, दस्तावेज़ या फ़ोटो की श्रेणी की अनुमति नहीं है
+journal.window.agents.activity.reason.missing.activity.source = इस कनेक्शन को लेन-देन, बातचीत का टेक्स्ट, सोशल मीडिया, संदेश, ग्लो, स्क्रीन का टेक्स्ट, शरीर, नोट, दस्तावेज़ या फ़ोटो की श्रेणी की अनुमति नहीं है
 
 journal.window.agents.activity.reason.missing.entities = इस कनेक्शन को पहचानी गई इकाइयों की श्रेणी की अनुमति नहीं है
 
-journal.window.agents.activity.reason.missing.facets = इस कनेक्शन को पहलुओं की श्रेणी की अनुमति नहीं है
+journal.window.agents.activity.reason.missing.facets = इस कनेक्शन को सार की श्रेणी की अनुमति नहीं है
 
-journal.window.agents.activity.reason.missing.search = इस कनेक्शन को बातचीत का टेक्स्ट, संदेश, screen_text, शरीर, पहलू, नोट, दस्तावेज़, कैलेंडर, जगहें या फ़ोटो की श्रेणी की अनुमति नहीं है
+journal.window.agents.activity.reason.missing.search = इस कनेक्शन को साझा की गई यादें, बातचीत का टेक्स्ट, सोशल मीडिया, संदेश, ग्लो, लेन-देन, होम, स्क्रीन का टेक्स्ट, शरीर, सार, नोट, दस्तावेज़, कैलेंडर, जगहें या फ़ोटो की श्रेणी की अनुमति नहीं है
 
-journal.window.agents.activity.reason.missing.segment = इस कनेक्शन को स्क्रीनशॉट, बातचीत का टेक्स्ट, संदेश, शरीर, नोट, दस्तावेज़, कैलेंडर या फ़ोटो की श्रेणी की अनुमति नहीं है
+journal.window.agents.activity.reason.missing.segment = इस कनेक्शन को स्क्रीनशॉट, बातचीत का टेक्स्ट, सोशल मीडिया, संदेश, ग्लो, लेन-देन, होम, शरीर, नोट, दस्तावेज़, कैलेंडर या फ़ोटो की श्रेणी की अनुमति नहीं है
 
-journal.window.agents.activity.reason.missing.suggestion = इस कनेक्शन को पहलू, पहचानी गई इकाइयाँ, बातचीत का टेक्स्ट या शरीर की श्रेणी की अनुमति नहीं है
+journal.window.agents.activity.reason.missing.suggestion = इस कनेक्शन को सार, पहचानी गई इकाइयाँ, बातचीत का टेक्स्ट या शरीर की श्रेणी की अनुमति नहीं है
 
 journal.window.agents.activity.reason.missing.transcripts = इस कनेक्शन को बातचीत के टेक्स्ट की श्रेणी की अनुमति नहीं है
 
-journal.window.agents.activity.reason.missing.week = इस कनेक्शन को बातचीत के टेक्स्ट और पहलुओं की श्रेणियों की अनुमति नहीं है
+journal.window.agents.activity.reason.missing.week = इस कनेक्शन को बातचीत के टेक्स्ट और सार की श्रेणी की अनुमति नहीं है
 
 journal.window.agents.activity.reason.no.read = इस कनेक्शन को पढ़ने की अनुमति नहीं है
 
@@ -82,7 +82,7 @@ journal.window.agents.activity.reason.paused = यह रुका हुआ थ
 
 journal.window.agents.activity.reason.permission.changed = जवाब तैयार होते समय इस कनेक्शन की अनुमति बदल गई
 
-journal.window.agents.activity.reason.person.or.activity = व्यक्ति या गतिविधि के हिसाब से फ़िल्टर करने के लिए पहलुओं की अनुमति चाहिए
+journal.window.agents.activity.reason.person.or.activity = व्यक्ति या गतिविधि के हिसाब से फ़िल्टर करने के लिए सार की अनुमति चाहिए
 
 journal.window.agents.activity.reason.read.audio.media = इस कनेक्शन को ऑडियो शामिल करने की अनुमति चाहिए
 
@@ -427,12 +427,12 @@ journal.window.agents.connection.resume.named = { $agent_name } फिर चा
 journal.window.agents.connection.revoke.key.confirmation = यह कुंजी रद्द करें? इसके ज़रिए जो पहले पढ़ा गया है, वह पाने वाले के पास रहेगा। इससे जुड़ी गतिविधि और यादें आपके जर्नल में रहेंगी।
 
 journal.window.agents.connection.route = { $route ->
-        [local] कनेक्शन उसी डिवाइस पर बनता है जिस पर आपका जर्नल चलता है।
-        [lan] कनेक्शन आपके नेटवर्क पर बनता है।
-        [relay] कनेक्शन solstone.me के ज़रिए बनता है।
-        [byo] कनेक्शन आपके अपने डोमेन के ज़रिए बनता है।
-       *[other] कनेक्शन बनता है।
-    }
+    [local] यह उस डिवाइस पर कनेक्ट होता है जिस पर आपका जर्नल चलता है।
+    [lan] यह आपके नेटवर्क पर कनेक्ट होता है।
+    [relay] यह solstone.me के ज़रिए कनेक्ट होता है।
+    [byo] यह आपके अपने डोमेन के ज़रिए कनेक्ट होता है।
+   *[other] यह कनेक्ट होता है।
+}
 
 journal.window.agents.connection.solstone.me.address.returned = आपका solstone.me पता { $address }, { $returned_at } को इस जर्नल में वापस आया। अगर यह आपने नहीं किया, तो सेवा पोर्टल में सहायता टीम को बताएँ। अगर कोई एजेंट आपके जर्नल तक नहीं पहुँच पा रहा है, तो उसे नए जोड़ी कोड से फिर कनेक्ट करें।
 
@@ -753,7 +753,7 @@ journal.window.agents.permission.kind.glows.label = ग्लो
 
 journal.window.agents.permission.kind.home.description = Home Assistant से मिलने वाली आने, जाने, नाम वाले ज़ोन, दरवाज़ों, तालों, डोरबेल, अलार्म और बिजली में बदलाव की जानकारी।
 
-journal.window.agents.permission.kind.home.label = घर
+journal.window.agents.permission.kind.home.label = होम
 journal.window.agents.permission.kind.messages.description = इंपोर्ट की गई चैट और AI चैट में लिखे और भेजे गए शब्द, वे ईमेल जिन्हें आपने रखना चुना, और इन शब्दों से निकले विवरण। ईमेल के अटैचमेंट के सिर्फ़ नाम दिखते हैं, अंदर की सामग्री शामिल नहीं है। अगर जर्नल पहचान नहीं पाए कि कोई बातचीत बोली गई थी या लिखी गई थी, तो उसे पढ़ने के लिए एजेंट को बातचीत का टेक्स्ट और संदेश, दोनों की अनुमति चाहिए।
 
 journal.window.agents.permission.kind.messages.label = संदेश
@@ -1615,7 +1615,7 @@ journal.window.network.accessible.name.devices = डिवाइस
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = आपके डिवाइस जर्नल तक कैसे पहुँचते हैं
 
-journal.window.network.address.home.address.hostname.unsupported = यहाँ IP पता चाहिए। अपने जर्नल तक कहीं से भी नाम के ज़रिए पहुँचने के लिए अपना निजी नेटवर्क चालू करें।
+journal.window.network.address.home.address.hostname.unsupported = इसके लिए IP पता चाहिए। कहीं से भी नाम से अपने जर्नल से कनेक्ट करने के लिए अपना निजी नेटवर्क चालू करें।
 
 journal.window.network.address.home.invalid.port = उस पते का इस्तेमाल करें जिस पर आपका जर्नल पोर्ट { $port } के साथ उपलब्ध है। यह आपके अपने नेटवर्क का पता हो सकता है, जैसे 192.168.1.44:{ $port }, या कोई सार्वजनिक पता जिसे आपने उपलब्ध कराया है।
 
@@ -1805,7 +1805,7 @@ journal.window.network.expired.button = इस कोड की अवधि ख
 
 journal.window.network.field.label.your.name.for.this.device = इस डिवाइस के लिए आपका दिया नाम
 
-journal.window.network.heading.can.t.reach.pairing.service = जोड़ी बनाने की सेवा तक पहुँच नहीं है
+journal.window.network.heading.can.t.reach.pairing.service = अभी आपके जर्नल से कनेक्शन नहीं बन सकता
 
 journal.window.network.heading.couldn.t.load.network = नेटवर्क लोड नहीं हो सका
 
@@ -1837,7 +1837,7 @@ journal.window.network.local.network.failed = आपके नेटवर्क
 
 journal.window.network.local.network.firewall.blocked = Windows आपके नेटवर्क के डिवाइसों को आपके जर्नल तक पहुँचने से रोक रहा है।
 
-journal.window.network.local.network.firewall.blocked.note = Windows में Journal के आने वाले कनेक्शन रोकने का Block नियम है। Cancel चुनने के बाद भी यह रह सकता है। किसी एडमिन को { $windowsRules } खोलकर इस जर्नल के { $executable } पर लागू Block नियम हटाने होंगे, फिर Journal को फ़ायरवॉल से गुज़रने की अनुमति देनी होगी। उसके बाद यह पेज फिर लोड करें।
+journal.window.network.local.network.firewall.blocked.note = Windows में Journal के आने वाले कनेक्शन रोकने का Block नियम है, जो Cancel चुनने के बाद भी रह सकता है। किसी एडमिन को { $windowsRules } खोलकर इस जर्नल के { $executable } पर लागू Block नियम हटाने होंगे, फिर Journal को फ़ायरवॉल से गुज़रने की अनुमति देनी होगी। उसके बाद यह व्यू फिर लोड करें।
 
 journal.window.network.local.network.firewall.note = अगर Windows ने कुछ नहीं पूछा और कोई डिवाइस अब भी आपके जर्नल तक नहीं पहुँच पा रहा है, तो हो सकता है कि Windows में पहले की किसी सेटिंग ने Journal को रोक रखा हो। कोई एडमिन { $windowsSecurity } में { $windowsPath } के तहत इसकी अनुमति दे सकता है।
 
@@ -1885,7 +1885,7 @@ journal.window.network.mode.hosted.setup.note = रिले सिर्फ़ 
 
 journal.window.network.notice.pair.body = अगर आपने इसकी जोड़ी नहीं बनाई, तो नेटवर्क ऐप में इसकी जोड़ी हटाएँ।
 
-journal.window.network.offered.busy = सेवा की कार्रवाई पहले से जारी है। थोड़ी देर में फिर कोशिश करें।
+journal.window.network.offered.busy = सेवा की कार्रवाई पहले से चल रही है। थोड़ी देर में फिर कोशिश करें।
 
 journal.window.network.operation.busy = कार्रवाई पहले से जारी है
 
@@ -2163,7 +2163,7 @@ journal.window.network.window.state.text.app.version = ऐप का वर्�
 
 journal.window.network.window.state.text.device.type = डिवाइस का प्रकार
 
-journal.window.network.window.state.text.failed.to.unpair = जोड़ी नहीं हटाई जा सकी
+journal.window.network.window.state.text.failed.to.unpair = इस डिवाइस से जोड़ी नहीं हटाई जा सकी
 
 journal.window.network.window.state.text.nothing.yet = अभी कुछ नहीं
 
@@ -3323,9 +3323,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = एंडपॉइ�
 
 journal.window.thinking.error.confidential.platform = आपका जर्नल जहाँ है, वहाँ गोपनीय प्रोसेसिंग अभी उपलब्ध नहीं है।
 
-journal.window.thinking.error.generic = कुछ गड़बड़ी हुई। फिर कोशिश करें। समस्या बनी रहे तो सिस्टम की स्थिति का डैशबोर्ड देखें।
+journal.window.thinking.error.generic = कुछ गड़बड़ी हुई। फिर कोशिश करें, और ऐसा बार-बार हो तो जर्नल की स्थिति जाँचें।
 
-journal.window.thinking.error.save = वे सेटिंग्स सहेजी नहीं जा सकीं। फिर कोशिश करें। समस्या बार-बार आए तो सिस्टम की स्थिति का डैशबोर्ड देखें।
+journal.window.thinking.error.save = वे सेटिंग्स सहेजी नहीं जा सकीं। फिर कोशिश करें, और ऐसा बार-बार हो तो जर्नल की स्थिति जाँचें।
 
 journal.window.thinking.error.status.generic = कुछ गड़बड़ी हुई। फिर कोशिश करें। यह समस्या बार-बार आए तो जर्नल की स्थिति देखें।
 
@@ -4070,9 +4070,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = पहले चुनें कि आपकी कुंजी के साथ कौन-सा मॉडल इस्तेमाल करें।
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = गोपनीय प्रोसेसिंग बंद नहीं हो सकी। फिर कोशिश करें। यह समस्या बार-बार आए तो सिस्टम की स्थिति का डैशबोर्ड देखें।
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = गोपनीय प्रोसेसिंग बंद नहीं हो सकी। फिर कोशिश करें, और ऐसा बार-बार हो तो जर्नल की स्थिति जाँचें।
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = गोपनीय प्रोसेसिंग चालू नहीं हो सकी। फिर कोशिश करें। यह समस्या बार-बार आए तो सिस्टम की स्थिति का डैशबोर्ड देखें।
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = गोपनीय प्रोसेसिंग चालू नहीं हो सकी। फिर कोशिश करें, और ऐसा बार-बार हो तो जर्नल की स्थिति जाँचें।
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = गोपनीय प्रोसेसिंग पहले से चालू की जा रही है। सेवा पोर्टल में इसे चालू करना पूरा करें।
 
@@ -4110,9 +4110,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = मान खाली नहीं होना चाहिए
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = आपका बदलाव सहेजा गया, लेकिन जर्नल उसकी लॉग प्रविष्टि की पुष्टि नहीं कर सका। सिस्टम की स्थिति का डैशबोर्ड देखें।
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = आपका बदलाव सहेजा गया, लेकिन आपका जर्नल उसकी लॉग प्रविष्टि की पुष्टि नहीं कर सका। जर्नल की स्थिति जाँचें।
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = आपकी कुंजी की जाँच नहीं हो सकी। फिर कोशिश करें। यह समस्या बार-बार आए तो सिस्टम की स्थिति का डैशबोर्ड देखें।
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = आपकी कुंजी जाँची नहीं जा सकी। फिर कोशिश करें, और ऐसा बार-बार हो तो जर्नल की स्थिति जाँचें।
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = आपकी सेटिंग्स इस्तेमाल में हैं। फिर कोशिश करें।
 
@@ -4634,3 +4634,14 @@ journal.window.agents.permission.kind.transaction.rows.label = मूल ले�
 journal.window.thinking.keys.worked.date = { $checked_at } को आपकी { $provider_name } कुंजी ने सही काम किया
 journal.window.thinking.keys.worked.undated = आखिरी जाँच में आपकी { $provider_name } कुंजी ने सही काम किया था। तारीख मालूम नहीं है।
 journal.window.thinking.runs.answer.truncated = उत्तर पूरा होने से पहले ही मॉडल अपनी सीमा पर पहुँच गया।
+
+journal.window.agents.activity.outcome.refused = अस्वीकृत
+journal.window.agents.activity.outcome.served = दिया गया
+journal.window.agents.activity.outcome.stored = सहेजा गया
+journal.window.stats.day.state.unknown = स्थिति उपलब्ध नहीं
+journal.window.stats.reprocess.saved = अनुरोध सहेजा गया।
+journal.window.stats.reprocess.unconfirmed = उस अनुरोध की पुष्टि नहीं हो सकी। फिर कोशिश करें।
+journal.window.stats.tokens.rollup.peak = { $quantity ->
+    [one] अधिकतम: { $count } टोकन
+   *[other] अधिकतम: { $count } टोकन
+}

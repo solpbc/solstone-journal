@@ -48,11 +48,11 @@ journal.window.body.date.clock.range = { $first_clock } – { $last_clock }
 
 journal.window.body.day.nearby.with.data = días cercanos con datos: { $nearby_days }
 
-journal.window.body.empty.workouts.import = todavía no hay nada aquí. importa tus entrenamientos desde una descarga de Strava en la { $import_link_start }vista de importación{ $import_link_end }.
+journal.window.body.empty.workouts.import = todavía no hay nada aquí. importa tus entrenamientos desde una descarga de Strava en la { $import_link_start }vista de importaciones{ $import_link_end }.
 
-journal.window.body.empty.workouts.import.resources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la página de importación o datos de Oura desde la línea de comandos de esa computadora. { $docs_link_start }leer sobre la importación de datos del cuerpo{ $docs_link_end }.
+journal.window.body.empty.workouts.import.resources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la vista de importaciones o datos de Oura desde la línea de comandos de esa computadora. { $docs_link_start }leer sobre importaciones del cuerpo{ $docs_link_end }.
 
-journal.window.body.empty.workouts.sources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la vista de importación, o conectar { $oura_link_start }Oura{ $oura_link_end } o { $garmin_link_start }Garmin{ $garmin_link_end } en la vista de fuentes.
+journal.window.body.empty.workouts.sources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la vista de importaciones, o conectar { $oura_link_start }Oura{ $oura_link_end } o { $garmin_link_start }Garmin{ $garmin_link_end } en la vista de fuentes.
 
 journal.window.body.error.window.span = { $quantity ->
     [one] El intervalo de la ventana debe ser de { $maximum_days } día o menos.
@@ -823,10 +823,10 @@ journal.window.home.originals.selection.label = { $checkbox } seleccionar este e
 journal.window.home.security.unnamed.device = a la app de solstone en uno de tus dispositivos le falta un arreglo de seguridad. actualízala a { $version } o posterior.
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-        [one] 1 dispositivo en espera del primer envío
-        [many] { $count } de dispositivos en espera del primer envío
-       *[other] { $count } dispositivos en espera del primer envío
-    }
+    [one] 1 dispositivo sin nada agregado todavía
+    [many] { $count } de dispositivos sin nada agregado todavía
+   *[other] { $count } dispositivos sin nada agregado todavía
+}
 
 journal.window.home.time.ago.day = { $quantity ->
     [one] hace { $count } día
@@ -1585,7 +1585,7 @@ journal.window.body.error.limit.minimum = limit debe ser al menos 1
 
 journal.window.body.error.month.invalid = Mes no válido
 
-journal.window.body.error.unreadable = la app del cuerpo no pudo leer tu diario.
+journal.window.body.error.unreadable = la vista del cuerpo no pudo leer tu diario.
 
 journal.window.body.error.window.bounds = El intervalo requiere marcas de tiempo ISO válidas en from y to.
 
@@ -1611,7 +1611,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ocultaste los 
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = sigue en tu diario y permanece oculto cuando lo importas o lo sincronizas de nuevo.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la búsqueda y la página de actividades lo omiten. los agentes conectados no tienen acceso. también se oculta la noche que empieza ese día, incluso después de medianoche.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la búsqueda y la vista de actividades lo omiten, y los agentes conectados no pueden acceder a él. la noche que empieza este día también se oculta con él, incluso después de medianoche.
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = desocultar este día
 
@@ -2401,7 +2401,7 @@ journal.window.search.query.placeholder = ¿qué te gustaría encontrar?
 
 journal.window.search.query.submit = buscar
 
-journal.window.search.response.agent.name = el agente debe ser solo el nombre del talento
+journal.window.search.response.agent.name = el nombre del agente no puede estar vacío ni incluir una ruta
 
 journal.window.search.response.date.format = { $field }{ $slot1 }debe ser { $slot2 }
 
@@ -2887,7 +2887,7 @@ journal.window.shell.pin.error.invalid = no se pudo guardar esa configuración p
 
 journal.window.shell.pin.error.save = no se pudo guardar tu configuración.
 
-journal.window.shell.presentation.banner = PRESENTACIÓN — Shift+P para salir
+journal.window.shell.presentation.banner = presentando · Shift+P para salir
 
 journal.window.shell.redirect.instruction = Deberías llegar automáticamente a la URL de destino: { $destination_link }. Si no, haz clic en el enlace.
 
@@ -3425,7 +3425,7 @@ journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.wha
 
 journal.setup.drive.unsupported = tu diario no puede funcionar en esta unidad porque no guarda los archivos como el diario necesita. usa una unidad con formato para mac.
 
-journal.setup.journal.aborted = cancelaste la configuración inicial
+journal.setup.journal.aborted = configuración inicial detenida
 
 journal.setup.journal.path.file = se esperaba un directorio en { $path }; hay un archivo regular. Ejecútalo de nuevo con { $option }.
 
@@ -4738,7 +4738,7 @@ journal.window.view.experiences.label = experiencias
 
 journal.window.view.experiences.source = tu diario las agrupa a partir de tus actividades o tú las inicias
 
-journal.window.year.copy.days.lede.experiences = cada cuadrado es un día y su color indica cuántas experiencias tiene. elige un día para abrirlo en experiencias.
+journal.window.year.copy.days.lede.experiences = cada cuadrado es un día, coloreado según cuántas experiencias tiene.
 
 journal.window.year.source.or.date.unit.label.experience = experiencia
 
@@ -4760,7 +4760,7 @@ journal.window.dashboard.lock.forgot = ¿olvidaste tu PIN?
 
 journal.window.dashboard.lock.heading = el panel de tu diario está bloqueado
 
-journal.window.dashboard.lock.import.hint = la página de importación se abre cuando desbloquees el panel.
+journal.window.dashboard.lock.import.hint = tu vista de importaciones se abre después de desbloquear.
 
 journal.window.dashboard.lock.memories = tus recuerdos se quedan en tu diario.
 
@@ -5130,3 +5130,19 @@ journal.window.view.atmosphere.source = tu diario y directorios públicos de Atm
 journal.window.view.memories.description = fotos, conversaciones y lugares de un día en tu diario
 journal.window.view.memories.label = recuerdos
 journal.window.view.memories.source = de tus dispositivos e importaciones
+
+journal.window.home.visible.text.say.something.next = . di algo y aparecerá en el siguiente.
+journal.window.items.error.more = no se pudieron cargar más elementos. vuelve a intentarlo.
+journal.window.search.glow.modality.tapped = por toque
+journal.window.shared.app.label.disable = desactivar
+journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.notes = Apple Notes
+journal.window.shared.import.item.source.day.one = Day One
+journal.window.shared.import.item.source.daylio = Daylio
+journal.window.shared.import.item.source.google.keep = Google Keep
+journal.window.shared.import.item.source.old.blogs = blogs antiguos
+journal.window.shared.status.pane.post.failed = no se pudo completar esa acción. vuelve a intentarlo.
+journal.window.shared.status.pane.security.device.update.generic = la app de solstone en { $device_name } no tiene una corrección de seguridad.
+journal.window.shared.status.pane.security.journal.update.generic = tu diario no tiene una corrección de seguridad.
+journal.window.shared.status.pane.security.unnamed.device.update.generic = la app de solstone en uno de tus dispositivos no tiene una corrección de seguridad.
+journal.window.year.days.scroll.earlier = desplaza a la izquierda para ver meses anteriores

@@ -48,21 +48,21 @@ journal.window.agents.activity.reason.index.unreadable = impossible de lire l’
 
 journal.window.agents.activity.reason.invalid.arguments = les arguments de la requête n’étaient pas valides pour cet outil
 
-journal.window.agents.activity.reason.missing.activity.source = cette connexion n’a accès à aucune de ces catégories : transcriptions, messages, texte à l’écran, données corporelles, notes, documents ou photos
+journal.window.agents.activity.reason.missing.activity.source = cette connexion n’a accès à aucune de ces catégories : transactions, transcriptions, réseaux sociaux, messages, lueurs, texte à l’écran, données corporelles, notes, documents ou photos
 
 journal.window.agents.activity.reason.missing.entities = cette connexion n’a pas accès à la catégorie des entités
 
-journal.window.agents.activity.reason.missing.facets = cette connexion n’a pas accès à la catégorie des facettes
+journal.window.agents.activity.reason.missing.facets = cette connexion n’a pas accès à la catégorie résumés
 
-journal.window.agents.activity.reason.missing.search = cette connexion n’a accès à aucune de ces catégories : transcriptions, messages, screen_text, données corporelles, facettes, notes, documents, calendrier, lieux ou photos
+journal.window.agents.activity.reason.missing.search = cette connexion n’a accès à aucune de ces catégories : souvenirs partagés, transcriptions, réseaux sociaux, messages, lueurs, transactions, domicile, texte à l’écran, données corporelles, résumés, notes, documents, calendrier, lieux ou photos
 
-journal.window.agents.activity.reason.missing.segment = cette connexion n’a accès à aucune de ces catégories : captures d’écran, transcriptions, messages, données corporelles, notes, documents, calendrier ou photos
+journal.window.agents.activity.reason.missing.segment = cette connexion n’a accès à aucune de ces catégories : captures d’écran, transcriptions, réseaux sociaux, messages, lueurs, transactions, domicile, données corporelles, notes, documents, calendrier ou photos
 
-journal.window.agents.activity.reason.missing.suggestion = cette connexion n’a accès à aucune de ces catégories : facettes, entités, transcriptions ou données corporelles
+journal.window.agents.activity.reason.missing.suggestion = cette connexion n’a accès à aucune de ces catégories : résumés, entités, transcriptions ou données corporelles
 
 journal.window.agents.activity.reason.missing.transcripts = cette connexion n’a pas accès à la catégorie des transcriptions
 
-journal.window.agents.activity.reason.missing.week = cette connexion n’a pas accès à l’ensemble des catégories transcriptions et facettes
+journal.window.agents.activity.reason.missing.week = cette connexion n’a pas accès à l’ensemble des catégories transcriptions et résumés
 
 journal.window.agents.activity.reason.no.read = cette connexion n’a aucune autorisation de lecture
 
@@ -82,7 +82,7 @@ journal.window.agents.activity.reason.paused = la connexion était en pause, rie
 
 journal.window.agents.activity.reason.permission.changed = l’autorisation de cette connexion a changé pendant la préparation de la réponse
 
-journal.window.agents.activity.reason.person.or.activity = le filtrage par personne ou par activité exige l’autorisation d’accéder aux facettes
+journal.window.agents.activity.reason.person.or.activity = filtrer par personne ou par activité nécessite l’autorisation résumés
 
 journal.window.agents.activity.reason.read.audio.media = cette connexion a besoin d’une autorisation pour inclure l’audio
 
@@ -448,7 +448,7 @@ journal.window.agents.connection.route = { $route ->
     [relay] l’agent se connecte via solstone.me.
     [byo] l’agent se connecte via ton propre domaine.
    *[other] l’agent se connecte.
-    }
+}
 
 journal.window.agents.connection.solstone.me.address.returned = ton adresse solstone.me { $address } a été réattribuée à ce journal le { $returned_at }. si ce changement ne vient pas de toi, contacte l’assistance dans le portail des services. si un agent ne peut pas joindre ton journal, reconnecte-le avec un nouveau code d’association.
 
@@ -1645,7 +1645,7 @@ journal.window.network.accessible.name.devices = appareils
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = comment tes appareils joignent ton journal
 
-journal.window.network.address.home.address.hostname.unsupported = saisis une adresse IP. pour joindre ton journal par son nom de n’importe où, active ton réseau privé
+journal.window.network.address.home.address.hostname.unsupported = une adresse IP est nécessaire ici. pour joindre ton journal par son nom depuis n’importe où, active ton réseau privé.
 
 journal.window.network.address.home.invalid.port = utilise l’adresse où ton journal est joignable, avec le port { $port } : une adresse de ton réseau, comme 192.168.1.44:{ $port }, ou une adresse publique que tu as exportée.
 
@@ -1841,9 +1841,9 @@ journal.window.network.expired.button = ce code a expiré. en afficher un nouvea
 
 journal.window.network.field.label.your.name.for.this.device = le nom que tu donnes à cet appareil
 
-journal.window.network.heading.can.t.reach.pairing.service = Service d’association injoignable
+journal.window.network.heading.can.t.reach.pairing.service = impossible de joindre ton journal pour l’instant
 
-journal.window.network.heading.couldn.t.load.network = Impossible de charger le réseau
+journal.window.network.heading.couldn.t.load.network = impossible de charger le réseau
 
 journal.window.network.heading.your.devices.couldn.t.be.loaded = impossible de charger tes appareils.
 
@@ -1873,7 +1873,7 @@ journal.window.network.local.network.failed = impossible de modifier l’accès 
 
 journal.window.network.local.network.firewall.blocked = windows empêche les appareils sur ton réseau de joindre ton journal.
 
-journal.window.network.local.network.firewall.blocked.note = windows a une règle de blocage entrante pour journal qui peut rester après avoir choisi "Annuler". une personne disposant des droits d’administration doit ouvrir { $windowsRules }, supprimer les règles de blocage pour { $executable } de ce journal, puis autoriser journal dans le pare-feu. recharge ensuite cette page.
+journal.window.network.local.network.firewall.blocked.note = windows a une règle de blocage entrante pour journal, qui peut rester après avoir choisi "Annuler". une personne disposant des droits d’administration doit ouvrir { $windowsRules } et supprimer les règles de blocage pour { $executable } de ce journal, puis autoriser journal dans le pare-feu. ensuite, recharge cette vue.
 
 journal.window.network.local.network.firewall.note = si windows n’a rien demandé et qu’un appareil ne peut toujours pas joindre ton journal, un choix précédent dans windows bloque peut-être journal. une personne disposant des droits d’administration peut autoriser journal dans { $windowsSecurity }, sous { $windowsPath }.
 
@@ -1921,7 +1921,7 @@ journal.window.network.mode.hosted.setup.note = le relais transmet uniquement du
 
 journal.window.network.notice.pair.body = si tu n’as pas associé cet appareil, dissocie-le dans l’app réseau.
 
-journal.window.network.offered.busy = L’opération est déjà en cours. Réessaie dans un instant.
+journal.window.network.offered.busy = l’opération de service est déjà en cours. réessaie dans un instant.
 
 journal.window.network.operation.busy = opération déjà en cours
 
@@ -2199,7 +2199,7 @@ journal.window.network.window.state.text.app.version = version de l’app
 
 journal.window.network.window.state.text.device.type = type d’appareil
 
-journal.window.network.window.state.text.failed.to.unpair = Impossible de dissocier
+journal.window.network.window.state.text.failed.to.unpair = impossible de dissocier cet appareil
 
 journal.window.network.window.state.text.nothing.yet = rien pour l’instant
 
@@ -3371,9 +3371,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = point de terminaiso
 
 journal.window.thinking.error.confidential.platform = le traitement confidentiel n’est pas encore disponible là où tourne ton journal.
 
-journal.window.thinking.error.generic = un problème est survenu - réessaie. s’il persiste, consulte le tableau de bord de l’état du système
+journal.window.thinking.error.generic = une erreur est survenue. réessaie et, si le problème persiste, consulte l’état du journal.
 
-journal.window.thinking.error.save = impossible d’enregistrer ces paramètres. réessaie. si le problème persiste, consulte le tableau de bord de l’état du système.
+journal.window.thinking.error.save = impossible d’enregistrer ces paramètres. réessaie et, si le problème persiste, consulte l’état du journal.
 
 journal.window.thinking.error.status.generic = un problème est survenu. réessaie. si le problème persiste, vérifie l’état de ton journal.
 
@@ -4175,9 +4175,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = choisis d’abord le modèle à utiliser avec ta clé.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = impossible de désactiver le traitement confidentiel. réessaie. si le problème persiste, consulte le tableau de bord de l’état du système.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = impossible de désactiver le traitement confidentiel. réessaie et, si le problème persiste, consulte l’état du journal.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = impossible d’activer le traitement confidentiel. réessaie. si le problème persiste, consulte le tableau de bord de l’état du système.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = impossible d’activer le traitement confidentiel. réessaie et, si le problème persiste, consulte l’état du journal.
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = l’activation du traitement confidentiel est déjà en cours. termine-la dans le portail des services.
 
@@ -4215,9 +4215,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = la valeur ne doit pas être vide
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = ta modification a été enregistrée, mais ton journal n’a pas pu confirmer l’entrée dans son log. consulte l’état du système.
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = ta modification a été enregistrée, mais ton journal n’a pas pu confirmer l’entrée dans son log. consulte l’état du journal.
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = impossible de vérifier ta clé. réessaie. si le problème persiste, consulte le tableau de bord de l’état du système.
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = impossible de vérifier ta clé. réessaie et, si le problème persiste, consulte l’état du journal.
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = tes paramètres sont en cours d’utilisation. réessaie.
 
@@ -4762,3 +4762,15 @@ journal.window.agents.permission.kind.transaction.rows.label = lignes brutes de 
 journal.window.thinking.keys.worked.date = ta clé { $provider_name } fonctionnait le { $checked_at }
 journal.window.thinking.keys.worked.undated = ta clé { $provider_name } fonctionnait lors de la dernière vérification. la date est inconnue.
 journal.window.thinking.runs.answer.truncated = le modèle a atteint sa limite avant d’avoir terminé la réponse.
+
+journal.window.agents.activity.outcome.refused = refusé
+journal.window.agents.activity.outcome.served = transmis
+journal.window.agents.activity.outcome.stored = enregistré
+journal.window.stats.day.state.unknown = état indisponible
+journal.window.stats.reprocess.saved = demande enregistrée.
+journal.window.stats.reprocess.unconfirmed = impossible de confirmer cette demande. réessaie.
+journal.window.stats.tokens.rollup.peak = { $quantity ->
+    [one] pic : { $count } jeton
+    [many] pic : { $count } de jetons
+   *[other] pic : { $count } jetons
+}

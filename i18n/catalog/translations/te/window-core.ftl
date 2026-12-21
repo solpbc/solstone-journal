@@ -168,7 +168,7 @@ journal.setup.installer.timed.out = ఇన్‌స్టాలర్ అంగ�
 
 journal.setup.installer.tree.not.reaped = ప్రాసెస్ ట్రీ క్లీనప్ పూర్తి కాలేదు: { $reason }; survivors={ $survivors }
 
-journal.setup.journal.aborted = మీరు సెటప్‌ను ఆపివేశారు
+journal.setup.journal.aborted = సెటప్ ఆగింది
 
 journal.setup.journal.existing = { $setup }: అంతర్‌చర్య లేని మోడ్‌లో కొనసాగలేం - { $path }లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }అంతర్‌చర్య మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
 
@@ -698,11 +698,11 @@ journal.window.body.document.words.owner = మీ మాటల్లో: { $word
 
 journal.window.body.document.words.source = మూలం మాటల్లో: { $words }
 
-journal.window.body.empty.workouts.import = ఇక్కడ ఇంకా ఏమీ లేదు. Strava డౌన్‌లోడ్ నుండి మీ వ్యాయామాలు { $import_link_start }దిగుమతి వ్యూ{ $import_link_end } లో తీసుకురండి.
+journal.window.body.empty.workouts.import = ఇక్కడ ఇంకా ఏమీ లేదు. Strava డౌన్‌లోడ్ నుండి మీ వ్యాయామాలను { $import_link_start }దిగుమతుల వ్యూలో{ $import_link_end } తీసుకురండి.
 
-journal.window.body.empty.workouts.import.resources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతి పేజీలో Apple Health ఎగుమతిని లేదా ఆ కంప్యూటర్ కమాండ్ లైన్ నుండి Oura డేటాను కూడా తీసుకురావచ్చు. { $docs_link_start }శరీరం దిగుమతుల గురించి చదవండి{ $docs_link_end }.
+journal.window.body.empty.workouts.import.resources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతుల వ్యూలో Apple Health ఎగుమతిని లేదా ఆ కంప్యూటర్ కమాండ్ లైన్ నుండి Oura డేటాను కూడా తీసుకురావచ్చు. { $docs_link_start }శరీరం దిగుమతుల గురించి చదవండి{ $docs_link_end }.
 
-journal.window.body.empty.workouts.sources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతి వ్యూలో Apple Health ఎగుమతిని కూడా తీసుకురావచ్చు, లేదా మూలాల వ్యూలో { $oura_link_start }Oura{ $oura_link_end } లేదా { $garmin_link_start }Garmin{ $garmin_link_end } కనెక్ట్ చేయవచ్చు.
+journal.window.body.empty.workouts.sources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతుల వ్యూలో Apple Health ఎగుమతిని కూడా తీసుకురావచ్చు, లేదా మూలాల వ్యూలో { $oura_link_start }Oura{ $oura_link_end } లేదా { $garmin_link_start }Garmin{ $garmin_link_end } కనెక్ట్ చేయవచ్చు.
 
 journal.window.body.error.day.detail = చెల్లని రోజు
 
@@ -730,7 +730,7 @@ journal.window.body.error.limit.minimum = limit కనీసం 1 అయి ఉ�
 
 journal.window.body.error.month.invalid = చెల్లని నెల
 
-journal.window.body.error.unreadable = శరీరం యాప్ మీ జర్నల్‌ను చదవలేకపోయింది.
+journal.window.body.error.unreadable = శరీరం వ్యూ మీ జర్నల్‌ను చదవలేకపోయింది.
 
 journal.window.body.error.window.bounds = సమయ పరిధికి చెల్లే from, to ISO టైమ్‌స్టాంప్‌లు కావాలి.
 
@@ -781,7 +781,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = మీరు �
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ఇది ఇంకా మీ జర్నల్‌లో ఉంది, మళ్ళీ దిగుమతి చేసినా సింక్ చేసినా దాచబడి ఉంటుంది.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = శోధన, కార్యకలాపాల పేజీ దీన్ని వదిలివేస్తాయి, కనెక్ట్ అయిన ఏజెంట్‌లు దీన్ని చేరలేవు. ఈ రోజు మొదలయ్యే రాత్రి, అర్ధరాత్రి తర్వాత కూడా, దీనితో పాటు దాచబడుతుంది.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = వెతుకులాట, కార్యకలాపాల వ్యూ దీన్ని మినహాయిస్తాయి, కనెక్ట్ అయిన ఏజెంట్‌లు దీన్ని చేరలేవు. ఈ రోజు మొదలయ్యే రాత్రి, అర్ధరాత్రి తర్వాత కూడా, దీనితో పాటే దాగి ఉంటుంది.
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = ఈ రోజు మళ్ళీ చూపండి
 
@@ -1522,7 +1522,7 @@ journal.window.dashboard.lock.forgot = మీ PIN మర్చిపోయార
 
 journal.window.dashboard.lock.heading = మీ జర్నల్ డాష్‌బోర్డ్ లాక్ అయి ఉంది
 
-journal.window.dashboard.lock.import.hint = అన్‌లాక్ చేసిన తర్వాత మీ దిగుమతి పేజీ తెరుచుకుంటుంది.
+journal.window.dashboard.lock.import.hint = అన్‌లాక్ చేసిన తర్వాత మీ దిగుమతుల వ్యూ తెరుచుకుంటుంది.
 
 journal.window.dashboard.lock.memories = మీ జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి.
 
@@ -2416,9 +2416,9 @@ journal.window.home.status.device.quiet = { $device } · { $age } నుండ�
 journal.window.home.status.device.turned.away = { $device } · అప్‌లోడ్‌లు తిరస్కరించబడ్డాయి
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-        [one] 1 పరికరం మొదటి అప్‌లోడ్ కోసం వేచి ఉంది
-       *[other] { $count } పరికరాలు మొదటి అప్‌లోడ్ కోసం వేచి ఉన్నాయి
-    }
+    [one] ఇంకా ఏమీ చేర్చని 1 పరికరం
+   *[other] ఇంకా ఏమీ చేర్చని { $count } పరికరాలు
+}
 
 journal.window.home.status.devices.none = ఇంకా పరికరాలు ఏవీ పెయిర్ కాలేదు.
 
@@ -3423,7 +3423,7 @@ journal.window.search.query.placeholder = మీరు ఏమి వెతకా
 
 journal.window.search.query.submit = వెతకండి
 
-journal.window.search.response.agent.name = ఏజెంట్‌కి టాలెంట్ పేరు మాత్రమే ఇవ్వండి
+journal.window.search.response.agent.name = ఏజెంట్ పేరు ఖాళీగా ఉండకూడదు, దానిలో పాత్ ఉండకూడదు
 
 journal.window.search.response.date.format = { $field }{ $slot1 }{ $slot2 } అయి ఉండాలి
 
@@ -4295,7 +4295,7 @@ journal.window.shell.pin.error.invalid = ఒక విలువ చెల్ల�
 
 journal.window.shell.pin.error.save = మీ సెట్టింగ్‌లను సేవ్ చేయలేకపోయింది.
 
-journal.window.shell.presentation.banner = ప్రెజెంటేషన్ మోడ్ — బయటకు రావడానికి Shift+P
+journal.window.shell.presentation.banner = ప్రెజెంట్ చేస్తోంది · బయటకు రావడానికి Shift+P
 
 journal.window.shell.rail.group.keeps = మీ జర్నల్
 
@@ -4546,7 +4546,7 @@ journal.window.year.copy.days.days = రోజులు
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = ప్రతి చదరం ఒక రోజు. దాని రంగు కింద మీరు ఎంచుకున్న లెక్కను బట్టి ఉంటుంది.
 
-journal.window.year.copy.days.lede.experiences = ప్రతి చతురస్రం ఒక రోజు. దానిలోని అనుభవాల సంఖ్యను బట్టి రంగు ఉంటుంది. అనుభవాల్లో తెరవడానికి ఒక రోజును ఎంచుకోండి.
+journal.window.year.copy.days.lede.experiences = ప్రతి చతురస్రం ఒక రోజు; దానిలోని అనుభవాల సంఖ్యను బట్టి రంగు ఉంటుంది.
 
 journal.window.year.copy.empty.action.see.your.sources = మీ మూలాలు చూడండి
 
@@ -4880,3 +4880,19 @@ journal.window.view.atmosphere.source = మీ జర్నల్, పబ్ల�
 journal.window.view.memories.description = మీ జర్నల్‌లోని ఒక రోజు ఫోటోలు, సంభాషణలు, ప్రదేశాలు
 journal.window.view.memories.label = జ్ఞాపకాలు
 journal.window.view.memories.source = మీ పరికరాలు, దిగుమతుల నుండి
+
+journal.window.home.visible.text.say.something.next = . ఏదైనా చెప్పండి, తర్వాత దానిలో కనిపిస్తుంది.
+journal.window.items.error.more = మరిన్ని అంశాలను లోడ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.window.search.glow.modality.tapped = ట్యాప్ చేసినవి
+journal.window.shared.app.label.disable = డిసేబుల్ చేయండి
+journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.notes = Apple Notes
+journal.window.shared.import.item.source.day.one = Day One
+journal.window.shared.import.item.source.daylio = Daylio
+journal.window.shared.import.item.source.google.keep = Google Keep
+journal.window.shared.import.item.source.old.blogs = పాత బ్లాగ్‌లు
+journal.window.shared.status.pane.post.failed = ఆ పనిని పూర్తి చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.window.shared.status.pane.security.device.update.generic = { $device_name } పరికరంలోని solstone యాప్‌లో ఒక భద్రతా పరిష్కారం లేదు.
+journal.window.shared.status.pane.security.journal.update.generic = మీ జర్నల్‌లో ఒక భద్రతా పరిష్కారం లేదు.
+journal.window.shared.status.pane.security.unnamed.device.update.generic = మీ పరికరాలలో ఒకదానిలోని solstone యాప్‌లో ఒక భద్రతా పరిష్కారం లేదు.
+journal.window.year.days.scroll.earlier = ముందటి నెలల కోసం ఎడమకు స్క్రోల్ చేయండి

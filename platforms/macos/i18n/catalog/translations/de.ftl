@@ -69,7 +69,7 @@ journal.mac.devices.model.never.connected = nie verbunden
 
 journal.mac.devices.model.status = Status { $status }
 
-journal.mac.devices.not.ready.body = beende die Ersteinrichtung deines Journals, dann versuch es noch einmal.
+journal.mac.devices.not.ready.body = deine Geräte konnten gerade nicht geladen werden. versuch es gleich noch einmal.
 
 journal.mac.devices.not.ready.title = Geräte sind nicht bereit
 
@@ -491,3 +491,13 @@ journal.mac.setup.handoff.dismiss = App-Ersteinrichtung überspringen
 journal.mac.setup.handoff.dismiss.failed = die App-Ersteinrichtung konnte nicht übersprungen werden. beende die Journal-App und öffne sie erneut, um die Ersteinrichtung zu prüfen.
 journal.mac.setup.handoff.later = du kannst die { $product }-App später unter Geräte koppeln.
 journal.mac.setup.handoff.locked = schließe die Ersteinrichtung in der { $product }-App ab, bevor du das Journal wechselst.
+
+journal.mac.admin.terminal.failure.body = Terminal konnte nicht geöffnet werden. versuch es noch einmal.
+journal.mac.admin.terminal.failure.terminal.missing = Terminal wurde auf diesem Mac nicht gefunden.
+journal.mac.devices.network.home = dieser Mac
+journal.mac.devices.network.local = lokales Netzwerk
+journal.mac.setup.name.error.invalid = gib deinen Namen als Klartext ein.
+journal.mac.setup.name.error.required = gib den Namen ein, den dein Journal verwenden soll.
+journal.mac.setup.name.help = dein Journal verwendet das in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst es jederzeit in den Einstellungen ändern.
+journal.mac.setup.name.label = dein Name
+journal.mac.setup.name.placeholder = Vorname oder Name, mit dem man dich nennt

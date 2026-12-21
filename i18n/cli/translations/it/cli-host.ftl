@@ -972,7 +972,7 @@ journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
 
 journal.cli.doctor.service.absent = nessun servizio del diario in locale
 
-journal.cli.doctor.service.conflict.warning = risolvi l'avviso sulla topologia del supervisore di macOS prima di modificare il servizio del diario
+journal.cli.doctor.service.conflict.warning = risolvi l'avviso di conflitto del supervisore macos prima di modificare il tuo diario
 
 journal.cli.doctor.service.crash.list = ciclo di arresti anomali: { $services }
 

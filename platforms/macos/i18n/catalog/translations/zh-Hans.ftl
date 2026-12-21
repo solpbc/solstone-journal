@@ -69,7 +69,7 @@ journal.mac.devices.model.never.connected = 从未连接
 
 journal.mac.devices.model.status = 状态 { $status }
 
-journal.mac.devices.not.ready.body = 先完成你的 journal 的设置，然后重试。
+journal.mac.devices.not.ready.body = 目前无法加载你的设备。稍后重试。
 
 journal.mac.devices.not.ready.title = 设备尚未就绪
 
@@ -490,3 +490,13 @@ journal.mac.setup.handoff.dismiss = 跳过应用设置
 journal.mac.setup.handoff.dismiss.failed = 无法跳过应用设置。退出并重新打开 journal 应用，查看首次设置。
 journal.mac.setup.handoff.later = 之后你可以在“设备”中配对 { $product } 应用。
 journal.mac.setup.handoff.locked = 切换 journal 前，先在 { $product } 应用中完成首次设置。
+
+journal.mac.admin.terminal.failure.body = 无法打开“终端”。重试。
+journal.mac.admin.terminal.failure.terminal.missing = 在这台 mac 上找不到“终端”。
+journal.mac.devices.network.home = 这台 mac
+journal.mac.devices.network.local = 局域网
+journal.mac.setup.name.error.invalid = 以纯文本形式输入你的姓名。
+journal.mac.setup.name.error.required = 输入你希望 journal 使用的姓名。
+journal.mac.setup.name.help = 你的 journal 会在摘要和转写中使用它，也用它来分辨哪一个是你的声音。你可以随时在设置中更改。
+journal.mac.setup.name.label = 你的姓名
+journal.mac.setup.name.placeholder = 名字，或平时大家对你的称呼

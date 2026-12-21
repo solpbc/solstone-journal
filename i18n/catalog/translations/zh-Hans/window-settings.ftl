@@ -1401,7 +1401,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = 正在
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = 当前有其他操作正在更改设置，暂时无法保存。稍后重试。
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = 出了点问题。重试；如果持续出现，查看运行状况仪表盘。
+journal.window.settings.http.detail.something.went.wrong.try.again.and = 出了点问题。重试；如果持续出现，检查状态。
 
 journal.window.settings.http.detail.status = 出了点问题。重试。如果持续发生，查看 journal 状态。
 
@@ -3667,7 +3667,7 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = 配置用于导入的服务令牌。令牌保存在你的 journal 配置中。
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = 配置此分面要识别哪些活动。
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = 选择哪些活动属于这个分面。
 
 journal.window.settings.visible.text.copied = 已复制
 
@@ -4198,8 +4198,8 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 journal.window.sources.devices.scope.generic = 在那台设备上的 solstone 应用中更改分享内容。
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-       *[other] { $count } 台设备等待首次上传
-    }
+   *[other] { $count } 台设备尚未添加任何内容
+}
 
 journal.window.sources.discovery.device.active = 已在 { $devices } 上使用
 
@@ -7548,3 +7548,77 @@ journal.window.atmosphere.withdraw.name.confirm.reversibility = 放弃 @{ $handl
 journal.window.atmosphere.withdraw.name.confirm.safe = 你的 journal 记忆、永久 ID、帖子、媒体和 Spaces 都不受影响。放弃名称不会更改服务门户中的任何内容。
 journal.window.atmosphere.withdraw.name.confirm.title = 要永久放弃 @{ $handle } 吗？
 journal.window.atmosphere.withdraw.name.receipt = @{ $handle } 已从 DNS 中移除并永久停用。你的服务器、journal 和服务门户设置均未更改。
+
+journal.window.devices.inspect.aria = 查看 { $device }
+journal.window.devices.security.update.needed = 需要安全更新
+journal.window.devices.security.version.running = 当前运行 { $installed } · 更新至 { $fixed_in } 或更高版本
+journal.window.devices.security.version.target = 更新至 { $fixed_in } 或更高版本
+journal.window.network.device.alerts.label = 提醒
+journal.window.network.device.alerts.manage = 在设置中管理
+journal.window.network.device.alerts.registered = 已注册
+journal.window.network.device.back = 返回网络
+journal.window.network.device.delivery.attention = 你的 journal 无法接受来自这台设备的上传
+journal.window.network.device.delivery.attention.source = { $source }：你的 journal 无法接受来自这台设备的上传
+journal.window.network.device.details.heading = 详细信息
+journal.window.network.device.fact.paired = 配对时间
+journal.window.network.device.fact.type = 类型
+journal.window.network.device.forgetting = 正在忘记…
+journal.window.network.device.label.saved = 已保存。
+journal.window.network.device.label.saving = 正在保存…
+journal.window.network.device.name.heading = 名称
+journal.window.network.device.not.found = 这台设备已不再与你的 journal 配对。
+journal.window.network.device.remove.heading = 从你的 journal 移除
+journal.window.network.device.security.body = { $device } 上的 solstone 应用当前运行 { $installed }，缺少一项安全修复。将其更新至 { $fixed_in } 或更高版本。
+journal.window.network.device.security.body.no.version = { $device } 上的 solstone 应用缺少一项安全修复。将其更新至 { $fixed_in } 或更高版本。
+journal.window.network.device.security.recovery = { $kind ->
+    [mac] 更新那台 mac 上的 solstone 应用即可清除此通知。
+    [iphone] 更新那台 iphone 上的 solstone 应用即可清除此通知。
+    [ipad] 更新那台 ipad 上的 solstone 应用即可清除此通知。
+    [phone] 更新那台手机上的 solstone 应用即可清除此通知。
+    [tablet] 更新那台平板电脑上的 solstone 应用即可清除此通知。
+    [computer] 更新那台电脑上的 solstone 应用即可清除此通知。
+    [watch] 更新那块手表上的 solstone 应用即可清除此通知。
+   *[other] 更新那台设备上的 solstone 应用即可清除此通知。
+}
+journal.window.network.device.sources.empty = 这台设备还没有分享任何内容。
+journal.window.network.device.sources.heading = 来自这台设备的来源
+journal.window.network.device.sources.open = 打开来源
+journal.window.network.reach.bar.closed = 不对网络中的其他设备开放
+journal.window.network.reach.bar.hosted = 可从任何地方连上 · 专用网络
+journal.window.network.reach.bar.local = 可在你自己的网络中连上
+journal.window.network.reach.bar.settings = 连接设置
+journal.window.sources.bluesky.confirm.est.gloss = 较早的历史按从新到旧的顺序处理，排在今天的 journal 工作之后。你可以随时在状态页暂停。
+journal.window.sources.bluesky.confirm.est.unknown.gloss = 你的 journal 读取该账户的历史时，会统计段数、天数和思考次数。较早的历史排在今天的工作之后，你可以随时在状态页暂停。
+journal.window.sources.bluesky.err.storage = 无法在你的 journal 中保存此内容。检查你的 journal 是否有可用空间，然后重试。
+journal.window.sources.bluesky.row.action.choose = 选择要导入的内容
+journal.window.sources.bluesky.row.setting.up = 已作为 { $account } 登录。在保存任何内容前，先选择要导入的内容。
+journal.window.sources.email.choose.estimate.gloss2 = 较早的邮件按从新到旧的顺序处理，排在今天的活动之后。你可以随时在状态页暂停或继续。
+journal.window.sources.folders.photos.estimate.gloss.two = 较早的日期按从新到旧的顺序处理，排在近期日期之后。你可以随时在状态页暂停或继续较早历史。
+journal.window.sources.lunchmoney.back = 更改账户
+journal.window.sources.lunchmoney.backfill.incomplete = 较早的历史仍在等待进入。你的 journal 会在下次检查时从中断处继续，你也可以立即检查。
+journal.window.sources.lunchmoney.developers.link = 打开 Lunch Money 的开发者页面
+journal.window.sources.lunchmoney.error.expired = 此次首次设置会话已超时。重新输入你的令牌以继续。
+journal.window.sources.lunchmoney.error.timeout = Lunch Money 响应时间过长。稍后重试。
+journal.window.sources.lunchmoney.estimate.approx = 基于大额预算样本的粗略估算。
+journal.window.sources.lunchmoney.estimate.count = { $quantity ->
+   *[other] { $count } 笔交易
+}
+journal.window.sources.lunchmoney.estimate.gloss = 较早的交易按从新到旧的顺序处理，排在今天的活动之后。你可以随时暂停或继续较早历史，入口在
+journal.window.sources.lunchmoney.estimate.gloss.plain = 较早的交易按从新到旧的顺序处理，排在今天的活动之后。你可以随时在状态页暂停或继续较早历史。
+journal.window.sources.lunchmoney.estimate.span = { $quantity ->
+   *[other] { $count } 笔交易（{ $oldest } 至 { $newest }）
+}
+journal.window.sources.lunchmoney.estimate.unknown = 此预算规模较大，你的 journal 无法通过样本估算此选择。你仍可开始同步，journal 会按从新到旧的顺序导入历史记录。
+journal.window.sources.lunchmoney.estimate.zero = 这些账户没有新的内容需要导入。
+journal.window.sources.lunchmoney.estimating = 正在检查所选账户…
+journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
+   *[other] 正在检查 { $year }… 目前已找到 { $count } 笔交易
+}
+journal.window.sources.lunchmoney.inactive = 未启用
+journal.window.sources.lunchmoney.syncing = 正在导入交易…
+journal.window.sources.lunchmoney.syncing.checking = 正在检查近期更改…
+journal.window.sources.lunchmoney.syncing.year = { $quantity ->
+   *[other] 正在导入 { $year }（目前已导入 { $count } 笔交易）…
+}
+journal.window.sources.photos.estimate.gloss2 = 较早的日期按从新到旧的顺序处理，排在近期日期之后。你可以随时在状态页暂停或继续较早历史。
+journal.window.sources.source.or.date.unit.label.other = 其他来源

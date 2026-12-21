@@ -1196,11 +1196,11 @@ journal.window.entities.list.selected.count = { $selected_quantity ->
     [one] { $selected } von { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } angehakt
+    } ausgewählt
    *[other] { $selected } von { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } angehakt
+    } ausgewählt
 }
 
 journal.window.entities.list.sort.name = nach Namen
@@ -2023,7 +2023,7 @@ journal.window.entities.visible.text.unhide = wieder einblenden
 
 journal.window.entities.visible.text.unhiding = wird wieder eingeblendet…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = ohne Häkchen bleibt alles unverändert.
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = nicht ausgewählte bleiben, wie sie sind.
 
 journal.window.entities.visible.text.worth.a.look = einen Blick wert
 
@@ -2535,7 +2535,7 @@ journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to =
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = mit dem solstone-Befehl wieder eingeblendet
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = blende den Tag auf der Seite Körper wieder ein
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = blende den Tag in der Ansicht Körper wieder ein
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = worauf es beruht
 
@@ -3195,11 +3195,10 @@ journal.window.facets.experiences.create.error = dieses Erlebnis konnte nicht er
 
 journal.window.facets.experiences.create.facet = Facette
 
-journal.window.facets.experiences.create.fold.summary =
-    { $quantity ->
-        [one] { $count } Aktivität aus { $source }, { $start } bis { $end }
-       *[other] { $count } Aktivitäten aus { $source }, { $start } bis { $end }
-    }
+journal.window.facets.experiences.create.fold.summary = { $quantity ->
+    [one] { $count } Aktivität aus { $source }, { $start } bis { $end }
+   *[other] { $count } Aktivitäten aus { $source }, { $start } bis { $end }
+}
 
 journal.window.facets.experiences.create.heading = neues Erlebnis
 
@@ -5240,3 +5239,19 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
    *[other] { $resolved } Auswahlen als { $candidate_name } gespeichert.
 }
 journal.window.facets.curation.set.aside.subtitle = automatisch erledigt oder zurückgestellt; in der Anzahl oben nicht enthalten.
+
+journal.window.entities.connections.showing.count = { $shown_quantity ->
+    [one] { $shown } von { $total_quantity ->
+        [one] { $total }
+       *[other] { $total }
+    } angezeigt
+   *[other] { $shown } von { $total_quantity ->
+        [one] { $total }
+       *[other] { $total }
+    } angezeigt
+}
+journal.window.entities.list.select.page.count = { $total_quantity ->
+    [one] { $total } auf dieser Seite auswählen
+   *[other] { $total } auf dieser Seite auswählen
+}
+journal.window.facets.experiences.people.signin.required = melde dich oben mit Atmosphere an, um jemanden zu verknüpfen oder eine Gruppe zu starten.

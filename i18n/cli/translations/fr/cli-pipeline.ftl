@@ -989,9 +989,9 @@ journal.cli.importer.body.facet.ask.make.body = créer une facette corps pour te
 journal.cli.importer.body.facet.ask.unmute = ta facette corps est en pause. la réactiver pour tes entraînements, ton sommeil et tes autres données du corps ?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-    [one] si tu réponds oui, jusqu’à { $count } élément déjà listé sur la page des activités pourrait être déplacé depuis { $from }.
-    [many] si tu réponds oui, jusqu’à { $count } d’éléments déjà listés sur la page des activités pourraient être déplacés depuis { $from }.
-   *[other] si tu réponds oui, jusqu’à { $count } éléments déjà listés sur la page des activités pourraient être déplacés depuis { $from }.
+    [one] si tu réponds oui, jusqu’à { $count } élément déjà listé dans la vue des activités peut être déplacé depuis { $from }.
+    [many] si tu réponds oui, jusqu’à { $count } d’éléments déjà listés dans la vue des activités peuvent être déplacés depuis { $from }.
+   *[other] si tu réponds oui, jusqu’à { $count } éléments déjà listés dans la vue des activités peuvent être déplacés depuis { $from }.
 }
 
 journal.cli.importer.body.facet.moves.strava = { $quantity ->
@@ -1000,9 +1000,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] si tu réponds oui, { $count } entraînements déjà classés seront déplacés depuis { $from }.
 }
 
-journal.cli.importer.body.facet.no.means.body = si tu réponds non, les nouveaux entraînements et le sommeil ne sont pas listés sur la page des activités, et les agents limités à certaines facettes ne les voient pas. la recherche et l’app corps les affichent toujours.
+journal.cli.importer.body.facet.no.means.body = si tu réponds non, les nouveaux entraînements et le sommeil ne sont pas listés dans la vue des activités, et les agents limités à certaines facettes ne les voient pas. la recherche et la vue corps les affichent toujours.
 
-journal.cli.importer.body.facet.no.means.strava = si tu réponds non, les nouveaux entraînements ne sont pas listés sur la page des activités. aucune personne ni aucun objet n’en vient et les agents limités à certaines facettes ne les voient pas. la recherche et l’app corps les affichent toujours.
+journal.cli.importer.body.facet.no.means.strava = si tu réponds non, les nouveaux entraînements ne sont pas listés dans la vue des activités, aucune personne ni aucun objet n’en provient, et les agents limités à certaines facettes ne les voient pas. la recherche et la vue corps les affichent toujours.
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -1519,9 +1519,9 @@ journal.cli.importer.registry.summary.pdf = importation de { $documents } termin
 journal.cli.importer.registry.unconfirmed = l’importation de { $source } a été enregistrée dans ton journal, mais impossible de confirmer que les entrées sont prêtes pour la recherche. relance l’importation
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-    [one] { $count } entraînement déjà listé sur la page des activités passerait de { $from } à la facette de cette importation
-    [many] { $count } d’entraînements déjà listés sur la page des activités passeraient de { $from } à la facette de cette importation
-   *[other] { $count } entraînements déjà listés sur la page des activités passeraient de { $from } à la facette de cette importation
+    [one] { $count } entraînement déjà listé dans la vue des activités passerait de { $from } à la facette de cette importation
+    [many] { $count } d’entraînements déjà listés dans la vue des activités passeraient de { $from } à la facette de cette importation
+   *[other] { $count } entraînements déjà listés dans la vue des activités passeraient de { $from } à la facette de cette importation
 }
 
 journal.cli.importer.size.recordings.across = { $recordings } sur { $days }

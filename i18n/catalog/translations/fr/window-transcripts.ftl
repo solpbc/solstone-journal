@@ -414,7 +414,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = gérer dans le réseau →
 
-journal.window.health.glance.devices.not.adding.recently = sans ajout récent
+journal.window.health.glance.devices.not.adding.recently = à vérifier
 
 journal.window.health.glance.devices.pair.pair.a.device = associer un appareil →
 
@@ -681,7 +681,7 @@ journal.window.health.integrity.finding.search.body.rebuild = reconstruit l’in
 
 journal.window.health.integrity.finding.search.body.repeated.rebuild = des reconstructions répétées peuvent indiquer que le disque de ton journal est défaillant ou qu’un autre programme synchronise le même dossier. vérifie si le disque présente des erreurs et assure-toi que le dossier de ton journal ne se trouve pas dans un dossier synchronisé dans le cloud.
 
-journal.window.health.integrity.finding.search.queued = reconstruction de l’index de recherche en arrière-plan. tu peux quitter cette page.
+journal.window.health.integrity.finding.search.queued = mise à jour de la recherche en file d’attente en arrière-plan. tu peux quitter cette vue.
 
 journal.window.health.integrity.finding.search.running = une mise à jour de la recherche est déjà en cours.
 
@@ -1634,7 +1634,7 @@ journal.window.health.vitals.services.attention = { $quantity ->
     [one] { $count } à vérifier
     [many] { $count } à vérifier
    *[other] { $count } à vérifier
-    }
+}
 
 journal.window.health.vitals.services.retrying = { $quantity ->
     [one] { $count } en cours de relance
@@ -3606,29 +3606,29 @@ journal.window.transcripts.also.at.this.time = aussi à ce moment-là :
 
 journal.window.transcripts.also.item = { $label }, { $span }
 
-journal.window.transcripts.analysis.analyzing.audio = audio observé · analyse en cours…
+journal.window.transcripts.analysis.analyzing.audio = audio · analyse en cours…
 
 journal.window.transcripts.analysis.analyzing.image = photos · analyse en cours…
 
-journal.window.transcripts.analysis.analyzing.other = { $modality } observé · analyse en cours…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · analyse en cours…
 
-journal.window.transcripts.analysis.analyzing.screen = écran observé · analyse en cours…
+journal.window.transcripts.analysis.analyzing.screen = écran · analyse en cours…
 
-journal.window.transcripts.analysis.failed.audio = audio observé · échec de l’analyse
+journal.window.transcripts.analysis.failed.audio = audio · échec de l’analyse
 
 journal.window.transcripts.analysis.failed.image = photos · échec de l’analyse
 
-journal.window.transcripts.analysis.failed.other = { $modality } observé · échec de l’analyse
+journal.window.transcripts.analysis.failed.other = { $modality } · échec de l’analyse
 
-journal.window.transcripts.analysis.failed.screen = écran observé · échec de l’analyse
+journal.window.transcripts.analysis.failed.screen = écran · échec de l’analyse
 
-journal.window.transcripts.analysis.pending.audio = audio observé · analyse en attente
+journal.window.transcripts.analysis.pending.audio = audio · analyse en attente
 
 journal.window.transcripts.analysis.pending.image = photos · analyse en attente
 
-journal.window.transcripts.analysis.pending.other = { $modality } observé · analyse en attente
+journal.window.transcripts.analysis.pending.other = { $modality } · analyse en attente
 
-journal.window.transcripts.analysis.pending.screen = écran observé · analyse en attente
+journal.window.transcripts.analysis.pending.screen = écran · analyse en attente
 
 journal.window.transcripts.analysis.request.failed = échec de la demande d’analyse
 
@@ -3858,7 +3858,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = son média d’origine dans la corbeille est effacé avec lui.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = le fichier gardé par 1 importation reste dans ton journal, car d’autres segments en proviennent. pour le retirer, supprime l’importation sur la page d’importation.
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = le fichier gardé par 1 importation reste dans ton journal, car d’autres segments en proviennent encore. pour le retirer, supprime l’importation dans la vue d’importation.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = le fichier d’origine reste dans ton journal, car d’autres segments en proviennent encore. supprime l’importation pour le retirer.
 
@@ -3965,12 +3965,12 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
     }
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-    [one] les fichiers gardés par { $imports } importation restent dans ton journal, car d’autres segments en proviennent. pour les retirer, supprime l’importation sur la page d’importation.
-    [many] les fichiers gardés par { $imports } d’importations restent dans ton journal, car d’autres segments en proviennent. pour retirer un fichier, supprime son importation sur la page d’importation.
-   *[other] les fichiers gardés par { $imports } importations restent dans ton journal, car d’autres segments en proviennent. pour retirer un fichier, supprime son importation sur la page d’importation.
-    }
+    [one] les fichiers gardés par { $imports } importation restent dans ton journal, car d’autres segments en proviennent encore. pour les retirer, supprime l’importation dans la vue d’importation.
+    [many] les fichiers gardés par { $imports } d’importations restent dans ton journal, car d’autres segments en proviennent encore. pour en retirer un, supprime son importation dans la vue d’importation.
+   *[other] les fichiers gardés par { $imports } importations restent dans ton journal, car d’autres segments en proviennent encore. pour en retirer un, supprime son importation dans la vue d’importation.
+}
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } reste dans ton journal, car d’autres segments en proviennent encore. pour le retirer, supprime son importation sur la page d’importation.
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } reste dans ton journal, car d’autres segments en proviennent encore. pour le retirer, supprime son importation dans la vue d’importation.
 
 journal.window.transcripts.consent.trash.media.size = taille actuelle du média brut : { $media_size }
 
@@ -4653,10 +4653,10 @@ journal.window.transcripts.section.heading.location = localisation
 journal.window.transcripts.section.heading.transcripts = transcriptions
 
 journal.window.transcripts.segment.range.entries = { $entries_quantity ->
-    [one] { $range } · { $entries } entrée
-    [many] { $range } · { $entries } d’entrées
-   *[other] { $range } · { $entries } entrées
-    }
+    [one] { $range } · { $entries } élément
+    [many] { $range } · { $entries } d’éléments
+   *[other] { $range } · { $entries } éléments
+}
 
 journal.window.transcripts.show.everything = tout
 
@@ -5654,3 +5654,21 @@ journal.window.transcripts.transaction.rows = détails des transactions
 journal.window.transcripts.transaction.source = Lunch Money
 journal.window.transcripts.transaction.summary = résumé généré
 journal.window.transcripts.transaction.waiting = ton journal n’a pas encore résumé ces transactions.
+
+journal.window.health.action.pause.backfill.save.failed = impossible d’enregistrer ce paramètre pour l’instant.
+journal.window.health.glance.device.security = l’app solstone sur { $device } a besoin d’une mise à jour de sécurité.
+journal.window.health.glance.devices.inspect = examiner l’appareil
+journal.window.health.glance.devices.security = { $quantity ->
+    [one] l’app solstone sur { $count } appareil a besoin d’une mise à jour de sécurité : { $devices }.
+    [many] l’app solstone sur { $count } d’appareils a besoin d’une mise à jour de sécurité : { $devices }.
+   *[other] l’app solstone sur { $count } appareils a besoin d’une mise à jour de sécurité : { $devices }.
+}
+journal.window.health.status.not.adding = aucun ajout
+journal.window.notifications.kind.security = sécurité
+journal.window.transcripts.browse.entries.count = { $quantity ->
+    [one] { $count } entrée
+    [many] { $count } d’entrées
+   *[other] { $count } entrées
+}
+journal.window.transcripts.glow.delete.part.tapped = notes saisies par appui
+journal.window.transcripts.glow.tapped.label = saisi par appui

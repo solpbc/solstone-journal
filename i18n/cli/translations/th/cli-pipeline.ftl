@@ -965,16 +965,16 @@ journal.cli.importer.body.facet.ask.make.body = สร้าง facet ร่า�
 journal.cli.importer.body.facet.ask.unmute = facet ร่างกายของคุณปิดเสียงอยู่ เปิดอีกครั้งสำหรับการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไหม?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-   *[other] ถ้าตอบใช่ ระบบอาจย้ายข้อมูลที่แสดงในหน้ากิจกรรมอยู่แล้วได้สูงสุด { $count } รายการ โดยย้ายจาก { $from }
+    *[other] หากตอบใช่ อาจย้ายรายการข้อมูลที่แสดงในหน้ากิจกรรมอยู่แล้วได้สูงสุด { $count } รายการ จาก { $from }
 }
 
 journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] ถ้าตอบใช่ ระบบจะย้ายรายการออกกำลังกายที่จัดเก็บไว้แล้ว { $count } รายการ โดยย้ายจาก { $from }
 }
 
-journal.cli.importer.body.facet.no.means.body = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่และข้อมูลการนอนหลับใหม่จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.cli.importer.body.facet.no.means.body = หากตอบไม่ การออกกำลังกายและการนอนหลับใหม่จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่จำกัดเฉพาะบาง facet จะไม่เห็นรายการเหล่านี้ แต่ค้นหาและหน้าร่างกายยังแสดงอยู่
 
-journal.cli.importer.body.facet.no.means.strava = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากรายการเหล่านี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.cli.importer.body.facet.no.means.strava = หากตอบไม่ การออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม จะไม่มีข้อมูลผู้คนหรือสิ่งของจากรายการเหล่านี้ และเอเจนต์ที่จำกัดเฉพาะบาง facet จะไม่เห็น แต่ค้นหาและหน้าร่างกายยังแสดงอยู่
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -1443,7 +1443,7 @@ journal.cli.importer.registry.summary.pdf = นำเข้า { $documents } �
 journal.cli.importer.registry.unconfirmed = บันทึกข้อมูลที่นำเข้าจาก { $source } ใน journal ของคุณแล้ว แต่ยืนยันไม่ได้ว่าค้นหารายการเหล่านี้ได้แล้ว ให้รันอีกครั้ง
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-   *[other] การออกกำลังกาย { $count } ครั้งที่แสดงในหน้ากิจกรรมอยู่แล้วจะย้ายจาก { $from } มายัง facet ของการนำเข้าครั้งนี้
+    *[other] การออกกำลังกาย { $count } ครั้งที่แสดงในหน้ากิจกรรมอยู่แล้วจะย้ายจาก { $from } ไปยัง facet ของการนำเข้านี้
 }
 
 journal.cli.importer.size.recordings.across = { $recordings } ครอบคลุม { $days }

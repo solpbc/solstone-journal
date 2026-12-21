@@ -1277,7 +1277,7 @@ journal.window.export.disambig.backup = 备份：按计划持续进行的加密�
 
 journal.window.export.disambig.export = 导出：这个 journal 的一次性可转移的 ZIP 文件，包括你的设置和凭据。
 
-journal.window.export.disambig.merge = 合并：把另一个 journal 的按日保存的内容、实体、分面和导入记录并入这一个，且不更改这个 journal 的设置和连接。从导入页开始。
+journal.window.export.disambig.merge = 合并：把另一个 journal 的日期内容、实体、分面和导入记录并入当前 journal，且不更改当前 journal 的设置和连接。从导入视图开始。
 
 journal.window.export.disambig.summary = 导出、备份，还是合并？
 
@@ -1591,7 +1591,7 @@ journal.window.handoff.spl.outcome.guidance.malformed = 无法理解服务的响
 
 journal.window.handoff.spl.outcome.guidance.network.error = 连不上这项服务。检查网络访问，然后重试。
 
-journal.window.handoff.spl.outcome.guidance.pending = 请求完成之前，保持批准页打开。
+journal.window.handoff.spl.outcome.guidance.pending = 请求完成前，保持批准页打开。
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = 这个 journal 已经用另一个身份设置过。联系支持以重置它，然后重试。
 
@@ -1599,7 +1599,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = 这个 
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = 专用网络服务现在不可用。过一会儿重试。
 
-journal.window.handoff.spl.outcome.guidance.revoked = 尚未获得同意。准备好后重新开始一次启用流程。
+journal.window.handoff.spl.outcome.guidance.revoked = 未授予同意。准备好后重新开始设置。
 
 journal.window.handoff.spl.private.link.already.enabled.detail = 你的专用网络已开启
 
@@ -1645,11 +1645,11 @@ journal.window.import.body.facet.apple.ask.named = 把你的体能训练、睡�
 
 journal.window.import.body.facet.apple.ask.unmute = 你的身体分面已静音。为你的体能训练、睡眠和其他身体数据取消静音？
 
-journal.window.import.body.facet.apple.files.named = 这会把此导出里的全部内容归入 { $facet_name }，包括活动页上已经列出的。预览会显示其中最多会有多少项移到这个分面。
+journal.window.import.body.facet.apple.files.named = 这会把此导出中的全部内容归入 { $facet_name }，包括已列在活动视图上的内容。预览会显示其中最多可能移动多少项。
 
-journal.window.import.body.facet.apple.no.means = 如果你选否，新的体能训练和睡眠不会列在活动页上，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.window.import.body.facet.apple.no.means = 如果你选否，新的体能训练和睡眠不会列在活动视图上，仅限某些分面的智能体也看不到它们。搜索和身体视图仍会显示它们。
 
-journal.window.import.body.facet.apple.none.hint = 此次导入里的新体能训练和睡眠不会列在活动页上，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.window.import.body.facet.apple.none.hint = 此次导入中的新体能训练和睡眠不会列在活动视图上，仅限某些分面的智能体也看不到它们。搜索和身体视图仍会显示它们。
 
 journal.window.import.body.facet.shared.answer.failed = 未能保存你的回答。重试。
 
@@ -1659,15 +1659,15 @@ journal.window.import.body.facet.shared.ask.named = 把你的体能训练归入�
 
 journal.window.import.body.facet.shared.ask.unmute = 你的身体分面已静音。为你的体能训练取消静音？
 
-journal.window.import.body.facet.shared.files.named = 这会把此次下载里的每项体能训练归入 { $facet_name }，包括活动页上已经列出的。预览会说明其中有多少会移动。
+journal.window.import.body.facet.shared.files.named = 这会把此次下载中的每项体能训练归入 { $facet_name }，包括已列在活动视图上的内容。预览会说明其中有多少项会移动。
 
 journal.window.import.body.facet.shared.heading = 分面
 
 journal.window.import.body.facet.shared.no = 否
 
-journal.window.import.body.facet.shared.no.means = 如果你选否，新的体能训练不会列在活动页上，也不会从中识别出人物或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.window.import.body.facet.shared.no.means = 如果你选否，新的体能训练不会列在活动视图上，也不会从中识别出人物或事物，仅限某些分面的智能体也看不到它们。搜索和身体视图仍会显示它们。
 
-journal.window.import.body.facet.shared.none.hint = 此次导入里的新体能训练不会列在活动页上，也不会从中识别出人物或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.window.import.body.facet.shared.none.hint = 此次导入中的新体能训练不会列在活动视图上，也不会从中识别出人物或事物，仅限某些分面的智能体也看不到它们。搜索和身体视图仍会显示它们。
 
 journal.window.import.body.facet.shared.none.option = 无分面
 
@@ -2233,7 +2233,7 @@ journal.window.import.guide.apple.health.line11 = 导入之前
 
 journal.window.import.guide.apple.health.line13 = 这次导入会读取体能训练、睡眠、正念时间、心率和其他读数，步数和距离之类的每日合计，以及食物和症状之类的已保存的条目。导出里的其他内容都会被排除，摘要会写明它跳过的其他种类的记录。这些内容保存在你的 journal 文件夹里，所以这个文件夹复制到哪里，它们就到哪里，而且如果你使用加密备份，其中也会包含它们。导出本身在导入之后不会被保留。
 
-journal.window.import.guide.apple.health.line15 = 再次导入同一份导出，只会带回你删除的内容，更新的导出还会加上新的内容。你在身体页隐藏过的某一天会保持隐藏。
+journal.window.import.guide.apple.health.line15 = 再次导入同一份导出只会带回你删除的内容，更新的导出还会添加新内容。你在身体视图中隐藏过的日期会保持隐藏。
 
 journal.window.import.guide.apple.health.line3 = 在你的 iphone 上，打开 { $slot1 } 应用
 
@@ -2255,11 +2255,11 @@ journal.window.import.guide.apple.journal.line3 = 在你的 iphone 或 ipad 上�
 
 journal.window.import.guide.apple.journal.line4 = 在你的 mac 上，打开 { $slot1 }，选择 { $slot2 }，并保存 { $slot3 } 文件夹。
 
-journal.window.import.guide.apple.journal.line5 = 将 { $slot1 } 文件夹压缩为 .zip 以便在这里上传，或在 mac 上的 solstone 应用中选择或拖放该文件夹。
+journal.window.import.guide.apple.journal.line5 = 将 { $slot1 } 文件夹压缩为 .zip 以在此上传，或通过 iphone、ipad 或 mac 上的 solstone 应用导入该文件夹。
 
 journal.window.import.guide.apple.journal.line7 = 导入前说明
 
-journal.window.import.guide.apple.journal.line9 = 这项导入会读取你的条目、提示、心情、地点、体能训练卡片、照片和语音录音。语音录音会在后台转写。要包含 HEIC 照片，通过 mac 上的 solstone 应用导入，它会在照片进入你的 journal 前先将照片转为 JPEG。直接上传会跳过 HEIC 照片，并告诉你排除了多少张。
+journal.window.import.guide.apple.journal.line9 = 这项导入会读取你的条目、提示、心情、地点、体能训练卡片、照片和语音录音。语音录音会在后台转写。要包含 HEIC 照片，通过 iphone、ipad 或 mac 上的 solstone 应用导入该文件夹，应用会在照片进入你的 journal 前将其转为 JPEG。直接上传 .zip 会跳过 HEIC 照片，并告知你排除了多少张。
 
 journal.window.import.guide.chatgpt.line1 = 导出你的 { $slot1 } 历史
 
@@ -2478,8 +2478,8 @@ journal.window.import.history.archive.unavailable = { $quantity ->
     }
 
 journal.window.import.history.count.entries.unknown = { $import_quantity ->
-   *[other] { $imports } 次导入，—。
-    }
+   *[other] { $imports } 次导入，数量不可用。
+}
 
 journal.window.import.history.count.summary = { $import_quantity ->
    *[other] { $entry_quantity ->
@@ -2511,7 +2511,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = 这没有被抹掉。重试。
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = 你在身体页隐藏的某一天，在再次导入或同步时仍会保持隐藏。
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = 在身体视图中隐藏的日期，再次导入或同步时仍会保持隐藏。
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = 这项内容仍在导入，因此没有移到回收站。导入完成后重试。
 
@@ -2659,7 +2659,7 @@ journal.window.import.link.label.import.another.source = 导入另一个来源
 
 journal.window.import.link.label.open.export = 打开导出
 
-journal.window.import.link.label.see.it.in.the.body.app = 在身体应用里查看它 →
+journal.window.import.link.label.see.it.in.the.body.app = 在身体视图中查看 →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = 查看你的设备上次添加内容的时间 →
 
@@ -2798,8 +2798,8 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-   *[other] 选是，最多可以把活动页上已经列出的 { $count } 条记录移到这次导入的分面
-    }
+   *[other] 选是，最多可以把已列在活动视图上的 { $count } 条记录移到这次导入的分面
+}
 
 journal.window.import.preview.apple.nights = { $quantity ->
    *[other] { $count } 晚睡眠记录（根据各睡眠阶段整理）
@@ -2854,8 +2854,8 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = 大约需要 { $needed } 可用空间，现有 { $free } 可用
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-   *[other] 活动页上已经列出的 { $count } 次体能训练会从 { $sources } 移到这次导入的分面
-    }
+   *[other] 已列在活动视图上的 { $count } 次体能训练会从 { $sources } 移到这次导入的分面
+}
 
 journal.window.import.progress.archive.left.out = { $quantity ->
    *[other] { $count } 项已排除
@@ -2914,8 +2914,8 @@ journal.window.import.progress.repeat.image = 导入另一张图像
 journal.window.import.progress.stage.saving = 正在保存…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-   *[other] { $count } 项暂留，{ $health_link_start }在运行状况里检查{ $health_link_end }
-    }
+   *[other] { $count } 项暂留 · { $health_link_start }在状态中检查{ $health_link_end }
+}
 
 journal.window.import.progress.thinking.held.status = { $quantity ->
    *[other] { $count } 项暂留 · { $health_link_start }在状态里检查{ $health_link_end }
@@ -3066,8 +3066,8 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 journal.window.import.response.apple.insufficient.space = 这次导入大约需要{ $slot1 }{ $need }{ $slot2 }可用空间，而这张磁盘按系统报告有{ $slot3 }{ $free }{ $slot4 }可用空间。腾出大约{ $slot5 }{ $difference }，然后开始。
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-   *[other] 已排除 { $count } 张 HEIC 照片。通过 mac 上的 solstone 应用导入即可包含 HEIC 照片。
-    }
+   *[other] 已排除 { $count } 张 HEIC 照片。通过 iphone、ipad 或 mac 上的 solstone 应用导入该文件夹即可包含 HEIC 照片。
+}
 
 journal.window.import.response.error.a.required.field.is.missing = 缺少必填字段。
 
@@ -3866,7 +3866,7 @@ journal.window.stored.attachment.entry.numbered.pdf = { $title }（PDF { $index 
 journal.window.stored.attachment.entry.numbered.video = { $title }（视频 { $index }）
 
 journal.window.stored.body.summary.activities.no.facet = { $quantity ->
-   *[other] 其中 { $count } 项体能训练、夜间睡眠和正念练习未列在活动页上，因为你的 journal 的这些部分没有分面。
+   *[other] 其中 { $count } 项体能训练、夜间睡眠或正念练习未列在活动视图上，因为你的 journal 的这些部分没有分面。
 }
 
 journal.window.stored.body.summary.activities.refreshed = { $quantity ->
@@ -3938,7 +3938,7 @@ journal.window.stored.body.summary.kept.facet = { $quantity ->
 journal.window.stored.body.summary.kept.unfiled = 一些更早的条目仍然没有分面。只有能读取你整个 journal 的智能体才能读取它们。
 
 journal.window.stored.body.summary.listed.moved = { $quantity ->
-   *[other] { $count } 条已列在活动页上的记录从 { $facets } 移到了这次导入的分面。
+   *[other] 已列在活动视图上的 { $count } 条记录从 { $facets } 移到了这次导入的分面。
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
@@ -4099,11 +4099,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = 一些更早的�
 
 journal.window.stored.body.summary.strava.facet.chosen = 你为这次导入选择了 { $facet } 分面。
 
-journal.window.stored.body.summary.strava.facet.chosen.none = 你为这次导入选择了不设分面：没有分面的体能训练不会列在活动页上，不会由此产生人或物，仅限某些分面的智能体也看不到它。搜索和身体应用仍会显示它。
+journal.window.stored.body.summary.strava.facet.chosen.none = 你为这次导入选择了不设分面：没有分面的体能训练不会列在活动视图上，不会由此产生人或物，仅限某些分面的智能体也看不到它。搜索和身体视图仍会显示它。
 
 journal.window.stored.body.summary.strava.facet.default = 新的体能训练归入 { $facet } 分面，也就是你为 Strava 导入选择的那个。
 
-journal.window.stored.body.summary.strava.facet.unset = 新的体能训练没有分面，因为这次导入没有选择，Strava 导入也没有设置，或者已设置的那个已静音或已不存在：没有分面的体能训练不会列在活动页上，不会由此产生人或物，仅限某些分面的智能体也看不到它。搜索和身体应用仍会显示它。
+journal.window.stored.body.summary.strava.facet.unset = 新的体能训练没有分面，因为这次导入没有选择，Strava 导入也没有设置，或者已设置的那个已静音或已不存在：没有分面的体能训练不会列在活动视图上，不会由此产生人或物，仅限某些分面的智能体也看不到它。搜索和身体视图仍会显示它。
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
    *[other] { $count } 项体能训练现在归入 { $facet }。
@@ -4120,11 +4120,11 @@ journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
-   *[other] { $count } 项体能训练留在原处，因为它们已经列在活动页上。
+   *[other] { $count } 次体能训练留在原处，因为它们已经列在活动视图上。
 }
 
 journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
-   *[other] { $count } 项体能训练留在原处，因为你的 journal 无法读取它们那一天活动页上列出的内容。再次导入会重试。
+   *[other] { $count } 次体能训练留在原处，因为你的 journal 无法读取它们那一天活动视图上列出的内容。再次导入会重试。
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
@@ -4190,13 +4190,13 @@ journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
-   *[other] { $count } 项体能训练没有分面，因此不会列在活动页上。
+   *[other] { $count } 次体能训练没有分面，因此不会列在活动视图上。
 }
 
-journal.window.stored.body.summary.strava.records.refused = 这次不是每一项体能训练都能列在活动页上。再次导入会重试。
+journal.window.stored.body.summary.strava.records.refused = 这次不是每一次体能训练都能列在活动视图上。再次导入会重试。
 
 journal.window.stored.body.summary.strava.records.written = { $quantity ->
-   *[other] { $count } 项体能训练新出现在各自那一天的活动页上。
+   *[other] { $count } 次体能训练新列在各自那一天的活动视图上。
 }
 
 journal.window.stored.body.summary.strava.replaced = { $quantity ->

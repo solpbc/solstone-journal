@@ -69,7 +69,7 @@ journal.mac.devices.model.never.connected = jamais connecté
 
 journal.mac.devices.model.status = état { $status }
 
-journal.mac.devices.not.ready.body = termine la configuration de ton journal, puis réessaie.
+journal.mac.devices.not.ready.body = impossible de charger tes appareils pour l’instant. réessaie dans un instant.
 
 journal.mac.devices.not.ready.title = les appareils ne sont pas prêts
 
@@ -492,3 +492,13 @@ journal.mac.setup.handoff.dismiss = passer la configuration de l’app
 journal.mac.setup.handoff.dismiss.failed = impossible de passer la configuration de l’app. quitte et rouvre l’app journal pour vérifier la configuration.
 journal.mac.setup.handoff.later = tu pourras associer l’app { $product } plus tard dans les appareils.
 journal.mac.setup.handoff.locked = termine la configuration dans l’app { $product } avant de changer de journal.
+
+journal.mac.admin.terminal.failure.body = impossible d’ouvrir Terminal. réessaie.
+journal.mac.admin.terminal.failure.terminal.missing = Terminal est introuvable sur ce mac.
+journal.mac.devices.network.home = ce mac
+journal.mac.devices.network.local = réseau local
+journal.mac.setup.name.error.invalid = saisis ton nom en texte brut.
+journal.mac.setup.name.error.required = saisis le nom que tu veux que ton journal utilise.
+journal.mac.setup.name.help = ton journal l’utilise dans les résumés et les transcriptions, et pour reconnaître ta voix. tu peux le modifier à tout moment dans les paramètres.
+journal.mac.setup.name.label = ton nom
+journal.mac.setup.name.placeholder = prénom, ou nom d’usage

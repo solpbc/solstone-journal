@@ -134,7 +134,7 @@ journal.window.health.action.this.work.is.still.held.after.checking.its.source =
 
 journal.window.health.action.unknown.reprocess.flavor = 未知的重新处理种类
 
-journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = 你只能重新处理过去的日子。今天和以后的日子还没准备好。
+journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = 只能重新处理过去的日期。今天和未来的日期还没准备好。
 
 journal.window.health.action.your.request.is.saved.it.will.run.when.your = 你的请求已保存。你的 journal 的后台服务启动后就会运行。
 
@@ -346,7 +346,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = 在网络中管理 →
 
-journal.window.health.glance.devices.not.adding.recently = 最近未添加内容
+journal.window.health.glance.devices.not.adding.recently = 需要处理
 
 journal.window.health.glance.devices.pair.pair.a.device = 配对设备 →
 
@@ -577,7 +577,7 @@ journal.window.health.integrity.finding.search.body.rebuild = 在后台从你的
 
 journal.window.health.integrity.finding.search.body.repeated.rebuild = 反复重新构建可能意味着存放你的 journal 的磁盘正在出故障，或另一个程序在同步同一个文件夹。检查磁盘是否有错误，并确认你的 journal 文件夹不在云同步文件夹里。
 
-journal.window.health.integrity.finding.search.queued = 正在后台重新构建搜索。你可以离开此页。
+journal.window.health.integrity.finding.search.queued = 搜索更新已在后台排队。你可以离开此视图。
 
 journal.window.health.integrity.finding.search.running = 搜索更新已经在运行。
 
@@ -1353,7 +1353,7 @@ journal.window.health.vitals.services.active = { $quantity ->
 }
 
 journal.window.health.vitals.services.attention = { $quantity ->
-    *[other] { $count } 项需要处理
+   *[other] { $count } 项需要处理
 }
 
 journal.window.health.vitals.services.retrying = { $quantity ->
@@ -2917,29 +2917,29 @@ journal.window.transcripts.also.at.this.time = 同一时间还有：
 
 journal.window.transcripts.also.item = { $label }，{ $span }
 
-journal.window.transcripts.analysis.analyzing.audio = 已收到音频 · 正在分析…
+journal.window.transcripts.analysis.analyzing.audio = 音频 · 正在分析…
 
 journal.window.transcripts.analysis.analyzing.image = 照片 · 正在分析…
 
-journal.window.transcripts.analysis.analyzing.other = 已收到 { $modality } · 正在分析…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · 正在分析…
 
-journal.window.transcripts.analysis.analyzing.screen = 已收到屏幕内容 · 正在分析…
+journal.window.transcripts.analysis.analyzing.screen = 屏幕 · 正在分析…
 
-journal.window.transcripts.analysis.failed.audio = 已收到音频 · 分析失败
+journal.window.transcripts.analysis.failed.audio = 音频 · 分析失败
 
 journal.window.transcripts.analysis.failed.image = 照片 · 分析失败
 
-journal.window.transcripts.analysis.failed.other = 已收到 { $modality } · 分析失败
+journal.window.transcripts.analysis.failed.other = { $modality } · 分析失败
 
-journal.window.transcripts.analysis.failed.screen = 已收到屏幕内容 · 分析失败
+journal.window.transcripts.analysis.failed.screen = 屏幕 · 分析失败
 
-journal.window.transcripts.analysis.pending.audio = 已收到音频 · 等待分析
+journal.window.transcripts.analysis.pending.audio = 音频 · 等待分析
 
 journal.window.transcripts.analysis.pending.image = 照片 · 等待分析
 
-journal.window.transcripts.analysis.pending.other = 已收到 { $modality } · 等待分析
+journal.window.transcripts.analysis.pending.other = { $modality } · 等待分析
 
-journal.window.transcripts.analysis.pending.screen = 已收到屏幕内容 · 等待分析
+journal.window.transcripts.analysis.pending.screen = 屏幕 · 等待分析
 
 journal.window.transcripts.analysis.request.failed = 分析请求失败
 
@@ -3157,7 +3157,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = 它在回收站里的原始媒体会和它一起被抹掉。
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 次导入保留的文件仍留在你的 journal 里，因为还有其他段来自它。要移除它，在导入页删除该导入。
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 次导入保留的文件仍留在你的 journal 里，因为还有其他段来自它。要移除它，在导入视图删除该导入。
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = 它来源的那个文件仍留在你的 journal 里，因为还有其他段来自它。要移除它，删除该导入。
 
@@ -3246,10 +3246,10 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
 }
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-    *[other] { $imports } 次导入保留的文件仍留在你的 journal 里，因为还有其他段来自它们。要移除其中某个文件，在导入页删除对应的导入。
+   *[other] { $imports } 次导入保留的文件仍留在你的 journal 里，因为还有其他段来自它们。要移除其中某个文件，在导入视图删除对应的导入。
 }
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } 仍留在你的 journal 里，因为还有其他段来自它。要移除它，在导入页删除对应的导入。
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } 仍留在你的 journal 里，因为还有其他段来自它。要移除它，在导入视图删除对应的导入。
 
 journal.window.transcripts.consent.trash.media.size = 当前原始媒体大小：{ $media_size }
 
@@ -3820,7 +3820,7 @@ journal.window.transcripts.section.heading.location = 位置
 journal.window.transcripts.section.heading.transcripts = 转写
 
 journal.window.transcripts.segment.range.entries = { $entries_quantity ->
-    *[other] { $range } · { $entries } 条
+   *[other] { $range } · { $entries } 项
 }
 
 journal.window.transcripts.show.everything = 全部
@@ -4719,3 +4719,17 @@ journal.window.transcripts.transaction.rows = 交易详细信息
 journal.window.transcripts.transaction.source = Lunch Money
 journal.window.transcripts.transaction.summary = 生成的摘要
 journal.window.transcripts.transaction.waiting = 你的 journal 尚未为这些交易生成摘要。
+
+journal.window.health.action.pause.backfill.save.failed = 目前无法保存该设置。
+journal.window.health.glance.device.security = { $device } 上的 solstone 应用需要安全更新。
+journal.window.health.glance.devices.inspect = 查看设备
+journal.window.health.glance.devices.security = { $quantity ->
+   *[other] { $count } 台设备上的 solstone 应用需要安全更新：{ $devices }。
+}
+journal.window.health.status.not.adding = 未在添加
+journal.window.notifications.kind.security = 安全
+journal.window.transcripts.browse.entries.count = { $quantity ->
+   *[other] { $count } 条
+}
+journal.window.transcripts.glow.delete.part.tapped = 点选的笔记
+journal.window.transcripts.glow.tapped.label = 点选

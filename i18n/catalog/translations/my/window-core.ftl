@@ -168,7 +168,7 @@ journal.setup.installer.timed.out = ထည့်သွင်းရေးပရ�
 
 journal.setup.installer.tree.not.reaped = ဆင့်ပွားလုပ်ငန်းစဉ်များကို ရှင်းလင်းမရပါ။ { $reason }; survivors={ $survivors }
 
-journal.setup.journal.aborted = ကနဦး စီစဉ်မှုကို ကိုယ်တိုင် ရပ်လိုက်သည်
+journal.setup.journal.aborted = ကနဦး စီစဉ်သတ်မှတ်မှု ရပ်သွားသည်
 
 journal.setup.journal.existing = { $setup }: { $path } တွင် ဂျာနယ်ဒေတာ ရှိပြီးသားဖြစ်သဖြင့် အပြန်အလှန် ထည့်သွင်းမှုမဲ့ မုဒ်တွင် ဆက်လုပ်မရပါ။{ $line }ကနဦး စီစဉ်သတ်မှတ်မှုသည် ရှိပြီးသား ဂျာနယ်ကို အလိုအလျောက် ရယူအသုံးမပြုပါ။{ $paragraph }တစ်ခုခုနှင့် ထပ်စမ်းပါ။{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }အပြန်အလှန် စီစဉ်သတ်မှတ်ရန် —{ $indent }{ $verb }{ $paragraph }အဆင့်အားလုံး ကြည့်ရန် { $explain } ကို လုပ်ဆောင်ပါ။
 
@@ -624,11 +624,11 @@ journal.window.body.document.words.owner = ပိုင်ရှင်၏ မူ
 
 journal.window.body.document.words.source = ရင်းမြစ်၏ မူရင်းစကား — { $words }
 
-journal.window.body.empty.workouts.import = ဘာမှ မရှိသေးပါ။ Strava မှ ဒေါင်းလုဒ်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းများကို { $import_link_start }ထည့်သွင်းရာ စာမျက်နှာ{ $import_link_end }တွင် ထည့်ပါ။
+journal.window.body.empty.workouts.import = ဘာမှမရှိသေးပါ။ Strava မှ ဒေါင်းလုဒ်လုပ်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းများကို { $import_link_start }ထည့်သွင်းမှု စာမျက်နှာ{ $import_link_end }တွင် ထည့်သွင်းပါ။
 
-journal.window.body.empty.workouts.import.resources = ဂျာနယ်သည် ကွန်ပျူတာတွင် လည်ပတ်လျှင် ထည့်သွင်းရာ စာမျက်နှာမှ Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်နိုင်သည်။ သို့မဟုတ် ထိုကွန်ပျူတာ၏ ကွန်မန်းလိုင်းမှ Oura ဒေတာကို ထည့်နိုင်သည်။ { $docs_link_start }ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းပုံ ဖတ်ပါ{ $docs_link_end }။
+journal.window.body.empty.workouts.import.resources = သင့်ဂျာနယ်သည် ကွန်ပျူတာတွင် လည်ပတ်နေပါက ထည့်သွင်းမှု စာမျက်နှာတွင် Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်သွင်းနိုင်သလို ထိုကွန်ပျူတာ၏ ကွန်မန်းလိုင်းမှ Oura ဒေတာကိုလည်း ထည့်သွင်းနိုင်သည်။ { $docs_link_start }ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းမှုအကြောင်း ဖတ်ပါ{ $docs_link_end }။
 
-journal.window.body.empty.workouts.sources = ဂျာနယ်သည် ကွန်ပျူတာတွင် လည်ပတ်လျှင် ထည့်သွင်းရာ စာမျက်နှာတွင် Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်နိုင်သည်။ သို့မဟုတ် ရင်းမြစ်များ စာမျက်နှာတွင် { $oura_link_start }Oura{ $oura_link_end } သို့မဟုတ် { $garmin_link_start }Garmin{ $garmin_link_end } ကို ချိတ်ဆက်နိုင်သည်။
+journal.window.body.empty.workouts.sources = သင့်ဂျာနယ်သည် ကွန်ပျူတာတွင် လည်ပတ်နေပါက ထည့်သွင်းမှု စာမျက်နှာတွင် Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်သွင်းနိုင်သည်၊ သို့မဟုတ် ရင်းမြစ်များ စာမျက်နှာတွင် { $oura_link_start }Oura{ $oura_link_end } သို့မဟုတ် { $garmin_link_start }Garmin{ $garmin_link_end } ကို ချိတ်ဆက်နိုင်သည်။
 
 journal.window.body.error.day.detail = ရက် မမှန်ပါ
 
@@ -656,7 +656,7 @@ journal.window.body.error.limit.minimum = limit သည် အနည်းဆု�
 
 journal.window.body.error.month.invalid = လ မမှန်ပါ
 
-journal.window.body.error.unreadable = ခန္ဓာကိုယ်အက်ပ်က ဂျာနယ်ကို ဖတ်မရပါ။
+journal.window.body.error.unreadable = ခန္ဓာကိုယ် စာမျက်နှာသည် သင့်ဂျာနယ်ကို ဖတ်မရခဲ့ပါ။
 
 journal.window.body.error.window.bounds = ကာလအတွက် မှန်ကန်သည့် from နှင့် to ISO အချိန်တန်ဖိုးများ လိုအပ်သည်။
 
@@ -706,7 +706,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ဤရက်�
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ဂျာနယ်ထဲတွင် ရှိနေဆဲဖြစ်ပြီး ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူပြန်ညှိလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = ရှာဖွေမှုနှင့် လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ချန်ထားပြီး ချိတ်ဆက်ထားသည့် အေးဂျင့်များက သုံး၍မရပါ။ ဤရက်တွင် စသည့် ညအတွက် သန်းခေါင်ကျော် အချက်အလက်အထိ အတူ ဖျောက်ထားသည်။
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = ရှာဖွေမှုနှင့် လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ယင်းကို ချန်ထားပြီး ချိတ်ဆက်ထားသည့် အေးဂျင့်များ ဝင်ရောက်မရနိုင်ပါ။ ဤရက်တွင် စတင်သည့် ညတစ်ညသည် သန်းခေါင်ကျော်အထိ ယင်းနှင့်အတူ ဖျောက်ထားမည်။
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = ဤရက်ကို ပြန်ပြ
 
@@ -1429,7 +1429,7 @@ journal.window.dashboard.lock.forgot = PIN မေ့သွားပါသလာ�
 
 journal.window.dashboard.lock.heading = ဂျာနယ် ဒက်ရှ်ဘုတ်ကို လော့ခ်ချထားသည်
 
-journal.window.dashboard.lock.import.hint = လော့ခ်ဖွင့်ပြီးနောက် ထည့်သွင်းခြင်းစာမျက်နှာ ပွင့်မည်။
+journal.window.dashboard.lock.import.hint = သော့ဖွင့်ပြီးနောက် ထည့်သွင်းမှု စာမျက်နှာ ပွင့်မည်။
 
 journal.window.dashboard.lock.memories = အမှတ်တရများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။
 
@@ -2224,9 +2224,10 @@ journal.window.home.status.device.quiet = { $device } · မပို့သည�
 
 journal.window.home.status.device.turned.away = { $device } · ပို့ထားသည့် အချက်အလက်များကို လက်မခံပါ
 
-journal.window.home.status.devices.awaiting.count = { $quantity ->
-       *[other] ပထမဆုံး ပေးပို့မှုကို စောင့်နေသည့် စက် { $count } လုံး
-    }
+journal.window.home.status.devices.awaiting.count = {
+    $quantity ->
+    *[other] မည်သည့်အရာမျှ မထည့်ရသေးသည့် စက် { $count } လုံး
+}
 
 journal.window.home.status.devices.none = စက်တစ်လုံးမျှ မတွဲချိတ်ရသေးပါ။
 
@@ -3183,7 +3184,7 @@ journal.window.search.query.placeholder = မည်သည့်အရာ ရှ�
 
 journal.window.search.query.submit = ရှာ
 
-journal.window.search.response.agent.name = agent တွင် သတ်မှတ်လုပ်ငန်း အမည်သက်သက် ထည့်ရမည်
+journal.window.search.response.agent.name = အေးဂျင့် အမည်သည် ဗလာ မဖြစ်ရသလို ဖိုင်လမ်းကြောင်းလည်း မပါရပါ
 
 journal.window.search.response.date.format = { $field }{ $slot1 }သည် { $slot2 } ပုံစံ ဖြစ်ရမည်
 
@@ -3813,7 +3814,7 @@ journal.window.shared.status.pane.version.current.up.to.date = v{ $current_versi
 
 journal.window.shared.status.pane.version.package.repository.link = ပက်ကေ့ချ်မှ ထည့်သွင်းထားသည်။ စနစ်၏ အပ်ဒိတ်ကိရိယာမှ အပ်ဒိတ်ရရန် solstone ပက်ကေ့ချ်ရင်းမြစ်ကို ထည့်ပါ — { $repository_link }
 
-journal.window.shared.status.pane.version.unknown.up.to.date = ဗားရှင်း မသိရပါ · နောက်ဆုံးဗားရှင်း
+journal.window.shared.status.pane.version.unknown.up.to.date = ဗားရှင်း မသိရသေးပါ · နောက်ဆုံးဗားရှင်း
 
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }အပ်ဒိတ် ရနိုင်သည် (v{ $available_version }){ $notice_end }
 
@@ -4003,7 +4004,7 @@ journal.window.shell.pin.error.invalid = တန်ဖိုးတစ်ခု �
 
 journal.window.shell.pin.error.save = ဆက်တင်များကို သိမ်းမရပါ။
 
-journal.window.shell.presentation.banner = တင်ဆက်နေသည် — ထွက်ရန် Shift+P
+journal.window.shell.presentation.banner = တင်ဆက်နေသည် · ထွက်ရန် Shift+P
 
 journal.window.shell.rail.group.keeps = သင့်ဂျာနယ်
 
@@ -4037,7 +4038,7 @@ journal.window.shell.uptime = လည်ပတ်ချိန် —
 
 journal.window.shell.version = ဗားရှင်း
 
-journal.window.shell.version.unknown = ဗားရှင်း မသိရပါ
+journal.window.shell.version.unknown = ဗားရှင်း မသိရသေးပါ
 
 journal.window.shell.views = မြင်ကွင်းများ
 
@@ -4309,7 +4310,7 @@ journal.window.year.copy.days.days = ရက်
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = လေးထောင့်ကွက် တစ်ကွက်က တစ်ရက်ကို ပြသည်။ အောက်တွင် ရွေးထားသည့် အရေအတွက်အလိုက် အရောင်ပြသည်။
 
-journal.window.year.copy.days.lede.experiences = လေးထောင့်ကွက် တစ်ကွက်က တစ်ရက်ကို ပြသည်။ အတွေ့အကြုံ အရေအတွက်အလိုက် အရောင်ပြသည်။ အတွေ့အကြုံများတွင် ဖွင့်ရန် ရက်တစ်ရက် ရွေးပါ။
+journal.window.year.copy.days.lede.experiences = လေးထောင့်ကွက် တစ်ကွက်စီသည် တစ်ရက်ကို ပြပြီး ထိုရက်တွင် ရှိသည့် အတွေ့အကြုံ အရေအတွက်အလိုက် အရောင်ခြယ်ထားသည်။
 
 journal.window.year.copy.empty.action.see.your.sources = ရင်းမြစ်များကို ကြည့်
 
@@ -4573,3 +4574,19 @@ journal.window.view.atmosphere.source = သင့်ဂျာနယ်နှင�
 journal.window.view.memories.description = သင့်ဂျာနယ်ထဲရှိ တစ်နေ့တာမှ ဓာတ်ပုံများ၊ စကားဝိုင်းများနှင့် နေရာများ
 journal.window.view.memories.label = အမှတ်တရများ
 journal.window.view.memories.source = သင့်စက်များနှင့် ထည့်သွင်းမှုများမှ
+
+journal.window.home.visible.text.say.something.next = ။ တစ်ခုခု ပြောကြည့်ပါ၊ နောက်တစ်ကြိမ်တွင် ပေါ်လာမည်။
+journal.window.items.error.more = နောက်ထပ် အရာများ ဖွင့်မရခဲ့ပါ။ ထပ်စမ်းပါ။
+journal.window.search.glow.modality.tapped = နှိပ်ရွေးထားသည့်
+journal.window.shared.app.label.disable = ပိတ်ထား
+journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.notes = Apple Notes
+journal.window.shared.import.item.source.day.one = Day One
+journal.window.shared.import.item.source.daylio = Daylio
+journal.window.shared.import.item.source.google.keep = Google Keep
+journal.window.shared.import.item.source.old.blogs = ဘလော့ဂ်အဟောင်းများ
+journal.window.shared.status.pane.post.failed = ထိုလုပ်ဆောင်ချက်ကို အပြီးသတ်မရခဲ့ပါ။ ထပ်စမ်းပါ။
+journal.window.shared.status.pane.security.device.update.generic = { $device_name } ပေါ်ရှိ solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုအပ်နေသည်။
+journal.window.shared.status.pane.security.journal.update.generic = သင့်ဂျာနယ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုအပ်နေသည်။
+journal.window.shared.status.pane.security.unnamed.device.update.generic = သင့်စက်များထဲမှ စက်တစ်လုံးပေါ်ရှိ solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုအပ်နေသည်။
+journal.window.year.days.scroll.earlier = အစောပိုင်း လများကို ကြည့်ရန် ဘယ်ဘက်သို့ ရွှေ့ပါ

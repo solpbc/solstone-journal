@@ -210,7 +210,7 @@ journal.window.agents.connection.route = { $route ->
     [relay] se conecta a través de solstone.me.
     [byo] se conecta a través de tu propio dominio.
    *[other] se conecta.
-    }
+}
 
 journal.window.agents.connection.solstone.me.address.returned = tu dirección de solstone.me { $address } volvió a este diario el { $returned_at }. si no fuiste tú, avisa a soporte en el portal de servicios. si un agente no puede conectar con tu diario, conéctalo de nuevo con un código de vinculación nuevo.
 
@@ -2041,9 +2041,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = endpoint guardado, 
 
 journal.window.thinking.error.confidential.platform = el procesamiento confidencial todavía no está disponible donde vive tu diario.
 
-journal.window.thinking.error.generic = algo salió mal - vuelve a intentarlo, y si persiste, revisa el panel de estado
+journal.window.thinking.error.generic = algo salió mal. vuelve a intentarlo y, si sigue pasando, revisa el estado de tu diario.
 
-journal.window.thinking.error.save = no se pudo guardar esa configuración. inténtalo de nuevo. si vuelve a pasar, revisa el panel de estado.
+journal.window.thinking.error.save = no se pudo guardar esa configuración. vuelve a intentarlo y, si sigue pasando, revisa el estado de tu diario.
 
 journal.window.thinking.error.the.pace.read.stopped.before.it.finished = la consulta del ritmo se interrumpió antes de terminar
 
@@ -2679,9 +2679,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = elige primero qué modelo usar con tu clave.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = no se pudo desactivar el procesamiento confidencial. vuelve a intentarlo. si vuelve a pasar, revisa el panel de estado.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = no se pudo desactivar el procesamiento confidencial. vuelve a intentarlo y, si sigue pasando, revisa el estado de tu diario.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = no se pudo activar el procesamiento confidencial. vuelve a intentarlo. si vuelve a pasar, revisa el panel de estado.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = no se pudo activar el procesamiento confidencial. vuelve a intentarlo y, si sigue pasando, revisa el estado de tu diario.
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = el procesamiento confidencial ya se está activando. termina de activarlo en el portal de servicios.
 
@@ -2719,9 +2719,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = el valor no puede estar vacío
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = tu cambio se guardó, pero tu diario no pudo confirmar su entrada de registro. revisa el panel de estado.
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = tu cambio se guardó, pero tu diario no pudo confirmar su entrada de registro. revisa el estado de tu diario.
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = no se pudo revisar tu clave. inténtalo de nuevo. si vuelve a pasar, revisa el panel de estado.
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = no se pudo revisar tu clave. vuelve a intentarlo y, si sigue pasando, revisa el estado de tu diario.
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = la configuración está en uso. vuelve a intentarlo.
 
@@ -3203,21 +3203,21 @@ journal.window.agents.activity.reason.index.unreadable = no se pudo leer el índ
 
 journal.window.agents.activity.reason.invalid.arguments = los argumentos de la solicitud no eran válidos para esta herramienta
 
-journal.window.agents.activity.reason.missing.activity.source = a esta conexión le faltan las categorías de transcripciones, mensajes, texto de pantalla, cuerpo, notas, documentos y fotos
+journal.window.agents.activity.reason.missing.activity.source = esta conexión no tiene la categoría de transacciones, transcripciones, redes sociales, mensajes, glows, texto de pantalla, cuerpo, notas, documentos ni fotos
 
 journal.window.agents.activity.reason.missing.entities = esta conexión no tiene la categoría de entidades
 
-journal.window.agents.activity.reason.missing.facets = esta conexión no tiene la categoría de facetas
+journal.window.agents.activity.reason.missing.facets = esta conexión no tiene la categoría de resúmenes
 
-journal.window.agents.activity.reason.missing.search = esta conexión no tiene ninguna de estas categorías: transcripciones, mensajes, texto de pantalla, cuerpo, facetas, notas, documentos, calendario, lugares y fotos
+journal.window.agents.activity.reason.missing.search = esta conexión no tiene la categoría de recuerdos compartidos, transcripciones, redes sociales, mensajes, glows, transacciones, hogar, texto de pantalla, cuerpo, resúmenes, notas, documentos, calendario, lugares ni fotos
 
-journal.window.agents.activity.reason.missing.segment = esta conexión no tiene la categoría de capturas de pantalla o transcripciones o mensajes o cuerpo o notas o documentos o calendario o fotos
+journal.window.agents.activity.reason.missing.segment = esta conexión no tiene la categoría de capturas de pantalla, transcripciones, redes sociales, mensajes, glows, transacciones, hogar, cuerpo, notas, documentos, calendario ni fotos
 
-journal.window.agents.activity.reason.missing.suggestion = esta conexión no tiene la categoría de facetas o entidades o transcripciones o cuerpo
+journal.window.agents.activity.reason.missing.suggestion = esta conexión no tiene la categoría de resúmenes, entidades, transcripciones ni cuerpo
 
 journal.window.agents.activity.reason.missing.transcripts = esta conexión no tiene la categoría de transcripciones
 
-journal.window.agents.activity.reason.missing.week = esta conexión no tiene la categoría de transcripciones y facetas
+journal.window.agents.activity.reason.missing.week = esta conexión no tiene la categoría de transcripciones y resúmenes
 
 journal.window.agents.activity.reason.no.read = esta conexión no tiene permiso de lectura
 
@@ -3237,7 +3237,7 @@ journal.window.agents.activity.reason.paused = estaba en pausa, así que no se l
 
 journal.window.agents.activity.reason.permission.changed = el permiso de esta conexión cambió mientras se preparaba la respuesta
 
-journal.window.agents.activity.reason.person.or.activity = filtrar por persona o actividad necesita el permiso de facetas
+journal.window.agents.activity.reason.person.or.activity = filtrar por persona o actividad necesita el permiso de resúmenes
 
 journal.window.agents.activity.reason.read.body = esta conexión no tiene permiso para leer el cuerpo
 
@@ -3998,3 +3998,15 @@ journal.window.agents.permission.kind.transaction.rows.label = filas sin procesa
 journal.window.thinking.keys.worked.date = tu clave de { $provider_name } funcionó el { $checked_at }
 journal.window.thinking.keys.worked.undated = tu clave de { $provider_name } funcionó en la última revisión. se desconoce la fecha.
 journal.window.thinking.runs.answer.truncated = el modelo alcanzó su límite antes de terminar la respuesta.
+
+journal.window.agents.activity.outcome.refused = rechazado
+journal.window.agents.activity.outcome.served = entregado
+journal.window.agents.activity.outcome.stored = guardado
+journal.window.stats.day.state.unknown = estado no disponible
+journal.window.stats.reprocess.saved = solicitud guardada.
+journal.window.stats.reprocess.unconfirmed = no se pudo confirmar esa solicitud. vuelve a intentarlo.
+journal.window.stats.tokens.rollup.peak = { $quantity ->
+    [one] pico: { $count } token
+    [many] pico: { $count } de tokens
+   *[other] pico: { $count } tokens
+}

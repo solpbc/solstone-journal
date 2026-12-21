@@ -168,7 +168,7 @@ journal.setup.installer.timed.out = इंस्टॉलर की प्रव
 
 journal.setup.installer.tree.not.reaped = प्रोसेस ट्री की सफ़ाई नहीं हुई: { $reason }; survivors={ $survivors }
 
-journal.setup.journal.aborted = सेटअप बीच में रद्द किया गया
+journal.setup.journal.aborted = सेटअप रुक गया
 
 journal.setup.journal.existing = { $setup }: बिना इंटरैक्शन वाले मोड में आगे नहीं बढ़ सकते। { $path } में पहले से जर्नल का डेटा है।{ $line }सेटअप किसी मौजूदा जर्नल को अपने आप नहीं अपनाएगा।{ $paragraph }इनमें से किसी एक से फिर कोशिश करें:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }इंटरैक्टिव मोड में जाने के लिए:{ $indent }{ $verb }{ $paragraph }सभी चरणों की सूची के लिए { $explain } चलाएँ।
 
@@ -678,11 +678,11 @@ journal.window.body.document.words.owner = जर्नल के मालि�
 
 journal.window.body.document.words.source = डेटा स्रोत के शब्दों में: { $words }
 
-journal.window.body.empty.workouts.import = यहाँ अभी कुछ नहीं है। Strava से डाउनलोड की गई अपनी कसरतें { $import_link_start }इंपोर्ट व्यू{ $import_link_end } से यहाँ लाएँ।
+journal.window.body.empty.workouts.import = यहाँ अभी कुछ नहीं है। { $import_link_start }इंपोर्ट व्यू{ $import_link_end } पर Strava डाउनलोड से अपनी कसरतें यहाँ लाएँ।
 
-journal.window.body.empty.workouts.import.resources = अगर आपका जर्नल कंप्यूटर पर चलता है, तो इंपोर्ट पेज से Apple Health की एक्सपोर्ट फ़ाइल या उस कंप्यूटर की कमांड लाइन से Oura का डेटा भी ला सकते हैं। { $docs_link_start }शरीर का डेटा इंपोर्ट करने के बारे में पढ़ें{ $docs_link_end }।
+journal.window.body.empty.workouts.import.resources = अगर आपका जर्नल कंप्यूटर पर चलता है, तो इंपोर्ट व्यू पर Apple Health का एक्सपोर्ट या उस कंप्यूटर की कमांड लाइन से Oura डेटा भी यहाँ लाया जा सकता है। { $docs_link_start }शरीर का डेटा इंपोर्ट करने के बारे में पढ़ें{ $docs_link_end }।
 
-journal.window.body.empty.workouts.sources = अगर आपका जर्नल कंप्यूटर पर चलता है, तो इंपोर्ट व्यू से Apple Health की एक्सपोर्ट फ़ाइल भी ला सकते हैं, या डेटा स्रोत व्यू में { $oura_link_start }Oura{ $oura_link_end } या { $garmin_link_start }Garmin{ $garmin_link_end } कनेक्ट कर सकते हैं।
+journal.window.body.empty.workouts.sources = अगर आपका जर्नल कंप्यूटर पर चलता है, तो इंपोर्ट व्यू पर Apple Health का एक्सपोर्ट भी यहाँ लाया जा सकता है, या डेटा स्रोत व्यू में { $oura_link_start }Oura{ $oura_link_end } या { $garmin_link_start }Garmin{ $garmin_link_end } कनेक्ट किया जा सकता है।
 
 journal.window.body.error.day.detail = अमान्य दिन
 
@@ -710,7 +710,7 @@ journal.window.body.error.limit.minimum = limit कम से कम 1 होन
 
 journal.window.body.error.month.invalid = अमान्य महीना
 
-journal.window.body.error.unreadable = शरीर का ऐप आपका जर्नल नहीं पढ़ सका।
+journal.window.body.error.unreadable = शरीर व्यू आपका जर्नल नहीं पढ़ सका।
 
 journal.window.body.error.window.bounds = समय सीमा के लिए from और to के मान्य ISO टाइमस्टैम्प चाहिए।
 
@@ -761,7 +761,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = आपने �
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = यह अभी भी आपके जर्नल में है। दोबारा इंपोर्ट या सिंक करने पर भी छिपा रहेगा।
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = खोज और गतिविधियाँ पेज इसे शामिल नहीं करते। जुड़े एजेंटों को भी इसकी पहुँच नहीं मिलती। इस दिन शुरू हुई रात का डेटा भी छिपा रहता है, आधी रात के बाद का हिस्सा भी।
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = खोज और गतिविधियाँ व्यू इसे शामिल नहीं करते, और जुड़े हुए एजेंट इस तक नहीं पहुँच सकते। इस दिन शुरू होने वाली रात भी इसके साथ छिपी रहती है, आधी रात के बाद भी।
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = यह दिन फिर दिखाएँ
 
@@ -1502,7 +1502,7 @@ journal.window.dashboard.lock.forgot = PIN भूल गए?
 
 journal.window.dashboard.lock.heading = आपका जर्नल डैशबोर्ड लॉक है
 
-journal.window.dashboard.lock.import.hint = अनलॉक करने के बाद आपका इंपोर्ट पेज खुलेगा।
+journal.window.dashboard.lock.import.hint = अनलॉक करने के बाद आपका इंपोर्ट व्यू खुलेगा।
 
 journal.window.dashboard.lock.memories = आपकी यादें आपके जर्नल में रहती हैं।
 
@@ -2390,9 +2390,9 @@ journal.window.home.status.device.quiet = { $device } · { $age } से कु�
 journal.window.home.status.device.turned.away = { $device } · अपलोड स्वीकार नहीं हुए
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-        [one] { $count } डिवाइस पहले अपलोड की प्रतीक्षा में
-       *[other] { $count } डिवाइस पहले अपलोड की प्रतीक्षा में
-    }
+    [one] { $count } डिवाइस से अभी कुछ नहीं जुड़ा
+   *[other] { $count } डिवाइसों से अभी कुछ नहीं जुड़ा
+}
 
 journal.window.home.status.devices.none = अभी तक किसी डिवाइस की जोड़ी नहीं बनी है।
 
@@ -3391,7 +3391,7 @@ journal.window.search.query.placeholder = क्या ढूँढना है
 
 journal.window.search.query.submit = खोजें
 
-journal.window.search.response.agent.name = agent में सिर्फ़ प्रोसेसिंग के काम का नाम होना चाहिए
+journal.window.search.response.agent.name = एजेंट का नाम खाली नहीं हो सकता या उसमें पाथ नहीं हो सकता
 
 journal.window.search.response.date.format = { $field }{ $slot1 }का फ़ॉर्मैट { $slot2 } होना चाहिए
 
@@ -4073,7 +4073,7 @@ journal.window.shared.status.pane.version.current.up.to.date = v{ $current_versi
 
 journal.window.shared.status.pane.version.package.repository.link = पैकेज से इंस्टॉल हुआ है। अपने सिस्टम के अपडेटर से अपडेट पाने के लिए solstone रिपॉज़िटरी जोड़ें: { $repository_link }
 
-journal.window.shared.status.pane.version.unknown.up.to.date = वर्शन मालूम नहीं · नवीनतम वर्शन
+journal.window.shared.status.pane.version.unknown.up.to.date = वर्शन मालूम नहीं · अप टू डेट
 
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }अपडेट उपलब्ध (v{ $available_version }){ $notice_end }
 
@@ -4264,7 +4264,7 @@ journal.window.shell.pin.error.invalid = एक मान अमान्य थ
 
 journal.window.shell.pin.error.save = आपकी सेटिंग्स सहेजी नहीं जा सकीं।
 
-journal.window.shell.presentation.banner = प्रस्तुति · बाहर निकलने के लिए Shift+P
+journal.window.shell.presentation.banner = प्रस्तुति जारी है · बाहर निकलने के लिए Shift+P दबाएँ
 
 journal.window.shell.rail.group.keeps = आपका जर्नल
 
@@ -4514,7 +4514,7 @@ journal.window.year.copy.days.days = दिन
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = हर चौकोर एक दिन है। उसका रंग नीचे चुनी गई गिनती पर निर्भर है।
 
-journal.window.year.copy.days.lede.experiences = हर चौकोर एक दिन है। उसका रंग उस दिन के अनुभवों की गिनती पर निर्भर है। किसी दिन को "अनुभव" में खोलने के लिए उसे चुनें।
+journal.window.year.copy.days.lede.experiences = हर चौकोर एक दिन है, जिसका रंग उस दिन के अनुभवों की संख्या के अनुसार होता है।
 
 journal.window.year.copy.empty.action.see.your.sources = अपने डेटा स्रोत देखें
 
@@ -4847,3 +4847,19 @@ journal.window.view.atmosphere.source = आपका जर्नल और स�
 journal.window.view.memories.description = आपके जर्नल के एक दिन की फ़ोटो, बातचीत और जगहें
 journal.window.view.memories.label = यादें
 journal.window.view.memories.source = आपके डिवाइसों और इंपोर्ट से
+
+journal.window.home.visible.text.say.something.next = । कुछ कहें, और वह अगले खंड में दिखेगा।
+journal.window.items.error.more = और आइटम लोड नहीं हो सके। फिर कोशिश करें।
+journal.window.search.glow.modality.tapped = टैप किया गया
+journal.window.shared.app.label.disable = बंद करें
+journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.notes = Apple Notes
+journal.window.shared.import.item.source.day.one = Day One
+journal.window.shared.import.item.source.daylio = Daylio
+journal.window.shared.import.item.source.google.keep = Google Keep
+journal.window.shared.import.item.source.old.blogs = पुराने ब्लॉग
+journal.window.shared.status.pane.post.failed = वह कार्रवाई पूरी नहीं हो सकी। फिर कोशिश करें।
+journal.window.shared.status.pane.security.device.update.generic = { $device_name } पर solstone ऐप में एक सुरक्षा सुधार नहीं है।
+journal.window.shared.status.pane.security.journal.update.generic = आपके जर्नल में एक सुरक्षा सुधार नहीं है।
+journal.window.shared.status.pane.security.unnamed.device.update.generic = आपके किसी एक डिवाइस पर solstone ऐप में एक सुरक्षा सुधार नहीं है।
+journal.window.year.days.scroll.earlier = पिछले महीनों के लिए बाईं ओर स्क्रॉल करें

@@ -977,8 +977,8 @@ journal.cli.importer.body.facet.ask.make.body = leg eine Körperfacette für dei
 journal.cli.importer.body.facet.ask.unmute = deine Körperfacette ist stummgeschaltet. für Trainings, Schlaf- und andere Körperdaten wieder einschalten?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-    [one] ein Ja kann bis zu 1 Datensatz, der bereits auf der Aktivitätenseite aufgeführt ist, von { $from } verschieben.
-   *[other] ein Ja kann bis zu { $count } Datensätze, die bereits auf der Aktivitätenseite aufgeführt sind, von { $from } verschieben.
+    [one] ein Ja kann bis zu 1 Datensatz, der bereits in der Ansicht Aktivitäten aufgeführt ist, von { $from } verschieben.
+   *[other] ein Ja kann bis zu { $count } Datensätze, die bereits in der Ansicht Aktivitäten aufgeführt sind, von { $from } verschieben.
 }
 
 journal.cli.importer.body.facet.moves.strava = { $quantity ->
@@ -986,9 +986,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] ein Ja verschiebt { $count } bereits eingeordnete Trainings, von { $from }.
 }
 
-journal.cli.importer.body.facet.no.means.body = bei nein fehlen neue Trainings und Schlafdaten unter Aktivitäten. Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.cli.importer.body.facet.no.means.body = wenn du Nein sagst, werden neue Trainings und Schlafdaten nicht in der Ansicht Aktivitäten aufgeführt, und Agenten, die auf bestimmte Facetten beschränkt sind, sehen sie nicht. Suche und Ansicht Körper zeigen sie weiter.
 
-journal.cli.importer.body.facet.no.means.strava = bei nein fehlen neue Trainings unter Aktivitäten. daraus entstehen keine Personen oder Dinge, und Agenten mit Zugriff auf bestimmte Facetten sehen sie nicht. Suche und Körper-App zeigen sie weiter.
+journal.cli.importer.body.facet.no.means.strava = wenn du Nein sagst, werden neue Trainings nicht in der Ansicht Aktivitäten aufgeführt, es entstehen daraus keine Personen oder Dinge, und Agenten, die auf bestimmte Facetten beschränkt sind, sehen sie nicht. Suche und Ansicht Körper zeigen sie weiter.
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -1481,8 +1481,8 @@ journal.cli.importer.registry.summary.pdf = importiert: { $documents }
 journal.cli.importer.registry.unconfirmed = der { $source }-Import wurde in deinem Journal gespeichert, aber es ließ sich nicht bestätigen, dass die Einträge in der Suche verfügbar sind; führe den Befehl erneut aus
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-    [one] 1 Training, das bereits auf der Aktivitätenseite aufgeführt ist, würde von { $from } zur Facette dieses Imports wechseln
-   *[other] { $count } Trainings, die bereits auf der Aktivitätenseite aufgeführt sind, würden von { $from } zur Facette dieses Imports wechseln
+    [one] 1 Training, das bereits in der Ansicht Aktivitäten aufgeführt ist, würde von { $from } zur Facette dieses Imports wechseln
+   *[other] { $count } Trainings, die bereits in der Ansicht Aktivitäten aufgeführt sind, würden von { $from } zur Facette dieses Imports wechseln
 }
 
 journal.cli.importer.size.recordings.across = { $recordings } über { $days }

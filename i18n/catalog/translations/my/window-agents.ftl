@@ -48,21 +48,21 @@ journal.window.agents.activity.reason.index.unreadable = ရှာဖွေမ�
 
 journal.window.agents.activity.reason.invalid.arguments = တောင်းဆိုချက်တွင် ပါသည့် ထည့်သွင်းတန်ဖိုးများက ဤကိရိယာအတွက် မမှန်ကန်ခဲ့ပါ
 
-journal.window.agents.activity.reason.missing.activity.source = ဤချိတ်ဆက်မှုတွင် အသံမှ ကူးထားသည့်စာ၊ မက်ဆေ့ချ်၊ မျက်နှာပြင်ပေါ်ရှိ စာသား၊ ခန္ဓာကိုယ်၊ မှတ်စု၊ စာရွက်စာတမ်း သို့မဟုတ် ဓာတ်ပုံ အမျိုးအစား မပါပါ
+journal.window.agents.activity.reason.missing.activity.source = ဤချိတ်ဆက်မှုတွင် ငွေကြေး လုပ်ဆောင်မှု၊ အသံမှ ကူးထားသည့်စာ၊ လူမှုမီဒီယာ၊ မက်ဆေ့ချ်၊ glow၊ မျက်နှာပြင်ပေါ်ရှိ စာသား၊ ခန္ဓာကိုယ်၊ မှတ်စု၊ စာရွက်စာတမ်း သို့မဟုတ် ဓာတ်ပုံ အမျိုးအစား မပါပါ
 
 journal.window.agents.activity.reason.missing.entities = ဤချိတ်ဆက်မှုတွင် မှတ်သားထားသည့် အရာများ အမျိုးအစား မပါပါ
 
-journal.window.agents.activity.reason.missing.facets = ဤချိတ်ဆက်မှုတွင် ကဏ္ဍများ အမျိုးအစား မပါပါ
+journal.window.agents.activity.reason.missing.facets = ဤချိတ်ဆက်မှုတွင် အနှစ်ချုပ်များ အမျိုးအစား မပါပါ
 
-journal.window.agents.activity.reason.missing.search = ဤချိတ်ဆက်မှုတွင် အသံမှ ကူးထားသည့်စာ၊ မက်ဆေ့ချ်၊ မျက်နှာပြင်ပေါ်ရှိ စာသား၊ ခန္ဓာကိုယ်၊ ကဏ္ဍ၊ မှတ်စု၊ စာရွက်စာတမ်း၊ ပြက္ခဒိန်၊ နေရာ သို့မဟုတ် ဓာတ်ပုံ အမျိုးအစား မပါပါ
+journal.window.agents.activity.reason.missing.search = ဤချိတ်ဆက်မှုတွင် မျှဝေထားသည့် အမှတ်တရများ၊ အသံမှ ကူးထားသည့်စာ၊ လူမှုမီဒီယာ၊ မက်ဆေ့ချ်၊ glow၊ ငွေကြေး လုပ်ဆောင်မှု၊ အိမ်ဆိုင်ရာ အခိုက်အတန့်များ၊ မျက်နှာပြင်ပေါ်ရှိ စာသား၊ ခန္ဓာကိုယ်၊ အနှစ်ချုပ်များ၊ မှတ်စု၊ စာရွက်စာတမ်း၊ ပြက္ခဒိန်၊ နေရာ သို့မဟုတ် ဓာတ်ပုံ အမျိုးအစား မပါပါ
 
-journal.window.agents.activity.reason.missing.segment = ဤချိတ်ဆက်မှုတွင် မျက်နှာပြင်ပုံ၊ အသံမှ ကူးထားသည့်စာ၊ မက်ဆေ့ချ်၊ ခန္ဓာကိုယ်၊ မှတ်စု၊ စာရွက်စာတမ်း၊ ပြက္ခဒိန် သို့မဟုတ် ဓာတ်ပုံ အမျိုးအစား မပါပါ
+journal.window.agents.activity.reason.missing.segment = ဤချိတ်ဆက်မှုတွင် မျက်နှာပြင်ပုံ၊ အသံမှ ကူးထားသည့်စာ၊ လူမှုမီဒီယာ၊ မက်ဆေ့ချ်၊ glow၊ ငွေကြေး လုပ်ဆောင်မှု၊ အိမ်ဆိုင်ရာ အခိုက်အတန့်များ၊ ခန္ဓာကိုယ်၊ မှတ်စု၊ စာရွက်စာတမ်း၊ ပြက္ခဒိန် သို့မဟုတ် ဓာတ်ပုံ အမျိုးအစား မပါပါ
 
-journal.window.agents.activity.reason.missing.suggestion = ဤချိတ်ဆက်မှုတွင် ကဏ္ဍ၊ မှတ်သားထားသည့် အရာ၊ အသံမှ ကူးထားသည့်စာ သို့မဟုတ် ခန္ဓာကိုယ် အမျိုးအစား မပါပါ
+journal.window.agents.activity.reason.missing.suggestion = ဤချိတ်ဆက်မှုတွင် အနှစ်ချုပ်များ၊ မှတ်သားထားသည့် အရာ၊ အသံမှ ကူးထားသည့်စာ သို့မဟုတ် ခန္ဓာကိုယ် အမျိုးအစား မပါပါ
 
 journal.window.agents.activity.reason.missing.transcripts = ဤချိတ်ဆက်မှုတွင် အသံမှ ကူးထားသည့်စာ အမျိုးအစား မပါပါ
 
-journal.window.agents.activity.reason.missing.week = ဤချိတ်ဆက်မှုတွင် အသံမှ ကူးထားသည့်စာနှင့် ကဏ္ဍများ အမျိုးအစား မပါပါ
+journal.window.agents.activity.reason.missing.week = ဤချိတ်ဆက်မှုတွင် အသံမှ ကူးထားသည့်စာနှင့် အနှစ်ချုပ်များ အမျိုးအစား မပါပါ
 
 journal.window.agents.activity.reason.no.read = ဤချိတ်ဆက်မှုတွင် ဖတ်ခွင့် မရှိပါ
 
@@ -82,7 +82,7 @@ journal.window.agents.activity.reason.paused = ရပ်ဆိုင်းထာ
 
 journal.window.agents.activity.reason.permission.changed = တုံ့ပြန်ချက်ကို ပြင်ဆင်နေစဉ် ဤချိတ်ဆက်မှု၏ ခွင့်ပြုချက် ပြောင်းသွားသည်
 
-journal.window.agents.activity.reason.person.or.activity = လူ သို့မဟုတ် လုပ်ဆောင်ချက်ဖြင့် စစ်ထုတ်ရန် ကဏ္ဍများ သုံးခွင့် လိုသည်
+journal.window.agents.activity.reason.person.or.activity = လူ သို့မဟုတ် လုပ်ဆောင်ချက်ဖြင့် စစ်ထုတ်ရန် အနှစ်ချုပ်များ ခွင့်ပြုချက် လိုအပ်သည်
 
 journal.window.agents.activity.reason.read.audio.media = အသံ ထည့်ရန် ဤချိတ်ဆက်မှုတွင် ခွင့်ပြုချက် လိုသည်
 
@@ -410,13 +410,14 @@ journal.window.agents.connection.resume.named = { $agent_name } ကို ပြ
 
 journal.window.agents.connection.revoke.key.confirmation = ဤကီးကို ရုပ်သိမ်းမည်လား။ ဖတ်ပြီးသည့် အချက်အလက်များက ၎င်းထံတွင် ဆက်ရှိမည်။ ၎င်း၏ လုပ်ဆောင်ချက်များနှင့် အမှတ်တရများက ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
-journal.window.agents.connection.route = { $route ->
-        [local] ဂျာနယ် ဖွင့်ထားသည့် စက်ပေါ်တွင် ချိတ်ဆက်သည်။
-        [lan] သင့်ကွန်ရက်ပေါ်တွင် ချိတ်ဆက်သည်။
-        [relay] solstone.me မှတစ်ဆင့် ချိတ်ဆက်သည်။
-        [byo] ကိုယ်ပိုင် ဒိုမိန်းမှတစ်ဆင့် ချိတ်ဆက်သည်။
-       *[other] ချိတ်ဆက်သည်။
-    }
+journal.window.agents.connection.route = {
+    $route ->
+    [local] သင့်ဂျာနယ် လည်ပတ်နေသည့် စက်ပေါ်တွင် ချိတ်ဆက်သည်။
+    [lan] သင့်ကွန်ရက်ပေါ်တွင် ချိတ်ဆက်သည်။
+    [relay] solstone.me မှတစ်ဆင့် ချိတ်ဆက်သည်။
+    [byo] ကိုယ်ပိုင် ဒိုမိန်းမှတစ်ဆင့် ချိတ်ဆက်သည်။
+    *[other] ချိတ်ဆက်သည်။
+}
 
 journal.window.agents.connection.solstone.me.address.returned = solstone.me လိပ်စာ { $address } က { $returned_at } တွင် ဤဂျာနယ်ထံ ပြန်ရောက်ခဲ့သည်။ ကိုယ်တိုင် လုပ်ခဲ့ခြင်း မဟုတ်လျှင် ဝန်ဆောင်မှုစာမျက်နှာမှ ပံ့ပိုးကူညီမှုအဖွဲ့ကို အသိပေးပါ။ အေးဂျင့်တစ်ခုက ဂျာနယ်ကို မချိတ်နိုင်လျှင် တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ပါ။
 
@@ -1585,7 +1586,7 @@ journal.window.network.accessible.name.devices = စက်များ
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = စက်များ ဂျာနယ်ကို မည်သို့ ချိတ်ဆက်သနည်း
 
-journal.window.network.address.home.address.hostname.unsupported = IP လိပ်စာ လိုသည်။ မည်သည့်နေရာမှမဆို အမည်ဖြင့် ဂျာနယ်ကို ချိတ်ဆက်ရန် သီးသန့်ကွန်ရက်ကို ဖွင့်ပါ။
+journal.window.network.address.home.address.hostname.unsupported = ဤအရာသည် IP လိပ်စာ လိုအပ်သည်။ မည်သည့်နေရာမှမဆို အမည်ဖြင့် သင့်ဂျာနယ်ကို ချိတ်ဆက်ရန် သီးသန့်ကွန်ရက်ကို ဖွင့်ပါ။
 
 journal.window.network.address.home.invalid.port = ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည့် လိပ်စာကို ပေါ့တ် { $port } နှင့် သုံးပါ။ 192.168.1.44:{ $port } ကဲ့သို့ ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ လိပ်စာ သို့မဟုတ် ထုတ်ထားသည့် အများသုံးလိပ်စာကို သုံးပါ။
 
@@ -1769,7 +1770,7 @@ journal.window.network.expired.button = ဤကုဒ် သက်တမ်းက
 
 journal.window.network.field.label.your.name.for.this.device = ဤစက်အတွက် ပေးမည့်အမည်
 
-journal.window.network.heading.can.t.reach.pairing.service = တွဲချိတ်ဝန်ဆောင်မှုကို ချိတ်မရပါ
+journal.window.network.heading.can.t.reach.pairing.service = သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရပါ
 
 journal.window.network.heading.couldn.t.load.network = ကွန်ရက်ကို ဖွင့်မရခဲ့ပါ
 
@@ -1801,7 +1802,7 @@ journal.window.network.local.network.failed = သင့်ကွန်ရက်�
 
 journal.window.network.local.network.firewall.blocked = windows က သင့်ကွန်ရက်ပေါ်ရှိ စက်များ ဂျာနယ်ကို ချိတ်ဆက်ခြင်းကို ပိတ်ထားသည်။
 
-journal.window.network.local.network.firewall.blocked.note = windows တွင် journal အတွက် အဝင် Block စည်းမျဉ်း ရှိသည်။ Cancel ရွေးပြီးနောက်လည်း ကျန်နိုင်သည်။ စီမံခန့်ခွဲသူက { $windowsRules } ကို ဖွင့်ပြီး ဤဂျာနယ်၏ { $executable } အတွက် Block စည်းမျဉ်းများကို ဖယ်ရမည်။ ထို့နောက် firewall တွင် journal ကို ခွင့်ပြုပြီး ဤစာမျက်နှာကို ပြန်ဖွင့်ပါ။
+journal.window.network.local.network.firewall.blocked.note = windows တွင် journal အတွက် အဝင် Block စည်းမျဉ်း ရှိပြီး Cancel ရွေးပြီးနောက်လည်း ဆက်ကျန်နေနိုင်သည်။ စီမံခန့်ခွဲသူက { $windowsRules } ကို ဖွင့်ပြီး ဤဂျာနယ်၏ { $executable } အတွက် Block စည်းမျဉ်းများကို ဖယ်ရှားရန် လိုအပ်သည်။ ထို့နောက် firewall တွင် journal ကို ခွင့်ပြုပြီး ဤစာမျက်နှာကို ပြန်ဖွင့်ပါ။
 
 journal.window.network.local.network.firewall.note = windows က မမေးခဲ့ဘဲ စက်တစ်လုံးက ဂျာနယ်ကို မချိတ်နိုင်သေးလျှင် windows တွင် ယခင်ရွေးချယ်ခဲ့သည်က journal ကို ပိတ်ထားခြင်း ဖြစ်နိုင်သည်။ စီမံခန့်ခွဲသူက { $windowsSecurity } ရှိ { $windowsPath } တွင် ခွင့်ပြုနိုင်သည်။
 
@@ -1849,7 +1850,7 @@ journal.window.network.mode.hosted.setup.note = ရီလေးက ၎င်း 
 
 journal.window.network.notice.pair.body = ကိုယ်တိုင် တွဲမချိတ်ခဲ့လျှင် ကွန်ရက်အက်ပ်ထဲတွင် တွဲဖြုတ်ပါ။
 
-journal.window.network.offered.busy = ဝန်ဆောင်မှု လုပ်ဆောင်ချက် လည်ပတ်နေပြီးသား ဖြစ်သည်။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.network.offered.busy = ဝန်ဆောင်မှု လုပ်ဆောင်ချက်သည် လည်ပတ်နေပြီးသား ဖြစ်သည်။ ခဏနေပြီး ထပ်စမ်းပါ။
 
 journal.window.network.operation.busy = လုပ်ဆောင်နေပြီးသား
 
@@ -2127,7 +2128,7 @@ journal.window.network.window.state.text.app.version = အက်ပ်ဗား�
 
 journal.window.network.window.state.text.device.type = စက်အမျိုးအစား
 
-journal.window.network.window.state.text.failed.to.unpair = တွဲဖြုတ်၍ မရခဲ့ပါ
+journal.window.network.window.state.text.failed.to.unpair = ဤစက်ကို တွဲဖြုတ်၍ မရခဲ့ပါ
 
 journal.window.network.window.state.text.nothing.yet = မည်သည့်အရာမျှ မရှိသေးပါ
 
@@ -3275,9 +3276,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = ချိတ်ဆ�
 
 journal.window.thinking.error.confidential.platform = ဂျာနယ် ထားရှိရာတွင် လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မရသေးပါ။
 
-journal.window.thinking.error.generic = တစ်ခုခု မှားသွားသည်။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် စနစ်ကျန်းမာရေး ဒက်ရှ်ဘုတ်ကို စစ်ပါ။
+journal.window.thinking.error.generic = ပြဿနာတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းပါ၊ ဆက်ဖြစ်နေပါက ဂျာနယ် အခြေအနေကို စစ်ဆေးပါ။
 
-journal.window.thinking.error.save = ထိုဆက်တင်များကို သိမ်း၍ မရခဲ့ပါ။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် စနစ်ကျန်းမာရေး ဒက်ရှ်ဘုတ်ကို စစ်ပါ။
+journal.window.thinking.error.save = ထိုဆက်တင်များကို သိမ်းမရခဲ့ပါ။ ထပ်စမ်းပါ၊ ဆက်ဖြစ်နေပါက ဂျာနယ် အခြေအနေကို စစ်ဆေးပါ။
 
 journal.window.thinking.error.status.generic = ပြဿနာတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် ဂျာနယ်အခြေအနေကို စစ်ဆေးပါ။
 
@@ -3977,9 +3978,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = ကီးဖြင့် သုံးမည့် မော်ဒယ်ကို ဦးစွာ ရွေးပါ။
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို ပိတ်၍ မရခဲ့ပါ။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် စနစ်ကျန်းမာရေး ဒက်ရှ်ဘုတ်ကို စစ်ပါ။
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို ပိတ်မရခဲ့ပါ။ ထပ်စမ်းပါ၊ ဆက်ဖြစ်နေပါက ဂျာနယ် အခြေအနေကို စစ်ဆေးပါ။
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို ဖွင့်၍ မရခဲ့ပါ။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် စနစ်ကျန်းမာရေး ဒက်ရှ်ဘုတ်ကို စစ်ပါ။
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို ဖွင့်မရခဲ့ပါ။ ထပ်စမ်းပါ၊ ဆက်ဖြစ်နေပါက ဂျာနယ် အခြေအနေကို စစ်ဆေးပါ။
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို ဖွင့်နေပြီးသား ဖြစ်သည်။ ဝန်ဆောင်မှုစာမျက်နှာတွင် ဖွင့်သည့်အဆင့်များကို အပြီးလုပ်ပါ။
 
@@ -4017,9 +4018,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = တန်ဖိုးကို ကွက်လပ် မထားရပါ
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = အပြောင်းအလဲ သိမ်းပြီးပြီ။ ဂျာနယ်က လုပ်ဆောင်မှုမှတ်တမ်း ထည့်သွင်းချက်ကို အတည်မပြုနိုင်ခဲ့ပါ။ စနစ်ကျန်းမာရေး ဒက်ရှ်ဘုတ်ကို စစ်ပါ။
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = အပြောင်းအလဲကို သိမ်းပြီးသော်လည်း သင့်ဂျာနယ်သည် လုပ်ဆောင်မှုမှတ်တမ်း ထည့်သွင်းချက်ကို အတည်မပြုနိုင်ခဲ့ပါ။ ဂျာနယ် အခြေအနေကို စစ်ဆေးပါ။
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = ကီးကို စစ်၍ မရခဲ့ပါ။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် စနစ်ကျန်းမာရေး ဒက်ရှ်ဘုတ်ကို စစ်ပါ။
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = သင့်ကီးကို စစ်ဆေးမရခဲ့ပါ။ ထပ်စမ်းပါ၊ ဆက်ဖြစ်နေပါက ဂျာနယ် အခြေအနေကို စစ်ဆေးပါ။
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = ဆက်တင်များကို သုံးနေသည်။ ထပ်စမ်းပါ။
 
@@ -4540,3 +4541,14 @@ journal.window.agents.permission.kind.transaction.rows.label = မူရင်�
 journal.window.thinking.keys.worked.date = သင့် { $provider_name } ကီးသည် { $checked_at } တွင် အလုပ်လုပ်ခဲ့သည်
 journal.window.thinking.keys.worked.undated = သင့် { $provider_name } ကီးသည် နောက်ဆုံး စစ်ဆေးချိန်တွင် အလုပ်လုပ်ခဲ့သည်။ ရက်စွဲကို မသိရသေးပါ။
 journal.window.thinking.runs.answer.truncated = မော်ဒယ်သည် အဖြေ မပြီးမီ ကန့်သတ်ချက်သို့ ရောက်ရှိသွားသည်။
+
+journal.window.agents.activity.outcome.refused = ငြင်းပယ်ခဲ့သည်
+journal.window.agents.activity.outcome.served = ပေးပို့ခဲ့သည်
+journal.window.agents.activity.outcome.stored = သိမ်းထားခဲ့သည်
+journal.window.stats.day.state.unknown = အခြေအနေ မရနိုင်ပါ
+journal.window.stats.reprocess.saved = တောင်းဆိုချက်ကို သိမ်းပြီးပါပြီ။
+journal.window.stats.reprocess.unconfirmed = ထိုတောင်းဆိုချက်ကို အတည်မပြုနိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+journal.window.stats.tokens.rollup.peak = {
+    $quantity ->
+    *[other] အများဆုံး : တိုကင် { $count } ခု
+}

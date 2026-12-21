@@ -168,7 +168,7 @@ journal.setup.installer.timed.out = การตรวจรับตัวต�
 
 journal.setup.installer.tree.not.reaped = ยังเก็บกวาดโครงสร้างโปรเซสไม่เสร็จ: { $reason }; survivors={ $survivors }
 
-journal.setup.journal.aborted = คุณยกเลิกการตั้งค่าครั้งแรก
+journal.setup.journal.aborted = การตั้งค่าครั้งแรกหยุดแล้ว
 
 journal.setup.journal.existing = { $setup }: ดำเนินการในโหมดไม่โต้ตอบไม่ได้ เพราะ { $path } มีข้อมูล journal อยู่แล้ว{ $line }ระบบจะไม่นำ journal เดิมมาใช้โดยอัตโนมัติ{ $paragraph }ลองอีกครั้งด้วยคำสั่งใดคำสั่งหนึ่ง:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }ทางเลือกในโหมดโต้ตอบ:{ $indent }{ $verb }{ $paragraph }รัน { $explain } เพื่อดูขั้นตอนทั้งหมด
 
@@ -624,7 +624,7 @@ journal.window.body.document.words.owner = คำพูดของเจ้า�
 
 journal.window.body.document.words.source = คำจากแหล่งข้อมูล: { $words }
 
-journal.window.body.empty.workouts.import = ยังไม่มีรายการ นำเข้าการออกกำลังกายของคุณจากไฟล์ที่ดาวน์โหลดจาก Strava ใน{ $import_link_start }หน้านำเข้า{ $import_link_end }
+journal.window.body.empty.workouts.import = ยังไม่มีรายการ นำเข้าการออกกำลังกายจากไฟล์ที่ดาวน์โหลดจาก Strava ใน{ $import_link_start }หน้านำเข้า{ $import_link_end }
 
 journal.window.body.empty.workouts.import.resources = ถ้า journal ของคุณทำงานบนคอมพิวเตอร์ คุณยังนำเข้าไฟล์ที่ส่งออกจาก Apple Health ในหน้านำเข้า หรือนำเข้าข้อมูล Oura จากบรรทัดคำสั่งบนคอมพิวเตอร์เครื่องนั้นได้ { $docs_link_start }อ่านเรื่องการนำเข้าข้อมูลร่างกาย{ $docs_link_end }
 
@@ -656,7 +656,7 @@ journal.window.body.error.limit.minimum = limit ต้องมีค่าอ�
 
 journal.window.body.error.month.invalid = เดือนไม่ถูกต้อง
 
-journal.window.body.error.unreadable = แอปร่างกายอ่าน journal ของคุณไม่ได้
+journal.window.body.error.unreadable = หน้าร่างกายอ่าน journal ของคุณไม่ได้
 
 journal.window.body.error.window.bounds = ช่วงเวลาต้องมี from และ to เป็นเวลา ISO ที่ถูกต้อง
 
@@ -706,7 +706,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = คุณซ�
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ข้อมูลยังอยู่ใน journal ของคุณ และจะยังซ่อนอยู่เมื่อคุณนำเข้าหรือซิงก์อีกครั้ง
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = หน้าค้นหาและหน้ากิจกรรมจะเว้นข้อมูลนี้ไว้ เอเจนต์ที่เชื่อมต่อก็เข้าถึงไม่ได้ ข้อมูลการนอนที่เริ่มในวันนั้นจะซ่อนด้วย รวมถึงช่วงหลังเที่ยงคืน
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = การค้นหาและหน้ากิจกรรมจะเว้นข้อมูลนี้ไว้ และเอเจนต์ที่เชื่อมต่อจะเข้าถึงไม่ได้ คืนที่เริ่มในวันนี้จะซ่อนตามไปด้วย รวมถึงช่วงหลังเที่ยงคืน
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = เลิกซ่อนวันนั้น
 
@@ -2225,8 +2225,8 @@ journal.window.home.status.device.quiet = { $device } · ไม่ได้ส�
 journal.window.home.status.device.turned.away = { $device } · การอัปโหลดถูกปฏิเสธ
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-       *[other] อุปกรณ์ { $count } เครื่องรอการอัปโหลดครั้งแรก
-    }
+    *[other] อุปกรณ์ { $count } เครื่องที่ยังไม่มีข้อมูลเพิ่มเติม
+}
 
 journal.window.home.status.devices.none = ยังไม่มีอุปกรณ์ที่จับคู่
 
@@ -3181,7 +3181,7 @@ journal.window.search.query.placeholder = คุณอยากค้นหา�
 
 journal.window.search.query.submit = ค้นหา
 
-journal.window.search.response.agent.name = agent ต้องเป็นชื่อ talent โดยตรง
+journal.window.search.response.agent.name = ชื่อเอเจนต์เว้นว่างหรือมีพาธไม่ได้
 
 journal.window.search.response.date.format = { $field }{ $slot1 }ต้องอยู่ในรูปแบบ { $slot2 }
 
@@ -4001,7 +4001,7 @@ journal.window.shell.pin.error.invalid = บันทึกการตั้ง
 
 journal.window.shell.pin.error.save = บันทึกการตั้งค่าของคุณไม่ได้
 
-journal.window.shell.presentation.banner = กำลังนำเสนอ — กด Shift+P เพื่อออก
+journal.window.shell.presentation.banner = กำลังนำเสนอ · กด Shift+P เพื่อออก
 
 journal.window.shell.rail.group.keeps = journal ของคุณ
 
@@ -4307,7 +4307,7 @@ journal.window.year.copy.days.days = วัน
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = ช่องสี่เหลี่ยมแต่ละช่องแทนหนึ่งวัน สีขึ้นอยู่กับจำนวนที่คุณเลือกนับด้านล่าง
 
-journal.window.year.copy.days.lede.experiences = ช่องสี่เหลี่ยมแต่ละช่องแทนหนึ่งวัน สีขึ้นอยู่กับจำนวนประสบการณ์ของวันนั้น เลือกวันเพื่อเปิดดูในหน้าประสบการณ์
+journal.window.year.copy.days.lede.experiences = ช่องสี่เหลี่ยมแต่ละช่องแทน 1 วัน ลงสีตามจำนวนประสบการณ์ของวันนั้น
 
 journal.window.year.copy.empty.action.see.your.sources = ดูแหล่งข้อมูลของคุณ
 
@@ -4571,3 +4571,19 @@ journal.window.view.atmosphere.source = journal ของคุณและไ�
 journal.window.view.memories.description = รูปภาพ บทสนทนา และสถานที่จากวันหนึ่งใน journal ของคุณ
 journal.window.view.memories.label = ความทรงจำ
 journal.window.view.memories.source = จากอุปกรณ์และรายการนำเข้าของคุณ
+
+journal.window.home.visible.text.say.something.next =  ลองพูดอะไรสักอย่าง แล้วจะแสดงในรอบถัดไป
+journal.window.items.error.more = โหลดรายการเพิ่มเติมไม่ได้ ลองอีกครั้ง
+journal.window.search.glow.modality.tapped = แตะเลือก
+journal.window.shared.app.label.disable = ปิดใช้งาน
+journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.notes = Apple Notes
+journal.window.shared.import.item.source.day.one = Day One
+journal.window.shared.import.item.source.daylio = Daylio
+journal.window.shared.import.item.source.google.keep = Google Keep
+journal.window.shared.import.item.source.old.blogs = บล็อกเก่า
+journal.window.shared.status.pane.post.failed = ดำเนินการนั้นไม่สำเร็จ ลองอีกครั้ง
+journal.window.shared.status.pane.security.device.update.generic = แอป solstone บน { $device_name } ยังขาดแพตช์ความปลอดภัย
+journal.window.shared.status.pane.security.journal.update.generic = journal ของคุณยังขาดแพตช์ความปลอดภัย
+journal.window.shared.status.pane.security.unnamed.device.update.generic = แอป solstone บนอุปกรณ์เครื่องหนึ่งของคุณยังขาดแพตช์ความปลอดภัย
+journal.window.year.days.scroll.earlier = เลื่อนซ้ายเพื่อดูเดือนก่อนหน้า

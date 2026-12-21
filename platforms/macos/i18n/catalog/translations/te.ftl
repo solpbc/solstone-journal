@@ -69,7 +69,7 @@ journal.mac.devices.model.never.connected = ఎప్పుడూ కనెక�
 
 journal.mac.devices.model.status = స్థితి { $status }
 
-journal.mac.devices.not.ready.body = మీ జర్నల్ సెటప్ ముగించండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.mac.devices.not.ready.body = ప్రస్తుతం మీ పరికరాలను లోడ్ చేయడం సాధ్యం కాలేదు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.mac.devices.not.ready.title = పరికరాలు సిద్ధంగా లేవు
 
@@ -491,3 +491,13 @@ journal.mac.setup.handoff.dismiss = యాప్ సెటప్ దాటవే
 journal.mac.setup.handoff.dismiss.failed = యాప్ సెటప్ దాటవేయడం సాధ్యం కాలేదు. సెటప్ సరిచూడటానికి జర్నల్ యాప్‌ను క్విట్ చేసి మళ్ళీ తెరవండి.
 journal.mac.setup.handoff.later = మీరు { $product } యాప్‌ను తర్వాత పరికరాలు విభాగంలో పెయిరింగ్ చేయవచ్చు.
 journal.mac.setup.handoff.locked = జర్నల్‌లను మార్చే ముందు { $product } యాప్‌లో సెటప్ పూర్తి చేయండి.
+
+journal.mac.admin.terminal.failure.body = Terminal తెరవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.mac.admin.terminal.failure.terminal.missing = ఈ macలో Terminal కనిపించలేదు.
+journal.mac.devices.network.home = ఈ mac
+journal.mac.devices.network.local = లోకల్ నెట్‌వర్క్
+journal.mac.setup.name.error.invalid = మీ పేరును సాధారణ వచనంగా నమోదు చేయండి.
+journal.mac.setup.name.error.required = మీ జర్నల్ వాడాల్సిన పేరును నమోదు చేయండి.
+journal.mac.setup.name.help = మీ జర్నల్ దీన్ని సారాంశాలు, ట్రాన్స్క్రిప్ట్‌లలో, ఏ గొంతు మీదో గుర్తించడానికి వాడుతుంది. సెట్టింగ్‌లలో దీన్ని ఎప్పుడైనా మార్చవచ్చు.
+journal.mac.setup.name.label = మీ పేరు
+journal.mac.setup.name.placeholder = మొదటి పేరు, లేదా మిమ్మల్ని పిలిచే పేరు

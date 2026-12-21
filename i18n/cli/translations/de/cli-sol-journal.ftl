@@ -2509,7 +2509,7 @@ journal.cli.sol.help.command.speakers.link.import = Füge einer vorhandenen Enti
 
 journal.cli.sol.help.command.speakers.merge.names = Führe eine Namensvariante eines Sprechers in eine kanonische Entität zusammen.
 
-journal.cli.sol.help.command.speakers.owner.ready = Prüfe, ob die Erkennung deiner Stimme dir angezeigt werden soll.
+journal.cli.sol.help.command.speakers.owner.ready = prüfe, ob die Erkennung deiner eigenen Stimme bereit zum Anzeigen ist.
 
 journal.cli.sol.help.command.speakers.presence = Zeige, wer um einen entdeckten Cluster einer unbekannten Stimme herum war.
 
@@ -3136,11 +3136,11 @@ journal.cli.sol.skills.identity.root = das Wurzel-Token konnte nicht aus { $path
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = das Speicherverzeichnis hat nicht den Modus { $mode }
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = das Speicherverzeichnis gehört nicht dem aktuellen Systemkonto
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = diese Installation kann von diesem Computerprofil aus nicht verwendet werden.
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = die Speicherdatei hat nicht den Modus { $mode }
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = die Speicherdatei gehört nicht dem aktuellen Systemkonto
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = diese Installation kann von diesem Computerprofil aus nicht verwendet werden.
 
 journal.cli.sol.skills.install.done = installiert { $agent } { $skill } -> { $path }
 

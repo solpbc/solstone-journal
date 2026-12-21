@@ -136,11 +136,11 @@ journal.cli.sol.skills.identity.root = { $path } నుండి రూట్ �
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = నిల్వ డైరెక్టరీకి మోడ్ { $mode } లేదు
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = నిల్వ డైరెక్టరీ ప్రస్తుత యూజర్ సొంతం కాదు
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = ఈ కంప్యూటర్ ప్రొఫైల్ నుండి ఈ ఇన్‌స్టాలేషన్‌ను వాడటం సాధ్యం కాదు.
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = నిల్వ ఫైల్‌కి మోడ్ { $mode } లేదు
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = నిల్వ ఫైల్ ప్రస్తుత యూజర్ సొంతం కాదు
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = ఈ కంప్యూటర్ ప్రొఫైల్ నుండి ఈ ఇన్‌స్టాలేషన్‌ను వాడటం సాధ్యం కాదు.
 
 journal.cli.sol.skills.install.done = ఇన్‌స్టాల్ అయింది { $agent } { $skill } -> { $path }
 
@@ -2296,7 +2296,7 @@ journal.cli.sol.help.command.speakers.link.import = దిగుమతులో 
 
 journal.cli.sol.help.command.speakers.merge.names = మాట్లాడిన వారి పేరు రూపాంతరాన్ని క్యానానికల్ ఎంటిటీలోకి జత చేయండి.
 
-journal.cli.sol.help.command.speakers.owner.ready = మీ గొంతు గుర్తింపును మీకు చూపాలా అని సరిచూడండి.
+journal.cli.sol.help.command.speakers.owner.ready = మీ గొంతు గుర్తింపు చూపించడానికి సిద్ధంగా ఉందో లేదో సరిచూడండి.
 
 journal.cli.sol.help.command.speakers.presence = కనుగొన్న తెలియని గొంతు క్లస్టర్ చుట్టూ ఎవరు ఉన్నారో చూపండి.
 

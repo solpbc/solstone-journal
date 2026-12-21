@@ -168,7 +168,7 @@ journal.setup.installer.timed.out = délai d’admission de l’installateur dé
 
 journal.setup.installer.tree.not.reaped = arborescence de processus non récoltée : { $reason } ; survivors={ $survivors }
 
-journal.setup.journal.aborted = configuration interrompue à ta demande
+journal.setup.journal.aborted = configuration arrêtée
 
 journal.setup.journal.existing = { $setup } : impossible de continuer en mode non interactif. { $path } contient déjà des données de journal.{ $line }Pas de prise en charge automatique d’un journal existant.{ $paragraph }Réessaie avec l’une de ces commandes :{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Retour au mode interactif :{ $indent }{ $verb }{ $paragraph }Exécute { $explain } pour la liste des étapes.
 
@@ -732,11 +732,11 @@ journal.window.body.document.words.owner = selon les mots du propriétaire : { 
 
 journal.window.body.document.words.source = selon les mots de la source : { $words }
 
-journal.window.body.empty.workouts.import = rien pour l’instant. importe tes entraînements depuis un téléchargement Strava sur la { $import_link_start }vue d’importation{ $import_link_end }.
+journal.window.body.empty.workouts.import = rien pour l’instant. importe tes entraînements depuis un téléchargement Strava dans la { $import_link_start }vue d’importation{ $import_link_end }.
 
-journal.window.body.empty.workouts.import.resources = si ton journal fonctionne sur un ordinateur, tu peux aussi importer un export d’Apple Health sur la page d’importation, ou des données Oura depuis la ligne de commande de cet ordinateur. { $docs_link_start }en savoir plus sur l’importation de données du corps{ $docs_link_end }.
+journal.window.body.empty.workouts.import.resources = si ton journal tourne sur un ordinateur, tu peux aussi importer un export d’Apple Health dans la vue d’importation, ou des données Oura depuis la ligne de commande de cet ordinateur. { $docs_link_start }en savoir plus sur l’importation de données du corps{ $docs_link_end }.
 
-journal.window.body.empty.workouts.sources = si ton journal fonctionne sur un ordinateur, tu peux aussi importer un export d’Apple Health dans la vue d’importation, ou connecter { $oura_link_start }Oura{ $oura_link_end } ou { $garmin_link_start }Garmin{ $garmin_link_end } dans la vue des sources.
+journal.window.body.empty.workouts.sources = si ton journal tourne sur un ordinateur, tu peux aussi importer un export d’Apple Health dans la vue d’importation, ou connecter { $oura_link_start }Oura{ $oura_link_end } ou { $garmin_link_start }Garmin{ $garmin_link_end } dans la vue des sources.
 
 journal.window.body.error.day.detail = Jour non valide
 
@@ -764,7 +764,7 @@ journal.window.body.error.limit.minimum = limit doit être supérieur ou égal �
 
 journal.window.body.error.month.invalid = Mois non valide
 
-journal.window.body.error.unreadable = l’app corps n’a pas pu lire ton journal.
+journal.window.body.error.unreadable = la vue corps n’a pas pu lire ton journal.
 
 journal.window.body.error.window.bounds = La période exige des horodatages ISO from et to valides.
 
@@ -816,7 +816,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = tu as masqué 
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = elles restent dans ton journal et restent masquées si tu les importes ou les synchronises de nouveau.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la recherche et la page des activités les omettent, et les agents connectés n’y ont pas accès. une nuit qui commence ce jour-là est aussi masquée, même après minuit.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la recherche et la vue des activités l’excluent, et les agents connectés ne peuvent pas y accéder. une nuit qui commence ce jour-là est aussi masquée, même après minuit.
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = afficher de nouveau ce jour
 
@@ -2522,10 +2522,10 @@ journal.window.home.status.device.quiet = { $device } · calme depuis { $age }
 journal.window.home.status.device.turned.away = { $device } · envois refusés
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-        [one] { $count } appareil en attente du premier téléversement
-        [many] { $count } d’appareils en attente du premier téléversement
-       *[other] { $count } appareils en attente du premier téléversement
-    }
+    [one] { $count } appareil sans ajout pour l’instant
+    [many] { $count } d’appareils sans ajout pour l’instant
+   *[other] { $count } appareils sans ajout pour l’instant
+}
 
 journal.window.home.status.devices.none = aucun appareil n’est encore associé.
 
@@ -3420,7 +3420,7 @@ journal.window.search.query.placeholder = que veux-tu trouver ?
 
 journal.window.search.query.submit = rechercher
 
-journal.window.search.response.agent.name = agent doit être un simple nom de talent
+journal.window.search.response.agent.name = le nom de l’agent ne peut pas être vide ni contenir un chemin
 
 journal.window.search.response.date.format = { $field }{ $slot1 }doit être au format { $slot2 }
 
@@ -4350,7 +4350,7 @@ journal.window.shell.pin.error.invalid = impossible d’enregistrer ce paramètr
 
 journal.window.shell.pin.error.save = impossible d’enregistrer tes paramètres.
 
-journal.window.shell.presentation.banner = PRÉSENTATION — Shift+P pour quitter
+journal.window.shell.presentation.banner = présentation · Shift+P pour quitter
 
 journal.window.shell.rail.group.keeps = ton journal
 
@@ -4668,7 +4668,7 @@ journal.window.year.copy.days.days = jours
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = chaque case représente un jour et sa couleur suit le décompte que tu choisis ci-dessous.
 
-journal.window.year.copy.days.lede.experiences = chaque case représente un jour et sa couleur indique le nombre d’expériences. choisis un jour pour l’ouvrir dans les expériences.
+journal.window.year.copy.days.lede.experiences = chaque carré représente un jour, coloré selon son nombre d’expériences.
 
 journal.window.year.copy.empty.action.see.your.sources = voir tes sources
 
@@ -5201,3 +5201,19 @@ journal.window.tiles.offers.heading = tuiles à essayer
 journal.window.tiles.offers.note = choisis une tuile à ajouter à ton journal. elle ne s’exécute que quand tu l’ouvres.
 journal.window.tiles.offers.public = ton journal télécharge cette tuile publique quand tu l’ajoutes.
 journal.window.tiles.offers.unavailable = impossible de charger les tuiles à essayer.
+
+journal.window.home.visible.text.say.something.next = . dis quelque chose, et ça apparaîtra dans le suivant.
+journal.window.items.error.more = impossible de charger plus d’éléments. réessaie.
+journal.window.search.glow.modality.tapped = saisi par appui
+journal.window.shared.app.label.disable = désactiver
+journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.notes = Apple Notes
+journal.window.shared.import.item.source.day.one = Day One
+journal.window.shared.import.item.source.daylio = Daylio
+journal.window.shared.import.item.source.google.keep = Google Keep
+journal.window.shared.import.item.source.old.blogs = anciens blogs
+journal.window.shared.status.pane.post.failed = impossible d’effectuer cette action. réessaie.
+journal.window.shared.status.pane.security.device.update.generic = il manque un correctif de sécurité à l’app solstone sur { $device_name }.
+journal.window.shared.status.pane.security.journal.update.generic = il manque un correctif de sécurité à ton journal.
+journal.window.shared.status.pane.security.unnamed.device.update.generic = il manque un correctif de sécurité à l’app solstone sur l’un de tes appareils.
+journal.window.year.days.scroll.earlier = faire défiler à gauche pour les mois précédents

@@ -134,7 +134,7 @@ journal.window.health.action.this.work.is.still.held.after.checking.its.source =
 
 journal.window.health.action.unknown.reprocess.flavor = Unbekannte Variante der Neuverarbeitung
 
-journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = du kannst nur vergangene Tage neu verarbeiten — heute und künftige Tage sind noch nicht bereit.
+journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = du kannst nur vergangene Tage neu verarbeiten. heute und künftige Tage sind noch nicht bereit.
 
 journal.window.health.action.your.request.is.saved.it.will.run.when.your = deine Anfrage ist gespeichert. sie läuft, wenn der Hintergrunddienst deines Journals startet.
 
@@ -378,7 +378,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = im Netzwerk verwalten →
 
-journal.window.health.glance.devices.not.adding.recently = in letzter Zeit nichts hinzugefügt
+journal.window.health.glance.devices.not.adding.recently = braucht Aufmerksamkeit
 
 journal.window.health.glance.devices.pair.pair.a.device = Gerät koppeln →
 
@@ -634,7 +634,7 @@ journal.window.health.integrity.finding.search.body.rebuild = die Suche wird im 
 
 journal.window.health.integrity.finding.search.body.repeated.rebuild = wiederholte Neuaufbauten können darauf hindeuten, dass das Laufwerk deines Journals ausfällt oder ein anderes Programm denselben Ordner synchronisiert. Prüfe das Laufwerk auf Fehler und vergewissere dich, dass dein Journalordner nicht in einem Ordner mit Cloud-Abgleich liegt.
 
-journal.window.health.integrity.finding.search.queued = die Suche wird im Hintergrund neu aufgebaut. Du kannst diese Seite verlassen.
+journal.window.health.integrity.finding.search.queued = Aktualisierung der Suche ist in der Warteschlange im Hintergrund. du kannst diese Ansicht verlassen.
 
 journal.window.health.integrity.finding.search.running = eine Aktualisierung der Suche läuft bereits.
 
@@ -1499,9 +1499,9 @@ journal.window.health.vitals.services.active = { $quantity ->
     }
 
 journal.window.health.vitals.services.attention = { $quantity ->
-        [one] { $count } braucht Aufmerksamkeit
-       *[other] { $count } brauchen Aufmerksamkeit
-    }
+    [one] { $count } braucht Aufmerksamkeit
+   *[other] { $count } brauchen Aufmerksamkeit
+}
 
 journal.window.health.vitals.services.retrying = { $quantity ->
         [one] { $count } versucht es erneut
@@ -3261,29 +3261,29 @@ journal.window.transcripts.also.at.this.time = auch zu dieser Zeit:
 
 journal.window.transcripts.also.item = { $label }, { $span }
 
-journal.window.transcripts.analysis.analyzing.audio = Audio beobachtet · wird analysiert…
+journal.window.transcripts.analysis.analyzing.audio = Audio · wird analysiert…
 
 journal.window.transcripts.analysis.analyzing.image = Fotos · werden analysiert…
 
-journal.window.transcripts.analysis.analyzing.other = { $modality } beobachtet · wird analysiert…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · wird analysiert…
 
-journal.window.transcripts.analysis.analyzing.screen = Bildschirm beobachtet · wird analysiert…
+journal.window.transcripts.analysis.analyzing.screen = Bildschirm · wird analysiert…
 
-journal.window.transcripts.analysis.failed.audio = Audio beobachtet · Analyse ist nicht gelungen
+journal.window.transcripts.analysis.failed.audio = Audio · Analyse fehlgeschlagen
 
 journal.window.transcripts.analysis.failed.image = Fotos · Analyse ist nicht gelungen
 
-journal.window.transcripts.analysis.failed.other = { $modality } beobachtet · Analyse ist nicht gelungen
+journal.window.transcripts.analysis.failed.other = { $modality } · Analyse fehlgeschlagen
 
-journal.window.transcripts.analysis.failed.screen = Bildschirm beobachtet · Analyse ist nicht gelungen
+journal.window.transcripts.analysis.failed.screen = Bildschirm · Analyse fehlgeschlagen
 
-journal.window.transcripts.analysis.pending.audio = Audio beobachtet · Analyse ausstehend
+journal.window.transcripts.analysis.pending.audio = Audio · Analyse ausstehend
 
 journal.window.transcripts.analysis.pending.image = Fotos · Analyse ausstehend
 
-journal.window.transcripts.analysis.pending.other = { $modality } beobachtet · Analyse ausstehend
+journal.window.transcripts.analysis.pending.other = { $modality } · Analyse ausstehend
 
-journal.window.transcripts.analysis.pending.screen = Bildschirm beobachtet · Analyse ausstehend
+journal.window.transcripts.analysis.pending.screen = Bildschirm · Analyse ausstehend
 
 journal.window.transcripts.analysis.request.failed = die Analyseanfrage ist fehlgeschlagen
 
@@ -3507,7 +3507,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = seine Originalmedien im Papierkorb werden mit ihm endgültig gelöscht.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = die Datei, die 1 Import behalten hat, bleibt in deinem Journal, weil noch andere Segmente daraus kommen. um sie zu entfernen, lösche den Import auf der Importseite.
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = die Datei, die 1 Import behalten hat, bleibt in deinem Journal, weil noch andere Segmente daraus kommen. um sie zu entfernen, lösche den Import in der Ansicht Import.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = die Datei, aus der es kam, bleibt in deinem Journal, weil noch andere Segmente daraus kommen. um sie zu entfernen, lösche den Import.
 
@@ -3605,11 +3605,11 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
     }
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-        [one] die Dateien, die { $imports } Import behalten hat, bleiben in deinem Journal, weil noch andere Segmente daraus kommen. um sie zu entfernen, lösche den Import auf der Importseite.
-       *[other] die Dateien, die { $imports } Importe behalten haben, bleiben in deinem Journal, weil noch andere Segmente daraus kommen. um einen zu entfernen, lösche seinen Import auf der Importseite.
-    }
+    [one] die Dateien, die { $imports } Import behalten hat, bleiben in deinem Journal, weil noch andere Segmente daraus kommen. um sie zu entfernen, lösche den Import in der Ansicht Import.
+   *[other] die Dateien, die { $imports } Importe behalten haben, bleiben in deinem Journal, weil noch andere Segmente daraus kommen. um eine zu entfernen, lösche ihren Import in der Ansicht Import.
+}
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } bleibt in deinem Journal, weil noch andere Segmente daraus kommen. lösche zum Entfernen den zugehörigen Import auf der Importseite.
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } bleibt in deinem Journal, weil noch andere Segmente daraus kommen. um es zu entfernen, lösche seinen Import in der Ansicht Import.
 
 journal.window.transcripts.consent.trash.media.size = aktuelle Größe der Rohmedien: { $media_size }
 
@@ -4241,9 +4241,9 @@ journal.window.transcripts.section.heading.location = Ort
 journal.window.transcripts.section.heading.transcripts = Transkripte
 
 journal.window.transcripts.segment.range.entries = { $entries_quantity ->
-        [one] { $range } · { $entries } Eintrag
-       *[other] { $range } · { $entries } Einträge
-    }
+    [one] { $range } · { $entries } Element
+   *[other] { $range } · { $entries } Elemente
+}
 
 journal.window.transcripts.show.everything = alles
 
@@ -5192,3 +5192,19 @@ journal.window.transcripts.transaction.rows = Buchungsdetails
 journal.window.transcripts.transaction.source = Lunch Money
 journal.window.transcripts.transaction.summary = generierte Zusammenfassung
 journal.window.transcripts.transaction.waiting = dein Journal hat diese Buchungen noch nicht zusammengefasst.
+
+journal.window.health.action.pause.backfill.save.failed = diese Einstellung konnte gerade nicht gespeichert werden.
+journal.window.health.glance.device.security = die solstone-App auf { $device } braucht ein Sicherheitsupdate.
+journal.window.health.glance.devices.inspect = Gerät ansehen
+journal.window.health.glance.devices.security = { $quantity ->
+    [one] die solstone-App auf 1 Gerät braucht ein Sicherheitsupdate: { $devices }.
+   *[other] die solstone-App auf { $count } Geräten braucht ein Sicherheitsupdate: { $devices }.
+}
+journal.window.health.status.not.adding = fügt nichts hinzu
+journal.window.notifications.kind.security = Sicherheit
+journal.window.transcripts.browse.entries.count = { $quantity ->
+    [one] { $count } Eintrag
+   *[other] { $count } Einträge
+}
+journal.window.transcripts.glow.delete.part.tapped = angetippte Notizen
+journal.window.transcripts.glow.tapped.label = angetippt

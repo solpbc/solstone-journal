@@ -1375,7 +1375,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = ဆက
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = ထိုဆက်တင်များကို အသုံးပြုနေသောကြောင့် ယခု မသိမ်းနိုင်ပါ။ ခဏနေလျှင် ထပ်စမ်းပါ။
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = ပြဿနာတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် စနစ်ကျန်းမာရေး ဒက်ရှ်ဘုတ်ကို စစ်ဆေးပါ။
+journal.window.settings.http.detail.something.went.wrong.try.again.and = ပြဿနာတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းပါ၊ ဆက်ဖြစ်နေပါက အခြေအနေကို စစ်ဆေးပါ။
 
 journal.window.settings.http.detail.status = ပြဿနာတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် ဂျာနယ်အခြေအနေကို စစ်ဆေးပါ။
 
@@ -3544,7 +3544,7 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = ထည့်သွင်းမှုများအတွက် ဝန်ဆောင်မှု တိုကင်များ သတ်မှတ်ပါ။ တိုကင်များကို ဂျာနယ် သတ်မှတ်ချက်များတွင် သိမ်းထားသည်။
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = ဤကဏ္ဍအတွက် ရှာဖွေမည့် လုပ်ဆောင်ချက်များကို သတ်မှတ်ပါ။
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = ဤကဏ္ဍနှင့် သက်ဆိုင်သည့် လုပ်ဆောင်ချက်များကို ရွေးချယ်ပါ။
 
 journal.window.settings.visible.text.copied = ကူးယူပြီး
 
@@ -4074,9 +4074,10 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 
 journal.window.sources.devices.scope.generic = ထိုစက်ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
 
-journal.window.sources.devices.unused.summary = { $quantity ->
-       *[other] ပထမဆုံး အပ်လုဒ်ကို စောင့်နေသည့် စက် { $count } လုံး
-    }
+journal.window.sources.devices.unused.summary = {
+    $quantity ->
+    *[other] မည်သည့်အရာမျှ မထည့်ရသေးသည့် စက် { $count } လုံး
+}
 
 journal.window.sources.discovery.device.active = { $devices } တွင် သုံးနေသည်
 
@@ -7370,3 +7371,82 @@ journal.window.atmosphere.withdraw.name.confirm.reversibility = @{ $handle } က
 journal.window.atmosphere.withdraw.name.confirm.safe = သင့်ဂျာနယ် အမှတ်တရများ၊ အမြဲတမ်း ID၊ ပို့စ်များ၊ မီဒီယာနှင့် မျှဝေရာနေရာများကို မထိခိုက်ပါ။ အမည်တစ်ခုကို စွန့်လွှတ်ခြင်းသည် ဝန်ဆောင်မှုစာမျက်နှာရှိ မည်သည့်အရာကိုမျှ မပြောင်းလဲစေပါ။
 journal.window.atmosphere.withdraw.name.confirm.title = @{ $handle } ကို အပြီးတိုင် စွန့်လွှတ်မည်လား။
 journal.window.atmosphere.withdraw.name.receipt = @{ $handle } ကို DNS မှ ဖယ်ရှားပြီး အပြီးတိုင် ရပ်နားလိုက်ပြီ ဖြစ်သည်။ သင့်ဆာဗာ၊ ဂျာနယ်နှင့် ဝန်ဆောင်မှုစာမျက်နှာ ဆက်တင်များကို မပြောင်းလဲခဲ့ပါ။
+
+journal.window.devices.inspect.aria = { $device } ကို အသေးစိတ်စစ်
+journal.window.devices.security.update.needed = လုံခြုံရေး အပ်ဒိတ် လိုအပ်သည်
+journal.window.devices.security.version.running = { $installed } လည်ပတ်နေသည် · { $fixed_in } သို့မဟုတ် နောက်ပိုင်းဗားရှင်းသို့ အပ်ဒိတ်လုပ်ပါ
+journal.window.devices.security.version.target = { $fixed_in } သို့မဟုတ် နောက်ပိုင်းဗားရှင်းသို့ အပ်ဒိတ်လုပ်ပါ
+journal.window.network.device.alerts.label = သတိပေးအချက်ပြမှုများ
+journal.window.network.device.alerts.manage = ဆက်တင်များတွင် စီမံ
+journal.window.network.device.alerts.registered = မှတ်ပုံတင်ထားသည်
+journal.window.network.device.back = ကွန်ရက်သို့ ပြန်သွား
+journal.window.network.device.delivery.attention = သင့်ဂျာနယ်သည် ဤစက်မှ အပ်လုဒ်များကို လက်မခံနိုင်ခဲ့ပါ
+journal.window.network.device.delivery.attention.source = { $source } : သင့်ဂျာနယ်သည် ဤစက်မှ အပ်လုဒ်များကို လက်မခံနိုင်ခဲ့ပါ
+journal.window.network.device.details.heading = အသေးစိတ်
+journal.window.network.device.fact.paired = တွဲချိတ်ထားချိန်
+journal.window.network.device.fact.type = အမျိုးအစား
+journal.window.network.device.forgetting = တွဲဖြုတ်နေသည်…
+journal.window.network.device.label.saved = သိမ်းပြီးပါပြီ။
+journal.window.network.device.label.saving = သိမ်းနေသည်…
+journal.window.network.device.name.heading = အမည်
+journal.window.network.device.not.found = ဤစက်သည် သင့်ဂျာနယ်နှင့် တွဲချိတ်မထားတော့ပါ။
+journal.window.network.device.remove.heading = သင့်ဂျာနယ်မှ ဖယ်ရှား
+journal.window.network.device.security.body = { $device } ပေါ်ရှိ solstone အက်ပ်သည် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုအပ်နေသည့် { $installed } ကို လည်ပတ်နေသည်။ { $fixed_in } သို့မဟုတ် နောက်ပိုင်းဗားရှင်းသို့ အပ်ဒိတ်လုပ်ပါ။
+journal.window.network.device.security.body.no.version = { $device } ပေါ်ရှိ solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုအပ်နေသည်။ { $fixed_in } သို့မဟုတ် နောက်ပိုင်းဗားရှင်းသို့ အပ်ဒိတ်လုပ်ပါ။
+journal.window.network.device.security.recovery = {
+    $kind ->
+    [mac] ဤအသိပေးချက်ကို ရှင်းလင်းရန် ထို mac ပေါ်ရှိ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+    [iphone] ဤအသိပေးချက်ကို ရှင်းလင်းရန် ထို iphone ပေါ်ရှိ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+    [ipad] ဤအသိပေးချက်ကို ရှင်းလင်းရန် ထို ipad ပေါ်ရှိ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+    [phone] ဤအသိပေးချက်ကို ရှင်းလင်းရန် ထိုဖုန်းပေါ်ရှိ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+    [tablet] ဤအသိပေးချက်ကို ရှင်းလင်းရန် ထိုတက်ဘလက်ပေါ်ရှိ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+    [computer] ဤအသိပေးချက်ကို ရှင်းလင်းရန် ထိုကွန်ပျူတာပေါ်ရှိ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+    [watch] ဤအသိပေးချက်ကို ရှင်းလင်းရန် ထိုလက်ပတ်နာရီပေါ်ရှိ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+    *[other] ဤအသိပေးချက်ကို ရှင်းလင်းရန် ထိုစက်ပေါ်ရှိ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+}
+journal.window.network.device.sources.empty = ဤစက်မှ မည်သည့်အရာမျှ မမျှဝေရသေးပါ။
+journal.window.network.device.sources.heading = ဤစက်မှ ရင်းမြစ်များ
+journal.window.network.device.sources.open = ရင်းမြစ်များ ဖွင့်
+journal.window.network.reach.bar.closed = သင့်ကွန်ရက်ပေါ်ရှိ အခြားစက်များအတွက် ပိတ်ထားသည်
+journal.window.network.reach.bar.hosted = မည်သည့်နေရာမှမဆို ချိတ်ဆက်နိုင်သည် · သီးသန့်ကွန်ရက်
+journal.window.network.reach.bar.local = ကိုယ်ပိုင် ကွန်ရက်ပေါ်တွင် ချိတ်ဆက်နိုင်သည်
+journal.window.network.reach.bar.settings = ချိတ်ဆက်မှု ဆက်တင်များ
+journal.window.sources.bluesky.confirm.est.gloss = ယခင်မှတ်တမ်းများကို အသစ်ဆုံးမှစ၍ လုပ်ဆောင်ပြီး ယနေ့ဂျာနယ်အလုပ်ကို ဦးစားပေးသည်။ အခြေအနေတွင် ခဏရပ်နိုင်သည်။
+journal.window.sources.bluesky.confirm.est.unknown.gloss = သင့်ဂျာနယ်သည် အကောင့်၏ ယခင်မှတ်တမ်းကို ဖတ်ရှုစဉ် အပိုင်းများ၊ ရက်များနှင့် စဉ်းစားချက်များကို ရေတွက်မည်။ ယခင်မှတ်တမ်းများသည် ယနေ့အလုပ်ကို ဦးစားပေးပြီး အခြေအနေတွင် ခဏရပ်နိုင်သည်။
+journal.window.sources.bluesky.err.storage = သင့်ဂျာနယ်တွင် ဤအရာကို သိမ်းမရခဲ့ပါ။ သင့်ဂျာနယ်တွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပြီး ထပ်စမ်းပါ။
+journal.window.sources.bluesky.row.action.choose = ဝင်လာမည့်အရာများကို ရွေး
+journal.window.sources.bluesky.row.setting.up = { $account } အဖြစ် လက်မှတ်ထိုးဝင်ထားသည်။ မည်သည့်အရာကိုမျှ မသိမ်းမီ ဝင်လာမည့်အရာများကို ရွေးပါ။
+journal.window.sources.email.choose.estimate.gloss2 = ယခင်အီးမေးလ်များကို ယနေ့လုပ်ဆောင်ချက်များနောက်တွင် အသစ်ဆုံးမှစ၍ စီမံလုပ်ဆောင်သည်။ အခြေအနေတွင် အချိန်မရွေး ခဏရပ် သို့မဟုတ် ဆက်လုပ်နိုင်သည်။
+journal.window.sources.folders.photos.estimate.gloss.two = ယခင်ရက်များကို လတ်တလောရက်များနောက်တွင် အသစ်ဆုံးမှစ၍ စီမံလုပ်ဆောင်သည်။ အခြေအနေတွင် ယခင်မှတ်တမ်းကို အချိန်မရွေး ခဏရပ် သို့မဟုတ် ဆက်လုပ်နိုင်သည်။
+journal.window.sources.lunchmoney.back = အကောင့်များ ပြောင်း
+journal.window.sources.lunchmoney.backfill.incomplete = အစောပိုင်း မှတ်တမ်းများ ဝင်လာရန် စောင့်နေဆဲ ဖြစ်သည်။ သင့်ဂျာနယ်သည် နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ရပ်ခဲ့သည့်နေရာမှ ဆက်လုပ်မည်၊ သို့မဟုတ် ယခု စစ်ဆေးနိုင်သည်။
+journal.window.sources.lunchmoney.developers.link = Lunch Money ရှိ developers စာမျက်နှာကို ဖွင့်
+journal.window.sources.lunchmoney.error.expired = ဤကနဦး စီစဉ်သတ်မှတ်မှု ဆက်ရှင် စောင့်ချိန်ကုန်သွားသည်။ ဆက်လုပ်ရန် သင့်တိုကင်ကို ပြန်ထည့်ပါ။
+journal.window.sources.lunchmoney.error.timeout = Lunch Money မှ တုံ့ပြန်ရန် ကြာလွန်းနေသည်။ ခဏနေပြီး ထပ်စမ်းပါ။
+journal.window.sources.lunchmoney.estimate.approx = ကြီးမားသည့် ဘတ်ဂျက်၏ နမူနာပေါ် အခြေခံထားသည့် ခန့်မှန်းချက် ဖြစ်သည်။
+journal.window.sources.lunchmoney.estimate.count = {
+    $quantity ->
+    *[other] ငွေကြေး လုပ်ဆောင်မှု { $count } ခု
+}
+journal.window.sources.lunchmoney.estimate.gloss = ယခင် ငွေကြေး လုပ်ဆောင်မှုများကို ယနေ့လုပ်ဆောင်ချက်များနောက်တွင် အသစ်ဆုံးမှစ၍ စီမံလုပ်ဆောင်သည်။ ယခင်မှတ်တမ်းကို အချိန်မရွေး ခဏရပ် သို့မဟုတ် ဆက်လုပ်နိုင်သည့်နေရာ :
+journal.window.sources.lunchmoney.estimate.gloss.plain = ယခင် ငွေကြေး လုပ်ဆောင်မှုများကို ယနေ့လုပ်ဆောင်ချက်များနောက်တွင် အသစ်ဆုံးမှစ၍ စီမံလုပ်ဆောင်သည်။ အခြေအနေတွင် ယခင်မှတ်တမ်းကို အချိန်မရွေး ခဏရပ် သို့မဟုတ် ဆက်လုပ်နိုင်သည်။
+journal.window.sources.lunchmoney.estimate.span = {
+    $quantity ->
+    *[other] ငွေကြေး လုပ်ဆောင်မှု { $count } ခု ({ $oldest } မှ { $newest } အထိ)
+}
+journal.window.sources.lunchmoney.estimate.unknown = ဤဘတ်ဂျက် ကြီးမားလွန်းသဖြင့် သင့်ဂျာနယ်သည် နမူနာမှ ဤရွေးချယ်မှုကို ခန့်မှန်းမရခဲ့ပါ။ ထပ်တူညှိမှုကို ဆက်လက် စတင်နိုင်ပြီး သင့်ဂျာနယ်သည် မှတ်တမ်းကို အသစ်ဆုံးမှစ၍ ထည့်သွင်းမည်။
+journal.window.sources.lunchmoney.estimate.zero = ဤအကောင့်များမှ အသစ် ထည့်သွင်းရန် မရှိပါ။
+journal.window.sources.lunchmoney.estimating = ရွေးထားသည့် အကောင့်များကို စစ်ဆေးနေသည်...
+journal.window.sources.lunchmoney.estimating.progress = {
+    $quantity ->
+    *[other] { $year } ကို စစ်ဆေးနေသည်... ယခုအထိ ငွေကြေး လုပ်ဆောင်မှု { $count } ခု တွေ့ရှိပြီး
+}
+journal.window.sources.lunchmoney.inactive = အသုံးမပြုသည့်
+journal.window.sources.lunchmoney.syncing = ငွေကြေး လုပ်ဆောင်မှုများကို ထည့်သွင်းနေသည်...
+journal.window.sources.lunchmoney.syncing.checking = လတ်တလော အပြောင်းအလဲများကို စစ်ဆေးနေသည်...
+journal.window.sources.lunchmoney.syncing.year = {
+    $quantity ->
+    *[other] { $year } ကို ထည့်သွင်းနေသည် (ယခုအထိ ငွေကြေး လုပ်ဆောင်မှု { $count } ခု)...
+}
+journal.window.sources.photos.estimate.gloss2 = ယခင်ရက်များကို လတ်တလောရက်များနောက်တွင် အသစ်ဆုံးမှစ၍ စီမံလုပ်ဆောင်သည်။ အခြေအနေတွင် ယခင်မှတ်တမ်းကို အချိန်မရွေး ခဏရပ် သို့မဟုတ် ဆက်လုပ်နိုင်သည်။
+journal.window.sources.source.or.date.unit.label.other = အခြား ရင်းမြစ်များ

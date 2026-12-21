@@ -2922,7 +2922,7 @@ journal.window.facets.experiences.create.error = สร้างประสบ�
 journal.window.facets.experiences.create.facet = facet
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
-    *[other] กิจกรรม { $count } รายการจาก { $source }, { $start } ถึง { $end }
+    *[other] กิจกรรม { $count } รายการจาก { $source } ตั้งแต่ { $start } ถึง { $end }
 }
 
 journal.window.facets.experiences.create.heading = ประสบการณ์ใหม่
@@ -4823,3 +4823,13 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
    *[other] บันทึกตัวเลือก { $resolved } รายการเป็น { $candidate_name } แล้ว
 }
 journal.window.facets.curation.set.aside.subtitle = จัดการหรือพักไว้โดยอัตโนมัติ ไม่นับรวมในจำนวนด้านบน
+
+journal.window.entities.connections.showing.count = { $shown_quantity ->
+    *[other] แสดง { $shown } จาก { $total_quantity ->
+        *[other] { $total }
+    }
+}
+journal.window.entities.list.select.page.count = { $total_quantity ->
+    *[other] เลือก { $total } รายการในหน้านี้
+}
+journal.window.facets.experiences.people.signin.required = ลงชื่อเข้าใช้ด้วย Atmosphere ด้านบนเพื่อเชื่อมโยงบุคคลหรือเริ่มกลุ่ม

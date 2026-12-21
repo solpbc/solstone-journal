@@ -2706,7 +2706,7 @@ journal.cli.sol.help.command.speakers.link.import = Collega il nome di un partec
 
 journal.cli.sol.help.command.speakers.merge.names = Unisci una variante del nome di un parlante in un'entità canonica.
 
-journal.cli.sol.help.command.speakers.owner.ready = Controlla se va mostrato il risultato del rilevamento della tua voce.
+journal.cli.sol.help.command.speakers.owner.ready = controlla se il rilevamento della tua voce è pronto da mostrare.
 
 journal.cli.sol.help.command.speakers.presence = Mostra chi era presente vicino alla voce sconosciuta individuata.
 
@@ -3342,11 +3342,11 @@ journal.cli.sol.skills.identity.root = non è stato possibile derivare il token 
 
 journal.cli.sol.skills.identity.storage.directory.does.not.have.private.mode = la directory di storage non ha il modo { $mode }
 
-journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = la directory di storage non appartiene all'utente corrente
+journal.cli.sol.skills.identity.storage.directory.is.not.owned.by.the.current.user = questa installazione non può essere usata da questo profilo del computer.
 
 journal.cli.sol.skills.identity.storage.file.does.not.have.private.mode = il file di storage non ha il modo { $mode }
 
-journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = il file di storage non appartiene all'utente corrente
+journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = questa installazione non può essere usata da questo profilo del computer.
 
 journal.cli.sol.skills.install.done = installato { $agent } { $skill } -> { $path }
 

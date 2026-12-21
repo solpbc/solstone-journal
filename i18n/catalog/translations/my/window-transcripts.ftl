@@ -134,7 +134,7 @@ journal.window.health.action.this.work.is.still.held.after.checking.its.source =
 
 journal.window.health.action.unknown.reprocess.flavor = ထပ်မံ စီမံလုပ်ဆောင်မည့် အမျိုးအစား မသိပါ
 
-journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = လွန်ခဲ့သည့်ရက်များအတွက်သာ ထပ်မံ စီမံလုပ်ဆောင်နိုင်သည်။ ယနေ့နှင့် နောင်ရက်များ အဆင်သင့် မဖြစ်သေးပါ။
+journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = လွန်ခဲ့သည့်ရက်များကိုသာ ပြန်လည် စီမံလုပ်ဆောင်နိုင်သည်။ ယနေ့နှင့် နောင်ရက်များသည် အဆင်သင့် မဖြစ်သေးပါ။
 
 journal.window.health.action.your.request.is.saved.it.will.run.when.your = တောင်းဆိုချက်ကို သိမ်းထားသည်။ ဂျာနယ်၏ နောက်ခံဝန်ဆောင်မှု စတင်ချိန်တွင် လုပ်ဆောင်မည်။
 
@@ -346,7 +346,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = ကွန်ရက်တွင် စီမံ →
 
-journal.window.health.glance.devices.not.adding.recently = လတ်တလော ထည့်နေခြင်း မရှိ
+journal.window.health.glance.devices.not.adding.recently = စစ်ဆေးရန်လိုသည်
 
 journal.window.health.glance.devices.pair.pair.a.device = စက် တွဲချိတ် →
 
@@ -577,7 +577,7 @@ journal.window.health.integrity.finding.search.body.rebuild = ဂျာနယ်
 
 journal.window.health.integrity.finding.search.body.repeated.rebuild = ထပ်တလဲလဲ ပြန်တည်ဆောက်နေရခြင်းက ဂျာနယ် ရှိသည့် ဒရိုက်ဗ် ပျက်စီးနေခြင်း သို့မဟုတ် အခြားပရိုဂရမ်က ဖိုင်တွဲတစ်ခုတည်းကို ထပ်တူညှိနေခြင်းကြောင့် ဖြစ်နိုင်သည်။ ဒရိုက်ဗ်တွင် အမှား ရှိမရှိ စစ်ပြီး ဂျာနယ်ဖိုင်တွဲကို ကလောက်ဒ်နှင့် ထပ်တူညှိသည့် ဖိုင်တွဲထဲတွင် မထားကြောင်း သေချာစေပါ။
 
-journal.window.health.integrity.finding.search.queued = ရှာဖွေမှုကို နောက်ခံတွင် ပြန်တည်ဆောက်နေသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
+journal.window.health.integrity.finding.search.queued = ရှာဖွေမှု အပ်ဒိတ်ကို နောက်ကွယ်တွင် တန်းစီထားသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
 
 journal.window.health.integrity.finding.search.running = ရှာဖွေမှု အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်။
 
@@ -1352,9 +1352,10 @@ journal.window.health.vitals.services.active = { $quantity ->
        *[other] { $count } ခု လုပ်ဆောင်နေသည်
     }
 
-journal.window.health.vitals.services.attention = { $quantity ->
-       *[other] { $count } ခု စစ်ဆေးရန်လိုသည်
-    }
+journal.window.health.vitals.services.attention = {
+    $quantity ->
+    *[other] { $count } ခု စစ်ဆေးရန်လိုသည်
+}
 
 journal.window.health.vitals.services.retrying = { $quantity ->
        *[other] { $count } ခု ထပ်စမ်းနေသည်
@@ -2922,29 +2923,29 @@ journal.window.transcripts.also.at.this.time = ဤအချိန်တွင်
 
 journal.window.transcripts.also.item = { $label }၊ { $span }
 
-journal.window.transcripts.analysis.analyzing.audio = အသံ လက်ခံရရှိပြီး · ခွဲခြမ်းစိတ်ဖြာနေသည်…
+journal.window.transcripts.analysis.analyzing.audio = အသံ · ခွဲခြမ်းစိတ်ဖြာနေသည်…
 
 journal.window.transcripts.analysis.analyzing.image = ဓာတ်ပုံများ · ခွဲခြမ်းစိတ်ဖြာနေသည်…
 
-journal.window.transcripts.analysis.analyzing.other = { $modality } လက်ခံရရှိပြီး · ခွဲခြမ်းစိတ်ဖြာနေသည်…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · ခွဲခြမ်းစိတ်ဖြာနေသည်…
 
-journal.window.transcripts.analysis.analyzing.screen = မျက်နှာပြင် အချက်အလက် လက်ခံရရှိပြီး · ခွဲခြမ်းစိတ်ဖြာနေသည်…
+journal.window.transcripts.analysis.analyzing.screen = မျက်နှာပြင် · ခွဲခြမ်းစိတ်ဖြာနေသည်…
 
-journal.window.transcripts.analysis.failed.audio = အသံ လက်ခံရရှိပြီး · ခွဲခြမ်းစိတ်ဖြာ၍မရပါ
+journal.window.transcripts.analysis.failed.audio = အသံ · ခွဲခြမ်းစိတ်ဖြာမှု မအောင်မြင်ပါ
 
 journal.window.transcripts.analysis.failed.image = ဓာတ်ပုံများ · ခွဲခြမ်းစိတ်ဖြာ၍မရပါ
 
-journal.window.transcripts.analysis.failed.other = { $modality } လက်ခံရရှိပြီး · ခွဲခြမ်းစိတ်ဖြာ၍မရပါ
+journal.window.transcripts.analysis.failed.other = { $modality } · ခွဲခြမ်းစိတ်ဖြာမှု မအောင်မြင်ပါ
 
-journal.window.transcripts.analysis.failed.screen = မျက်နှာပြင် အချက်အလက် လက်ခံရရှိပြီး · ခွဲခြမ်းစိတ်ဖြာ၍မရပါ
+journal.window.transcripts.analysis.failed.screen = မျက်နှာပြင် · ခွဲခြမ်းစိတ်ဖြာမှု မအောင်မြင်ပါ
 
-journal.window.transcripts.analysis.pending.audio = အသံ လက်ခံရရှိပြီး · ခွဲခြမ်းစိတ်ဖြာရန် စောင့်နေသည်
+journal.window.transcripts.analysis.pending.audio = အသံ · ခွဲခြမ်းစိတ်ဖြာရန် စောင့်နေသည်
 
 journal.window.transcripts.analysis.pending.image = ဓာတ်ပုံများ · ခွဲခြမ်းစိတ်ဖြာရန် စောင့်နေသည်
 
-journal.window.transcripts.analysis.pending.other = { $modality } လက်ခံရရှိပြီး · ခွဲခြမ်းစိတ်ဖြာရန် စောင့်နေသည်
+journal.window.transcripts.analysis.pending.other = { $modality } · ခွဲခြမ်းစိတ်ဖြာရန် စောင့်နေသည်
 
-journal.window.transcripts.analysis.pending.screen = မျက်နှာပြင် အချက်အလက် လက်ခံရရှိပြီး · ခွဲခြမ်းစိတ်ဖြာရန် စောင့်နေသည်
+journal.window.transcripts.analysis.pending.screen = မျက်နှာပြင် · ခွဲခြမ်းစိတ်ဖြာရန် စောင့်နေသည်
 
 journal.window.transcripts.analysis.request.failed = ခွဲခြမ်းစိတ်ဖြာရန် တောင်းဆိုမှု မအောင်မြင်ပါ
 
@@ -3162,7 +3163,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = အမှိုက်ပုံးထဲရှိ ၎င်း၏ မူရင်းမီဒီယာကိုလည်း အတူ အပြီးဖျက်မည်။
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = အခြားအပိုင်းများလည်း ထိုဖိုင်မှ ရရှိထားသဖြင့် ထည့်သွင်းမှု 1 ခုမှ သိမ်းထားသည့် ဖိုင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဖယ်ရှားရန် ထည့်သွင်းမှု စာမျက်နှာတွင် ယင်းကို ဖျက်ပါ။
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = အခြားအပိုင်းများလည်း ထိုဖိုင်မှ ဆင်းသက်လာသဖြင့် ထည့်သွင်းမှု 1 ခုမှ သိမ်းထားသည့် ဖိုင်သည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိနေမည်။ ဖယ်ရှားရန် ထည့်သွင်းမှု စာမျက်နှာတွင် ထိုထည့်သွင်းမှုကို ဖျက်ပါ။
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = အခြားအပိုင်းများလည်း ထိုဖိုင်မှ ရရှိထားသဖြင့် ယင်း၏ မူရင်းဖိုင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဖယ်ရှားရန် ထိုထည့်သွင်းမှုကို ဖျက်ပါ။
 
@@ -3250,11 +3251,12 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
        *[other] ထိုထည့်သွင်းမှုများမှ အမှိုက်ပုံးထဲရှိ အခြားအပိုင်း { $waiting_segments } ပိုင်းကိုလည်း အပြီးဖျက်မည်။
     }
 
-journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-       *[other] အခြားအပိုင်းများလည်း ထိုဖိုင်များမှ ရရှိထားသဖြင့် ထည့်သွင်းမှု { $imports } ခုမှ သိမ်းထားသည့် ဖိုင်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဖိုင်တစ်ခုကို ဖယ်ရှားရန် ထည့်သွင်းမှု စာမျက်နှာတွင် သက်ဆိုင်ရာ ထည့်သွင်းမှုကို ဖျက်ပါ။
-    }
+journal.window.transcripts.consent.trash.imports.stay.count = {
+    $imports_quantity ->
+    *[other] အခြားအပိုင်းများလည်း ထိုဖိုင်များမှ ဆင်းသက်လာသဖြင့် ထည့်သွင်းမှု { $imports } ခုမှ သိမ်းထားသည့် ဖိုင်များသည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိနေမည်။ ဖိုင်တစ်ခုကို ဖယ်ရှားရန် ထည့်သွင်းမှု စာမျက်နှာတွင် သက်ဆိုင်ရာ ထည့်သွင်းမှုကို ဖျက်ပါ။
+}
 
-journal.window.transcripts.consent.trash.imports.stay.named = အခြားအပိုင်းများလည်း ထိုဖိုင်မှ ရရှိထားသဖြင့် { $import_name } ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဖယ်ရှားရန် ထည့်သွင်းမှု စာမျက်နှာတွင် သက်ဆိုင်ရာ ထည့်သွင်းမှုကို ဖျက်ပါ။
+journal.window.transcripts.consent.trash.imports.stay.named = အခြားအပိုင်းများလည်း ထိုဖိုင်မှ ဆင်းသက်လာသဖြင့် { $import_name } သည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိနေမည်။ ဖယ်ရှားရန် ထည့်သွင်းမှု စာမျက်နှာတွင် သက်ဆိုင်ရာ ထည့်သွင်းမှုကို ဖျက်ပါ။
 
 journal.window.transcripts.consent.trash.media.size = မူရင်းမီဒီယာ၏ လက်ရှိ အရွယ်အစား: { $media_size }
 
@@ -3824,9 +3826,10 @@ journal.window.transcripts.section.heading.location = တည်နေရာ
 
 journal.window.transcripts.section.heading.transcripts = အသံမှ ကူးထားသည့်စာ
 
-journal.window.transcripts.segment.range.entries = { $entries_quantity ->
-       *[other] { $range } · အချက်အလက် { $entries } ခု
-    }
+journal.window.transcripts.segment.range.entries = {
+    $entries_quantity ->
+    *[other] { $range } · အရာ { $entries } ခု
+}
 
 journal.window.transcripts.show.everything = အားလုံး
 
@@ -4724,3 +4727,19 @@ journal.window.transcripts.transaction.rows = ငွေကြေး လုပ်
 journal.window.transcripts.transaction.source = Lunch Money
 journal.window.transcripts.transaction.summary = ထုတ်ပေးထားသည့် အနှစ်ချုပ်
 journal.window.transcripts.transaction.waiting = သင့်ဂျာနယ်သည် ဤငွေကြေး လုပ်ဆောင်မှုများကို အနှစ်ချုပ် မပေးရသေးပါ။
+
+journal.window.health.action.pause.backfill.save.failed = ထိုဆက်တင်ကို ယခု သိမ်းမရခဲ့ပါ။
+journal.window.health.glance.device.security = { $device } ပေါ်ရှိ solstone အက်ပ်သည် လုံခြုံရေး အပ်ဒိတ် လိုအပ်သည်။
+journal.window.health.glance.devices.inspect = စက်ကို အသေးစိတ်စစ်
+journal.window.health.glance.devices.security = {
+    $quantity ->
+    *[other] စက် { $count } လုံးပေါ်ရှိ solstone အက်ပ်တွင် လုံခြုံရေး အပ်ဒိတ် လိုအပ်သည် : { $devices }။
+}
+journal.window.health.status.not.adding = မထည့်နေပါ
+journal.window.notifications.kind.security = လုံခြုံရေး
+journal.window.transcripts.browse.entries.count = {
+    $quantity ->
+    *[other] ထည့်သွင်းချက် { $count } ခု
+}
+journal.window.transcripts.glow.delete.part.tapped = နှိပ်ရွေးထားသည့် မှတ်စုများ
+journal.window.transcripts.glow.tapped.label = နှိပ်ရွေးထားသည့်

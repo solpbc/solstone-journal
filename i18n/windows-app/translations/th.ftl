@@ -415,7 +415,7 @@ journal.windows.show.in.explorer = แสดงใน File Explorer
 journal.windows.signin.failed = เริ่มทำงานเมื่อลงชื่อเข้าใช้ไม่สำเร็จ
 
 journal.windows.size.bytes = { $quantity ->
-   *[other] { $quantity } ไบต์
+    *[other] { $quantity } ไบต์
 }
 
 journal.windows.size.gb = { $value } GB
@@ -551,3 +551,24 @@ journal.windows.error.handoff.claimed = เริ่มตั้งค่าใ�
 journal.windows.error.handoff.dismiss = ข้ามการตั้งค่าแอปไม่ได้ ออกจากแอป journal แล้วเปิดใหม่เพื่อตรวจสอบการตั้งค่า
 journal.windows.location.handoff.choice = หากต้องการเปลี่ยน journal ให้ตั้งค่าในแอป solstone ให้เสร็จหรือข้ามขั้นตอนนั้น คุณจับคู่แอปภายหลังได้ในหน้าอุปกรณ์
 journal.windows.location.handoff.dismiss = ข้ามการตั้งค่าแอป
+
+journal.windows.error.cli.run.failed = รันคำสั่ง journal ไม่ได้ ลองอีกครั้ง
+journal.windows.error.folder.picker.failed = เปิดตัวเลือกโฟลเดอร์ไม่ได้ ลองอีกครั้ง
+journal.windows.error.journal.unexpected = journal ของคุณตอบกลับไม่ตรงตามที่คาดไว้ ลองอีกครั้ง
+journal.windows.error.setup.continuation.unreadable = ตรวจสอบสถานะการตั้งค่าแอปไม่ได้ ตอนนี้จึงเปลี่ยน journal ไม่ได้ ปิดแล้วเปิดแอป journal ใหม่เพื่อตรวจสอบอีกครั้ง หากยังล็อกอยู่ ให้ติดต่อฝ่ายช่วยเหลือ
+journal.windows.error.setup.start.failed = เริ่มการตั้งค่าครั้งแรกไม่ได้ ลองอีกครั้ง
+journal.windows.error.shell.open.failed = เปิดโฟลเดอร์นั้นไม่ได้
+journal.windows.error.signin.open.failed = เปิดรายการเริ่มเมื่อลงชื่อเข้าใช้ไม่ได้ ลองอีกครั้ง
+journal.windows.error.signin.write.failed = เปลี่ยนรายการเริ่มเมื่อลงชื่อเข้าใช้ไม่ได้ ลองอีกครั้ง
+journal.windows.error.terminal.open.failed = เปิดเทอร์มินัลไม่ได้ ลองอีกครั้ง
+journal.windows.error.window.open.generic = แอป journal เปิดหน้าต่างไม่ได้ รีสตาร์ตแอป journal แล้วลองอีกครั้ง
+journal.windows.network.load.failed = ตรวจสอบไม่ได้ว่า journal ของคุณเปิดให้อุปกรณ์บนเครือข่ายเชื่อมต่ออยู่หรือไม่
+journal.windows.setup.name.error.invalid = ป้อนชื่อของคุณเป็นข้อความธรรมดา
+journal.windows.setup.name.error.path = ป้อนชื่อ ไม่ใช่พาธไฟล์
+journal.windows.setup.name.error.placeholder = ป้อนชื่อที่คุณใช้เรียก ไม่ใช่ป้ายกำกับทั่วไป journal ของคุณใช้ชื่อนี้เพื่อแยกคุณออกจากคนอื่น
+journal.windows.setup.name.error.required = ป้อนชื่อที่ต้องการให้ journal ของคุณใช้
+journal.windows.setup.name.help = journal ของคุณใช้ชื่อนี้ในสรุปและข้อความถอดเสียง และเพื่อแยกแยะว่าเสียงไหนเป็นเสียงของคุณ คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า
+journal.windows.setup.name.label = ชื่อของคุณ
+journal.windows.setup.name.placeholder = ชื่อจริง หรือชื่อที่คุณใช้เรียก
+journal.windows.updates.action.failed = ดำเนินการอัปเดตนั้นไม่สำเร็จ ลองอีกครั้ง
+journal.windows.updates.prefs.save.failed = บันทึกการตั้งค่าการอัปเดตไม่ได้ ตรวจสอบไฟล์การตั้งค่าแอปแล้วลองอีกครั้ง

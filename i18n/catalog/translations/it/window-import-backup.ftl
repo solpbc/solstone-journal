@@ -1246,7 +1246,7 @@ journal.window.handoff.spl.outcome.guidance.malformed = La risposta del servizio
 
 journal.window.handoff.spl.outcome.guidance.network.error = Non è stato possibile connettersi al servizio. Controlla l'accesso alla rete e riprova.
 
-journal.window.handoff.spl.outcome.guidance.pending = Tieni aperta la pagina di approvazione mentre la richiesta finisce.
+journal.window.handoff.spl.outcome.guidance.pending = tieni aperta la pagina di approvazione mentre la richiesta termina.
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = questo diario è già configurato con un'identità diversa. contatta il supporto per reimpostarlo, poi riprova.
 
@@ -1254,7 +1254,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = la chia
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = il servizio di rete privata non è disponibile adesso. riprova tra poco.
 
-journal.window.handoff.spl.outcome.guidance.revoked = Il consenso non è stato concesso. Avvia un nuovo flusso di attivazione quando vuoi.
+journal.window.handoff.spl.outcome.guidance.revoked = il consenso non è stato concesso. avvia una nuova configurazione iniziale quando vuoi.
 
 journal.window.handoff.spl.private.link.already.enabled.detail = la tua rete privata è già attiva
 
@@ -1300,11 +1300,11 @@ journal.window.import.body.facet.apple.ask.named = vuoi archiviare i tuoi allena
 
 journal.window.import.body.facet.apple.ask.unmute = la tua faccetta del corpo è silenziata. vuoi riattivarla per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
-journal.window.import.body.facet.apple.files.named = questo archivia tutto il contenuto di questa esportazione sotto { $facet_name }, compreso ciò che è già nella pagina delle attività. l'anteprima dice quanti, al massimo, potrebbero spostarsi.
+journal.window.import.body.facet.apple.files.named = questo archivia tutto ciò che è in questa esportazione sotto { $facet_name }, compreso ciò che è già nella vista delle attività. l'anteprima indica quanti elementi, al massimo, potrebbero spostarsi.
 
-journal.window.import.body.facet.apple.no.means = se dici no, i nuovi allenamenti e il sonno non sono nella pagina delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+journal.window.import.body.facet.apple.no.means = se dici no, i nuovi allenamenti e il sonno non compaiono nella vista delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e la vista del corpo li mostrano comunque.
 
-journal.window.import.body.facet.apple.none.hint = i nuovi allenamenti e il sonno in questa importazione non sono nella pagina delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+journal.window.import.body.facet.apple.none.hint = i nuovi allenamenti e il sonno in questa importazione non compaiono nella vista delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e la vista del corpo li mostrano comunque.
 
 journal.window.import.body.facet.shared.answer.failed = non è stato possibile salvare la tua risposta. riprova.
 
@@ -1314,15 +1314,15 @@ journal.window.import.body.facet.shared.ask.named = archivia i tuoi allenamenti 
 
 journal.window.import.body.facet.shared.ask.unmute = la tua faccetta del corpo è silenziata. riattivala per i tuoi allenamenti?
 
-journal.window.import.body.facet.shared.files.named = questo archivia ogni allenamento di questo scaricamento sotto { $facet_name }, compresi quelli già nella pagina delle attività. l'anteprima dice quanti si sposterebbero.
+journal.window.import.body.facet.shared.files.named = questo archivia ogni allenamento di questo download sotto { $facet_name }, compresi quelli già nella vista delle attività. l'anteprima indica quanti si sposterebbero.
 
 journal.window.import.body.facet.shared.heading = faccetta
 
 journal.window.import.body.facet.shared.no = no
 
-journal.window.import.body.facet.shared.no.means = se dici no, i nuovi allenamenti non sono nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+journal.window.import.body.facet.shared.no.means = se dici no, i nuovi allenamenti non compaiono nella vista delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e la vista del corpo li mostrano comunque.
 
-journal.window.import.body.facet.shared.none.hint = i nuovi allenamenti in questa importazione non sono nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+journal.window.import.body.facet.shared.none.hint = i nuovi allenamenti in questa importazione non compaiono nella vista delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e la vista del corpo li mostrano comunque.
 
 journal.window.import.body.facet.shared.none.option = nessuna faccetta
 
@@ -1772,7 +1772,7 @@ journal.window.import.guide.apple.health.line11 = prima di importare
 
 journal.window.import.guide.apple.health.line13 = questa importazione legge allenamenti, sonno, tempo di consapevolezza, frequenza cardiaca e altre misurazioni, totali giornalieri come passi e distanza, e annotazioni come alimenti e sintomi. il resto viene escluso e il riepilogo indica i tipi di dati saltati. I dati importati restano nella cartella del diario e vengono copiati con essa. se usi il backup cifrato, sono inclusi. il file esportato non viene conservato dopo l'importazione.
 
-journal.window.import.guide.apple.health.line15 = se reimporti lo stesso file ritrovi solo ciò che hai eliminato. un'esportazione più recente aggiunge anche i dati nuovi. i giorni nascosti nella pagina del corpo restano nascosti.
+journal.window.import.guide.apple.health.line15 = se importi di nuovo la stessa esportazione ritrovi solo ciò che hai eliminato, e un'esportazione più recente aggiunge anche le novità. un giorno nascosto nella vista del corpo resta nascosto.
 
 journal.window.import.guide.apple.health.line3 = sul tuo iphone, apri l'app { $slot1 }
 
@@ -1989,9 +1989,9 @@ journal.window.import.history.archive.unavailable = { $quantity ->
 }
 
 journal.window.import.history.count.entries.unknown = { $import_quantity ->
-    [one] { $imports } importazione, —.
-    [many] { $imports } di importazioni, —.
-   *[other] { $imports } importazioni, —.
+    [one] { $imports } importazione, conteggio non disponibile.
+    [many] { $imports } di importazioni, conteggio non disponibile.
+   *[other] { $imports } importazioni, conteggio non disponibile.
 }
 
 journal.window.import.history.count.summary = { $import_quantity ->
@@ -2048,7 +2048,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = non è stato cancellato. riprova.
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = un giorno che nascondi nella pagina del corpo resta nascosto quando lo importi o lo sincronizzi di nuovo.
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = un giorno che nascondi nella vista del corpo resta nascosto quando lo importi o lo sincronizzi di nuovo.
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = non è stato spostato perché l'importazione è ancora in corso. riprova quando è finita.
 
@@ -2170,7 +2170,7 @@ journal.window.import.link.label.download.this.journal = scarica questo diario
 
 journal.window.import.link.label.import.another.source = importa un'altra fonte
 
-journal.window.import.link.label.see.it.in.the.body.app = vedilo nell'app del corpo →
+journal.window.import.link.label.see.it.in.the.body.app = vedilo nella vista del corpo →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = vedi l'ultima aggiunta dei tuoi dispositivi →
 
@@ -2323,9 +2323,9 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
 }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-    [one] dire sì può spostare fino a { $count } elemento già elencato nella pagina delle attività nella faccetta di questa importazione
-    [many] dire sì può spostare fino a { $count } di elementi già elencati nella pagina delle attività nella faccetta di questa importazione
-   *[other] dire sì può spostare fino a { $count } elementi già elencati nella pagina delle attività nella faccetta di questa importazione
+    [one] dire sì può spostare fino a { $count } voce già elencata nella vista delle attività nella faccetta di questa importazione
+    [many] dire sì può spostare fino a { $count } di voci già elencate nella vista delle attività nella faccetta di questa importazione
+   *[other] dire sì può spostare fino a { $count } voci già elencate nella vista delle attività nella faccetta di questa importazione
 }
 
 journal.window.import.preview.apple.nights = { $quantity ->
@@ -2405,9 +2405,9 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = servono circa { $needed } di spazio. ne hai { $free } disponibili
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-    [one] { $count } allenamento già elencato nella pagina delle attività si sposterebbe nella faccetta di questa importazione da { $sources }
-    [many] { $count } di allenamenti già elencati nella pagina delle attività si sposterebbero nella faccetta di questa importazione da { $sources }
-   *[other] { $count } allenamenti già elencati nella pagina delle attività si sposterebbero nella faccetta di questa importazione da { $sources }
+    [one] { $count } allenamento già elencato nella vista delle attività si sposterebbe nella faccetta di questa importazione da { $sources }
+    [many] { $count } di allenamenti già elencati nella vista delle attività si sposterebbero nella faccetta di questa importazione da { $sources }
+   *[other] { $count } allenamenti già elencati nella vista delle attività si sposterebbero nella faccetta di questa importazione da { $sources }
 }
 
 journal.window.import.progress.archive.left.out = { $quantity ->
@@ -2487,9 +2487,9 @@ journal.window.import.progress.repeat.image = importa un'altra immagine
 journal.window.import.progress.stage.saving = Salvataggio…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-    [one] { $count } trattenuto — { $health_link_start }rivedi in Stato{ $health_link_end }
-    [many] { $count } trattenuti — { $health_link_start }rivedi in Stato{ $health_link_end }
-   *[other] { $count } trattenuti — { $health_link_start }rivedi in Stato{ $health_link_end }
+    [one] { $count } trattenuto · { $health_link_start }rivedi in stato{ $health_link_end }
+    [many] { $count } trattenuti · { $health_link_start }rivedi in stato{ $health_link_end }
+   *[other] { $count } trattenuti · { $health_link_start }rivedi in stato{ $health_link_end }
 }
 
 journal.window.import.progress.thinking.ready =
@@ -3420,9 +3420,9 @@ journal.window.link.wrong.journal.detail = potrebbe essere per un altro diario, 
 journal.window.link.wrong.journal.heading = questo collegamento non si può aprire qui.
 
 journal.window.stored.body.summary.activities.no.facet = { $quantity ->
-    [one] 1 allenamento, una notte di sonno o una sessione di consapevolezza non compare nella pagina delle attività, perché quella parte del tuo diario non ha nessuna faccetta.
-    [many] { $count } di allenamenti, notti di sonno e sessioni di consapevolezza non compaiono nella pagina delle attività, perché quelle parti del tuo diario non hanno nessuna faccetta.
-   *[other] { $count } degli allenamenti, delle notti di sonno e delle sessioni di consapevolezza non compaiono nella pagina delle attività, perché quelle parti del tuo diario non hanno nessuna faccetta.
+    [one] 1 allenamento, una notte di sonno o una sessione di consapevolezza non compare nella vista delle attività, perché quella parte del tuo diario non ha nessuna faccetta.
+    [many] { $count } degli allenamenti, delle notti di sonno e delle sessioni di consapevolezza non compaiono nella vista delle attività, perché quelle parti del tuo diario non hanno nessuna faccetta.
+   *[other] { $count } degli allenamenti, delle notti di sonno e delle sessioni di consapevolezza non compaiono nella vista delle attività, perché quelle parti del tuo diario non hanno nessuna faccetta.
 }
 
 journal.window.stored.body.summary.activities.refreshed = { $quantity ->
@@ -3510,9 +3510,9 @@ journal.window.stored.body.summary.kept.facet = { $quantity ->
 journal.window.stored.body.summary.kept.unfiled = alcuni elementi precedenti sono rimasti senza una faccetta. solo un agente che può leggere tutto il tuo diario può leggerli.
 
 journal.window.stored.body.summary.listed.moved = { $quantity ->
-    [one] 1 voce già in elenco nella pagina delle attività si è spostata nella faccetta di questa importazione, da { $facets }.
-    [many] { $count } di voci già in elenco nella pagina delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
-   *[other] { $count } voci già in elenco nella pagina delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
+    [one] 1 voce già in elenco nella vista delle attività si è spostata nella faccetta di questa importazione, da { $facets }.
+    [many] { $count } di voci già in elenco nella vista delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
+   *[other] { $count } voci già in elenco nella vista delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
@@ -3705,11 +3705,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = non è ancora sta
 
 journal.window.stored.body.summary.strava.facet.chosen = hai scelto la faccetta { $facet } per questa importazione.
 
-journal.window.stored.body.summary.strava.facet.chosen.none = non hai scelto nessuna faccetta per questa importazione: un allenamento senza faccetta non è in elenco nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e l'app body lo mostrano ancora.
+journal.window.stored.body.summary.strava.facet.chosen.none = non hai scelto nessuna faccetta per questa importazione: un allenamento senza faccetta non è in elenco nella vista delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e la vista del corpo lo mostrano ancora.
 
 journal.window.stored.body.summary.strava.facet.default = i nuovi allenamenti sono archiviati sotto la faccetta { $facet }, quella che hai scelto per le importazioni da Strava.
 
-journal.window.stored.body.summary.strava.facet.unset = i nuovi allenamenti non hanno una faccetta, perché non ne è stata scelta una per questa importazione e non ne è impostata una per le importazioni da Strava, oppure quella impostata è disattivata o assente: un allenamento senza faccetta non è in elenco nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e l'app body lo mostrano ancora.
+journal.window.stored.body.summary.strava.facet.unset = i nuovi allenamenti non hanno una faccetta, perché non ne è stata scelta una per questa importazione e non ne è impostata una per le importazioni da Strava, oppure quella impostata è disattivata o assente: un allenamento senza faccetta non è in elenco nella vista delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e la vista del corpo lo mostrano ancora.
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
     [one] 1 allenamento è ora archiviato sotto { $facet }.
@@ -3732,15 +3732,15 @@ journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
-    [one] 1 allenamento è stato lasciato dov'era, perché è già in elenco nella pagina delle attività.
-    [many] { $count } di allenamenti sono stati lasciati dov'erano, perché sono già in elenco nella pagina delle attività.
-   *[other] { $count } allenamenti sono stati lasciati dov'erano, perché sono già in elenco nella pagina delle attività.
+    [one] 1 allenamento è stato lasciato dov'era, perché è già in elenco nella vista delle attività.
+    [many] { $count } di allenamenti sono stati lasciati dov'erano, perché sono già in elenco nella vista delle attività.
+   *[other] { $count } allenamenti sono stati lasciati dov'erano, perché sono già in elenco nella vista delle attività.
 }
 
 journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
-    [one] 1 allenamento è stato lasciato dov'era, perché non è stato possibile leggere ciò che è in elenco nella pagina delle attività nel suo giorno. il diario riproverà alla prossima importazione.
-    [many] { $count } di allenamenti sono stati lasciati dov'erano, perché non è stato possibile leggere ciò che è in elenco nella pagina delle attività nel loro giorno. il diario riproverà alla prossima importazione.
-   *[other] { $count } allenamenti sono stati lasciati dov'erano, perché non è stato possibile leggere ciò che è in elenco nella pagina delle attività nel loro giorno. il diario riproverà alla prossima importazione.
+    [one] 1 allenamento è stato lasciato dov'era, perché il tuo diario non ha potuto leggere ciò che è in elenco nella vista delle attività nel suo giorno. una nuova importazione riproverà.
+    [many] { $count } di allenamenti sono stati lasciati dov'erano, perché il tuo diario non ha potuto leggere ciò che è in elenco nella vista delle attività nel loro giorno. una nuova importazione riproverà.
+   *[other] { $count } allenamenti sono stati lasciati dov'erano, perché il tuo diario non ha potuto leggere ciò che è in elenco nella vista delle attività nel loro giorno. una nuova importazione riproverà.
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
@@ -3834,17 +3834,17 @@ journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
-    [one] 1 allenamento non ha una faccetta, quindi non è in elenco nella pagina delle attività.
-    [many] { $count } di allenamenti non hanno una faccetta, quindi non sono in elenco nella pagina delle attività.
-   *[other] { $count } allenamenti non hanno una faccetta, quindi non sono in elenco nella pagina delle attività.
+    [one] 1 allenamento non ha una faccetta, quindi non è in elenco nella vista delle attività.
+    [many] { $count } di allenamenti non hanno una faccetta, quindi non sono in elenco nella vista delle attività.
+   *[other] { $count } allenamenti non hanno una faccetta, quindi non sono in elenco nella vista delle attività.
 }
 
-journal.window.stored.body.summary.strava.records.refused = non è stato possibile mettere in elenco ogni allenamento nella pagina delle attività questa volta. il diario riproverà alla prossima importazione.
+journal.window.stored.body.summary.strava.records.refused = non è stato possibile mettere in elenco ogni allenamento nella vista delle attività questa volta. una nuova importazione riproverà.
 
 journal.window.stored.body.summary.strava.records.written = { $quantity ->
-    [one] 1 allenamento è in elenco per la prima volta nella pagina delle attività per il suo giorno.
-    [many] { $count } di allenamenti sono in elenco per la prima volta nella pagina delle attività per i loro giorni.
-   *[other] { $count } allenamenti sono in elenco per la prima volta nella pagina delle attività per i loro giorni.
+    [one] 1 allenamento è stato aggiunto all'elenco nella vista delle attività per il suo giorno.
+    [many] { $count } di allenamenti sono stati aggiunti all'elenco nella vista delle attività per i loro giorni.
+   *[other] { $count } allenamenti sono stati aggiunti all'elenco nella vista delle attività per i loro giorni.
 }
 
 journal.window.stored.body.summary.strava.replaced = { $quantity ->
@@ -4209,7 +4209,7 @@ journal.window.export.disambig.export = esportazione: uno ZIP portatile una tant
 
 journal.window.export.disambig.backup = backup: copie cifrate periodiche secondo una pianificazione. configura il backup o ripristina dalla pagina backup.
 
-journal.window.export.disambig.merge = unione: unisci giorni, entità, faccette e importazioni di un altro diario a questo senza cambiarne impostazioni e connessioni. inizia dalla pagina importa.
+journal.window.export.disambig.merge = unione: unisci giorni, entità, faccette e importazioni di un altro diario in questo senza cambiare impostazioni e connessioni di questo diario. inizia dalla vista delle importazioni.
 
 journal.window.export.measuring.initial = misurazione del diario…
 
@@ -4775,11 +4775,11 @@ journal.window.import.guide.apple.journal.line3 = su iphone o ipad, apri { $slot
 
 journal.window.import.guide.apple.journal.line4 = sul tuo mac, apri { $slot1 }, scegli { $slot2 } e salva la cartella { $slot3 }.
 
-journal.window.import.guide.apple.journal.line5 = comprimi la cartella { $slot1 } in .zip per caricarla qui, o scegli o rilascia la cartella nell'app di solstone su mac.
+journal.window.import.guide.apple.journal.line5 = comprimi la cartella { $slot1 } in un file .zip da caricare qui, oppure importa la cartella tramite l'app di solstone su iphone, ipad o mac.
 
 journal.window.import.guide.apple.journal.line7 = prima di importare
 
-journal.window.import.guide.apple.journal.line9 = questa importazione legge voci, spunti, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere foto HEIC, importa su un mac tramite l'app di solstone, che le converte in JPEG prima che entrino nel tuo diario. il caricamento diretto salta le foto HEIC e ti dice quante ne sono rimaste fuori.
+journal.window.import.guide.apple.journal.line9 = questa importazione legge i tuoi elementi, richieste, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere le foto HEIC, importa la cartella tramite l'app di solstone su iphone, ipad o mac, che le converte in JPEG prima che entrino nel tuo diario. caricare direttamente un .zip salta le foto HEIC e ti dice quante ne sono rimaste fuori.
 
 journal.window.import.guide.day.one.copy = conservando l'originale salvi l'intero file { $slot1 }, incluse le voci fuori dalle date scelte.
 
@@ -4806,9 +4806,9 @@ journal.window.import.keep.pick = scegli lo ZIP di Google Takeout
 journal.window.import.link.label.browse.by.kind = sfoglia per tipo
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-    [one] 1 foto HEIC è rimasta fuori. importa tramite l'app di solstone su un mac per includere le foto HEIC.
-    [many] { $count } di foto HEIC sono rimaste fuori. importa tramite l'app di solstone su un mac per includere le foto HEIC.
-   *[other] { $count } foto HEIC sono rimaste fuori. importa tramite l'app di solstone su un mac per includere le foto HEIC.
+    [one] 1 foto HEIC è rimasta fuori. importa la cartella tramite l'app di solstone su iphone, ipad o mac per includere le foto HEIC.
+    [many] { $count } di foto HEIC sono rimaste fuori. importa la cartella tramite l'app di solstone su iphone, ipad o mac per includere le foto HEIC.
+   *[other] { $count } foto HEIC sono rimaste fuori. importa la cartella tramite l'app di solstone su iphone, ipad o mac per includere le foto HEIC.
 }
 
 journal.window.import.scope.audio.video = audio o video

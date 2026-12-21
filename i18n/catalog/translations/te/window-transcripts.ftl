@@ -134,7 +134,7 @@ journal.window.health.action.this.work.is.still.held.after.checking.its.source =
 
 journal.window.health.action.unknown.reprocess.flavor = మళ్ళీ ప్రాసెస్ చేసే విధానం తెలియదు
 
-journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = మీరు గత రోజులను మాత్రమే మళ్ళీ ప్రాసెస్ చేయగలరు — ఈ రోజు, భవిష్యత్ రోజులు ఇంకా సిద్ధంగా లేవు.
+journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = మీరు గత రోజులను మాత్రమే మళ్ళీ ప్రాసెస్ చేయగలరు. ఈ రోజు, భవిష్యత్ రోజులు ఇంకా సిద్ధంగా లేవు.
 
 journal.window.health.action.your.request.is.saved.it.will.run.when.your = మీ అభ్యర్థన సేవ్ అయింది. మీ జర్నల్ బ్యాక్‌గ్రౌండ్ సేవ స్టార్ట్ అయినప్పుడు అది నడుస్తుంది.
 
@@ -378,7 +378,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = నెట్‌వర్క్‌లో నిర్వహించండి →
 
-journal.window.health.glance.devices.not.adding.recently = ఇటీవల డేటా చేర్చడం లేదు
+journal.window.health.glance.devices.not.adding.recently = శ్రద్ధ అవసరం
 
 journal.window.health.glance.devices.pair.pair.a.device = పరికరాన్ని పెయిరింగ్ చేయండి →
 
@@ -634,7 +634,7 @@ journal.window.health.integrity.finding.search.body.rebuild = మీ జర్�
 
 journal.window.health.integrity.finding.search.body.repeated.rebuild = పదేపదే మళ్ళీ బిల్డ్ చేయాల్సి వస్తే మీ జర్నల్ ఉన్న డ్రైవ్ పాడవుతూ ఉండవచ్చు లేదా మరో ప్రోగ్రామ్ అదే ఫోల్డర్‌ను సింక్ చేస్తూ ఉండవచ్చు. డ్రైవ్‌లో లోపాల కోసం సరిచూడండి. మీ జర్నల్ ఫోల్డర్ క్లౌడ్ సింక్ ఫోల్డర్ లోపల లేదని నిర్ధారించండి.
 
-journal.window.health.integrity.finding.search.queued = బ్యాక్‌గ్రౌండ్‌లో వెతుకులాటను మళ్ళీ బిల్డ్ చేస్తోంది. ఈ పేజీ నుండి వెళ్ళవచ్చు.
+journal.window.health.integrity.finding.search.queued = వెతుకులాట అప్‌డేట్ బ్యాక్‌గ్రౌండ్‌లో వరుసలో ఉంది. మీరు ఈ వ్యూ నుండి వెళ్ళవచ్చు.
 
 journal.window.health.integrity.finding.search.running = వెతుకులాట అప్‌డేట్ ఇప్పటికే నడుస్తోంది.
 
@@ -1499,9 +1499,9 @@ journal.window.health.vitals.services.active = { $quantity ->
     }
 
 journal.window.health.vitals.services.attention = { $quantity ->
-        [one] { $count } శ్రద్ధ కావాలి
-       *[other] { $count } శ్రద్ధ కావాలి
-    }
+    [one] { $count } అంశానికి శ్రద్ధ అవసరం
+   *[other] { $count } అంశాలకు శ్రద్ధ అవసరం
+}
 
 journal.window.health.vitals.services.retrying = { $quantity ->
         [one] { $count } మళ్ళీ ప్రయత్నిస్తోంది
@@ -3259,29 +3259,29 @@ journal.window.transcripts.also.at.this.time = ఈ సమయంలో కూడ�
 
 journal.window.transcripts.also.item = { $label }, { $span }
 
-journal.window.transcripts.analysis.analyzing.audio = ఆడియో కనబడింది · విశ్లేషిస్తోంది…
+journal.window.transcripts.analysis.analyzing.audio = ఆడియో · విశ్లేషిస్తోంది…
 
 journal.window.transcripts.analysis.analyzing.image = ఫోటోలు · విశ్లేషణ జరుగుతోంది…
 
-journal.window.transcripts.analysis.analyzing.other = { $modality } కనబడింది · విశ్లేషిస్తోంది…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · విశ్లేషిస్తోంది…
 
-journal.window.transcripts.analysis.analyzing.screen = స్క్రీన్ కనబడింది · విశ్లేషిస్తోంది…
+journal.window.transcripts.analysis.analyzing.screen = స్క్రీన్ · విశ్లేషిస్తోంది…
 
-journal.window.transcripts.analysis.failed.audio = ఆడియో కనబడింది · విశ్లేషణ విఫలమైంది
+journal.window.transcripts.analysis.failed.audio = ఆడియో · విశ్లేషణ విఫలమైంది
 
 journal.window.transcripts.analysis.failed.image = ఫోటోలు · విశ్లేషణ విఫలమైంది
 
-journal.window.transcripts.analysis.failed.other = { $modality } కనబడింది · విశ్లేషణ విఫలమైంది
+journal.window.transcripts.analysis.failed.other = { $modality } · విశ్లేషణ విఫలమైంది
 
-journal.window.transcripts.analysis.failed.screen = స్క్రీన్ కనబడింది · విశ్లేషణ విఫలమైంది
+journal.window.transcripts.analysis.failed.screen = స్క్రీన్ · విశ్లేషణ విఫలమైంది
 
-journal.window.transcripts.analysis.pending.audio = ఆడియో కనబడింది · విశ్లేషణ వేచి ఉంది
+journal.window.transcripts.analysis.pending.audio = ఆడియో · విశ్లేషణ వేచి ఉంది
 
 journal.window.transcripts.analysis.pending.image = ఫోటోలు · విశ్లేషణ వేచి ఉంది
 
-journal.window.transcripts.analysis.pending.other = { $modality } కనబడింది · విశ్లేషణ వేచి ఉంది
+journal.window.transcripts.analysis.pending.other = { $modality } · విశ్లేషణ వేచి ఉంది
 
-journal.window.transcripts.analysis.pending.screen = స్క్రీన్ కనబడింది · విశ్లేషణ వేచి ఉంది
+journal.window.transcripts.analysis.pending.screen = స్క్రీన్ · విశ్లేషణ వేచి ఉంది
 
 journal.window.transcripts.analysis.request.failed = విశ్లేషణ అభ్యర్థన విఫలమైంది
 
@@ -3505,7 +3505,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = ట్రాష్‌లో ఉన్న దాని అసలు మీడియా దానితో కలిసి తుడిచివేయబడుతుంది.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 దిగుమతి ఉంచిన ఫైల్ మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతి పేజీలో దిగుమతిని తొలగించండి.
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 దిగుమతి ఉంచిన ఫైల్ మీ జర్నల్‌లోనే ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతుల వ్యూలో దిగుమతిని తొలగించండి.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = అది వచ్చిన ఫైల్ మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతిని తొలగించండి.
 
@@ -3603,11 +3603,11 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
     }
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-        [one] { $imports } దిగుమతి ఉంచిన ఫైళ్లు మీ జర్నల్‌లో ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. వాటిని తీసివేయడానికి, దిగుమతి పేజీలో దిగుమతిని తొలగించండి.
-       *[other] { $imports } దిగుమతులు ఉంచిన ఫైళ్లు మీ జర్నల్‌లో ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా వాటి నుండి వస్తాయి. ఒకదాన్ని తీసివేయడానికి, దిగుమతి పేజీలో దాని దిగుమతిని తొలగించండి.
-    }
+    [one] { $imports } దిగుమతి ఉంచిన ఫైల్‌లు మీ జర్నల్‌లోనే ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. వాటిని తీసివేయడానికి, దిగుమతుల వ్యూలో దిగుమతిని తొలగించండి.
+   *[other] { $imports } దిగుమతులు ఉంచిన ఫైల్‌లు మీ జర్నల్‌లోనే ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా వాటి నుండి వస్తాయి. ఒకదాన్ని తీసివేయడానికి, దిగుమతుల వ్యూలో దాని దిగుమతిని తొలగించండి.
+}
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతి పేజీలో దాని దిగుమతిని తొలగించండి.
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } దిగుమతి మీ జర్నల్‌లోనే ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతుల వ్యూలో దాని దిగుమతిని తొలగించండి.
 
 journal.window.transcripts.consent.trash.media.size = ప్రస్తుత ముడి మీడియా పరిమాణం: { $media_size }
 
@@ -4239,9 +4239,9 @@ journal.window.transcripts.section.heading.location = లొకేషన్
 journal.window.transcripts.section.heading.transcripts = ట్రాన్స్క్రిప్ట్‌లు
 
 journal.window.transcripts.segment.range.entries = { $entries_quantity ->
-        [one] { $range } · { $entries } ఎంట్రీ
-       *[other] { $range } · { $entries } ఎంట్రీలు
-    }
+    [one] { $range } · { $entries } అంశం
+   *[other] { $range } · { $entries } అంశాలు
+}
 
 journal.window.transcripts.show.everything = అన్నీ
 
@@ -5190,3 +5190,19 @@ journal.window.transcripts.transaction.rows = లావాదేవీ వివ
 journal.window.transcripts.transaction.source = Lunch Money
 journal.window.transcripts.transaction.summary = రూపొందించిన సారాంశం
 journal.window.transcripts.transaction.waiting = మీ జర్నల్ ఇంకా ఈ లావాదేవీల సారాంశం తయారు చేయలేదు.
+
+journal.window.health.action.pause.backfill.save.failed = ప్రస్తుతం ఆ సెట్టింగ్‌ను సేవ్ చేయడం సాధ్యం కాలేదు.
+journal.window.health.glance.device.security = { $device } పరికరంలోని solstone యాప్‌కు భద్రతా అప్‌డేట్ అవసరం.
+journal.window.health.glance.devices.inspect = పరికరాన్ని పరిశీలించండి
+journal.window.health.glance.devices.security = { $quantity ->
+    [one] 1 పరికరంలోని solstone యాప్‌కు భద్రతా అప్‌డేట్ అవసరం: { $devices }.
+   *[other] { $count } పరికరాలలోని solstone యాప్‌కు భద్రతా అప్‌డేట్ అవసరం: { $devices }.
+}
+journal.window.health.status.not.adding = చేర్చడం లేదు
+journal.window.notifications.kind.security = భద్రత
+journal.window.transcripts.browse.entries.count = { $quantity ->
+    [one] { $count } ఎంట్రీ
+   *[other] { $count } ఎంట్రీలు
+}
+journal.window.transcripts.glow.delete.part.tapped = ట్యాప్ చేసిన నోట్‌లు
+journal.window.transcripts.glow.tapped.label = ట్యాప్ చేసినవి

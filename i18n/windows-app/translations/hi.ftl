@@ -378,8 +378,8 @@ journal.windows.signin.failed = साइन इन पर शुरू नह�
 
 journal.windows.size.bytes = { $quantity ->
     [one] { $quantity } बाइट
-    *[other] { $quantity } बाइट
-    }
+   *[other] { $quantity } बाइट
+}
 
 journal.windows.size.gb = { $value } GB
 
@@ -552,3 +552,24 @@ journal.windows.error.handoff.claimed = solstone ऐप में सेटअ�
 journal.windows.error.handoff.dismiss = ऐप सेटअप छोड़ा नहीं जा सका। सेटअप जाँचने के लिए जर्नल ऐप बंद करके फिर से खोलें।
 journal.windows.location.handoff.choice = जर्नल बदलने के लिए, solstone ऐप में सेटअप पूरा करें या वह चरण छोड़ें। बाद में "डिवाइस" में ऐप की जोड़ी बनाई जा सकती है।
 journal.windows.location.handoff.dismiss = ऐप सेटअप छोड़ें
+
+journal.windows.error.cli.run.failed = जर्नल कमांड चलाया नहीं जा सका। फिर कोशिश करें।
+journal.windows.error.folder.picker.failed = फ़ोल्डर चुनने की विंडो नहीं खुल सकी। फिर कोशिश करें।
+journal.windows.error.journal.unexpected = आपके जर्नल से अपेक्षित जवाब नहीं मिला। फिर कोशिश करें।
+journal.windows.error.setup.continuation.unreadable = ऐप के सेटअप की स्थिति जाँची नहीं जा सकी, इसलिए अभी जर्नल नहीं बदला जा सकता। फिर जाँचने के लिए जर्नल ऐप बंद करके फिर खोलें। अगर यह लॉक बना रहे, तो सहायता टीम से संपर्क करें।
+journal.windows.error.setup.start.failed = सेटअप शुरू नहीं हो सका। फिर कोशिश करें।
+journal.windows.error.shell.open.failed = वह फ़ोल्डर नहीं खुल सका।
+journal.windows.error.signin.open.failed = साइन-इन सूची नहीं खुल सकी। फिर कोशिश करें।
+journal.windows.error.signin.write.failed = साइन-इन सूची बदली नहीं जा सकी। फिर कोशिश करें।
+journal.windows.error.terminal.open.failed = टर्मिनल नहीं खुल सका। फिर कोशिश करें।
+journal.windows.error.window.open.generic = जर्नल ऐप अपनी विंडो नहीं खोल सका। जर्नल ऐप रीस्टार्ट करके फिर कोशिश करें।
+journal.windows.network.load.failed = यह नहीं जाँचा जा सका कि आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए खुला है या नहीं।
+journal.windows.setup.name.error.invalid = अपना नाम सामान्य टेक्स्ट में लिखें।
+journal.windows.setup.name.error.path = फ़ाइल पाथ नहीं, अपना नाम लिखें।
+journal.windows.setup.name.error.placeholder = कोई सामान्य लेबल नहीं, बल्कि वह नाम लिखें जिससे लोग आपको जानते हैं। आपका जर्नल इसका इस्तेमाल दूसरों से आपको अलग पहचानने के लिए करता है।
+journal.windows.setup.name.error.required = वह नाम लिखें जिसे आपका जर्नल इस्तेमाल करे।
+journal.windows.setup.name.help = आपका जर्नल इसका इस्तेमाल सार और बातचीत के टेक्स्ट में, और यह पहचानने के लिए करता है कि कौन-सी आवाज़ आपकी है। इसे सेटिंग्स में कभी भी बदला जा सकता है।
+journal.windows.setup.name.label = आपका नाम
+journal.windows.setup.name.placeholder = पहला नाम, या आपका प्रचलित नाम
+journal.windows.updates.action.failed = अपडेट की वह कार्रवाई पूरी नहीं हो सकी। फिर कोशिश करें।
+journal.windows.updates.prefs.save.failed = अपडेट सेटिंग्स सहेजी नहीं जा सकीं। अपनी ऐप सेटिंग्स फ़ाइल जाँचें और फिर कोशिश करें।

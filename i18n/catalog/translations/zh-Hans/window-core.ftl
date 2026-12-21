@@ -168,7 +168,7 @@ journal.setup.installer.timed.out = 安装程序准入超时
 
 journal.setup.installer.tree.not.reaped = 进程树未回收：{ $reason }; survivors={ $survivors }
 
-journal.setup.journal.aborted = 你已中止设置
+journal.setup.journal.aborted = 首次设置已停止
 
 journal.setup.journal.existing = { $setup }: 无法在非交互模式下继续 - { $path } 已包含 journal 数据。{ $line }设置不会自动认领已有的 journal。{ $paragraph }用其中之一重试：{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }改用交互模式：{ $indent }{ $verb }{ $paragraph }运行 { $explain } 以查看完整步骤列表。
 
@@ -675,11 +675,11 @@ journal.window.body.document.words.owner = 拥有者原话：{ $words }
 
 journal.window.body.document.words.source = 来源原话：{ $words }
 
-journal.window.body.empty.workouts.import = 这里还没有体能训练。从 Strava 下载文件，在{ $import_link_start }导入视图{ $import_link_end }导入你的体能训练。
+journal.window.body.empty.workouts.import = 这里还没有内容。在{ $import_link_start }导入视图{ $import_link_end }从 Strava 下载文件导入你的体能训练。
 
-journal.window.body.empty.workouts.import.resources = 如果你的 journal 在电脑上运行，你也可以在导入页导入 Apple Health 导出文件，或从那台电脑的命令行导入 Oura 数据。{ $docs_link_start }了解身体数据导入{ $docs_link_end }。
+journal.window.body.empty.workouts.import.resources = 如果你的 journal 运行在电脑上，你也可以在导入视图导入 Apple Health 导出文件，或从那台电脑的命令行导入 Oura 数据。{ $docs_link_start }了解身体数据导入{ $docs_link_end }。
 
-journal.window.body.empty.workouts.sources = 如果你的 journal 在电脑上运行，你也可以在导入视图里导入 Apple Health 导出文件，或在来源视图里连接 { $oura_link_start }Oura{ $oura_link_end } 或 { $garmin_link_start }Garmin{ $garmin_link_end }。
+journal.window.body.empty.workouts.sources = 如果你的 journal 运行在电脑上，你也可以在导入视图导入 Apple Health 导出文件，或在来源视图连接 { $oura_link_start }Oura{ $oura_link_end } 或 { $garmin_link_start }Garmin{ $garmin_link_end }。
 
 journal.window.body.error.day.detail = 无效的日期
 
@@ -707,7 +707,7 @@ journal.window.body.error.limit.minimum = 上限必须至少为 1
 
 journal.window.body.error.month.invalid = 无效的月份
 
-journal.window.body.error.unreadable = 身体应用无法读取你的 journal。
+journal.window.body.error.unreadable = 身体视图无法读取你的 journal。
 
 journal.window.body.error.window.bounds = 时间窗口需要有效的 from 和 to ISO 时间戳。
 
@@ -758,7 +758,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = 你隐藏了�
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = 它仍在你的 journal 里，而且你再次导入或同步时，它仍会保持隐藏。
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 搜索和活动页不会显示这些数据，已连接的智能体也无法访问。这个日期开始的夜间数据也会一并隐藏，包括午夜之后的部分。
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 搜索和活动视图不会显示它，已连接的智能体也无法访问它。这一天开始的夜间数据也会一并隐藏，包括午夜之后的部分。
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = 取消隐藏这一天
 
@@ -1490,7 +1490,7 @@ journal.window.dashboard.lock.forgot = 忘记 PIN？
 
 journal.window.dashboard.lock.heading = 你的 journal 仪表盘已锁定
 
-journal.window.dashboard.lock.import.hint = 解锁后会打开你的导入页面。
+journal.window.dashboard.lock.import.hint = 解锁后会打开你的导入视图。
 
 journal.window.dashboard.lock.memories = 你的记忆会留在你的 journal 中。
 
@@ -2360,8 +2360,8 @@ journal.window.home.status.device.quiet = { $device } · 已有 { $age } 未上�
 journal.window.home.status.device.turned.away = { $device } · 已拒收上传
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-       *[other] { $count } 台设备等待首次上传
-    }
+   *[other] { $count } 台设备尚未添加任何内容
+}
 
 journal.window.home.status.devices.none = 还没有已配对的设备。
 
@@ -3326,7 +3326,7 @@ journal.window.search.query.placeholder = 你想找什么？
 
 journal.window.search.query.submit = 搜索
 
-journal.window.search.response.agent.name = agent 参数只能填 talent 名称，不能加其他内容
+journal.window.search.response.agent.name = 智能体名称不能为空，也不能包含路径
 
 journal.window.search.response.date.format = { $field }{ $slot1 }必须是 { $slot2 }
 
@@ -3985,7 +3985,7 @@ journal.window.shared.status.pane.version.current.up.to.date = v{ $current_versi
 
 journal.window.shared.status.pane.version.package.repository.link = 从软件包安装。要通过你的系统的更新程序获取更新，添加 solstone 软件源：{ $repository_link }
 
-journal.window.shared.status.pane.version.unknown.up.to.date = v 未知 · 已是最新
+journal.window.shared.status.pane.version.unknown.up.to.date = 版本未知 · 已是最新
 
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }有可用更新（v{ $available_version }）{ $notice_end }
 
@@ -4175,7 +4175,7 @@ journal.window.shell.pin.error.invalid = 这项设置无法保存，因为有一
 
 journal.window.shell.pin.error.save = 无法保存你的设置。
 
-journal.window.shell.presentation.banner = 演示：按 Shift+P 退出
+journal.window.shell.presentation.banner = 正在演示 · 按 Shift+P 退出
 
 journal.window.shell.rail.group.keeps = 你的 journal
 
@@ -4209,7 +4209,7 @@ journal.window.shell.uptime = 运行时间：
 
 journal.window.shell.version = 版本
 
-journal.window.shell.version.unknown = v 未知
+journal.window.shell.version.unknown = 版本未知
 
 journal.window.shell.views = 视图
 
@@ -4487,7 +4487,7 @@ journal.window.year.copy.days.days = 天
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = 每一格是一天，颜色由你在下方选择的数量决定。
 
-journal.window.year.copy.days.lede.experiences = 每一格是一天，颜色对应该天的经历数量。选择一天，在经历中打开它。
+journal.window.year.copy.days.lede.experiences = 每一格是一天，颜色对应该天的经历数量。
 
 journal.window.year.copy.empty.action.see.your.sources = 查看你的来源
 
@@ -4756,3 +4756,19 @@ journal.window.view.atmosphere.source = 你的 journal 和公开的 Atmosphere �
 journal.window.view.memories.description = 你的 journal 中某天的照片、对话和地点
 journal.window.view.memories.label = 记忆
 journal.window.view.memories.source = 来自你的设备和导入内容
+
+journal.window.home.visible.text.say.something.next = 。说点什么，它就会出现在下一段里。
+journal.window.items.error.more = 无法加载更多项。重试。
+journal.window.search.glow.modality.tapped = 点选
+journal.window.shared.app.label.disable = 停用
+journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.notes = 备忘录
+journal.window.shared.import.item.source.day.one = Day One
+journal.window.shared.import.item.source.daylio = Daylio
+journal.window.shared.import.item.source.google.keep = Google Keep
+journal.window.shared.import.item.source.old.blogs = 旧博客
+journal.window.shared.status.pane.post.failed = 无法完成该操作。重试。
+journal.window.shared.status.pane.security.device.update.generic = { $device_name } 上的 solstone 应用缺少一项安全修复。
+journal.window.shared.status.pane.security.journal.update.generic = 你的 journal 缺少一项安全修复。
+journal.window.shared.status.pane.security.unnamed.device.update.generic = 你有一台设备上的 solstone 应用缺少一项安全修复。
+journal.window.year.days.scroll.earlier = 向左滚动查看更早的月份

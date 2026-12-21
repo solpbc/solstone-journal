@@ -1314,7 +1314,7 @@ journal.window.export.disambig.backup = बैकअप: तय समय पर
 
 journal.window.export.disambig.export = एक्सपोर्ट: इस जर्नल की एक बार बनाई जाने वाली पोर्टेबल ZIP, जिसमें सेटिंग्स और क्रेडेंशियल भी हैं।
 
-journal.window.export.disambig.merge = मिलाएँ: दूसरे जर्नल के दिन, पहचानी गई इकाइयाँ, पहलू और इंपोर्ट इस जर्नल में मिलाएँ। इस जर्नल की सेटिंग्स और कनेक्शन नहीं बदलते। इंपोर्ट पेज से शुरू करें।
+journal.window.export.disambig.merge = मिलाएँ: इस जर्नल की सेटिंग्स और कनेक्शन बदले बिना दूसरे जर्नल के दिन, पहचानी गई इकाइयाँ, पहलू और इंपोर्ट इस जर्नल में मिलाएँ। इंपोर्ट व्यू से शुरू करें।
 
 journal.window.export.disambig.summary = एक्सपोर्ट, बैकअप या मिलाना?
 
@@ -1630,7 +1630,7 @@ journal.window.handoff.spl.outcome.guidance.malformed = सेवा का ज�
 
 journal.window.handoff.spl.outcome.guidance.network.error = सेवा तक पहुँचा नहीं जा सका। नेटवर्क की पहुँच जाँचें और फिर कोशिश करें।
 
-journal.window.handoff.spl.outcome.guidance.pending = अनुरोध पूरा होने तक अनुमति वाला पेज खुला रखें।
+journal.window.handoff.spl.outcome.guidance.pending = अनुरोध पूरा होने तक मंज़ूरी वाला पेज खुला रखें।
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = यह जर्नल पहले से दूसरी पहचान से सेट अप है। इसे रीसेट करने के लिए सहायता टीम से संपर्क करें, फिर कोशिश करें।
 
@@ -1638,7 +1638,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = इस 
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = निजी नेटवर्क सेवा अभी उपलब्ध नहीं है। थोड़ी देर में फिर कोशिश करें।
 
-journal.window.handoff.spl.outcome.guidance.revoked = सहमति नहीं मिली। जब तैयार हों, चालू करने की नई प्रक्रिया शुरू करें।
+journal.window.handoff.spl.outcome.guidance.revoked = सहमति नहीं दी गई। तैयार होने पर नया सेटअप शुरू करें।
 
 journal.window.handoff.spl.private.link.already.enabled.detail = आपका निजी नेटवर्क पहले से चालू है
 
@@ -1684,11 +1684,11 @@ journal.window.import.body.facet.apple.ask.named = कसरत, नींद �
 
 journal.window.import.body.facet.apple.ask.unmute = शरीर का आपका पहलू म्यूट है। उसे अपनी कसरतों, नींद और शरीर के दूसरे डेटा के लिए फिर चालू करें?
 
-journal.window.import.body.facet.apple.files.named = इस एक्सपोर्ट का सारा डेटा { $facet_name } में रखा जाएगा, जिसमें गतिविधियाँ पेज पर पहले से दिख रहा डेटा भी शामिल है। प्रीव्यू में बताया गया है कि उसमें से ज़्यादा से ज़्यादा कितना डेटा दूसरी जगह जा सकता है।
+journal.window.import.body.facet.apple.files.named = इससे इस एक्सपोर्ट का सारा डेटा { $facet_name } में रखा जाएगा, जिसमें गतिविधियाँ व्यू पर पहले से दिख रहा डेटा भी शामिल है। प्रीव्यू बताता है कि उसमें से ज़्यादा से ज़्यादा कितना डेटा दूसरी जगह जा सकता है।
 
-journal.window.import.body.facet.apple.no.means = नहीं चुनने पर नई कसरतें और नींद गतिविधियाँ पेज पर नहीं दिखेंगी। सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट भी उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
+journal.window.import.body.facet.apple.no.means = नहीं चुनने पर नई कसरतें और नींद गतिविधियाँ व्यू पर नहीं दिखेंगी, और सिर्फ़ कुछ पहलुओं तक सीमित एजेंट उन्हें नहीं देख पाएँगे। खोज और शरीर व्यू में वे फिर भी दिखती हैं।
 
-journal.window.import.body.facet.apple.none.hint = इस इंपोर्ट की नई कसरतें और नींद गतिविधियाँ पेज पर नहीं दिखेंगी। सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट भी उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
+journal.window.import.body.facet.apple.none.hint = इस इंपोर्ट की नई कसरतें और नींद गतिविधियाँ व्यू पर नहीं दिखेंगी, और सिर्फ़ कुछ पहलुओं तक सीमित एजेंट उन्हें नहीं देख पाएँगे। खोज और शरीर व्यू में वे फिर भी दिखती हैं।
 
 journal.window.import.body.facet.shared.answer.failed = आपका जवाब सहेजा नहीं जा सका। फिर कोशिश करें।
 
@@ -1698,15 +1698,15 @@ journal.window.import.body.facet.shared.ask.named = कसरत आपके �
 
 journal.window.import.body.facet.shared.ask.unmute = शरीर का पहलू म्यूट है। कसरत के लिए म्यूट हटाएँ?
 
-journal.window.import.body.facet.shared.files.named = इस डाउनलोड की हर कसरत { $facet_name } में रखी जाएगी, जिसमें गतिविधियाँ पेज पर पहले से दिख रही कसरत भी शामिल है। प्रीव्यू में बताया गया है कि उनमें से कितनी दूसरी जगह जाएँगी।
+journal.window.import.body.facet.shared.files.named = इससे इस डाउनलोड की हर कसरत { $facet_name } में रखी जाएगी, जिसमें गतिविधियाँ व्यू पर पहले से दिख रही कसरत भी शामिल है। प्रीव्यू बताता है कि उनमें से कितनी दूसरी जगह जाएँगी।
 
 journal.window.import.body.facet.shared.heading = पहलू
 
 journal.window.import.body.facet.shared.no = नहीं
 
-journal.window.import.body.facet.shared.no.means = नहीं चुनने पर नई कसरतें गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे किसी व्यक्ति या चीज़ की पहचान नहीं होगी और सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
+journal.window.import.body.facet.shared.no.means = नहीं चुनने पर नई कसरतें गतिविधियाँ व्यू पर नहीं दिखेंगी, उनसे किसी व्यक्ति या चीज़ की पहचान नहीं होगी, और सिर्फ़ कुछ पहलुओं तक सीमित एजेंट उन्हें नहीं देख पाएँगे। खोज और शरीर व्यू में वे फिर भी दिखती हैं।
 
-journal.window.import.body.facet.shared.none.hint = इस इंपोर्ट की नई कसरतें गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे कोई व्यक्ति या चीज़ नहीं निकाली जाएगी, और सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
+journal.window.import.body.facet.shared.none.hint = इस इंपोर्ट की नई कसरतें गतिविधियाँ व्यू पर नहीं दिखेंगी, उनसे किसी व्यक्ति या चीज़ की पहचान नहीं होगी, और सिर्फ़ कुछ पहलुओं तक सीमित एजेंट उन्हें नहीं देख पाएँगे। खोज और शरीर व्यू में वे फिर भी दिखती हैं।
 
 journal.window.import.body.facet.shared.none.option = कोई पहलू नहीं
 
@@ -2323,7 +2323,7 @@ journal.window.import.guide.apple.health.line11 = इंपोर्ट कर�
 
 journal.window.import.guide.apple.health.line13 = यह इंपोर्ट कसरत, नींद, ध्यान का समय, हृदय गति और दूसरी रीडिंग, कदम या दूरी जैसे दिन के कुल और खाने या लक्षणों जैसी दर्ज प्रविष्टियाँ पढ़ता है। बाकी डेटा छोड़ दिया जाता है। सार में छूटे रिकॉर्ड के प्रकार दिखते हैं। पढ़ा गया डेटा जर्नल फ़ोल्डर में रहता है, इसलिए फ़ोल्डर की कॉपी के साथ जाता है। एन्क्रिप्टेड बैकअप इस्तेमाल करते हैं, तो उसमें भी यह डेटा शामिल है। इंपोर्ट के बाद एक्सपोर्ट फ़ाइल खुद नहीं रखी जाती।
 
-journal.window.import.guide.apple.health.line15 = वही एक्सपोर्ट फिर इंपोर्ट करने से सिर्फ़ मिटाया हुआ डेटा वापस आता है। नए एक्सपोर्ट से नया डेटा भी जुड़ता है। शरीर पेज पर छिपाया गया दिन छिपा रहता है।
+journal.window.import.guide.apple.health.line15 = वही एक्सपोर्ट फिर इंपोर्ट करने से सिर्फ़ वही वापस आता है जिसे आपने मिटाया था, और नए एक्सपोर्ट से नया डेटा भी जुड़ता है। शरीर व्यू पर छिपाया गया दिन छिपा रहता है।
 
 journal.window.import.guide.apple.health.line3 = अपने iPhone पर { $slot1 } ऐप खोलें
 
@@ -2345,11 +2345,11 @@ journal.window.import.guide.apple.journal.line3 = अपने iPhone या iPa
 
 journal.window.import.guide.apple.journal.line4 = अपने Mac पर { $slot1 } खोलें, { $slot2 } चुनें और { $slot3 } फ़ोल्डर सहेजें।
 
-journal.window.import.guide.apple.journal.line5 = यहाँ अपलोड करने के लिए { $slot1 } फ़ोल्डर को .zip में कंप्रेस करें, या Mac पर solstone ऐप में फ़ोल्डर चुनें या छोड़ें।
+journal.window.import.guide.apple.journal.line5 = यहाँ अपलोड करने के लिए { $slot1 } फ़ोल्डर को .zip में कंप्रेस करें, या अपने iPhone, iPad या Mac पर solstone ऐप से फ़ोल्डर इंपोर्ट करें।
 
 journal.window.import.guide.apple.journal.line7 = इंपोर्ट करने से पहले
 
-journal.window.import.guide.apple.journal.line9 = यह इंपोर्ट आपकी प्रविष्टियाँ, प्रॉम्प्ट, मूड, जगहें, कसरत कार्ड, फ़ोटो और वॉइस रिकॉर्डिंग पढ़ता है। वॉइस रिकॉर्डिंग बैकग्राउंड में टेक्स्ट में बदली जाती हैं। HEIC फ़ोटो शामिल करने के लिए Mac पर solstone ऐप से इंपोर्ट करें, जो उन्हें जर्नल में जाने से पहले JPEG में बदलता है। सीधे अपलोड करने पर HEIC फ़ोटो छूट जाती हैं और यह बताया जाता है कि कितनी फ़ोटो छूट गईं।
+journal.window.import.guide.apple.journal.line9 = यह इंपोर्ट आपकी प्रविष्टियाँ, प्रॉम्प्ट, मूड, जगहें, कसरत कार्ड, फ़ोटो और आवाज़ की रिकॉर्डिंग पढ़ता है। आवाज़ की रिकॉर्डिंग बैकग्राउंड में टेक्स्ट में बदली जाती हैं। HEIC फ़ोटो शामिल करने के लिए अपने iPhone, iPad या Mac पर solstone ऐप से फ़ोल्डर इंपोर्ट करें, जो उन्हें आपके जर्नल में जाने से पहले JPEG में बदलता है। सीधे .zip अपलोड करने पर HEIC फ़ोटो छूट जाती हैं और यह बताया जाता है कि कितनी फ़ोटो शामिल नहीं की गईं।
 
 journal.window.import.guide.chatgpt.line1 = अपना { $slot1 } इतिहास एक्सपोर्ट करें
 
@@ -2574,9 +2574,9 @@ journal.window.import.history.archive.unavailable = { $quantity ->
     }
 
 journal.window.import.history.count.entries.unknown = { $import_quantity ->
-    [one] { $imports } इंपोर्ट, —।
-   *[other] { $imports } इंपोर्ट, —।
-    }
+    [one] { $imports } इंपोर्ट, संख्या उपलब्ध नहीं।
+   *[other] { $imports } इंपोर्ट, संख्या उपलब्ध नहीं।
+}
 
 journal.window.import.history.count.summary = { $import_quantity ->
     [one] { $entry_quantity ->
@@ -2618,7 +2618,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = इसे नहीं मिटाया गया। फिर कोशिश करें।
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = शरीर पेज पर छिपाया गया दिन उसे फिर इंपोर्ट या सिंक करने पर छिपा रहता है।
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = शरीर व्यू पर छिपाया गया दिन उसे फिर इंपोर्ट या सिंक करने पर छिपा रहता है।
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = इसे ट्रैश में नहीं भेजा गया क्योंकि इसका इंपोर्ट जारी है। इंपोर्ट पूरा होने पर फिर कोशिश करें।
 
@@ -2767,7 +2767,7 @@ journal.window.import.link.label.import.another.source = दूसरा डे�
 
 journal.window.import.link.label.open.export = एक्सपोर्ट खोलें
 
-journal.window.import.link.label.see.it.in.the.body.app = शरीर ऐप में देखें →
+journal.window.import.link.label.see.it.in.the.body.app = शरीर व्यू में देखें →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = देखें कि डिवाइसों ने आखिरी बार कब कुछ जोड़ा →
 
@@ -2913,9 +2913,9 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-    [one] हाँ चुनने पर गतिविधियाँ पेज पर पहले से मौजूद ज़्यादा से ज़्यादा { $count } आइटम इस इंपोर्ट के पहलू में जा सकता है
-   *[other] हाँ चुनने पर गतिविधियाँ पेज पर पहले से मौजूद ज़्यादा से ज़्यादा { $count } आइटम इस इंपोर्ट के पहलू में जा सकते हैं
-    }
+    [one] हाँ चुनने पर गतिविधियाँ व्यू पर पहले से मौजूद ज़्यादा से ज़्यादा { $count } रिकॉर्ड इस इंपोर्ट के पहलू में जा सकता है
+   *[other] हाँ चुनने पर गतिविधियाँ व्यू पर पहले से मौजूद ज़्यादा से ज़्यादा { $count } रिकॉर्ड इस इंपोर्ट के पहलू में जा सकते हैं
+}
 
 journal.window.import.preview.apple.nights = { $quantity ->
     [one] नींद के चरणों को जोड़कर बनी { $count } रात
@@ -2982,9 +2982,9 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = लगभग { $needed } जगह खाली चाहिए और { $free } खाली है
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-    [one] गतिविधियाँ पेज पर पहले से मौजूद { $count } कसरत { $sources } से इस इंपोर्ट के पहलू में जाएगी
-   *[other] गतिविधियाँ पेज पर पहले से मौजूद { $count } कसरतें { $sources } से इस इंपोर्ट के पहलू में जाएँगी
-    }
+    [one] गतिविधियाँ व्यू पर पहले से मौजूद { $count } कसरत { $sources } से इस इंपोर्ट के पहलू में जाएगी
+   *[other] गतिविधियाँ व्यू पर पहले से मौजूद { $count } कसरतें { $sources } से इस इंपोर्ट के पहलू में जाएँगी
+}
 
 journal.window.import.progress.archive.left.out = { $quantity ->
     [one] शामिल नहीं: { $count }
@@ -3053,9 +3053,9 @@ journal.window.import.progress.repeat.image = दूसरी इमेज इ�
 journal.window.import.progress.stage.saving = सहेजा जा रहा है…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-    [one] रुके हैं: { $count } — { $health_link_start }सिस्टम की स्थिति में समीक्षा करें{ $health_link_end }
-   *[other] रुके हैं: { $count } — { $health_link_start }सिस्टम की स्थिति में समीक्षा करें{ $health_link_end }
-    }
+    [one] रोके गए: { $count } · { $health_link_start }स्थिति में समीक्षा करें{ $health_link_end }
+   *[other] रोके गए: { $count } · { $health_link_start }स्थिति में समीक्षा करें{ $health_link_end }
+}
 
 journal.window.import.progress.thinking.held.status = { $quantity ->
     [one] रुके हैं: { $count } · { $health_link_start }स्थिति में समीक्षा करें{ $health_link_end }
@@ -3247,11 +3247,10 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = इस इंपोर्ट के लिए लगभग{ $slot1 }{ $need }{ $slot2 }जगह खाली चाहिए। सिस्टम के मुताबिक डिस्क पर{ $slot3 }{ $free }{ $slot4 }खाली है। लगभग{ $slot5 }{ $difference } जगह खाली करें, फिर इंपोर्ट शुरू करें।
 
-journal.window.import.response.apple.journal.heic.skipped =
-    { $quantity ->
-        [one] { $count } HEIC फ़ोटो छूट गई। HEIC फ़ोटो शामिल करने के लिए Mac पर solstone ऐप से इंपोर्ट करें।
-       *[other] { $count } HEIC फ़ोटो छूट गईं। HEIC फ़ोटो शामिल करने के लिए Mac पर solstone ऐप से इंपोर्ट करें।
-    }
+journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
+    [one] { $count } HEIC फ़ोटो शामिल नहीं हुई। HEIC फ़ोटो शामिल करने के लिए अपने iPhone, iPad या Mac पर solstone ऐप से फ़ोल्डर इंपोर्ट करें।
+   *[other] { $count } HEIC फ़ोटो शामिल नहीं हुईं। HEIC फ़ोटो शामिल करने के लिए अपने iPhone, iPad या Mac पर solstone ऐप से फ़ोल्डर इंपोर्ट करें।
+}
 
 journal.window.import.response.error.a.required.field.is.missing = एक ज़रूरी फ़ील्ड मौजूद नहीं है।
 
@@ -4064,11 +4063,10 @@ journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index }
 
 journal.window.stored.attachment.entry.numbered.video = { $title } (वीडियो { $index })
 
-journal.window.stored.body.summary.activities.no.facet =
-    { $quantity ->
-        [one] 1 कसरत, नींद वाली रात या ध्यान का सत्र गतिविधियाँ पेज पर नहीं दिखता, क्योंकि आपके जर्नल के उस हिस्से का कोई पहलू नहीं है।
-       *[other] गतिविधियाँ पेज पर कसरतों, नींद वाली रातों और ध्यान के सत्रों में से { $count } नहीं दिखते, क्योंकि आपके जर्नल के उन हिस्सों का कोई पहलू नहीं है।
-    }
+journal.window.stored.body.summary.activities.no.facet = { $quantity ->
+    [one] { $count } कसरत, नींद वाली रात या ध्यान का अभ्यास गतिविधियाँ व्यू पर नहीं दिखता, क्योंकि आपके जर्नल के उस हिस्से का कोई पहलू नहीं है।
+   *[other] कसरतों, नींद वाली रातों और ध्यान के अभ्यासों में से { $count } गतिविधियाँ व्यू पर नहीं दिखते, क्योंकि आपके जर्नल के उन हिस्सों का कोई पहलू नहीं है।
+}
 
 journal.window.stored.body.summary.activities.refreshed =
     { $quantity ->
@@ -4149,9 +4147,9 @@ journal.window.stored.body.summary.kept.facet = { $quantity ->
 journal.window.stored.body.summary.kept.unfiled = कुछ पुरानी प्रविष्टियाँ बिना पहलू के रहीं। सिर्फ़ वही एजेंट उन्हें पढ़ सकता है जिसे पूरे जर्नल की पहुँच है।
 
 journal.window.stored.body.summary.listed.moved = { $quantity ->
-    [one] गतिविधियाँ पेज पर पहले से मौजूद 1 आइटम { $facets } से इस इंपोर्ट के पहलू में गया।
-   *[other] गतिविधियाँ पेज पर पहले से मौजूद { $count } आइटम { $facets } से इस इंपोर्ट के पहलू में गए।
-    }
+    [one] गतिविधियाँ व्यू पर पहले से मौजूद { $count } रिकॉर्ड { $facets } से इस इंपोर्ट के पहलू में चला गया।
+   *[other] गतिविधियाँ व्यू पर पहले से मौजूद { $count } रिकॉर्ड { $facets } से इस इंपोर्ट के पहलू में चले गए।
+}
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
     [one] पहले से सूची में मौजूद कुछ भी नहीं बदला। 1 आइटम दूसरी जगह जाता, लेकिन आपको कोई आइटम दिखाया नहीं गया था।
@@ -4327,11 +4325,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = कुछ पु�
 
 journal.window.stored.body.summary.strava.facet.chosen = आपने इस इंपोर्ट के लिए { $facet } पहलू चुना।
 
-journal.window.stored.body.summary.strava.facet.chosen.none = आपने इस इंपोर्ट के लिए कोई पहलू नहीं चुना। बिना पहलू की कसरत गतिविधियाँ पेज पर नहीं दिखती, उससे कोई व्यक्ति या चीज़ नहीं निकाली जाती, और कुछ पहलुओं तक सीमित एजेंट उसे नहीं देख पाते। वह खोज और शरीर ऐप में फिर भी दिखती है।
+journal.window.stored.body.summary.strava.facet.chosen.none = आपने इस इंपोर्ट के लिए कोई पहलू नहीं चुना: बिना पहलू की कसरत गतिविधियाँ व्यू पर नहीं दिखती, उससे किसी व्यक्ति या चीज़ की पहचान नहीं होती, और कुछ पहलुओं तक सीमित एजेंट उसे नहीं देख पाते। खोज और शरीर व्यू में वह फिर भी दिखती है।
 
 journal.window.stored.body.summary.strava.facet.default = नई कसरतें { $facet } पहलू में रखी गई हैं, जिसे आपने Strava इंपोर्ट के लिए चुना था।
 
-journal.window.stored.body.summary.strava.facet.unset = नई कसरतों का कोई पहलू नहीं है। इस इंपोर्ट के लिए कोई पहलू नहीं चुना गया और Strava इंपोर्ट के लिए कोई पहलू तय नहीं है, या तय पहलू म्यूट है या मौजूद नहीं है। बिना पहलू की कसरत गतिविधियाँ पेज पर नहीं दिखती, उससे कोई व्यक्ति या चीज़ नहीं निकाली जाती, और कुछ पहलुओं तक सीमित एजेंट उसे नहीं देख पाते। वह खोज और शरीर ऐप में फिर भी दिखती है।
+journal.window.stored.body.summary.strava.facet.unset = नई कसरतों का कोई पहलू नहीं है, क्योंकि इस इंपोर्ट के लिए कोई पहलू नहीं चुना गया और Strava इंपोर्ट के लिए कोई पहलू तय नहीं है, या जो तय है वह म्यूट है या मौजूद नहीं है: बिना पहलू की कसरत गतिविधियाँ व्यू पर नहीं दिखती, उससे किसी व्यक्ति या चीज़ की पहचान नहीं होती, और कुछ पहलुओं तक सीमित एजेंट उसे नहीं देख पाते। खोज और शरीर व्यू में वह फिर भी दिखती है।
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
     [one] 1 कसरत अब { $facet } में रखी गई है।
@@ -4352,14 +4350,14 @@ journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
     }
 
 journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
-    [one] 1 कसरत जहाँ थी वहीं रही, क्योंकि वह गतिविधियाँ पेज पर पहले से दिखती है।
-   *[other] { $count } कसरतें जहाँ थीं वहीं रहीं, क्योंकि वे गतिविधियाँ पेज पर पहले से दिखती हैं।
-    }
+    [one] { $count } कसरत जहाँ थी वहीं रही, क्योंकि वह गतिविधियाँ व्यू पर पहले से दिखती है।
+   *[other] { $count } कसरतें जहाँ थीं वहीं रहीं, क्योंकि वे गतिविधियाँ व्यू पर पहले से दिखती हैं।
+}
 
 journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
-    [one] 1 कसरत जहाँ थी वहीं रही, क्योंकि जर्नल उसके दिन के गतिविधियाँ पेज की सूची नहीं पढ़ सका। फिर इंपोर्ट करने पर दोबारा कोशिश होगी।
-   *[other] { $count } कसरतें जहाँ थीं वहीं रहीं, क्योंकि जर्नल उनके दिन के गतिविधियाँ पेज की सूची नहीं पढ़ सका। फिर इंपोर्ट करने पर दोबारा कोशिश होगी।
-    }
+    [one] { $count } कसरत जहाँ थी वहीं रही, क्योंकि आपका जर्नल उसके दिन के गतिविधियाँ व्यू की सूची नहीं पढ़ सका। दोबारा इंपोर्ट करने पर फिर कोशिश होगी।
+   *[other] { $count } कसरतें जहाँ थीं वहीं रहीं, क्योंकि आपका जर्नल उनके दिन के गतिविधियाँ व्यू की सूची नहीं पढ़ सका। दोबारा इंपोर्ट करने पर फिर कोशिश होगी।
+}
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
     [one] 1 कसरत { $facets } से इस इंपोर्ट के पहलू में गई।
@@ -4438,16 +4436,16 @@ journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
     }
 
 journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
-    [one] 1 कसरत का कोई पहलू नहीं है, इसलिए वह गतिविधियाँ पेज पर नहीं दिखती।
-   *[other] { $count } कसरतों का कोई पहलू नहीं है, इसलिए वे गतिविधियाँ पेज पर नहीं दिखतीं।
-    }
+    [one] { $count } कसरत का कोई पहलू नहीं है, इसलिए वह गतिविधियाँ व्यू पर नहीं दिखती।
+   *[other] { $count } कसरतों का कोई पहलू नहीं है, इसलिए वे गतिविधियाँ व्यू पर नहीं दिखतीं।
+}
 
-journal.window.stored.body.summary.strava.records.refused = इस बार सभी कसरतें गतिविधियाँ पेज पर नहीं दिखाई जा सकीं। फिर इंपोर्ट करने पर दोबारा कोशिश होगी।
+journal.window.stored.body.summary.strava.records.refused = इस बार सभी कसरतें गतिविधियाँ व्यू पर नहीं दिखाई जा सकीं। दोबारा इंपोर्ट करने पर फिर कोशिश होगी।
 
 journal.window.stored.body.summary.strava.records.written = { $quantity ->
-    [one] 1 कसरत अब अपने दिन के गतिविधियाँ पेज पर दिखती है।
-   *[other] { $count } कसरतें अब अपने दिनों के गतिविधियाँ पेज पर दिखती हैं।
-    }
+    [one] { $count } कसरत अब अपने दिन के गतिविधियाँ व्यू पर दिखती है।
+   *[other] { $count } कसरतें अब अपने दिनों के गतिविधियाँ व्यू पर दिखती हैं।
+}
 
 journal.window.stored.body.summary.strava.replaced = { $quantity ->
     [one] 1 कसरत फिर सही समय पर रखी गई। जर्नल के पुराने वर्शन ने उसे गलत समय पर रखा था।

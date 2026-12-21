@@ -48,21 +48,21 @@ journal.window.agents.activity.reason.index.unreadable = non è stato possibile 
 
 journal.window.agents.activity.reason.invalid.arguments = gli argomenti della richiesta non erano validi per questo strumento
 
-journal.window.agents.activity.reason.missing.activity.source = questa connessione non ha nessuna di queste categorie: trascrizioni, messaggi, testo dello schermo, corpo, note, documenti e foto
+journal.window.agents.activity.reason.missing.activity.source = questa connessione non ha la categoria transazioni, trascrizioni, social media, messaggi, glow, testo dello schermo, corpo, note, documenti o foto
 
 journal.window.agents.activity.reason.missing.entities = questa connessione non ha la categoria entità
 
-journal.window.agents.activity.reason.missing.facets = questa connessione non ha la categoria faccette
+journal.window.agents.activity.reason.missing.facets = questa connessione non ha la categoria riepiloghi
 
-journal.window.agents.activity.reason.missing.search = questa connessione non ha nessuna di queste categorie: trascrizioni, messaggi, testo dello schermo, corpo, faccette, note, documenti, calendario, luoghi e foto
+journal.window.agents.activity.reason.missing.search = questa connessione non ha la categoria ricordi condivisi, trascrizioni, social media, messaggi, glow, transazioni, casa, testo dello schermo, corpo, riepiloghi, note, documenti, calendario, luoghi o foto
 
-journal.window.agents.activity.reason.missing.segment = questa connessione non ha la categoria screenshot o trascrizioni o messaggi o corpo o note o documenti o calendario o foto
+journal.window.agents.activity.reason.missing.segment = questa connessione non ha la categoria screenshot, trascrizioni, social media, messaggi, glow, transazioni, casa, corpo, note, documenti, calendario o foto
 
-journal.window.agents.activity.reason.missing.suggestion = questa connessione non ha la categoria faccette o entità o trascrizioni o corpo
+journal.window.agents.activity.reason.missing.suggestion = questa connessione non ha la categoria riepiloghi, entità, trascrizioni o corpo
 
 journal.window.agents.activity.reason.missing.transcripts = questa connessione non ha la categoria trascrizioni
 
-journal.window.agents.activity.reason.missing.week = questa connessione non ha la categoria trascrizioni e faccette
+journal.window.agents.activity.reason.missing.week = questa connessione non ha la categoria trascrizioni e riepiloghi
 
 journal.window.agents.activity.reason.no.read = questa connessione non ha il permesso di lettura
 
@@ -82,7 +82,7 @@ journal.window.agents.activity.reason.paused = era in pausa, quindi niente è st
 
 journal.window.agents.activity.reason.permission.changed = il permesso di questa connessione è cambiato mentre la risposta veniva preparata
 
-journal.window.agents.activity.reason.person.or.activity = filtrare per persona o attività richiede il permesso delle faccette
+journal.window.agents.activity.reason.person.or.activity = filtrare per persona o attività richiede il permesso per i riepiloghi
 
 journal.window.agents.activity.reason.read.body = questa connessione non ha il permesso di leggere il corpo
 
@@ -2495,9 +2495,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = endpoint salvato, m
 
 journal.window.thinking.error.confidential.platform = l'elaborazione confidenziale non è ancora disponibile dove vive il tuo diario.
 
-journal.window.thinking.error.generic = qualcosa è andato storto - riprova e, se persiste, controlla il pannello dello stato
+journal.window.thinking.error.generic = qualcosa è andato storto. riprova e, se continua a succedere, controlla lo stato del diario.
 
-journal.window.thinking.error.save = non è stato possibile salvare quelle impostazioni. riprova e, se continua a succedere, controlla il pannello dello stato.
+journal.window.thinking.error.save = non è stato possibile salvare quelle impostazioni. riprova e, se continua a succedere, controlla lo stato del diario.
 
 journal.window.thinking.error.the.pace.read.stopped.before.it.finished = la lettura del ritmo si è interrotta
 
@@ -3133,9 +3133,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = scegli prima quale modello usare con la tua chiave.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = non è stato possibile disattivare l'elaborazione confidenziale. riprova, e se continua a succedere, controlla il pannello dello stato.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = non è stato possibile disattivare l'elaborazione confidenziale. riprova e, se continua a succedere, controlla lo stato del diario.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = non è stato possibile attivare l'elaborazione confidenziale. riprova, e se continua a succedere, controlla il pannello dello stato.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = non è stato possibile attivare l'elaborazione confidenziale. riprova e, se continua a succedere, controlla lo stato del diario.
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = l'elaborazione confidenziale si sta già attivando. finisci di attivarla nel portale dei servizi.
 
@@ -3173,9 +3173,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = il valore non deve essere vuoto
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = la modifica è stata salvata, ma il tuo diario non ha potuto confermarla nel registro. controlla il pannello dello stato.
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = la modifica è stata salvata, ma il tuo diario non ha potuto confermare la voce nel registro. controlla lo stato del diario.
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = non è stato possibile controllare la tua chiave. riprova, e se continua a succedere, controlla il pannello dello stato.
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = non è stato possibile controllare la tua chiave. riprova e, se continua a succedere, controlla lo stato del diario.
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = le tue impostazioni sono occupate. riprova.
 
@@ -4020,3 +4020,15 @@ journal.window.agents.permission.kind.transaction.rows.label = righe grezze dell
 journal.window.thinking.keys.worked.date = la tua chiave { $provider_name } ha funzionato il { $checked_at }
 journal.window.thinking.keys.worked.undated = la tua chiave { $provider_name } ha funzionato all'ultimo controllo. la data è sconosciuta.
 journal.window.thinking.runs.answer.truncated = il modello ha raggiunto il suo limite prima di terminare la risposta.
+
+journal.window.agents.activity.outcome.refused = rifiutato
+journal.window.agents.activity.outcome.served = servito
+journal.window.agents.activity.outcome.stored = salvato
+journal.window.stats.day.state.unknown = stato non disponibile
+journal.window.stats.reprocess.saved = richiesta salvata.
+journal.window.stats.reprocess.unconfirmed = non è stato possibile confermare questa richiesta. riprova.
+journal.window.stats.tokens.rollup.peak = { $quantity ->
+    [one] picco: { $count } token
+    [many] picco: { $count } di token
+   *[other] picco: { $count } token
+}

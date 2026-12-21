@@ -1191,13 +1191,13 @@ journal.window.entities.list.select.all.count = { $total_quantity ->
 journal.window.entities.list.selected.count = { $selected_quantity ->
     [one] { $total_quantity ->
         [one] { $total }
-        *[other] { $total }
-        } में से { $selected } चुने गए
-    *[other] { $total_quantity ->
+       *[other] { $total }
+    } में से { $selected } चुने गए
+   *[other] { $total_quantity ->
         [one] { $total }
-        *[other] { $total }
-        } में से { $selected } चुने गए
-    }
+       *[other] { $total }
+    } में से { $selected } चुने गए
+}
 
 journal.window.entities.list.sort.name = नाम से
 
@@ -2019,7 +2019,7 @@ journal.window.entities.visible.text.unhide = फिर दिखाएँ
 
 journal.window.entities.visible.text.unhiding = फिर दिखाया जा रहा है…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = जिन्हें नहीं चुना, वे वैसे ही रहेंगे।
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = जो चुने नहीं गए, वे वैसे ही रहेंगे।
 
 journal.window.entities.visible.text.worth.a.look = एक नज़र डालें
 
@@ -2529,7 +2529,7 @@ journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to =
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = solstone कमांड से फिर दिखाया गया
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = बॉडी पेज पर दिन फिर दिखाएँ
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = शरीर व्यू पर दिन फिर दिखाएँ
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = किस पर आधारित है
 
@@ -3186,9 +3186,9 @@ journal.window.facets.experiences.create.error = यह अनुभव नह�
 journal.window.facets.experiences.create.facet = पहलू
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
-    [one] { $source } से { $count } गतिविधियाँ, { $start } से { $end } तक
-    *[other] { $source } से { $count } गतिविधियाँ, { $start } से { $end } तक
-    }
+    [one] { $source } से { $count } गतिविधि, { $start } से { $end } तक
+   *[other] { $source } से { $count } गतिविधियाँ, { $start } से { $end } तक
+}
 
 journal.window.facets.experiences.create.heading = नया अनुभव
 
@@ -5186,3 +5186,19 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
    *[other] { $candidate_name } के रूप में { $resolved } चुनाव सहेजे गए।
 }
 journal.window.facets.curation.set.aside.subtitle = अपने आप निपटाए या अलग रखे गए; ऊपर की संख्या में शामिल नहीं।
+
+journal.window.entities.connections.showing.count = { $shown_quantity ->
+    [one] { $total_quantity ->
+        [one] { $total }
+       *[other] { $total }
+    } में से { $shown } दिख रहा है
+   *[other] { $total_quantity ->
+        [one] { $total }
+       *[other] { $total }
+    } में से { $shown } दिख रहे हैं
+}
+journal.window.entities.list.select.page.count = { $total_quantity ->
+    [one] इस पेज के सभी { $total } चुनें
+   *[other] इस पेज के सभी { $total } चुनें
+}
+journal.window.facets.experiences.people.signin.required = किसी को लिंक करने या कोई ग्रुप शुरू करने के लिए ऊपर Atmosphere से साइन इन करें।

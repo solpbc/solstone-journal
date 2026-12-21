@@ -1371,7 +1371,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = กำ
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = ตอนนี้บันทึกการตั้งค่าไม่ได้เพราะกำลังใช้งานอยู่ รอสักครู่แล้วลองอีกครั้ง
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = เกิดข้อผิดพลาด ลองอีกครั้ง หากยังเกิดอยู่ ให้ตรวจสอบแดชบอร์ดสถานะระบบ
+journal.window.settings.http.detail.something.went.wrong.try.again.and = เกิดข้อผิดพลาด ลองอีกครั้ง หากยังเกิดอยู่ ให้ตรวจสอบสถานะ
 
 journal.window.settings.http.detail.status = เกิดข้อผิดพลาด ลองอีกครั้ง หากยังเกิดอยู่ ให้ตรวจสอบสถานะ journal
 
@@ -3521,7 +3521,7 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = ตั้งค่าโทเค็นบริการสำหรับการนำเข้า ระบบเก็บโทเค็นไว้ในการกำหนดค่าของ journal ของคุณ
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = กำหนดกิจกรรมที่จะตรวจหาสำหรับ facet นี้
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = เลือกกิจกรรมที่จัดอยู่ใน facet นี้
 
 journal.window.settings.visible.text.copied = คัดลอกแล้ว
 
@@ -4052,8 +4052,8 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 journal.window.sources.devices.scope.generic = เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนอุปกรณ์นั้น
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-   *[other] อุปกรณ์ { $count } เครื่องรอการอัปโหลดครั้งแรก
-    }
+    *[other] อุปกรณ์ { $count } เครื่องที่ยังไม่มีข้อมูลเพิ่มเติม
+}
 
 journal.window.sources.discovery.device.active = ใช้อยู่บน { $devices }
 
@@ -7343,3 +7343,77 @@ journal.window.atmosphere.withdraw.name.confirm.reversibility = การสล�
 journal.window.atmosphere.withdraw.name.confirm.safe = ความทรงจำใน journal รหัสถาวร โพสต์ สื่อ และพื้นที่ของคุณไม่เปลี่ยนแปลง การสละสิทธิ์ชื่อไม่เปลี่ยนแปลงอะไรในหน้าบริการ
 journal.window.atmosphere.withdraw.name.confirm.title = สละสิทธิ์ @{ $handle } อย่างถาวรไหม?
 journal.window.atmosphere.withdraw.name.receipt = ลบ @{ $handle } ออกจาก DNS และยุติการใช้งานอย่างถาวรแล้ว การตั้งค่าเซิร์ฟเวอร์ journal และหน้าบริการของคุณไม่เปลี่ยนแปลง
+
+journal.window.devices.inspect.aria = ตรวจดู { $device }
+journal.window.devices.security.update.needed = ต้องอัปเดตความปลอดภัย
+journal.window.devices.security.version.running = ใช้งาน { $installed } · อัปเดตเป็น { $fixed_in } ขึ้นไป
+journal.window.devices.security.version.target = อัปเดตเป็น { $fixed_in } ขึ้นไป
+journal.window.network.device.alerts.label = การแจ้งเตือน
+journal.window.network.device.alerts.manage = จัดการในการตั้งค่า
+journal.window.network.device.alerts.registered = ลงทะเบียนแล้ว
+journal.window.network.device.back = กลับไปที่เครือข่าย
+journal.window.network.device.delivery.attention = journal ของคุณรับข้อมูลที่อัปโหลดจากอุปกรณ์นี้ไม่ได้
+journal.window.network.device.delivery.attention.source = { $source }: journal ของคุณรับข้อมูลที่อัปโหลดจากอุปกรณ์นี้ไม่ได้
+journal.window.network.device.details.heading = รายละเอียด
+journal.window.network.device.fact.paired = จับคู่เมื่อ
+journal.window.network.device.fact.type = ประเภท
+journal.window.network.device.forgetting = กำลังเลิกจับคู่…
+journal.window.network.device.label.saved = บันทึกแล้ว
+journal.window.network.device.label.saving = กำลังบันทึก…
+journal.window.network.device.name.heading = ชื่อ
+journal.window.network.device.not.found = อุปกรณ์นี้ไม่ได้จับคู่กับ journal ของคุณแล้ว
+journal.window.network.device.remove.heading = นำออกจาก journal ของคุณ
+journal.window.network.device.security.body = แอป solstone บน { $device } กำลังใช้งานเวอร์ชัน { $installed } ซึ่งขาดแพตช์ความปลอดภัย อัปเดตเป็น { $fixed_in } ขึ้นไป
+journal.window.network.device.security.body.no.version = แอป solstone บน { $device } ขาดแพตช์ความปลอดภัย อัปเดตเป็น { $fixed_in } ขึ้นไป
+journal.window.network.device.security.recovery = { $kind ->
+    [mac] อัปเดตแอป solstone บน mac เครื่องนั้นเพื่อล้างการแจ้งเตือนนี้
+    [iphone] อัปเดตแอป solstone บน iphone เครื่องนั้นเพื่อล้างการแจ้งเตือนนี้
+    [ipad] อัปเดตแอป solstone บน ipad เครื่องนั้นเพื่อล้างการแจ้งเตือนนี้
+    [phone] อัปเดตแอป solstone บนโทรศัพท์เครื่องนั้นเพื่อล้างการแจ้งเตือนนี้
+    [tablet] อัปเดตแอป solstone บนแท็บเล็ตเครื่องนั้นเพื่อล้างการแจ้งเตือนนี้
+    [computer] อัปเดตแอป solstone บนคอมพิวเตอร์เครื่องนั้นเพื่อล้างการแจ้งเตือนนี้
+    [watch] อัปเดตแอป solstone บนนาฬิกาเรือนนั้นเพื่อล้างการแจ้งเตือนนี้
+    *[other] อัปเดตแอป solstone บนอุปกรณ์เครื่องนั้นเพื่อล้างการแจ้งเตือนนี้
+}
+journal.window.network.device.sources.empty = ยังไม่มีการแชร์ข้อมูลจากอุปกรณ์นี้
+journal.window.network.device.sources.heading = แหล่งข้อมูลจากอุปกรณ์นี้
+journal.window.network.device.sources.open = เปิดแหล่งข้อมูล
+journal.window.network.reach.bar.closed = ปิดรับการเชื่อมต่อจากอุปกรณ์อื่นบนเครือข่ายของคุณ
+journal.window.network.reach.bar.hosted = เชื่อมต่อได้จากทุกที่ · เครือข่ายส่วนตัว
+journal.window.network.reach.bar.local = เชื่อมต่อได้บนเครือข่ายของคุณเอง
+journal.window.network.reach.bar.settings = การตั้งค่าการเชื่อมต่อ
+journal.window.sources.bluesky.confirm.est.gloss = ประวัติที่เก่ากว่าจะเริ่มจากล่าสุดก่อน และพักให้การทำงานของวันนี้ใน journal ทำงานก่อน คุณพักไว้ได้ที่หน้าสถานะ
+journal.window.sources.bluesky.confirm.est.unknown.gloss = journal ของคุณจะนับจำนวนช่วง วัน และงานคิดระหว่างอ่านประวัติของบัญชี ประวัติที่เก่ากว่าจะพักให้การทำงานของวันนี้ทำงานก่อน และพักไว้ได้ที่หน้าสถานะ
+journal.window.sources.bluesky.err.storage = บันทึกข้อมูลนี้ใน journal ของคุณไม่ได้ ตรวจสอบว่า journal ของคุณมีพื้นที่ว่างเพียงพอแล้วลองอีกครั้ง
+journal.window.sources.bluesky.row.action.choose = เลือกสิ่งที่จะรับเข้ามา
+journal.window.sources.bluesky.row.setting.up = ลงชื่อเข้าใช้ในชื่อ { $account } แล้ว เลือกสิ่งที่จะรับเข้ามาก่อนบันทึกข้อมูล
+journal.window.sources.email.choose.estimate.gloss2 = อีเมลที่เก่ากว่าจะประมวลผลจากล่าสุดก่อน ต่อจากกิจกรรมของวันนี้ คุณพักหรือทำต่อได้ทุกเมื่อในหน้าสถานะ
+journal.window.sources.folders.photos.estimate.gloss.two = วันที่เก่ากว่าจะประมวลผลจากล่าสุดก่อน ต่อจากวันล่าสุด คุณพักหรือทำต่อประวัติที่เก่ากว่าได้ทุกเมื่อในหน้าสถานะ
+journal.window.sources.lunchmoney.back = เปลี่ยนบัญชี
+journal.window.sources.lunchmoney.backfill.incomplete = ยังรอประวัติที่เก่ากว่าเข้ามา journal ของคุณจะทำต่อจากจุดที่ค้างไว้ในการตรวจสอบครั้งถัดไป หรือคุณตรวจสอบตอนนี้ได้
+journal.window.sources.lunchmoney.developers.link = เปิดหน้านักพัฒนาใน Lunch Money
+journal.window.sources.lunchmoney.error.expired = เซสชันการตั้งค่านี้หมดเวลารอ ป้อนโทเค็นของคุณอีกครั้งเพื่อดำเนินการต่อ
+journal.window.sources.lunchmoney.error.timeout = Lunch Money ใช้เวลาตอบนานเกินไป ลองอีกครั้งในอีกสักครู่
+journal.window.sources.lunchmoney.estimate.approx = ค่าประมาณคร่าว ๆ จากตัวอย่างของงบประมาณขนาดใหญ่
+journal.window.sources.lunchmoney.estimate.count = { $quantity ->
+    *[other] ธุรกรรม { $count } รายการ
+}
+journal.window.sources.lunchmoney.estimate.gloss = ธุรกรรมที่เก่ากว่าจะประมวลผลจากล่าสุดก่อน ต่อจากกิจกรรมของวันนี้ คุณพักหรือทำต่อประวัติที่เก่ากว่าได้ทุกเมื่อในหน้า
+journal.window.sources.lunchmoney.estimate.gloss.plain = ธุรกรรมที่เก่ากว่าจะประมวลผลจากล่าสุดก่อน ต่อจากกิจกรรมของวันนี้ คุณพักหรือทำต่อประวัติที่เก่ากว่าได้ทุกเมื่อในหน้าสถานะ
+journal.window.sources.lunchmoney.estimate.span = { $quantity ->
+    *[other] ธุรกรรม { $count } รายการ ({ $oldest } ถึง { $newest })
+}
+journal.window.sources.lunchmoney.estimate.unknown = งบประมาณนี้มีขนาดใหญ่จน journal ของคุณประมาณค่าสำหรับตัวเลือกนี้จากตัวอย่างไม่ได้ คุณเริ่มซิงก์ได้เลย แล้ว journal ของคุณจะนำประวัติเข้ามาจากล่าสุดก่อน
+journal.window.sources.lunchmoney.estimate.zero = ไม่มีรายการใหม่ให้รับเข้ามาจากบัญชีเหล่านี้
+journal.window.sources.lunchmoney.estimating = กำลังตรวจสอบบัญชีที่เลือก…
+journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
+    *[other] กำลังตรวจสอบปี { $year }… พบธุรกรรมแล้ว { $count } รายการ
+}
+journal.window.sources.lunchmoney.inactive = ไม่ได้ใช้งาน
+journal.window.sources.lunchmoney.syncing = กำลังนำเข้าธุรกรรม…
+journal.window.sources.lunchmoney.syncing.checking = กำลังตรวจสอบการเปลี่ยนแปลงล่าสุด…
+journal.window.sources.lunchmoney.syncing.year = { $quantity ->
+    *[other] กำลังนำเข้าปี { $year } (ตอนนี้ { $count } รายการ)…
+}
+journal.window.sources.photos.estimate.gloss2 = วันที่เก่ากว่าจะประมวลผลจากล่าสุดก่อน ต่อจากวันล่าสุด คุณพักหรือทำต่อประวัติที่เก่ากว่าได้ทุกเมื่อในหน้าสถานะ
+journal.window.sources.source.or.date.unit.label.other = แหล่งข้อมูลอื่น
