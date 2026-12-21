@@ -912,7 +912,9 @@ mod tests {
                 "status": "active",
                 "clients": [{
                     "name": "desk",
+                    "disambiguated_label": "desk",
                     "cid": "cid",
+                    "cid_short": "cid",
                     // F-8: the same two fields health reads, so both surfaces
                     // decide "failing" and "quietest first" from one source.
                     "failing": false,
@@ -950,7 +952,9 @@ mod tests {
                 "clients": [],
                 "unassessed": [{
                     "name": "desk",
+                    "disambiguated_label": "desk",
                     "cid": "cid",
+                    "cid_short": "cid",
                     "reason": "awaiting_first_delivery",
                     "reach": "active"
                 }],

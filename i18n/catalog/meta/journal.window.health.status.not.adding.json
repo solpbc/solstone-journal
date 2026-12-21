@@ -1,0 +1,16 @@
+{
+  "description": "Device row badge on Status when a device is offline or not adding.",
+  "context": "Journal window, Status view (#registeredClientsCard).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da91e911051170c83fdf828824d9816e035753e73bb30047227418fd16c09955",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

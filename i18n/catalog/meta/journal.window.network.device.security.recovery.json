@@ -1,0 +1,36 @@
+{
+  "description": "Recovery instruction in Device Detail security card, keyed by device kind.",
+  "context": "Journal window, Device Detail view (/app/network/devices/{cid}).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "kind",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "4f20ba69260338a1fb3de60f05ae8a4390001ab2b3321662b07cb3e8ddf91d8e",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "kind",
+    "type": "string",
+    "enum_values": [
+      "mac",
+      "iphone",
+      "ipad",
+      "phone",
+      "tablet",
+      "computer",
+      "watch",
+      "other"
+    ],
+    "enum_default": "other"
+  }
+}

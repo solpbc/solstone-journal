@@ -1,0 +1,16 @@
+{
+  "description": "One-line connection status on Network when local network is closed.",
+  "context": "Journal window, Network slim connection status bar.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "64b6689ee8f14273d5a086e7026e2a7ddea2aea7a33b585223ded12107e25b1c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

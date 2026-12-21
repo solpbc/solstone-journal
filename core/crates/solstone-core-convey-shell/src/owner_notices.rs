@@ -277,6 +277,8 @@ fn device_highlight(
     journal: &std::path::Path,
     fact: &solstone_core_journal_io::access_facts::AccessFact,
 ) -> serde_json::Value {
+    use solstone_core_sol_link::client_description::{cid_short_16, disambiguated_labels};
+    use solstone_core_sol_link::client_description_store::read_descriptions;
     use solstone_core_sol_link::ledger::{AuthorizationLedger, AuthorizedClientsRead};
 
     let mut ledger = AuthorizationLedger::new(journal);
@@ -289,14 +291,31 @@ fn device_highlight(
             return json!({"banner": "quiet", "label": fact.label});
         }
     };
+    let descriptions = read_descriptions(journal).unwrap_or_default();
+    let canonical = disambiguated_labels(&rows, &descriptions, "");
     match rows.into_iter().find(|row| {
         solstone_core_journal_io::access_facts::sha256_hex(row.fingerprint.as_bytes())
             == fact.lookup
     }) {
-        Some(row) => json!({
-            "card": row.fingerprint,
-            "label": format!("{} {}", row.base_label(), row.label_ordinal),
-        }),
+        Some(row) => {
+            let label = canonical
+                .get(&row.fingerprint)
+                .filter(|s| !s.trim().is_empty())
+                .cloned()
+                .unwrap_or_else(|| {
+                    let base = row.base_label().trim();
+                    if base.is_empty() {
+                        fact.label.trim().to_owned()
+                    } else {
+                        row.display_label()
+                    }
+                });
+            json!({
+                "card": row.fingerprint,
+                "cid_short": cid_short_16(&row.fingerprint),
+                "label": label,
+            })
+        }
         None => json!({"banner": "removed", "label": fact.label}),
     }
 }
@@ -480,10 +499,8 @@ mod tests {
         assert_eq!(status, axum::http::StatusCode::OK);
         let present: serde_json::Value = serde_json::from_str(&body).unwrap();
         assert_eq!(present["card"], fingerprint);
-        assert!(
-            present["label"].as_str().unwrap().contains("phone 1"),
-            "{body}"
-        );
+        assert_eq!(present["cid_short"], "aaaaaaaaaaaaaaaa");
+        assert_eq!(present["label"], "phone", "{body}");
         assert!(present.get("banner").is_none(), "{body}");
         assert!(!body.contains(other), "{body}");
         assert_eq!(
@@ -491,6 +508,43 @@ mod tests {
             facts_before,
             "opening the highlight does not change the fact"
         );
+
+        // Colliding owner labels disambiguate canonically with (cid6).
+        let meta = solstone_core_sol_link::client_description::JournalIdentityMeta {
+            name: None,
+            version: "2.0.116".to_owned(),
+        };
+        solstone_core_sol_link::client_description_store::patch_owner_label(
+            journal.path(),
+            fingerprint,
+            Some("Studio".to_owned()),
+            OffsetDateTime::UNIX_EPOCH,
+            meta.clone(),
+        )
+        .unwrap();
+        solstone_core_sol_link::client_description_store::patch_owner_label(
+            journal.path(),
+            other,
+            Some("studio".to_owned()),
+            OffsetDateTime::UNIX_EPOCH,
+            meta,
+        )
+        .unwrap();
+        let response = router
+            .clone()
+            .oneshot(
+                Request::get(highlight_api("network", &recorded.occurrence))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, body) = read_response(response).await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        let collided: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(collided["card"], fingerprint);
+        assert_eq!(collided["cid_short"], "aaaaaaaaaaaaaaaa");
+        assert_eq!(collided["label"], "Studio (aaaaaa)", "{body}");
         let mut agent_mismatch = Request::get(highlight_api("agents", &recorded.occurrence))
             .body(Body::empty())
             .unwrap();

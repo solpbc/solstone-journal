@@ -1,0 +1,21 @@
+{
+  "description": "Status page glance verdict when one paired desktop app needs a security update.",
+  "context": "Journal window, Status view (#healthGlance).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e6543e479cd1ea77f5fdbfc502e9d346e417fce7e3060be0c6550308d1d96f06",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

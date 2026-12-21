@@ -3,7 +3,6 @@
 
 // Navigation status and inline Health details
 window.whenShellReady(() => {
-  const statusIcon = document.querySelector('#status-instrument .status-icon');
   const statusPane = document.getElementById('status-pane');
   const statusConsoleLink = document.getElementById('status-pane-console-link');
   const liveRegion = document.getElementById('status-live-region');
@@ -176,18 +175,6 @@ window.whenShellReady(() => {
   // Shared label updater — called from here and from websocket.js
   window.updateStatusLabel = function() {
     const label = statusLabelText();
-    if (statusIcon) {
-      statusIcon.setAttribute('aria-label', label);
-      statusIcon.setAttribute('title', label);
-      const unread = window.AppServices?.quietNotifs?.unviewedCount?.() || 0;
-      statusIcon.href = lastCaptureStatusForPane === 'degraded'
-        ? '/app/health/#registeredClientsCard'
-        : unread ? '/app/health/#quiet-notifs-section'
-        : ['offline', 'stale'].includes(lastCaptureStatusForPane)
-          ? '/app/health/#registeredClientsCard' : '/app/health/#healthSystemDetails';
-      const visibleLabel = document.querySelector('#status-instrument .status-label');
-      if (visibleLabel) visibleLabel.textContent = label;
-    }
     if (liveRegion && liveRegion.textContent !== label) liveRegion.textContent = label;
     syncHomeBadge();
   };
@@ -435,9 +422,22 @@ window.whenShellReady(() => {
 		        text.appendChild(line);
 		        return line;
 		      };
-		      const appendHealthLink = () => {
+		      const appendDeviceOrHealthLink = (client) => {
+		        const slug = String(client?.cid_short || client?.cid || '').trim().replace(/^sha256:/i, '').slice(0, 16).toLowerCase();
+		        const onHealth = typeof window !== 'undefined'
+		          && typeof window.location?.pathname === 'string'
+		          && (window.location.pathname === '/app/health' || window.location.pathname.startsWith('/app/health/'));
+		        if (slug) {
+		          const link = document.createElement('a');
+		          link.href = '/app/network/devices/' + encodeURIComponent(slug);
+		          link.textContent = window.JournalI18n.render('journal.window.health.glance.devices.inspect');
+		          link.style.cssText = 'display: inline-block; margin-top: 4px; color: var(--danger); font-size: 12px;';
+		          text.appendChild(link);
+		          return;
+		        }
+		        if (onHealth) return;
 		        const link = document.createElement('a');
-		        link.href = '/app/health/';
+		        link.href = '/app/health/#registeredClientsCard';
 		        link.textContent = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.view.device.status');
 		        link.style.cssText = 'display: inline-block; margin-top: 4px; color: var(--danger); font-size: 12px;';
 		        text.appendChild(link);
@@ -446,7 +446,7 @@ window.whenShellReady(() => {
 		      if (!degraded.length) {
 		        appendLine(window.JournalI18n.render('journal.window.shared.status.pane.status.text.a.device.needs.attention'), 'color: var(--danger); font-weight: 600;');
 		        appendLine(window.JournalI18n.render('journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your'), 'color: var(--danger); font-size: 12px;');
-		        appendHealthLink();
+		        appendDeviceOrHealthLink(null);
 		        return;
 		      }
 
@@ -488,7 +488,7 @@ window.whenShellReady(() => {
 		        appendLine(parts.join(' · '), 'color: var(--ink-soft); font-size: 11px;');
 		      }
 
-		      appendHealthLink();
+		      appendDeviceOrHealthLink(first);
 		      if (degraded.length > 1) {
 		        appendLine(window.JournalI18n.render('journal.window.shared.status.pane.capture.more.need.attention', [['quantity', window.JournalI18n.cardinalQuantity(degraded.length - 1)], ['count', String(degraded.length - 1)]]), 'color: var(--ink-soft); font-size: 12px; margin-top: 2px;');
 		      }
@@ -519,6 +519,9 @@ window.whenShellReady(() => {
   }
 
   function captureClientDisplayName(client, nameCounts) {
+    if (typeof client?.disambiguated_label === 'string' && client.disambiguated_label.trim()) {
+      return client.disambiguated_label.trim();
+    }
     const primary = String(client?.name || '').trim();
     if (!primary) return '';
     if ((nameCounts.get(primary.toLowerCase()) || 0) <= 1) return primary;
@@ -720,8 +723,21 @@ window.whenShellReady(() => {
       text.style.color = 'var(--warn-ink)';
       flags.forEach(function (flag) {
         const line = document.createElement('div');
+        const appendNotesLink = () => {
+          if (typeof flag?.notes === 'string' && flag.notes.startsWith('https://')) {
+            line.appendChild(document.createTextNode(' '));
+            const notesLink = document.createElement('a');
+            notesLink.href = flag.notes;
+            notesLink.target = '_blank';
+            notesLink.rel = 'noreferrer';
+            notesLink.referrerPolicy = 'no-referrer';
+            notesLink.textContent = window.JournalI18n.render('journal.window.home.action.what.it.fixes');
+            line.appendChild(notesLink);
+          }
+        };
         if (flag?.restart) {
           line.textContent = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart');
+          appendNotesLink();
           text.appendChild(line);
           const buttons = document.createElement('div');
           buttons.style.marginTop = '4px';
@@ -729,17 +745,51 @@ window.whenShellReady(() => {
           text.appendChild(buttons);
           return;
         }
-        const args = [['fixed_version', String(flag?.fixed_in || '?')]];
-        let messageId;
+        const fixedVersion = String(flag?.fixed_in || '?');
+        const deviceSlug = typeof flag?.cid === 'string'
+          ? flag.cid.trim().replace(/^sha256:/i, '').slice(0, 16).toLowerCase()
+          : '';
         if (flag?.subject === 'journal') {
-          messageId = 'journal.window.shared.status.pane.security.journal.update.version';
+          line.textContent = window.JournalI18n.render(
+            'journal.window.shared.status.pane.security.journal.update.version',
+            [['fixed_version', fixedVersion]],
+          );
+        } else if (flag?.device && deviceSlug) {
+          const fence = '\uFDD0';
+          const rendered = window.JournalI18n.render(
+            'journal.window.shared.status.pane.security.device.update.version',
+            [
+              ['fixed_version', fixedVersion.replaceAll(fence, fence + fence)],
+              ['device_name', `${fence}0\uFDD1`],
+            ],
+          );
+          const tokenRe = /\uFDD0(?:\uFDD0|(0)\uFDD1)/g;
+          let pos = 0;
+          for (const match of rendered.matchAll(tokenRe)) {
+            if (match.index > pos) line.appendChild(document.createTextNode(rendered.slice(pos, match.index)));
+            if (match[1] === undefined) {
+              line.appendChild(document.createTextNode(fence));
+            } else {
+              const link = document.createElement('a');
+              link.href = '/app/network/devices/' + encodeURIComponent(deviceSlug);
+              link.textContent = String(flag.device);
+              line.appendChild(link);
+            }
+            pos = match.index + match[0].length;
+          }
+          if (pos < rendered.length) line.appendChild(document.createTextNode(rendered.slice(pos)));
         } else if (flag?.device) {
-          messageId = 'journal.window.shared.status.pane.security.device.update.version';
-          args.push(['device_name', String(flag.device)]);
+          line.textContent = window.JournalI18n.render(
+            'journal.window.shared.status.pane.security.device.update.version',
+            [['fixed_version', fixedVersion], ['device_name', String(flag.device)]],
+          );
         } else {
-          messageId = 'journal.window.shared.status.pane.security.unnamed.device.update.version';
+          line.textContent = window.JournalI18n.render(
+            'journal.window.shared.status.pane.security.unnamed.device.update.version',
+            [['fixed_version', fixedVersion]],
+          );
         }
-        line.textContent = window.JournalI18n.render(messageId, args);
+        appendNotesLink();
         text.appendChild(line);
       });
     } else if (security?.state === 'unconfirmed') {

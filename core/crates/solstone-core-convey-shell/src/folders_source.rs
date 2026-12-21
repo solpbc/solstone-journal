@@ -860,15 +860,18 @@ impl DeviceLinkContext {
 #[cfg(feature = "host")]
 fn read_device_link_context(journal: &Path) -> DeviceLinkContext {
     let mut labels = BTreeMap::new();
+    let descriptions = solstone_core_sol_link::client_description_store::read_descriptions(journal)
+        .unwrap_or_default();
     let authorized = match solstone_core_sol_link::ledger::read_authorized_clients(
         &journal.join("link/authorized_clients.json"),
     ) {
         solstone_core_sol_link::ledger::AuthorizedClientsRead::Present(clients) => {
+            let canonical =
+                solstone_core_sol_link::disambiguated_labels(&clients, &descriptions, "");
             let mut set = BTreeSet::new();
             for entry in clients {
-                let trimmed = entry.device_label.trim();
-                if !trimmed.is_empty() {
-                    labels.insert(entry.fingerprint.clone(), trimmed.to_owned());
+                if let Some(label) = canonical.get(&entry.fingerprint).filter(|l| !l.is_empty()) {
+                    labels.insert(entry.fingerprint.clone(), label.clone());
                 }
                 set.insert(entry.fingerprint);
             }
@@ -876,25 +879,25 @@ fn read_device_link_context(journal: &Path) -> DeviceLinkContext {
         }
         _ => None,
     };
-    if let Ok(descriptions) =
-        solstone_core_sol_link::client_description_store::read_descriptions(journal)
-    {
-        for (cid, desc) in descriptions {
-            let preferred = desc
-                .owner_label
-                .as_deref()
-                .map(str::trim)
-                .filter(|v| !v.is_empty())
-                .or_else(|| {
-                    desc.reported
-                        .as_ref()
-                        .and_then(|reported| reported.name.as_deref())
-                        .map(str::trim)
-                        .filter(|v| !v.is_empty())
-                });
-            if let Some(label) = preferred {
-                labels.insert(cid, label.to_owned());
-            }
+    for (cid, stored) in &descriptions {
+        if labels.contains_key(cid) {
+            continue;
+        }
+        let fallback = stored
+            .owner_label
+            .as_deref()
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .or_else(|| {
+                stored
+                    .reported
+                    .as_ref()
+                    .and_then(|r| r.name.as_deref())
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty())
+            });
+        if let Some(label) = fallback {
+            labels.insert(cid.clone(), label.to_owned());
         }
     }
     let declarations =
@@ -2594,6 +2597,98 @@ mod tests {
         assert_ne!(
             b_after["state"], "off",
             "fail-closed 500 must not have mutated only-scan"
+        );
+    }
+
+    #[cfg(feature = "host")]
+    #[test]
+    fn device_link_context_disambiguates_colliding_paired_devices_and_keeps_unpaired_description_fallback()
+     {
+        use solstone_core_sol_link::client_description::{
+            JournalIdentityMeta, PutSelfDescriptionRequest, ReportedDescription,
+        };
+        use solstone_core_sol_link::client_description_store::put_self_description;
+        use solstone_core_sol_link::ledger::{AuthorizationLedger, ClientEntry, ClientRole};
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let cid_a = "sha256:aaaa1111bbbb2222cccc3333dddd4444eeee5555ffff66667777888899990000";
+        let cid_b = "sha256:bbbb2222cccc3333dddd4444eeee5555ffff66667777888899990000aaaa1111";
+        let cid_old = "sha256:cccc3333dddd4444eeee5555ffff66667777888899990000aaaa1111bbbb2222";
+
+        let mut ledger = AuthorizationLedger::new(root);
+        for (cid, label) in [
+            (cid_a, "Studio"),
+            (cid_b, "studio"),
+            (cid_old, "Archive Mac"),
+        ] {
+            ledger
+                .add(ClientEntry::new(
+                    cid,
+                    label,
+                    "2026-08-13T00:00:00Z",
+                    "inst",
+                    ClientRole::Roleless,
+                ))
+                .unwrap();
+        }
+        let meta = JournalIdentityMeta {
+            name: None,
+            version: "2.0.116".to_owned(),
+        };
+        let put = |cid: &str, name: &str| {
+            put_self_description(
+                root,
+                cid,
+                PutSelfDescriptionRequest {
+                    protocol_version: 1,
+                    expected_revision: 0,
+                    reported: Some(ReportedDescription {
+                        name: Some(name.to_owned()),
+                        platform: Some("macos".to_owned()),
+                        device_type: Some("desktop".to_owned()),
+                        app_id: Some("solstone-macos".to_owned()),
+                        app_version: Some("2.0.116".to_owned()),
+                    }),
+                },
+                time::OffsetDateTime::UNIX_EPOCH,
+                meta.clone(),
+            )
+            .unwrap();
+        };
+        put(cid_a, "Studio");
+        put(cid_b, "studio");
+        put(cid_old, "Archive Mac");
+        // Drop cid_old from authorized_clients.json while keeping its historical
+        // stored description on disk.
+        let ledger_path = root.join("link/authorized_clients.json");
+        let mut ledger_json: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&ledger_path).unwrap()).unwrap();
+        if let Some(arr) = ledger_json
+            .get_mut("clients")
+            .and_then(|v| v.as_array_mut())
+        {
+            arr.retain(|c| c["fingerprint"].as_str() != Some(cid_old));
+        }
+        std::fs::write(
+            &ledger_path,
+            serde_json::to_vec_pretty(&ledger_json).unwrap(),
+        )
+        .unwrap();
+
+        let ctx = read_device_link_context(root);
+        assert_eq!(
+            ctx.labels.get(cid_a).map(String::as_str),
+            Some("Studio (aaaa11)")
+        );
+        assert_eq!(
+            ctx.labels.get(cid_b).map(String::as_str),
+            Some("studio (bbbb22)")
+        );
+        assert_eq!(
+            ctx.labels.get(cid_old).map(String::as_str),
+            Some("Archive Mac"),
+            "historical unpaired device keeps description fallback"
         );
     }
 }

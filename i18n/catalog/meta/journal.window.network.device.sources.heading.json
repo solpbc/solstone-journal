@@ -1,0 +1,16 @@
+{
+  "description": "Section heading listing sources shared from one paired device.",
+  "context": "Journal window, Device Detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b8940840dcd31cadacc6a822af65c2575b9270d0eac7692d4054a7d034c29c65",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

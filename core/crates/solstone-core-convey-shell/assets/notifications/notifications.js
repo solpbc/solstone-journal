@@ -62,8 +62,10 @@
   function sourceLabel(kind) {
     if (kind === 'weekly') return text('journal.window.health.status.weekly.reflection');
     if (kind === 'observe.describe') return text('journal.window.view.thinking.label');
+    if (kind === 'security_update') return text('journal.window.notifications.kind.security');
     if (
-      kind === 'mac_update'
+      kind === 'ingest_rejected'
+      || kind === 'mac_update'
       || kind === 'windows_permission'
       || kind === 'windows_stopped'
       || kind === 'windows_offline'
@@ -348,6 +350,9 @@
       if (parsed.kind === 'health') return text('journal.window.notifications.open.status');
       if (parsed.kind === 'backup') return text('journal.window.notifications.open.backup');
       if (parsed.kind === 'thinking') return text('journal.window.notifications.open.thinking');
+      if (parsed.kind === 'network_device') {
+        return text('journal.window.notifications.open.device');
+      }
       if (parsed.kind === 'network') {
         return text(parsed.highlight
           ? 'journal.window.notifications.open.device'

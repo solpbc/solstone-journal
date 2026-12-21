@@ -1,0 +1,21 @@
+{
+  "description": "Compact version upgrade line showing minimum fixed version.",
+  "context": "Journal window, shared device card and Device Detail fallback when installed version is omitted.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "fixed_in",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bf7a2b9164bc8268e151a5bba475f247512b0da5942636f6ef595ca1e3b61a69",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

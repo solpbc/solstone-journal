@@ -1,0 +1,16 @@
+{
+  "description": "Section heading for forgetting or unpairing a device.",
+  "context": "Journal window, Device Detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ea21b8b60e24c0be512507b20f09e9c83545e725f59644a9e3535cf87667b50e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

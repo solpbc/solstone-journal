@@ -1,0 +1,21 @@
+{
+  "description": "Delivery attention heading on Device Detail naming the affected source.",
+  "context": "Journal window, Device Detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a146ff1f83c80daac62f20ec91ff9c5720c9aeb116e9b758186f58a75f5b43e0",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

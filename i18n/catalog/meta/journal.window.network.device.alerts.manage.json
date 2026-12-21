@@ -1,0 +1,16 @@
+{
+  "description": "Link from Device Detail alerts row to Settings Notices.",
+  "context": "Journal window, Device Detail alerts fact row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2f0d84529981d9177e39e5803adf7442113db03c47cf56d1deb81dd1e9c4522d",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Return link from an unpaired Device Detail screen to Network.",
+  "context": "Journal window, Device Detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ed63299b124f11660f4b753e6a73c1cb8b24ce1190ca9a609722d2fb0310feeb",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

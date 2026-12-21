@@ -1,0 +1,16 @@
+{
+  "description": "Empty state when a paired device has not shared any sources yet.",
+  "context": "Journal window, Device Detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1745db51493775cc1d5f5e0095686d4c269487792c294d3a03158162c82fff1c",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Delivery attention heading on Device Detail when no single source is named.",
+  "context": "Journal window, Device Detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "94cbe91ee0b41f80d5b5d3fb7ccbf59d85a25d7a57b11e34c4f62bcc512bea42",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

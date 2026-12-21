@@ -939,7 +939,7 @@ async fn api_state(
         }
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match dashboard_state_with_live_seen(&root.0, &live_seen) {
-            Ok(state) => Json(state).into_response(),
+            Ok(state) => Json(overlay_canonical_device_labels(&root.0, state)).into_response(),
             Err(e) => internal_error(e),
         }
     })
@@ -948,6 +948,47 @@ async fn api_state(
         Ok(resp) => resp,
         Err(_) => internal_error("photos state task failed"),
     }
+}
+
+/// Overlay canonical server-side disambiguated device labels onto the Photos
+/// dashboard payload while preserving scan-time `DeviceState.name` fallback
+/// when a device is absent from the ledger or descriptions are unreadable.
+fn overlay_canonical_device_labels(
+    journal: &Path,
+    state: impl serde::Serialize,
+) -> serde_json::Value {
+    let mut value = serde_json::to_value(state).unwrap_or_else(|_| json!({}));
+    #[cfg(feature = "host")]
+    {
+        let canonical = match solstone_core_sol_link::ledger::read_authorized_clients(
+            &journal.join("link/authorized_clients.json"),
+        ) {
+            solstone_core_sol_link::ledger::AuthorizedClientsRead::Present(clients) => {
+                let descriptions =
+                    solstone_core_sol_link::client_description_store::read_descriptions(journal)
+                        .unwrap_or_default();
+                solstone_core_sol_link::disambiguated_labels(&clients, &descriptions, "")
+            }
+            _ => std::collections::BTreeMap::new(),
+        };
+        if let Some(devices) = value.get_mut("devices").and_then(|v| v.as_array_mut()) {
+            for dev in devices {
+                if let Some(cid) = dev.get("cid").and_then(|v| v.as_str()).map(str::to_owned)
+                    && let Some(label) = canonical.get(&cid).filter(|s| !s.is_empty())
+                    && let Some(obj) = dev.as_object_mut()
+                {
+                    obj.insert("disambiguated_label".to_owned(), json!(label));
+                    obj.insert(
+                        "cid_short".to_owned(),
+                        json!(solstone_core_sol_link::cid_short_16(&cid)),
+                    );
+                }
+            }
+        }
+    }
+    #[cfg(not(feature = "host"))]
+    let _ = journal;
+    value
 }
 
 #[derive(Deserialize)]
@@ -974,7 +1015,7 @@ async fn api_choose_range(
         }
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match choose_range_with_live_seen(&root.0, &body.range, Some(&live_seen)) {
-            Ok(state) => Json(state).into_response(),
+            Ok(state) => Json(overlay_canonical_device_labels(&root.0, state)).into_response(),
             Err(e) => mutation_error(e),
         }
     })
@@ -1004,7 +1045,7 @@ async fn api_widen_range(
         }
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match widen_range_with_live_seen(&root.0, &body.range, Some(&live_seen)) {
-            Ok(state) => Json(state).into_response(),
+            Ok(state) => Json(overlay_canonical_device_labels(&root.0, state)).into_response(),
             Err(e) => mutation_error(e),
         }
     })
@@ -1033,7 +1074,7 @@ async fn api_pause(
         }
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match set_paused_with_live_seen(&root.0, true, Some(&live_seen)) {
-            Ok(state) => Json(state).into_response(),
+            Ok(state) => Json(overlay_canonical_device_labels(&root.0, state)).into_response(),
             Err(e) => mutation_error(e),
         }
     })
@@ -1062,7 +1103,7 @@ async fn api_resume(
         }
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match set_paused_with_live_seen(&root.0, false, Some(&live_seen)) {
-            Ok(state) => Json(state).into_response(),
+            Ok(state) => Json(overlay_canonical_device_labels(&root.0, state)).into_response(),
             Err(e) => mutation_error(e),
         }
     })
@@ -1121,7 +1162,7 @@ async fn api_turn_off(
         }
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match turn_off_with_live_seen(&root.0, Some(&live_seen)) {
-            Ok(state) => Json(state).into_response(),
+            Ok(state) => Json(overlay_canonical_device_labels(&root.0, state)).into_response(),
             Err(e) => mutation_error(e),
         }
     })
@@ -3299,5 +3340,65 @@ mod tests {
             bad_changes_json["reason_code"],
             "smart_album_contract_failed"
         );
+    }
+
+    #[cfg(feature = "host")]
+    #[test]
+    fn overlay_canonical_device_labels_uses_disambiguated_names_and_keeps_scan_fallback() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let cid_a = "sha256:aaaa111111111111111111111111111111111111111111111111111111111111";
+        let cid_b = "sha256:bbbb222222222222222222222222222222222222222222222222222222222222";
+        let cid_gone = "sha256:cccc333333333333333333333333333333333333333333333333333333333333";
+
+        let mut ledger = solstone_core_sol_link::ledger::AuthorizationLedger::new(root);
+        for (cid, label) in [(cid_a, "iPhone"), (cid_b, "iPhone")] {
+            ledger
+                .add(solstone_core_sol_link::ledger::ClientEntry::new(
+                    cid,
+                    label,
+                    "2026-08-13T00:00:00Z",
+                    "inst",
+                    solstone_core_sol_link::ledger::ClientRole::Roleless,
+                ))
+                .unwrap();
+        }
+        let meta = solstone_core_sol_link::client_description::JournalIdentityMeta {
+            name: None,
+            version: "2.0.116".to_owned(),
+        };
+        solstone_core_sol_link::client_description_store::patch_owner_label(
+            root,
+            cid_a,
+            Some("My iPhone".to_owned()),
+            time::OffsetDateTime::UNIX_EPOCH,
+            meta.clone(),
+        )
+        .unwrap();
+        solstone_core_sol_link::client_description_store::patch_owner_label(
+            root,
+            cid_b,
+            Some("my iphone".to_owned()),
+            time::OffsetDateTime::UNIX_EPOCH,
+            meta,
+        )
+        .unwrap();
+
+        let overlaid = overlay_canonical_device_labels(
+            root,
+            json!({
+                "devices": [
+                    { "cid": cid_a, "name": "Old Scan Name" },
+                    { "cid": cid_b, "name": "Old Scan Name" },
+                    { "cid": cid_gone, "name": "Retired Phone" }
+                ]
+            }),
+        );
+        let devices = overlaid["devices"].as_array().unwrap();
+        assert_eq!(devices[0]["disambiguated_label"], "My iPhone (aaaa11)");
+        assert_eq!(devices[0]["cid_short"], "aaaa111111111111");
+        assert_eq!(devices[1]["disambiguated_label"], "my iphone (bbbb22)");
+        assert_eq!(devices[2]["name"], "Retired Phone");
+        assert!(devices[2].get("disambiguated_label").is_none());
     }
 }

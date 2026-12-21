@@ -1164,18 +1164,29 @@ fn indistinct_rows_have_no_handle_and_a_stale_handle_conflicts() {
     assert_eq!(status, StatusCode::OK);
     let items = items_of(&body);
     assert_eq!(items.len(), 3);
+    let mut seen_labels = std::collections::BTreeSet::new();
     for item in &items {
         let label = item["label"].as_str().unwrap();
-        if label == "iPad" || label == "iPad " {
-            assert!(item.get("handle").is_none(), "{item}");
-            assert!(item.get("paused").is_none(), "{item}");
-        } else {
-            assert_eq!(label, "Studio");
-            assert_eq!(item["handle"].as_str().unwrap().len(), 32);
-        }
+        seen_labels.insert(label.to_owned());
+        assert!(
+            item["cid_short"].as_str().is_some_and(|s| s.len() == 16),
+            "{item}"
+        );
+        assert!(item.get("cid").is_none(), "must not expose raw cid: {item}");
+        assert_eq!(item["handle"].as_str().unwrap().len(), 32, "{item}");
+        assert!(item["paused"].is_boolean(), "{item}");
         assert!(item.get("platform").is_none());
         assert!(item["registered_at"].is_string());
     }
+    assert!(seen_labels.contains("Studio"));
+    assert!(
+        seen_labels
+            .iter()
+            .filter(|l| l.starts_with("iPad ("))
+            .count()
+            == 2,
+        "colliding iPad rows should be disambiguated with (cid6): {seen_labels:?}"
+    );
     let studio = items.iter().find(|item| item["label"] == "Studio").unwrap()["handle"]
         .as_str()
         .unwrap()
@@ -1196,6 +1207,32 @@ fn indistinct_rows_have_no_handle_and_a_stale_handle_conflicts() {
             .find(|item| item["label"] == "Studio")
             .unwrap()["handle"],
         studio
+    );
+
+    // Owner rename via client_description_store overrides ledger label.
+    solstone_core_sol_link::patch_owner_label(
+        root.path(),
+        CID_C,
+        Some("Studio Pro".into()),
+        OffsetDateTime::now_utc(),
+        solstone_core_sol_link::JournalIdentityMeta {
+            name: None,
+            version: "2.0.116".into(),
+        },
+    )
+    .unwrap();
+    let (status, renamed, _) = call_blocking(
+        root.path(),
+        "GET",
+        "/api/push/paired-alerts",
+        Some(basis(CID_C)),
+        None,
+    );
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        items_of(&renamed)
+            .iter()
+            .any(|item| item["label"] == "Studio Pro" && item["this_device"] == true)
     );
 
     let root = journal();

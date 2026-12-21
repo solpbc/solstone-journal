@@ -868,6 +868,15 @@
   // than quiet for a while, matching health.js and status_pane.js.
   const DEVICE_QUIET_GRACE_MS = 2 * 60 * 60 * 1000;
 
+  function effectiveElapsedMs(client, nowMs) {
+    if (!client || typeof client !== 'object') return null;
+    if (typeof client.capture_elapsed_ms === 'number' && Number.isFinite(client.capture_elapsed_ms) && client.capture_elapsed_ms >= 0) {
+      return client.capture_elapsed_ms;
+    }
+    if (client.clock_skew) return null;
+    return elapsedSince(client.last_accepted_ingest_at, nowMs);
+  }
+
   function deliveryGroupFor(client, nowMs) {
     if (!client || typeof client !== 'object') return 'unknown';
     if (client.failing || client.capture_state === 'degraded' || hasSourceAttention(client)) return 'failing';
@@ -875,7 +884,7 @@
     if (client.capture_state === 'stale') return 'recent';
     if (client.capture_state === 'unknown') return 'unknown';
     if (!client.last_accepted_ingest_at) return 'never';
-    const elapsed = elapsedSince(client.last_accepted_ingest_at, nowMs);
+    const elapsed = effectiveElapsedMs(client, nowMs);
     return elapsed !== null && elapsed < DEVICE_QUIET_GRACE_MS ? 'recent' : 'quiet';
   }
 
@@ -891,12 +900,12 @@
   }
 
   function deliveryChipLabel(client, nowMs) {
-    const group = deliveryGroupFor(client);
+    const group = deliveryGroupFor(client, nowMs);
     if (group === 'failing') return global.JournalI18n.render('journal.window.network.delivery.failing');
     if (group === 'adding') return global.JournalI18n.render('journal.window.network.delivery.adding');
     if (group === 'never') return global.JournalI18n.render('journal.window.network.delivery.never');
     if (group === 'unknown') return global.JournalI18n.render('journal.window.network.delivery.unknown');
-    const elapsed = elapsedSince(client.last_accepted_ingest_at, nowMs);
+    const elapsed = effectiveElapsedMs(client, nowMs);
     return elapsed === null ? global.JournalI18n.render('journal.window.network.delivery.earlier') : global.relativeTime(elapsed, 'journal.window.network.delivery.elapsed');
   }
 
@@ -1009,6 +1018,7 @@
         } else {
           if ((state.row.description_revision || 0) > (row.description_revision || 0)) {
             row = { ...row, owner_label: state.row.owner_label, display_label: state.row.display_label,
+              disambiguated_label: state.row.disambiguated_label ?? null,
               reported: state.row.reported, description_revision: state.row.description_revision,
               description_updated_at: state.row.description_updated_at };
           }
@@ -1021,7 +1031,9 @@
     function input(cid, value) {
       const state = editor(cid);
       if (!state || state.pending) return;
-      state.draft = value; state.dirty = true; state.message = '';
+      state.draft = value;
+      state.dirty = value !== (state.row.owner_label || '');
+      state.message = '';
     }
     function cancel(cid) {
       const state = editor(cid);
@@ -1036,7 +1048,9 @@
       if (label !== null && (new TextEncoder().encode(label).length > 80 || /[\p{Cc}]/u.test(label))) {
         state.message = global.JournalI18n.render('journal.window.network.window.explanation.use.a.shorter.name.without.control'); changed(cid); return;
       }
-      state.pending = true; state.message = 'saving…'; changed(cid);
+      state.pending = true;
+      state.message = global.JournalI18n.render('journal.window.network.device.label.saving');
+      changed(cid);
       try {
         const resource = await request(cid, label);
         if (editors.get(cid) !== state) return;
@@ -1047,11 +1061,12 @@
         }
         if (resource.revision >= (state.row.description_revision || 0)) {
           state.row = { ...state.row, owner_label: resource.owner_label, display_label: resource.display_label,
+            disambiguated_label: null,
             reported: resource.reported, description_revision: resource.revision,
             description_updated_at: resource.updated_at };
         }
         state.draft = state.row.owner_label || ''; state.dirty = false;
-        state.message = 'saved.';
+        state.message = global.JournalI18n.render('journal.window.network.device.label.saved');
       } catch (error) {
         if (editors.get(cid) !== state) return;
         if (error?.status === 404) {

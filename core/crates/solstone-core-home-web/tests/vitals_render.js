@@ -588,7 +588,14 @@ async function issueReadCases() {
       status: 'active',
       registry: 'registry_complete',
       clients: [
-        { name: 'My Mac', cid: 'sha256:abcdef1234567890', status: 'active', failing: false, capture_elapsed_ms: 60000 },
+        {
+          name: 'My Mac',
+          cid: 'sha256:abcdef1234567890',
+          status: 'active',
+          failing: false,
+          capture_elapsed_ms: 60000,
+          security_advisory: { version: '2.0.38', fixed_in: '2.0.75', notes: 'https://solstone.app/security/macos' },
+        },
         { name: 'My Mac', cid: 'sha256:987654fedcba0123', status: 'stale', failing: false, capture_elapsed_ms: 3600000 },
       ],
       unassessed: [
@@ -600,6 +607,29 @@ async function issueReadCases() {
   assert(dupCidHtml.includes('My Mac (987654)'), dupCidHtml);
   assert(dupCidHtml.includes('My Mac (112233)'), dupCidHtml);
   assert(!dupCidHtml.includes('(sha256)'), dupCidHtml);
+  // Every device chip links directly to /app/network/devices/{cid_short}, utility bar includes network, and unused fold uses unified copy.
+  assert(dupCidHtml.includes('href="/app/network/devices/abcdef1234567890"'), dupCidHtml);
+  assert(dupCidHtml.includes('href="/app/network/devices/987654fedcba0123"'), dupCidHtml);
+  assert(dupCidHtml.includes('href="/app/network/devices/1122334455667788"'), dupCidHtml);
+  assert(dupCidHtml.includes('href="/app/network/"'), dupCidHtml);
+  assert(dupCidHtml.includes('1 device with nothing added yet'), dupCidHtml);
+  assert(!dupCidHtml.includes('security update needed'), 'Today #pulse-vitals never duplicates security warnings');
+
+  // Quiet single-warning twin on Today: #security-banner links canonical device name XSS-safely
+  // while #pulse-vitals remains calm with zero duplicated security warning copy.
+  const hostileName = '<img src=x onerror=alert(1)>';
+  const secBannerHtml = window.__vitals.securityLineHtml({
+    subject: 'device',
+    cid: 'sha256:aaaa111122223333444455556666777788889999aaaabbbbccccddddeeeeffff',
+    device: hostileName,
+    version: '2.0.38',
+    fixed_in: '2.0.75',
+    notes: 'https://solstone.app/security/linux',
+  });
+  assert(secBannerHtml.includes('href="/app/network/devices/aaaa111122223333"'), secBannerHtml);
+  assert(secBannerHtml.includes('&lt;img src=x onerror=alert(1)&gt;'), 'hostile device name escaped in security banner');
+  assert(!secBannerHtml.includes('<img '), 'hostile device name never parses as HTML');
+  assert(secBannerHtml.includes('https://solstone.app/security/linux'), secBannerHtml);
 
   console.log('vitals render and issue-read contracts passed');
 }

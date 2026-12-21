@@ -1521,9 +1521,9 @@ fn object_at<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<S
 pub struct HostLabelOverride(pub String);
 
 #[derive(Clone)]
-struct HostLabel(String);
+pub(crate) struct HostLabel(pub(crate) String);
 
-fn local_host_label() -> String {
+pub(crate) fn local_host_label() -> String {
     std::env::var("HOSTNAME")
         .ok()
         .or_else(|| std::env::var("COMPUTERNAME").ok())
@@ -1696,11 +1696,14 @@ async fn forget_device(
     )
     .await
     {
-        Ok(true) => Json(json!({"forgotten": {
-            "fingerprint": entry.fingerprint,
-            "display_label": display_label,
-        }}))
-        .into_response(),
+        Ok(true) => {
+            crate::security_advisory::refresh_paired_devices_async(journal.0.clone()).await;
+            Json(json!({"forgotten": {
+                "fingerprint": entry.fingerprint,
+                "display_label": display_label,
+            }}))
+            .into_response()
+        }
         Ok(_) => refusal(
             "paired_device_not_found",
             &crate::window_catalog::text(
@@ -1712,27 +1715,19 @@ async fn forget_device(
         Err(response) => response,
     }
 }
-#[allow(clippy::result_large_err)]
-fn can_forget(
-    root: &std::path::Path,
-    entry: &ClientEntry,
-    host_label: &str,
-    locale: &str,
-    guarded: bool,
-) -> Result<(), Response> {
-    if is_this_host(entry, host_label) {
-        return Err(refusal(
-            "device_is_this_host",
-            &crate::window_catalog::text(
-                locale,
-                "journal.window.network.error.device.is.this.host.this.is.the.computer.your",
-            ),
-            StatusCode::CONFLICT,
-        ));
-    }
+/// Shared forget-eligibility refusal reason so `GET /app/network/api/clients`
+/// (`can_forget`) and `POST /app/network/api/devices/{fingerprint}/forget`
+/// evaluate the exact same host, activity, and symlink rules once.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum ForgetRefusal {
+    IsThisHost,
+    ActivityUnavailable,
+    HasDelivered,
+}
 
+pub(crate) fn load_forget_activity(root: &std::path::Path, guarded: bool) -> DeviceActivityRead {
     let path = root.join("link/devices.json");
-    let evidence = if guarded {
+    if guarded {
         match std::fs::symlink_metadata(&path) {
             Ok(meta) if meta.is_file() => match read_device_activity(&path) {
                 DeviceActivityRead::Missing => DeviceActivityRead::Unreadable,
@@ -1745,40 +1740,71 @@ fn can_forget(
         }
     } else {
         read_device_activity(&path)
-    };
+    }
+}
+
+pub(crate) fn check_forget_with_activity(
+    entry: &ClientEntry,
+    host_label: &str,
+    evidence: &DeviceActivityRead,
+) -> Result<(), ForgetRefusal> {
+    if is_this_host(entry, host_label) {
+        return Err(ForgetRefusal::IsThisHost);
+    }
     let activity = match evidence {
         DeviceActivityRead::Present(activity) => Some(activity),
         DeviceActivityRead::Missing => None,
-        // An unreadable activity file cannot rule delivery out, and this route
-        // exists only for devices that have delivered nothing.
         DeviceActivityRead::Unreadable | DeviceActivityRead::Malformed => {
+            return Err(ForgetRefusal::ActivityUnavailable);
+        }
+    };
+    if has_ever_delivered(activity.and_then(|map| map.get(&entry.fingerprint))) {
+        return Err(ForgetRefusal::HasDelivered);
+    }
+    Ok(())
+}
+
+#[allow(clippy::result_large_err)]
+fn can_forget(
+    root: &std::path::Path,
+    entry: &ClientEntry,
+    host_label: &str,
+    locale: &str,
+    guarded: bool,
+) -> Result<(), Response> {
+    let evidence = load_forget_activity(root, guarded);
+    match check_forget_with_activity(entry, host_label, &evidence) {
+        Ok(()) => Ok(()),
+        Err(ForgetRefusal::IsThisHost) => Err(refusal(
+            "device_is_this_host",
+            &crate::window_catalog::text(
+                locale,
+                "journal.window.network.error.device.is.this.host.this.is.the.computer.your",
+            ),
+            StatusCode::CONFLICT,
+        )),
+        Err(ForgetRefusal::ActivityUnavailable) => {
+            // An unreadable activity file cannot rule delivery out, and this route
+            // exists only for devices that have delivered nothing.
             log::warn!("network forget could not read device activity metadata");
-            return Err(refusal(
+            Err(refusal(
                 "device_activity_unavailable",
                 &crate::window_catalog::text(
                     locale,
                     "journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this",
                 ),
                 StatusCode::SERVICE_UNAVAILABLE,
-            ));
+            ))
         }
-    };
-    if has_ever_delivered(
-        activity
-            .as_ref()
-            .and_then(|map| map.get(&entry.fingerprint)),
-    ) {
-        return Err(refusal(
+        Err(ForgetRefusal::HasDelivered) => Err(refusal(
             "device_has_delivered",
             &crate::window_catalog::text(
                 locale,
                 "journal.window.network.error.device.has.delivered.this.device.has.added.material",
             ),
             StatusCode::CONFLICT,
-        ));
+        )),
     }
-
-    Ok(())
 }
 
 #[cfg(test)]

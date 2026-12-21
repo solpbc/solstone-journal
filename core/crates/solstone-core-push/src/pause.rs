@@ -23,6 +23,8 @@ use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::gate::require_access;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_journal_io::{JsonWriteOptions, LockOptions, hold_lock, write_json};
+use solstone_core_sol_link::client_description::{cid_short_16, disambiguated_labels};
+use solstone_core_sol_link::client_description_store::read_descriptions;
 use solstone_core_sol_link::ledger::{AuthorizedClientsRead, ClientEntry, read_authorized_clients};
 
 use crate::history::{self, PauseResumeSample};
@@ -101,6 +103,7 @@ struct PauseBody {
 
 struct Listed {
     fingerprint: String,
+    cid_short: String,
     label: String,
     registered_at: String,
     comparison: String,
@@ -275,6 +278,7 @@ fn list_paired_sync(journal: &Path, caller: Option<&str>) -> Response {
         let handle = show.then(|| handle_for_cid(&row.fingerprint));
         items.push(item_json(
             handle.as_deref(),
+            &row.cid_short,
             &row.label,
             &row.registered_at,
             show.then_some(paused),
@@ -376,6 +380,7 @@ fn apply_post(
         if !parsed.paused {
             return PostOutcome::Responded(ok_items(vec![item_json(
                 Some(&parsed.handle),
+                &row.cid_short,
                 &row.label,
                 &row.registered_at,
                 Some(false),
@@ -394,6 +399,7 @@ fn apply_post(
         }
         return PostOutcome::Responded(ok_items(vec![item_json(
             Some(&parsed.handle),
+            &row.cid_short,
             &row.label,
             &row.registered_at,
             Some(true),
@@ -405,6 +411,7 @@ fn apply_post(
         let paused = entry.paused;
         return PostOutcome::Responded(ok_items(vec![item_json(
             Some(&parsed.handle),
+            &row.cid_short,
             &row.label,
             &row.registered_at,
             Some(paused),
@@ -429,6 +436,7 @@ fn apply_post(
     }
     PostOutcome::Responded(ok_items(vec![item_json(
         Some(&parsed.handle),
+        &row.cid_short,
         &row.label,
         &row.registered_at,
         Some(paused),
@@ -490,6 +498,8 @@ fn listed_rows(journal: &Path) -> Result<Vec<Listed>, bool> {
             })
             .or_insert(registered_at);
     }
+    let descriptions = read_descriptions(journal).unwrap_or_default();
+    let canonical = disambiguated_labels(&entries, &descriptions, "");
     let mut rows = Vec::new();
     for (cid, registered_at) in by_cid {
         let matches: Vec<&ClientEntry> = entries
@@ -499,10 +509,15 @@ fn listed_rows(journal: &Path) -> Result<Vec<Listed>, bool> {
         if matches.len() != 1 {
             continue;
         }
-        let label = matches[0].display_label();
+        let label = canonical
+            .get(&cid)
+            .cloned()
+            .unwrap_or_else(|| matches[0].display_label());
         let comparison = label.trim().to_owned();
+        let short = cid_short_16(&cid);
         rows.push(Listed {
             fingerprint: cid,
+            cid_short: short,
             label,
             registered_at,
             comparison,
@@ -657,12 +672,14 @@ fn device_hash(device: &StoredDevice) -> String {
 
 fn item_json(
     handle: Option<&str>,
+    cid_short: &str,
     label: &str,
     registered_at: &str,
     paused: Option<bool>,
     this_device: bool,
 ) -> Value {
     let mut item = json!({
+        "cid_short": cid_short,
         "label": label,
         "registered_at": registered_at,
         "this_device": this_device,

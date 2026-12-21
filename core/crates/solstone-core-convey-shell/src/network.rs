@@ -9,9 +9,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{Extension, Query};
+use axum::extract::{Extension, Path, Query, RawQuery};
 use axum::http::{HeaderMap, StatusCode};
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -101,7 +101,7 @@ pub fn router(
     registry: Arc<OperationRegistry>,
     pair_windows: Arc<PairWindowManager>,
 ) -> Router {
-    Router::new()
+    let base = Router::new()
         .route(&format!("{prefix}/"), get(shell))
         .route(&format!("{prefix}/workspace"), get(workspace))
         .route(&format!("{prefix}/static/network.js"), get(script))
@@ -111,10 +111,46 @@ pub fn router(
         .route(&format!("{prefix}/api/private-link"), get(private_link))
         .route(&format!("{prefix}/local-endpoints"), get(local_endpoints))
         .route(&format!("{prefix}/unpair"), post(unpair))
-        .merge(network_writes::router(prefix))
+        .merge(network_writes::router(prefix));
+    let with_devices = if prefix == "/app/link" {
+        base.route(
+            &format!("{prefix}/devices/{{cid}}"),
+            get(redirect_link_device),
+        )
+        .route(
+            &format!("{prefix}/devices/{{cid}}/"),
+            get(redirect_link_device),
+        )
+    } else {
+        base.route(&format!("{prefix}/devices/{{cid}}"), get(shell))
+            .route(&format!("{prefix}/devices/{{cid}}/"), get(shell))
+    };
+    with_devices
         .layer(Extension(journal))
         .layer(Extension(registry))
         .layer(Extension(pair_windows))
+}
+
+fn is_safe_device_slug(cid: &str) -> bool {
+    !cid.is_empty()
+        && cid.len() <= 128
+        && cid
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b':' || b == b'-' || b == b'_')
+}
+
+async fn redirect_link_device(Path(cid): Path<String>, RawQuery(query): RawQuery) -> Response {
+    if !is_safe_device_slug(&cid) {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    let mut target = format!("/app/network/devices/{cid}");
+    if let Some(q) = query.filter(|q| !q.is_empty())
+        && axum::http::HeaderValue::from_str(&format!("{target}?{q}")).is_ok()
+    {
+        target.push('?');
+        target.push_str(&q);
+    }
+    Redirect::permanent(&target).into_response()
 }
 
 async fn shell() -> Response {
@@ -597,7 +633,10 @@ pub(crate) async fn unpair(
     )
     .await
     {
-        Ok(true) => Json(json!({"unpaired": target})).into_response(),
+        Ok(true) => {
+            crate::security_advisory::refresh_paired_devices_async(root.0.clone()).await;
+            Json(json!({"unpaired": target})).into_response()
+        }
         Ok(_) => refusal(
             "paired_device_not_found",
             &crate::window_catalog::text(
@@ -3049,5 +3088,81 @@ mod tests {
                 .expect("title")
                 .contains(&"x".repeat(48))
         );
+    }
+
+    #[tokio::test]
+    async fn device_detail_shell_and_link_redirect_routes_work() {
+        let established = TempDir::new();
+        established_journal(established.path());
+        let app = crate::router(established.path().to_path_buf());
+
+        for path in [
+            "/app/network/devices/abcdef0123456789",
+            "/app/network/devices/abcdef0123456789/",
+        ] {
+            let resp = app
+                .clone()
+                .oneshot(Request::get(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "{path}");
+        }
+
+        for (path, expected) in [
+            (
+                "/app/link/devices/abcdef0123456789",
+                "/app/network/devices/abcdef0123456789",
+            ),
+            (
+                "/app/link/devices/abcdef0123456789/",
+                "/app/network/devices/abcdef0123456789",
+            ),
+            (
+                "/app/link/devices/abcdef0123456789?highlight=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "/app/network/devices/abcdef0123456789?highlight=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            ),
+        ] {
+            let resp = app
+                .clone()
+                .oneshot(Request::get(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::PERMANENT_REDIRECT, "{path}");
+            assert_eq!(
+                resp.headers()
+                    .get(axum::http::header::LOCATION)
+                    .and_then(|v| v.to_str().ok()),
+                Some(expected),
+                "{path}"
+            );
+        }
+
+        // Hostile or control-bearing slugs never 500 or inject into Location.
+        for bad in [
+            "/app/link/devices/bad%0d%0aSet-Cookie%3A%20x",
+            "/app/link/devices/..%2F..%2Finit",
+            "/app/link/devices/bad%3Fnext=evil",
+            "/app/link/devices/%C3%A9",
+        ] {
+            let resp = app
+                .clone()
+                .oneshot(Request::get(bad).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::NOT_FOUND, "{bad}");
+        }
+
+        // Unestablished journal gates /app/network/devices/{cid} to setup, never serving shell.
+        let unestablished = TempDir::new();
+        let gated_app = crate::router(unestablished.path().to_path_buf());
+        let resp = gated_app
+            .oneshot(
+                Request::get("/app/network/devices/abcdef0123456789")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_ne!(resp.status(), StatusCode::OK);
     }
 }

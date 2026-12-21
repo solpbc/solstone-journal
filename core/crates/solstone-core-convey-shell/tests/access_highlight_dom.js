@@ -367,6 +367,141 @@ async function main() {
     assert.strictEqual(env.window.listenerCount('popstate'), popBefore, 'dispose removes view popstate listener');
   });
 
+  await runner.test('network access highlight redirected to Device Detail stays onTarget and posts /view once visible', async () => {
+    const viewCalls = [];
+    const env = setupWindow({
+      pathname: '/app/network/devices/aaaa111122223333',
+      search: `?highlight=${OCC1}`,
+      fetch: async (url) => {
+        if (url === `/api/notifications/${OCC2}/view` || url === '/api/notifications/sec-occ-1/view') {
+          viewCalls.push(url);
+          return jsonResponse(200, { ok: true });
+        }
+        return jsonResponse(404, {});
+      },
+    });
+    env.window.__solstoneNoticeHost = { v: 1, visible: true };
+    const { parseTarget, onTarget, ready, create } = env.window.SolNotice;
+
+    // 1. Bare /app/network/devices/{slug} parses as network_device and requires data-device-detail-ready="true".
+    const devParsed = parseTarget('/app/network/devices/aaaa111122223333');
+    assert.strictEqual(devParsed.kind, 'network_device');
+    const detail = env.document.createElement('section');
+    detail.id = 'network-device-detail';
+    detail.setAttribute('data-device-detail-ready', 'false');
+    env.document.body.appendChild(detail);
+    assert.strictEqual(ready(env.document, devParsed), false);
+    detail.setAttribute('data-device-detail-ready', 'true');
+    assert.strictEqual(ready(env.document, devParsed), true);
+
+    // 2. Access notice intent targeting /app/network?highlight={occ} stays onTarget after replace to /app/network/devices/{slug}?highlight={occ}.
+    const highlightParsed = parseTarget(`/app/network?highlight=${OCC1}`);
+    assert.strictEqual(onTarget(env.window.location, highlightParsed), true);
+
+    // Hidden list card and hidden #link-status-panel error do not interfere when exactly one visible highlight node sits in #network-device-detail.
+    const hiddenList = env.document.createElement('div');
+    hiddenList.hidden = true;
+    hiddenList.innerHTML = '<article class="client-card" data-cid="sha256:aaaa">Hidden</article><div id="link-status-panel"><div class="surface-state--error">pairing status unavailable</div></div>';
+    env.document.body.appendChild(hiddenList);
+
+    const banner = env.document.createElement('p');
+    banner.className = 'device-detail-access-notice-bar access-notice';
+    banner.setAttribute('data-notice-highlight', OCC1);
+    banner.textContent = 'studio: this still has access.';
+    detail.appendChild(banner);
+    assert.strictEqual(ready(env.document, highlightParsed), true, 'hidden #link-status-panel error does not block redirected highlight ready()');
+
+    const isolated = new Map();
+    const store = create({
+      document: env.document,
+      location: env.window.location,
+      fetch: env.window.fetch,
+      storage: {
+        durable: true,
+        store: {
+          getItem: (k) => (isolated.has(k) ? isolated.get(k) : null),
+          setItem: (k, v) => { isolated.set(k, String(v)); },
+          removeItem: (k) => { isolated.delete(k); },
+        },
+      },
+      global: env.window,
+    });
+    store.setIntent({
+      id: OCC2,
+      intent: OCC1,
+      target: `/app/network?highlight=${OCC1}`,
+      generation: 'g1',
+      revision: 1,
+      attention_revision: 1,
+    });
+    const scanRes = await store.scan();
+    assert.strictEqual(scanRes.posted, true, 'SolNotice.scan posts /view for single visible highlight inside Device Detail');
+    assert.deepStrictEqual(viewCalls, [`/api/notifications/${OCC2}/view`]);
+  });
+
+  await runner.test('hidden #link-status-panel error does not block visible Device Detail notice acknowledgment', async () => {
+    const viewCalls = [];
+    const env = setupWindow({
+      pathname: '/app/network/devices/aaaa111122223333',
+      search: '',
+      fetch: async (url) => {
+        if (url === `/api/notifications/${OCC2}/view`) {
+          viewCalls.push(url);
+          return jsonResponse(200, { ok: true });
+        }
+        return jsonResponse(404, {});
+      },
+    });
+    env.window.__solstoneNoticeHost = { v: 1, visible: true };
+    const { parseTarget, ready, create } = env.window.SolNotice;
+    const devParsed = parseTarget('/app/network/devices/aaaa111122223333');
+
+    const detail = env.document.createElement('section');
+    detail.id = 'network-device-detail';
+    detail.setAttribute('data-device-detail-ready', 'true');
+    env.document.body.appendChild(detail);
+
+    const hiddenStatusErr = env.document.createElement('div');
+    hiddenStatusErr.id = 'link-status-panel';
+    hiddenStatusErr.hidden = true;
+    hiddenStatusErr.innerHTML = '<div class="surface-state--error">pairing status unavailable</div>';
+    env.document.body.appendChild(hiddenStatusErr);
+
+    assert.strictEqual(ready(env.document, devParsed), true, 'hidden #link-status-panel error does not block network_device ready()');
+
+    const isolated = new Map();
+    const store = create({
+      document: env.document,
+      location: env.window.location,
+      fetch: env.window.fetch,
+      storage: {
+        durable: true,
+        store: {
+          getItem: (k) => (isolated.has(k) ? isolated.get(k) : null),
+          setItem: (k, v) => { isolated.set(k, String(v)); },
+          removeItem: (k) => { isolated.delete(k); },
+        },
+      },
+      global: env.window,
+    });
+    store.setIntent({
+      id: OCC2,
+      intent: OCC1,
+      target: '/app/network/devices/aaaa111122223333',
+      generation: 'g1',
+      revision: 1,
+      attention_revision: 1,
+    });
+    const secScanRes = await store.scan();
+    assert.strictEqual(secScanRes.posted, true, 'hidden #link-status-panel error does not block visible Device Detail /view');
+    assert.deepStrictEqual(viewCalls, [`/api/notifications/${OCC2}/view`]);
+
+    const innerErr = env.document.createElement('div');
+    innerErr.className = 'surface-state--error';
+    detail.appendChild(innerErr);
+    assert.strictEqual(ready(env.document, devParsed), false, 'error inside #network-device-detail blocks ready()');
+  });
+
   runner.finish();
 }
 

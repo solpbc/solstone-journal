@@ -1,0 +1,16 @@
+{
+  "description": "Pill label indicating a paired device app needs a security update.",
+  "context": "Journal window, shared device card, Device Detail, Status, and Settings About.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "79cbf83f5905c763d15e6e438fe2862caf081db34394d64eb52f924f1a118c17",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

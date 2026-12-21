@@ -1,0 +1,16 @@
+{
+  "description": "Empty state when a Device Detail link refers to an unpaired or unknown device.",
+  "context": "Journal window, Device Detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8b2c367f7cb7bf33e43441a3e9a75523ebd6be7d2209317ceb76ab9148075657",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

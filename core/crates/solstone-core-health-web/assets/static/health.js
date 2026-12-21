@@ -20,6 +20,7 @@
     HEALTH_DEVICES_PAIR_LINK: window.JournalI18n.render('journal.window.health.glance.devices.pair.pair.a.device'),
     HEALTH_DEVICES_SEE_LINK: window.JournalI18n.render('journal.window.health.glance.devices.see.see.your.devices.in.network'),
     HEALTH_DEVICES_MANAGE_LINK: window.JournalI18n.render('journal.window.health.glance.devices.manage.manage.in.network'),
+    HEALTH_DEVICES_INSPECT_LINK: window.JournalI18n.render('journal.window.health.glance.devices.inspect'),
   };
   const HEALTH_GLANCE_MESSAGES = {
     HEALTH_GLANCE_CATCHING_UP: 'journal.window.health.glance.catching.up',
@@ -27,6 +28,8 @@
     HEALTH_GLANCE_CLIENT_SILENT: 'journal.window.health.glance.glance.client.one.of.your.devices.hasn.t',
     HEALTH_GLANCE_DEVICE_FAILING: 'journal.window.health.glance.device.failing',
     HEALTH_GLANCE_DEVICES_FAILING: 'journal.window.health.glance.devices.failing',
+    HEALTH_GLANCE_DEVICE_SECURITY: 'journal.window.health.glance.device.security',
+    HEALTH_GLANCE_DEVICES_SECURITY: 'journal.window.health.glance.devices.security',
     HEALTH_GLANCE_DEVICE_SILENT: 'journal.window.health.glance.device.silent',
     HEALTH_GLANCE_DEVICE_SILENT_NO_AGE: 'journal.window.health.glance.device.silent.no.age',
     HEALTH_GLANCE_DEVICES_SILENT: 'journal.window.health.glance.devices.silent',
@@ -3398,6 +3401,24 @@
     return client.display_label || client.device_label || client.cid_short || client.cid || window.JournalI18n.render('journal.window.health.status.an.unnamed.device');
   }
 
+  function registeredClientHasSecurityAdvisory(client) {
+    return Boolean(
+      client
+      && client.security_advisory
+      && typeof client.security_advisory === 'object'
+      && typeof client.security_advisory.fixed_in === 'string'
+      && client.security_advisory.fixed_in.trim() !== '',
+    );
+  }
+
+  function deviceDetailHref(clientOrCid) {
+    const raw = typeof clientOrCid === 'string'
+      ? clientOrCid
+      : (clientOrCid && (clientOrCid.cid_short || clientOrCid.cid)) || '';
+    const slug = String(raw).trim().replace(/^sha256:/i, '').slice(0, 16).toLowerCase();
+    return slug ? '/app/network/devices/' + encodeURIComponent(slug) : '/app/network/#devices';
+  }
+
   function registeredClientDisambiguator(client, counts) {
     const primary = registeredClientName(client);
     if ((counts.get(primary.trim().toLowerCase()) || 0) <= 1) return '';
@@ -3416,6 +3437,9 @@
   }
 
   function registeredClientDisplayName(client, counts) {
+    if (typeof client?.disambiguated_label === 'string' && client.disambiguated_label.trim()) {
+      return client.disambiguated_label.trim();
+    }
     const primary = registeredClientName(client);
     const cue = counts ? registeredClientDisambiguator(client, counts) : '';
     return cue ? `${primary} (${cue})` : primary;
@@ -3489,6 +3513,27 @@
       return {
         key: 'HEALTH_GLANCE_DEVICES_FAILING',
         vars: { count: failing.length, devices: failing.map(c => describeRejectedClient(c, nameCounts)).join(', ') },
+        action: GLANCE_DEVICES_ACTION,
+      };
+    }
+    const securityFlagged = clients.filter(registeredClientHasSecurityAdvisory);
+    if (securityFlagged.length === 1) {
+      return {
+        key: 'HEALTH_GLANCE_DEVICE_SECURITY',
+        vars: { device: registeredClientDisplayName(securityFlagged[0], nameCounts) },
+        action: {
+          href: deviceDetailHref(securityFlagged[0]),
+          label: HEALTH_GLANCE_COPY.HEALTH_DEVICES_INSPECT_LINK,
+        },
+      };
+    }
+    if (securityFlagged.length > 1) {
+      return {
+        key: 'HEALTH_GLANCE_DEVICES_SECURITY',
+        vars: {
+          count: securityFlagged.length,
+          devices: securityFlagged.map(c => registeredClientDisplayName(c, nameCounts)).join(', '),
+        },
         action: GLANCE_DEVICES_ACTION,
       };
     }
@@ -4074,6 +4119,8 @@
     'HEALTH_GLANCE_CHECKINS_STALE',
     'HEALTH_GLANCE_DEVICE_FAILING',
     'HEALTH_GLANCE_DEVICES_FAILING',
+    'HEALTH_GLANCE_DEVICE_SECURITY',
+    'HEALTH_GLANCE_DEVICES_SECURITY',
     'HEALTH_GLANCE_DEVICES_UNAVAILABLE',
     'HEALTH_GLANCE_WORK_HELD',
     'HEALTH_GLANCE_WORK_UNAVAILABLE',
@@ -5066,7 +5113,7 @@
         - (Number.isFinite(b.capture_elapsed_ms) ? b.capture_elapsed_ms : Infinity));
     if (adding.length > 0) {
       const age = registeredClientAge(adding[0]);
-      const name = registeredClientName(adding[0]);
+      const name = registeredClientDisplayName(adding[0], registeredClientNameCounts(state.registeredClients));
       return {
         badge: window.JournalI18n.render('journal.window.health.status.adding'),
         unavailable: false,
@@ -5298,10 +5345,11 @@
     for (const [stream, data] of state.clients) {
       const registered = data.cid && (state.registeredClients || []).find(client => client.cid === data.cid);
       const reported = registered?.reported || data.reported;
-      const named = registered?.display_label || reported?.name || data.host;
-      const host = data.cid || data.host || stream;
+      const named = registered?.disambiguated_label || registered?.display_label || reported?.name || data.host;
+      const cid = registered?.cid || data.cid || '';
+      const host = cid || data.host || stream;
       if (!byHost.has(host)) byHost.set(host, []);
-      byHost.get(host).push({ stream, data, named, reported });
+      byHost.get(host).push({ stream, data, named, reported, cid });
     }
 
     const now = Date.now();
@@ -5317,7 +5365,17 @@
 
       const nameEl = document.createElement('div');
       nameEl.className = 'client-host-name';
-      nameEl.textContent = streams[0]?.named || window.JournalI18n.render('journal.window.health.visible.text.journal.source');
+      const labelText = streams[0]?.named || window.JournalI18n.render('journal.window.health.visible.text.journal.source');
+      const hostCid = streams[0]?.cid || '';
+      if (hostCid) {
+        const hostLink = document.createElement('a');
+        hostLink.href = deviceDetailHref(hostCid);
+        hostLink.textContent = labelText;
+        hostLink.style.color = 'inherit';
+        nameEl.appendChild(hostLink);
+      } else {
+        nameEl.textContent = labelText;
+      }
       nameEl.title = host;
       const statusIcon = document.createElement('span');
       statusIcon.className = 'status-indicator ' + (anyActive ? 'active' : 'stale');
@@ -5508,6 +5566,7 @@
       const capture = client.capture_state;
       return capture === 'degraded' || capture === 'stale' || capture === 'offline' || capture === 'unknown'
         || registeredClientNeedsAttention(client)
+        || registeredClientHasSecurityAdvisory(client)
         || Boolean(client.clock_skew);
     };
 
@@ -5518,6 +5577,9 @@
         const aFail = registeredClientNeedsAttention(a) ? 0 : 1;
         const bFail = registeredClientNeedsAttention(b) ? 0 : 1;
         if (aFail !== bFail) return aFail - bFail;
+        const aSec = registeredClientHasSecurityAdvisory(a) ? 0 : 1;
+        const bSec = registeredClientHasSecurityAdvisory(b) ? 0 : 1;
+        if (aSec !== bSec) return aSec - bSec;
         const aElapsed = Number.isFinite(a.capture_elapsed_ms) ? a.capture_elapsed_ms : Number.POSITIVE_INFINITY;
         const bElapsed = Number.isFinite(b.capture_elapsed_ms) ? b.capture_elapsed_ms : Number.POSITIVE_INFINITY;
         return aElapsed - bElapsed;
@@ -5567,7 +5629,7 @@
       }
     }
 
-    const unnamedLabel = window.JournalI18n.render('journal.window.health.visible.text.unnamed.device');
+    const unnamedLabel = window.JournalI18n.render('journal.window.health.status.an.unnamed.device');
     const primaryNameOf = (c) => c.display_label || c.device_label || c.cid_short || c.cid || unnamedLabel;
     const nameCounts = new Map();
     for (const c of list) {
@@ -5577,16 +5639,30 @@
 
     for (const client of attentionClients) {
       const needsAttention = registeredClientNeedsAttention(client);
+      const hasSec = registeredClientHasSecurityAdvisory(client);
       let stateClass = ['connected', 'stale', 'disconnected'].includes(client.state)
         ? client.state
         : 'disconnected';
-      let labelText = client.capture_state || client.label || 'unknown';
-      if (client.capture_state === 'active') stateClass = 'connected';
-      if (client.capture_state === 'stale') stateClass = 'stale';
-      if (client.capture_state === 'offline') stateClass = 'disconnected';
+      let labelText = window.JournalI18n.render('journal.window.health.status.not.adding');
+      if (client.capture_state === 'active') {
+        stateClass = 'connected';
+        labelText = window.JournalI18n.render('journal.window.health.status.adding');
+      } else if (client.capture_state === 'stale') {
+        stateClass = 'stale';
+        labelText = window.JournalI18n.render('journal.window.health.status.not.adding');
+      } else if (client.capture_state === 'offline') {
+        stateClass = 'disconnected';
+        labelText = window.JournalI18n.render('journal.window.health.status.not.adding');
+      } else if (client.capture_state === 'no_capture') {
+        stateClass = 'disconnected';
+        labelText = window.JournalI18n.render('journal.window.network.delivery.never');
+      }
       if (needsAttention) {
         stateClass = 'failing';
         labelText = window.JournalI18n.render('journal.window.health.status.uploads.rejected');
+      } else if (hasSec) {
+        stateClass = 'failing';
+        labelText = window.JournalI18n.render('journal.window.devices.security.update.needed');
       } else if (isBrieflyQuietClient(client)) {
         stateClass = 'quiet';
         labelText = window.JournalI18n.render('journal.window.health.status.quiet');
@@ -5601,16 +5677,23 @@
       row.className = 'registered-client-row';
       row.dataset.cid = client.cid;
 
-      const nameEl = document.createElement('span');
+      const nameEl = document.createElement('a');
       nameEl.className = 'registered-client-name';
-      const primaryName = primaryNameOf(client);
-      nameEl.textContent = primaryName;
-      const altLabel = registeredClientDisambiguator(client, nameCounts);
-      if (altLabel) {
-        const cue = document.createElement('span');
-        cue.className = 'registered-client-disambig';
-        cue.textContent = ` (${altLabel})`;
-        nameEl.appendChild(cue);
+      nameEl.href = deviceDetailHref(client);
+      nameEl.style.color = 'inherit';
+      nameEl.style.textDecoration = 'none';
+      if (typeof client.disambiguated_label === 'string' && client.disambiguated_label.trim()) {
+        nameEl.textContent = client.disambiguated_label.trim();
+      } else {
+        const primaryName = primaryNameOf(client);
+        nameEl.textContent = primaryName;
+        const altLabel = registeredClientDisambiguator(client, nameCounts);
+        if (altLabel) {
+          const cue = document.createElement('span');
+          cue.className = 'registered-client-disambig';
+          cue.textContent = ` (${altLabel})`;
+          nameEl.appendChild(cue);
+        }
       }
       row.appendChild(nameEl);
 
@@ -5618,6 +5701,39 @@
       labelEl.className = `registered-client-label ${stateClass}`;
       labelEl.textContent = labelText;
       row.appendChild(labelEl);
+
+      if (hasSec && needsAttention) {
+        const secPill = document.createElement('span');
+        secPill.className = 'registered-client-label failing';
+        secPill.textContent = window.JournalI18n.render('journal.window.devices.security.update.needed');
+        row.appendChild(secPill);
+      }
+
+      if (hasSec) {
+        const adv = client.security_advisory;
+        const secDetail = document.createElement('span');
+        secDetail.className = 'registered-client-detail';
+        const verText = (typeof adv.version === 'string' && adv.version.trim())
+          ? window.JournalI18n.render('journal.window.devices.security.version.running', [
+            ['installed', adv.version.trim()],
+            ['fixed_in', adv.fixed_in.trim()],
+          ])
+          : window.JournalI18n.render('journal.window.devices.security.version.target', [
+            ['fixed_in', adv.fixed_in.trim()],
+          ]);
+        secDetail.appendChild(document.createTextNode(verText));
+        if (typeof adv.notes === 'string' && adv.notes.startsWith('https://')) {
+          secDetail.appendChild(document.createTextNode(' '));
+          const notesLink = document.createElement('a');
+          notesLink.href = adv.notes;
+          notesLink.target = '_blank';
+          notesLink.rel = 'noreferrer';
+          notesLink.referrerPolicy = 'no-referrer';
+          notesLink.textContent = window.JournalI18n.render('journal.window.home.action.what.it.fixes');
+          secDetail.appendChild(notesLink);
+        }
+        row.appendChild(secDetail);
+      }
 
       if (needsAttention) {
         const sources = rejectedClientSources(client);
@@ -5649,8 +5765,8 @@
 
       const manage = document.createElement('a');
       manage.className = 'registered-clients-manage';
-      manage.href = '/app/network/#devices';
-      manage.textContent = HEALTH_GLANCE_COPY.HEALTH_DEVICES_MANAGE_LINK;
+      manage.href = deviceDetailHref(client);
+      manage.textContent = HEALTH_GLANCE_COPY.HEALTH_DEVICES_INSPECT_LINK;
       row.appendChild(manage);
 
       elements.registeredClientsStrip.appendChild(row);

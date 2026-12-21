@@ -1,0 +1,16 @@
+{
+  "description": "Anchor link on Network status bar jumping to connection settings.",
+  "context": "Journal window, Network slim connection status bar.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d89a15441f0b8f41d508249b618209e19e730d593dfb539a7317a8827ff7be37",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

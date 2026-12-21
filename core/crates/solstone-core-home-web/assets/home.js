@@ -790,6 +790,7 @@
 
     function deviceUtilityLinksHtml(pulse) {
       let links = '<a href="/app/sources/">' + window.JournalI18n.renderHtml('journal.window.view.sources.label') + '</a>';
+      links += '<a href="/app/network/">' + window.JournalI18n.renderHtml('journal.window.view.network.label') + '</a>';
       if (Number(pulse?.segment_count || 0) > 0) {
         links += '<a href="/app/transcripts/">' + window.JournalI18n.renderHtml('journal.window.home.status.transcripts.today') + '</a>';
       }
@@ -842,12 +843,35 @@
         deviceNameCounts.set(key, (deviceNameCounts.get(key) || 0) + 1);
       });
       const displayDeviceLabel = function (entry) {
+        if (typeof entry?.disambiguated_label === 'string' && entry.disambiguated_label.trim()) {
+          return entry.disambiguated_label.trim();
+        }
         const base = String(entry && entry.name || '').trim() || fallbackDevice;
         if ((deviceNameCounts.get(base.toLowerCase()) || 0) > 1) {
           const shortId = String(entry && (entry.cid_short || entry.cid) || '').trim().replace(/^sha256:/i, '').slice(0, 6);
           if (shortId) return base + ' (' + shortId + ')';
         }
         return base;
+      };
+      const deviceHrefFor = function (entry, fallbackHref) {
+        const slug = String(entry && (entry.cid_short || entry.cid) || '')
+          .trim()
+          .replace(/^sha256:/i, '')
+          .slice(0, 16)
+          .toLowerCase();
+        return slug ? '/app/network/devices/' + encodeURIComponent(slug) : (fallbackHref || '');
+      };
+      const renderChip = function (entry, cls, stateAttr, bodyHtml, label, fallbackHref) {
+        const href = deviceHrefFor(entry, fallbackHref);
+        if (href) {
+          const aria = window.JournalI18n.render('journal.window.devices.inspect.aria', [['device', label]]);
+          return '<a class="pulse-device-chip ' + cls + '" data-device-chip="' + stateAttr + '" href="' + esc(href) + '" aria-label="' + esc(aria) + '">'
+            + bodyHtml
+            + '</a>';
+        }
+        return '<span class="pulse-device-chip ' + cls + '" data-device-chip="' + stateAttr + '">'
+          + bodyHtml
+          + '</span>';
       };
       const failingChips = [];
       const activeChips = [];
@@ -859,9 +883,14 @@
           failingChips.push({
             elapsed: clientElapsedMs(client),
             index,
-            html: '<a class="pulse-device-chip pulse-device-chip--failing" data-device-chip="failing" href="/app/health/#registeredClientsCard">'
-              + window.JournalI18n.renderHtml('journal.window.home.status.device.turned.away', [['device', label]])
-              + '</a>',
+            html: renderChip(
+              client,
+              'pulse-device-chip--failing',
+              'failing',
+              window.JournalI18n.renderHtml('journal.window.home.status.device.turned.away', [['device', label]]),
+              label,
+              '/app/health/#registeredClientsCard',
+            ),
           });
           return;
         }
@@ -870,30 +899,42 @@
           activeChips.push({
             elapsed: elapsed === null ? 0 : elapsed,
             index,
-            html: '<span class="pulse-device-chip pulse-device-chip--active" data-device-chip="active">'
-              + window.JournalI18n.renderHtml('journal.window.home.status.device.active', [
+            html: renderChip(
+              client,
+              'pulse-device-chip--active',
+              'active',
+              window.JournalI18n.renderHtml('journal.window.home.status.device.active', [
                 ['device', label],
                 ['relative', formatAgoMs(elapsed === null ? 0 : elapsed)],
-              ])
-              + '</span>',
+              ]),
+              label,
+            ),
           });
           return;
         }
         if (elapsed === null) {
-          awaitingChips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="awaiting">'
-            + window.JournalI18n.renderHtml('journal.window.home.status.device.awaiting', [['device', label]])
-            + '</span>');
+          awaitingChips.push(renderChip(
+            client,
+            'pulse-device-chip--quiet',
+            'awaiting',
+            window.JournalI18n.renderHtml('journal.window.home.status.device.awaiting', [['device', label]]),
+            label,
+          ));
           return;
         }
         quietChips.push({
           elapsed,
           index,
-          html: '<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="quiet">'
-            + window.JournalI18n.renderHtml('journal.window.home.status.device.quiet', [
+          html: renderChip(
+            client,
+            'pulse-device-chip--quiet',
+            'quiet',
+            window.JournalI18n.renderHtml('journal.window.home.status.device.quiet', [
               ['device', label],
               ['age', formatQuietDuration(elapsed)],
-            ])
-            + '</span>',
+            ]),
+            label,
+          ),
         });
       });
       declaredQuietUnassessed.forEach(function (entry, index) {
@@ -901,12 +942,16 @@
         quietChips.push({
           elapsed: Number.POSITIVE_INFINITY,
           index: clients.length + index,
-          html: '<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="quiet">'
-            + window.JournalI18n.renderHtml('journal.window.home.status.device.active', [
+          html: renderChip(
+            entry,
+            'pulse-device-chip--quiet',
+            'quiet',
+            window.JournalI18n.renderHtml('journal.window.home.status.device.active', [
               ['device', label],
               ['relative', window.JournalI18n.render('journal.window.health.status.quiet')],
-            ])
-            + '</span>',
+            ]),
+            label,
+          ),
         });
       });
       const byMostRecent = function (a, b) {
@@ -922,9 +967,13 @@
         .concat(quietChips.map(function (c) { return c.html; }));
       awaitingUnassessed.forEach(function (entry) {
         const label = displayDeviceLabel(entry);
-        awaitingChips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="awaiting">'
-          + window.JournalI18n.renderHtml('journal.window.home.status.device.awaiting', [['device', label]])
-          + '</span>');
+        awaitingChips.push(renderChip(
+          entry,
+          'pulse-device-chip--quiet',
+          'awaiting',
+          window.JournalI18n.renderHtml('journal.window.home.status.device.awaiting', [['device', label]]),
+          label,
+        ));
       });
       const awaitingHtml = awaitingChips.length > 0
         ? '<details class="pulse-device-awaiting" data-home-devices-awaiting' + (options.awaitingOpen ? ' open' : '') + '>'
@@ -3069,6 +3118,30 @@
           + '</div>';
       }
       const fixedIn = typeof flag.fixed_in === 'string' ? flag.fixed_in : '';
+      const deviceSlug = typeof flag.cid === 'string'
+        ? flag.cid.trim().replace(/^sha256:/i, '').slice(0, 16).toLowerCase()
+        : '';
+      if (flag.subject !== 'journal' && typeof flag.device === 'string' && flag.device && deviceSlug) {
+        const fence = '\uFDD0';
+        const rendered = window.JournalI18n.render('journal.window.home.security.device', [
+          ['device', `${fence}0\uFDD1`],
+          ['version', String(fixedIn).replaceAll(fence, fence + fence)],
+        ]);
+        const tokenRe = /\uFDD0(?:\uFDD0|(0)\uFDD1)/g;
+        let out = '';
+        let pos = 0;
+        for (const match of rendered.matchAll(tokenRe)) {
+          if (match.index > pos) out += esc(rendered.slice(pos, match.index));
+          if (match[1] === undefined) {
+            out += esc(fence);
+          } else {
+            out += '<a class="pulse-security-device-link" href="' + esc('/app/network/devices/' + encodeURIComponent(deviceSlug)) + '">' + esc(flag.device) + '</a>';
+          }
+          pos = match.index + match[0].length;
+        }
+        if (pos < rendered.length) out += esc(rendered.slice(pos));
+        return '<p>' + out + link + '</p>';
+      }
       const text = flag.subject === 'journal'
         ? window.JournalI18n.render('journal.window.home.security.journal', [['version', String(fixedIn)]])
         : typeof flag.device === 'string' && flag.device

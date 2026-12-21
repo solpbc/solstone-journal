@@ -1067,6 +1067,43 @@ async function main() {
     assert.ok(envEmpty.root.querySelector('.notices-detail')?.hasAttribute('hidden'), 'empty wide list hides detail pane');
   });
 
+  await runner.test('security_update and ingest_rejected show localized category labels and Device Detail CTA', async () => {
+    const devTarget = '/app/network/devices/aaaa111122223333';
+    const items = [
+      makeItem(ID1, {
+        kind: 'security_update',
+        title: 'a security update is ready for the solstone app on "studio"',
+        body: 'version 2.0.38 is missing a security fix.',
+        target: devTarget,
+      }),
+      makeItem(ID2, {
+        kind: 'ingest_rejected',
+        title: 'uploads turned away',
+        body: 'your journal could not accept uploads.',
+        target: devTarget,
+      }),
+    ];
+    const env = mountNotifications({
+      pathname: `/app/notifications/${ID1}`,
+      fetch: async (url) => {
+        if (url.startsWith('/api/notifications?')) {
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 2, total: 2, items });
+        }
+        if (url === `/api/notifications/${ID1}`) {
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 2, item: items[0] });
+        }
+        return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 2, item: items[0] });
+      },
+    });
+    await flush();
+    const kinds = Array.from(env.root.querySelectorAll('.notices-row .notices-kind')).map((el) => el.textContent);
+    assert.deepStrictEqual(kinds, ['security', 'device'], 'security_update maps to security and ingest_rejected maps to device');
+    const openLink = env.root.querySelector('[data-action="open"]');
+    assert.ok(openLink, 'detail renders open link for /app/network/devices/{cid_short}');
+    assert.strictEqual(openLink.getAttribute('href'), devTarget);
+    assert.strictEqual(openLink.textContent, 'inspect this device');
+  });
+
   runner.finish();
 }
 

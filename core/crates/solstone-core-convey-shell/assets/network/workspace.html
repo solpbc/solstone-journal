@@ -1,11 +1,13 @@
 <!-- first-read: /app/network/ -> /app/network/api/state /app/network/api/clients -->
 <!-- view-contract -->
 <script src="/static/pairing-qr.js"></script>
+<script src="/static/device_card.js"></script>
 <script src="/app/network/static/network.js"></script>
 
 <main id="link-workspace-root" class="link-dashboard" tabindex="-1" data-arrival-focus="main">
   <div id="link-state-gate" class="link-state-gate" aria-live="polite"></div>
   <div id="link-dashboard-content" hidden>
+  <div id="network-list-shell">
   <h1 class="link-page-title">{{journal.window.view.network.label}}</h1>
   <p class="link-brandlock"><span class="link-lockdot" aria-hidden="true"></span><span data-copy="BRANDLOCK_LINE"></span></p>
   <div id="network-access-notice" hidden></div>
@@ -27,23 +29,35 @@
       <span id="link-status-dot" class="link-dot is-amber" aria-hidden="true"></span>
       <span id="link-status-skeleton" class="skeleton-block link-status-skeleton" aria-hidden="true"></span>
       <span id="link-status-text" hidden data-copy="STATUS_SENTENCES.checking"></span>
+      <a id="link-reach-jump" class="link-reach-jump" href="#reach" hidden>{{journal.window.network.reach.bar.settings}}</a>
     </div>
   </header>
 
+  <div id="link-private-link-operation" class="link-private-link-operation" role="status" aria-live="polite" tabindex="-1" hidden>
+    <p id="link-private-link-operation-headline"></p>
+    <p id="link-private-link-operation-detail"></p>
+    <a id="link-private-link-operation-link" data-solstone-outside href="" target="_blank" rel="noopener noreferrer" hidden></a>
+    <button type="button" id="link-private-link-operation-retry" hidden data-copy="PRIVATE_LINK_RETRY_CTA"></button>
+    <button type="button" id="link-private-link-operation-cancel" class="link-btn-secondary" hidden></button>
+  </div>
+
+  <div id="network-sections-flow" class="network-sections-flow">
+  <section id="network-devices-section" class="network-devices-section" aria-label="{{journal.window.network.accessible.name.devices}}">
+    <div class="network-devices-head">
+      <h2 class="section-title" id="devices" tabindex="-1">{{journal.window.network.section.heading.devices}}</h2>
+      <button type="button" class="modal-primary-btn" data-pairing-action="open" data-copy="DEVICE_PAIR_CTA"></button>
+    </div>
+    <div id="clientsList" role="list">
+      <div class="surface-state surface-state--loading" role="status" aria-busy="true">
+        <div class="surface-state-spinner" aria-hidden="true"></div>
+        <span class="surface-state-text" data-role="loading-status">{{journal.window.network.visible.text.loading.devices}}</span>
+        <span class="surface-state-still" data-role="still-working">{{journal.window.network.visible.text.still.working}}</span>
+      </div>
+    </div>
+  </section>
 
   <section id="link-reach-selector" class="link-reach-selector" aria-labelledby="link-reach-selector-title" hidden>
-    <div
-      class="link-app-onoff"
-      data-copy-attr="data-byo-sub:APP_ONOFF_SUB_BYO; data-hosted-sub:APP_ONOFF_SUB_HOSTED"
-      hidden
-    >
-      <div>
-        <p class="link-app-onoff-lab" data-copy="APP_ONOFF_LABEL"></p>
-        <p class="link-app-onoff-sub"></p>
-      </div>
-      <span class="link-switch" aria-hidden="true"><span class="link-knob"></span></span>
-    </div>
-
+    <div id="reach" tabindex="-1"></div>
     <div class="link-reach-selector-head">
       <p id="link-reach-selector-title" class="link-sectlab" data-copy="REACH_SELECTOR_TITLE"></p>
       <p class="link-secthint" data-copy="REACH_SELECTOR_HINT"></p>
@@ -212,32 +226,16 @@
       </div>
     </div>
   </section>
-
-  <div id="link-private-link-operation" class="link-private-link-operation" role="status" aria-live="polite" tabindex="-1" hidden>
-    <p id="link-private-link-operation-headline"></p>
-    <p id="link-private-link-operation-detail"></p>
-    <a id="link-private-link-operation-link" data-solstone-outside href="" target="_blank" rel="noopener noreferrer" hidden></a>
-    <button type="button" id="link-private-link-operation-retry" hidden data-copy="PRIVATE_LINK_RETRY_CTA"></button>
-    <button type="button" id="link-private-link-operation-cancel" class="link-btn-secondary" hidden></button>
+  </div>
   </div>
 
-
-
-
-
-  <div class="workspace-content">
-    <section aria-label="{{journal.window.network.accessible.name.devices}}">
-      <h2 class="section-title" id="devices" tabindex="-1">{{journal.window.network.section.heading.devices}}</h2>
-      <button type="button" class="modal-primary-btn" data-pairing-action="open" data-copy="DEVICE_PAIR_CTA"></button>
-      <div id="clientsList" role="list">
-        <div class="surface-state surface-state--loading" role="status" aria-busy="true">
-          <div class="surface-state-spinner" aria-hidden="true"></div>
-          <span class="surface-state-text" data-role="loading-status">{{journal.window.network.visible.text.loading.devices}}</span>
-          <span class="surface-state-still" data-role="still-working">{{journal.window.network.visible.text.still.working}}</span>
-        </div>
-      </div>
-    </section>
-  </div>
+  <section id="network-device-detail" class="device-detail" data-device-detail-ready="false" hidden>
+    <nav class="device-detail-nav" aria-label="{{journal.window.view.network.label}}">
+      <a id="device-detail-back" class="device-detail-back" href="/app/network/" data-device-back="true">&lsaquo; {{journal.window.view.network.label}}</a>
+    </nav>
+    <div id="device-detail-access-notice" hidden></div>
+    <div id="device-detail-body"></div>
+  </section>
 
   <div id="link-pairing-dialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="link-pairing-dialog-title" hidden>
     <div class="modal-content link-pairing-content">
@@ -347,8 +345,54 @@ solstone-linux setup &lt; pairing-link.txt
 
 <style>
   .link-dashboard { max-width: 880px; margin: 0 auto; padding: 1.5em; color: var(--ink); background: var(--panel); }
-  .link-header { margin-bottom: 1.5em; }
-  .link-status-panel { display: flex; align-items: center; gap: 0.55em; color: var(--ink); font-size: 1rem; font-weight: 500; }
+  .link-header { margin-bottom: 1.25em; }
+  .link-status-panel { display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; color: var(--ink); font-size: 0.96rem; font-weight: 500; padding: 0.7em 1em; border: 1px solid var(--hairline); border-radius: 10px; background: var(--paper); }
+  .link-reach-jump { margin-left: auto; font-size: 0.86rem; font-weight: 600; color: var(--orange-text-aa); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
+  .link-reach-jump:hover { text-decoration: underline; }
+  .link-reach-jump:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .network-sections-flow { display: flex; flex-direction: column; gap: 1.5em; }
+  .network-devices-section { margin: 0; }
+  .network-devices-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 0.5em; }
+  .network-devices-head .section-title { margin: 0; }
+  .device-detail { display: flex; flex-direction: column; gap: 1rem; }
+  .device-detail-nav { display: flex; align-items: center; }
+  .device-detail-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px 0 0; color: var(--orange-text-aa); font-weight: 600; font-size: 0.94rem; text-decoration: none; }
+  .device-detail-back:hover { text-decoration: underline; }
+  .device-detail-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .device-detail-access-notice-bar { margin: 0; padding: 0.75em 1em; border-left: 3px solid var(--focus); background: var(--cream-bright); border-radius: 6px; scroll-margin-top: 24px; scroll-margin-bottom: 96px; }
+  .device-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .device-detail-title-wrap { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .device-detail-title { font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.5rem; line-height: 1.2; margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+  .device-detail-card { background: var(--paper); border: 1px solid var(--hairline); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .device-detail-card--danger { border-color: color-mix(in srgb, var(--danger) 42%, var(--hairline)); background: color-mix(in srgb, var(--danger-wash, var(--warn-wash)) 45%, var(--paper)); }
+  .device-detail-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .device-detail-card h2 { font-size: 1rem; font-weight: 600; margin: 0; color: var(--ink); }
+  .device-detail-card p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); }
+  .device-detail-card--danger h2 { color: var(--danger-ink, var(--danger)); }
+  .device-detail-card--danger .device-detail-card-lead { color: var(--ink); }
+  .device-detail-action-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; font-weight: 600; color: var(--orange-text-aa); text-decoration: none; }
+  .device-detail-action-link:hover { text-decoration: underline; }
+  .device-detail-facts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .device-detail-fact-row { display: grid; grid-template-columns: minmax(120px, 160px) 1fr; gap: 8px 14px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--hairline); }
+  .device-detail-fact-row:last-child { padding-bottom: 0; border-bottom: 0; }
+  .device-detail-fact-row dt { font-size: 0.85rem; color: var(--ink-faint); font-weight: 500; }
+  .device-detail-fact-row dd { margin: 0; font-size: 0.92rem; color: var(--ink); overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 4px; }
+  .device-detail-fact-row dd.device-detail-version-val { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .device-detail-version-outdated { color: var(--danger-ink, var(--danger)); font-weight: 700; }
+  .device-detail-version-target { font-size: 0.84rem; color: var(--ink-soft); }
+  .device-detail-tech { background: var(--paper); border: 1px solid var(--hairline); border-radius: 12px; padding: 8px 18px 14px; }
+  .device-detail-tech > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink-soft); list-style: none; }
+  .device-detail-tech > summary::-webkit-details-marker { display: none; }
+  .device-detail-tech > summary::before { content: '\25B8'; color: var(--ink-faint); font-size: 0.9em; }
+  .device-detail-tech[open] > summary::before { content: '\25BE'; }
+  .device-detail-id-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .device-detail-id-row code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; word-break: break-all; }
+  .device-detail-remove-actions { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .device-detail-unpair-btn { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--hairline)); background: var(--paper); color: var(--danger-ink, var(--danger)); font-weight: 600; cursor: pointer; }
+  .device-detail-unpair-btn:hover { background: var(--danger-wash, var(--cream)); }
+  @media (max-width: 560px) {
+    .device-detail-fact-row { grid-template-columns: 1fr; gap: 2px; }
+  }
   .link-dot { width: 0.7em; height: 0.7em; border-radius: 999px; flex: 0 0 auto; }
   .link-dot.is-green { background: var(--success); }
   .link-dot.is-amber { background: var(--warn); }
@@ -385,17 +429,11 @@ solstone-linux setup &lt; pairing-link.txt
 
   .link-brandlock { font-size: 0.9rem; color: var(--orange-text-aa); font-weight: 600; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
   .link-lockdot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); flex: none; }
-  .link-reach-selector { border: 1px solid var(--hairline); border-radius: 8px; background: var(--paper); padding: 1em; margin-bottom: 1.5em; overflow-wrap: anywhere; }
+  .link-reach-selector { border: 1px solid var(--hairline); border-radius: 12px; background: var(--paper); padding: 1.15em 1.25em; margin-bottom: 0; overflow-wrap: anywhere; }
   .link-reach-selector[hidden] { display: none; }
   .link-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1em; flex-wrap: wrap; }
   .link-section-heading h2 { font-size: 1.15em; margin: 0; font-weight: 600; color: var(--ink-soft); }
-  .link-app-onoff { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
-  .link-app-onoff[hidden] { display: none; }
-  .link-app-onoff-lab { font-weight: 600; margin: 0; color: var(--ink); }
-  .link-app-onoff-sub { font-size: 0.84rem; color: var(--ink-faint); margin: 1px 0 0; }
-  .link-switch { width: 46px; height: 28px; border-radius: 999px; background: var(--orange); position: relative; flex: none; }
-  .link-knob { position: absolute; top: 3px; left: 21px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
-  .link-sectlab { font-weight: 600; font-size: 0.95rem; margin: 20px 0 4px; color: var(--ink); }
+  .link-sectlab { font-weight: 600; font-size: 0.95rem; margin: 0 0 4px; color: var(--ink); }
   .link-secthint { font-size: 0.84rem; color: var(--ink-faint); margin: 0 0 12px; line-height: 1.45; }
   .link-modeseg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .link-seg { border: 1.5px solid var(--hairline-2); border-radius: 8px; padding: 13px 14px; background: var(--cream-bright); cursor: pointer; position: relative; color: var(--ink); text-align: left; font: inherit; }
@@ -497,23 +535,6 @@ solstone-linux setup &lt; pairing-link.txt
 
   .link-toast { position: fixed; bottom: 2em; left: 50%; transform: translateX(-50%); background: var(--surface-dark); color: var(--ink-on-dark); padding: 0.75em 1.5em; border-radius: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1100; }
 
-.client-card {
-  border: 1px solid var(--hairline);
-  border-left: 3px solid transparent;
-  border-radius: 8px;
-  background: var(--cream);
-  padding: 1em 1.25em;
-  margin-bottom: 1.5em;
-  transition: background-color 0.15s ease, border-left-color 0.15s ease;
-}
-.client-card.stale {
-  background: color-mix(in srgb, var(--status-stale) 10%, var(--paper));
-  border-left-color: var(--status-stale);
-}
-.client-card.revoked {
-  background: color-mix(in srgb, var(--status-inactive) 10%, var(--paper));
-  border-left-color: var(--status-inactive);
-}
 .client-card.revoked .client-name {
   text-decoration: line-through;
   color: var(--ink-soft);
@@ -1082,9 +1103,6 @@ solstone-linux setup &lt; pairing-link.txt
 .client-group-collapsed > summary {
   margin: 0 0 0.75em;
 }
-.client-group-collapsed .client-card:first-of-type {
-  margin-top: 0.75em;
-}
 
 /* ── Responsive: Tablet (≤768px) ── */
 @media (max-width: 768px) {
@@ -1116,7 +1134,7 @@ solstone-linux setup &lt; pairing-link.txt
   transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 .client-stat-note{display:block;margin-top:4px;color: var(--ink-faint);font-size:.82rem;line-height:1.35}
-.client-card.neutral{border-left-color: var(--hairline-2)}.client-status.neutral{background: var(--paper);border: 1px solid var(--hairline);color: var(--ink-soft)}.client-status.neutral::before{display:none}.client-details summary,.client-group-collapsed>summary{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;list-style:none}.client-details summary::-webkit-details-marker,.client-group-collapsed>summary::-webkit-details-marker{display:none}.client-details summary::before,.client-group-collapsed>summary::before{content:'\25B8';color: var(--ink-faint);font-size:.9em;line-height:1}.client-details[open] summary::before,.client-group-collapsed[open]>summary::before{content:'\25BE'}.client-details summary:focus-visible,.client-group-collapsed>summary:focus-visible{outline: 2px solid var(--focus);outline-offset: 3px}.client-stats dd{overflow-wrap:anywhere}.client-last-material{color: var(--ink-soft-paper);font-size:.9rem;margin:8px 0}.client-paired{color: var(--ink-faint);font-size:.85rem;margin:4px 0 10px}.client-details .client-actions{margin-top:12px}
+.client-status.neutral{background: var(--paper);border: 1px solid var(--hairline);color: var(--ink-soft)}.client-status.neutral::before{display:none}.client-details summary,.client-group-collapsed>summary{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;list-style:none}.client-details summary::-webkit-details-marker,.client-group-collapsed>summary::-webkit-details-marker{display:none}.client-details summary::before,.client-group-collapsed>summary::before{content:'\25B8';color: var(--ink-faint);font-size:.9em;line-height:1}.client-details[open] summary::before,.client-group-collapsed[open]>summary::before{content:'\25BE'}.client-details summary:focus-visible,.client-group-collapsed>summary:focus-visible{outline: 2px solid var(--focus);outline-offset: 3px}.client-stats dd{overflow-wrap:anywhere}.client-last-material{color: var(--ink-soft-paper);font-size:.9rem;margin:8px 0}.client-paired{color: var(--ink-faint);font-size:.85rem;margin:4px 0 10px}.client-details .client-actions{margin-top:12px}
 .client-label-section { margin: 12px 0; }
 .client-label-section label { display: block; margin-bottom: 6px; }
 .client-label-section input { box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; }
@@ -1142,16 +1160,26 @@ solstone-linux setup &lt; pairing-link.txt
     }
     const stateGate = document.getElementById('link-state-gate');
     const dashboardContent = document.getElementById('link-dashboard-content');
+    const listShell = document.getElementById('network-list-shell');
+    const detailShell = document.getElementById('network-device-detail');
+    const detailBody = document.getElementById('device-detail-body');
+    const detailAccessNotice = document.getElementById('device-detail-access-notice');
+    const sectionsFlow = document.getElementById('network-sections-flow');
+    const devicesSection = document.getElementById('network-devices-section');
+    const reachJump = document.getElementById('link-reach-jump');
     const accessNoticeBanner = document.getElementById('network-access-notice');
     let revealed = false;
     let clientsLoadedOk = false;
     let accessHighlight = null;
+    let activeDetailHighlight = null;
+    let pairedAlertsCache = null;
+    let pairedAlertsFetched = false;
+    let pairedAlertsInFlight = false;
+    const forgetRefusedCids = new Set();
     const statusText = document.getElementById('link-status-text');
     const statusDot = document.getElementById('link-status-dot');
     const statusSkeleton = document.getElementById('link-status-skeleton');
     const reachSelector = document.getElementById('link-reach-selector');
-    const appOnOff = document.querySelector('.link-app-onoff');
-    const appOnOffSub = document.querySelector('.link-app-onoff-sub');
     let localNetworkOpen = null;
     // While the door is on this computer alone, "your own" lines that promise
     // devices connect straight to it would be false.
@@ -1448,7 +1476,10 @@ solstone-linux setup &lt; pairing-link.txt
     function setStatusSentence(key) {
       const sentences = linkCopy.STATUS_SENTENCES || {};
       let text = sentences[key] || sentences.checking || window.JournalI18n.render('journal.window.network.status.text.checking.your.journal');
-      if (key === 'free_paused') text = window.JournalI18n.render('journal.window.network.free.paused.status');
+      if (key === 'spl_online') text = window.JournalI18n.render('journal.window.network.reach.bar.hosted');
+      else if (key === 'direct_online' || key === 'direct_online_vpn') text = window.JournalI18n.render('journal.window.network.reach.bar.local');
+      else if (key === 'direct_closed') text = window.JournalI18n.render('journal.window.network.reach.bar.closed');
+      else if (key === 'free_paused') text = window.JournalI18n.render('journal.window.network.free.paused.status');
       else if (key === 'free_outage') text = window.JournalI18n.render('journal.window.network.free.outage.status');
       else if (key === 'free_pending') text = window.JournalI18n.render('journal.window.network.free.pending.headline');
       else if (key === 'free_enrollments_paused') text = window.JournalI18n.render('journal.window.network.free.enrollments.paused.headline');
@@ -1456,6 +1487,31 @@ solstone-linux setup &lt; pairing-link.txt
       const colour = ['direct_online', 'direct_online_vpn', 'direct_closed', 'spl_online'].includes(key) ? 'is-green'
         : ['offline', 'lan_unreachable', 'free_paused'].includes(key) ? 'is-red' : 'is-amber';
       ['is-green', 'is-amber', 'is-red'].forEach((name) => setClass(statusDot, name, name === colour));
+      syncSectionOrder();
+    }
+
+    function shouldPromoteReachFirst() {
+      if (!hasPairedDevices && clientsLoadedOk) return true;
+      const r = latestStatus?.reachability;
+      if (['offline', 'lan-unreachable', 'not-enrolled', 'finishing-setup', 'reconnecting'].includes(r)) {
+        return true;
+      }
+      const cond = freeReachCondition();
+      if (['paused', 'suspended', 'renewal_outage'].includes(cond)) return true;
+      if (latestPrivateLink?.state === 'pending' || latestPrivateLink?.state === 'inconsistent') return true;
+      return false;
+    }
+
+    function syncSectionOrder() {
+      if (!sectionsFlow || !devicesSection || !reachSelector) return;
+      const promote = shouldPromoteReachFirst();
+      setHidden(reachJump, promote || reachSelector.hidden);
+      const firstChild = sectionsFlow.firstElementChild;
+      if (promote && firstChild !== reachSelector) {
+        sectionsFlow.insertBefore(reachSelector, devicesSection);
+      } else if (!promote && firstChild !== devicesSection) {
+        sectionsFlow.insertBefore(devicesSection, reachSelector);
+      }
     }
 
     function renderVpnCandidates(candidates) {
@@ -1735,13 +1791,8 @@ solstone-linux setup &lt; pairing-link.txt
           : window.JournalI18n.render('journal.window.network.free.active.surface'));
       }
       renderFreeAwayNotes();
-      setHidden(appOnOff, reachability !== 'online');
-      if (appOnOffSub && appOnOff) {
-        setText(appOnOffSub, isFreeEnabled
-          ? appOnOff.dataset.hostedSub || ''
-          : (localNetworkClosed ? linkCopy?.APP_ONOFF_SUB_BYO_CLOSED : appOnOff.dataset.byoSub) || '');
-      }
       renderSplState(data, mode);
+      syncSectionOrder();
     }
 
     function renderHomeAddress(data) {
@@ -1929,6 +1980,8 @@ solstone-linux setup &lt; pairing-link.txt
         if (latestStatus) {
           setStatusSentence(selectStatusSentenceKey(latestStatus));
           renderSelector(latestStatus);
+        } else {
+          syncSectionOrder();
         }
         return;
       }
@@ -1946,6 +1999,7 @@ solstone-linux setup &lt; pairing-link.txt
         } else {
           setPrivateLinkOperation('');
         }
+        syncSectionOrder();
         return;
       }
 
@@ -2186,6 +2240,14 @@ solstone-linux setup &lt; pairing-link.txt
     });
     segByo?.addEventListener('click', () => selectReachMode('byo'));
     segHosted?.addEventListener('click', () => selectReachMode('hosted'));
+    const modeSegGroup = document.querySelector('.link-modeseg');
+    modeSegGroup?.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      const next = (viewedMode === 'hosted') ? 'byo' : 'hosted';
+      selectReachMode(next);
+      (next === 'hosted' ? segHosted : segByo)?.focus();
+    });
     privateLinkSetup?.addEventListener('click', () => { if (!isBusy(privateLinkSetup)) startPrivateLinkSetup(); });
     privateLinkEnroll?.addEventListener('click', () => { if (!isBusy(privateLinkEnroll)) startPrivateLinkSetup(); });
     function disableConfirmMessage() {
@@ -2257,11 +2319,6 @@ solstone-linux setup &lt; pairing-link.txt
       if (byoNote) byoNote.hidden = localNetworkClosed;
       const byoDesc = document.querySelector('#link-seg-byo .link-segdesc');
       if (byoDesc) byoDesc.textContent = (localNetworkClosed ? linkCopy?.MODE_BYO_DESC_CLOSED : linkCopy?.MODE_BYO_DESC) || '';
-      const onOff = document.querySelector('.link-app-onoff');
-      const sub = document.querySelector('.link-app-onoff-sub');
-      if (onOff && sub && lastPosture !== 'spl') {
-        sub.textContent = (localNetworkClosed ? linkCopy?.APP_ONOFF_SUB_BYO_CLOSED : onOff.dataset.byoSub) || '';
-      }
     }
     function renderLocalNetwork(data) {
       const block = document.getElementById('link-local-network');
@@ -2390,6 +2447,9 @@ solstone-linux setup &lt; pairing-link.txt
       applyFreePrivateNetworkCopy();
       latestStatus = { posture: data.posture };
       renderReach(latestStatus);
+      if (clientsLoadedOk && Array.isArray(lastClients) && lastClients.length === 0) {
+        clientsList.innerHTML = emptyStateHTML();
+      }
       return data;
     }
 
@@ -2490,6 +2550,7 @@ solstone-linux setup &lt; pairing-link.txt
     }
 
     const clientsList = document.getElementById('clientsList');
+    if (!clientsList) throw new Error('network workspace missing clientsList');
 
     function escapeHtml(value) {
       return window.AppServices.escapeHtml(value);
@@ -2506,153 +2567,7 @@ solstone-linux setup &lt; pairing-link.txt
       return empty;
     }
 
-    // 'last check-in' is a per-device fact read from that device's own last_seen_at,
-    // not a page-load age (G3-217): three devices on one machine heartbeat within a
-    // minute of each other, so they honestly round to the same phrase. G3-306: the
-    // sentence that separates it from delivery used to be a title= tooltip, which a
-    // phone and a keyboard never reach, and 'last added' sat on the card face where
-    // the two could not be read against each other. Both values are labelled here,
-    // next to each other, and the distinction is visible text.
     const CHECK_IN_NOTE = window.JournalI18n.render('journal.window.network.window.explanation.a.device.can.add.material.without');
-
-    function clientStatsHTML(client, deliveryGroup) {
-      const segment = window.NetworkRender.segmentDisplay(client.last_accepted_segment);
-      // G3-216: the readable time answers the question; the storage key stays with
-      // it as the exact id rather than standing in for one.
-      const segmentCell = segment
-        ? `${escapeHtml(segment.readable || window.JournalI18n.render('journal.window.network.status.text.time.unavailable'))}<code class="client-segment-key">${escapeHtml(segment.key)}</code>`
-        : 'none';
-      const failure = client.ingest_rejection?.reason_code
-        || window.NetworkRender.firstSourceAttentionReason(client)
-        || client.unassessed_reason;
-      // The connection fact (open-socket heartbeat) is a distinct signal from delivery,
-      // but for an 'adding' device it says nothing the chip doesn't already say — see
-      // clientCardHTML, which omits it there entirely rather than passing it through.
-      const connectionLabel = deliveryGroup === 'adding' ? '' : window.NetworkRender.connectionLineLabel(client);
-      const lastAdded = client.last_accepted_ingest_at
-        ? window.JournalFormat.timestamp(client.last_accepted_ingest_at)
-        : window.JournalI18n.render('journal.window.network.window.state.text.nothing.yet');
-      return `<dl>
-        <div><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.last.added')}</dt><dd>${escapeHtml(lastAdded)}</dd></div>
-        <div><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.last.check.in')}</dt><dd><span data-check-in>${escapeHtml(checkInText(client))}</span><span class="client-stat-note">${escapeHtml(CHECK_IN_NOTE)}</span></dd></div>
-        ${connectionLabel ? `<div><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.connection')}</dt><dd>${escapeHtml(connectionLabel)}</dd></div>` : ''}
-        <div><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.last.journal.segment')}</dt><dd>${segmentCell}</dd></div>
-        ${failure ? `<div><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.delivery.detail')}</dt><dd>${escapeHtml(failure)}</dd></div>` : ''}
-      </dl>`;
-    }
-
-    function groupHeaderHTML(group, label) {
-      return `<h3 class="client-group-header" data-group="${group}">${escapeHtml(label)}</h3>`;
-    }
-
-    // The never-delivered group can be most of the page (pairing debris that
-    // happens to share a delivery state), so it renders collapsed behind a
-    // count instead of at full card weight; every device stays reachable one
-    // click away. data-client-details keys into the same open-state tracking
-    // loadClients() already does for per-card disclosures, so this survives a
-    // live refresh too.
-    function collapsedGroupHTML(section) {
-      const label = `${section.label} (${section.clients.length})`;
-      return `
-        <details class="client-group-collapsed" data-client-details="group-${escapeHtml(section.group)}">
-          <summary class="client-group-header" data-group="${escapeHtml(section.group)}">${escapeHtml(label)}</summary>
-          ${section.clients.map(clientCardHTML).join('')}
-        </details>
-      `;
-    }
-
-    // The never-delivered group is pairing
-    // debris, and until now the only way to clear a row was the unpair button inside
-    // its own disclosure. 'forget this device' sits on the row face, asks in place
-    // rather than through a browser dialog, and posts to a route that refuses any
-    // device that has ever delivered material and refuses this journal's own host.
-    // G3-305 (round 3): a row offers exactly one way to remove a device. A device
-    // that never delivered is offered 'forget' and nothing else; a device that has
-    // delivered keeps 'unpair' in its disclosure and is never offered 'forget'. Both
-    // refusals on the forget route stay as they are.
-    let currentClientNameCounts = new Map();
-
-    function clientPrimaryName(client) {
-      return client.role === 'peer'
-        ? window.JournalI18n.render('journal.window.network.window.state.text.another.journal')
-        : (client.display_label || client.device_label || client.client_label || client.cid_short || '');
-    }
-
-    function clientNameCounts(clients) {
-      const counts = new Map();
-      for (const c of (Array.isArray(clients) ? clients : [])) {
-        const key = String(clientPrimaryName(c) || '').trim().toLowerCase();
-        if (key) counts.set(key, (counts.get(key) || 0) + 1);
-      }
-      return counts;
-    }
-
-    function clientDisplayName(client, counts = currentClientNameCounts) {
-      const primary = clientPrimaryName(client);
-      if (!primary || client.role === 'peer') return primary;
-      if ((counts.get(primary.trim().toLowerCase()) || 0) <= 1) return primary;
-      const shortId = String(client.cid_short || client.cid || '').trim().replace(/^sha256:/i, '').slice(0, 6);
-      return shortId ? `${primary} (${shortId})` : primary;
-    }
-
-    function forgetActionHTML(client) {
-      const name = clientDisplayName(client);
-      return `
-        <div class="client-forget" data-forget-cid="${escapeHtml(client.cid)}">
-          <button type="button" class="client-forget-open" data-forget-action="ask">${window.JournalI18n.renderHtml('journal.window.network.button.label.forget.this.device')}</button>
-          <div class="client-forget-confirm" hidden>
-            <p class="client-forget-question">${window.JournalI18n.renderHtml('journal.window.network.device.forget.confirm', [['device_name', name || '']])}</p>
-            <div class="client-forget-buttons">
-              <button type="button" class="danger" data-forget-action="confirm">${window.JournalI18n.renderHtml('journal.window.network.button.label.forget')}</button>
-              <button type="button" data-forget-action="cancel">${window.JournalI18n.renderHtml('journal.window.network.button.label.keep.it')}</button>
-            </div>
-          </div>
-          <p class="client-forget-status" role="status" hidden></p>
-        </div>
-      `;
-    }
-
-    let clientsEpoch = 0;
-    // What the devices list last drew (its markup with the "… ago" labels as tokens), and from which rows.
-    let drawnClients = null;
-    let lastClients = null;
-    const clientLabels = window.NetworkRender.createClientLabels({
-      request: async (cid, label) => {
-        ++clientsEpoch;
-        try {
-          return await window.apiJson(`/app/network/api/clients/${encodeURIComponent(cid)}/label`, {
-            method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label }),
-            signal: AbortSignal.timeout(15000), noAuthRedirect: true,
-          });
-        } finally { ++clientsEpoch; }
-      },
-      changed: (cid) => {
-        if (ctx.disposed) return;
-        const card = clientsList.querySelector(`.client-card[data-cid="${CSS.escape(cid)}"]`);
-        const state = clientLabels.editor(cid);
-        if (!state) { card?.remove(); ++clientsEpoch; loadClients(); return; }
-        const section = card?.querySelector('.client-label-section');
-        const activeElement = document.activeElement;
-        const active = section?.contains(activeElement) ? activeElement.dataset.labelAction : null;
-        const selection = active === 'input' ? [activeElement.selectionStart, activeElement.selectionEnd, activeElement.selectionDirection] : null;
-        if (section) section.outerHTML = clientLabelHTML(state.row);
-        if (card) {
-          const displayName = state.row.role === 'peer' ? window.JournalI18n.render('journal.window.network.window.state.text.another.journal') : clientDisplayName(state.row);
-          card.querySelector('.client-name').textContent = displayName;
-          const render = window.NetworkRender;
-          const connection = render.deliveryGroupFor(state.row) === 'adding' ? '' : render.connectionLineLabel(state.row);
-          card.setAttribute('aria-label', [displayName, render.deliveryChipLabel(state.row), connection].filter(Boolean).join(', '));
-          const question = card.querySelector('.client-forget-question');
-          if (question) question.textContent = window.JournalI18n.render('journal.window.network.device.forget.confirm', [['device_name', String(displayName)]]);
-          if (active) {
-            const target = card.querySelector(`[data-label-action="${active}"]`);
-            target?.focus();
-            if (selection && target?.setSelectionRange) target.setSelectionRange(...selection);
-          }
-        }
-        if (!state.pending) loadClients();
-      },
-    });
 
     const PLATFORM_LABELS = {
       ios: 'ios',
@@ -2693,40 +2608,598 @@ solstone-linux setup &lt; pairing-link.txt
       return Object.hasOwn(APP_LABELS, key) ? APP_LABELS[key] : value;
     }
 
-    function clientLabelHTML(client) {
+    function deviceCardApi() {
+      return window.SolDeviceCard;
+    }
+
+    function activeDeviceSlug() {
+      const pathname = String(window.location?.pathname || '').replace(/\/+$/, '');
+      const match = pathname.match(/^\/app\/network\/devices\/([^/]+)$/);
+      if (!match) return null;
+      try {
+        return decodeURIComponent(match[1]);
+      } catch (_) {
+        return match[1];
+      }
+    }
+
+    function pushSubpath(url) {
+      if (ctx.history && typeof ctx.history.push === 'function') {
+        ctx.history.push(url);
+      } else if (window.history && typeof window.history.pushState === 'function') {
+        window.history.pushState(null, '', url);
+      }
+    }
+
+    function replaceSubpath(url) {
+      if (ctx.history && typeof ctx.history.replace === 'function') {
+        ctx.history.replace(url);
+      } else if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState(null, '', url);
+      }
+    }
+
+    function clientDisplayName(client, allClients = lastClients) {
+      const dc = deviceCardApi();
+      if (dc && typeof dc.canonicalLabel === 'function') {
+        return dc.canonicalLabel(client, allClients);
+      }
+      if (client.role === 'peer') {
+        return window.JournalI18n.render('journal.window.network.window.state.text.another.journal');
+      }
+      return client.disambiguated_label || client.display_label || client.device_label || client.client_label || client.cid_short || window.JournalI18n.render('journal.window.health.status.an.unnamed.device');
+    }
+
+    let clientsEpoch = 0;
+    let drawnClientsKey = null;
+    let lastClients = null;
+    let clientsLoadError = null;
+    const clientLabels = window.NetworkRender.createClientLabels({
+      request: async (cid, label) => {
+        ++clientsEpoch;
+        try {
+          return await window.apiJson(`/app/network/api/clients/${encodeURIComponent(cid)}/label`, {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label }),
+            signal: AbortSignal.timeout(15000), noAuthRedirect: true,
+          });
+        } finally { ++clientsEpoch; }
+      },
+      changed: (cid) => {
+        if (ctx.disposed) return;
+        const state = clientLabels.editor(cid);
+        if (!state) {
+          ++clientsEpoch;
+          loadClients();
+          return;
+        }
+        const detailSection = detailBody?.querySelector(`.client-label-section[data-label-cid-wrap="${CSS.escape(cid)}"]`);
+        const activeElement = document.activeElement;
+        const active = detailSection?.contains(activeElement) ? activeElement.dataset.labelAction : null;
+        const selection = active === 'input' ? [activeElement.selectionStart, activeElement.selectionEnd, activeElement.selectionDirection] : null;
+        if (detailSection) {
+          detailSection.outerHTML = detailLabelFormHTML(state.row);
+          const headingEl = detailBody.querySelector('.device-detail-title');
+          if (headingEl) headingEl.textContent = clientDisplayName(state.row);
+          const question = detailBody.querySelector('.client-forget-question');
+          if (question) {
+            question.textContent = window.JournalI18n.render('journal.window.network.device.forget.confirm', [['device_name', String(clientDisplayName(state.row))]]);
+          }
+          if (active) {
+            const target = detailBody.querySelector(`[data-label-action="${active}"]`);
+            target?.focus();
+            if (selection && target?.setSelectionRange) target.setSelectionRange(...selection);
+          }
+        }
+        if (!state.pending) loadClients();
+      },
+    });
+
+    function detailLabelFormHTML(client) {
       const state = clientLabels.editor(client.cid);
       if (!state) return '';
       const cid = escapeHtml(client.cid);
-      const facts = [
-        [window.JournalI18n.render('journal.window.network.window.state.text.reported.name'), client.reported?.name],
-        [window.JournalI18n.render('journal.window.network.window.state.text.platform'), formatReportedPlatform(client.reported?.platform)],
-        [window.JournalI18n.render('journal.window.network.window.state.text.device.type'), client.reported?.device_type],
-        [window.JournalI18n.render('journal.window.network.window.state.text.app'), formatReportedApp(client.reported?.app_id)],
-        [window.JournalI18n.render('journal.window.network.window.state.text.app.version'), client.reported?.app_version],
-      ].filter(([, value]) => typeof value === 'string' && value);
-      const reported = facts.length ? `<dl>${facts.map(([label, value]) =>
-        `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>`
-        : `<p>${window.JournalI18n.renderHtml('journal.window.network.visible.text.device.details.haven.t.been.shared')}</p>`;
       const hasCustomName = Boolean(client.owner_label);
       const showCancel = Boolean(state.dirty);
-      const editor = `
-        <form data-label-cid="${cid}" aria-busy="${state.pending}">
-          <label for="client-label-${cid}">${window.JournalI18n.renderHtml('journal.window.network.field.label.your.name.for.this.device')}</label>
-          <input id="client-label-${cid}" data-label-action="input" type="text" value="${escapeHtml(state.draft)}"
-            aria-describedby="client-label-help-${cid}" ${state.pending ? 'readonly' : ''}>
-          <p id="client-label-help-${cid}">${window.JournalI18n.renderHtml('journal.window.network.visible.text.leave.blank.to.use.the.device')}</p>
-          <div class="client-label-actions">
-            <button type="submit" data-label-action="save" aria-disabled="${state.pending}">${window.JournalI18n.renderHtml('journal.window.network.button.label.save.name')}</button>
-            <button type="button" data-label-action="clear" aria-disabled="${state.pending}"${hasCustomName ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.clear.your.name')}</button>
-            <button type="button" data-label-action="cancel" aria-disabled="${state.pending}"${showCancel ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.cancel.edit')}</button>
-          </div>
-        </form>`;
-      return `<div class="client-label-section">${editor}
-        <p role="status" class="client-label-status">${escapeHtml(state.message)}</p>${reported}</div>`;
+      return `
+        <div class="client-label-section" data-label-cid-wrap="${cid}">
+          <form data-label-cid="${cid}" aria-busy="${state.pending}">
+            <label for="client-label-${cid}">${window.JournalI18n.renderHtml('journal.window.network.field.label.your.name.for.this.device')}</label>
+            <input id="client-label-${cid}" data-label-action="input" type="text" value="${escapeHtml(state.draft)}"
+              aria-describedby="client-label-help-${cid}" ${state.pending ? 'readonly' : ''}>
+            <p id="client-label-help-${cid}">${window.JournalI18n.renderHtml('journal.window.network.visible.text.leave.blank.to.use.the.device')}</p>
+            <div class="client-label-actions">
+              <button type="submit" data-label-action="save" aria-disabled="${state.pending}">${window.JournalI18n.renderHtml('journal.window.network.button.label.save.name')}</button>
+              <button type="button" data-label-action="clear" aria-disabled="${state.pending}"${hasCustomName ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.clear.your.name')}</button>
+              <button type="button" data-label-action="cancel" aria-disabled="${state.pending}"${showCancel ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.cancel.edit')}</button>
+            </div>
+          </form>
+          <p role="status" class="client-label-status">${escapeHtml(state.message)}</p>
+        </div>
+      `;
     }
 
-    clientsList.addEventListener('input', (event) => {
-      const form = event.target.closest('form[data-label-cid]');
+    function forgetActionHTML(client) {
+      const name = clientDisplayName(client);
+      return `
+        <div class="client-forget" data-forget-cid="${escapeHtml(client.cid)}">
+          <button type="button" class="client-forget-open" data-forget-action="ask">${window.JournalI18n.renderHtml('journal.window.network.button.label.forget.this.device')}</button>
+          <div class="client-forget-confirm" hidden>
+            <p class="client-forget-question">${window.JournalI18n.renderHtml('journal.window.network.device.forget.confirm', [['device_name', name || '']])}</p>
+            <div class="client-forget-buttons">
+              <button type="button" class="danger" data-forget-action="confirm">${window.JournalI18n.renderHtml('journal.window.network.button.label.forget')}</button>
+              <button type="button" data-forget-action="cancel">${window.JournalI18n.renderHtml('journal.window.network.button.label.keep.it')}</button>
+            </div>
+          </div>
+          <p class="client-forget-status" role="status" hidden></p>
+        </div>
+      `;
+    }
+
+    function alertRowHTML(client) {
+      const alertItem = matchedAlertItem(client);
+      if (!alertItem) return '';
+      let alertStateText = window.JournalI18n.render('journal.window.network.device.alerts.registered');
+      if (alertItem.paused === true) {
+        alertStateText = window.JournalI18n.render('journal.window.notifications.settings.devices.paused');
+      } else if (alertItem.paused === null || !alertItem.handle) {
+        alertStateText = window.JournalI18n.render('journal.window.notifications.settings.devices.ambiguous');
+      }
+      return `<div class="device-detail-fact-row" data-device-alerts-row="true"><dt>${window.JournalI18n.renderHtml('journal.window.network.device.alerts.label')}</dt><dd><span>${escapeHtml(alertStateText)}</span><a class="device-detail-action-link" href="/app/settings/#notices">${window.JournalI18n.renderHtml('journal.window.network.device.alerts.manage')}</a></dd></div>`;
+    }
+
+    function syncDetailAlertsRowInPlace() {
+      const slug = activeDeviceSlug();
+      if (!slug || !detailBody || !clientsLoadedOk) return;
+      const dc = deviceCardApi();
+      const client = dc ? dc.resolveDeviceBySlug(Array.isArray(lastClients) ? lastClients : [], slug) : null;
+      if (!client) return;
+      const html = alertRowHTML(client);
+      const existing = detailBody.querySelector('[data-device-alerts-row="true"]');
+      if (!html) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing) {
+        existing.outerHTML = html;
+        return;
+      }
+      const factsList = detailBody.querySelector('[data-device-details-card="true"] .device-detail-facts');
+      if (!factsList) return;
+      const holder = document.createElement('div');
+      holder.innerHTML = html;
+      const row = holder.firstElementChild;
+      if (row) factsList.appendChild(row);
+    }
+
+    async function ensurePairedAlertsLoaded() {
+      if (pairedAlertsFetched || pairedAlertsInFlight) return;
+      pairedAlertsInFlight = true;
+      let loadedItems = false;
+      try {
+        const res = await ctx.fetch('/api/push/paired-alerts', {
+          method: 'GET',
+          headers: { accept: 'application/json' },
+          credentials: 'same-origin',
+        });
+        if (ctx.disposed) return;
+        if (res && res.ok) {
+          const data = await res.json().catch(() => null);
+          if (data && Array.isArray(data.items)) {
+            pairedAlertsCache = data.items;
+            loadedItems = true;
+          }
+        }
+      } catch (_) {
+        // Degrade gracefully when push alerts endpoint is unavailable (e.g. 503).
+      } finally {
+        pairedAlertsInFlight = false;
+        pairedAlertsFetched = true;
+        if (!ctx.disposed && loadedItems && activeDeviceSlug() && clientsLoadedOk) {
+          syncDetailAlertsRowInPlace();
+        }
+      }
+    }
+
+    function matchedAlertItem(client) {
+      if (!Array.isArray(pairedAlertsCache) || !client) return null;
+      const dc = deviceCardApi();
+      const short16 = dc ? dc.cidShort(client.cid || client.cid_short, 16) : String(client.cid_short || '').toLowerCase();
+      if (!short16) return null;
+      return pairedAlertsCache.find((item) => item && typeof item.cid_short === 'string' && item.cid_short.toLowerCase() === short16) || null;
+    }
+
+    function renderClientsIntoList(clients) {
+      const dc = deviceCardApi();
+      if (!clients || clients.length === 0) {
+        clientsList.innerHTML = emptyStateHTML();
+        return;
+      }
+      const openUnused = Boolean(clientsList.querySelector('details[data-client-details="group-never"]')?.open);
+      const active = [];
+      const unused = [];
+      for (const client of clients) {
+        const hasAct = Boolean(client.last_accepted_ingest_at)
+          || (dc ? dc.deviceNeedsAttention(client) : false)
+          || (dc ? dc.hasSecurityAdvisory(client) : false)
+          || client.declared_quiet === true
+          || (dc ? dc.sourceBadges(client).length > 0 : false);
+        if (hasAct) active.push(client);
+        else unused.push(client);
+      }
+      if (dc && typeof dc.compareDevices === 'function') {
+        active.sort(dc.compareDevices);
+        unused.sort(dc.compareDevices);
+      }
+
+      const frag = document.createDocumentFragment();
+      const renderGrid = (rows) => {
+        const grid = document.createElement('div');
+        grid.className = 'sol-device-grid';
+        for (const client of rows) {
+          grid.appendChild(dc.renderCard(document, client, {
+            mode: 'network',
+            allClients: clients,
+            nowMs: Date.now(),
+          }));
+        }
+        return grid;
+      };
+
+      if (active.length > 0) {
+        frag.appendChild(renderGrid(active));
+        if (unused.length > 0) {
+          const fold = document.createElement('details');
+          fold.className = 'sol-devices-unused-fold client-group-collapsed';
+          fold.dataset.clientDetails = 'group-never';
+          if (openUnused) fold.open = true;
+          const summary = document.createElement('summary');
+          summary.dataset.group = 'never';
+          summary.textContent = window.JournalI18n.render('journal.window.sources.devices.unused.summary', [
+            ['quantity', window.JournalI18n.cardinalQuantity(unused.length)],
+            ['count', String(unused.length)],
+          ]);
+          fold.appendChild(summary);
+          fold.appendChild(renderGrid(unused));
+          frag.appendChild(fold);
+        }
+      } else {
+        frag.appendChild(renderGrid(unused));
+      }
+      clientsList.replaceChildren(frag);
+    }
+
+    function renderDeviceDetailView(slug, highlightOpts = {}) {
+      if (!detailShell || !detailBody || !listShell) return;
+      const dc = deviceCardApi();
+      const clients = Array.isArray(lastClients) ? lastClients : [];
+      const client = dc ? dc.resolveDeviceBySlug(clients, slug) : null;
+
+      setHidden(listShell, true);
+      setHidden(detailShell, false);
+
+      // Access notice highlight banner when redirected from /app/network/?highlight={occ}.
+      if (detailAccessNotice) {
+        const matchCard = highlightOpts && typeof highlightOpts.highlightCard === 'string' && client && highlightOpts.highlightCard === client.cid;
+        if (matchCard) {
+          activeDetailHighlight = highlightOpts;
+          const stillText = window.JournalI18n.render('journal.window.access.notice.still.body');
+          const label = (highlightOpts.highlightLabel || clientDisplayName(client)).trim();
+          const expectedText = label ? `${label}: ${stillText}` : stillText;
+          const existing = detailAccessNotice.querySelector('[data-device-detail-highlight-card="true"]');
+          if (!existing || existing.getAttribute('data-cid') !== client.cid || existing.textContent !== expectedText) {
+            const bar = document.createElement('p');
+            bar.className = 'device-detail-access-notice-bar';
+            bar.setAttribute('data-device-detail-highlight-card', 'true');
+            bar.setAttribute('data-cid', client.cid);
+            bar.textContent = expectedText;
+            detailAccessNotice.replaceChildren(bar);
+          }
+          setHidden(detailAccessNotice, false);
+        } else {
+          detailAccessNotice.replaceChildren();
+          setHidden(detailAccessNotice, true);
+        }
+      }
+
+      if (!client) {
+        detailBody.innerHTML = `
+          <div class="device-detail-card" data-device-not-found="true" tabindex="-1">
+            <p>${window.JournalI18n.renderHtml('journal.window.network.device.not.found')}</p>
+            <p><a class="device-detail-action-link" href="/app/network/" data-device-back="true">${window.JournalI18n.renderHtml('journal.window.network.device.back')}</a></p>
+          </div>
+        `;
+        detailShell.setAttribute('data-device-detail-ready', 'true');
+        return;
+      }
+
+      ensurePairedAlertsLoaded();
+
+      const techWasOpen = Boolean(detailBody.querySelector('.device-detail-tech')?.open);
+      const forgetRowBefore = detailBody.querySelector('.client-forget');
+      const forgetWasOpen = Boolean(forgetRowBefore?.querySelector('.client-forget-confirm') && !forgetRowBefore.querySelector('.client-forget-confirm').hidden);
+      const forgetStatusElBefore = forgetRowBefore?.querySelector('.client-forget-status');
+      const forgetStatusBefore = (forgetStatusElBefore && !forgetStatusElBefore.hidden) ? forgetStatusElBefore.textContent : '';
+      const name = clientDisplayName(client);
+      const kind = dc.kindWord(client);
+      const kindText = dc.kindLabel(client);
+      const hasSec = dc.hasSecurityAdvisory(client);
+      const isAttn = dc.deviceNeedsAttention(client);
+      const badges = dc.sourceBadges(client);
+      const attnSources = dc.attentionSources(client);
+      const nowMs = Date.now();
+
+      let html = '';
+
+      // Header
+      const statusText = hasSec
+        ? window.JournalI18n.render('journal.window.devices.security.update.needed')
+        : isAttn
+          ? window.JournalI18n.render('journal.window.network.delivery.failing')
+          : dc.deliveryStatusText(client, nowMs);
+      const statusToneClass = (hasSec || isAttn)
+        ? 'sol-device-pill--danger'
+        : dc.deliveryTone(client, nowMs) === 'active'
+          ? 'sol-device-pill--active'
+          : 'sol-device-pill--neutral';
+      html += `
+        <header class="device-detail-header" data-device-cid="${escapeHtml(client.cid)}">
+          <div class="device-detail-title-wrap">
+            <h1 class="device-detail-title" tabindex="-1">${escapeHtml(name)}</h1>
+            ${kindText ? `<span class="sol-device-card-kind">${escapeHtml(kindText)}</span>` : ''}
+          </div>
+          <span class="sol-device-pill ${statusToneClass}">${escapeHtml(statusText)}</span>
+        </header>
+      `;
+
+      // Security advisory card
+      if (hasSec) {
+        const adv = client.security_advisory;
+        const installed = typeof adv.version === 'string' && adv.version.trim() ? adv.version.trim() : (client.reported?.app_version || '?');
+        const fixedIn = adv.fixed_in.trim();
+        const notesHref = typeof adv.notes === 'string' && adv.notes.startsWith('https://') ? adv.notes : '';
+        const bodyText = window.JournalI18n.render('journal.window.network.device.security.body', [
+          ['device', name],
+          ['installed', installed],
+          ['fixed_in', fixedIn],
+        ]);
+        const recoveryText = window.JournalI18n.render('journal.window.network.device.security.recovery', [
+          ['kind', kind || 'other'],
+        ]);
+        html += `
+          <section class="device-detail-card device-detail-card--danger" data-device-security-card="true">
+            <h2>${window.JournalI18n.renderHtml('journal.window.devices.security.update.needed')}</h2>
+            <p class="device-detail-card-lead">${escapeHtml(bodyText)}</p>
+            ${notesHref ? `<p><a class="device-detail-action-link" href="${escapeHtml(notesHref)}" target="_blank" rel="noreferrer" referrerpolicy="no-referrer">${window.JournalI18n.renderHtml('journal.window.home.action.what.it.fixes')}</a></p>` : ''}
+            <p>${escapeHtml(recoveryText)}</p>
+          </section>
+        `;
+      }
+
+      // Delivery attention card (no raw reason_code here; raw codes live in Technical details)
+      if (isAttn) {
+        const headingText = attnSources.length === 1
+          ? window.JournalI18n.render('journal.window.network.device.delivery.attention.source', [['source', attnSources[0]]])
+          : window.JournalI18n.render('journal.window.network.device.delivery.attention');
+        const detailLine = attnSources.length > 1
+          ? window.JournalI18n.render('journal.window.sources.devices.attention.with.sources', [['sources', attnSources.join(', ')]])
+          : window.JournalI18n.render('journal.window.shared.status.pane.status.text.update.or.restart.it.on.that');
+        html += `
+          <section class="device-detail-card device-detail-card--danger" data-device-delivery-card="true">
+            <h2>${escapeHtml(headingText)}</h2>
+            <p>${escapeHtml(detailLine)}</p>
+          </section>
+        `;
+      }
+
+      // Sources from this device
+      const scopeHint = kind
+        ? window.JournalI18n.render('journal.window.sources.devices.scope.by.kind', [['kind', kind]])
+        : window.JournalI18n.render('journal.window.sources.devices.scope.generic');
+      const sourcesListHtml = badges.length > 0
+        ? `<ul class="sol-device-card-sources">${badges.map((b) => `
+            <li class="sol-device-source-row${b.needsAttention ? ' is-attention' : ''}" data-source="${escapeHtml(b.label)}">
+              <span class="sol-device-source-label">${escapeHtml(b.label)}</span>
+              ${b.lastMs !== null ? `<span class="sol-device-source-time">${escapeHtml(dc.formatRelativeAgo(b.lastMs, nowMs))}</span>` : ''}
+            </li>`).join('')}</ul>`
+        : `<p>${window.JournalI18n.renderHtml('journal.window.network.device.sources.empty')}</p>`;
+      html += `
+        <section class="device-detail-card" data-device-sources-card="true">
+          <div class="device-detail-card-head">
+            <h2>${window.JournalI18n.renderHtml('journal.window.network.device.sources.heading')}</h2>
+            <a class="device-detail-action-link" href="/app/sources/">${window.JournalI18n.renderHtml('journal.window.network.device.sources.open')}</a>
+          </div>
+          ${sourcesListHtml}
+          <p>${escapeHtml(scopeHint)}</p>
+        </section>
+      `;
+
+      // Name card
+      html += `
+        <section class="device-detail-card" data-device-name-card="true">
+          <h2>${window.JournalI18n.renderHtml('journal.window.network.device.name.heading')}</h2>
+          ${detailLabelFormHTML(client)}
+        </section>
+      `;
+
+      // Details facts card
+      const factsRows = [];
+      const appDisplay = formatReportedApp(client.reported?.app_id);
+      if (appDisplay) {
+        factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.window.state.text.app')}</dt><dd>${escapeHtml(appDisplay)}</dd></div>`);
+      }
+      if (client.reported?.app_version || hasSec) {
+        const verStr = client.reported?.app_version || client.security_advisory?.version || '';
+        const secInline = hasSec
+          ? ` <span class="sol-device-pill sol-device-pill--danger is-security">${window.JournalI18n.renderHtml('journal.window.devices.security.update.needed')}</span>`
+            + (client.security_advisory?.fixed_in
+              ? ` <span class="device-detail-version-target">${window.JournalI18n.renderHtml('journal.window.devices.security.version.target', [['fixed_in', String(client.security_advisory.fixed_in)]])}</span>`
+              : '')
+          : '';
+        factsRows.push(`<div class="device-detail-fact-row${hasSec ? ' is-security' : ''}"><dt>${window.JournalI18n.renderHtml('journal.window.network.window.state.text.app.version')}</dt><dd class="${hasSec ? 'device-detail-version-val' : ''}"><span class="${hasSec ? 'device-detail-version-outdated' : ''}">${escapeHtml(verStr)}</span>${secInline}</dd></div>`);
+      }
+      const platformDisplay = formatReportedPlatform(client.reported?.platform);
+      if (platformDisplay) {
+        factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.window.state.text.platform')}</dt><dd>${escapeHtml(platformDisplay)}</dd></div>`);
+      }
+      if (kindText) {
+        factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.device.fact.type')}</dt><dd>${escapeHtml(kindText)}</dd></div>`);
+      }
+      const pairedDate = dc.formatExplicitDate(client.paired_at);
+      if (pairedDate) {
+        factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.device.fact.paired')}</dt><dd>${escapeHtml(pairedDate)}</dd></div>`);
+      }
+      const lastAddedText = client.last_accepted_ingest_at
+        ? window.JournalFormat.timestamp(client.last_accepted_ingest_at)
+        : window.JournalI18n.render('journal.window.network.window.state.text.nothing.yet');
+      factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.last.added')}</dt><dd>${escapeHtml(lastAddedText)}</dd></div>`);
+      const checkIn = window.NetworkRender.checkInLabel(client);
+      factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.last.check.in')}</dt><dd><span data-check-in>${escapeHtml(checkIn)}</span><span class="client-stat-note">${escapeHtml(CHECK_IN_NOTE)}</span></dd></div>`);
+
+      const alertsRow = alertRowHTML(client);
+      if (alertsRow) factsRows.push(alertsRow);
+
+      html += `
+        <section class="device-detail-card" data-device-details-card="true">
+          <h2>${window.JournalI18n.renderHtml('journal.window.network.device.details.heading')}</h2>
+          <dl class="device-detail-facts">${factsRows.join('')}</dl>
+        </section>
+      `;
+
+      // Technical details disclosure (reported name, last segment, device id + copy, raw delivery code)
+      const segment = window.NetworkRender.segmentDisplay(client.last_accepted_segment);
+      const segmentCell = segment
+        ? `${escapeHtml(segment.readable || window.JournalI18n.render('journal.window.network.status.text.time.unavailable'))} <code class="client-segment-key">${escapeHtml(segment.key)}</code>`
+        : window.JournalI18n.render('journal.window.network.window.state.text.nothing.yet');
+      const rawFailure = client.ingest_rejection?.reason_code
+        || window.NetworkRender.firstSourceAttentionReason(client)
+        || client.unassessed_reason;
+      const techRows = [];
+      if (client.reported?.name) {
+        techRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.window.state.text.reported.name')}</dt><dd>${escapeHtml(client.reported.name)}</dd></div>`);
+      }
+      techRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.last.journal.segment')}</dt><dd>${segmentCell}</dd></div>`);
+      techRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.device.id')}</dt><dd><div class="device-detail-id-row"><code>${escapeHtml(client.cid)}</code><button type="button" class="link-identity-id-copy" data-device-copy-id="${escapeHtml(client.cid)}">${window.JournalI18n.renderHtml('journal.window.settings.button.label.copy')}</button></div></dd></div>`);
+      if (rawFailure) {
+        techRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.delivery.detail')}</dt><dd><code>${escapeHtml(rawFailure)}</code></dd></div>`);
+      }
+      html += `
+        <details class="device-detail-tech"${techWasOpen ? ' open' : ''}>
+          <summary>${window.JournalI18n.renderHtml('journal.window.network.details.disclosure')}</summary>
+          <dl class="device-detail-facts">${techRows.join('')}</dl>
+        </details>
+      `;
+
+      // Remove from your journal (E3: exact can_forget gate + runtime fallback to unpair)
+      const showForget = client.can_forget === true && !forgetRefusedCids.has(client.cid);
+      const unpairBtnHtml = `<button type="button" class="device-detail-unpair-btn danger" data-cid="${escapeHtml(client.cid)}" data-network-action="unpair">${window.JournalI18n.renderHtml('journal.window.network.button.label.unpair')}</button>`;
+      html += `
+        <section class="device-detail-card" data-device-remove-card="true">
+          <h2>${window.JournalI18n.renderHtml('journal.window.network.device.remove.heading')}</h2>
+          <div class="device-detail-remove-actions">
+            ${showForget ? forgetActionHTML(client) : unpairBtnHtml}
+            ${showForget ? `<div data-forget-fallback-unpair hidden>${unpairBtnHtml}</div>` : ''}
+          </div>
+        </section>
+      `;
+
+      detailBody.innerHTML = html;
+      const forgetRowAfter = detailBody.querySelector('.client-forget');
+      if (forgetRowAfter) {
+        if (forgetWasOpen) setForgetAsking(forgetRowAfter, true);
+        if (forgetStatusBefore) showForgetStatus(forgetRowAfter, forgetStatusBefore);
+      }
+      detailShell.setAttribute('data-device-detail-ready', 'true');
+    }
+
+    function renderDeviceDetailError(err) {
+      if (!detailBody || !detailShell) return;
+      if (detailAccessNotice) {
+        detailAccessNotice.replaceChildren();
+        setHidden(detailAccessNotice, true);
+      }
+      detailBody.innerHTML = window.SurfaceState.error({
+        heading: window.JournalI18n.render('journal.window.network.heading.your.devices.couldn.t.be.loaded'),
+        desc: window.CONVEY_COPY.RELOAD_HINT,
+        retry: true,
+        serverMessage: window.SurfaceState.serverMessageFrom(err),
+        detail: err,
+      });
+      detailBody.querySelector('.surface-state-retry')?.addEventListener('click', () => { loadClients(); }, { once: true });
+      detailShell.setAttribute('data-device-detail-ready', 'false');
+    }
+
+    function syncSubpathView() {
+      if (!listShell || !detailShell) return;
+      const slug = activeDeviceSlug();
+      if (slug) {
+        if (clientsLoadedOk) {
+          renderDeviceDetailView(slug, activeDetailHighlight || {});
+        } else {
+          setHidden(listShell, true);
+          setHidden(detailShell, false);
+          if (clientsLoadError) {
+            renderDeviceDetailError(clientsLoadError);
+          } else if (detailBody && window.SurfaceState) {
+            detailBody.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.network.text.loading.network') });
+            detailShell.setAttribute('data-device-detail-ready', 'false');
+          } else {
+            detailShell.setAttribute('data-device-detail-ready', 'false');
+          }
+        }
+      } else {
+        activeDetailHighlight = null;
+        if (detailAccessNotice) {
+          detailAccessNotice.replaceChildren();
+          setHidden(detailAccessNotice, true);
+        }
+        detailShell.setAttribute('data-device-detail-ready', 'false');
+        setHidden(detailShell, true);
+        setHidden(listShell, false);
+      }
+    }
+
+    // Intercept internal Network list <-> Device Detail links in place without
+    // tearing down the workspace or re-fetching /app/network/api/state.
+    workspaceRoot.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const anchor = event.target?.closest?.('a[href]');
+      if (!anchor || !workspaceRoot.contains(anchor)) return;
+      const rawHref = anchor.getAttribute('href') || '';
+      if (rawHref === '#reach') {
+        event.preventDefault();
+        const target = document.getElementById('reach') || reachSelector;
+        if (target && typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ block: 'start' });
+        }
+        target?.focus?.({ preventScroll: true });
+        return;
+      }
+      const isDetailLink = /^\/app\/network\/devices\/[^/?#]+\/?$/.test(rawHref);
+      const isListLink = rawHref === '/app/network' || rawHref === '/app/network/';
+      if (!isDetailLink && !isListLink) return;
+      event.preventDefault();
+      activeDetailHighlight = null;
+      pushSubpath(rawHref);
+      accessHighlight?.sync?.();
+      syncSubpathView();
+      if (isDetailLink) {
+        window.scrollTo?.(0, 0);
+        (detailBody?.querySelector('.device-detail-title') || detailBody?.querySelector('[data-device-not-found="true"]'))?.focus?.({ preventScroll: true });
+      } else {
+        document.getElementById('devices')?.focus?.({ preventScroll: true });
+      }
+    });
+
+    ctx.on(window, 'popstate', () => {
+      activeDetailHighlight = null;
+      syncSubpathView();
+    });
+
+    // Label form events inside Device Detail
+    workspaceRoot.addEventListener('input', (event) => {
+      const form = event.target?.closest?.('form[data-label-cid]');
       if (form && event.target.matches('[data-label-action="input"]')) {
         clientLabels.input(form.dataset.labelCid, event.target.value);
         const editorState = clientLabels.editor(form.dataset.labelCid);
@@ -2734,119 +3207,81 @@ solstone-linux setup &lt; pairing-link.txt
         if (status) status.textContent = editorState?.message || '';
         const cancelBtn = form.querySelector('[data-label-action="cancel"]');
         if (cancelBtn) cancelBtn.hidden = !editorState?.dirty;
-        // The list now shows what it would draw with this draft, so a poll that brings nothing new
-        // leaves the field being typed in alone.
-        if (drawnClients && lastClients) drawnClients.shape = clientsShape(lastClients);
       }
     });
-    clientsList.addEventListener('submit', (event) => {
-      const form = event.target.closest('form[data-label-cid]');
+    workspaceRoot.addEventListener('submit', (event) => {
+      const form = event.target?.closest?.('form[data-label-cid]');
       if (!form) return;
-      event.preventDefault(); clientLabels.save(form.dataset.labelCid);
+      event.preventDefault();
+      clientLabels.save(form.dataset.labelCid);
     });
-    clientsList.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-label-action]');
+    workspaceRoot.addEventListener('click', (event) => {
+      const copyIdBtn = event.target?.closest?.('[data-device-copy-id]');
+      if (copyIdBtn && workspaceRoot.contains(copyIdBtn)) {
+        const val = copyIdBtn.dataset.deviceCopyId || '';
+        if (val) {
+          clipboardWriteText(val).then((ok) => {
+            showToast(ok
+              ? (linkCopy.IDENTITY_ID_COPY_SUCCESS_TOAST || window.JournalI18n.render('journal.window.settings.visible.text.copied'))
+              : (linkCopy.IDENTITY_ID_COPY_FAIL_TOAST || window.JournalI18n.render('journal.window.network.status.text.couldn.t.copy.journal.id')));
+          });
+        }
+        return;
+      }
+      const button = event.target?.closest?.('[data-label-action]');
       const form = button?.closest('form[data-label-cid]');
       if (!form) return;
       if (button.dataset.labelAction === 'clear') clientLabels.save(form.dataset.labelCid, true);
       if (button.dataset.labelAction === 'cancel') clientLabels.cancel(form.dataset.labelCid);
     });
 
-    // "… ago" labels (the chip's "added …" and the last check-in) move with the clock, not with
-    // what the journal answered. The list is compared without them, as a token, and when only
-    // they moved, just those texts are written again.
-    let timeShape = false;
-    const AGO = '\u0001';
-    const TIMELESS_GROUPS = ['failing', 'adding', 'never', 'unknown'];
-    function chipLabel(client) {
-      const render = window.NetworkRender;
-      if (timeShape && !TIMELESS_GROUPS.includes(render.deliveryGroupFor(client))) return `${AGO}added`;
-      return render.deliveryChipLabel(client);
+    function clientStructuralShape(clients) {
+      return JSON.stringify((clients || []).map((c) => {
+        const clone = Object.assign({}, c);
+        delete clone.last_seen_at;
+        delete clone.elapsed_ms;
+        delete clone.capture_elapsed_ms;
+        if (clone.source_delivery && typeof clone.source_delivery === 'object' && !Array.isArray(clone.source_delivery)) {
+          const stripped = {};
+          for (const key of Object.keys(clone.source_delivery)) {
+            const entry = clone.source_delivery[key];
+            if (entry && typeof entry === 'object') {
+              const entryClone = Object.assign({}, entry);
+              delete entryClone.elapsed_ms;
+              stripped[key] = entryClone;
+            } else {
+              stripped[key] = entry;
+            }
+          }
+          clone.source_delivery = stripped;
+        }
+        return clone;
+      }));
     }
-    function checkInText(client) {
-      return timeShape ? `${AGO}check-in` : window.NetworkRender.checkInLabel(client);
-    }
-    function cardFacts(client) {
-      const render = window.NetworkRender;
-      const displayName = clientDisplayName(client);
-      const deliveryLabel = chipLabel(client);
-      const deliveryGroup = render.deliveryGroupFor(client);
-      // A device that is actively adding says so in the chip already; a stale
-      // heartbeat under the same card said the opposite one line down (G3-110).
-      // Only devices outside 'adding' get a connection fact at all, and it lives
-      // in the disclosure (clientStatsHTML), not the card face.
-      const connectionLabel = deliveryGroup === 'adding' ? '' : render.connectionLineLabel(client);
-      return { displayName, deliveryLabel, deliveryGroup, ariaLabel: [displayName, deliveryLabel, connectionLabel].filter(Boolean).join(', ') };
-    }
-    function clientsShape(clients) {
-      timeShape = true;
-      try { return renderClients(clients); } finally { timeShape = false; }
-    }
-    // Only the clock moved: each card's "… ago" texts, and its name for a screen reader, in place.
-    function refreshTimes(clients) {
+
+    function refreshListTimesInPlace(clients) {
+      const dc = deviceCardApi();
+      if (!dc) return;
+      const nowMs = Date.now();
       for (const client of clients) {
         const card = clientsList.querySelector(`.client-card[data-cid="${CSS.escape(client.cid)}"]`);
         if (!card) continue;
-        const facts = cardFacts(client);
-        setAttr(card, 'aria-label', facts.ariaLabel);
-        setText(card.querySelector('.client-status'), facts.deliveryLabel);
-        setText(card.querySelector('[data-check-in]'), checkInText(client));
+        const statusPill = card.querySelector('[data-device-status-pill]');
+        if (statusPill) {
+          setText(statusPill, dc.deliveryStatusText(client, nowMs));
+        }
       }
     }
 
-    function clientCardHTML(client) {
-      const render = window.NetworkRender;
-      const { displayName, deliveryLabel, deliveryGroup, ariaLabel } = cardFacts(client);
-      const lastAdded = client.last_accepted_ingest_at
-        ? `<p class="client-last-material">${window.JournalI18n.renderHtml('journal.window.network.client.last.added.at', [['timestamp', window.JournalFormat.timestamp(client.last_accepted_ingest_at)]])}</p>`
-        : '';
-      const pairedDay = render.dayKeyFor(client.paired_at);
-      const pairedLabel = pairedDay ? window.JournalI18n.render('journal.window.network.paired.day', [['date', String(window.JournalFormat.day(pairedDay))]]) : '';
-      return `
-        <div class="client-card ${deliveryGroup === 'failing' ? 'stale' : 'neutral'}" data-cid="${escapeHtml(client.cid)}" role="listitem" aria-label="${escapeHtml(ariaLabel)}" tabindex="-1">
-          <div class="client-header">
-            <span class="client-name">${escapeHtml(displayName)}</span>
-            <span class="client-status ${render.deliveryChipClass(client)}">${escapeHtml(deliveryLabel)}</span>
-          </div>
-          ${lastAdded}
-          ${pairedLabel ? `<p class="client-paired">${escapeHtml(pairedLabel)}</p>` : ''}
-          ${deliveryGroup === 'never' ? forgetActionHTML(client) : ''}
-          <details class="client-details" data-client-details="${escapeHtml(client.cid)}">
-            <summary>${window.JournalI18n.renderHtml('journal.window.network.disclosure.label.device.details')}</summary>
-            ${clientLabelHTML(client)}
-            <div class="client-stats">${clientStatsHTML(client, deliveryGroup)}<dl><div><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.device.id')}</dt><dd>${escapeHtml(client.cid)}</dd></div></dl></div>
-          ${deliveryGroup === 'never' ? '' : `<div class="client-actions">
-            <button class="danger" data-cid="${escapeHtml(client.cid)}" data-network-action="unpair">${window.JournalI18n.renderHtml('journal.window.network.button.label.unpair')}</button>
-          </div>`}
-          </details>
-        </div>
-      `;
+    function refreshDetailTimesInPlace(client) {
+      if (!detailBody || !client) return;
+      const checkIn = detailBody.querySelector('[data-check-in]');
+      if (checkIn) setText(checkIn, window.NetworkRender.checkInLabel(client));
     }
 
-    function renderClients(clients) {
-      if (!clients || clients.length === 0) {
-        currentClientNameCounts = new Map();
-        return emptyStateHTML();
-      }
-      currentClientNameCounts = clientNameCounts(clients);
-
-      const html = window.NetworkRender.groupClientsByDelivery(clients)
-        .map((section) => (
-          section.group === 'never'
-            ? collapsedGroupHTML(section)
-            : groupHeaderHTML(section.group, section.label) + section.clients.map(clientCardHTML).join('')
-        ))
-        .join('');
-
-      return html || emptyStateHTML();
-    }
-
-    // `focusFrom` names a card whose focused control a write has already
-    // taken away (forget hides its confirm before the redraw).
     async function loadClients({ focusFrom = null } = {}) {
       const epoch = ++clientsEpoch;
       try {
-        // Each call asks again, as a poll and a redraw after a write want.
         const payload = await ctx.read('/app/network/api/clients', { fresh: true });
         if (!payload || typeof payload !== 'object' || !Array.isArray(payload.clients)) {
           throw new window.ApiError({
@@ -2858,89 +3293,95 @@ solstone-linux setup &lt; pairing-link.txt
           });
         }
         if (epoch !== clientsEpoch) return;
+        clearRefreshError('clientsList');
         const clients = clientLabels.receive(payload.clients);
         hasPairedDevices = clients.length > 0;
+        const nextShape = clientStructuralShape(clients);
+        const sameShape = !focusFrom && drawnClientsKey === nextShape && Boolean(clientsList.firstElementChild);
+
+        lastClients = clients;
+        clientsLoadedOk = true;
+        clientsLoadError = null;
         renderFreeAwayNotes();
-        // A list that would draw what it shows is left alone: its cards and their controls stay
-        // the same nodes, with their open details and asks as the owner left them.
-        const shape = clientsShape(clients);
-        if (!focusFrom && drawnClients && drawnClients.shape === shape && clientsList.firstChild === drawnClients.first
-            && clientsList.lastChild === drawnClients.last && clientsList.childNodes.length === drawnClients.count) {
-          refreshTimes(clients);
-          lastClients = clients;
-          clientsLoadedOk = true;
+        syncSectionOrder();
+
+        if (sameShape) {
+          refreshListTimesInPlace(clients);
+          const slug = activeDeviceSlug();
+          if (slug) {
+            const dc = deviceCardApi();
+            const current = dc ? dc.resolveDeviceBySlug(clients, slug) : null;
+            if (current && detailShell.getAttribute('data-device-detail-ready') === 'true') {
+              refreshDetailTimesInPlace(current);
+            } else {
+              renderDeviceDetailView(slug, activeDetailHighlight || {});
+            }
+          }
           if (!accessHighlight?.isApplied()) accessHighlight?.paint();
           return;
         }
 
-        // Rebuild on every poll so grouped headers stay aligned with server ordering.
         const activeEl = document.activeElement;
-        let focusSelector = null;
-        const heldInList = !!activeEl && clientsList.contains(activeEl);
-        let heldCid = focusFrom;
+        const heldInList = Boolean(activeEl && clientsList.contains(activeEl));
         const order = [...clientsList.querySelectorAll('.client-card')].map((card) => card.dataset.cid);
-        const labelSelection = activeEl?.matches('[data-label-action="input"]')
-          ? [activeEl.selectionStart, activeEl.selectionEnd, activeEl.selectionDirection] : null;
-        if (activeEl && clientsList.contains(activeEl)) {
+        let heldCid = focusFrom;
+        let heldSummary = activeEl?.matches?.('summary') && clientsList.contains(activeEl);
+        if (heldInList) {
           const card = activeEl.closest('.client-card');
-          if (activeEl.dataset.pairingAction) focusSelector = `[data-pairing-action="${CSS.escape(activeEl.dataset.pairingAction)}"]`;
-          if (card) {
-            const cid = card.getAttribute('data-cid');
-            heldCid = cid;
-            if (activeEl.dataset.labelAction) focusSelector = `.client-card[data-cid="${CSS.escape(cid)}"] [data-label-action="${activeEl.dataset.labelAction}"]`;
-            const buttons = [...card.querySelectorAll('button')];
-            const btnIndex = buttons.indexOf(activeEl);
-            if (btnIndex >= 0 && !focusSelector) {
-              focusSelector = `[data-cid="${CSS.escape(cid)}"] button:nth-child(${btnIndex + 1})`;
+          if (card) heldCid = card.dataset.cid;
+        }
+
+        renderClientsIntoList(clients);
+        drawnClientsKey = nextShape;
+
+        if (!activeDeviceSlug() && (heldInList || heldCid)) {
+          if (heldSummary) {
+            refocus(true, ...clientsList.querySelectorAll('.client-group-collapsed > summary'), document.getElementById('devices'));
+          } else {
+            const at = order.indexOf(heldCid);
+            const near = at < 0 ? order : [heldCid, ...order.slice(at + 1), ...order.slice(0, at).reverse()];
+            const targets = near.map((cid) => clientsList.querySelector(`.client-card[data-cid="${CSS.escape(cid)}"] .sol-device-card-head`));
+            refocus(true, ...targets, ...clientsList.querySelectorAll('.client-group-collapsed > summary'), document.getElementById('devices'));
+          }
+        }
+
+        const detailSlug = activeDeviceSlug();
+        if (detailSlug) {
+          const dc = deviceCardApi();
+          const currentClient = dc ? dc.resolveDeviceBySlug(clients, detailSlug) : null;
+          const editorDirty = Boolean(currentClient && clientLabels.editor(currentClient.cid)?.dirty);
+          const detailActive = detailBody && detailBody.contains(document.activeElement) ? document.activeElement : null;
+          const activeInInput = Boolean(detailActive && detailActive.matches?.('[data-label-action="input"]'));
+          if (!(activeInInput && editorDirty)) {
+            const inputSelection = activeInInput
+              ? [detailActive.selectionStart, detailActive.selectionEnd, detailActive.selectionDirection]
+              : null;
+            let restoreSelector = null;
+            if (detailActive) {
+              if (detailActive.dataset?.labelAction) restoreSelector = `[data-label-action="${CSS.escape(detailActive.dataset.labelAction)}"]`;
+              else if (detailActive.dataset?.forgetAction) restoreSelector = `[data-forget-action="${CSS.escape(detailActive.dataset.forgetAction)}"]`;
+              else if (detailActive.dataset?.networkAction) restoreSelector = `[data-network-action="${CSS.escape(detailActive.dataset.networkAction)}"]`;
+              else if (detailActive.dataset?.deviceCopyId) restoreSelector = '[data-device-copy-id]';
+              else if (detailActive.matches?.('.device-detail-tech > summary')) restoreSelector = '.device-detail-tech > summary';
+              else if (detailActive.matches?.('.device-detail-title')) restoreSelector = '.device-detail-title';
+            }
+            renderDeviceDetailView(detailSlug, activeDetailHighlight || {});
+            if (restoreSelector) {
+              const restored = detailBody.querySelector(restoreSelector);
+              refocus(true, restored, detailBody.querySelector('.device-detail-title'));
+              if (inputSelection && restored?.setSelectionRange) {
+                try { restored.setSelectionRange(...inputSelection); } catch (_) { /* ignore */ }
+              }
             }
           }
         }
-        const openForgets = new Set(
-          [...clientsList.querySelectorAll('.client-forget')]
-            .filter(el => !el.querySelector('.client-forget-confirm')?.hidden)
-            .map(el => el.dataset.forgetCid),
-        );
-        const openDetails = new Set([...clientsList.querySelectorAll('details[open]')].map(el => el.dataset.clientDetails));
-        if (activeEl?.matches('summary')) {
-          focusSelector = `[data-client-details="${CSS.escape(activeEl.parentElement.dataset.clientDetails)}"] > summary`;
-        }
-        const scrollTop = clientsList.scrollTop;
-
-        clientsList.innerHTML = renderClients(clients);
-        clientsList.querySelectorAll('details').forEach(el => { el.open = openDetails.has(el.dataset.clientDetails); });
-        clientsList.querySelectorAll('.client-forget').forEach(el => {
-          setForgetAsking(el, openForgets.has(el.dataset.forgetCid));
-        });
-        clientsList.scrollTop = scrollTop;
-        drawnClients = { shape, first: clientsList.firstChild, last: clientsList.lastChild, count: clientsList.childNodes.length };
-        lastClients = clients;
-
-        let restored = false;
-        if (focusSelector) {
-          const target = clientsList.querySelector(focusSelector);
-          if (target && isShown(target)) {
-            try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); }
-            restored = true;
-            if (labelSelection && target.setSelectionRange) target.setSelectionRange(...labelSelection);
-          }
-        }
-        // The control is gone with its card: the next card takes focus where
-        // it was, else the one before, else a collapsed group, else the
-        // list's heading.
-        if (!restored && (heldInList || heldCid)) {
-          const at = order.indexOf(heldCid);
-          const near = at < 0 ? order : [heldCid, ...order.slice(at + 1), ...order.slice(0, at).reverse()];
-          const cards = near.map((cid) => clientsList.querySelector(`.client-card[data-cid="${CSS.escape(cid)}"]`));
-          refocus(true, ...cards, ...clientsList.querySelectorAll('.client-group-collapsed > summary'),
-            document.getElementById('devices'));
-        }
-        clientsLoadedOk = true;
         accessHighlight?.invalidate();
         accessHighlight?.paint();
       } catch (err) {
         if (epoch !== clientsEpoch) return;
         clientsLoadedOk = false;
-        drawnClients = null;
+        clientsLoadError = err;
+        drawnClientsKey = null;
         accessHighlight?.clear();
         window.SurfaceState.replaceLoading('clientsList', window.SurfaceState.error({
           heading: window.JournalI18n.render('journal.window.network.heading.your.devices.couldn.t.be.loaded'),
@@ -2948,6 +3389,9 @@ solstone-linux setup &lt; pairing-link.txt
           serverMessage: window.SurfaceState.serverMessageFrom(err),
           detail: err,
         }));
+        if (activeDeviceSlug()) {
+          renderDeviceDetailError(err);
+        }
       }
     }
 
@@ -2971,7 +3415,7 @@ solstone-linux setup &lt; pairing-link.txt
       const confirmBtn = row.querySelector('[data-forget-action="confirm"]');
       if (!cid || !confirmBtn || isBusy(confirmBtn)) return;
       setBusy(confirmBtn, true);
-      showForgetStatus(row, 'forgetting…');
+      showForgetStatus(row, window.JournalI18n.render('journal.window.network.device.forgetting'));
       try {
         const response = await fetch(`/app/network/api/devices/${encodeURIComponent(cid)}/forget`, {
           method: 'POST',
@@ -2981,16 +3425,30 @@ solstone-linux setup &lt; pairing-link.txt
         if (!response.ok) {
           let detail = '';
           try {
-            detail = (await response.json())?.detail || '';
+            const errBody = await response.json();
+            detail = errBody?.detail || errBody?.error || '';
           } catch (_err) {
             detail = '';
           }
           showForgetStatus(row, detail || window.JournalI18n.render('journal.window.network.device.refusal.that.device.couldn.t.be.forgotten') + ' ' + window.CONVEY_COPY.RELOAD_HINT);
           setBusy(confirmBtn, false);
+          // E3: If forget is refused (409 delivered/this-host or 503), immediately expose unpair
+          // so the owner is never deadlocked.
+          if (response.status === 409 || response.status === 503) {
+            forgetRefusedCids.add(cid);
+            const fallback = row.closest('[data-device-remove-card]')?.querySelector('[data-forget-fallback-unpair]');
+            if (fallback) fallback.hidden = false;
+          }
           return;
         }
         const held = row.contains(document.activeElement);
         setForgetAsking(row, false);
+        if (activeDeviceSlug()) {
+          activeDetailHighlight = null;
+          replaceSubpath('/app/network/');
+          accessHighlight?.sync?.();
+          syncSubpathView();
+        }
         loadClients({ focusFrom: held ? cid : null });
       } catch (err) {
         if (ctx.disposed) return;
@@ -2999,18 +3457,15 @@ solstone-linux setup &lt; pairing-link.txt
       }
     }
 
-    clientsList.addEventListener('click', (event) => {
+    workspaceRoot.addEventListener('click', (event) => {
       const control = event.target?.closest?.('[data-forget-action]');
-      if (!control || !clientsList.contains(control)) return;
+      if (!control || !workspaceRoot.contains(control)) return;
       const row = control.closest('.client-forget');
       if (!row) return;
       const action = control.dataset.forgetAction;
       if (action === 'ask') {
         showForgetStatus(row, '');
         setForgetAsking(row, true);
-        // Focus the safe choice, not the destructive one: a held Enter on "forget
-        // this device" would otherwise repeat straight through the confirm. "keep
-        // it" sits in the same button row, so the confirm is one Tab away.
         row.querySelector('[data-forget-action="cancel"]')?.focus();
       } else if (action === 'cancel') {
         setForgetAsking(row, false);
@@ -3020,12 +3475,13 @@ solstone-linux setup &lt; pairing-link.txt
       }
     });
 
-    function clientNameFor(button) {
-      return button.closest('.client-card')?.querySelector('.client-name')?.textContent || window.JournalI18n.render('journal.window.network.window.state.text.this.device');
-    }
-
     async function unpairClient(cid, button) {
-      const name = button.closest('.client-card')?.querySelector('.client-name')?.textContent;
+      const matched = Array.isArray(lastClients) ? lastClients.find((c) => c.cid === cid) : null;
+      const name = matched
+        ? clientDisplayName(matched)
+        : (button.closest('.client-card')?.querySelector('.client-name')?.textContent
+          || detailBody?.querySelector('.device-detail-title')?.textContent
+          || '');
       const copy = linkCopy || {};
       const title = name ? window.JournalI18n.render('journal.window.network.unpair.named.device', [['device_name', name]])
         : window.JournalI18n.render('journal.window.network.unpair.unnamed.device');
@@ -3048,25 +3504,41 @@ solstone-linux setup &lt; pairing-link.txt
         });
 
         if (!response.ok) {
-          const data = await response.json();
-          throw new Error(data.error || window.JournalI18n.render('journal.window.network.window.state.text.failed.to.unpair'));
+          let serverError = '';
+          try {
+            const data = await response.json();
+            serverError = (typeof data?.error === 'string' && data.error.trim())
+              || (typeof data?.detail === 'string' && data.detail.trim())
+              || '';
+          } catch (_) {
+            serverError = '';
+          }
+          const err = new Error(serverError || window.JournalI18n.render('journal.window.network.window.state.text.failed.to.unpair'));
+          err.serverError = serverError;
+          throw err;
         }
 
-        loadClients();
+        const held = Boolean(document.activeElement && workspaceRoot.contains(document.activeElement));
+        if (activeDeviceSlug()) {
+          activeDetailHighlight = null;
+          replaceSubpath('/app/network/');
+          accessHighlight?.sync?.();
+          syncSubpathView();
+        }
+        loadClients({ focusFrom: held ? cid : null });
       } catch (err) {
         if (ctx.disposed) return;
-        const msg = window.JournalI18n.render('journal.window.network.device.refusal.that.device.couldn.t.be.removed') + ' ' + window.CONVEY_COPY.RELOAD_HINT;
+        // E5: Preserve server-provided error (such as SPL/2 removalunknown) verbatim.
+        const msg = err?.serverError
+          ? err.serverError
+          : (window.JournalI18n.render('journal.window.network.device.refusal.that.device.couldn.t.be.removed') + ' ' + window.CONVEY_COPY.RELOAD_HINT);
         window.showError?.(msg);
       }
     }
 
-    // #devices is where every add-a-device link lands. The section is inside
-    // content revealed only once the network state loads, and the cards above it
-    // fill in after that, so keep it in view while the page settles. Stop as soon
-    // as the owner scrolls or acts, and after a few seconds regardless.
     function landOnDevices() {
       const devices = document.getElementById('devices');
-      if (location.hash !== '#devices' || !devices?.isConnected) return;
+      if (activeDeviceSlug() || location.hash !== '#devices' || !devices?.isConnected) return;
       const interrupts = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
       let settled = false;
       const place = () => {
@@ -3087,31 +3559,25 @@ solstone-linux setup &lt; pairing-link.txt
       ctx.setTimeout(stop, 3000);
     }
 
-    // The page's own interval timer where the shell's isn't loaded.
     const every = window.AppServices?.visibleInterval
       ? (fn, ms) => ctx.visibleInterval(fn, ms)
       : (fn, ms) => ctx.setInterval(fn, ms);
     let pairing = null;
     ctx.onDispose(() => {
       pairing?.dispose?.();
-      // The dialog may have held the rest of the page inert.
       window.ConveyModalLayer?.reconcile?.();
     });
 
-    // A card's unpair, drawn by the list, acts through the mount.
     workspaceRoot.addEventListener('click', (event) => {
       const control = event.target?.closest?.('[data-network-action="unpair"]');
       if (!control || !workspaceRoot.contains(control)) return;
       unpairClient(control.dataset.cid, control);
     });
 
-    // `#devices` is where every add-a-device link lands: once the page is
-    // shown and the list drawn, after the router has placed the view, and not
-    // on a back or forward, which keeps the scroll the owner left.
     let clientsDrawn = false;
     let landingDue = window.solRouter?.arrival?.() !== 'pop';
     function maybeLandOnDevices() {
-      if (accessHighlight?.hasOccurrence?.() || !landingDue || !revealed || !clientsDrawn) return;
+      if (accessHighlight?.hasOccurrence?.() || activeDeviceSlug() || !landingDue || !revealed || !clientsDrawn) return;
       landingDue = false;
       ctx.setTimeout(landOnDevices, 0);
     }
@@ -3119,17 +3585,38 @@ solstone-linux setup &lt; pairing-link.txt
     accessHighlight = window.SolNotice?.bindAccessHighlight?.({
       ctx,
       endpoint: '/app/network/api/access-highlight',
-      root: clientsList,
+      root: workspaceRoot,
       interactionRoot: workspaceRoot,
       ignoreFocusTarget: (target) => target === workspaceRoot || target === document.getElementById('devices'),
       bannerContainer: accessNoticeBanner,
-      cardSelector: '.client-card',
+      cardSelector: '[data-device-detail-highlight-card]',
       attr: 'data-cid',
-      revealDetails: true,
+      revealDetails: false,
       isReady: () => Boolean(revealed && clientsLoadedOk),
       canFocus: () => Boolean(revealed && clientsLoadedOk),
+      prepare: (payload, occ) => {
+        if (payload && typeof payload.card === 'string' && payload.card) {
+          const dc = deviceCardApi();
+          const targetSlug = (typeof payload.cid_short === 'string' && payload.cid_short.trim())
+            || (dc ? dc.cidShort(payload.card, 16) : '');
+          const stillPaired = targetSlug && dc && dc.resolveDeviceBySlug(Array.isArray(lastClients) ? lastClients : [], targetSlug);
+          if (stillPaired) {
+            const targetUrl = '/app/network/devices/' + encodeURIComponent(targetSlug) + '?highlight=' + encodeURIComponent(occ);
+            if (activeDeviceSlug() !== targetSlug) {
+              replaceSubpath(targetUrl);
+            }
+            renderDeviceDetailView(targetSlug, {
+              highlightCard: payload.card,
+              highlightLabel: typeof payload.label === 'string' ? payload.label : '',
+            });
+          }
+          return { payload, occurrence: occ, focusable: true };
+        }
+        return { payload, occurrence: occ, focusable: true };
+      },
     }) || null;
 
+    syncSubpathView();
     loadClients().then(() => {
       clientsDrawn = true;
       maybeLandOnDevices();
@@ -3151,6 +3638,6 @@ solstone-linux setup &lt; pairing-link.txt
     initLinkWorkspace();
   }
 
-  window.SolViews.register('network', { mount: mountNetwork });
+  window.SolViews.register('network', { mount: mountNetwork, ownsSubpaths: true });
 })();
 </script>

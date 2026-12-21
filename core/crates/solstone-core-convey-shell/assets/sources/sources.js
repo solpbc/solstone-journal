@@ -18,6 +18,8 @@
 
   const frame = global.SolSelectiveSync
     || (typeof require === 'function' ? require('./selective_sync_frame.js') : null);
+  const deviceCard = global.SolDeviceCard
+    || (typeof require === 'function' ? require('../static/device_card.js') : null);
 
   function t(key, args) {
     return global.JournalI18n.render(key, args || []);
@@ -250,30 +252,38 @@
   }
 
   function relative(value, nowMs, timeZone) {
+    const dc = deviceCard || global.SolDeviceCard;
+    if (dc && typeof dc.formatRelativeAgo === 'function') {
+      return dc.formatRelativeAgo(value, nowMs, { timeZone });
+    }
     const then = typeof value === 'number' ? value : parseTime(value);
     if (then === null) return '';
     const delta = nowMs - then;
-    if (delta < 60000) return 'just now';
-    const minutes = Math.floor(delta / 60000);
-    if (minutes < 60) return minutes === 1 ? '1 min ago' : minutes + ' min ago';
-    const hours = Math.floor(delta / 3600000);
-    if (hours < 24) return hours === 1 ? '1 hour ago' : hours + ' hours ago';
+    if (delta < 60000) return t('journal.window.shared.status.pane.visible.text.just.now');
+    if (typeof global.relativeTime === 'function' && delta < 24 * 3600 * 1000) {
+      return global.relativeTime(delta, 'journal.window.shared.status.pane.age.elapsed');
+    }
     const now = ymd(nowMs, timeZone);
     const day = ymd(then, timeZone);
-    const prev = previousDay(now.y, now.m, now.d);
-    if (day.y === prev.y && day.m === prev.m && day.d === prev.d) return 'yesterday';
     const month = MONTHS[day.m - 1];
     if (day.y === now.y) return month + ' ' + day.d;
     return month + ' ' + day.d + ', ' + day.y;
   }
 
-  function heading(client) {
+  function heading(client, allClients) {
+    const dc = deviceCard || global.SolDeviceCard;
+    if (dc && typeof dc.canonicalLabel === 'function') {
+      return dc.canonicalLabel(client, allClients);
+    }
+    if (typeof client?.disambiguated_label === 'string' && client.disambiguated_label.trim() !== '') {
+      return client.disambiguated_label.trim();
+    }
     const fields = ['display_label', 'owner_label', 'device_label'];
     for (let i = 0; i < fields.length; i += 1) {
       const value = client && client[fields[i]];
       if (typeof value === 'string' && value.trim() !== '') return value.trim();
     }
-    return '';
+    return t('journal.window.health.status.an.unnamed.device');
   }
 
   function kindWord(client) {
@@ -1023,76 +1033,49 @@
   }
 
   function deviceNeedsAttention(client) {
+    const dc = deviceCard || global.SolDeviceCard;
+    if (dc && typeof dc.deviceNeedsAttention === 'function') {
+      return dc.deviceNeedsAttention(client);
+    }
     if (!client || typeof client !== 'object') return false;
     return client.failing === true
       || client.capture_state === 'degraded'
-      || Boolean(client.ingest_rejection)
       || hasSourceDeliveryAttention(client);
   }
 
-  function paintDeviceCard(doc, client, opts, displayName) {
+  function deviceHasSecurityAdvisory(client) {
+    const dc = deviceCard || global.SolDeviceCard;
+    if (dc && typeof dc.hasSecurityAdvisory === 'function') {
+      return dc.hasSecurityAdvisory(client);
+    }
+    return Boolean(
+      client
+      && client.security_advisory
+      && typeof client.security_advisory === 'object'
+      && typeof client.security_advisory.fixed_in === 'string'
+      && client.security_advisory.fixed_in.trim() !== '',
+    );
+  }
+
+  function paintDeviceCard(doc, client, opts, displayName, allClients) {
+    const dc = deviceCard || global.SolDeviceCard;
+    if (dc && typeof dc.renderCard === 'function') {
+      return dc.renderCard(doc, client, {
+        mode: 'sources',
+        allClients: allClients,
+        displayName: displayName,
+        nowMs: opts && opts.now,
+        timeZone: opts && opts.timeZone,
+      });
+    }
     const isAttention = deviceNeedsAttention(client);
     const card = el(
       doc,
       'article',
       isAttention ? 'sources-card sources-device is-attention' : 'sources-card sources-device',
     );
-    const name = displayName || heading(client);
+    const name = displayName || heading(client, allClients);
     card.setAttribute('data-device', name);
-
-    const deviceRows = rowsFor([client]);
-    const head = el(doc, 'div', 'sources-card-head');
-    const idCol = el(doc, 'div', 'sources-card-id');
-    idCol.appendChild(text(doc, 'h3', 'sources-name', name));
-    const kind = kindWord(client);
-    if (kind) idCol.appendChild(text(doc, 'span', 'sources-kind', t('journal.window.sources.devices.kind.label', [['kind', kind]])));
-    head.appendChild(idCol);
-
-    const metaCol = el(doc, 'div', 'sources-card-meta');
-    const f = frame || global.SolSelectiveSync;
-    if (isAttention && f && typeof f.renderStatePill === 'function') {
-      metaCol.appendChild(f.renderStatePill(doc, 'needs_attention'));
-    }
-    const mark = headingTime(client, deviceRows);
-    if (mark.kind === 'nothing') {
-      metaCol.appendChild(text(doc, 'span', 'sources-none', COPY.nothing));
-    } else if (mark.kind === 'time') {
-      metaCol.appendChild(text(doc, 'span', 'sources-device-time', relative(mark.ms, opts.now, opts.timeZone)));
-    }
-    if (metaCol.children.length > 0) head.appendChild(metaCol);
-    card.appendChild(head);
-
-    if (deviceRows.length > 0) {
-      const items = el(doc, 'ul', 'sources-rows');
-      deviceRows.forEach((spec) => {
-        const parsed = sourceTime(client, spec);
-        if (parsed === null) return;
-        const item = el(doc, 'li', null);
-        item.setAttribute('data-source', spec.label);
-        item.appendChild(text(doc, 'span', 'sources-row-label', spec.label));
-        item.appendChild(text(doc, 'span', 'sources-cell', relative(parsed, opts.now, opts.timeZone)));
-        items.appendChild(item);
-      });
-      if (items.children.length > 0) {
-        card.appendChild(items);
-      }
-    }
-
-    if (isAttention) {
-      const attnRow = el(doc, 'div', 'sources-device-attn-row');
-      const affected = deviceAttentionSources(client);
-      const attnText = affected.length > 0
-        ? t('journal.window.sources.devices.attention.with.sources', [['sources', affected.join(', ')]])
-        : t('journal.window.sources.devices.attention');
-      attnRow.appendChild(text(doc, 'p', 'sources-device-attn', attnText));
-      attnRow.appendChild(link(doc, 'ss-action-link attn sources-device-manage', COPY.manage, NETWORK));
-      card.appendChild(attnRow);
-    }
-
-    const scopeNote = kind
-      ? t('journal.window.sources.devices.scope.by.kind', [['kind', kind]])
-      : t('journal.window.sources.devices.scope.generic');
-    card.appendChild(text(doc, 'p', 'sources-device-scope', scopeNote));
     return card;
   }
 
@@ -1125,7 +1108,13 @@
       band.appendChild(button);
       return band;
     }
-    const clients = body.clients;
+    const dc = deviceCard || global.SolDeviceCard;
+    const allClients = body.clients;
+    const clients = allClients.filter((client) => {
+      if (dc && typeof dc.isPeerDevice === 'function' && dc.isPeerDevice(client)) return false;
+      if (dc && typeof dc.isCliNoCapture === 'function' && dc.isCliNoCapture(client)) return false;
+      return true;
+    });
     if (clients.length === 0) {
       band.appendChild(text(doc, 'p', 'sources-empty', COPY.empty));
       band.appendChild(link(doc, 'sources-pair', COPY.pair, NETWORK));
@@ -1137,43 +1126,41 @@
     clients.forEach((client, index) => {
       const deviceRows = rowsFor([client]);
       const latest = latestActivityMs(client, deviceRows);
-      if (latest !== null || deviceNeedsAttention(client)) {
-        withActivity.push({ client, ms: latest !== null ? latest : -Infinity, index });
+      if (
+        latest !== null
+        || deviceNeedsAttention(client)
+        || deviceHasSecurityAdvisory(client)
+        || client.declared_quiet === true
+      ) {
+        withActivity.push({
+          client,
+          attn: deviceNeedsAttention(client) ? 0 : 1,
+          sec: deviceHasSecurityAdvisory(client) ? 0 : 1,
+          ms: latest !== null ? latest : -Infinity,
+          index,
+        });
       } else {
         withoutActivity.push({ client, index });
       }
     });
-    withActivity.sort((a, b) => (b.ms - a.ms) || (a.index - b.index));
+    withActivity.sort((a, b) => (a.attn - b.attn) || (a.sec - b.sec) || (b.ms - a.ms) || (a.index - b.index));
 
-    const ordered = withActivity.length > 0
-      ? withActivity.concat(withoutActivity)
-      : clients.map((client, index) => ({ client, index }));
-    const labelTotals = {};
-    ordered.forEach(({ client }) => {
-      const base = heading(client);
-      labelTotals[base] = (labelTotals[base] || 0) + 1;
-    });
-    const labelSeen = {};
     const deviceLabelsById = {};
     const labelFor = (client) => {
-      const base = heading(client);
-      let label = base;
-      if (labelTotals[base] > 1) {
-        labelSeen[base] = (labelSeen[base] || 0) + 1;
-        label = labelSeen[base] === 1 ? base : `${base} (${labelSeen[base]})`;
-      }
+      const label = heading(client, allClients);
       if (client && client.cid) deviceLabelsById[client.cid] = label;
       return label;
     };
 
     if (withActivity.length > 0) {
-      const grid = el(doc, 'div', 'sources-cards sources-device-grid');
+      const grid = el(doc, 'div', 'sol-device-grid sources-cards sources-device-grid');
+      grid.setAttribute('role', 'list');
       withActivity.forEach(({ client }) => {
-        grid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client)));
+        grid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client), allClients));
       });
       band.appendChild(grid);
       if (withoutActivity.length > 0) {
-        const fold = el(doc, 'details', 'ss-fold sources-devices-unused');
+        const fold = el(doc, 'details', 'sol-devices-unused-fold ss-fold sources-devices-unused');
         if (opts && opts.unusedDevicesOpen) {
           fold.open = true;
           fold.setAttribute('open', '');
@@ -1192,17 +1179,19 @@
           { 'data-focus-key': 'sources-devices-unused' },
         );
         fold.appendChild(summary);
-        const unusedGrid = el(doc, 'div', 'sources-cards sources-device-grid');
+        const unusedGrid = el(doc, 'div', 'sol-device-grid sources-cards sources-device-grid');
+        unusedGrid.setAttribute('role', 'list');
         withoutActivity.forEach(({ client }) => {
-          unusedGrid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client)));
+          unusedGrid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client), allClients));
         });
         fold.appendChild(unusedGrid);
         band.appendChild(fold);
       }
     } else {
-      const grid = el(doc, 'div', 'sources-cards sources-device-grid');
+      const grid = el(doc, 'div', 'sol-device-grid sources-cards sources-device-grid');
+      grid.setAttribute('role', 'list');
       clients.forEach((client) => {
-        grid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client)));
+        grid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client), allClients));
       });
       band.appendChild(grid);
     }

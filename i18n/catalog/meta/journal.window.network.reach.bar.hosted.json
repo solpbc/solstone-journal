@@ -1,0 +1,16 @@
+{
+  "description": "One-line connection status on Network when Private Network is online.",
+  "context": "Journal window, Network slim connection status bar.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "beea0ac1463b60d9a1ae131534651b612353bc6622ded86e681429748a5201f4",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

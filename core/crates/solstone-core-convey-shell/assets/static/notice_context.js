@@ -98,6 +98,11 @@
     return String(path || '').replace(/\/$/, '') || '/';
   }
 
+  function deviceSlugFromPath(path) {
+    const match = barePath(path).match(/^\/app\/network\/devices\/([0-9a-fA-F]{6,64}|sha256:[0-9a-fA-F]{6,64})$/);
+    return match ? match[1] : null;
+  }
+
   function highlightTarget(path, query) {
     const params = new URLSearchParams(query);
     const names = Array.from(params.keys());
@@ -105,6 +110,10 @@
     const hex = params.get('highlight');
     if (!hexId(hex)) return null;
     const bare = barePath(path);
+    const slug = deviceSlugFromPath(bare);
+    if (slug) {
+      return { kind: 'network', path: '/app/network', deviceSlug: slug, highlight: hex };
+    }
     if (bare !== '/app/network' && bare !== '/app/agents') return null;
     return { kind: bare === '/app/network' ? 'network' : 'agents', path: bare, highlight: hex };
   }
@@ -113,7 +122,9 @@
     if (path === '/app/backup/') return { kind: 'backup', path: '/app/backup' };
     if (path === '/app/home/') return { kind: 'home', path: '/app/home' };
     if (path === '/app/thinking') return { kind: 'thinking', path: '/app/thinking' };
-    if (path === '/app/network') return { kind: 'network', path: '/app/network' };
+    if (path === '/app/network' || path === '/app/network/') return { kind: 'network', path: '/app/network' };
+    const slug = deviceSlugFromPath(path);
+    if (slug) return { kind: 'network_device', path: '/app/network/devices/' + slug, slug };
     if (path === '/app/agents') return { kind: 'agents', path: '/app/agents' };
     return null;
   }
@@ -224,10 +235,18 @@
     if (parsed.kind === 'backup' || parsed.kind === 'home' || parsed.kind === 'thinking') {
       return path === parsed.path && queryOf(location).names.length === 0;
     }
+    if (parsed.kind === 'network_device') {
+      return path === barePath(parsed.path) && queryOf(location).names.length === 0;
+    }
     if (parsed.kind === 'network' || parsed.kind === 'agents') {
-      if (path !== parsed.path) return false;
       const query = queryOf(location);
-      if (!parsed.highlight) return query.names.length === 0;
+      if (!parsed.highlight) {
+        return path === parsed.path && query.names.length === 0;
+      }
+      const pathMatches = parsed.kind === 'network'
+        ? (path === '/app/network' || Boolean(deviceSlugFromPath(path)))
+        : path === parsed.path;
+      if (!pathMatches) return false;
       return query.names.length === 1 && query.names[0] === 'highlight' && query.params.get('highlight') === parsed.highlight;
     }
     return false;
@@ -273,6 +292,14 @@
       }
       return Boolean(vitals && !concealed(vitals) && !vitals.querySelector('.surface-state--error'));
     }
+    if (parsed.kind === 'network_device') {
+      const detail = typeof document.getElementById === 'function'
+        ? document.getElementById('network-device-detail')
+        : document.querySelector('#network-device-detail');
+      if (!detail || detail.getAttribute('data-device-detail-ready') !== 'true') return false;
+      if (detail.querySelector('.surface-state--error')) return false;
+      return isNodeVisible(detail);
+    }
     if ((parsed.kind === 'network' || parsed.kind === 'agents') && !parsed.highlight) {
       if (parsed.kind === 'network') {
         const content = document.getElementById('link-dashboard-content');
@@ -290,7 +317,10 @@
       return true;
     }
     if (parsed.kind === 'network' || parsed.kind === 'agents') {
-      if (document.querySelector('.surface-state--error')) return false;
+      const surfaceErrors = typeof document.querySelectorAll === 'function'
+        ? Array.from(document.querySelectorAll('.surface-state--error'))
+        : (document.querySelector('.surface-state--error') ? [document.querySelector('.surface-state--error')] : []);
+      if (surfaceErrors.some(isNodeVisible)) return false;
       if (parsed.kind === 'agents') {
         if (document.querySelector('[data-agent-state-unreadable]')) return false;
         const view = typeof document.getElementById === 'function' ? document.getElementById('agents-view') : null;
@@ -697,6 +727,11 @@
 
     function paint() {
       if (ctx.disposed) return;
+      const liveOcc = highlightOccurrence(loc);
+      if (liveOcc !== occurrence) {
+        syncLocation(false);
+        if (!occurrence) return;
+      }
       if (typeof opts.isReady === 'function' && !opts.isReady()) {
         clear();
         return;
@@ -793,6 +828,7 @@
     return {
       paint,
       clear,
+      sync() { syncLocation(false); },
       invalidate() { applied = false; },
       hasOccurrence() { return Boolean(occurrence); },
       isApplied() { return applied; },
@@ -865,6 +901,7 @@
           'data-read-state',
           'data-dashboard-covered',
           'data-notice-highlight',
+          'data-device-detail-ready',
         ],
       });
       observerAttached = true;

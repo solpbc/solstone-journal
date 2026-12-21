@@ -329,6 +329,50 @@ function testDegradedDeviceDetail() {
   assert.ok(dupLines.includes('iPhone (a1b2c3)'), `degraded duplicate device shows short id: ${dupLines}`);
   const quietLine = context.silentDeviceSentence({ status: 'offline', clients: dupClients });
   assert.ok(quietLine.includes('iPhone (f9e8d7)'), `quiet duplicate device shows short id: ${quietLine}`);
+
+  // Degraded device with cid links directly to Device Detail; on /app/health without cid omits /app/health/ self-link.
+  const deviceLinks = text.children.filter((c) => c.href && c.href.startsWith('/app/network/devices/'));
+  assert.strictEqual(deviceLinks.length, 1, 'degraded device with cid links directly to Device Detail');
+  assert.strictEqual(deviceLinks[0].href, '/app/network/devices/a1b2c3d4e5f6');
+
+  text.children = [];
+  context.window.location = { pathname: '/app/health/' };
+  context.renderCaptureSection({
+    status: 'degraded',
+    clients: [{
+      name: 'laptop',
+      status: 'degraded',
+      ingest_rejection: { reason_code: 'bad_segment', first, latest, active_count: 1 },
+    }],
+  });
+  const selfHealthLinks = text.children.filter((c) => c.href && c.href.startsWith('/app/health'));
+  assert.strictEqual(selfHealthLinks.length, 0, 'on /app/health without cid omits /app/health/ self-link');
+
+  // Security section links device name XSS-safely and appends what it fixes link.
+  const secEl = element();
+  const secDoc = {
+    getElementById: (id) => (id === 'security-text' ? secEl : null),
+    createElement: (tag) => ({ tagName: String(tag || '').toUpperCase(), style: {}, textContent: '', children: [], appendChild(c) { this.children.push(c); return c; } }),
+    createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }),
+  };
+  const secCtx = journalContext({ window: {}, document: secDoc, console });
+  vm.runInContext(functionSource(staticSource('status_pane.js'), 'renderSecuritySection'), secCtx);
+  secCtx.renderSecuritySection({
+    state: 'confirmed',
+    flags: [{
+      subject: 'device',
+      cid: 'sha256:aaaa111122223333444455556666777788889999aaaabbbbccccddddeeeeffff',
+      device: '<img src=x onerror=alert(1)>',
+      fixed_in: '2.0.75',
+      notes: 'https://solstone.app/security/linux',
+    }],
+  });
+  const line = secEl.children[0];
+  const anchors = line.children.filter((c) => c.tagName === 'A');
+  assert.strictEqual(anchors.length, 2, 'renders device link + what it fixes link');
+  assert.strictEqual(anchors[0].href, '/app/network/devices/aaaa111122223333');
+  assert.strictEqual(anchors[0].textContent, '<img src=x onerror=alert(1)>');
+  assert.strictEqual(anchors[1].href, 'https://solstone.app/security/linux');
 }
 
 function statusMarkHarness() {

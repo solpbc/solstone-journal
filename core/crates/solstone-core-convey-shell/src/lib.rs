@@ -3121,6 +3121,9 @@ fn router_with_roots_and_options(
             .merge(clients::router(prefix, pair_windows.clone()));
     }
     let routes = routes
+        .layer(Extension(network_writes::HostLabel(
+            network_writes::local_host_label(),
+        )))
         .route("/app/devices", get(clients::redirect_app))
         .route("/app/devices/", get(clients::redirect_app))
         .route(

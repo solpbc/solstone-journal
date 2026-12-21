@@ -1,0 +1,29 @@
+{
+  "description": "Body sentence in Device Detail security advisory card.",
+  "context": "Journal window, Device Detail view (/app/network/devices/{cid}).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    },
+    {
+      "name": "installed",
+      "type": "string"
+    },
+    {
+      "name": "fixed_in",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2dc022db92f809fda00a71063b8535891d6d29a689189ec50e76b97b5abda12c",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

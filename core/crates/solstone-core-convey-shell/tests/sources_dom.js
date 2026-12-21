@@ -157,7 +157,7 @@ function test(name, fn) { tests.push([name, fn]); }
 
 test('relative scale uses the caller clock and zone', () => {
   assert.strictEqual(sources.relative(NOW - 59 * 1000, NOW, ZONE), 'just now');
-  assert.strictEqual(sources.relative(NOW - 60 * 1000, NOW, ZONE), '1 min ago');
+  assert.strictEqual(sources.relative(NOW - 60 * 1000, NOW, ZONE), '1 minute ago');
   assert.strictEqual(sources.relative(NOW - 90 * MIN, NOW, ZONE), '1 hour ago');
   assert.strictEqual(sources.relative(NOW - 119 * MIN, NOW, ZONE), '1 hour ago');
   assert.strictEqual(sources.relative(NOW + 5 * 3600000, NOW, ZONE), 'just now');
@@ -169,12 +169,12 @@ test('relative scale uses the caller clock and zone', () => {
   assert.strictEqual(sources.relative('not-a-date', NOW, ZONE), '');
 });
 
-test('a named source five minutes before the clock reads 5 min ago', () => {
+test('a named source five minutes before the clock reads 5 minutes ago', () => {
   const root = render(ok([client('studio', {
     last_accepted_ingest_at: iso(NOW - 5 * MIN),
     source_delivery: { audio: at(NOW - 5 * MIN) },
   })]));
-  assert.strictEqual(cell(root, 'audio', 'studio'), '5 min ago');
+  assert.strictEqual(cell(root, 'audio', 'studio'), '5 minutes ago');
 });
 
 test('rows follow the named order and fold only the mapped keys', () => {
@@ -251,6 +251,7 @@ test('folds stay on the device that named the key', () => {
 test('safari source maps into timestamp-only browsers cells and surfaces device attention without raw wire tokens', () => {
   const root = render(ok([
     client('phone', {
+      cid: 'sha256:aaaa1111222233334444555566667777',
       last_accepted_ingest_at: iso(NOW - 4 * MIN),
       source_delivery: {
         safari: {
@@ -269,7 +270,7 @@ test('safari source maps into timestamp-only browsers cells and surfaces device 
   assert.ok(card.className.includes('is-attention'));
   assert.strictEqual(card.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
   assert.ok(card.querySelector('.sources-device-attn').textContent.includes('browsers'));
-  assert.strictEqual(card.querySelector('.sources-device-manage').getAttribute('href'), '/app/network/');
+  assert.ok(card.querySelector('.sol-device-card-head').getAttribute('href').startsWith('/app/network/devices/'));
   for (const rawToken of ['needs_attention', 'paused', 'browser_record_invalid']) {
     assert.strictEqual(root.textContent.includes(rawToken), false, rawToken);
   }
@@ -282,7 +283,7 @@ test('an unnamed accept that says nothing it carried is the device time and not 
       source_delivery: { [key]: at(NOW - 5 * MIN) },
     })]));
     assert.strictEqual(root.querySelector('table'), null, key);
-    assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time').textContent, '5 min ago');
+    assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time').textContent, '5 minutes ago');
     assert.strictEqual(count(root, 'nothing added yet'), 0, key);
     assert.strictEqual(rowLabels(root).indexOf('audio'), -1);
     assert.strictEqual(rowLabels(root).indexOf('screen'), -1);
@@ -309,11 +310,11 @@ test('a device\'s own capture fills only that device\'s card rows', () => {
   assert.strictEqual(root.querySelector('table'), null);
   assert.deepStrictEqual(deviceRowLabels(root, 'studio'), ['audio', 'screen', 'browsers']);
   assert.deepStrictEqual(deviceRowLabels(root, 'phone'), ['audio', 'location']);
-  assert.strictEqual(cell(root, 'screen', 'studio'), '2 min ago');
-  assert.strictEqual(cell(root, 'audio', 'studio'), '2 min ago');
+  assert.strictEqual(cell(root, 'screen', 'studio'), '2 minutes ago');
+  assert.strictEqual(cell(root, 'audio', 'studio'), '2 minutes ago');
   assert.strictEqual(cell(root, 'location', 'studio'), undefined);
-  assert.strictEqual(cell(root, 'audio', 'phone'), '6 min ago');
-  assert.strictEqual(cell(root, 'location', 'phone'), '6 min ago');
+  assert.strictEqual(cell(root, 'audio', 'phone'), '6 minutes ago');
+  assert.strictEqual(cell(root, 'location', 'phone'), '6 minutes ago');
   assert.strictEqual(cell(root, 'screen', 'phone'), undefined);
   // The device time equals its newest cell, so the heading does not repeat it.
   assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time'), null);
@@ -333,7 +334,7 @@ test('a named source newer than the own capture keeps its own time', () => {
       share: at(NOW - 1 * MIN, { carried: ['screen'] }),
     },
   })]));
-  assert.strictEqual(cell(root, 'audio', 'studio'), '1 min ago');
+  assert.strictEqual(cell(root, 'audio', 'studio'), '1 minute ago');
   assert.strictEqual(rowLabels(root).indexOf('screen'), -1);
 });
 
@@ -372,9 +373,9 @@ test('an equal device time is not repeated', () => {
     last_accepted_ingest_at: iso(NOW - 5 * MIN),
     source_delivery: { audio: at(NOW - 5 * MIN) },
   })]));
-  assert.strictEqual(cell(root, 'audio', 'studio'), '5 min ago');
+  assert.strictEqual(cell(root, 'audio', 'studio'), '5 minutes ago');
   assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time'), null);
-  assert.strictEqual(count(deviceBox(root, 'studio'), '5 min ago'), 1);
+  assert.strictEqual(count(deviceBox(root, 'studio'), '5 minutes ago'), 1);
 });
 
 test('a source time without a device time is not nothing added yet', () => {
@@ -382,7 +383,7 @@ test('a source time without a device time is not nothing added yet', () => {
     last_accepted_ingest_at: null,
     source_delivery: { audio: at(NOW - 5 * MIN) },
   })]));
-  assert.strictEqual(cell(root, 'audio', 'studio'), '5 min ago');
+  assert.strictEqual(cell(root, 'audio', 'studio'), '5 minutes ago');
   assert.strictEqual(count(root, 'nothing added yet'), 0);
 });
 
@@ -407,7 +408,7 @@ test('a cell does not carry a rejection', () => {
       }),
     },
   })]));
-  assert.strictEqual(cell(root, 'audio', 'studio'), '5 min ago');
+  assert.strictEqual(cell(root, 'audio', 'studio'), '5 minutes ago');
   assert.strictEqual(root.textContent.includes('event_append_failed'), false);
   assert.strictEqual(root.textContent.includes('needs_attention'), false);
 });
@@ -460,7 +461,7 @@ test('device cards keep client order, never draw a table, and isolate disjoint s
     const cards = root.querySelectorAll('.sources-device');
     assert.ok(cards.every((node) => node.tagName === 'ARTICLE'), layout);
     assert.deepStrictEqual(cards.map((node) => node.getAttribute('data-device')), ['zeta', 'alpha']);
-    assert.strictEqual(cell(root, 'audio', 'zeta'), '5 min ago');
+    assert.strictEqual(cell(root, 'audio', 'zeta'), '5 minutes ago');
     assert.strictEqual(cell(root, 'screen', 'zeta'), undefined);
     assert.strictEqual(cell(root, 'screen', 'alpha'), sources.relative(NOW - 8 * MIN, NOW, ZONE));
     assert.strictEqual(cell(root, 'audio', 'alpha'), undefined);
@@ -532,7 +533,7 @@ test('try again replaces the error with the device it gets back', async () => {
   assert.strictEqual(root.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.copy.error.this.didn.t.load')), true);
   await root.querySelector('[data-retry]').click();
   assert.strictEqual(root.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.copy.error.this.didn.t.load')), false);
-  assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time').textContent, '5 min ago');
+  assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time').textContent, '5 minutes ago');
   assert.deepStrictEqual(calls.map((call) => call.url), [
     '/app/network/api/clients',
     '/app/settings/api/plaud',
@@ -650,7 +651,7 @@ test('connected Plaud and Granola rows cover last_added, nothing added yet, sync
   const granolaRow = root.querySelector('[data-sync="granola"]');
   const plaudRow = root.querySelector('[data-sync="plaud"]');
   assert.strictEqual(plaudRow.querySelector('.ss-pill').getAttribute('data-state'), 'paused');
-  assert.ok(plaudRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.last.added', [['when', '14 min ago']])));
+  assert.ok(plaudRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.last.added', [['when', '14 minutes ago']])));
   assert.ok(plaudRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.state.paused')));
   assert.strictEqual(plaudRow.querySelector('.sources-sync-action-plaud').getAttribute('href'), '/app/sources/plaud');
 
@@ -801,10 +802,10 @@ test('sync endpoint failure isolates per tool, routes to /app/sources/<slug>, an
   // Clicking retry refetches clients + failed Granola, skipping healthy Plaud/Garmin/Email/Imports/Catalog.
   await root.querySelector('[data-retry]').click();
   assert.strictEqual(root.querySelector('[data-retry]'), null);
-  assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time').textContent, '4 min ago');
+  assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time').textContent, '4 minutes ago');
   assert.strictEqual(root.querySelector('.sources-sync-unavailable-granola'), null);
   const connectedRow = root.querySelector('[data-sync="granola"]');
-  assert.ok(connectedRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.last.added', [['when', '10 min ago']])));
+  assert.ok(connectedRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.last.added', [['when', '10 minutes ago']])));
   assert.deepStrictEqual(calls.map((c) => c.url), [
     '/app/network/api/clients',
     '/app/settings/api/plaud',
@@ -1058,7 +1059,7 @@ test('email selective-sync row covers all 8 states, inline left-out counts-only 
     },
   });
   const steadyRow = steady.querySelector('[data-sync="email"]');
-  assert.ok(steadyRow.textContent.includes('1,740 in your journal · last added 14 min ago · last checked 6 min ago'));
+  assert.ok(steadyRow.textContent.includes('1,740 in your journal · last added 14 minutes ago · last checked 6 minutes ago'));
   const fold = steadyRow.querySelector('details');
   assert.notStrictEqual(fold, null);
   assert.strictEqual(fold.querySelector('summary').textContent, '33 left out');
@@ -2030,7 +2031,7 @@ test('Bluesky sync row covers steady, multi-account, syncing, paused, off, unava
   });
   const manyRow = steadyMany.querySelector('[data-sync="bluesky"]');
   assert.strictEqual(manyRow.querySelector('.ss-pill').getAttribute('data-state'), 'on');
-  assert.ok(manyRow.textContent.includes(t('journal.window.sources.bluesky.row.steady.many', [['accounts', '2'], ['count', '13'], ['when', '5 min ago']])));
+  assert.ok(manyRow.textContent.includes(t('journal.window.sources.bluesky.row.steady.many', [['accounts', '2'], ['count', '13'], ['when', '5 minutes ago']])));
 
   const attn = render({
     clients: ok([]),
@@ -2092,7 +2093,7 @@ test('glow device source renders in NAMED order ahead of unlisted keys, omits nu
   // Active glow row is ordered via NAMED ahead of alphabetically earlier unlisted key aaa_custom.
   const pocketRows = deviceRowLabels(root, 'pocket');
   assert.deepStrictEqual(pocketRows, [glowLabel, 'aaa custom']);
-  assert.strictEqual(cell(root, glowLabel, 'pocket'), '3 min ago');
+  assert.strictEqual(cell(root, glowLabel, 'pocket'), '3 minutes ago');
 
   // Device with last_accepted_ingest_at: null omits the glow row completely.
   assert.strictEqual(cell(root, glowLabel, 'desk'), undefined);
@@ -2152,18 +2153,18 @@ test('devices sort newest-first including source-only activity, fold unused devi
 
   const activeGrid = root.querySelector('.sources-device-grid');
   const activeNames = activeGrid.querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
-  assert.deepStrictEqual(activeNames, ['Laptop', 'Phone'], 'source-only newest device sorts ahead of older device');
+  assert.deepStrictEqual(activeNames, ['Laptop', 'Phone (c-olde)'], 'source-only newest device sorts ahead of older device with canonical cid6 disambiguation');
 
   const unusedFold = root.querySelector('.sources-devices-unused');
   assert.ok(unusedFold && unusedFold.tagName === 'DETAILS', 'unused devices tuck into a collapsible details fold');
   const unusedNames = unusedFold.querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
-  assert.deepStrictEqual(unusedNames, ['Phone (2)'], 'duplicate paired device names are disambiguated');
+  assert.deepStrictEqual(unusedNames, ['Phone (c-unus)'], 'duplicate paired device names are disambiguated with cid6');
 
   const addBand = root.querySelector('#add');
   const audioDiscovery = addBand.querySelector('[data-discovery-slug="audio"]');
   const locationDiscovery = addBand.querySelector('[data-discovery-slug="location"]');
-  assert.ok(audioDiscovery && audioDiscovery.textContent.includes('Phone') && !audioDiscovery.textContent.includes('Phone (2)'), 'active duplicate keeps Phone in discovery despite ledger order');
-  assert.ok(locationDiscovery && locationDiscovery.textContent.includes('Phone (2)'), 'unused duplicate keeps Phone (2) in discovery matching devices band');
+  assert.ok(audioDiscovery && audioDiscovery.textContent.includes('Phone (c-olde)'), 'active duplicate carries canonical cid6 label in discovery');
+  assert.ok(locationDiscovery && locationDiscovery.textContent.includes('Phone (c-unus)'), 'unused duplicate carries canonical cid6 label in discovery matching devices band');
 
   const syncsBand = root.querySelector('.sources-syncs');
   assert.strictEqual(syncsBand ? syncsBand.querySelector('[data-sync="plaud"]') : null, null, 'unconnected sync in catalog is omitted from top syncs list');
@@ -2177,6 +2178,7 @@ test('source signal honesty: Oura attention, non-photo folder repair, degraded d
   const root = render({
     clients: ok([
       client('work mac', {
+        cid: 'sha256:dev1111122223333',
         last_accepted_ingest_at: iso(NOW - 5 * MIN),
         capture_state: 'degraded',
         source_delivery: {
@@ -2257,15 +2259,15 @@ test('source signal honesty: Oura attention, non-photo folder repair, degraded d
   const folderRow = root.querySelector('.sources-folder-row');
   assert.strictEqual(folderRow.querySelector('.sources-folder-attn-row').querySelector('a').getAttribute('href'), '/app/network/');
 
-  // Degraded device card surfaces needs_attention pill, affected source copy, and /app/network/ link; healthy device stays calm; never-ingested failing device stays out of unused fold.
+  // Degraded device card surfaces needs_attention pill, affected source copy, and direct Device Detail link; healthy device stays calm; never-ingested failing device stays out of unused fold.
   const badDev = deviceBox(root, 'work mac');
   assert.ok(badDev.className.includes('is-attention'));
   assert.strictEqual(badDev.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
-  assert.strictEqual(badDev.querySelector('.sources-device-manage').getAttribute('href'), '/app/network/');
+  assert.ok(badDev.querySelector('.sol-device-card-head').getAttribute('href').startsWith('/app/network/devices/'));
   assert.ok(badDev.querySelector('.sources-device-attn').textContent.includes(t('journal.window.sources.source.or.date.unit.label.audio')));
   const okDev = deviceBox(root, 'healthy phone');
   assert.strictEqual(okDev.className.includes('is-attention'), false);
-  assert.strictEqual(okDev.querySelector('.sources-device-attn-row'), null);
+  assert.strictEqual(okDev.querySelector('.sources-device-attn'), null);
   const activeGridNames = root.querySelector('.sources-device-grid').querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
   assert.ok(activeGridNames.includes('new failing tablet'), 'failing never-ingested device stays promoted out of unused fold');
   const unusedFoldNames = root.querySelector('.sources-devices-unused').querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
@@ -2766,6 +2768,75 @@ test('Plaud pending_setup and Oura setting_up/paused map cleanly in /app/sources
     'setting_up',
     'connected Plaud reconnect renders setting_up',
   );
+});
+
+test('quiet single-warning rule on Sources: security update pill on affected card only, zero waiting-on-you security banner, F-8 suppression, CLI/peer filter, and declared_quiet visibility', () => {
+  const cidFlagged = 'sha256:aaaa111122223333444455556666777788889999aaaabbbbccccddddeeeeffff';
+  const cidQuiet = 'sha256:bbbb22223333444455556666777788889999aaaabbbbccccddddeeeeffff1111';
+  const cidCli = 'sha256:cccc3333444455556666777788889999aaaabbbbccccddddeeeeffff11112222';
+  const cidPeer = 'sha256:dddd444455556666777788889999aaaabbbbccccddddeeeeffff111122223333';
+  const cidSuppressed = 'sha256:eeee55556666777788889999aaaabbbbccccddddeeeeffff1111222233334444';
+  const root = render(ok([
+    client('studio', {
+      cid: cidFlagged,
+      cid_short: 'aaaa111122223333',
+      disambiguated_label: 'studio',
+      last_accepted_ingest_at: null,
+      capture_state: 'no_capture',
+      security_advisory: { version: '2.0.38', fixed_in: '2.0.75', notes: 'https://solstone.app/n' },
+      reported: { platform: 'linux', device_type: 'desktop' },
+    }),
+    client('Declared Phone', {
+      cid: cidQuiet,
+      cid_short: 'bbbb222233334444',
+      disambiguated_label: 'Declared Phone',
+      last_accepted_ingest_at: null,
+      capture_state: 'no_capture',
+      declared_quiet: true,
+    }),
+    client('solstone-cli', {
+      cid: cidCli,
+      capture_state: 'no_capture',
+      last_accepted_ingest_at: null,
+      reported: { app_id: 'solstone', platform: 'cli', device_type: null },
+    }),
+    client('Other Journal', {
+      cid: cidPeer,
+      role: 'peer',
+      kind: 'peer',
+      capture_state: 'no_capture',
+      last_accepted_ingest_at: null,
+    }),
+    client('Suppressed Off Source', {
+      cid: cidSuppressed,
+      disambiguated_label: 'Suppressed Off Source',
+      last_accepted_ingest_at: iso(NOW - 5 * MIN),
+      failing: false,
+      capture_state: 'active',
+      ingest_rejection: { reason_code: 'old_suppressed' },
+      source_delivery: { audio: at(NOW - 5 * MIN) },
+    }),
+  ]));
+
+  // Zero waiting-on-you banner for device security advisory (single warning lives on card only).
+  assert.strictEqual(root.querySelector('.sources-waiting'), null, 'Sources must not render a duplicate waiting-on-you security banner');
+
+  // Affected card shows security update needed pill + version line + Device Detail link.
+  const secCard = deviceBox(root, 'studio');
+  assert.ok(secCard, 'flagged device promoted out of unused fold');
+  assert.ok(secCard.querySelector('[data-device-security-pill="true"]'), 'shows security update needed pill');
+  assert.ok(secCard.querySelector('[data-device-security-version="true"]').textContent.includes('2.0.38'), 'shows installed version');
+  assert.ok(secCard.querySelector('[data-device-security-version="true"]').textContent.includes('2.0.75'), 'shows fixed_in floor');
+  assert.strictEqual(secCard.querySelector('.sol-device-card-head').getAttribute('href'), '/app/network/devices/aaaa111122223333');
+
+  // declared_quiet stays visible above fold; CLI no-capture and peer are filtered on Sources.
+  assert.ok(deviceBox(root, 'Declared Phone'), 'declared_quiet stays visible above unused fold');
+  assert.strictEqual(deviceBox(root, 'solstone-cli'), undefined, 'CLI no-capture filtered on Sources');
+  assert.strictEqual(deviceBox(root, 'Other Journal'), undefined, 'peer filtered on Sources');
+
+  // F-8: bare ingest_rejection without failing/degraded/needs_attention does not trigger attention.
+  const calmCard = deviceBox(root, 'Suppressed Off Source');
+  assert.strictEqual(calmCard.className.includes('is-attention'), false, 'bare ingest_rejection does not mark card as attention');
 });
 
 (async () => {

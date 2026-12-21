@@ -1001,6 +1001,11 @@ pub(crate) fn capture_health_json_with(
             (clients.as_slice(), *activity, "registry_complete")
         }
     };
+    let canonical_labels = {
+        let entries: Vec<_> = rows.iter().map(|row| row.client_entry.clone()).collect();
+        let empty = std::collections::BTreeMap::new();
+        solstone_core_sol_link::disambiguated_labels(&entries, descriptions.unwrap_or(&empty), "")
+    };
     if matches!(
         activity,
         ClientActivityState::Unreadable | ClientActivityState::Malformed
@@ -1010,7 +1015,9 @@ pub(crate) fn capture_health_json_with(
             "clients": [],
             "unassessed": rows
                 .iter()
-                .map(|row| unassessed_client_row(row, descriptions, declarations))
+                .map(|row| {
+                    unassessed_client_row(row, descriptions, declarations, &canonical_labels)
+                })
                 .collect::<Vec<_>>(),
             "registry": registry,
         });
@@ -1021,7 +1028,7 @@ pub(crate) fn capture_health_json_with(
             row.capture_state == ClientCaptureState::NoCapture
                 && !is_cli_no_capture_client(row, descriptions)
         })
-        .map(|row| unassessed_client_row(row, descriptions, declarations))
+        .map(|row| unassessed_client_row(row, descriptions, declarations, &canonical_labels))
         .collect::<Vec<_>>();
     let Some(status) = rollup_client_capture_states(rows) else {
         let effective_registry = if !rows.is_empty() && unassessed.is_empty() {
@@ -1039,7 +1046,7 @@ pub(crate) fn capture_health_json_with(
     let clients: Vec<Value> = rows
         .iter()
         .filter(|row| is_assessed_capture(row))
-        .map(|row| home_client_row(row, descriptions))
+        .map(|row| home_client_row(row, descriptions, &canonical_labels))
         .collect();
     json!({
         "status": capture_state_name(status),
@@ -1095,10 +1102,17 @@ fn home_client_row(
     descriptions: Option<
         &std::collections::BTreeMap<String, solstone_core_sol_link::StoredClientDescription>,
     >,
+    canonical_labels: &std::collections::BTreeMap<String, String>,
 ) -> Value {
+    let disambiguated = canonical_labels
+        .get(&row.cid)
+        .filter(|s| !s.is_empty())
+        .cloned();
     let mut summary = json!({
         "name": client_name(row, descriptions),
+        "disambiguated_label": disambiguated,
         "cid": row.cid,
+        "cid_short": solstone_core_sol_link::cid_short_16(&row.cid),
         // One rule for "this device is failing", shared with health's client
         // rows (convey-shell clients.rs): the capture state, and nothing else.
         // Home used to add "has any ingest rejection", so a stale device with an
@@ -1154,10 +1168,17 @@ fn unassessed_client_row(
             solstone_core_sol_link::source_declarations::Declaration,
         >,
     >,
+    canonical_labels: &std::collections::BTreeMap<String, String>,
 ) -> Value {
+    let disambiguated = canonical_labels
+        .get(&row.cid)
+        .filter(|s| !s.is_empty())
+        .cloned();
     json!({
         "name": client_name(row, descriptions),
+        "disambiguated_label": disambiguated,
         "cid": row.cid,
+        "cid_short": solstone_core_sol_link::cid_short_16(&row.cid),
         "reason": match row.capture_state {
             ClientCaptureState::NoCapture => {
                 if has_declared_quiet_sources(row, declarations) {

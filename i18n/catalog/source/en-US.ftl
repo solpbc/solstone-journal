@@ -12662,9 +12662,9 @@ journal.window.network.error.the.journal.is.stopping = the journal is stopping.
 
 journal.window.network.field.label.your.name.for.this.device = your name for this device
 
-journal.window.network.heading.can.t.reach.pairing.service = Can't reach pairing service
+journal.window.network.heading.can.t.reach.pairing.service = can't reach your journal right now
 
-journal.window.network.heading.couldn.t.load.network = Couldn't load network
+journal.window.network.heading.couldn.t.load.network = couldn't load network
 
 journal.window.network.heading.your.devices.couldn.t.be.loaded = your devices couldn't be loaded.
 
@@ -12760,7 +12760,7 @@ journal.window.network.window.state.text.app.version = app version
 
 journal.window.network.window.state.text.device.type = device type
 
-journal.window.network.window.state.text.failed.to.unpair = Failed to unpair
+journal.window.network.window.state.text.failed.to.unpair = couldn't unpair this device
 
 journal.window.network.window.state.text.nothing.yet = nothing yet
 
@@ -31366,8 +31366,8 @@ journal.window.transcripts.social.filter.reactions = reactions
 journal.window.transcripts.social.trash.note = nothing on Bluesky or your account is changed. removed items won't come back on a later sync, even after they're erased.
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-    [one] 1 device awaiting first upload
-   *[other] { $count } devices awaiting first upload
+    [one] 1 device with nothing added yet
+   *[other] { $count } devices with nothing added yet
 }
 
 journal.window.facets.curation.ambiguity.batch.hint = check only the names that refer to the same entry before choosing.
@@ -31717,8 +31717,8 @@ journal.window.backup.copy.offload.help.budget.gb = maximum space on your journa
 journal.window.backup.copy.offload.help.floor.gb = minimum free space to keep on your journal's drive.
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-        [one] 1 device awaiting first upload
-       *[other] { $count } devices awaiting first upload
+        [one] 1 device with nothing added yet
+       *[other] { $count } devices with nothing added yet
     }
 
 journal.window.body.empty.workouts.sources = if your journal runs on a computer, you can also bring in an Apple Health export on the import view, or connect { $oura_link_start }Oura{ $oura_link_end } or { $garmin_link_start }Garmin{ $garmin_link_end } in the sources view.
@@ -32164,7 +32164,7 @@ journal.window.notifications.device.windows.offline.resolved.named.body = your j
 
 journal.window.notifications.device.windows.offline.resolved.unnamed.body = your journal was out of reach from that PC, and it came back in reach later. open the solstone app there if you want to check its connection.
 
-journal.window.health.glance.devices.not.adding.recently = not adding recently
+journal.window.health.glance.devices.not.adding.recently = needs attention
 
 journal.window.entities.merge.preview.failed = couldn't load the merge preview. nothing was changed.
 
@@ -32670,3 +32670,81 @@ journal.window.sources.lunchmoney.backfill.incomplete = earlier history is still
 journal.window.sources.lunchmoney.error.timeout = Lunch Money took too long to respond. try again in a moment.
 
 journal.window.sources.lunchmoney.error.expired = this setup session timed out. enter your token again to continue.
+
+journal.window.devices.security.update.needed = security update needed
+
+journal.window.devices.security.version.running = running { $installed } · update to { $fixed_in } or later
+
+journal.window.devices.security.version.target = update to { $fixed_in } or later
+
+journal.window.devices.inspect.aria = inspect { $device }
+
+journal.window.network.device.security.body = the solstone app on { $device } is running { $installed }, which is missing a security fix. update it to { $fixed_in } or later.
+
+journal.window.network.device.security.recovery = { $kind ->
+        [mac] update the solstone app on that mac to clear this notice.
+        [iphone] update the solstone app on that iphone to clear this notice.
+        [ipad] update the solstone app on that ipad to clear this notice.
+        [phone] update the solstone app on that phone to clear this notice.
+        [tablet] update the solstone app on that tablet to clear this notice.
+        [computer] update the solstone app on that computer to clear this notice.
+        [watch] update the solstone app on that watch to clear this notice.
+       *[other] update the solstone app on that device to clear this notice.
+    }
+
+journal.window.network.device.sources.heading = sources from this device
+
+journal.window.network.device.sources.open = open sources
+
+journal.window.network.device.sources.empty = nothing has been shared from this device yet.
+
+journal.window.network.device.name.heading = name
+
+journal.window.network.device.label.saving = saving...
+
+journal.window.network.device.label.saved = saved.
+
+journal.window.network.device.details.heading = details
+
+journal.window.network.device.fact.type = type
+
+journal.window.network.device.fact.paired = paired
+
+journal.window.network.device.alerts.label = alerts
+
+journal.window.network.device.alerts.registered = registered
+
+journal.window.network.device.alerts.manage = manage in settings
+
+journal.window.network.device.remove.heading = remove from your journal
+
+journal.window.network.device.delivery.attention.source = { $source }: your journal couldn't accept uploads from this device
+
+journal.window.network.device.delivery.attention = your journal couldn't accept uploads from this device
+
+journal.window.network.device.not.found = this device is no longer paired with your journal.
+
+journal.window.network.device.back = back to network
+
+journal.window.network.device.forgetting = forgetting...
+
+journal.window.network.reach.bar.hosted = reachable from anywhere · private network
+
+journal.window.network.reach.bar.local = reachable on your own network
+
+journal.window.network.reach.bar.closed = closed to other devices on your network
+
+journal.window.network.reach.bar.settings = connection settings
+
+journal.window.notifications.kind.security = security
+
+journal.window.health.glance.device.security = the solstone app on { $device } needs a security update.
+
+journal.window.health.glance.devices.security = { $quantity ->
+        [one] the solstone app on 1 device needs a security update: { $devices }.
+       *[other] the solstone app on { $count } devices needs a security update: { $devices }.
+    }
+
+journal.window.health.glance.devices.inspect = inspect device
+
+journal.window.health.status.not.adding = not adding

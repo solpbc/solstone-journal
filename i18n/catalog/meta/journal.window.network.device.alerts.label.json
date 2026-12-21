@@ -1,0 +1,16 @@
+{
+  "description": "Fact row label for journal alert registration status.",
+  "context": "Journal window, Device Detail facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f0eaa8765faf74093368d9988d67dfda0a64ec38155c37f41ca26fac07e71288",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

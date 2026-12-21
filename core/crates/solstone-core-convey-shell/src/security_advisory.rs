@@ -13,15 +13,15 @@
 //! The fetch is a bare GET of one public document. Nothing about this journal,
 //! its owner or its devices is sent anywhere.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, SystemTime};
 
 use serde::Serialize;
 use serde_json::{Value, json};
 use solstone_core_callosum::CallosumOneShotSender;
-use solstone_core_sol_link::client_description::current_display_label;
+use solstone_core_sol_link::client_description::{cid_short_16, raw_disambiguated_labels};
 use solstone_core_sol_link::client_description_store::read_descriptions;
 use solstone_core_sol_link::ledger::{
     AuthorizationLedger, AuthorizedClientsRead, read_authorized_clients,
@@ -39,8 +39,22 @@ const FETCH_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 /// How often the floors are compared, and how soon a failed fetch is retried.
 const TICK: Duration = Duration::from_secs(15 * 60);
 
-/// What the status route reads. `None` until the first comparison.
-static REPORT: Mutex<Option<Report>> = Mutex::new(None);
+/// What the status route reads, keyed by journal path so concurrent tests with
+/// distinct temp journals never collide. Empty until the first comparison.
+static REPORT: LazyLock<Mutex<HashMap<PathBuf, Report>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+/// Serializes compare/`REPORT` updates between the background tick thread
+/// (`run`) and on-demand handler refreshes so an overlapping tick cannot
+/// overwrite fresher post-rename/post-unpair state.
+static REFRESH_LOCK: Mutex<()> = Mutex::new(());
+/// Serializes disk/callosum notification reconciliation so background
+/// reconciles run in order without ever blocking `REPORT` publication.
+static RECONCILE_LOCK: Mutex<()> = Mutex::new(());
+/// The last verified advisory used to build `REPORT`, keyed by journal path
+/// so renames and unpairs refresh paired-device flags immediately without
+/// waiting for `TICK`.
+static LAST_ADVISORY: LazyLock<Mutex<HashMap<PathBuf, Advisory>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
 
 /// What the journal knows about security updates right now.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -55,6 +69,8 @@ pub(crate) struct Report {
 pub(crate) struct Flag {
     /// `journal` for this journal, `device` for a paired app.
     subject: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cid: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     device: Option<String>,
     version: String,
@@ -71,7 +87,7 @@ pub(crate) struct Flag {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct Device {
     pub(crate) cid: String,
-    pub(crate) label: String,
+    pub(crate) label: Option<String>,
     pub(crate) app_id: String,
     pub(crate) app_version: String,
 }
@@ -97,15 +113,145 @@ pub(crate) fn start(journal: PathBuf) {
 }
 
 /// The status route's `security` field, on a desktop journal.
-pub(crate) fn status() -> Option<Value> {
+pub(crate) fn status(journal: &Path) -> Option<Value> {
     if !DESKTOP.contains(&std::env::consts::OS) {
         return None;
     }
-    let report = REPORT.lock().unwrap_or_else(|p| p.into_inner()).clone();
-    Some(report.map_or_else(
+    let matched = REPORT
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(journal)
+        .cloned();
+    Some(matched.map_or_else(
         || json!({"state": "checking", "flags": []}),
         |report| json!(report),
     ))
+}
+
+/// Active paired-device advisory flags keyed by full `cid`, consumed by
+/// `/app/network/api/clients` so Network, Sources, Status, and Settings see
+/// each device's advisory state directly.
+pub(crate) fn active_device_flags(journal: &Path) -> BTreeMap<String, Value> {
+    let Some(report) = REPORT
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(journal)
+        .cloned()
+    else {
+        return BTreeMap::new();
+    };
+    let mut out = BTreeMap::new();
+    for flag in report.flags {
+        if flag.subject == "device"
+            && let Some(cid) = flag.cid
+        {
+            out.insert(
+                cid,
+                json!({
+                    "version": flag.version,
+                    "fixed_in": flag.fixed_in,
+                    "notes": flag.notes,
+                }),
+            );
+        }
+    }
+    out
+}
+
+fn compute_and_publish_paired_devices(journal: &Path) -> Option<Report> {
+    if !DESKTOP.contains(&std::env::consts::OS) {
+        return None;
+    }
+    let _refresh_guard = REFRESH_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    let advisory = LAST_ADVISORY
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(journal)
+        .cloned()?;
+    let mut report = compare(
+        Some(&advisory),
+        std::env::consts::OS,
+        env!("CARGO_PKG_VERSION"),
+        &paired_devices(journal),
+    );
+    mark_installed_fix(&mut report, installed_journal().as_deref());
+    REPORT
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .insert(journal.to_path_buf(), report.clone());
+    Some(report)
+}
+
+/// Reconcile active notices against the latest published `REPORT` under
+/// `RECONCILE_LOCK` so an earlier tick or mutation can never overwrite a newer
+/// state (e.g. re-raising a notice after an unpair already cleared it).
+fn reconcile_latest(journal: &Path) {
+    reconcile_latest_with(journal, &send);
+}
+
+fn reconcile_latest_with(journal: &Path, send: &impl Fn(&Path, &serde_json::Value)) {
+    let _reconcile_guard = RECONCILE_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    let latest = REPORT
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(journal)
+        .cloned();
+    if let Some(report) = latest {
+        reconcile(journal, &report, send);
+    }
+}
+
+/// Re-evaluate paired devices against the cached verified advisory after a
+/// device rename or removal so `/api/system/status`, `/app/network/api/clients`,
+/// and active notices stay immediately current without waiting for `TICK`.
+#[cfg(test)]
+pub(crate) fn refresh_paired_devices(journal: &Path) {
+    if compute_and_publish_paired_devices(journal).is_none() {
+        return;
+    }
+    reconcile_latest(journal);
+}
+
+/// Publish updated `REPORT` before the HTTP handler returns (fast local read,
+/// zero network or callosum I/O), then run notice reconciliation in the
+/// background so read-after-write consistency holds without blocking Tokio.
+pub(crate) async fn refresh_paired_devices_async(journal: PathBuf) {
+    if !DESKTOP.contains(&std::env::consts::OS) {
+        return;
+    }
+    let published = if tokio::runtime::Handle::try_current().is_ok() {
+        let path_for_compute = journal.clone();
+        tokio::task::spawn_blocking(move || compute_and_publish_paired_devices(&path_for_compute))
+            .await
+            .ok()
+            .flatten()
+            .is_some()
+    } else {
+        compute_and_publish_paired_devices(&journal).is_some()
+    };
+    if !published {
+        return;
+    }
+    if tokio::runtime::Handle::try_current().is_ok() {
+        tokio::task::spawn_blocking(move || reconcile_latest(&journal));
+    } else {
+        reconcile_latest(&journal);
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn set_test_advisory(journal: &Path, advisory: Option<Advisory>) {
+    let mut adv_map = LAST_ADVISORY.lock().unwrap_or_else(|p| p.into_inner());
+    let mut rep_map = REPORT.lock().unwrap_or_else(|p| p.into_inner());
+    match advisory {
+        Some(adv) => {
+            adv_map.insert(journal.to_path_buf(), adv);
+        }
+        None => {
+            adv_map.remove(journal);
+            rep_map.remove(journal);
+        }
+    }
 }
 
 fn run(journal: &Path) {
@@ -130,15 +276,32 @@ fn run(journal: &Path) {
                 || current(journal, key, now_unix),
             )
         });
-        let mut report = compare(
-            current.as_ref(),
-            std::env::consts::OS,
-            env!("CARGO_PKG_VERSION"),
-            &paired_devices(journal),
-        );
-        mark_installed_fix(&mut report, installed_journal().as_deref());
-        reconcile(journal, &report, &send);
-        *REPORT.lock().unwrap_or_else(|p| p.into_inner()) = Some(report);
+        {
+            let _refresh_guard = REFRESH_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+            {
+                let mut adv_map = LAST_ADVISORY.lock().unwrap_or_else(|p| p.into_inner());
+                match current.clone() {
+                    Some(adv) => {
+                        adv_map.insert(journal.to_path_buf(), adv);
+                    }
+                    None => {
+                        adv_map.remove(journal);
+                    }
+                }
+            }
+            let mut report = compare(
+                current.as_ref(),
+                std::env::consts::OS,
+                env!("CARGO_PKG_VERSION"),
+                &paired_devices(journal),
+            );
+            mark_installed_fix(&mut report, installed_journal().as_deref());
+            REPORT
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .insert(journal.to_path_buf(), report);
+        }
+        reconcile_latest(journal);
         std::thread::sleep(TICK);
     }
 }
@@ -356,6 +519,7 @@ fn paired_devices(journal: &Path) -> Vec<Device> {
         return Vec::new();
     };
     let descriptions = read_descriptions(journal).unwrap_or_default();
+    let labels = raw_disambiguated_labels(&clients, &descriptions);
     clients
         .iter()
         .filter_map(|entry| {
@@ -363,7 +527,7 @@ fn paired_devices(journal: &Path) -> Vec<Device> {
             let reported = stored.reported.as_ref()?;
             Some(Device {
                 cid: entry.fingerprint.clone(),
-                label: current_display_label(entry, Some(stored)),
+                label: labels.get(&entry.fingerprint).cloned().flatten(),
                 app_id: reported.app_id.clone()?,
                 app_version: reported.app_version.clone()?,
             })
@@ -390,6 +554,7 @@ pub(crate) fn compare(
     {
         flags.push(Flag {
             subject: "journal",
+            cid: None,
             device: None,
             version: journal_version.to_owned(),
             fixed_in: floor.fixed_in.clone(),
@@ -408,7 +573,8 @@ pub(crate) fn compare(
         if advisory::is_below(version, &floor.fixed_in) {
             flags.push(Flag {
                 subject: "device",
-                device: Some(device.label.clone()),
+                cid: Some(device.cid.clone()),
+                device: device.label.clone(),
                 version: version.to_owned(),
                 fixed_in: floor.fixed_in.clone(),
                 notes: floor.notes.clone(),
@@ -453,7 +619,20 @@ pub(crate) fn mark_installed_fix(report: &mut Report, installed: Option<&str>) {
     }
 }
 
-/// Start a notice for each flag not already announced, and end, without a
+fn notice_action(flag: &Flag) -> String {
+    if flag.subject == "device"
+        && let Some(cid) = flag.cid.as_deref()
+    {
+        let slug = cid_short_16(cid);
+        if !slug.is_empty() {
+            return format!("/app/network/devices/{slug}");
+        }
+    }
+    NOTICE_OPENS.to_owned()
+}
+
+/// Start a notice for each flag not already announced, retarget any already-active
+/// device notice whose persisted route predates Device Detail, and end, without a
 /// word, each one whose flag no longer holds.
 fn reconcile(journal: &Path, report: &Report, send: &dyn Fn(&Path, &Value)) {
     let active: BTreeSet<String> = solstone_core_push::owner_notice::active_keys(journal, FAMILY)
@@ -463,6 +642,14 @@ fn reconcile(journal: &Path, report: &Report, send: &dyn Fn(&Path, &Value)) {
     for flag in &report.flags {
         if !active.contains(&flag.key) {
             send(journal, &raise(flag));
+        } else if flag.subject == "device" {
+            let target = notice_action(flag);
+            solstone_core_push::owner_notice::update_active_target(
+                journal,
+                &flag.key,
+                &target,
+                time::OffsetDateTime::now_utc(),
+            );
         }
     }
     for key in active.iter().filter(|key| !wanted.contains(key.as_str())) {
@@ -476,15 +663,15 @@ fn reconcile(journal: &Path, report: &Report, send: &dyn Fn(&Path, &Value)) {
 fn raise(flag: &Flag) -> Value {
     use crate::window_catalog::{ENGLISH, strings, text};
 
-    let (title, message) = match flag.device.as_deref().map(notice_name) {
-        None if flag.restart => (
+    let (title, message) = match (flag.subject, flag.device.as_deref().and_then(notice_name)) {
+        ("journal", _) if flag.restart => (
             text(ENGLISH, "journal.window.security.notice.restart.title"),
             text(
                 ENGLISH,
                 "journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart",
             ),
         ),
-        None => (
+        ("journal", _) => (
             text(ENGLISH, "journal.window.security.notice.journal.title"),
             strings(
                 ENGLISH,
@@ -492,18 +679,23 @@ fn raise(flag: &Flag) -> Value {
                 [("version", flag.fixed_in.as_str())],
             ),
         ),
-        Some(name) => (
-            match name {
-                Some(name) => strings(
-                    ENGLISH,
-                    "journal.window.security.notice.device.named.title",
-                    [("device_name", name)],
-                ),
-                None => text(
-                    ENGLISH,
-                    "journal.window.security.notice.device.unnamed.title",
-                ),
-            },
+        (_, Some(name)) => (
+            strings(
+                ENGLISH,
+                "journal.window.security.notice.device.named.title",
+                [("device_name", name)],
+            ),
+            strings(
+                ENGLISH,
+                "journal.window.security.notice.device.body",
+                [("version", flag.fixed_in.as_str())],
+            ),
+        ),
+        (_, None) => (
+            text(
+                ENGLISH,
+                "journal.window.security.notice.device.unnamed.title",
+            ),
             strings(
                 ENGLISH,
                 "journal.window.security.notice.device.body",
@@ -517,7 +709,7 @@ fn raise(flag: &Flag) -> Value {
         "key": flag.key,
         "title": title,
         "message": message,
-        "action": NOTICE_OPENS,
+        "action": notice_action(flag),
     })
 }
 
@@ -573,7 +765,7 @@ mod tests {
     fn device(cid: &str, label: &str, app_id: &str, app_version: &str) -> Device {
         Device {
             cid: cid.to_owned(),
-            label: label.to_owned(),
+            label: (!label.trim().is_empty()).then(|| label.to_owned()),
             app_id: app_id.to_owned(),
             app_version: app_version.to_owned(),
         }
@@ -650,6 +842,7 @@ mod tests {
             ]
         );
         let body = json!(report);
+        assert_eq!(body["flags"][0]["cid"], "sha256:a");
         assert_eq!(body["flags"][0]["device"], "studio mac");
         assert_eq!(
             body["flags"][0]["notes"],
@@ -708,7 +901,8 @@ mod tests {
             sent.borrow()[1]["title"],
             "a security update is ready for the solstone app on \"studio mac\""
         );
-        assert_eq!(sent.borrow()[1]["action"], "/app/home/");
+        assert_eq!(sent.borrow()[1]["action"], "/app/network/devices/a");
+        assert_eq!(sent.borrow()[0]["action"], "/app/home/");
 
         // The journal updated; the mac did not.
         let updated = compare(Some(&advisory), "macos", "2.0.66", &devices);
@@ -751,9 +945,10 @@ mod tests {
 
     #[test]
     fn a_long_or_odd_device_name_stays_out_of_the_push() {
-        let flag = |label: &str| Flag {
+        let flag = |label: Option<&str>| Flag {
             subject: "device",
-            device: Some(label.to_owned()),
+            cid: Some("sha256:abcdef0123456789abcdef".to_owned()),
+            device: label.map(str::to_owned),
             version: "2.0.1".to_owned(),
             fixed_in: "2.0.2".to_owned(),
             notes: "https://solstone.app/n".to_owned(),
@@ -761,12 +956,20 @@ mod tests {
             key: "security_update:device:x:2.0.1".to_owned(),
         };
         assert_eq!(
-            raise(&flag(&"x".repeat(60)))["title"],
+            raise(&flag(Some(&"x".repeat(60))))["title"],
             "a security update is ready for the solstone app on one of your devices"
         );
         assert_eq!(
-            raise(&flag("a\u{7}b"))["title"],
+            raise(&flag(Some("a\u{7}b")))["title"],
             "a security update is ready for the solstone app on one of your devices"
+        );
+        assert_eq!(
+            raise(&flag(None))["title"],
+            "a security update is ready for the solstone app on one of your devices"
+        );
+        assert_eq!(
+            raise(&flag(None))["action"],
+            "/app/network/devices/abcdef0123456789"
         );
     }
 
@@ -977,5 +1180,232 @@ mod tests {
         };
         assert!(write_stored(journal.path(), &forged_flags));
         assert!(current_linux_in(journal.path(), data.path(), "release", &key, now).is_none());
+    }
+
+    #[test]
+    fn refresh_paired_devices_reflects_rename_unpair_and_unnamed_devices() {
+        use solstone_core_sol_link::client_description::{
+            JournalIdentityMeta, PutSelfDescriptionRequest, ReportedDescription,
+        };
+        use solstone_core_sol_link::client_description_store::{
+            patch_owner_label, put_self_description,
+        };
+        use solstone_core_sol_link::ledger::{AuthorizationLedger, ClientEntry, ClientRole};
+
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let cid_a = "sha256:aaaa1111bbbb2222cccc3333dddd4444eeee5555ffff66667777888899990000";
+        let cid_b = "sha256:bbbb2222cccc3333dddd4444eeee5555ffff66667777888899990000aaaa1111";
+        let cid_u = "sha256:cccc3333dddd4444eeee5555ffff66667777888899990000aaaa1111bbbb2222";
+        let mut ledger = AuthorizationLedger::new(journal);
+        for (cid, label) in [(cid_a, "studio"), (cid_b, "studio"), (cid_u, "")] {
+            ledger
+                .add(ClientEntry::new(
+                    cid,
+                    label,
+                    "2026-08-13T00:00:00Z",
+                    "inst",
+                    ClientRole::Roleless,
+                ))
+                .unwrap();
+        }
+        let meta = JournalIdentityMeta {
+            name: None,
+            version: "2.0.116".to_owned(),
+        };
+        let desc = |name: Option<&str>| PutSelfDescriptionRequest {
+            protocol_version: 1,
+            expected_revision: 0,
+            reported: Some(ReportedDescription {
+                name: name.map(str::to_owned),
+                platform: Some("linux".to_owned()),
+                device_type: Some("desktop".to_owned()),
+                app_id: Some("solstone-linux".to_owned()),
+                app_version: Some("2.0.30".to_owned()),
+            }),
+        };
+        put_self_description(
+            journal,
+            cid_a,
+            desc(Some("studio")),
+            OffsetDateTime::UNIX_EPOCH,
+            meta.clone(),
+        )
+        .unwrap();
+        put_self_description(
+            journal,
+            cid_b,
+            desc(Some("Studio")),
+            OffsetDateTime::UNIX_EPOCH,
+            meta.clone(),
+        )
+        .unwrap();
+        put_self_description(
+            journal,
+            cid_u,
+            desc(None),
+            OffsetDateTime::UNIX_EPOCH,
+            meta.clone(),
+        )
+        .unwrap();
+
+        let mut adv = advisory();
+        adv.clients.insert(
+            "solstone-linux".to_owned(),
+            Floor {
+                fixed_in: "2.0.75".to_owned(),
+                notes: "https://solstone.app/security/linux".to_owned(),
+            },
+        );
+        set_test_advisory(journal, Some(adv));
+        refresh_paired_devices(journal);
+
+        let flag_device = |cid: &str| {
+            let st = status(journal).unwrap();
+            st["flags"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|f| f["cid"].as_str() == Some(cid))
+                .and_then(|f| f.get("device").and_then(|v| v.as_str()).map(str::to_owned))
+        };
+        assert_eq!(active_device_flags(journal).len(), 3);
+        assert_eq!(flag_device(cid_a).as_deref(), Some("studio (aaaa11)"));
+        assert_eq!(flag_device(cid_b).as_deref(), Some("Studio (bbbb22)"));
+        assert_eq!(
+            flag_device(cid_u),
+            None,
+            "unnamed device stays None, never ' (cid6)'"
+        );
+
+        // Renaming cid_a resolves collision immediately on refresh.
+        patch_owner_label(
+            journal,
+            cid_a,
+            Some("Workstation".to_owned()),
+            OffsetDateTime::UNIX_EPOCH,
+            meta,
+        )
+        .unwrap();
+        refresh_paired_devices(journal);
+        assert_eq!(flag_device(cid_a).as_deref(), Some("Workstation"));
+        assert_eq!(flag_device(cid_b).as_deref(), Some("Studio"));
+
+        // Removing cid_b clears its flag immediately.
+        ledger.remove(cid_b).unwrap();
+        refresh_paired_devices(journal);
+        let flags = active_device_flags(journal);
+        assert!(!flags.contains_key(cid_b));
+        assert!(flags.contains_key(cid_a));
+
+        set_test_advisory(journal, None);
+    }
+
+    #[test]
+    fn reconcile_retargets_existing_active_device_notice_without_repushing() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let cid = "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789";
+        let key = format!("security_update:device:{cid}:2.0.60");
+
+        // Pre-upgrade active notice pointing to legacy /app/home/.
+        let pre_upgrade = json!({
+            "tract": "owner_notice",
+            "event": "raise",
+            "key": key,
+            "title": "a security update is ready for the solstone app on \"studio mac\"",
+            "message": "version 2.0.60 is missing a security fix",
+            "action": "/app/home/",
+            "record": "active",
+            "kind": "security_update",
+        });
+        let env: solstone_core_callosum::CallosumEnvelope =
+            serde_json::from_value(pre_upgrade).unwrap();
+        assert!(
+            crate::owner_notices::handle(journal, "", &env, OffsetDateTime::UNIX_EPOCH).is_some()
+        );
+        let before = std::fs::read_to_string(journal.join("health/notifications.json")).unwrap();
+        assert!(before.contains("\"/app/home/\""), "{before}");
+
+        let sent = RefCell::new(Vec::<serde_json::Value>::new());
+        let apply = applying(journal, &sent);
+        let devices = vec![device(cid, "studio mac", "app.solstone.observer", "2.0.60")];
+        let report = compare(Some(&advisory()), "macos", "2.0.66", &devices);
+        reconcile(journal, &report, &apply);
+        assert!(
+            sent.borrow().is_empty(),
+            "already-active device notice must not re-push"
+        );
+
+        let after: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(journal.join("health/notifications.json")).unwrap(),
+        )
+        .unwrap();
+        let episode_id = after["episodes"][&key]
+            .as_str()
+            .expect("episode id in notifications.json");
+        let item = after["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["id"].as_str() == Some(episode_id))
+            .expect("retargeted episode item");
+        assert_eq!(
+            item["target"].as_str(),
+            Some("/app/network/devices/abcdef0123456789")
+        );
+        let latest_change = after["changes"]
+            .as_array()
+            .unwrap()
+            .last()
+            .expect("retarget change entry");
+        assert_eq!(latest_change["id"].as_str(), Some(episode_id));
+        assert_eq!(latest_change["op"].as_str(), Some("upsert"));
+        assert_eq!(latest_change["alert"].as_bool(), Some(false));
+    }
+
+    #[test]
+    fn reconcile_latest_reads_current_published_report_under_lock() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let cid = "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789";
+
+        let flagged = compare(
+            Some(&advisory()),
+            "macos",
+            "2.0.66",
+            &[device(cid, "studio mac", "app.solstone.observer", "2.0.60")],
+        );
+        let cleared = compare(Some(&advisory()), "macos", "2.0.66", &[]);
+
+        // Initial publish + reconcile raises the active notice.
+        REPORT
+            .lock()
+            .unwrap()
+            .insert(journal.to_path_buf(), flagged);
+        let sent_first = RefCell::new(Vec::<serde_json::Value>::new());
+        reconcile_latest_with(journal, &applying(journal, &sent_first));
+        assert_eq!(sent_first.borrow().len(), 1);
+        assert_eq!(sent_first.borrow()[0]["event"].as_str(), Some("raise"));
+
+        // Newer unpair publishes cleared REPORT before an earlier background reconcile runs.
+        REPORT
+            .lock()
+            .unwrap()
+            .insert(journal.to_path_buf(), cleared);
+        let sent_clear = RefCell::new(Vec::<serde_json::Value>::new());
+        reconcile_latest_with(journal, &applying(journal, &sent_clear));
+        assert_eq!(sent_clear.borrow().len(), 1);
+        assert_eq!(sent_clear.borrow()[0]["event"].as_str(), Some("clear"));
+
+        // Any delayed second reconcile_latest sees the current cleared REPORT and does NOT re-raise.
+        let sent_delayed = RefCell::new(Vec::<serde_json::Value>::new());
+        reconcile_latest_with(journal, &applying(journal, &sent_delayed));
+        assert!(
+            sent_delayed.borrow().is_empty(),
+            "delayed reconcile_latest must never re-raise a cleared device notice"
+        );
+
+        set_test_advisory(journal, None);
     }
 }

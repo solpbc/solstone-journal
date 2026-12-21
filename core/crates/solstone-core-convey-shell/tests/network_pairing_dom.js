@@ -72,7 +72,7 @@ function quietHelpers(workspace) {
 
 function renderEmptyStateHTML(workspace, copy) {
   const start = workspace.indexOf('function emptyStateHTML() {');
-  const end = workspace.indexOf('function clientStatsHTML', start);
+  const end = workspace.indexOf('const CHECK_IN_NOTE =', start);
   assert.notStrictEqual(start, -1);
   assert.notStrictEqual(end, -1);
   const context = journalContext({
@@ -1398,7 +1398,7 @@ async function main() {
 
   await testCase('unpair asks with the unpair copy and removes nothing when declined', async () => {
     const copy = networkCopy;
-    const start = workspace.indexOf('function clientNameFor(button) {');
+    const start = workspace.indexOf('async function unpairClient(cid, button) {');
     const end = workspace.indexOf('function landOnDevices', start);
     assert.notStrictEqual(start, -1);
     assert.notStrictEqual(end, -1);
@@ -1406,6 +1406,10 @@ async function main() {
     const fetched = [];
     const context = journalContext({
       linkCopy: copy,
+      lastClients: [{ cid: 'sha256:delivered', display_label: 'suze' }],
+      clientDisplayName: (c) => c.display_label,
+      detailBody: null,
+      activeDeviceSlug: () => null,
       ctx: { disposed: false },
       window: { SolQuestion: { ask: async ({message}) => { asked.push(message); return null; } } },
       confirm: () => { throw new Error('browser confirm is forbidden'); },
@@ -1422,49 +1426,29 @@ async function main() {
     assert.deepStrictEqual(fetched, [], 'declining unpairs nothing');
   });
 
-  await testCase('G3-208: only a never-delivered row offers forget, and it asks in place', async () => {
-    const start = workspace.indexOf('const CHECK_IN_NOTE =');
-    const end = workspace.indexOf('function renderClients', start);
+  await testCase('G3-208: forgetActionHTML asks in place without browser confirm and posts to guarded forget route', async () => {
+    const start = workspace.indexOf('function forgetActionHTML(client) {');
+    const end = workspace.indexOf('async function ensurePairedAlertsLoaded', start);
     assert.notStrictEqual(start, -1);
     assert.notStrictEqual(end, -1);
-    globalThis.relativeTime = () => '2 months';
     const context = journalContext({
-      window: { NetworkRender: require(activeAsset), JournalFormat: { timestamp: () => 'Sep 1, 11:52 PM', day: () => 'Jul 2' } },
-      clientsList: { addEventListener() {} },
+      clientDisplayName: (c) => c.disambiguated_label || c.display_label,
       escapeHtml: (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'),
     });
     vm.runInContext(quietHelpers(workspace) + workspace.slice(start, end), context);
 
     const never = {
-      cid: 'sha256:never', display_label: 'SOL-WINBUILD (2)', state: 'disconnected',
-      capture_state: 'no_capture', last_seen_at: null, last_accepted_ingest_at: null,
-      paired_at: '2026-07-02T18:23:01Z', failing: false,
+      cid: 'sha256:never', display_label: 'SOL-WINBUILD (2)', disambiguated_label: 'SOL-WINBUILD (2)',
+      can_forget: true,
     };
-    const delivered = { ...never, cid: 'sha256:delivered', display_label: 'suze', capture_state: 'offline', last_accepted_ingest_at: '2026-09-05T13:32:25Z' };
-
-    const neverHtml = vm.runInContext(`clientCardHTML(${JSON.stringify(never)})`, context);
-    assert.ok(neverHtml.includes('forget this device'), 'the never-delivered row offers forget');
+    const neverHtml = vm.runInContext(`forgetActionHTML(${JSON.stringify(never)})`, context);
+    assert.ok(neverHtml.includes('forget this device'), 'forget offers in-page forget button');
     assert.ok(
       neverHtml.includes('forget SOL-WINBUILD (2)? it will need to pair again to add anything.'),
       'the confirm names the device and states the consequence',
     );
     assert.ok(neverHtml.includes('class="client-forget-confirm" hidden'), 'the confirm is in-page and starts closed');
     assert.ok(!/confirm\(/.test(neverHtml), 'the confirm is not a browser dialog');
-    // G3-305: one destructive action per row. The never-delivered row's only way
-    // to remove the device is forget; unpair is not also offered underneath it.
-    assert.ok(!neverHtml.includes('unpairClient('), 'a never-delivered row is not also offered unpair');
-
-    const deliveredHtml = vm.runInContext(`clientCardHTML(${JSON.stringify(delivered)})`, context);
-    assert.ok(!deliveredHtml.includes('forget this device'), 'a device that has delivered is not offered forget');
-    assert.ok(deliveredHtml.includes('unpair'), 'a delivering device keeps its unpair action');
-
-    // G3-306: both times are labelled values in the disclosure, and the sentence
-    // that separates them is visible text rather than a title= tooltip.
-    assert.ok(deliveredHtml.includes('<dt>last added</dt>'), 'the disclosure labels last added');
-    assert.ok(deliveredHtml.includes('<dt>last check-in</dt>'), 'the disclosure labels last check-in');
-    assert.ok(deliveredHtml.includes('class="client-stat-note"'), 'the distinction is visible text');
-    assert.ok(!/<dt title=/.test(deliveredHtml), 'no hover-only term hint remains');
-
     assert.ok(
       workspace.includes('/app/network/api/devices/${encodeURIComponent(cid)}/forget'),
       'forget posts to the guarded route, not the general unpair route',
@@ -1723,7 +1707,7 @@ async function main() {
   });
 
   await testCase('AC1: workspace.html header pairing action is in devices section outside clientsList', async () => {
-    const sectionStart = workspace.indexOf('<section aria-label="devices">');
+    const sectionStart = workspace.indexOf('<section id="network-devices-section"');
     assert.ok(sectionStart !== -1, 'devices section exists');
     const listStart = workspace.indexOf('id="clientsList"', sectionStart);
     assert.ok(listStart !== -1, 'clientsList exists after devices section start');

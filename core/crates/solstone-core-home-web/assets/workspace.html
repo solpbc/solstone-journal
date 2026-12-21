@@ -237,12 +237,34 @@
   margin-top: 0.4rem;
 }
 
+a.pulse-device-chip {
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+a.pulse-device-chip:hover {
+  border-color: var(--ink-faint);
+}
+
+a.pulse-device-chip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 a.pulse-device-chip--failing {
   border-color: color-mix(in srgb, var(--danger) 42%, var(--hairline-2));
   background: var(--danger-wash);
   color: var(--danger);
   text-decoration: none;
   font-weight: 500;
+}
+
+.pulse-security-device-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .pulse-device-empty {

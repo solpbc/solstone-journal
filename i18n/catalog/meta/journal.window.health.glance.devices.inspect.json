@@ -1,0 +1,16 @@
+{
+  "description": "Per-row action link on Status devices card opening Device Detail.",
+  "context": "Journal window, Status view (#registeredClientsCard).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "85b03e734a1742998d2f891a2718f48c376b94f940752c5c6f3d57afacdd8793",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

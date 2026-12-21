@@ -293,7 +293,7 @@ pub(crate) fn badges_payload_at_with_speech(
 
     #[cfg(feature = "host")]
     {
-        let security = crate::security_advisory::status();
+        let security = crate::security_advisory::status(root);
         apply_security_to_home_badge(
             security.as_ref(),
             &mut issues,

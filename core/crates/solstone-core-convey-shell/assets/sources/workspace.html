@@ -343,7 +343,7 @@
   }
   .sources-device-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 12px;
   }
@@ -2514,6 +2514,7 @@
 }
 </style>
 <main id="sources-root" class="sources-page" tabindex="-1"></main>
+<script src="/static/device_card.js"></script>
 <script src="/app/sources/static/selective_sync_frame.js"></script>
 <script src="/app/sources/static/email_source.js" data-route-prefix="/app/sources/email"></script>
 <script src="/app/sources/static/photos_source.js" data-route-prefix="/app/sources/photos"></script>

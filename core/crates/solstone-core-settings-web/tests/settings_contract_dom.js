@@ -4823,5 +4823,66 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(autoPage.byId('ocrPackStatus').getAttribute('data-ocr-pack-state'), 'ready');
     autoPage.leave();
   });
+
+  await test('Settings About and Notices link canonical devices to Device Detail, About shows security pill, and Vision lives under AI group', async () => {
+    const baseAnswers = journal();
+    const cidA = 'sha256:aaaa111122223333444455556666777788889999aaaabbbbccccddddeeeeffff';
+    const p = await boot(env, '/app/settings/#about', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/api/system/about') {
+          return { about: 'journal 2.0.116' };
+        }
+        if (u.pathname === '/app/network/api/clients') {
+          return {
+            clients: [{
+              cid: cidA,
+              cid_short: 'aaaa111122223333',
+              display_label: 'studio',
+              disambiguated_label: 'studio (aaaa11)',
+              reported: { app_id: 'solstone-linux', app_version: '2.0.38', platform: 'linux', device_type: 'desktop' },
+              security_advisory: { version: '2.0.38', fixed_in: '2.0.75', notes: 'https://solstone.app/n' },
+            }],
+          };
+        }
+        if (u.pathname === '/api/push/paired-alerts') {
+          return {
+            protocol_version: 1,
+            items: [{
+              label: 'studio (aaaa11)',
+              cid_short: 'aaaa111122223333',
+              registered_at: '2026-08-13T00:00:00Z',
+              this_device: false,
+              handle: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+              paused: false,
+            }],
+          };
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    const aboutDevices = p.byId('settingsAboutDevices');
+    const aboutLink = aboutDevices.querySelector('a');
+    assert.ok(aboutLink, 'Settings About renders clickable device link');
+    assert.strictEqual(aboutLink.getAttribute('href'), '/app/network/devices/aaaa111122223333');
+    assert.strictEqual(aboutLink.textContent, 'studio (aaaa11)');
+    assert.ok(aboutDevices.textContent.includes('security update needed'), 'Settings About surfaces security pill');
+
+    // E10: vision is under AI group; empty devices group removed.
+    const visionBtn = p.byId('tab-vision');
+    assert.ok(visionBtn && visionBtn.parentNode.contains(p.byId('tab-transcription')), 'vision sits in the AI nav group alongside transcription');
+    const navGroups = p.byId('settingsNav').querySelectorAll('.settings-nav-label').map((el) => el.textContent.trim().toLowerCase());
+    assert.strictEqual(navGroups.includes('devices'), false, 'empty devices group removed from Settings sidebar');
+
+    // Settings Notices links paired alert rows to Device Detail via cid_short.
+    p.press(p.byId('tab-notices'));
+    await settle();
+    const noticeLink = p.byId('notice-devices').querySelector('ul a');
+    assert.ok(noticeLink, 'Settings Notices links device name to Device Detail');
+    assert.strictEqual(noticeLink.getAttribute('href'), '/app/network/devices/aaaa111122223333');
+    assert.strictEqual(noticeLink.textContent, 'studio (aaaa11)');
+    p.leave();
+  });
+
   return cases;
 };

@@ -155,6 +155,35 @@ pub fn sanitize_reported(
     })
 }
 
+/// Strip an optional `sha256:` prefix (case-insensitively) and take up to `len`
+/// ASCII characters for compact display or URL slugs.
+#[must_use]
+pub fn cid_short_prefix(cid: &str, len: usize) -> String {
+    let trimmed = cid.trim();
+    let stripped = if trimmed
+        .as_bytes()
+        .get(..7)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"sha256:"))
+    {
+        trimmed.get(7..).unwrap_or(trimmed)
+    } else {
+        trimmed
+    };
+    stripped.chars().take(len).collect()
+}
+
+/// 6-character disambiguation suffix for colliding paired-device names.
+#[must_use]
+pub fn cid_short_6(cid: &str) -> String {
+    cid_short_prefix(cid, 6)
+}
+
+/// 16-character URL-safe hex slug for `/app/network/devices/{cid_short}`.
+#[must_use]
+pub fn cid_short_16(cid: &str) -> String {
+    cid_short_prefix(cid, 16)
+}
+
 /// Compute the effective display label following precedence:
 /// 1. owner_label if present and non-empty (no ordinal)
 /// 2. reported.name if present and non-empty (no ordinal)
@@ -179,6 +208,73 @@ pub fn current_display_label(
         return reported_name.to_owned();
     }
     entry.display_label()
+}
+
+/// Compute canonical server-side disambiguated labels across all paired devices.
+///
+/// Precedence per device is `owner_label` -> `reported.name` -> ledger fallback
+/// -> `unnamed_fallback` (when trimmed base is empty). Collisions are counted
+/// case-insensitively across all entries in `entries`; whenever two or more
+/// entries share a non-empty display base, each colliding entry gets ` (cid6)`.
+/// When `unnamed_fallback` is empty, unnamed devices stay `""` (never `" (cid6)"`).
+#[cfg(feature = "host")]
+#[must_use]
+pub fn disambiguated_labels(
+    entries: &[ClientEntry],
+    descriptions: &BTreeMap<String, StoredClientDescription>,
+    unnamed_fallback: &str,
+) -> BTreeMap<String, String> {
+    let fallback = unnamed_fallback.trim();
+    let bases: Vec<(&str, String)> = entries
+        .iter()
+        .map(|entry| {
+            let raw = current_display_label(entry, descriptions.get(&entry.fingerprint));
+            let trimmed = raw.trim();
+            let base = if trimmed.is_empty() {
+                fallback.to_owned()
+            } else {
+                trimmed.to_owned()
+            };
+            (entry.fingerprint.as_str(), base)
+        })
+        .collect();
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    for (_, base) in &bases {
+        if !base.is_empty() {
+            *counts.entry(base.to_lowercase()).or_insert(0) += 1;
+        }
+    }
+    let mut out = BTreeMap::new();
+    for (cid, base) in bases {
+        let label =
+            if !base.is_empty() && counts.get(&base.to_lowercase()).copied().unwrap_or(0) > 1 {
+                let short = cid_short_6(cid);
+                if short.is_empty() {
+                    base
+                } else {
+                    format!("{base} ({short})")
+                }
+            } else {
+                base
+            };
+        out.insert(cid.to_owned(), label);
+    }
+    out
+}
+
+/// Like [`disambiguated_labels`], but keeps truly unnamed devices (`None`) out
+/// of display-fallback quoting (used by push/security notices so unnamed apps
+/// take the unnamed template rather than quoting `"an unnamed device"`).
+#[cfg(feature = "host")]
+#[must_use]
+pub fn raw_disambiguated_labels(
+    entries: &[ClientEntry],
+    descriptions: &BTreeMap<String, StoredClientDescription>,
+) -> BTreeMap<String, Option<String>> {
+    disambiguated_labels(entries, descriptions, "")
+        .into_iter()
+        .map(|(cid, label)| (cid, (!label.is_empty()).then_some(label)))
+        .collect()
 }
 
 #[cfg(test)]
@@ -268,5 +364,82 @@ mod tests {
             );
         }
         assert!(serde_json::from_str::<PatchClientLabelRequest>(r#"{"later":1}"#).is_err());
+    }
+
+    #[test]
+    fn cid_short_helpers_strip_sha256_case_insensitively() {
+        assert_eq!(cid_short_6("sha256:afbd61c6acd11584"), "afbd61");
+        assert_eq!(cid_short_6("SHA256:92c4e190b7714a2f"), "92c4e1");
+        assert_eq!(
+            cid_short_16("sha256:afbd61c6acd11584aaaa"),
+            "afbd61c6acd11584"
+        );
+        assert_eq!(cid_short_6("short"), "short");
+        assert_eq!(cid_short_6("🔥🔥"), "🔥🔥");
+        assert_eq!(cid_short_6("🔥🔥🔥"), "🔥🔥🔥");
+    }
+
+    #[cfg(feature = "host")]
+    #[test]
+    fn disambiguated_labels_resolve_case_insensitive_collisions_and_preserve_raw_unnamed() {
+        use crate::ledger::ClientRole;
+
+        let e1 = ClientEntry::new(
+            "sha256:afbd610000000000000000000000000000000000000000000000000000000001",
+            "studio",
+            "2026-07-29T00:00:00Z",
+            "i1",
+            ClientRole::Roleless,
+        );
+        let e2 = ClientEntry::new(
+            "sha256:7c10e40000000000000000000000000000000000000000000000000000000002",
+            "Studio",
+            "2026-06-01T00:00:00Z",
+            "i2",
+            ClientRole::Roleless,
+        );
+        let e3 = ClientEntry::new(
+            "sha256:92c4e10000000000000000000000000000000000000000000000000000000003",
+            "p2p",
+            "2026-11-12T00:00:00Z",
+            "i3",
+            ClientRole::Roleless,
+        );
+        let e4 = ClientEntry::new(
+            "sha256:44b8020000000000000000000000000000000000000000000000000000000004",
+            "   ",
+            "2026-11-13T00:00:00Z",
+            "i4",
+            ClientRole::Roleless,
+        );
+        let e5 = ClientEntry::new(
+            "sha256:55c9030000000000000000000000000000000000000000000000000000000005",
+            "",
+            "2026-11-14T00:00:00Z",
+            "i5",
+            ClientRole::Roleless,
+        );
+        let entries = vec![e1.clone(), e2.clone(), e3.clone(), e4.clone(), e5.clone()];
+        let mut descs = BTreeMap::new();
+
+        let ui = disambiguated_labels(&entries, &descs, "an unnamed device");
+        assert_eq!(ui[&e1.fingerprint], "studio (afbd61)");
+        assert_eq!(ui[&e2.fingerprint], "Studio (7c10e4)");
+        assert_eq!(ui[&e3.fingerprint], "p2p");
+        assert_eq!(ui[&e4.fingerprint], "an unnamed device (44b802)");
+        assert_eq!(ui[&e5.fingerprint], "an unnamed device (55c903)");
+
+        let raw = raw_disambiguated_labels(&entries, &descs);
+        assert_eq!(raw[&e1.fingerprint].as_deref(), Some("studio (afbd61)"));
+        assert_eq!(raw[&e4.fingerprint], None);
+        assert_eq!(raw[&e5.fingerprint], None);
+
+        // Renaming e1 resolves the collision on both e1 and e2.
+        let mut renamed = StoredClientDescription::initial();
+        renamed.owner_label = Some("build box".into());
+        descs.insert(e1.fingerprint.clone(), renamed);
+        let after = disambiguated_labels(&entries, &descs, "an unnamed device");
+        assert_eq!(after[&e1.fingerprint], "build box");
+        assert_eq!(after[&e2.fingerprint], "Studio");
     }
 }

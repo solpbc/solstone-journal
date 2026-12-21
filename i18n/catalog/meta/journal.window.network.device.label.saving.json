@@ -1,0 +1,16 @@
+{
+  "description": "Inline status while saving a device name.",
+  "context": "Journal window, Network and Device Detail rename form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7b87e3469f4ff068452e89eed37cb23e54670df7fadbf9829adaedb40aedd945",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

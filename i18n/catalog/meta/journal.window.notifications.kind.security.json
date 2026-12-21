@@ -1,0 +1,16 @@
+{
+  "description": "Source category label for security update notifications.",
+  "context": "Journal window, Notifications list and detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "270d0c10f0e4a273a9fb62b69ca51c86416556dedc90f048e8f00628ca696ee2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

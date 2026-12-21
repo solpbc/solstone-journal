@@ -1,0 +1,16 @@
+{
+  "description": "Busy status text while forgetting a device that never delivered.",
+  "context": "Journal window, Network and Device Detail forget action.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6c3248850991cbcdcc7f8935a1eded2e3c872e3e83a86c7f5fac699e4ccf939e",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

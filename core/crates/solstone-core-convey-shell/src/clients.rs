@@ -21,7 +21,7 @@ use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_journal_config::read_direct_door_port;
 use solstone_core_sol_link::client_description::{
     JournalIdentityMeta, PatchClientLabelRequest, PutSelfDescriptionRequest,
-    StoredClientDescription, current_display_label,
+    StoredClientDescription, current_display_label, disambiguated_labels,
 };
 use solstone_core_sol_link::client_description_store::{
     DescriptionMutationError, get_description_response, patch_owner_label, put_self_description,
@@ -43,13 +43,14 @@ use solstone_core_sol_link::pairing::addresses::{
 use crate::JournalRoot;
 use crate::pair_window_manager::PairWindowManager;
 
-const CLIENT_ENTRY_FIELDS: [&str; 29] = [
+const CLIENT_ENTRY_FIELDS: [&str; 33] = [
     "cid",
     "cid_short",
     "device_label",
     "client_label",
     "label_ordinal",
     "display_label",
+    "disambiguated_label",
     "paired_at",
     "role",
     "network",
@@ -73,6 +74,9 @@ const CLIENT_ENTRY_FIELDS: [&str; 29] = [
     "owner_label",
     "description_revision",
     "description_updated_at",
+    "security_advisory",
+    "can_forget",
+    "declared_quiet",
 ];
 
 pub(crate) fn router(prefix: &str, pair_windows: Arc<PairWindowManager>) -> Router {
@@ -384,7 +388,11 @@ async fn put_self(
     };
     let now = time::OffsetDateTime::now_utc();
     match put_self_description(&root.0, &cid, request, now, meta) {
-        Ok(resp) => Json(resp).into_response(),
+        Ok(resp) => {
+            #[cfg(feature = "host")]
+            crate::security_advisory::refresh_paired_devices_async(root.0.clone()).await;
+            Json(resp).into_response()
+        }
         Err(DescriptionMutationError::NotAuthorized) => crate::network::refusal(
             "client_description_forbidden",
             "client is not authorized",
@@ -454,7 +462,11 @@ async fn patch_label(
     };
     let now = time::OffsetDateTime::now_utc();
     match patch_owner_label(&root.0, &cid, request.label, now, meta) {
-        Ok(resp) => Json(resp).into_response(),
+        Ok(resp) => {
+            #[cfg(feature = "host")]
+            crate::security_advisory::refresh_paired_devices_async(root.0.clone()).await;
+            Json(resp).into_response()
+        }
         Err(DescriptionMutationError::NotFound) => crate::network::refusal(
             "not_found",
             "paired device not found",
@@ -486,6 +498,12 @@ async fn patch_label(
 async fn list(
     Extension(root): Extension<Arc<JournalRoot>>,
     fixed_clock: Option<Extension<crate::FixedClock>>,
+    locale: Option<Extension<ResponseLocale>>,
+    #[cfg(feature = "host")] context: Option<Extension<crate::door::RemovalContext>>,
+    #[cfg(feature = "host")] host_label_ext: Option<Extension<crate::network_writes::HostLabel>>,
+    #[cfg(feature = "host")] host_override: Option<
+        Extension<crate::network_writes::HostLabelOverride>,
+    >,
 ) -> Response {
     let descriptions = match read_descriptions(&root.0) {
         Ok(descriptions) => descriptions,
@@ -497,6 +515,38 @@ async fn list(
             );
         }
     };
+    let locale = crate::window_catalog::response_locale(locale);
+    let unnamed_fallback =
+        crate::window_catalog::text(locale, "journal.window.health.status.an.unnamed.device");
+    #[cfg(feature = "host")]
+    let advisory_flags = crate::security_advisory::active_device_flags(&root.0);
+    #[cfg(not(feature = "host"))]
+    let advisory_flags: BTreeMap<String, Value> = BTreeMap::new();
+    #[cfg(feature = "host")]
+    let host_label = host_override
+        .map(|Extension(value)| value.0)
+        .or_else(|| host_label_ext.map(|Extension(value)| value.0))
+        .unwrap_or_else(crate::network_writes::local_host_label);
+    #[cfg(feature = "host")]
+    let forget_evidence = {
+        #[cfg(all(
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+            any(target_os = "linux", target_os = "macos", windows)
+        ))]
+        let guarded = context.as_ref().is_none_or(|ctx| ctx.0.guarded());
+        #[cfg(not(all(
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+            any(target_os = "linux", target_os = "macos", windows)
+        )))]
+        let guarded = {
+            let _ = &context;
+            false
+        };
+        crate::network_writes::load_forget_activity(&root.0, guarded)
+    };
+    #[cfg(feature = "host")]
+    let declarations =
+        solstone_core_sol_link::source_declarations::read(&root.0).unwrap_or_default();
     // A read-only journal served at a fixed clock judges device freshness
     // at that clock, like every other age on its pages.
     let now = fixed_clock
@@ -504,13 +554,58 @@ async fn list(
         .map_or_else(now_ms, |at| at.as_millisecond());
     match inspect_clients_at(&root.0, now) {
         ClientInspection::Empty { clients, activity }
-        | ClientInspection::Ready { clients, activity } => Json(json!({
-            "clients": clients
+        | ClientInspection::Ready { clients, activity } => {
+            let entries: Vec<_> = clients
                 .iter()
-                .map(|client| client_json(&root.0, client, activity, descriptions.get(&client.cid)))
-                .collect::<Vec<_>>(),
-        }))
-        .into_response(),
+                .map(|client| client.client_entry.clone())
+                .collect();
+            let canonical_labels = disambiguated_labels(&entries, &descriptions, &unnamed_fallback);
+            Json(json!({
+                "clients": clients
+                    .iter()
+                    .map(|client| {
+                        let disambiguated = canonical_labels
+                            .get(&client.cid)
+                            .cloned()
+                            .unwrap_or_else(|| unnamed_fallback.clone());
+                        let advisory = advisory_flags.get(&client.cid).cloned();
+                        #[cfg(feature = "host")]
+                        let can_forget = crate::network_writes::check_forget_with_activity(
+                            &client.client_entry,
+                            &host_label,
+                            &forget_evidence,
+                        )
+                        .is_ok();
+                        #[cfg(not(feature = "host"))]
+                        let can_forget = false;
+                        #[cfg(feature = "host")]
+                        let declared_quiet = client.capture_state == ClientCaptureState::NoCapture
+                            && declarations.get(&client.cid).is_some_and(|decl| {
+                                decl.sources.iter().any(|source| {
+                                    matches!(
+                                        source.state,
+                                        solstone_core_sol_link::source_declarations::State::On
+                                            | solstone_core_sol_link::source_declarations::State::Paused
+                                    )
+                                })
+                            });
+                        #[cfg(not(feature = "host"))]
+                        let declared_quiet = false;
+                        client_json(
+                            &root.0,
+                            client,
+                            activity,
+                            descriptions.get(&client.cid),
+                            &disambiguated,
+                            advisory,
+                            can_forget,
+                            declared_quiet,
+                        )
+                    })
+                    .collect::<Vec<_>>(),
+            }))
+            .into_response()
+        }
         ClientInspection::LedgerUnavailable { reason, .. } => {
             let (reason_code, detail) = match reason {
                 ClientLedgerUnavailable::Unreadable => (
@@ -549,7 +644,11 @@ async fn delete_client(
     )
     .await
     {
-        Ok(true) => Json(json!({"unpaired": cid})).into_response(),
+        Ok(true) => {
+            #[cfg(feature = "host")]
+            crate::security_advisory::refresh_paired_devices_async(root.0.clone()).await;
+            Json(json!({"unpaired": cid})).into_response()
+        }
         Ok(_) => crate::network::refusal(
             "paired_device_not_found",
             &crate::window_catalog::text(
@@ -562,11 +661,16 @@ async fn delete_client(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn client_json(
     journal: &std::path::Path,
     client: &ClientAssessment,
     activity: ClientActivityState,
     stored_desc: Option<&StoredClientDescription>,
+    disambiguated_label: &str,
+    security_advisory: Option<Value>,
+    can_forget: bool,
+    declared_quiet: bool,
 ) -> Value {
     let entry = &client.client_entry;
     let (state, group, elapsed_ms, clock_skew, label, reach) = connection_fields(client);
@@ -579,6 +683,7 @@ fn client_json(
         ("client_label".to_owned(), json!(entry.client_label)),
         ("label_ordinal".to_owned(), json!(entry.label_ordinal)),
         ("display_label".to_owned(), json!(display_label)),
+        ("disambiguated_label".to_owned(), json!(disambiguated_label)),
         (
             "reported".to_owned(),
             json!(stored_desc.and_then(|s| s.reported.as_ref())),
@@ -644,6 +749,12 @@ fn client_json(
             "source_delivery".to_owned(),
             source_delivery_json(journal, client),
         ),
+        (
+            "security_advisory".to_owned(),
+            security_advisory.unwrap_or(Value::Null),
+        ),
+        ("can_forget".to_owned(), json!(can_forget)),
+        ("declared_quiet".to_owned(), json!(declared_quiet)),
     ]);
     debug_assert_eq!(value.len(), CLIENT_ENTRY_FIELDS.len());
     Value::Object(value)
@@ -2645,5 +2756,275 @@ mod tests {
             cfg!(feature = "glow-dev"),
             "{delivery:?}"
         );
+    }
+
+    #[cfg(feature = "host")]
+    #[tokio::test]
+    async fn api_clients_projects_disambiguated_label_advisory_can_forget_and_declared_quiet() {
+        use solstone_core_sol_link::source_declarations::{self, Source, State};
+        use std::collections::BTreeMap;
+
+        let cid_eligible =
+            "sha256:aaaa111111111111111111111111111111111111111111111111111111111111";
+        let cid_delivered =
+            "sha256:bbbb222222222222222222222222222222222222222222222222222222222222";
+        let cid_host = "sha256:cccc333333333333333333333333333333333333333333333333333333333333";
+        let cid_malformed =
+            "sha256:dddd444444444444444444444444444444444444444444444444444444444444";
+
+        let journal = EstablishedJournal::new();
+        journal.write_ledger(json!([
+            {
+                "fingerprint": cid_eligible,
+                "device_label": "Studio",
+                "paired_at": "2026-08-13T00:00:00Z",
+                "instance_id": "inst-a"
+            },
+            {
+                "fingerprint": cid_delivered,
+                "device_label": "studio",
+                "paired_at": "2026-08-13T00:01:00Z",
+                "instance_id": "inst-b"
+            },
+            {
+                "fingerprint": cid_host,
+                "device_label": "this-test-host",
+                "paired_at": "2026-08-13T00:02:00Z",
+                "instance_id": "inst-c"
+            },
+            {
+                "fingerprint": cid_malformed,
+                "device_label": "Broken",
+                "paired_at": "2026-08-13T00:03:00Z",
+                "instance_id": "inst-d"
+            }
+        ]));
+        // Give cid_eligible and cid_delivered identical case-insensitive owner labels.
+        let meta = JournalIdentityMeta {
+            name: None,
+            version: "2.0.116".to_owned(),
+        };
+        patch_owner_label(
+            journal.0.path(),
+            cid_eligible,
+            Some("Studio".to_owned()),
+            time::OffsetDateTime::UNIX_EPOCH,
+            meta.clone(),
+        )
+        .unwrap();
+        patch_owner_label(
+            journal.0.path(),
+            cid_delivered,
+            Some("studio".to_owned()),
+            time::OffsetDateTime::UNIX_EPOCH,
+            meta.clone(),
+        )
+        .unwrap();
+        // Activity: cid_delivered has an accepted ingest; cid_malformed has malformed source record.
+        journal.write_activity(json!({
+            cid_delivered: {
+                "last_seen_at": "2026-08-13T00:10:00Z",
+                "last_accepted_ingest_at": "2026-08-13T00:09:00Z"
+            },
+            cid_malformed: {
+                "last_seen_at": "2026-08-13T00:10:00Z",
+                "sources": { "screen": "not-an-object" }
+            }
+        }));
+        // Declare a source On on cid_eligible (which has NoCapture) -> declared_quiet = true.
+        source_declarations::replace(
+            journal.0.path(),
+            cid_eligible,
+            vec![Source {
+                source: "screen".to_owned(),
+                detail: None,
+                state: State::On,
+            }],
+            "2026-08-13T00:05:00Z".to_owned(),
+        )
+        .unwrap();
+
+        // Seed a device security advisory flag for cid_eligible.
+        let mut adv = solstone_core_update::advisory::Advisory {
+            schema_version: 1,
+            sequence: 1,
+            issued_unix: 1,
+            expires_unix: 2,
+            journal: BTreeMap::new(),
+            clients: BTreeMap::new(),
+        };
+        adv.clients.insert(
+            "solstone-linux".to_owned(),
+            solstone_core_update::advisory::Floor {
+                fixed_in: "2.0.75".to_owned(),
+                notes: "https://solstone.app/security/linux".to_owned(),
+            },
+        );
+        solstone_core_sol_link::client_description_store::put_self_description(
+            journal.0.path(),
+            cid_eligible,
+            PutSelfDescriptionRequest {
+                protocol_version: 1,
+                expected_revision: 1,
+                reported: Some(
+                    solstone_core_sol_link::client_description::ReportedDescription {
+                        name: Some("Studio".to_owned()),
+                        platform: Some("linux".to_owned()),
+                        device_type: Some("desktop".to_owned()),
+                        app_id: Some("solstone-linux".to_owned()),
+                        app_version: Some("2.0.38".to_owned()),
+                    },
+                ),
+            },
+            time::OffsetDateTime::UNIX_EPOCH,
+            meta,
+        )
+        .unwrap();
+        crate::security_advisory::set_test_advisory(journal.0.path(), Some(adv));
+        crate::security_advisory::refresh_paired_devices(journal.0.path());
+
+        let app = crate::uninstalled_network_test_router(journal.0.path().to_path_buf()).layer(
+            Extension(crate::network_writes::HostLabelOverride(
+                "this-test-host".to_owned(),
+            )),
+        );
+        let (status, body) = request(
+            app.clone(),
+            Request::get("/app/network/api/clients")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::OK);
+        let clients = body["clients"].as_array().unwrap();
+        let by_cid = |cid: &str| clients.iter().find(|c| c["cid"] == cid).unwrap();
+
+        let eligible = by_cid(cid_eligible);
+        assert_eq!(eligible["disambiguated_label"], "Studio (aaaa11)");
+        assert_eq!(eligible["can_forget"], true);
+        assert_eq!(eligible["declared_quiet"], true);
+        assert_eq!(eligible["security_advisory"]["version"], "2.0.38");
+        assert_eq!(eligible["security_advisory"]["fixed_in"], "2.0.75");
+        assert_eq!(
+            eligible["security_advisory"]["notes"],
+            "https://solstone.app/security/linux"
+        );
+
+        let delivered = by_cid(cid_delivered);
+        assert_eq!(delivered["disambiguated_label"], "studio (bbbb22)");
+        assert_eq!(delivered["can_forget"], false);
+        assert_eq!(delivered["declared_quiet"], false);
+        assert!(delivered["security_advisory"].is_null());
+
+        let host = by_cid(cid_host);
+        assert_eq!(host["disambiguated_label"], "this-test-host");
+        assert_eq!(host["can_forget"], false);
+
+        let malformed = by_cid(cid_malformed);
+        assert_eq!(malformed["can_forget"], false);
+
+        // Read-after-write consistency: PATCH /label refreshes REPORT before 200 OK returns.
+        let mut patch_req = Request::builder()
+            .method("PATCH")
+            .uri(format!(
+                "/app/network/api/clients/{}/label",
+                cid_eligible.replace(':', "%3A")
+            ))
+            .header("content-type", "application/json")
+            .body(Body::from(r#"{"label":"Bench Linux"}"#))
+            .expect("patch request");
+        patch_req.extensions_mut().insert(AccessBasis::Localhost);
+        let (patch_status, _) = request(app.clone(), patch_req).await;
+        assert_eq!(patch_status, StatusCode::OK);
+        let st_after_rename = crate::security_advisory::status(journal.0.path()).unwrap();
+        let renamed_flag = st_after_rename["flags"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["cid"].as_str() == Some(cid_eligible))
+            .expect("flag still present after rename");
+        assert_eq!(
+            renamed_flag["device"].as_str(),
+            Some("Bench Linux"),
+            "HTTP PATCH /label updates security advisory REPORT before returning 200 OK"
+        );
+
+        // Read-after-write consistency: PUT /app/network/api/clients/self updating app_version to the fixed version clears the advisory before 200 OK returns.
+        let linked_cid = LinkedDeviceCid::try_from(cid_eligible).unwrap();
+        let mut self_req = Request::builder()
+            .method("PUT")
+            .uri("/app/network/api/clients/self")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                r#"{"protocol_version":1,"expected_revision":3,"reported":{"name":"Bench Linux","platform":"linux","device_type":"desktop","app_id":"solstone-linux","app_version":"2.0.75"}}"#,
+            ))
+            .expect("put self request");
+        self_req.extensions_mut().insert(AccessBasis::LinkedDevice {
+            cid: linked_cid.clone(),
+            carrier: Carrier::Direct,
+            leaf_spki: vec![0x30, 0x00],
+        });
+        let (self_status, _) = request(app.clone(), self_req).await;
+        assert_eq!(self_status, StatusCode::OK);
+        let st_after_upgrade = crate::security_advisory::status(journal.0.path()).unwrap();
+        assert!(
+            !st_after_upgrade["flags"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|f| f["cid"].as_str() == Some(cid_eligible)),
+            "HTTP PUT /app/network/api/clients/self with fixed version clears security advisory REPORT before returning 200 OK"
+        );
+
+        // Downgrade back so DELETE read-after-write test also observes removal of an active flag.
+        let mut downgrade_req = Request::builder()
+            .method("PUT")
+            .uri("/app/network/api/clients/self")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                r#"{"protocol_version":1,"expected_revision":4,"reported":{"name":"Bench Linux","platform":"linux","device_type":"desktop","app_id":"solstone-linux","app_version":"2.0.38"}}"#,
+            ))
+            .expect("downgrade request");
+        downgrade_req
+            .extensions_mut()
+            .insert(AccessBasis::LinkedDevice {
+                cid: linked_cid,
+                carrier: Carrier::Direct,
+                leaf_spki: vec![0x30, 0x00],
+            });
+        let (down_status, _) = request(app.clone(), downgrade_req).await;
+        assert_eq!(down_status, StatusCode::OK);
+        assert!(
+            crate::security_advisory::status(journal.0.path()).unwrap()["flags"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|f| f["cid"].as_str() == Some(cid_eligible))
+        );
+
+        // Read-after-write consistency: DELETE removes the flagged device from REPORT before 200 OK returns.
+        let mut del_req = Request::builder()
+            .method("DELETE")
+            .uri(format!(
+                "/app/network/api/clients/{}",
+                cid_eligible.replace(':', "%3A")
+            ))
+            .body(Body::empty())
+            .expect("delete request");
+        del_req.extensions_mut().insert(AccessBasis::Localhost);
+        let (del_status, _) = request(app, del_req).await;
+        assert_eq!(del_status, StatusCode::OK);
+        let st_after_delete = crate::security_advisory::status(journal.0.path()).unwrap();
+        assert!(
+            !st_after_delete["flags"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|f| f["cid"].as_str() == Some(cid_eligible)),
+            "HTTP DELETE updates security advisory REPORT before returning 200 OK"
+        );
+
+        crate::security_advisory::set_test_advisory(journal.0.path(), None);
     }
 }

@@ -1,0 +1,16 @@
+{
+  "description": "Fact row label for when the device was paired.",
+  "context": "Journal window, Device Detail facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f2de9a5ddb2bb22d1ed851ac46170b573b947565243adff677844c7cd1c8c2ac",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

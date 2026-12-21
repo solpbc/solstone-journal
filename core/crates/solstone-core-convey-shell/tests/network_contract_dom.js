@@ -473,13 +473,13 @@ function apiError(status, body) {
 // ---- the journal the page reads
 
 const DELIVERED = {
-  cid: 'sha256:delivered', display_label: 'suze', role: 'device', state: 'connected', capture_state: 'active',
+  cid: 'sha256:delivered', cid_short: 'delivered', display_label: 'suze', role: 'device', state: 'connected', capture_state: 'active',
   last_seen_at: '2026-11-13T10:00:00Z', last_accepted_ingest_at: '2026-11-13T10:00:00Z', paired_at: '2026-07-02T18:23:01Z',
-  failing: false, owner_label: null,
+  failing: false, owner_label: null, can_forget: false,
 };
 const NEVER = {
-  cid: 'sha256:never', display_label: 'old phone', role: 'device', state: 'disconnected', capture_state: 'no_capture',
-  last_seen_at: null, last_accepted_ingest_at: null, paired_at: '2026-07-02T18:23:01Z', failing: false, owner_label: null,
+  cid: 'sha256:never', cid_short: 'never', display_label: 'old phone', role: 'device', state: 'disconnected', capture_state: 'no_capture',
+  last_seen_at: null, last_accepted_ingest_at: null, paired_at: '2026-07-02T18:23:01Z', failing: false, owner_label: null, can_forget: true,
 };
 
 function material() {
@@ -560,6 +560,13 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
     replaceState(state, _t, url) {
       entries[index] = { url: url === undefined || url === '' ? entries[index].url : new URL(url, current.href).href, state };
       location.set(entries[index].url);
+    },
+    back() {
+      if (index > 0) {
+        index -= 1;
+        location.set(entries[index].url);
+        window.fire({ type: 'popstate', state: entries[index].state });
+      }
     },
   };
   window.scrollY = 0;
@@ -712,8 +719,10 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'question.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(shell, 'device_card.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(shell, 'notice_context.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(env.manifestDir, 'assets/network/network.js'), 'utf8'), context);
-  ['SolStore', 'SolViews', 'solRouter', 'NetworkRender'].forEach((name) => { window[name] = context.window[name] || context[name]; });
+  ['SolStore', 'SolViews', 'solRouter', 'SolDeviceCard', 'SolNotice', 'NetworkRender'].forEach((name) => { window[name] = context.window[name] || context[name]; });
   // How the view arrived: the real router's answer, set by the case.
   window.solRouter = Object.assign({}, window.solRouter, { arrival: () => arrivalMode });
   page.setArrival = (mode) => { arrivalMode = mode; };
@@ -1025,12 +1034,23 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const answers = journal(copy, { 'GET /app/network/api/local-network': { open: false, can_change: true, windows_asks: false, listening_on: 'this_pc' } });
     const p = await boot(env, '/app/network/', { answers });
     p.holds.push((call) => call.method !== 'GET');
-    // unpair, forget, the local network and the private link, each pressed
-    p.press(p.q('[data-network-action="unpair"]'));
+    // unpair from Device Detail (DELIVERED)
+    p.press(p.q(`.client-card[data-cid="${DELIVERED.cid}"] .sol-device-card-head`));
+    await settle();
+    p.press(p.q('#network-device-detail [data-network-action="unpair"]'));
     answerQuestion(p);
-    const forgetRow = p.q('.client-forget');
+    // back to list, open NEVER Device Detail, press forget
+    p.press(p.q('#network-device-detail [data-device-back="true"]'));
+    await settle();
+    p.q('details[data-client-details="group-never"]').open = true;
+    p.press(p.q(`.client-card[data-cid="${NEVER.cid}"] .sol-device-card-head`));
+    await settle();
+    const forgetRow = p.q('#network-device-detail .client-forget');
     p.press(forgetRow.querySelector('[data-forget-action="ask"]'));
     p.press(forgetRow.querySelector('[data-forget-action="confirm"]'));
+    // back to list, local network + private link
+    p.press(p.q('#network-device-detail [data-device-back="true"]'));
+    await settle();
     p.press(p.byId('link-local-network-toggle'));
     p.press(p.byId('link-private-link-setup'));
     await settle();
@@ -1059,7 +1079,10 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const p = await boot(env);
     p.holds.push((call) => call.method !== 'GET');
     p.press(p.q('[data-pairing-action="open"]'));
-    const forgetRow = p.q('.client-forget');
+    p.q('details[data-client-details="group-never"]').open = true;
+    p.press(p.q(`.client-card[data-cid="${NEVER.cid}"] .sol-device-card-head`));
+    await settle();
+    const forgetRow = p.q('#network-device-detail .client-forget');
     p.press(forgetRow.querySelector('[data-forget-action="ask"]'));
     p.press(forgetRow.querySelector('[data-forget-action="confirm"]'));
     await settle();
@@ -1085,12 +1108,13 @@ module.exports = async function networkContractCases(manifestDir, copy) {
   });
 
   await test('unpair and closing the local network ask in-page: cancel does nothing, accept writes once, leaving cancels', async () => {
-    for (const target of ['[data-network-action="unpair"]', '#link-local-network-toggle']) {
+    for (const [target, route] of [
+      ['#network-device-detail [data-network-action="unpair"]', '/app/network/devices/delivered'],
+      ['#link-local-network-toggle', '/app/network/'],
+    ]) {
       const answers = journal(copy, { 'GET /app/network/api/local-network': {open: true, can_change: true, windows_asks: true} });
-      const p = await boot(env, '/app/network/', {answers});
+      const p = await boot(env, route, {answers});
       const control = p.q(target);
-      const details = control.closest('details');
-      if (details) details.open = true;
       control.focus();
       p.press(control);
       assert.ok(p.q('.convey-question') && p.writes().length === 0, 'drawn before any write');
@@ -1105,7 +1129,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
       await settle();
       assert.ok(p.writes().length === 1, 'accept authorizes one write');
       p.leave();
-      await p.arrive();
+      await p.arrive(route);
       p.press(p.q(target));
       const oldAccept = p.q('[data-question-accept]');
       assert.ok(oldAccept, 'the question is drawn on the new mount');
@@ -1120,10 +1144,9 @@ module.exports = async function networkContractCases(manifestDir, copy) {
 
   await test('a clients poll may redraw the opener while a question is up; cancel returns to its replacement', async () => {
     let clients = [DELIVERED, NEVER];
-    const p = await boot(env, '/app/network/', {answers: journal(copy, {'GET /app/network/api/clients': () => ({clients})})});
-    const selector = '.client-card[data-cid="sha256:delivered"] [data-network-action="unpair"]';
+    const p = await boot(env, '/app/network/devices/delivered', {answers: journal(copy, {'GET /app/network/api/clients': () => ({clients})})});
+    const selector = '#network-device-detail [data-network-action="unpair"]';
     const opener = p.q(selector);
-    opener.closest('details').open = true;
     opener.focus();
     p.press(opener);
     clients = clients.map(c => c.cid === DELIVERED.cid ? {...c, display_label: 'new device label'} : c);
@@ -1136,16 +1159,17 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.strictEqual(p.writes().length, 0, 'cancel never unpairs it');
   });
 
-  await test('a card\'s unpair works by a dispatched click after an in-page mount', async () => {
+  await test('a device\'s unpair works by a dispatched click after an in-page mount', async () => {
     const p = await boot(env);
     p.leave();
-    await p.arrive('/app/network/');
+    await p.arrive('/app/network/devices/delivered');
     const before = p.reads('/app/network/api/clients').length;
-    p.press(p.q('.client-card[data-cid="sha256:delivered"] [data-network-action="unpair"]'));
+    p.press(p.q('#network-device-detail [data-network-action="unpair"]'));
     answerQuestion(p);
     await settle();
     assert.ok(p.writes().filter((c) => c.method === 'DELETE').length === 1, 'one unpair');
     assert.ok(p.reads('/app/network/api/clients').length === before + 1, 'the list is read again, of its own');
+    assert.strictEqual(p.window.location.pathname, '/app/network/', 'returns to network list after unpair');
     assert.ok(p.errors.length === 0, 'no error');
   });
 
@@ -1381,7 +1405,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     }
   });
 
-  const SECOND = Object.assign({}, DELIVERED, { cid: 'sha256:second', display_label: 'pixel' });
+  const SECOND = Object.assign({}, DELIVERED, { cid: 'sha256:second', cid_short: 'second', display_label: 'pixel' });
   async function listPage(list) {
     const state = { clients: list };
     const answers = journal(copy, {
@@ -1392,36 +1416,46 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     p.state = state;
     return p;
   }
-  function openDetails(p, key) { p.q(`details[data-client-details="${key}"]`).open = true; }
+  function openUnusedFold(p) {
+    const fold = p.q('details[data-client-details="group-never"]');
+    if (fold) fold.open = true;
+  }
+  async function openDeviceDetail(p, cid) {
+    const card = p.q(`.client-card[data-cid="${cid}"]`);
+    if (card && card.closest('details')) card.closest('details').open = true;
+    p.press(p.q(`.client-card[data-cid="${cid}"] .sol-device-card-head`));
+    await settle();
+  }
 
-  await test('a card\'s "unpair" lands on the next card, else a collapsed group, else the devices heading; a failure keeps the button', async () => {
+  await test('a device\'s "unpair" returns to the list and lands on the next card, else a collapsed group, else the devices heading; a failure keeps the button', async () => {
     const runs = [
-      { list: [DELIVERED, SECOND, NEVER], gone: DELIVERED.cid, want: 'next card' },
-      { list: [DELIVERED, NEVER], gone: DELIVERED.cid, want: 'SUMMARY' },
+      { list: [DELIVERED, SECOND, NEVER], gone: DELIVERED.cid, want: 'next card', cid: SECOND.cid },
+      { list: [DELIVERED, NEVER], gone: DELIVERED.cid, want: 'remaining card', cid: NEVER.cid },
       { list: [DELIVERED], gone: DELIVERED.cid, want: 'H2#devices' },
-      { list: [SECOND, DELIVERED], gone: DELIVERED.cid, want: 'previous card' },
+      { list: [SECOND, DELIVERED], gone: DELIVERED.cid, want: 'previous card', cid: SECOND.cid },
       // The next card sits in the closed "nothing added yet" group: not shown, so the one before.
-      { list: [SECOND, DELIVERED, NEVER], gone: DELIVERED.cid, want: 'previous card' },
+      { list: [SECOND, DELIVERED, NEVER], gone: DELIVERED.cid, want: 'previous card', cid: SECOND.cid },
     ];
     for (const run of runs) {
       const p = await listPage(run.list);
-      openDetails(p, run.gone);
-      const button = p.q(`.client-card[data-cid="${run.gone}"] [data-network-action="unpair"]`);
+      await openDeviceDetail(p, run.gone);
+      const button = p.q('#network-device-detail [data-network-action="unpair"]');
       p.state.clients = run.list.filter((c) => c.cid !== run.gone);
       keyPress(p, button);
       answerQuestion(p);
       await settle();
       const active = p.doc.activeElement;
       if (run.want.endsWith('card')) {
-        assert.ok(active.classList?.contains('client-card') && active.dataset.cid === SECOND.cid, `${run.want}: focus on the card for pixel (on ${focusOn(p)} ${active.dataset?.cid || ''})`);
+        const card = active?.closest?.('.client-card');
+        assert.ok(card && card.dataset.cid === run.cid, `${run.want}: focus on the card link for ${run.cid} (on ${focusOn(p)} ${card?.dataset?.cid || ''})`);
       } else {
         assert.ok(focusOn(p) === run.want, `focus on ${run.want} (on ${focusOn(p)})`);
       }
     }
     const p = await listPage([DELIVERED, SECOND]);
     p.statuses.push([(call) => call.method === 'DELETE', 500]);
-    openDetails(p, DELIVERED.cid);
-    const button = p.q(`.client-card[data-cid="${DELIVERED.cid}"] [data-network-action="unpair"]`);
+    await openDeviceDetail(p, DELIVERED.cid);
+    const button = p.q('#network-device-detail [data-network-action="unpair"]');
     keyPress(p, button);
     answerQuestion(p);
     await settle();
@@ -1429,13 +1463,13 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.ok(p.doc.activeElement === button, `and focus stays on unpair (on ${focusOn(p)})`);
   });
 
-  await test('"forget" keeps focus while out, lands on the nearest card after, and keeps the confirm when it fails', async () => {
+  await test('"forget" keeps focus while out, lands on the nearest card after, and keeps the confirm plus exposes unpair fallback when refused (E3)', async () => {
     for (const fails of [false, true]) {
       const p = await listPage([DELIVERED, NEVER]);
-      openDetails(p, 'group-never');
-      p.press(p.q(`.client-forget[data-forget-cid="${NEVER.cid}"] [data-forget-action="ask"]`));
+      await openDeviceDetail(p, NEVER.cid);
+      p.press(p.q(`#network-device-detail .client-forget[data-forget-cid="${NEVER.cid}"] [data-forget-action="ask"]`));
       p.holds.push((call) => /\/forget$/.test(call.url));
-      const confirmBtn = p.q(`.client-forget[data-forget-cid="${NEVER.cid}"] [data-forget-action="confirm"]`);
+      const confirmBtn = p.q(`#network-device-detail .client-forget[data-forget-cid="${NEVER.cid}"] [data-forget-action="confirm"]`);
       if (!fails) p.state.clients = [DELIVERED];
       keyPress(p, confirmBtn);
       await settle();
@@ -1448,28 +1482,30 @@ module.exports = async function networkContractCases(manifestDir, copy) {
       const active = p.doc.activeElement;
       if (fails) {
         assert.ok(active === confirmBtn && !busy(confirmBtn), `a refusal keeps focus on the confirm (on ${focusOn(p)})`);
-        assert.ok(p.q(`.client-forget[data-forget-cid="${NEVER.cid}"] .client-forget-status`).hidden === false, 'with its status');
+        assert.ok(p.q(`#network-device-detail .client-forget[data-forget-cid="${NEVER.cid}"] .client-forget-status`).hidden === false, 'with its status');
+        assert.strictEqual(p.q('#network-device-detail [data-forget-fallback-unpair]').hidden, false, '409 exposes unpair fallback');
       } else {
-        assert.ok(active.classList?.contains('client-card') && active.dataset.cid === DELIVERED.cid, `focus on the nearest card (on ${focusOn(p)})`);
+        const card = active?.closest?.('.client-card');
+        assert.ok(card && card.dataset.cid === DELIVERED.cid, `focus on the nearest card (on ${focusOn(p)})`);
       }
     }
   });
 
-  await test('a clients poll that changes nothing leaves a focused card, its details and forget the same nodes', async () => {
+  await test('a clients poll that changes nothing leaves a focused card, unused fold, and detail controls the same nodes', async () => {
     const p = await listPage([DELIVERED, SECOND, NEVER]);
     const reFocus = (selector) => { const node = p.q(selector); node.focus(); return node; };
-    for (const selector of [`.client-card[data-cid="${SECOND.cid}"]`, `details[data-client-details="${SECOND.cid}"] > summary`]) {
+    for (const selector of [`.client-card[data-cid="${SECOND.cid}"] .sol-device-card-head`, 'details[data-client-details="group-never"] > summary']) {
       const before = reFocus(selector);
       p.clock.advance(30000);
       await settle();
       const after = p.q(selector);
       assert.ok(after === before && p.doc.activeElement === after, `the poll leaves ${selector} as it was (on ${focusOn(p)})`);
     }
-    openDetails(p, 'group-never');
-    const ask = reFocus(`.client-forget[data-forget-cid="${NEVER.cid}"] [data-forget-action="ask"]`);
+    await openDeviceDetail(p, NEVER.cid);
+    const ask = reFocus(`#network-device-detail .client-forget[data-forget-cid="${NEVER.cid}"] [data-forget-action="ask"]`);
     p.clock.advance(30000);
     await settle();
-    assert.ok(p.doc.activeElement === ask, `the poll leaves forget as it was (on ${focusOn(p)})`);
+    assert.ok(p.doc.activeElement === ask, `the poll leaves detail forget control as it was (on ${focusOn(p)})`);
   });
 
   // Every node under network's root, text nodes included, in order.
@@ -1543,22 +1579,23 @@ module.exports = async function networkContractCases(manifestDir, copy) {
 
   await test('a device name being typed stays the same field through a clients poll that brings nothing new', async () => {
     const p = await listPage([DELIVERED, SECOND, NEVER]);
-    openDetails(p, SECOND.cid);
-    const input = p.q(`.client-card[data-cid="${SECOND.cid}"] [data-label-action="input"]`);
+    await openDeviceDetail(p, SECOND.cid);
+    const input = p.q('#network-device-detail [data-label-action="input"]');
     input.focus();
     input.value = 'pixel 9';
     p.doc.dispatch(input, { type: 'input' });
     input.setSelectionRange?.(3, 5);
     p.clock.advance(30000);
     await settle();
-    assert.ok(p.q(`.client-card[data-cid="${SECOND.cid}"] [data-label-action="input"]`) === input, 'the same field');
+    assert.ok(p.q('#network-device-detail [data-label-action="input"]') === input, 'the same field');
     assert.ok(p.doc.activeElement === input && input.value === 'pixel 9', `with its text and focus (on ${focusOn(p)})`);
   });
 
   await test('a forget whose next list still shows the device puts focus on its card, not the page', async () => {
     const p = await listPage([DELIVERED, NEVER]);
-    openDetails(p, 'group-never');
-    const row = p.q(`.client-forget[data-forget-cid="${NEVER.cid}"]`);
+    openUnusedFold(p);
+    await openDeviceDetail(p, NEVER.cid);
+    const row = p.q(`#network-device-detail .client-forget[data-forget-cid="${NEVER.cid}"]`);
     keyPress(p, row.querySelector('[data-forget-action="ask"]'));
     await settle();
     keyPress(p, row.querySelector('[data-forget-action="confirm"]'));
@@ -1568,51 +1605,64 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.ok(card && p.doc.activeElement && p.doc.activeElement !== p.doc.body && card.contains(p.doc.activeElement), `focus is on that card (on ${focusOn(p)})`);
   });
 
-  await test('a clients poll where only the clock moved rewrites the "… ago" texts in place and replaces no node', async () => {
+  await test('a clients poll where only the clock moved (including nested source_delivery.elapsed_ms) rewrites the "… ago" texts in place and replaces no node', async () => {
     const ago = (sec) => new Date(Date.now() - sec * 1000).toISOString();
-    // A live device: it checks in again before every poll; what it last added stays where it was.
     const added = ago(300);
-    const live = (seen) => Object.assign({}, SECOND, { capture_state: 'idle', last_seen_at: ago(seen), last_accepted_ingest_at: added });
-    const p = await listPage([DELIVERED, live(50), NEVER]);
-    // The page's own wording of an age; `later` stands in for the minutes that pass between polls.
+    const live = (seen, srcElapsed) => Object.assign({}, SECOND, {
+      capture_state: 'idle',
+      last_seen_at: ago(seen),
+      last_accepted_ingest_at: added,
+      source_delivery: {
+        audio: { state: 'current', elapsed_ms: srcElapsed, last_accepted_ingest_at: added, ingest_rejection: null },
+      },
+    });
+    const p = await listPage([DELIVERED, live(50, 300000), NEVER]);
     let later = 0;
     p.window.relativeTime = (ms) => { const sec = Math.floor(ms / 1000) + later; return sec < 60 ? `${sec} seconds` : `${Math.floor(sec / 60)} minutes`; };
-    openDetails(p, SECOND.cid);
     const card = p.q(`.client-card[data-cid="${SECOND.cid}"]`);
-    const checkIn = card.querySelector('[data-check-in]');
-    const first = { checkIn: checkIn?.textContent, chip: card.querySelector('.client-status').textContent };
-    const before = pageNodes(p).filter((node) => node.nodeType === 1);
-    for (const [target, seen, minutes] of [[card, 30, 0], [card.querySelector('[data-network-action="unpair"]'), 10, 60]]) {
-      target.focus();
-      p.state.clients = [DELIVERED, live(seen), NEVER];
-      p.clock.advance(30000);
-      later = minutes;
-      await settle();
-      assert.ok(p.doc.activeElement === target, `focus stays on the same node (on ${focusOn(p)})`);
-    }
-    const after = pageNodes(p).filter((node) => node.nodeType === 1);
-    assert.ok(after.length === before.length && after.every((node, i) => node === before[i]), 'no element was replaced');
-    // What the page's own labels say now, a minute on, and not what the first draw said.
-    const row = p.state.clients[1];
-    const render = p.window.NetworkRender;
-    assert.ok(checkIn && checkIn.textContent === render.checkInLabel(row) && checkIn.textContent !== first.checkIn, `the check-in is rewritten in place (${checkIn?.textContent})`);
-    const chip = card.querySelector('.client-status').textContent;
-    assert.ok(chip === render.deliveryChipLabel(row) && chip !== first.chip, `so is the chip (${chip})`);
-    assert.ok(card.getAttribute('aria-label').includes(card.querySelector('.client-status').textContent), `and the card's name (${card.getAttribute('aria-label')})`);
+    const head = card.querySelector('.sol-device-card-head');
+    const pill = card.querySelector('[data-device-status-pill]');
+    const firstPill = pill.textContent;
+    const beforeList = pageNodes(p).filter((node) => node.nodeType === 1);
+    head.focus();
+    later = 120;
+    p.state.clients = [DELIVERED, live(30, 330000), NEVER];
+    p.clock.advance(30000);
+    await settle();
+    assert.ok(p.doc.activeElement === head, `list focus stays on the same card link (on ${focusOn(p)})`);
+    const afterList = pageNodes(p).filter((node) => node.nodeType === 1);
+    assert.ok(afterList.length === beforeList.length && afterList.every((node, i) => node === beforeList[i]), 'no list element was replaced');
+    assert.ok(pill.textContent !== firstPill, `status pill updated in place (${firstPill} -> ${pill.textContent})`);
+
+    // Same invariant inside Device Detail for [data-check-in] even as source_delivery.audio.elapsed_ms ticks
+    await openDeviceDetail(p, SECOND.cid);
+    const checkIn = p.q('#network-device-detail [data-check-in]');
+    const unpairBtn = p.q('#network-device-detail [data-network-action="unpair"]');
+    const firstCheckIn = checkIn.textContent;
+    const beforeDetail = pageNodes(p).filter((node) => node.nodeType === 1);
+    unpairBtn.focus();
+    later = 240;
+    p.state.clients = [DELIVERED, live(10, 360000), NEVER];
+    p.clock.advance(30000);
+    await settle();
+    assert.ok(p.doc.activeElement === unpairBtn, `detail focus stays on the same button (on ${focusOn(p)})`);
+    const afterDetail = pageNodes(p).filter((node) => node.nodeType === 1);
+    assert.ok(afterDetail.length === beforeDetail.length && afterDetail.every((node, i) => node === beforeDetail[i]), 'no detail element was replaced');
+    assert.ok(checkIn.textContent === p.window.NetworkRender.checkInLabel(p.state.clients[1]) && checkIn.textContent !== firstCheckIn, `check-in updated in place (${checkIn.textContent})`);
   });
 
   await test('a clients poll that changes a card draws the list again and keeps focus on that card', async () => {
     const p = await listPage([DELIVERED, SECOND, NEVER]);
-    const card = p.q(`.client-card[data-cid="${SECOND.cid}"]`);
-    card.focus();
+    const head = p.q(`.client-card[data-cid="${SECOND.cid}"] .sol-device-card-head`);
+    head.focus();
     p.state.clients = [DELIVERED, Object.assign({}, SECOND, { failing: true }), NEVER];
     p.clock.advance(30000);
     await settle();
-    const now = p.q(`.client-card[data-cid="${SECOND.cid}"]`);
-    assert.ok(now !== card && p.doc.activeElement === now, `drawn again, focus on the same card (on ${focusOn(p)})`);
+    const now = p.q(`.client-card[data-cid="${SECOND.cid}"] .sol-device-card-head`);
+    assert.ok(now !== head && p.doc.activeElement === now, `drawn again, focus on the same card link (on ${focusOn(p)})`);
   });
 
-  await test('per-source needs_attention after a sibling 200 upload groups under failing and surfaces its reason_code in delivery detail', async () => {
+  await test('per-source needs_attention surfaces attention on list card without leaking raw code, and shows reason_code inside Device Detail technical details', async () => {
     const sourceFailing = Object.assign({}, DELIVERED, {
       cid: 'sha256:multisource',
       cid_short: 'multisource',
@@ -1630,11 +1680,14 @@ module.exports = async function networkContractCases(manifestDir, copy) {
       },
     });
     const p = await listPage([sourceFailing]);
-    assert.ok(p.q('.client-group-header[data-group="failing"]'), 'grouped under failing');
     const card = p.q('.client-card[data-cid="sha256:multisource"]');
-    assert.ok(card && card.classList.contains('stale'), 'card carries stale/failing emphasis');
-    openDetails(p, 'sha256:multisource');
-    assert.ok(card.textContent.includes('obsidian_invalid'), `delivery detail shows per-source reason_code (${card.textContent})`);
+    assert.ok(card && card.classList.contains('is-attention'), 'card carries attention emphasis');
+    assert.ok(card.querySelector('[data-device-attention-pill]'), 'card displays attention pill');
+    assert.strictEqual(card.textContent.includes('obsidian_invalid'), false, 'list card hides raw reason_code');
+    await openDeviceDetail(p, 'sha256:multisource');
+    assert.strictEqual(p.q('[data-device-delivery-card]').textContent.includes('obsidian_invalid'), false, 'delivery attention card hides raw reason_code');
+    const tech = p.q('.device-detail-tech');
+    assert.ok(tech && tech.textContent.includes('obsidian_invalid'), `technical details shows per-source reason_code (${tech?.textContent})`);
   });
 
   async function dialogPage(nonce) {
@@ -2008,6 +2061,313 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.strictEqual(pm.byId('link-mode-hosted-setup').hidden, false, 'navigates to hosted turn-on disclosure');
     assert.strictEqual(pm.byId('link-hosted-setup-free').hidden, false, 'relay disclosure is visible before enabling');
     assert.strictEqual(pm.writes().filter((c) => c.url === '/app/network/private-link/enable').length, 0, 'pairing recovery does not enable before owner sees disclosure');
+  });
+
+  await test('SolDeviceCard.resolveDeviceBySlug fails closed on short, non-hex, unknown, or ambiguous prefixes and resolves unique >=6-hex prefixes', async () => {
+    const p = makePage(env);
+    const dc = p.window.SolDeviceCard;
+    const list = [
+      { cid: 'sha256:abcdef1111111111000000000000000000000000000000000000000000000001' },
+      { cid: 'sha256:abcdef2222222222000000000000000000000000000000000000000000000002' },
+    ];
+    assert.strictEqual(dc.resolveDeviceBySlug(list, ''), null);
+    assert.strictEqual(dc.resolveDeviceBySlug(list, 'abcde'), null, '<6 chars fails closed');
+    assert.strictEqual(dc.resolveDeviceBySlug(list, 'zzzzzz'), null, 'non-hex fails closed');
+    assert.strictEqual(dc.resolveDeviceBySlug(list, 'abcdef'), null, 'ambiguous 6-hex prefix fails closed');
+    assert.strictEqual(dc.resolveDeviceBySlug(list, '999999'), null, 'unknown hex fails closed');
+    assert.strictEqual(dc.resolveDeviceBySlug(list, 'abcdef1111111111'), list[0], 'unique 16-hex prefix resolves');
+    assert.strictEqual(dc.resolveDeviceBySlug(list, 'abcdef2'), list[1], 'unique 7-hex prefix resolves');
+    assert.strictEqual(dc.resolveDeviceBySlug(list, list[0].cid), list[0], 'full sha256 cid resolves');
+  });
+
+  await test('Network list layout puts mark -> devices -> reach by default, removes fake .link-app-onoff switch (E1), and auto-promotes reach when offline or 0 devices', async () => {
+    const p = await boot(env);
+    assert.strictEqual(p.q('.link-app-onoff'), null, 'fake .link-app-onoff toggle is gone (E1)');
+    const flow = p.byId('network-sections-flow');
+    assert.strictEqual(flow.children[0].id, 'network-devices-section', 'healthy paired state puts devices before reach');
+    assert.strictEqual(flow.children[1].id, 'link-reach-selector', 'reach selector follows devices');
+    assert.strictEqual(p.byId('link-reach-jump').hidden, false, 'connection settings jump shown when reach is below');
+
+    const emptyAnswers = journal(copy, { 'GET /app/network/api/clients': { clients: [] } });
+    const emptyPage = await boot(env, '/app/network/', { answers: emptyAnswers });
+    assert.strictEqual(emptyPage.byId('network-sections-flow').children[0].id, 'link-reach-selector', '0 paired devices auto-promotes reach above devices');
+
+    const offlineAnswers = journal(copy, {
+      'GET /app/network/api/status': { posture: 'direct', reachability: 'offline', device_addresses: [], vpn: null, home_address: '', home_candidates: [] },
+    });
+    const offlinePage = await boot(env, '/app/network/', { answers: offlineAnswers });
+    assert.strictEqual(offlinePage.byId('network-sections-flow').children[0].id, 'link-reach-selector', 'offline state auto-promotes reach above devices');
+  });
+
+  await test('Network <-> Device Detail navigates in-place without re-fetching /api/state, restores via popstate, and degrades /api/push/paired-alerts cleanly', async () => {
+    const cidHex = 'sha256:aaaa111122223333444455556666777788889999aaaabbbbccccddddeeeeffff';
+    const device = Object.assign({}, DELIVERED, {
+      cid: cidHex,
+      cid_short: 'aaaa111122223333',
+      display_label: 'Studio Mac',
+      disambiguated_label: 'Studio Mac',
+      security_advisory: { version: '2.0.100', fixed_in: '2.0.116', notes: 'https://solstone.app/releases/2.0.116' },
+    });
+    const answers = journal(copy, {
+      'GET /app/network/api/clients': { clients: [device, NEVER] },
+      'GET /api/push/paired-alerts': { items: [{ cid_short: 'aaaa111122223333', label: 'Studio Mac', paused: false, handle: 'h1' }] },
+    });
+    const p = await boot(env, '/app/network/', { answers });
+    assert.strictEqual(p.reads('/app/network/api/state').length, 1);
+    assert.strictEqual(p.reads('/api/push/paired-alerts').length, 0, 'paired-alerts not read on list view');
+
+    p.press(p.q(`.client-card[data-cid="${cidHex}"] .sol-device-card-head`));
+    await settle();
+    assert.strictEqual(p.window.location.pathname, '/app/network/devices/aaaa111122223333');
+    assert.strictEqual(p.reads('/app/network/api/state').length, 1, 'no /api/state re-fetch on in-place nav');
+    assert.strictEqual(p.byId('network-list-shell').hidden, true);
+    assert.strictEqual(p.byId('network-device-detail').hidden, false);
+    assert.strictEqual(p.byId('network-device-detail').getAttribute('data-device-detail-ready'), 'true');
+    assert.ok(p.q('[data-device-security-card]'), 'security advisory card shown on Device Detail');
+    assert.ok(p.q('[data-device-alerts-row]'), 'matched alerts row rendered from /api/push/paired-alerts');
+    assert.strictEqual(p.loads.length, 0, 'in-place click does not trigger full page navigation');
+
+    p.window.history.back();
+    await settle();
+    assert.strictEqual(p.window.location.pathname, '/app/network/');
+    assert.strictEqual(p.byId('network-list-shell').hidden, false);
+    assert.strictEqual(p.byId('network-device-detail').hidden, true);
+
+    // Unknown slug renders calm not-found state without error
+    const missing = await boot(env, '/app/network/devices/deadbeefdeadbeef', { answers });
+    assert.ok(missing.q('[data-device-not-found="true"]'), 'unknown slug renders calm not-found state');
+    assert.strictEqual(missing.byId('network-device-detail').getAttribute('data-device-detail-ready'), 'true');
+
+    // /api/push/paired-alerts 503 (injected BEFORE mount) degrades cleanly: fetched once, omits alerts row, no crash
+    const errPage = makePage(env, '/app/network/devices/aaaa111122223333', {
+      answers: journal(copy, { 'GET /app/network/api/clients': { clients: [device] } }),
+    });
+    errPage.statuses.push([(call) => call.url.startsWith('/api/push/paired-alerts'), 503]);
+    errPage.loadScript();
+    errPage.place();
+    await errPage.mount();
+    await settle();
+    assert.strictEqual(errPage.reads('/api/push/paired-alerts').length, 1, 'paired-alerts was actually fetched');
+    assert.strictEqual(errPage.q('[data-device-alerts-row]'), null, '503 paired-alerts omits alerts row gracefully');
+    assert.strictEqual(errPage.errors.length, 0);
+
+    // Negative can_forget gating + G3-306 details contract:
+    // can_forget: false -> unpair only, no .client-forget; details has last added, last check-in, .client-stat-note, zero <dt title=>
+    assert.strictEqual(errPage.q('#network-device-detail .client-forget'), null, 'can_forget: false omits forget');
+    assert.ok(errPage.q('#network-device-detail [data-network-action="unpair"]'), 'can_forget: false renders unpair');
+    const detailText = errPage.byId('network-device-detail').textContent;
+    assert.ok(detailText.includes('last added') && detailText.includes('last check-in'), 'G3-306 labels present on Device Detail');
+    assert.ok(errPage.q('#network-device-detail .client-stat-note'), 'G3-306 check-in explanation sits in .client-stat-note');
+    assert.strictEqual(errPage.byId('network-device-detail').querySelectorAll('dt[title]').length, 0, 'G3-306 uses zero <dt title=>');
+
+    // can_forget: true -> .client-forget present, fallback unpair starts hidden
+    const forgetPage = await boot(env, '/app/network/devices/never');
+    assert.ok(forgetPage.q('#network-device-detail .client-forget'), 'can_forget: true renders forget');
+    assert.strictEqual(forgetPage.q('#network-device-detail [data-forget-fallback-unpair]').hidden, true, 'can_forget: true hides unpair fallback initially');
+  });
+
+  await test('access notice ?highlight={occ} replaces into Device Detail for still-paired device with one visible highlight, or stays on list if removed', async () => {
+    const occ = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    const cidHex = 'sha256:bbbb111122223333444455556666777788889999aaaabbbbccccddddeeeeffff';
+    const device = Object.assign({}, DELIVERED, { cid: cidHex, cid_short: 'bbbb111122223333', disambiguated_label: 'Phone (bbbb11)' });
+    const pairedAnswers = journal(copy, {
+      'GET /app/network/api/clients': { clients: [device] },
+      [`GET /app/network/api/access-highlight/${occ}`]: { card: cidHex, cid_short: 'bbbb111122223333', label: 'Phone (bbbb11)' },
+    });
+    const p = await boot(env, `/app/network/?highlight=${occ}`, { answers: pairedAnswers });
+    assert.strictEqual(p.window.location.pathname, '/app/network/devices/bbbb111122223333');
+    assert.strictEqual(p.window.location.search, `?highlight=${occ}`);
+    assert.strictEqual(p.byId('network-list-shell').hidden, true);
+    assert.strictEqual(p.byId('network-device-detail').hidden, false);
+    const highlighted = p.doc.querySelectorAll(`[data-notice-highlight="${occ}"]`);
+    assert.strictEqual(highlighted.length, 1, 'exactly one highlighted node across the entire view');
+    assert.ok(p.byId('network-device-detail').contains(highlighted[0]), 'highlight node lives inside Device Detail');
+    assert.strictEqual(p.window.SolNotice.isNodeVisible(highlighted[0]), true, 'highlight banner is visible');
+    assert.ok(highlighted[0].textContent.includes('Phone (bbbb11)'), 'banner uses canonical disambiguated label');
+
+    const removedAnswers = journal(copy, {
+      'GET /app/network/api/clients': { clients: [DELIVERED] },
+      [`GET /app/network/api/access-highlight/${occ}`]: { banner: 'removed', label: 'Old Tablet' },
+    });
+    const rem = await boot(env, `/app/network/?highlight=${occ}`, { answers: removedAnswers });
+    assert.strictEqual(rem.window.location.pathname, '/app/network/', 'removed device stays on list view');
+    assert.strictEqual(rem.byId('network-list-shell').hidden, false);
+    const remHighlighted = rem.doc.querySelectorAll(`[data-notice-highlight="${occ}"]`);
+    assert.strictEqual(remHighlighted.length, 1);
+    assert.ok(remHighlighted[0].textContent.includes('Old Tablet'));
+
+    // Regression: navigating back to /app/network/ or unpairing after landing via ?highlight={occ}
+    // must NOT be hijacked back to the highlighted device on subsequent polls or post-unpair reload.
+    let clientsState = [device, DELIVERED];
+    const navAnswers = journal(copy, {
+      'GET /app/network/api/clients': () => ({ clients: clientsState }),
+      [`GET /app/network/api/access-highlight/${occ}`]: { card: cidHex, cid_short: 'bbbb111122223333', label: 'Phone (bbbb11)' },
+    });
+    const navP = await boot(env, `/app/network/?highlight=${occ}`, { answers: navAnswers });
+    assert.strictEqual(navP.window.location.pathname, '/app/network/devices/bbbb111122223333');
+    navP.press(navP.q('#network-device-detail [data-device-back="true"]'));
+    await settle();
+    assert.strictEqual(navP.window.location.pathname, '/app/network/', 'back link leaves Device Detail');
+    assert.strictEqual(navP.byId('network-list-shell').hidden, false);
+    clientsState = [device, Object.assign({}, DELIVERED, { failing: true })];
+    navP.clock.advance(30000);
+    await settle();
+    assert.strictEqual(navP.window.location.pathname, '/app/network/', '30s structural poll does not hijack owner back to highlighted device');
+    assert.strictEqual(navP.byId('network-list-shell').hidden, false);
+
+    // Unpairing the highlighted device returns cleanly to /app/network/ without hijacking back to not-found detail.
+    let unpairClients = [device, DELIVERED];
+    const unpairAnswers = journal(copy, {
+      'GET /app/network/api/clients': () => ({ clients: unpairClients }),
+      [`GET /app/network/api/access-highlight/${occ}`]: { card: cidHex, cid_short: 'bbbb111122223333', label: 'Phone (bbbb11)' },
+    });
+    const upP = await boot(env, `/app/network/?highlight=${occ}`, { answers: unpairAnswers });
+    assert.strictEqual(upP.window.location.pathname, '/app/network/devices/bbbb111122223333');
+    unpairClients = [DELIVERED];
+    upP.press(upP.q('#network-device-detail [data-network-action="unpair"]'));
+    answerQuestion(upP);
+    await settle();
+    assert.strictEqual(upP.window.location.pathname, '/app/network/', 'unpairing highlighted device returns to list');
+    assert.strictEqual(upP.byId('network-list-shell').hidden, false, 'list stays visible after unpairing highlighted device');
+    assert.strictEqual(upP.byId('network-device-detail').hidden, true, 'detail stays hidden after unpairing highlighted device');
+
+    // Cold-loading /app/network/devices/{slug} when GET /app/network/api/clients returns 503 renders an error with retry and recovers.
+    let failFirst = true;
+    const coldPage = makePage(env, '/app/network/devices/delivered', {
+      answers: journal(copy, { 'GET /app/network/api/clients': () => ({ clients: [DELIVERED] }) }),
+    });
+    coldPage.statuses.push([(call) => call.url.startsWith('/app/network/api/clients') && failFirst, 503]);
+    coldPage.loadScript();
+    coldPage.place();
+    await coldPage.mount();
+    await settle();
+    assert.strictEqual(coldPage.byId('network-device-detail').hidden, false);
+    const retryBtn = coldPage.byId('device-detail-body').querySelector('.surface-state--error .surface-state-retry');
+    assert.ok(retryBtn, 'cold-load 503 renders visible error with retry inside #device-detail-body');
+    failFirst = false;
+    coldPage.press(retryBtn);
+    await settle();
+    assert.ok(coldPage.byId('device-detail-body').querySelector('.device-detail-title'), 'retry recovers into Device Detail');
+    assert.strictEqual(coldPage.byId('network-device-detail').getAttribute('data-device-detail-ready'), 'true');
+  });
+
+  await test('bundled code cleanups E3, E5, E6, E7, E9 behave cleanly', async () => {
+    // E5: unpair preserves server removalunknown error verbatim
+    const p5 = await boot(env, '/app/network/devices/delivered', {
+      answers: journal(copy, {
+        'DELETE /app/network/api/clients/sha256%3Adelivered': { error: 'removalunknown: relay did not confirm revocation' },
+      }),
+    });
+    p5.statuses.push([(call) => call.method === 'DELETE', 503]);
+    p5.press(p5.q('#network-device-detail [data-network-action="unpair"]'));
+    answerQuestion(p5);
+    await settle();
+    assert.strictEqual(p5.shown[0], 'removalunknown: relay did not confirm revocation', 'E5 preserves server error verbatim');
+
+    // E3: 503 on forget exposes unpair fallback alongside server detail
+    const p3 = await boot(env, '/app/network/devices/never', {
+      answers: journal(copy, { 'POST /app/network/api/devices/sha256%3Anever/forget': { detail: 'journal busy' } }),
+    });
+    p3.statuses.push([(call) => /\/forget$/.test(call.url), 503]);
+    const forgetRow = p3.q('#network-device-detail .client-forget');
+    p3.press(forgetRow.querySelector('[data-forget-action="ask"]'));
+    p3.press(forgetRow.querySelector('[data-forget-action="confirm"]'));
+    await settle();
+    assert.strictEqual(p3.q('#network-device-detail [data-forget-fallback-unpair]').hidden, false, 'E3 503 exposes unpair fallback');
+
+    // E7: radiogroup arrow keys switch reach mode and createClientLabels resets dirty when reverting to saved value
+    const p7 = await boot(env);
+    p7.byId('link-seg-byo').focus();
+    p7.doc.dispatch(p7.byId('link-seg-byo'), { type: 'keydown', key: 'ArrowRight' });
+    await settle();
+    assert.strictEqual(p7.byId('link-seg-hosted').getAttribute('aria-checked'), 'true', 'E7 ArrowRight selects hosted');
+    const labels = p7.window.NetworkRender.createClientLabels({
+      request: async (_cid, label) => ({
+        protocol_version: 1,
+        revision: 2,
+        owner_label: label,
+        display_label: label || 'suze',
+        reported: null,
+        updated_at: '2026-12-20T00:00:00Z',
+      }),
+      changed: () => {},
+    });
+    labels.receive([Object.assign({}, DELIVERED, { owner_label: 'desk', disambiguated_label: 'desk (delive)', description_revision: 1 })]);
+    labels.input(DELIVERED.cid, 'desk 2');
+    assert.strictEqual(labels.editor(DELIVERED.cid).dirty, true);
+    labels.input(DELIVERED.cid, 'desk');
+    assert.strictEqual(labels.editor(DELIVERED.cid).dirty, false, 'E7 reverting draft resets dirty');
+    labels.input(DELIVERED.cid, 'Studio Pro');
+    await labels.save(DELIVERED.cid);
+    assert.strictEqual(labels.editor(DELIVERED.cid).row.disambiguated_label, null, 'save clears stale disambiguated_label immediately');
+    assert.strictEqual(p7.window.SolDeviceCard.canonicalLabel(labels.editor(DELIVERED.cid).row), 'Studio Pro', 'canonicalLabel reflects renamed label immediately');
+
+    // E9: clock-skewed device uses server capture_elapsed_ms rather than local Date.now() - last_accepted_ingest_at
+    const skewed = Object.assign({}, DELIVERED, {
+      cid: 'sha256:skewed',
+      capture_state: 'idle',
+      clock_skew: true,
+      capture_elapsed_ms: 180000,
+      last_accepted_ingest_at: '2020-01-01T00:00:00Z',
+    });
+    assert.strictEqual(p7.window.SolDeviceCard.effectiveCaptureElapsedMs(skewed, Date.now()), 180000, 'E9 respects server capture_elapsed_ms');
+    const skewedNoElapsed = Object.assign({}, skewed, { capture_elapsed_ms: null });
+    assert.strictEqual(p7.window.SolDeviceCard.effectiveCaptureElapsedMs(skewedNoElapsed, Date.now()), null, 'E9 fails safe without server elapsed when clock_skew is true');
+
+    // Flagged Device Detail highlights app version row with inline security pill + target version,
+    // and Enter-key rename redraws Security Advisory card body + colliding (cid6) title while restoring input focus.
+    let currentOwnerLabel = null;
+    let currentDisambiguated = 'Studio Box';
+    const flaggedClient = () => Object.assign({}, DELIVERED, {
+      cid: 'sha256:aaaa111122223333',
+      cid_short: 'aaaa111122223333',
+      owner_label: currentOwnerLabel,
+      display_label: currentOwnerLabel || 'Studio Box',
+      disambiguated_label: currentDisambiguated,
+      description_revision: currentOwnerLabel ? 2 : 1,
+      reported: { name: 'Studio Box', platform: 'linux', device_type: 'desktop', app_id: 'solstone-linux', app_version: '2.0.38' },
+      security_advisory: { version: '2.0.38', fixed_in: '2.0.75', notes: 'https://solstone.app/security/linux' },
+    });
+    const peerClient = Object.assign({}, NEVER, {
+      cid: 'sha256:bbbb222233334444',
+      cid_short: 'bbbb222233334444',
+      display_label: 'Desk',
+      disambiguated_label: 'Desk (bbbb22)',
+    });
+    const pSec = await boot(env, '/app/network/devices/aaaa111122223333', {
+      answers: journal(copy, {
+        'GET /app/network/api/clients': () => ({ clients: [flaggedClient(), peerClient] }),
+        'PATCH /app/network/api/clients/sha256%3Aaaaa111122223333/label': () => {
+          currentOwnerLabel = 'Desk';
+          currentDisambiguated = 'Desk (aaaa11)';
+          return {
+            protocol_version: 1,
+            revision: 2,
+            owner_label: 'Desk',
+            display_label: 'Desk',
+            reported: flaggedClient().reported,
+            updated_at: '2026-12-20T00:00:00Z',
+          };
+        },
+      }),
+    });
+    const verRow = pSec.q('#network-device-detail .device-detail-fact-row.is-security');
+    assert.ok(verRow, 'flagged Device Detail highlights app version fact row');
+    assert.ok(verRow.querySelector('.device-detail-version-outdated'), 'outdated version value highlighted');
+    assert.ok(verRow.querySelector('.sol-device-pill.sol-device-pill--danger.is-security'), 'inline danger-wash security update pill rendered in app version row');
+    assert.ok(verRow.textContent.includes('2.0.75'), 'target fixed version shown in app version row');
+    const nameInput = pSec.q('#network-device-detail [data-label-action="input"]');
+    nameInput.focus();
+    nameInput.value = 'Desk';
+    pSec.doc.dispatch(nameInput, { type: 'input' });
+    pSec.doc.dispatch(nameInput.closest('form'), { type: 'submit' });
+    await settle();
+    assert.strictEqual(pSec.q('#network-device-detail .device-detail-title').textContent, 'Desk (aaaa11)', 'Enter-key rename updates colliding (cid6) title');
+    assert.ok(
+      pSec.q('#network-device-detail .device-detail-card--danger').textContent.includes('Desk (aaaa11)'),
+      'Enter-key rename updates Security Advisory card body',
+    );
+    assert.strictEqual(pSec.doc.activeElement?.dataset?.labelAction, 'input', 'input focus preserved after Enter-key rename redraw');
   });
 
   return cases;

@@ -158,6 +158,42 @@ where
     RaiseMemory::Fresh { id }
 }
 
+/// Retarget an already-active episode in notification history without sending
+/// a new push or disturbing read state. Used when an active notice's canonical
+/// destination improves across an upgrade (e.g. `/app/home/` -> `/app/network/devices/{cid}`).
+pub(crate) fn update_active_episode_target(
+    journal: &Path,
+    key: &str,
+    target: &str,
+    now: OffsetDateTime,
+) -> bool {
+    let Ok(mut locked) = lock_history(journal) else {
+        return false;
+    };
+    let Some(id) = locked.store.episodes.get(key).cloned() else {
+        return false;
+    };
+    let Some(item) = locked
+        .store
+        .items
+        .iter_mut()
+        .find(|item| item.id == id && item.state == "active")
+    else {
+        return false;
+    };
+    if item.target.as_deref() == Some(target) {
+        return false;
+    }
+    item.target = Some(target.to_owned());
+    item.revision = item.revision.saturating_add(1);
+    note(&mut locked.store, &id, "upsert", false, now);
+    if persist(&mut locked, now).is_err() {
+        return false;
+    }
+    finish(locked);
+    true
+}
+
 pub(crate) struct ClearMemory {
     pub recovery: Option<NoticeText>,
     pub recovery_id: Option<String>,

@@ -97,6 +97,12 @@ pub fn clear(
     clear_with_transport(journal, portal, key, text, now, &UreqRelay::default())
 }
 
+/// Retarget an already-active episode's destination in notification history
+/// without re-pushing. Returns `true` when an active item's target changed.
+pub fn update_active_target(journal: &Path, key: &str, target: &str, now: OffsetDateTime) -> bool {
+    crate::history::update_active_episode_target(journal, key, target, now)
+}
+
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 /// End a removed device's notice without delivery. A failed clear must be
 /// retried, including when only the history row survives a previous attempt.

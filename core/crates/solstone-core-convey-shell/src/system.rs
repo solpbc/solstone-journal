@@ -171,6 +171,7 @@ fn refresh_update_listing() -> bool {
 /// The status body every platform answers with; only how the version is
 /// worked out differs between them.
 fn status_body(
+    journal_root: &std::path::Path,
     version: Value,
     capture: Value,
     rev: Option<String>,
@@ -179,6 +180,7 @@ fn status_body(
     folder_photos_enabled: bool,
     #[cfg(feature = "tiles-dev")] tile_revisions: (Option<String>, Option<String>),
 ) -> Value {
+    let _ = journal_root;
     let mut capabilities: Vec<&'static str> = CAPABILITIES.to_vec();
     if photos_library_enabled {
         capabilities.extend([
@@ -211,7 +213,7 @@ fn status_body(
     }
     // What the security advisory check last found, on a desktop journal.
     #[cfg(feature = "host")]
-    if let Some(security) = crate::security_advisory::status() {
+    if let Some(security) = crate::security_advisory::status(journal_root) {
         body["security"] = security;
     }
     body
@@ -264,6 +266,7 @@ pub async fn status(
     });
     let photos_library = solstone_core_photos_library::photos_library_enabled(&journal_root);
     let folder_photos = solstone_core_photos_library::folder_photos_enabled(&journal_root);
+    let status_journal = journal_root.clone();
     // A read-only journal served at a fixed clock judges its devices there.
     let context = HomeContext::new(journal_root, fixed_now.unwrap_or_else(Timestamp::now));
     let capture = get_capture_health(&context);
@@ -304,6 +307,7 @@ pub async fn status(
         .await
         .unwrap_or_else(|_| json!({"current": env!("CARGO_PKG_VERSION")}));
         return Json(status_body(
+            &status_journal,
             version,
             json!(capture),
             rev,
@@ -319,6 +323,7 @@ pub async fn status(
     #[cfg(not(target_os = "linux"))]
     {
         return Json(status_body(
+            &status_journal,
             json!({
                 "current": env!("CARGO_PKG_VERSION"),
                 "latest": env!("CARGO_PKG_VERSION"),
@@ -974,6 +979,7 @@ mod tests {
                 checked_at_ms: Some(1_700_000_000_000),
             };
             let body = status_body(
+                std::path::Path::new("/nonexistent"),
                 version.clone(),
                 capture.clone(),
                 Some("1".into()),
@@ -1004,6 +1010,7 @@ mod tests {
                     .any(|value| value == "photos_library_mac")
             );
             let enabled_body = status_body(
+                std::path::Path::new("/nonexistent"),
                 version.clone(),
                 capture.clone(),
                 Some("1".into()),

@@ -759,7 +759,7 @@ test('source rejection stays visible through sibling success and clears only wit
     assert.strictEqual(rows.length, 1);
     assert.ok(rows[0].querySelector('.registered-client-detail').textContent.includes('audio'));
     assert.ok(rows[0].querySelector('.registered-client-tech').textContent.includes('synthetic-rejection'));
-    assert.strictEqual(rows[0].querySelector('a').getAttribute('href'), '/app/network/#devices');
+    assert.strictEqual(rows[0].querySelector('a').getAttribute('href'), '/app/network/devices/phone');
   }
   await env.load([device('phone', { audio: rejection(), location: { state: 'current', elapsed_ms: 0 } })]);
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_DEVICE_FAILING');
@@ -1031,7 +1031,11 @@ test('live sources tolerate unloaded names and keep equal labels as separate dev
     ['opaque', { cid: 'one', lastSeen: Date.now() }],
     ['other', { cid: 'two', lastSeen: Date.now() }],
   ]) };
-  vm.runInContext(sourceBlock(loadHealthSource(), 'function updateClients(', 'const sinceDay ='), context);
+  vm.runInContext(
+    sourceBlock(loadHealthSource(), 'function deviceDetailHref(', 'function registeredClientDisambiguator(')
+    + sourceBlock(loadHealthSource(), 'function updateClients(', 'const sinceDay ='),
+    context,
+  );
   context.window.JournalFormat.installStreamLabels({ status: 'complete', labels: { opaque: 'LABEL-TWO' } });
   vm.runInContext('updateClients()', context);
   assert.strictEqual(context.elements.clientsGrid.children.length, 2);
@@ -4120,4 +4124,57 @@ test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /a
   await vm.runInContext('loadOcrPackHealth()', env.context);
   assert.strictEqual(host.hidden, true);
   assert.strictEqual(env.doc.activeElement, title, 'hiding #ocrPackHealthStatus rescues focus to #brain .card-title');
+});
+
+test('security advisory device (including no_capture) drives real glance attention verdict and #registeredClientsCard row with Device Detail link', async () => {
+  const env = createDeviceEnvironment();
+  const cid1 = 'sha256:aaaa111122223333444455556666777788889999aaaabbbbccccddddeeeeffff';
+  const cid2 = 'sha256:bbbb22223333444455556666777788889999aaaabbbbccccddddeeeeffff1111';
+  const flaggedOne = {
+    ...device(cid1),
+    cid_short: 'aaaa111122223333',
+    disambiguated_label: 'studio (aaaa11)',
+    capture_state: 'no_capture',
+    security_advisory: { version: '2.0.38', fixed_in: '2.0.75', notes: 'https://solstone.app/security/linux' },
+  };
+  await env.load([flaggedOne]);
+
+  // Exercise the real glance pipeline: HEALTH_GLANCE_MESSAGES + GLANCE_ATTENTION_KEYS + formatGlanceSentence + renderGlanceVerdict.
+  const healthSource = loadHealthSource();
+  env.elements.healthGlance = env.doc.createElement('div');
+  env.elements.healthGlanceSentence = env.doc.createElement('p');
+  vm.runInContext(
+    sourceBlock(healthSource, 'function formatGlanceSentence(', 'function updateStatusSummary('),
+    env.context,
+  );
+  const selection = env.verdict();
+  assert.strictEqual(selection.key, 'HEALTH_GLANCE_DEVICE_SECURITY');
+  assert.strictEqual(selection.vars.device, 'studio (aaaa11)');
+  assert.strictEqual(selection.action.href, '/app/network/devices/aaaa111122223333');
+  vm.runInContext('renderGlanceVerdict(selectGlanceSentence(state, Date.now()))', env.context);
+  assert.strictEqual(env.elements.healthGlance.classList.contains('glance-attention'), true, 'security advisory sets .glance-attention');
+  const expectedGlance = env.context.window.JournalI18n.render('journal.window.health.glance.device.security', [['device', 'studio (aaaa11)']]);
+  assert.strictEqual(env.elements.healthGlanceSentence._textContent, expectedGlance);
+  assert.strictEqual(env.elements.healthGlanceSentence.querySelector('a').getAttribute('href'), '/app/network/devices/aaaa111122223333');
+
+  const rows = env.doc.querySelectorAll('.registered-client-row');
+  assert.strictEqual(rows.length, 1, 'no_capture device with security_advisory is included in #registeredClientsCard');
+  assert.strictEqual(rows[0].querySelector('.registered-client-name').getAttribute('href'), '/app/network/devices/aaaa111122223333');
+  assert.strictEqual(rows[0].querySelector('.registered-clients-manage').getAttribute('href'), '/app/network/devices/aaaa111122223333');
+  assert.ok(rows[0].textContent.includes(env.context.window.JournalI18n.render('journal.window.devices.security.update.needed')));
+  assert.ok(rows[0].textContent.includes('2.0.38'));
+
+  // Two flagged devices produce plural verdict pointing to #registeredClientsCard.
+  const flaggedTwo = {
+    ...device(cid2),
+    cid_short: 'bbbb222233334444',
+    disambiguated_label: 'studio (bbbb22)',
+    capture_state: 'offline',
+    security_advisory: { version: '2.0.38', fixed_in: '2.0.75', notes: 'https://solstone.app/security/linux' },
+  };
+  await env.load([flaggedOne, flaggedTwo]);
+  const multi = env.verdict();
+  assert.strictEqual(multi.key, 'HEALTH_GLANCE_DEVICES_SECURITY');
+  assert.strictEqual(multi.vars.count, 2);
+  assert.strictEqual(multi.action.href, '#registeredClientsCard');
 });

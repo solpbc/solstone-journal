@@ -1,0 +1,21 @@
+{
+  "description": "Accessible label for a clickable device card or chip opening Device Detail.",
+  "context": "Journal window, Network, Sources, and Today device links.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bed4ec8e6d2584c43398aaa02638e5c474a273eb7afa9c0b85f336c7e637af1a",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

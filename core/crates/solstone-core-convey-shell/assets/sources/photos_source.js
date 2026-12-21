@@ -65,10 +65,14 @@
     const seen = new Set();
     const out = [];
     devices.forEach((d) => {
-      const name = d && typeof d.name === 'string' ? d.name.trim() : '';
-      if (name && !seen.has(name)) {
-        seen.add(name);
-        out.push(name);
+      const preferred = d && typeof d.disambiguated_label === 'string' && d.disambiguated_label.trim()
+        ? d.disambiguated_label.trim()
+        : (d && typeof d.name === 'string' ? d.name.trim() : '');
+      if (!preferred) return;
+      const key = d && typeof d.cid === 'string' && d.cid.trim() ? 'cid:' + d.cid.trim() : 'name:' + preferred;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(preferred);
       }
     });
     return out;

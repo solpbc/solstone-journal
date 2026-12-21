@@ -31,6 +31,7 @@ pub use episodes::{
 };
 pub(crate) use episodes::{
     RaiseMemory, WeeklyEnsure, ensure_weekly, remember_clear, remember_raise,
+    update_active_episode_target,
 };
 #[cfg(test)]
 use routes::{WriteOp, WriteRequest, WriteResult, apply_write};

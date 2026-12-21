@@ -67,12 +67,14 @@ pub use acceptor::{
     DEVICE_DOOR_AUTHORIZATION_REFRESH_INTERVAL, build_device_door_acceptor,
     serve_device_door_connection,
 };
-#[cfg(feature = "host")]
-pub use client_description::current_display_label;
 pub use client_description::{
     ClientDescriptionResponse, JournalIdentityMeta, PatchClientLabelRequest,
-    PutSelfDescriptionRequest, ReportedDescription, StoredClientDescription, sanitize_reported,
-    sanitize_string,
+    PutSelfDescriptionRequest, ReportedDescription, StoredClientDescription, cid_short_6,
+    cid_short_16, cid_short_prefix, sanitize_reported, sanitize_string,
+};
+#[cfg(feature = "host")]
+pub use client_description::{
+    current_display_label, disambiguated_labels, raw_disambiguated_labels,
 };
 #[cfg(feature = "host")]
 pub use client_description_store::{

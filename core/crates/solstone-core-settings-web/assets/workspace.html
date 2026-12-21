@@ -3055,6 +3055,9 @@ button:focus:not(:focus-visible) {
 .settings-about-block { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; user-select: text; }
 .settings-about-device { border-top: 1px solid var(--hairline); padding: 12px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .settings-about-device > p, .settings-about-device > pre { flex: 0 0 100%; margin: 0 0 4px; }
+.settings-about-device a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--hairline-2); text-underline-offset: 3px; }
+.settings-about-device a:hover { color: var(--orange-text-aa); text-decoration-color: currentColor; }
+.settings-about-device a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
 
 /* Removal history: read-only list of the journal's deletion record */
 .removals-block { margin-top: 2em; padding-top: 0.5em; border-top: 1px solid var(--hairline); }
@@ -3535,8 +3538,6 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
       </optgroup>
       <optgroup label="{{journal.window.settings.group.label.ai}}">
         <option value="transcription">{{journal.window.settings.option.label.transcription}}</option>
-      </optgroup>
-      <optgroup label="{{journal.window.settings.group.label.devices}}">
         <option value="vision">{{journal.window.settings.option.label.vision}}</option>
       </optgroup>
       <optgroup label="{{journal.window.settings.group.label.data}}">
@@ -3571,9 +3572,6 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
     <div class="settings-nav-group">
       <div class="settings-nav-label">{{journal.window.settings.visible.text.ai}}</div>
       <button class="settings-nav-item" data-section="transcription" id="tab-transcription" role="tab" aria-selected="false" aria-controls="section-transcription" tabindex="-1">{{journal.window.settings.button.label.transcription}}</button>
-    </div>
-    <div class="settings-nav-group">
-      <div class="settings-nav-label">{{journal.window.settings.visible.text.devices}}</div>
       <button class="settings-nav-item" data-section="vision" id="tab-vision" role="tab" aria-selected="false" aria-controls="section-vision" tabindex="-1">{{journal.window.settings.button.label.vision}}</button>
     </div>
     <div class="settings-nav-group">
@@ -5253,7 +5251,25 @@ async function loadAbout() {
         const wrapper = document.createElement('div');
         wrapper.className = 'settings-about-device';
         const label = document.createElement('p');
-        label.textContent = row?.display_label || '';
+        const deviceName = (typeof row?.disambiguated_label === 'string' && row.disambiguated_label.trim())
+          || (typeof row?.display_label === 'string' && row.display_label.trim())
+          || window.JournalI18n.render('journal.window.health.status.an.unnamed.device');
+        const cidShort = String(row?.cid_short || row?.cid || '').trim().replace(/^sha256:/i, '').slice(0, 16).toLowerCase();
+        if (cidShort) {
+          const link = document.createElement('a');
+          link.href = '/app/network/devices/' + encodeURIComponent(cidShort);
+          link.textContent = deviceName;
+          label.appendChild(link);
+        } else {
+          label.textContent = deviceName;
+        }
+        if (row?.security_advisory && typeof row.security_advisory.fixed_in === 'string' && row.security_advisory.fixed_in.trim()) {
+          const pill = document.createElement('span');
+          pill.className = 'sol-device-pill sol-device-pill--danger';
+          pill.style.marginLeft = '8px';
+          pill.textContent = window.JournalI18n.render('journal.window.devices.security.update.needed');
+          label.appendChild(pill);
+        }
         const text = document.createElement('pre');
         text.className = 'settings-about-block';
         text.textContent = facts || window.JournalI18n.render('journal.window.settings.visible.text.this.device.hasn.t.reported.versions');
@@ -5335,7 +5351,16 @@ function renderPairedAlertDevices(container, payload) {
   payload.items.forEach((item) => {
     const row = doc.createElement('li');
     const name = doc.createElement('p');
-    name.textContent = item && typeof item.label === 'string' ? item.label : '';
+    const itemLabel = item && typeof item.label === 'string' ? item.label : '';
+    const itemSlug = item && typeof item.cid_short === 'string' ? item.cid_short.trim().toLowerCase() : '';
+    if (itemSlug && /^[0-9a-f]{6,64}$/.test(itemSlug)) {
+      const devLink = doc.createElement('a');
+      devLink.setAttribute('href', '/app/network/devices/' + encodeURIComponent(itemSlug));
+      devLink.textContent = itemLabel;
+      name.appendChild(devLink);
+    } else {
+      name.textContent = itemLabel;
+    }
     row.appendChild(name);
     if (item && item.this_device === true) {
       const mark = doc.createElement('p');

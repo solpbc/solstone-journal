@@ -1,0 +1,16 @@
+{
+  "description": "Status text indicating the device is registered for alerts on this journal.",
+  "context": "Journal window, Device Detail alerts fact row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a870845e6b02f7ea2716f2f97038bed52196d9a731326443c4a105c8246f2fa7",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

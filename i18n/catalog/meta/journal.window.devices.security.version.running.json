@@ -1,0 +1,25 @@
+{
+  "description": "Version upgrade line showing installed version and minimum fixed version.",
+  "context": "Journal window, shared device card and Device Detail version row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "installed",
+      "type": "string"
+    },
+    {
+      "name": "fixed_in",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8b024d43f0d7ce4062c32622fecbfd67d9f4593807f55fac20d74b42c96bd9b1",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
