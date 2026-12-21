@@ -1464,8 +1464,10 @@ mod full_tests {
     use crate::byo_dns::{DnsVerdict, DnsVerdictCode};
     use crate::unix::{self, ByoSocketBlocker};
 
-    // These fixtures deliberately replace process-wide DNS, registrar, and
-    // clock inputs. Keep their complete lifetimes separate under parallel CI.
+    // These fixtures deliberately replace process-wide DNS and registrar
+    // inputs. Keep their complete lifetimes separate under parallel CI. The
+    // clock is shared with other modules' tests, so it moves only under
+    // `lock_test_clock`, whose guard also resets it.
     use crate::byo_dns::BYO_TEST_SERIAL;
 
     struct TestOverridesGuard;
@@ -1477,7 +1479,6 @@ mod full_tests {
             if let Ok(mut g) = crate::owner_web::TEST_REGISTRAR.write() {
                 *g = None;
             }
-            crate::tls::set_test_now_override(None);
         }
     }
 
@@ -2242,8 +2243,9 @@ mod windows_full_tests {
     use super::*;
     use crate::byo_dns::{DnsVerdict, DnsVerdictCode};
 
-    // The ingress port and the DNS, registrar and clock fixtures are
-    // process-wide. Keep each test's whole lifetime separate.
+    // The ingress port and the DNS and registrar fixtures are process-wide.
+    // Keep each test's whole lifetime separate. The clock moves only under
+    // `lock_test_clock`, whose guard also resets it.
     use crate::byo_dns::BYO_TEST_SERIAL;
     const HOST: &str = "mcp.example.com";
     const ACCOUNT_URI: &str = "https://acme-v02.api.letsencrypt.org/acme/acct/12345";
@@ -2254,7 +2256,6 @@ mod windows_full_tests {
             if let Ok(mut g) = crate::byo_dns::TEST_VERDICT_OVERRIDE.write() {
                 *g = None;
             }
-            crate::tls::set_test_now_override(None);
         }
     }
 

@@ -89,7 +89,7 @@ struct ActiveOrdinaryCertificate {
 }
 
 #[cfg(test)]
-pub static TEST_NOW_OVERRIDE: std::sync::RwLock<Option<time::OffsetDateTime>> =
+static TEST_NOW_OVERRIDE: std::sync::RwLock<Option<time::OffsetDateTime>> =
     std::sync::RwLock::new(None);
 
 #[cfg(test)]
@@ -114,8 +114,18 @@ pub(crate) fn lock_test_clock(timestamp: Option<i64>) -> TestClockGuard {
     TestClockGuard { _guard: guard }
 }
 
+/// Moves the process-wide test clock. Tests in this crate run in parallel, so
+/// only the holder of [`lock_test_clock`]'s guard may write it: a write from
+/// anywhere else lands in whichever test holds the lock at that moment.
 #[cfg(test)]
 pub(crate) fn set_test_now_override(timestamp: Option<i64>) {
+    assert!(
+        matches!(
+            TEST_CLOCK_LOCK.try_lock(),
+            Err(std::sync::TryLockError::WouldBlock)
+        ),
+        "the test clock was moved without holding lock_test_clock"
+    );
     if let Ok(mut guard) = TEST_NOW_OVERRIDE.write() {
         *guard = timestamp.and_then(|ts| time::OffsetDateTime::from_unix_timestamp(ts).ok());
     }

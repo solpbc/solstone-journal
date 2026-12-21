@@ -65,7 +65,6 @@ impl Drop for OverridesResetGuard {
         BYO_TEST_SEAM
             .ingress_dial_connected
             .store(0, Ordering::SeqCst);
-        crate::tls::set_test_now_override(None);
     }
 }
 
@@ -490,6 +489,8 @@ exec /bin/rm "$@"
 async fn test_outside_check() {
     let _serial = BYO_TEST_SERIAL.lock().await;
     let _guard = OverridesResetGuard;
+    // This test moves the shared clock below; hold it for the whole test.
+    let _clock = crate::tls::lock_test_clock(None);
 
     let (dir, root_jr) = create_test_journal();
     let root = dir.path().to_path_buf();
@@ -1801,6 +1802,8 @@ impl rustls::client::danger::ServerCertVerifier for NoCertVerifier {
 async fn test_hostile_server() {
     let _serial = BYO_TEST_SERIAL.lock().await;
     let _guard = OverridesResetGuard;
+    // This test moves the shared clock below; hold it for the whole test.
+    let _clock = crate::tls::lock_test_clock(None);
 
     let (dir, root_jr) = create_test_journal();
     let root = dir.path().to_path_buf();
