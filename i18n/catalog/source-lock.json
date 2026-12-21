@@ -612005,6 +612005,13 @@
       ]
     },
     {
+      "id": "journal.window.sources.email.choose.estimate.gloss2",
+      "source": "c690e6a9f776595dbbdecb82f14746b709e968a9ea6890138c6fe6444f7bb683",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.choose.estimate.gloss2.before",
       "source": "5fbc787463805bc39214b4e88b6450d1f01f041492d96d58ae6eaec9549b2158",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -643811,6 +643818,13 @@
       ]
     },
     {
+      "id": "journal.window.sources.folders.photos.estimate.gloss.two",
+      "source": "ed4a2776f39cb42eb4addb1049740440ad79fa98a855f1c4c7048550e05b1b6d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.folders.photos.estimate.gloss.two.after",
       "source": "702615945d6b893b4f162d2b87d06ec623ce99e0e6733e84e4a9a727850b45bb",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -657941,6 +657955,13 @@
       "locales": []
     },
     {
+      "id": "journal.window.sources.lunchmoney.estimate.gloss.plain",
+      "source": "cd43c4f63b5c91712cb11486360c75cda0cda5cc1d2ed5fe7e23c5022edf075d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.lunchmoney.estimate.span",
       "source": "21af6d2917b8e3dfc92c01da75317e009f7726ace2d380b2ac59532887f5ded9",
       "contract": "0ffb6ad77835d5739fdd60b9d0fb0b594f1ed312ea374878d41113d238f1cb0d",
@@ -663272,6 +663293,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.sources.photos.estimate.gloss2",
+      "source": "ed4a2776f39cb42eb4addb1049740440ad79fa98a855f1c4c7048550e05b1b6d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.sources.photos.estimate.gloss2.after",

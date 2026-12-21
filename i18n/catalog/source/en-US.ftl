@@ -26464,6 +26464,8 @@ journal.window.sources.email.choose.estimate.gloss1 = messages sent close togeth
 
 journal.window.sources.email.choose.estimate.gloss2.before = older mail is processed newest first, behind today's activity. you can pause or resume it any time on
 
+journal.window.sources.email.choose.estimate.gloss2 = older mail is processed newest first, behind today's activity. you can pause or resume it any time on status.
+
 journal.window.sources.email.choose.estimate.gloss2.link = status
 
 journal.window.sources.email.choose.confirm = { $quantity ->
@@ -27082,6 +27084,8 @@ journal.window.sources.photos.estimate.zero.thoughts = 0 thoughts to catch up
 journal.window.sources.photos.estimate.gloss1 = each photo is described once so you can search it.
 
 journal.window.sources.photos.estimate.gloss2.before = older days are processed newest first, behind recent days. you can pause or resume older history any time on
+
+journal.window.sources.photos.estimate.gloss2 = older days are processed newest first, behind recent days. you can pause or resume older history any time on status.
 
 journal.window.sources.photos.estimate.gloss2.link = status
 
@@ -30076,6 +30080,8 @@ journal.window.sources.folders.photos.estimate.gloss.one = each photo is describ
 
 journal.window.sources.folders.photos.estimate.gloss.two.before = older days are processed newest first, behind recent days. you can pause or resume older history any time on
 
+journal.window.sources.folders.photos.estimate.gloss.two = older days are processed newest first, behind recent days. you can pause or resume older history any time on status.
+
 journal.window.sources.folders.photos.estimate.gloss.two.link = status
 
 journal.window.sources.folders.photos.estimate.gloss.two.after = .
@@ -32635,6 +32641,8 @@ journal.window.sources.lunchmoney.estimate.approx = rough estimate based on a sa
 journal.window.sources.lunchmoney.estimate.unknown = this budget is large enough that your journal couldn't estimate this choice from a sample. you can still start syncing, and your journal will bring in history newest first.
 
 journal.window.sources.lunchmoney.estimate.gloss = older transactions are processed newest first, behind today's activity. you can pause or resume older history any time on
+
+journal.window.sources.lunchmoney.estimate.gloss.plain = older transactions are processed newest first, behind today's activity. you can pause or resume older history any time on status.
 
 journal.window.sources.lunchmoney.syncing = bringing in transactions...
 

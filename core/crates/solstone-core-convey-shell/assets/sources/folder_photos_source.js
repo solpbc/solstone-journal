@@ -802,6 +802,7 @@
 
       let units;
       let segSubText;
+      const photosN = isNone ? 0 : (isDelta ? Number(est.delta_photos || 0) : Number(est.photos || 0));
       if (isNone) {
         units = [
           t('journal.window.sources.folders.photos.estimate.zero.photos'),
@@ -810,7 +811,6 @@
         ];
         segSubText = t('journal.window.sources.folders.photos.estimate.zero.segments');
       } else {
-        const photosN = isDelta ? Number(est.delta_photos || 0) : Number(est.photos || 0);
         const segsN = isDelta ? Number(est.delta_segments || 0) : Number(est.segments || 0);
         const daysN = isDelta ? Number(est.delta_days || 0) : Number(est.days || 0);
         const thoughtsN = isDelta ? Number(est.delta_thoughts || 0) : Number(est.thoughts || 0);
@@ -845,11 +845,9 @@
         glossNodes.push(frame.text(doc, 'span', null, t('journal.window.sources.folders.photos.widen.estimate.gloss')));
       } else {
         glossNodes.push(frame.text(doc, 'span', null, t('journal.window.sources.folders.photos.estimate.gloss.one')));
-        const line2 = frame.el(doc, 'span', null);
-        line2.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.folders.photos.estimate.gloss.two.before') + ' '));
-        line2.appendChild(frame.link(doc, 'ss-inline-link', t('journal.window.sources.folders.photos.estimate.gloss.two.link'), HEALTH_HREF));
-        line2.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.folders.photos.estimate.gloss.two.after')));
-        glossNodes.push(line2);
+        if (!isNone && photosN > 0) {
+          glossNodes.push(frame.text(doc, 'span', null, t('journal.window.sources.folders.photos.estimate.gloss.two')));
+        }
       }
 
       const band = frame.renderEstimateBand(doc, {

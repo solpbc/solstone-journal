@@ -1,0 +1,16 @@
+{
+  "description": "Plain-text gloss sentence under the photos estimate band on the uncommitted choose screen (no navigation link).",
+  "context": "Journal window, /app/sources/photos estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ed4a2776f39cb42eb4addb1049740440ad79fa98a855f1c4c7048550e05b1b6d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

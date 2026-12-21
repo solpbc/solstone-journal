@@ -675,8 +675,11 @@
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
     gap: 4px 16px;
+  }
+  [data-files-breakdown] .ss-reason-list {
+    grid-template-columns: 1fr;
   }
   .ss-reason-list li {
     display: flex;
@@ -687,6 +690,7 @@
     font-variant-numeric: tabular-nums;
     min-width: 0;
   }
+  .ss-reason-list li > span,
   .ss-reason-list code {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -2269,7 +2273,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
   .sources-discovery-device .sources-discovery-card-top {
     flex-direction: column;
@@ -2282,6 +2286,7 @@
     font-size: 0.96rem;
     color: var(--ink);
     min-width: 0;
+    overflow-wrap: break-word;
   }
   .sources-discovery-chip {
     flex-shrink: 0;
@@ -2394,9 +2399,9 @@
   flex: none;
 }
 
-.ha-panel {display:grid; gap:var(--space-3,12px); min-width:0; overflow-wrap:anywhere; margin-block:1rem; padding-block:1rem; border-top:1px solid var(--border);}
+.ha-panel {display:grid; gap:var(--space-3,12px); min-width:0; overflow-wrap:anywhere; margin-block:1rem; padding-block:1rem; border-top:1px solid var(--hairline);}
 .ha-panel > * {min-width:0; margin:0}
-.ha-panel input:not([type=checkbox]), .ha-panel select {display:block; box-sizing:border-box; width:100%; max-width:100%; margin-top:.4rem; padding:.65rem; font:inherit; background:var(--bg); color:inherit; border:1px solid var(--border); border-radius:.5rem}
+.ha-panel input:not([type=checkbox]), .ha-panel select {display:block; box-sizing:border-box; width:100%; max-width:100%; margin-top:.4rem; padding:.65rem; font:inherit; background:var(--paper); color:inherit; border:1px solid var(--hairline-2); border-radius:.5rem}
 .ha-panel .ss-act-row {flex-wrap:wrap}
 .ha-panel a {overflow-wrap:anywhere}
 /* Bluesky and Atmosphere detail view (/app/sources/bluesky) */

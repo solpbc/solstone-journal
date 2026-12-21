@@ -106,20 +106,24 @@
         const key = attentionCopyKey(attentionCode);
         if (key) message(body, key);
       }
-      if (status.has_app && !editApp) {
-        button(body, t('journal.window.settings.button.label.change'), () => load(null, true));
-      }
       if (status.connected && !editApp) {
+        const actions = frame.el(doc, 'div', 'ss-act-row');
+        body.appendChild(actions);
+        if (status.has_app) {
+          button(actions, t('journal.window.settings.button.label.change'), () => load(null, true));
+        }
         signInButtons(
-          body,
+          actions,
           t('journal.window.settings.plaud.action.sign.in.again'),
           (manual) => signIn(null, manual),
           attentionCode === 'auth',
         );
-        button(body, t('journal.window.sources.selective.action.disconnect'), () => {
+        button(actions, t('journal.window.sources.selective.action.disconnect'), () => {
           body.replaceChildren(frame.text(doc, 'p', 'ss-note', copy('disconnect')));
-          button(body, t('journal.window.sources.selective.action.cancel'), () => load());
-          const confirm = button(body, t('journal.window.sources.selective.action.disconnect'), async () => {
+          const confirmActions = frame.el(doc, 'div', 'ss-act-row');
+          body.appendChild(confirmActions);
+          button(confirmActions, t('journal.window.sources.selective.action.cancel'), () => load());
+          const confirm = button(confirmActions, t('journal.window.sources.selective.action.disconnect'), async () => {
             confirm.disabled = true;
             try {
               await request('', 'DELETE');
@@ -130,6 +134,11 @@
           });
         });
         return;
+      }
+      if (status.has_app && !editApp) {
+        const editRow = frame.el(doc, 'div', 'ss-act-row');
+        body.appendChild(editRow);
+        button(editRow, t('journal.window.settings.button.label.change'), () => load(null, true));
       }
       const panel = frame.el(doc, 'div', 'ss-form-panel');
       body.appendChild(panel);

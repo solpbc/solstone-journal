@@ -163,17 +163,27 @@ module.exports = async function lunchMoneyCases(dir) {
     await timers.flushNext(h.settle); // terminal state
     if (mode === 'zero') {
       assert.ok(h.root.querySelector('.ss-est-zero'), 'zero-work line rendered');
+      assert.strictEqual(h.root.querySelector('a[href="/app/health/"]'), null, 'zero review has no trap status link');
+      assert.strictEqual(
+        h.root.textContent.includes(h.t('journal.window.sources.lunchmoney.estimate.gloss.plain')),
+        false,
+        'zero review omits older-history pause gloss',
+      );
       h.root.querySelector('[data-lm-back="true"]').click();
       await h.settle();
       assert.strictEqual(h.root.querySelector('input[value="manual.7"]').checked, true);
     } else if (mode === 'approx') {
       assert.strictEqual(h.root.querySelectorAll('.ss-est-unit').length, 3, '3-unit estimate band');
+      assert.strictEqual(h.root.querySelector('a[href="/app/health/"]'), null, 'approx review has no trap status link');
+      assert.ok(h.root.textContent.includes(h.t('journal.window.sources.lunchmoney.estimate.gloss.plain')), 'approx review renders plain-text pause gloss');
       assert.ok(h.root.querySelector('[data-lm-approx="true"]'), 'approximate qualifier rendered');
       assert.ok(h.root.querySelector('[data-lm-span="true"]'), 'date span rendered');
       h.root.querySelector('[data-lm-back="true"]').click();
       await h.settle();
     } else if (mode === 'unknown') {
       assert.ok(h.root.querySelector('.ss-est-zero'), 'unknown sample notice rendered');
+      assert.strictEqual(h.root.querySelector('a[href="/app/health/"]'), null, 'unknown review has no trap status link');
+      assert.ok(h.root.textContent.includes(h.t('journal.window.sources.lunchmoney.estimate.gloss.plain')), 'unknown review renders plain-text pause gloss');
       assert.strictEqual(h.root.querySelector('[data-lm-approx="true"]'), null, 'approx qualifier hidden when unknown');
       h.root.querySelector('[data-lm-back="true"]').click();
       await h.settle();
@@ -181,6 +191,8 @@ module.exports = async function lunchMoneyCases(dir) {
       assert.ok(h.root.querySelector('[role="alert"]').textContent.includes(h.t('journal.window.sources.lunchmoney.error.timeout')));
     } else if (mode === 'exact') {
       assert.strictEqual(h.root.querySelectorAll('.ss-est-unit').length, 3, 'exact 3-unit estimate band');
+      assert.strictEqual(h.root.querySelector('a[href="/app/health/"]'), null, 'exact review has no trap status link');
+      assert.ok(h.root.textContent.includes(h.t('journal.window.sources.lunchmoney.estimate.gloss.plain')), 'exact review renders plain-text pause gloss');
       assert.ok(h.root.textContent.includes(h.t('journal.window.import.bulk.paused')));
       assert.ok(!h.root.textContent.includes('Cedar Savings'));
     }

@@ -26381,6 +26381,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e636f6e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e657374696d6174652e676c6f737331 = les messages envoyés peu de temps l’un après l’autre partagent un même segment.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e657374696d6174652e676c6f737332 = older mail is processed newest first, behind today's activity. you can pause or resume it any time on status.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e657374696d6174652e676c6f7373322e6265666f7265 = les anciens e-mails sont traités du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre ce traitement en pause ou le reprendre à tout moment dans
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e657374696d6174652e676c6f7373322e6c696e6b = l’état du journal
@@ -27503,6 +27505,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e6f6e65 = chaque photo est décrite une fois pour que tu puisses la retrouver. les originaux restent dans ton dossier.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f = older days are processed newest first, behind recent days. you can pause or resume older history any time on status.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6166746572 = .
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6265666f7265 = les jours anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre en pause ou reprendre leur traitement à tout moment dans
@@ -28060,6 +28064,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174652e676c6f7373 = older transactions are processed newest first, behind today's activity. you can pause or resume older history any time on
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174652e676c6f73732e706c61696e = older transactions are processed newest first, behind today's activity. you can pause or resume older history any time on status.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c756e63686d6f6e65792e657374696d6174652e7370616e = { $i18nCategory ->
     [one] 1 transaction ({ $oldest } to { $newest })
    *[other] { $count } transactions ({ $oldest } to { $newest })
@@ -28288,6 +28294,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6572726f722e6163746
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6572726f722e6c6f6164 = impossible de charger ce contenu.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e657374696d6174652e676c6f737331 = chaque photo est décrite une fois pour que tu puisses la retrouver.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e657374696d6174652e676c6f737332 = older days are processed newest first, behind recent days. you can pause or resume older history any time on status.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e657374696d6174652e676c6f7373322e6166746572 = .
 

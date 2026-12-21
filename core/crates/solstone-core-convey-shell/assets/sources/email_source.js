@@ -2544,11 +2544,10 @@
         : Number((preview && preview.selected_messages) || 0);
       const isZero = noTypes || effectiveCount === 0 || (!isWiden && state.selectedRange === 'none');
 
-      const gloss1 = frame.text(doc, 'span', null, t('journal.window.sources.email.choose.estimate.gloss1'));
-      const gloss2 = frame.el(doc, 'span', null);
-      gloss2.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.choose.estimate.gloss2.before') + ' '));
-      gloss2.appendChild(frame.link(doc, 'ss-inline-link', t('journal.window.sources.email.choose.estimate.gloss2.link'), HEALTH_HREF));
-      gloss2.appendChild(frame.text(doc, 'span', null, '.'));
+      const glossNodes = [frame.text(doc, 'span', null, t('journal.window.sources.email.choose.estimate.gloss1'))];
+      if (!isZero) {
+        glossNodes.push(frame.text(doc, 'span', null, t('journal.window.sources.email.choose.estimate.gloss2')));
+      }
 
       const units = isWiden
         ? [
@@ -2569,7 +2568,7 @@
         isZero,
         zeroLine: t('journal.window.sources.email.choose.estimate.zero'),
         units,
-        glossNodes: [gloss1, gloss2],
+        glossNodes,
       }));
 
       renderFileEstimate(body, files);

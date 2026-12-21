@@ -1,0 +1,16 @@
+{
+  "description": "Plain-text gloss sentence under the email estimate band on uncommitted choose and widen screens (no navigation link).",
+  "context": "Journal window, /app/sources/email estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c690e6a9f776595dbbdecb82f14746b709e968a9ea6890138c6fe6444f7bb683",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

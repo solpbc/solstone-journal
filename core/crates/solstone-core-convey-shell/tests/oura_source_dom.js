@@ -65,12 +65,14 @@ module.exports = async function ouraSourceCases(manifestDir) {
     await h.settle();
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'on');
     assert.strictEqual(h.root.querySelector('.ss-notice.err'), null);
+    assert.notStrictEqual(h.root.querySelector('.ss-act-row'), null, 'connected Oura actions sit inside .ss-act-row');
 
     const discBtn = h.root.querySelectorAll('button').find(
       (b) => b.textContent === h.t('journal.window.sources.selective.action.disconnect'),
     );
     discBtn.click();
     await h.settle();
+    assert.notStrictEqual(h.root.querySelector('.ss-act-row'), null, 'disconnect confirmation actions sit inside .ss-act-row');
     const confirmBtn = h.root.querySelectorAll('button').find(
       (b) => b.textContent === h.t('journal.window.sources.selective.action.disconnect'),
     );

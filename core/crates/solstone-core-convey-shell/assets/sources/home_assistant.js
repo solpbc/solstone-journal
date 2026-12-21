@@ -40,9 +40,12 @@
       return parent.appendChild(make('p', 'ss-helper-note', t(key)));
     }
     function problem(parent, code) {
-      parent.querySelector('[role="alert"]')?.remove();
+      const host = (parent && typeof parent.closest === 'function' && parent.closest('.ha-panel'))
+        || (parent && parent.className && String(parent.className).includes('ss-act-row') && parent.parentNode)
+        || parent;
+      host.querySelector('[role="alert"]')?.remove();
       const text = t(errors.has(code) ? 'error.' + code : 'unavailable');
-      parent.appendChild(make('p', 'ss-field-err', text, { role: 'alert' }));
+      host.appendChild(make('p', 'ss-field-err', text, { role: 'alert' }));
     }
     function button(parent, key, action, primary = false) {
       const btn = make('button', primary ? 'ss-btn pri' : 'ss-btn', t(key), { type: 'button' });

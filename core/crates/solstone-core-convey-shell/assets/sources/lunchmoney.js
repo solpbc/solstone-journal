@@ -392,11 +392,9 @@
       if (summary.approximate && !summary.unknown) {
         nodes.push(make('span', null, t('estimate.approx'), { 'data-lm-approx': 'true' }));
       }
-      const p = frame.el(doc, 'p', 'ss-helper-note');
-      p.appendChild(make('span', null, t('estimate.gloss') + ' '));
-      p.appendChild(frame.link(doc, 'ss-inline-link', msg('sources.email.choose.estimate.gloss2.link'), HEALTH_HREF));
-      p.appendChild(make('span', null, '.'));
-      nodes.push(p);
+      if (summary.unknown || summary.segments > 0) {
+        nodes.push(make('p', 'ss-helper-note', t('estimate.gloss.plain')));
+      }
       return nodes;
     }
 
@@ -530,14 +528,14 @@
       const row = actions(body);
       const params = { id: b.id };
       if (!b.paused) {
-        const { btn } = button(row, msg('sources.email.steady.action.check'), () => manage('sync', params), true, 'button', { 'data-lm-check': String(b.id) });
+        const { btn } = button(row, msg('sources.email.steady.action.check'), () => manage('sync', params), true, 'button', { 'data-lm-check': String(b.id) }, body);
         if (b.syncing) {
           btn.disabled = true;
           btn.setAttribute('disabled', 'disabled');
         }
       }
       const toggle = b.paused ? 'resume' : 'pause';
-      button(row, msg('sources.photos.action.' + toggle), () => manage(toggle, params));
+      button(row, msg('sources.photos.action.' + toggle), () => manage(toggle, params), false, 'button', null, body);
       plainButton(row, msg('sources.syncs.action.reconnect'), () => {
         clearSyncTimer();
         setup(panel('ready_to_set_up'), true, b.id);
@@ -550,7 +548,7 @@
         confirmation.appendChild(make('h2', null, b.name));
         note(confirmation, t('remove'));
         const controls = actions(confirmation);
-        button(controls, action('disconnect'), () => manage('disconnect', params), true);
+        button(controls, action('disconnect'), () => manage('disconnect', params), true, 'button', null, confirmation);
         cancelToList(controls);
       }, false, { 'data-lm-disconnect': String(b.id) });
     }
