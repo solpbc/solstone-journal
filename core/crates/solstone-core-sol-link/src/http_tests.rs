@@ -869,7 +869,17 @@ struct FakeSetupHost {
     thinking_bytes: std::sync::Mutex<Option<Option<u64>>>,
     /// How many downloads had started when each thinking check was asked for.
     brain_refreshes: std::sync::Mutex<Vec<usize>>,
+    /// Every worker call panics, which reaches the route as a failed join.
+    panics: bool,
 }
+
+impl FakeSetupHost {
+    fn panic_if_asked(&self) {
+        assert!(!self.panics, "{RAW_WORKER_PANIC}");
+    }
+}
+
+const RAW_WORKER_PANIC: &str = "raw worker panic";
 
 impl SetupHost for FakeSetupHost {
     fn refresh_brain(&self, _journal_root: &Path) {
@@ -878,6 +888,7 @@ impl SetupHost for FakeSetupHost {
     }
 
     fn start_local(&self, journal_root: &Path) -> Result<(), String> {
+        self.panic_if_asked();
         self.start_calls
             .lock()
             .unwrap()
@@ -889,6 +900,7 @@ impl SetupHost for FakeSetupHost {
     }
 
     fn cancel_local(&self, journal_root: &Path, attempt_id: &str) -> Result<(), String> {
+        self.panic_if_asked();
         self.cancel_calls
             .lock()
             .unwrap()
@@ -897,6 +909,7 @@ impl SetupHost for FakeSetupHost {
     }
 
     fn retry_speech(&self, journal_root: &Path) -> Result<(), SetupRetryError> {
+        self.panic_if_asked();
         self.retry_speech_calls
             .lock()
             .unwrap()
@@ -911,6 +924,7 @@ impl SetupHost for FakeSetupHost {
         &self,
         _journal_root: &Path,
     ) -> Result<SetupDownloads, SetupProgressError> {
+        self.panic_if_asked();
         if let Some(err) = self.project_error.lock().unwrap().as_ref() {
             return Err(err.clone());
         }
@@ -1591,6 +1605,100 @@ async fn old_finalize_lane_redirects_and_choice_storage() {
     assert_eq!(res_local.status(), StatusCode::OK);
 }
 
+/// The reply says what failed in the catalog's words, with nothing from the error underneath.
+fn assert_catalog_detail(reply: &Value, reason_code: &str, id: &str) {
+    assert_eq!(reply["reason_code"], reason_code);
+    assert_eq!(
+        reply["detail"],
+        solstone_core_convey_http::window_catalog::text("en-US", id)
+    );
+}
+
+#[tokio::test]
+async fn a_failed_setup_worker_answers_in_catalog_words() {
+    const INTERNAL: &str = "journal.setup.refusal.internal.server.error";
+    const NOT_STARTED: &str = "journal.setup.refusal.thinking.download.could.not.start";
+    let action = |body: Value| (Method::POST, "/init/api/action", Some(body));
+    let cases = [
+        (
+            (Method::GET, "/init/api/state", None),
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "spawn_blocking_failed",
+            INTERNAL,
+        ),
+        (
+            action(json!({"action":"save_thinking", "choice":"local"})),
+            StatusCode::SERVICE_UNAVAILABLE,
+            "start_failed",
+            NOT_STARTED,
+        ),
+        (
+            action(json!({"action":"start_thinking_download"})),
+            StatusCode::SERVICE_UNAVAILABLE,
+            "start_failed",
+            NOT_STARTED,
+        ),
+        (
+            action(json!({"action":"cancel_thinking_download", "attempt_id":"a1"})),
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "cancel_failed",
+            INTERNAL,
+        ),
+        (
+            action(json!({"action":"retry_speech_download"})),
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "retry_failed",
+            "journal.window.health.visible.text.retry.failed",
+        ),
+        (
+            (
+                Method::POST,
+                "/init/finalize",
+                Some(json!({"lane":"local", "name":"Ada"})),
+            ),
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "start_failed",
+            NOT_STARTED,
+        ),
+    ];
+    for ((method, uri, body), status, reason_code, id) in cases {
+        let temporary = committed_journal();
+        crate::http::setup_probe_test::capability_admitted(temporary.path(), "ok", true);
+        if body
+            .as_ref()
+            .is_some_and(|body| body["action"] == "start_thinking_download")
+        {
+            let saved = request_with_host(
+                temporary.path(),
+                Arc::new(FakeSetupHost::default()),
+                AccessBasis::Localhost,
+                Method::POST,
+                uri,
+                Some(json!({"action":"save_thinking", "choice":"local"})),
+            )
+            .await;
+            assert_eq!(saved.status(), StatusCode::OK);
+        }
+        let host = Arc::new(FakeSetupHost {
+            panics: true,
+            ..Default::default()
+        });
+        let response = request_with_host(
+            temporary.path(),
+            host,
+            AccessBasis::Localhost,
+            method,
+            uri,
+            body,
+        )
+        .await;
+        assert_eq!(response.status(), status, "{uri} {reason_code}");
+        let reply = response_json(response).await;
+        assert!(!reply.to_string().contains(RAW_WORKER_PANIC), "{reply}");
+        assert_catalog_detail(&reply, reason_code, id);
+    }
+}
+
 #[tokio::test]
 async fn finalize_principal_failure_does_not_skip_local_start_and_can_retry() {
     let temporary = committed_journal();
@@ -1609,6 +1717,11 @@ async fn finalize_principal_failure_does_not_skip_local_start_and_can_retry() {
     )
     .await;
     assert_eq!(failed.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_catalog_detail(
+        &response_json(failed).await,
+        "owner_identity_failed",
+        "journal.setup.refusal.owner.identity.failed",
+    );
     assert_eq!(host.start_calls.lock().unwrap().len(), 1);
 
     fs::remove_file(entities).unwrap();

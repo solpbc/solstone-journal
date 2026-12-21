@@ -721,10 +721,11 @@ async fn build_setup_state(
             .into_response());
         }
         Err(err) => {
+            log::warn!("setup downloads worker failed: {err}");
             return Err(error_envelope(
                 "spawn_blocking_failed",
                 text(locale, "journal.setup.refusal.internal.server.error"),
-                err.to_string(),
+                text(locale, "journal.setup.refusal.internal.server.error"),
                 StatusCode::INTERNAL_SERVER_ERROR,
             )
             .into_response());
@@ -1619,13 +1620,17 @@ async fn init_action(
                         .into_response();
                     }
                     Err(error) => {
+                        log::warn!("setup thinking start worker failed: {error}");
                         return error_envelope(
                             "start_failed",
                             text(
                                 locale,
                                 "journal.setup.refusal.thinking.download.could.not.start",
                             ),
-                            error.to_string(),
+                            text(
+                                locale,
+                                "journal.setup.refusal.thinking.download.could.not.start",
+                            ),
                             StatusCode::SERVICE_UNAVAILABLE,
                         )
                         .into_response();
@@ -1708,13 +1713,17 @@ async fn init_action(
                     .into_response();
                 }
                 Err(error) => {
+                    log::warn!("setup thinking start worker failed: {error}");
                     return error_envelope(
                         "start_failed",
                         text(
                             locale,
                             "journal.setup.refusal.thinking.download.could.not.start",
                         ),
-                        error.to_string(),
+                        text(
+                            locale,
+                            "journal.setup.refusal.thinking.download.could.not.start",
+                        ),
                         StatusCode::SERVICE_UNAVAILABLE,
                     )
                     .into_response();
@@ -1750,10 +1759,11 @@ async fn init_action(
                     .into_response();
                 }
                 Err(err) => {
+                    log::warn!("setup thinking cancel worker failed: {err}");
                     return error_envelope(
                         "cancel_failed",
                         text(locale, "journal.setup.refusal.internal.server.error"),
-                        err.to_string(),
+                        text(locale, "journal.setup.refusal.internal.server.error"),
                         StatusCode::INTERNAL_SERVER_ERROR,
                     )
                     .into_response();
@@ -1778,10 +1788,11 @@ async fn init_action(
                     return error_envelope(err.code, message, detail, status).into_response();
                 }
                 Err(err) => {
+                    log::warn!("setup speech retry worker failed: {err}");
                     return error_envelope(
                         "retry_failed",
                         text(locale, "journal.window.health.visible.text.retry.failed"),
-                        err.to_string(),
+                        text(locale, "journal.window.health.visible.text.retry.failed"),
                         StatusCode::INTERNAL_SERVER_ERROR,
                     )
                     .into_response();
@@ -1922,11 +1933,7 @@ async fn init_action(
                 &previous_emails,
             ) {
                 log::warn!("setup owner identity failed: {error}");
-                let detail = if locale == ENGLISH {
-                    error
-                } else {
-                    text(locale, "journal.setup.refusal.owner.identity.failed")
-                };
+                let detail = text(locale, "journal.setup.refusal.owner.identity.failed");
                 return error_envelope(
                     "owner_identity_failed",
                     text(locale, "journal.setup.refusal.internal.server.error"),
@@ -2218,16 +2225,12 @@ async fn init_finalize(
         let start_res =
             tokio::task::spawn_blocking(move || host.start_local_for_locale(&journal, locale))
                 .await;
-        if let Err(err) = start_res {
+        if let Err(err) = &start_res {
             log::warn!("setup local thinking start worker failed: {err}");
-            let detail = if locale == ENGLISH {
-                err.to_string()
-            } else {
-                text(
-                    locale,
-                    "journal.setup.refusal.thinking.download.could.not.start",
-                )
-            };
+            let detail = text(
+                locale,
+                "journal.setup.refusal.thinking.download.could.not.start",
+            );
             return error_envelope(
                 "start_failed",
                 text(locale, "journal.setup.refusal.internal.server.error"),
@@ -2235,6 +2238,10 @@ async fn init_finalize(
                 StatusCode::INTERNAL_SERVER_ERROR,
             )
             .into_response();
+        }
+        // Setup still finishes: Thinking shows the download that didn't start.
+        if let Ok(Err(error)) = start_res {
+            log::warn!("setup local thinking download did not start: {error}");
         }
     }
 
@@ -2244,11 +2251,7 @@ async fn init_finalize(
         &previous_emails,
     ) {
         log::warn!("setup finalize owner identity failed: {error}");
-        let detail = if locale == ENGLISH {
-            error
-        } else {
-            text(locale, "journal.setup.refusal.owner.identity.failed")
-        };
+        let detail = text(locale, "journal.setup.refusal.owner.identity.failed");
         return error_envelope(
             "owner_identity_failed",
             text(locale, "journal.setup.refusal.internal.server.error"),
@@ -2446,13 +2449,16 @@ async fn recovery_retry(
             StatusCode::CONFLICT,
         )
         .into_response(),
-        Err(error) => error_envelope(
-            "restore_failed",
-            text(locale, "journal.setup.refusal.the.restore.didn.t.complete"),
-            error.to_string(),
-            StatusCode::INTERNAL_SERVER_ERROR,
-        )
-        .into_response(),
+        Err(error) => {
+            log::warn!("setup restore worker failed: {error}");
+            error_envelope(
+                "restore_failed",
+                text(locale, "journal.setup.refusal.the.restore.didn.t.complete"),
+                text(locale, "journal.setup.refusal.the.restore.didn.t.complete"),
+                StatusCode::INTERNAL_SERVER_ERROR,
+            )
+            .into_response()
+        }
     }
 }
 
@@ -2500,13 +2506,16 @@ async fn recovery_stop(
             StatusCode::CONFLICT,
         )
         .into_response(),
-        Err(error) => error_envelope(
-            "restore_stop_failed",
-            text(locale, RECOVERY_STATUS_DETAIL),
-            error.to_string(),
-            StatusCode::INTERNAL_SERVER_ERROR,
-        )
-        .into_response(),
+        Err(error) => {
+            log::warn!("setup restore stop worker failed: {error}");
+            error_envelope(
+                "restore_stop_failed",
+                text(locale, RECOVERY_STATUS_DETAIL),
+                text(locale, RECOVERY_STATUS_DETAIL),
+                StatusCode::INTERNAL_SERVER_ERROR,
+            )
+            .into_response()
+        }
     }
 }
 
@@ -2642,6 +2651,7 @@ fn corrupt_config(locale: &str) -> Response {
 }
 
 fn establish_error(locale: &str, error: EstablishError) -> Response {
+    log::warn!("setup journal identity failed: {error}");
     error_envelope(
         "link_identity_error",
         text(
