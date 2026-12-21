@@ -1223,7 +1223,9 @@ window.AppServices = {
         }
         return result;
       } catch (error) {
-        const message = error?.message || window.JournalI18n.render('journal.window.shared.app.request.failed');
+        const message = error instanceof window.ApiError && error.serverMessage
+          ? error.serverMessage
+          : window.JournalI18n.render('journal.window.shared.app.request.failed');
         health.lastError = message;
 
         if (error instanceof window.ApiError && error.status === 403) {
@@ -1260,7 +1262,7 @@ window.AppServices = {
                 dismiss: false
               },
               {
-                label: 'Disable',
+                label: window.JournalI18n.render('journal.window.shared.app.label.disable'),
                 onClick: () => {
                   health.disabled = true;
                   if (health.intervalId) {

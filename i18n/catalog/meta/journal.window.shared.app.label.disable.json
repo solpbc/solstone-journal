@@ -1,0 +1,16 @@
+{
+  "description": "Button label to disable a failing background task notification.",
+  "context": "Journal window. Button label to disable a failing background task notification.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fcf60acbe5d5ae211017b7a519e11504bf7e501fb929825fc26ae83149c7d1be",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

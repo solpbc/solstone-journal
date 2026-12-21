@@ -1,6 +1,6 @@
 {
-  "description": "Paragraph in a body import summary reporting activities omitted from the activities page because no facet is set.",
-  "context": "Paragraph in a body import summary reporting activities omitted from the activities page because no facet is set.",
+  "description": "Paragraph in a body import summary reporting activities omitted from the activities view because no facet is set.",
+  "context": "Paragraph in a body import summary reporting activities omitted from the activities view because no facet is set.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "287547289f0806d2107fdc0d9f73280ef8733e42794aebc53ca81cb36b797b87",
+  "source_revision": "c5be153a8a6c5d57f2974b4f63df6c37703ce14e936fae08d0209ef0466e8f3b",
   "max_length": 990,
   "risk": "routine",
   "auto_merge": true,

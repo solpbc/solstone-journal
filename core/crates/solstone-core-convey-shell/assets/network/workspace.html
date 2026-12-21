@@ -2082,7 +2082,7 @@ solstone-linux setup &lt; pairing-link.txt
       } catch (err) {
         setPrivateLinkOperation(
           window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
-          err?.rawDetail || window.SurfaceState.serverMessageFrom(err),
+          window.SurfaceState.serverMessageFrom(err),
           { retryAction: cancelPrivateLinkPending },
         );
         window.logError?.(err, { context: 'link: private link cancel failed' });
@@ -2101,8 +2101,16 @@ solstone-linux setup &lt; pairing-link.txt
           window.JournalI18n.render('journal.window.network.free.turning.on.detail'),
         );
         try {
-          const start = await window.apiJson('/app/network/private-link/enable', { method: 'POST' });
+          const start = await window.apiJson('/app/network/private-link/enable', { method: 'POST', noAuthRedirect: true });
           if (ctx.disposed) return;
+          if (!start || typeof start !== 'object' || start.ok === false || (!start.cancelled && !start.status && !start.state)) {
+            setPrivateLinkOperation(
+              window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
+              window.JournalI18n.render('journal.window.network.free.local.fail.detail'),
+              { retryAction: startPrivateLinkSetup },
+            );
+            return;
+          }
           if (start?.cancelled === true) {
             if (start?.status) renderPrivateLinkStatus(start.status);
             setPrivateLinkOperation(window.JournalI18n.render('journal.window.network.free.cancelled.headline'));
@@ -2117,14 +2125,14 @@ solstone-linux setup &lt; pairing-link.txt
             await refreshStatus();
             return;
           }
-          renderPrivateLinkStatus(nextStatus || { state: 'enabled' });
+          renderPrivateLinkStatus(nextStatus);
           setPrivateLinkOperation(
             linkCopy.PRIVATE_LINK_SETUP_SUCCESS || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.on'),
           );
           await refreshStatus();
         } catch (err) {
-          const reason = err?.body?.reason_code || '';
-          if (err?.status === 403 || reason === 'reach_paused' || reason === 'relay_suspended') {
+          const reason = err?.reasonCode || err?.payload?.reason_code || '';
+          if (reason === 'reach_paused' || reason === 'relay_suspended') {
             await refreshPrivateLinkStatus();
             await refreshStatus();
             if (!['paused', 'suspended'].includes(freeReachCondition())) {
@@ -2134,7 +2142,7 @@ solstone-linux setup &lt; pairing-link.txt
           } else {
             setPrivateLinkOperation(
               window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
-              window.JournalI18n.render('journal.window.network.free.local.fail.detail'),
+              window.SurfaceState.serverMessageFrom(err) || window.JournalI18n.render('journal.window.network.free.local.fail.detail'),
               { retryAction: startPrivateLinkSetup },
             );
           }
@@ -2161,7 +2169,7 @@ solstone-linux setup &lt; pairing-link.txt
       } catch (err) {
         setPrivateLinkOperation(
           linkCopy.PRIVATE_LINK_SETUP_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.setting.up.your'),
-          err?.rawDetail || window.SurfaceState.serverMessageFrom(err),
+          window.SurfaceState.serverMessageFrom(err),
           { retryAction: startPrivateLinkSetup },
         );
         window.logError?.(err, { context: 'link: private link setup failed' });
@@ -2199,7 +2207,7 @@ solstone-linux setup &lt; pairing-link.txt
       } catch (err) {
         setPrivateLinkOperation(
           linkCopy.PRIVATE_LINK_DISABLE_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.turn.off.your.private'),
-          err?.rawDetail || window.SurfaceState.serverMessageFrom(err),
+          window.SurfaceState.serverMessageFrom(err),
           { retryAction: disablePrivateLink },
         );
         window.logError?.(err, { context: 'link: private link disable failed' });

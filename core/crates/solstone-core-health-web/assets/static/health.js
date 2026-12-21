@@ -57,7 +57,10 @@
   let backlogCopy = {};
 
   const healthInfoReady = fetch('/app/health/api/info')
-    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) throw new Error('info request failed');
+      return r.json();
+    })
     .then(info => {
       state.localHost = info.hostname;
       state.localProgramsAvailable = info.local_tcp_programs === true;
@@ -4277,8 +4280,12 @@
     const button = elements.brainCheckBtn;
     if (button) button.disabled = true;
     return fetch('/app/health/api/brain/check', {method: 'POST'})
-      .then(r => r.json())
+      .then(r => {
+        if (!r.ok) throw new Error('brain check failed');
+        return r.json();
+      })
       .then(payload => {
+        if (payload?.ok === false) throw new Error('brain check refused');
         brainSnapshot = payload.brain || brainSnapshot;
         renderBrainHealth();
         updateStatusSummary();

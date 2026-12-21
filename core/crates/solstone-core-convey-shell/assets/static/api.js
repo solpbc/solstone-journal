@@ -900,9 +900,11 @@
         const parsed = parseJsonPayload(text);
         payload = parsed.ok ? parsed.payload : null;
       }
-      const serverMessage = payload?.error
-        ?? payload?.message
-        ?? window.JournalI18n.render('journal.window.shared.api.request.failed.http', [['http_status', String(response.status)]]);
+      const payloadError = typeof payload?.error === 'string' && payload.error.trim() ? payload.error.trim() : '';
+      const payloadMessage = typeof payload?.message === 'string' && payload.message.trim() ? payload.message.trim() : '';
+      const serverMessage = payloadError
+        || payloadMessage
+        || window.JournalI18n.render('journal.window.shared.api.request.failed.http', [['http_status', String(response.status)]]);
       const correlationId = response.headers.get('X-Solstone-Request-Id') || '';
       const timestamp = Date.now();
       const reasonCode = payload?.reason_code ?? null;
@@ -980,7 +982,7 @@
         }
         const serverMessage = error instanceof ApiError
           ? error.serverMessage
-          : (error && error.message ? error.message : window.JournalI18n.render('journal.window.shared.api.request.failed'));
+          : window.JournalI18n.render('journal.window.shared.api.request.failed');
         renderControlError(el, errorHost, serverMessage);
         if (typeof onError === 'function') {
           onError(error);

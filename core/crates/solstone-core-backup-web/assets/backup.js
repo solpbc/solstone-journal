@@ -656,8 +656,12 @@
     return phaseLabels[phase] || phase || '';
   }
 
+  function knownReasonLabel(reason) {
+    return operationLabels[reason] || destinationLabels[reason] || '';
+  }
+
   function reasonLabel(reason) {
-    return operationLabels[reason] || destinationLabels[reason] || copy.error_intro || '';
+    return knownReasonLabel(reason) || copy.error_intro || '';
   }
 
   function backupErrorReasonLine(errorReason) {
@@ -2392,7 +2396,7 @@
   }
 
   function showError(selector, err) {
-    showMessage(selector, reasonLabel(err && err.reason_code) || (err && err.error) || '');
+    showMessage(selector, knownReasonLabel(err && err.reason_code) || (err && err.error) || copy.error_intro || '');
   }
 
   function renderRecoveryGrid(display) {
@@ -2617,7 +2621,7 @@
 
   function editRefusal(err) {
     const code = err && err.reason_code;
-    return (editCopy.refusals || {})[code] || reasonLabel(code) || (err && err.error) || '';
+    return (editCopy.refusals || {})[code] || knownReasonLabel(code) || (err && err.error) || copy.error_intro || '';
   }
 
   function credentialsFilled(body) {
@@ -2670,7 +2674,11 @@
     try {
       const payload = await postJson('/app/backup/destination', body);
       applyPayload(payload);
-      const status = payload.destination_status || {};
+      const status = payload && payload.destination_status;
+      if (!status || (status.change !== 'credentials' && !status.reason_code && payload.ok !== true)) {
+        destinationMessage(copy.error_intro || '', 'refused');
+        return;
+      }
       closeDestinationEdit(status.change === 'credentials' ? editCopy.saved_credentials
         : status.reason_code === 'repo_missing' ? editCopy.saved_new : editCopy.saved_existing);
     } catch (err) {

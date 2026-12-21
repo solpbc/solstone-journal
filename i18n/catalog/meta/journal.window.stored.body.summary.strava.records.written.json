@@ -1,6 +1,6 @@
 {
-  "description": "Strava summary paragraph reporting workouts newly listed on the activities page.",
-  "context": "Strava summary paragraph reporting workouts newly listed on the activities page.",
+  "description": "Strava summary paragraph reporting workouts newly listed on the activities view.",
+  "context": "Strava summary paragraph reporting workouts newly listed on the activities view.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "15ea2526807a18bba8d065f1fa36aa3f1e82b5a6f741fcb802ed4f979aa35442",
+  "source_revision": "58b136a43a7bd7064b28f238238c53d33e7e6e5196ef5f4eed805583ed8439e4",
   "max_length": 528,
   "risk": "routine",
   "auto_merge": true,

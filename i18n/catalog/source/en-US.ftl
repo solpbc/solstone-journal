@@ -163,7 +163,7 @@ journal.window.agents.connection.route = { $route ->
         [lan] it connects on your network.
         [relay] it connects through solstone.me.
         [byo] it connects through your own domain.
-       *[other] it connects .
+       *[other] it connects.
     }
 
 journal.window.agents.connection.solstone.me.address.returned = your solstone.me address { $address } came back to this journal on { $returned_at }. if that wasn't you, tell support in the services portal. if an agent can't reach your journal, connect it again with a new pairing code.
@@ -2968,7 +2968,7 @@ journal.window.health.vitals.services.active = { $quantity ->
 
 journal.window.health.vitals.services.attention = { $quantity ->
         [one] { $count } needs attention
-       *[other] { $count } needs attention
+       *[other] { $count } need attention
     }
 
 journal.window.health.vitals.services.retrying = { $quantity ->
@@ -3766,11 +3766,11 @@ journal.window.home.week.navigation.previous = ← { $week }
 
 journal.window.import.body.facet.apple.ask.named = file your workouts, sleep and other body data under the facet you named { $facet_name }?
 
-journal.window.import.body.facet.apple.files.named = this files everything in this export under { $facet_name }, including what's already listed on the activities page. the preview says how many of those could move, at most.
+journal.window.import.body.facet.apple.files.named = this files everything in this export under { $facet_name }, including what's already listed on the activities view. the preview says how many of those could move, at most.
 
 journal.window.import.body.facet.shared.ask.named = file your workouts under the facet you named { $facet_name }?
 
-journal.window.import.body.facet.shared.files.named = this files every workout in this download under { $facet_name }, including any already listed on the activities page. the preview says how many of those would move.
+journal.window.import.body.facet.shared.files.named = this files every workout in this download under { $facet_name }, including any already listed on the activities view. the preview says how many of those would move.
 
 journal.window.import.consent.removal.again.apple.health.erase = each Apple Health export holds your whole history, so importing one again brings back what this erases.
 
@@ -3992,8 +3992,8 @@ journal.window.import.history.archive.unavailable = { $quantity ->
 }
 
 journal.window.import.history.count.entries.unknown = { $import_quantity ->
-    [one] { $imports } import, —.
-   *[other] { $imports } imports, —.
+    [one] { $imports } import, count unavailable.
+   *[other] { $imports } imports, count unavailable.
 }
 
 journal.window.import.history.count.summary = { $import_quantity ->
@@ -4056,8 +4056,8 @@ journal.window.import.preview.apple.mindful = { $quantity ->
 }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-    [one] saying yes can move up to { $count } record already listed on the activities page to this import's facet
-   *[other] saying yes can move up to { $count } records already listed on the activities page to this import's facet
+    [one] saying yes can move up to { $count } record already listed on the activities view to this import's facet
+   *[other] saying yes can move up to { $count } records already listed on the activities view to this import's facet
 }
 
 journal.window.import.preview.apple.nights = { $quantity ->
@@ -4110,8 +4110,8 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = needs about { $needed } free, and { $free } is free
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-    [one] { $count } workout already listed on the activities page would move to this import's facet from { $sources }
-   *[other] { $count } workouts already listed on the activities page would move to this import's facet from { $sources }
+    [one] { $count } workout already listed on the activities view would move to this import's facet from { $sources }
+   *[other] { $count } workouts already listed on the activities view would move to this import's facet from { $sources }
 }
 
 journal.window.import.progress.archive.left.out = { $quantity ->
@@ -4181,8 +4181,8 @@ journal.window.import.progress.repeat.image = import another image
 journal.window.import.progress.stage.saving = Saving…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-    [one] { $count } held — { $health_link_start }review on Health{ $health_link_end }
-   *[other] { $count } held — { $health_link_start }review on Health{ $health_link_end }
+    [one] { $count } held · { $health_link_start }review in status{ $health_link_end }
+   *[other] { $count } held · { $health_link_start }review in status{ $health_link_end }
 }
 
 journal.window.import.progress.thinking.ready = { $total_quantity ->
@@ -6884,7 +6884,7 @@ journal.window.shared.status.pane.version.current.up.to.date = v{ $current_versi
 
 journal.window.shared.status.pane.version.package.repository.link = installed from a package. to get updates through your system's updater, add the solstone repository: { $repository_link }
 
-journal.window.shared.status.pane.version.unknown.up.to.date = vunknown · up to date
+journal.window.shared.status.pane.version.unknown.up.to.date = version unknown · up to date
 
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }update available (v{ $available_version }){ $notice_end }
 
@@ -7074,7 +7074,7 @@ journal.window.network.local.network.open = open to devices on your network
 journal.window.network.local.network.open.note = devices on the same network can pair with your journal directly.
 journal.window.network.local.network.firewall.note = if windows didn't ask and a device still can't reach your journal, an earlier choice in windows may be blocking journal. an administrator can allow it in { $windowsSecurity }, under { $windowsPath }.
 journal.window.network.local.network.firewall.blocked = windows is blocking devices on your network from reaching your journal.
-journal.window.network.local.network.firewall.blocked.note = windows has an inbound Block rule for journal, which can remain after choosing Cancel. an administrator needs to open { $windowsRules } and remove the Block rules for this journal's { $executable }, then allow journal through the firewall. after that, reload this page.
+journal.window.network.local.network.firewall.blocked.note = windows has an inbound Block rule for journal, which can remain after choosing Cancel. an administrator needs to open { $windowsRules } and remove the Block rules for this journal's { $executable }, then allow journal through the firewall. after that, reload this view.
 journal.window.network.local.network.close.cta = close to devices on your network
 journal.window.network.local.network.close.confirm = close your journal to devices on your network? any device connected over your network now will disconnect.
 journal.window.network.local.network.not.reachable = devices can't reach your journal right now.
@@ -8795,7 +8795,7 @@ journal.window.body.error.limit.minimum = limit must be at least 1
 
 journal.window.body.error.month.invalid = Invalid month
 
-journal.window.body.error.unreadable = the body app couldn't read your journal.
+journal.window.body.error.unreadable = the body view couldn't read your journal.
 
 journal.window.body.error.window.bounds = Window requires valid from and to ISO timestamps.
 
@@ -8821,7 +8821,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = you hid this d
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = it's still in your journal, and it stays hidden when you import or sync it again.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = search and the activities page leave it out, and connected agents can't reach it. a night that starts on this day is hidden with it, after midnight too.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = search and the activities view leave it out, and connected agents can't reach it. a night that starts on this day is hidden with it, after midnight too.
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = unhide this day
 
@@ -10382,7 +10382,7 @@ journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to =
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = unhidden with the solstone command
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = unhide the day on the body page
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = unhide the day on the body view
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = what it's based on
 
@@ -10774,7 +10774,7 @@ journal.window.handoff.spl.outcome.guidance.malformed = The service response was
 
 journal.window.handoff.spl.outcome.guidance.network.error = The service could not be reached. Check network access and try again.
 
-journal.window.handoff.spl.outcome.guidance.pending = Keep the approval page open while the request finishes.
+journal.window.handoff.spl.outcome.guidance.pending = keep the approval page open while the request finishes.
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = this journal is already set up under a different identity. reach out to support to reset it, then try again.
 
@@ -10782,7 +10782,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = this jo
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = the private network service isn't available right now. try again in a bit.
 
-journal.window.handoff.spl.outcome.guidance.revoked = Consent was not granted. Start a new enable flow when ready.
+journal.window.handoff.spl.outcome.guidance.revoked = consent was not granted. start a new setup when ready.
 
 journal.window.handoff.spl.private.link.already.enabled.detail = your private network is already on
 
@@ -10876,7 +10876,7 @@ journal.window.health.action.this.work.is.still.held.after.checking.its.source =
 
 journal.window.health.action.unknown.reprocess.flavor = Unknown reprocess flavor
 
-journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = you can only reprocess past days — today and future days aren't ready yet.
+journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = you can only reprocess past days. today and future days aren't ready yet.
 
 journal.window.health.action.your.request.is.saved.it.will.run.when.your = your request is saved. it will run when your journal's background service starts.
 
@@ -12550,7 +12550,7 @@ journal.window.network.accessible.name.devices = devices
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = how your devices reach your journal
 
-journal.window.network.address.home.address.hostname.unsupported = this needs an ip address — to reach your journal by name from anywhere, turn on your private network
+journal.window.network.address.home.address.hostname.unsupported = this needs an IP address. to reach your journal by name from anywhere, turn on your private network.
 
 journal.window.network.button.label.cancel.edit = cancel edit
 
@@ -12670,7 +12670,7 @@ journal.window.network.heading.your.devices.couldn.t.be.loaded = your devices co
 
 journal.window.network.local.network.agents.on = your journal stays open to devices on your network while "agents on your network" is on. it closes to them when you turn that off in agents.
 
-journal.window.network.offered.busy = The service operation is already running. Try again in a moment.
+journal.window.network.offered.busy = the service operation is already running. try again in a moment.
 
 journal.window.network.operation.busy = operation already running
 
@@ -12826,7 +12826,7 @@ journal.window.search.query.placeholder = what would you like to find?
 
 journal.window.search.query.submit = search
 
-journal.window.search.response.agent.name = agent must be a bare talent name
+journal.window.search.response.agent.name = agent name can't be empty or include a path
 
 journal.window.search.response.date.format = { $field }{ $slot1 }must be { $slot2 }
 
@@ -13339,7 +13339,7 @@ journal.window.shell.pin.error.invalid = that setting couldn't be saved because 
 
 journal.window.shell.pin.error.save = your settings couldn't be saved.
 
-journal.window.shell.presentation.banner = PRESENT — Shift+P to exit
+journal.window.shell.presentation.banner = presenting · Shift+P to exit
 
 journal.window.shell.redirect.instruction = You should be redirected automatically to the target URL: { $destination_link }. If not, click the link.
 
@@ -13349,7 +13349,7 @@ journal.window.shell.settings.read.failed = your settings couldn't be read.
 
 journal.window.shell.status.silent.devices = { $count }{ $slot1 }devices haven't added recently
 
-journal.window.shell.version.unknown = vunknown
+journal.window.shell.version.unknown = version unknown
 
 journal.window.sources.copy.empty.no.devices.are.paired.yet = no devices are paired yet.
 
@@ -18061,7 +18061,7 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = settin
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = those settings couldn't be saved right now because they were busy. try again in a moment.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = something went wrong — try again, and if it persists, check the health dashboard
+journal.window.settings.http.detail.something.went.wrong.try.again.and = something went wrong. try again, and if it persists, check status.
 
 journal.window.settings.http.facet.not.found.facet.not.found = Facet not found
 
@@ -18669,7 +18669,7 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = configure service tokens for imports. tokens are stored in your journal config.
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = configure which activities are observed for this facet.
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = choose which activities belong to this facet.
 
 journal.window.settings.visible.text.copied = copied
 
@@ -19959,9 +19959,9 @@ journal.window.import.body.facet.apple.ask.make.body = make a body facet for you
 
 journal.window.import.body.facet.apple.ask.unmute = your body facet is muted. turn it back on for your workouts, sleep and other body data?
 
-journal.window.import.body.facet.apple.no.means = if you say no, new workouts and sleep aren't listed on the activities page, and agents limited to some facets won't see them. search and the body app still show them.
+journal.window.import.body.facet.apple.no.means = if you say no, new workouts and sleep aren't listed on the activities view, and agents limited to some facets won't see them. search and the body view still show them.
 
-journal.window.import.body.facet.apple.none.hint = new workouts and sleep in this import aren't listed on the activities page, and agents limited to some facets won't see them. search and the body app still show them.
+journal.window.import.body.facet.apple.none.hint = new workouts and sleep in this import aren't listed on the activities view, and agents limited to some facets won't see them. search and the body view still show them.
 
 journal.window.import.body.facet.shared.answer.failed = your answer couldn't be saved. try again.
 
@@ -19973,9 +19973,9 @@ journal.window.import.body.facet.shared.heading = facet
 
 journal.window.import.body.facet.shared.no = no
 
-journal.window.import.body.facet.shared.no.means = if you say no, new workouts aren't listed on the activities page, no people or things come from them, and agents limited to some facets won't see them. search and the body app still show them.
+journal.window.import.body.facet.shared.no.means = if you say no, new workouts aren't listed on the activities view, no people or things come from them, and agents limited to some facets won't see them. search and the body view still show them.
 
-journal.window.import.body.facet.shared.none.hint = new workouts in this import aren't listed on the activities page, no people or things come from them, and agents limited to some facets won't see them. search and the body app still show them.
+journal.window.import.body.facet.shared.none.hint = new workouts in this import aren't listed on the activities view, no people or things come from them, and agents limited to some facets won't see them. search and the body view still show them.
 
 journal.window.import.body.facet.shared.none.option = no facet
 
@@ -20192,7 +20192,7 @@ journal.window.import.guide.apple.health.line11 = before you import
 
 journal.window.import.guide.apple.health.line13 = this import reads workouts, sleep, mindful time, heart rate and other readings, daily totals like steps and distance, and logged entries like food and symptoms. everything else in the export is left out, and the summary names the other kinds of records it skipped. it's kept in your journal folder, so it goes wherever that folder is copied, and encrypted backup, if you use it, includes it. the export itself isn't kept after the import.
 
-journal.window.import.guide.apple.health.line15 = importing the same export again brings back only what you deleted, and a newer export also adds what's new. a day you hid on the body page stays hidden.
+journal.window.import.guide.apple.health.line15 = importing the same export again brings back only what you deleted, and a newer export also adds what's new. a day you hid on the body view stays hidden.
 
 journal.window.import.guide.apple.health.line3 = on your iphone, open the { $slot1 } app
 
@@ -20344,7 +20344,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = this wasn't erased. try again.
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = a day you hide on the body page stays hidden when you import or sync it again.
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = a day you hide on the body view stays hidden when you import or sync it again.
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = this wasn't moved because it's still importing. try again once it's done.
 
@@ -20466,7 +20466,7 @@ journal.window.import.link.label.download.this.journal = download this journal
 
 journal.window.import.link.label.import.another.source = import another source
 
-journal.window.import.link.label.see.it.in.the.body.app = see it in the body app →
+journal.window.import.link.label.see.it.in.the.body.app = see it in the body view →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = see when your devices last added something →
 
@@ -21261,7 +21261,7 @@ journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.wha
 
 journal.setup.drive.unsupported = your journal can't run on this drive because the drive can't save files the way your journal needs. use a mac-formatted drive for your journal.
 
-journal.setup.journal.aborted = setup aborted by user
+journal.setup.journal.aborted = setup stopped
 
 journal.setup.journal.path.file = expected a directory at { $path }; got a regular file. Re-run with { $option }.
 
@@ -21455,17 +21455,17 @@ journal.window.agents.activity.reason.missing.activity.source = this connection 
 
 journal.window.agents.activity.reason.missing.entities = this connection does not have the entities category
 
-journal.window.agents.activity.reason.missing.facets = this connection does not have the facets category
+journal.window.agents.activity.reason.missing.facets = this connection does not have the summaries category
 
-journal.window.agents.activity.reason.missing.search = this connection does not have the transcripts or messages or screen_text or body or facets or notes or documents or calendar or places or photos category
+journal.window.agents.activity.reason.missing.search = this connection does not have the shared memories, transcripts, social media, messages, glows, transactions, home, screen text, body, summaries, notes, documents, calendar, places or photos category
 
 journal.window.agents.activity.reason.missing.segment = this connection does not have the screenshots or transcripts or messages or body or notes or documents or calendar or photos category
 
-journal.window.agents.activity.reason.missing.suggestion = this connection does not have the facets or entities or transcripts or body category
+journal.window.agents.activity.reason.missing.suggestion = this connection does not have the summaries, entities, transcripts or body category
 
 journal.window.agents.activity.reason.missing.transcripts = this connection does not have the transcripts category
 
-journal.window.agents.activity.reason.missing.week = this connection does not have the transcripts and facets category
+journal.window.agents.activity.reason.missing.week = this connection does not have the transcripts and summaries category
 
 journal.window.agents.activity.reason.no.read = this connection has no read permission
 
@@ -21485,7 +21485,7 @@ journal.window.agents.activity.reason.paused = it was paused, so nothing was rea
 
 journal.window.agents.activity.reason.permission.changed = this connection's permission changed while the response was being prepared
 
-journal.window.agents.activity.reason.person.or.activity = filtering by person or activity needs the facets permission
+journal.window.agents.activity.reason.person.or.activity = filtering by person or activity needs the summaries permission
 
 journal.window.agents.activity.reason.read.body = this connection does not have permission to read body
 
@@ -23451,8 +23451,8 @@ journal.window.stored.body.summary.refiled =
 
 journal.window.stored.body.summary.listed.moved =
     { $quantity ->
-        [one] 1 record already listed on the activities page moved to this import's facet, from { $facets }.
-       *[other] { $count } records already listed on the activities page moved to this import's facet, from { $facets }.
+        [one] 1 record already listed on the activities view moved to this import's facet, from { $facets }.
+       *[other] { $count } records already listed on the activities view moved to this import's facet, from { $facets }.
     }
 
 journal.window.stored.body.summary.listed.over.some.none.shown =
@@ -23499,8 +23499,8 @@ journal.window.stored.body.summary.activities.shown =
 
 journal.window.stored.body.summary.activities.no.facet =
     { $quantity ->
-        [one] 1 workout, night of sleep or mindfulness session isn't listed on the activities page, because that part of your journal has no facet.
-       *[other] { $count } of the workouts, nights of sleep and mindfulness sessions aren't listed on the activities page, because those parts of your journal have no facet.
+        [one] 1 workout, night of sleep or mindfulness session isn't listed on the activities view, because that part of your journal has no facet.
+       *[other] { $count } of the workouts, nights of sleep and mindfulness sessions aren't listed on the activities view, because those parts of your journal have no facet.
     }
 
 journal.window.stored.body.summary.activities.refreshed =
@@ -23717,9 +23717,9 @@ journal.window.stored.body.summary.strava.listed.over.shown =
 
 journal.window.stored.body.summary.strava.facet.default = new workouts are filed under the { $facet } facet, the one you chose for Strava imports.
 
-journal.window.stored.body.summary.strava.facet.chosen.none = you chose no facet for this import: a workout with no facet isn't listed on the activities page, no people or things come from it, and agents limited to some facets won't see it. search and the body app still show it.
+journal.window.stored.body.summary.strava.facet.chosen.none = you chose no facet for this import: a workout with no facet isn't listed on the activities view, no people or things come from it, and agents limited to some facets won't see it. search and the body view still show it.
 
-journal.window.stored.body.summary.strava.facet.unset = new workouts have no facet, because none was chosen for this import and none is set for Strava imports, or the one set is muted or gone: a workout with no facet isn't listed on the activities page, no people or things come from it, and agents limited to some facets won't see it. search and the body app still show it.
+journal.window.stored.body.summary.strava.facet.unset = new workouts have no facet, because none was chosen for this import and none is set for Strava imports, or the one set is muted or gone: a workout with no facet isn't listed on the activities view, no people or things come from it, and agents limited to some facets won't see it. search and the body view still show it.
 
 journal.window.stored.body.summary.strava.filed =
     { $quantity ->
@@ -23743,31 +23743,31 @@ journal.window.stored.body.summary.strava.kept.filed =
 
 journal.window.stored.body.summary.strava.kept.sensed =
     { $quantity ->
-        [one] 1 workout was left where it was, because it's already listed on the activities page.
-       *[other] { $count } workouts were left where they were, because they're already listed on the activities page.
+        [one] 1 workout was left where it was, because it's already listed on the activities view.
+       *[other] { $count } workouts were left where they were, because they're already listed on the activities view.
     }
 
 journal.window.stored.body.summary.strava.kept.unreadable =
     { $quantity ->
-        [one] 1 workout was left where it was, because your journal couldn't read what's listed on the activities page on its day. importing again tries once more.
-       *[other] { $count } workouts were left where they were, because your journal couldn't read what's listed on the activities page on their day. importing again tries once more.
+        [one] 1 workout was left where it was, because your journal couldn't read what's listed on the activities view on its day. importing again tries once more.
+       *[other] { $count } workouts were left where they were, because your journal couldn't read what's listed on the activities view on their day. importing again tries once more.
     }
 
 journal.window.stored.body.summary.strava.section.activities = ## activities
 
 journal.window.stored.body.summary.strava.records.written =
     { $quantity ->
-        [one] 1 workout is newly listed on the activities page for its day.
-       *[other] { $count } workouts are newly listed on the activities page for their days.
+        [one] 1 workout is newly listed on the activities view for its day.
+       *[other] { $count } workouts are newly listed on the activities view for their days.
     }
 
 journal.window.stored.body.summary.strava.records.no.facet =
     { $quantity ->
-        [one] 1 workout has no facet, so it isn't listed on the activities page.
-       *[other] { $count } workouts have no facet, so they aren't listed on the activities page.
+        [one] 1 workout has no facet, so it isn't listed on the activities view.
+       *[other] { $count } workouts have no facet, so they aren't listed on the activities view.
     }
 
-journal.window.stored.body.summary.strava.records.refused = not every workout could be listed on the activities page this time. importing again tries once more.
+journal.window.stored.body.summary.strava.records.refused = not every workout could be listed on the activities view this time. importing again tries once more.
 
 journal.window.stored.body.summary.strava.conversion.waiting = some earlier workouts couldn't be updated yet. your journal tries again the next time it starts.
 
@@ -24958,7 +24958,7 @@ journal.window.health.integrity.finding.search.body.rebuild = rebuilds search fr
 
 journal.window.health.integrity.finding.search.action.rebuild = rebuild search
 
-journal.window.health.integrity.finding.search.queued = rebuilding search in the background. you can leave this page.
+journal.window.health.integrity.finding.search.queued = search update queued in the background. you can leave this view.
 
 journal.window.health.integrity.finding.search.running = a search update is already running.
 
@@ -32748,3 +32748,19 @@ journal.window.health.glance.devices.security = { $quantity ->
 journal.window.health.glance.devices.inspect = inspect device
 
 journal.window.health.status.not.adding = not adding
+
+journal.window.home.visible.text.say.something.next = . say something, and it shows up in the next one.
+
+journal.window.shared.app.label.disable = disable
+
+journal.window.shared.status.pane.post.failed = couldn't complete that action. try again.
+
+journal.window.agents.activity.outcome.stored = stored
+
+journal.window.agents.activity.outcome.served = served
+
+journal.window.agents.activity.outcome.refused = refused
+
+journal.window.stats.day.state.unknown = status unavailable
+
+journal.window.stats.reprocess.unconfirmed = couldn't confirm that request. try again.

@@ -103,15 +103,32 @@ fn required_string<'a>(
 }
 
 fn main() {
+    println!("cargo::rustc-check-cfg=cfg(pseudo_locale_window)");
+    println!("cargo:rerun-if-env-changed=SOLSTONE_PSEUDO_WINDOW_CATALOG_DIR");
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("manifest dir"));
     let root = manifest
         .join("../../..")
         .canonicalize()
         .expect("repository root resolves");
     let static_root = manifest.join("assets/static");
-    let window_catalog = root.join("i18n/generated/window");
+    let window_catalog = if let Some(dir) = env::var_os("SOLSTONE_PSEUDO_WINDOW_CATALOG_DIR")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+    {
+        assert!(
+            env::var("PROFILE").as_deref() != Ok("release"),
+            "SOLSTONE_PSEUDO_WINDOW_CATALOG_DIR is forbidden in release builds"
+        );
+        println!("cargo:rustc-cfg=pseudo_locale_window");
+        dir
+    } else {
+        root.join("i18n/generated/window")
+    };
     let window_classic = window_catalog.join("classic/journal-window");
     let window_rust = window_catalog.join("rust/journal-window");
+    if env::var_os("SOLSTONE_PSEUDO_WINDOW_CATALOG_DIR").is_some_and(|v| !v.is_empty()) {
+        load_pseudo_english_bundle(&window_rust.join("en-US.ftl"));
+    }
     let speakers_root = manifest.join("assets/speakers");
     let speakers_copy = speakers_root.join("copy.json");
     let network_copy = manifest.join("assets/network_copy.json");
@@ -1331,12 +1348,75 @@ fn english_window_message(id: &str) -> String {
     window_message(SOURCE_LOCALE, id)
 }
 
+static PSEUDO_EN_FTL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+thread_local! {
+    static PSEUDO_EN_BUNDLE: std::cell::RefCell<
+        Option<fluent_bundle::FluentBundle<fluent_bundle::FluentResource>>,
+    > = const { std::cell::RefCell::new(None) };
+}
+
+fn load_pseudo_english_bundle(ftl_path: &Path) {
+    let source = fs::read_to_string(ftl_path).unwrap_or_else(|error| {
+        panic!(
+            "pseudo window en-US.ftl {} is readable: {error}",
+            ftl_path.display()
+        )
+    });
+    // Validate syntax immediately so malformed input fails fast at startup.
+    let _ = fluent_bundle::FluentResource::try_new(source.clone())
+        .unwrap_or_else(|_| panic!("pseudo window en-US.ftl {} parses", ftl_path.display()));
+    let _ = PSEUDO_EN_FTL.set(source);
+}
+
+fn dotted_to_resource_key(id: &str) -> String {
+    let mut out = String::with_capacity(1 + id.len() * 2);
+    out.push('m');
+    for byte in id.as_bytes() {
+        out.push_str(&format!("{byte:02x}"));
+    }
+    out
+}
+
 fn window_message(locale: &str, id: &str) -> String {
     let locale = match id {
         "journal.window.network.private.link.portal.cta"
         | "journal.window.network.private.link.needs.subscription.detail" => SOURCE_LOCALE,
         _ => locale,
     };
+    if locale == SOURCE_LOCALE
+        && let Some(source) = PSEUDO_EN_FTL.get()
+    {
+        return PSEUDO_EN_BUNDLE.with(|cell| {
+            let mut slot = cell.borrow_mut();
+            if slot.is_none() {
+                let resource = fluent_bundle::FluentResource::try_new(source.clone())
+                    .expect("validated pseudo window en-US.ftl parses");
+                let lang = "und".parse().expect("und locale parses");
+                let mut bundle = fluent_bundle::FluentBundle::new(vec![lang]);
+                bundle.set_use_isolating(false);
+                bundle
+                    .add_resource(resource)
+                    .expect("pseudo window resource adds cleanly");
+                *slot = Some(bundle);
+            }
+            let bundle = slot.as_ref().expect("pseudo window bundle initialized");
+            let key = dotted_to_resource_key(id);
+            let msg = bundle
+                .get_message(&key)
+                .unwrap_or_else(|| panic!("pseudo window message {id} ({key}) missing"));
+            let pattern = msg
+                .value()
+                .unwrap_or_else(|| panic!("pseudo window message {id} ({key}) has no value"));
+            let mut errors = Vec::new();
+            let value = bundle.format_pattern(pattern, None, &mut errors);
+            assert!(
+                errors.is_empty(),
+                "pseudo window message {id} format errors: {errors:?}"
+            );
+            value.into_owned()
+        });
+    }
     window_catalog::render_dotted_with_options(locale, id, &[], locale != SOURCE_LOCALE)
         .unwrap_or_else(|error| panic!("window catalog message {id} for {locale}: {error:?}"))
 }

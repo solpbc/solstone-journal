@@ -817,6 +817,10 @@
         const result = await jsonRequest(this.apiJson, '/app/speakers/api/discovery/identify/undo', {
           operation_id: operationId,
         });
+        if (!result || typeof result !== 'object' || !result.undo_report || typeof result.undo_report !== 'object') {
+          this.renderLoadError(() => this.undoReceipt());
+          return;
+        }
         const summary = summarizeUndoReport(result);
         if (summary.fully_restored) {
           this.requestSignature = '';

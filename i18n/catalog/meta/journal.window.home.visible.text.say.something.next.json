@@ -1,0 +1,16 @@
+{
+  "description": "Follow-up sentence after no speech was found in the latest recording on the home view.",
+  "context": "Journal window. Follow-up sentence after no speech was found in the latest recording on the home view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "de28517089caeaefb219842cf80e11691e6d16ca7a168f6cad65733d560f74a9",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

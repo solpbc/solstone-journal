@@ -3124,11 +3124,11 @@ mod tests {
             ),
             (
                 &["transcripts"][..],
-                "this connection does not have the facets category",
+                "this connection does not have the summaries category",
             ),
             (
                 &["entities"][..],
-                "this connection does not have the transcripts and facets category",
+                "this connection does not have the transcripts and summaries category",
             ),
         ];
         for (categories, reason) in cases {
@@ -3162,7 +3162,7 @@ mod tests {
         );
         assert_eq!(
             page(root.path()).entries[0].reason.as_deref(),
-            Some("this connection does not have the transcripts and facets category")
+            Some("this connection does not have the transcripts and summaries category")
         );
     }
 

@@ -1379,7 +1379,7 @@ fn ac25_a_refusal_is_recorded_and_the_owner_can_tell_it_from_a_served_call() {
     assert_eq!(
         reasons,
         [
-            "this connection does not have the transcripts or messages or screen_text or body or facets or notes or documents or calendar or places or photos category",
+            "this connection does not have the shared memories, transcripts, social media, messages, glows, transactions, home, screen text, body, summaries, notes, documents, calendar, places or photos category",
             "this connection has no read permission",
         ]
     );

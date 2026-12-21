@@ -505,13 +505,13 @@ async fn private_link_enable_free(
     if current.posture == "spl" && current.reach_condition == Some("suspended") {
         return paused_refusal(
             "relay_suspended",
-            "Private network is suspended for this journal. Contact support at https://support.solstone.app/.",
+            "private network is suspended for this journal. contact support at https://support.solstone.app/.",
         );
     }
     if current.posture == "spl" && current.reach_condition == Some("paused") {
         return paused_refusal(
             "reach_paused",
-            "Private network is paused for this journal. Contact support at https://support.solstone.app/.",
+            "private network is paused for this journal. contact support at https://support.solstone.app/.",
         );
     }
     let allow_from_lapsed_spl = current.posture == "spl"
@@ -674,11 +674,11 @@ async fn private_link_enable_free(
         }
         FreeEnableReply::AbusePaused => paused_refusal(
             "reach_paused",
-            "Private network is paused for this journal. Contact support at https://support.solstone.app/.",
+            "private network is paused for this journal. contact support at https://support.solstone.app/.",
         ),
         FreeEnableReply::Suspended => paused_refusal(
             "relay_suspended",
-            "Private network is suspended for this journal. Contact support at https://support.solstone.app/.",
+            "private network is suspended for this journal. contact support at https://support.solstone.app/.",
         ),
         FreeEnableReply::AlreadyEnabled => refusal(
             "invalid_operation_for_state",

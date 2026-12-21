@@ -1961,7 +1961,7 @@ check-journal-cli-catalog:
 WINDOWS_APP_CATALOG = CARGO_TARGET_DIR="$(RUST_TARGET_DIR)/i18n-catalog" cargo run --quiet --manifest-path tools/i18n/Cargo.toml --locked --offline -- targets i18n/windows-app --channel production --target rust --target classic
 WINDOWS_APP_CATALOG_DEV = CARGO_TARGET_DIR="$(RUST_TARGET_DIR)/i18n-catalog" cargo run --quiet --manifest-path tools/i18n/Cargo.toml --locked --offline -- targets i18n/windows-app --channel development --fallback-stale --target rust --target classic
 
-.PHONY: windows-app-catalog windows-app-catalog-dev check-windows-app-catalog dev-catalogs pseudo-locale-cli-win
+.PHONY: windows-app-catalog windows-app-catalog-dev check-windows-app-catalog dev-catalogs pseudo-locale-cli-win pseudo-locale-web
 windows-app-catalog:
 	$(WINDOWS_APP_CATALOG) --out i18n/generated/windows-app
 
@@ -1972,6 +1972,9 @@ dev-catalogs: journal-window-catalog-dev journal-cli-catalog-dev windows-app-cat
 
 pseudo-locale-cli-win:
 	python3 -B scripts/pseudo_locale_cli_win.py --strict
+
+pseudo-locale-web:
+	python3 -B scripts/pseudo_locale_web.py --strict
 
 check-windows-app-catalog:
 	@set -eu; \

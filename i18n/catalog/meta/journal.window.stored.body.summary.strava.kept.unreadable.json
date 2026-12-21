@@ -1,6 +1,6 @@
 {
-  "description": "Strava summary paragraph reporting workouts left in place because their day's activities page could not be read.",
-  "context": "Strava summary paragraph reporting workouts left in place because their day's activities page could not be read.",
+  "description": "Strava summary paragraph reporting workouts left in place because their day's activities view could not be read.",
+  "context": "Strava summary paragraph reporting workouts left in place because their day's activities view could not be read.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "45ce3b0792f4697bbe64e32640d55428157e3e8ae5fb70a4b2bba913307544cb",
+  "source_revision": "23137451bc53bcfbb6b21cdfc4fc028d776600cd3918cc1c99d995bd98ab04e2",
   "max_length": 1062,
   "risk": "routine",
   "auto_merge": true,

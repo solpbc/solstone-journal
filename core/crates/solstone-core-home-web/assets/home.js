@@ -1265,7 +1265,7 @@
       } else if (state === 'transcribing') {
         innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.the.segment.from')} ` + escTime + ` ${window.JournalI18n.renderHtml('journal.window.home.visible.text.hasn.t.been.written.out.yet')}</p>`;
       } else if (state === 'nothing_heard') {
-        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.no.speech.was.found.in.the')} ` + escTime + '. say something, and it shows up in the next one.</p>';
+        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.no.speech.was.found.in.the')} ` + escTime + `${window.JournalI18n.renderHtml('journal.window.home.visible.text.say.something.next')}</p>`;
       } else if (state === 'failed') {
         innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.the.segment.from')} ` + escTime + ` ${window.JournalI18n.renderHtml('journal.window.home.visible.text.couldn.t.be.written.out')}</p>`
           + '<a href="' + esc(proof.href || '/app/health/') + `">${window.JournalI18n.renderHtml('journal.window.home.action.see.status')}</a>`;
@@ -1837,7 +1837,6 @@
         .catch(function (error) {
           securityRestartInFlight = false;
           const msg = (typeof error?.serverMessage === 'string' && error.serverMessage.trim())
-            || (typeof error?.message === 'string' && error.message.trim())
             || '';
           securityRestartError = msg;
           if (lastSecurityPayload) renderSecurity(lastSecurityPayload);

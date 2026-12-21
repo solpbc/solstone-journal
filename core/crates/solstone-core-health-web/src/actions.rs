@@ -337,24 +337,30 @@ pub async fn pause_backfill(
                 }
                 Json(json!({"ok": true, "paused": paused})).into_response()
             }
-            Err(error) => error_envelope(
-                "config_save_failed",
-                error.to_string(),
-                "",
-                StatusCode::INTERNAL_SERVER_ERROR,
-            )
-            .into_response(),
+            Err(error) => {
+                log::warn!("failed to save pause backfill setting: {error}");
+                error_envelope(
+                    "config_save_failed",
+                    "couldn't save that setting right now.",
+                    "",
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                )
+                .into_response()
+            }
         }
     })
     .await
     {
         Ok(resp) => resp,
-        Err(error) => error_envelope(
-            "config_save_failed",
-            error.to_string(),
-            "",
-            StatusCode::INTERNAL_SERVER_ERROR,
-        )
-        .into_response(),
+        Err(error) => {
+            log::warn!("pause backfill task failed: {error}");
+            error_envelope(
+                "config_save_failed",
+                "couldn't save that setting right now.",
+                "",
+                StatusCode::INTERNAL_SERVER_ERROR,
+            )
+            .into_response()
+        }
     }
 }

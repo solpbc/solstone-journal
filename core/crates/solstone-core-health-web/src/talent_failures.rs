@@ -16,8 +16,12 @@ fn today_at(root: &std::path::Path, now: Timestamp) -> (Vec<Value>, bool) {
     let zone = solstone_core_journal_config::owner_zone(root);
     let wanted = solstone_core_time::day_key(now.to_zoned_datetime(zone.clone()).date());
     let directory = root.join("talents");
-    let Ok(entries) = std::fs::read_dir(directory) else {
-        return (Vec::new(), true);
+    let entries = match std::fs::read_dir(&directory) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return (Vec::new(), true);
+        }
+        Err(_) => return (Vec::new(), false),
     };
     let since = day_start(now, &zone);
     let mut all = Vec::new();

@@ -1,0 +1,16 @@
+{
+  "description": "Activity outcome label for data returned to an agent.",
+  "context": "Journal window. Activity outcome label for data returned to an agent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2f0153a9f52cd1e402fd2b81194c92a5a5efd703ed122e48a02aeec4d5e98638",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

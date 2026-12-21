@@ -1,0 +1,16 @@
+{
+  "description": "Fallback error when a reprocess request in stats returns an unconfirmed payload.",
+  "context": "Journal window. Fallback error when a reprocess request in stats returns an unconfirmed payload.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1164695398ee957057debce976fe6af2ad48bab9b634c12917a0c6cc187f47ba",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

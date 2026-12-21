@@ -82,6 +82,9 @@
 //! app uses that same bare-path redirect; the slashed form is the native
 //! shell entry point.
 
+#[cfg(all(pseudo_locale_window, not(debug_assertions)))]
+compile_error!("pseudo_locale_window must never be compiled into release builds");
+
 #[cfg(all(
     feature = "host",
     any(target_os = "linux", target_os = "macos", windows)
@@ -3859,6 +3862,50 @@ mod tests {
 
     use super::{prepare_read_only, read_only_router, router};
     use crate::registry::APP_REGISTRY;
+
+    #[cfg(pseudo_locale_window)]
+    #[test]
+    fn pseudo_locale_window_shell_assets_and_tables_are_bracketed() {
+        let shell_html = String::from_utf8(crate::assets::served_bytes("/static/shell.html"))
+            .expect("shell html utf8");
+        assert!(
+            shell_html.contains('\u{27e6}') && shell_html.contains('\u{27e7}'),
+            "expected pseudo-locale brackets in built shell.html"
+        );
+        let tables = crate::assets::copy_tables(crate::window_catalog::ENGLISH);
+        assert!(
+            tables.network.contains('\u{27e6}') && tables.speakers.contains('\u{27e6}'),
+            "expected pseudo-locale brackets in COPY_TABLES"
+        );
+        let registry = crate::registry::shell_registry();
+        assert!(registry.apps.len() >= 25);
+        for app in &registry.apps {
+            if !app.label.is_empty() {
+                assert!(
+                    app.label.contains('\u{27e6}') && app.label.contains('\u{27e7}'),
+                    "unbracketed APP_REGISTRY label for {}: {:?}",
+                    app.name,
+                    app.label
+                );
+            }
+        }
+        let nf = crate::window_catalog::not_found(crate::window_catalog::ENGLISH);
+        assert!(nf.contains('\u{27e6}') && nf.contains('\u{27e7}'), "{nf:?}");
+        let redir = solstone_core_convey_http::window_catalog::redirect_body(
+            "/app/home/",
+            crate::window_catalog::ENGLISH,
+        );
+        assert!(
+            redir.contains('\u{27e6}') && redir.contains('\u{27e7}'),
+            "{redir:?}"
+        );
+        let thinking = solstone_core_thinking_copy::lanes(crate::window_catalog::ENGLISH);
+        assert!(
+            thinking[0].label.contains('\u{27e6}'),
+            "unbracketed thinking lane: {:?}",
+            thinking[0].label
+        );
+    }
 
     #[tokio::test]
     async fn embedded_stats_uses_validated_payload_generators_and_owner_overrides() {

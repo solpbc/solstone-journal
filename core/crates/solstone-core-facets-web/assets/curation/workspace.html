@@ -981,11 +981,12 @@ window.CUR_COPY = CUR_COPY;
   }
 
   function mutationErrorMessage(err, fallback) {
+    const safeRawDetail = (err?.status ?? 0) >= 500 ? '' : (err?.rawDetail || '');
     if (repairRequired(err)) {
-      const detail = err.rawDetail || err.serverMessage || fallback;
+      const detail = safeRawDetail || err.serverMessage || fallback;
       return [detail, err.payload.safe_remediation].join(' ').trim();
     }
-    return err?.rawDetail || window.SurfaceState?.serverMessageFrom(err) || fallback;
+    return safeRawDetail || window.SurfaceState?.serverMessageFrom(err) || fallback;
   }
 
   function showMutationError(item, button, err, fallback) {

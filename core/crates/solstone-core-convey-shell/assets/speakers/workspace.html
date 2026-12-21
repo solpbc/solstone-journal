@@ -2784,7 +2784,7 @@ function runDay(ctx, page) {
             })
             .catch((err) => {
               ownerDetectionInFlight = false;
-              renderOwnerBanner(window.JournalI18n.render('journal.window.speakers.voice.analysis.error', [['detail', String(err.serverMessage)]]));
+              renderOwnerBanner(window.JournalI18n.render('journal.window.speakers.voice.analysis.error', [['detail', (typeof err?.serverMessage === 'string' && err.serverMessage.trim()) || window.JournalI18n.render('journal.window.shared.api.request.failed')]]));
               window.logError(err, { context: 'speakers: owner detect failed' });
             });
         }
@@ -2841,7 +2841,7 @@ function runDay(ctx, page) {
       if (stale()) return;
       ownerDetectionInFlight = false;
       hideDiscovery();
-      renderOwnerBanner(window.JournalI18n.render('journal.window.speakers.owner.status.error', [['detail', String(err.serverMessage)]]));
+      renderOwnerBanner(window.JournalI18n.render('journal.window.speakers.owner.status.error', [['detail', (typeof err?.serverMessage === 'string' && err.serverMessage.trim()) || window.JournalI18n.render('journal.window.shared.api.request.failed')]]));
       window.logError(err, { context: 'speakers: checkOwnerStatus failed' });
     }
   }

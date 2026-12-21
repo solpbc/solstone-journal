@@ -3,12 +3,22 @@
 
 //! Render packaged journal-window messages.
 
+#[cfg(not(pseudo_locale_window))]
 #[allow(clippy::all, dead_code)]
 mod compiled {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../../i18n/generated/window/rust/journal-window/api.rs"
     ));
+}
+
+#[cfg(all(pseudo_locale_window, not(debug_assertions)))]
+compile_error!("pseudo_locale_window must never be compiled into release builds");
+
+#[cfg(pseudo_locale_window)]
+#[allow(clippy::all, dead_code)]
+mod compiled {
+    include!(concat!(env!("OUT_DIR"), "/pseudo_window/api.rs"));
 }
 
 mod locale;
@@ -152,6 +162,22 @@ mod tests {
         assert!(retain_tentative_prefix(name_first.to_owned(), "Mina").starts_with("? "));
     }
 
+    #[cfg(pseudo_locale_window)]
+    #[test]
+    fn pseudo_locale_window_renders_bracketed_with_fixed_marks() {
+        let label = text(
+            ENGLISH,
+            "journal.window.agents.permission.kind.screen.text.label",
+        );
+        assert!(
+            label.contains('\u{27e6}') && label.contains('\u{27e7}'),
+            "{label:?}"
+        );
+        let fit = text(ENGLISH, "journal.setup.fits.app.term");
+        assert!(fit.contains("solstone"), "fixed mark missing: {fit:?}");
+    }
+
+    #[cfg(not(pseudo_locale_window))]
     #[test]
     fn the_packaged_catalog_renders_on_a_small_stack() {
         // Windows debug executables have a 1 MiB main stack. Cold-initialize and

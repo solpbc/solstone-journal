@@ -168,7 +168,7 @@ m6a6f75726e616c2e73657475702e696e7374616c6c65722e74696d65642e6f7574 = ammissione
 
 m6a6f75726e616c2e73657475702e696e7374616c6c65722e747265652e6e6f742e726561706564 = pulizia dell'albero dei processi non completata: { $reason }; processi rimasti={ $survivors }
 
-m6a6f75726e616c2e73657475702e6a6f75726e616c2e61626f72746564 = configurazione iniziale interrotta da te
+m6a6f75726e616c2e73657475702e6a6f75726e616c2e61626f72746564 = setup stopped
 
 m6a6f75726e616c2e73657475702e6a6f75726e616c2e6578697374696e67 = { "solstone journal setup" }: impossibile procedere in modalità non interattiva - { $path } contiene già dati del diario.{ "\u000a" }La configurazione iniziale non acquisisce automaticamente un diario esistente.{ "\u000a\u000a" }Riprova con uno di questi comandi:{ "\u000a  " }{ $accept }{ "\u000a  " }{ $new }{ "\u000a\u000a" }Per usare la modalità interattiva:{ "\u000a  " }{ $verb }{ "\u000a\u000a" }Esegui { $explain } per l'elenco completo dei passaggi.
 
@@ -374,6 +374,12 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e656e7472792e75736
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e656e7472792e757365642e776974682e6b6579 = { $agent_name }{ $agent_key } ha usato { $tool_name }
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e72656675736564 = refused
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e736572766564 = served
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e73746f726564 = stored
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e61756469742e756e617661696c61626c65 = non è stato possibile scrivere il registro di audit
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e637572736f722e756e617661696c61626c65 = l'inizializzazione del cursore dei ricordi non è disponibile
@@ -396,17 +402,17 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e656e746974696573 = questa connessione non ha la categoria entità
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e666163657473 = questa connessione non ha la categoria faccette
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e666163657473 = this connection does not have the summaries category
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e736561726368 = questa connessione non ha nessuna di queste categorie: trascrizioni, messaggi, testo dello schermo, corpo, faccette, note, documenti, calendario, luoghi e foto
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e736561726368 = this connection does not have the shared memories, transcripts, social media, messages, glows, transactions, home, screen text, body, summaries, notes, documents, calendar, places or photos category
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e7365676d656e74 = questa connessione non ha la categoria screenshot o trascrizioni o messaggi o corpo o note o documenti o calendario o foto
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e73756767657374696f6e = questa connessione non ha la categoria faccette o entità o trascrizioni o corpo
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e73756767657374696f6e = this connection does not have the summaries, entities, transcripts or body category
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e7472616e73637269707473 = questa connessione non ha la categoria trascrizioni
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e7765656b = questa connessione non ha la categoria trascrizioni e faccette
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6d697373696e672e7765656b = this connection does not have the transcripts and summaries category
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e6e6f2e72656164 = questa connessione non ha il permesso di lettura
 
@@ -426,7 +432,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e706
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e7065726d697373696f6e2e6368616e676564 = il permesso di questa connessione è cambiato mentre la risposta veniva preparata
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e706572736f6e2e6f722e6163746976697479 = filtrare per persona o attività richiede il permesso delle faccette
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e706572736f6e2e6f722e6163746976697479 = filtering by person or activity needs the summaries permission
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e726561642e617564696f2e6d65646961 = questa connessione richiede il permesso di includere l'audio
 
@@ -794,15 +800,15 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726573756d652
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7265766f6b652e6b65792e636f6e6669726d6174696f6e = vuoi revocare questa chiave? ciò che l'agente ha già letto resta con lui. la sua attività e i suoi ricordi restano nel tuo diario.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6c6f63616c = si connette sul dispositivo che esegue il tuo diario.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6c6f63616c = it connects on the device running your journal.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6c616e = si connette sulla tua rete.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6c616e = it connects on your network.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v72656c6179 = si connette attraverso solstone.me.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v72656c6179 = it connects through solstone.me.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v62796f = si connette attraverso il tuo dominio.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v62796f = it connects through your own domain.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6f74686572 = si connette.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6f74686572 = it connects.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e736f6c73746f6e652e6d652e616464726573732e72657475726e6564 = il tuo indirizzo solstone.me { $address } è tornato a questo diario il { $returned_at }. se non eri tu, informa il supporto nel portale dei servizi. se per un agente non è stato possibile connettersi al tuo diario, connettilo di nuovo con un nuovo codice di abbinamento.
 
@@ -4112,7 +4118,7 @@ m6a6f75726e616c2e77696e646f772e626f64792e6572726f722e6c696d69742e6d696e696d756d 
 
 m6a6f75726e616c2e77696e646f772e626f64792e6572726f722e6d6f6e74682e696e76616c6964 = Mese non valido
 
-m6a6f75726e616c2e77696e646f772e626f64792e6572726f722e756e7265616461626c65 = non è stato possibile leggere il tuo diario dall'app del corpo.
+m6a6f75726e616c2e77696e646f772e626f64792e6572726f722e756e7265616461626c65 = the body view couldn't read your journal.
 
 m6a6f75726e616c2e77696e646f772e626f64792e6572726f722e77696e646f772e626f756e6473 = La finestra richiede timestamp ISO validi per from e to.
 
@@ -4164,7 +4170,7 @@ m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6d61726b2e686561642
 
 m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6d61726b2e6c696e65312e69742e732e7374696c6c2e696e2e796f75722e6a6f75726e616c = è ancora nel tuo diario, e resta nascosto quando lo importi o lo sincronizzi di nuovo.
 
-m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6d61726b2e6c696e65322e7365617263682e616e642e7468652e616374697669746965732e706167652e6c65617665 = la ricerca e la pagina delle attività lo escludono. gli agenti connessi non possono accedervi. resta nascosta anche la notte che inizia quel giorno, oltre la mezzanotte.
+m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6d61726b2e6c696e65322e7365617263682e616e642e7468652e616374697669746965732e706167652e6c65617665 = search and the activities view leave it out, and connected agents can't reach it. a night that starts on this day is hidden with it, after midnight too.
 
 m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6d61726b2e756e686964652e756e686964652e746869732e646179 = mostra di nuovo questo giorno
 
@@ -8485,7 +8491,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e77696e646f772
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e77696e646f772e6578706c616e6174696f6e2e756e68696464656e2e776974682e7468652e736f6c73746f6e652e636f6d6d616e64 = mostrata di nuovo con il comando di solstone
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e77696e646f772e6578706c616e6174696f6e2e756e686964652e7468652e6461792e6f6e2e7468652e626f6479 = mostra di nuovo il giorno nella pagina del corpo
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e77696e646f772e6578706c616e6174696f6e2e756e686964652e7468652e6461792e6f6e2e7468652e626f6479 = unhide the day on the body view
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e77696e646f772e6578706c616e6174696f6e2e776861742e69742e732e62617365642e6f6e = su quali elementi si basa
 
@@ -10039,7 +10045,7 @@ m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e6f7574636f6d652e677569646
 
 m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e6f7574636f6d652e67756964616e63652e6e6574776f726b2e6572726f72 = Non è stato possibile connettersi al servizio. Controlla l'accesso alla rete e riprova.
 
-m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e6f7574636f6d652e67756964616e63652e70656e64696e67 = Tieni aperta la pagina di approvazione mentre la richiesta finisce.
+m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e6f7574636f6d652e67756964616e63652e70656e64696e67 = keep the approval page open while the request finishes.
 
 m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e6f7574636f6d652e67756964616e63652e72656c61792e6964656e746974792e636f6e666c696374 = questo diario è già configurato con un'identità diversa. contatta il supporto per reimpostarlo, poi riprova.
 
@@ -10047,7 +10053,7 @@ m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e6f7574636f6d652e677569646
 
 m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e6f7574636f6d652e67756964616e63652e72656c61792e756e617661696c61626c65 = il servizio di rete privata non è disponibile adesso. riprova tra poco.
 
-m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e6f7574636f6d652e67756964616e63652e7265766f6b6564 = Il consenso non è stato concesso. Avvia un nuovo flusso di attivazione quando vuoi.
+m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e6f7574636f6d652e67756964616e63652e7265766f6b6564 = consent was not granted. start a new setup when ready.
 
 m6a6f75726e616c2e77696e646f772e68616e646f66662e73706c2e707269766174652e6c696e6b2e616c72656164792e656e61626c65642e64657461696c = la tua rete privata è già attiva
 
@@ -10147,7 +10153,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e616374696f6e2e746869732e776f726b2e6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e616374696f6e2e756e6b6e6f776e2e726570726f636573732e666c61766f72 = Variante di rielaborazione sconosciuta
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e616374696f6e2e796f752e63616e2e6f6e6c792e726570726f636573732e706173742e646179732e746f6461792e616e642e667574757265 = puoi rielaborare solo i giorni passati — oggi e i giorni futuri non sono ancora pronti.
+m6a6f75726e616c2e77696e646f772e6865616c74682e616374696f6e2e796f752e63616e2e6f6e6c792e726570726f636573732e706173742e646179732e746f6461792e616e642e667574757265 = you can only reprocess past days. today and future days aren't ready yet.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e616374696f6e2e796f75722e726571756573742e69732e73617665642e69742e77696c6c2e72756e2e7768656e2e796f7572 = la tua richiesta è salvata. verrà eseguita all'avvio del servizio in secondo piano del tuo diario.
 
@@ -10702,7 +10708,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e7365617263682e626f64792e72657065617465642e72656275696c64 = ricostruzioni ripetute possono indicare che l'unità del diario si sta guastando o che un altro programma sta sincronizzando la stessa cartella. controlla se l'unità ha errori e assicurati che la cartella del diario non sia dentro una cartella sincronizzata con il cloud.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e7365617263682e717565756564 = ricostruzione della ricerca in secondo piano. puoi lasciare questa pagina.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e7365617263682e717565756564 = search update queued in the background. you can leave this view.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e66696e64696e672e7365617263682e72756e6e696e67 = un aggiornamento della ricerca è già in corso.
 
@@ -11767,9 +11773,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e766974616c732e73657276696365732e616
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e766974616c732e73657276696365732e617474656e74696f6e = { $i18nCategory ->
-    [one] { $count } richiede attenzione
-    [many] { $count } richiedono attenzione
-   *[other] { $count } richiedono attenzione
+    [one] { $count } needs attention
+   *[other] { $count } need attention
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e766974616c732e73657276696365732e7265747279696e67 = { $i18nCategory ->
@@ -13403,6 +13408,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e70726576696f7
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e7361792e612e73656e74656e63652e6f75742e6c6f7564 = di' una frase ad alta voce
 
+m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e7361792e736f6d657468696e672e6e657874 = . say something, and it shows up in the next one.
+
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e736f6d652e736f757263652e6d6174657269616c2e7761732e756e617661696c61626c65 = parte del materiale di origine non era disponibile:
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e7370656563682e66726f6d = il parlato di
@@ -13701,11 +13708,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e6170706c652e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e6170706c652e61736b2e756e6d757465 = la tua faccetta del corpo è silenziata. vuoi riattivarla per i tuoi allenamenti, il sonno e gli altri dati del corpo?
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e6170706c652e66696c65732e6e616d6564 = questo archivia tutto il contenuto di questa esportazione sotto { $facet_name }, compreso ciò che è già nella pagina delle attività. l'anteprima dice quanti, al massimo, potrebbero spostarsi.
+m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e6170706c652e66696c65732e6e616d6564 = this files everything in this export under { $facet_name }, including what's already listed on the activities view. the preview says how many of those could move, at most.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e6170706c652e6e6f2e6d65616e73 = se dici no, i nuovi allenamenti e il sonno non sono nella pagina delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e6170706c652e6e6f2e6d65616e73 = if you say no, new workouts and sleep aren't listed on the activities view, and agents limited to some facets won't see them. search and the body view still show them.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e6170706c652e6e6f6e652e68696e74 = i nuovi allenamenti e il sonno in questa importazione non sono nella pagina delle attività, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e6170706c652e6e6f6e652e68696e74 = new workouts and sleep in this import aren't listed on the activities view, and agents limited to some facets won't see them. search and the body view still show them.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e616e737765722e6661696c6564 = non è stato possibile salvare la tua risposta. riprova.
 
@@ -13715,15 +13722,15 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e61736b2e756e6d757465 = la tua faccetta del corpo è silenziata. riattivala per i tuoi allenamenti?
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e66696c65732e6e616d6564 = questo archivia ogni allenamento di questo scaricamento sotto { $facet_name }, compresi quelli già nella pagina delle attività. l'anteprima dice quanti si sposterebbero.
+m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e66696c65732e6e616d6564 = this files every workout in this download under { $facet_name }, including any already listed on the activities view. the preview says how many of those would move.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e68656164696e67 = faccetta
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e6e6f = no
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e6e6f2e6d65616e73 = se dici no, i nuovi allenamenti non sono nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e6e6f2e6d65616e73 = if you say no, new workouts aren't listed on the activities view, no people or things come from them, and agents limited to some facets won't see them. search and the body view still show them.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e6e6f6e652e68696e74 = i nuovi allenamenti in questa importazione non sono nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non li vedranno. la ricerca e l'app del corpo li mostrano ancora.
+m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e6e6f6e652e68696e74 = new workouts in this import aren't listed on the activities view, no people or things come from them, and agents limited to some facets won't see them. search and the body view still show them.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e626f64792e66616365742e7368617265642e6e6f6e652e6f7074696f6e = nessuna faccetta
 
@@ -14409,7 +14416,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e653133 = questa importazione legge allenamenti, sonno, tempo di consapevolezza, frequenza cardiaca e altre misurazioni, totali giornalieri come passi e distanza, e annotazioni come alimenti e sintomi. il resto viene escluso e il riepilogo indica i tipi di dati saltati. I dati importati restano nella cartella del diario e vengono copiati con essa. se usi il backup cifrato, sono inclusi. il file esportato non viene conservato dopo l'importazione.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e653135 = se reimporti lo stesso file ritrovi solo ciò che hai eliminato. un'esportazione più recente aggiunge anche i dati nuovi. i giorni nascosti nella pagina del corpo restano nascosti.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e653135 = importing the same export again brings back only what you deleted, and a newer export also adds what's new. a day you hid on the body view stays hidden.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6533 = sul tuo iphone, apri l'app { "**Health**" }
 
@@ -14666,9 +14673,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e617263686976652e756
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e636f756e742e656e74726965732e756e6b6e6f776e = { $i18nCategory ->
-    [one] { $imports } importazione, —.
-    [many] { $imports } di importazioni, —.
-   *[other] { $imports } importazioni, —.
+    [one] { $imports } import, count unavailable.
+   *[other] { $imports } imports, count unavailable.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e636f756e742e73756d6d617279 = { $i18nCategory ->
@@ -14725,7 +14731,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e65726173656f746865722e746869732e7761736e2e742e6572617365642e7472792e616761696e = non è stato cancellato. riprova.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e686964656461792e612e6461792e796f752e686964652e6f6e2e746865 = un giorno che nascondi nella pagina del corpo resta nascosto quando lo importi o lo sincronizzi di nuovo.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e686964656461792e612e6461792e796f752e686964652e6f6e2e746865 = a day you hide on the body view stays hidden when you import or sync it again.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e696d706f7274696e672e746869732e7761736e2e742e6d6f7665642e626563617573652e6974 = non è stato spostato perché l'importazione è ancora in corso. riprova quando è finita.
 
@@ -14875,7 +14881,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e6c696e6b2e6c6162656c2e696d706f72742
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6c696e6b2e6c6162656c2e6f70656e2e6578706f7274 = apri esporta
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e6c696e6b2e6c6162656c2e7365652e69742e696e2e7468652e626f64792e617070 = vedilo nell'app del corpo →
+m6a6f75726e616c2e77696e646f772e696d706f72742e6c696e6b2e6c6162656c2e7365652e69742e696e2e7468652e626f64792e617070 = see it in the body view →
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6c696e6b2e6c6162656c2e7365652e7768656e2e796f75722e646576696365732e6c6173742e61646465642e736f6d657468696e67 = vedi l'ultima aggiunta dei tuoi dispositivi →
 
@@ -15030,9 +15036,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e6170706c652e6d696e6
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e6170706c652e6d6f76652e6c6973746564 = { $i18nCategory ->
-    [one] dire sì può spostare fino a { $count } elemento già elencato nella pagina delle attività nella faccetta di questa importazione
-    [many] dire sì può spostare fino a { $count } di elementi già elencati nella pagina delle attività nella faccetta di questa importazione
-   *[other] dire sì può spostare fino a { $count } elementi già elencati nella pagina delle attività nella faccetta di questa importazione
+    [one] saying yes can move up to { $count } record already listed on the activities view to this import's facet
+   *[other] saying yes can move up to { $count } records already listed on the activities view to this import's facet
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e6170706c652e6e6967687473 = { $i18nCategory ->
@@ -15112,9 +15117,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e736b6970706564 = { 
 m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e73746f726167652e617661696c61626c65 = servono circa { $needed } di spazio. ne hai { $free } disponibili
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e776f726b6f7574732e6d6f76652e6c6973746564 = { $i18nCategory ->
-    [one] { $count } allenamento già elencato nella pagina delle attività si sposterebbe nella faccetta di questa importazione da { $sources }
-    [many] { $count } di allenamenti già elencati nella pagina delle attività si sposterebbero nella faccetta di questa importazione da { $sources }
-   *[other] { $count } allenamenti già elencati nella pagina delle attività si sposterebbero nella faccetta di questa importazione da { $sources }
+    [one] { $count } workout already listed on the activities view would move to this import's facet from { $sources }
+   *[other] { $count } workouts already listed on the activities view would move to this import's facet from { $sources }
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e617263686976652e6c6566742e6f7574 = { $i18nCategory ->
@@ -15194,9 +15198,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7265706561742e696
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e73746167652e736176696e67 = Salvataggio…
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7468696e6b696e672e68656c64 = { $i18nCategory ->
-    [one] { $count } trattenuto — { $health_link_start }rivedi in Stato{ $health_link_end }
-    [many] { $count } trattenuti — { $health_link_start }rivedi in Stato{ $health_link_end }
-   *[other] { $count } trattenuti — { $health_link_start }rivedi in Stato{ $health_link_end }
+    [one] { $count } held · { $health_link_start }review in status{ $health_link_end }
+   *[other] { $count } held · { $health_link_start }review in status{ $health_link_end }
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7468696e6b696e672e68656c642e737461747573 = { $i18nCategory ->
@@ -18134,7 +18137,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e61636365737369626c652e6e616d652e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e61636365737369626c652e6e616d652e686f772e796f75722e646576696365732e72656163682e796f75722e6a6f75726e616c = come i tuoi dispositivi si connettono al tuo diario
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e616464726573732e686f73746e616d652e756e737570706f72746564 = questo richiede un indirizzo ip — per connetterti al tuo diario per nome da ovunque, attiva la tua rete privata
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e616464726573732e686f73746e616d652e756e737570706f72746564 = this needs an IP address. to reach your journal by name from anywhere, turn on your private network.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e696e76616c69642e706f7274 = usa l'indirizzo a cui il tuo diario è raggiungibile, con la porta { $port }: o uno sulla tua rete, come 192.168.1.44:{ $port }, oppure un indirizzo pubblico che hai esportato.
 
@@ -18476,7 +18479,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e66616
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6669726577616c6c2e626c6f636b6564 = windows impedisce ai dispositivi sulla tua rete di connettersi al tuo diario.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6669726577616c6c2e626c6f636b65642e6e6f7465 = windows ha una regola di blocco in ingresso per journal, che può restare dopo aver scelto "Annulla". chi ha i diritti di amministratore deve aprire { "Windows Defender Firewall with Advanced Security › Inbound Rules" }, rimuovere le regole di blocco per { "solstone-core.exe" } di questo diario e poi consentire journal nel firewall. quindi ricarica la pagina.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6669726577616c6c2e626c6f636b65642e6e6f7465 = windows has an inbound Block rule for journal, which can remain after choosing Cancel. an administrator needs to open { "Windows Defender Firewall with Advanced Security › Inbound Rules" } and remove the Block rules for this journal's { "solstone-core.exe" }, then allow journal through the firewall. after that, reload this view.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6669726577616c6c2e6e6f7465 = se windows non ha chiesto e un dispositivo non riesce ancora a connettersi al tuo diario, una scelta precedente in windows potrebbe bloccare journal. un amministratore può consentirlo in { "Windows Security" }, sotto { "Firewall & network protection › Allow an app through firewall" }.
 
@@ -18524,7 +18527,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e686f737465642e736574757
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6e6f746963652e706169722e626f6479 = se non l'hai abbinato tu, dissocialo nell'app della rete.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f6666657265642e62757379 = L'operazione del servizio è già in esecuzione. Riprova tra un momento.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f6666657265642e62757379 = the service operation is already running. try again in a moment.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6f7065726174696f6e2e62757379 = operazione già in esecuzione
 
@@ -19586,7 +19589,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e71756572792e706c616365686f6c646572 
 
 m6a6f75726e616c2e77696e646f772e7365617263682e71756572792e7375626d6974 = cerca
 
-m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e6167656e742e6e616d65 = per l’agente indica solo il nome del talento
+m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e6167656e742e6e616d65 = agent name can't be empty or include a path
 
 m6a6f75726e616c2e77696e646f772e7365617263682e726573706f6e73652e646174652e666f726d6174 = { $field }{ " " }deve essere { "YYYYMMDD" }
 
@@ -21100,7 +21103,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e687474702e636f6e6669672e6275737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e687474702e636f6e6669672e627573792e74686f73652e73657474696e67732e636f756c646e2e742e62652e7361766564 = non è stato possibile salvare quelle impostazioni adesso perché erano occupate. riprova tra un momento.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e687474702e64657461696c2e736f6d657468696e672e77656e742e77726f6e672e7472792e616761696e2e616e64 = qualcosa è andato storto. riprova. se succede ancora, controlla il pannello dello stato.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e687474702e64657461696c2e736f6d657468696e672e77656e742e77726f6e672e7472792e616761696e2e616e64 = something went wrong. try again, and if it persists, check status.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e687474702e64657461696c2e737461747573 = qualcosa è andato storto. riprova e, se succede ancora, controlla lo stato del diario.
 
@@ -24684,7 +24687,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636f6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636f6e6669677572652e736572766963652e746f6b656e732e666f722e696d706f7274732e746f6b656e73 = configura i token di servizio per le importazioni. restano nella configurazione del tuo diario.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636f6e6669677572652e77686963682e616374697669746965732e6172652e6f627365727665642e666f72 = scegli quali attività vengono rilevate per questa faccetta.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636f6e6669677572652e77686963682e616374697669746965732e6172652e6f627365727665642e666f72 = choose which activities belong to this facet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636f70696564 = copiato
 
@@ -25075,6 +25078,8 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6170692e726571756573742e6661696c656
 m6a6f75726e616c2e77696e646f772e7368617265642e6170692e77696e646f772e6578706c616e6174696f6e2e636f756c646e2e742e66696e6973682e746861742e72657175657374 = non è stato possibile completare la richiesta.
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6170702e646973636c6f737572652e6c6162656c2e73686f772e64657461696c73 = mostra i dettagli
+
+m6a6f75726e616c2e77696e646f772e7368617265642e6170702e6c6162656c2e64697361626c65 = disable
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6170702e6c6162656c2e7472792e6e6f77 = Prova ora
 
@@ -25618,6 +25623,8 @@ m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e636f6e6e656
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e636f6e6e656374696f6e2e6a7573742e6e6f77 = connesso proprio ora
 
+m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e706f73742e6661696c6564 = couldn't complete that action. try again.
+
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e72656a65637465642e656c61707365642e646179 = { $i18nCategory ->
     [one] ultimo rifiuto { $count } giorno fa
     [many] ultimo rifiuto { $count } di giorni fa
@@ -25716,7 +25723,7 @@ m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76657273696
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76657273696f6e2e7061636b6167652e7265706f7369746f72792e6c696e6b = installato da un pacchetto. per ricevere gli aggiornamenti tramite il programma di aggiornamento del sistema, aggiungi il repository di solstone: { $repository_link }
 
-m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76657273696f6e2e756e6b6e6f776e2e75702e746f2e64617465 = versione sconosciuta · aggiornato
+m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76657273696f6e2e756e6b6e6f776e2e75702e746f2e64617465 = version unknown · up to date
 
 m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e76657273696f6e2e7570646174652e617661696c61626c65 = v{ $current_version } · { $notice_start }aggiornamento disponibile (v{ $available_version }){ $notice_end }
 
@@ -25908,7 +25915,7 @@ m6a6f75726e616c2e77696e646f772e7368656c6c2e70696e2e6572726f722e696e76616c6964 = 
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e70696e2e6572726f722e73617665 = non è stato possibile salvare le tue impostazioni.
 
-m6a6f75726e616c2e77696e646f772e7368656c6c2e70726573656e746174696f6e2e62616e6e6572 = PRESENTAZIONE — Maiusc+P per uscire
+m6a6f75726e616c2e77696e646f772e7368656c6c2e70726573656e746174696f6e2e62616e6e6572 = presenting · Shift+P to exit
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e7261696c2e67726f75702e6b65657073 = il tuo diario
 
@@ -25942,7 +25949,7 @@ m6a6f75726e616c2e77696e646f772e7368656c6c2e757074696d65 = tempo di attività:
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e76657273696f6e = versione
 
-m6a6f75726e616c2e77696e646f772e7368656c6c2e76657273696f6e2e756e6b6e6f776e = versione sconosciuta
+m6a6f75726e616c2e77696e646f772e7368656c6c2e76657273696f6e2e756e6b6e6f776e = version unknown
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e7669657773 = viste
 
@@ -30343,6 +30350,8 @@ m6a6f75726e616c2e77696e646f772e73746174732e63686172742e696e7370656374696f6e2e6c6
 
 m6a6f75726e616c2e77696e646f772e73746174732e63686172742e6f74686572 = altro
 
+m6a6f75726e616c2e77696e646f772e73746174732e6461792e73746174652e756e6b6e6f776e = status unavailable
+
 m6a6f75726e616c2e77696e646f772e73746174732e656d7074792e70726f63657373696e672e6c696e6b = { $heading_start }ancora nessuna statistica. { $heading_end }controlla lo stato dell'elaborazione in { $health_start }stato{ $health_end }.
 
 m6a6f75726e616c2e77696e646f772e73746174732e656d7074792e70726f63657373696e672e7374617475732e6c696e6b = { $heading_start }ancora nessuna statistica. { $heading_end }controlla l'elaborazione in { $health_start }stato{ $health_end }.
@@ -30410,6 +30419,8 @@ m6a6f75726e616c2e77696e646f772e73746174732e7265706169722e64657461696c = questo c
 m6a6f75726e616c2e77696e646f772e73746174732e7265706169722e68656164696e67 = elementi da elaborare
 
 m6a6f75726e616c2e77696e646f772e73746174732e7265706169722e7468696e6b696e67 = materiale in attesa del passaggio di ragionamento
+
+m6a6f75726e616c2e77696e646f772e73746174732e726570726f636573732e756e636f6e6669726d6564 = couldn't confirm that request. try again.
 
 m6a6f75726e616c2e77696e646f772e73746174732e726573706f6e73652e696e76616c69642e6461792e64657461696c = Formato del giorno non valido
 
@@ -30545,9 +30556,8 @@ m6a6f75726e616c2e77696e646f772e73746f7265642e6174746163686d656e742e656e7472792e6
 m6a6f75726e616c2e77696e646f772e73746f7265642e6174746163686d656e742e656e7472792e6e756d62657265642e766964656f = { $title } (video { $index })
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e616374697669746965732e6e6f2e6661636574 = { $i18nCategory ->
-    [one] 1 allenamento, una notte di sonno o una sessione di consapevolezza non compare nella pagina delle attività, perché quella parte del tuo diario non ha nessuna faccetta.
-    [many] { $count } di allenamenti, notti di sonno e sessioni di consapevolezza non compaiono nella pagina delle attività, perché quelle parti del tuo diario non hanno nessuna faccetta.
-   *[other] { $count } degli allenamenti, delle notti di sonno e delle sessioni di consapevolezza non compaiono nella pagina delle attività, perché quelle parti del tuo diario non hanno nessuna faccetta.
+    [one] 1 workout, night of sleep or mindfulness session isn't listed on the activities view, because that part of your journal has no facet.
+   *[other] { $count } of the workouts, nights of sleep and mindfulness sessions aren't listed on the activities view, because those parts of your journal have no facet.
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e616374697669746965732e726566726573686564 = { $i18nCategory ->
@@ -30635,9 +30645,8 @@ m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e6b6570742
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e6b6570742e756e66696c6564 = alcuni elementi precedenti sono rimasti senza una faccetta. solo un agente che può leggere tutto il tuo diario può leggerli.
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e6c69737465642e6d6f766564 = { $i18nCategory ->
-    [one] 1 voce già in elenco nella pagina delle attività si è spostata nella faccetta di questa importazione, da { $facets }.
-    [many] { $count } di voci già in elenco nella pagina delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
-   *[other] { $count } voci già in elenco nella pagina delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
+    [one] 1 record already listed on the activities view moved to this import's facet, from { $facets }.
+   *[other] { $count } records already listed on the activities view moved to this import's facet, from { $facets }.
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e6c69737465642e6f7665722e6e6f6e652e6e6f6e652e73686f776e = { $i18nCategory ->
@@ -30830,11 +30839,11 @@ m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e737472617
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e66616365742e63686f73656e = hai scelto la faccetta { $facet } per questa importazione.
 
-m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e66616365742e63686f73656e2e6e6f6e65 = non hai scelto nessuna faccetta per questa importazione: un allenamento senza faccetta non è in elenco nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e l'app body lo mostrano ancora.
+m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e66616365742e63686f73656e2e6e6f6e65 = you chose no facet for this import: a workout with no facet isn't listed on the activities view, no people or things come from it, and agents limited to some facets won't see it. search and the body view still show it.
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e66616365742e64656661756c74 = i nuovi allenamenti sono archiviati sotto la faccetta { $facet }, quella che hai scelto per le importazioni da Strava.
 
-m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e66616365742e756e736574 = i nuovi allenamenti non hanno una faccetta, perché non ne è stata scelta una per questa importazione e non ne è impostata una per le importazioni da Strava, oppure quella impostata è disattivata o assente: un allenamento senza faccetta non è in elenco nella pagina delle attività, non ne derivano persone o cose, e gli agenti limitati ad alcune faccette non lo vedono. la ricerca e l'app body lo mostrano ancora.
+m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e66616365742e756e736574 = new workouts have no facet, because none was chosen for this import and none is set for Strava imports, or the one set is muted or gone: a workout with no facet isn't listed on the activities view, no people or things come from it, and agents limited to some facets won't see it. search and the body view still show it.
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e66696c6564 = { $i18nCategory ->
     [one] 1 allenamento è ora archiviato sotto { $facet }.
@@ -30857,15 +30866,13 @@ m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e737472617
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e6b6570742e73656e736564 = { $i18nCategory ->
-    [one] 1 allenamento è stato lasciato dov'era, perché è già in elenco nella pagina delle attività.
-    [many] { $count } di allenamenti sono stati lasciati dov'erano, perché sono già in elenco nella pagina delle attività.
-   *[other] { $count } allenamenti sono stati lasciati dov'erano, perché sono già in elenco nella pagina delle attività.
+    [one] 1 workout was left where it was, because it's already listed on the activities view.
+   *[other] { $count } workouts were left where they were, because they're already listed on the activities view.
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e6b6570742e756e7265616461626c65 = { $i18nCategory ->
-    [one] 1 allenamento è stato lasciato dov'era, perché non è stato possibile leggere ciò che è in elenco nella pagina delle attività nel suo giorno. il diario riproverà alla prossima importazione.
-    [many] { $count } di allenamenti sono stati lasciati dov'erano, perché non è stato possibile leggere ciò che è in elenco nella pagina delle attività nel loro giorno. il diario riproverà alla prossima importazione.
-   *[other] { $count } allenamenti sono stati lasciati dov'erano, perché non è stato possibile leggere ciò che è in elenco nella pagina delle attività nel loro giorno. il diario riproverà alla prossima importazione.
+    [one] 1 workout was left where it was, because your journal couldn't read what's listed on the activities view on its day. importing again tries once more.
+   *[other] { $count } workouts were left where they were, because your journal couldn't read what's listed on the activities view on their day. importing again tries once more.
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e6c69737465642e6d6f766564 = { $i18nCategory ->
@@ -30959,17 +30966,15 @@ m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e737472617
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e7265636f7264732e6e6f2e6661636574 = { $i18nCategory ->
-    [one] 1 allenamento non ha una faccetta, quindi non è in elenco nella pagina delle attività.
-    [many] { $count } di allenamenti non hanno una faccetta, quindi non sono in elenco nella pagina delle attività.
-   *[other] { $count } allenamenti non hanno una faccetta, quindi non sono in elenco nella pagina delle attività.
+    [one] 1 workout has no facet, so it isn't listed on the activities view.
+   *[other] { $count } workouts have no facet, so they aren't listed on the activities view.
 }
 
-m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e7265636f7264732e72656675736564 = non è stato possibile mettere in elenco ogni allenamento nella pagina delle attività questa volta. il diario riproverà alla prossima importazione.
+m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e7265636f7264732e72656675736564 = not every workout could be listed on the activities view this time. importing again tries once more.
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e7265636f7264732e7772697474656e = { $i18nCategory ->
-    [one] 1 allenamento è in elenco per la prima volta nella pagina delle attività per il suo giorno.
-    [many] { $count } di allenamenti sono in elenco per la prima volta nella pagina delle attività per i loro giorni.
-   *[other] { $count } allenamenti sono in elenco per la prima volta nella pagina delle attività per i loro giorni.
+    [one] 1 workout is newly listed on the activities view for its day.
+   *[other] { $count } workouts are newly listed on the activities view for their days.
 }
 
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e7374726176612e7265706c61636564 = { $i18nCategory ->

@@ -595,7 +595,7 @@ async fn enable_busy_and_consent_preparation_failures_are_refusals() {
         json!({
             "reason_code": "service_busy",
             "reason": "service_busy",
-            "error": "The service operation is already running. Try again in a moment.",
+            "error": "the service operation is already running. try again in a moment.",
             "detail": "operation already running",
         })
     );
@@ -951,7 +951,7 @@ async fn enable_consent_and_relay_outcomes_are_mapped_without_egress() {
             ),
             Enrollment::Token,
             "revoked",
-            Some("Consent was not granted"),
+            Some("consent was not granted"),
         ),
         (
             SplPollOutcome::Success(

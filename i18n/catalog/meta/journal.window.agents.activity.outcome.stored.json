@@ -1,0 +1,16 @@
+{
+  "description": "Activity outcome label for a note saved by an agent.",
+  "context": "Journal window. Activity outcome label for a note saved by an agent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7dd6032c52010a151b57e3b8a068d22a0fe387f102374652acb06ff8aca1323f",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

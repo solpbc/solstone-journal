@@ -316,7 +316,7 @@ function testDegradedDeviceDetail() {
   assert.ok(lines.includes(`since day:${Date.parse(first)}`), 'the pane says since when the device has been turned away');
   assert.ok(lines.includes('3 uploads turned away'), 'and how many uploads were turned away');
   assert.ok(lines.includes('last rejected 5 minutes ago'), 'and when the latest one was');
-  assert.ok(lines.includes('reason: bad_segment'), 'and why');
+  assert.ok(!lines.includes('reason: bad_segment'), 'does not leak raw wire reason_code');
 
   // Duplicate paired device names get a short ID suffix in both degraded and quiet copy.
   text.children = [];

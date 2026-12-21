@@ -480,7 +480,6 @@ window.whenShellReady(() => {
 		      appendLine(window.JournalI18n.render('journal.window.shared.status.pane.status.text.update.or.restart.it.on.that'), 'color: var(--ink-soft); font-size: 12px;');
 
 		      const parts = [];
-		      if (rej.reason_code) parts.push('reason: ' + rej.reason_code);
 		      if (Number.isFinite(latestMs)) {
 		        parts.push(relativeTime(Date.now() - latestMs, 'journal.window.shared.status.pane.rejected.elapsed'));
 		      }
@@ -576,7 +575,9 @@ window.whenShellReady(() => {
     section.style.display = '';
     const isAvailable = version?.availability === 'available' || (!version?.availability && Boolean(version?.update_available));
     if (!version?.availability && version?.update_available === false) {
-      text.textContent = 'v' + (version?.current || window.JournalI18n.render('journal.window.shared.status.pane.visible.text.unknown'));
+      text.textContent = version?.current
+        ? 'v' + version.current
+        : window.JournalI18n.render('journal.window.shared.status.pane.visible.text.unknown');
       text.style.color = 'var(--ink-faint)';
     } else if (isAvailable) {
       const differ = Boolean(
@@ -633,8 +634,8 @@ window.whenShellReady(() => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body || {})
     })
-      .then(r => r.ok ? null : r.json().then(reply => (typeof reply?.error === 'string' ? reply.error : ''), () => ''))
-      .catch(() => '')
+      .then(r => r.ok ? null : r.json().then(reply => (typeof reply?.error === 'string' && reply.error.trim() ? reply.error.trim() : window.JournalI18n.render('journal.window.shared.status.pane.post.failed')), () => window.JournalI18n.render('journal.window.shared.status.pane.post.failed')))
+      .catch(() => window.JournalI18n.render('journal.window.shared.status.pane.post.failed'))
       .then(failed => {
         if (failed === null) {
           fetchSystemStatus();

@@ -1,0 +1,16 @@
+{
+  "description": "Fallback error shown when a status pane action fails without a server message.",
+  "context": "Journal window. Fallback error shown when a status pane action fails without a server message.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b1fe177f342e1b7fbfeabc6be8e128dd6a14905473555c1956e06ddc206c7ff5",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

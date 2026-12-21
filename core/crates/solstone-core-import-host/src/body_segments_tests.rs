@@ -2688,7 +2688,7 @@ fn the_owners_answer_moves_the_record_with_its_window_and_says_how_many_from_whe
     assert_eq!(records_in(root, "body", "20261010"), 1);
     assert!(
         outcome.summary.contains(
-            "1 record already listed on the activities page moved to this import's facet, from your work facet."
+            "1 record already listed on the activities view moved to this import's facet, from your work facet."
         ),
         "{}",
         outcome.summary
@@ -2907,7 +2907,7 @@ fn a_takeovers_moves_and_only_the_windows_it_reached_reach_the_old_imports_summa
     let old = fs::read_to_string(root.join("imports/20261012_130000/summary.md")).unwrap();
     assert!(
         old.contains(
-            "1 record already listed on the activities page moved to this import's facet, from your work facet."
+            "1 record already listed on the activities view moved to this import's facet, from your work facet."
         ),
         "{old}"
     );
@@ -3226,7 +3226,7 @@ fn an_import_adds_one_activity_per_workout_and_again_adds_none() {
     .unwrap();
     let three = run(fresh.path(), &source, "20261012_120002", None);
     assert!(
-        three.summary.contains("2 of the workouts, nights of sleep and mindfulness sessions aren't listed on the activities page, because those parts of your journal have no facet."),
+        three.summary.contains("2 of the workouts, nights of sleep and mindfulness sessions aren't listed on the activities view, because those parts of your journal have no facet."),
         "{}",
         three.summary
     );

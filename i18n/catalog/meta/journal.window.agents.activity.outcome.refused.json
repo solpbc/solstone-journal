@@ -1,0 +1,16 @@
+{
+  "description": "Activity outcome label for a request refused by permissions.",
+  "context": "Journal window. Activity outcome label for a request refused by permissions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a31e7f25f27eda34dfa87a63d7e92958247fc2efccd96c7867a85a022a66eb27",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

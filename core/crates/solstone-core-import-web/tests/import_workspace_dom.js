@@ -796,7 +796,7 @@ function runStravaFacetSaysWhatANoMeansFirst() {
   vm.runInContext(`stravaFacet = ${offer('chosen', 'body')}; renderStravaFacet();`, harness.context);
   assert.ok(slot.innerHTML.includes('<option value="body" selected>'), 'the remembered facet is preselected');
   assert.ok(slot.innerHTML.includes('NONE'), 'no facet is always a choice');
-  assert.strictEqual(hint.textContent, 'this files every workout in this download under Body, including any already listed on the activities page. the preview says how many of those would move.');
+  assert.strictEqual(hint.textContent, 'this files every workout in this download under Body, including any already listed on the activities view. the preview says how many of those would move.');
   vm.runInContext(`stravaFacet = ${offer('declined', null)}; renderStravaFacet();`, harness.context);
   assert.ok(slot.innerHTML.includes('<option value="" selected>'), 'a no preselects no facet');
   cases += 1;
@@ -936,10 +936,10 @@ function runHistoryHeaderSummary() {
   assert.ok(singularHtml.includes('1 import, 1 entry.'), 'singular counts use singular nouns');
 
   const nullEntriesHtml = vm.runInContext('buildHistoryHeader(5, null)', context);
-  assert.ok(nullEntriesHtml.includes('5 imports, —.'), 'null entries format as em-dash');
+  assert.ok(nullEntriesHtml.includes('5 imports, count unavailable.'), 'null entries format as count unavailable');
 
   const undefinedEntriesHtml = vm.runInContext('buildHistoryHeader(5, undefined)', context);
-  assert.ok(undefinedEntriesHtml.includes('5 imports, —.'), 'undefined entries format as em-dash');
+  assert.ok(undefinedEntriesHtml.includes('5 imports, count unavailable.'), 'undefined entries format as count unavailable');
   cases += 1;
 }
 
@@ -3948,7 +3948,7 @@ async function runPreviewWithOnlyMovesCanStartAndSaysHowMany() {
   vm.runInContext(functionSource(workspace, 'startGuidedImport'), h.context);
   await h.context.startGuidedImport({ name: 'workout' });
   const said = h.elements.guidedSizePreview.textContent;
-  assert.ok(said.includes("2 workouts already listed on the activities page would move to this import's facet from Work"), said);
+  assert.ok(said.includes("2 workouts already listed on the activities view would move to this import's facet from Work"), said);
   assert.ok(!said.includes('nothing to import'), said);
   assert.strictEqual(h.elements.guidedStartBtn.focused, true, 'a preview with only moves can start');
   cases += 1;

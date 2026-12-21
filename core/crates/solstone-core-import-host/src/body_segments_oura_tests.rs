@@ -1361,7 +1361,7 @@ fn oura_experiences_get_records_with_a_facet_and_a_retyped_workouts_record_follo
         None,
     );
     assert!(
-        bare.summary.contains("3 of the workouts, nights of sleep and mindfulness sessions aren't listed on the activities page, because those parts of your journal have no facet."),
+        bare.summary.contains("3 of the workouts, nights of sleep and mindfulness sessions aren't listed on the activities view, because those parts of your journal have no facet."),
         "{}",
         bare.summary
     );

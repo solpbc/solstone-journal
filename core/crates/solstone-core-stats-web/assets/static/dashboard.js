@@ -190,7 +190,7 @@
   // Create a progress card
   function progressCard(title, processed, repairable) {
     const total = processed + repairable;
-    const rawPct = total > 0 ? Math.round((processed / total) * 100) : 100;
+    const rawPct = total > 0 ? Math.round((processed / total) * 100) : 0;
     const pct = repairable > 0 ? Math.min(99, rawPct) : rawPct;
     const fillWidth = repairable > 0 ? Math.min(97, pct) : pct;
     return el('div', {className: 'progress-card'}, [
@@ -739,7 +739,8 @@
 
   function dayCopy(day, C) {
     if (day.state === 'stuck') return C.DAY_BADGE;
-    if (day.state === 'pending' || day.state === 'unknown') return C.CATCHING_UP_DAY;
+    if (day.state === 'pending') return C.CATCHING_UP_DAY;
+    if (day.state === 'unknown' || !day.state) return window.JournalI18n.render('journal.window.stats.day.state.unknown');
     return C.VERDICT_CAUGHT_UP;
   }
 
@@ -1318,10 +1319,12 @@
       })
         .then(result => {
           if (ctx.disposed) return;
-          if (result && (result.status === 'already_complete' || result.status === 'current_degraded' || result.status === 'held_by_backoff')) {
+          if (result && (result.status === 'already_complete' || result.status === 'current_degraded' || result.status === 'held_by_backoff' || result.status === 'saved')) {
             writes.set(day, {state: null, text: result.message || ''});
-          } else {
+          } else if (result && result.ok !== false && result.status === 'queued') {
             writes.set(day, {state: 'queued', text: C.QUEUED_FEEDBACK});
+          } else {
+            writes.set(day, {state: null, text: window.JournalI18n.render('journal.window.stats.reprocess.unconfirmed')});
           }
           applyWrite(day);
         })

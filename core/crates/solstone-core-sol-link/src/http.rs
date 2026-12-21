@@ -2345,11 +2345,11 @@ fn refuse_recovery_mutation(locale: &str, journal: &Path) -> Option<Response> {
     })
 }
 
-fn init_not_found(locale: &str, basis: &AccessBasis) -> Response {
+fn init_not_found(locale: &str, _basis: &AccessBasis) -> Response {
     error_envelope(
         "not_found",
         text(locale, "journal.setup.refusal.not.found"),
-        format!("{basis:?}"),
+        "",
         StatusCode::NOT_FOUND,
     )
     .into_response()

@@ -1,12 +1,12 @@
 {
-  "description": "Strava summary paragraph when some workouts could not be listed on the activities page.",
-  "context": "Strava summary paragraph when some workouts could not be listed on the activities page.",
+  "description": "Strava summary paragraph when some workouts could not be listed on the activities view.",
+  "context": "Strava summary paragraph when some workouts could not be listed on the activities view.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "628c11437cc0043dc6d872faa2313c670831f18095fa169b59b59112641fae84",
+  "source_revision": "0b1dc2c47e3b97bcbf9018bff54b7f47f5961a61f5047c677f1c70331ad23921",
   "max_length": 300,
   "risk": "routine",
   "auto_merge": true,
