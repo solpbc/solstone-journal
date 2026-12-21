@@ -1862,6 +1862,228 @@ pub fn current_setup_facts() -> SetupCatalogFacts {
     }
 }
 
+/// Copy for the setup page's restore view.
+const SETUP_RESTORE_COPY: &[(&str, &str)] = &[
+    ("door", "journal.setup.restore.door"),
+    ("heading", "journal.setup.restore.heading"),
+    (
+        "lane_question",
+        "journal.window.backup.copy.restore.hosted.choose.lane",
+    ),
+    (
+        "own",
+        "journal.window.backup.copy.destination.modes.byo.title",
+    ),
+    (
+        "own_detail",
+        "journal.window.backup.copy.restore.hosted.byo.desc",
+    ),
+    (
+        "operated",
+        "journal.window.backup.copy.destination.modes.hosted.title",
+    ),
+    (
+        "operated_detail",
+        "journal.window.backup.copy.restore.hosted.operated.desc",
+    ),
+    ("explanation", "journal.setup.restore.explanation"),
+    (
+        "repository",
+        "journal.window.backup.copy.destination.field.labels.repository",
+    ),
+    (
+        "backend",
+        "journal.window.backup.copy.destination.field.labels.backend",
+    ),
+    (
+        "access_key_id",
+        "journal.window.backup.copy.destination.field.labels.access.key.id",
+    ),
+    (
+        "secret_access_key",
+        "journal.window.backup.copy.destination.field.labels.secret.access.key",
+    ),
+    (
+        "application_key_id",
+        "journal.setup.restore.application.key.id",
+    ),
+    (
+        "application_key",
+        "journal.window.backup.copy.destination.field.labels.b2.application.key",
+    ),
+    (
+        "recovery_key",
+        "journal.window.backup.copy.restore.hosted.key.label",
+    ),
+    (
+        "key_privacy",
+        "journal.window.backup.copy.restore.hosted.key.reassurance",
+    ),
+    ("find", "journal.setup.restore.find"),
+    (
+        "sign_in",
+        "journal.window.backup.copy.restore.hosted.primary",
+    ),
+    ("choose", "journal.setup.restore.choose"),
+    ("latest", "journal.setup.restore.latest"),
+    ("older", "journal.setup.restore.older"),
+    ("start", "journal.setup.restore.start"),
+    ("back", "journal.setup.restore.back"),
+    ("finding", "journal.setup.restore.finding"),
+    ("starting", "journal.setup.restore.starting"),
+    (
+        "waiting_approval",
+        "journal.window.backup.copy.restore.hosted.state.b",
+    ),
+    ("none", "journal.setup.restore.none"),
+    (
+        "generic",
+        "journal.window.backup.copy.restore.hosted.status.retryable",
+    ),
+];
+
+/// Restore refusals, keyed by the reason code the restore routes return.
+const SETUP_RESTORE_REASONS: &[(&str, &str)] = &[
+    (
+        "invalid_key",
+        "journal.window.backup.copy.operation.reason.labels.invalid.key",
+    ),
+    (
+        "auth_failed",
+        "journal.window.backup.copy.operation.reason.labels.auth.failed",
+    ),
+    (
+        "repo_missing",
+        "journal.window.backup.copy.operation.reason.labels.repo.missing",
+    ),
+    (
+        "locked",
+        "journal.window.backup.copy.operation.reason.labels.locked",
+    ),
+    (
+        "timeout",
+        "journal.window.backup.copy.operation.reason.labels.timeout",
+    ),
+    (
+        "missing_required_field",
+        "journal.window.backup.copy.operation.reason.labels.missing.required.field",
+    ),
+    (
+        "insufficient_free_space",
+        "journal.setup.restore.reason.space",
+    ),
+    (
+        "integrity_failed",
+        "journal.setup.restore.reason.integrity.failed",
+    ),
+    (
+        "integrity_unverified",
+        "journal.setup.restore.reason.integrity.unverified",
+    ),
+    ("restore_failed", "journal.setup.restore.reason.stopped"),
+    ("restore_io_failed", "journal.setup.restore.reason.stopped"),
+    ("journal_snapshot_not_found", "journal.setup.restore.none"),
+    (
+        "no_hosted_backup",
+        "journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup",
+    ),
+    (
+        "hosted_backup_expired",
+        "journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired",
+    ),
+    (
+        "popup_preflight_failed",
+        "journal.window.backup.copy.restore.hosted.popup.preflight.failed",
+    ),
+    (
+        "restore_prepare_expired",
+        "journal.window.backup.copy.operation.reason.labels.restore.prepare.expired",
+    ),
+    (
+        "cancelled",
+        "journal.window.backup.copy.restore.hosted.errors.cancelled",
+    ),
+    (
+        "network_error",
+        "journal.window.backup.copy.operation.reason.labels.network.error",
+    ),
+    (
+        "broker_unreachable",
+        "journal.window.backup.copy.operation.reason.labels.broker.unreachable",
+    ),
+    (
+        "hosted_entitlement_inactive",
+        "journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive",
+    ),
+];
+
+/// Copy for resuming a restore that hasn't finished.
+const SETUP_RECOVERY_COPY: &[(&str, &str)] = &[
+    ("heading", "journal.setup.restore.heading"),
+    ("checking", "journal.setup.recovery.checking"),
+    (
+        "expectation",
+        "journal.window.backup.copy.restore.expectation",
+    ),
+    ("restoring", "journal.setup.recovery.restoring"),
+    (
+        "waiting_approval",
+        "journal.window.backup.copy.restore.hosted.state.b",
+    ),
+    ("starting", "journal.setup.restore.starting"),
+    ("unfinished", "journal.setup.recovery.unfinished"),
+    ("unavailable", "journal.setup.recovery.unavailable"),
+    ("key", "journal.setup.recovery.key.label"),
+    ("key_show", "journal.setup.recovery.key.show"),
+    ("key_hide", "journal.setup.recovery.key.hide"),
+    ("key_required", "journal.setup.recovery.key.required"),
+    (
+        "credentials_update",
+        "journal.setup.recovery.credentials.update",
+    ),
+    (
+        "credentials_incomplete",
+        "journal.setup.recovery.credentials.incomplete",
+    ),
+    (
+        "access_key_id",
+        "journal.window.backup.copy.destination.field.labels.access.key.id",
+    ),
+    (
+        "secret_access_key",
+        "journal.window.backup.copy.destination.field.labels.secret.access.key",
+    ),
+    (
+        "application_key_id",
+        "journal.setup.restore.application.key.id",
+    ),
+    (
+        "application_key",
+        "journal.window.backup.copy.destination.field.labels.b2.application.key",
+    ),
+    ("secret_show", "journal.setup.recovery.secret.show"),
+    ("secret_hide", "journal.setup.recovery.secret.hide"),
+    ("region", "journal.setup.recovery.region"),
+    (
+        "sign_in",
+        "journal.window.backup.copy.restore.hosted.primary",
+    ),
+    ("continue", "journal.setup.recovery.continue"),
+    ("stop", "journal.setup.recovery.stop"),
+    ("check", "journal.setup.recovery.check"),
+    ("back", "journal.setup.restore.back"),
+    ("details", "journal.setup.recovery.details"),
+    ("result_unread", "journal.setup.recovery.result.unread"),
+    ("stop_unread", "journal.setup.recovery.stop.unread"),
+];
+
+fn copy_group(locale: &str, entries: &[(&str, &str)]) -> serde_json::Map<String, Value> {
+    entries
+        .iter()
+        .map(|(key, id)| ((*key).to_owned(), Value::String(text(locale, id))))
+        .collect()
+}
+
 /// Shared copy uses named placeholders; measured download facts live in setup state.
 /// This stays callable before a journal exists or a runtime install plan is selected.
 pub fn setup_copy(facts: &SetupCatalogFacts) -> serde_json::Value {
@@ -1881,6 +2103,11 @@ pub fn localized_setup_copy(facts: &SetupCatalogFacts, locale: &str) -> serde_js
             lane
         })
         .collect::<Vec<_>>();
+    let mut restore = copy_group(locale, SETUP_RESTORE_COPY);
+    restore.insert(
+        "reasons".to_owned(),
+        Value::Object(copy_group(locale, SETUP_RESTORE_REASONS)),
+    );
     serde_json::json!({
         "schema": "solstone.setup-copy.v1",
         "heading": text(locale, "journal.setup.heading"),
@@ -1943,6 +2170,7 @@ pub fn localized_setup_copy(facts: &SetupCatalogFacts, locale: &str) -> serde_js
             "later": text(locale, "journal.setup.thinking.later"),
             "continue": text(locale, "journal.setup.folder.continue"),
             "check_unknown": text(locale, "journal.setup.thinking.check.unknown"),
+            "requirements": text(locale, "journal.setup.thinking.requirements"),
             "spare_computer_summary": text(locale, "journal.window.thinking.setup.spare.summary"),
             "spare_computer_body": text(locale, "journal.window.thinking.setup.spare.body")
         },
@@ -1957,6 +2185,8 @@ pub fn localized_setup_copy(facts: &SetupCatalogFacts, locale: &str) -> serde_js
             "complete": text(locale, "journal.setup.downloads.complete"),
             "cancelled": text(locale, "journal.setup.downloads.cancelled")
         },
+        "restore": restore,
+        "recovery": copy_group(locale, SETUP_RECOVERY_COPY),
         "footer": if on_phone {
             text(locale, "journal.setup.footer.phone")
         } else {
@@ -2051,6 +2281,8 @@ mod tests {
         assert!(copy.get("name").is_some());
         assert!(copy.get("thinking").is_some());
         assert!(copy.get("downloads").is_some());
+        assert!(copy.get("restore").is_some());
+        assert!(copy.get("recovery").is_some());
         assert!(copy.get("footer").is_some());
 
         for key in [
@@ -2106,6 +2338,34 @@ mod tests {
             "the solstone app takes in what you share with it, and all of it goes into your journal."
         );
         assert_eq!(beats[2], "your journal is always private, only yours.");
+    }
+
+    #[test]
+    fn restore_reasons_map_to_their_own_messages() {
+        // A message id ends with its reason code, except these.
+        let exceptions = [
+            (
+                "insufficient_free_space",
+                "journal.setup.restore.reason.space",
+            ),
+            ("restore_failed", "journal.setup.restore.reason.stopped"),
+            ("restore_io_failed", "journal.setup.restore.reason.stopped"),
+            ("journal_snapshot_not_found", "journal.setup.restore.none"),
+        ];
+        for (code, id) in SETUP_RESTORE_REASONS {
+            if let Some((_, expected)) = exceptions.iter().find(|(name, _)| name == code) {
+                assert_eq!(id, expected, "{code}");
+            } else {
+                let suffix = format!(".{}", code.replace('_', "."));
+                assert!(id.ends_with(&suffix), "{code} maps to {id}");
+            }
+        }
+        for (code, _) in exceptions {
+            assert!(
+                SETUP_RESTORE_REASONS.iter().any(|(name, _)| *name == code),
+                "{code} has copy"
+            );
+        }
     }
 
     #[test]

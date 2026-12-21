@@ -1,0 +1,16 @@
+{
+  "description": "Button that stops a running restore.",
+  "context": "First-run setup page, resuming a restore. Button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ef8a3ef27e33de7cbca5f9dfeab20b1e51e605ed4ecd79c37352bd93fb3d4a91",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Link to what each thinking option needs from the computer or account.",
+  "context": "First-run setup page, thinking choice. Link.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8265a12ea9876420d0f6a7016c530fdf08cb64d4c2e6f1a43820019e7cf7eece",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

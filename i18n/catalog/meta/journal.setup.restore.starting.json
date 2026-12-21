@@ -1,0 +1,16 @@
+{
+  "description": "Status shown between starting a restore and its first progress.",
+  "context": "First-run setup page, restoring from a backup. Status line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0fe6e119b435a1f51ba31d7bfd9d8ce707c478f750c342f9fafffc7638eb17a8",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

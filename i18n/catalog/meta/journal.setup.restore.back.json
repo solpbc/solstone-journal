@@ -1,0 +1,16 @@
+{
+  "description": "Button that leaves the restore and returns to setting up a new journal.",
+  "context": "First-run setup page, restoring from a backup. Button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "83c271b0b7869699880e2044cc725e260eda2bc3129a836983158169f5bd26bd",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

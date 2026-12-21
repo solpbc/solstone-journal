@@ -1,0 +1,16 @@
+{
+  "description": "Status shown while setup reads whether a restore is running or unfinished.",
+  "context": "First-run setup page, resuming a restore. Status line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5538d84d2c68c98a631b94f8d829d020c3c6308e8f31e20bcb02837d66eca63a",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

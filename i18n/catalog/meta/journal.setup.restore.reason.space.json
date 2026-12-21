@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the computer has too little free space to start the restore.",
+  "context": "First-run setup page, restoring from a backup. Error.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "599837aaa1c59d860538d8a9655e43a277f1b253980fa6d0441f1fbadc986c35",
+  "max_length": 133,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

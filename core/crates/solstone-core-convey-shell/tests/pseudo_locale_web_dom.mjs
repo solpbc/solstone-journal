@@ -160,27 +160,6 @@ function auditHtmlTemplate(surfaceId, rawHtml, { isInit = false } = {}) {
 
   let stripped = withoutCodeBlocks.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, '');
 
-  // For /init, isolate the tracked legacy restore/recovery blocks so every other
-  // text node in init.html is strictly audited under view:init:text.
-  if (isInit) {
-    const legacyBlocks = [
-      /<section\b[^>]*\bid="setup-restore"[^>]*>[\s\S]*?<\/section>/gi,
-      /<section\b[^>]*\bid="setup-recovery"[^>]*>[\s\S]*?<\/section>/gi,
-      /<div\b[^>]*\bclass="setup-restore-door"[^>]*>[\s\S]*?<\/div>/gi,
-      /<a\b[^>]*\bid="requirements-link"[^>]*>[\s\S]*?<\/a>/gi,
-    ];
-    for (const blockRe of legacyBlocks) {
-      stripped = stripped.replace(blockRe, (block) => {
-        const legacyText = decodeHtmlEntities(block.replace(/<[^>]+>/g, '\n'));
-        for (const line of legacyText.split(/\n+/)) {
-          const clean = line.replace(/\s+/g, ' ').trim();
-          if (clean && /[A-Za-z]/.test(clean)) record(`${surfaceId}:restore_text`, clean, 'ui');
-        }
-        return ' ';
-      });
-    }
-  }
-
   // Extract <code> literals separately as code_literal scope so CLI commands stay scoped.
   const withoutCode = stripped.replace(/<code\b[^>]*>([\s\S]*?)<\/code>/gi, (_, inner) => {
     const plain = decodeHtmlEntities(inner.replace(/<[^>]+>/g, ' ')).trim();
@@ -213,16 +192,22 @@ function auditHtmlTemplate(surfaceId, rawHtml, { isInit = false } = {}) {
   }
 
   if (isInit) {
-    // Also check /init inline script hardcoded copy constants (RESTORE_* strings, etc.)
-    const scriptMatches = rawHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi);
-    for (const sm of scriptMatches) {
-      const code = sm[1];
-      for (const cm of code.matchAll(/const\s+(RESTORE_[A-Z0-9_]+|RECOVERY_[A-Z0-9_]+)\s*=\s*'([^']+)'/g)) {
-        record(`${surfaceId}:js_const:${cm[1]}`, cm[2], 'ui');
-      }
-      for (const cm of code.matchAll(/const\s+(RESTORE_[A-Z0-9_]+|RECOVERY_[A-Z0-9_]+)\s*=\s*"([^"]+)"/g)) {
-        record(`${surfaceId}:js_const:${cm[1]}`, cm[2], 'ui');
-      }
+    // The restore and recovery code reads its copy from the setup payload, so a
+    // quoted phrase or a named string constant there is hardcoded copy.
+    const between = (from, to) => {
+      const start = rawHtml.indexOf(from);
+      const end = rawHtml.indexOf(to, start);
+      if (start < 0 || end < 0) throw new Error(`init.html restore code not found: ${from}`);
+      return rawHtml.slice(start, end).replace(/^\s*\/\/.*$/gm, '');
+    };
+    const code = between('function recoveryError(', 'async function postAction(')
+      + between('// ========== RESTORE ==========', '// ========== END RESTORE ==========');
+    for (const cm of code.matchAll(/const\s+([A-Z][A-Z0-9_]+)\s*=\s*(['"`])(.+?)\2/g)) {
+      record(`${surfaceId}:js_const:${cm[1]}`, cm[3], 'ui');
+    }
+    for (const lit of code.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)) {
+      const value = lit[1] ?? lit[2];
+      if (/[A-Za-z]{2,}[,.;:]? [A-Za-z]{2,}/.test(value)) record(`${surfaceId}:js_literal`, value, 'ui');
     }
   }
 }

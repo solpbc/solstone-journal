@@ -1,0 +1,23 @@
+{
+  "description": "Shown when the restored backup failed its integrity check.",
+  "context": "First-run setup page, restoring from a backup. Error.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e35d0d9afa2b74ec7d24def8a4f03157ebeae5a1e65ed0954b716469b71fde32",
+  "max_length": 189,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ],
+  "protected_slots": [
+    {
+      "name": "support",
+      "kind": "url",
+      "value": "support.solstone.app"
+    }
+  ]
+}

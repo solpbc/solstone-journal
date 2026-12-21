@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the storage the owner entered holds no journal backup.",
+  "context": "First-run setup page, restoring from a backup. Error.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "583324dd2e909275780a7724862cbd6bb58df0902696fb540aadb50e8d9dc80a",
+  "max_length": 81,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

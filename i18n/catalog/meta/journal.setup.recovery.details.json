@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the collapsed section that shows which backup is being restored.",
+  "context": "First-run setup page, resuming a restore. Disclosure label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "180b29ef862f1d961818a845641e4d935e051b264bfdc768e24ba394c8eae506",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Status shown when a restore stopped before it finished and can be continued.",
+  "context": "First-run setup page, resuming a restore. Status line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e9a2f757ea6dcd36225c6c8d26290e7f4e23947f050b16e4426af3e67f9a8970",
+  "max_length": 95,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

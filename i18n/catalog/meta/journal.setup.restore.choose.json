@@ -1,0 +1,16 @@
+{
+  "description": "Heading above the list of backups found.",
+  "context": "First-run setup page, restoring from a backup. Heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b7114d495024009e2188acb0a1e7f52d661059aa0b810636a7a9b98f394458f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

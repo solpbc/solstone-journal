@@ -1,0 +1,16 @@
+{
+  "description": "Status shown while a restore is running.",
+  "context": "First-run setup page, resuming a restore. Status line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d82736f6848e33236955fa481d2098f96f56ecc1d921e95aac3ad08f635bf2ae",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

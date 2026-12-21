@@ -1,0 +1,16 @@
+{
+  "description": "Label for the optional storage region field.",
+  "context": "First-run setup page, resuming a restore. Form field label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "98174868db68f5f28b8715846536badb9a815e6b95b2a15704119c033f1cbadb",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

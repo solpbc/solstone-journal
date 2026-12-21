@@ -369,7 +369,8 @@ function settle() {
   return new Promise(resolve => setImmediate(resolve));
 }
 
-function createPageEnvironment(markup, scriptCode) {
+// The server writes the copy into the page, so it is there before the script runs.
+function createPageEnvironment(markup, scriptCode, { bootstrap = null, hash = '' } = {}) {
   let currentTime = 0;
   let timerId = 1;
   let timers = [];
@@ -420,12 +421,13 @@ function createPageEnvironment(markup, scriptCode) {
     addEventListener(name, fn) { (domListeners[name] ||= []).push(fn); }
   };
   const root = parseHTML(markup, doc);
+  if (bootstrap) doc.getElementById('setup-copy-bootstrap').textContent = JSON.stringify(bootstrap);
 
   const pendingRequests = [];
   const allRequests = [];
 
   const windowObj = {
-    location: { href: '/init' },
+    location: { href: '/init', hash },
     apiJson(url, opts = {}) {
       return new Promise((resolve, reject) => {
         const req = {
@@ -498,7 +500,16 @@ function createPageEnvironment(markup, scriptCode) {
   };
 }
 
-async function runTests(manifestDir) {
+function stubGroup(prefix, group) {
+  return Object.fromEntries(Object.entries(group).map(([key, value]) => [
+    key, typeof value === 'string' ? `${prefix}-${key}` : stubGroup(`${prefix}-${key}`, value),
+  ]));
+}
+
+async function runTests(manifestDir, setupCopy) {
+  stubCopy.restore = stubGroup('stub-restore', setupCopy.restore);
+  stubCopy.recovery = stubGroup('stub-recovery', setupCopy.recovery);
+  stubCopy.thinking.requirements = 'stub-requirements';
   glyphs = JSON.parse(fs.readFileSync(path.join(manifestDir, 'assets/mark_assets/glyphs.json'), 'utf8'));
   const html = fs.readFileSync(path.join(manifestDir, 'assets/init.html'), 'utf8');
   const lastScriptOpen = html.lastIndexOf('<script>');
@@ -2345,6 +2356,164 @@ async function runTests(manifestDir) {
     env.nextPending('/init/api/state').resolve({...defaultState(), done: true, redirect: '/app/home'}); await settle();
     assert.strictEqual(env.window.location.href, '/app/home');
   }
+  // Restore and recovery text comes from the page's own copy. No catalog script has loaded here,
+  // and the text is in place before DOMContentLoaded and before the first state read.
+  {
+    const blank = new Set(['restore-status', 'recovery-source', 'recovery-selection']);
+    const env = createPageEnvironment(markup, scriptCode, { bootstrap: setupCopy });
+    assert.strictEqual(env.window.JournalI18n, undefined);
+    let checked = 0;
+    for (const section of ['setup-restore', 'setup-recovery']) {
+      for (const tag of ['h2', 'h3', 'p', 'label', 'summary', 'button']) {
+        for (const el of env.doc.getElementById(section).querySelectorAll(tag)) {
+          if (blank.has(el.getAttribute('id'))) continue;
+          assert.ok(el.textContent.trim(), `${section} ${tag}#${el.getAttribute('id')} has text`);
+          checked += 1;
+        }
+      }
+    }
+    assert.ok(checked > 30, `checked ${checked} elements`);
+    assert.strictEqual(env.doc.getElementById('restore-door').textContent, setupCopy.restore.door);
+
+    // Every key the script reads is in the payload.
+    const read = (name, group) => {
+      const calls = [...scriptCode.matchAll(new RegExp(`${name}\\(([^()]*)\\)`, 'g'))]
+        .flatMap(call => [...call[1].matchAll(/'([a-z_]+)'/g)].map(key => key[1]));
+      assert.ok(calls.length > 0, `${name} is read`);
+      for (const key of calls) assert.ok(group[key], `${name}('${key}') has copy`);
+    };
+    read('restoreCopy', setupCopy.restore);
+    read('recoveryCopy', setupCopy.recovery);
+    read('restoreReasonCopy', setupCopy.restore.reasons);
+
+    // Journal.app opens this view by its hash, which focuses the heading straight away.
+    const linked = createPageEnvironment(markup, scriptCode, { bootstrap: stubCopy, hash: '#restore' });
+    assert.strictEqual(linked.doc.getElementById('setup-restore').hidden, false);
+    assert.strictEqual(linked.doc.activeElement, linked.doc.getElementById('restore-heading'));
+    assert.strictEqual(linked.doc.activeElement.textContent, stubCopy.restore.heading);
+  }
+  // Each fixed label shows its own message.
+  {
+    const env = createPageEnvironment(markup, scriptCode, { bootstrap: stubCopy });
+    for (const [group, labels] of Object.entries({
+      restore: {
+        'restore-door': 'door',
+        'restore-heading': 'heading',
+        'restore-lane-question': 'lane_question',
+        'restore-lane-own': 'own',
+        'restore-lane-own-detail': 'own_detail',
+        'restore-lane-operated': 'operated',
+        'restore-lane-operated-detail': 'operated_detail',
+        'restore-explanation': 'explanation',
+        'restore-repository-label': 'repository',
+        'restore-backend-label': 'backend',
+        'restore-access-label': 'access_key_id',
+        'restore-secret-label': 'secret_access_key',
+        'restore-key-label': 'recovery_key',
+        'restore-hosted-key-label': 'recovery_key',
+        'restore-find-button': 'find',
+        'restore-key-privacy': 'key_privacy',
+        'restore-sign-in': 'sign_in',
+        'restore-choose-heading': 'choose',
+        'restore-older': 'older',
+        'restore-start': 'start',
+        'restore-back': 'back',
+      },
+      recovery: {
+        'recovery-heading': 'heading',
+        'recovery-message': 'checking',
+        'recovery-expectation': 'expectation',
+        'recovery-key-label': 'key',
+        'recovery-show-key': 'key_show',
+        'recovery-credentials-summary': 'credentials_update',
+        'recovery-access-label': 'access_key_id',
+        'recovery-secret-label': 'secret_access_key',
+        'recovery-show-secret': 'secret_show',
+        'recovery-region-label': 'region',
+        'recovery-sign-in': 'sign_in',
+        'recovery-continue': 'continue',
+        'recovery-stop': 'stop',
+        'recovery-check': 'check',
+        'recovery-back': 'back',
+        'recovery-details-summary': 'details',
+      },
+    })) {
+      for (const [id, key] of Object.entries(labels)) {
+        assert.strictEqual(env.doc.getElementById(id).textContent, stubCopy[group][key], id);
+      }
+    }
+  }
+  // A later state read refreshes the copy without undoing the storage type the owner picked.
+  {
+    const env = createPageEnvironment(markup, scriptCode, { bootstrap: stubCopy });
+    env.boot(); await settle();
+    const access = env.doc.getElementById('restore-access-label');
+    assert.strictEqual(access.textContent, stubCopy.restore.access_key_id);
+    const backend = env.doc.getElementById('restore-backend');
+    backend.value = 'b2';
+    env.nextPending('/init/api/state').resolve(defaultState()); await settle();
+    assert.strictEqual(access.textContent, stubCopy.restore.application_key_id);
+    assert.strictEqual(env.doc.getElementById('restore-secret-label').textContent, stubCopy.restore.application_key);
+    assert.strictEqual(env.doc.getElementById('requirements-link').textContent, stubCopy.thinking.requirements);
+  }
+  // Recovery shows the copy for its state, and its show and hide buttons keep their pressed state.
+  {
+    const env = createPageEnvironment(markup, scriptCode, { bootstrap: stubCopy });
+    env.boot(); await settle();
+    const message = env.doc.getElementById('recovery-message');
+    assert.strictEqual(message.textContent, stubCopy.recovery.checking);
+    const pending = {recovery: 'pending', done: false, in_progress: false, snapshot_id: 'a', subtree: '/journal',
+      source: {kind: 'byo', backend: 'b2', repository: 'b2:synthetic'}};
+    env.nextPending('/init/api/state').resolve(pending); await settle();
+    assert.strictEqual(message.textContent, stubCopy.recovery.unfinished);
+    assert.strictEqual(env.doc.getElementById('recovery-access-label').textContent, stubCopy.recovery.application_key_id);
+    assert.strictEqual(env.doc.getElementById('recovery-secret-label').textContent, stubCopy.recovery.application_key);
+    const show = env.doc.getElementById('recovery-show-key');
+    assert.strictEqual(show.textContent, stubCopy.recovery.key_show);
+    show.click();
+    assert.strictEqual(show.textContent, stubCopy.recovery.key_hide);
+    assert.strictEqual(show.getAttribute('aria-pressed'), 'true');
+    show.click();
+    assert.strictEqual(show.textContent, stubCopy.recovery.key_show);
+    show.click();
+    const showSecret = env.doc.getElementById('recovery-show-secret');
+    showSecret.click();
+    assert.strictEqual(showSecret.textContent, stubCopy.recovery.secret_hide);
+    showSecret.click();
+    assert.strictEqual(showSecret.textContent, stubCopy.recovery.secret_show);
+    env.doc.getElementById('recovery-continue').click(); await settle();
+    assert.strictEqual(env.doc.getElementById('recovery-error').textContent, stubCopy.recovery.key_required);
+    env.advanceTime(1000); await settle();
+    env.nextPending('/init/api/state').resolve({...pending, in_progress: true}); await settle();
+    assert.strictEqual(message.textContent, stubCopy.recovery.restoring);
+    assert.strictEqual(show.textContent, stubCopy.recovery.key_hide);
+    env.advanceTime(1000); await settle();
+    env.nextPending('/init/api/state').resolve({...pending, recovery: 'unavailable', source: null, in_progress: null}); await settle();
+    assert.strictEqual(message.textContent, stubCopy.recovery.unavailable);
+  }
+  // Continuing a restore: half the credentials, the wait, then an answer that can't be read.
+  {
+    const env = createPageEnvironment(markup, scriptCode, { bootstrap: stubCopy });
+    env.boot(); await settle();
+    const text = id => env.doc.getElementById(id).textContent;
+    const pending = {recovery: 'pending', done: false, in_progress: false, snapshot_id: 'a', subtree: '/journal',
+      source: {kind: 'byo', backend: 's3', repository: 's3:synthetic'}};
+    env.nextPending('/init/api/state').resolve(pending); await settle();
+    env.doc.getElementById('recovery-key').value = 'synthetic';
+    env.doc.getElementById('recovery-access').value = 'synthetic';
+    env.doc.getElementById('recovery-secret').value = '';
+    env.doc.getElementById('recovery-continue').click(); await settle();
+    assert.strictEqual(text('recovery-error'), stubCopy.recovery.credentials_incomplete);
+    env.doc.getElementById('recovery-secret').value = 'synthetic';
+    env.doc.getElementById('recovery-continue').click(); await settle();
+    assert.strictEqual(text('recovery-message'), stubCopy.recovery.starting);
+    env.nextPending('/init/api/recovery/retry').reject({}); await settle();
+    assert.strictEqual(text('recovery-error'), stubCopy.recovery.result_unread);
+    env.nextPending('/init/api/state').resolve({...pending, in_progress: true}); await settle();
+    env.doc.getElementById('recovery-stop').click(); await settle();
+    env.nextPending('/init/api/recovery/stop').reject({}); await settle();
+    assert.strictEqual(text('recovery-error'), stubCopy.recovery.stop_unread);
+  }
   // Unknown records and unknown operation state offer a read, never a speculative restore.
   for (const recovery of ['unavailable', 'waiting', 'pending']) {
     const env = createPageEnvironment(markup, scriptCode);
@@ -2918,6 +3087,7 @@ async function runTests(manifestDir) {
       };
       const root = parseHTML(markup, doc);
       doc.body = root.querySelector('body') || doc.body;
+      doc.getElementById('setup-copy-bootstrap').textContent = JSON.stringify(stubCopy);
 
       const restoreErrorEl = doc.getElementById('restore-error');
       const origFocus = restoreErrorEl.focus.bind(restoreErrorEl);
@@ -3059,6 +3229,97 @@ async function runTests(manifestDir) {
     const brokerErrorKey = 'journal.window.backup.copy.operation.reason.labels.broker.error';
 
     // Capture rendered fallback strings from real execution (no hardcoded copy duplication).
+    // Looking for backups: missing fields, the wait, none found, and a code the page doesn't know.
+    for (const [status, body, expected] of [
+      [200, { backups: [] }, stubCopy.restore.none],
+      [409, { reason_code: 'synthetic_unknown' }, stubCopy.restore.generic],
+    ]) {
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => (
+        url === '/init/api/restore/find' ? resp(status, body, url) : resp(200, readyState(), url)
+      ));
+      await env.boot();
+      const text = id => env.doc.getElementById(id).textContent;
+      env.doc.getElementById('restore-door').click();
+      env.doc.getElementById('restore-backend').value = 's3';
+      for (const id of ['restore-repository', 'restore-access', 'restore-secret', 'restore-key']) {
+        env.doc.getElementById(id).value = '';
+      }
+      env.doc.getElementById('restore-find-button').click();
+      assert.strictEqual(text('restore-error'), stubCopy.restore.reasons.missing_required_field);
+      for (const id of ['restore-repository', 'restore-access', 'restore-secret', 'restore-key']) {
+        env.doc.getElementById(id).value = 'synthetic';
+      }
+      env.doc.getElementById('restore-find-button').click();
+      assert.strictEqual(text('restore-status'), stubCopy.restore.finding);
+      await env.flush();
+      assert.strictEqual(text('restore-error'), expected);
+    }
+
+    // Signing in, from the restore view and from recovery: no key, a blocked window, then the wait.
+    for (const recovering of [false, true]) {
+      const never = new Promise(() => {});
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/restore/hosted/prepare') return never;
+        return resp(200, recovering ? pendingHostedRecoveryState() : readyState(), url);
+      });
+      await env.boot();
+      const text = id => env.doc.getElementById(id).textContent;
+      const [key, button, error, message, waiting] = recovering
+        ? ['recovery-key', 'recovery-sign-in', 'recovery-error', 'recovery-message', stubCopy.recovery.waiting_approval]
+        : ['restore-hosted-key', 'restore-sign-in', 'restore-error', 'restore-status', stubCopy.restore.waiting_approval];
+      if (!recovering) {
+        env.doc.getElementById('restore-door').click();
+        env.doc.querySelector('input[value="operated"]').click();
+      }
+      env.doc.getElementById(key).value = '';
+      env.doc.getElementById(button).click();
+      assert.strictEqual(text(error), stubCopy.restore.reasons.missing_required_field);
+      env.doc.getElementById(key).value = 'synthetic';
+      const open = env.sandbox.solstoneOutside.reserveBlank;
+      env.sandbox.solstoneOutside.reserveBlank = () => ({ kind: 'blocked' });
+      env.doc.getElementById(button).click();
+      assert.strictEqual(text(error), stubCopy.restore.reasons.popup_preflight_failed);
+      env.sandbox.solstoneOutside.reserveBlank = open;
+      env.doc.getElementById(button).click();
+      await env.flush();
+      assert.strictEqual(text(message), waiting);
+    }
+
+    // Once a restore has started, a code the page doesn't know reads as stopped partway.
+    {
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/restore/find') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/start') return resp(500, { reason_code: 'synthetic_unknown' }, url);
+        return resp(200, readyState(), url);
+      });
+      await bootByoPicker(env);
+      assert.ok(env.doc.getElementById('restore-list').textContent.includes(stubCopy.restore.latest));
+      env.doc.getElementById('restore-start').click();
+      assert.strictEqual(env.doc.getElementById('restore-status').textContent, stubCopy.restore.starting);
+      await env.flush();
+      assert.strictEqual(
+        env.doc.getElementById('restore-error').textContent, stubCopy.restore.reasons.restore_failed);
+    }
+
+    // The page shows the message filed under the reason code it was given. Which catalog
+    // message each code gets is checked where the payload is built.
+    for (const [code, expected] of Object.entries(stubCopy.restore.reasons)) {
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/restore/find') return resp(409, { reason_code: code }, url);
+        return resp(200, readyState(), url);
+      });
+      await env.boot();
+      env.doc.getElementById('restore-door').click();
+      for (const id of ['restore-repository', 'restore-access', 'restore-secret', 'restore-key']) {
+        env.doc.getElementById(id).value = 'synthetic';
+      }
+      env.doc.getElementById('restore-backend').value = 's3';
+      env.doc.getElementById('restore-find-button').click();
+      await env.flush();
+      assert.strictEqual(env.doc.getElementById('restore-error').textContent, expected, code);
+      assert.strictEqual(env.doc.getElementById('restore-error').hidden, false, code);
+    }
+
     let restoreFailedText = '';
     let genericFallbackText = '';
 
@@ -3527,9 +3788,10 @@ main().catch(err => {
 
 async function main() {
   const manifestDir = process.argv[2];
-  if (!manifestDir) {
-    console.error('Usage: node init_dom.js <crate-manifest-dir>');
+  const setupCopyPath = process.argv[3];
+  if (!manifestDir || !setupCopyPath) {
+    console.error('Usage: node init_dom.js <crate-manifest-dir> <setup-copy.json>');
     process.exit(1);
   }
-  await runTests(manifestDir);
+  await runTests(manifestDir, JSON.parse(fs.readFileSync(setupCopyPath, 'utf8')));
 }

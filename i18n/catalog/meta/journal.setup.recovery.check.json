@@ -1,0 +1,16 @@
+{
+  "description": "Button that reads the restore's current state again.",
+  "context": "First-run setup page, resuming a restore. Button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "34d8164b65a2edf338c88b7422c6716803b06ce4c72e8a05fe51f105d71690ff",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

@@ -46,7 +46,6 @@ MIN_CATALOG_COUNT = 13500
 MIN_VIEWS_COVERED = 29  # 27 APP_REGISTRY + agents + init
 MIN_DOM_ENTRIES = 400
 MIN_DOM_SCENARIOS = 40
-MAX_KNOWN_UNMIGRATED = 43
 
 WEB_ALLOWED_PHRASES = (
     "solstone.me",
@@ -195,6 +194,8 @@ WEB_ALLOWED_TOKENS = frozenset({
     "Tailscale",
     "Cloudflare",
     "Stripe",
+    "S3",
+    "B2",
     "AGPL",
     "SPDX",
     "solstone.me",
@@ -295,14 +296,6 @@ WEB_PLURAL_DIVERGENCE_EXEMPTIONS: dict[str, str] = {
     "catalog:journal.window.shared.console.link.unread.count": "Invariant `system messages, { $count } unread`.",
     "catalog:journal.window.transcripts.signals.calendar.repeated": "Multiplier `{ $visits }x` is invariant.",
 }
-
-# Known legacy unmigrated inline English restore/recovery blocks in init.html
-# tracked for follow-up migration and hard-capped by MAX_KNOWN_UNMIGRATED.
-KNOWN_UNMIGRATED_PREFIXES = (
-    "view:init:restore_text",
-    "view:init:js_const:RESTORE_",
-    "view:init:js_const:RECOVERY_",
-)
 
 INVARIANT_PLURAL_RE = re.compile(
     r"^(?:"
@@ -654,14 +647,10 @@ def run_check(args: argparse.Namespace) -> int:
                     "hits": ["unhandledRejection"],
                     "text": str(item)[:400],
                 })
-        known_unmigrated = 0
         for entry in dom_entries:
             scope = entry.get("scope", "ui")
             entry_id = entry.get("id", "?")
             text = entry.get("text", "")
-            if entry_id.startswith(KNOWN_UNMIGRATED_PREFIXES):
-                known_unmigrated += 1
-                continue
             unbalanced = shared.check_unbalanced_brackets(text)
             hits = find_web_unbracketed_hits(text, scope=scope)
             if unbalanced or hits:
@@ -691,7 +680,6 @@ def run_check(args: argparse.Namespace) -> int:
             f"dom_scenarios={len(dom_scenarios)} "
             f"plural_failures={len(plural_failures)} slot_failures={len(slot_failures)} "
             f"risk_failures={len(risk_failures)} dom_violations={len(dom_violations)} "
-            f"known_unmigrated={known_unmigrated} "
             f"rust_violations={len(rust_violations)} committed_unchanged={unchanged}"
         )
 
@@ -705,11 +693,6 @@ def run_check(args: argparse.Namespace) -> int:
             print(f"error: too few DOM entries ({len(dom_entries)} < {MIN_DOM_ENTRIES})", file=sys.stderr)
         if len(dom_scenarios) < MIN_DOM_SCENARIOS:
             print(f"error: too few DOM scenarios ({len(dom_scenarios)} < {MIN_DOM_SCENARIOS})", file=sys.stderr)
-        if known_unmigrated > MAX_KNOWN_UNMIGRATED:
-            print(
-                f"error: known_unmigrated grew beyond ceiling ({known_unmigrated} > {MAX_KNOWN_UNMIGRATED})",
-                file=sys.stderr,
-            )
 
         for label, items in (
             ("plural_failure", plural_failures),
@@ -743,7 +726,6 @@ def run_check(args: argparse.Namespace) -> int:
             "slot_failures": slot_failures,
             "risk_failures": risk_failures,
             "dom_violations": dom_violations,
-            "known_unmigrated": known_unmigrated,
             "rust_violations": rust_violations,
             "committed_unchanged": unchanged,
         }
@@ -758,7 +740,6 @@ def run_check(args: argparse.Namespace) -> int:
             or len(views_covered) < MIN_VIEWS_COVERED
             or len(dom_entries) < MIN_DOM_ENTRIES
             or len(dom_scenarios) < MIN_DOM_SCENARIOS
-            or known_unmigrated > MAX_KNOWN_UNMIGRATED
         )
         strict_fail = (
             bool(plural_failures)

@@ -1,0 +1,16 @@
+{
+  "description": "Button that continues an unfinished restore with the key the owner typed.",
+  "context": "First-run setup page, resuming a restore. Button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3b05c81661ab46f932123325c6fe1ce2ad1055cec64cd3ec05db1141fb70d02a",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

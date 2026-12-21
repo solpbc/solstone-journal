@@ -1,0 +1,16 @@
+{
+  "description": "Shown when a restore started and then failed.",
+  "context": "First-run setup page, restoring from a backup. Error.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dc77f1729d05b58630d814c6b1f9555db593d557a2e738ea688403a88b4e3c0c",
+  "max_length": 136,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Button that looks for backups at the storage the owner entered.",
+  "context": "First-run setup page, restoring from a backup. Button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1bd094f02ff0f5ddfcf3eaf9aae390c98bde73e6528ce8aa783e07f352ec018e",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

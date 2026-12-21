@@ -109,6 +109,7 @@ windows-sys = { workspace = true, features = [
 [dev-dependencies]
 rcgen = { workspace = true }
 solstone-core-sol-client-cli = { workspace = true }
+solstone-core-thinking-copy = { workspace = true }
 tempfile = "3.24.0"
 tower = { workspace = true }
 

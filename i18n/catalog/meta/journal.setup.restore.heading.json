@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the restore view.",
+  "context": "First-run setup page, restoring from a backup. Heading, not a button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8265afc2081a1439e60ac55ef1195d8e1cf90163c4f9207111d420f26ea1c9de",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

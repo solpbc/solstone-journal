@@ -1,0 +1,16 @@
+{
+  "description": "Explains that the restored backup becomes the new journal's contents.",
+  "context": "First-run setup page, restoring from a backup. Body text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "75b59ca3ad61892f40020a176fac439817e5b83990624a7685868118649f0977",
+  "max_length": 75,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

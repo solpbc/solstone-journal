@@ -1,0 +1,16 @@
+{
+  "description": "Status shown while setup looks for backups.",
+  "context": "First-run setup page, restoring from a backup. Status line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "90c648f6c01110d24200606199f428ee3cbb6fe209f916f079641258a1370732",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

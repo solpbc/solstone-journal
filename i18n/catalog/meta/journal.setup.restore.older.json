@@ -1,0 +1,16 @@
+{
+  "description": "Button that adds older backups to the list.",
+  "context": "First-run setup page, restoring from a backup. Button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ed3a3688c853f1872de670dbb90ff8b638adf03696d7784a5fc3e7cf22f15ba4",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

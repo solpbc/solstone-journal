@@ -17,9 +17,19 @@ fn init_dom_contract() {
         ),
         Ok(_) => {}
     }
+    // The page's own copy, so a key the page reads and the payload lacks fails here.
+    let copy = tempfile::NamedTempFile::new().expect("setup copy file");
+    serde_json::to_writer(
+        &copy,
+        &solstone_core_thinking_copy::setup_copy(
+            &solstone_core_thinking_copy::current_setup_facts(),
+        ),
+    )
+    .expect("setup copy serializes");
     let output = Command::new("node")
         .arg(format!("{}/tests/init_dom.js", env!("CARGO_MANIFEST_DIR")))
         .arg(env!("CARGO_MANIFEST_DIR"))
+        .arg(copy.path())
         .output()
         .expect("init DOM harness starts");
     let stdout = String::from_utf8_lossy(&output.stdout);

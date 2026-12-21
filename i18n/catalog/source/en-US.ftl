@@ -21179,6 +21179,80 @@ journal.setup.welcome.body = the { $platform_name } app takes in what you share 
 
 journal.setup.welcome.title = welcome to { $platform_name }.
 
+journal.setup.recovery.check = check restore status
+
+journal.setup.recovery.checking = checking restore status...
+
+journal.setup.recovery.continue = continue restore
+
+journal.setup.recovery.credentials.incomplete = enter both storage credentials.
+
+journal.setup.recovery.credentials.update = update storage credentials
+
+journal.setup.recovery.details = restore details
+
+journal.setup.recovery.key.hide = hide key
+
+journal.setup.recovery.key.label = recovery key
+
+journal.setup.recovery.key.required = enter your recovery key.
+
+journal.setup.recovery.key.show = show key
+
+journal.setup.recovery.region = region (optional)
+
+journal.setup.recovery.restoring = restoring your journal...
+
+journal.setup.recovery.result.unread = the restore result couldn't be read. check restore status.
+
+journal.setup.recovery.secret.hide = hide secret
+
+journal.setup.recovery.secret.show = show secret
+
+journal.setup.recovery.stop = stop restore
+
+journal.setup.recovery.stop.unread = the stop result couldn't be read. check restore status.
+
+journal.setup.recovery.unavailable = the restore record can't be read. your journal isn't ready to use.
+
+journal.setup.recovery.unfinished = the restore hasn't finished. enter your recovery key to continue.
+
+journal.setup.restore.application.key.id = application key id
+
+journal.setup.restore.back = start a new journal instead
+
+journal.setup.restore.choose = choose a backup
+
+journal.setup.restore.door = restore from a backup
+
+journal.setup.restore.explanation = your journal starts as the backup you choose.
+
+journal.setup.restore.find = find backups
+
+journal.setup.restore.finding = finding your backups...
+
+journal.setup.restore.heading = restore your journal
+
+journal.setup.restore.latest = · latest
+
+journal.setup.restore.none = there's no backup of a journal at that destination.
+
+journal.setup.restore.older = show older backups
+
+journal.setup.restore.reason.integrity.failed = the backup failed its integrity check and may be damaged, so your journal isn't ready to use. start a new journal instead, or get help at { $support }.
+
+journal.setup.restore.reason.integrity.unverified = the integrity check couldn't run because the backup was busy or timed out, so your journal isn't ready to use. try again.
+
+journal.setup.restore.reason.space = there isn't enough free space for this restore, so nothing changed. free up some space, then try again.
+
+journal.setup.restore.reason.stopped = the restore stopped partway, so your journal isn't ready to use. try again or start a new journal instead.
+
+journal.setup.restore.start = restore your journal
+
+journal.setup.restore.starting = starting restore...
+
+journal.setup.thinking.requirements = requirements
+
 journal.setup.refusal.action.is.required = action is required
 
 journal.setup.refusal.attempt.id.is.required = { $attempt_id_value } is required

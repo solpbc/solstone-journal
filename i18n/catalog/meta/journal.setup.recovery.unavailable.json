@@ -1,0 +1,16 @@
+{
+  "description": "Status shown when setup can't read its record of an unfinished restore.",
+  "context": "First-run setup page, resuming a restore. Status line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "700ce71f67b5ca7493f1ef8f9d53f01cc8ce44f125709f45b0295cd4b6f241e2",
+  "max_length": 96,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

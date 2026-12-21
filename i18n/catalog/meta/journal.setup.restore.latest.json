@@ -1,0 +1,16 @@
+{
+  "description": "Marks the newest backup in the list. It follows that backup's date and time.",
+  "context": "First-run setup page, restoring from a backup. Suffix on a list row; the leading dot separates it from the date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d15c96b2049b6ac5648a360990ccd035fb8ef6e8006b529e69eb3ebda9bb337c",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the answer to stopping a restore couldn't be read. The last sentence points at the 'check restore status' button.",
+  "context": "First-run setup page, resuming a restore. Error.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c39fe3e7e33d8a71fb4c271188ba15068ed14b49d1db2c254a233378ff384a93",
+  "max_length": 85,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}
