@@ -1,6 +1,134 @@
 {
   "sourceLanguage": "en-US",
   "strings": {
+    "m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open Terminal. try again."
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7465726d696e616c2e6d697373696e67": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't find Terminal on this mac."
+          }
+        }
+      }
+    },
     "m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7469746c65": {
       "localizations": {
         "de": {
@@ -2241,66 +2369,194 @@
         }
       }
     },
-    "m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e626f6479": {
+    "m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e686f6d65": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "beende die Ersteinrichtung deines Journals, dann versuch es noch einmal."
+            "value": "this mac"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "finish setting up your journal, then try again."
+            "value": "this mac"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "termina de configurar tu diario y vuelve a intentarlo."
+            "value": "this mac"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "termine la configuration de ton journal, puis réessaie."
+            "value": "this mac"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अपने जर्नल का शुरुआती सेटअप पूरा करें, फिर कोशिश करें।"
+            "value": "this mac"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "termina la configurazione iniziale del tuo diario, poi riprova."
+            "value": "this mac"
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်ပြီးမှ ထပ်စမ်းပါ။"
+            "value": "this mac"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "మీ జర్నల్ సెటప్ ముగించండి, తర్వాత మళ్ళీ ప్రయత్నించండి."
+            "value": "this mac"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตั้งค่า journal ของคุณให้เสร็จ แล้วลองอีกครั้ง"
+            "value": "this mac"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先完成你的 journal 的设置，然后重试。"
+            "value": "this mac"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e6c6f63616c": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local network"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e626f6479": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't load your devices right now. try again shortly."
           }
         }
       }
@@ -13277,6 +13533,262 @@
         }
       }
     },
+    "m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e696e76616c6964": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter your name as plain text."
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enter the name you want your journal to use."
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your name"
+          }
+        }
+      }
+    },
     "m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65": {
       "localizations": {
         "de": {
@@ -13337,6 +13849,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "我们在这台 mac 上创建你的 journal"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first name, or what you go by"
           }
         }
       }

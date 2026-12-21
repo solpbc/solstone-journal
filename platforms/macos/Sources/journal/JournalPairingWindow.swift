@@ -222,7 +222,7 @@ struct JournalPairingWindow: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(DevicesCopy.pairingFailedTitle)
                 .font(.headline)
-            if !detail.isEmpty {
+            if !detail.isEmpty && detail != DevicesCopy.pairingFailedTitle {
                 Text(detail)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)

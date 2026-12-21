@@ -2,6 +2,30 @@
   "history_version": 1,
   "records": [
     {
+      "id": "journal.mac.admin.terminal.failure.body",
+      "resource": "m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479",
+      "namespace": "journal.mac.admin.terminal.failure",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.admin.terminal.failure.terminal.missing",
+      "resource": "m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7465726d696e616c2e6d697373696e67",
+      "namespace": "journal.mac.admin.terminal.failure.terminal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.mac.admin.terminal.failure.title",
       "resource": "m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7469746c65",
       "namespace": "journal.mac.admin.terminal.failure",
@@ -513,6 +537,30 @@
           "max": null
         }
       ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.devices.network.home",
+      "resource": "m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e686f6d65",
+      "namespace": "journal.mac.devices.network",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.devices.network.local",
+      "resource": "m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e6c6f63616c",
+      "namespace": "journal.mac.devices.network",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
       "protected_slots": [],
       "selector": null
     },
@@ -3062,9 +3110,69 @@
       "selector": null
     },
     {
+      "id": "journal.mac.setup.name.error.invalid",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e696e76616c6964",
+      "namespace": "journal.mac.setup.name.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.setup.name.error.required",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564",
+      "namespace": "journal.mac.setup.name.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.setup.name.help",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70",
+      "namespace": "journal.mac.setup.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.setup.name.label",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c",
+      "namespace": "journal.mac.setup.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.mac.setup.name.location.title",
       "resource": "m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65",
       "namespace": "journal.mac.setup.name.location",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.setup.name.placeholder",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572",
+      "namespace": "journal.mac.setup.name",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

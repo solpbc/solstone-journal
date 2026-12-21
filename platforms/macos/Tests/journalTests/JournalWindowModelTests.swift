@@ -461,6 +461,22 @@ struct JournalWindowModelTests {
         #expect(model.markPresentation == .unavailable)
     }
 
+    @Test func rejectedBrowserOpenAndNonLocalErrorUseOwnerCopy() async throws {
+        let fixture = try makeConfiguredFixture()
+        defer { fixture.clear() }
+        let model = makeModel(config: fixture.config, browserLink: { _ in URL(string: "http://localhost:15415/?auth=one-time")! })
+        await model.openBackup(using: { _ in false }).value
+        #expect(model.openFailure == LocalHTTPError.linkFailed.localizedDescription)
+
+        let failing = makeModel(
+            config: fixture.config,
+            browserLink: { _ in throw NSError(domain: "journal.test", code: 9, userInfo: [NSLocalizedDescriptionKey: "raw-sentinel"]) }
+        )
+        await failing.openJournal(using: { _ in true }).value
+        #expect(failing.localAccessFailure == JournalCopy.connectionUnavailable())
+        #expect(failing.localAccessFailure?.contains("raw-sentinel") != true)
+    }
+
     @Test func identityChecksNeverMakeALink() async throws {
         let fixture = try makeConfiguredFixture()
         defer { fixture.clear() }

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 import AppKit
+import JournalRuntime
 import ObjectiveC
 import SwiftUI
 
@@ -44,7 +45,7 @@ enum JournalSetupWindowConfigurator {
                 memory.appliedInitialSetupSize = true
             }
         } else {
-            window.title = "journal"
+            window.title = JournalCopy.appJournal()
             if let memory = objc_getAssociatedObject(window, &journalSetupWindowMemoryKey) as? JournalSetupWindowMemory {
                 // Undo only what setup added; never write a whole mask (full screen lives in it).
                 if !memory.styleMask.contains(.fullSizeContentView) {

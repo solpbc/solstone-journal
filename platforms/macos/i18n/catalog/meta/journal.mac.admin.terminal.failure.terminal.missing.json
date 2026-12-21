@@ -1,0 +1,16 @@
+{
+  "description": "admin terminal: missing Terminal.app message",
+  "context": "admin terminal: missing Terminal.app message",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "a178b91f0a23f29cc733111b2e111b7eaac9ed1c756ba41f25d2846017a87348",
+  "risk": "routine",
+  "auto_merge": true
+}

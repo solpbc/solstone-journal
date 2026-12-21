@@ -643,6 +643,25 @@ struct JournalFirstRunModelTests {
         #expect(events == ["yield:app.solstone.observer", "hide"])
     }
 
+    @Test func envelopeMessagePrefersOwnerErrorForServerFailureCodes() {
+        let fixture = makeModel(startResults: [], probeResults: [])
+        for code in ["start_failed", "config_busy", "config_write_failed", "corrupt_config", "link_identity_error", "retry_failed"] {
+            let env = JournalDevicesErrorEnvelope(error: "owner-msg", reasonCode: code, detail: "raw-internal-detail")
+            #expect(fixture.model.envelopeMessage(env) == "owner-msg")
+        }
+        let workerCancel = JournalDevicesErrorEnvelope(error: "Internal Server Error", reasonCode: "cancel_failed", detail: "join panic")
+        #expect(fixture.model.envelopeMessage(workerCancel) == JournalFirstRunCopy.thinkingFailed)
+
+        let ownerIdentity = JournalDevicesErrorEnvelope(error: "Internal Server Error", reasonCode: "owner_identity_failed", detail: "raw rust error")
+        #expect(fixture.model.envelopeMessage(ownerIdentity) == JournalFirstRunCopy.thinkingFailed)
+
+        let expectedCancel = JournalDevicesErrorEnvelope(error: "bad request", reasonCode: "cancel_failed", detail: "already finished")
+        #expect(fixture.model.envelopeMessage(expectedCancel) == "already finished")
+
+        let choiceError = JournalDevicesErrorEnvelope(error: "bad request", reasonCode: "owner_name_invalid", detail: "enter a plain name")
+        #expect(fixture.model.envelopeMessage(choiceError) == "enter a plain name")
+    }
+
 }
 
 struct FirstRunModelFixture {

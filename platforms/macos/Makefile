@@ -16,7 +16,7 @@
 # clean checkout at the same commit as MACOS_SUPPORT_ROOT. `make support-check`
 # refuses any other revision.
 
-.PHONY: build resolve support-check test ci ci-release ax-contract snapshot integration-native integration-fixture \
+.PHONY: build resolve support-check test ci ci-release ax-contract snapshot pseudo-locale integration-native integration-fixture \
         icons check-icons-deps check-brand-assets-fresh release-universal-journal journal-native-runtime \
         journal-native-fetch-accepted journal-native-runtime-accepted journal-app-dev assemble-journal-app \
         journal-app-unsigned bundle-dist-journal run-journal dmg-journal notarize-journal staple-journal \
@@ -144,6 +144,11 @@ ax-contract: resolve support-check
 # Render view snapshots
 snapshot:
 	swift test --filter Snapshot
+
+# Dev/test-only en-XA pseudo-locale sweep over JournalRuntime and the four
+# pinned dependency resource bundles inside a throwaway APFS clone.
+pseudo-locale:
+	python3 scripts/pseudo_locale.py --strict
 
 # On-demand integration tier: the Journal app's real runtime code against a
 # native journal runtime, inside an isolated home. Opt-in only; `make ci`

@@ -2,6 +2,14 @@
 extension JournalCopy {
     static let packagedLanguages = ["de", "en-US", "es-419", "fr", "hi", "it", "my", "te", "th", "zh-Hans"]
 
+    public static func adminTerminalFailureBody() -> String {
+        render("m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479", [])
+    }
+
+    public static func adminTerminalFailureTerminalMissing() -> String {
+        render("m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7465726d696e616c2e6d697373696e67", [])
+    }
+
     public static func adminTerminalFailureTitle() -> String {
         render("m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7469746c65", [])
     }
@@ -140,6 +148,14 @@ extension JournalCopy {
 
     public static func devicesModelStatus(_ status: String) -> String {
         render("m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e737461747573", [status])
+    }
+
+    public static func devicesNetworkHome() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e686f6d65", [])
+    }
+
+    public static func devicesNetworkLocal() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e6c6f63616c", [])
     }
 
     public static func devicesNotReadyBody() -> String {
@@ -818,8 +834,28 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e756e617661696c61626c65", [])
     }
 
+    public static func setupNameErrorInvalid() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e696e76616c6964", [])
+    }
+
+    public static func setupNameErrorRequired() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564", [])
+    }
+
+    public static func setupNameHelp() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70", [])
+    }
+
+    public static func setupNameLabel() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c", [])
+    }
+
     public static func setupNameLocationTitle() -> String {
         render("m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65", [])
+    }
+
+    public static func setupNamePlaceholder() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572", [])
     }
 
     public static func setupOnThisMac() -> String {

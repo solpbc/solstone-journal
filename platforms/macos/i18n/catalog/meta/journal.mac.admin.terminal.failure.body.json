@@ -1,0 +1,16 @@
+{
+  "description": "admin terminal: failure body",
+  "context": "admin terminal: failure body",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "2891e6598a5564fd387213cb8e90aefb575c31fc434700bd8fb9bfd85bea170b",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -1,3 +1,7 @@
+journal.mac.admin.terminal.failure.body = couldn't open Terminal. try again.
+
+journal.mac.admin.terminal.failure.terminal.missing = couldn't find Terminal on this mac.
+
 journal.mac.admin.terminal.failure.title = couldn't open the admin terminal
 
 journal.mac.admin.terminal.menu.item.title = open admin terminal
@@ -69,7 +73,11 @@ journal.mac.devices.model.never.connected = never connected
 
 journal.mac.devices.model.status = status { $status }
 
-journal.mac.devices.not.ready.body = finish setting up your journal, then try again.
+journal.mac.devices.network.home = this mac
+
+journal.mac.devices.network.local = local network
+
+journal.mac.devices.not.ready.body = couldn't load your devices right now. try again shortly.
 
 journal.mac.devices.not.ready.title = devices are not ready
 
@@ -250,6 +258,18 @@ journal.mac.location.switch.confirm.title.template = switch to the journal in { 
 
 journal.mac.location.switch.to.journal = switch to this journal
 
+journal.mac.lock.action = clear dashboard PIN
+
+journal.mac.lock.body = your memories stay in your journal. the dashboard will open without a PIN on every device.
+
+journal.mac.lock.clear = clear PIN
+
+journal.mac.lock.failed = couldn't clear the dashboard PIN. try again.
+
+journal.mac.lock.off = dashboard PIN is off.
+
+journal.mac.lock.title = clear dashboard PIN?
+
 journal.mac.restart.journal.path.unreadable = restart failed: journal path could not be read
 
 journal.mac.restart.restart.failed.journal.did.not.come.back = restart failed: journal did not come back
@@ -370,23 +390,23 @@ journal.mac.setup.folder.holds.another.journal = this folder overlaps another jo
 
 journal.mac.setup.go.back.to.the.journal.in = go back to the journal in { $path }
 
-journal.mac.setup.handoff.competing.setup = the { $product } app is already finishing another setup. finish it there, or open this journal here.
-
-journal.mac.setup.handoff.held.pairing = the { $product } app is already connected to a journal. open the { $product } app to change that connection, or open this journal here.
-
-journal.mac.setup.handoff.not.delivered = couldn't continue setup in the { $product } app.
-
-journal.mac.setup.handoff.dismiss = skip app setup
-
 journal.mac.setup.handoff.choice = to change journals, finish setup in the { $product } app or skip that step. you can pair the app later in devices.
-
-journal.mac.setup.handoff.dismiss.failed = couldn't skip app setup. quit and reopen the journal app to check setup.
 
 journal.mac.setup.handoff.claimed = setup has already started in the { $product } app. open it to finish.
 
-journal.mac.setup.handoff.locked = finish setup in the { $product } app before changing journals.
+journal.mac.setup.handoff.competing.setup = the { $product } app is already finishing another setup. finish it there, or open this journal here.
+
+journal.mac.setup.handoff.dismiss = skip app setup
+
+journal.mac.setup.handoff.dismiss.failed = couldn't skip app setup. quit and reopen the journal app to check setup.
+
+journal.mac.setup.handoff.held.pairing = the { $product } app is already connected to a journal. open the { $product } app to change that connection, or open this journal here.
 
 journal.mac.setup.handoff.later = you can pair the { $product } app later in devices.
+
+journal.mac.setup.handoff.locked = finish setup in the { $product } app before changing journals.
+
+journal.mac.setup.handoff.not.delivered = couldn't continue setup in the { $product } app.
 
 journal.mac.setup.handoff.pending = setup hasn't continued in the { $product } app. open it to continue, or try again here.
 
@@ -398,7 +418,17 @@ journal.mac.setup.login.item.change.failed = start at login couldn't be changed.
 
 journal.mac.setup.login.item.unavailable = start at login isn't available from this app location.
 
+journal.mac.setup.name.error.invalid = enter your name as plain text.
+
+journal.mac.setup.name.error.required = enter the name you want your journal to use.
+
+journal.mac.setup.name.help = your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.
+
+journal.mac.setup.name.label = your name
+
 journal.mac.setup.name.location.title = let's create your journal on this mac
+
+journal.mac.setup.name.placeholder = first name, or what you go by
 
 journal.mac.setup.on.this.mac = on this mac
 
@@ -485,15 +515,3 @@ journal.mac.window.model.stopped = stopped
 journal.mac.window.model.unknown = unknown
 
 journal.mac.window.model.updates = updates
-
-journal.mac.lock.action = clear dashboard PIN
-
-journal.mac.lock.title = clear dashboard PIN?
-
-journal.mac.lock.body = your memories stay in your journal. the dashboard will open without a PIN on every device.
-
-journal.mac.lock.clear = clear PIN
-
-journal.mac.lock.off = dashboard PIN is off.
-
-journal.mac.lock.failed = couldn't clear the dashboard PIN. try again.

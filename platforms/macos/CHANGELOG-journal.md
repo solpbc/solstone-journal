@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- setup, settings, and the journal menu now show plain messages instead of internal details when links fail to open, the journal refuses to start or save setup steps, or Terminal cannot open.
+- devices now labels connection networks consistently, omits unknown network codes, and shows a general retry message when the list cannot load without a specific error.
+- pairing errors no longer repeat the same heading twice.
+
 ## [2.0.116 (build 169)] - 2026-12-20
 
 ### Changed

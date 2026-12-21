@@ -370,14 +370,16 @@ final class JournalWindowModel {
         Task { @MainActor in
             do {
                 let link = try await browserLink(path)
-                openFailure = nil
-                if !openURL(link) {
+                if openURL(link) {
+                    openFailure = nil
+                } else {
                     Logger.journalApp.error("failed to open the journal at \(path, privacy: .public) in the browser")
+                    openFailure = LocalHTTPError.linkFailed.localizedDescription
                 }
             } catch LocalHTTPError.linkFailed {
                 openFailure = LocalHTTPError.linkFailed.localizedDescription
             } catch {
-                localAccessFailure = error.localizedDescription
+                localAccessFailure = (error as? LocalHTTPError)?.localizedDescription ?? JournalCopy.connectionUnavailable()
                 identityRead = .unavailable
             }
         }
@@ -444,7 +446,7 @@ final class JournalWindowModel {
         if let checkLocalAccess {
             do { try await checkLocalAccess(); localAccessFailure = nil }
             catch {
-                localAccessFailure = error.localizedDescription
+                localAccessFailure = (error as? LocalHTTPError)?.localizedDescription ?? JournalCopy.connectionUnavailable()
                 identityRead = .unavailable
                 devicesModel.markPresentation = .unavailable
                 return

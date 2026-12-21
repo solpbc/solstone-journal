@@ -886,10 +886,15 @@ final class JournalFirstRunModel {
             if let fragment, let fragmented = URL(string: "\(link.absoluteString)#\(fragment)") {
                 link = fragmented
             }
-            if !openURL(link) {
+            if openURL(link) {
+                errorMessage = nil
+            } else {
                 Logger.journalApp.error("failed to open the journal's first-run page in the browser")
+                errorMessage = LocalHTTPError.linkFailed.localizedDescription
             }
-        } catch { errorMessage = error.localizedDescription }
+        } catch {
+            errorMessage = (error as? LocalHTTPError)?.localizedDescription ?? JournalCopy.connectionLinkFailed()
+        }
     }
 
     @discardableResult
@@ -932,6 +937,7 @@ final class JournalFirstRunModel {
         rememberCompletedHandoff()
         stopRefresh()
         actionInFlight = false
+        errorMessage = nil
         handoffError = nil
         nameFailure = nil
         ownerNameInput = ""
@@ -1247,10 +1253,17 @@ final class JournalFirstRunModel {
         let root = URL(fileURLWithPath: resolution.journalRootPath, isDirectory: true)
         guard config.journalRoot?.standardizedFileURL.path == root.path else { return }
         guard await ensureSupervisor(root), stillCurrent(captured) else { return }
+        errorMessage = nil
         let opened: Bool
         do { opened = openURL(try await browserLink("/")) }
-        catch { errorMessage = error.localizedDescription; return }
-        guard opened else { return }
+        catch {
+            errorMessage = (error as? LocalHTTPError)?.localizedDescription ?? JournalCopy.connectionLinkFailed()
+            return
+        }
+        guard opened else {
+            errorMessage = LocalHTTPError.linkFailed.localizedDescription
+            return
+        }
         do {
             try continuation.acknowledgeRefusal(resolution.handoffID)
             handoffRefusal = nil
@@ -1279,7 +1292,7 @@ final class JournalFirstRunModel {
         let needsSaveName = (setupState.map(requiresNameConfirmation) ?? false) || ownerNameTouched
         let trimmedName = ownerNameInput.trimmingCharacters(in: .whitespacesAndNewlines)
         if needsSaveName && trimmedName.isEmpty {
-            nameFailure = setupCopy?.name?.errorRequired ?? "enter the name you want your journal to use."
+            nameFailure = setupCopy?.name?.errorRequired ?? JournalCopy.setupNameErrorRequired()
             nameFocusRequestID &+= 1
             return
         }
@@ -1335,9 +1348,9 @@ final class JournalFirstRunModel {
         guard failUserAction(captured, operation: .mark) else { return }
         if let clientError = error as? JournalSetupClientError,
            case .server(let envelope) = clientError {
-            nameFailure = firstNonEmpty(envelope.detail, envelope.error)
+            nameFailure = envelopeMessage(envelope)
                 ?? setupCopy?.name?.errorInvalid
-                ?? "enter your name as plain text."
+                ?? JournalCopy.setupNameErrorInvalid()
         } else {
             nameFailure = readableMessage(for: error)
         }
@@ -2139,9 +2152,9 @@ final class JournalFirstRunModel {
         case .thinkingSave, .thinkingFinalize, .thinkingDownload:
             thinkingFailure = thinkingEnvelopeMessage(envelope)
         case .speechDownload:
-            speechFailure = firstNonEmpty(envelope.detail, envelope.error) ?? setupCopy?.downloads.error
+            speechFailure = envelopeMessage(envelope) ?? setupCopy?.downloads.error
         case .setup:
-            errorMessage = firstNonEmpty(envelope.detail, envelope.error) ?? readableMessage(for: JournalSetupClientError.server(envelope))
+            errorMessage = envelopeMessage(envelope) ?? readableMessage(for: JournalSetupClientError.server(envelope))
         case .outbound:
             presentOutboundFailure()
         case .none:
@@ -2150,14 +2163,45 @@ final class JournalFirstRunModel {
     }
 
     private func markEnvelopeMessage(_ envelope: JournalDevicesErrorEnvelope) -> String {
-        if let message = firstNonEmpty(envelope.detail, envelope.error) {
+        if let message = envelopeMessage(envelope) {
             return message
         }
         return setupCopy?.mark.error ?? ""
     }
 
     private func thinkingEnvelopeMessage(_ envelope: JournalDevicesErrorEnvelope) -> String {
-        firstNonEmpty(envelope.detail, envelope.error) ?? ""
+        envelopeMessage(envelope) ?? ""
+    }
+
+    func envelopeMessage(_ envelope: JournalDevicesErrorEnvelope) -> String? {
+        let errorText = firstNonEmpty(envelope.error, nil)
+        let detailText = firstNonEmpty(envelope.detail, nil)
+        switch envelope.reasonCode?.lowercased() {
+        case "start_failed":
+            // Server puts raw JoinError/start details in `detail` (and "Internal Server Error"
+            // in `error` on finalize worker failure). Prefer owner copy instead.
+            if errorText?.lowercased() == "internal server error" {
+                return firstNonEmpty(setupCopy?.downloads.error, JournalFirstRunCopy.thinkingFailed)
+            }
+            return errorText ?? detailText
+        case "config_busy", "config_write_failed", "corrupt_config", "link_identity_error", "retry_failed":
+            return errorText ?? detailText
+        case "cancel_failed":
+            // Server emits "Internal Server Error" + raw JoinError detail on worker failure,
+            // vs "bad request" + localized reason on expected cancellation refusal.
+            if errorText?.lowercased() == "internal server error" {
+                return firstNonEmpty(setupCopy?.downloads.error, JournalFirstRunCopy.thinkingFailed)
+            }
+            return detailText ?? errorText
+        case "owner_identity_failed":
+            // Server emits "Internal Server Error" + raw Rust error on English locale.
+            if errorText?.lowercased() == "internal server error" {
+                return JournalFirstRunCopy.thinkingFailed
+            }
+            return detailText ?? errorText
+        default:
+            return detailText ?? errorText
+        }
     }
 
     private func firstNonEmpty(_ first: String?, _ second: String?) -> String? {

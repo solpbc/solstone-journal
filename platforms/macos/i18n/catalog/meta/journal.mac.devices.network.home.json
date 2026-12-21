@@ -1,0 +1,16 @@
+{
+  "description": "devices: network label for home/same-machine device",
+  "context": "devices: network label for home/same-machine device",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "f5e676da796c9e9849066343cba5ebf64cf65be62f628e734fb4073f810d6597",
+  "risk": "routine",
+  "auto_merge": true
+}

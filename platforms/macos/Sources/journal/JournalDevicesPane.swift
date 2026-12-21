@@ -231,7 +231,7 @@ struct JournalDevicesPane: View {
     }
 }
 
-private struct RevokeConfirmSheet: View {
+struct RevokeConfirmSheet: View {
     @Bindable var model: JournalDevicesModel
     let row: DeviceRow
     @State private var now = Date()

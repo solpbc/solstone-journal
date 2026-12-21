@@ -1,0 +1,16 @@
+{
+  "description": "setup: fallback required name error",
+  "context": "setup: fallback required name error",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "103a62cec6143da3dc6321d1abcdcbdc91ab9cc129c5289b58225a01e6eb1e5e",
+  "risk": "routine",
+  "auto_merge": true
+}

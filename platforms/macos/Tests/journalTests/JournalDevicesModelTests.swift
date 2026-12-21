@@ -802,6 +802,18 @@ struct JournalDevicesModelTests {
     private func fixedDate(_ value: String) -> Date {
         ISO8601DateFormatter().date(from: value)!
     }
+
+    @Test func detailLineMapsKnownNetworkTokensAndOmitsUnknownOnes() {
+        let model = JournalDevicesModel(client: FakeDevicesClient(listResults: []), copyToClipboard: { _ in })
+        let now = fixedDate("2026-08-01T12:00:30Z")
+        let home = DeviceRow(displayLabel: "this", role: "phone", network: "home", lastSeenAt: nil, fingerprint: "h")
+        let local = DeviceRow(displayLabel: "lan", role: "phone", network: "local", lastSeenAt: nil, fingerprint: "l")
+        let unknown = DeviceRow(displayLabel: "mystery", role: "peer", network: "raw_wire_token", lastSeenAt: nil, fingerprint: "u")
+
+        #expect(model.detailLine(for: home, now: now).contains(JournalCopy.devicesNetworkHome()))
+        #expect(model.detailLine(for: local, now: now).contains(JournalCopy.devicesNetworkLocal()))
+        #expect(!model.detailLine(for: unknown, now: now).contains("raw_wire_token"))
+    }
 }
 
 private enum FakeOutcome<Value: Sendable>: Sendable {

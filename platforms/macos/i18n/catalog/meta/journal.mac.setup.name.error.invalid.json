@@ -1,0 +1,16 @@
+{
+  "description": "setup: fallback invalid name error",
+  "context": "setup: fallback invalid name error",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "3db3ee18919e9ff4fd7dd55c496791f899c4ccb535254df2e3e3801a35744189",
+  "risk": "routine",
+  "auto_merge": true
+}

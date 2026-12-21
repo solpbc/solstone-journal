@@ -1,0 +1,16 @@
+{
+  "description": "setup: fallback owner name help text",
+  "context": "setup: fallback owner name help text",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "04248e0813438cce890532bcd4f2780dc45d4a5f047271419f135d878e869cc2",
+  "risk": "routine",
+  "auto_merge": true
+}

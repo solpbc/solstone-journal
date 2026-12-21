@@ -42,4 +42,19 @@ struct JournalAdminTerminalTests {
         #expect(try permissions(directory.appendingPathComponent("zsh/.zshenv")) == 0o600)
         #expect(try permissions(directory.appendingPathComponent("bashrc")) == 0o600)
     }
+
+    @Test func failureMessageUsesLocalizedCopyInsteadOfRawErrorDescription() {
+        let missing = JournalAdminTerminal.AdminTerminalError.terminalMissing
+        #expect(JournalAdminTerminal.failureMessage(for: missing) != missing.localizedDescription)
+        #expect(!JournalAdminTerminal.failureMessage(for: missing).isEmpty)
+
+        // A missing temp directory or script file must not be mislabeled as Terminal missing.
+        let fileMissing = CocoaError(.fileNoSuchFile)
+        #expect(JournalAdminTerminal.failureMessage(for: fileMissing) != JournalAdminTerminal.failureMessage(for: missing))
+
+        let generic = NSError(domain: "journal.test", code: 42, userInfo: [NSLocalizedDescriptionKey: "raw-detail-sentinel"])
+        let message = JournalAdminTerminal.failureMessage(for: generic)
+        #expect(!message.contains("raw-detail-sentinel"))
+        #expect(!message.isEmpty)
+    }
 }

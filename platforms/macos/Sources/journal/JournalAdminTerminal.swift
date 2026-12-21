@@ -20,6 +20,17 @@ enum JournalAdminTerminal {
     static let failureTitle = JournalCopy.adminTerminalFailureTitle()
     static let terminalBundleIdentifier = "com.apple.Terminal"
 
+    enum AdminTerminalError: Error, Equatable {
+        case terminalMissing
+    }
+
+    static func failureMessage(for error: Error) -> String {
+        if case AdminTerminalError.terminalMissing = error {
+            return JournalCopy.adminTerminalFailureTerminalMissing()
+        }
+        return JournalCopy.adminTerminalFailureBody()
+    }
+
     /// The menu command: opens the terminal, or says why it could not.
     @MainActor
     static func openFromMenu() {
@@ -28,7 +39,7 @@ enum JournalAdminTerminal {
             Logger.journalApp.error("open admin terminal failed: \(error.localizedDescription)")
             let alert = NSAlert()
             alert.messageText = failureTitle
-            alert.informativeText = error.localizedDescription
+            alert.informativeText = failureMessage(for: error)
             alert.runModal()
         }
     }
@@ -64,7 +75,7 @@ enum JournalAdminTerminal {
         completion: @escaping @MainActor (Error?) -> Void
     ) {
         guard let terminal = workspace.urlForApplication(withBundleIdentifier: terminalBundleIdentifier) else {
-            completion(CocoaError(.fileNoSuchFile))
+            completion(AdminTerminalError.terminalMissing)
             return
         }
         let script: URL

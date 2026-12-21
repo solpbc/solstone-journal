@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479</key>
+	<string>couldn't open Terminal. try again.</string>
+	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7465726d696e616c2e6d697373696e67</key>
+	<string>couldn't find Terminal on this mac.</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7469746c65</key>
 	<string>no se pudo abrir la terminal de administración</string>
 	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6d656e752e6974656d2e7469746c65</key>
@@ -72,8 +76,12 @@
 	<string>nunca se conectó</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e737461747573</key>
 	<string>estado ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e686f6d65</key>
+	<string>this mac</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e6c6f63616c</key>
+	<string>local network</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e626f6479</key>
-	<string>termina de configurar tu diario y vuelve a intentarlo.</string>
+	<string>couldn't load your devices right now. try again shortly.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e7469746c65</key>
 	<string>los dispositivos no están listos</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72756e6e696e672e626f6479</key>
@@ -409,8 +417,18 @@
 	<string>no se pudo cambiar el arranque al iniciar sesión.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e756e617661696c61626c65</key>
 	<string>el arranque al iniciar sesión no está disponible desde esta ubicación de la app.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e696e76616c6964</key>
+	<string>enter your name as plain text.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564</key>
+	<string>enter the name you want your journal to use.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70</key>
+	<string>your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c</key>
+	<string>your name</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65</key>
 	<string>vamos a crear tu diario en esta mac</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572</key>
+	<string>first name, or what you go by</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d6163</key>
 	<string>en esta mac</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d61632e6465736372697074696f6e</key>

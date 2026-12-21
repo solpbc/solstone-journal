@@ -138,6 +138,11 @@ struct JournalFirstRunView: View {
                         .foregroundStyle(SetupChromeColor.ink(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
 
+                    if let error = model.errorMessage, !error.isEmpty {
+                        SetupErrorText(error)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
                     Button(JournalFirstRunCopy.openYourJournal) {
                         Task { await model.openJournalAfterRefusal() }
                     }
@@ -364,9 +369,9 @@ struct JournalFirstRunView: View {
         if let copy = model.setupCopy {
             let locked = model.userOperationInFlight || model.pendingOperation != .none
             let isLockedResume = model.isLockedMarkNameResume
-            let nameLabel = copy.name?.label ?? "your name"
-            let namePlaceholder = copy.name?.placeholder ?? "first name, or what you go by"
-            let nameHelp = copy.name?.help ?? "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
+            let nameLabel = copy.name?.label ?? JournalCopy.setupNameLabel()
+            let namePlaceholder = copy.name?.placeholder ?? JournalCopy.setupNamePlaceholder()
+            let nameHelp = copy.name?.help ?? JournalCopy.setupNameHelp()
             let progress = JournalSetupChrome.progress(
                 route: model.route,
                 hasRefusal: model.handoffRefusal != nil,
@@ -787,6 +792,11 @@ struct JournalFirstRunView: View {
                         Text(JournalFirstRunCopy.finishInBrowserLine)
                             .font(.system(size: 14))
                             .foregroundStyle(SetupChromeColor.softInk(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if let error = model.errorMessage, !error.isEmpty {
+                        SetupErrorText(error)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 

@@ -268,13 +268,21 @@ final class JournalDevicesModel {
 
     func detailLine(for row: DeviceRow, now: Date) -> String {
         let activity = livenessDetail(for: row, now: now)
-        let network = firstNonEmpty(row.network)
+        let network = displayNetwork(for: row.network)
         let date = DeviceTimestampParser.parseDeviceTimestamp(row.pairedAt).map(DeviceTimestampParser.pairedDateString)
         switch (network, date) {
         case let (network?, date?): return JournalCopy.devicesDetailNetworkPaired(network, activity, date)
         case let (network?, nil): return JournalCopy.devicesDetailNetwork(network, activity)
         case let (nil, date?): return JournalCopy.devicesDetailPaired(activity, date)
         case (nil, nil): return activity
+        }
+    }
+
+    private func displayNetwork(for raw: String?) -> String? {
+        switch raw?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "home": return JournalCopy.devicesNetworkHome()
+        case "local": return JournalCopy.devicesNetworkLocal()
+        default: return nil
         }
     }
 
