@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the one-time language notice on the today view no longer says the journal is in that language. it now explains that buttons and menus don't change with your journal's language setting, and follow your computer's language when you open the view from the journal app or with `solstone journal open`.
 - your journal now finds every message when it scans email on some mail servers, such as Stalwart, so you can choose from all of them. before, a scan of such an account found only one message while saying it was complete, and that message could show one email's subject with another's body. if your journal already scanned such an account, it scans it again on its own after this update, and the emails you chose come into your journal, each with its own body. your journal doesn't repair an email it already shows with another email's body. thanks @dvanduzer for the report (#439).
 
 ## [2.0.117] - 2026-12-21

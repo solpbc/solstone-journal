@@ -25825,7 +25825,7 @@ journal.window.home.today.experiences.note = experiences from today are grouped 
 
 journal.window.home.languages.unsupported.heading = solstone is new in { $language }
 
-journal.window.home.languages.unsupported.body = we care about { $language }, and we're working on supporting it fully. the journal is in { $language } now. turning { $language } speech into text isn't ready yet, so transcripts of it won't be readable.
+journal.window.home.languages.unsupported.body = we care about { $language }, and we're working on supporting it fully. the buttons and menus here don't change with your journal's language setting; they follow your computer's language when you open this view from the journal app or by running "solstone journal open". turning { $language } speech into text isn't ready yet, so transcripts of it won't be readable.
 
 journal.window.home.languages.unsupported.tell = we'd like to hear what's working for you and what isn't. tell us any time with "make a report" in support.
 

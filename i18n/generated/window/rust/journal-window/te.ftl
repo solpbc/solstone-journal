@@ -11877,7 +11877,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f636
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e74656c6c = మీకు ఏది పని చేస్తోందో, ఏది చేయడం లేదో వినాలనుకుంటున్నాము. సపోర్ట్‌లో "నివేదిక చేయండి"తో ఎప్పుడైనా మాకు చెప్పండి.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. జర్నల్ ఇప్పుడు { $language }లో ఉంది. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి దాని ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = we care about { $language }, and we're working on supporting it fully. the buttons and menus here don't change with your journal's language setting; they follow your computer's language when you open this view from the journal app or by running "solstone journal open". turning { $language } speech into text isn't ready yet, so transcripts of it won't be readable.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e68656164696e67 = solstone ఇప్పుడు { $language }లో అందుబాటులో ఉంది
 
