@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- the center of the sun in the solstone icon is now see-through instead of cream, in your journal's browser tab and in agents that show the icon.
+
 ### Fixed
 
 - the one-time language notice on the today view no longer says the journal is in that language. it now explains that buttons and menus don't change with your journal's language setting, and follow your computer's language when you open the view from the journal app or with `solstone journal open`.
