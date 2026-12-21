@@ -165,16 +165,37 @@ mod tests {
     #[cfg(pseudo_locale_window)]
     #[test]
     fn pseudo_locale_window_renders_bracketed_with_fixed_marks() {
+        fn assert_bracketed_clean(s: impl AsRef<str>, allowed: &[&str]) {
+            let s = s.as_ref();
+            assert!(s.contains('\u{27e6}') && s.contains('\u{27e7}'), "{s:?}");
+            let mut rest = String::new();
+            let mut depth = 0usize;
+            for ch in s.chars() {
+                if ch == '\u{27e6}' {
+                    depth += 1;
+                    rest.push(' ');
+                } else if ch == '\u{27e7}' {
+                    depth = depth.saturating_sub(1);
+                    rest.push(' ');
+                } else if depth == 0 {
+                    rest.push(ch);
+                }
+            }
+            assert_eq!(depth, 0, "unbalanced brackets: {s:?}");
+            for token in rest.split(|c: char| !c.is_ascii_alphanumeric()) {
+                if token.len() >= 2 && !allowed.contains(&token) {
+                    panic!("unbracketed token {token:?} in {s:?}");
+                }
+            }
+        }
         let label = text(
             ENGLISH,
             "journal.window.agents.permission.kind.screen.text.label",
         );
-        assert!(
-            label.contains('\u{27e6}') && label.contains('\u{27e7}'),
-            "{label:?}"
-        );
+        assert_bracketed_clean(label, &[]);
         let fit = text(ENGLISH, "journal.setup.fits.app.term");
         assert!(fit.contains("solstone"), "fixed mark missing: {fit:?}");
+        assert_bracketed_clean(fit, &["solstone"]);
     }
 
     #[cfg(not(pseudo_locale_window))]

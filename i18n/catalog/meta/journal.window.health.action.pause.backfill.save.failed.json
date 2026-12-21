@@ -1,0 +1,16 @@
+{
+  "description": "Error when saving the pause-backfill setting fails.",
+  "context": "Journal window. Health actions API.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "623be23d153c9d315e44ed1aad673c4ba949213580b78d6c013c72c45f046c08",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

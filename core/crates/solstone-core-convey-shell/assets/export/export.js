@@ -69,7 +69,8 @@
     const date = new Date(isoString);
     if (Number.isNaN(date.getTime())) return isoString;
     try {
-      return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const loc = (global.JournalI18n && global.JournalI18n.formatLocale) || undefined;
+      return date.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
     } catch (_err) {
       return isoString;
     }
@@ -1843,10 +1844,13 @@
       },
       copyChecksum(sha) {
         if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
-          global.navigator.clipboard.writeText(sha).catch(() => {});
+          Promise.resolve(global.navigator.clipboard.writeText(sha))
+            .then(() => {
+              ui.copiedChecksum = true;
+              draw();
+            })
+            .catch(() => {});
         }
-        ui.copiedChecksum = true;
-        draw();
       },
       clearError() {
         ui.startError = null;

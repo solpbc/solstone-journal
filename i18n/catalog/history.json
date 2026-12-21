@@ -77283,6 +77283,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.health.action.pause.backfill.save.failed",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e616374696f6e2e70617573652e6261636b66696c6c2e736176652e6661696c6564",
+      "namespace": "journal.window.health.action.pause.backfill.save",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.health.action.reprocess.failed.cause",
       "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e616374696f6e2e726570726f636573732e6661696c65642e6361757365",
       "namespace": "journal.window.health.action.reprocess.failed",
@@ -127885,6 +127897,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.items.error.more",
+      "resource": "m6a6f75726e616c2e77696e646f772e6974656d732e6572726f722e6d6f7265",
+      "namespace": "journal.window.items.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.items.filter.label",
       "resource": "m6a6f75726e616c2e77696e646f772e6974656d732e66696c7465722e6c6162656c",
       "namespace": "journal.window.items.filter",
@@ -143298,6 +143322,33 @@
         },
         {
           "name": "installed",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "fixed_in",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.device.security.body.no.version",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6465766963652e73656375726974792e626f64792e6e6f2e76657273696f6e",
+      "namespace": "journal.window.network.device.security.body.no",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
           "type": "string",
           "numeric_style": null,
           "min": null,
@@ -187607,6 +187658,26 @@
       }
     },
     {
+      "id": "journal.window.shared.status.pane.security.device.update.generic",
+      "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e73656375726974792e6465766963652e7570646174652e67656e65726963",
+      "namespace": "journal.window.shared.status.pane.security.device.update",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.shared.status.pane.security.device.update.version",
       "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e73656375726974792e6465766963652e7570646174652e76657273696f6e",
       "namespace": "journal.window.shared.status.pane.security.device.update",
@@ -187634,6 +187705,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.shared.status.pane.security.journal.update.generic",
+      "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e73656375726974792e6a6f75726e616c2e7570646174652e67656e65726963",
+      "namespace": "journal.window.shared.status.pane.security.journal.update",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.shared.status.pane.security.journal.update.version",
       "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e73656375726974792e6a6f75726e616c2e7570646174652e76657273696f6e",
       "namespace": "journal.window.shared.status.pane.security.journal.update",
@@ -187657,6 +187740,18 @@
       "id": "journal.window.shared.status.pane.security.restart",
       "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e73656375726974792e72657374617274",
       "namespace": "journal.window.shared.status.pane.security",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.shared.status.pane.security.unnamed.device.update.generic",
+      "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e7374617475732e70616e652e73656375726974792e756e6e616d65642e6465766963652e7570646174652e67656e65726963",
+      "namespace": "journal.window.shared.status.pane.security.unnamed.device.update",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -209159,6 +209254,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.source.or.date.unit.label.other",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e736f757263652e6f722e646174652e756e69742e6c6162656c2e6f74686572",
+      "namespace": "journal.window.sources.source.or.date.unit.label",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.source.or.date.unit.label.photos",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e736f757263652e6f722e646174652e756e69742e6c6162656c2e70686f746f73",
       "namespace": "journal.window.sources.source.or.date.unit.label",
@@ -220513,6 +220620,18 @@
       "id": "journal.window.stats.repair.thinking",
       "resource": "m6a6f75726e616c2e77696e646f772e73746174732e7265706169722e7468696e6b696e67",
       "namespace": "journal.window.stats.repair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.stats.reprocess.saved",
+      "resource": "m6a6f75726e616c2e77696e646f772e73746174732e726570726f636573732e7361766564",
+      "namespace": "journal.window.stats.reprocess",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

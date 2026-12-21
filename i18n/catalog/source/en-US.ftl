@@ -1189,9 +1189,9 @@ journal.window.body.date.clock.range = { $first_clock }–{ $last_clock }
 
 journal.window.body.day.nearby.with.data = nearby days with data: { $nearby_days }
 
-journal.window.body.empty.workouts.import = nothing here yet. bring in your workouts from a Strava download on the { $import_link_start }import view{ $import_link_end }.
+journal.window.body.empty.workouts.import = nothing here yet. bring in your workouts from a Strava download on the { $import_link_start }imports view{ $import_link_end }.
 
-journal.window.body.empty.workouts.import.resources = if your journal runs on a computer, you can also bring in an Apple Health export on the import page or Oura data from that computer's command line. { $docs_link_start }read about body imports{ $docs_link_end }.
+journal.window.body.empty.workouts.import.resources = if your journal runs on a computer, you can also bring in an Apple Health export on the imports view or Oura data from that computer's command line. { $docs_link_start }read about body imports{ $docs_link_end }.
 
 journal.window.body.error.window.span = { $quantity ->
     [one] Window span must be { $maximum_days } day or less.
@@ -15344,9 +15344,9 @@ journal.window.thinking.endpoint.model.schema.not.followed = endpoint saved, but
 
 journal.window.thinking.error.confidential.platform = confidential processing isn't available yet where your journal lives.
 
-journal.window.thinking.error.generic = something went wrong - try again, and if it persists, check the health dashboard
+journal.window.thinking.error.generic = something went wrong. try again, and if it keeps happening, check journal status.
 
-journal.window.thinking.error.save = those settings couldn't be saved. try again, and if it keeps happening, check the health dashboard.
+journal.window.thinking.error.save = those settings couldn't be saved. try again, and if it keeps happening, check journal status.
 
 journal.window.thinking.error.the.pace.read.stopped.before.it.finished = the pace read stopped before it finished
 
@@ -15920,9 +15920,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = choose which model to use with your key first.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = confidential processing couldn't be turned off. try again, and if it keeps happening, check the health dashboard.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = confidential processing couldn't be turned off. try again, and if it keeps happening, check journal status.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = confidential processing couldn't be turned on. try again, and if it keeps happening, check the health dashboard.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = confidential processing couldn't be turned on. try again, and if it keeps happening, check journal status.
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = confidential processing is already being turned on. finish turning it on in the services portal.
 
@@ -15960,9 +15960,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = value must not be empty
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = your change was saved, but your journal couldn't confirm its log entry. check the health dashboard.
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = your change was saved, but your journal couldn't confirm its log entry. check journal status.
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = your key couldn't be checked. try again, and if it keeps happening, check the health dashboard.
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = your key couldn't be checked. try again, and if it keeps happening, check journal status.
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = your settings are busy. try again.
 
@@ -16228,29 +16228,29 @@ journal.window.transcripts.also.at.this.time = also at this time:
 
 journal.window.transcripts.also.item = { $label }, { $span }
 
-journal.window.transcripts.analysis.analyzing.audio = audio observed · analyzing…
+journal.window.transcripts.analysis.analyzing.audio = audio · analyzing…
 
 journal.window.transcripts.analysis.analyzing.image = photos · analyzing…
 
-journal.window.transcripts.analysis.analyzing.other = { $modality } observed · analyzing…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · analyzing…
 
-journal.window.transcripts.analysis.analyzing.screen = screen observed · analyzing…
+journal.window.transcripts.analysis.analyzing.screen = screen · analyzing…
 
-journal.window.transcripts.analysis.failed.audio = audio observed · analysis failed
+journal.window.transcripts.analysis.failed.audio = audio · analysis failed
 
 journal.window.transcripts.analysis.failed.image = photos · analysis failed
 
-journal.window.transcripts.analysis.failed.other = { $modality } observed · analysis failed
+journal.window.transcripts.analysis.failed.other = { $modality } · analysis failed
 
-journal.window.transcripts.analysis.failed.screen = screen observed · analysis failed
+journal.window.transcripts.analysis.failed.screen = screen · analysis failed
 
-journal.window.transcripts.analysis.pending.audio = audio observed · analysis pending
+journal.window.transcripts.analysis.pending.audio = audio · analysis pending
 
 journal.window.transcripts.analysis.pending.image = photos · analysis pending
 
-journal.window.transcripts.analysis.pending.other = { $modality } observed · analysis pending
+journal.window.transcripts.analysis.pending.other = { $modality } · analysis pending
 
-journal.window.transcripts.analysis.pending.screen = screen observed · analysis pending
+journal.window.transcripts.analysis.pending.screen = screen · analysis pending
 
 journal.window.transcripts.body.entries.held = { $entries_quantity ->
         [one] { $entries } entry present
@@ -16356,11 +16356,11 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
     }
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-        [one] the files { $imports } import kept stay in your journal, because other segments still come from it. to remove them, delete the import on the import page.
-       *[other] the files { $imports } imports kept stay in your journal, because other segments still come from them. to remove one, delete its import on the import page.
+        [one] the files { $imports } import kept stay in your journal, because other segments still come from it. to remove them, delete the import on the imports view.
+       *[other] the files { $imports } imports kept stay in your journal, because other segments still come from them. to remove one, delete its import on the imports view.
     }
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } stays in your journal, because other segments still come from it. to remove it, delete its import on the import page.
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } stays in your journal, because other segments still come from it. to remove it, delete its import on the imports view.
 
 journal.window.transcripts.consent.trash.media.size = current raw media size: { $media_size }
 
@@ -19175,7 +19175,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = its original media in the trash is erased with it.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = the file 1 import kept stays in your journal, because other segments still come from it. to remove it, delete the import on the import page.
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = the file 1 import kept stays in your journal, because other segments still come from it. to remove it, delete the import on the imports view.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = the file it came from stays in your journal, because other segments still come from it. to remove it, delete the import.
 
@@ -21451,7 +21451,7 @@ journal.window.agents.activity.reason.index.unreadable = the search index could 
 
 journal.window.agents.activity.reason.invalid.arguments = the request's arguments were not valid for this tool
 
-journal.window.agents.activity.reason.missing.activity.source = this connection does not have the transcripts, messages, screen text, body, notes, documents or photos category
+journal.window.agents.activity.reason.missing.activity.source = this connection does not have the transactions, transcripts, social media, messages, glows, screen text, body, notes, documents or photos category
 
 journal.window.agents.activity.reason.missing.entities = this connection does not have the entities category
 
@@ -21459,7 +21459,7 @@ journal.window.agents.activity.reason.missing.facets = this connection does not 
 
 journal.window.agents.activity.reason.missing.search = this connection does not have the shared memories, transcripts, social media, messages, glows, transactions, home, screen text, body, summaries, notes, documents, calendar, places or photos category
 
-journal.window.agents.activity.reason.missing.segment = this connection does not have the screenshots or transcripts or messages or body or notes or documents or calendar or photos category
+journal.window.agents.activity.reason.missing.segment = this connection does not have the screenshots, transcripts, social media, messages, glows, transactions, home, body, notes, documents, calendar or photos category
 
 journal.window.agents.activity.reason.missing.suggestion = this connection does not have the summaries, entities, transcripts or body category
 
@@ -27394,7 +27394,7 @@ journal.window.export.disambig.export = export: a one-time portable ZIP of this 
 
 journal.window.export.disambig.backup = backup: ongoing encrypted copies on a schedule. set up or restore on the backup page.
 
-journal.window.export.disambig.merge = merge: combine days, entities, facets and imports from another journal into this one without changing this journal's settings and connections. start on the import page.
+journal.window.export.disambig.merge = merge: combine days, entities, facets and imports from another journal into this one without changing this journal's settings and connections. start on the imports view.
 
 journal.window.export.measuring.initial = measuring your journal…
 
@@ -28457,7 +28457,7 @@ journal.window.facets.experiences.sheet.review.heading = new since you shared
 journal.window.facets.experiences.sheet.review.help = your journal added these. check what should go to { $name }. anything you leave unchecked stays out.
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
-        [one] { $count } activities from { $source }, { $start } to { $end }
+        [one] { $count } activity from { $source }, { $start } to { $end }
        *[other] { $count } activities from { $source }, { $start } to { $end }
     }
 
@@ -28677,7 +28677,7 @@ journal.window.dashboard.lock.forgot = forgot your PIN?
 
 journal.window.dashboard.lock.heading = your journal dashboard is locked
 
-journal.window.dashboard.lock.import.hint = your import page opens after you unlock.
+journal.window.dashboard.lock.import.hint = your imports view opens after you unlock.
 
 journal.window.dashboard.lock.memories = your memories stay in your journal.
 
@@ -31721,7 +31721,7 @@ journal.window.sources.devices.unused.summary = { $quantity ->
        *[other] { $count } devices with nothing added yet
     }
 
-journal.window.body.empty.workouts.sources = if your journal runs on a computer, you can also bring in an Apple Health export on the import view, or connect { $oura_link_start }Oura{ $oura_link_end } or { $garmin_link_start }Garmin{ $garmin_link_end } in the sources view.
+journal.window.body.empty.workouts.sources = if your journal runs on a computer, you can also bring in an Apple Health export on the imports view, or connect { $oura_link_start }Oura{ $oura_link_end } or { $garmin_link_start }Garmin{ $garmin_link_end } in the sources view.
 
 journal.window.facets.curation.facet.dismissed.receipt = dismissed "{ $facet_name }". it won't be suggested again.
 
@@ -32700,7 +32700,7 @@ journal.window.network.device.sources.empty = nothing has been shared from this 
 
 journal.window.network.device.name.heading = name
 
-journal.window.network.device.label.saving = saving...
+journal.window.network.device.label.saving = saving…
 
 journal.window.network.device.label.saved = saved.
 
@@ -32726,7 +32726,7 @@ journal.window.network.device.not.found = this device is no longer paired with y
 
 journal.window.network.device.back = back to network
 
-journal.window.network.device.forgetting = forgetting...
+journal.window.network.device.forgetting = forgetting…
 
 journal.window.network.reach.bar.hosted = reachable from anywhere · private network
 
@@ -32764,3 +32764,19 @@ journal.window.agents.activity.outcome.refused = refused
 journal.window.stats.day.state.unknown = status unavailable
 
 journal.window.stats.reprocess.unconfirmed = couldn't confirm that request. try again.
+
+journal.window.health.action.pause.backfill.save.failed = couldn't save that setting right now.
+
+journal.window.network.device.security.body.no.version = the solstone app on { $device } is missing a security fix. update it to { $fixed_in } or later.
+
+journal.window.shared.status.pane.security.journal.update.generic = your journal is missing a security fix.
+
+journal.window.shared.status.pane.security.device.update.generic = the solstone app on { $device_name } is missing a security fix.
+
+journal.window.shared.status.pane.security.unnamed.device.update.generic = the solstone app on one of your devices is missing a security fix.
+
+journal.window.sources.source.or.date.unit.label.other = other sources
+
+journal.window.stats.reprocess.saved = request saved.
+
+journal.window.items.error.more = couldn't load more items. try again.

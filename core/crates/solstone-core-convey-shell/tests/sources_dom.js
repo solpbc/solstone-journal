@@ -161,11 +161,17 @@ test('relative scale uses the caller clock and zone', () => {
   assert.strictEqual(sources.relative(NOW - 90 * MIN, NOW, ZONE), '1 hour ago');
   assert.strictEqual(sources.relative(NOW - 119 * MIN, NOW, ZONE), '1 hour ago');
   assert.strictEqual(sources.relative(NOW + 5 * 3600000, NOW, ZONE), 'just now');
-  assert.strictEqual(sources.relative('2026-03-03T06:00:00Z', NOW, ZONE), 'march 2');
+  assert.strictEqual(
+    sources.relative('2026-03-03T06:00:00Z', NOW, ZONE),
+    new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: ZONE }).format(new Date('2026-03-03T06:00:00Z')),
+  );
   assert.notStrictEqual(sources.relative('2026-03-03T06:00:00Z', NOW, ZONE), 'yesterday');
   const evening = Date.parse('2026-03-04T06:30:00Z');
   assert.strictEqual(sources.relative('2026-03-02T19:00:00Z', evening, ZONE), 'yesterday');
-  assert.strictEqual(sources.relative('2025-03-03T18:00:00Z', NOW, ZONE), 'march 3, 2025');
+  assert.strictEqual(
+    sources.relative('2025-03-03T18:00:00Z', NOW, ZONE),
+    new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: ZONE }).format(new Date('2025-03-03T18:00:00Z')),
+  );
   assert.strictEqual(sources.relative('not-a-date', NOW, ZONE), '');
 });
 
@@ -197,7 +203,7 @@ test('rows follow the named order and fold only the mapped keys', () => {
       screen: { state: 'unknown', elapsed_ms: null, last_accepted_ingest_at: 'not-a-date', ingest_rejection: null },
     },
   })]));
-  assert.deepStrictEqual(rowLabels(root), ['audio', 'terminal', 'browsers', 'Obsidian', 'watch', 'browser safari', 'mic']);
+  assert.deepStrictEqual(rowLabels(root), ['audio', 'terminal', 'browsers', 'Obsidian', 'watch', 'other sources']);
   assert.strictEqual(cell(root, 'terminal', 'studio'), sources.relative(NOW - 8 * MIN, NOW, ZONE));
   assert.strictEqual(cell(root, 'watch', 'studio'), sources.relative(NOW - 10 * MIN, NOW, ZONE));
   assert.strictEqual(cell(root, 'audio', 'studio'), sources.relative(NOW - 40 * MIN, NOW, ZONE));
@@ -2092,7 +2098,10 @@ test('glow device source renders in NAMED order ahead of unlisted keys, omits nu
 
   // Active glow row is ordered via NAMED ahead of alphabetically earlier unlisted key aaa_custom.
   const pocketRows = deviceRowLabels(root, 'pocket');
-  assert.deepStrictEqual(pocketRows, [glowLabel, 'aaa custom']);
+  assert.deepStrictEqual(pocketRows, [
+    glowLabel,
+    globalThis.JournalI18n.render('journal.window.sources.source.or.date.unit.label.other'),
+  ]);
   assert.strictEqual(cell(root, glowLabel, 'pocket'), '3 minutes ago');
 
   // Device with last_accepted_ingest_at: null omits the glow row completely.

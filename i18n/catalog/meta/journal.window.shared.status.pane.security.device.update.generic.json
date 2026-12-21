@@ -1,0 +1,21 @@
+{
+  "description": "Status pane security notice for a named device when no target version is provided.",
+  "context": "Journal window. Shared status pane security notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7288cc5dfec690130db429e209acc2691e67eb2653c10664b815c6d456d17665",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -693,6 +693,11 @@
         moreBtn.setAttribute('type', 'button');
         moreBtn.addEventListener('click', () => opts.loadMore());
         wrap.appendChild(moreBtn);
+        if (model.loadMoreError) {
+          const errP = el(doc, 'p', 'items-more-error', t('journal.window.items.error.more'));
+          errP.setAttribute('role', 'alert');
+          wrap.appendChild(errP);
+        }
       }
       root.appendChild(wrap);
       return 'content';
@@ -736,6 +741,11 @@
       moreBtn.setAttribute('type', 'button');
       moreBtn.addEventListener('click', () => opts.loadMore());
       listCol.appendChild(moreBtn);
+      if (model.loadMoreError) {
+        const errP = el(doc, 'p', 'items-more-error', t('journal.window.items.error.more'));
+        errP.setAttribute('role', 'alert');
+        listCol.appendChild(errP);
+      }
     }
 
     const reader = el(doc, 'article', 'items-reader');
@@ -759,6 +769,7 @@
 
     let state = stateFromSearch(global.location.search);
     let listStatus = 'loading';
+    let loadMoreError = false;
     let payload = null;
     let items = [];
     let selectedId = state.item;
@@ -778,6 +789,7 @@
       const readiness = render(doc, root, {
         state,
         listStatus,
+        loadMoreError,
         payload,
         items,
         selectedId,
@@ -872,6 +884,7 @@
       listSerial += 1;
       const ask = listSerial;
       const offset = append ? items.length : 0;
+      loadMoreError = false;
       if (!append) {
         listStatus = 'loading';
         paint();
@@ -884,6 +897,8 @@
             listStatus = 'error';
             payload = null;
             items = [];
+          } else {
+            loadMoreError = true;
           }
           paint();
           return;
@@ -892,6 +907,7 @@
         if (ctx.disposed || ask !== listSerial) return;
         payload = body;
         listStatus = 'ready';
+        loadMoreError = false;
         if (!state.kind && body.kind) {
           state = Object.assign({}, state, { kind: body.kind });
         }
@@ -914,6 +930,8 @@
           listStatus = 'error';
           payload = null;
           items = [];
+        } else {
+          loadMoreError = true;
         }
         paint();
       }

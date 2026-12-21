@@ -1323,10 +1323,13 @@
           onClick: () => {
             const plain = promptText.replace(/^"|"$/g, '');
             if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
-              Promise.resolve(global.navigator.clipboard.writeText(plain)).catch(() => {});
+              Promise.resolve(global.navigator.clipboard.writeText(plain))
+                .then(() => {
+                  state.copiedPrompt = idx;
+                  render();
+                })
+                .catch(() => {});
             }
-            state.copiedPrompt = idx;
-            render();
           },
         }));
         sList.appendChild(sRow);

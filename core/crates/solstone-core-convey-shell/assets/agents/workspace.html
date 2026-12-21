@@ -284,6 +284,11 @@
     function jsonOptions(method, body) { return {method, headers:{'content-type':'application/json'}, body:JSON.stringify(body)}; }
     function ownerOptions(method) { return {method}; }
     function notify(message) { if (!ctx.disposed) window.AppServices?.notifications?.show?.({title:window.JournalI18n.render('journal.window.view.agents.label'), message}); }
+    function apiErrorMessage(err, fallbackKey) {
+      return window.SurfaceState?.serverMessageFrom?.(err)
+        || (typeof err?.serverMessage === 'string' && err.serverMessage.trim())
+        || window.JournalI18n.render(fallbackKey);
+    }
     // A journal that serves agents on this device reports local_door; one that doesn't, doesn't.
     function isRemoteViewer() { return state?.viewer_on_journal_computer === false; }
     function hasRemoteLanes() { return relayAvailable() || Boolean(state?.byo); }
@@ -1158,7 +1163,7 @@
       } catch (error) {
         if (ctx.disposed || seq !== mintSeq) return;
         mintingDoor = null;
-        notify(error?.message || window.JournalI18n.render('journal.window.agents.status.text.that.change.did.not.finish'));
+        notify(apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish'));
         render();
         return;
       }
@@ -1184,7 +1189,7 @@
       } catch (error) {
         if (ctx.disposed || seq !== mintSeq) return;
         mintingDoor = null;
-        notify(error?.message || window.JournalI18n.render('journal.window.agents.status.text.that.change.did.not.finish'));
+        notify(apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish'));
         render();
       }
     }
@@ -2147,7 +2152,7 @@
         render();
         reportAgentsReady('content');
       }
-      catch (error) { errorPage(error.message || window.JournalI18n.render('journal.window.agents.status.text.the.journal.did.not.return.its')); reportAgentsReady('error'); }
+      catch (error) { errorPage(apiErrorMessage(error, 'journal.window.agents.status.text.the.journal.did.not.return.its')); reportAgentsReady('error'); }
     }
     async function applyActivityFilters(filters, {history = 'replace'} = {}) {
       const params = new URLSearchParams();
@@ -2163,7 +2168,7 @@
     }
     async function loadActivity(connection = '', {history = 'push'} = {}) {
       try { await applyActivityFilters({outcome: '', tool: '', agent: connection, from: '', to: ''}, {history}); }
-      catch (error) { notify(error.message || window.JournalI18n.render('journal.window.agents.status.text.activity.could.not.be.read')); }
+      catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.activity.could.not.be.read')); }
     }
     async function turnOn() {
       lane = 'me';
@@ -2185,7 +2190,7 @@
         if (ctx.disposed) return;
         await checkEnableOp();
         if (enableOp) { lastEnableView = enableViewKey(enableOp); landing = meNext; render(); }
-        else notify(e.message || window.JournalI18n.render('journal.window.agents.status.text.couldn.t.start.turning.on.solstone'));
+        else notify(apiErrorMessage(e, 'journal.window.agents.status.text.couldn.t.start.turning.on.solstone'));
       }
     }
 
@@ -2463,7 +2468,7 @@
         else if (target.dataset.savePermission) { const [kind,id] = target.dataset.savePermission.split(':'); const categories = [...document.querySelectorAll('input[name=category]:checked')].filter(node => !node.disabled).map(node => node.value); const scope = document.getElementById('all-facets')?.checked ? 'whole_journal' : 'facets'; const facets = [...document.querySelectorAll('input[name=facet]:checked')].map(node => node.value); const places_precision = categories.includes('places') ? (document.querySelectorAll('input[name=places_precision]:checked')[0]?.value || 'full') : undefined; const payload = places_precision ? {categories, scope, facets, places_precision} : {categories, scope, facets}; const tilesBox = view.querySelector?.('input[name=tiles]') || document.querySelector?.('input[name=tiles]'); if (tilesBox && !tilesBox.disabled) payload.tiles = Boolean(tilesBox.checked); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/permission`, jsonOptions('PUT', payload)); route = {name:'home'}; writeRouteHistory(route, 'push'); await reload(true); }
         else if (target.dataset.revoke) { const [kind,id] = target.dataset.revoke.split(':'); if (await window.SolQuestion.ask({ message: window.JournalI18n.render(kind === 'bearer' ? 'journal.window.agents.connection.revoke.key.confirmation' : 'journal.window.agents.connection.disconnect.agent.confirmation'), action: kind === 'bearer' ? window.JournalI18n.render('journal.window.agents.window.state.text.revoke.key') : window.JournalI18n.render('journal.window.agents.window.state.text.disconnect.agent'), signal: ctx.signal, opener: () => findKey(view, busy) }) && !ctx.disposed) { const order = state.connections.map(item => rowKey(item.kind, item.id)); const at = order.indexOf(rowKey(kind, id)); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, ownerOptions('DELETE')); landing = [order[at + 1], order[at - 1], '[data-agents-heading]']; route = {name:'home'}; writeRouteHistory(route, 'push'); await reload(true); } }
         else if (target.dataset.rename) { const id = target.dataset.rename; const name = await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.name.this.key'), action: window.JournalI18n.render('journal.window.agents.window.state.text.save.name'), value: route.connection.name, signal: ctx.signal, opener: () => findKey(view, busy) }); if (name && !ctx.disposed) { await api(`/app/agents/api/connections/bearer/${encodeURIComponent(id)}`, jsonOptions('PATCH', {name})); route = {name:'home'}; writeRouteHistory(route, 'push'); await reload(true); } }
-      } catch (error) { notify(error.message || window.JournalI18n.render('journal.window.agents.status.text.that.change.did.not.finish')); }
+      } catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish')); }
       finally { markBusy(busy, target, false); }
     });
     // A back or forward onto one of this view's own entries closes an open dialog. The dialog

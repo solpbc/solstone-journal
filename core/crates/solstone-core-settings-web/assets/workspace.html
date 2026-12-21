@@ -6533,7 +6533,7 @@ function showFieldStatus(el, type, message) {
     small.textContent = window.JournalI18n.render('journal.window.settings.visible.text.saved');
     small.classList.add('status-saved');
   } else {
-    small.textContent = message || window.JournalI18n.render('journal.window.settings.visible.text.error');
+    small.textContent = sanitizeSettingsError(message);
     small.classList.add('status-error');
   }
 
@@ -9269,7 +9269,7 @@ document.querySelectorAll('.password-toggle').forEach(btn => {
 // ========== NOTIFICATIONS ==========
 function sanitizeSettingsError(message) {
   const raw = String(message ?? '').trim();
-  if (!raw || /^(failed to fetch|load failed|networkerror\b|the internet connection appears to be offline|fetch failed|typeerror\b)/i.test(raw)) {
+  if (!raw || /^(failed to fetch|load failed|networkerror\b|the internet connection appears to be offline|fetch failed|typeerror\b|syntaxerror\b|unexpected token\b|unexpected end of json|json\.parse\b|aborterror\b|.*not valid json)/i.test(raw)) {
     return window.JournalI18n.render('journal.window.settings.request.failed.network');
   }
   return raw;
@@ -12655,8 +12655,10 @@ async function saveVisionCategory(category, importance, extraction, remove = fal
       body: JSON.stringify({ categories })
     });
 
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
 
     // Refresh to update reset buttons
     visionData = result;
@@ -12683,8 +12685,10 @@ async function saveMaxExtractions() {
       body: JSON.stringify({ max_extractions: value })
     });
 
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
 
     visionData = result;
     setMaxExtractionsInput(result.max_extractions);
@@ -12802,8 +12806,10 @@ async function saveRedactRules(rules) {
       body: JSON.stringify({ redact: rules })
     });
 
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
 
     visionData = result;
     renderRedactRules(result);
@@ -13149,8 +13155,10 @@ async function addDefaultActivity(activityId, chip = null) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: activityId })
     });
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
 
     // Reload activities
     await loadActivities(facetDetailSlugState);
@@ -13173,8 +13181,10 @@ async function updateActivity(activityId, updates, { redraw = true } = {}) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates)
     });
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
     return true;
   } catch (err) {
     console.error('Error updating activity:', err);
@@ -13192,8 +13202,10 @@ async function removeActivity(activityId) {
     const response = await settingsFetch(`/app/settings/api/facet/${encodeURIComponent(facetDetailSlugState)}/activities/${activityId}`, {
       method: 'DELETE'
     });
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
 
     // Reload activities
     await loadActivities(facetDetailSlugState);
@@ -13290,8 +13302,10 @@ document.getElementById('saveCustomActivityBtn').addEventListener('click', async
         instructions: instructions || undefined,
       })
     });
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
 
     document.getElementById('customActivityModal')._closeAccessible();
     await loadActivities(facetDetailSlugState);
@@ -13990,8 +14004,10 @@ async function runCleanupMark() {
         stream_filter: streamFilter || null,
       }),
     });
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
 
     const marked = result.marked || [];
     const held = result.held || [];
@@ -14027,7 +14043,7 @@ async function runCleanupMark() {
     }
     document.getElementById('cleanupConfirmBtn').disabled = false;
   } catch (err) {
-    previewText.textContent = window.JournalI18n.render('journal.window.settings.storage.mark.failure', [['detail', String(err.message)]]);
+    previewText.textContent = window.JournalI18n.render('journal.window.settings.storage.mark.failure', [['detail', sanitizeSettingsError(err?.message)]]);
     document.getElementById('cleanupConfirmBtn').disabled = true;
   }
 }
@@ -14185,13 +14201,15 @@ async function runLogCleanupPreview() {
         days,
       }),
     });
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
 
     previewText.innerHTML = renderLogCleanupResult(result, 'preview');
     document.getElementById('cleanupLogsConfirmBtn').disabled = !result.enabled || !logCleanupHasWork(result);
   } catch (err) {
-    previewText.textContent = window.JournalI18n.render('journal.window.settings.storage.mark.failure', [['detail', String(err.message)]]);
+    previewText.textContent = window.JournalI18n.render('journal.window.settings.storage.mark.failure', [['detail', sanitizeSettingsError(err?.message)]]);
     document.getElementById('cleanupLogsConfirmBtn').disabled = true;
   }
 }
@@ -14219,8 +14237,10 @@ async function runLogCleanupExecute() {
         days,
       }),
     });
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.error) {
+      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
+    }
 
     previewText.innerHTML = renderLogCleanupResult(result, 'execute');
     closeLogCleanupModal();

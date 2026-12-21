@@ -1,0 +1,16 @@
+{
+  "description": "Fallback source label on paired device cards for an unrecognized source key.",
+  "context": "Journal window. Paired device card source list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9ab9529141c8b91bf37a88b6c431c41a4abcecb50461b116a2756efee2ac823e",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

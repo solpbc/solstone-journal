@@ -5801,7 +5801,10 @@
         );
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
-          throw new Error(data.error || window.JournalI18n.render('journal.window.transcripts.analysis.request.failed'));
+          const msg = (typeof data.error === 'string' && data.error.trim()) || window.JournalI18n.render('journal.window.transcripts.analysis.request.failed');
+          const reqErr = new Error(msg);
+          reqErr.serverMessage = msg;
+          throw reqErr;
         }
 
         segmentData = { ...(segmentData || {}), data_state: data.data_state || {} };
@@ -5811,7 +5814,7 @@
       } catch (err) {
         button.disabled = false;
         button.removeAttribute('aria-busy');
-        showAnalyzeError(button, err.message);
+        showAnalyzeError(button, (typeof err?.serverMessage === 'string' && err.serverMessage.trim()) || window.JournalI18n.render('journal.window.transcripts.analysis.request.failed'));
       }
     }
 

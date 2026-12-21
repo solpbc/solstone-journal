@@ -1,0 +1,16 @@
+{
+  "description": "Fallback confirmation when a saved reprocess request returns no message.",
+  "context": "Journal window. Stats view reprocess feedback.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ed76d30b08c0068eb727b57629cfec23b5344620746b3ad6e640e9d438bcaf9b",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

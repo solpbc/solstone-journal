@@ -1040,7 +1040,7 @@ async function test(name, body) {
     const lockedLocal = {generation: 1, expires_at: '2026-09-24T12:10:00Z', locked: true, door: 'local'};
     const {view: v3, click: c3, notifications: n3} = await boot(
       baseState({...door({listening: true}), pairing: lockedLocal}),
-      {journal: {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: lockedLocal, connections: []}, pairingPostError: new Error('mint failed')},
+      {journal: {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: lockedLocal, connections: []}, pairingPostError: Object.assign(new Error('mint failed'), {serverMessage: 'mint failed'})},
     );
     await c3({action: 'connect'});
     await c3({agent: 'claude-code'});

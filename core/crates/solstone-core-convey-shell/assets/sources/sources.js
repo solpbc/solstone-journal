@@ -208,7 +208,7 @@
     });
     extra.sort();
     return named.concat(extra.map((key) => ({
-      label: key.replace(/[-_]/g, ' ').toLowerCase(),
+      label: t('journal.window.sources.source.or.date.unit.label.other'),
       keys: [key],
     })));
   }

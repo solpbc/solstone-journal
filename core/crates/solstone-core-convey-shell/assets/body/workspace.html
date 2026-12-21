@@ -1534,11 +1534,19 @@ a.body-day-cell:focus-visible {
       workoutReceipt(erase ? "eraseRefused" : "moveRefused");
       return;
     }
-    if (showing(day)) removeWorkoutRows(id);
-    if (answer.erased === true) { workoutReceipt("erased", choice.clause ? { message: choice.clause } : {}); return; }
-    if (answer.erase_failed === true) { workoutReceipt("eraseFailed", {}, [openTrashButton()]); return; }
+    if (answer.erased === true) {
+      if (showing(day)) removeWorkoutRows(id);
+      workoutReceipt("erased", choice.clause ? { message: choice.clause } : {});
+      return;
+    }
+    if (answer.erase_failed === true) {
+      if (showing(day)) removeWorkoutRows(id);
+      workoutReceipt("eraseFailed", {}, [openTrashButton()]);
+      return;
+    }
     const trashId = answer.trash && answer.trash.id;
     if (!trashId) { workoutReceipt("noAnswerMove"); return; }
+    if (showing(day)) removeWorkoutRows(id);
     workoutReceipt("moved", { date: trashEraseDate(answer.trash && answer.trash.erase_at) }, [
       { label: WORKOUT_COPY.buttons.recover, onClick: () => recoverWorkout(trashId, day) },
       openTrashButton(),

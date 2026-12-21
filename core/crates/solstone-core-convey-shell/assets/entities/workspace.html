@@ -8619,10 +8619,18 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name, type, aka })
   })
-  .then(response => response.json())
-  .then(data => {
-    if (data.error) {
-      throw new Error(data.detail || data.error);
+  .then(async response => ({
+    ok: response.ok,
+    status: response.status,
+    data: await response.json().catch(() => ({}))
+  }))
+  .then(({ ok, status, data }) => {
+    if (!ok || data.error) {
+      const err = new Error(data.detail || data.error || '');
+      err.status = status;
+      err.serverMessage = typeof data.error === 'string' ? data.error : '';
+      err.rawDetail = typeof data.detail === 'string' ? data.detail : '';
+      throw err;
     }
 
     // Update local state
@@ -8653,7 +8661,7 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
   })
   .catch(error => {
     console.error('Error updating journal entity:', error);
-    errorEl.textContent = error.message || window.JournalI18n.render('journal.window.entities.visible.text.failed.to.save.changes');
+    errorEl.textContent = entityErrorMessage(error, window.JournalI18n.render('journal.window.entities.visible.text.failed.to.save.changes'));
     errorEl.style.display = 'block';
     saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.save.changes');
     saveBtn.disabled = false;
@@ -10346,20 +10354,25 @@ function attachEntityToFacet(entity, description) {
   })
   .then(async response => ({
     ok: response.ok,
+    status: response.status,
     data: await response.json().catch(() => ({}))
   }))
-  .then(({ ok, data }) => {
+  .then(({ ok, status, data }) => {
     if (ok) {
       // Reload detail view - entity is now attached
       showDetailView(entity.id);
       refreshEntitiesAfterMutation();  // Refresh list in background
     } else {
-      throw new Error(data.detail || data.error || window.JournalI18n.render('journal.window.entities.window.state.text.failed.to.attach.variant2'));
+      const err = new Error(data.detail || data.error || '');
+      err.status = status;
+      err.serverMessage = typeof data.error === 'string' ? data.error : '';
+      err.rawDetail = typeof data.detail === 'string' ? data.detail : '';
+      throw err;
     }
   })
   .catch(error => {
     console.error('Error attaching entity:', error);
-    attachError.textContent = error.message;
+    attachError.textContent = entityErrorMessage(error, window.JournalI18n.render('journal.window.entities.window.state.text.failed.to.attach.variant2'));
     attachError.style.display = 'block';
     attachBtn.disabled = false;
     attachBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.attach.to.facet');

@@ -3866,6 +3866,48 @@ mod tests {
     #[cfg(pseudo_locale_window)]
     #[test]
     fn pseudo_locale_window_shell_assets_and_tables_are_bracketed() {
+        fn assert_bracketed_clean(label: &str, s: impl AsRef<str>, allowed: &[&str]) {
+            let s = s.as_ref();
+            assert!(
+                s.contains('\u{27e6}') && s.contains('\u{27e7}'),
+                "missing pseudo-locale brackets in {label}: {s:?}"
+            );
+            let mut rest = String::new();
+            let mut depth = 0usize;
+            for ch in s.chars() {
+                if ch == '\u{27e6}' {
+                    depth += 1;
+                    rest.push(' ');
+                } else if ch == '\u{27e7}' {
+                    depth = depth.saturating_sub(1);
+                    rest.push(' ');
+                } else if depth == 0 {
+                    rest.push(ch);
+                }
+            }
+            assert_eq!(depth, 0, "unbalanced brackets in {label}: {s:?}");
+            for token in rest.split(|c: char| !c.is_ascii_alphanumeric()) {
+                if token.len() >= 2 && !allowed.contains(&token) {
+                    panic!("unbracketed token {token:?} in {label}: {s:?}");
+                }
+            }
+        }
+        fn strip_html_tags(html: &str) -> String {
+            let mut out = String::with_capacity(html.len());
+            let mut in_tag = false;
+            for ch in html.chars() {
+                if ch == '<' {
+                    in_tag = true;
+                    out.push(' ');
+                } else if ch == '>' {
+                    in_tag = false;
+                    out.push(' ');
+                } else if !in_tag {
+                    out.push(ch);
+                }
+            }
+            out
+        }
         let shell_html = String::from_utf8(crate::assets::served_bytes("/static/shell.html"))
             .expect("shell html utf8");
         assert!(
@@ -3881,30 +3923,21 @@ mod tests {
         assert!(registry.apps.len() >= 25);
         for app in &registry.apps {
             if !app.label.is_empty() {
-                assert!(
-                    app.label.contains('\u{27e6}') && app.label.contains('\u{27e7}'),
-                    "unbracketed APP_REGISTRY label for {}: {:?}",
-                    app.name,
-                    app.label
-                );
+                assert_bracketed_clean(app.name, &app.label, &["solstone"]);
             }
         }
         let nf = crate::window_catalog::not_found(crate::window_catalog::ENGLISH);
-        assert!(nf.contains('\u{27e6}') && nf.contains('\u{27e7}'), "{nf:?}");
+        assert_bracketed_clean("not_found", strip_html_tags(&nf), &[]);
         let redir = solstone_core_convey_http::window_catalog::redirect_body(
             "/app/home/",
             crate::window_catalog::ENGLISH,
         );
-        assert!(
-            redir.contains('\u{27e6}') && redir.contains('\u{27e7}'),
-            "{redir:?}"
-        );
+        assert_bracketed_clean("redirect_body", strip_html_tags(&redir), &["app", "home"]);
         let thinking = solstone_core_thinking_copy::lanes(crate::window_catalog::ENGLISH);
-        assert!(
-            thinking[0].label.contains('\u{27e6}'),
-            "unbracketed thinking lane: {:?}",
-            thinking[0].label
-        );
+        assert!(!thinking.is_empty());
+        for lane in &thinking {
+            assert_bracketed_clean("thinking.lane", &lane.label, &[]);
+        }
     }
 
     #[tokio::test]

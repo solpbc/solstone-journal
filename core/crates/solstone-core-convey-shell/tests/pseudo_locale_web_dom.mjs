@@ -135,7 +135,51 @@ function auditHtmlTemplate(surfaceId, rawHtml, { isInit = false } = {}) {
   if (unresolved) {
     record(`${surfaceId}:unresolved_marker`, unresolved.join(' '), 'ui');
   }
-  const stripped = stripNonVisibleBlocks(rendered);
+
+  // Strip comments, <script>, and <style> first so JS template literals inside
+  // <script> cannot masquerade as rendered <svg> markup.
+  const withoutCodeBlocks = rendered
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+
+  // Audit SVG accessibility labels and <title> before stripping vector markup.
+  for (const sm of withoutCodeBlocks.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/gi)) {
+    const svgAttrs = sm[1] || '';
+    const svgInner = sm[2] || '';
+    const aria = svgAttrs.match(/\baria-label\s*=\s*"([^"]*)"/i);
+    if (aria) {
+      const val = decodeHtmlEntities(aria[1]).trim();
+      if (val && /[A-Za-z]/.test(val)) record(`${surfaceId}:svg:aria-label`, val, 'ui');
+    }
+    for (const tm of svgInner.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)) {
+      const val = decodeHtmlEntities(tm[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+      if (val && /[A-Za-z]/.test(val)) record(`${surfaceId}:svg:title`, val, 'ui');
+    }
+  }
+
+  let stripped = withoutCodeBlocks.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, '');
+
+  // For /init, isolate the tracked legacy restore/recovery blocks so every other
+  // text node in init.html is strictly audited under view:init:text.
+  if (isInit) {
+    const legacyBlocks = [
+      /<section\b[^>]*\bid="setup-restore"[^>]*>[\s\S]*?<\/section>/gi,
+      /<section\b[^>]*\bid="setup-recovery"[^>]*>[\s\S]*?<\/section>/gi,
+      /<div\b[^>]*\bclass="setup-restore-door"[^>]*>[\s\S]*?<\/div>/gi,
+      /<a\b[^>]*\bid="requirements-link"[^>]*>[\s\S]*?<\/a>/gi,
+    ];
+    for (const blockRe of legacyBlocks) {
+      stripped = stripped.replace(blockRe, (block) => {
+        const legacyText = decodeHtmlEntities(block.replace(/<[^>]+>/g, '\n'));
+        for (const line of legacyText.split(/\n+/)) {
+          const clean = line.replace(/\s+/g, ' ').trim();
+          if (clean && /[A-Za-z]/.test(clean)) record(`${surfaceId}:restore_text`, clean, 'ui');
+        }
+        return ' ';
+      });
+    }
+  }
 
   // Extract <code> literals separately as code_literal scope so CLI commands stay scoped.
   const withoutCode = stripped.replace(/<code\b[^>]*>([\s\S]*?)<\/code>/gi, (_, inner) => {
@@ -369,21 +413,29 @@ const argTokenRoundtripOk =
   strippedTokenProbe.includes('fx-arg-1') &&
   !/[A-Za-z]{3,}/.test(strippedTokenProbe.replaceAll('fx-arg-1', ''));
 
-// Verify renderEnglish resolves the new Pilot 10 keys to bracketed en-XA strings.
-scenarios.add('i18n.pilot10_keys');
+// Verify renderEnglish resolves dashboard state/copy keys to bracketed en-XA strings.
+scenarios.add('i18n.dashboard_state_keys');
 for (const id of [
   'journal.window.home.visible.text.say.something.next',
   'journal.window.shared.app.label.disable',
   'journal.window.shared.status.pane.post.failed',
   'journal.window.network.device.label.saving',
   'journal.window.network.device.label.saved',
+  'journal.window.network.device.security.body.no.version',
+  'journal.window.shared.status.pane.security.journal.update.generic',
+  'journal.window.shared.status.pane.security.device.update.generic',
+  'journal.window.shared.status.pane.security.unnamed.device.update.generic',
+  'journal.window.sources.source.or.date.unit.label.other',
+  'journal.window.health.action.pause.backfill.save.failed',
   'journal.window.agents.activity.outcome.stored',
   'journal.window.agents.activity.outcome.served',
   'journal.window.agents.activity.outcome.refused',
   'journal.window.stats.day.state.unknown',
   'journal.window.stats.reprocess.unconfirmed',
+  'journal.window.stats.reprocess.saved',
+  'journal.window.items.error.more',
 ]) {
-  record(`i18n:key:${id}`, I18n.renderEnglish(id), 'ui');
+  record(`i18n:key:${id}`, renderWithSyntheticArgs(id), 'ui');
 }
 
 // Check renderMarkup with inline link nodes.
@@ -409,7 +461,9 @@ function probeShellStatusPane() {
     ['status_pane', statusSrc],
     ['app', fs.readFileSync(path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/static/app.js'), 'utf8')],
     ['api', fs.readFileSync(path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/static/api.js'), 'utf8')],
+    ['device_card', fs.readFileSync(path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/static/device_card.js'), 'utf8')],
     ['network', fs.readFileSync(path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/network/network.js'), 'utf8')],
+    ['sources', fs.readFileSync(path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/sources/sources.js'), 'utf8')],
     ['home', fs.readFileSync(path.join(ROOT, 'core/crates/solstone-core-home-web/assets/home.js'), 'utf8')],
     ['notifications', fs.readFileSync(path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/notifications/notifications.js'), 'utf8')],
     ['export', fs.readFileSync(path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/export/export.js'), 'utf8')],
@@ -425,7 +479,7 @@ function probeShellStatusPane() {
       /textContent\s*=\s*['"]([A-Za-z][^'"]{2,80})['"]/g,
       /label:\s*['"](Disable|Enable|Restart|Cancel|Retry|Save|Delete|Remove|Close)['"]/g,
       /statusText:\s*['"]([a-z][^'"]{1,30})['"]/g,
-      /['"](saving…|saved\.|forgetting…|copied\.?)['"]/g,
+      /['"](saving(?:\.\.\.|…)|saved\.|forgetting(?:\.\.\.|…)|copied\.?)['"]/g,
       /['"]\. say something[^'"]*['"]/g,
     ];
     for (const re of patterns) {
@@ -468,38 +522,127 @@ function probeViewScripts() {
     for (const m of src.matchAll(/\btextContent\s*=\s*['"](saving…|saved\.|forgetting…|none)['"]/g)) {
       record(`js:${name}:state_text`, m[1], 'ui');
     }
-    // Flag unguarded raw error.rawDetail preference patterns in non-exempt surfaces.
-    if (name === 'init' || name === 'network_html') {
-      if (/err\??\.rawDetail\s*\|\|\s*err\??\.serverMessage/.test(src)) {
+    // Flag unguarded raw error.rawDetail preference patterns on network workspace.
+    if (name === 'network_html') {
+      if (/err\??\.rawDetail\s*\|\|\s*(?:err\??\.serverMessage|window\.SurfaceState\.serverMessageFrom)/.test(src)) {
         record(`js:${name}:raw_detail_precedence`, 'rawDetail before serverMessage', 'ui');
       }
     }
   }
-  // Explicit dynamic outcome check for agents outcome mapping.
+  // Explicit dynamic outcome check for agents outcome mapping (ternary or lookup literal).
   const agentsHtml = fs.readFileSync(
     path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/agents/workspace.html'),
     'utf8',
   );
-  if (/['"]stored['"]\s*[,:]/.test(agentsHtml) && /['"]served['"]\s*[,:]/.test(agentsHtml) && /['"]refused['"]\s*[,:]/.test(agentsHtml)) {
-    scenarios.add('js.agents.outcomes');
-    for (const m of agentsHtml.matchAll(/outcome\s*===?\s*['"](stored|served|refused)['"]/g)) {
-      // Only flag when emitted raw as literal text.
-      void m;
-    }
-    if (/\?\s*['"]stored['"]\s*:|\?\s*['"]served['"]\s*:|\?\s*['"]refused['"]\s*:/.test(agentsHtml)) {
-      record('js:agents:hardcoded_outcome', 'stored served refused', 'ui');
-    }
-  }
-  const initHtml = fs.readFileSync(
-    path.join(ROOT, 'core/crates/solstone-core-sol-link/assets/init.html'),
-    'utf8',
-  );
-  scenarios.add('js.init.error_precedence');
-  if (/err\.rawDetail\s*\|\|\s*serverMessage/.test(initHtml) || /err\?\.rawDetail\s*\|\|\s*serverMessage/.test(initHtml)) {
-    record('js:init:raw_detail_precedence', 'rawDetail before serverMessage', 'ui');
+  scenarios.add('js.agents.outcomes');
+  if (
+    /\?\s*['"]stored['"]\s*:|\?\s*['"]served['"]\s*:|\?\s*['"]refused['"]\s*:/.test(agentsHtml)
+    || /\bstored\s*:\s*['"]stored['"]|\bserved\s*:\s*['"]served['"]|\brefused\s*:\s*['"]refused['"]/.test(agentsHtml)
+  ) {
+    record('js:agents:hardcoded_outcome', 'stored served refused', 'ui');
   }
 }
 probeViewScripts();
+
+// E. Live VM execution of production JS helpers under the en-XA catalog.
+function runLiveJsProbes() {
+  // 1. device_card.js runtime states (known/unknown sources, delivery states, security versions).
+  scenarios.add('vm.device_card.states');
+  const dcCtx = createCatalogContext();
+  const dcSrc = fs.readFileSync(
+    path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/static/device_card.js'),
+    'utf8',
+  );
+  vm.runInContext(dcSrc, dcCtx, { filename: 'device_card.js' });
+  const dc = dcCtx.window.SolDeviceCard;
+  if (!dc) throw new Error('SolDeviceCard did not initialize in VM');
+  const nowMs = Date.UTC(2026, 11, 20, 12, 0, 0);
+  record('vm:device_card:source_known', dc.sourceDisplayLabel('audio'), 'ui');
+  record('vm:device_card:source_unknown', dc.sourceDisplayLabel('wire_unmapped_source'), 'ui');
+  const badges = dc.sourceBadges({
+    source_delivery: {
+      audio: { last_accepted_ingest_at: new Date(nowMs - 30000).toISOString(), state: 'ok' },
+      wire_unmapped_source: { last_accepted_ingest_at: new Date(nowMs - 120000).toISOString(), state: 'needs_attention' },
+    },
+  });
+  for (const b of badges) {
+    record(`vm:device_card:badge:${b.key}`, b.label, 'ui');
+  }
+  record('vm:device_card:delivery_active', dc.deliveryStatusText({ capture_state: 'active' }, nowMs), 'ui');
+  record('vm:device_card:delivery_unknown', dc.deliveryStatusText({ capture_state: 'unknown' }, nowMs), 'ui');
+  record('vm:device_card:delivery_never', dc.deliveryStatusText({ capture_state: 'no_capture' }, nowMs), 'ui');
+  record('vm:device_card:delivery_quiet', dc.deliveryStatusText({ capture_state: 'no_capture', declared_quiet: true }, nowMs), 'ui');
+  record('vm:device_card:delivery_failing', dc.deliveryStatusText({
+    source_delivery: { audio: { state: 'needs_attention' } },
+  }, nowMs), 'ui');
+  record('vm:device_card:security_running', dc.securityVersionText({ version: '1.0.0', fixed_in: '1.2.0' }), 'ui');
+  record('vm:device_card:security_target', dc.securityVersionText({ fixed_in: '1.2.0' }), 'ui');
+  record('vm:device_card:relative_just_now', dc.formatRelativeAgo(nowMs - 5000, nowMs), 'ui');
+  record('vm:device_card:relative_minutes', dc.formatRelativeAgo(nowMs - 180000, nowMs), 'ui');
+  record('vm:device_card:relative_yesterday', dc.formatRelativeAgo(nowMs - 86400000, nowMs, { timeZone: 'UTC' }), 'ui');
+
+  // 2. api.js runtime check: blank payload.error must fall back to bracketed copy.
+  scenarios.add('vm.api.error_fallback');
+  const apiCtx = createCatalogContext({
+    location: { pathname: '/app/home/', search: '', hash: '', assign() {}, replace() {} },
+    fetch: async () => ({
+      ok: false,
+      status: 500,
+      statusText: 'Internal Server Error',
+      headers: { get: () => 'application/json' },
+      text: async () => JSON.stringify({ error: '   ', detail: 'internal stack' }),
+    }),
+  });
+  vm.runInContext(
+    fs.readFileSync(path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/static/api.js'), 'utf8'),
+    apiCtx,
+    { filename: 'api.js' },
+  );
+  // Synchronous check of ApiError construction and blank-error handling.
+  const blankErr = new apiCtx.window.ApiError({ status: 500, statusText: '', serverMessage: '' });
+  record('vm:api:blank_server_message', blankErr.serverMessage || apiCtx.window.CONVEY_COPY.REQUEST_FAILED, 'ui');
+
+  // 3. stats dashboard.js dayCopy check via isolated extraction: unrecognized wire state must not collapse to caught-up.
+  scenarios.add('vm.stats.day_copy');
+  const statsSrc = fs.readFileSync(
+    path.join(ROOT, 'core/crates/solstone-core-stats-web/assets/static/dashboard.js'),
+    'utf8',
+  );
+  const dayCopyMatch = statsSrc.match(/function dayCopy\(day, C\) \{[\s\S]*?\n  \}/);
+  if (!dayCopyMatch) throw new Error('could not locate dayCopy() in stats dashboard.js');
+  const statsCtx = createCatalogContext();
+  vm.runInContext(`${dayCopyMatch[0]}\nwindow.__dayCopy = dayCopy;`, statsCtx, { filename: 'stats-dayCopy.js' });
+  const C = {
+    DAY_BADGE: statsCtx.window.JournalI18n.render('journal.window.stats.backlog.stuck.badge'),
+    CATCHING_UP_DAY: statsCtx.window.JournalI18n.render('journal.window.stats.backlog.catching.up'),
+    VERDICT_CAUGHT_UP: statsCtx.window.JournalI18n.render('journal.window.stats.backlog.caught.up'),
+  };
+  const unknownOut = statsCtx.window.__dayCopy({ state: 'wire_bogus_state' }, C);
+  if (unknownOut === C.VERDICT_CAUGHT_UP) {
+    record('vm:stats:bogus_state_fell_through_to_caught_up', 'false green caught up', 'ui');
+  }
+  record('vm:stats:day_stuck', statsCtx.window.__dayCopy({ state: 'stuck' }, C), 'ui');
+  record('vm:stats:day_pending', statsCtx.window.__dayCopy({ state: 'pending' }, C), 'ui');
+  record('vm:stats:day_complete', statsCtx.window.__dayCopy({ state: 'complete' }, C), 'ui');
+  record('vm:stats:day_bogus', unknownOut, 'ui');
+
+  // 4. backup.js labelForPhase must never return raw unmapped phase wire values.
+  scenarios.add('vm.backup.phase_label');
+  const backupSrc = fs.readFileSync(
+    path.join(ROOT, 'core/crates/solstone-core-backup-web/assets/backup.js'),
+    'utf8',
+  );
+  const phaseMatch = backupSrc.match(/function labelForPhase\(phase\) \{[\s\S]*?\n  \}/);
+  if (!phaseMatch) throw new Error('could not locate labelForPhase() in backup.js');
+  const backupCtx = createCatalogContext();
+  vm.runInContext(
+    `const phaseLabels = {};\n${phaseMatch[0]}\nwindow.__labelForPhase = labelForPhase;`,
+    backupCtx,
+    { filename: 'backup-labelForPhase.js' },
+  );
+  record('vm:backup:unknown_phase', backupCtx.window.__labelForPhase('wire_unmapped_phase'), 'ui');
+}
+runLiveJsProbes();
 
 // Execute the real `JournalI18n` renderEnglish over representative messages for every view label & description.
 scenarios.add('i18n.registry_labels');

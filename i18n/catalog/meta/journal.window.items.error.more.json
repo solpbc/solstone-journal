@@ -1,0 +1,16 @@
+{
+  "description": "Inline error shown when loading additional items fails.",
+  "context": "Journal window. Items view pagination.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "14138486d9708c0ba8c16d54aa531d61e15f888f83676d3dc9f595b3a7edab54",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Status pane security notice for the journal when no target version is provided.",
+  "context": "Journal window. Shared status pane security notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c9e39379c7842fe38412644868a92a69bf327f00bd4dff042faab28fd316b85d",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

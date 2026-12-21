@@ -3798,7 +3798,7 @@ function runDay(ctx, page) {
       })
       .catch((err) => {
         ownerBanner.querySelectorAll('button').forEach(btn => { btn.disabled = false; });
-        renderOwnerBanner(err.serverMessage);
+        renderOwnerBanner((typeof err?.serverMessage === 'string' && err.serverMessage.trim()) || window.JournalI18n.render('journal.window.shared.api.request.failed'));
         window.logError(err, { context: 'speakers: submitOwnerChoice failed' });
       });
   }
@@ -3816,7 +3816,7 @@ function runDay(ctx, page) {
       })
       .catch((err) => {
         ownerBanner.querySelectorAll('button').forEach(btn => { btn.disabled = false; });
-        renderOwnerBanner(err.serverMessage);
+        renderOwnerBanner((typeof err?.serverMessage === 'string' && err.serverMessage.trim()) || window.JournalI18n.render('journal.window.shared.api.request.failed'));
         window.logError(err, { context: 'speakers: submitOwnerCandidateAction failed' });
       });
   }

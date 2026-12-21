@@ -341,7 +341,10 @@ pub async fn pause_backfill(
                 log::warn!("failed to save pause backfill setting: {error}");
                 error_envelope(
                     "config_save_failed",
-                    "couldn't save that setting right now.",
+                    text(
+                        locale,
+                        "journal.window.health.action.pause.backfill.save.failed",
+                    ),
                     "",
                     StatusCode::INTERNAL_SERVER_ERROR,
                 )
@@ -356,7 +359,10 @@ pub async fn pause_backfill(
             log::warn!("pause backfill task failed: {error}");
             error_envelope(
                 "config_save_failed",
-                "couldn't save that setting right now.",
+                text(
+                    locale,
+                    "journal.window.health.action.pause.backfill.save.failed",
+                ),
                 "",
                 StatusCode::INTERNAL_SERVER_ERROR,
             )

@@ -202,7 +202,7 @@
     for (let i = 0; i < specs.length; i += 1) {
       if (specs[i].keys.indexOf(raw) !== -1) return specs[i].label;
     }
-    return raw.replace(/[-_]/g, ' ').toLowerCase();
+    return t('journal.window.sources.source.or.date.unit.label.other');
   }
 
   function sourceBadges(client) {
@@ -250,22 +250,29 @@
     };
 
     specs.forEach(bestForSpec);
+    let otherMs = null;
+    let otherAttention = false;
+    let otherRejection = null;
     Object.keys(rows).sort().forEach((k) => {
       if (NOT_SOURCE_ROWS[k] || knownKeys[k]) return;
       const row = rows[k];
       if (!row || typeof row !== 'object') return;
       const ms = parseMs(row.last_accepted_ingest_at);
-      const attention = row.state === 'needs_attention';
-      if (ms !== null || attention) {
-        out.push({
-          key: k,
-          label: k.replace(/[-_]/g, ' ').toLowerCase(),
-          lastMs: ms,
-          needsAttention: attention,
-          rejection: attention ? (row.ingest_rejection || null) : null,
-        });
+      if (ms !== null && (otherMs === null || ms > otherMs)) otherMs = ms;
+      if (row.state === 'needs_attention') {
+        otherAttention = true;
+        if (!otherRejection && row.ingest_rejection) otherRejection = row.ingest_rejection;
       }
     });
+    if (otherMs !== null || otherAttention) {
+      out.push({
+        key: 'other',
+        label: t('journal.window.sources.source.or.date.unit.label.other'),
+        lastMs: otherMs,
+        needsAttention: otherAttention,
+        rejection: otherRejection,
+      });
+    }
     return out;
   }
 
@@ -351,10 +358,18 @@
     if (thenDay.y === prev.y && thenDay.m === prev.m && thenDay.d === prev.d) {
       return t('journal.window.date.yesterday');
     }
-    const months = localizedMonths();
-    const month = months[thenDay.m - 1] || '';
-    if (thenDay.y === nowDay.y) return month + ' ' + thenDay.d;
-    return month + ' ' + thenDay.d + ', ' + thenDay.y;
+    try {
+      const fmtOpts = thenDay.y === nowDay.y
+        ? { month: 'long', day: 'numeric' }
+        : { month: 'long', day: 'numeric', year: 'numeric' };
+      if (tz) fmtOpts.timeZone = tz;
+      return new Intl.DateTimeFormat(formatLocale(), fmtOpts).format(new Date(then));
+    } catch (_) {
+      const months = localizedMonths();
+      const month = months[thenDay.m - 1] || '';
+      if (thenDay.y === nowDay.y) return month + ' ' + thenDay.d;
+      return month + ' ' + thenDay.d + ', ' + thenDay.y;
+    }
   }
 
   function formatExplicitDate(value, timeZone) {
@@ -363,7 +378,7 @@
     try {
       const opts = { month: 'short', day: 'numeric', year: 'numeric' };
       if (timeZone) opts.timeZone = timeZone;
-      return new Intl.DateTimeFormat(formatLocale(), opts).format(new Date(ms)).toLowerCase();
+      return new Intl.DateTimeFormat(formatLocale(), opts).format(new Date(ms));
     } catch (_) {
       return new Date(ms).toISOString().slice(0, 10);
     }
@@ -404,7 +419,7 @@
     if (deviceNeedsAttention(client)) return 'danger';
     if (client && client.capture_state === 'active') return 'active';
     const elapsed = effectiveCaptureElapsedMs(client, nowMs);
-    if (elapsed !== null && elapsed < DEVICE_QUIET_GRACE_MS) return 'neutral';
+    if (elapsed !== null && elapsed < 60000) return 'active';
     return 'neutral';
   }
 

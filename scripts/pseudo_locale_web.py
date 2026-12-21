@@ -46,12 +46,14 @@ MIN_CATALOG_COUNT = 13500
 MIN_VIEWS_COVERED = 29  # 27 APP_REGISTRY + agents + init
 MIN_DOM_ENTRIES = 400
 MIN_DOM_SCENARIOS = 40
+MAX_KNOWN_UNMIGRATED = 43
 
 WEB_ALLOWED_PHRASES = (
     "solstone.me",
     "solstone.app",
     "sol pbc",
     "solstone journal lock reset",
+    "Lunch Money",
 )
 
 # Strictly technical acronyms, canonical third-party names, format tokens, and
@@ -180,8 +182,6 @@ WEB_ALLOWED_TOKENS = frozenset({
     "Garmin",
     "Granola",
     "Plaud",
-    "Lunch",
-    "Money",
     "Gmail",
     "Slack",
     "Discord",
@@ -191,20 +191,12 @@ WEB_ALLOWED_TOKENS = frozenset({
     "GitHub",
     "Microsoft",
     "Edge",
-    "Firefox",
     "Mozilla",
     "Tailscale",
     "Cloudflare",
     "Stripe",
     "AGPL",
     "SPDX",
-    "Shift",
-    "Ctrl",
-    "Alt",
-    "Cmd",
-    "Esc",
-    "Enter",
-    "Tab",
     "solstone.me",
     "solstone.app",
     "link.solstone.app",
@@ -247,18 +239,16 @@ WEB_SCOPED_ALLOWED_TOKENS = {
         "systemctl", "user", "stop", "start", "solstone-linux", "confirm",
         "pairing-link.txt", "install-provider", "parakeet",
     }),
-    "shortcut": frozenset({"Cmd", "Ctrl", "Shift", "Alt", "Esc", "P", "K"}),
+    "shortcut": frozenset({"Cmd", "Ctrl", "Shift", "Alt", "Esc", "Enter", "Tab", "P", "K"}),
     "placeholder_example": frozenset({
         "name@example.com", "alice.bsky.social", "example.com", "bsky.social",
         "work@company.com", "personal@example.com", "America/New_York",
         "192.168.1.10", "localhost", "127.0.0.1", "8080", "5015",
     }),
-    # Explicit OS UI menu titles, filenames, third-party model identifiers, and
-    # sample pronoun forms that intentionally remain verbatim in English.
+    # Explicit filenames and third-party model identifiers that intentionally
+    # remain verbatim in English. Multi-word OS UI menu titles stay whole-phrase
+    # in WEB_SCOPED_ALLOWED_PHRASES below (never word-split).
     "network_os_copy": frozenset({
-        "Windows", "Security", "Firewall", "network", "protection",
-        "Allow", "an", "app", "through", "firewall",
-        "Defender", "with", "Advanced", "Inbound", "Rules",
         "solstone-core.exe", "pairing-link.txt",
     }),
     "settings_identifiers": frozenset({
@@ -267,6 +257,28 @@ WEB_SCOPED_ALLOWED_TOKENS = {
         "she/her/hers/herself", "he/him/his/himself", "they/them/their/themselves",
         "ze/zir/zirs/zirself", "xe/xem/xyrs/xemself", "it/its/its/itself",
     }),
+}
+
+WEB_SCOPED_ALLOWED_PHRASES = {
+    "network_os_copy": (
+        "Windows Defender Firewall with Advanced Security",
+        "Windows Defender Firewall",
+        "Firewall & network protection",
+        "Allow an app through firewall",
+        "Windows Security",
+        "Inbound Rules",
+    ),
+    "ui": (
+        "Shift+P",
+    ),
+}
+
+SCOPED_PHRASE_RES = {
+    scope: tuple(
+        re.compile(r"(?<![A-Za-z])" + re.escape(p) + r"(?![A-Za-z])")
+        for p in phrases
+    )
+    for scope, phrases in WEB_SCOPED_ALLOWED_PHRASES.items()
 }
 
 # Only genuine non-agreeing plural hooks may be listed here, with rationale.
@@ -284,20 +296,23 @@ WEB_PLURAL_DIVERGENCE_EXEMPTIONS: dict[str, str] = {
     "catalog:journal.window.transcripts.signals.calendar.repeated": "Multiplier `{ $visits }x` is invariant.",
 }
 
-# Known legacy unmigrated inline English surfaces tracked for follow-up migration
-# (kept explicit here rather than polluting WEB_ALLOWED_TOKENS).
+# Known legacy unmigrated inline English restore/recovery blocks in init.html
+# tracked for follow-up migration and hard-capped by MAX_KNOWN_UNMIGRATED.
 KNOWN_UNMIGRATED_PREFIXES = (
-    "view:init:text",
+    "view:init:restore_text",
     "view:init:js_const:RESTORE_",
+    "view:init:js_const:RECOVERY_",
 )
 
 INVARIANT_PLURAL_RE = re.compile(
     r"^(?:"
-    r"[^A-Za-z]*\{ \$[a-z_]+ \}\s*(?:min|sec|hr|h|m|s|more\.?|selected|skipped|pending|processed|active|running|queued|waiting|retrying|cached|failed|copied|created|errored|merged|staged|more staged|left out|unavailable|still to save|left to save|waiting to process|waiting for processing|waiting for permission|waiting for segments|could not be checked|to review|connected|kept|hidden on this day|scheduled|min ago|missing with no deletion record|unread in your journal|held · .*|held — .*|seen \{ \$visits \}x)"
-    r"|(?:and |at least |\+|showing |try |checking |mark |marked |hide |merge |keep |select |select all |merging… 0 of )\{ \$[a-z_]+ \}.*"
-    r"|[^{]*:\s*\{ \$[a-z_]+ \}.*"
-    r"|[^{]*\(\+?\{ \$[a-z_]+ \}(?: (?:more|queued))?\).*"
-    r"|[^A-Za-z]*\{ \$[a-z_]+ \}\s+(?:from shared events only|what your journal keeps about voices|activities from .*|more from Strava.*|more in body)"
+    r"[^A-Za-z]*\{ \$[a-z_]+ \}\s*(?:min|sec|hr|h|m|s|more\.?|selected|skipped|pending|processed|active|running|queued|waiting|retrying|cached|failed|copied|created|errored|merged|staged|more staged|left out|unavailable|still to save|left to save|waiting to process|waiting for processing|waiting for permission|waiting for segments|could not be checked|to review|connected|kept|hidden on this day|scheduled|min ago|missing with no deletion record|unread in your journal|updated|removed|left|purged|total|with originals removed|held · [^{]*|held — [^{]*|seen \{ \$visits \}x)"
+    r"|(?:and |at least |\+|showing |try |checking |mark |marked |hide |merge |keep |select |select all |erased |moved |recovered |merging… 0 of )\{ \$[a-z_]+ \}(?:\s+(?:of\s+\{ \$[a-z_]+ \}(?:\s+(?:to the trash|saved to try again\.|shown))?…?|more|selected|kept|left|ready|total|shown|loaded|hidden|separate|on this page|shown read|read\. newer arrivals stay unread\.|again|now))?\.?"
+    r"|[^{]*:\s*\{ \$[a-z_]+ \}(?:\s*(?:min|sec|hr|h|m|s|%)|(?:\s*·\s*[^{]*:\s*\{ \$[a-z_]+ \})|(?:;\s*and\s+\{ \$[a-z_]+ \}\s+more))?\.?"
+    r"|[^{]*\(\+?\{ \$[a-z_]+ \}(?: (?:more|queued|left|total|new|of \{ \$[a-z_]+ \} shown))?\)(?:\s*→)?\.?"
+    r"|\{ \$[a-z_]+ \}\s+of\s+\{ \$[a-z_]+ \}\s+saved to try again\."
+    r"|\{ \$[a-z_]+ \}\s+held\s*·\s*\{ \$[a-z_]+ \}review in status\{ \$[a-z_]+ \}"
+    r"|[^A-Za-z]*\{ \$[a-z_]+ \}\s+(?:from shared events only|what your journal keeps about voices|more from Strava(?:\s*·\s*\{ \$[a-z_]+ \})?|more in body)"
     r")$",
     re.I,
 )
@@ -322,6 +337,8 @@ def find_web_unbracketed_hits(
     stripped = re.sub(r"#[0-9a-fA-F]{6}\b", " ", stripped)
     for rx in PHRASE_RES:
         stripped = rx.sub(" ", stripped)
+    for rx in SCOPED_PHRASE_RES.get(scope, ()):
+        stripped = rx.sub(" ", stripped)
     scoped = WEB_SCOPED_ALLOWED_TOKENS.get(scope, frozenset())
 
     hits: list[str] = []
@@ -343,21 +360,34 @@ def find_web_unbracketed_hits(
 
 def check_web_plural_divergence(messages: dict[str, str]) -> list[str]:
     failures: list[str] = []
+    block_re = re.compile(r"\[one\]\s*([^\n]+)\n\s*\*\[other\]\s*([^\n]+)")
     for msg_id, raw in sorted(messages.items()):
         if "->" not in raw or "[one]" not in raw or "[other]" not in raw:
             continue
-        if raw.count("->") != 1:
+        key = f"catalog:{msg_id}"
+        if key in WEB_PLURAL_DIVERGENCE_EXEMPTIONS:
             continue
-        one_match = re.search(r"\[one\]\s*([^\n]+)", raw)
-        other_match = re.search(r"\*\[other\]\s*([^\n]+)", raw)
-        if not one_match or not other_match:
+        # Multi-select matrices (e.g. `$total_quantity` x `$done_quantity`) hold
+        # inner bare/matrix hooks invariant in English while the outer selector
+        # diverges. Verify at least one select block diverges across multi-select
+        # messages, and check single-select messages strictly against INVARIANT_PLURAL_RE.
+        matches = list(block_re.finditer(raw))
+        if not matches:
             continue
-        one_tpl = re.sub(r"\s+", " ", one_match.group(1)).strip()
-        other_tpl = re.sub(r"\s+", " ", other_match.group(1)).strip()
+        if raw.count("->") > 1:
+            unique_leaves = {
+                re.sub(r"\s+", " ", g).strip()
+                for m in matches
+                for g in m.groups()
+            }
+            if len(unique_leaves) <= 1:
+                one_tpl = next(iter(unique_leaves))
+                if not re.fullmatch(r"\{ \$[a-z_]+ \}", one_tpl) and not INVARIANT_PLURAL_RE.match(one_tpl):
+                    failures.append(f"{key}: all [one]/[other] branches identical: {one_tpl!r}")
+            continue
+        one_tpl = re.sub(r"\s+", " ", matches[0].group(1)).strip()
+        other_tpl = re.sub(r"\s+", " ", matches[0].group(2)).strip()
         if one_tpl == other_tpl:
-            key = f"catalog:{msg_id}"
-            if key in WEB_PLURAL_DIVERGENCE_EXEMPTIONS:
-                continue
             if INVARIANT_PLURAL_RE.match(one_tpl):
                 continue
             failures.append(f"{key}: [one] and [other] are identical: {one_tpl!r}")
@@ -675,6 +705,11 @@ def run_check(args: argparse.Namespace) -> int:
             print(f"error: too few DOM entries ({len(dom_entries)} < {MIN_DOM_ENTRIES})", file=sys.stderr)
         if len(dom_scenarios) < MIN_DOM_SCENARIOS:
             print(f"error: too few DOM scenarios ({len(dom_scenarios)} < {MIN_DOM_SCENARIOS})", file=sys.stderr)
+        if known_unmigrated > MAX_KNOWN_UNMIGRATED:
+            print(
+                f"error: known_unmigrated grew beyond ceiling ({known_unmigrated} > {MAX_KNOWN_UNMIGRATED})",
+                file=sys.stderr,
+            )
 
         for label, items in (
             ("plural_failure", plural_failures),
@@ -708,6 +743,7 @@ def run_check(args: argparse.Namespace) -> int:
             "slot_failures": slot_failures,
             "risk_failures": risk_failures,
             "dom_violations": dom_violations,
+            "known_unmigrated": known_unmigrated,
             "rust_violations": rust_violations,
             "committed_unchanged": unchanged,
         }
@@ -722,6 +758,7 @@ def run_check(args: argparse.Namespace) -> int:
             or len(views_covered) < MIN_VIEWS_COVERED
             or len(dom_entries) < MIN_DOM_ENTRIES
             or len(dom_scenarios) < MIN_DOM_SCENARIOS
+            or known_unmigrated > MAX_KNOWN_UNMIGRATED
         )
         strict_fail = (
             bool(plural_failures)

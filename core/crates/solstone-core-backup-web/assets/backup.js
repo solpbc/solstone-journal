@@ -653,7 +653,7 @@
   }
 
   function labelForPhase(phase) {
-    return phaseLabels[phase] || phase || '';
+    return phaseLabels[phase] || (phase ? window.JournalI18n.render('journal.window.stats.day.state.unknown') : '');
   }
 
   function knownReasonLabel(reason) {

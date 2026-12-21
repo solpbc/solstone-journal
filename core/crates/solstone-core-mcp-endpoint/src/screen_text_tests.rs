@@ -1073,7 +1073,7 @@ fn get_activity_sources_enforces_screen_text_permission_on_single_and_mixed_segm
     .unwrap();
     assert!(page.entries.iter().any(|entry| {
         entry.reason.as_deref()
-            == Some("this connection does not have the transcripts, messages, screen text, body, notes, documents or photos category")
+            == Some("this connection does not have the transactions, transcripts, social media, messages, glows, screen text, body, notes, documents or photos category")
     }));
 }
 

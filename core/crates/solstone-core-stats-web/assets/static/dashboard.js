@@ -740,8 +740,8 @@
   function dayCopy(day, C) {
     if (day.state === 'stuck') return C.DAY_BADGE;
     if (day.state === 'pending') return C.CATCHING_UP_DAY;
-    if (day.state === 'unknown' || !day.state) return window.JournalI18n.render('journal.window.stats.day.state.unknown');
-    return C.VERDICT_CAUGHT_UP;
+    if (day.state === 'complete') return C.VERDICT_CAUGHT_UP;
+    return window.JournalI18n.render('journal.window.stats.day.state.unknown');
   }
 
   function needsHandDay(day, bl) {
@@ -1320,7 +1320,10 @@
         .then(result => {
           if (ctx.disposed) return;
           if (result && (result.status === 'already_complete' || result.status === 'current_degraded' || result.status === 'held_by_backoff' || result.status === 'saved')) {
-            writes.set(day, {state: null, text: result.message || ''});
+            const fallbackText = result.status === 'saved'
+              ? window.JournalI18n.render('journal.window.stats.reprocess.saved')
+              : '';
+            writes.set(day, {state: null, text: (typeof result.message === 'string' && result.message.trim()) || fallbackText});
           } else if (result && result.ok !== false && result.status === 'queued') {
             writes.set(day, {state: 'queued', text: C.QUEUED_FEEDBACK});
           } else {

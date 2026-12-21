@@ -746,24 +746,33 @@ window.whenShellReady(() => {
           text.appendChild(buttons);
           return;
         }
-        const fixedVersion = String(flag?.fixed_in || '?');
+        const fixedVersion = typeof flag?.fixed_in === 'string' && flag.fixed_in.trim()
+          ? flag.fixed_in.trim()
+          : '';
         const deviceSlug = typeof flag?.cid === 'string'
           ? flag.cid.trim().replace(/^sha256:/i, '').slice(0, 16).toLowerCase()
           : '';
         if (flag?.subject === 'journal') {
-          line.textContent = window.JournalI18n.render(
-            'journal.window.shared.status.pane.security.journal.update.version',
-            [['fixed_version', fixedVersion]],
-          );
+          line.textContent = fixedVersion
+            ? window.JournalI18n.render(
+              'journal.window.shared.status.pane.security.journal.update.version',
+              [['fixed_version', fixedVersion]],
+            )
+            : window.JournalI18n.render('journal.window.shared.status.pane.security.journal.update.generic');
         } else if (flag?.device && deviceSlug) {
           const fence = '\uFDD0';
-          const rendered = window.JournalI18n.render(
-            'journal.window.shared.status.pane.security.device.update.version',
-            [
-              ['fixed_version', fixedVersion.replaceAll(fence, fence + fence)],
-              ['device_name', `${fence}0\uFDD1`],
-            ],
-          );
+          const rendered = fixedVersion
+            ? window.JournalI18n.render(
+              'journal.window.shared.status.pane.security.device.update.version',
+              [
+                ['fixed_version', fixedVersion.replaceAll(fence, fence + fence)],
+                ['device_name', `${fence}0\uFDD1`],
+              ],
+            )
+            : window.JournalI18n.render(
+              'journal.window.shared.status.pane.security.device.update.generic',
+              [['device_name', `${fence}0\uFDD1`]],
+            );
           const tokenRe = /\uFDD0(?:\uFDD0|(0)\uFDD1)/g;
           let pos = 0;
           for (const match of rendered.matchAll(tokenRe)) {
@@ -780,15 +789,22 @@ window.whenShellReady(() => {
           }
           if (pos < rendered.length) line.appendChild(document.createTextNode(rendered.slice(pos)));
         } else if (flag?.device) {
-          line.textContent = window.JournalI18n.render(
-            'journal.window.shared.status.pane.security.device.update.version',
-            [['fixed_version', fixedVersion], ['device_name', String(flag.device)]],
-          );
+          line.textContent = fixedVersion
+            ? window.JournalI18n.render(
+              'journal.window.shared.status.pane.security.device.update.version',
+              [['fixed_version', fixedVersion], ['device_name', String(flag.device)]],
+            )
+            : window.JournalI18n.render(
+              'journal.window.shared.status.pane.security.device.update.generic',
+              [['device_name', String(flag.device)]],
+            );
         } else {
-          line.textContent = window.JournalI18n.render(
-            'journal.window.shared.status.pane.security.unnamed.device.update.version',
-            [['fixed_version', fixedVersion]],
-          );
+          line.textContent = fixedVersion
+            ? window.JournalI18n.render(
+              'journal.window.shared.status.pane.security.unnamed.device.update.version',
+              [['fixed_version', fixedVersion]],
+            )
+            : window.JournalI18n.render('journal.window.shared.status.pane.security.unnamed.device.update.generic');
         }
         appendNotesLink();
         text.appendChild(line);

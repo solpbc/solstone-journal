@@ -1599,7 +1599,7 @@ solstone-linux setup &lt; pairing-link.txt
           restoreHomeCandidatesFromStatus();
         }
       } catch (err) {
-        showHomeCandidateWriteError(err?.rawDetail || window.SurfaceState.serverMessageFrom(err) || window.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
+        showHomeCandidateWriteError(window.SurfaceState.serverMessageFrom(err) || window.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
         restoreHomeCandidatesFromStatus();
         window.logError?.(err, { context: 'link: home candidate select failed' });
       } finally {
@@ -1858,7 +1858,7 @@ solstone-linux setup &lt; pairing-link.txt
       try {
         await submitHostAddress(hostAddressInput.value);
       } catch (err) {
-        setHostAddressError(err?.rawDetail || window.SurfaceState.serverMessageFrom(err) || window.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
+        setHostAddressError(window.SurfaceState.serverMessageFrom(err) || window.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
         window.logError?.(err, { context: 'link: host address override failed' });
       } finally {
         setBusy(hostAddressApply, false);
@@ -1871,7 +1871,7 @@ solstone-linux setup &lt; pairing-link.txt
       try {
         await submitHostAddress(null);
       } catch (err) {
-        setHostAddressError(err?.rawDetail || window.SurfaceState.serverMessageFrom(err) || window.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
+        setHostAddressError(window.SurfaceState.serverMessageFrom(err) || window.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
         window.logError?.(err, { context: 'link: host address clear failed' });
       } finally {
         setBusy(hostAddressClear, false);
@@ -2962,14 +2962,23 @@ solstone-linux setup &lt; pairing-link.txt
       // Security advisory card
       if (hasSec) {
         const adv = client.security_advisory;
-        const installed = typeof adv.version === 'string' && adv.version.trim() ? adv.version.trim() : (client.reported?.app_version || '?');
+        const installed = typeof adv.version === 'string' && adv.version.trim()
+          ? adv.version.trim()
+          : (typeof client.reported?.app_version === 'string' && client.reported.app_version.trim()
+            ? client.reported.app_version.trim()
+            : '');
         const fixedIn = adv.fixed_in.trim();
         const notesHref = typeof adv.notes === 'string' && adv.notes.startsWith('https://') ? adv.notes : '';
-        const bodyText = window.JournalI18n.render('journal.window.network.device.security.body', [
-          ['device', name],
-          ['installed', installed],
-          ['fixed_in', fixedIn],
-        ]);
+        const bodyText = installed
+          ? window.JournalI18n.render('journal.window.network.device.security.body', [
+            ['device', name],
+            ['installed', installed],
+            ['fixed_in', fixedIn],
+          ])
+          : window.JournalI18n.render('journal.window.network.device.security.body.no.version', [
+            ['device', name],
+            ['fixed_in', fixedIn],
+          ]);
         const recoveryText = window.JournalI18n.render('journal.window.network.device.security.recovery', [
           ['kind', kind || 'other'],
         ]);
@@ -3037,13 +3046,14 @@ solstone-linux setup &lt; pairing-link.txt
       }
       if (client.reported?.app_version || hasSec) {
         const verStr = client.reported?.app_version || client.security_advisory?.version || '';
+        const verHtml = verStr ? `<span class="${hasSec ? 'device-detail-version-outdated' : ''}">${escapeHtml(verStr)}</span>` : '';
         const secInline = hasSec
-          ? ` <span class="sol-device-pill sol-device-pill--danger is-security">${window.JournalI18n.renderHtml('journal.window.devices.security.update.needed')}</span>`
+          ? `${verHtml ? ' ' : ''}<span class="sol-device-pill sol-device-pill--danger is-security">${window.JournalI18n.renderHtml('journal.window.devices.security.update.needed')}</span>`
             + (client.security_advisory?.fixed_in
               ? ` <span class="device-detail-version-target">${window.JournalI18n.renderHtml('journal.window.devices.security.version.target', [['fixed_in', String(client.security_advisory.fixed_in)]])}</span>`
               : '')
           : '';
-        factsRows.push(`<div class="device-detail-fact-row${hasSec ? ' is-security' : ''}"><dt>${window.JournalI18n.renderHtml('journal.window.network.window.state.text.app.version')}</dt><dd class="${hasSec ? 'device-detail-version-val' : ''}"><span class="${hasSec ? 'device-detail-version-outdated' : ''}">${escapeHtml(verStr)}</span>${secInline}</dd></div>`);
+        factsRows.push(`<div class="device-detail-fact-row${hasSec ? ' is-security' : ''}"><dt>${window.JournalI18n.renderHtml('journal.window.network.window.state.text.app.version')}</dt><dd class="${hasSec ? 'device-detail-version-val' : ''}">${verHtml}${secInline}</dd></div>`);
       }
       const platformDisplay = formatReportedPlatform(client.reported?.platform);
       if (platformDisplay) {
@@ -3434,7 +3444,7 @@ solstone-linux setup &lt; pairing-link.txt
           let detail = '';
           try {
             const errBody = await response.json();
-            detail = errBody?.detail || errBody?.error || '';
+            detail = (typeof errBody?.error === 'string' && errBody.error.trim()) || '';
           } catch (_err) {
             detail = '';
           }
@@ -3515,9 +3525,7 @@ solstone-linux setup &lt; pairing-link.txt
           let serverError = '';
           try {
             const data = await response.json();
-            serverError = (typeof data?.error === 'string' && data.error.trim())
-              || (typeof data?.detail === 'string' && data.detail.trim())
-              || '';
+            serverError = (typeof data?.error === 'string' && data.error.trim()) || '';
           } catch (_) {
             serverError = '';
           }
