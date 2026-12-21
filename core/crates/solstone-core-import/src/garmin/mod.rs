@@ -590,12 +590,66 @@ pub fn record_sync_failure(root: &Path, error: Error) -> Result<(), Error> {
     save_state(root, &state)
 }
 
+/// Normalized discovery-catalog state for Garmin.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CatalogState {
+    Connected,
+    SettingUp,
+    Disconnected,
+    Available,
+    Attention,
+}
+
 /// Fast non-blocking attention check used by shell badges at a caller-supplied
 /// clock. Reads only config, state, and token cache — never traverses
 /// `imports/` or `chronicle/`.
 #[must_use]
 pub fn needs_attention_at(root: &Path, available: bool, now: Timestamp) -> bool {
     catalog_summary_at(root, available, now).is_some_and(|(_, attention)| attention.is_some())
+}
+
+/// Fast read-only `(CatalogState, attention_code)` classification for the discovery catalog.
+/// Connected without a completed `last_sync` reports `SettingUp`; disconnected with kept
+/// data reports `Disconnected`; corrupt disconnected state fails calm as `Available`.
+#[must_use]
+pub fn catalog_state_at(
+    root: &Path,
+    available: bool,
+    now: Timestamp,
+) -> Option<(CatalogState, Option<String>)> {
+    if !available {
+        return None;
+    }
+    let Ok(Some(saved_key)) = key(root) else {
+        let has_kept = read_state(root).ok().is_some_and(|st| {
+            let imports_dir = root.join("imports");
+            let has_live_run = st.runs.iter().any(|run| imports_dir.join(&run.id).is_dir());
+            has_live_run || (st.last_sync.is_some() && count_live_garmin_days(root) > 0)
+        });
+        return Some((
+            if has_kept {
+                CatalogState::Disconnected
+            } else {
+                CatalogState::Available
+            },
+            None,
+        ));
+    };
+    let state = match read_state(root) {
+        Ok(state) => state,
+        Err(_) => return Some((CatalogState::Attention, Some("storage".to_owned()))),
+    };
+    if let Some(code) = actionable_persisted_attention(state.attention_code.as_deref()) {
+        return Some((CatalogState::Attention, Some(code)));
+    }
+    let expires_on = key_expires_on(root).ok().flatten();
+    if is_key_expiring_soon_at(root, Some(&saved_key), expires_on.as_deref(), now) {
+        return Some((CatalogState::Attention, Some("key_expiring".to_owned())));
+    }
+    if state.last_sync.is_none() {
+        return Some((CatalogState::SettingUp, None));
+    }
+    Some((CatalogState::Connected, None))
 }
 
 /// Fast, lock-free read-only `(connected, attention_code)` summary for the
@@ -1104,5 +1158,61 @@ mod tests {
         .unwrap();
         assert!(needs_attention_at(root.path(), true, now));
         assert!(!needs_attention_at(root.path(), false, now));
+    }
+
+    #[test]
+    fn catalog_state_at_classifies_setting_up_disconnected_and_corrupt_disconnected() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("config")).unwrap();
+        fs::create_dir_all(root.path().join("imports")).unwrap();
+        fs::write(root.path().join("config/journal.json"), "{}").unwrap();
+        let now: Timestamp = "2026-12-04T12:00:00Z".parse().unwrap();
+
+        // Corrupt disconnected state fails calm as Available (needs_attention == false).
+        fs::write(root.path().join(STATE_REL), b"{corrupt").unwrap();
+        assert_eq!(
+            catalog_state_at(root.path(), true, now),
+            Some((CatalogState::Available, None))
+        );
+        assert!(!needs_attention_at(root.path(), true, now));
+
+        // Connected without last_sync -> SettingUp.
+        save_state(root.path(), &SourceState::default()).unwrap();
+        set_key(root.path(), Some("GCDC_secret_catalog"), Some("2027-06-01")).unwrap();
+        assert_eq!(
+            catalog_state_at(root.path(), true, now),
+            Some((CatalogState::SettingUp, None))
+        );
+
+        // Connected with last_sync -> Connected; disconnected with live run dir -> Disconnected.
+        let run_dir = root.path().join("imports/20261204_090000");
+        fs::create_dir_all(&run_dir).unwrap();
+        save_state(
+            root.path(),
+            &SourceState {
+                last_sync: Some("2026-12-04T10:00:00Z".into()),
+                runs: vec![RunRecord {
+                    id: "20261204_090000".into(),
+                    imported_at: Some("2026-12-04T10:00:00Z".into()),
+                    days: Some(["20261204".into(), "20261204".into()]),
+                    days_count: 1,
+                    rows: 4,
+                    workouts: 1,
+                }],
+                ..SourceState::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            catalog_state_at(root.path(), true, now),
+            Some((CatalogState::Connected, None))
+        );
+
+        set_key(root.path(), None, None).unwrap();
+        assert_eq!(
+            catalog_state_at(root.path(), true, now),
+            Some((CatalogState::Disconnected, None))
+        );
+        assert!(!needs_attention_at(root.path(), true, now));
     }
 }

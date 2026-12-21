@@ -7128,4 +7128,22 @@ mod dashboard_cache_tests {
         assert!(gen1 > gen0);
         assert!(lookup_dashboard_counts(&key, fp0, gen1).is_none());
     }
+
+    #[test]
+    fn photos_catalog_status_ignores_stale_scan_paused_without_active_or_complete_scan() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        fs::create_dir_all(holding_root(journal)).unwrap();
+        let st = HoldingState {
+            scan_paused: true,
+            scan_active: false,
+            scan_complete: false,
+            ..Default::default()
+        };
+        save_holding_state(journal, &st).unwrap();
+
+        let status = photos_catalog_status(journal);
+        assert_eq!(status.state, PhotosCatalogState::Available);
+        assert!(status.attention_reason.is_none());
+    }
 }

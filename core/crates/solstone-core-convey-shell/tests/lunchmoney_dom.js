@@ -63,6 +63,9 @@ module.exports = async function lunchMoneyCases(dir) {
     if (body.action === 'estimate_cancel') {
       return { body: { state: 'cancelled', attempt: body.attempt } };
     }
+    if (body.action === 'setup_cancel') {
+      return { body: { state: 'cancelled' } };
+    }
     if (body.action === 'estimate_status') {
       estimateStep += 1;
       if (estimateStep === 1) {
@@ -230,7 +233,7 @@ module.exports = async function lunchMoneyCases(dir) {
   await h.settle();
   assert.ok(h.root.querySelector('[role="alert"]').textContent.includes(h.t('journal.window.sources.lunchmoney.error.timeout')));
 
-  // 5. Disposing while estimating clears timers and sends best-effort estimate_cancel!
+  // 5. Disposing while estimating clears local poll timers WITHOUT sending setup_cancel so setup survives navigation.
   h.root.querySelector('[data-lm-add="true"]').click();
   await h.settle();
   h.root.querySelector('#lunchmoney-token').value = 'synthetic-secret';
@@ -240,9 +243,10 @@ module.exports = async function lunchMoneyCases(dir) {
   h.root.querySelector('.pri').click();
   await h.settle();
   assert.strictEqual(timers.pending(), 1);
+  const callsBeforeDispose = calls.length;
   h.dispose();
   assert.strictEqual(timers.pending(), 0, 'dispose clears active pollers');
-  assert.strictEqual(calls.at(-1).action, 'setup_cancel', 'dispose closes setup session and cancels in-flight estimate');
+  assert.strictEqual(calls.length, callsBeforeDispose, 'dispose leaves pending setup intact on the server');
 
   // 6. Expired estimate_status surfaces expired error, returns to token setup, and retrying does not stack alerts.
   estimateMode = 'expired';
@@ -420,5 +424,61 @@ module.exports = async function lunchMoneyCases(dir) {
   assert.strictEqual(h5.root.querySelector('[data-state="paused"]') !== null, true, 'pause mutation wins over stale sync poll GET');
   h5.dispose();
 
-  return 1;
+  // 10. Resuming pending_setup across estimating -> review, plus explicit Cancel error handling.
+  const resumeItems = [
+    { key: 'manual.7', name: 'Checking', kind: 'manual', active: true },
+    { key: 'cash', name: '', kind: 'cash', active: true },
+  ];
+  let resumePending = {
+    attempt: 'att-lm-res',
+    id: 123,
+    name: 'Household',
+    account_items: resumeItems,
+    expected_id: null,
+    selected: ['manual.7'],
+    state: 'running',
+    job_id: 2,
+    progress: { current_year: 2025, transactions: 40 },
+  };
+  let failSetupCancel = true;
+  const h6 = harness(dir, (url, method, body) => {
+    if (method === 'GET') {
+      return { body: { budgets: [], ...(resumePending ? { pending_setup: resumePending } : {}) } };
+    }
+    if (body.action === 'estimate_status') {
+      resumePending = {
+        ...resumePending,
+        state: 'ready',
+        estimate: { segments: 4, days: 3, thoughts: 5, transactions: 12, oldest_date: '2025-01-01', newest_date: '2026-12-20', approximate: false, unknown: false, paused: false },
+      };
+      return { body: { state: 'ready', attempt: body.attempt, job_id: 2, estimate: resumePending.estimate } };
+    }
+    if (body.action === 'setup_cancel') {
+      if (failSetupCancel) return { status: 503, body: { reason_code: 'unavailable' } };
+      resumePending = null;
+      return { body: { state: 'cancelled' } };
+    }
+    return { body: {} };
+  }, 'lunchmoney', 'lunchmoney.js');
+  const t6 = installFakeTimers(h6.win);
+  await h6.settle();
+  assert.strictEqual(h6.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up', 'resumed estimating shows setting_up');
+  assert.ok(h6.root.querySelector('[data-lm-progress="true"]'), 'resumed estimating shows progress line');
+  assert.strictEqual(t6.pending(), 1, 'resumed estimating schedules poll');
+  await t6.flushNext(h6.settle);
+  assert.strictEqual(h6.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up', 'review shows setting_up pill');
+  assert.strictEqual(h6.root.querySelectorAll('.ss-est-unit').length, 3, 'resumed estimate transitions to 3-unit review');
+
+  // Explicit cancel failing with 503 keeps review screen open and shows alert; retry succeeds and returns to list.
+  h6.root.querySelectorAll('button').find(b => b.textContent === h6.t('journal.window.sources.selective.action.cancel')).click();
+  await h6.settle();
+  assert.strictEqual(h6.root.querySelectorAll('.ss-est-unit').length, 3, 'failed setup_cancel preserves review screen');
+  assert.notStrictEqual(h6.root.querySelector('[role="alert"]'), null, 'failed setup_cancel renders error alert');
+  failSetupCancel = false;
+  h6.root.querySelectorAll('button').find(b => b.textContent === h6.t('journal.window.sources.selective.action.cancel')).click();
+  await h6.settle();
+  assert.ok(h6.root.querySelector('#lunchmoney-token'), 'successful setup_cancel clears pending setup and returns to token setup');
+  h6.dispose();
+
+  return 2;
 };

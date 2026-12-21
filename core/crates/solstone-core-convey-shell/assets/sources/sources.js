@@ -1819,6 +1819,17 @@
       });
     }
 
+    if (!data.connected && data.pending_setup && data.pending_setup.attempt_id) {
+      return f.renderSyncRow(doc, {
+        id: 'plaud',
+        name: COPY.plaud,
+        state: 'setting_up',
+        statusText: t('journal.window.settings.plaud.signin.waiting'),
+        actionLabel: t('journal.window.sources.syncs.action.open', [['source', COPY.plaud]]),
+        actionHref: PLAUD_HREF,
+      });
+    }
+
     if (!data.connected) {
       if (recordings > 0) {
         return f.renderSyncRow(doc, {
@@ -2157,13 +2168,13 @@
     const oura = catalog?.body?.syncs?.find((source) => source.slug === 'oura');
     if (oura) {
       const ouraCode = typeof oura.attention_code === 'string' ? oura.attention_code.trim() : '';
-      const ouraState = oura.status === 'connected'
-        ? 'on'
-        : oura.status === 'attention'
-          ? 'needs_attention'
-          : oura.status === 'disconnected'
-            ? 'off'
-            : 'ready_to_set_up';
+      const ouraState = ({
+        connected: 'on',
+        setting_up: 'setting_up',
+        paused: 'paused',
+        attention: 'needs_attention',
+        disconnected: 'off',
+      })[oura.status] || 'ready_to_set_up';
       const ouraStatusText = oura.status === 'attention'
         ? (ouraCode === 'auth'
           ? t('journal.window.sources.oura.attention.auth')

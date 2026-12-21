@@ -66,13 +66,13 @@ pub fn catalog_status_for(
     available: bool,
     now: Timestamp,
 ) -> Option<crate::CatalogSyncStatus> {
-    let (connected, attention_code) = garmin::catalog_summary_at(root, available, now)?;
-    let state = if attention_code.is_some() {
-        crate::CatalogSyncState::Attention
-    } else if connected {
-        crate::CatalogSyncState::Connected
-    } else {
-        crate::CatalogSyncState::Available
+    let (kind, attention_code) = garmin::catalog_state_at(root, available, now)?;
+    let state = match kind {
+        garmin::CatalogState::Attention => crate::CatalogSyncState::Attention,
+        garmin::CatalogState::SettingUp => crate::CatalogSyncState::SettingUp,
+        garmin::CatalogState::Connected => crate::CatalogSyncState::Connected,
+        garmin::CatalogState::Disconnected => crate::CatalogSyncState::Disconnected,
+        garmin::CatalogState::Available => crate::CatalogSyncState::Available,
     };
     Some(crate::CatalogSyncStatus {
         state,

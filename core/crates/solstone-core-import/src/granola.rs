@@ -264,6 +264,16 @@ fn key(root: &Path) -> Result<Option<String>, Error> {
         .and_then(Value::as_str)
         .map(str::to_owned))
 }
+/// Normalized discovery-catalog state for Granola.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CatalogState {
+    Connected,
+    SettingUp,
+    Disconnected,
+    Available,
+    Attention,
+}
+
 /// Fast non-blocking attention check used by shell badges. Returns true when
 /// Granola is connected and either recorded an attention error or its state
 /// file is unreadable; returns false when disconnected.
@@ -272,22 +282,54 @@ pub fn needs_attention(root: &Path) -> bool {
     catalog_summary(root).1.is_some()
 }
 
+/// Fast read-only `(CatalogState, attention_code)` classification for the discovery catalog.
+/// Connected without a completed `last_sync` reports `SettingUp`; disconnected with valid kept
+/// meetings reports `Disconnected`; corrupt disconnected state fails calm as `Available`.
+#[must_use]
+pub fn catalog_state(root: &Path) -> (CatalogState, Option<String>) {
+    let Ok(Some(_)) = key(root) else {
+        let has_kept = state(root).ok().is_some_and(|st| {
+            st.notes
+                .values()
+                .any(|p| p.revision.is_some() && !p.removed && !p.legacy)
+        });
+        return (
+            if has_kept {
+                CatalogState::Disconnected
+            } else {
+                CatalogState::Available
+            },
+            None,
+        );
+    };
+    match state(root) {
+        Ok(st) => {
+            if let Some(code) = actionable_error_message(st.error.as_deref()).map(|message| {
+                Error::from_message(message)
+                    .map_or("unknown", Error::code)
+                    .to_owned()
+            }) {
+                (CatalogState::Attention, Some(code))
+            } else if st.last_sync.is_none() {
+                (CatalogState::SettingUp, None)
+            } else {
+                (CatalogState::Connected, None)
+            }
+        }
+        Err(_) => (CatalogState::Attention, Some("storage".to_owned())),
+    }
+}
+
 /// Fast read-only `(connected, attention_code)` summary for the discovery catalog.
 /// Matches [`needs_attention`] on disconnected-stale-error and connected-corrupt states.
 #[must_use]
 pub fn catalog_summary(root: &Path) -> (bool, Option<String>) {
-    let Ok(Some(_)) = key(root) else {
-        return (false, None);
-    };
-    let attention = match state(root) {
-        Ok(state) => actionable_error_message(state.error.as_deref()).map(|message| {
-            Error::from_message(message)
-                .map_or("unknown", Error::code)
-                .to_owned()
-        }),
-        Err(_) => Some("storage".to_owned()),
-    };
-    (true, attention)
+    let (state, attention) = catalog_state(root);
+    let connected = matches!(
+        state,
+        CatalogState::Connected | CatalogState::SettingUp | CatalogState::Attention
+    );
+    (connected, attention)
 }
 
 /// Does not return the credential or remote meeting content.

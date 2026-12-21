@@ -83,5 +83,67 @@ module.exports = async function ouraSourceCases(manifestDir) {
     h.dispose();
   });
 
+  await test('resumes paste-waiting setup from pending_setup, handles cancel error without wiping, and refreshes badges on finish', async () => {
+    let pending = {
+      attemptId: 'oura-att-1',
+      authorizeUrl: 'https://cloud.ouraring.com/oauth/authorize?state=st1',
+      expectedState: 'st1',
+      redirectUri: 'http://localhost:8765/callback',
+    };
+    let connected = false;
+    let failCancel = true;
+    const calls = [];
+    const h = makeHarness(manifestDir, (url, method, body) => {
+      calls.push({ url, method, body });
+      if (url === '/app/settings/api/oura' && method === 'GET') {
+        return {
+          status: 200,
+          body: { has_app: true, connected, attention_code: null, ...(pending ? { pending_setup: pending } : {}) },
+        };
+      }
+      if (url === '/app/settings/api/oura/sign-in/oura-att-1' && method === 'DELETE') {
+        if (failCancel) return { status: 503, body: { error: 'storage' } };
+        pending = null;
+        return { status: 200, body: {} };
+      }
+      if (url === '/app/settings/api/oura/sign-in/oura-att-1' && method === 'POST') {
+        if (body.callback_url === 'bad') return { status: 400, body: { error: 'invalid_callback' } };
+        pending = null;
+        connected = true;
+        return { status: 200, body: { connected: true } };
+      }
+      return { status: 200, body: {} };
+    });
+    await h.settle();
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
+    assert.notStrictEqual(h.root.querySelector('#oura-return'), null, 'resumes paste input');
+
+    // Failed cancel surfaces alert without wiping paste input.
+    const cancelBtn = h.root.querySelectorAll('button').find(
+      (b) => b.textContent === h.t('journal.window.sources.selective.action.cancel'),
+    );
+    cancelBtn.click();
+    await h.settle();
+    assert.notStrictEqual(h.root.querySelector('#oura-return'), null, 'failed cancel keeps paste screen open');
+    assert.ok(h.root.querySelector('[role="alert"]').textContent.includes(h.t('journal.window.sources.oura.load')));
+
+    // Invalid callback keeps paste screen with inline invalid feedback; valid callback connects and refreshes badges.
+    const input = h.root.querySelector('#oura-return');
+    const finishBtn = h.root.querySelectorAll('button').find(
+      (b) => b.textContent === h.t('journal.window.settings.plaud.action.finish'),
+    );
+    input.value = 'bad';
+    finishBtn.click();
+    await h.settle();
+    assert.ok(h.root.querySelector('[role="alert"]').textContent.includes(h.t('journal.window.sources.oura.invalid')));
+
+    input.value = 'http://localhost:8765/callback?code=ok&state=st1';
+    finishBtn.click();
+    await h.settle();
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'on');
+    assert.ok(h.badgeRefreshes() >= 1, 'resumed finish refreshes shell badges');
+    h.dispose();
+  });
+
   return cases;
 };

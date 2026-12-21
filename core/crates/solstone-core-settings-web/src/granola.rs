@@ -25,13 +25,13 @@ pub fn needs_attention(root: &Path) -> bool {
 /// Fast O(1) read-only catalog summary used by `/app/sources/api/catalog`.
 #[must_use]
 pub fn catalog_status(root: &Path) -> crate::CatalogSyncStatus {
-    let (connected, attention_code) = granola::catalog_summary(root);
-    let state = if attention_code.is_some() {
-        crate::CatalogSyncState::Attention
-    } else if connected {
-        crate::CatalogSyncState::Connected
-    } else {
-        crate::CatalogSyncState::Available
+    let (kind, attention_code) = granola::catalog_state(root);
+    let state = match kind {
+        granola::CatalogState::Attention => crate::CatalogSyncState::Attention,
+        granola::CatalogState::SettingUp => crate::CatalogSyncState::SettingUp,
+        granola::CatalogState::Connected => crate::CatalogSyncState::Connected,
+        granola::CatalogState::Disconnected => crate::CatalogSyncState::Disconnected,
+        granola::CatalogState::Available => crate::CatalogSyncState::Available,
     };
     crate::CatalogSyncStatus {
         state,

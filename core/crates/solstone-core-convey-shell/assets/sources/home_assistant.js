@@ -76,20 +76,31 @@
         attempt = null;
         unschedule(timer);
         timer = 0;
-        try { if (pending) await request('cancel', { attempt: pending }); }
-        finally { await load(); }
+        if (pending) {
+          try {
+            await request('cancel', { attempt: pending });
+          } catch (err) {
+            if (err && err.message !== 'cancelled') {
+              attempt = pending;
+              throw err;
+            }
+          }
+        }
+        if (!ended()) await load();
       });
     }
     async function check(id) {
-      const body = screen('syncing');
+      const body = screen('on');
       const line = note(panel(body), 'working');
       line.setAttribute('role', 'status');
       try { await request('sync', { id }); }
       catch (err) { if (!ended()) await load(null, err.message); return; }
       if (!ended()) await load();
     }
-    function choose(data, existing) {
-      const p = panel(screen('ready_to_set_up'));
+    function choose(data, existing, failure) {
+      if (data.attempt) attempt = data.attempt;
+      const p = panel(screen('setting_up'));
+      if (failure) problem(p, failure);
       const label = p.appendChild(make('label', 'ss-toggle-title', t('who')));
       const who = label.appendChild(make('select', 'ss-input'));
       who.appendChild(make('option', null, t('alone'), { value: '' }));
@@ -109,7 +120,7 @@
       const row = p.appendChild(make('div', 'ss-act-row'));
       button(row, 'confirm', async () => {
         if (since && !since.reportValidity()) return;
-        note(panel(screen('syncing')), 'working').setAttribute('role', 'status');
+        note(panel(screen('setting_up')), 'working').setAttribute('role', 'status');
         try {
           const result = await request('confirm', { attempt, id: existing?.id, person: who.value || null,
             since: since?.value ? new Date(since.value + 'T00:00:00').getTime() * 1000 : null });
@@ -122,9 +133,10 @@
       cancel(row);
       who.focus();
     }
-    function wait(data, existing) {
+    function wait(data, existing, failure) {
       attempt = data.attempt;
-      const p = panel(screen('ready_to_set_up'));
+      const p = panel(screen('setting_up'));
+      if (failure) problem(p, failure);
       note(p, 'waiting').setAttribute('role', 'status');
       const open = p.appendChild(frame.link(doc, 'ss-btn pri', t('open'), data.url,
         { target: '_blank', rel: 'noopener noreferrer' }));
@@ -172,7 +184,7 @@
       const row = p.appendChild(make('div', 'ss-act-row'));
       button(row, 'connect', async () => {
         const origin = address.value.trim();
-        const params = { address: origin, trusted: trust.checked };
+        const params = { address: origin, trusted: trust.checked, ...(existing ? { id: existing.id } : {}) };
         const broker = global.solstoneOAuthBroker;
         if (/^https:\/\//i.test(origin) && broker?.supportsNativeBroker?.()) {
           const controller = new AbortController();
@@ -265,6 +277,22 @@
       if (ended()) return;
       if (!reported && ctx.ready) { ctx.ready(data ? 'content' : 'error'); reported = true; }
       if (!data) return;
+      if (data.pending_setup && typeof data.pending_setup === 'object') {
+        const pending = data.pending_setup;
+        const existingObj = pending.existing_id
+          ? (data.accounts.find(a => a.id === pending.existing_id) || { id: pending.existing_id })
+          : null;
+        if (pending.state === 'choose') {
+          choose(pending, existingObj, failure);
+          frame.notifyBadgesRefresh?.();
+          return;
+        }
+        if (pending.state === 'waiting') {
+          wait(pending, existingObj, failure);
+          frame.notifyBadgesRefresh?.();
+          return;
+        }
+      }
       const connected = data.accounts.filter(a => a.connected);
       const body = screen(!connected.length ? 'ready_to_set_up'
         : connected.every(a => a.paused) ? 'paused'
@@ -284,7 +312,6 @@
       native?.abort();
       unschedule(timer);
       timer = 0;
-      if (attempt) request('cancel', { attempt }).catch(() => {});
     } };
   }
   global.SolSelectiveSync.registerDetail('home-assistant', { mount });

@@ -397,6 +397,8 @@ fn is_auth_attention_code(slug: &str, code: Option<&str>) -> bool {
         "plaud" => matches!(code, "auth" | "credentials_unreadable"),
         "oura" => matches!(code, "auth"),
         "garmin" => matches!(code, "key" | "invalid_key" | "access"),
+        "home-assistant" => matches!(code, "login" | "changed"),
+        "lunchmoney" => matches!(code, "token" | "changed"),
         _ => false,
     }
 }
@@ -2028,5 +2030,27 @@ mod tests {
             .expect("expected email sync row");
         assert_eq!(route_email["synonyms"], expected_email["synonyms"]);
         assert_eq!(route_email["description"], expected_email["description"]);
+    }
+
+    #[test]
+    fn is_auth_attention_code_classifies_home_assistant_and_lunchmoney_auth_faults() {
+        assert!(super::is_auth_attention_code(
+            "home-assistant",
+            Some("login")
+        ));
+        assert!(super::is_auth_attention_code(
+            "home-assistant",
+            Some("changed")
+        ));
+        assert!(!super::is_auth_attention_code(
+            "home-assistant",
+            Some("offline")
+        ));
+        assert!(super::is_auth_attention_code("lunchmoney", Some("token")));
+        assert!(super::is_auth_attention_code("lunchmoney", Some("changed")));
+        assert!(!super::is_auth_attention_code(
+            "lunchmoney",
+            Some("limited")
+        ));
     }
 }

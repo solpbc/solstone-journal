@@ -2647,6 +2647,74 @@ test('renderLeftOutDisclosure folds stay open across re-renders via opts.openFol
   assert.deepStrictEqual(selectionRestored, [2, 4], 'search input selection range preserved across rerender');
 });
 
+test('Plaud pending_setup and Oura setting_up/paused map cleanly in /app/sources/ syncs band', () => {
+  const i18n = journalContext({}).JournalI18n;
+  const t = (key, args) => i18n.render(key, args || []);
+  const root = render({
+    clients: ok([]),
+    plaud: {
+      status: 200,
+      body: {
+        connected: false,
+        enabled: false,
+        syncing: false,
+        recordings: 0,
+        pending_setup: {
+          attempt_id: 'plaud-att-1',
+          authorize_url: 'https://auth.plaud.test/a',
+          redirect_uri: 'http://127.0.0.1:41234/auth/callback',
+          mode: 'loopback',
+        },
+      },
+    },
+    catalog: {
+      status: 200,
+      body: {
+        version: 1,
+        waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+        syncs: [
+          { slug: 'plaud', name: 'Plaud', description: 'voice', icon: 'mic', status: 'available', status_label: 'not connected', href: '/app/sources/plaud', synonyms: [] },
+          { slug: 'oura', name: 'Oura', description: 'ring', icon: 'activity', status: 'setting_up', status_label: 'setting up', href: '/app/sources/oura', synonyms: [] },
+        ],
+        categories: [{ slug: 'all', label: 'all' }],
+        importers: [],
+        devices: [],
+        devices_unavailable: false,
+        device_sources: [],
+      },
+    },
+  });
+  const plaudRow = root.querySelector('[data-sync="plaud"]');
+  assert.notStrictEqual(plaudRow, null);
+  assert.strictEqual(plaudRow.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
+  assert.ok(plaudRow.textContent.includes(t('journal.window.settings.plaud.signin.waiting')));
+  const ouraRow = root.querySelector('[data-sync="oura"]');
+  assert.notStrictEqual(ouraRow, null);
+  assert.strictEqual(ouraRow.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
+  const disc = root.querySelector('.sources-discovery');
+  assert.strictEqual(disc.querySelector('[data-discovery-slug="plaud"]'), null, 'setting_up Plaud deduped out of discovery');
+
+  const pausedOuraRoot = render({
+    clients: ok([]),
+    catalog: {
+      status: 200,
+      body: {
+        version: 1,
+        waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+        syncs: [
+          { slug: 'oura', name: 'Oura', description: 'ring', icon: 'activity', status: 'paused', status_label: 'paused', href: '/app/sources/oura', synonyms: [] },
+        ],
+        categories: [{ slug: 'all', label: 'all' }],
+        importers: [],
+        devices: [],
+        devices_unavailable: false,
+        device_sources: [],
+      },
+    },
+  });
+  assert.strictEqual(pausedOuraRoot.querySelector('[data-sync="oura"]').querySelector('.ss-pill').getAttribute('data-state'), 'paused');
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {

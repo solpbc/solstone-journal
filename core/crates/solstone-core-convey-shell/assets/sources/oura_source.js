@@ -11,7 +11,7 @@
 
   function mount(ctx, root, frame) {
     const doc = global.document;
-    let attempt, status, active, timer, copyTimer, reported = false;
+    let attempt, status, active, timer, copyTimer, pasteActive = false, reported = false;
     const schedule = (fn, ms) => (typeof ctx.setTimeout === 'function' ? ctx.setTimeout(fn, ms) : global.setTimeout(fn, ms));
     const unschedule = (id) => {
       if (!id) return;
@@ -23,7 +23,7 @@
       const address = doc.getElementById('oura-return');
       if (address && doc.activeElement === address) {
         global.requestAnimationFrame(() => {
-          if (doc.activeElement === address) address.parentNode.scrollIntoView({ block: 'center' });
+          if (doc.activeElement === address) address.parentNode?.scrollIntoView?.({ block: 'center' });
         });
       }
     }
@@ -69,8 +69,82 @@
       return ({ invalid_callback: 'invalid', attempt_gone: 'expired', authorization_declined: 'declined',
         port_unavailable: 'port', busy: 'busy', storage: 'load' })[code] || 'failed';
     }
-    async function release(id) {
-      if (id) await request('/sign-in/' + encodeURIComponent(id), 'DELETE').catch(() => {});
+    async function release(id, strict = false) {
+      if (!id) return;
+      try {
+        await request('/sign-in/' + encodeURIComponent(id), 'DELETE');
+      } catch (err) {
+        if (strict && err && err.message !== 'attempt_gone') throw err;
+      }
+    }
+    function openAuthorizeUrl(url) {
+      if (global.solstoneOutside && typeof global.solstoneOutside.openDelayed === 'function') {
+        if (global.solstoneOutside.openDelayed(url)) return;
+      }
+      if (typeof global.open === 'function') {
+        global.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+    function resumePending(pending, notice) {
+      attempt = pending.attemptId;
+      pasteActive = true;
+      const panel = screen('setting_up');
+      if (notice) message(panel, notice);
+      panel.appendChild(frame.text(doc, 'p', 'ss-note', copy('waiting')));
+      const actions = frame.el(doc, 'div', 'ss-act-row');
+      panel.appendChild(actions);
+      const feedback = frame.el(doc, 'p', 'ss-field-err', { role: 'alert' });
+      const cancelBtn = button(actions, t('journal.window.sources.selective.action.cancel'), async () => {
+        if (cancelBtn.disabled) return;
+        cancelBtn.disabled = true;
+        try {
+          await release(pending.attemptId, true);
+          pasteActive = false;
+          attempt = null;
+          if (frame && typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
+          if (!ctx.disposed) await load();
+        } catch (err) {
+          feedback.textContent = copy(errorKey(err && err.message));
+          cancelBtn.disabled = false;
+        }
+      });
+      if (pending.authorizeUrl) {
+        button(actions, copy('open'), () => openAuthorizeUrl(pending.authorizeUrl));
+      }
+      const address = field(panel, copy('paste'), 'url', 'oura-return');
+      const returnRow = frame.el(doc, 'div', 'oura-return-row');
+      address.parentNode.appendChild(returnRow);
+      returnRow.appendChild(address);
+      address.addEventListener('focus', keepReturnVisible);
+      const finish = button(returnRow, t('journal.window.settings.plaud.action.finish'), async () => {
+        if (finish.disabled) return;
+        finish.disabled = true;
+        try {
+          await request('/sign-in/' + encodeURIComponent(pending.attemptId), 'POST', {
+            callback_url: address.value.trim(),
+          });
+          address.value = '';
+          pasteActive = false;
+          attempt = null;
+          if (frame && typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
+          if (!ctx.disposed) await load();
+        } catch (err) {
+          if (err && err.message === 'invalid_callback') {
+            feedback.textContent = copy('invalid');
+            address.focus();
+            keepReturnVisible();
+            finish.disabled = false;
+            return;
+          }
+          pasteActive = false;
+          attempt = null;
+          if (!ctx.disposed) await load(errorKey(err && err.message));
+        }
+      });
+      panel.appendChild(feedback);
+      address.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); finish.click(); }
+      });
     }
     function signInButtons(body, label, start, primary = false) {
       button(body, label, () => start(false), primary);
@@ -106,6 +180,10 @@
       if (!status) {
         if (notice !== 'load') message(body, 'load');
         button(body, t('journal.window.sources.selective.action.try.again'), () => load());
+        return;
+      }
+      if (status.pending_setup && status.pending_setup.attemptId && !editApp) {
+        resumePending(status.pending_setup, notice);
         return;
       }
       if (attentionCode && !editApp) {
@@ -217,8 +295,14 @@
       const actions = frame.el(doc, 'div', 'ss-act-row');
       panel.appendChild(actions);
       let expired = false;
-      button(actions, t('journal.window.sources.selective.action.cancel'), () => controller.abort());
-      timer = schedule(() => { expired = true; controller.abort(); }, 300000);
+      let explicitCancel = false;
+      pasteActive = false;
+      button(actions, t('journal.window.sources.selective.action.cancel'), () => {
+        explicitCancel = true;
+        pasteActive = false;
+        controller.abort();
+      });
+      timer = schedule(() => { expired = true; pasteActive = false; controller.abort(); }, 300000);
       let notice;
       try {
         const preferences = [{ mode: 'loopback', host: 'localhost', path: '/callback', port: 8765 }];
@@ -238,6 +322,7 @@
             request('/sign-in/' + encodeURIComponent(attemptId), 'POST', { callback_url: callbackUrl }),
           onPasteFallback: ({ submitCallbackUrl, openUrl, authorizeUrl }) => new Promise((resolve, reject) => {
             if (controller.signal.aborted) { resolve({ cancelled: true }); return; }
+            pasteActive = true;
             controller.signal.addEventListener('abort', () => resolve({ cancelled: true }), { once: true });
             button(actions, copy('open'), () => openUrl(authorizeUrl));
             const address = field(panel, copy('paste'), 'url', 'oura-return');
@@ -249,9 +334,9 @@
             const finish = button(returnRow, t('journal.window.settings.plaud.action.finish'), async () => {
               if (finish.disabled) return;
               finish.disabled = true;
-              try { await submitCallbackUrl(address.value.trim()); address.value = ''; resolve({}); }
+              try { await submitCallbackUrl(address.value.trim()); address.value = ''; pasteActive = false; resolve({}); }
               catch (err) {
-                if (err.message !== 'invalid_callback') { reject(err); return; }
+                if (err.message !== 'invalid_callback') { pasteActive = false; reject(err); return; }
                 feedback.textContent = copy('invalid');
                 address.focus();
                 keepReturnVisible();
@@ -275,7 +360,14 @@
       } finally {
         unschedule(timer);
         timer = 0;
-        await release(attempt);
+        if (!(ctx.disposed && pasteActive)) {
+          try {
+            await release(attempt, explicitCancel);
+          } catch (err) {
+            if (!ctx.disposed && explicitCancel) notice = errorKey(err && err.message);
+          }
+          pasteActive = false;
+        }
         attempt = null;
         active = null;
       }

@@ -454,3 +454,35 @@ fn a_note_without_spoken_turns_is_ready_for_thinking() {
     assert!(text.contains("agreed a date"));
     assert!(!text.contains("First words."));
 }
+
+#[test]
+fn catalog_state_handles_setting_up_disconnected_and_corrupt_disconnected() {
+    // Connected with no completed last_sync -> SettingUp.
+    let fresh_connected = connected_root();
+    assert_eq!(
+        catalog_state(fresh_connected.path()),
+        (CatalogState::SettingUp, None)
+    );
+    assert!(!needs_attention(fresh_connected.path()));
+
+    // After first sync with kept meeting: Connected -> disconnect -> Disconnected.
+    run_once(fresh_connected.path(), note(REV), REV).unwrap();
+    assert_eq!(
+        catalog_state(fresh_connected.path()),
+        (CatalogState::Connected, None)
+    );
+    set_key(fresh_connected.path(), None).unwrap();
+    assert_eq!(
+        catalog_state(fresh_connected.path()),
+        (CatalogState::Disconnected, None)
+    );
+    assert!(!needs_attention(fresh_connected.path()));
+
+    // Disconnected with corrupt state file fails calm as Available (needs_attention == false).
+    fs::write(fresh_connected.path().join(STATE), b"{corrupt").unwrap();
+    assert_eq!(
+        catalog_state(fresh_connected.path()),
+        (CatalogState::Available, None)
+    );
+    assert!(!needs_attention(fresh_connected.path()));
+}

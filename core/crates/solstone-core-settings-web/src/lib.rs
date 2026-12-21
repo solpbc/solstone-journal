@@ -9,8 +9,16 @@ use axum::{
     Extension, Router,
     routing::{delete, get, post, put},
 };
-use solstone_core_convey_http::{coalesce::ResponseLocale, window_catalog::response_locale};
+use solstone_core_convey_http::{
+    coalesce::ResponseLocale, identity::AccessBasis, window_catalog::response_locale,
+};
 use solstone_core_journal_io::LockOptions;
+
+/// Normalize a journal root path for process-level `Weak` live-slot registries so symlinked
+/// paths (e.g., `/var/folders` vs `/private/var/folders`) match consistently.
+pub(crate) fn root_key(root: &std::path::Path) -> PathBuf {
+    std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf())
+}
 
 /// Normalized catalog sync state shared across journal sync providers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -266,6 +274,8 @@ pub(crate) fn routes_with_services(
     let plaud_get_root = journal_root.clone();
     let plaud_disconnect_root = journal_root.clone();
     let plaud_begin_root = journal_root.clone();
+    let plaud_cancel_root = journal_root.clone();
+    let plaud_status_root = journal_root.clone();
     let plaud_finish_root = journal_root.clone();
     let plaud_sync_root = journal_root.clone();
     let sync_get_root = journal_root.clone();
@@ -361,33 +371,70 @@ pub(crate) fn routes_with_services(
         )
         .route(
             "/app/settings/api/plaud",
-            get(move |locale: Option<Extension<ResponseLocale>>| {
-                plaud::get(response_locale(locale), plaud_get_root.clone())
-            })
-            .delete(move |locale: Option<Extension<ResponseLocale>>| {
-                plaud::disconnect(response_locale(locale), plaud_disconnect_root.clone())
-            }),
+            get(
+                move |locale: Option<Extension<ResponseLocale>>,
+                      Extension(basis): Extension<AccessBasis>| {
+                    plaud::get(response_locale(locale), plaud_get_root.clone(), basis)
+                },
+            )
+            .delete(
+                move |locale: Option<Extension<ResponseLocale>>,
+                      Extension(basis): Extension<AccessBasis>| {
+                    plaud::disconnect(
+                        response_locale(locale),
+                        plaud_disconnect_root.clone(),
+                        basis,
+                    )
+                },
+            ),
         )
         .route(
             "/app/settings/api/plaud/sign-in",
-            post(move |locale: Option<Extension<ResponseLocale>>, body| {
-                plaud::begin_sign_in(response_locale(locale), plaud_begin_root.clone(), body)
-            })
-            .delete(plaud::cancel_sign_in),
+            post(
+                move |locale: Option<Extension<ResponseLocale>>,
+                      Extension(basis): Extension<AccessBasis>,
+                      body| {
+                    plaud::begin_sign_in(
+                        response_locale(locale),
+                        plaud_begin_root.clone(),
+                        basis,
+                        body,
+                    )
+                },
+            )
+            .delete(
+                move |locale: Option<Extension<ResponseLocale>>,
+                      Extension(basis): Extension<AccessBasis>| {
+                    plaud::cancel_sign_in(response_locale(locale), plaud_cancel_root.clone(), basis)
+                },
+            ),
         )
         .route(
             "/app/settings/api/plaud/sign-in/{attempt_id}",
-            get(move |locale: Option<Extension<ResponseLocale>>, path| {
-                plaud::sign_in_status(response_locale(locale), path)
-            }),
+            get(
+                move |locale: Option<Extension<ResponseLocale>>,
+                      Extension(basis): Extension<AccessBasis>,
+                      path| {
+                    plaud::sign_in_status(
+                        response_locale(locale),
+                        plaud_status_root.clone(),
+                        basis,
+                        path,
+                    )
+                },
+            ),
         )
         .route(
             "/app/settings/api/plaud/sign-in/{attempt_id}/finish",
             post(
-                move |locale: Option<Extension<ResponseLocale>>, path, body| {
+                move |locale: Option<Extension<ResponseLocale>>,
+                      Extension(basis): Extension<AccessBasis>,
+                      path,
+                      body| {
                     plaud::finish_sign_in(
                         response_locale(locale),
                         plaud_finish_root.clone(),
+                        basis,
                         path,
                         body,
                     )
@@ -398,8 +445,14 @@ pub(crate) fn routes_with_services(
             "/app/settings/api/plaud/sync",
             post(
                 move |locale: Option<Extension<ResponseLocale>>,
+                      Extension(basis): Extension<AccessBasis>,
                       delegate: Option<axum::Extension<SourceSyncDelegate>>| {
-                    plaud::sync_now(response_locale(locale), plaud_sync_root.clone(), delegate)
+                    plaud::sync_now(
+                        response_locale(locale),
+                        plaud_sync_root.clone(),
+                        basis,
+                        delegate,
+                    )
                 },
             ),
         )

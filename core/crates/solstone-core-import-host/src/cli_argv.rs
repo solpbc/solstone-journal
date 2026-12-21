@@ -702,7 +702,7 @@ fn home_action(root: &Path) -> CliRun {
                     request["trusted"] == true,
                 )?;
                 emit(json!({"authorize_url":proof.url,"redirect":listener.redirect_uri()}))?;
-                let preview = if request["paste"] == true {
+                let mut preview = if request["paste"] == true {
                     let response = read()?;
                     let outcome = parse_callback_url(
                         response["callback"].as_str().ok_or(Error::Cancelled)?,
@@ -2136,7 +2136,7 @@ fn run_plaud_connect(journal_path: &Path) -> CliRun {
 
     use solstone_core_import::plaud::{self, PlaudSignInOutcome};
 
-    let attempt = match plaud::begin_sign_in(None) {
+    let attempt = match plaud::begin_sign_in_for(journal_path, None, None) {
         Ok(attempt) => attempt,
         Err(error) => {
             let locale = solstone_core_cli_copy::cli_locale();
@@ -2268,7 +2268,7 @@ fn run_plaud_connect(journal_path: &Path) -> CliRun {
             success(format!("{headline}\n{next}\n"))
         }
         Err(outcome) => {
-            plaud::cancel_active_attempt();
+            let _ = plaud::cancel_active_attempt_for(journal_path, None);
             let locale = solstone_core_cli_copy::cli_locale();
             let detail_id = match outcome {
                 PlaudSignInOutcome::Denied => "journal.cli.importer.plaud.connect.detail.denied",

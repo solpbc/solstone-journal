@@ -571,5 +571,61 @@ module.exports = async function plaudSourceCases(manifestDir) {
     hLoop.dispose();
   });
 
+  await test('resumes pending_setup on loadInitial (including reconnect while connected) and explicit cancel works without startSignIn controller', async () => {
+    let pending = {
+      attempt_id: 'att-resumed',
+      authorize_url: 'https://auth.plaud.test/resumed',
+      redirect_uri: 'http://127.0.0.1:41234/auth/callback',
+      mode: 'loopback',
+    };
+    let failDelete = true;
+    const h = makeHarness(manifestDir, (url, method) => {
+      if (url === PLAUD && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            connected: true,
+            enabled: true,
+            syncing: false,
+            recordings: 3,
+            account_label: 'Alex',
+            attention_code: 'auth',
+            attention: 'sign in again',
+            ...(pending ? { pending_setup: pending } : {}),
+          },
+        };
+      }
+      if (url === SYNC_PREFS) return { status: 200, body: { plaud: { available: true, enabled: true } } };
+      if (url === KEEP_ORIGINALS) return { status: 200, body: { keep_originals: { plaud: false } } };
+      if (url === `${PLAUD_SIGNIN}/att-resumed` && method === 'GET') {
+        return { status: 200, body: { state: 'pending' } };
+      }
+      if (url === PLAUD_SIGNIN && method === 'DELETE') {
+        if (failDelete) return { status: 503, body: { error: 'cancel unavailable' } };
+        pending = null;
+        return { status: 200, body: { success: true } };
+      }
+      return { status: 200, body: {} };
+    });
+    await h.settle();
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up', 'resumed reconnect shows setting_up');
+    assert.notStrictEqual(h.root.querySelector('[data-plaud-pending]'), null, 'resumed pending panel rendered');
+    assert.strictEqual(h.timers.size, 1, 'resumed loopback schedules status poll');
+
+    // Failed explicit cancel keeps pending panel open and renders error.
+    h.root.querySelector('[data-plaud-action="cancel-sign-in"]').click();
+    await h.settle();
+    assert.notStrictEqual(h.root.querySelector('[data-plaud-pending]'), null, 'failed cancel keeps pending panel');
+    assert.ok(h.root.textContent.includes('cancel unavailable'), 'failed cancel renders server error');
+
+    // Successful explicit cancel clears pending panel and returns to reconnect view.
+    failDelete = false;
+    h.root.querySelector('[data-plaud-action="cancel-sign-in"]').click();
+    await h.settle();
+    assert.strictEqual(h.root.querySelector('[data-plaud-pending]'), null, 'successful cancel clears resumed pending panel');
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+    h.dispose();
+  });
+
   return cases;
 };

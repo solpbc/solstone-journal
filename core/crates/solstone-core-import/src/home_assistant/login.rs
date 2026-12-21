@@ -170,7 +170,7 @@ impl Preview {
         "devices":self.inventory.entities.len()-people.len()})
     }
     pub fn confirm(
-        mut self,
+        &mut self,
         root: &Path,
         existing: Option<&str>,
         key: Option<&str>,
@@ -186,7 +186,7 @@ impl Preview {
                     .ok_or(Error::Selection)
             })
             .transpose()?;
-        let id = store::confirm(root, &self, existing, person, since)?;
+        let id = store::confirm(root, self, existing, person, since)?;
         self.tokens = None;
         Ok(id)
     }
@@ -270,4 +270,67 @@ pub(super) fn forget(root: &Path, id: &str, home: &Home) -> Result<bool> {
         }
         _ => false,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use moments::Person;
+
+    #[test]
+    fn preview_confirm_preserves_tokens_on_recoverable_errors_and_succeeds_on_retry() {
+        let root = tempfile::tempdir().unwrap();
+        let home: Home = serde_json::from_value(json!({
+            "origin": "http://127.0.0.1:8123",
+            "addr": "127.0.0.1:8123",
+            "identity": null
+        }))
+        .unwrap();
+        let mut preview = Preview {
+            home,
+            inventory: Inventory {
+                user: "user-1".into(),
+                people: vec![Person {
+                    key: "person.alex".into(),
+                    id: "person.alex".into(),
+                    name: "Alex".into(),
+                    matched: true,
+                    tracked: true,
+                    binding: "b1".into(),
+                }],
+                entities: vec![],
+            },
+            client_id: "http://127.0.0.1:41234/solstone".into(),
+            tokens: Some(OAuthTokens {
+                access_token: "ha-access-secret".into(),
+                refresh_token: Some("ha-refresh-secret".into()),
+                token_type: "Bearer".into(),
+                expires_at: Some(now_unix_secs() + 3600),
+                scopes: vec![],
+            }),
+        };
+
+        // Invalid person key returns Selection without consuming or revoking tokens.
+        assert_eq!(
+            preview.confirm(root.path(), None, Some("person.missing"), None),
+            Err(Error::Selection)
+        );
+        assert!(preview.tokens.is_some());
+        assert!(!root.path().join("config").exists());
+
+        // Future `since` date returns Date without consuming or revoking tokens.
+        let future_us = (now_unix_secs() as i64 + 86_400 * 30) * 1_000_000;
+        assert_eq!(
+            preview.confirm(root.path(), None, Some("person.alex"), Some(future_us)),
+            Err(Error::Date)
+        );
+        assert!(preview.tokens.is_some());
+
+        // Valid retry succeeds and clears in-memory tokens so Drop does not revoke.
+        let id = preview
+            .confirm(root.path(), None, Some("person.alex"), None)
+            .expect("retry confirm should succeed");
+        assert!(!id.is_empty());
+        assert!(preview.tokens.is_none());
+    }
 }

@@ -406,6 +406,7 @@ pub enum PlaudBeginError {
     Registration(RegistrationError),
     Authorize(OAuthClientError),
     RandomFailed,
+    Busy,
 }
 
 impl PlaudBeginError {
@@ -430,6 +431,11 @@ impl PlaudBeginError {
                 "journal.cli.importer.plaud.begin.random.failed",
                 &[],
             ),
+            Self::Busy => solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.importer.plaud.connect.detail.busy",
+                &[],
+            ),
         }
     }
 }
@@ -443,6 +449,7 @@ impl fmt::Display for PlaudBeginError {
             Self::Registration(err) => err.fmt(formatter),
             Self::Authorize(err) => err.fmt(formatter),
             Self::RandomFailed => formatter.write_str("failed to generate sign-in identifier"),
+            Self::Busy => formatter.write_str("another Plaud sign-in is already in progress"),
         }
     }
 }
@@ -523,28 +530,79 @@ impl PlaudAttemptStatus {
 
 struct FinishedAttempt {
     created_at_unix: u64,
+    owner: Option<String>,
+    root_key: PathBuf,
     outcome: PlaudSignInOutcome,
     account_label: Option<String>,
 }
 
-static ACTIVE_ATTEMPT: Mutex<Option<PlaudSignInAttempt>> = Mutex::new(None);
+struct ActiveAttemptEntry {
+    owner: Option<String>,
+    attempt: PlaudSignInAttempt,
+}
+
+/// Public, secret-free summary of an active in-memory Plaud sign-in attempt for UI resume.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PlaudPendingSummary {
+    pub attempt_id: String,
+    pub authorize_url: String,
+    pub redirect_uri: String,
+    pub mode: &'static str,
+}
+
+/// Error returned when a caller tries to inspect, complete, or cancel another owner's attempt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlaudAttemptLookupError {
+    OwnerMismatch,
+    Outcome(PlaudSignInOutcome),
+}
+
+static ACTIVE_ATTEMPTS: Mutex<BTreeMap<PathBuf, ActiveAttemptEntry>> = Mutex::new(BTreeMap::new());
 static FINISHED_ATTEMPTS: Mutex<BTreeMap<String, FinishedAttempt>> = Mutex::new(BTreeMap::new());
+
+fn root_key(root: &Path) -> PathBuf {
+    if root.as_os_str().is_empty() {
+        return PathBuf::new();
+    }
+    fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf())
+}
 
 fn past_lifetime(created_at_unix: u64) -> bool {
     now_unix_secs().saturating_sub(created_at_unix) >= ATTEMPT_EXPIRATION_SECS
 }
 
+fn prune_expired_active(map: &mut BTreeMap<PathBuf, ActiveAttemptEntry>) {
+    map.retain(|_, entry| !entry.attempt.is_expired());
+}
+
 fn clear_active_if_same(attempt_id: &str) {
-    if let Ok(mut guard) = ACTIVE_ATTEMPT.lock()
-        && guard
-            .as_ref()
-            .is_some_and(|active| active.attempt_id == attempt_id)
-    {
-        *guard = None;
+    if let Ok(mut guard) = ACTIVE_ATTEMPTS.lock() {
+        prune_expired_active(&mut guard);
+        guard.retain(|_, entry| entry.attempt.attempt_id != attempt_id);
     }
 }
 
 fn record_finished(
+    attempt: &PlaudSignInAttempt,
+    outcome: PlaudSignInOutcome,
+    account_label: Option<String>,
+) {
+    let meta = ACTIVE_ATTEMPTS.lock().ok().and_then(|guard| {
+        guard.iter().find_map(|(k, entry)| {
+            if entry.attempt.attempt_id == attempt.attempt_id {
+                Some((k.clone(), entry.owner.clone()))
+            } else {
+                None
+            }
+        })
+    });
+    let (rk, owner) = meta.unwrap_or_else(|| (PathBuf::new(), None));
+    record_finished_with_meta(rk, owner, attempt, outcome, account_label);
+}
+
+fn record_finished_with_meta(
+    root_key: PathBuf,
+    owner: Option<String>,
     attempt: &PlaudSignInAttempt,
     outcome: PlaudSignInOutcome,
     account_label: Option<String>,
@@ -555,6 +613,8 @@ fn record_finished(
             .entry(attempt.attempt_id.clone())
             .or_insert(FinishedAttempt {
                 created_at_unix: attempt.created_at_unix,
+                owner,
+                root_key,
                 outcome,
                 account_label,
             });
@@ -582,36 +642,210 @@ fn finished_outcome(attempt_id: &str) -> Option<(u64, PlaudSignInOutcome, Option
     })
 }
 
-fn set_active_attempt(attempt: PlaudSignInAttempt) {
-    if let Ok(mut guard) = ACTIVE_ATTEMPT.lock() {
-        if let Some(previous) = guard.take() {
-            previous.gate.cancel();
-            record_finished(&previous, PlaudSignInOutcome::Cancelled, None);
-        }
-        *guard = Some(attempt);
+fn finished_outcome_for(
+    root: &Path,
+    owner: Option<&str>,
+    attempt_id: &str,
+) -> Result<Option<(u64, PlaudSignInOutcome, Option<String>)>, PlaudAttemptLookupError> {
+    let key = root_key(root);
+    let Ok(finished) = FINISHED_ATTEMPTS.lock() else {
+        return Ok(None);
+    };
+    let Some(record) = finished.get(attempt_id) else {
+        return Ok(None);
+    };
+    if record.root_key != key {
+        return Ok(None);
     }
+    if record.owner.as_deref() != owner {
+        return Err(PlaudAttemptLookupError::OwnerMismatch);
+    }
+    Ok(Some((
+        record.created_at_unix,
+        record.outcome,
+        record.account_label.clone(),
+    )))
 }
 
-/// Cancel the active sign-in attempt, if any.
+fn check_owner_conflict(root: &Path, owner: Option<&str>) -> Result<(), PlaudBeginError> {
+    let key = root_key(root);
+    if let Ok(mut guard) = ACTIVE_ATTEMPTS.lock() {
+        prune_expired_active(&mut guard);
+        if let Some(existing) = guard.get(&key)
+            && !existing.attempt.is_expired()
+            && !existing.attempt.gate.is_claimed()
+            && existing.owner.as_deref() != owner
+        {
+            return Err(PlaudBeginError::Busy);
+        }
+    }
+    Ok(())
+}
+
+fn set_active_attempt_for(
+    root: &Path,
+    owner: Option<&str>,
+    attempt: PlaudSignInAttempt,
+) -> Result<(), PlaudBeginError> {
+    let key = root_key(root);
+    if let Ok(mut guard) = ACTIVE_ATTEMPTS.lock() {
+        prune_expired_active(&mut guard);
+        if let Some(existing) = guard.get(&key)
+            && !existing.attempt.is_expired()
+            && !existing.attempt.gate.is_claimed()
+            && existing.owner.as_deref() != owner
+        {
+            return Err(PlaudBeginError::Busy);
+        }
+        if let Some(previous) = guard.insert(
+            key.clone(),
+            ActiveAttemptEntry {
+                owner: owner.map(str::to_owned),
+                attempt,
+            },
+        ) {
+            previous.attempt.gate.cancel();
+            record_finished_with_meta(
+                key,
+                previous.owner,
+                &previous.attempt,
+                PlaudSignInOutcome::Cancelled,
+                None,
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Cancel the active sign-in attempt for the legacy (unscoped) slot, if any.
 pub fn cancel_active_attempt() {
-    if let Ok(mut guard) = ACTIVE_ATTEMPT.lock()
-        && let Some(previous) = guard.take()
+    let _ = cancel_active_attempt_for(Path::new(""), None);
+}
+
+/// Cancel the active sign-in attempt for `(journal_root, owner)`.
+/// Returns `Err(PlaudAttemptLookupError::OwnerMismatch)` if another owner holds a live attempt
+/// for `journal_root`, leaving that attempt untouched.
+pub fn cancel_active_attempt_for(
+    journal_root: &Path,
+    owner: Option<&str>,
+) -> Result<bool, PlaudAttemptLookupError> {
+    let key = root_key(journal_root);
+    let Ok(mut guard) = ACTIVE_ATTEMPTS.lock() else {
+        return Ok(false);
+    };
+    prune_expired_active(&mut guard);
+    if let Some(existing) = guard.get(&key)
+        && !existing.attempt.is_expired()
+        && existing.owner.as_deref() != owner
     {
-        previous.gate.cancel();
-        record_finished(&previous, PlaudSignInOutcome::Cancelled, None);
+        return Err(PlaudAttemptLookupError::OwnerMismatch);
+    }
+    if let Some(previous) = guard.remove(&key) {
+        previous.attempt.gate.cancel();
+        record_finished_with_meta(
+            key,
+            previous.owner,
+            &previous.attempt,
+            PlaudSignInOutcome::Cancelled,
+            None,
+        );
+        return Ok(true);
+    }
+    Ok(false)
+}
+
+/// Return the secret-free pending summary for `(journal_root, owner)`, if a live unclaimed
+/// attempt belongs to that owner.
+#[must_use]
+pub fn active_pending_for(journal_root: &Path, owner: Option<&str>) -> Option<PlaudPendingSummary> {
+    let key = root_key(journal_root);
+    let mut guard = ACTIVE_ATTEMPTS.lock().ok()?;
+    prune_expired_active(&mut guard);
+    let entry = guard.get(&key)?;
+    if entry.attempt.is_expired() || entry.attempt.gate.is_claimed() {
+        return None;
+    }
+    if entry.owner.as_deref() != owner {
+        return None;
+    }
+    Some(PlaudPendingSummary {
+        attempt_id: entry.attempt.attempt_id.clone(),
+        authorize_url: entry.attempt.authorize_url.clone(),
+        redirect_uri: entry.attempt.redirect_uri.clone(),
+        mode: if entry.attempt.listener.is_some() {
+            "loopback"
+        } else {
+            "paste"
+        },
+    })
+}
+
+/// Return true if any live unclaimed Plaud sign-in attempt is active for `journal_root`.
+#[must_use]
+pub fn has_active_attempt(journal_root: &Path) -> bool {
+    let key = root_key(journal_root);
+    let Ok(mut guard) = ACTIVE_ATTEMPTS.lock() else {
+        return false;
+    };
+    prune_expired_active(&mut guard);
+    guard
+        .get(&key)
+        .is_some_and(|entry| !entry.attempt.is_expired() && !entry.attempt.gate.is_claimed())
+}
+
+/// Look up the currently active attempt matching `attempt_id` for `(journal_root, owner)`.
+pub fn active_attempt_named_for(
+    journal_root: &Path,
+    owner: Option<&str>,
+    attempt_id: &str,
+) -> Result<PlaudSignInAttempt, PlaudAttemptLookupError> {
+    let key = root_key(journal_root);
+    if let Ok(mut guard) = ACTIVE_ATTEMPTS.lock() {
+        prune_expired_active(&mut guard);
+        if let Some(entry) = guard.get(&key)
+            && entry.attempt.attempt_id == attempt_id
+        {
+            if entry.owner.as_deref() != owner {
+                return Err(PlaudAttemptLookupError::OwnerMismatch);
+            }
+            if entry.attempt.is_expired() {
+                return Err(PlaudAttemptLookupError::Outcome(
+                    PlaudSignInOutcome::Expired,
+                ));
+            }
+            return Ok(entry.attempt.clone());
+        }
+    }
+    match finished_outcome_for(journal_root, owner, attempt_id)? {
+        Some((created_at_unix, PlaudSignInOutcome::Cancelled, _))
+            if !past_lifetime(created_at_unix) =>
+        {
+            Err(PlaudAttemptLookupError::Outcome(
+                PlaudSignInOutcome::Cancelled,
+            ))
+        }
+        Some((created_at_unix, outcome, _)) if !past_lifetime(created_at_unix) => {
+            Err(PlaudAttemptLookupError::Outcome(outcome))
+        }
+        _ => Err(PlaudAttemptLookupError::Outcome(
+            PlaudSignInOutcome::Expired,
+        )),
     }
 }
 
-/// Look up the currently active attempt matching `attempt_id`.
+/// Look up the currently active attempt matching `attempt_id` (legacy unscoped helper).
 pub fn active_attempt_named(attempt_id: &str) -> Result<PlaudSignInAttempt, PlaudSignInOutcome> {
-    if let Ok(guard) = ACTIVE_ATTEMPT.lock()
-        && let Some(attempt) = guard.as_ref()
-        && attempt.attempt_id == attempt_id
-    {
-        if attempt.is_expired() {
-            return Err(PlaudSignInOutcome::Expired);
+    if let Ok(mut guard) = ACTIVE_ATTEMPTS.lock() {
+        prune_expired_active(&mut guard);
+        if let Some(entry) = guard
+            .values()
+            .find(|entry| entry.attempt.attempt_id == attempt_id)
+        {
+            if entry.attempt.is_expired() {
+                return Err(PlaudSignInOutcome::Expired);
+            }
+            return Ok(entry.attempt.clone());
         }
-        return Ok(attempt.clone());
     }
     match finished_outcome(attempt_id) {
         Some((created_at_unix, PlaudSignInOutcome::Cancelled, _))
@@ -624,14 +858,57 @@ pub fn active_attempt_named(attempt_id: &str) -> Result<PlaudSignInAttempt, Plau
     }
 }
 
-/// Poll the status of a sign-in attempt by id.
+/// Poll the status of a sign-in attempt by id for `(journal_root, owner)`.
+pub fn attempt_status_for(
+    journal_root: &Path,
+    owner: Option<&str>,
+    attempt_id: &str,
+) -> Result<PlaudAttemptStatus, PlaudAttemptLookupError> {
+    let key = root_key(journal_root);
+    let active_created_at = {
+        let guard = ACTIVE_ATTEMPTS.lock().ok();
+        if let Some(mut guard) = guard {
+            prune_expired_active(&mut guard);
+            if let Some(entry) = guard.get(&key)
+                && entry.attempt.attempt_id == attempt_id
+            {
+                if entry.owner.as_deref() != owner {
+                    return Err(PlaudAttemptLookupError::OwnerMismatch);
+                }
+                Some(entry.attempt.created_at_unix)
+            } else {
+                None
+            }
+        } else {
+            None
+        }
+    };
+    let finished = finished_outcome_for(journal_root, owner, attempt_id)?;
+    Ok(match (finished, active_created_at) {
+        (Some((created_at_unix, _, _)), _) | (None, Some(created_at_unix))
+            if past_lifetime(created_at_unix) =>
+        {
+            PlaudAttemptStatus::ended(PlaudSignInOutcome::Expired, None)
+        }
+        (Some((_, outcome, account_label)), _) => PlaudAttemptStatus::ended(outcome, account_label),
+        (None, Some(_)) => PlaudAttemptStatus {
+            state: PlaudAttemptState::Pending,
+            reason: None,
+            account_label: None,
+        },
+        (None, None) => PlaudAttemptStatus::ended(PlaudSignInOutcome::Expired, None),
+    })
+}
+
+/// Poll the status of a sign-in attempt by id (legacy unscoped helper).
 #[must_use]
 pub fn attempt_status(attempt_id: &str) -> PlaudAttemptStatus {
-    let active_created_at = ACTIVE_ATTEMPT.lock().ok().and_then(|guard| {
+    let active_created_at = ACTIVE_ATTEMPTS.lock().ok().and_then(|mut guard| {
+        prune_expired_active(&mut guard);
         guard
-            .as_ref()
-            .filter(|attempt| attempt.attempt_id == attempt_id)
-            .map(|attempt| attempt.created_at_unix)
+            .values()
+            .find(|entry| entry.attempt.attempt_id == attempt_id)
+            .map(|entry| entry.attempt.created_at_unix)
     });
     match (finished_outcome(attempt_id), active_created_at) {
         (Some((created_at_unix, _, _)), _) | (None, Some(created_at_unix))
@@ -679,12 +956,28 @@ pub fn is_allowed_broker_redirect_uri(uri: &str) -> bool {
 }
 
 /// Begin an interactive Plaud OAuth 2.1 + fresh RFC 7591 DCR + PKCE (`S256`) sign-in attempt
+/// scoped to `(journal_root, owner)`.
+pub fn begin_sign_in_for(
+    journal_root: &Path,
+    owner: Option<&str>,
+    broker_redirect_uri: Option<&str>,
+) -> Result<PlaudSignInAttempt, PlaudBeginError> {
+    let http = SsrfHttpsClient::new();
+    begin_sign_in_with_for(
+        journal_root,
+        owner,
+        &http,
+        PLAUD_MCP_URL,
+        broker_redirect_uri,
+    )
+}
+
+/// Begin an interactive Plaud OAuth 2.1 + fresh RFC 7591 DCR + PKCE (`S256`) sign-in attempt
 /// against the production Plaud MCP endpoint (`https://mcp.plaud.ai/mcp`).
 pub fn begin_sign_in(
     broker_redirect_uri: Option<&str>,
 ) -> Result<PlaudSignInAttempt, PlaudBeginError> {
-    let http = SsrfHttpsClient::new();
-    begin_sign_in_with(&http, PLAUD_MCP_URL, broker_redirect_uri)
+    begin_sign_in_for(Path::new(""), None, broker_redirect_uri)
 }
 
 /// Begin a Plaud sign-in attempt with an explicit HTTP client and MCP resource URL (for tests).
@@ -693,6 +986,19 @@ pub fn begin_sign_in_with(
     mcp_url: &str,
     broker_redirect_uri: Option<&str>,
 ) -> Result<PlaudSignInAttempt, PlaudBeginError> {
+    begin_sign_in_with_for(Path::new(""), None, http, mcp_url, broker_redirect_uri)
+}
+
+/// Begin a Plaud sign-in attempt scoped to `(journal_root, owner)` with an explicit HTTP client
+/// and MCP resource URL.
+pub fn begin_sign_in_with_for(
+    journal_root: &Path,
+    owner: Option<&str>,
+    http: &dyn OAuthHttpClient,
+    mcp_url: &str,
+    broker_redirect_uri: Option<&str>,
+) -> Result<PlaudSignInAttempt, PlaudBeginError> {
+    check_owner_conflict(journal_root, owner)?;
     let (listener, redirect_uri) = match broker_redirect_uri {
         Some(uri) => {
             if !is_allowed_broker_redirect_uri(uri) {
@@ -749,7 +1055,7 @@ pub fn begin_sign_in_with(
         gate: AttemptGate::new(created_at_unix, ATTEMPT_EXPIRATION_SECS),
         listener,
     };
-    set_active_attempt(attempt.clone());
+    set_active_attempt_for(journal_root, owner, attempt.clone())?;
     Ok(attempt)
 }
 
@@ -2319,5 +2625,116 @@ mod tests {
             Err(PlaudFailureKind::Storage)
         );
         assert!(!blocked_part.exists());
+    }
+
+    #[test]
+    fn attempts_are_root_and_owner_scoped_secret_free_and_prevent_cross_owner_interference() {
+        let root_a = tempfile::tempdir().unwrap();
+        let root_b = tempfile::tempdir().unwrap();
+        let http = MockHttp::new(|req| {
+            if req.url == PLAUD_MCP_URL {
+                return Ok(HttpResponse {
+                    status: 401,
+                    headers: vec![(
+                        "www-authenticate".into(),
+                        r#"Bearer resource_metadata="https://mcp.plaud.ai/.well-known/oauth-protected-resource""#.into(),
+                    )],
+                    body: Vec::new(),
+                });
+            }
+            if req
+                .url
+                .starts_with("https://mcp.plaud.ai/.well-known/oauth-protected-resource")
+            {
+                return Ok(json_resp(
+                    200,
+                    json!({
+                        "resource": PLAUD_MCP_URL,
+                        "authorization_servers": ["https://auth.plaud.ai"]
+                    }),
+                ));
+            }
+            if req.url == "https://auth.plaud.ai/.well-known/oauth-authorization-server" {
+                return Ok(json_resp(
+                    200,
+                    json!({
+                        "issuer": "https://auth.plaud.ai",
+                        "authorization_endpoint": "https://auth.plaud.ai/authorize",
+                        "token_endpoint": "https://auth.plaud.ai/token",
+                        "registration_endpoint": "https://auth.plaud.ai/register",
+                        "response_types_supported": ["code"],
+                        "code_challenge_methods_supported": ["S256"]
+                    }),
+                ));
+            }
+            if req.url == "https://auth.plaud.ai/register" {
+                return Ok(json_resp(201, json!({ "client_id": "plaud-dcr-test" })));
+            }
+            panic!("unexpected request: {}", req.url);
+        });
+
+        let att1 = begin_sign_in_with_for(
+            root_a.path(),
+            Some("owner-a"),
+            &http,
+            PLAUD_MCP_URL,
+            Some("solstone://oauth/callback"),
+        )
+        .expect("owner-a start");
+
+        assert!(has_active_attempt(root_a.path()));
+        assert!(!has_active_attempt(root_b.path()));
+
+        let pending_a = active_pending_for(root_a.path(), Some("owner-a")).expect("pending for A");
+        assert_eq!(pending_a.attempt_id, att1.attempt_id);
+        assert_eq!(pending_a.mode, "paste");
+        let pending_json = serde_json::to_string(&pending_a).unwrap();
+        assert!(!pending_json.contains(&att1.code_verifier));
+        assert!(active_pending_for(root_a.path(), Some("owner-b")).is_none());
+
+        // Owner B is blocked on start, status, lookup, and cancel without affecting Owner A.
+        assert_eq!(
+            begin_sign_in_with_for(
+                root_a.path(),
+                Some("owner-b"),
+                &http,
+                PLAUD_MCP_URL,
+                Some("solstone://oauth/callback"),
+            )
+            .unwrap_err(),
+            PlaudBeginError::Busy
+        );
+        assert_eq!(
+            attempt_status_for(root_a.path(), Some("owner-b"), &att1.attempt_id),
+            Err(PlaudAttemptLookupError::OwnerMismatch)
+        );
+        assert_eq!(
+            active_attempt_named_for(root_a.path(), Some("owner-b"), &att1.attempt_id).unwrap_err(),
+            PlaudAttemptLookupError::OwnerMismatch
+        );
+        assert_eq!(
+            cancel_active_attempt_for(root_a.path(), Some("owner-b")),
+            Err(PlaudAttemptLookupError::OwnerMismatch)
+        );
+        assert!(has_active_attempt(root_a.path()));
+
+        // Owner A restarting replaces their own attempt cleanly (no Busy self-lockout).
+        let att2 = begin_sign_in_with_for(
+            root_a.path(),
+            Some("owner-a"),
+            &http,
+            PLAUD_MCP_URL,
+            Some("solstone://oauth/callback"),
+        )
+        .expect("owner-a restart");
+        assert_ne!(att2.attempt_id, att1.attempt_id);
+
+        // Explicit cancel by Owner A clears the slot.
+        assert_eq!(
+            cancel_active_attempt_for(root_a.path(), Some("owner-a")),
+            Ok(true)
+        );
+        assert!(!has_active_attempt(root_a.path()));
+        assert!(active_pending_for(root_a.path(), Some("owner-a")).is_none());
     }
 }

@@ -165,10 +165,38 @@
     }
 
     const actions = parent => parent.appendChild(make('div', 'ss-act-row'));
-    const cancelToList = row => plainButton(row, action('cancel'), () => {
-      cancelSetupSession();
-      load();
-    });
+    const cancelToList = (row, errorHost) => {
+      const host = errorHost || row.parentNode || row;
+      let cancelling = false;
+      const btn = plainButton(row, action('cancel'), async () => {
+        if (cancelling || ended()) return;
+        cancelling = true;
+        btn.disabled = true;
+        clearEstimateTimer();
+        estimatingActive = false;
+        activeEstimateJobId = null;
+        if (session && session.attempt) {
+          const attempt = session.attempt;
+          const mySeq = navSeq;
+          clearErrors(host);
+          try {
+            await request('setup_cancel', { attempt });
+          } catch (err) {
+            cancelling = false;
+            btn.disabled = false;
+            if (err && err.message !== 'expired') {
+              if (!ended() && mySeq === navSeq) fail(host, err.message);
+              return;
+            }
+          }
+        }
+        session = null;
+        cancelling = false;
+        btn.disabled = false;
+        if (!ended()) await load();
+      });
+      return btn;
+    };
 
     function setup(body, back, expectedBudget, initialError) {
       clearSyncTimer();
@@ -225,7 +253,7 @@
         if (e && typeof e.preventDefault === 'function') e.preventDefault();
         invoke();
       });
-      if (back) cancelToList(row);
+      if (back) cancelToList(row, body);
     }
 
     function openExpiredSetup(expectedBudget) {
@@ -247,7 +275,7 @@
       estimatingActive = false;
       view = 'choose';
       navSeq += 1;
-      const body = panel('ready_to_set_up');
+      const body = panel('setting_up');
       body.appendChild(make('h2', null, session.name));
       note(body, t('history'));
       if (initialError) fail(body, initialError);
@@ -282,7 +310,7 @@
         }
         startEstimate();
       }, true);
-      cancelToList(row);
+      cancelToList(row, body);
     }
 
     function formatEstimateProgress(progress) {
@@ -297,7 +325,7 @@
       return t('estimating');
     }
 
-    function startEstimate() {
+    function mountEstimatingView(initialProgress, resumedJobId) {
       if (!session) { load(); return; }
       clearSyncTimer();
       clearEstimateTimer();
@@ -305,7 +333,7 @@
       navSeq += 1;
       const seq = navSeq;
       estimatingActive = true;
-      activeEstimateJobId = null;
+      activeEstimateJobId = resumedJobId != null ? resumedJobId : null;
       const attempt = session.attempt;
       const expectedBudget = session.expectedBudget;
       const selected = Array.from(session.selected);
@@ -313,7 +341,7 @@
       const body = panel('setting_up');
       body.appendChild(make('h2', null, session.name));
       for (const key of selected) note(body, accountLabel(key));
-      const statusEl = body.appendChild(make('p', 'ss-helper-note', t('estimating'), {
+      const statusEl = body.appendChild(make('p', 'ss-helper-note', formatEstimateProgress(initialProgress), {
         role: 'status',
         'data-lm-progress': 'true',
       }));
@@ -363,6 +391,11 @@
         }
       };
 
+      if (resumedJobId != null) {
+        estimatePollTimer = schedule(poll, ESTIMATE_POLL_MS);
+        return;
+      }
+
       request('estimate_start', { attempt, selected }).then(started => {
         const startedJobId = started && started.job_id != null ? started.job_id : null;
         if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive || !session || session.attempt !== attempt) {
@@ -388,6 +421,10 @@
       });
     }
 
+    function startEstimate() {
+      mountEstimatingView(null, null);
+    }
+
     function renderEstimateGloss(summary) {
       const nodes = [];
       if (summary.approximate && !summary.unknown) {
@@ -407,7 +444,7 @@
       navSeq += 1;
       const seq = navSeq;
       const selected = Array.from(session.selected);
-      const review = panel('ready_to_set_up');
+      const review = panel('setting_up');
       review.appendChild(make('h2', null, session.name));
       for (const key of selected) note(review, accountLabel(key));
 
@@ -474,7 +511,7 @@
         }
       }, true, 'button', null, review);
       plainButton(controls, t('back'), () => choose(), false, { 'data-lm-back': 'true' });
-      cancelToList(controls);
+      cancelToList(controls, review);
     }
 
     async function manage(command, params) {
@@ -550,7 +587,7 @@
         note(confirmation, t('remove'));
         const controls = actions(confirmation);
         button(controls, action('disconnect'), () => manage('disconnect', params), true, 'button', null, confirmation);
-        cancelToList(controls);
+        cancelToList(controls, confirmation);
       }, false, { 'data-lm-disconnect': String(b.id) });
     }
 
@@ -632,6 +669,26 @@
       if (ended() || seq !== navSeq) return;
       if (!ready && ctx.ready) { ctx.ready(data ? 'content' : 'error'); ready = true; }
       if (!data) return;
+      if (data.pending_setup && typeof data.pending_setup === 'object' && data.pending_setup.attempt) {
+        const ps = data.pending_setup;
+        session = {
+          attempt: ps.attempt,
+          id: ps.id,
+          name: ps.name || '',
+          accountItems: normalizeAccountItems(ps),
+          selected: new Set(Array.isArray(ps.selected) ? ps.selected : []),
+          expectedBudget: ps.expected_id || null,
+        };
+        if (ps.state === 'ready' && ps.estimate) {
+          showReview(ps.estimate);
+        } else if (ps.state === 'running') {
+          mountEstimatingView(ps.progress || null, ps.job_id != null ? ps.job_id : 0);
+        } else {
+          choose(ps.state === 'failed' ? (ps.reason_code || 'failed') : (error || null));
+        }
+        frame.notifyBadgesRefresh?.();
+        return;
+      }
       renderList(data, error);
     }
 
@@ -651,7 +708,8 @@
       dispose() {
         disposed = true;
         clearSyncTimer();
-        cancelSetupSession();
+        clearEstimateTimer();
+        estimatingActive = false;
       },
     };
   }

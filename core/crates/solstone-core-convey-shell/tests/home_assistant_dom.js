@@ -55,5 +55,73 @@ module.exports = async function homeAssistantCases(dir) {
   assert.strictEqual(calls.at(-1).id, 'home');
   assert.ok(h.root.querySelector('[role="alert"]'));
   h.dispose();
-  return 1;
+
+  // 2. Partial setup survives dispose() (no cancel sent), resumes choose/wait from pending_setup with setting_up pill,
+  // and failed explicit cancel keeps the choose panel open with an error alert.
+  const calls2 = [];
+  let failCancel = true;
+  let pendingSetup = {
+    attempt: 'att-resume',
+    state: 'choose',
+    devices: 2,
+    suggested: 'first',
+    existing_id: 'home-1',
+    people: [{ key: 'first', name: 'Alex', tracked: true }],
+  };
+  const h2 = harness(dir, (url, method, body) => {
+    assert.strictEqual(url, '/app/settings/api/home-assistant');
+    if (method === 'GET') {
+      return {
+        body: {
+          accounts: [{ id: 'home-1', address: 'http://ha.local:8123', connected: true, recent: [] }],
+          ...(pendingSetup ? { pending_setup: pendingSetup } : {}),
+        },
+      };
+    }
+    calls2.push(body);
+    if (body.action === 'cancel') {
+      if (failCancel) return { status: 503, body: { reason_code: 'storage' } };
+      pendingSetup = null;
+      return { body: {} };
+    }
+    return { body: {} };
+  }, 'home-assistant', 'home_assistant.js');
+  await h2.settle();
+  assert.strictEqual(h2.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up', 'resumed choose shows setting_up pill');
+  assert.strictEqual(h2.root.querySelector('select').value, 'first');
+
+  // Dispose must NOT send cancel.
+  h2.dispose();
+  assert.strictEqual(calls2.filter(c => c.action === 'cancel').length, 0, 'dispose does not cancel pending HA setup');
+
+  // Remount resumes again; failed explicit cancel keeps panel and renders alert; retry cancel succeeds cleanly.
+  const h3 = harness(dir, (url, method, body) => {
+    if (method === 'GET') {
+      return {
+        body: {
+          accounts: [{ id: 'home-1', address: 'http://ha.local:8123', connected: true, recent: [] }],
+          ...(pendingSetup ? { pending_setup: pendingSetup } : {}),
+        },
+      };
+    }
+    calls2.push(body);
+    if (body.action === 'cancel') {
+      if (failCancel) return { status: 503, body: { reason_code: 'storage' } };
+      pendingSetup = null;
+      return { body: {} };
+    }
+    return { body: {} };
+  }, 'home-assistant', 'home_assistant.js');
+  await h3.settle();
+  const cancelBtn3 = h3.root.querySelectorAll('button').at(-1);
+  cancelBtn3.click();
+  await h3.settle();
+  assert.notStrictEqual(h3.root.querySelector('select'), null, 'failed cancel keeps choose screen open');
+  assert.notStrictEqual(h3.root.querySelector('[role="alert"]'), null, 'failed cancel renders alert');
+  failCancel = false;
+  h3.root.querySelectorAll('button').at(-1).click();
+  await h3.settle();
+  assert.strictEqual(h3.root.querySelector('select'), null, 'successful cancel clears choose screen');
+  h3.dispose();
+  return 2;
 };

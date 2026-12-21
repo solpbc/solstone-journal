@@ -18,8 +18,10 @@ use serde_json::{Map, Value, json};
 use solstone_core_callosum::{
     CallosumConnectionPhase, CallosumReceiveEvent, CallosumSocketConnection,
 };
-use solstone_core_convey_http::window_catalog::text;
-use solstone_core_import::plaud::{self, PlaudAttemptState, PlaudBeginError, PlaudSignInOutcome};
+use solstone_core_convey_http::{identity::AccessBasis, window_catalog::text};
+use solstone_core_import::plaud::{
+    self, PlaudAttemptLookupError, PlaudAttemptState, PlaudBeginError, PlaudSignInOutcome,
+};
 
 use crate::{
     SourceSyncDelegate,
@@ -42,6 +44,8 @@ pub fn catalog_status(root: &Path) -> crate::CatalogSyncStatus {
     let (connected, enabled, attention_code) = plaud::catalog_summary(root);
     let state = if attention_code.is_some() {
         crate::CatalogSyncState::Attention
+    } else if plaud::has_active_attempt(root) {
+        crate::CatalogSyncState::SettingUp
     } else if connected && !enabled {
         crate::CatalogSyncState::Paused
     } else if connected {
@@ -53,6 +57,22 @@ pub fn catalog_status(root: &Path) -> crate::CatalogSyncStatus {
         state,
         attention_code,
     }
+}
+
+fn owner_for(basis: AccessBasis) -> Option<Option<String>> {
+    match basis {
+        AccessBasis::Localhost => Some(None),
+        AccessBasis::LinkedDevice { cid, .. } => Some(Some(cid.as_str().to_owned())),
+        AccessBasis::PairingPeer { .. } => None,
+    }
+}
+
+fn owner_required_response(locale: &str) -> Response {
+    error_response(
+        StatusCode::FORBIDDEN,
+        "owner_required",
+        text(locale, "journal.window.settings.plaud.response.busy"),
+    )
 }
 
 const LOOPBACK_SIGNIN_TIMEOUT: Duration = Duration::from_secs(plaud::ATTEMPT_EXPIRATION_SECS);
@@ -97,10 +117,18 @@ fn error_response(status: StatusCode, code: &str, message: String) -> Response {
         .into_response()
 }
 
-pub async fn get(locale: &str, root: PathBuf) -> Response {
+pub async fn get(locale: &str, root: PathBuf, basis: AccessBasis) -> Response {
+    let Some(owner) = owner_for(basis) else {
+        return owner_required_response(locale);
+    };
     let syncing_in_process = SYNCING.load(Ordering::SeqCst);
-    let Ok(status) =
-        tokio::task::spawn_blocking(move || plaud::status(&root, syncing_in_process)).await
+    let pending_root = root.clone();
+    let Ok((status, pending_setup)) = tokio::task::spawn_blocking(move || {
+        let status = plaud::status(&root, syncing_in_process);
+        let pending = plaud::active_pending_for(&pending_root, owner.as_deref());
+        (status, pending)
+    })
+    .await
     else {
         return error_response(
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -112,7 +140,7 @@ pub async fn get(locale: &str, root: PathBuf) -> Response {
         .attention_code
         .as_deref()
         .map(|code| attention_text(locale, code));
-    json_response(json!({
+    let mut payload = json!({
         "connected": status.connected,
         "account_label": status.account_label,
         "enabled": status.enabled,
@@ -122,10 +150,24 @@ pub async fn get(locale: &str, root: PathBuf) -> Response {
         "last_added": status.last_added,
         "attention": attention,
         "attention_code": status.attention_code,
-    }))
+    });
+    if let Some(pending) = pending_setup
+        && let Some(obj) = payload.as_object_mut()
+    {
+        obj.insert("pending_setup".to_owned(), json!(pending));
+    }
+    json_response(payload)
 }
 
-pub async fn begin_sign_in(locale: &str, root: PathBuf, body: Bytes) -> Response {
+pub async fn begin_sign_in(
+    locale: &str,
+    root: PathBuf,
+    basis: AccessBasis,
+    body: Bytes,
+) -> Response {
+    let Some(owner) = owner_for(basis) else {
+        return owner_required_response(locale);
+    };
     let redirect_uri = if body.is_empty() {
         None
     } else {
@@ -150,43 +192,52 @@ pub async fn begin_sign_in(locale: &str, root: PathBuf, body: Bytes) -> Response
         }
     };
 
-    let attempt =
-        match tokio::task::spawn_blocking(move || plaud::begin_sign_in(redirect_uri.as_deref()))
-            .await
-        {
-            Ok(Ok(attempt)) => attempt,
-            Ok(Err(PlaudBeginError::InvalidRedirectUri)) => {
-                return error_response(
-                    StatusCode::BAD_REQUEST,
-                    "invalid_redirect_uri",
-                    text(
-                        locale,
-                        "journal.window.settings.plaud.response.callback.invalid",
-                    ),
-                );
-            }
-            Ok(Err(err)) => {
-                log::warn!("Plaud sign-in begin failed: {err}");
-                return error_response(
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    "signin_unavailable",
-                    text(
-                        locale,
-                        "journal.window.settings.plaud.response.signin.unavailable",
-                    ),
-                );
-            }
-            Err(_) => {
-                return error_response(
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    "signin_unavailable",
-                    text(
-                        locale,
-                        "journal.window.settings.plaud.response.signin.unavailable",
-                    ),
-                );
-            }
-        };
+    let begin_root = root.clone();
+    let attempt = match tokio::task::spawn_blocking(move || {
+        plaud::begin_sign_in_for(&begin_root, owner.as_deref(), redirect_uri.as_deref())
+    })
+    .await
+    {
+        Ok(Ok(attempt)) => attempt,
+        Ok(Err(PlaudBeginError::InvalidRedirectUri)) => {
+            return error_response(
+                StatusCode::BAD_REQUEST,
+                "invalid_redirect_uri",
+                text(
+                    locale,
+                    "journal.window.settings.plaud.response.callback.invalid",
+                ),
+            );
+        }
+        Ok(Err(PlaudBeginError::Busy)) => {
+            return error_response(
+                StatusCode::CONFLICT,
+                "busy",
+                text(locale, "journal.window.settings.plaud.response.busy"),
+            );
+        }
+        Ok(Err(err)) => {
+            log::warn!("Plaud sign-in begin failed: {err}");
+            return error_response(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "signin_unavailable",
+                text(
+                    locale,
+                    "journal.window.settings.plaud.response.signin.unavailable",
+                ),
+            );
+        }
+        Err(_) => {
+            return error_response(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "signin_unavailable",
+                text(
+                    locale,
+                    "journal.window.settings.plaud.response.signin.unavailable",
+                ),
+            );
+        }
+    };
 
     if attempt.listener.is_some() {
         let bg_attempt = attempt.clone();
@@ -214,8 +265,32 @@ pub async fn begin_sign_in(locale: &str, root: PathBuf, body: Bytes) -> Response
     }))
 }
 
-pub async fn sign_in_status(locale: &str, AxumPath(attempt_id): AxumPath<String>) -> Response {
-    let status = plaud::attempt_status(&attempt_id);
+pub async fn sign_in_status(
+    locale: &str,
+    root: PathBuf,
+    basis: AccessBasis,
+    AxumPath(attempt_id): AxumPath<String>,
+) -> Response {
+    let Some(owner) = owner_for(basis) else {
+        return owner_required_response(locale);
+    };
+    let status = match plaud::attempt_status_for(&root, owner.as_deref(), &attempt_id) {
+        Ok(status) => status,
+        Err(PlaudAttemptLookupError::OwnerMismatch) => {
+            return error_response(
+                StatusCode::FORBIDDEN,
+                "attempt_owner_mismatch",
+                text(locale, "journal.window.settings.plaud.response.busy"),
+            );
+        }
+        Err(PlaudAttemptLookupError::Outcome(outcome)) => {
+            return error_response(
+                StatusCode::GONE,
+                outcome.as_str(),
+                outcome_text(locale, outcome),
+            );
+        }
+    };
     let error = match (status.state, status.reason) {
         (PlaudAttemptState::Failed | PlaudAttemptState::Expired, Some(outcome)) => {
             Some(outcome_text(locale, outcome))
@@ -233,9 +308,13 @@ pub async fn sign_in_status(locale: &str, AxumPath(attempt_id): AxumPath<String>
 pub async fn finish_sign_in(
     locale: &str,
     root: PathBuf,
+    basis: AccessBasis,
     AxumPath(attempt_id): AxumPath<String>,
     body: Bytes,
 ) -> Response {
+    let Some(owner) = owner_for(basis) else {
+        return owner_required_response(locale);
+    };
     let JsonBody::Value(Value::Object(map)) = json_body(body) else {
         return error_response(
             StatusCode::BAD_REQUEST,
@@ -265,9 +344,16 @@ pub async fn finish_sign_in(
         );
     };
 
-    let attempt = match plaud::active_attempt_named(&attempt_id) {
+    let attempt = match plaud::active_attempt_named_for(&root, owner.as_deref(), &attempt_id) {
         Ok(attempt) => attempt,
-        Err(outcome) => {
+        Err(PlaudAttemptLookupError::OwnerMismatch) => {
+            return error_response(
+                StatusCode::FORBIDDEN,
+                "attempt_owner_mismatch",
+                text(locale, "journal.window.settings.plaud.response.busy"),
+            );
+        }
+        Err(PlaudAttemptLookupError::Outcome(outcome)) => {
             let status = match outcome {
                 PlaudSignInOutcome::Expired | PlaudSignInOutcome::Cancelled => StatusCode::GONE,
                 _ => StatusCode::BAD_REQUEST,
@@ -303,12 +389,30 @@ pub async fn finish_sign_in(
     }
 }
 
-pub async fn cancel_sign_in() -> Response {
-    plaud::cancel_active_attempt();
-    json_response(json!({ "success": true }))
+pub async fn cancel_sign_in(locale: &str, root: PathBuf, basis: AccessBasis) -> Response {
+    let Some(owner) = owner_for(basis) else {
+        return owner_required_response(locale);
+    };
+    match plaud::cancel_active_attempt_for(&root, owner.as_deref()) {
+        Ok(_) => json_response(json!({ "success": true })),
+        Err(PlaudAttemptLookupError::OwnerMismatch) => error_response(
+            StatusCode::FORBIDDEN,
+            "attempt_owner_mismatch",
+            text(locale, "journal.window.settings.plaud.response.busy"),
+        ),
+        Err(PlaudAttemptLookupError::Outcome(outcome)) => error_response(
+            StatusCode::GONE,
+            outcome.as_str(),
+            outcome_text(locale, outcome),
+        ),
+    }
 }
 
-pub async fn disconnect(locale: &str, root: PathBuf) -> Response {
+pub async fn disconnect(locale: &str, root: PathBuf, basis: AccessBasis) -> Response {
+    let Some(owner) = owner_for(basis) else {
+        return owner_required_response(locale);
+    };
+    let _ = plaud::cancel_active_attempt_for(&root, owner.as_deref());
     match tokio::task::spawn_blocking(move || plaud::disconnect(&root)).await {
         Ok(Ok(result)) => json_response(json!({
             "success": true,
@@ -333,8 +437,12 @@ pub async fn disconnect(locale: &str, root: PathBuf) -> Response {
 pub async fn sync_now(
     locale: &str,
     root: PathBuf,
+    basis: AccessBasis,
     delegate: Option<Extension<SourceSyncDelegate>>,
 ) -> Response {
+    if owner_for(basis).is_none() {
+        return owner_required_response(locale);
+    }
     let check_root = root.clone();
     let Ok((connected, locked)) = tokio::task::spawn_blocking(move || {
         (
@@ -526,7 +634,8 @@ mod tests {
         )
         .unwrap();
 
-        let router = crate::routes(root.path().to_path_buf());
+        let router =
+            crate::routes(root.path().to_path_buf()).layer(Extension(AccessBasis::Localhost));
         let response = router
             .clone()
             .oneshot(
@@ -638,7 +747,8 @@ mod tests {
             })
         ) {}
 
-        let router = crate::routes(root.path().to_path_buf());
+        let router =
+            crate::routes(root.path().to_path_buf()).layer(Extension(AccessBasis::Localhost));
         let response = router
             .clone()
             .oneshot(
@@ -679,5 +789,219 @@ mod tests {
         .await;
         assert!(cleared.is_ok(), "SYNCING cleared after supervisor/stopped");
         server.stop().await;
+    }
+
+    #[tokio::test]
+    async fn plaud_routes_reject_pairing_peer_and_isolate_pending_setup_by_owner() {
+        use solstone_core_convey_http::identity::{Carrier, LinkedDeviceCid};
+        use solstone_core_oauth::ssrf::{
+            HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError,
+        };
+
+        struct StubOAuthHttp;
+        impl OAuthHttpClient for StubOAuthHttp {
+            fn send(&self, req: &HttpRequest) -> Result<HttpResponse, SsrfFetchError> {
+                if req.url == plaud::PLAUD_MCP_URL {
+                    return Ok(HttpResponse {
+                        status: 401,
+                        headers: vec![(
+                            "www-authenticate".into(),
+                            r#"Bearer resource_metadata="https://mcp.plaud.ai/.well-known/oauth-protected-resource""#.into(),
+                        )],
+                        body: Vec::new(),
+                    });
+                }
+                if req
+                    .url
+                    .starts_with("https://mcp.plaud.ai/.well-known/oauth-protected-resource")
+                {
+                    return Ok(HttpResponse {
+                        status: 200,
+                        headers: vec![("content-type".into(), "application/json".into())],
+                        body: json!({
+                            "resource": plaud::PLAUD_MCP_URL,
+                            "authorization_servers": ["https://auth.plaud.ai"]
+                        })
+                        .to_string()
+                        .into_bytes(),
+                    });
+                }
+                if req.url == "https://auth.plaud.ai/.well-known/oauth-authorization-server" {
+                    return Ok(HttpResponse {
+                        status: 200,
+                        headers: vec![("content-type".into(), "application/json".into())],
+                        body: json!({
+                            "issuer": "https://auth.plaud.ai",
+                            "authorization_endpoint": "https://auth.plaud.ai/authorize",
+                            "token_endpoint": "https://auth.plaud.ai/token",
+                            "registration_endpoint": "https://auth.plaud.ai/register",
+                            "response_types_supported": ["code"],
+                            "code_challenge_methods_supported": ["S256"]
+                        })
+                        .to_string()
+                        .into_bytes(),
+                    });
+                }
+                Ok(HttpResponse {
+                    status: 201,
+                    headers: vec![("content-type".into(), "application/json".into())],
+                    body: json!({ "client_id": "plaud-web-test" })
+                        .to_string()
+                        .into_bytes(),
+                })
+            }
+        }
+
+        let root = tempfile::tempdir().unwrap();
+        let router = crate::routes(root.path().to_path_buf());
+        let pairing = AccessBasis::PairingPeer {
+            carrier: Carrier::Direct,
+        };
+        let cid_a = format!("sha256:{}", "a".repeat(64));
+        let cid_b = format!("sha256:{}", "b".repeat(64));
+        let owner_a = AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid: LinkedDeviceCid::try_from(cid_a.as_str()).unwrap(),
+            leaf_spki: vec![],
+        };
+        let owner_b = AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid: LinkedDeviceCid::try_from(cid_b.as_str()).unwrap(),
+            leaf_spki: vec![],
+        };
+
+        // PairingPeer receives 403 Forbidden on all Plaud routes.
+        for req in [
+            Request::get("/app/settings/api/plaud")
+                .extension(pairing.clone())
+                .body(Body::empty())
+                .unwrap(),
+            Request::post("/app/settings/api/plaud/sign-in")
+                .extension(pairing.clone())
+                .body(Body::empty())
+                .unwrap(),
+            Request::delete("/app/settings/api/plaud/sign-in")
+                .extension(pairing.clone())
+                .body(Body::empty())
+                .unwrap(),
+            Request::get("/app/settings/api/plaud/sign-in/att-1")
+                .extension(pairing.clone())
+                .body(Body::empty())
+                .unwrap(),
+            Request::post("/app/settings/api/plaud/sign-in/att-1/finish")
+                .extension(pairing.clone())
+                .body(Body::from(
+                    r#"{"callback_url":"solstone://oauth/callback?code=c&state=s"}"#,
+                ))
+                .unwrap(),
+            Request::delete("/app/settings/api/plaud")
+                .extension(pairing.clone())
+                .body(Body::empty())
+                .unwrap(),
+            Request::post("/app/settings/api/plaud/sync")
+                .extension(pairing)
+                .body(Body::empty())
+                .unwrap(),
+        ] {
+            let resp = router.clone().oneshot(req).await.unwrap();
+            assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+        }
+
+        // Seed an in-memory attempt for Owner A; verify catalog SettingUp + owner isolation + zero secrets on disk/wire.
+        let att = plaud::begin_sign_in_with_for(
+            root.path(),
+            Some(cid_a.as_str()),
+            &StubOAuthHttp,
+            plaud::PLAUD_MCP_URL,
+            Some("solstone://oauth/callback"),
+        )
+        .unwrap();
+        assert!(!root.path().join("config").exists());
+        assert_eq!(
+            catalog_status(root.path()).state,
+            crate::CatalogSyncState::SettingUp
+        );
+
+        let resp_a = router
+            .clone()
+            .oneshot(
+                Request::get("/app/settings/api/plaud")
+                    .extension(owner_a.clone())
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp_a.status(), StatusCode::OK);
+        let bytes_a = to_bytes(resp_a.into_body(), usize::MAX).await.unwrap();
+        let raw_a = String::from_utf8_lossy(&bytes_a);
+        assert!(!raw_a.contains(&att.code_verifier));
+        let json_a: Value = serde_json::from_slice(&bytes_a).unwrap();
+        assert_eq!(json_a["pending_setup"]["attempt_id"], att.attempt_id);
+        assert_eq!(json_a["pending_setup"]["mode"], "paste");
+
+        // Owner B does not see pending_setup and receives 403 on status, finish, and cancel.
+        let resp_b = router
+            .clone()
+            .oneshot(
+                Request::get("/app/settings/api/plaud")
+                    .extension(owner_b.clone())
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let json_b: Value =
+            serde_json::from_slice(&to_bytes(resp_b.into_body(), usize::MAX).await.unwrap())
+                .unwrap();
+        assert!(json_b.get("pending_setup").is_none());
+
+        let status_b = router
+            .clone()
+            .oneshot(
+                Request::get(format!(
+                    "/app/settings/api/plaud/sign-in/{}",
+                    att.attempt_id
+                ))
+                .extension(owner_b.clone())
+                .body(Body::empty())
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(status_b.status(), StatusCode::FORBIDDEN);
+
+        let cancel_b = router
+            .clone()
+            .oneshot(
+                Request::delete("/app/settings/api/plaud/sign-in")
+                    .extension(owner_b)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(cancel_b.status(), StatusCode::FORBIDDEN);
+        assert_eq!(
+            catalog_status(root.path()).state,
+            crate::CatalogSyncState::SettingUp
+        );
+
+        // Owner A explicit cancel clears pending_setup and restores catalog to Available.
+        let cancel_a = router
+            .clone()
+            .oneshot(
+                Request::delete("/app/settings/api/plaud/sign-in")
+                    .extension(owner_a)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(cancel_a.status(), StatusCode::OK);
+        assert_eq!(
+            catalog_status(root.path()).state,
+            crate::CatalogSyncState::Available
+        );
     }
 }

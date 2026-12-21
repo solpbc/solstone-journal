@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex, Weak};
 use std::time::{Duration, Instant};
 
 use axum::{
@@ -26,15 +27,54 @@ const TTL: Duration = Duration::from_secs(300);
 
 struct Pending {
     owner: Option<String>,
+    redirect_uri: String,
     started: Instant,
     authorization: OuraAuthorization,
     _lifetime: tokio::sync::oneshot::Sender<()>,
 }
 
+type PendingSlot = Arc<Mutex<Option<Pending>>>;
+type WeakPendingSlot = Weak<Mutex<Option<Pending>>>;
+type PendingRegistry = Mutex<HashMap<PathBuf, Vec<WeakPendingSlot>>>;
+static LIVE_SLOTS: LazyLock<PendingRegistry> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn register_slot(root: &std::path::Path, slot: &PendingSlot) {
+    let key = crate::root_key(root);
+    if let Ok(mut map) = LIVE_SLOTS.lock() {
+        let entry = map.entry(key).or_default();
+        entry.retain(|w| w.strong_count() > 0);
+        entry.push(Arc::downgrade(slot));
+    }
+}
+
+fn has_live_pending(root: &std::path::Path) -> bool {
+    let key = crate::root_key(root);
+    let slots: Vec<PendingSlot> = {
+        let Ok(mut map) = LIVE_SLOTS.lock() else {
+            return false;
+        };
+        let Some(list) = map.get_mut(&key) else {
+            return false;
+        };
+        list.retain(|w| w.strong_count() > 0);
+        list.iter().filter_map(Weak::upgrade).collect()
+    };
+    for slot in slots {
+        if let Ok(guard) = slot.lock()
+            && guard
+                .as_ref()
+                .is_some_and(|pending| pending.started.elapsed() < TTL)
+        {
+            return true;
+        }
+    }
+    false
+}
+
 #[derive(Clone)]
 struct Service {
     root: PathBuf,
-    pending: Arc<Mutex<Option<Pending>>>,
+    pending: PendingSlot,
 }
 
 pub fn needs_attention(root: &std::path::Path) -> bool {
@@ -42,7 +82,7 @@ pub fn needs_attention(root: &std::path::Path) -> bool {
 }
 
 pub fn catalog_status(root: &std::path::Path) -> crate::CatalogSyncStatus {
-    match connection_status(root) {
+    let base = match connection_status(root) {
         Ok((_, true)) => match read_sync_attention(root) {
             Ok(Some(code)) => crate::CatalogSyncStatus {
                 state: crate::CatalogSyncState::Attention,
@@ -74,13 +114,22 @@ pub fn catalog_status(root: &std::path::Path) -> crate::CatalogSyncStatus {
             state: crate::CatalogSyncState::Available,
             attention_code: None,
         },
+    };
+    if base.state != crate::CatalogSyncState::Attention && has_live_pending(root) {
+        return crate::CatalogSyncStatus {
+            state: crate::CatalogSyncState::SettingUp,
+            attention_code: None,
+        };
     }
+    base
 }
 
 pub(super) fn routes(root: PathBuf) -> Router {
     if !OURA_AVAILABLE {
         return Router::new();
     }
+    let pending: PendingSlot = Arc::default();
+    register_slot(&root, &pending);
     Router::new()
         .route("/app/settings/api/oura", get(status).delete(disconnect))
         .route("/app/settings/api/oura/sign-in", post(start))
@@ -89,10 +138,7 @@ pub(super) fn routes(root: PathBuf) -> Router {
             post(finish).delete(cancel),
         )
         .layer(DefaultBodyLimit::max(16 * 1024))
-        .with_state(Service {
-            root,
-            pending: Arc::default(),
-        })
+        .with_state(Service { root, pending })
 }
 
 type Error = (StatusCode, &'static str);
@@ -126,27 +172,46 @@ async fn status(
     Extension(basis): Extension<AccessBasis>,
 ) -> Response {
     run(move || {
-        owner(basis)?;
-        match connection_status(&service.root) {
+        let caller = owner(basis)?;
+        let pending_setup = {
+            let slot = service.pending.lock().map_err(|_| storage())?;
+            slot.as_ref()
+                .filter(|p| p.started.elapsed() < TTL && p.owner == caller)
+                .map(|p| {
+                    json!({
+                        "attemptId": p.authorization.id(),
+                        "authorizeUrl": p.authorization.authorize_url(),
+                        "expectedState": p.authorization.expected_state(),
+                        "redirectUri": p.redirect_uri,
+                    })
+                })
+        };
+        let mut body = match connection_status(&service.root) {
             Ok((has_app, connected)) => {
                 let attention_code = if connected {
                     read_sync_attention(&service.root).map_err(|_| storage())?
                 } else {
                     None
                 };
-                Ok(json!({
+                json!({
                     "has_app": has_app,
                     "connected": connected,
                     "attention_code": attention_code,
-                }))
+                })
             }
-            Err(error) if error.stage() == "sign_in_unavailable" => Ok(json!({
+            Err(error) if error.stage() == "sign_in_unavailable" => json!({
                 "has_app": true,
                 "connected": true,
                 "attention_code": Value::Null,
-            })),
-            Err(_) => Err(storage()),
+            }),
+            Err(_) => return Err(storage()),
+        };
+        if let Some(pending) = pending_setup
+            && let Some(obj) = body.as_object_mut()
+        {
+            obj.insert("pending_setup".into(), pending);
         }
+        Ok(body)
     })
     .await
 }
@@ -179,7 +244,7 @@ async fn start(
         let mut slot = service.pending.lock().map_err(|_| storage())?;
         if slot
             .as_ref()
-            .is_some_and(|pending| pending.started.elapsed() < TTL)
+            .is_some_and(|pending| pending.started.elapsed() < TTL && pending.owner != owner)
         {
             return Err((StatusCode::CONFLICT, "busy"));
         }
@@ -200,6 +265,7 @@ async fn start(
         let (lifetime, ended) = tokio::sync::oneshot::channel();
         *slot = Some(Pending {
             owner,
+            redirect_uri: input.redirect_uri,
             started: Instant::now(),
             authorization,
             _lifetime: lifetime,
@@ -494,5 +560,88 @@ mod tests {
             assert_eq!(bad_code, StatusCode::SERVICE_UNAVAILABLE);
             assert_eq!(bad_body["error"], "storage");
         }
+    }
+
+    #[tokio::test]
+    async fn same_owner_restart_avoids_self_lockout_and_pending_setup_is_owner_scoped_and_secret_free()
+     {
+        if !OURA_AVAILABLE {
+            return;
+        }
+        let tmp = tempfile::tempdir().unwrap();
+        let router = routes(tmp.path().to_owned());
+        let base = "/app/settings/api/oura/sign-in";
+        let start = json!({
+            "redirect_uri": CALLBACK_URL,
+            "app": { "client_id": "oura-client-1", "client_secret": "oura-secret-never-echo" }
+        });
+
+        let (st1, att1) = call(&router, device("a"), Method::POST, base, start.clone()).await;
+        assert_eq!(st1, StatusCode::OK);
+        let id1 = att1["attemptId"].as_str().unwrap().to_owned();
+
+        // Zero credential files written before finish; catalog surfaces SettingUp.
+        assert!(
+            !tmp.path()
+                .join(solstone_core_import::oura_http::SIGN_IN)
+                .exists()
+        );
+        assert_eq!(
+            catalog_status(tmp.path()).state,
+            crate::CatalogSyncState::SettingUp
+        );
+
+        // Owner A sees secret-free pending_setup; Owner B does not and still gets 409 busy on start.
+        let (st_get_a, body_a) = call(
+            &router,
+            device("a"),
+            Method::GET,
+            "/app/settings/api/oura",
+            Value::Null,
+        )
+        .await;
+        assert_eq!(st_get_a, StatusCode::OK);
+        assert!(!body_a.to_string().contains("oura-secret-never-echo"));
+        assert_eq!(body_a["pending_setup"]["attemptId"], id1);
+        assert_eq!(body_a["pending_setup"]["redirectUri"], CALLBACK_URL);
+
+        let (st_get_b, body_b) = call(
+            &router,
+            device("b"),
+            Method::GET,
+            "/app/settings/api/oura",
+            Value::Null,
+        )
+        .await;
+        assert_eq!(st_get_b, StatusCode::OK);
+        assert!(body_b.get("pending_setup").is_none());
+
+        assert_eq!(
+            call(&router, device("b"), Method::POST, base, start.clone())
+                .await
+                .0,
+            StatusCode::CONFLICT
+        );
+
+        // Same owner restarting replaces their own attempt cleanly with 200 OK (no 5-minute 409 self-lockout).
+        let (st2, att2) = call(&router, device("a"), Method::POST, base, start).await;
+        assert_eq!(st2, StatusCode::OK);
+        let id2 = att2["attemptId"].as_str().unwrap().to_owned();
+        assert_ne!(id2, id1);
+
+        // Explicit cancel clears pending_setup and restores catalog to Available.
+        let (st_del, _) = call(
+            &router,
+            device("a"),
+            Method::DELETE,
+            &format!("{base}/{id2}"),
+            Value::Null,
+        )
+        .await;
+        assert_eq!(st_del, StatusCode::OK);
+        assert_eq!(
+            catalog_status(tmp.path()).state,
+            crate::CatalogSyncState::Available
+        );
     }
 }

@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the sources view and its setup screens, email, photos, folder photos and Lunch Money no longer link away to status before you confirm your choices, and email, photos and folder photos no longer show older-history pause notes when no older history is selected. Home Assistant, Lunch Money and Plaud setups stay in progress if you leave before finishing, and reloading Oura setup no longer makes you wait five minutes to try again. expandable sections and confirmation dialogs stay open while counts and status update, and Home Assistant, Lunch Money and Oura controls keep visible borders and spacing.
 - on windows, the journal app now shows clearer messages instead of raw error codes or "unknown" status, explains why changing journals is locked when setup status can't be read, and reports errors from opening your folder, checking local network status, starting pairing, and using update actions or settings. on the command line, a few prompts and messages now use "activities view", "body view", and "computer profile".
 - Bluesky setup now stays in progress in the sources view if you leave before confirming, no longer links away to status from the confirmation step, and keeps expandable sections open while counts load.
 - an activity's story is less likely to tell an old command or message still showing on your screen, like an earlier exchange with an agent in a window you left open, as something new.

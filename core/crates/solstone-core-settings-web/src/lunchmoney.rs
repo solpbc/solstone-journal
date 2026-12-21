@@ -17,16 +17,81 @@ use solstone_core_import::lunchmoney::{
 };
 use solstone_core_oauth::random_token;
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashMap},
     path::{Path, PathBuf},
     sync::{
-        Arc, Mutex,
+        Arc, LazyLock, Mutex, Weak,
         atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::{Duration, Instant},
 };
 
 const SETUP_TTL: Duration = Duration::from_secs(600);
+
+type SetupSlot = Arc<Mutex<Option<Arc<SetupSession>>>>;
+type WeakSetupSlot = Weak<Mutex<Option<Arc<SetupSession>>>>;
+type SetupRegistry = Mutex<HashMap<PathBuf, Vec<WeakSetupSlot>>>;
+static LIVE_SLOTS: LazyLock<SetupRegistry> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn register_slot(root: &Path, slot: &SetupSlot) {
+    let key = crate::root_key(root);
+    if let Ok(mut map) = LIVE_SLOTS.lock() {
+        let entry = map.entry(key).or_default();
+        entry.retain(|w| w.strong_count() > 0);
+        entry.push(Arc::downgrade(slot));
+    }
+}
+
+fn has_live_setup(root: &Path) -> bool {
+    let key = crate::root_key(root);
+    let slots: Vec<SetupSlot> = {
+        let Ok(mut map) = LIVE_SLOTS.lock() else {
+            return false;
+        };
+        let Some(list) = map.get_mut(&key) else {
+            return false;
+        };
+        list.retain(|w| w.strong_count() > 0);
+        list.iter().filter_map(Weak::upgrade).collect()
+    };
+    for slot in slots {
+        let session = slot.lock().ok().and_then(|g| g.clone());
+        if let Some(s) = session
+            && s.is_live()
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn preview_account_items(preview: &Value) -> Value {
+    if let Some(items) = preview.get("account_items").filter(|v| v.is_array()) {
+        return items.clone();
+    }
+    let items: Vec<Value> = preview
+        .get("accounts")
+        .and_then(Value::as_object)
+        .map(|map| {
+            map.iter()
+                .map(|(key, name)| {
+                    let kind = if key == "cash" {
+                        "cash"
+                    } else {
+                        key.split('.').next().unwrap_or("")
+                    };
+                    json!({
+                        "key": key,
+                        "name": name.as_str().unwrap_or_default(),
+                        "kind": kind,
+                        "active": true,
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Value::Array(items)
+}
 
 struct SecretText(String);
 
@@ -172,6 +237,10 @@ struct SetupSession {
     attempt: String,
     owner: Option<String>,
     budget_id: i64,
+    name: String,
+    account_items: Value,
+    expected_id: Option<i64>,
+    selected: Mutex<BTreeSet<String>>,
     created: Instant,
     ttl: Duration,
     closed: Arc<AtomicBool>,
@@ -180,23 +249,32 @@ struct SetupSession {
     state: Mutex<SetupEstimateState>,
 }
 
+struct SetupSessionInit {
+    attempt: String,
+    owner: Option<String>,
+    budget_id: i64,
+    name: String,
+    account_items: Value,
+    expected_id: Option<i64>,
+    token: String,
+    ttl: Duration,
+}
+
 impl SetupSession {
-    fn new(
-        attempt: String,
-        owner: Option<String>,
-        budget_id: i64,
-        token: String,
-        ttl: Duration,
-    ) -> Self {
+    fn new(init: SetupSessionInit) -> Self {
         Self {
-            attempt,
-            owner,
-            budget_id,
+            attempt: init.attempt,
+            owner: init.owner,
+            budget_id: init.budget_id,
+            name: init.name,
+            account_items: init.account_items,
+            expected_id: init.expected_id,
+            selected: Mutex::new(BTreeSet::new()),
             created: Instant::now(),
-            ttl,
+            ttl: init.ttl,
             closed: Arc::new(AtomicBool::new(false)),
             connecting: AtomicBool::new(false),
-            token: Mutex::new(SecretText(token)),
+            token: Mutex::new(SecretText(init.token)),
             state: Mutex::new(SetupEstimateState {
                 next_job_id: 0,
                 current_job_id: 0,
@@ -204,6 +282,60 @@ impl SetupSession {
                 estimate: EstimateJob::Idle,
             }),
         }
+    }
+
+    fn set_selected(&self, selected: &BTreeSet<String>) {
+        if let Ok(mut guard) = self.selected.lock() {
+            *guard = selected.clone();
+        }
+    }
+
+    fn pending_setup_json(&self) -> Result<Option<Value>> {
+        if !self.is_live() {
+            return Ok(None);
+        }
+        let st = self.state.lock().map_err(|_| Error::Storage)?;
+        let selected: Vec<String> = self
+            .selected
+            .lock()
+            .map_err(|_| Error::Storage)?
+            .iter()
+            .cloned()
+            .collect();
+        let mut obj = match &st.estimate {
+            EstimateJob::Idle => json!({
+                "state": "idle",
+                "job_id": st.current_job_id,
+            }),
+            EstimateJob::Running(progress) => json!({
+                "state": "running",
+                "job_id": st.current_job_id,
+                "progress": progress,
+            }),
+            EstimateJob::Ready { summary, .. } => json!({
+                "state": "ready",
+                "job_id": st.current_job_id,
+                "estimate": summary,
+            }),
+            EstimateJob::Failed(err) => json!({
+                "state": "failed",
+                "job_id": st.current_job_id,
+                "reason_code": err.code(),
+            }),
+            EstimateJob::Cancelled => json!({
+                "state": "cancelled",
+                "job_id": st.current_job_id,
+            }),
+        };
+        if let Some(map) = obj.as_object_mut() {
+            map.insert("attempt".into(), json!(self.attempt));
+            map.insert("id".into(), json!(self.budget_id));
+            map.insert("name".into(), json!(self.name));
+            map.insert("account_items".into(), self.account_items.clone());
+            map.insert("expected_id".into(), json!(self.expected_id));
+            map.insert("selected".into(), json!(selected));
+        }
+        Ok(Some(obj))
     }
 
     fn is_live(&self) -> bool {
@@ -414,10 +546,12 @@ impl Service {
     }
 
     fn with_backend(root: PathBuf, backend: Arc<dyn Backend>, ttl: Duration) -> Self {
+        let setup: SetupSlot = Arc::new(Mutex::new(None));
+        register_slot(&root, &setup);
         Self {
             root,
             backend,
-            setup: Arc::new(Mutex::new(None)),
+            setup,
             active_syncs: Arc::new(Mutex::new(BTreeMap::new())),
             next_run_id: Arc::new(AtomicU64::new(1)),
             ttl,
@@ -450,7 +584,7 @@ impl Service {
         Ok(Arc::clone(session))
     }
 
-    fn enriched_status(&self) -> std::result::Result<Value, ApiError> {
+    fn enriched_status(&self, owner: &Option<String>) -> std::result::Result<Value, ApiError> {
         let mut data = self.backend.status(&self.root)?;
         let active_snapshot: BTreeMap<i64, Option<SyncProgress>> = {
             let guard = self.active_syncs.lock().unwrap_or_else(|e| e.into_inner());
@@ -480,6 +614,29 @@ impl Service {
                     b["progress"] = Value::Null;
                 }
             }
+        }
+        let (matching, expired) = {
+            let mut slot = self.setup.lock().map_err(|_| Error::Storage)?;
+            if let Some(session) = slot.as_ref() {
+                if !session.is_live() {
+                    (None, slot.take())
+                } else if &session.owner == owner {
+                    (Some(Arc::clone(session)), None)
+                } else {
+                    (None, None)
+                }
+            } else {
+                (None, None)
+            }
+        };
+        if let Some(old) = expired {
+            old.close();
+        }
+        if let Some(session) = matching
+            && let Some(pending) = session.pending_setup_json()?
+            && let Some(obj) = data.as_object_mut()
+        {
+            obj.insert("pending_setup".into(), pending);
         }
         Ok(data)
     }
@@ -544,7 +701,7 @@ impl Service {
     fn act(&self, owner: Option<String>, r: Request) -> std::result::Result<Value, ApiError> {
         let id = || r.id.ok_or(ApiError::Domain(Error::Selection));
         match r.action.as_str() {
-            "status" => self.enriched_status(),
+            "status" => self.enriched_status(&owner),
             "preview" => {
                 let token = r.token.as_deref().unwrap_or_default().trim();
                 let mut data = self.backend.preview(token)?;
@@ -554,14 +711,19 @@ impl Service {
                 {
                     return Err(Error::Changed.into());
                 }
+                let name = data["name"].as_str().unwrap_or_default().to_owned();
+                let account_items = preview_account_items(&data);
                 let attempt = random_token(24).map_err(|_| Error::Storage)?;
-                let session = Arc::new(SetupSession::new(
-                    attempt.clone(),
+                let session = Arc::new(SetupSession::new(SetupSessionInit {
+                    attempt: attempt.clone(),
                     owner,
                     budget_id,
-                    token.to_owned(),
-                    self.ttl,
-                ));
+                    name,
+                    account_items,
+                    expected_id: r.expected_id,
+                    token: token.to_owned(),
+                    ttl: self.ttl,
+                }));
                 let previous = {
                     let mut slot = self.setup.lock().map_err(|_| Error::Storage)?;
                     if slot
@@ -585,6 +747,7 @@ impl Service {
                 if r.selected.is_empty() {
                     return Err(Error::Selection.into());
                 }
+                session.set_selected(&r.selected);
                 let (job_id, job_stop, secret) = session.start_job()?;
                 let attempt_id = session.attempt.clone();
                 let budget_id = session.budget_id;
@@ -683,7 +846,7 @@ impl Service {
                 session.close();
                 // Generation was bumped by connect(), fencing any prior worker; replace its slot and wait for lock handoff.
                 self.spawn_sync(budget_id, staged, true)?;
-                self.enriched_status()
+                self.enriched_status(&owner)
             }
             "sync" => {
                 let target_id = id()?;
@@ -697,11 +860,11 @@ impl Service {
                     return Err(Error::Selection.into());
                 }
                 self.spawn_sync(target_id, None, false)?;
-                self.enriched_status()
+                self.enriched_status(&owner)
             }
             "pause" | "resume" | "disconnect" => {
                 self.backend.configure(&self.root, id()?, &r.action)?;
-                self.enriched_status()
+                self.enriched_status(&owner)
             }
             _ => Err(Error::Selection.into()),
         }
@@ -784,7 +947,11 @@ pub fn catalog_summary(root: &Path) -> (CatalogSyncState, Option<String>, bool) 
     let Ok(status) = lm::status(root) else {
         return (CatalogSyncState::Attention, Some("storage".into()), true);
     };
-    catalog_summary_from_value(&status)
+    let (state, attention, needs) = catalog_summary_from_value(&status);
+    if state != CatalogSyncState::Attention && has_live_setup(root) {
+        return (CatalogSyncState::SettingUp, None, false);
+    }
+    (state, attention, needs)
 }
 
 fn catalog_summary_from_value(status: &Value) -> (CatalogSyncState, Option<String>, bool) {
@@ -1385,12 +1552,136 @@ mod tests {
         );
 
         // Closed SetupSession returns Expired on borrow_token instead of an empty token string.
-        let closed_session =
-            SetupSession::new("a".into(), None, 42, "valid-token".into(), SETUP_TTL);
+        let closed_session = SetupSession::new(SetupSessionInit {
+            attempt: "a".into(),
+            owner: None,
+            budget_id: 42,
+            name: "Budget".into(),
+            account_items: json!([]),
+            expected_id: None,
+            token: "valid-token".into(),
+            ttl: SETUP_TTL,
+        });
         closed_session.close();
         assert!(matches!(
             closed_session.borrow_token(),
             Err(ApiError::Expired)
         ));
+    }
+
+    #[tokio::test]
+    async fn pending_setup_is_secret_free_owner_scoped_survives_to_review_and_sets_catalog_setting_up()
+     {
+        let temp = tempfile::tempdir().unwrap();
+        let backend = Arc::new(MockBackend::new());
+        let service = Service::with_backend(temp.path().to_owned(), backend, SETUP_TTL);
+        let router = routes_with_service(service);
+
+        let owner_a = AccessBasis::Localhost;
+        let owner_b = AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid: format!("sha256:{}", "b".repeat(64))
+                .as_str()
+                .try_into()
+                .unwrap(),
+            leaf_spki: vec![],
+        };
+
+        let (st, prev) = call_json(
+            &router,
+            owner_a.clone(),
+            "POST",
+            Some(json!({"action": "preview", "token": "valid-token"})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        let attempt = prev["attempt"].as_str().unwrap().to_owned();
+
+        // Zero credential files written before connect; catalog surfaces SettingUp.
+        assert!(!temp.path().join("config").exists());
+        assert_eq!(
+            catalog_summary(temp.path()),
+            (CatalogSyncState::SettingUp, None, false)
+        );
+
+        // Owner A sees secret-free pending_setup; Owner B does not, cannot cancel, and gets 409 busy on preview.
+        let (st_a, body_a) = call_json(&router, owner_a.clone(), "GET", None).await;
+        assert_eq!(st_a, StatusCode::OK);
+        assert!(!body_a.to_string().contains("valid-token"));
+        assert_eq!(body_a["pending_setup"]["attempt"], attempt);
+        assert_eq!(body_a["pending_setup"]["state"], "idle");
+        assert!(body_a["pending_setup"]["account_items"].is_array());
+
+        let (st_b, body_b) = call_json(&router, owner_b.clone(), "GET", None).await;
+        assert_eq!(st_b, StatusCode::OK);
+        assert!(body_b.get("pending_setup").is_none());
+
+        let (st_b_cancel, _) = call_json(
+            &router,
+            owner_b.clone(),
+            "POST",
+            Some(json!({"action": "setup_cancel", "attempt": attempt})),
+        )
+        .await;
+        assert_eq!(st_b_cancel, StatusCode::GONE);
+
+        let (st_b_prev, _) = call_json(
+            &router,
+            owner_b,
+            "POST",
+            Some(json!({"action": "preview", "token": "valid-token"})),
+        )
+        .await;
+        assert_eq!(st_b_prev, StatusCode::CONFLICT);
+
+        // Owner A starting estimate updates pending_setup.selected and reaches state=ready.
+        let (st_est, _) = call_json(
+            &router,
+            owner_a.clone(),
+            "POST",
+            Some(json!({"action": "estimate_start", "attempt": attempt, "selected": ["synced.1"]})),
+        )
+        .await;
+        assert_eq!(st_est, StatusCode::OK);
+        let mut ready_body = Value::Null;
+        for _ in 0..50 {
+            let (_, polled) = call_json(&router, owner_a.clone(), "GET", None).await;
+            if polled["pending_setup"]["state"] == "ready" {
+                ready_body = polled;
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        assert_eq!(ready_body["pending_setup"]["state"], "ready");
+        assert_eq!(ready_body["pending_setup"]["selected"], json!(["synced.1"]));
+        assert!(!ready_body.to_string().contains("valid-token"));
+
+        // Owner A re-preview replaces their own attempt cleanly without 409 self-lockout.
+        let (st_replace, prev2) = call_json(
+            &router,
+            owner_a.clone(),
+            "POST",
+            Some(json!({"action": "preview", "token": "valid-token"})),
+        )
+        .await;
+        assert_eq!(st_replace, StatusCode::OK);
+        let attempt2 = prev2["attempt"].as_str().unwrap().to_owned();
+        assert_ne!(attempt2, attempt);
+
+        // Explicit setup_cancel clears pending_setup and restores catalog to Available.
+        let (st_cancel, _) = call_json(
+            &router,
+            owner_a.clone(),
+            "POST",
+            Some(json!({"action": "setup_cancel", "attempt": attempt2})),
+        )
+        .await;
+        assert_eq!(st_cancel, StatusCode::OK);
+        let (_, after) = call_json(&router, owner_a, "GET", None).await;
+        assert!(after.get("pending_setup").is_none());
+        assert_eq!(
+            catalog_summary(temp.path()),
+            (CatalogSyncState::Available, None, false)
+        );
     }
 }
