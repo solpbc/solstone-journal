@@ -342,6 +342,15 @@ fn feed_segment_files(
             hasher.update(&bytes);
             hasher.update([0xff]);
         }
+        // A sync rewrites this between equal-length values ("mixed" <-> "timed"),
+        // which stat alone misses when it lands inside one timestamp tick.
+        if fname == "transaction_timing.json"
+            && let Ok(bytes) = solstone_core_journal_io::read_regular_file_capped(&fpath, 1024)
+        {
+            hasher.update(b"txn-timing:");
+            hasher.update(&bytes);
+            hasher.update([0xff]);
+        }
         if fname == "glow.json"
             && let Some(bytes) = read_prefix_bytes(&fpath, 16 * 1024)
             && let Some(id) = extract_json_string_field(&bytes, "id")
