@@ -2559,7 +2559,7 @@ journal.window.talent.pulse.gap.day = 已完成的单元缺少来源日
 
 journal.window.talent.pulse.gap.recent = 无法读取最近的实体：{ $error }
 
-journal.window.talent.pulse.gap.segment.id = 已完成的段缺少段 id
+journal.window.talent.pulse.gap.segment.id = 已完成的段缺少段 ID
 
 journal.window.talent.pulse.gap.segment.missing = 找不到已完成的段 { $segment }
 
@@ -3343,7 +3343,7 @@ journal.window.thinking.keys.model.failed.by.reason = { $reason ->
     *[other] 你的密钥可用，但 { $model_name } 没有应答：无法检查 { $provider_name }。
 }
 
-journal.window.thinking.keys.model.provider.instructions = 严格按照 { $provider_name } 列出的写法输入模型 id。你的 journal 会在保存前用 { $provider_name } 检查它，你可以随时更改。
+journal.window.thinking.keys.model.provider.instructions = 严格按照 { $provider_name } 列出的写法输入模型 ID。你的 journal 会在保存前用 { $provider_name } 检查它，你可以随时更改。
 
 journal.window.thinking.keys.model.restored = 已记住 { $model_name }。confidential processing 保持开启。
 
@@ -3475,7 +3475,7 @@ journal.window.thinking.local.standby.deferred.verdict = 正在等待闲时
 
 journal.window.thinking.local.standby.idle.pill = 待命
 
-journal.window.thinking.local.standby.idle.reason = 本机模型在赶上进度后释放了内存。有新工作时会自动加载。
+journal.window.thinking.local.standby.idle.reason = 本机模型处理完现有工作后释放了内存。有新工作时会自动加载。
 
 journal.window.thinking.local.standby.idle.verdict = 空闲时已从内存中卸载
 
@@ -3542,7 +3542,7 @@ journal.window.thinking.pace.none.finished.hours = { $hours_quantity ->
 journal.window.thinking.pace.period.none.finished = { $period }：没有完成思考
 
 journal.window.thinking.pace.thinking.hours = { $hours_quantity ->
-    *[other] 在通常的一小时思考中。过去 { $hours_count } 小时里，你的 journal 有 { $finished_quantity ->
+    *[other] 这是完成过思考的小时里的典型值。过去 { $hours_count } 小时里，你的 journal 有 { $finished_quantity ->
         *[other] { $finished_count }
 } 小时完成了思考。
 }
@@ -3725,7 +3725,7 @@ journal.window.thinking.section.heading.gpt = GPT
 
 journal.window.thinking.section.heading.local = 本机
 
-journal.window.thinking.section.heading.run.instructions = 运行说明
+journal.window.thinking.section.heading.run.instructions = 这次运行的指令
 
 journal.window.thinking.section.heading.runs = 运行
 
@@ -4025,7 +4025,7 @@ journal.window.thinking.visible.text.all.runs.for.this.day = 这一天的全部�
 
 journal.window.thinking.visible.text.busiest.hour = 最忙的一小时
 
-journal.window.thinking.visible.text.catching.up = 正在跟上
+journal.window.thinking.visible.text.catching.up = 补处理
 
 journal.window.thinking.visible.text.check.back.soon = 稍后再来看。
 
@@ -4099,7 +4099,7 @@ journal.window.thinking.visible.text.still.working = 仍在进行…
 
 journal.window.thinking.visible.text.stored.text = 已存文本
 
-journal.window.thinking.visible.text.thinking.hasn.t.caught.up.with = 思考还没有跟上这些日子：
+journal.window.thinking.visible.text.thinking.hasn.t.caught.up.with = 思考还有以下日子尚未补处理：
 
 journal.window.thinking.visible.text.this.run.doesn.t.have.a = 这次运行没有已保存的输出。
 

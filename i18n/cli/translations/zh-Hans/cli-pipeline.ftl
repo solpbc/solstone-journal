@@ -804,7 +804,7 @@ journal.cli.importer.audio.archive.changed = 音频存档在预览后已改变�
 
 journal.cli.importer.audio.archive.complete.line1 = 音频存档 { $operation }：{ $run_id }
 
-journal.cli.importer.audio.archive.complete.line2 = 已保存 { $parts }，在 { $tiles }中；{ $pending }待处理，{ $processed }已处理，{ $unavailable }不可用，{ $rejected }已拒绝
+journal.cli.importer.audio.archive.complete.line2 = 已在 { $tiles }中保存 { $parts }；{ $pending } 个待处理，{ $processed } 个已处理，{ $unavailable } 个不可用，{ $rejected } 个已拒绝
 
 journal.cli.importer.audio.archive.dry.run.resume = 用 --audio-archive-status 查看一次已准入的运行
 
@@ -1138,7 +1138,7 @@ journal.cli.importer.facebook.chatpicturesadded = 随聊天一起导入的照片
 
 journal.cli.importer.facebook.chatpicturesheld = 因照片或其消息以前已导入而未添加的聊天照片：{ $value }
 
-journal.cli.importer.facebook.chatpicturesleft = 因日志无法确定属于哪个聊天或哪条消息而略过的聊天照片：{ $value }
+journal.cli.importer.facebook.chatpicturesleft = 因你的 journal 无法确定属于哪个聊天或哪条消息而略过的聊天照片：{ $value }
 
 journal.cli.importer.facebook.chatpicturesover = 因聊天中任意五分钟内最多只能导入 20 张而略过的照片：{ $value }
 
@@ -1224,7 +1224,7 @@ journal.cli.importer.facebook.picturesmissing = 因不在此 ZIP 中而略过的
 
 journal.cli.importer.facebook.picturesnone = 不导入
 
-journal.cli.importer.facebook.picturesnoroom = 运行日志的电脑没有足够的可用空间来存放这些照片。请腾出一些空间，或不导入照片。
+journal.cli.importer.facebook.picturesnoroom = 运行你的 journal 的电脑没有足够的可用空间来存放这些照片。腾出一些空间，或不导入照片。
 
 journal.cli.importer.facebook.picturesonposts = 导入你帖子中照片的小尺寸副本
 
@@ -1746,7 +1746,7 @@ journal.cli.importer.registry.archive.error.and.record.failed = { $source } 导�
 
 journal.cli.importer.registry.archive.missing.facts = { $source } 导入失败：缺少导入尝试 { $attempt } 的记录数据
 
-journal.cli.importer.registry.archive.missing.provenance = { $source } 导入失败：缺少尝试的出处 { $attempt }
+journal.cli.importer.registry.archive.missing.provenance = { $source } 导入失败：缺少导入尝试 { $attempt } 的出处
 
 journal.cli.importer.registry.archive.record.attempt.failed = { $source } 导入失败：写入尝试记录失败：{ $error }
 
@@ -2048,9 +2048,9 @@ journal.cli.setup.identity.path.outside = PATH 解析到了 V2 安装之外
 
 journal.cli.setup.identity.prepared.uninstall = 已准备的身份无法卸载
 
-journal.cli.setup.identity.provider.app.dir = 安装提供商的基准目录 没有应用程序目录
+journal.cli.setup.identity.provider.app.dir = 安装提供商的基准目录没有应用程序目录
 
-journal.cli.setup.identity.provider.parent = 安装提供商的基准目录 没有父目录
+journal.cli.setup.identity.provider.parent = 安装提供商的基准目录没有父目录
 
 journal.cli.setup.identity.record.stage.malformed = 记录阶段格式错误
 
@@ -2084,7 +2084,7 @@ journal.cli.setup.narrate.close.skip.service.unix = 你的 journal 开始运行�
 
 journal.cli.setup.narrate.close.skip.service.url = 你的 journal 开始运行后，在 { $url } 打开它
 
-journal.cli.setup.narrate.complete.counts = { $total } 个步骤中已完成 { $skipped } 个；已运行 { $ran }
+journal.cli.setup.narrate.complete.counts = { $total } 个步骤中已完成 { $skipped } 个；已运行 { $ran } 个
 
 journal.cli.setup.narrate.complete.installed = solstone 已安装。
 

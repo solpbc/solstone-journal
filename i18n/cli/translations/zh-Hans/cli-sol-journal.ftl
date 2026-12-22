@@ -20,9 +20,9 @@ journal.cli.journal.archive.encode.write = 归档写入：{ $detail }
 
 journal.cli.journal.archive.encode.writer = 无效的归档写入程序：{ $reason }
 
-journal.cli.journal.archive.export.help = Usage: { $syntax }{ $line_break }{ $line_break }为你的 journal 创建一个 { $token_zip }，包括设置和凭据。{ $line_break }处理日志、可重建的索引和缓存、锁和临时文件已排除。{ $line_break }使用日期筛选时，只包括所选日期。
+journal.cli.journal.archive.export.help = 用法：{ $syntax }{ $line_break }{ $line_break }为你的 journal 创建一个 { $token_zip }，包括设置和凭据。{ $line_break }处理日志、可重建的索引和缓存、锁和临时文件已排除。{ $line_break }使用日期筛选时，只包括所选日期。
 
-journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ $line_break }将你的 journal 导出为可移用的 { $token_zip }，包括设置和凭据。{ $line_break }处理日志、可重建的搜索索引、缓存、锁文件和临时文件已排除。{ $line_break }使用 { $flag_without_processed_media } 时，已处理的音频和视频（包括导入的音频）已排除，而转写、摘要、照片、非媒体导入、留着的导入原始文件，以及未处理或失败的媒体仍包括在内。{ $line_break }使用日期筛选时，只包括所选日期（不包括设置、凭据、实体、分面或导入）。
+journal.cli.journal.archive.export.help.v2 = 用法：{ $syntax }{ $line_break }{ $line_break }将你的 journal 导出为可迁移的 { $token_zip }，包括设置和凭据。{ $line_break }处理日志、可重建的搜索索引、缓存、锁文件和临时文件已排除。{ $line_break }使用 { $flag_without_processed_media } 时，已处理的音频和视频（包括导入的音频）已排除，而转写、摘要、照片、非媒体导入、留着的导入原始文件，以及未处理或失败的媒体仍包括在内。{ $line_break }使用日期筛选时，只包括所选日期（不包括设置、凭据、实体、分面或导入）。
 
 journal.cli.journal.archive.exports.unsafe = 不安全的导出目录：{ $path }
 
@@ -204,9 +204,9 @@ journal.cli.journal.archive.import.undo.unlink = 移除 { $relative }：{ $detai
 
 journal.cli.journal.archive.import.unimplemented = import-sources: 未实现：{ $module }
 
-journal.cli.journal.archive.import.unsafe.extraction = 解压期间不安全的归档条目：{ $entry }: { $detail }
+journal.cli.journal.archive.import.unsafe.extraction = 解压期间不安全的归档条目：{ $entry }：{ $detail }
 
-journal.cli.journal.archive.import.unsafe.validation = 校验期间不安全的归档条目：{ $entry }: { $detail }
+journal.cli.journal.archive.import.unsafe.validation = 校验期间不安全的归档条目：{ $entry }：{ $detail }
 
 journal.cli.journal.archive.incomplete = { $committed } 已提交，{ $skipped } 已跳过，{ $failed } 失败
 
@@ -258,7 +258,7 @@ journal.cli.journal.archive.output.parent = 归档输出路径没有父目录
 
 journal.cli.journal.archive.output.tree = 输出在已导出的 { $family } 树内
 
-journal.cli.journal.archive.preview = 归档合并（天：{ $days }）: 0 已提交，{ $skipped } 已跳过，0 失败。
+journal.cli.journal.archive.preview = 归档合并（天：{ $days }）：0 已提交，{ $skipped } 已跳过，0 失败。
 
 journal.cli.journal.archive.publish.cleanup = 清理归档临时文件：{ $detail }
 
@@ -627,7 +627,7 @@ journal.cli.journal.facet.doctor.registration.failed = 已注册 { $slug }，但
 journal.cli.journal.facet.doctor.repair.failed = 无法修复退役的分面名称：{ $error }
 
 journal.cli.journal.facet.doctor.repaired.count = { $repaired ->
-   *[other] { $repaired } 个无主分面已修复。搜索索引正在补齐。
+   *[other] { $repaired } 个无主分面已修复。搜索索引正在补录。
     }
 
 journal.cli.journal.facet.doctor.repaired.heading = 已修复的无主分面：
@@ -656,7 +656,7 @@ journal.cli.journal.facet.doctor.retired.unreadable = 无法读取 { $retired_pa
 
 journal.cli.journal.facet.doctor.search.failed = 搜索更新无法排队：{ $error }
 
-journal.cli.journal.facet.doctor.search.queued = 搜索索引正在补齐分面更改。
+journal.cli.journal.facet.doctor.search.queued = 搜索索引正在补录分面更改。
 
 journal.cli.journal.facet.doctor.search.skipped = 搜索未更新，因为 { $retired_path } 还不能用。
 
@@ -818,7 +818,7 @@ journal.cli.journal.facet.record.link.invalid = 分面实体关联不是对象�
 
 journal.cli.journal.facet.record.malformed.activity = 无法读取 { $path } 第 { $line } 行的活动定义：{ $reason }
 
-journal.cli.journal.facet.record.malformed.observation = 观测值格式错误 { $source } 第 { $line } 行：{ $reason }
+journal.cli.journal.facet.record.malformed.observation = { $source } 第 { $line } 行的观测值格式错误：{ $reason }
 
 journal.cli.journal.facet.record.marker.invalid = 分面实体关联修复完成记号为空或格式错误：{ $path }
 
@@ -852,13 +852,13 @@ journal.cli.journal.facet.record.source.snapshot = 已取得的快照
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } 需要 { $name_argument }，然后还要 { $into_facet } 或 { $deleted_flag }
 
-journal.cli.journal.facet.retire.deleted = 已将 '{ $name }' 记录为已删除。搜索索引正在补齐。
+journal.cli.journal.facet.retire.deleted = 已将 '{ $name }' 记录为已删除。搜索索引正在补录。
 
 journal.cli.journal.facet.retire.encoding = 名称必须是 { $encoding }
 
 journal.cli.journal.facet.retire.folder = '{ $name }' 是这个 journal 里的文件夹；只有已不存在的名称才能退役
 
-journal.cli.journal.facet.retire.merged = 已将 '{ $name }' 记录为已合并到 '{ $target }'。搜索索引正在补齐。
+journal.cli.journal.facet.retire.merged = 已将 '{ $name }' 记录为已合并到 '{ $target }'。搜索索引正在补录。
 
 journal.cli.journal.facet.retire.name = '{ $name }' 不是分面名称
 
@@ -1078,7 +1078,7 @@ journal.cli.journal.indexer.classification.absent = 分类：数据库不存在
 
 journal.cli.journal.indexer.classification.complete = 分类：已完成（已处理 { $processed }、未分类 { $unclassified }）
 
-journal.cli.journal.indexer.classification.incomplete = 分类：游标 '{ $cursor }' 处的附属文件不完整（运行 '{ $repair }'）
+journal.cli.journal.indexer.classification.incomplete = 分类：游标 '{ $cursor }' 处的配套文件不完整（运行 '{ $repair }'）
 
 journal.cli.journal.indexer.classification.mismatch = 分类：游标 '{ $cursor }' 处覆盖不一致（已处理 { $processed }、剩余 { $remaining }、缺少 { $missing }、未分类 { $unclassified }）
 
@@ -1096,7 +1096,7 @@ journal.cli.journal.indexer.classification.unready = 分类：游标 '{ $cursor 
 
 journal.cli.journal.indexer.database.absent = 索引：不存在
 
-journal.cli.journal.indexer.database.files = 文件：磁盘上 { $discovered }、已索引 { $indexed }、最新 { $current }、已过时 { $stale }、缺少 { $missing }、失败 { $failed }、无主 { $orphaned }、{ $retained } 保留到完整重新扫描、{ $ineligible_rows } 已不可索引但仍在搜索中、无法读取 { $unreadable }、不可索引 { $ineligible }
+journal.cli.journal.indexer.database.files = 文件：磁盘上 { $discovered }、已索引 { $indexed }、最新 { $current }、已过时 { $stale }、缺少 { $missing }、失败 { $failed }、无主 { $orphaned }、保留到完整重新扫描 { $retained }、已不可索引但仍在搜索中 { $ineligible_rows }、无法读取 { $unreadable }、不可索引 { $ineligible }
 
 journal.cli.journal.indexer.database.present = 索引：存在
 
@@ -1115,8 +1115,8 @@ journal.cli.journal.indexer.discovery.relative = 发现的路径不是有效的 
 journal.cli.journal.indexer.discovery.root = glob 根目录不是有效的 { $encoding }：{ $path }
 
 journal.cli.journal.indexer.drain.result = { $processed ->
-   *[other] 已应用 { $processed } 项搜索更新；{ $failed } 失败；{ $remaining } { $remaining ->
-       *[other] 仍在队列中。
+   *[other] 已应用 { $processed } 项搜索更新；{ $failed } 项失败；{ $remaining } { $remaining ->
+       *[other] 项仍在队列中。
     }
     }
 
@@ -1206,7 +1206,7 @@ journal.cli.journal.indexer.generation.locked = 索引代号：{ $generation }�
 
 journal.cli.journal.indexer.generation.writable = 索引代号：{ $generation }（此版本最多读到 { $known }；可写：是）
 
-journal.cli.journal.indexer.help.drain = Usage: { $syntax }{ $line_break }应用已排队的搜索更新。{ $force_flag } 包含延迟的重试。{ $line_break }{ $budget_seconds_flag } 在 N 秒后停止处理队列。剩余不足 300 秒时，整个 journal 的更新不会开始，并留在队列中。
+journal.cli.journal.indexer.help.drain = 用法：{ $syntax }{ $line_break }应用已排队的搜索更新。{ $force_flag } 包含延迟的重试。{ $line_break }{ $budget_seconds_flag } 在 N 秒后停止处理队列。剩余不足 300 秒时，整个 journal 的更新不会开始，并留在队列中。
 
 journal.cli.journal.indexer.help.main = 用法：{ $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
@@ -1276,7 +1276,7 @@ journal.cli.journal.indexer.progress.stalled = 分类：在 { $path } 已停滞
 
 journal.cli.journal.indexer.progress.unknown = 分类：在未知路径已停滞
 
-journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+journal.cli.journal.indexer.query.absent = journal 索引不存在：{ $path }
 
 journal.cli.journal.indexer.query.column.agent = 智能体
 
@@ -1308,7 +1308,7 @@ journal.cli.journal.indexer.query.showing = { $total ->
 
 journal.cli.journal.indexer.query.total =
     { $total ->
-       *[other] Total: { $total } chunks
+   *[other] 总计：{ $total } 个数据块
     }
 
 journal.cli.journal.indexer.query.unreadable = journal 索引无法读取（{ $path }）：{ $detail }

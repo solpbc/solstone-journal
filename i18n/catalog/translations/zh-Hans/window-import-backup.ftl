@@ -4389,7 +4389,7 @@ journal.window.stored.event.rrule.month.sep = 9月
 
 journal.window.stored.event.rrule.monthly = 每月
 
-journal.window.stored.event.rrule.on.days = { $base }，在 { $days }
+journal.window.stored.event.rrule.on.days = { $base }，在{ $days }
 
 journal.window.stored.event.rrule.on.monthday = { $base }，在 { $days } 日
 

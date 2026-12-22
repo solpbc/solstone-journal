@@ -98,7 +98,7 @@ journal.cli.sol.skills.file.utf = { $skill_file } చెల్లుబాటు
 
 journal.cli.sol.skills.home.absolute = హోమ్ సంపూర్ణ పాత్ అయి ఉండాలి
 
-journal.cli.sol.skills.home.missing = { $solstone }: స్థానిక skill‌లు హోమ్ అందుబాటులో లేదు. { $home } ను మీ హోమ్ డైరెక్టరీకి పెట్టండి.
+journal.cli.sol.skills.home.missing = { $solstone }: స్థానిక skill‌ల హోమ్ డైరెక్టరీ అందుబాటులో లేదు. { $home } విలువను మీ హోమ్ డైరెక్టరీగా సెట్ చేయండి.
 
 journal.cli.sol.skills.identity.census = జర్నల్‌ల జాబితాను చదవలేకపోయింది: { $detail }
 
@@ -164,7 +164,7 @@ journal.cli.sol.skills.path.overlap = పాత్ { $path } రక్షిత 
 
 journal.cli.sol.skills.path.resolved.overlap = రిజల్వ్ చేసిన పై డైరెక్టరీ పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
 
-journal.cli.sol.skills.payload.failed = { $solstone }: స్థానిక skill‌లు పేలోడ్ రూట్ అందుబాటులో లేదు: { $detail }. { $solstone }, { $core } రెండింటినీ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.skills.payload.failed = { $solstone }: స్థానిక skill‌ల పేలోడ్ రూట్ అందుబాటులో లేదు: { $detail }. { $solstone }, { $core } రెండింటినీ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.sol.skills.payload.project = లోపం: { $path } వద్ద ప్రాజెక్ట్ skill ఉండాలి
 
@@ -521,7 +521,7 @@ journal.cli.sol.update.receipt.user.malformed = ఆకృతి తప్పు 
 
 journal.cli.sol.update.report.available = అప్‌డేట్ అందుబాటులో ఉంది.
 
-journal.cli.sol.update.report.available.package.add = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు కోసం { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
+journal.cli.sol.update.report.available.package.add = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌ల కోసం { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
 
 journal.cli.sol.update.report.available.package.configured = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. అప్‌డేట్‌లు మీ సిస్టమ్ అప్‌డేటర్ ద్వారా వస్తాయి.
 
@@ -2292,7 +2292,7 @@ journal.cli.sol.help.command.speakers.identify.undo = కమిట్ చేస�
 
 journal.cli.sol.help.command.speakers.keep.separate.list = మాట్లాడిన వారిని విడిగా ఉంచే నియమాల సారాంశాన్ని చూపండి.
 
-journal.cli.sol.help.command.speakers.link.import = దిగుమతులో పాల్గొన్న వారి పేరును ఉన్న ఎంటిటీపై ఇలా కూడా గా లింక్ చేయండి.
+journal.cli.sol.help.command.speakers.link.import = దిగుమతిలో పాల్గొన్న వారి పేరును ఉన్న ఎంటిటీకి "ఇలా కూడా" పేరుగా లింక్ చేయండి.
 
 journal.cli.sol.help.command.speakers.merge.names = మాట్లాడిన వారి పేరు రూపాంతరాన్ని క్యానానికల్ ఎంటిటీలోకి జత చేయండి.
 
@@ -2312,7 +2312,7 @@ journal.cli.sol.help.command.speakers.repair.resume = అంతరాయం క�
 
 journal.cli.sol.help.command.speakers.repair.status = మాట్లాడిన వారి బాగుచేయడం ఆపరేషన్ స్థితి చూపండి.
 
-journal.cli.sol.help.command.speakers.resolve.names = వాయిస్‌ప్రింట్ సారూప్యతతో మాట్లాడిన వారి పేరు రూపాంతరాలను రిజల్వ్ చేయండి.{ $line_break }{ $line_break }ఎంటిటీలన్నిటి మధ్య వాయిస్‌ప్రింట్ సెంట్రాయిడ్‌లను పోల్చుతుంది. కొసైన్{ $line_break }సారూప్యత > 0.90 ఉన్న జంటలు ఒకే వ్యక్తిగా ఫ్లాగ్ చేయబడతాయి. సందిగ్ధం లేని రూపాంతరాలు{ $line_break }(చిన్న పేరు పూర్తి పేరు మొదటి పదం) చిన్న పేరును క్యానానికల్ ఎంటిటీకి ‘ఇలా కూడా’ పేరుగా చేర్చడం ద్వారా{ $line_break }ఆటోమేటిక్‌గా జత అవుతాయి.
+journal.cli.sol.help.command.speakers.resolve.names = వాయిస్‌ప్రింట్ సారూప్యతతో మాట్లాడిన వారి పేరు రూపాంతరాలను రిజల్వ్ చేయండి.{ $line_break }{ $line_break }ఎంటిటీలన్నిటి మధ్య వాయిస్‌ప్రింట్ సెంట్రాయిడ్‌లను పోల్చుతుంది. కొసైన్{ $line_break }సారూప్యత > 0.90 ఉన్న జంటలు ఒకే వ్యక్తిగా ఫ్లాగ్ చేయబడతాయి. సందిగ్ధం లేని రూపాంతరాలు{ $line_break }(చిన్న పేరు పూర్తి పేరు మొదటి పదం) చిన్న పేరును క్యానానికల్ ఎంటిటీకి "ఇలా కూడా" పేరుగా చేర్చడం ద్వారా{ $line_break }ఆటోమేటిక్‌గా జత అవుతాయి.
 
 journal.cli.sol.help.command.speakers.seed.from.imports = మాట్లాడిన వారి లేబుల్‌లు ఉన్న దిగుమతి సెగ్మెంట్‌ల నుంచి మొదటి వాయిస్‌ప్రింట్‌లను రూపొందించండి.{ $line_break }{ $line_break }దిగుమతి ప్రవాహాల్లో { $transcript_file }{ $line_break }(మాట్లాడిన వారి లేబుల్‌లతో), ఆడియో ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లను వెతుకుతుంది.{ $line_break }సమయాల ఆధారంగా ఎంబెడ్డింగ్‌లను మాట్లాడిన వారికి కేటాయించి, ఉన్న ఎంటిటీలతో సరిపోలుస్తుంది.{ $line_break }మీ గొంతు కలవకుండా తనిఖీ చేసి వాటిని వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
 
@@ -3043,7 +3043,7 @@ journal.cli.sol.health.hours.total = { $space_2 }{ $hours_total }: { $value }
 
 journal.cli.sol.health.hours.with.capture = { $space_2 }{ $hours_with_capture }: { $value }
 
-journal.cli.sol.health.index = { $space_2 }search_index: { $state } (పాతబడింది { $stale }, లేదు { $missing }, అనాథ { $orphaned }, విఫలమైంది { $failed })
+journal.cli.sol.health.index = { $space_2 }search_index: { $state } (పాతబడినవి { $stale }, లేనివి { $missing }, అనాథ ఫైల్‌లు { $orphaned }, విఫలమైనవి { $failed })
 
 journal.cli.sol.health.index.activity.at = { $space_2 }{ $index_activity_at }: { $value }
 
@@ -3242,7 +3242,7 @@ journal.cli.sol.link.mark.confirm.cancel = పెయిరింగ్ రద్
 
 journal.cli.sol.link.mark.confirm.mismatch = పెయిర్ కాలేదు.{ $line_break }ఈ మార్క్ మీ జర్నల్ చూపే దానితో సరిపోదు అని మీరు చెప్పారు, కాబట్టి ఈ కంప్యూటర్ పెయిర్ కాలేదు. మీరు తప్పు లింక్ పేస్ట్ చేసి ఉండవచ్చు, లేదా ఏదో సరిగా లేదు. మీ జర్నల్ నుండి కొత్త పెయిరింగ్ లింక్ తీసుకుని { $solstone_link_join } మళ్ళీ రన్ చేయండి, లేదా { $support_solstone_app } కు ఈమెయిల్ చేయండి, మేము సహాయం చేస్తాం.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.terminal = { $solstone_link_confirm } ఇక్కడ మీ జర్నల్ మార్క్ గురించి మిమ్మల్ని అడగలేదు. దాన్ని టర్మినల్‌లో రన్ చేయండి, లేదా మార్క్‌లోని రెండు పదాలను { $mark_word_word } తో ఇవ్వండి.{ $line_break }
+journal.cli.sol.link.mark.confirm.terminal = { $solstone_link_confirm } ఇక్కడ మీ జర్నల్ మార్క్ గురించి మిమ్మల్ని అడగడం సాధ్యం కాదు. దాన్ని టర్మినల్‌లో రన్ చేయండి, లేదా మార్క్‌లోని రెండు పదాలను { $mark_word_word } తో ఇవ్వండి.{ $line_break }
 
 journal.cli.sol.link.mark.confirm.unavailable = ఈ కంప్యూటర్ జర్నల్ మార్క్‌ను తేల్చలేకపోయింది, కాబట్టి మీరు ఇచ్చిన పదాలు సరిపోల్చలేం. మీ జర్నల్ మార్క్‌ను మీరు నిర్ధారించే వరకు వేచి ఉంది. వేచి ఉన్నది ఏదీ, మీరు అలా చేసే వరకు మీ జర్నల్‌లోకి వెళ్ళదు. మీరే నిర్ణయించుకోవడానికి { $solstone_link_confirm } ను టర్మినల్‌లో రన్ చేయండి.{ $line_break }
 
@@ -3260,7 +3260,7 @@ journal.cli.sol.link.mark.prompt.identified = ఇంకో అడుగు: మ�
 
 journal.cli.sol.link.mark.prompt.unavailable = ఇంకో అడుగు: మీ జర్నల్ మార్క్‌ను సరిచూడండి.{ $line_break }{ $line_break }{ $space_2 }మీ జర్నల్ మార్క్: ఇప్పుడు అందుబాటులో లేదు{ $line_break }{ $line_break }ధృవీకరించలేకపోయింది.{ $line_break }ఈ కంప్యూటర్ మీ జర్నల్ మార్క్‌ను తేల్చలేకపోయింది, కాబట్టి పోల్చడానికి ఏమీ లేదు. లింక్ మీ జర్నల్ నుండి వచ్చిందని మీకు ఖచ్చితంగా తెలిస్తేనే { $continue }.{ $line_break }అయినా పెయిరింగ్ చేయడానికి { $continue } టైప్ చేయండి, లేదా ఆపడానికి { $cancel }:{ $line_break }
 
-journal.cli.sol.link.mark.terminal.required = { $solstone_link_join } ఇక్కడ మీ జర్నల్ మార్క్ గురించి మిమ్మల్ని అడగలేదు. దాన్ని టర్మినల్‌లో రన్ చేయండి, లేదా మార్క్‌లోని రెండు పదాలను { $mark_word_word } తో ఇవ్వండి.{ $line_break }
+journal.cli.sol.link.mark.terminal.required = { $solstone_link_join } ఇక్కడ మీ జర్నల్ మార్క్ గురించి మిమ్మల్ని అడగడం సాధ్యం కాదు. దాన్ని టర్మినల్‌లో రన్ చేయండి, లేదా మార్క్‌లోని రెండు పదాలను { $mark_word_word } తో ఇవ్వండి.{ $line_break }
 
 journal.cli.sol.link.mark.usage = మీ జర్నల్ మార్క్‌లోని రెండు పదాలు ఇవ్వండి, { $mark_bramble_quokka } లాగా.{ $line_break }
 
@@ -3530,7 +3530,7 @@ journal.cli.sol.speakers.build.from.tags.observed = కనబడింది: { 
 
 journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = మీ సెంట్రాయిడ్ ఇప్పటికే నిర్ధారించబడింది.
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = మాన్యువల్ ట్యాగ్‌లు నుండి మీ సెంట్రాయిడ్ నిర్ధారించబడింది (ప్రధానం: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = మాన్యువల్ ట్యాగ్‌ల నుండి మీ సెంట్రాయిడ్ నిర్ధారించబడింది (ప్రధానం: { $principal }, cluster_size: { $cluster_size })
 
 journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = మీ మాన్యువల్ ట్యాగ్‌లు సిద్ధంగా లేవు.
 
@@ -3675,7 +3675,7 @@ journal.cli.sol.speakers.propagate.errors = { $line_break }లోపాలు:
 
 journal.cli.sol.speakers.propagate.nothing.else.would.change = మరేమీ మారదు.
 
-journal.cli.sol.speakers.propagate.reverse.with.solstone.call.commit = వెనక్కి చేయడానికి: { $command } { $operation } { $old_speaker } { $new_speaker } { $option_commit }
+journal.cli.sol.speakers.propagate.reverse.with.solstone.call.commit = వెనక్కి తీసుకోవడానికి: { $command } { $operation } { $old_speaker } { $new_speaker } { $option_commit }
 
 journal.cli.sol.speakers.propagate.would.change.would.change.statements.in.segments = { $quantity ->
     [one] { $segment_count_quantity ->
@@ -3735,9 +3735,9 @@ journal.cli.sol.speakers.repair.stopped.advice.to.resume.solstone.call.speakers 
 
 journal.cli.sol.speakers.report.only = నివేదిక మాత్రమే — మార్పులను సేవ్ చేయడానికి { $option_commit } ఇవ్వండి.{ $line_break }
 
-journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }అయోమయం ({ $count }):
+journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }అస్పష్టంగా ఉన్నవి ({ $count }):
 
-journal.cli.sol.speakers.resolve.names.auto.merged = { $line_break }స్వయంగా జత అయినవి ({ $count }):
+journal.cli.sol.speakers.resolve.names.auto.merged = { $line_break }ఆటోమేటిక్‌గా జత అయినవి ({ $count }):
 
 journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = వాయిస్‌ప్రింట్‌లు ఉన్న ఎంటిటీలు: { $count }
 

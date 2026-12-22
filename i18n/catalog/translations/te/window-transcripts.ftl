@@ -122,7 +122,7 @@ journal.window.health.action.that.work.has.changed.since.this.list.was.checked =
 
 journal.window.health.action.that.work.is.no.longer.set.aside = ఆ పని ఇక పక్కన పెట్టబడలేదు
 
-journal.window.health.action.the.background.service.could.not.be.reached.the.safety = బ్యాక్‌గ్రౌండ్ సేవను చేరలేకపోయింది. భద్రతా నిలుపు ఇంకా ఉంది.
+journal.window.health.action.the.background.service.could.not.be.reached.the.safety = బ్యాక్‌గ్రౌండ్ సేవతో కనెక్ట్ కాలేదు. భద్రతా నిలుపు ఇంకా ఉంది.
 
 journal.window.health.action.the.retry.could.not.be.checked = మళ్ళీ ప్రయత్నాన్ని సరిచూడలేకపోయింది.
 
@@ -399,7 +399,7 @@ journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unav
 
 journal.window.health.glance.glance.ok.the.journal.s.live.services.and = జర్నల్ లైవ్ సేవలు, ప్రాసెసింగ్ పని చేస్తున్నాయి.
 
-journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = జర్నల్ సేవలను చేరలేకపోయింది. మీ జర్నల్ నడుస్తోందో సరిచూడండి.
+journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = జర్నల్ సేవలతో కనెక్ట్ కాలేదు. మీ జర్నల్ నడుస్తోందో సరిచూడండి.
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = వరుసలో ఉన్న పనుల స్థితి ప్రస్తుతం అందుబాటులో లేదు.
 
@@ -594,7 +594,7 @@ journal.window.health.integrity.finding.missing.original.title = అసలు �
 
 journal.window.health.integrity.finding.quarantined.ingest.body = ఆటోమేటిక్‌గా చోటు కేటాయించలేకపోవడంతో మీ జర్నల్ వచ్చిన ఈ ఫైల్‌ను పక్కన పెట్టింది. పరిశీలించడానికి కాపీని డౌన్‌లోడ్ చేయండి లేదా ట్రాష్‌కు తరలించండి.
 
-journal.window.health.integrity.finding.quarantined.ingest.confirm.body = ఇది { $file }ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
+journal.window.health.integrity.finding.quarantined.ingest.confirm.body = ఇది { $file } ఫైల్‌ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
 
 journal.window.health.integrity.finding.quarantined.ingest.confirm.title = పక్కన పెట్టిన ఫైల్‌ను ట్రాష్‌కు తరలించాలా?
 
@@ -606,7 +606,7 @@ journal.window.health.integrity.finding.quarantined.ingest.title = వచ్చ�
 
 journal.window.health.integrity.finding.quarantined.ingest.trash = ట్రాష్‌కు తరలించండి
 
-journal.window.health.integrity.finding.search.action.clear.removed = తీసివేసిన వెతుకులాట ఎంట్రీలను ఖాళీ చేయండి
+journal.window.health.integrity.finding.search.action.clear.removed = తీసివేసిన వెతుకులాట ఎంట్రీలను క్లియర్ చేయండి
 
 journal.window.health.integrity.finding.search.action.rebuild = వెతుకులాటను మళ్ళీ బిల్డ్ చేయండి
 
@@ -902,7 +902,7 @@ journal.window.health.logs.service.collapsed = { $line_quantity ->
             [one] { $errors } లోపం
            *[other] { $errors } లోపాలు
         })
-       *[other] ── { $service } ── ({ $lines } పంక్తి‌లు, ★ { $error_quantity ->
+       *[other] ── { $service } ── ({ $lines } పంక్తులు, ★ { $error_quantity ->
             [one] { $errors } లోపం
            *[other] { $errors } లోపాలు
         })

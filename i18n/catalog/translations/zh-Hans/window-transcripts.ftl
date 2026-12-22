@@ -3143,13 +3143,13 @@ journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = 
 
 journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in = 该导入在回收站里的另一个段也会一并被抹掉。
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = 其中包括来自 1 次导入的最后一些段，因此该次导入保留的文件和这次导入的历史记录也会一并被抹掉。
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = 其中包括来自 1 次导入的最后剩下的所有段，因此该次导入保留的文件和这次导入的历史记录也会一并被抹掉。
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = 其中包括来自 1 次导入的最后一些段，因此该次导入保留的文件和这次导入的历史记录也会一起移到回收站。
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = 其中包括来自 1 次导入的最后剩下的所有段，因此该次导入保留的文件和这次导入的历史记录也会一起移到回收站。
 
-journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the = 其中包括来自 1 次导入的最后一些段，因此这次导入的历史记录也会一并被抹掉。
+journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the = 其中包括来自 1 次导入的最后剩下的所有段，因此这次导入的历史记录也会一并被抹掉。
 
-journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2 = 其中包括来自 1 次导入的最后一些段，因此这次导入的历史记录也会一起移到回收站。
+journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2 = 其中包括来自 1 次导入的最后剩下的所有段，因此这次导入的历史记录也会一起移到回收站。
 
 journal.window.transcripts.consent.trash.copy.oneone.other.segment.from.that.import.in = 该导入在回收站里的另外一段也会一并被抹掉。
 
@@ -3206,19 +3206,19 @@ journal.window.transcripts.consent.trash.import.set.pending.count = { $waiting_s
 journal.window.transcripts.consent.trash.import.stay.named = 它来源的文件 { $import_name } 仍留在你的 journal 里，因为还有其他段来自它。要移除它，删除该导入。
 
 journal.window.transcripts.consent.trash.imports.set.erase.count = { $imports_quantity ->
-    *[other] 其中包括来自 { $imports } 次导入的最后一些段，因此这些导入保留的文件和这些导入的历史记录也会一并被抹掉。
+    *[other] 其中包括来自 { $imports } 次导入的最后剩下的所有段，因此这些导入保留的文件和这些导入的历史记录也会一并被抹掉。
 }
 
 journal.window.transcripts.consent.trash.imports.set.erase.without.files.count = { $imports_quantity ->
-    *[other] 其中包括来自 { $imports } 次导入的最后一些段，因此这些导入的历史记录也会一并被抹掉。
+    *[other] 其中包括来自 { $imports } 次导入的最后剩下的所有段，因此这些导入的历史记录也会一并被抹掉。
 }
 
 journal.window.transcripts.consent.trash.imports.set.move.count = { $imports_quantity ->
-    *[other] 其中包括来自 { $imports } 次导入的最后一些段，因此这些导入保留的文件和这些导入的历史记录也会一起移到回收站。
+    *[other] 其中包括来自 { $imports } 次导入的最后剩下的所有段，因此这些导入保留的文件和这些导入的历史记录也会一起移到回收站。
 }
 
 journal.window.transcripts.consent.trash.imports.set.move.without.files.count = { $imports_quantity ->
-    *[other] 其中包括来自 { $imports } 次导入的最后一些段，因此这些导入的历史记录也会一起移到回收站。
+    *[other] 其中包括来自 { $imports } 次导入的最后剩下的所有段，因此这些导入的历史记录也会一起移到回收站。
 }
 
 journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_segments_quantity ->
@@ -4406,11 +4406,11 @@ journal.window.transcripts.speech.wait.metered.body = 你的 journal 所在的�
 
 journal.window.transcripts.speech.wait.manual.heading = 正在等待{ $language }语音文件
 
-journal.window.transcripts.speech.wait.manual.body = 此 journal 已关闭自动下载语音包。请在转写设置中安装{ $language }，以转写这段录音。
+journal.window.transcripts.speech.wait.manual.body = 此 journal 已关闭自动下载语音包。在转写设置中安装{ $language }，以转写这段录音。
 
 journal.window.transcripts.speech.wait.suppressed.heading = 已为此 journal 关闭{ $language }语音文件
 
-journal.window.transcripts.speech.wait.suppressed.body = 此 journal 已移除或取消{ $language }。请在转写设置中安装它以转写这段录音，或在下方为这段录音选择其他语言。
+journal.window.transcripts.speech.wait.suppressed.body = 此 journal 已移除或取消{ $language }。在转写设置中安装它以转写这段录音，或在下方为这段录音选择其他语言。
 
 journal.window.transcripts.speech.wait.low.disk.heading = 你的 journal 所在的电脑空间不足
 

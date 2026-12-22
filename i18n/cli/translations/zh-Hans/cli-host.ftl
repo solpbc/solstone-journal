@@ -2863,7 +2863,7 @@ journal.cli.host.warm.row.development = GAP { $binary }: { $path } 在开发用�
 
 journal.cli.host.warm.row.executable = CANNOT LOAD { $binary }: 无法解析当前可执行文件：{ $error }
 
-journal.cli.host.warm.row.exit = RAN { $binary }: 返回的退出码 { $code }
+journal.cli.host.warm.row.exit = RAN { $binary }: 返回退出码 { $code }
 
 journal.cli.host.warm.row.library = CANNOT LOAD { $binary }: 共享库 { $library } 无法加载
 
@@ -2873,12 +2873,12 @@ journal.cli.host.warm.row.no.code = CANNOT LOAD { $binary }: 终止时没有退�
 
 journal.cli.host.warm.row.platform = NOT APPLICABLE { $binary }: 仅 Linux 的二进制文件不适用于此平台
 
-journal.cli.host.warm.row.signal = CANNOT LOAD { $binary }: 被信号终止 { $signal }
+journal.cli.host.warm.row.signal = CANNOT LOAD { $binary }: 被信号 { $signal } 终止
 
 journal.cli.host.warm.row.spawn = CANNOT LOAD { $binary }: 无法启动 { $path }：{ $error }
 
 journal.cli.host.warm.summary = { $quantity ->
-   *[other] 摘要：{ $ran } 已运行，{ $missing } 缺失，{ $cannot_load } 无法加载，{ $gaps } 个缺口，{ $not_applicable } 不适用。
+   *[other] 摘要：已运行 { $ran } 项，缺失 { $missing } 项，无法加载 { $cannot_load } 项，缺口 { $gaps } 项，不适用 { $not_applicable } 项。
 
 }
 
@@ -3322,7 +3322,7 @@ journal.cli.install.mlx.directory.unset = { $env } 未设置，或其指向的�
 
 journal.cli.install.mlx.entry.read = 读取条目失败：{ $error }
 
-journal.cli.install.mlx.file.digest = { $file } 的sha256 摘要不匹配：预期为 { $expected }，实际为 { $actual }
+journal.cli.install.mlx.file.digest = { $file } 的 sha256 摘要不匹配：预期为 { $expected }，实际为 { $actual }
 
 journal.cli.install.mlx.file.missing = 缺少必需的文件：{ $file }
 
@@ -3420,7 +3420,7 @@ journal.cli.install.runtime.unavailable = journal 应用不提供这个本机运
 
 journal.cli.install.speech.platform = { $os_name }/{ $arch } 不支持 { $program }
 
-journal.cli.install.staging.binary.parent = 二进制文件没有父目录目录
+journal.cli.install.staging.binary.parent = 二进制文件没有父目录
 
 journal.cli.install.staging.bundle.occupied = 套件目标已存在：{ $path }
 

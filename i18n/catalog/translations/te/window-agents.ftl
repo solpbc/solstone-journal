@@ -72,7 +72,7 @@ journal.window.agents.activity.reason.operation.conflict = ఈ ఐడితో �
 
 journal.window.agents.activity.reason.original.encoding = జ్ఞాపకం అసలు ప్రతిలో చెల్లని UTF-8 ఉంది
 
-journal.window.agents.activity.reason.original.unconfirmed = అసలు జ్ఞాపకాలను పంపే ముందు వాటిని మళ్ళీ నిర్ధారించలేకపోయింది
+journal.window.agents.activity.reason.original.unconfirmed = జ్ఞాపకం అసలు ప్రతులను పంపే ముందు వాటిని మళ్ళీ నిర్ధారించలేకపోయింది
 
 journal.window.agents.activity.reason.outside.permission = అభ్యర్థన ఈ కనెక్షన్ అనుమతికి బయట ఉంది
 
@@ -116,7 +116,7 @@ journal.window.agents.activity.reason.read.shared = పంచుకున్న 
 
 journal.window.agents.activity.reason.read.transcripts = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు చదివే అనుమతి లేదు
 
-journal.window.agents.activity.reason.read.womens.health = చక్రం, గర్భధారణ చదవడానికి ఈ కనెక్షన్‌కు అనుమతి లేదు
+journal.window.agents.activity.reason.read.womens.health = ఋతుచక్రం, గర్భధారణ చదవడానికి ఈ కనెక్షన్‌కు అనుమతి లేదు
 
 journal.window.agents.activity.reason.receipt.unconfirmed = జ్ఞాపకానికి సంబంధించిన రసీదు సిద్ధమైందో నిర్ధారించలేకపోయింది. అదే ఆపరేషన్‌ను మళ్ళీ ప్రయత్నించండి
 
@@ -199,9 +199,9 @@ journal.window.agents.button.label.done = పూర్తి
 
 journal.window.agents.button.label.keep.it.on = దీన్ని ఆన్‌లో ఉంచండి
 
-journal.window.agents.button.label.make.a.new.code = కొత్త కోడ్ చేయండి
+journal.window.agents.button.label.make.a.new.code = కొత్త కోడ్ తయారు చేయండి
 
-journal.window.agents.button.label.make.a.pairing.code = పెయిరింగ్ కోడ్ చేయండి
+journal.window.agents.button.label.make.a.pairing.code = పెయిరింగ్ కోడ్ తయారు చేయండి
 
 journal.window.agents.button.label.next = తర్వాత
 
@@ -239,7 +239,7 @@ journal.window.agents.button.label.turn.off = ఆఫ్ చేయండి
 
 journal.window.agents.button.label.turn.off.solstone.me = solstone.me ఆఫ్ చేయండి
 
-journal.window.agents.byo.dns.address.mismatch.detail = ఈ పేరు{ $slot1 }{ $resolved_addresses } వద్దకు చూపుతుంది. దీనికి ఒకే A రికార్డ్ ఉండాలి, మీ సర్వర్ కోసం{ $slot2 }{ $relay_address } వద్ద, మరే A లేదా AAAA రికార్డ్‌లు ఉండకూడదు. మీ DNS హోస్ట్ ఈ పేరుకు ప్రాక్సీ లేదా CDN ఇస్తే, దాన్ని ఆఫ్ చేయండి.
+journal.window.agents.byo.dns.address.mismatch.detail = ఈ పేరు{ $slot1 }{ $resolved_addresses } వద్దకు చూపుతుంది. దీనికి{ $slot2 }{ $relay_address } వద్ద ఉన్న మీ సర్వర్ కోసం ఒకే A రికార్డ్ ఉండాలి; మరే A లేదా AAAA రికార్డ్‌లు ఉండకూడదు. మీ DNS హోస్ట్ ఈ పేరుకు ప్రాక్సీ లేదా CDN ఇస్తే, దాన్ని ఆఫ్ చేయండి.
 
 journal.window.agents.byo.dns.address.nonpublic.also = ఈ పేరు { $addresses } వద్దకు కూడా చూపుతుంది, అది ఇంటర్నెట్‌లో లేదు. ఆ రికార్డ్ తీసివేయండి. అలాంటి పేరుకు Claude కనెక్ట్ కాదు.
 
@@ -249,7 +249,7 @@ journal.window.agents.byo.dns.address.nonpublic.only = ఈ పేరు { $addre
 
 journal.window.agents.byo.dns.address.nonpublic.only.unknown = ఈ పేరు ఒక చిరునామా వద్దకు చూపుతుంది, అది ఇంటర్నెట్‌లో లేదు. ఆ రికార్డ్ తీసివేయండి. అలాంటి పేరుకు Claude కనెక్ట్ కాదు.
 
-journal.window.agents.byo.dns.caa.applies.to.domain = { $slot1 }{ $domain }{ $slot2 }కు వర్తించే CAA రికార్డ్ ఇక్కడ చూపినదానితో సరిపోలడం లేదు. ఇక్కడ చూపిన రికార్డ్‌ను{ $slot3 }{ $domain }{ $slot4 }మీదే చేర్చండి, దాని పైన ఉన్న డొమైన్‌లో కాదు, మరియు{ $slot5 }{ $domain } వద్ద మరే CAA రికార్డ్‌ను తీసివేయండి. అది ఇప్పటికే ఉంటే, దాన్ని మళ్ళీ కాపీ చేయండి.
+journal.window.agents.byo.dns.caa.applies.to.domain = { $slot1 }{ $domain }{ $slot2 }డొమైన్‌కు వర్తించే CAA రికార్డ్ ఇక్కడ చూపినదానితో సరిపోలడం లేదు. ఇక్కడ చూపిన రికార్డ్‌ను దాని పైనున్న డొమైన్‌లో కాకుండా,{ $slot3 }{ $domain }{ $slot4 }వద్దనే చేర్చండి; అలాగే{ $slot5 }{ $domain } వద్ద ఉన్న ఏ ఇతర CAA రికార్డ్‌నైనా తీసివేయండి. అది ఇప్పటికే ఉంటే, దాన్ని మళ్ళీ కాపీ చేయండి.
 
 journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = CAA రికార్డ్ ఇంకా దొరకలేదు. DNS మార్పులు కొన్ని నిమిషాలు పట్టవచ్చు.
 
@@ -289,7 +289,7 @@ journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accep
 
 journal.window.agents.byo.relay.copy.relay.connecting.connecting.to.your.server = మీ సర్వర్‌కు కనెక్ట్ అవుతోంది…
 
-journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = మీ సర్వర్ మీ జర్నల్‌ను పోర్ట్ 443 వాడనివ్వలేదు. దానిపై మరేదో ఆ పోర్ట్ వాడుతూ ఉండవచ్చు, లేదా కమాండ్ ముగియకపోవచ్చు.
+journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = మీ సర్వర్ మీ జర్నల్‌ను పోర్ట్ 443 వాడనివ్వలేదు. దానిపై మరేదో ఆ పోర్ట్ వాడుతూ ఉండవచ్చు, లేదా కమాండ్ పూర్తి కాకపోయి ఉండవచ్చు.
 
 journal.window.agents.byo.relay.copy.relay.host.key.your.server.s.identity.changed.since = మీ జర్నల్ చివరిసారి కనెక్ట్ అయిన తర్వాత మీ సర్వర్ గుర్తింపు మారింది. మీరు దాన్ని మళ్ళీ బిల్డ్ చేసి ఉంటే, "దాన్ని మళ్ళీ నమ్మండి" ఎంచుకోండి. అలా చేయకపోతే, చిరునామా ఇంకా మీ సర్వర్‌దేనా సరిచూడండి.
 
@@ -369,7 +369,7 @@ journal.window.agents.connection.activity.row.partial.last = { $quantity ->
 
 journal.window.agents.connection.again.action = { $agent_name } మళ్ళీ కనెక్ట్ చేయండి
 
-journal.window.agents.connection.again.instructions = { $agent_name } మళ్ళీ సెటప్ చేశారా, లేదా దాన్ని మరో పరికరానికి తరలించారా? ఇక్కడి నుండి దాన్ని మళ్ళీ కనెక్ట్ చేయండి. అది ఇదే ఏజెంట్‌గా ఉంటుంది, దాని జ్ఞాపకాలతోను, అది ఏమి చూడవచ్చో దానితోను. ఇప్పుడు కనెక్ట్ అయి ఉన్నది, కొత్తది కనెక్ట్ అయిన వెంటనే పని చేయడం ఆగుతుంది.
+journal.window.agents.connection.again.instructions = { $agent_name } మళ్ళీ సెటప్ చేశారా, లేదా దాన్ని మరో పరికరానికి తరలించారా? ఇక్కడి నుండి దాన్ని మళ్ళీ కనెక్ట్ చేయండి. అది ఇదే ఏజెంట్‌గా ఉంటుంది; దాని జ్ఞాపకాలు, అది ఏమి చూడవచ్చో అనే అనుమతులు అలాగే ఉంటాయి. ఇప్పుడు కనెక్ట్ అయి ఉన్నది, కొత్తది కనెక్ట్ అయిన వెంటనే పని చేయడం ఆగుతుంది.
 
 journal.window.agents.connection.agents.on.this.device.and.through = ఈ పరికరంలోని ఏజెంట్‌లు, solstone.me ద్వారా వచ్చేవి కూడా, పని చేస్తూనే ఉంటాయి.
 
@@ -399,7 +399,7 @@ journal.window.agents.connection.pause.attempts.summary = { $quantity ->
        *[other] ఆ తర్వాత { $count } సార్లు ప్రయత్నించింది, చివరిది { $attempted_at }
     }
 
-journal.window.agents.connection.pause.description = { $agent_name } కనెక్ట్ అయి ఉంటుంది, దాని జ్ఞాపకాలతోను, అది ఏమి చూడవచ్చో దానితోను. కానీ మీరు దాన్ని కొనసాగించే వరకు అది మీ జర్నల్ చదవలేకపోతుంది, దాని జ్ఞాపకాలు వాడలేకపోతుంది.
+journal.window.agents.connection.pause.description = { $agent_name } కనెక్ట్ అయి ఉంటుంది; దాని జ్ఞాపకాలు, అది ఏమి చూడవచ్చో అనే అనుమతులు అలాగే ఉంటాయి. కానీ మీరు దాన్ని కొనసాగించే వరకు అది మీ జర్నల్ చదవలేకపోతుంది, దాని జ్ఞాపకాలు వాడలేకపోతుంది.
 
 journal.window.agents.connection.pause.named = { $agent_name } పాజ్ చేయండి
 
@@ -450,7 +450,7 @@ journal.window.agents.connection.this.device = ఈ పరికరం
 
 journal.window.agents.connection.to.bring.it.back.with.its = దాని జ్ఞాపకాలతో దాన్ని తిరిగి తీసుకురావాలంటే, మునుపటి ఏజెంట్‌ల నుండి దాన్ని మళ్ళీ కనెక్ట్ చేయండి.
 
-journal.window.agents.connection.unreadable.support = మీ జర్నల్ ఏజెంట్ సెట్టింగ్‌లను చదవలేకపోతోంది. వాటిని చదవగలిగే వరకు ఏ ఏజెంట్ కూడా మీ జర్నల్‌ను వాడలేరు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, వాటి అనుమతులు మారవు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి. ఇలాగే ఉంటే, { $support_link }.
+journal.window.agents.connection.unreadable.support = మీ జర్నల్ ఏజెంట్ సెట్టింగ్‌లను చదవలేకపోతోంది. వాటిని చదవగలిగే వరకు ఏ ఏజెంట్‌కూ మీ జర్నల్‌ను వాడే వీలు ఉండదు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, వాటి అనుమతులు మారవు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి. ఇలాగే ఉంటే, { $support_link }.
 
 journal.window.agents.disclosure.label.about.these.addresses = ఈ చిరునామాల గురించి
 
@@ -632,7 +632,7 @@ journal.window.agents.message.it.s.still.in.the.trash = అది ఇంకా �
 
 journal.window.agents.message.it.s.still.in.your.journal = అది ఇంకా మీ జర్నల్‌లో ఉంది.
 
-journal.window.agents.message.name.this.key = ఈ కీకు పేరు పెట్టండి
+journal.window.agents.message.name.this.key = ఈ కీకి పేరు పెట్టండి
 
 journal.window.agents.message.remove.your.journal.s.address.agents = మీ జర్నల్ చిరునామా తీసివేయాలా? దాని ద్వారా పెయిర్ అయిన ఏజెంట్‌లు యాక్సెస్ కోల్పోతాయి, అదే చిరునామా మళ్ళీ చేర్చినా.
 
@@ -640,7 +640,7 @@ journal.window.agents.message.replace.this.journal.s.certificate.registration = 
 
 journal.window.agents.move.byo.connect.named = మీ డొమైన్ వద్ద { $agent_name } కనెక్ట్ చేయండి
 
-journal.window.agents.move.byo.detail = ప్రతిదాన్ని మీ డొమైన్ వద్ద కనెక్ట్ చేసి, దాని పాత కనెక్టర్ తీసివేయండి, తర్వాత solstone.me ఆఫ్ చేయండి. అది ఆన్‌లో ఉండగా, { $slot1 } మరియు Cloudflare, ఈ రోజు solstone.me పేరును నడిపేవారు, సూత్రప్రాయంగా ఆ చిరునామా వద్ద మీ జర్నల్ స్థానంలో నిలబడవచ్చు. { $slot2 } అలా చేయదు.
+journal.window.agents.move.byo.detail = ప్రతిదాన్ని మీ డొమైన్ వద్ద కనెక్ట్ చేసి, దాని పాత కనెక్టర్ తీసివేయండి, తర్వాత solstone.me ఆఫ్ చేయండి. అది ఆన్‌లో ఉండగా, { $slot1 } మరియు Cloudflare, ఈ రోజు solstone.me పేరును నియంత్రించేవారు, సూత్రప్రాయంగా ఆ చిరునామా వద్ద మీ జర్నల్ స్థానంలో నిలబడవచ్చు. { $slot2 } అలా చేయదు.
 
 journal.window.agents.move.byo.relay.agents.count = { $quantity ->
         [one] solstone.me కూడా ఆన్‌లో ఉంది. { $agents } ఏజెంట్ దాని ద్వారా కనెక్ట్ అవుతుంది: { $agent_names }.
@@ -707,11 +707,11 @@ journal.window.agents.pair.gemini.cli.configure = { $command } { $copy_button } 
 journal.window.agents.pair.grok.build.configure = { $command } { $copy_button } రన్ చేయండి, తర్వాత Grok Buildలో { $menu_command } టైప్ చేయండి, { $server } ఎంచుకోండి మరియు ఆథెంటికేట్ చేయడానికి { $login_key } నొక్కండి.
 
 journal.window.agents.pair.open.code.for.route = { $route ->
-        [local] తెరిచి ఉన్న కోడ్ మీ జర్నల్ నడుస్తున్న పరికరం కోసం. ఈ ఏజెంట్ కోసం కొత్తది చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
-        [relay] తెరిచి ఉన్న కోడ్ solstone.me కోసం. ఈ ఏజెంట్ కోసం కొత్తది చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
-        [lan] తెరిచి ఉన్న కోడ్ మీ నెట్‌వర్క్ కోసం. ఈ ఏజెంట్ కోసం కొత్తది చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
-        [byo] తెరిచి ఉన్న కోడ్ మీ డొమైన్ కోసం. ఈ ఏజెంట్ కోసం కొత్తది చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
-       *[other] తెరిచి ఉన్న కోడ్ మరో చిరునామా కోసం. ఈ ఏజెంట్ కోసం కొత్తది చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
+        [local] తెరిచి ఉన్న కోడ్ మీ జర్నల్ నడుస్తున్న పరికరం కోసం. ఈ ఏజెంట్ కోసం కొత్తది తయారు చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
+        [relay] తెరిచి ఉన్న కోడ్ solstone.me కోసం. ఈ ఏజెంట్ కోసం కొత్తది తయారు చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
+        [lan] తెరిచి ఉన్న కోడ్ మీ నెట్‌వర్క్ కోసం. ఈ ఏజెంట్ కోసం కొత్తది తయారు చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
+        [byo] తెరిచి ఉన్న కోడ్ మీ డొమైన్ కోసం. ఈ ఏజెంట్ కోసం కొత్తది తయారు చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
+       *[other] తెరిచి ఉన్న కోడ్ మరో చిరునామా కోసం. ఈ ఏజెంట్ కోసం కొత్తది తయారు చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
     }
 
 journal.window.agents.pair.tiles.authenticate = solstone ప్లగిన్ ఇన్‌స్టాల్ అయి ఉంటే, Tiles దగ్గర చిరునామా ఇప్పటికే ఉంది. Tiles చాట్‌లో { $command } { $copy_button } టైప్ చేయండి
@@ -796,7 +796,7 @@ journal.window.agents.permission.kind.transcripts.label = ట్రాన్స�
 
 journal.window.agents.permission.kind.womens.health.description = మీ శరీర మూలాల నుండి ఋతుచక్రం, సంతానోత్పత్తి సామర్థ్యం, గర్భధారణ, సంబంధిత లాగ్‌లు. శరీర అనుమతి అవసరం.
 
-journal.window.agents.permission.kind.womens.health.label = చక్రం, గర్భధారణ
+journal.window.agents.permission.kind.womens.health.label = ఋతుచక్రం, గర్భధారణ
 
 journal.window.agents.permission.places.precision.approx.description = ప్రదేశాల పేర్లు, సమయాలు మరియు ఖచ్చితమైన నిర్దేశాంకాల బదులు సుమారు 1 కిలోమీటర్ గ్రిడ్ సెల్‌లు.
 
@@ -918,7 +918,7 @@ journal.window.agents.status.text.activity = కార్యకలాపం
 
 journal.window.agents.status.text.activity.could.not.be.read = కార్యకలాపం చదవలేకపోయింది
 
-journal.window.agents.status.text.agents.could.not.open = ఏజెంట్‌లు తెరవలేకపోయాయి.
+journal.window.agents.status.text.agents.could.not.open = ఏజెంట్‌లను తెరవలేకపోయింది.
 
 journal.window.agents.status.text.an.earlier.agent = మునుపటి ఏజెంట్
 
@@ -1033,7 +1033,7 @@ journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = మ
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = మీ జర్నల్‌లో వేరే చోట దీని నుండి చేసిన సారాంశాలు అక్కడే ఉంటాయి, మరియు దీన్ని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.agents.visible.text.a.code.is.already.open.but = ఒక కోడ్ ఇప్పటికే తెరిచి ఉంది, కానీ కోడ్‌లు ఒకసారి మాత్రమే చూపబడతాయి. కొత్తది చేయండి, తర్వాత మీ ఏజెంట్ నుండి మళ్ళీ కనెక్ట్ చేయండి.
+journal.window.agents.visible.text.a.code.is.already.open.but = ఒక కోడ్ ఇప్పటికే తెరిచి ఉంది, కానీ కోడ్‌లు ఒకసారి మాత్రమే చూపబడతాయి. కొత్తది తయారు చేయండి, తర్వాత మీ ఏజెంట్ నుండి మళ్ళీ కనెక్ట్ చేయండి.
 
 journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = A రికార్డ్ మరియు CAA రికార్డ్ చేర్చగలిగే DNS ఉన్న డొమైన్ లేదా సబ్‌డొమైన్
 
@@ -1051,7 +1051,7 @@ journal.window.agents.visible.text.add.these.two.records.for = వీటి క�
 
 journal.window.agents.visible.text.address = చిరునామా
 
-journal.window.agents.visible.text.agents.connected.through.solstone.me.can = solstone.me ద్వారా కనెక్ట్ అయిన ఏజెంట్‌లు అది ఆఫ్‌లో ఉన్నప్పుడు మీ జర్నల్‌కు చేరలేవు. చిరునామా మరియు మీ ఏజెంట్‌లు ఉంచబడతాయి: మళ్ళీ ఆన్ చేస్తే అదే చిరునామా వాడబడుతుంది, మీ దగ్గర ఉన్న సర్టిఫికేట్ ఇంకా చెల్లుతున్నంత వరకు కొత్త సర్టిఫికేట్ లేదు.
+journal.window.agents.visible.text.agents.connected.through.solstone.me.can = solstone.me ద్వారా కనెక్ట్ అయిన ఏజెంట్‌లు అది ఆఫ్‌లో ఉన్నప్పుడు మీ జర్నల్‌తో కనెక్ట్ కాలేవు. చిరునామా మరియు మీ ఏజెంట్‌లు ఉంచబడతాయి: మళ్ళీ ఆన్ చేస్తే అదే చిరునామా వాడబడుతుంది, మీ దగ్గర ఉన్న సర్టిఫికేట్ ఇంకా చెల్లుతున్నంత వరకు కొత్త సర్టిఫికేట్ లేదు.
 
 journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = solstone.me ద్వారా కనెక్ట్ అయిన ఏజెంట్‌లు తర్వాతి అభ్యర్థనపై మీ జర్నల్‌కు చేరడం ఆపేస్తాయి.
 
@@ -1059,7 +1059,7 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = మీ వ�
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = మీ జర్నల్ ఉన్న అదే పరికరంలోని ఏజెంట్‌లు
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు చేరలేవు. మీరు కనెక్ట్ చేసినవి, ఒక్కొక్కటి ఏమి చూడవచ్చో సహా, దీన్ని మళ్ళీ ఆన్ చేసినప్పుడు కోసం ఉంచబడతాయి.
+journal.window.agents.visible.text.agents.on.this.device.can.t = ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు చేరలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కొక్కటి ఏమి చూడవచ్చో అనే అనుమతులతో సహా, దీన్ని మళ్ళీ ఆన్ చేసినప్పుడు ఉపయోగించడానికి అలాగే ఉంటాయి.
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = ఈ పరికరంలోని ఏజెంట్‌లు కొన్ని సెకన్లలో మీ జర్నల్‌కు చేరడం ఆపేస్తాయి.
 
@@ -1113,7 +1113,7 @@ journal.window.agents.visible.text.if.the.device.running.your.journal = మీ �
 
 journal.window.agents.visible.text.if.you.haven.t.allowed.solstone = ఈ జర్నల్ కోసం solstone.me ను ఇంకా అనుమతించకపోతే, అలా చేయడానికి దాన్ని ఆఫ్ చేసి మళ్ళీ ఆన్ చేయండి. మీ జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది, సుమారు ప్రతి ఐదు నిమిషాలకు.
 
-journal.window.agents.visible.text.if.your.dns.host.s.form = మీ DNS హోస్ట్ ఫారమ్‌లో వేర్వేరు ఫీల్డ్‌లు ఉంటే, ఫ్లాగ్‌లు 0, ట్యాగ్ issue, మరియు కోట్‌ల మధ్య వచనాన్ని విలువగా వాడండి. ఈ పేరుకు ప్రాక్సీ లేదా CDN ఇస్తే, దాన్ని ఆఫ్ చేయండి. CAA రికార్డ్ ఈ ఖచ్చితమైన పేరుకు సర్టిఫికేట్‌ను మీ జర్నల్‌కు మాత్రమే ఇస్తుంది, కానీ మీ డొమైన్ DNS మార్చగలిగిన వారు దానికి వర్తించే సర్టిఫికేట్‌ను ఇంకా తీసుకోగలరు.
+journal.window.agents.visible.text.if.your.dns.host.s.form = మీ DNS హోస్ట్ ఫారమ్‌లో వేర్వేరు ఫీల్డ్‌లు ఉంటే, ఫ్లాగ్‌లు 0, ట్యాగ్ issue, కోట్‌ల మధ్య వచనాన్ని విలువగా వాడండి. ఈ పేరుకు ప్రాక్సీ లేదా CDN ఇస్తే, దాన్ని ఆఫ్ చేయండి. CAA రికార్డ్ ఈ ఖచ్చితమైన పేరుకు మీ జర్నల్ మాత్రమే సర్టిఫికేట్ పొందేలా అనుమతిస్తుంది, కానీ మీ డొమైన్ DNS మార్చగలిగిన వారు దానికి వర్తించే సర్టిఫికేట్‌ను ఇంకా తీసుకోగలరు.
 
 journal.window.agents.visible.text.in.your.agent.add.your.journal = మీ ఏజెంట్‌లో మీ జర్నల్ చిరునామా చేర్చండి మరియు కనెక్ట్ చేయడం మొదలుపెట్టండి.
 
@@ -1125,7 +1125,7 @@ journal.window.agents.visible.text.it.may.see = అది చూడవచ్చ�
 
 journal.window.agents.visible.text.it.prints.ready.when.it.s = పూర్తి అయినప్పుడు అది "ready" అని ముద్రిస్తుంది.
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = అది కనెక్ట్ అయి ఉంటుంది, తన జ్ఞాపకాలతోను, అది ఏమి చూడవచ్చో దానితోను. కానీ మీరు దాన్ని కొనసాగించే వరకు అది మీ జర్నల్‌ను చదవలేకపోతుంది, తన జ్ఞాపకాలను వాడలేకపోతుంది.
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = అది కనెక్ట్ అయి ఉంటుంది; దాని జ్ఞాపకాలు, అది ఏమి చూడవచ్చో అనే అనుమతులు అలాగే ఉంటాయి. కానీ మీరు దాన్ని కొనసాగించే వరకు అది మీ జర్నల్‌ను చదవలేకపోతుంది, తన జ్ఞాపకాలను వాడలేకపోతుంది.
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = ఒకసారి పని చేస్తుంది. 10 నిమిషాల తర్వాత గడువు ముగుస్తుంది.
 
@@ -1135,9 +1135,9 @@ journal.window.agents.visible.text.local.address = లోకల్ చిరు�
 
 journal.window.agents.visible.text.local.socket = లోకల్ సాకెట్
 
-journal.window.agents.visible.text.make.a.pairing.code.first.your = ముందు పెయిరింగ్ కోడ్ చేయండి. కోడ్ తెరిచి ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ఏజెంట్ కనెక్ట్ చేయడం మొదలుపెట్టనిస్తుంది.
+journal.window.agents.visible.text.make.a.pairing.code.first.your = ముందు పెయిరింగ్ కోడ్ తయారు చేయండి. కోడ్ తెరిచి ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ఏజెంట్ కనెక్ట్ చేయడం మొదలుపెట్టనిస్తుంది.
 
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = ఎప్పుడైనా ఇరుకు చేయండి లేదా వెడల్పు చేయండి.
+journal.window.agents.visible.text.narrow.or.widen.at.any.time = ఎప్పుడైనా తగ్గించండి లేదా పెంచండి.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = ఏజెంట్ మీ జర్నల్‌కు చేరే మార్గాల్లో ఏదీ ఇప్పుడు సిద్ధంగా లేదు.
 
@@ -1177,15 +1177,15 @@ journal.window.agents.visible.text.the.device.running.your.journal.on = మీ �
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = చివరి కోడ్ చాలా సార్లు తప్పుగా ఎంటర్ చేయబడింది, కాబట్టి అది ఇక పని చేయదు.
 
-journal.window.agents.visible.text.the.ones.you.connected.are.kept = మీరు కనెక్ట్ చేసినవి, ఒక్కొక్కటి ఏమి చూడవచ్చో సహా, దీన్ని మళ్ళీ ఆన్ చేసినప్పుడు కోసం ఉంచబడతాయి. వాటి కార్యకలాపం మీ జర్నల్‌లో ఉంటుంది.
+journal.window.agents.visible.text.the.ones.you.connected.are.kept = మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కొక్కటి ఏమి చూడవచ్చో అనే అనుమతులతో సహా, దీన్ని మళ్ళీ ఆన్ చేసినప్పుడు ఉపయోగించడానికి అలాగే ఉంటాయి. వాటి కార్యకలాపం మీ జర్నల్‌లో ఉంటుంది.
 
-journal.window.agents.visible.text.the.open.code.no.longer.works = తెరిచి ఉన్న కోడ్ ఇక పని చేయదు. ఈ ఏజెంట్ కోసం కొత్తది చేయండి.
+journal.window.agents.visible.text.the.open.code.no.longer.works = తెరిచి ఉన్న కోడ్ ఇక పని చేయదు. ఈ ఏజెంట్ కోసం కొత్తది తయారు చేయండి.
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = ఏజెంట్‌లకు సేవ చేసే మీ జర్నల్ భాగం నడవడం లేదు, కాబట్టి ఈ చిరునామాలు మూసి ఉన్నాయి.
 
 journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = ఏజెంట్‌లకు సేవ చేసే మీ జర్నల్ భాగం నడవడం లేదు, కాబట్టి ఈ పరికరంలోని ఏజెంట్‌లు దాని వద్దకు చేరలేవు.
 
-journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } నడిపే రిలే రెండు చివరల నెట్‌వర్క్ చిరునామాలు, అవి ఎప్పుడు కనెక్ట్ అవుతాయో, మరియు ఎంత పోతుందో చూస్తుంది. మీ చిరునామాకు ప్రచురించిన నియమం సర్టిఫికేట్‌ను మీ జర్నల్‌కు మాత్రమే ఇస్తుంది, రిలేకు కాదు. solstone.me పేరును నియంత్రించేవారు (ఈ రోజు, { $slot2 } మరియు Cloudflare) ఆ నియమం మార్చి, తమ సొంత సర్టిఫికేట్ తీసుకుని, మీ ఏజెంట్‌లు చదివినది చదవవచ్చు. { $slot3 } అలా చేయదు. కొత్త సర్టిఫికేట్ సాధారణంగా పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో కనిపిస్తుంది. అలా చూసిన క్రెడెన్షియల్ ఎవరైనా, ఏజెంట్‌ను డిస్‌కనెక్ట్ చేసే వరకు, మీ జర్నల్‌కు చేరనిస్తుంది; మీరు చేసిన కీ, దాన్ని రివోక్ చేసే వరకు.
+journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } నడిపే రిలే రెండు చివరల నెట్‌వర్క్ చిరునామాలు, అవి ఎప్పుడు కనెక్ట్ అవుతాయో, ఎంత డేటా ప్రయాణిస్తుందో చూస్తుంది. మీ చిరునామాకు ప్రచురించిన నియమం మీ జర్నల్ మాత్రమే సర్టిఫికేట్ పొందేలా అనుమతిస్తుంది, రిలే కాదు. solstone.me పేరును నియంత్రించేవారు (ఈ రోజు, { $slot2 } మరియు Cloudflare) ఆ నియమం మార్చి, తమ సొంత సర్టిఫికేట్ తీసుకుని, మీ ఏజెంట్‌లు చదివినది చదవవచ్చు. { $slot3 } అలా చేయదు. కొత్త సర్టిఫికేట్ సాధారణంగా పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో కనిపిస్తుంది. అలా చూసిన క్రెడెన్షియల్ ద్వారా ఎవరైనా, మీరు ఏజెంట్‌ను డిస్‌కనెక్ట్ చేసే వరకు మీ జర్నల్‌తో కనెక్ట్ అవ్వవచ్చు; మీరు సృష్టించిన కీ అయితే, దాన్ని రివోక్ చేసే వరకు.
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = పోర్ట్ 443లో ఈ ఫార్వార్డింగ్‌కు సర్వర్ OpenSSH పబ్లిక్ యాక్సెస్ ఇవ్వాలి. GatewayPorts విలువను yesగా పెట్టండి. ఆ పోర్ట్‌లో కనెక్షన్‌లు స్వీకరించగల లాగిన్ వాడండి.
 

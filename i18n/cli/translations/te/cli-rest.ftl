@@ -1109,7 +1109,7 @@ journal.cli.talent.help.list = usage: { $syntax }{ $line_break }{ $syntax_contin
 
 journal.cli.talent.help.log = usage: { $syntax }{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $id }ఏజెంట్ ఐడి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }ముడి { $jsonl } అవుట్‌పుట్{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }ఈవెంట్ వివరాలను విస్తరించండి
 
-journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $agent }ఒక నిర్దిష్ట ఏజెంట్‌కు ఫిల్టర్ చేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        చూపాల్సిన రన్‌ల సంఖ్య (డిఫాల్ట్: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ఈ రోజు రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }రోజువారీ షెడ్యూల్ రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }లోపం రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }గుంపు సారాంశం చూపండి
+journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $agent }ఒక నిర్దిష్ట ఏజెంట్‌కు ఫిల్టర్ చేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        చూపాల్సిన రన్‌ల సంఖ్య (డిఫాల్ట్: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ఆ రోజు రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }రోజువారీ షెడ్యూల్ రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }లోపం రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }గుంపు సారాంశం చూపండి
 
 journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }కార్యకలాప టాలెంట్ చదివే మూలం నుండి పాసేజీలను యథాతథంగా కాపీ చేయండి.{ $line_break }చిన్న మూల యూనిట్ మోడల్ కాల్ లేకుండా మొత్తంగా ఉంచబడుతుంది; పొడవైనది{ $line_break }ఏమి కాపీ చేయాలో ఎంచుకోవడానికి ఒక కంప్లీషన్ తీసుకుంటుంది. జర్నల్‌కు పాసేజీలు ఏవీ{ $line_break }రాయబడవు; కంప్లీషన్ వినియోగం మిగతా వాటిలాగే లాగ్ అవుతుంది.{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $name }work లేదా conversation వంటి కార్యకలాప టాలెంట్ పేరు{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }పాసేజీ డాక్యుమెంట్‌ను { $json } గా అవుట్‌పుట్ చేయండి{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }కార్యకలాపం రోజు{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }కార్యకలాపం ఫాసెట్{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }కార్యకలాపం ఐడి
 
@@ -1129,7 +1129,7 @@ journal.cli.talent.config.budget.invalid = ప్రాంప్ట్ '{ $talen
 
 journal.cli.talent.config.budget.required = ప్రాంప్ట్ '{ $talent }'లో తప్పనిసరి { $max_output_tokens } లేదు. బండిల్ మోడల్‌తో వచ్చే అతిపెద్ద అవుట్‌పుట్‌ను కొలవండి. దానికి 1.5 రెట్లు తీసుకుని, 256 గుణిజానికి పైకి రౌండ్ చేసి పేర్కొనండి.
 
-journal.cli.talent.config.budget.retired = ప్రాంప్ట్ '{ $talent }' వాడుకలో లేని { $thinking_budget } ప్రకటిస్తుంది. ఆలోచన కేవలం ఆలోచనలో, మీ సొంత మోడల్ కోసం పెట్టబడుతుంది.
+journal.cli.talent.config.budget.retired = ప్రాంప్ట్ '{ $talent }' వాడుకలో లేని { $thinking_budget } ప్రకటిస్తుంది. ఆలోచన కేవలం ఆలోచన పేజీలో, మీ సొంత మోడల్ కోసం సెట్ చేయబడుతుంది.
 
 journal.cli.talent.config.cwd.retired = ప్రాంప్ట్ '{ $talent }' వాడుకలో లేని { $cwd } పెడుతుంది
 
@@ -1302,7 +1302,7 @@ journal.cli.talent.prepare.invalid.talent.type.kind = చెల్లని ట�
 
 journal.cli.talent.prepare.request.field.field.is.retired = అభ్యర్థన ఫీల్డ్ '{ $field }' రిటైర్ అయినది
 
-journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = అభ్యర్థన ఓవర్‌రైడ్‌లు '{ $field }' టాలెంట్ '{ $name }' కోసం అనుమతి లేదు ({ $declared } != { $requested })
+journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = టాలెంట్ '{ $name }' కోసం '{ $field }' అభ్యర్థన ఓవర్‌రైడ్‌లకు అనుమతి లేదు ({ $declared } != { $requested })
 
 journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = '{ $field }' కోసం అభ్యర్థన ఓవర్‌రైడ్‌లకు అనుమతి లేదు; ఆలోచన ప్రొవైడర్ మరియు మోడల్ ఆలోచనలో మాత్రమే కాన్ఫిగ్ అవుతాయి
 
@@ -2072,7 +2072,7 @@ journal.cli.describe.stored.note.ocr = మీ స్క్రీన్‌లప�
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
-journal.cli.share.activities = { $facet } కార్యకలాపాలు { $day } కోసం చదవలేకపోయింది: { $detail }
+journal.cli.share.activities = { $day } కోసం { $facet } కార్యకలాపాలను చదవలేకపోయింది: { $detail }
 
 journal.cli.share.activity.missing = '{ $activity }' కార్యకలాపం ఫాసెట్ { $facet } లో { $day } రోజున లేదు
 
@@ -2122,7 +2122,7 @@ journal.cli.share.provider.child.signal = సిగ్నల్ { $signal }
 
 journal.cli.share.provider.child.status.unknown = స్థితి తెలియదు
 
-journal.cli.share.provider.child.truncated = { $bytes } [కత్తిరించిన]
+journal.cli.share.provider.child.truncated = { $bytes } [కత్తిరించబడింది]
 
 journal.cli.share.provider.child.unavailable = అందుబాటులో లేదు
 

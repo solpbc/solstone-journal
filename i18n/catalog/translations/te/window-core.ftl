@@ -18,7 +18,7 @@ journal.setup.cleanup.retired.support = మూసివేసిన సపోర
 
 journal.setup.doctor.blocked = doctor బ్లాకర్ విఫలమైంది
 
-journal.setup.doctor.failed.status = doctor స్థితి { $status }తో పూర్తయింది
+journal.setup.doctor.failed.status = doctor { $status } స్థితితో పూర్తయింది
 
 journal.setup.doctor.incomplete = doctor JSONL ప్రవాహం { $event } లేకుండా ముగిసింది
 
@@ -66,7 +66,7 @@ journal.setup.folder.change = ఫోల్డర్ మార్చండి
 
 journal.setup.folder.continue = కొనసాగించండి
 
-journal.setup.folder.help = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో మీ జర్నల్ ఎక్కడ ఉంచబడుతుంది.
+journal.setup.folder.help = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో మీ జర్నల్ ఉంచబడే చోటు.
 
 journal.setup.folder.title = జర్నల్ ఫోల్డర్
 
@@ -98,7 +98,7 @@ journal.setup.identity.mark.jid.invalid = చెల్లని జర్నల�
 
 journal.setup.identity.no.candidate = స్టేజ్ చేయబడిన లింక్ గుర్తింపు అభ్యర్థి లేదు
 
-journal.setup.identity.program.folder = ఈ ప్రోగ్రామ్ ఫోల్డర్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయడం లేదా అన్‌ఇన్‌స్టాల్ చేయడం తీసివేస్తుంది. దాని బయట జర్నల్ స్థానం ఎంచుకోండి. మీ జర్నల్ ఇప్పటికే అక్కడ ఉంటే, జర్నల్ యాప్‌ను మూసివేయండి. సెటప్ పూర్తైతే, `solstone journal service stop` నడపండి, తర్వాత `solstone journal service uninstall` నడపండి, అది విజయవంతమయ్యే వరకు వేచి ఉండండి. మళ్ళీ ఇన్‌స్టాల్ చేయడానికి లేదా అన్‌ఇన్‌స్టాల్ చేయడానికి ముందు జర్నల్ ఫోల్డర్ మొత్తాన్ని ప్రోగ్రామ్ ఫోల్డర్ బయటకు తరలించండి, తర్వాత `solstone journal setup --accept-existing-journal --journal "D:\journal"`తో కొత్త స్థానాన్ని ఎంచుకోండి, D:\journal స్థానంలో కొత్త స్థానాన్ని పెట్టండి.
+journal.setup.identity.program.folder = మళ్ళీ ఇన్‌స్టాల్ చేయడం లేదా అన్‌ఇన్‌స్టాల్ చేయడం ఈ ప్రోగ్రామ్ ఫోల్డర్‌ను తీసివేస్తుంది. దాని బయట జర్నల్ స్థానం ఎంచుకోండి. మీ జర్నల్ ఇప్పటికే అక్కడ ఉంటే, జర్నల్ యాప్‌ను మూసివేయండి. సెటప్ పూర్తయితే, `solstone journal service stop` నడపండి, తర్వాత `solstone journal service uninstall` నడపండి, అది విజయవంతమయ్యే వరకు వేచి ఉండండి. మళ్ళీ ఇన్‌స్టాల్ చేయడానికి లేదా అన్‌ఇన్‌స్టాల్ చేయడానికి ముందు జర్నల్ ఫోల్డర్ మొత్తాన్ని ప్రోగ్రామ్ ఫోల్డర్ బయటకు తరలించండి, తర్వాత `solstone journal setup --accept-existing-journal --journal "D:\journal"` కమాండ్‌తో కొత్త స్థానాన్ని ఎంచుకోండి, D:\journal స్థానంలో కొత్త స్థానాన్ని పెట్టండి.
 
 journal.setup.identity.recover = ఈ ఇన్‌స్టాలేషన్‌ను ధృవీకరించలేకపోయింది.{ $paragraph }వివరాలు: { $error }{ $paragraph }రీస్టోర్ చేయడానికి, సేవను ఆపండి, ఈ ఇన్‌స్టాలేషన్ సెటప్ ఆర్టిఫ్యాక్ట్‌లను తీసివేయండి, మళ్ళీ `{ $setup }` నడపండి:{ $stop_service }{ $steps }{ $paragraph }మీ జర్నల్‌కు ఏ మార్పూ జరగదు. వీటిలో దేనిలోనూ మీ జ్ఞాపకాలు లేవు.
 
@@ -170,11 +170,11 @@ journal.setup.installer.tree.not.reaped = ప్రాసెస్ ట్రీ 
 
 journal.setup.journal.aborted = సెటప్ ఆగింది
 
-journal.setup.journal.existing = { $setup }: అంతర్‌చర్య లేని మోడ్‌లో కొనసాగలేం - { $path }లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }అంతర్‌చర్య మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
+journal.setup.journal.existing = { $setup }: ఇంటరాక్టివ్ కాని మోడ్‌లో కొనసాగలేం - { $path } పాత్‌లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }ఇంటరాక్టివ్ మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
 
-journal.setup.journal.existing.installer = { $setup }: అంతర్‌చర్య లేని మోడ్‌లో కొనసాగలేం - { $path }లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }అంతర్‌చర్య మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }వీటిలో దేని తర్వాతైనా, ఇన్‌స్టాల్ పూర్తి చేయడానికి అదే { $installer } కమాండ్‌ను మళ్ళీ నడపండి.{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
+journal.setup.journal.existing.installer = { $setup }: ఇంటరాక్టివ్ కాని మోడ్‌లో కొనసాగలేం - { $path } పాత్‌లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }ఇంటరాక్టివ్ మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }వీటిలో దేని తర్వాతైనా, ఇన్‌స్టాల్ పూర్తి చేయడానికి అదే { $installer } కమాండ్‌ను మళ్ళీ నడపండి.{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
 
-journal.setup.journal.path.file = { $path } వద్ద డైరెక్టరీ ఉంటుందని అనుకున్నాం; సాధారణ ఫైల్ వచ్చింది. { $option }తో మళ్ళీ నడపండి.
+journal.setup.journal.path.file = { $path } వద్ద డైరెక్టరీ ఉంటుందని అనుకున్నాం; సాధారణ ఫైల్ వచ్చింది. { $option } ఆప్షన్‌తో మళ్ళీ నడపండి.
 
 journal.setup.login.help = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో సైన్ ఇన్ చేసిన తర్వాత స్వయంగా స్టార్ట్ అవుతుంది.
 
@@ -284,13 +284,13 @@ journal.setup.refusal.whole.journal.restore.is.pending = జర్నల్ మ�
 
 journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = మీ జర్నల్ గుర్తింపు సెటప్ కాలేదు.
 
-journal.setup.refusal.your.journal.settings.could.not.be.read = మీ జర్నల్ సెట్టింగ్‌లు చదవలేకపోయాయి
+journal.setup.refusal.your.journal.settings.could.not.be.read = మీ జర్నల్ సెట్టింగ్‌లను చదవలేకపోయింది
 
 journal.setup.refusal.your.thinking.choice.changed.review.it.before.trying.again = మీ ఆలోచన ఎంపిక మారింది. మళ్ళీ ప్రయత్నించే ముందు సమీక్షించండి
 
 journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.what.to.use = మీ ఆలోచన సెట్టింగ్‌లు మారాయి. ఏది వాడాలో ఎంచుకోవడానికి ఆలోచన తెరవండి
 
-journal.setup.service.failed = సేవ నడవడం సాధ్యం కాలేదు (నిష్క్రమణ { $status })
+journal.setup.service.failed = సేవ స్టార్ట్ కావడం సాధ్యం కాలేదు (ఎగ్జిట్ కోడ్ { $status })
 
 journal.setup.speech.cannot.start = మాట గుర్తింపు ఇన్‌స్టాల్ మొదలుపెట్టడం సాధ్యం కాలేదు
 
@@ -332,7 +332,7 @@ journal.setup.wrapper.legacy.retry = సేవ { $path } ద్వారా మ�
 
 journal.setup.wrapper.provision = { $path } వద్ద { $command } ర్యాపర్‌ను ఏర్పాటు చేయడం సాధ్యం కాలేదు ({ $kind }: { $error })
 
-journal.setup.wrapper.provision.remedy = ~/.local/bin అనుమతులు సరిచేసి `solstone journal setup` మళ్ళీ నడపండి, లేదా రన్‌టైమ్ నుండి solstone‌ను నేరుగా పిలవండి
+journal.setup.wrapper.provision.remedy = ~/.local/bin అనుమతులు సరిచేసి `solstone journal setup` మళ్ళీ నడపండి, లేదా రన్‌టైమ్ నుండి solstone‌ను నేరుగా నడపండి
 
 journal.setup.wrapper.retire.failed = పాత వెర్షన్ కమాండ్ లైన్ టూల్స్‌ను తీసివేయలేకపోయింది: { $error }
 
@@ -716,7 +716,7 @@ journal.window.body.error.hidden.unreadable = మీరు ఏ రోజుల�
 
 journal.window.body.error.hidden.unreadable.detail = దాచిన శరీర రోజులు చదవలేకపోయింది
 
-journal.window.body.error.hidden.unsaved = ఆ మార్పు సేవ్ చేయలేకపోయింది.
+journal.window.body.error.hidden.unsaved = ఆ మార్పును సేవ్ చేయలేకపోయింది.
 
 journal.window.body.error.invalid.request = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
 
@@ -733,8 +733,8 @@ journal.window.body.error.window.bounds = సమయ పరిధికి చె
 journal.window.body.error.window.order = సమయ పరిధి ముగింపు దాని ప్రారంభం తర్వాత ఉండాలి.
 
 journal.window.body.error.window.span = { $quantity ->
-    [one] విండో వ్యవధి { $maximum_days } రోజు లేదా అంతకంటే తక్కువ అయి ఉండాలి.
-   *[other] విండో వ్యవధి { $maximum_days } రోజులు లేదా అంతకంటే తక్కువ అయి ఉండాలి.
+    [one] సమయ పరిధి వ్యవధి { $maximum_days } రోజు లేదా అంతకంటే తక్కువ అయి ఉండాలి.
+   *[other] సమయ పరిధి వ్యవధి { $maximum_days } రోజులు లేదా అంతకంటే తక్కువ అయి ఉండాలి.
 }
 
 journal.window.body.experience.continuing.generic = అనుభవం కొనసాగుతోంది
@@ -745,7 +745,7 @@ journal.window.body.experience.fallback = అనుభవం
 
 journal.window.body.grid.empty = {$date}{ $slot1 }· ఇక్కడ ఏమీ లేదు
 
-journal.window.body.grid.held = {$date}{ $slot1 }· ముందటి దిగుమతులో ఉంచబడింది
+journal.window.body.grid.held = {$date}{ $slot1 }· ముందటి దిగుమతిలో ఉంచబడింది
 
 journal.window.body.grid.held.month = {$date}{ $slot1 }· ముందటి దిగుమతి ఉంచుకున్న నెలలో
 
@@ -769,9 +769,9 @@ journal.window.body.grid.source.strava = { $date } · { $slot1 }
 
 journal.window.body.hide.copy.grid.foot.striped.days.are.ones.you.hid = గీతలున్న రోజులు మీరు దాచినవి.
 
-journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ఈ రోజు దాచలేకపోయింది. ఏమీ మారలేదు.
+journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ఎంచుకున్న రోజును దాచలేకపోయింది. ఏమీ మారలేదు.
 
-journal.window.body.hide.copy.hide.hide.this.day = ఈ రోజు దాచండి
+journal.window.body.hide.copy.hide.hide.this.day = ఎంచుకున్న రోజును దాచండి
 
 journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = మీరు ఎంచుకున్న రోజు శరీర డేటాను దాచారు
 
@@ -779,7 +779,7 @@ journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ఇది 
 
 journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = వెతుకులాట, కార్యకలాపాల వ్యూ దీన్ని మినహాయిస్తాయి, కనెక్ట్ అయిన ఏజెంట్‌లు దీన్ని చేరలేవు. ఈ రోజు మొదలయ్యే రాత్రి, అర్ధరాత్రి తర్వాత కూడా, దీనితో పాటే దాగి ఉంటుంది.
 
-journal.window.body.hide.copy.mark.unhide.unhide.this.day = ఈ రోజు మళ్ళీ చూపండి
+journal.window.body.hide.copy.mark.unhide.unhide.this.day = ఎంచుకున్న రోజును మళ్ళీ చూపండి
 
 journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = ఇది ఇప్పటికే దాచబడి ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
@@ -793,7 +793,7 @@ journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.
 
 journal.window.body.hide.copy.try.again.try.again = మళ్ళీ ప్రయత్నించండి
 
-journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = ఈ రోజు మళ్ళీ చూపలేకపోయింది. ఏమీ మారలేదు.
+journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = ఎంచుకున్న రోజును మళ్ళీ చూపలేకపోయింది. ఏమీ మారలేదు.
 
 journal.window.body.hide.copy.unhide.unhide = మళ్ళీ చూపండి
 
@@ -809,13 +809,13 @@ journal.window.body.import.again.apple.health = తీసుకురావడ�
 
 journal.window.body.import.again.dexcom = Dexcom Clarity కు ఇప్పుడు దిగుమతి సాధనం లేదు, కాబట్టి అలాగే ఉంటుంది.
 
-journal.window.body.import.again.oura = తీసుకురావడానికి మీ Oura అకౌంట్ నుండి మళ్ళీ దిగుమతి చేయండి.
+journal.window.body.import.again.oura = తీసుకురావడానికి మీ Oura ఖాతా నుండి మళ్ళీ దిగుమతి చేయండి.
 
-journal.window.body.import.old.day = ఈ రోజు శరీర డేటా ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతులో ఉంది. ఇక్కడ దాన్ని చదవడం లేదు.{ $slot3 }{$action}
+journal.window.body.import.old.day = ఈ రోజు శరీర డేటా ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతిలో ఉంది. ఇక్కడ దాన్ని చదవడం లేదు.{ $slot3 }{$action}
 
-journal.window.body.import.old.listing = {$source}{ $slot1 }నుండి{ $slot2 }{$span}, ఇక్కడ ఉంచబడింది కానీ చదవబడలేదు.{ $slot3 }{$action}
+journal.window.body.import.old.listing = {$source}{ $slot1 }నుండి{ $slot2 }{$span}, ఉంచబడింది కానీ ఇక్కడ చదవడం లేదు.{ $slot3 }{$action}
 
-journal.window.body.import.old.month = ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతి{ $slot3 }{$month} శరీర డేటాను ఉంచుకుంది, ఇక్కడ ఉంచబడింది కానీ చదవబడలేదు, కాబట్టి ఈ పేజీలో కనబడదు.{ $slot4 }{$action}
+journal.window.body.import.old.month = ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతి{ $slot3 }{$month} శరీర డేటాను ఉంచుకుంది, ఉంచబడింది కానీ ఇక్కడ చదవడం లేదు, కాబట్టి ఈ పేజీలో కనబడదు.{ $slot4 }{$action}
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
     [one] { $done_quantity ->
@@ -893,7 +893,7 @@ journal.window.body.message.it.s.still.in.your.journal = అది ఇంకా 
 
 journal.window.body.section.heading.counts = లెక్కలు
 
-journal.window.body.section.heading.earlier.imports.kept.but.not.read = ముందటి దిగుమతులు, ఇక్కడ ఉంచబడ్డాయి కానీ చదవబడలేదు
+journal.window.body.section.heading.earlier.imports.kept.but.not.read = ముందటి దిగుమతులు, ఉంచబడ్డాయి కానీ ఇక్కడ చదవడం లేదు
 
 journal.window.body.section.heading.every.day.held = ఉంచబడిన ప్రతి రోజు
 
@@ -913,7 +913,7 @@ journal.window.body.sleep.stage = నిద్ర దశ{ $slot1 }{$stage}
 
 journal.window.body.status.text.couldn.t.load.body.day = ఆ రోజు శరీర డేటాను లోడ్ చేయడం సాధ్యం కాలేదు
 
-journal.window.body.status.text.couldn.t.load.your.body.data = మీ శరీర డేటా లోడ్ చేయలేకపోయింది
+journal.window.body.status.text.couldn.t.load.your.body.data = మీ శరీర డేటాను లోడ్ చేయలేకపోయింది
 
 journal.window.body.strava.commute = పనికి రాకపోకలు
 
@@ -937,11 +937,11 @@ journal.window.body.strava.heart.maximum = గుండె రేటు గర�
 
 journal.window.body.strava.manual = చేతితో నమోదు చేయబడింది
 
-journal.window.body.strava.moving.hours = కదులుతూ { $hours } గం
+journal.window.body.strava.moving.hours = కదలికలో { $hours } గం
 
-journal.window.body.strava.moving.minutes = కదులుతూ { $minutes } ని
+journal.window.body.strava.moving.minutes = కదలికలో { $minutes } ని
 
-journal.window.body.strava.moving.time = కదులుతూ { $hours } గం { $minutes } ని
+journal.window.body.strava.moving.time = కదలికలో { $hours } గం { $minutes } ని
 
 journal.window.body.strava.power = పవర్ సగటు{ $slot1 }{$average}{ $slot2 }W, వెయిటెడ్{ $slot3 }{$weighted}{ $slot4 }W
 
@@ -951,11 +951,11 @@ journal.window.body.strava.power.weighted = పవర్ వెయిటెడ�
 
 journal.window.body.strava.workout = వ్యాయామం
 
-journal.window.body.title.couldn.t.erase.that.workout = ఆ వ్యాయామం తుడిచివేయలేకపోయింది
+journal.window.body.title.couldn.t.erase.that.workout = ఆ వ్యాయామాన్ని తుడిచివేయలేకపోయింది
 
 journal.window.body.title.couldn.t.move.that.to.the = దాన్ని ట్రాష్‌కు తరలించలేకపోయింది
 
-journal.window.body.title.couldn.t.recover.that.workout = ఆ వ్యాయామం రీస్టోర్ చేయలేకపోయింది
+journal.window.body.title.couldn.t.recover.that.workout = ఆ వ్యాయామాన్ని రీస్టోర్ చేయలేకపోయింది
 
 journal.window.body.title.delete.this.workout = ఈ వ్యాయామం తొలగించాలా?
 
@@ -1087,7 +1087,7 @@ journal.window.chrome.console.action.send.all = సపోర్ట్‌కు �
 
 journal.window.chrome.console.action.show.details = వివరాలు చూడండి
 
-journal.window.chrome.console.detail.location.label = లొకేషన్
+journal.window.chrome.console.detail.location.label = స్థానం
 
 journal.window.chrome.console.detail.message.label = సందేశం
 
@@ -1215,7 +1215,7 @@ journal.window.content.activity.role.attendee = - హాజరైన వార�
 
 journal.window.content.activity.role.heard = - సంభాషణలో: { $names }
 
-journal.window.content.activity.role.mentioned = - పేర్కొన్నవారు: { $names }
+journal.window.content.activity.role.mentioned = - పేర్కొనబడిన వారు: { $names }
 
 journal.window.content.activity.role.other = - పాల్గొనడం: { $names }
 
@@ -4788,7 +4788,7 @@ journal.window.health.speech.packs.state.verifying = { $language } మాటల 
 
 journal.window.health.speech.packs.state.offline = { $language } డౌన్‌లోడ్ మళ్ళీ ప్రయత్నించడానికి వేచి ఉంది
 
-journal.window.health.speech.packs.state.metered = పరిమిత డేటా నెట్‌వర్క్‌లో { $language } డౌన్‌లోడ్ పాజ్ అయింది
+journal.window.health.speech.packs.state.metered = డేటా వినియోగాన్ని లెక్కించే నెట్‌వర్క్‌లో { $language } డౌన్‌లోడ్ పాజ్ అయింది
 
 journal.window.health.speech.packs.state.manual = { $language } మాటల ఫైళ్లు ఇన్‌స్టాల్ కాలేదు
 
@@ -4800,7 +4800,7 @@ journal.window.health.speech.packs.state.failed = { $language } మాటల స
 
 journal.window.health.speech.packs.state.update.failed = { $language } మాటల ఫైళ్లు పని చేస్తున్నాయి (అప్‌డేట్ పూర్తి కాలేకపోయింది)
 
-journal.window.health.speech.packs.state.update.metered = { $language } మాటల ఫైళ్లు పని చేస్తున్నాయి (పరిమిత డేటా నెట్‌వర్క్‌లో అప్‌డేట్ పాజ్ అయింది)
+journal.window.health.speech.packs.state.update.metered = { $language } మాటల ఫైళ్లు పని చేస్తున్నాయి (డేటా వినియోగాన్ని లెక్కించే నెట్‌వర్క్‌లో అప్‌డేట్ పాజ్ అయింది)
 
 journal.window.health.speech.packs.state.hosted.unavailable = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు
 
@@ -4816,7 +4816,7 @@ journal.window.health.speech.packs.explanation.offline = మీ జర్నల�
 
 journal.window.health.speech.packs.explanation.offline.zero.saved = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.health.speech.packs.explanation.metered = పరిమిత డేటా కనెక్షన్‌లో ఆటోమేటిక్ డౌన్‌లోడ్‌లు పాజ్ అవుతాయి. { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం పరిమితి లేని నెట్‌వర్క్‌లో ఉన్నప్పుడు మీ జర్నల్ కంప్యూటర్ { $language } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది, లేదా మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో డౌన్‌లోడ్‌ను స్టార్ట్ చేయవచ్చు.
+journal.window.health.speech.packs.explanation.metered = డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో ఆటోమేటిక్ డౌన్‌లోడ్‌లు పాజ్ అవుతాయి. { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం డేటా వినియోగాన్ని లెక్కించని నెట్‌వర్క్‌లో ఉన్నప్పుడు మీ జర్నల్ కంప్యూటర్ { $language } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది, లేదా మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో డౌన్‌లోడ్‌ను స్టార్ట్ చేయవచ్చు.
 
 journal.window.health.speech.packs.explanation.manual = ఈ జర్నల్ కోసం ఆటోమేటిక్ మాటల ప్యాక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో { $language } ఇన్‌స్టాల్ చేయండి.
 
@@ -4828,13 +4828,13 @@ journal.window.health.speech.packs.explanation.failed = మళ్ళీ ప్�
 
 journal.window.health.speech.packs.explanation.update.failed = ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లు ఎప్పటిలాగే ట్రాన్స్క్రిప్ట్ చేస్తూనే ఉంటాయి. అప్‌డేట్‌ను మళ్ళీ ప్రయత్నించడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి.
 
-journal.window.health.speech.packs.explanation.update.metered = ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లు ఎప్పటిలాగే ట్రాన్స్క్రిప్ట్ చేస్తూనే ఉంటాయి. పరిమిత డేటా కనెక్షన్‌లో అప్‌డేట్ డౌన్‌లోడ్ చేయడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి, లేదా పరిమితి లేని నెట్‌వర్క్ కోసం వేచి ఉండండి.
+journal.window.health.speech.packs.explanation.update.metered = ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లు ఎప్పటిలాగే ట్రాన్స్క్రిప్ట్ చేస్తూనే ఉంటాయి. డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో అప్‌డేట్ డౌన్‌లోడ్ చేయడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి, లేదా డేటా వినియోగాన్ని లెక్కించని నెట్‌వర్క్ కోసం వేచి ఉండండి.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = వేచి ఉన్న ఆడియో మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = వేచి ఉన్న ఆడియో మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు.
 
-journal.window.health.speech.packs.explanation.unsupported.language = ఈ విడుదలలో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు. వేచి ఉన్న రికార్డింగ్‌లు మీ జర్నల్‌లోనే ఉంటాయి.
+journal.window.health.speech.packs.explanation.unsupported.language = ఈ రిలీజ్‌లో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు. వేచి ఉన్న రికార్డింగ్‌లు మీ జర్నల్‌లోనే ఉంటాయి.
 
 journal.window.health.speech.packs.explanation.unknown = { $language } లోకల్ స్థితిని ఇప్పుడు చదవలేకపోయింది.
 

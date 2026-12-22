@@ -1602,9 +1602,9 @@ journal.cli.reprocess.source.symlink = 每日来源是符号链接：{ $path }
 
 journal.cli.reprocess.source.utf8 = 非 { $encoding } 的每日来源路径
 
-journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+journal.cli.reprocess.submitted.from.scratch = 已提交 { $day } 的重新处理（from-scratch）
 
-journal.cli.reprocess.submitted.mark.updated = 已提交 { $day } 的重新处理 (mark-updated)
+journal.cli.reprocess.submitted.mark.updated = 已提交 { $day } 的重新处理（mark-updated）
 
 journal.cli.reprocess.submitted.process.now = 已提交 { $day } 的重新处理（process-now）
 
@@ -1924,7 +1924,7 @@ journal.cli.segment.move.no.duration = 来源段的键没有时长
 
 journal.cli.segment.move.no.marker = 来源段中没有 { $stream_file }
 
-journal.cli.segment.move.no.slot = { $destination_segment } 在 { $to_day } 附近没有可用段槽位
+journal.cli.segment.move.no.slot = { $to_day } 的 { $destination_segment } 附近没有可用段槽位
 
 journal.cli.segment.move.plan = 移动：{ $source } -> { $destination }
 

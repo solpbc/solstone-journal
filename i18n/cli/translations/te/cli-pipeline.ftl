@@ -1334,7 +1334,7 @@ journal.cli.think.log.activity.no.advance = { $command }: { $day }/{ $segment } 
 
 journal.cli.think.log.activity.replay = { $command }: ఆలస్యమైన { $day }/{ $segment }ను దాని ప్రవాహం రోజుతో మళ్ళీ ప్రాసెస్ చేస్తోంది
 
-journal.cli.think.log.activity.turn = { $stream } కార్యకలాప స్థితి దాని వంతు లేకుండా ముందుకు తీసుకెళుతోంది: { $error }
+journal.cli.think.log.activity.turn = { $stream } కార్యకలాప స్థితిని దాని వంతు లేకుండా ముందుకు తీసుకెళుతోంది: { $error }
 
 journal.cli.think.log.cadence.read = లయ స్థితిని లోడ్ చేయలేకపోయింది: { $error }
 
@@ -1437,7 +1437,7 @@ journal.cli.transcribe.claim.root.ancestor = క్యానానికల్ �
 
 journal.cli.transcribe.claim.root.canonical.absolute = క్యానానికల్ జర్నల్ రూట్ అబ్సల్యూట్ పాత్ కాదు
 
-journal.cli.transcribe.claim.root.changed = అక్విజిషన్ సమయంలో జర్నల్ మూలం మారింది
+journal.cli.transcribe.claim.root.changed = జర్నల్ మూలాన్ని పొందుతున్న సమయంలో అది మారింది
 
 journal.cli.transcribe.claim.root.component = క్యానానికల్ జర్నల్ రూట్‌కు చివరి కాంపోనెంట్ లేదు
 
@@ -1519,13 +1519,13 @@ journal.cli.transcribe.error.confidential.hosted.stt.returned.http.unauthorized 
 
 journal.cli.transcribe.error.confidential.the.confidential.admission.probe.failed = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ప్రవేశ తనిఖీ విఫలమైంది
 
-journal.cli.transcribe.error.confidential.the.confidential.attestation.channel.is.not.ready = ఆ కాన్ఫిడెన్షియల్ అటెస్టేషన్ ఛానెల్ సిద్ధంగా లేదు
+journal.cli.transcribe.error.confidential.the.confidential.attestation.channel.is.not.ready = కాన్ఫిడెన్షియల్ అటెస్టేషన్ ఛానెల్ సిద్ధంగా లేదు
 
 journal.cli.transcribe.error.confidential.the.confidential.endpoint.has.no.credential = కాన్ఫిడెన్షియల్ endpointకు క్రెడెన్షియల్స్ లేవు
 
-journal.cli.transcribe.error.confidential.the.confidential.lane.has.no.confidential.byo.endpoint = ఆ కాన్ఫిడెన్షియల్ లేన్‌కు కాన్ఫిడెన్షియల్ { $code_byo } endpoint లేదు
+journal.cli.transcribe.error.confidential.the.confidential.lane.has.no.confidential.byo.endpoint = కాన్ఫిడెన్షియల్ లేన్‌కు కాన్ఫిడెన్షియల్ { $code_byo } endpoint లేదు
 
-journal.cli.transcribe.error.confidential.the.confidential.lane.is.no.longer.active = ఆ కాన్ఫిడెన్షియల్ లేన్ ఇక యాక్టివ్ కాదు
+journal.cli.transcribe.error.confidential.the.confidential.lane.is.no.longer.active = కాన్ఫిడెన్షియల్ లేన్ ఇక యాక్టివ్ కాదు
 
 journal.cli.transcribe.error.confidential.word.a.word.entry.was.blank = ఒక పదం ఎంట్రీ ఖాళీగా ఉంది
 
@@ -1919,7 +1919,7 @@ journal.cli.transcribe.error.writer.turn.field.must.be.finite = { $field } ఫ�
 
 journal.cli.transcribe.error.writer.turn.invalid = చెల్లని { $code_speaker_turn_evidence }: { $detail }
 
-journal.cli.transcribe.error.writer.turn.range.index.end.s.end.s.exceeds.audio = పరిధి { $index } { $code_end_s } { $end_s } మించింది { $code_audio_duration_s } { $audio_duration_s }
+journal.cli.transcribe.error.writer.turn.range.index.end.s.end.s.exceeds.audio = పరిధి { $index } { $code_end_s } { $end_s } విలువ { $code_audio_duration_s } { $audio_duration_s } కంటే ఎక్కువ
 
 journal.cli.transcribe.error.writer.turn.range.index.has.unexpected.keys = పరిధి { $index } లో ఊహించని కీలు ఉన్నాయి
 
@@ -1977,7 +1977,7 @@ journal.cli.transcribe.error.writer.zip.unreadable = zip ఆర్కైవ్ �
 
 journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = zipలో ఒకే పేరుతో రెండు అంశాలు ఉన్నాయి: { $name }
 
-journal.cli.transcribe.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }మార్చుకోగల { $stt }, స్థానిక గొంతు విశ్లేషణతో ఆడియో ఫైల్‌లను ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $input }            జర్నల్ సెగ్మెంట్‌లోని ఆడియో పాత్, ఉదా.{ $line_break }                        { $sample }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }సహాయం చూపి బయటకు రండి{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }జర్నల్‌లో మిగిలిన ఆడియో సెగ్మెంట్‌లను{ $line_break }                        బ్యాచ్‌గా ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }మళ్ళీ ప్రాసెస్ చేసి పాత అవుట్‌పుట్‌లపై రాయండి{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt } backend (కాన్ఫిగ్‌ బదులు;{ $line_break }                        వనరుల బట్టి ఆటో ఎంపికకు బదులు){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
+journal.cli.transcribe.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }మార్చుకోగల { $stt }, స్థానిక గొంతు విశ్లేషణతో ఆడియో ఫైల్‌లను ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $input }            జర్నల్ సెగ్మెంట్‌లోని ఆడియో పాత్, ఉదా.{ $line_break }                        { $sample }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }సహాయం చూపి బయటకు రండి{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }జర్నల్‌లో మిగిలిన ఆడియో సెగ్మెంట్‌లను{ $line_break }                        బ్యాచ్‌గా ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }మళ్ళీ ప్రాసెస్ చేసి పాత అవుట్‌పుట్‌లపై రాయండి{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt } backend (కాన్ఫిగ్‌కు బదులు;{ $line_break }                        వనరులను బట్టి ఆటో ఎంపికకు బదులు){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
 journal.cli.transcribe.installation.capability.mismatch = జనరేషన్ సామర్థ్యం ప్రస్తుత ఇన్‌స్టాలేషన్‌తో సరిపోలేదు
 
@@ -2097,7 +2097,7 @@ journal.cli.transcribe.stage.embedded.scratch = అంతర్నిర్మ�
 
 journal.cli.transcribe.stage.output.parent = ట్రాన్స్క్రిప్ట్ పాత్‌కు పై డైరెక్టరీ లేదు
 
-journal.cli.transcribe.stage.owner.deleted.unrecorded = గొంతు ఫిల్టర్ తర్వాత అసలు రికార్డింగ్ తొలగించింది; తొలగింపు ఈవెంట్ నమోదు కాలేదు
+journal.cli.transcribe.stage.owner.deleted.unrecorded = గొంతు ఫిల్టర్ తర్వాత అసలు రికార్డింగ్ తొలగించబడింది; తొలగింపు ఈవెంట్ నమోదు కాలేదు
 
 journal.cli.transcribe.stage.owner.helper.outdated = మాట్లాడిన వారి విశ్లేషణ సహాయకం ఓవర్‌ల్యాప్ పరిధులు లేదా మాట్లాడిన వారి వంతుల కంటే ముందుది
 
@@ -2472,7 +2472,7 @@ journal.cli.setup.error.refused.before.mutation = solstone journal setup: మా
 
 journal.cli.setup.error.home.dir = సెటప్ మీ హోమ్ డైరెక్టరీని కనుక్కోలేకపోయింది
 
-journal.cli.setup.warning.package.receipt = solstone journal setup: హెచ్చరిక: ప్యాకేజీ ఆధారం రాయబడలేదు: { $error }
+journal.cli.setup.warning.package.receipt = solstone journal setup: హెచ్చరిక: ప్యాకేజీ రసీదు రాయబడలేదు: { $error }
 
 journal.cli.setup.warning.manifest = హెచ్చరిక: సెటప్ మానిఫెస్ట్‌ను రాయలేకపోయింది: { $error }
 
@@ -2574,7 +2574,7 @@ journal.cli.setup.wrapper.retired.note = పాత వెర్షన్ కమ�
 
 journal.cli.setup.wrapper.skip.path = --skip-path ఎంచుకోబడినందున షెల్ లాగిన్ ఫైల్‌లు మారకుండా ఉన్నాయి
 
-journal.cli.setup.path.manual = పాత్: PATH లోకి ~/.local/bin ఆటోగా చేర్చలేకపోయింది — ఈ పంక్తిని మీ షెల్ rc లో మాన్యువల్‌గా చేర్చండి: export PATH="$HOME/.local/bin:$PATH"
+journal.cli.setup.path.manual = పాత్: PATH లోకి ~/.local/bin ఆటోమేటిక్‌గా చేర్చలేకపోయింది — ఈ పంక్తిని మీ షెల్ rc లో మాన్యువల్‌గా చేర్చండి: export PATH="$HOME/.local/bin:$PATH"
 
 journal.cli.setup.path.already = పాత్: ~/.local/bin ఇప్పటికే PATH లో ఉంది
 
