@@ -9,6 +9,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const v8 = require('v8');
 const vm = require('vm');
 const { withViewRuntime, EXPORT_ANCHOR } = require('./view_runtime');
 
@@ -280,43 +281,45 @@ const cases = {
     quiet(brief, 'a short absence says nothing');
   },
   async 'an answer that never comes is said after 30 s in all, however the time is broken up'() {
-    const sources = {
-      briefing: { url: BRIEFING, read: (page) => page.home.refreshBriefing(), good: briefing('confirmed') },
-      firstMinutes: { url: '/app/home/api/first-minutes', read: (page) => page.home.readFirstMinutes(), good: { window_open: true, setup: {} } },
-      agents: { url: '/app/agents/api/state', read: (page) => page.home.readAgents(), good: { connections: [] } },
-      notices: { url: '/api/notifications', read: (page) => page.home.refreshNoticeUnread(), good: { protocol_version: 1, unread_total: 4 } },
+    const good = {
+      [BRIEFING]: briefing('confirmed'),
+      '/app/home/api/first-minutes': { window_open: true, setup: {} },
+      '/app/agents/api/state': { connections: [] },
+      '/api/notifications': { protocol_version: 1, unread_total: 4 },
     };
     const breaks = {
-      'the page is put away': async (page) => { await page.show(false); await page.pass(60000); await page.show(true); },
+      'the page is put away': async (page) => { await page.show(false); await page.pass(20000); await page.show(true); },
       'the page is put away for a moment': async (page) => { await page.show(false); await page.show(true); },
-      'the stream drops': async (page) => { await page.stream(false); await page.pass(60000); await page.stream(true); },
+      'the stream drops': async (page) => { await page.stream(false); await page.pass(20000); await page.stream(true); },
       'the stream drops for a moment': async (page) => { await page.stream(false); await page.stream(true); },
     };
     const wrong = [];
-    for (const [name, { url, read, good }] of Object.entries(sources)) {
-      for (const [how, away] of Object.entries(breaks)) {
-        const page = await settled();
-        // Only this source: the others are left unanswered and run out by themselves.
-        const now = () => JSON.stringify([page.state()[name], name === 'notices' && page.state().noticesStale, name === 'briefing' && page.warnings.length]);
-        page.of(url).filter((call) => call.open).forEach((call) => call.ok(good));
+    for (const [how, away] of Object.entries(breaks)) {
+      const page = await settled();
+      const open = () => page.calls.filter((call) => call.open && good[call.url]);
+      const ask = async () => {
+        page.home.refreshBriefing(); page.home.readFirstMinutes(); page.home.readAgents(); page.home.refreshNoticeUnread();
         await flush();
-        read(page);
-        await flush();
-        if (page.last(url).open) page.last(url).ok(good);
-        await flush();
-        const confirmed = now();
-        read(page);
-        await flush();
-        await page.lose(url);
-        for (const seconds of [15, 25]) {
-          await away(page);
-          await page.passAnswering(10000, url, (call) => call.status(503));
-          if (now() !== confirmed) wrong.push(`${name}, ${how}: said at ${seconds} s`);
-        }
+      };
+      const answer = async () => { for (let i = 0; i < 3; i += 1) { open().forEach((call) => call.ok(good[call.url])); await flush(); } };
+      const unanswered = async (ms) => {
+        for (let spent = 0; spent < ms; spent += 250) { open().forEach((call) => call.status(503)); await page.pass(250); }
+      };
+      const now = () => ({ briefing: page.warnings.length, firstMinutes: JSON.stringify(page.state().firstMinutes),
+        agents: JSON.stringify(page.state().agents), notices: page.state().noticesStale });
+      await answer(); await ask(); await answer();
+      const confirmed = now();
+      const changed = () => Object.keys(confirmed).filter((name) => now()[name] !== confirmed[name]);
+      await ask();
+      await unanswered(5000);
+      for (const seconds of [15, 25]) {
         await away(page);
-        await page.passAnswering(10000, url, (call) => call.status(503));
-        if (now() === confirmed) wrong.push(`${name}, ${how}: not said at 35 s`);
+        await unanswered(10000);
+        if (changed().length) wrong.push(`${how}: ${changed()} said by ${seconds} s`);
       }
+      await away(page);
+      await unanswered(10000);
+      if (changed().length !== 4) wrong.push(`${how}: only ${changed()} said by 35 s`);
     }
     assert.deepStrictEqual(wrong, []);
   },
@@ -812,6 +815,11 @@ const places = {
   },
 };
 
+// Every case builds whole pages, and some versions of node let finished ones
+// pile up past the memory the test guard allows. Clear them between cases.
+v8.setFlagsFromString('--expose-gc');
+const clearPages = vm.runInNewContext('gc');
+
 (async () => {
   const only = process.argv[3];
   let ran = 0;
@@ -819,6 +827,7 @@ const places = {
   for (const [name, run] of [...Object.entries(cases), ...Object.entries(places)]) {
     if (only && !name.includes(only)) continue;
     ran += 1;
+    clearPages();
     try { await run(); } catch (error) { failures += 1; console.error(`FAILS ${name}\n  ${error.stack.split('\n').slice(0, 6).join('\n  ')}`); }
   }
   if (!ran) throw new Error('no case ran');
