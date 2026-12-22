@@ -136,11 +136,7 @@ echo === cargo test --locked (Thinking DOM contract and persisted install states
 call :run_suite "solstone-core-convey-shell" "test" "thinking_runs_dom" "full-tests" "" || exit /b 1
 
 echo === cargo test --locked (solstone-core binary tests) ===
-call :run_exact_binary "solstone-core" "solstone-core" "install_provider::tests::local_unavailable_readiness_refuses_without_executor" "full-tests,journal-mcp-endpoint" || exit /b 1
-call :run_exact_binary "solstone-core" "solstone-core" "install_provider::tests::local_refusal_reports_persistence_failure" "full-tests,journal-mcp-endpoint" || exit /b 1
-call :run_exact_binary "solstone-core" "solstone-core" "install_provider::tests::local_install_reaches_existing_lease_with_current_process_identity" "full-tests,journal-mcp-endpoint" || exit /b 1
-call :run_exact_binary "solstone-core" "solstone-core" "tests::indexer_classifications" "full-tests,journal-mcp-endpoint" || exit /b 1
-call :run_exact_binary "solstone-core" "solstone-core" "tests::indexer_path_lookup" "full-tests,journal-mcp-endpoint" || exit /b 1
+call :run_suite "solstone-core" "bin" "solstone-core" "full-tests,journal-mcp-endpoint" "--test-threads=1" || exit /b 1
 
 echo === cargo test --locked --no-run (solstone-core Windows library harness) ===
 cargo test --manifest-path core\Cargo.toml --locked -p solstone-core --lib --features test-hooks,journal-mcp-endpoint --no-run || exit /b 1

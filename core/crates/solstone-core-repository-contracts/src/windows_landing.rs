@@ -241,15 +241,14 @@ pub fn build_landing_plan(
             }
         }
 
-        // Match `windows_suite.rs`: packages with a testable library target run
-        // `--lib` only so POSIX-only binary unit tests (e.g. `solstone-core`'s
-        // `src/main.rs`) stay aligned with full `make win-host-ci`. Bin-only
-        // crates with testable binaries (e.g. `solstone-core-journal-app`) run
-        // `--bins`.
+        // A crate's library and binary unit tests both run here. The full
+        // gate's registry phase runs only `--lib`; `scripts/win-ci.cmd` runs
+        // the `solstone-core` binary, which holds the Windows service tests.
         let mut target_flags = Vec::new();
         if info.has_lib {
             target_flags.push("--lib".to_owned());
-        } else if info.has_testable_bins {
+        }
+        if info.has_testable_bins {
             target_flags.push("--bins".to_owned());
         }
         if !target_flags.is_empty() {
@@ -518,7 +517,7 @@ mod tests {
             .iter()
             .find(|r| r.label == "package::pkg-both")
             .expect("lib+bin crate emits package run");
-        assert_eq!(both.target_flags, vec!["--lib"]);
+        assert_eq!(both.target_flags, vec!["--lib", "--bins"]);
         let bin_only = plan
             .test_runs
             .iter()
@@ -595,7 +594,7 @@ mod tests {
                 .any(|r| r.label == "solstone-core-system::system_provider_runtime")
         );
 
-        // solstone-core runs `--lib` only (matching `windows_suite.rs`), omits
+        // solstone-core runs its library and binary tests, omits
         // 0-test body=false windows_service_capture, and keeps windows_task_readback.
         let core_plan =
             build_landing_plan(&registry, &metadata, &["solstone-core".to_owned()]).unwrap();
@@ -604,7 +603,7 @@ mod tests {
             .iter()
             .find(|r| r.label == "package::solstone-core")
             .expect("solstone-core unit test entry");
-        assert_eq!(core_pkg.target_flags, vec!["--lib"]);
+        assert_eq!(core_pkg.target_flags, vec!["--lib", "--bins"]);
         assert!(
             !core_plan
                 .test_runs

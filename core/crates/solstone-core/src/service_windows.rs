@@ -2356,14 +2356,12 @@ fn clear_update_intent(ctx: &ServiceContext) -> Result<(), ExitCode> {
         ))
     })?;
     let path = directory.join(format!("{}.update-intent.json", ctx.guard.namespace));
-    match fs::remove_file(path) {
-        Ok(()) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(task_error(crate::host_display(
+    sign_in_resume::remove_or_gone(&path).map_err(|error| {
+        task_error(crate::host_display(
             "journal.cli.host.windows.service.could.not.clear.prior.update.intent",
             [("error", &error)],
-        ))),
-    }
+        ))
+    })
 }
 
 fn run_start_action() -> ExitCode {

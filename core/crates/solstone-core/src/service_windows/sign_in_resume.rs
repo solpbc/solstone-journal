@@ -233,28 +233,36 @@ pub(super) fn arm(owner_base: &Path, id: &str, task_path: &str) -> Result<(), St
 pub(super) fn clear(owner_base: &Path, id: &str) -> Result<(), String> {
     delete_entry(id)?;
     let path = script_path(owner_base, id)?;
-    match remove_script(&path) {
-        Ok(()) => Ok(()),
+    remove_or_gone(&path).map_err(|error| {
+        crate::host_display(
+            "journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume",
+            [("error", &error)],
+        )
+    })
+}
+
+/// Removes a small control file, and accepts that a concurrent service command
+/// removed it first. Windows reports that as access denied while the other
+/// delete is still pending, so the file has to be seen gone before it counts.
+pub(super) fn remove_or_gone(path: &Path) -> std::io::Result<()> {
+    match remove_once(path) {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        // A simultaneous start can leave the script delete-pending. Only
-        // observe it here: a new stop could already have armed a replacement.
+        // Only observe it here: another command could already have published a
+        // replacement, which a second delete would take away.
         Err(error)
             if error.kind() == std::io::ErrorKind::PermissionDenied
-                && disappeared(|| fs::symlink_metadata(&path).map(|_| ())) =>
+                && disappeared(|| fs::symlink_metadata(path).map(|_| ())) =>
         {
             Ok(())
         }
-        Err(error) => Err(crate::host_display(
-            "journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume",
-            [("error", &error)],
-        )),
+        result => result,
     }
 }
 
 // std::fs::remove_file can retry by path after access denied. The second
-// open could see a replacement armed by a concurrent stop.
+// open could see a replacement published by a concurrent command.
 #[allow(unsafe_code)]
-fn remove_script(path: &Path) -> std::io::Result<()> {
+fn remove_once(path: &Path) -> std::io::Result<()> {
     let name = wide(path.as_os_str());
     if name[..name.len() - 1].contains(&0) {
         return Err(std::io::ErrorKind::InvalidInput.into());
@@ -304,8 +312,8 @@ mod tests {
         let path = dir.path().join("resume.vbs");
         fs::write(&path, b"").unwrap();
         std::thread::scope(|scope| {
-            let first = scope.spawn(|| remove_script(&path));
-            let second = remove_script(&path);
+            let first = scope.spawn(|| remove_once(&path));
+            let second = remove_once(&path);
             let first = first.join().unwrap();
             assert!(first.is_ok() || second.is_ok());
             for error in [first, second].into_iter().filter_map(Result::err) {
@@ -317,6 +325,52 @@ mod tests {
             }
         });
         assert!(!path.try_exists().unwrap());
+    }
+
+    #[test]
+    fn competing_commands_both_find_the_control_file_cleared() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("owner.update-intent.json");
+        for _ in 0..50 {
+            fs::write(&path, b"{}").unwrap();
+            let gate = std::sync::Barrier::new(2);
+            std::thread::scope(|scope| {
+                let clear = || {
+                    gate.wait();
+                    remove_or_gone(&path)
+                };
+                let first = scope.spawn(clear);
+                let second = clear();
+                first.join().unwrap().unwrap();
+                second.unwrap();
+            });
+            assert!(!path.try_exists().unwrap());
+        }
+        remove_or_gone(&path).unwrap();
+    }
+
+    #[test]
+    fn a_file_that_stays_is_still_an_error() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("owner.update-intent.json");
+        fs::write(&path, b"{}").unwrap();
+        let held = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(&path)
+            .unwrap();
+        assert!(remove_or_gone(&path).is_err());
+        drop(held);
+        assert!(path.try_exists().unwrap());
+
+        // A directory is refused with access denied and does not disappear.
+        let directory = dir.path().join("directory");
+        fs::create_dir(&directory).unwrap();
+        assert_eq!(
+            remove_or_gone(&directory).unwrap_err().kind(),
+            std::io::ErrorKind::PermissionDenied
+        );
     }
 
     #[test]
