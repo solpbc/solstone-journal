@@ -1214,7 +1214,7 @@ journal.cli.importer.facebook.chatpicturesadded = photos incluses avec tes discu
 
 journal.cli.importer.facebook.chatpicturesheld = photos de discussions non ajoutées car elles ou leurs messages ont déjà été importés : { $value }
 
-journal.cli.importer.facebook.chatpicturesleft = photos de discussions laissées de côté car ton journal ne sait pas avec certitude à quelle discussion ou quel message elles vont : { $value }
+journal.cli.importer.facebook.chatpicturesleft = photos de discussions laissées de côté car ton journal ne sait pas avec certitude de quelle discussion ou de quel message elles viennent : { $value }
 
 journal.cli.importer.facebook.chatpicturesover = photos laissées de côté car seules 20 peuvent être importées par tranche de cinq minutes d’une discussion : { $value }
 
@@ -1284,13 +1284,13 @@ journal.cli.importer.facebook.otherpeople = publications d’autres personnes su
 
 journal.cli.importer.facebook.partial = continuer sans les fichiers qui n’ont pas pu être lus
 
-journal.cli.importer.facebook.picturechoice = photos de vos publications
+journal.cli.importer.facebook.picturechoice = photos de tes publications
 
 journal.cli.importer.facebook.picturechoicechats = photos de cet export
 
 journal.cli.importer.facebook.pictures = photos et vidéos non importées : { $value }
 
-journal.cli.importer.facebook.picturesadded = photos incluses avec vos publications : { $value }
+journal.cli.importer.facebook.picturesadded = photos incluses avec tes publications : { $value }
 
 journal.cli.importer.facebook.picturesheld = photos non ajoutées, car leurs publications ont déjà été importées : { $value }
 
@@ -1300,7 +1300,7 @@ journal.cli.importer.facebook.picturesmissing = photos ignorées, car elles ne s
 
 journal.cli.importer.facebook.picturesnone = ne pas les importer
 
-journal.cli.importer.facebook.picturesnoroom = l'ordinateur de votre journal n'a pas assez d'espace libre pour ces photos. libérez de l'espace ou n'importez pas les photos.
+journal.cli.importer.facebook.picturesnoroom = l'ordinateur de ton journal n'a pas assez d'espace libre pour ces photos. libère de l'espace ou n'importe pas les photos.
 
 journal.cli.importer.facebook.picturesonposts = importer de petites copies des photos de tes publications
 

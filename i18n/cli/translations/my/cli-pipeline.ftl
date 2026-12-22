@@ -1077,7 +1077,7 @@ journal.cli.importer.facebook.partial = ဖတ်၍မရသည့် ဖို
 
 journal.cli.importer.facebook.picturechoice = သင့်ပို့စ်များရှိ ပုံများ
 
-journal.cli.importer.facebook.picturechoicechats = ဤထုတ်ယူမှုရှိ ပုံများ
+journal.cli.importer.facebook.picturechoicechats = ဤထုတ်ယူဖိုင်ထဲရှိ ပုံများ
 
 journal.cli.importer.facebook.pictures = မထည့်သွင်းထားသည့် ပုံများနှင့် ဗီဒီယိုများ: { $value }
 

@@ -1210,7 +1210,7 @@ journal.cli.importer.facebook.partial = 不包含无法读取的文件而继续
 
 journal.cli.importer.facebook.picturechoice = 你帖子中的照片
 
-journal.cli.importer.facebook.picturechoicechats = 此导出文件中的照片
+journal.cli.importer.facebook.picturechoicechats = 这份导出中的照片
 
 journal.cli.importer.facebook.pictures = 未导入的照片和视频：{ $value }
 

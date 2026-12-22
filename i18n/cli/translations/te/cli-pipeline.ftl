@@ -532,7 +532,7 @@ journal.cli.importer.facebook.archived = ఆర్కైవ్ చేసిన F
 
 journal.cli.importer.facebook.chatpicturesadded = మీ చాట్‌లతో చేర్చిన చిత్రాలు: { $value }
 
-journal.cli.importer.facebook.chatpicturesheld = చాట్‌లలోని చిత్రాలను లేదా వాటి సందేశాలను ముందే తీసుకువచ్చినందున చేర్చనివి: { $value }
+journal.cli.importer.facebook.chatpicturesheld = వాటిని లేదా వాటి సందేశాలను ముందే తీసుకువచ్చినందున చేర్చని చాట్ చిత్రాలు: { $value }
 
 journal.cli.importer.facebook.chatpicturesleft = ఏ చాట్‌కు లేదా సందేశానికి చెందినవో మీ జర్నల్ ఖచ్చితంగా చెప్పలేనందున వదిలేసిన చాట్ చిత్రాలు: { $value }
 

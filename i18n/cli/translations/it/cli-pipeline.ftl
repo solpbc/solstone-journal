@@ -1210,13 +1210,13 @@ journal.cli.importer.facebook.already = già importati in precedenza: { $value }
 
 journal.cli.importer.facebook.archived = post di Facebook archiviato
 
-journal.cli.importer.facebook.chatpicturesadded = immagini incluse con le tue chat: { $value }
+journal.cli.importer.facebook.chatpicturesadded = foto incluse con le tue chat: { $value }
 
-journal.cli.importer.facebook.chatpicturesheld = immagini delle chat non aggiunte perché loro o i loro messaggi erano già stati importati: { $value }
+journal.cli.importer.facebook.chatpicturesheld = foto delle chat non aggiunte perché queste o i loro messaggi erano già stati importati: { $value }
 
-journal.cli.importer.facebook.chatpicturesleft = immagini delle chat lasciate fuori perché il tuo diario non sa con certezza a quale chat o messaggio appartengono: { $value }
+journal.cli.importer.facebook.chatpicturesleft = foto delle chat lasciate fuori perché il tuo diario non sa con certezza a quale chat o messaggio appartengono: { $value }
 
-journal.cli.importer.facebook.chatpicturesover = immagini lasciate fuori perché da cinque minuti di una chat se ne possono importare solo 20: { $value }
+journal.cli.importer.facebook.chatpicturesover = foto lasciate fuori perché da cinque minuti di una chat se ne possono importare solo 20: { $value }
 
 journal.cli.importer.facebook.chats = chat di Messenger, non importate: { $value }
 
@@ -1286,7 +1286,7 @@ journal.cli.importer.facebook.partial = continua senza i file che non è stato p
 
 journal.cli.importer.facebook.picturechoice = foto dei tuoi post
 
-journal.cli.importer.facebook.picturechoicechats = immagini in questa esportazione
+journal.cli.importer.facebook.picturechoicechats = foto in questa esportazione
 
 journal.cli.importer.facebook.pictures = foto e video non importati: { $value }
 
