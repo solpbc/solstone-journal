@@ -58,6 +58,8 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     contains: () => false, querySelector: () => null, querySelectorAll: () => [],
   };
   const tab = { focus() { document.activeElement = tab; } };
+  const details = {}; // the notice's other control
+  const elsewhere = {};
   let button = null;
   const account = {
     insertAdjacentHTML(_, html) {
@@ -66,8 +68,8 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     },
     get nextElementSibling() {
       if (!warnings.length) return null;
-      return { classList: { contains: () => true }, querySelector: () => button, contains: (el) => !!el && el === button,
-        remove() { warnings.pop(); tryAgain = null; if (document.activeElement === button) document.activeElement = null; } };
+      return { classList: { contains: () => true }, querySelector: () => button, contains: (el) => !!el && (el === button || el === details),
+        remove() { warnings.pop(); tryAgain = null; if (document.activeElement === button || document.activeElement === details) document.activeElement = null; } };
     },
   };
   const document = {
@@ -125,8 +127,8 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
   const page = {
     window, home: window.__home, calls, warnings, panel, timers, winListeners,
     tryAgain: () => tryAgain(),
-    focusTryAgain: () => button.focus(),
-    focused: () => (document.activeElement === tab ? 'tab' : document.activeElement && document.activeElement === button ? 'try again' : null),
+    focusOn: (what) => { document.activeElement = { 'try again': button, details, elsewhere }[what]; },
+    focused: () => (document.activeElement === tab ? 'tab' : document.activeElement === elsewhere ? 'elsewhere' : document.activeElement ? 'in the notice' : null),
     problem: () => (warnings.length ? 'notice' : drawn.includes('data-phase="error"') ? 'error' : null),
     of: (url) => calls.filter((call) => call.url === url),
     last: (url) => page.of(url).at(-1),
@@ -511,15 +513,27 @@ const cases = {
     page.home.refreshBriefing(); await flush();
     page.last(BRIEFING).status(500); await flush();
     assert.strictEqual(page.focused(), null, 'control: a failure takes no focus');
-    page.focusTryAgain();
+    page.focusOn('try again');
     page.tryAgain(); await flush();
     page.last(BRIEFING).status(500); await flush();
     assert.strictEqual(page.focused(), 'tab', 'when it fails again');
-    page.focusTryAgain();
+    page.focusOn('try again');
     page.tryAgain(); await flush();
     page.last(BRIEFING).ok(briefing('confirmed')); await flush();
     assert.strictEqual(page.problem(), null);
     assert.strictEqual(page.focused(), 'tab', 'and when it is gone');
+  },
+  async 'a notice that goes moves no other focus'() {
+    for (const [on, after] of [['elsewhere', 'elsewhere'], ['details', null]]) {
+      const page = await settled();
+      page.home.refreshBriefing(); await flush();
+      page.last(BRIEFING).status(500); await flush();
+      page.focusOn(on);
+      page.home.refreshBriefing(); await flush();
+      page.last(BRIEFING).ok(briefing('confirmed')); await flush();
+      assert.strictEqual(page.problem(), null, on);
+      assert.strictEqual(page.focused(), after, on);
+    }
   },
   async 'a failure from before the page was painted does not hide one that lasts'() {
     const page = makeHome();
