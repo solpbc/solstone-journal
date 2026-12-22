@@ -136,13 +136,46 @@ pub fn read_journal_days(
 ) -> Result<Vec<DayLocation>, area::AreaTierError> {
     let tier = area_tier()?;
     let packs = accuracy::installed_packs(journal);
-    Ok(day::read_days(
+    Ok(day::read_days_parallel(
         journal,
         days,
         tier,
         packs.as_deref(),
         &JournalDirectory::read(journal),
         &solstone_core_journal_config::owner_zone(journal),
+        true,
+    ))
+}
+
+/// Read several days like [`read_journal_days`], skipping area and containment
+/// naming on non-stay [`Entry::Readings`].
+///
+/// Only for callers that discard reading names (such as month and week place
+/// grids that only inspect `Entry::Visit`, `Entry::Stay`, `Entry::Unreadable`,
+/// `DayLocation.devices`, `!entries.is_empty()`, and `Entry::Readings.points`).
+///
+/// Degraded invariants on returned [`Entry::Readings`]:
+/// 1. `area` is intentionally left [`AreaName::default()`].
+/// 2. Omitting `area.label()` from the run-grouping key collapses adjacent
+///    cross-area reading runs within the run-break window, which changes
+///    `entries.len()`, `first`, `last`, `sources`, and hidden-place reach.
+///
+/// Never pass the output of this function to day-document renderers or
+/// reading-list displays.
+pub fn read_journal_days_with_unnamed_readings(
+    journal: &Path,
+    days: &[String],
+) -> Result<Vec<DayLocation>, area::AreaTierError> {
+    let tier = area_tier()?;
+    let packs = accuracy::installed_packs(journal);
+    Ok(day::read_days_parallel(
+        journal,
+        days,
+        tier,
+        packs.as_deref(),
+        &JournalDirectory::read(journal),
+        &solstone_core_journal_config::owner_zone(journal),
+        false,
     ))
 }
 
@@ -191,6 +224,24 @@ pub fn list_location_days_between(journal: &Path, from: &str, to: &str) -> Vec<(
     location_days_where(journal, |day| from <= day && day <= to)
 }
 
+/// The latest day that [`list_location_days`] would list, scanning chronicle
+/// day directories newest-first and stopping on the first valid build record.
+pub fn latest_location_day(journal: &Path) -> Option<String> {
+    latest_location_day_with(journal, |day| projection::read_build_record(journal, day))
+}
+
+pub(crate) fn latest_location_day_with<R>(
+    journal: &Path,
+    mut read_record: impl FnMut(&str) -> Option<R>,
+) -> Option<String> {
+    let mut days: Vec<String> = solstone_core_journal_io::day_dirs(journal)
+        .unwrap_or_default()
+        .into_keys()
+        .collect();
+    days.sort_unstable_by(|a, b| b.cmp(a));
+    days.into_iter().find(|day| read_record(day).is_some())
+}
+
 /// The years with a day on or before `through` that [`list_location_days`]
 /// lists. Each year's records are read in day order only until one holds.
 pub fn location_years(journal: &Path, through: &str) -> BTreeSet<String> {
@@ -211,12 +262,22 @@ pub fn location_years(journal: &Path, through: &str) -> BTreeSet<String> {
 }
 
 fn location_days_where(journal: &Path, keep: impl Fn(&str) -> bool) -> Vec<(String, u64)> {
+    location_days_where_with(journal, keep, |day| {
+        projection::read_build_record(journal, day)
+    })
+}
+
+pub(crate) fn location_days_where_with(
+    journal: &Path,
+    keep: impl Fn(&str) -> bool,
+    mut read_record: impl FnMut(&str) -> Option<projection::BuildRecord>,
+) -> Vec<(String, u64)> {
     let mut days: Vec<(String, u64)> = solstone_core_journal_io::day_dirs(journal)
         .unwrap_or_default()
         .into_keys()
         .filter(|day| keep(day))
         .filter_map(|day| {
-            let record = projection::read_build_record(journal, &day)?;
+            let record = read_record(&day)?;
             Some((day, (record.readings + record.visits).max(1)))
         })
         .collect();
@@ -564,5 +625,137 @@ fn place_view(
         description,
         area,
         words,
+    }
+}
+
+#[cfg(test)]
+mod scan_tests {
+    use super::*;
+    use std::fs;
+
+    fn write_build_record(root: &Path, day: &str, body: &str) {
+        let path = root
+            .join("chronicle")
+            .join(day)
+            .join("health/location.json");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, body).unwrap();
+    }
+
+    fn valid_v1_record(readings: u64, visits: u64) -> String {
+        format!(
+            r#"{{"version":1,"source":"s","area_tier":"t","document":1,"readings":{readings},"visits":{visits},"devices":1}}"#
+        )
+    }
+
+    #[test]
+    fn latest_location_day_matches_list_location_days_and_short_circuits_descending() {
+        let empty = tempfile::tempdir().unwrap();
+        assert_eq!(latest_location_day(empty.path()), None);
+        assert_eq!(
+            list_location_days(empty.path())
+                .last()
+                .map(|(d, _)| d.clone()),
+            None
+        );
+
+        // Corrupt JSON + wrong-version build records -> None.
+        let bad = tempfile::tempdir().unwrap();
+        write_build_record(bad.path(), "20261001", "{not json");
+        write_build_record(
+            bad.path(),
+            "20261002",
+            r#"{"version":99,"source":"s","area_tier":"t","document":1,"readings":5,"visits":0,"devices":1}"#,
+        );
+        assert_eq!(latest_location_day(bad.path()), None);
+        assert_eq!(
+            list_location_days(bad.path())
+                .last()
+                .map(|(d, _)| d.clone()),
+            None
+        );
+
+        // Valid v1 record with readings == 0, visits == 0 still counts.
+        let zero = tempfile::tempdir().unwrap();
+        write_build_record(zero.path(), "20261003", &valid_v1_record(0, 0));
+        assert_eq!(
+            latest_location_day(zero.path()).as_deref(),
+            Some("20261003")
+        );
+        assert_eq!(
+            list_location_days(zero.path())
+                .last()
+                .map(|(d, _)| d.clone()),
+            latest_location_day(zero.path())
+        );
+
+        // 5 day dirs: 20261001 valid, 20261002 missing, 20261003 wrong version,
+        // 20261004 valid (0 readings/0 visits), 20261005 corrupt.
+        let mixed = tempfile::tempdir().unwrap();
+        for day in ["20261001", "20261002", "20261003", "20261004", "20261005"] {
+            fs::create_dir_all(mixed.path().join("chronicle").join(day)).unwrap();
+        }
+        write_build_record(mixed.path(), "20261001", &valid_v1_record(10, 1));
+        write_build_record(
+            mixed.path(),
+            "20261003",
+            r#"{"version":2,"source":"s","area_tier":"t","document":1,"readings":1,"visits":0,"devices":1}"#,
+        );
+        write_build_record(mixed.path(), "20261004", &valid_v1_record(0, 0));
+        write_build_record(mixed.path(), "20261005", "{broken");
+
+        let mut probed = Vec::new();
+        let found = latest_location_day_with(mixed.path(), |day| {
+            probed.push(day.to_owned());
+            projection::read_build_record(mixed.path(), day)
+        });
+        assert_eq!(found.as_deref(), Some("20261004"));
+        assert_eq!(probed, vec!["20261005", "20261004"]);
+        assert_eq!(
+            latest_location_day(mixed.path()),
+            list_location_days(mixed.path())
+                .last()
+                .map(|(d, _)| d.clone())
+        );
+
+        // When newest day (20261005) is valid, probes exactly 1 day.
+        write_build_record(mixed.path(), "20261005", &valid_v1_record(2, 0));
+        let mut probed_newest = Vec::new();
+        let found_newest = latest_location_day_with(mixed.path(), |day| {
+            probed_newest.push(day.to_owned());
+            projection::read_build_record(mixed.path(), day)
+        });
+        assert_eq!(found_newest.as_deref(), Some("20261005"));
+        assert_eq!(probed_newest, vec!["20261005"]);
+    }
+
+    #[test]
+    fn location_days_where_probes_zero_days_outside_bounds() {
+        let root = tempfile::tempdir().unwrap();
+        for day in [
+            "20260915", "20260930", "20261001", "20261015", "20261031", "20261101", "20261120",
+        ] {
+            write_build_record(root.path(), day, &valid_v1_record(3, 1));
+        }
+
+        let mut probed = Vec::new();
+        let days = location_days_where_with(
+            root.path(),
+            |day| ("20261000"..="20261099").contains(&day),
+            |day| {
+                probed.push(day.to_owned());
+                projection::read_build_record(root.path(), day)
+            },
+        );
+        probed.sort();
+        assert_eq!(probed, vec!["20261001", "20261015", "20261031"]);
+        assert_eq!(
+            days,
+            vec![
+                ("20261001".to_owned(), 4),
+                ("20261015".to_owned(), 4),
+                ("20261031".to_owned(), 4),
+            ]
+        );
     }
 }

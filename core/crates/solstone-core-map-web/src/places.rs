@@ -4,6 +4,7 @@
 //! Places, one place, a place's edit menu, and a week of stays.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 use std::sync::Arc;
 
 use axum::body::Bytes;
@@ -247,45 +248,62 @@ pub(crate) async fn week(
             return invalid_day(locale);
         };
         let store = PlaceStore::read(&journal_root);
-        let views = match solstone_core_location::read_journal_days(&journal_root, &keys) {
+        let views = match solstone_core_location::read_journal_days_with_unnamed_readings(
+            &journal_root,
+            &keys,
+        ) {
             Ok(views) => views,
             Err(error) => return names_unavailable(locale, error.to_string()),
         };
-        let mut days = Vec::new();
-        for (key, view) in keys.into_iter().zip(views) {
-            let items: Vec<Value> = view
-                .entries
-                .iter()
-                .filter(|entry| matches!(entry, Entry::Visit { .. } | Entry::Stay { .. }))
-                .map(|entry| entry_json(entry, &store, locale))
-                .collect();
-            days.push(json!({
-                "day": key,
-                "readings": view.readings(),
-                "devices": view
-                    .devices
-                    .iter()
-                    .enumerate()
-                    .map(|(index, device)| {
-                        let word = device.word_in(locale);
-                        match view.distinguishing_device_name(index) {
-                            Some(name) => format!("{word} ({name})"),
-                            None => word,
-                        }
-                    })
-                    .collect::<Vec<_>>(),
-                "items": items,
-            }));
-        }
-        Json(json!({
-            "start": day_key(monday),
-            "days": days,
-            "previous": previous,
-            "next": next,
-        }))
+        Json(build_week_json(
+            monday, keys, views, &store, previous, next, locale,
+        ))
         .into_response()
     })
     .await
+}
+
+pub(crate) fn build_week_json(
+    monday: Date,
+    keys: Vec<String>,
+    views: Vec<solstone_core_location::DayLocation>,
+    store: &PlaceStore,
+    previous: String,
+    next: String,
+    locale: &str,
+) -> Value {
+    let mut days = Vec::new();
+    for (key, view) in keys.into_iter().zip(views) {
+        let items: Vec<Value> = view
+            .entries
+            .iter()
+            .filter(|entry| matches!(entry, Entry::Visit { .. } | Entry::Stay { .. }))
+            .map(|entry| entry_json(entry, store, locale))
+            .collect();
+        days.push(json!({
+            "day": key,
+            "readings": view.readings(),
+            "devices": view
+                .devices
+                .iter()
+                .enumerate()
+                .map(|(index, device)| {
+                    let word = device.word_in(locale);
+                    match view.distinguishing_device_name(index) {
+                        Some(name) => format!("{word} ({name})"),
+                        None => word,
+                    }
+                })
+                .collect::<Vec<_>>(),
+            "items": items,
+        }));
+    }
+    json!({
+        "start": day_key(monday),
+        "days": days,
+        "previous": previous,
+        "next": next,
+    })
 }
 
 fn device_month_payload(
@@ -382,125 +400,153 @@ pub(crate) async fn month(
                 .map(day_key),
         );
         keys.push(after_day);
-        let mut views = match solstone_core_location::read_journal_days(&journal_root, &keys) {
+        let views = match solstone_core_location::read_journal_days_with_unnamed_readings(
+            &journal_root,
+            &keys,
+        ) {
             Ok(views) => views,
             Err(e) => return names_unavailable(locale, e.to_string()),
         };
-        let after_view = views.pop().unwrap_or_default();
-        let before_view = views.remove(0);
-        keys.pop();
-        keys.remove(0);
-        let before_items = day_items(&before_view, &store, locale);
-        let before_devices = day_devices(&before_view, locale);
-        let after_items = day_items(&after_view, &store, locale);
-        let after_devices = day_devices(&after_view, locale);
-
-        let mut days = Vec::with_capacity(days_in_month as usize);
-        let mut day_views = Vec::with_capacity(days_in_month as usize);
-        let mut day_items_list = Vec::with_capacity(days_in_month as usize);
-
-        for (day_key, view) in keys.into_iter().zip(views) {
-            let items = day_items(&view, &store, locale);
-            let devices = day_devices(&view, locale);
-            let has_location = !view.entries.is_empty();
-
-            days.push(json!({
-                "day": day_key,
-                "has_location": has_location,
-                "items": items,
-                "devices": devices,
-            }));
-            day_items_list.push(items);
-            day_views.push(view);
-        }
-
-        let mut place_ids = BTreeSet::new();
-        let collect_places = |items: &[Value], set: &mut BTreeSet<String>| {
-            for item in items {
-                if let Some(id) = item
-                    .get("place_ref")
-                    .and_then(|pr| pr.get("id"))
-                    .and_then(|id| id.as_str())
-                {
-                    set.insert(id.to_string());
-                }
-            }
-        };
-        collect_places(&before_items, &mut place_ids);
-        for day_items in &day_items_list {
-            collect_places(day_items, &mut place_ids);
-        }
-        collect_places(&after_items, &mut place_ids);
-
-        let mut places = BTreeMap::new();
-        for id in place_ids {
-            if let Some(place) = store.get(&id) {
-                places.insert(
-                    place.id.clone(),
-                    json!({
-                        "id": place.id,
-                        "lat": round(place.latitude),
-                        "lon": round(place.longitude),
-                    }),
-                );
-            }
-        }
-
-        let mut seen_towns = BTreeSet::new();
-        let mut towns = Vec::new();
-        for (view, items) in day_views.iter().zip(&day_items_list) {
-            if items.is_empty() {
-                continue;
-            }
-            if let Some(records) = super::record_bounds(view, &store) {
-                let context = super::context_bounds(records);
-                for town in tier.towns_in(context, 12) {
-                    let key = (
-                        town.name.clone(),
-                        (town.latitude * 100.0).round() as i64,
-                        (town.longitude * 100.0).round() as i64,
-                    );
-                    if seen_towns.insert(key) {
-                        towns.push(town_json(&town));
-                    }
-                }
-            }
-        }
-
-        let any_day_has_devices = !before_view.is_empty()
-            || !after_view.is_empty()
-            || day_views.iter().any(|v| !v.is_empty());
-        let journal_has_location = !solstone_core_location::list_location_days(&journal_root)
-            .is_empty()
-            || any_day_has_devices;
-
         let today = day_key(
             jiff::Timestamp::now()
                 .to_zoned_datetime(solstone_core_journal_config::owner_zone(&journal_root))
                 .date(),
         );
-
-        Json(json!({
-            "month": month,
-            "previous": previous,
-            "next": next,
-            "today": today,
-            "journal_has_location": journal_has_location,
-            "days": days,
-            "before": {
-                "items": before_items,
-                "devices": before_devices,
-            },
-            "after": {
-                "items": after_items,
-                "devices": after_devices,
-            },
-            "places": places,
-            "towns": towns,
-        }))
+        Json(build_month_json(
+            &journal_root,
+            &month,
+            previous,
+            next,
+            today,
+            keys,
+            views,
+            tier,
+            &store,
+            locale,
+        ))
         .into_response()
     })
     .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn build_month_json(
+    journal_root: &Path,
+    month: &str,
+    previous: String,
+    next: String,
+    today: String,
+    mut keys: Vec<String>,
+    mut views: Vec<solstone_core_location::DayLocation>,
+    tier: &solstone_core_location::AreaTier,
+    store: &PlaceStore,
+    locale: &str,
+) -> Value {
+    let after_view = views.pop().unwrap_or_default();
+    let before_view = views.remove(0);
+    keys.pop();
+    keys.remove(0);
+    let before_items = day_items(&before_view, store, locale);
+    let before_devices = day_devices(&before_view, locale);
+    let after_items = day_items(&after_view, store, locale);
+    let after_devices = day_devices(&after_view, locale);
+
+    let mut days = Vec::with_capacity(keys.len());
+    let mut day_views = Vec::with_capacity(keys.len());
+    let mut day_items_list = Vec::with_capacity(keys.len());
+
+    for (day_key, view) in keys.into_iter().zip(views) {
+        let items = day_items(&view, store, locale);
+        let devices = day_devices(&view, locale);
+        let has_location = !view.entries.is_empty();
+
+        days.push(json!({
+            "day": day_key,
+            "has_location": has_location,
+            "items": items,
+            "devices": devices,
+        }));
+        day_items_list.push(items);
+        day_views.push(view);
+    }
+
+    let mut place_ids = BTreeSet::new();
+    let collect_places = |items: &[Value], set: &mut BTreeSet<String>| {
+        for item in items {
+            if let Some(id) = item
+                .get("place_ref")
+                .and_then(|pr| pr.get("id"))
+                .and_then(|id| id.as_str())
+            {
+                set.insert(id.to_string());
+            }
+        }
+    };
+    collect_places(&before_items, &mut place_ids);
+    for day_items in &day_items_list {
+        collect_places(day_items, &mut place_ids);
+    }
+    collect_places(&after_items, &mut place_ids);
+
+    let mut places = BTreeMap::new();
+    for id in place_ids {
+        if let Some(place) = store.get(&id) {
+            places.insert(
+                place.id.clone(),
+                json!({
+                    "id": place.id,
+                    "lat": round(place.latitude),
+                    "lon": round(place.longitude),
+                }),
+            );
+        }
+    }
+
+    let mut seen_towns = BTreeSet::new();
+    let mut towns = Vec::new();
+    for (view, items) in day_views.iter().zip(&day_items_list) {
+        if items.is_empty() {
+            continue;
+        }
+        if let Some(records) = super::record_bounds(view, store) {
+            let context = super::context_bounds(records);
+            for town in tier.towns_in(context, 12) {
+                let key = (
+                    town.name.clone(),
+                    (town.latitude * 100.0).round() as i64,
+                    (town.longitude * 100.0).round() as i64,
+                );
+                if seen_towns.insert(key) {
+                    towns.push(town_json(&town));
+                }
+            }
+        }
+    }
+
+    let any_day_has_devices = !before_view.is_empty()
+        || !after_view.is_empty()
+        || day_views.iter().any(|v| !v.is_empty());
+    let journal_has_location =
+        any_day_has_devices || solstone_core_location::latest_location_day(journal_root).is_some();
+
+    json!({
+        "month": month,
+        "previous": previous,
+        "next": next,
+        "today": today,
+        "journal_has_location": journal_has_location,
+        "days": days,
+        "before": {
+            "items": before_items,
+            "devices": before_devices,
+        },
+        "after": {
+            "items": after_items,
+            "devices": after_devices,
+        },
+        "places": places,
+        "towns": towns,
+    })
 }
 
 /// The date `days` calendar days after `date`, or none outside the calendar's

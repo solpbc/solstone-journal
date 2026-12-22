@@ -778,3 +778,415 @@ async fn the_day_and_week_list_each_visit_once_when_its_complete_report_lands_th
         vec![Some("08:00".to_owned()), None]
     );
 }
+
+#[tokio::test]
+async fn month_stats_uses_month_bounds_and_includes_visit_only_days() {
+    let root = tempfile::tempdir().unwrap();
+    let write_rec = |day: &str, readings: u64, visits: u64| {
+        let path = root
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join("health/location.json");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(
+            path,
+            format!(
+                r#"{{"version":1,"source":"s","area_tier":"t","document":1,"readings":{readings},"visits":{visits},"devices":1}}"#
+            ),
+        )
+        .unwrap();
+    };
+    write_rec("20260930", 5, 1);
+    write_rec("20261001", 4, 0);
+    write_rec("20261015", 0, 0);
+    write_rec("20261028", 0, 1);
+    write_rec("20261031", 2, 1);
+    write_rec("20261101", 7, 0);
+
+    let (status, _, body) = get(root.path(), "/app/map/api/stats/202610").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        body,
+        json!({
+            "20261001": 4,
+            "20261015": 1,
+            "20261028": 1,
+            "20261031": 3,
+        })
+    );
+}
+
+#[tokio::test]
+async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_and_edge_cases() {
+    use sha2::{Digest, Sha256};
+
+    let root = tempfile::tempdir().unwrap();
+    fs::create_dir_all(root.path().join("config")).unwrap();
+    fs::write(
+        root.path().join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Denver"}}"#,
+    )
+    .unwrap();
+
+    // Install fixture accuracy packs (venues + containment around 39.7527, -105.0003).
+    let fixtures =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../solstone-core-location/fixtures/accuracy");
+    let version = "fixture-parity";
+    let acc_dir = root.path().join("cache/location/accuracy").join(version);
+    fs::create_dir_all(&acc_dir).unwrap();
+    let venues_bytes = fs::read(fixtures.join("venues.slpk")).unwrap();
+    let containment_bytes = fs::read(fixtures.join("containment.slpk")).unwrap();
+    fs::write(acc_dir.join("venues.slpk"), &venues_bytes).unwrap();
+    fs::write(acc_dir.join("containment.slpk"), &containment_bytes).unwrap();
+    fs::write(
+        root.path().join("cache/location/accuracy/installed.json"),
+        serde_json::to_vec(&json!({
+            "version": version,
+            "files": [
+                {
+                    "file": "venues.slpk",
+                    "sha256": format!("{:x}", Sha256::digest(&venues_bytes)),
+                    "size_bytes": venues_bytes.len(),
+                },
+                {
+                    "file": "containment.slpk",
+                    "sha256": format!("{:x}", Sha256::digest(&containment_bytes)),
+                    "size_bytes": containment_bytes.len(),
+                },
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let installed_packs = solstone_core_location::accuracy::installed_packs(root.path())
+        .expect("fixture accuracy packs must load");
+    assert!(installed_packs.has_venues() && installed_packs.has_containment());
+
+    let fix_line = |t: &str, lat: f64, lon: f64| {
+        format!(
+            r#"{{"alt":null,"course":null,"h_acc":15.0,"lat":{lat},"lon":{lon},"schema":"solstone.location.fix/1","speed":null,"stationary":false,"t":"{t}","v_acc":null}}"#
+        )
+    };
+    let visit_line = visit;
+
+    // (a) Visit + genuine Entry::Stay (>= 3 precise fixes spanning >= 5 min) with pack-resolved
+    //     at/within on 20261001, plus (c) distant unhidden non-stay readings across towns within
+    //     1 hour (Denver + Golden) exercising collapsed run-grouping while preserving
+    //     record_bounds -> towns, plus (d) a hidden-place reading at Colorado Springs excluded
+    //     by store.hides.
+    write(
+        root.path(),
+        "20261001",
+        "phone_location",
+        "090000_300",
+        &format!(
+            "{IPHONE_HEADER}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n",
+            visit_line(
+                "2026-10-01T15:00:00Z",
+                Some("2026-10-01T16:00:00Z"),
+                39.7527,
+                -105.0003
+            ),
+            fix_line("2026-10-01T16:15:00Z", 39.7527, -105.0003),
+            fix_line("2026-10-01T16:30:00Z", 39.7555, -105.2211),
+            fix_line("2026-10-01T16:45:00Z", 38.8339, -104.8214),
+            fix_line("2026-10-01T18:00:00Z", 39.7527, -105.0003),
+            fix_line("2026-10-01T18:04:00Z", 39.7527, -105.0003),
+            fix_line("2026-10-01T18:08:00Z", 39.7527, -105.0003),
+        ),
+    );
+    // (b) Non-stay-reading-only day (has_location == true, items == []).
+    write(
+        root.path(),
+        "20261002",
+        "phone_location",
+        "100000_300",
+        &format!(
+            "{IPHONE_HEADER}\n{}\n",
+            fix_line("2026-10-02T16:00:00Z", 39.7555, -105.2211),
+        ),
+    );
+    // (d) Hidden place filtering Colorado Springs reading out of record_bounds + (e) arrival-only
+    //     visit mid-window (20261003 -> 20261004) and on the last day of week/month
+    //     (20261004 Sunday & 20261101 after_day).
+    let mut store = PlaceStore::read(root.path());
+    store.places.push(solstone_core_location::places::Place {
+        id: "hidden123456".to_owned(),
+        name: Some("Hidden Spot".to_owned()),
+        alias: None,
+        latitude: 38.8339,
+        longitude: -104.8214,
+        hidden: true,
+        days: vec!["20261001".to_owned()],
+        dormant: false,
+    });
+    store.write(root.path()).unwrap();
+
+    write(
+        root.path(),
+        "20261003",
+        "phone_location",
+        "210000_300",
+        &format!(
+            "{IPHONE_HEADER}\n{}\n",
+            visit_line("2026-10-04T03:10:00Z", None, 39.7527, -105.0003),
+        ),
+    );
+    write(
+        root.path(),
+        "20261004",
+        "phone_location",
+        "080000_300",
+        &format!(
+            "{IPHONE_HEADER}\n{}\n{}\n",
+            visit_line(
+                "2026-10-04T03:11:00Z",
+                Some("2026-10-04T14:00:00Z"),
+                39.7527,
+                -105.0003
+            ),
+            // Arrival-only visit on Sunday (last day of week 20260928..=20261004), completed on Monday 20261005.
+            visit_line("2026-10-05T03:05:00Z", None, 39.7527, -105.0003),
+        ),
+    );
+    write(
+        root.path(),
+        "20261005",
+        "phone_location",
+        "080000_300",
+        &format!(
+            "{IPHONE_HEADER}\n{}\n",
+            visit_line(
+                "2026-10-05T03:06:00Z",
+                Some("2026-10-05T14:15:00Z"),
+                39.7527,
+                -105.0003
+            ),
+        ),
+    );
+    // (g) Header-only and unreadable-only days in unreconciled month (zero build records anywhere).
+    write(
+        root.path(),
+        "20261006",
+        "phone_location",
+        "090000_300",
+        &format!("{IPHONE_HEADER}\n"),
+    );
+    write(
+        root.path(),
+        "20261007",
+        "phone_location",
+        "090000_300",
+        "not json at all\n",
+    );
+    // (e) Arrival-only visit on after_day (20261101) of October month view, completed on 20261102.
+    write(
+        root.path(),
+        "20261101",
+        "phone_location",
+        "210000_300",
+        &format!(
+            "{IPHONE_HEADER}\n{}\n",
+            visit_line("2026-11-02T03:10:00Z", None, 39.7527, -105.0003),
+        ),
+    );
+    write(
+        root.path(),
+        "20261102",
+        "phone_location",
+        "080000_300",
+        &format!(
+            "{IPHONE_HEADER}\n{}\n",
+            visit_line(
+                "2026-11-02T03:11:00Z",
+                Some("2026-11-02T14:00:00Z"),
+                39.7527,
+                -105.0003
+            ),
+        ),
+    );
+
+    let tier = solstone_core_location::area_tier().expect("area tier");
+    let store = PlaceStore::read(root.path());
+
+    // Compare October month payload (unnamed vs named) + live HTTP response.
+    let mut oct_keys = vec!["20260930".to_owned()];
+    for d in 1..=31 {
+        oct_keys.push(format!("202610{d:02}"));
+    }
+    oct_keys.push("20261101".to_owned());
+    let named_oct = solstone_core_location::read_journal_days(root.path(), &oct_keys).unwrap();
+    let unnamed_oct =
+        solstone_core_location::read_journal_days_with_unnamed_readings(root.path(), &oct_keys)
+            .unwrap();
+
+    // Falsify `read_journal_days_with_unnamed_readings` directly: on 20261001 (index 1), the
+    // named path splits cross-town readings into >= 2 named `Entry::Readings`, whereas the
+    // unnamed path collapses them into 1 `Entry::Readings` with `AreaName::default()` and all 3
+    // points intact, while preserving both `Entry::Visit` and `Entry::Stay` pack names.
+    let named_oct1_readings: Vec<_> = named_oct[1]
+        .entries
+        .iter()
+        .filter(|e| matches!(e, solstone_core_location::Entry::Readings { .. }))
+        .collect();
+    let unnamed_oct1_readings: Vec<_> = unnamed_oct[1]
+        .entries
+        .iter()
+        .filter(|e| matches!(e, solstone_core_location::Entry::Readings { .. }))
+        .collect();
+    assert!(
+        named_oct1_readings.len() >= 2,
+        "named 20261001 must split cross-town readings (got {})",
+        named_oct1_readings.len()
+    );
+    assert_eq!(
+        unnamed_oct1_readings.len(),
+        1,
+        "unnamed 20261001 must collapse cross-town readings into 1 run"
+    );
+    if let solstone_core_location::Entry::Readings { area, points, .. } = unnamed_oct1_readings[0] {
+        assert_eq!(area, &solstone_core_location::AreaName::default());
+        assert_eq!(
+            points.len(),
+            3,
+            "collapsed unnamed run must keep all 3 points"
+        );
+    }
+    let unnamed_oct1_stay = unnamed_oct[1]
+        .entries
+        .iter()
+        .find(|e| matches!(e, solstone_core_location::Entry::Stay { .. }))
+        .expect("20261001 must contain a genuine Entry::Stay");
+    if let solstone_core_location::Entry::Stay { area, place, .. } = unnamed_oct1_stay {
+        assert!(area.within.is_some(), "Entry::Stay keeps pack within");
+        assert!(place.is_some(), "Entry::Stay keeps pack place");
+    }
+
+    let expected_oct = places::build_month_json(
+        root.path(),
+        "202610",
+        "202609".to_owned(),
+        "202611".to_owned(),
+        "20261015".to_owned(),
+        oct_keys.clone(),
+        named_oct,
+        tier,
+        &store,
+        "en-US",
+    );
+    let actual_oct = places::build_month_json(
+        root.path(),
+        "202610",
+        "202609".to_owned(),
+        "202611".to_owned(),
+        "20261015".to_owned(),
+        oct_keys,
+        unnamed_oct,
+        tier,
+        &store,
+        "en-US",
+    );
+    assert_eq!(actual_oct, expected_oct);
+    assert_eq!(actual_oct["journal_has_location"], true);
+    let oct_towns: Vec<&str> = actual_oct["towns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|t| t["name"].as_str())
+        .collect();
+    assert!(
+        oct_towns.contains(&"Golden"),
+        "unhidden distant reading must widen record_bounds -> towns to include Golden; got {oct_towns:?}"
+    );
+    assert!(
+        !oct_towns.contains(&"Colorado Springs"),
+        "hidden place reading must stay excluded from record_bounds -> towns; got {oct_towns:?}"
+    );
+    let oct_days = actual_oct["days"].as_array().unwrap();
+    // 20261001 has both visit and stay items with non-null pack-resolved place.at and area.within.
+    assert_eq!(oct_days[0]["day"], "20261001");
+    let oct1_items = oct_days[0]["items"].as_array().unwrap();
+    assert!(
+        oct1_items.iter().any(|i| i["kind"] == "visit"
+            && i["place"]["at"].is_object()
+            && i["area"]["within"].is_object()),
+        "20261001 visit must carry pack place.at and area.within: {oct1_items:?}"
+    );
+    assert!(
+        oct1_items.iter().any(|i| i["kind"] == "stay"
+            && i["place"]["at"].is_object()
+            && i["area"]["within"].is_object()),
+        "20261001 stay must carry pack place.at and area.within: {oct1_items:?}"
+    );
+    // 20261002 is non-stay-reading-only -> has_location true, items empty.
+    assert_eq!(oct_days[1]["day"], "20261002");
+    assert_eq!(oct_days[1]["has_location"], true);
+    assert!(oct_days[1]["items"].as_array().unwrap().is_empty());
+    // after_day (20261101) completed its arrival-only visit from 20261102.
+    assert_eq!(
+        departures(&actual_oct["after"]["items"]),
+        vec![Some("07:00".to_owned())]
+    );
+
+    // Live HTTP month check matches (ignoring `today`).
+    let (st_m, _, mut http_oct) = get(root.path(), "/app/map/api/month/202610").await;
+    assert_eq!(st_m, StatusCode::OK);
+    http_oct["today"] = json!("20261015");
+    assert_eq!(http_oct, expected_oct);
+
+    // Compare week payload (20260928..=20261004, where Sunday 20261004 completes from Monday 20261005).
+    let week_keys = vec![
+        "20260928".to_owned(),
+        "20260929".to_owned(),
+        "20260930".to_owned(),
+        "20261001".to_owned(),
+        "20261002".to_owned(),
+        "20261003".to_owned(),
+        "20261004".to_owned(),
+    ];
+    let named_week = solstone_core_location::read_journal_days(root.path(), &week_keys).unwrap();
+    let unnamed_week =
+        solstone_core_location::read_journal_days_with_unnamed_readings(root.path(), &week_keys)
+            .unwrap();
+    let monday = solstone_core_time::parse_day("20260928").unwrap();
+    let expected_week = places::build_week_json(
+        monday,
+        week_keys.clone(),
+        named_week,
+        &store,
+        "20260921".to_owned(),
+        "20261005".to_owned(),
+        "en-US",
+    );
+    let actual_week = places::build_week_json(
+        monday,
+        week_keys,
+        unnamed_week,
+        &store,
+        "20260921".to_owned(),
+        "20261005".to_owned(),
+        "en-US",
+    );
+    assert_eq!(actual_week, expected_week);
+    let (st_w, _, http_week) = get(root.path(), "/app/map/api/week/20261001").await;
+    assert_eq!(st_w, StatusCode::OK);
+    assert_eq!(http_week, expected_week);
+
+    // (f) Empty month (202608) when another month has a valid build record -> journal_has_location == true.
+    let br = root.path().join("chronicle/20261001/health/location.json");
+    fs::create_dir_all(br.parent().unwrap()).unwrap();
+    fs::write(
+        br,
+        r#"{"version":1,"source":"s","area_tier":"t","document":1,"readings":2,"visits":1,"devices":1}"#,
+    )
+    .unwrap();
+    let (st_empty, _, http_empty) = get(root.path(), "/app/map/api/month/202608").await;
+    assert_eq!(st_empty, StatusCode::OK);
+    assert_eq!(http_empty["journal_has_location"], true);
+
+    // Verify GET /app/map/ redirects to latest_location_day (20261001).
+    let (st_root, location, _) = get(root.path(), "/app/map/").await;
+    assert_eq!(st_root, StatusCode::FOUND);
+    assert_eq!(location.as_deref(), Some("/app/map/20261001"));
+}

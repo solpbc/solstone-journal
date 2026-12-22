@@ -14,6 +14,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - on larger journals, opening the today view, checking paired devices on the network view, and updating navigation badges now finish faster.
+- on the map view, browsing a week or month is now faster on larger journals.
 
 ### Fixed
 

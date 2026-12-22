@@ -536,6 +536,12 @@ impl Pack {
             .cache
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(found) = cache.iter().position(|(cached, _)| *cached == offset) {
+            let existing = cache.remove(found).expect("found in the cache");
+            let hit = Arc::clone(&existing.1);
+            cache.push_back(existing);
+            return Ok(hit);
+        }
         if cache.len() >= CACHED_BLOCKS {
             cache.pop_front();
         }

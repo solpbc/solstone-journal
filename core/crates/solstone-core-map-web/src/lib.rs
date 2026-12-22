@@ -232,8 +232,8 @@ async fn root(State(state): State<Arc<AppState>>) -> Response {
     let journal_root = state.journal_root.clone();
     let shell_state = state.clone();
     spawn_blocking_response(OwnerReadRole::MapRoot, move || {
-        match solstone_core_location::list_location_days(&journal_root).last() {
-            Some((day, _)) => Response::builder()
+        match solstone_core_location::latest_location_day(&journal_root) {
+            Some(day) => Response::builder()
                 .status(StatusCode::FOUND)
                 .header(header::LOCATION, format!("/app/map/{day}"))
                 .body(Body::empty())
@@ -331,10 +331,12 @@ async fn month_stats(
     }
     let journal_root = state.journal_root.clone();
     spawn_blocking_response(OwnerReadRole::MapMonthStats, move || {
-        let days: BTreeMap<String, u64> = day_counts(&journal_root)
-            .into_iter()
-            .filter(|(day, _)| day.starts_with(&month))
-            .collect();
+        let from = format!("{month}00");
+        let to = format!("{month}99");
+        let days: BTreeMap<String, u64> =
+            solstone_core_location::list_location_days_between(&journal_root, &from, &to)
+                .into_iter()
+                .collect();
         Json(json!(days)).into_response()
     })
     .await

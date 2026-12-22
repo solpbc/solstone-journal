@@ -21,6 +21,7 @@ use solstone_core_window_catalog::ENGLISH;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use jiff::Timestamp;
 use jiff::civil::Time;
@@ -452,6 +453,9 @@ pub fn read_segment_text(
         packs,
         directory,
         owner,
+        true,
+        #[cfg(test)]
+        None,
     ))
 }
 
@@ -468,9 +472,128 @@ pub fn read_days(
 ) -> Vec<DayLocation> {
     let read = |day: &str| {
         let (located_segments, files) = read_segments(journal, day, directory);
-        assemble(day, located_segments, files, tier, packs, directory, owner)
+        assemble(
+            day,
+            located_segments,
+            files,
+            tier,
+            packs,
+            directory,
+            owner,
+            true,
+            #[cfg(test)]
+            None,
+        )
     };
     let mut views: Vec<DayLocation> = days.iter().map(|day| read(day)).collect();
+    complete_window_visits(&mut views, read);
+    views
+}
+
+const MAX_PARALLEL_DAY_WORKERS: usize = 4;
+
+/// Bounded parallel variant of [`read_days`] for [`Sync`] device directories.
+pub(crate) fn read_days_parallel<D: DeviceDirectory + Sync>(
+    journal: &Path,
+    days: &[String],
+    tier: &AreaTier,
+    packs: Option<&Packs>,
+    directory: &D,
+    owner: &TimeZone,
+    name_readings: bool,
+) -> Vec<DayLocation> {
+    read_days_parallel_inner(
+        journal,
+        days,
+        tier,
+        packs,
+        directory,
+        owner,
+        name_readings,
+        #[cfg(test)]
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn read_days_parallel_inner<D: DeviceDirectory + Sync>(
+    journal: &Path,
+    days: &[String],
+    tier: &AreaTier,
+    packs: Option<&Packs>,
+    directory: &D,
+    owner: &TimeZone,
+    name_readings: bool,
+    #[cfg(test)] reading_name_calls: Option<&AtomicUsize>,
+) -> Vec<DayLocation> {
+    let read_one = |day: &str| {
+        let (located_segments, files) = read_segments(journal, day, directory);
+        assemble(
+            day,
+            located_segments,
+            files,
+            tier,
+            packs,
+            directory,
+            owner,
+            name_readings,
+            #[cfg(test)]
+            reading_name_calls,
+        )
+    };
+    let mut views: Vec<DayLocation> = if days.len() <= 1 {
+        days.iter().map(|day| read_one(day)).collect()
+    } else {
+        let worker_count = MAX_PARALLEL_DAY_WORKERS.min(days.len());
+        let next_index = AtomicUsize::new(0);
+        let mut slots: Vec<Option<DayLocation>> = (0..days.len()).map(|_| None).collect();
+        let mut first_panic: Option<Box<dyn std::any::Any + Send>> = None;
+        std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..worker_count)
+                .map(|_| {
+                    let next_index = &next_index;
+                    let read_one = &read_one;
+                    scope.spawn(move || {
+                        let mut produced = Vec::new();
+                        loop {
+                            let idx = next_index.fetch_add(1, Ordering::Relaxed);
+                            if idx >= days.len() {
+                                break;
+                            }
+                            produced.push((idx, read_one(&days[idx])));
+                        }
+                        produced
+                    })
+                })
+                .collect();
+            for handle in handles {
+                match handle.join() {
+                    Ok(produced) => {
+                        for (idx, view) in produced {
+                            slots[idx] = Some(view);
+                        }
+                    }
+                    Err(payload) => {
+                        if first_panic.is_none() {
+                            first_panic = Some(payload);
+                        }
+                    }
+                }
+            }
+        });
+        if let Some(payload) = first_panic {
+            std::panic::resume_unwind(payload);
+        }
+        slots
+            .into_iter()
+            .map(|slot| slot.expect("every day slot populated"))
+            .collect()
+    };
+    complete_window_visits(&mut views, read_one);
+    views
+}
+
+fn complete_window_visits(views: &mut [DayLocation], read: impl Fn(&str) -> DayLocation) {
     for index in 0..views.len() {
         if !views[index]
             .entries
@@ -491,7 +614,6 @@ pub fn read_days(
             _ => complete_from(&mut head[index], &read(&next)),
         }
     }
-    views
 }
 
 /// The arrival and position of a visit the phone has reported only on arrival.
@@ -633,6 +755,7 @@ fn read_segments(
     (located_segments, files)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn assemble(
     day: &str,
     located_segments: Vec<LocatedSegment>,
@@ -641,6 +764,8 @@ fn assemble(
     packs: Option<&Packs>,
     directory: &dyn DeviceDirectory,
     owner: &TimeZone,
+    name_readings: bool,
+    #[cfg(test)] reading_name_calls: Option<&AtomicUsize>,
 ) -> DayLocation {
     let mut devices: Vec<Device> = Vec::new();
     let mut observations = Vec::new();
@@ -975,14 +1100,23 @@ fn assemble(
             }
             continue;
         }
-        let mut area = tier.name_point(observation.point.latitude, observation.point.longitude);
-        area.within = packs.and_then(|packs| {
-            packs.within(
-                observation.point.latitude,
-                observation.point.longitude,
-                observation.point.accuracy_m,
-            )
-        });
+        let area = if name_readings {
+            #[cfg(test)]
+            if let Some(counter) = reading_name_calls {
+                counter.fetch_add(1, Ordering::Relaxed);
+            }
+            let mut area = tier.name_point(observation.point.latitude, observation.point.longitude);
+            area.within = packs.and_then(|packs| {
+                packs.within(
+                    observation.point.latitude,
+                    observation.point.longitude,
+                    observation.point.accuracy_m,
+                )
+            });
+            area
+        } else {
+            AreaName::default()
+        };
         let run_key = format!(
             "{}|{}|{:?}",
             observation.device,
@@ -1861,5 +1995,364 @@ pub(crate) mod tests {
             .collect();
         assert!(phrases.contains(&"your iphone (work)".to_owned()));
         assert!(phrases.contains(&"your iphone".to_owned()));
+    }
+
+    #[test]
+    fn unnamed_readings_skips_non_stay_naming_and_lookahead_while_preserving_visit_and_pack_names()
+    {
+        use sha2::{Digest, Sha256};
+
+        let root = tempfile::tempdir().unwrap();
+        // Install fixture accuracy packs (venues + containment around 39.7527, -105.0003).
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/accuracy");
+        let installed = crate::accuracy::Installed {
+            version: "fixture-unnamed".to_owned(),
+            folder: String::new(),
+            cache_generation: None,
+            files: ["venues.slpk", "containment.slpk"]
+                .iter()
+                .map(|name| {
+                    let bytes = fs::read(source.join(name)).unwrap();
+                    crate::accuracy::InstalledFile {
+                        file: (*name).to_owned(),
+                        sha256: format!("{:x}", Sha256::digest(&bytes)),
+                        size_bytes: bytes.len() as u64,
+                    }
+                })
+                .collect(),
+        };
+        let pack_dir = installed.directory(root.path());
+        fs::create_dir_all(&pack_dir).unwrap();
+        for f in &installed.files {
+            fs::copy(source.join(&f.file), pack_dir.join(&f.file)).unwrap();
+        }
+        fs::write(
+            root.path().join("cache/location/accuracy/installed.json"),
+            serde_json::to_vec(&installed).unwrap(),
+        )
+        .unwrap();
+        let packs = crate::accuracy::installed_packs(root.path()).expect("installed packs");
+        assert!(packs.has_venues() && packs.has_containment());
+
+        // Day 1 (20261001): 1 precise non-stay reading + 1 genuine Entry::Stay (>= 3 precise fixes
+        // spanning >= 5 min, max gap <= 5 min) inside pack-covered Invented Plaza.
+        // Day 2 (20261002, last day of window): 1 precise non-stay reading + arrival-only visit.
+        // Day 3 (20261003, lookahead day N+1): 1 precise non-stay reading + complete visit twin.
+        let header = iphone_header("full", "full");
+        write(
+            root.path(),
+            "20261001",
+            "phone_location",
+            "100000_300",
+            &format!(
+                "{header}\n{}\n{}\n{}\n{}\n",
+                fix("2026-10-01T15:00:00Z", 39.7527, -105.0003, 15.0),
+                fix("2026-10-01T18:00:00Z", 39.7527, -105.0003, 15.0),
+                fix("2026-10-01T18:04:00Z", 39.7527, -105.0003, 15.0),
+                fix("2026-10-01T18:08:00Z", 39.7527, -105.0003, 15.0),
+            ),
+        );
+        write(
+            root.path(),
+            "20261002",
+            "phone_location",
+            "210000_300",
+            &format!(
+                "{header}\n{}\n{}\n",
+                fix("2026-10-03T03:00:00Z", 39.7527, -105.0003, 15.0),
+                visit("2026-10-03T03:10:00Z", None, 39.7527, -105.0003)
+            ),
+        );
+        write(
+            root.path(),
+            "20261003",
+            "phone_location",
+            "080000_300",
+            &format!(
+                "{header}\n{}\n{}\n",
+                fix("2026-10-03T14:00:00Z", 39.7527, -105.0003, 15.0),
+                visit(
+                    "2026-10-03T03:11:00Z",
+                    Some("2026-10-03T14:05:00Z"),
+                    39.7527,
+                    -105.0003
+                )
+            ),
+        );
+
+        let days = vec!["20261001".to_owned(), "20261002".to_owned()];
+        let zone = solstone_core_time::zone("America/Denver").unwrap();
+        let dir = crate::JournalDirectory::read(root.path());
+
+        let unnamed_calls = AtomicUsize::new(0);
+        let unnamed = read_days_parallel_inner(
+            root.path(),
+            &days,
+            tier(),
+            Some(&packs),
+            &dir,
+            &zone,
+            false,
+            Some(&unnamed_calls),
+        );
+        assert_eq!(
+            unnamed_calls.load(Ordering::Relaxed),
+            0,
+            "unnamed path must make 0 reading-naming calls including lookahead day N+1"
+        );
+        // Both days preserve non-empty Readings with default AreaName.
+        for view in &unnamed {
+            let readings: Vec<_> = view
+                .entries
+                .iter()
+                .filter(|e| matches!(e, Entry::Readings { .. }))
+                .collect();
+            assert!(!readings.is_empty(), "day {} must keep Readings", view.day);
+            for entry in readings {
+                if let Entry::Readings { area, points, .. } = entry {
+                    assert_eq!(area, &AreaName::default());
+                    assert!(!points.is_empty());
+                }
+            }
+        }
+        // Day 1's genuine Entry::Stay kept pack-resolved containment + venue names.
+        let stay = unnamed[0]
+            .entries
+            .iter()
+            .find(|e| matches!(e, Entry::Stay { .. }))
+            .expect("genuine Entry::Stay on day 1");
+        if let Entry::Stay { area, place, .. } = stay {
+            assert!(area.within.is_some(), "stay keeps containment pack name");
+            assert!(place.is_some(), "stay keeps venue pack words");
+        }
+        // Day 2's arrival-only visit was completed from lookahead day 3 and kept pack names.
+        let visit = unnamed[1]
+            .entries
+            .iter()
+            .find(|e| matches!(e, Entry::Visit { .. }))
+            .expect("completed visit on day 2");
+        if let Entry::Visit {
+            area,
+            place,
+            departure,
+            ..
+        } = visit
+        {
+            assert!(departure.is_some(), "lookahead visit must complete");
+            assert!(area.within.is_some(), "visit keeps containment pack name");
+            assert!(place.is_some(), "visit keeps venue pack words");
+        }
+
+        // Public entry point `read_journal_days_with_unnamed_readings` must also pass
+        // `name_readings: false` (falsifies a `false -> true` flip in lib.rs).
+        let public_unnamed =
+            crate::read_journal_days_with_unnamed_readings(root.path(), &days).unwrap();
+        let public_reading = public_unnamed[0]
+            .entries
+            .iter()
+            .find(|e| matches!(e, Entry::Readings { .. }))
+            .expect("public unnamed reading");
+        if let Entry::Readings { area, .. } = public_reading {
+            assert_eq!(
+                area,
+                &AreaName::default(),
+                "public read_journal_days_with_unnamed_readings must leave Readings area empty"
+            );
+        }
+        let public_stay = public_unnamed[0]
+            .entries
+            .iter()
+            .find(|e| matches!(e, Entry::Stay { .. }))
+            .expect("public unnamed stay");
+        if let Entry::Stay { area, place, .. } = public_stay {
+            assert!(area.within.is_some(), "public unnamed stay keeps within");
+            assert!(place.is_some(), "public unnamed stay keeps place");
+        }
+
+        // Negative twin: named path records > 0 reading-naming calls and populates town + within.
+        let named_calls = AtomicUsize::new(0);
+        let named = read_days_parallel_inner(
+            root.path(),
+            &days,
+            tier(),
+            Some(&packs),
+            &dir,
+            &zone,
+            true,
+            Some(&named_calls),
+        );
+        assert!(
+            named_calls.load(Ordering::Relaxed) >= 3,
+            "named path must name readings across window + lookahead (saw {})",
+            named_calls.load(Ordering::Relaxed)
+        );
+        let named_reading = named[0]
+            .entries
+            .iter()
+            .find(|e| matches!(e, Entry::Readings { .. }))
+            .expect("named reading");
+        if let Entry::Readings { area, .. } = named_reading {
+            assert!(area.town.is_some(), "named reading populates town");
+            assert!(area.within.is_some(), "named reading populates pack within");
+        }
+    }
+
+    #[test]
+    fn parallel_day_reads_preserve_input_order_under_out_of_order_completion_and_propagate_panics()
+    {
+        use std::sync::{Condvar, Mutex};
+
+        struct BarrierDirectory {
+            day5_done: (Mutex<bool>, Condvar),
+            day5_finished_first: std::sync::atomic::AtomicBool,
+        }
+
+        impl DeviceDirectory for BarrierDirectory {
+            fn segment_context(&self, segment_dir: &Path) -> SegmentContext {
+                let s = segment_dir.to_string_lossy();
+                if s.contains("20261001") {
+                    let (lock, cvar) = &self.day5_done;
+                    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+                    let mut done = lock.lock().unwrap();
+                    while !*done {
+                        let remaining = deadline
+                            .checked_duration_since(std::time::Instant::now())
+                            .expect("timed out waiting for day 5 worker (parallelism regressed?)");
+                        let (guard, timeout) = cvar.wait_timeout(done, remaining).unwrap();
+                        done = guard;
+                        assert!(
+                            !timeout.timed_out() || *done,
+                            "timed out waiting for day 5 worker (parallelism regressed?)"
+                        );
+                    }
+                    self.day5_finished_first.store(true, Ordering::SeqCst);
+                } else if s.contains("20261006") {
+                    let (lock, cvar) = &self.day5_done;
+                    let mut done = lock.lock().unwrap();
+                    *done = true;
+                    cvar.notify_all();
+                }
+                SegmentContext {
+                    cid: Some("sha256:phone".to_owned()),
+                    platform: Some("ios".to_owned()),
+                    ..SegmentContext::default()
+                }
+            }
+
+            fn describe(&self, _: &str) -> (Option<String>, Option<String>) {
+                (None, Some("phone".to_owned()))
+            }
+        }
+
+        let root = tempfile::tempdir().unwrap();
+        let header = iphone_header("full", "full");
+        // Day 0 (20261001) has an arrival-only visit completed on day 1 (20261002);
+        // Day 5 (20261006) finishes before day 0 unblocks.
+        write(
+            root.path(),
+            "20261001",
+            "phone_location",
+            "210000_300",
+            &format!(
+                "{header}\n{}\n",
+                visit("2026-10-02T03:10:00Z", None, 39.7555, -105.2211)
+            ),
+        );
+        write(
+            root.path(),
+            "20261002",
+            "phone_location",
+            "080000_300",
+            &format!(
+                "{header}\n{}\n",
+                visit(
+                    "2026-10-02T03:11:00Z",
+                    Some("2026-10-02T14:00:00Z"),
+                    39.7556,
+                    -105.2212
+                )
+            ),
+        );
+        write(
+            root.path(),
+            "20261004",
+            "phone_location",
+            "120000_300",
+            &format!(
+                "{header}\n{}\n",
+                fix("2026-10-04T18:00:00Z", 39.7555, -105.2211, 10.0)
+            ),
+        );
+        write(
+            root.path(),
+            "20261006",
+            "phone_location",
+            "140000_300",
+            &format!(
+                "{header}\n{}\n",
+                fix("2026-10-06T20:00:00Z", 39.7392, -104.9903, 10.0)
+            ),
+        );
+
+        let days: Vec<String> = (1..=6).map(|d| format!("2026100{d}")).collect();
+        let zone = solstone_core_time::zone("America/Denver").unwrap();
+        let barrier_dir = BarrierDirectory {
+            day5_done: (Mutex::new(false), Condvar::new()),
+            day5_finished_first: std::sync::atomic::AtomicBool::new(false),
+        };
+        let parallel =
+            read_days_parallel(root.path(), &days, tier(), None, &barrier_dir, &zone, true);
+        assert!(
+            barrier_dir.day5_finished_first.load(Ordering::SeqCst),
+            "day 5 must have finished before day 0 unblocked"
+        );
+        let returned_days: Vec<&str> = parallel.iter().map(|v| v.day.as_str()).collect();
+        assert_eq!(
+            returned_days,
+            vec![
+                "20261001", "20261002", "20261003", "20261004", "20261005", "20261006"
+            ]
+        );
+        // Verify cross-midnight completion on day 0 matches serial read_days identically
+        // against a clean Sync directory without barrier.
+        struct PlainDir;
+        impl DeviceDirectory for PlainDir {
+            fn segment_context(&self, _: &Path) -> SegmentContext {
+                SegmentContext {
+                    cid: Some("sha256:phone".to_owned()),
+                    platform: Some("ios".to_owned()),
+                    ..SegmentContext::default()
+                }
+            }
+            fn describe(&self, _: &str) -> (Option<String>, Option<String>) {
+                (None, Some("phone".to_owned()))
+            }
+        }
+        let serial = read_days(root.path(), &days, tier(), None, &PlainDir, &zone);
+        assert_eq!(parallel, serial);
+
+        // Fail-closed panic unwind: worker panic on non-first day propagates exact payload.
+        struct PanicOnDay4;
+        impl DeviceDirectory for PanicOnDay4 {
+            fn segment_context(&self, segment_dir: &Path) -> SegmentContext {
+                if segment_dir.to_string_lossy().contains("20261004") {
+                    panic!("injected-parallel-day-panic");
+                }
+                SegmentContext::default()
+            }
+            fn describe(&self, _: &str) -> (Option<String>, Option<String>) {
+                (None, None)
+            }
+        }
+        let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            read_days_parallel(root.path(), &days, tier(), None, &PanicOnDay4, &zone, true)
+        }));
+        let payload = caught.expect_err("worker panic must unwind caller");
+        let msg = payload
+            .downcast_ref::<&str>()
+            .copied()
+            .or_else(|| payload.downcast_ref::<String>().map(String::as_str))
+            .expect("string panic payload");
+        assert_eq!(msg, "injected-parallel-day-panic");
     }
 }
