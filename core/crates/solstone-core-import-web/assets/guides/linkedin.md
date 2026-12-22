@@ -5,6 +5,7 @@
 3. {{journal.window.import.guide.linkedin.wait}}
 4. {{journal.window.import.guide.linkedin.download}}
 
-{{journal.window.import.guide.linkedin.also}} {{journal.window.import.guide.linkedin.left}}
+{{journal.window.import.guide.linkedin.also}}
+{{journal.window.import.guide.linkedin.left}}
 
 {{journal.window.import.guide.linkedin.discard}}

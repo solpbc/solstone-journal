@@ -834,6 +834,26 @@ pub(crate) mod tests {
         assert_eq!(body["summary_errors"], json!(["summary failed"]));
     }
 
+    #[test]
+    fn no_guide_shows_an_owner_a_text_id() {
+        let guides = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/guides");
+        let mut read = 0;
+        for guide in std::fs::read_dir(guides).unwrap() {
+            let path = guide.unwrap().path();
+            let shown = crate::assets::guide_markdown(
+                solstone_core_convey_http::window_catalog::ENGLISH,
+                &std::fs::read_to_string(&path).unwrap(),
+            );
+            assert!(
+                !shown.contains("{{") && !shown.contains("journal.window."),
+                "{}: {shown}",
+                path.display()
+            );
+            read += 1;
+        }
+        assert!(read > 10);
+    }
+
     #[tokio::test]
     async fn ac13_guides_reject_decoded_traversal_and_case_variants() {
         let root = populated_root();
